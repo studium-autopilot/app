@@ -1,0 +1,701 @@
+{
+  "id": "bed-englisch-po2022",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Englisch",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "englisch",
+    "name": "Englisch",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 5",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 5 Englisch (AmtlBek 29/2022, S. 773)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium Englisch, gültig ab WS 2022/23 (Stand 10.02.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ENG_BE_1",
+      "title": "Basic Module Academic English",
+      "titleEn": "Basic Module Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) oder Hausarbeit in Academic Writing I; Oral Communication I unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_2",
+      "title": "Advanced Module Academic English",
+      "titleEn": "Advanced Module Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (30-60 Min.) oder Referat in Oral Communication II oder British and American Phonetics",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_3",
+      "title": "Basic Module Linguistics",
+      "titleEn": "Basic Module Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.), je nach Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_4",
+      "title": "Advanced Module Linguistics",
+      "titleEn": "Advanced Module Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.), je nach Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_5",
+      "title": "Focus Module Linguistics",
+      "titleEn": "Focus Module Linguistics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.), Hausarbeit oder mündliche Prüfung (20-30 Min.), je nach Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_6",
+      "title": "Basic Module Literary Studies",
+      "titleEn": "Basic Module Literary Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Take-Home Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_7",
+      "title": "Advanced Module Literary Studies",
+      "titleEn": "Advanced Module Literary Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in ENG_BE_9",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_8",
+      "title": "Basic Module Cultural Studies",
+      "titleEn": "Basic Module Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_9",
+      "title": "Advanced Module Cultural Studies",
+      "titleEn": "Advanced Module Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.) oder Hausarbeit; die andere Form in ENG_BE_7",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_10",
+      "title": "Focus Module Literary/ Cultural Studies",
+      "titleEn": "Focus Module Literary/ Cultural Studies",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_11",
+      "title": "Basic Module Teaching English as a Foreign Language",
+      "titleEn": "Basic Module Teaching English as a Foreign Language",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.); Midterm (unbenotet) als Zulassung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_12",
+      "title": "Advanced Module Teaching English as a Foreign Language",
+      "titleEn": "Advanced Module Teaching English as a Foreign Language",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_BE_13",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (ca. 25 Seiten, 5 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Englisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 16,
+      "blocks": [
+        {
+          "id": "graded",
+          "name": "Module der Abschlussnote",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_BE_2",
+              "ENG_BE_5",
+              "ENG_BE_7",
+              "ENG_BE_9",
+              "ENG_BE_10",
+              "ENG_BE_11"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Weitere Pflichtmodule",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_BE_1",
+              "ENG_BE_3",
+              "ENG_BE_4",
+              "ENG_BE_6",
+              "ENG_BE_8",
+              "ENG_BE_12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "graded"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "ENG_BE_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ENG_BE_6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "ENG_BE_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ENG_BE_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "ENG_BE_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ENG_BE_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ENG_BE_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "ENG_BE_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ENG_BE_11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ENG_BE_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "ENG_BE_9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ENG_BE_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ENG_BE_5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "ENG_BE_9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ENG_BE_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ENG_BE_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ENG_BE_12"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 16,
+      "blocks": [
+        {
+          "id": "graded",
+          "name": "Module der Abschlussnote",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_BE_2",
+              "ENG_BE_5",
+              "ENG_BE_7",
+              "ENG_BE_9",
+              "ENG_BE_10",
+              "ENG_BE_11"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Weitere Pflichtmodule",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_BE_1",
+              "ENG_BE_3",
+              "ENG_BE_4",
+              "ENG_BE_6",
+              "ENG_BE_8",
+              "ENG_BE_12"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "ENG_BE_13: Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_BE_13"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "graded"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ENG_BE_13",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "ENG_BE_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ENG_BE_6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "ENG_BE_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ENG_BE_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "ENG_BE_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ENG_BE_8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ENG_BE_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "ENG_BE_7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ENG_BE_11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ENG_BE_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "ENG_BE_9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "ENG_BE_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ENG_BE_5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "ENG_BE_9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ENG_BE_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ENG_BE_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "ENG_BE_12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ENG_BE_13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "advancedEcts",
+      "modules": [
+        "ENG_BE_7",
+        "ENG_BE_9"
+      ],
+      "note": "The module descriptions' headers give 9 ECTS for ENG_BE_7 and ENG_BE_9, but their courses add up to 6 (2 + 4 LP), and the BT table, BT § 8 and the handbook's plan give 6. The catalog uses 6."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 8 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 21' of the AT, and names no § 14 (3) S. 2 as the 2015 BT (§ 8 S. 3) and other subjects' BTs do; AT § 21 (2) S. 2 (S. 487) cuts only the Gesamtnote, and S. 3 leaves the Fachnote to the BT. Read as cutting the Fachnote after one decimal, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote by 0.1."
+    },
+    {
+      "id": "focusTitle",
+      "modules": [
+        "ENG_BE_10"
+      ],
+      "note": "BT: 'Focus Module Literary/ Cultural Studies'; the module description: 'Focus Module Literary and Cultural Studies'. The catalog uses the BT's."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is its Abschlussnote. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, one decimal, cut.",
+      "source": "AT B.Ed. § 21 (2)"
+    },
+    {
+      "note": "ENG_BE_7 and ENG_BE_9 end one with an oral exam and the other with a term paper; the lecture of each needs a Studienleistung.",
+      "source": "MHB p. 6, p. 14 fn. 4, p. 16 fn. 5"
+    },
+    {
+      "note": "The exam of ENG_BE_1 needs English at level B2 (e.g. the Abitur); the courses of ENG_BE_12 need the CP of ENG_BE_11.",
+      "source": "BT § 5a, § 5b"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Englisch needs the CP of the highest module of the area it is written in; it is written in English (other languages on application).",
+      "source": "BT §§ 6, 7"
+    },
+    {
+      "note": "Studienberatung invites students who lack ENG_BE_6 and ENG_BE_1 by the start of the 3rd Fachsemester; the right to examination is not affected.",
+      "source": "BT § 5c"
+    },
+    {
+      "note": "Vorleistungen Masterstudium: ENG_ME_1 and ENG_ME_2 (8 CP each) of the M.Ed. may be taken once 150 CP are earned, together at most 24 CP across all parts, outside every grade.",
+      "source": "BT § 3 (3); BT IV § 1 (AmtlBek 19/2020)"
+    },
+    {
+      "note": "Students who started before WS 2022/23 may finish under the previous BT (AmtlBek 14/2015, catalog bed-englisch-po2015) until 31.03.2028; switching needed an application by 31.03.2023.",
+      "source": "BT § 9 S. 3-5"
+    }
+  ]
+}

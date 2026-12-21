@@ -5,9 +5,11 @@
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
 import { BIOCHEMIE_RULES } from "./biochemie";
+import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
+import { ENGLISCH_LEHRAMT_RULES } from "./englischLehramt";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
 import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
@@ -44,6 +46,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
+  ...BILDUNGSWISSENSCHAFTEN_RULES,
+  ...ENGLISCH_LEHRAMT_RULES,
   ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...MATHEMATIK_RULES,

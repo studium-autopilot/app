@@ -4,6 +4,7 @@
  * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
@@ -161,6 +162,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
+  ...ENGLISCH_BIWI_SHAPES,
   {
     // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
     // Research and International Relations), MPPSC- (Master of Public Policy and Social Change).

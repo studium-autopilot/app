@@ -1,0 +1,202 @@
+{
+  "id": "bed-bildungswissenschaften-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Bildungswissenschaften",
+  "university": "Universität Tübingen",
+  "department": "erziehungswissenschaft",
+  "faculty": "wiso",
+  "part": {
+    "frame": "bed2015",
+    "role": "education",
+    "subject": "bildungswissenschaften",
+    "name": "Bildungswissenschaften",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 4",
+        "page": "S. 471",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "BT B.Ed. Bildungswissenschaften",
+        "ref": "§ 1, § 3",
+        "page": "S. 493 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil I Bildungswissenschaften (AmtlBek 14/2015, S. 493; geändert AmtlBek 19/2020, S. 320)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/berufliches-gymnasiales-lehramt/gymnasiales-lehramt-bws/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "bt4",
+      "title": "Besonderer Teil IV Vorleistungen Masterstudium (AmtlBek 19/2020, S. 366)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium, Bildungswissenschaftliches Studium (BWS), gültig ab WS 2020/21 (Stand 07.05.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/erziehungswissenschaft/studium/berufliches-gymnasiales-lehramt/gymnasiales-lehramt-bws/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "BWS 1",
+      "title": "Bildungswissenschaft I",
+      "titleEn": "Bildungswissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.) zur Vorlesung ›Einführung in das Studium der Bildungswissenschaften‹; Orientierungspraktikum (3 CP) ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BWS 2",
+      "title": "Bildungswissenschaft II",
+      "titleEn": "Bildungswissenschaft II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche oder mündliche Prüfung im Seminar ›Beruf und Professionalität II‹; Wahlpflichtseminar ›Beruf und Professionalität I‹ ohne Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Bildungswissenschaften"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 12,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 24,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module 1 und 2: Bildungswissenschaft I und II",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BWS 1",
+              "BWS 2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "BWS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "BWS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "BWS 2"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [
+        "BWS 1",
+        "BWS 2"
+      ],
+      "note": "BT § 3 and the module descriptions number the modules 1 and 2; the handbook's exam table (MHB p. 5) prints BWS 1 and BWS 2, which the catalog uses: a bare number is no code."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is its Abschlussnote. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, one decimal, cut.",
+      "source": "AT B.Ed. § 21 (2)"
+    },
+    {
+      "note": "Bildungswissenschaft I includes the 3-CP Orientierungspraktikum, the B.Ed.'s school placement; the BT sets no deadline for it.",
+      "source": "AT § 1 (4) S. 2, § 8a S. 3; BT § 5a; MHB pp. 6-7"
+    },
+    {
+      "note": "The courses of module 2 (Beruf und Professionalität I and II) need the CP of module 1.",
+      "source": "BT § 5b"
+    },
+    {
+      "note": "Vorleistungen Masterstudium: BWS-ME 2 to BWS-ME 6 of the M.Ed. (27 CP offered) may be taken once 150 CP are earned, together at most 24 CP across both subjects and Bildungswissenschaften; outside every grade, each exam repeatable once.",
+      "source": "BT § 3 (3) (AmtlBek 19/2020); BT IV § 1 (2), (5), (8)"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in Bildungswissenschaften) loses the right to examination for the whole B.Ed., not only this Studienbereich.",
+      "source": "AT § 8a S. 2"
+    }
+  ]
+}
