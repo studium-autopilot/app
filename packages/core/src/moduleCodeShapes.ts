@@ -11,6 +11,7 @@ import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
+import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
 import { LA_CHEMIE_SHAPES } from "./codeShapes/laChemie";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
@@ -250,6 +251,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["Bio-BMZ", "Bio-MTP", "Bio-FBB01", "Bio-NEU05"],
   },
+  ...LA_BIOLOGIE_SHAPES,
   {
     // Fachbereich Biologie, the Masters of 2024: the programme's letters, a dash and three digits (CIB-004, MIB-100, BEE-009).
     department: "biologie",

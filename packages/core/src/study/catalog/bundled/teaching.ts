@@ -2,6 +2,8 @@
  * Lehramt (B.Ed., M.Ed.): the subjects (role `subject`) and the Bildungswissenschaften (role `education`). One line each, by
  * name, as the picker lists them; a new catalog of this degree goes here.
  */
+import bedBiologie2015 from "../../../../data/catalogs/bed-biologie-po2015.json";
+import bedBiologie2024 from "../../../../data/catalogs/bed-biologie-po2024.json";
 import bedBiwi from "../../../../data/catalogs/bed-bildungswissenschaften-po2015.json";
 import bedChemie2015 from "../../../../data/catalogs/bed-chemie-po2015.json";
 import bedChemie2025 from "../../../../data/catalogs/bed-chemie-po2025.json";
@@ -18,6 +20,7 @@ import bedPhil2026 from "../../../../data/catalogs/bed-philosophie-ethik-po2026.
 import bedPolitik2018 from "../../../../data/catalogs/bed-politikwissenschaft-po2018.json";
 import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
+import medBiologie2024 from "../../../../data/catalogs/med-biologie-po2024.json";
 import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
 import medChemie2018 from "../../../../data/catalogs/med-chemie-po2018.json";
 import medDeutsch from "../../../../data/catalogs/med-deutsch-po2022.json";
@@ -34,6 +37,8 @@ import medWiwi from "../../../../data/catalogs/med-wirtschaftswissenschaft-po201
 import { programme, type Bundled } from "./entry";
 
 export const TEACHING: readonly Bundled[] = [
+  programme("teaching", bedBiologie2024),
+  programme("teaching", bedBiologie2015),
   programme("teaching", bedBiwi),
   programme("teaching", bedChemie2025),
   programme("teaching", bedChemie2015),
@@ -50,6 +55,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedPolitik),
   programme("teaching", bedPolitik2018),
   programme("teaching", bedWiwi),
+  programme("teaching", medBiologie2024),
   programme("teaching", medBiwi),
   programme("teaching", medChemie2018),
   programme("teaching", medDeutsch),
