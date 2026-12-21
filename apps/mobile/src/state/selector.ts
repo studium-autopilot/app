@@ -2,7 +2,7 @@
  * Slice-level subscription on top of `useSyncExternalStore`, so frequent `Runtime.changed()` ticks (such as download progress
  * in `services/refreshStatus.ts`) re-render only components whose selected slice actually changed.
  */
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
 export type Equality<T> = (a: T, b: T) => boolean;
 
@@ -30,45 +30,53 @@ export interface SnapshotSource<S> {
   subscribe(listener: () => void): () => void;
 }
 
+export type CommittedSelection<T> = { hasValue: false } | { hasValue: true; value: T };
+
 /**
- * Memoised snapshot reader for `useSyncExternalStore`: returns the previous selected reference whenever `isEqual` holds,
- * preventing both spurious re-renders on unrelated store updates and infinite loops with inline selector closures.
+ * Memoised snapshot reader for a single `(selector, isEqual)` pair, matching React's `useSyncExternalStoreWithSelector`:
+ * returns the previously committed or memoised reference whenever `isEqual` holds, while keeping each render's selector
+ * isolated so a discarded concurrent render can never corrupt the committed subscription.
  */
 export function createSelectorReader<S, T>(
   getSnapshot: () => S,
-  readSelector: () => (snapshot: S) => T,
-  readEqual: () => Equality<NoInfer<T>>,
+  selector: (snapshot: S) => T,
+  isEqual: Equality<NoInfer<T>>,
+  readCommitted: () => CommittedSelection<T> = () => ({ hasValue: false }),
 ): () => T {
-  let cache: { snapshot: S; selector: (snapshot: S) => T; value: T } | null = null;
+  let cache: { snapshot: S; value: T } | null = null;
   return () => {
     const nextSnapshot = getSnapshot();
-    const selector = readSelector();
-    if (cache !== null && Object.is(cache.snapshot, nextSnapshot) && Object.is(cache.selector, selector)) {
+    if (cache !== null && Object.is(cache.snapshot, nextSnapshot)) {
       return cache.value;
     }
     const nextValue = selector(nextSnapshot);
-    if (cache !== null && readEqual()(cache.value, nextValue)) {
-      cache = { snapshot: nextSnapshot, selector, value: cache.value };
-      return cache.value;
+    if (cache !== null) {
+      const value = isEqual(cache.value, nextValue) ? cache.value : nextValue;
+      cache = { snapshot: nextSnapshot, value };
+      return value;
     }
-    cache = { snapshot: nextSnapshot, selector, value: nextValue };
-    return nextValue;
+    const committed = readCommitted();
+    const value = committed.hasValue && isEqual(committed.value, nextValue) ? committed.value : nextValue;
+    cache = { snapshot: nextSnapshot, value };
+    return value;
   };
 }
 
 export function useSelectedSnapshot<S, T>(source: SnapshotSource<S>, selector: (snapshot: S) => T, isEqual: Equality<T> = Object.is): T {
-  const latest = useRef({ selector, isEqual });
-  latest.current = { selector, isEqual };
-  const reader = useRef<{ source: SnapshotSource<S>; read: () => T } | null>(null);
-  if (reader.current === null || reader.current.source !== source) {
-    reader.current = {
-      source,
-      read: createSelectorReader(
+  const committed = useRef<CommittedSelection<T>>({ hasValue: false });
+  const getSelection = useMemo(
+    () =>
+      createSelectorReader(
         () => source.getSnapshot(),
-        () => latest.current.selector,
-        () => latest.current.isEqual,
+        selector,
+        isEqual,
+        () => committed.current,
       ),
-    };
-  }
-  return useSyncExternalStore(source.subscribe, reader.current.read);
+    [source, selector, isEqual],
+  );
+  const value = useSyncExternalStore(source.subscribe, getSelection, getSelection);
+  useEffect(() => {
+    committed.current = { hasValue: true, value };
+  }, [value]);
+  return value;
 }
