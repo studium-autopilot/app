@@ -1,8 +1,7 @@
 import { catalogModule, semesterModules, stateOf, type ModuleCode } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { EmptyState } from "../../ui/EmptyState";
-import { Screen } from "../../ui/Screen";
+import { EmptyState, Screen } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";

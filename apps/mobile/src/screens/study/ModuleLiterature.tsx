@@ -1,14 +1,7 @@
 import type { LiteratureWork, ModuleLiterature as Literature } from "@studium-autopilot/core";
 import { Fragment, useState, type ReactElement } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { DenseRow } from "../../ui/DenseRow";
-import { Footnote } from "../../ui/Footnote";
-import { joinParts, keepParts } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { DenseRow, Footnote, joinParts, keepParts, RowGroup, SPACE, Txt, useLayout, useTheme } from "../../ui";
 
 const open = (url: string) => void Linking.openURL(url);
 /** "https://books.core-econ.org/…" → "books.core-econ.org" (the contract allows only https links to a few hosts). */

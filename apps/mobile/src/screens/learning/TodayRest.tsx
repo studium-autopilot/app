@@ -2,12 +2,7 @@ import { isoWeek, type IsoDate, type ModuleCode } from "@studium-autopilot/core"
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { FitRows } from "../../ui/FitRows";
-import { count, joinParts, keepParts, minutes, shortDate } from "../../ui/format";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
+import { count, DenseRow, FitRows, joinParts, keepParts, minutes, shortDate, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet } from "./ChapterSheet";
 import { chapterMeta } from "./modulePlanModel";

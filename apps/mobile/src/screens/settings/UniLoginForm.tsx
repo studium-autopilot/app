@@ -4,15 +4,12 @@ import { useState, type ReactNode } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import type { LoginOutcome } from "../../state/connections";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { studentFolder } from "../../native/documentFiles";
 import { folderChoice } from "../../native/folderChoice";
-import { eduVpnLink, vpnLoginText } from "../../ui/eduVpn";
-import { TextField } from "../../ui/TextField";
-import { useAsyncAction } from "../../ui/useAsyncAction";
-import { passwordAutoComplete } from "../../ui/webField";
-import { SPACE } from "../../ui/theme";
+import { eduVpnLink, vpnLoginText } from "../../runtime/eduVpn";
+import { useAsyncAction } from "../../runtime/useAsyncAction";
+import { Button, passwordAutoComplete, SPACE, TextField } from "../../ui";
 
 type Problem = Exclude<LoginOutcome, "verified" | "demo"> | "no-folder" | "pick-folder";
 

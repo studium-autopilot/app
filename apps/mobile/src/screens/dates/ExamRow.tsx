@@ -1,13 +1,9 @@
 import { type Exam, type IsoDate, type ProgrammeCatalog, type SemesterName } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { View, type HostInstance } from "react-native";
-import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { useKindColour } from "../../ui/EventChip";
-import { count, distance, grade, joinParts, percent, shortDate, timeRange } from "../../ui/format";
-import { endsSoon, PLAN_STATUS_LABEL, PLAN_STATUS_TONE } from "../../ui/labels";
 import { examSittingLabel } from "../model/events";
 import { moduleLabel } from "../model/modules";
-import { guessState } from "../../ui/unofficial";
+import { count, DenseRow, distance, endsSoon, grade, guessState, joinParts, percent, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, type RowState, shortDate, timeRange, useKindColour } from "../../ui";
 import { semesterShort } from "../study/journeyModel";
 import { useOpenExam } from "./useOpenExam";
 import { withdrawText } from "./withdrawal";

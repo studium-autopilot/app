@@ -1,11 +1,7 @@
 import type { ModuleCode } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { chipColours } from "../../ui/chipColours";
-import { Hatch } from "../../ui/Hatch";
-import { Txt } from "../../ui/Text";
-import { CATEGORY_EDGE, RADIUS, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { CATEGORY_EDGE, chipColours, Hatch, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { planColours } from "./planColours";
 import { chipRows, markRows, type BarWeek } from "./planWeeksModel";
 

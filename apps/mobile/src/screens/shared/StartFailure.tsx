@@ -1,8 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import type { AppSnapshot } from "../../state/store";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { SPACE, Txt, useTheme } from "../../ui";
 
 const TEXT: Readonly<Record<NonNullable<AppSnapshot["failed"]>, { title: string; body: string }>> = {
   "newer-data": {

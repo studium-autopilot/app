@@ -1,7 +1,5 @@
-import { atLuminance, mix } from "../../ui/colour";
-import { OBSIDIAN_STRIP } from "../../ui/obsidianPalette";
-import { MARK_LUMINANCE, PALETTES, colourSetOf, schemeOf, type Look } from "../../ui/theme";
-import type { WeekLook } from "../../ui/WeekBox";
+import type { WeekLook } from "../../ui/charts/pure";
+import { atLuminance, colourSetOf, type Look, MARK_LUMINANCE, mix, OBSIDIAN_STRIP, PALETTES, schemeOf } from "../../ui/tokens";
 import type { StripKind } from "./semesterStrip";
 
 /**

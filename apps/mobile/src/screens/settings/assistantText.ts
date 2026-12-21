@@ -7,8 +7,8 @@ import type { Connection } from "@studium-autopilot/connector/client";
 import { toBerlin, type IsoDate } from "@studium-autopilot/core";
 import type { LinkFailure } from "../../services/connector/link";
 import type { ConnectorSnapshot, DocumentTextView } from "../../state/connector";
-import { count, instant, joinParts, shortDate } from "../../ui/format";
-import type { SettingTone } from "./SettingRow";
+import type { SettingTone } from "../../ui";
+import { count, instant, joinParts, shortDate } from "../../ui/text";
 
 const HOUR_S = 3_600;
 const DAY_MS = 86_400_000;

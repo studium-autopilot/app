@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useReduceMotion } from "../../ui/useReduceMotion";
-import { useTheme } from "../../ui/useTheme";
+import { RADIUS, SPACE, useReduceMotion, useTheme } from "../../ui";
 
 /** A segment's thickness: a line that reads as a bar at arm's length, thin enough to stay under the step's title. */
 const HEIGHT = 4;

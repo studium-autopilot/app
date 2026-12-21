@@ -1,8 +1,6 @@
 import { trackRules, type Exam, type IsoDate } from "@studium-autopilot/core";
 import { useSnapshot } from "../../state/store";
-import { Swatch } from "../../ui/ModuleTag";
-import { DenseRow } from "../../ui/DenseRow";
-import { useLayout } from "../../ui/useLayout";
+import { DenseRow, Swatch, useLayout } from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { moduleRowParts } from "./moduleRowParts";
 import type { ModuleItem } from "./studyModel";

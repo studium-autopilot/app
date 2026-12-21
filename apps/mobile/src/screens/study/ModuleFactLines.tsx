@@ -1,6 +1,5 @@
 import type { ModuleFacts, ModuleState, ProgrammeCatalog, Term, TrackChoice } from "@studium-autopilot/core";
-import { assessment, ects, joinParts, keepParts, partRuns } from "../../ui/format";
-import { Txt } from "../../ui/Text";
+import { assessment, ects, joinParts, keepParts, partRuns, Txt } from "../../ui";
 import { regulationLine } from "./regulationLine";
 
 const TERMS: Readonly<Record<Term, string>> = { winter: "WS", summer: "SS" };

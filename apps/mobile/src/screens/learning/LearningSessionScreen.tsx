@@ -7,22 +7,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import type { LearningScope, LearningSession, LearningSessionSnapshot } from "../../state/learning";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { count, inInterval, interval, joinParts } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RATING_LABEL } from "../../ui/labels";
-import { headTop } from "../../ui/layout";
-import { reviewKey } from "../../ui/pageKeys";
-import { Txt } from "../../ui/Text";
-import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS, SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { listenKeys } from "../../ui/usePageKeys";
-import { useTheme } from "../../ui/useTheme";
+import { reviewKey } from "../../runtime/pageKeys";
+import { listenKeys } from "../../runtime/usePageKeys";
+import { Button, count, DISABLED_OPACITY, headTop, Icon, ICON, inInterval, interval, joinParts, PRESSED_OPACITY, RADIUS, RATING_LABEL, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { CardFaceView } from "./CardFaceView";
 import { chooseFrom } from "./deckMenus";
 import { checkResult, sessionProgress } from "./sessionText";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 const DAY = 86_400_000;
 /** Card, reveal button and ratings share one centred column on wide screens. */

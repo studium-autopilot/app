@@ -1,10 +1,5 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Icon, ICON, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { OnboardingProgress } from "../onboarding/OnboardingProgress";
 
 /**

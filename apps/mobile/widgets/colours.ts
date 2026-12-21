@@ -3,8 +3,7 @@
  * extension stay free of colour logic. Tints are laid over the widget's `card` background, the way the week grid sits in a card
  * in the app. The extension only reads the colours, so a palette change reaches the widgets without a native build.
  */
-import { mix } from "../src/ui/colour";
-import { CATEGORY_COLOURS, DEFAULT_COLOUR_SET, DISPLAY_FONT, EVENT_KIND_COLOURS, MODULE_COLOURS, PALETTES, colourSetOf, ink, leadColour, lookOf, roomColour, tint, type ColourSet, type Look } from "../src/ui/theme";
+import { CATEGORY_COLOURS, type ColourSet, colourSetOf, DEFAULT_COLOUR_SET, DISPLAY_FONT, EVENT_KIND_COLOURS, ink, leadColour, type Look, lookOf, mix, MODULE_COLOURS, PALETTES, roomColour, tint } from "../src/ui/tokens";
 import type { SchemeColours, Swatch, SwatchKey, WidgetColours } from "./props";
 
 function lookColours(look: Look): SchemeColours {

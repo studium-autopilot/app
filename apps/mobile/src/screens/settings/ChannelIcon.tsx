@@ -1,12 +1,8 @@
 import type { IsoDate, SourceChannel, SourceChannelKind } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { useTheme } from "../../ui/useTheme";
 import { channelState, NOT_READ } from "./sourceText";
-import { DISABLED_OPACITY } from "../../ui/theme";
+import { DISABLED_OPACITY, Icon, ICON, Txt, useTheme } from "../../ui";
 
 const SYMBOL: Readonly<Record<Exclude<SourceChannelKind, "instagram">, SFSymbol>> = { web: "globe", newsletter: "newspaper", circular: "envelope" };
 

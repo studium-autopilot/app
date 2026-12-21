@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useReducer, useState, type MutableRefObject, type ReactNode } from "react";
 import { View } from "react-native";
 import { useActions, useSnapshot, type ModulePart } from "../../state/store";
-import { partHold } from "../../ui/layout";
-import { Segmented } from "../../ui/Segmented";
-import { useLayout } from "../../ui/useLayout";
+import { partHold, Segmented, useLayout } from "../../ui";
 
 /**
  * The module page's two parts in one column (a phone, an iPad in portrait, the largest text sizes), under its head: a switch

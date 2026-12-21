@@ -1,6 +1,5 @@
 import { daysBetween, isIsoDate, type IsoDate } from "@studium-autopilot/core";
-import { shortDate } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
+import { endsSoon, shortDate } from "../../ui/text";
 
 const MONTHS = ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"];
 /** "2. Dez 2026", "13. Okt. 2026", also with "Mrz" for March. */

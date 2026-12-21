@@ -13,8 +13,7 @@ import {
   type SemesterName,
   type TrackChoice,
 } from "@studium-autopilot/core";
-import { fullDate, joinParts } from "../../ui/format";
-import { TRACK_OPEN } from "../../ui/labels";
+import { fullDate, joinParts, TRACK_OPEN } from "../../ui/text";
 
 /** The current winter semester (in a summer semester the one before): the default study start. */
 export function defaultStudyStart(today: IsoDate): SemesterName {

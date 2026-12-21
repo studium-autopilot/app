@@ -4,17 +4,11 @@ import type { ListSuggestion } from "@studium-autopilot/core";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { count } from "../../ui/format";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
+import { Button, count, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { moduleDetailTitle } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { removedTicked, sheetStart, textSummary, withSuggestions } from "./chapterListModel";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 const EXAMPLE = "1 Einführung · 28 S.\n  1.1 Grundbegriffe\n2 Märkte · 90 Min.";
 

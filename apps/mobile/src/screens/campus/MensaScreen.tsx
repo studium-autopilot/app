@@ -3,17 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot, type MensaPlanState } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { EmptyState } from "../../ui/EmptyState";
-import { Footnote } from "../../ui/Footnote";
-import { count, euro, fullDate, joinParts, keepParts, wholeWords } from "../../ui/format";
-import { MenuButton } from "../../ui/MenuButton";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
-import { TileGrid, tileColumns } from "../../ui/TileGrid";
-import { useLayout } from "../../ui/useLayout";
+import { count, DenseRow, EmptyState, euro, Footnote, fullDate, joinParts, keepParts, MenuButton, RowGroup, Screen, SPACE, TAP, tileColumns, TileGrid, Txt, useLayout, wholeWords } from "../../ui";
 import { useNow } from "../model/useNow";
 import { openDays, openingToday, servingOver, weeklyOpening } from "./canteenHours";
 import { openCampusLink } from "./ContactCard";
@@ -74,7 +64,7 @@ export function MensaScreen() {
         </Txt>
       </View>
       {/* The accent only while it is open: "Geöffnet 11:30–14:00" in it read as open now in the morning too (review o3). */}
-      <Txt variant="meta" tone={opening.state === "now" ? "accentText" : canteen.closed ? "warn" : "muted"} tabular style={opening.state === "now" ? styles.open : null}>
+      <Txt variant="meta" tone={opening.state === "now" ? "accentText" : canteen.closed ? "warn" : "muted"} weight={opening.state === "now" ? "semibold" : undefined} tabular>
         {opening.text}
       </Txt>
     </View>
@@ -202,7 +192,6 @@ const styles = StyleSheet.create({
   head: { gap: SPACE.xs },
   // The menu's 44 pt reach into the gaps above and below, so the head keeps every page's rhythm (it stood 12 pt lower, review o2).
   headLine: { flexDirection: "row", alignItems: "center", gap: SPACE.m, marginVertical: -(TAP - META_LINE) / 2 },
-  open: { fontWeight: "600" },
   status: { flex: 1, textAlign: "right" },
   sides: { paddingVertical: SPACE.s },
   about: { gap: SPACE.s },

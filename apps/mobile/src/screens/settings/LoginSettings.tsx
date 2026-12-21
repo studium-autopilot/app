@@ -1,9 +1,8 @@
 import { router } from "expo-router";
 import type { ConnectionsSnapshot } from "../../state/connections";
 import { useSnapshot } from "../../state/store";
-import { LOGIN_STATE_WORD, consentDetailText } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { SettingRow } from "./SettingRow";
+import { LOGIN_STATE_WORD, consentDetailText } from "../../runtime/refreshLabels";
+import { RowGroup, SettingRow } from "../../ui";
 import { SignOutButton } from "./SignOutButton";
 
 /** The login row's second line: what it does, or what is wrong with the stored login. */

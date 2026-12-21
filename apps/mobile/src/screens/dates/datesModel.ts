@@ -19,7 +19,7 @@ import {
   type SemesterName,
   type StudyData,
 } from "@studium-autopilot/core";
-import { examSeason, type ExamSeason } from "../../ui/examSeason";
+import { examSeason, type ExamSeason } from "../../ui/charts/pure";
 import { examResults, type ExamResult } from "./examState";
 import { examPath } from "../model/events";
 

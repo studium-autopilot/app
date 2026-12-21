@@ -6,9 +6,7 @@
  * lists them by module, as Heute's week does (`weekShared.ts`).
  */
 import { addDays, isoWeek, planWeek, weekday, type BerlinTime, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
-import { dayOfMonth, weekdayShort } from "../src/ui/format";
-import { COURSE_KIND_LABEL } from "../src/ui/labels";
-import { unofficialLabel } from "../src/ui/unofficial";
+import { COURSE_KIND_LABEL, dayOfMonth, unofficialLabel, weekdayShort } from "../src/ui/text";
 import type { WeekCell, WeekDay, WeekProps, WidgetColours } from "./props";
 import { SMALLEST_LARGE, type WidgetSize } from "./size";
 import { emptyWeekText, sessionSwatch } from "./today";

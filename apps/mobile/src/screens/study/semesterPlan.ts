@@ -7,9 +7,8 @@ import {
   catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type MilestoneKind, type ModuleCode, type ModuleStatus, type ProgressModule,
   type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
 } from "@studium-autopilot/core";
-import { decimal, ects, grade } from "../../ui/format";
-import { MODULE_STATUS_LABEL } from "../../ui/labels";
-import type { CellLook, ColumnMarker, MarkerState } from "../../ui/SemesterColumns";
+import type { CellLook, ColumnMarker, MarkerState } from "../../ui/charts/pure";
+import { decimal, ects, grade, MODULE_STATUS_LABEL } from "../../ui/text";
 import { milestoneSemester } from "./journeyModel";
 
 export interface PlanCell {

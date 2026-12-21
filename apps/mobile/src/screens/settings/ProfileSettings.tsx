@@ -1,14 +1,10 @@
 import { chosenTrack, familyOf, isOtherProgramme, poChoices, programmeOf, type ProgrammeId, type TrackChoice } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useActions, useSnapshot } from "../../state/store";
-import { freeGrade } from "../../ui/format";
-import { trackLabel } from "../../ui/labels";
-import { MenuRow } from "../../ui/MenuRow";
-import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
 import { poLabel, studyStartChoices, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
-import { SettingRow, useMenuSymbol } from "./SettingRow";
+import { freeGrade, MenuRow, RowGroup, SettingRow, trackLabel, useMenuSymbol } from "../../ui";
 
 /** The Urlaubssemester row's state: none, the one semester, or how many. */
 function leaveWord(leave: readonly string[]): string {

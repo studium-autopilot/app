@@ -7,7 +7,7 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { RowKind } from "../../data/userRows";
 import type { RelayFailure, RelayStatus } from "../../state/relay";
-import { count, instant, joinParts, pastDate } from "../../ui/format";
+import { count, instant, joinParts, pastDate } from "../../ui/text";
 import { thisDevice, type DeviceWord } from "./storageText";
 
 /**

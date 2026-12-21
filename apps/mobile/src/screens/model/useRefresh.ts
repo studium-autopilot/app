@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useActions, useSnapshot, useSnapshotReader } from "../../state/store";
-import { noteTells } from "../../ui/syncNote";
+import { noteTells } from "../../runtime/syncNote";
 
 /**
  * Pull to refresh of ILIAS and Alma on a page: `<Screen {...useRefresh()}>`. The refresh shows in the sync note beside ≡ (`noted`),

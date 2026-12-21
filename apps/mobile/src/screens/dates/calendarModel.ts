@@ -13,11 +13,9 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { EVENT_KIND_LABEL, eventKindOf, isPhaseKind } from "../../ui/labels";
-import { count as countOf, dayOfMonth, shortDate, weekdayShort } from "../../ui/format";
 import { besideDate, eventTitle, eventWhen } from "../model/events";
-import type { MonthEntry } from "../../ui/monthLanes";
-import type { DayPhase } from "../../ui/monthPhases";
+import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
+import { count as countOf, dayOfMonth, EVENT_KIND_LABEL, eventKindOf, isPhaseKind, shortDate, weekdayShort } from "../../ui/text";
 
 /**
  * Module teaching lives in the week grid and on the module, not here. Neither does the sign-up window of an ILIAS group the

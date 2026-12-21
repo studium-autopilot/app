@@ -4,7 +4,7 @@
  */
 import { addDays, formatClock, toBerlin, type IsoDate } from "@studium-autopilot/core";
 import type { MailAddress, MailFailure, MailFolder } from "@studium-autopilot/uni";
-import { dayMonth, fileSize, fullDate, joinParts, longDayWithYear } from "../../ui/format";
+import { dayMonth, fileSize, fullDate, joinParts, longDayWithYear } from "../../ui/text";
 
 export const FOLDER_LABEL: Readonly<Record<MailFolder, string>> = { inbox: "Eingang", sent: "Gesendet", drafts: "Entwürfe" };
 

@@ -1,7 +1,5 @@
 import { View } from "react-native";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { useLayout } from "../../ui/useLayout";
+import { RowGroup, Txt, useLayout } from "../../ui";
 import { CONSENT_PARTS } from "./consentText";
 
 /**

@@ -13,19 +13,14 @@ import { StartFailure } from "../src/screens/shared/StartFailure";
 import { registerBackgroundRefresh } from "../src/services/backgroundTask";
 import { store } from "../src/state/current";
 import { StoreProvider, useActions, useSnapshot } from "../src/state/store";
-import { DialogHost } from "../src/ui/DialogHost";
-import { useAppFonts } from "../src/ui/fonts";
-import { readLaunchArgs } from "../src/ui/launchArgs";
-import { deepLinkStack } from "../src/ui/pages";
-import { SheetFloatProvider } from "../src/ui/sheetFloat";
-import { startLinkShown, takeStartLink, useStartLink } from "../src/ui/startLink";
-import { rootStackOptions } from "../src/ui/stackOptions";
-import { ToastProvider } from "../src/ui/Toast";
-import { statusBarStyle, windowColorScheme } from "../src/ui/systemAppearance";
-import { useLayout } from "../src/ui/useLayout";
-import { useBackKeys } from "../src/ui/usePageKeys";
-import { ColourSetProvider, useTheme } from "../src/ui/useTheme";
-import { WebChrome } from "../src/ui/WebChrome";
+import { copyText } from "../src/platform/copyText";
+import { readLaunchArgs } from "../src/runtime/launchArgs";
+import { deepLinkStack } from "../src/runtime/pages";
+import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
+import { rootStackOptions } from "../src/runtime/stackOptions";
+import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
+import { useBackKeys } from "../src/runtime/usePageKeys";
+import { ColourSetProvider, CopyProvider, DialogHost, SheetFloatProvider, ToastProvider, useAppFonts, useLayout, useTheme, WebChrome } from "../src/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -58,7 +53,8 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StoreProvider value={store}>
         <ColourSetScope>
-          <ToastProvider>
+          <CopyProvider value={copyText}>
+            <ToastProvider>
             {/* The Windows app refreshes by key in a sheet too, so its sheets show the sync note; iOS's show nothing more. */}
             <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
               {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
@@ -71,6 +67,7 @@ export default function RootLayout() {
             {/* The scroll bars and the focus ring in the app's colours, on the web and in the Windows app only. */}
             <WebChrome />
           </ToastProvider>
+          </CopyProvider>
         </ColourSetScope>
       </StoreProvider>
     </SafeAreaProvider>

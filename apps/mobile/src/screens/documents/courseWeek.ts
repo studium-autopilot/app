@@ -1,9 +1,7 @@
 import { isIsoDate, type IsoDate } from "@studium-autopilot/core";
 import { lineRuns, type LineRun, type PageBlock, type PageLines, type UnitLinks } from "@studium-autopilot/uni";
 import type { CoursePage } from "../../state/documents";
-import { keepParts, keepsWhole, partRuns, shortDate } from "../../ui/format";
-import type { LineRoom } from "../../ui/keep";
-import { textWidth } from "../../ui/textWidth";
+import { keepParts, keepsWhole, type LineRoom, partRuns, shortDate, textWidth } from "../../ui/text";
 import { sentenceEnds } from "./diffPreview";
 
 type TableBlock = Extract<PageBlock, { kind: "table" }>;

@@ -1,9 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import type { FileRow } from "../../state/documents";
-import { Button } from "../../ui/Button";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Button, SPACE, Txt } from "../../ui";
 import { selectionLine } from "./selectionText";
 import { useFileActions } from "./useFileActions";
 

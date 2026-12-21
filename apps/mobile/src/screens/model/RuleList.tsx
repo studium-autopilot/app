@@ -1,10 +1,7 @@
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
 import type { RuleGroup, RuleLine } from "./rules";
-import { partRuns } from "../../ui/format";
+import { partRuns, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 
 /**
  * Rules as Obsidian's "Regeln" cards wrote them, per group its title and its lines, each line with its own paragraphs and pages

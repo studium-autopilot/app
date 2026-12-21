@@ -4,16 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { DeckRow, LearningSnapshot } from "../../state/learning";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { EmptyState } from "../../ui/EmptyState";
-import { count } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen, Section } from "../../ui/Screen";
-import { Txt, textScale } from "../../ui/Text";
-import { SPACE, TYPE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
-import { useToast } from "../../ui/Toast";
 import { deckTitle, moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";
@@ -23,8 +13,8 @@ import { deckHead } from "./deckHead";
 import { CardStats } from "./CardStats";
 import { CHECK_LABEL } from "./checkText";
 import { checkCards, importCards, learn, newCard, openDeckMenu, openPracticeMenu } from "./deckMenus";
-import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { goBack } from "../../ui/navigation";
+import { Button, Card, count, DenseRow, EmptyState, RowGroup, type RowState, Screen, Section, SPACE, textScale, Txt, TYPE, useTheme, useToast } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 /** At most two states per card, as coloured words before its meta: suspended and leech, from the note's cards. */
 function noteStates(learning: LearningSnapshot, noteId: string): RowState[] {

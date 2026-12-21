@@ -6,7 +6,7 @@
 import { toBerlin } from "@studium-autopilot/core";
 import { todayProgress, type PlanTotals } from "../src/screens/learning/todayModel";
 import type { WidgetLearning } from "../src/services/widgetLearning";
-import { count, joinParts, minutes } from "../src/ui/format";
+import { count, joinParts, minutes } from "../src/ui/text";
 import type { LearnProps, WidgetColours } from "./props";
 
 const NOTHING: PlanTotals = { today: [], spent: 0 };

@@ -1,7 +1,6 @@
-import { CAMPUS_PAGES, SETTINGS_PAGE, STUDY_PAGES } from "../../ui/pages";
-import { textWidth } from "../../ui/textWidth";
-import { SPACE, TAP } from "../../ui/theme";
-import { syllables } from "../../ui/typeset";
+import { CAMPUS_PAGES, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
+import { syllables, textWidth } from "../../ui/text";
+import { SPACE, TAP } from "../../ui/tokens";
 import { nameLines } from "./nameLines";
 
 /** The ≡ list's inset around its rows. */

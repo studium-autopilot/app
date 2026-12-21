@@ -6,7 +6,7 @@
 import type { Exam, ModuleCode, PlanStatusKind, Registration } from "@studium-autopilot/core";
 import type { PlanModule } from "../../services/planView";
 import type { DeckRow } from "../../state/learning";
-import type { Tone } from "../../ui/labels";
+import type { Tone } from "../../ui/text";
 import type { AlmaExamState } from "./almaEnrollments";
 
 export interface ExamRegistration {

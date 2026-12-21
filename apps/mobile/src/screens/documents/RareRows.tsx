@@ -1,12 +1,7 @@
 import { router } from "expo-router";
 import type { ReactElement } from "react";
 import type { FileRow, FolderRow } from "../../state/documents";
-import { DenseRow } from "../../ui/DenseRow";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { DenseRow, Icon, ICON, Txt, useLayout, useTheme } from "../../ui";
 import { ItemRow } from "./EntryRows";
 import { hasRare, type RareKinds } from "./folderKinds";
 import { rareSummary } from "./folderText";

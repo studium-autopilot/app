@@ -1,6 +1,6 @@
 import { addDays, isoWeek, type IsoDate } from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule } from "../../services/planView";
-import { dateRange, joinParts, minutes, percent, shortDate } from "../../ui/format";
+import { dateRange, joinParts, minutes, percent, shortDate } from "../../ui/text";
 
 /** "Zeit in dieser Woche": the week factors (`WEEK_FACTORS`) as menu choices. */
 export const WEEK_TIME: readonly { key: string; factor: number; label: string }[] = [

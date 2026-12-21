@@ -1,5 +1,5 @@
 import type { OverallGrade } from "@studium-autopilot/core";
-import { averageGrade, count, freeGrade } from "../../ui/format";
+import { averageGrade, count, freeGrade } from "../../ui/text";
 
 export interface GradeTile {
   /** The grade, or the state in words while there is none. */

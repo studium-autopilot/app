@@ -1,7 +1,7 @@
 import type { OwnFileRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { openDocument, shareDocuments } from "../../ui/openDocument";
-import { useToast } from "../../ui/Toast";
+import { openDocument, shareDocuments } from "../../platform/openDocument";
+import { useToast } from "../../ui";
 import { preparedText } from "../settings/storageText";
 
 /**

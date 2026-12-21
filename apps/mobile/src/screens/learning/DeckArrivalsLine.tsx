@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { keepParts } from "../../ui/format";
-import { NoticeLine } from "../../ui/NoticeLine";
-import { useToast } from "../../ui/Toast";
+import { Button, keepParts, NoticeLine, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { arrivalUndoToast, deckArrivalLine } from "./deckArrivalLine";
 

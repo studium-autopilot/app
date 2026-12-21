@@ -4,11 +4,8 @@
  * timeline ahead (midnights, session ends, deadlines) and the widget only draws.
  */
 import { addDays, planWeek, type BerlinTime, type EmptyWeek, type IsoDate, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
-import { nameForms, nameHead, roomForm, roomForms } from "../src/ui/boxLines";
-import { joinParts, shortDate, timeRange } from "../src/ui/format";
-import { COURSE_KIND_LABEL } from "../src/ui/labels";
-import { SHRINK, textWidth } from "../src/ui/textWidth";
-import { unofficialLabel } from "../src/ui/unofficial";
+import { nameForms, nameHead, roomForm, roomForms } from "../src/ui/charts/pure";
+import { COURSE_KIND_LABEL, joinParts, shortDate, SHRINK, textWidth, timeRange, unofficialLabel } from "../src/ui/text";
 import { moduleSwatch } from "./colours";
 import { dueItems } from "./due";
 import { FIT_LAYOUT, fitsLine, lockHeadRoom, rowWidth, smallTitleRoom, tileTitleRoom, timeWidth, todayRows } from "./fit";

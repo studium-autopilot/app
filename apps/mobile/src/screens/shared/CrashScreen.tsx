@@ -2,10 +2,7 @@ import { router } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { Component, useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { Button, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { crashState, CRASH_TEXT, NO_CRASH, type CrashState } from "./crashState";
 
 /**

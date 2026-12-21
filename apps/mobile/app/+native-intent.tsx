@@ -1,9 +1,9 @@
 import { approvalTokenOf } from "@studium-autopilot/connector/client";
 import { Platform } from "react-native";
 import { CONNECTOR_ORIGIN } from "../src/services/connector/deps";
-import { launchUrlArgs } from "../src/ui/launchUrl";
-import { replacedPath } from "../src/ui/pages";
-import { holdStartLink, routeOfLink } from "../src/ui/startLink";
+import { launchUrlArgs } from "../src/runtime/launchUrl";
+import { replacedPath } from "../src/runtime/pages";
+import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 
 /**
  * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). A debug

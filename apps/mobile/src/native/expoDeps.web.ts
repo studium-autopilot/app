@@ -28,7 +28,7 @@ import { openWebDb } from "../data/webDb";
 import { relayDeps } from "../services/relay/deps";
 import { storeFailureName } from "../services/relay/keeper";
 import type { AppStoreDeps } from "../services/runtime";
-import { readLaunchArgs } from "../ui/launchArgs";
+import { readLaunchArgs } from "../runtime/launchArgs";
 import { appAttestProof } from "./appAttestProof";
 import { memorySecretStore } from "./credentials";
 import type { NotificationPermission } from "./notifier";

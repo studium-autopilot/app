@@ -20,8 +20,7 @@ import {
   type StudyEvent,
 } from "@studium-autopilot/core";
 import { eventTitle } from "../screens/model/events";
-import { count, distance, joinParts, plural, shortDate, timeRange } from "../ui/format";
-import { COURSE_KIND_LABEL } from "../ui/labels";
+import { count, COURSE_KIND_LABEL, distance, joinParts, plural, shortDate, timeRange } from "../ui/text";
 import type { DateChange } from "./dateChanges";
 import type { PlannedNotification } from "./notificationPlan";
 

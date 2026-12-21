@@ -5,16 +5,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useActions, useSnapshot } from "../../state/store";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { NAV_FOOTPRINT, navBar } from "../../ui/layout";
-import { openPage } from "../../ui/navigation";
-import { menuPages, openInMenu, SETTINGS_PAGE } from "../../ui/pages";
-import { concentric, RADIUS, SYSTEM_RADIUS } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { openPage } from "../../runtime/navigation";
+import { menuPages, openInMenu, SETTINGS_PAGE } from "../../runtime/pages";
+import { concentric, Icon, ICON, NAV_FOOTPRINT, navBar, RADIUS, SPACE, SYSTEM_RADIUS, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 
@@ -167,7 +160,7 @@ const styles = StyleSheet.create({
   row: { minHeight: TAP, flexDirection: "row", alignItems: "center", gap: SPACE.m, paddingHorizontal: SPACE.m, borderRadius: concentric(SYSTEM_RADIUS.sheet, SPACE.s) },
   lead: { width: LEAD, alignItems: "center" },
   // A short bar inside the rounded highlight, centred on the row.
-  edge: { position: "absolute", left: SPACE.xs, top: "50%", marginTop: -10, width: 3, height: 20, borderRadius: 1.5 },
+  edge: { position: "absolute", left: SPACE.xs, top: "50%", marginTop: -10, width: 3, height: 20, borderRadius: RADIUS.pill },
   label: { flex: 1 },
   square: { width: 12, height: 12, borderRadius: RADIUS.cell },
   swatches: { width: LEAD, gap: 2 },

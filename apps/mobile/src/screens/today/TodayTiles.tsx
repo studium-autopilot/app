@@ -1,12 +1,8 @@
 import { daysBetween, isOtherProgramme, type DashboardTiles, type IsoDate, type WeekPosition } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { count, dateRange, dateWithDistance, distance, joinParts, shortDate, time } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
-import { Tile } from "../../ui/Tile";
-import { TileGrid } from "../../ui/TileGrid";
-import { openPage } from "../../ui/navigation";
-import { useLayout } from "../../ui/useLayout";
+import { openPage } from "../../runtime/navigation";
+import { count, dateRange, dateWithDistance, distance, endsSoon, joinParts, shortDate, Tile, TileGrid, time, useLayout } from "../../ui";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
 import { gradeTile } from "./gradeTile";

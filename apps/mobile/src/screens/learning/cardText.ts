@@ -3,7 +3,7 @@
  * it its kind or answer.
  */
 import { clozePlain, type Note } from "@studium-autopilot/core";
-import { joinParts, keepParts } from "../../ui/format";
+import { joinParts, keepParts } from "../../ui/text";
 
 const KIND = { basic: "", reversed: "beidseitig", cloze: "Lückentext" } as const;
 

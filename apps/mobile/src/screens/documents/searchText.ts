@@ -1,5 +1,5 @@
 import type { DocumentSearch } from "../../state/documents";
-import { count, pageRanges } from "../../ui/format";
+import { count, pageRanges } from "../../ui/text";
 
 type Found = Extract<DocumentSearch, { kind: "ok" }>;
 type Snippet = Found["hits"][number]["pages"][number]["snippet"];

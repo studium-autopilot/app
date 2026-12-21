@@ -1,18 +1,10 @@
 import type { IsoDate, SemesterWeeks, WeekPosition } from "@studium-autopilot/core";
 import { Fragment } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Card } from "../../ui/Card";
-import { Txt, textScale } from "../../ui/Text";
-import { useLayout } from "../../ui/useLayout";
-import { enclosing } from "../../ui/radius";
-import { RADIUS, SPACE, TYPE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
-import { WeekBox } from "../../ui/WeekBox";
 import { semesterStrip, type StripKind, type StripWeek } from "./semesterStrip";
 import { stripColours } from "./stripColours";
 import { semesterValue } from "./TodayTiles";
-import { joinParts } from "../../ui/format";
-import { capsHeadBeside } from "../../ui/capsHead";
+import { capsHeadBeside, Card, enclosing, joinParts, RADIUS, SPACE, textScale, Txt, TYPE, useLayout, useTheme, WeekBox } from "../../ui";
 
 const LABEL: Readonly<Record<StripKind, string>> = { lecture: "Vorlesungszeit", break: "Pause", exam: "Prüfungen", free: "vorlesungsfrei" };
 /** On a phone the legend is one line: shorter words, "ca." for an estimated exam period. */
@@ -104,7 +96,7 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
     const room = width - 2 * margin - 2 * pad - 2 * StyleSheet.hairlineWidth;
     const beside = capsHeadBeside({ label: STRIP_LABEL, meta, room, labelSize: TYPE.caps * textScale("caps", fontScale), metaSize: TYPE.meta * textScale("meta", fontScale) });
     return (
-      <Card style={styles.compactCard}>
+      <Card compact>
         {/* The label never gives up its width; beside it, a line the estimate thought shorter wraps between its words. */}
         <View style={beside ? styles.head : styles.stacked}>
           <Txt variant="caps" tone="muted" style={beside ? styles.label : null}>
@@ -120,7 +112,7 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
     );
   }
   return (
-    <Card style={styles.card}>
+    <Card compact>
       <View style={styles.head}>
         <Txt variant="label" tone="muted">
           {title}
@@ -136,8 +128,6 @@ export function SemesterStripCard({ weeks, position, studySemester, today, compa
 }
 
 const styles = StyleSheet.create({
-  card: { paddingVertical: SPACE.m },
-  compactCard: { paddingVertical: SPACE.s, gap: SPACE.s },
   head: { flexDirection: "row", alignItems: "center", gap: SPACE.l },
   grow: { flex: 1 },
   label: { flexGrow: 1, flexShrink: 0 },

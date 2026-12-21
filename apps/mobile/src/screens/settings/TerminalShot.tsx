@@ -1,9 +1,5 @@
 import { Platform, StyleSheet, View } from "react-native";
-import { CopyButton } from "../../ui/CopyButton";
-import { concentric, RADIUS } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { concentric, CopyButton, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { terminalCommandLine } from "./assistantSteps";
 
 /** The system's own fixed-width face: a command reads as one, and the student sees each space they must type. */

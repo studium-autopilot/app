@@ -1,9 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Button, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import { refreshFact } from "./refreshFact";
 

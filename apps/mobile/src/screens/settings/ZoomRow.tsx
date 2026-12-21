@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { windowZoom } from "../../native/desktopPlatform";
-import { RowGroup } from "../../ui/RowGroup";
-import { StepButton } from "../../ui/StepButton";
-import { Txt } from "../../ui/Text";
-import { LINE_GAP, SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { SettingSymbol } from "./SettingRow";
+import { LINE_GAP, RowGroup, SettingSymbol, SPACE, StepButton, TAP, Txt, useLayout } from "../../ui";
 
 type Zoom = NonNullable<Awaited<ReturnType<typeof windowZoom>>>;
 

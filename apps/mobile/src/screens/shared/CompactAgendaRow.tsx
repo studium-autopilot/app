@@ -1,9 +1,7 @@
 import type { AgendaRow, IsoDate } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { useKindColour } from "../../ui/EventChip";
-import { useLayout } from "../../ui/useLayout";
+import { DenseRow, useKindColour, useLayout } from "../../ui";
 import { agendaEvent, agendaKind, agendaMeta, agendaTitle, eventHref, eventPills } from "../model/events";
 import { weekModuleName } from "../model/modules";
 

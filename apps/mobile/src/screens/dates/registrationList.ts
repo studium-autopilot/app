@@ -4,10 +4,8 @@
  * already (ticked off, or merged with their ILIAS group's) comes last, as it asks nothing of them.
  */
 import { addDays, type IsoDate, type Registration } from "@studium-autopilot/core";
-import { distance, joinParts, shortDate, time } from "../../ui/format";
-import { endsSoon, type Tone } from "../../ui/labels";
 import { eventTitle, isOptional } from "../model/events";
-import { guessState } from "../../ui/unofficial";
+import { distance, endsSoon, guessState, joinParts, shortDate, time, type Tone } from "../../ui/text";
 
 export interface RegistrationGroup {
   phase: Registration["phase"];

@@ -11,7 +11,7 @@
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
 import { ASSISTANT_CHANGE_DAYS } from "../../state/assistantChanges";
 import { DECK_ARRIVAL_DAYS } from "../../state/deckArrivals";
-import { count } from "../../ui/format";
+import { count } from "../../ui/text";
 
 /** The part a student who linked before decks could be sent hasn't seen (`CONSENT_VERSION` 2), reworded when decks began to come in on their own (4). */
 const SENDS_LABEL = "Was dein Assistent dir schicken kann";

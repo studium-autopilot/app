@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Image, StyleSheet, View } from "react-native";
-import { Txt } from "../../ui/Text";
-import { appIconRadius } from "../../ui/radius";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useReduceMotion } from "../../ui/useReduceMotion";
+import { appIconRadius, SPACE, Txt, useLayout, useReduceMotion } from "../../ui";
 
 import ICON from "../../../assets/icon.png";
 

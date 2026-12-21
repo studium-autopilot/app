@@ -3,6 +3,8 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
+import { createMobileUiConfig } from "./eslint-plugin-studium/config.mjs";
+import studium from "./eslint-plugin-studium/index.mjs";
 
 /**
  * Packages run on Hermes and must behave the same in Node tests and on the phone: no locale-dependent formatting or
@@ -69,11 +71,6 @@ const MERGE_IMPORT = {
   message:
     "Only a sync's merge (services/sync) writes in mergeWrite's transaction; the student's writes take writeRows, writeEvent or syncedWrite.",
 };
-const ACTION_SHEET_IMPORT = {
-  name: "react-native",
-  importNames: ["ActionSheetIOS"],
-  message: "ActionSheetIOS throws on Android: use showActionSheet from apps/mobile/src/ui/actionSheet.ts.",
-};
 
 export default tseslint.config(
   {
@@ -104,9 +101,10 @@ export default tseslint.config(
   {
     files: ["apps/mobile/**/*.{ts,tsx}"],
     languageOptions: { globals: { ...globals.browser } },
-    plugins: { "react-hooks": reactHooks },
+    plugins: { "react-hooks": reactHooks, studium },
     rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" },
   },
+  ...createMobileUiConfig(studium, { testing: TESTING_IMPORT, merge: MERGE_IMPORT }),
   {
     // A Protected group without a target lets expo-router fall back to the first unguarded route on cold start.
     files: ["apps/mobile/app/**/*.tsx"],
@@ -128,32 +126,14 @@ export default tseslint.config(
   },
   {
     files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-    ignores: [
-      "**/*.test.ts",
-      "**/*.test.tsx",
-      "apps/mobile/src/**/testing/**",
-      "apps/mobile/src/services/sync/**",
-      "apps/mobile/src/ui/actionSheet.ts",
-    ],
-    rules: {
-      "no-restricted-imports": ["error", { paths: [ACTION_SHEET_IMPORT], patterns: [TESTING_IMPORT, MERGE_IMPORT] }],
-    },
-  },
-  {
-    files: ["apps/mobile/src/services/sync/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "apps/mobile/src/**/testing/**"],
-    rules: { "no-restricted-imports": ["error", { paths: [ACTION_SHEET_IMPORT], patterns: [TESTING_IMPORT] }] },
-  },
-  {
-    files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/prompt.ts"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/chrome/prompt.ts"],
     rules: {
       "no-restricted-properties": [
         "error",
         {
           object: "Alert",
           property: "prompt",
-          message: "Alert.prompt does nothing on Android: use showPrompt from apps/mobile/src/ui/prompt.ts.",
+          message: "Alert.prompt does nothing on Android: use showPrompt from apps/mobile/src/ui.",
         },
       ],
     },
@@ -165,6 +145,7 @@ export default tseslint.config(
   {
     files: [
       "**/*.config.{js,mjs,cjs,ts}",
+      "eslint-plugin-studium/**/*.mjs",
       "scripts/**",
       "apps/connector/scripts/**",
       "apps/connector/evals/**",

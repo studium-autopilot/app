@@ -1,6 +1,6 @@
 /** The rules of the areas block (EcoBA: Schwerpunktbereiche) as lines with a state, for `AreasCard`. */
 import type { AreaCheck, Pool } from "@studium-autopilot/core";
-import { plural } from "../../ui/format";
+import { plural } from "../../ui/text";
 
 /** The tags of area rules ("two VWL areas") in the words students use. */
 export const TAG_LABEL: Readonly<Record<string, string>> = { economics: "VWL", business: "BWL" };

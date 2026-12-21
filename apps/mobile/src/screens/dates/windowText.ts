@@ -1,5 +1,5 @@
 import { daysBetween, type IsoDate, type Registration } from "@studium-autopilot/core";
-import { count, dateRange, distance, joinParts, shortDate } from "../../ui/format";
+import { count, dateRange, distance, joinParts, shortDate } from "../../ui/text";
 
 /**
  * A registration window's days and where it stands: "07.12. – 18.01." and "in 2 Tagen", "läuft · noch 5 Tage", "läuft · endet

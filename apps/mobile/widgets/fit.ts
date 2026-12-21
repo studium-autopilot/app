@@ -8,8 +8,8 @@
  *
  * `NextDateWidget.tsx` and `TodayWidget.tsx` draw with the numbers below but can't import them: change both together.
  */
-import { boxLines, linesFit, MIN_PIECE } from "../src/ui/boxLines";
-import { textWidth, type Face } from "../src/ui/textWidth";
+import { boxLines, linesFit, MIN_PIECE } from "../src/ui/charts/pure";
+import { type Face, textWidth } from "../src/ui/text";
 import type { WidgetSize } from "./size";
 
 /** The layouts' geometry, in points: line heights of their texts, gaps, paddings, and the sizes a title may take, largest first. */

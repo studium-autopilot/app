@@ -1,14 +1,5 @@
 import { Platform, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { joinParts } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
-import { waitingSymbol } from "../../ui/waitingSymbol";
+import { Button, Card, Icon, ICON, joinParts, SPACE, Txt, useLayout, useTheme, waitingSymbol } from "../../ui";
 import { codeValidity } from "./assistantText";
 import { joinedLine } from "./relayText";
 

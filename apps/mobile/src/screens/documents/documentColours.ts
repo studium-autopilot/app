@@ -1,4 +1,4 @@
-import { mark, type Look } from "../../ui/theme";
+import { type Look, mark } from "../../ui/tokens";
 
 /**
  * The colours of the session tiles' badges and the files bar on the mark steps (`theme.mark`), by brightness first as Heute's semester strip (Philip, 11.11.: categories

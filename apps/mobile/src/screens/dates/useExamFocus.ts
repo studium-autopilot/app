@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HostInstance, ScrollViewInstance } from "react-native";
 import type { ExamRowPlace } from "./ExamRow";
 import { toggled, withOpen } from "./examRowTap";
-import { SPACE } from "../../ui/theme";
+import { SPACE } from "../../ui/tokens";
 
 /**
  * Which exam rows of Prüfungen are open, and the one to bring into sight: the exam a link named (`examPath`: Heute, Termine, a

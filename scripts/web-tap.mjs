@@ -1,7 +1,7 @@
 /**
  * How web-shot's --tap, --tap-exact and --long-press press the element `web-steps.mjs` found: Playwright's click, which waits
  * until nothing lies over the element; when something still does after the step's 10 s, a press at the middle of the element's
- * own box, as a finger would (the month's "+n" lies in a view that lets touches through to its day, `ui/MonthGrid.tsx`). Only
+ * own box, as a finger would (the month's "+n" lies in a view that lets touches through to its day, `ui/charts/MonthGrid.tsx`). Only
  * for an element that lets touches through (`pointer-events: none`): a finger on one that takes them itself, such as a button
  * under a dialog, presses what lies over it, so that stays a failure. And only when what Playwright saw lies under the element,
  * not over it: were the element to take touches, it would be the topmost thing at its middle (the "+n" over its day yes, a label

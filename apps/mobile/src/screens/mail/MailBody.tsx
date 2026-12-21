@@ -1,10 +1,8 @@
 import type { MailBlock, MailSpan } from "@studium-autopilot/uni";
 import { router } from "expo-router";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { decodeComponent } from "../../ui/decode";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { decodeComponent } from "../../runtime/decode";
+import { SPACE, Txt, useTheme } from "../../ui";
 
 /**
  * A mail's text as the mail package reduced it (`MailBlock`): paragraphs, headings, list items, quotes and rules, with bold,

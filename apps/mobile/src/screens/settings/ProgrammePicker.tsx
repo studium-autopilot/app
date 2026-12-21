@@ -1,12 +1,7 @@
 import { listedProgramme, searchProgrammes, type UniversityProgramme } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SearchField } from "../../ui/SearchField";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Button, Row, RowGroup, SearchField, SPACE, Txt } from "../../ui";
 import { IN_APP_META, noProgrammeText, PROGRAMME_SEARCH_PLACEHOLDER, programmeMoreText } from "./programmeText";
 
 /** How many matches show at once: a phone's sheet holds them under the keyboard, and typing more narrows them. */

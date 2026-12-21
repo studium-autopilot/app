@@ -2,20 +2,9 @@ import { daysBetween, type Exam, type IsoDate, type OverviewPeriod, type Program
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { ExamDayStrip, type PinText } from "../../ui/ExamDayStrip";
-import { periodStrip, type StripPin } from "../../ui/examSeason";
-import { dateRange, distance, joinParts, keepParts, partRuns, shortDate } from "../../ui/format";
-import { endsSoon, TONE_TEXT } from "../../ui/labels";
-import { ProgressBar } from "../../ui/ProgressBar";
-import { Txt, type TextTone } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
-import { openPageLink } from "../../ui/navigation";
+import { openPageLink } from "../../runtime/navigation";
 import { moduleLabel, useModuleColour } from "../model/modules";
-import { guessWord } from "../../ui/unofficial";
+import { Button, Card, dateRange, distance, endsSoon, ExamDayStrip, guessWord, joinParts, keepParts, partRuns, periodStrip, type PinText, ProgressBar, shortDate, SPACE, type StripPin, type TextTone, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
 import { type StatePill } from "./examState";
 import { windowText } from "./windowText";
 
@@ -126,7 +115,7 @@ export function ExamPeriodCard({
 /** A state word after the line it belongs to, in its own colour, its "·" with it ("geschätzt", "angemeldet"). */
 function StateWord({ run, tone }: { run: string | null | undefined; tone: TextTone }) {
   return run ? (
-    <Txt variant="meta" tone={tone} style={styles.word}>
+    <Txt variant="meta" tone={tone} weight="semibold">
       {run}
     </Txt>
   ) : null;
@@ -191,7 +180,6 @@ const styles = StyleSheet.create({
   name: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: SPACE.s, flexShrink: 1 },
   shrink: { flexShrink: 1 },
   registration: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.m, rowGap: SPACE.xs },
-  word: { fontWeight: "600" },
   registrationText: { flexShrink: 1 },
   window: { width: 96, marginTop: -4 },
   windowWide: { width: 140 },

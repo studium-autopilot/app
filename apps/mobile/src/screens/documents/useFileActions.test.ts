@@ -13,8 +13,8 @@ vi.mock("react-native", () => ({ Linking: { openURL: async () => undefined } }))
 vi.mock("../../state/store", () => ({
   useActions: () => ({ markDocumentsSeen: stub.markDocumentsSeen, prepareFile: stub.prepareFile }),
 }));
-vi.mock("../../ui/Toast", () => ({ useToast: () => stub.toast }));
-vi.mock("../../ui/openDocument", () => ({ openDocument: stub.openDocument, shareDocuments: async () => 0 }));
+vi.mock("../../ui", () => ({ useToast: () => stub.toast }));
+vi.mock("../../platform/openDocument", () => ({ openDocument: stub.openDocument, shareDocuments: async () => 0 }));
 
 const NEW_FILE: FileRow = {
   id: "f1", title: "Kapitel 3", fileName: "S100 Kapitel 3.pdf", extension: "pdf", sizeBytes: 1000,

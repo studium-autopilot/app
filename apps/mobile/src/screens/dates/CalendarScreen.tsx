@@ -3,25 +3,8 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Card } from "../../ui/Card";
-import { DenseRow } from "../../ui/DenseRow";
-import { EmptyState } from "../../ui/EmptyState";
-import { count, dayMonth, joinParts, monthYear, shortDate } from "../../ui/format";
-import { LockCard } from "../../ui/LockCard";
-import { loginLock } from "../../ui/loginLock";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { EVENT_KIND_LABEL } from "../../ui/labels";
-import { KindLegend, MonthGrid } from "../../ui/MonthGrid";
-import { kindsBetween, monthWeeks } from "../../ui/monthLanes";
-import { phaseLegend, phasesBetween } from "../../ui/monthPhases";
-import { Txt } from "../../ui/Text";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen, Section } from "../../ui/Screen";
-import { SPACE, TAP } from "../../ui/theme";
-import { useHeldHeight } from "../../ui/useHeldHeight";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { loginLock } from "../../runtime/loginLock";
+import { Card, count, dayMonth, DenseRow, EmptyState, EVENT_KIND_LABEL, Icon, ICON, joinParts, KindLegend, kindsBetween, LockCard, MonthGrid, monthWeeks, monthYear, phaseLegend, phasesBetween, RowGroup, Screen, Section, shortDate, SPACE, TAP, Txt, useHeldHeight, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { EventRow } from "../shared/EventRow";
@@ -107,7 +90,7 @@ export function CalendarScreen() {
           ) : null}
           {away ? (
             <Pressable onPress={toToday} accessibilityRole="button" accessibilityLabel="Zu heute" hitSlop={4} style={styles.todayButton}>
-              <Txt variant="meta" tone="accentText" style={styles.todayLabel}>
+              <Txt variant="meta" tone="accentText" weight="semibold">
                 Heute
               </Txt>
             </Pressable>
@@ -222,5 +205,4 @@ const styles = StyleSheet.create({
   headerButton: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
   headLegend: { marginRight: SPACE.l },
   todayButton: { height: TAP, paddingHorizontal: SPACE.s, justifyContent: "center" },
-  todayLabel: { fontWeight: "600" },
 });

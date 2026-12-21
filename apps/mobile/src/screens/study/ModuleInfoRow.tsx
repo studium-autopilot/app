@@ -1,9 +1,7 @@
 import { catalogModule, literatureOf, type ModuleCode } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { ects, joinParts } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
+import { DenseRow, ects, joinParts, RowGroup } from "../../ui";
 import { moduleFolderId } from "../documents/ModuleIlias";
 
 /**

@@ -1,8 +1,8 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { instant } from "../../ui/format";
-import { refreshProblemText, refreshRunningText } from "../../ui/labels";
-import { refreshFiles } from "../../ui/syncNote";
+import { instant } from "../../ui/text";
+import { refreshProblemText, refreshRunningText } from "../../runtime/refreshLabels";
+import { refreshFiles } from "../../runtime/syncNote";
 
 /**
  * How fresh the data is, as a fact: what a running refresh does ("Lade 3 von 12 …"), the last one's problem, when the last one

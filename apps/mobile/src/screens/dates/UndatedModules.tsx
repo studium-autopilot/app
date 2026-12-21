@@ -1,8 +1,6 @@
 import { catalogModule, semesterOfDate, stateOf, type ExamPeriod, type IsoDate, type ModuleCode, type Registration, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { assessment, joinParts } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
+import { assessment, DenseRow, joinParts, RowGroup, type RowState } from "../../ui";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
 import { isRegisteredFor } from "./almaRegistration";
 

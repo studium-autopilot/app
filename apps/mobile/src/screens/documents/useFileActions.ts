@@ -3,9 +3,9 @@ import { Linking, Platform } from "react-native";
 import { useActions } from "../../state/store";
 import type { FileRow } from "../../state/documents";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { eduVpnLink } from "../../ui/eduVpn";
-import { openDocument, shareDocuments } from "../../ui/openDocument";
-import { useToast } from "../../ui/Toast";
+import { eduVpnLink } from "../../runtime/eduVpn";
+import { openDocument, shareDocuments } from "../../platform/openDocument";
+import { useToast } from "../../ui";
 import { preparedText } from "../settings/storageText";
 import { downloadNotice } from "./downloadNotice";
 

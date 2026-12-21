@@ -1,10 +1,6 @@
 import { Linking, StyleSheet, View } from "react-native";
 import { installedRuntime } from "../../native/installedRuntime";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
+import { Button, Card, SPACE, Txt, useLayout } from "../../ui";
 import { APP_STORE_URL, shouldOfferStoreUpdate, STORE_UPDATE_TEXT } from "./storeUpdate";
 
 /** The binary doesn't change while the app runs: read once. */

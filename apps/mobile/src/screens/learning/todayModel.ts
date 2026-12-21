@@ -1,6 +1,6 @@
 import type { IsoDate, Todo, TodayPick } from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule, PlanSnapshot } from "../../services/planView";
-import { count, joinParts, minutes, shortDate } from "../../ui/format";
+import { count, joinParts, minutes, shortDate } from "../../ui/text";
 import { restOfWeek, restSummary } from "./planChartModel";
 
 export interface TodayRow {

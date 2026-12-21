@@ -4,8 +4,7 @@
  */
 import { roomName, type IsoDate, type SessionChangeGroup } from "@studium-autopilot/core";
 import { timetableChangeLine } from "../../services/notificationText";
-import { count, joinParts, plural, shortDate, timeRange } from "../../ui/format";
-import { COURSE_KIND_LABEL, type Tone } from "../../ui/labels";
+import { count, COURSE_KIND_LABEL, joinParts, plural, shortDate, timeRange, type Tone } from "../../ui/text";
 
 /** Heute's line: how many changes, then the one change of the timetable in words (or how many) and how many in ILIAS. */
 export function changesLine(groups: readonly SessionChangeGroup[], ilias: number, today: IsoDate): { title: string; meta: string } {

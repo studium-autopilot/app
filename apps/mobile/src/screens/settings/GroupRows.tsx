@@ -1,12 +1,7 @@
 import { GROUP_LINK_DOMAINS, isAllowedLink, type IsoDate, type SourceChannel, type SourceGroup, type SourceWebsite } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Row, SYMBOL_DISC } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { DISABLED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { DISABLED_OPACITY, Icon, ICON, RADIUS, Row, RowGroup, SPACE, SYMBOL_DISC, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChannelIcon, ChannelStrip } from "./ChannelIcon";
 import { CHANNEL_KIND_LABEL, channelsSpoken, channelState, GROUP_KIND_LABEL, groupsByKind, websiteHostLine, websiteSpoken } from "./sourceText";

@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react";
 import type { ObsidianFile, ObsidianImportPreview } from "../../state/learning";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { count } from "../../ui/format";
-import { pickTexts } from "../../ui/pickText";
+import { pickTexts } from "../../platform/pickText";
 import { obsidianCounts, obsidianFiles, skippedEntries } from "./importText";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { goBack } from "../../ui/navigation";
-import { useAsyncAction } from "../../ui/useAsyncAction";
+import { Button, Card, count, SheetScreen, SPACE, Txt, useToast } from "../../ui";
+import { goBack } from "../../runtime/navigation";
+import { useAsyncAction } from "../../runtime/useAsyncAction";
 
 /**
  * Aus Obsidian übernehmen: the decks of the vault's folder "Karteikarten" and the learning progress in

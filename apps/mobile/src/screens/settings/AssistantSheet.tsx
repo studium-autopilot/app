@@ -4,12 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
 import type { CodeOutcome } from "../../services/connector/link";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
 import { useNow } from "../model/useNow";
 import { AssistantCode } from "./AssistantCode";
 import { AssistantConsent } from "./AssistantConsent";
@@ -20,7 +14,7 @@ import { connectionDetail, connectionName, failureText, pairingLine, placesFull,
 import { watchCode } from "./codeWatch";
 import { GuideHead } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
-import { SettingRow } from "./SettingRow";
+import { Button, RowGroup, SettingRow, SheetScreen, SPACE, Txt, useLayout } from "../../ui";
 
 type Step =
   | { kind: "consent" }

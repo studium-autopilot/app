@@ -1,6 +1,6 @@
 /** The student's exercise and tutorial groups on the date pages: names, the courses still asking for one, a series' course. */
 import type { CourseGroups, CourseSeries, GroupOffer, ModuleCode, MyGroup } from "@studium-autopilot/core";
-import type { Tone } from "../../ui/labels";
+import type { Tone } from "../../ui/text";
 
 /** "4" → "Gruppe 4"; a name ("Gruppe 4", "Tutorium A") stays. */
 export function groupLabel(group: string | undefined): string | null {

@@ -2,23 +2,12 @@ import { semesterModules } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { ChoiceChips } from "../../ui/ChoiceChips";
-import { cardKinds, cardsForToday, count, joinParts, keepParts, partRuns } from "../../ui/format";
-import { SegmentBar } from "../../ui/SegmentBar";
-import { RowGroup } from "../../ui/RowGroup";
-import { Sheet } from "../../ui/Sheet";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { CardStats, useMaturityMarks } from "./CardStats";
 import { maturity, sessionMinutes, todayLine } from "./cardStatsModel";
 import { CHECK_LABEL, checkLine, stageText } from "./checkText";
 import { learn, openCheckMenu } from "./deckMenus";
-import { DenseRow } from "../../ui/DenseRow";
-import { Txt } from "../../ui/Text";
+import { Button, cardKinds, cardsForToday, ChoiceChips, count, DenseRow, joinParts, keepParts, partRuns, RowGroup, SegmentBar, Sheet, SPACE, TextField, Txt, useLayout, useTheme } from "../../ui";
 import { useCodeBlock } from "./useCodeBlock";
 
 const NO_MODULE = "–";
@@ -56,7 +45,7 @@ export function DeckList({ onOpen }: DeckListProps) {
           {today > 0 ? <Button label={joinParts("Lernen", count(today, "Karte", "Karten"))} variant="main" icon="play.fill" wide={!regular} onPress={() => learn()} /> : null}
           <Txt variant="meta" tone="muted">
             {done ? (
-              <Txt variant="meta" tone="good" style={styles.done}>
+              <Txt variant="meta" tone="good" weight="semibold">
                 {done}
               </Txt>
             ) : null}
@@ -150,6 +139,5 @@ const styles = StyleSheet.create({
   headWide: { flexDirection: "row", gap: SPACE.xl },
   part: { gap: SPACE.s },
   partWide: { flex: 1, alignItems: "flex-start" },
-  done: { fontWeight: "600" },
   bar: { marginTop: 4 },
 });

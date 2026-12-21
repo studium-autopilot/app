@@ -31,14 +31,14 @@ const EVERY = [...NATIVE, "web"];
 /**
  * Strings only debug code holds, each with what holds it and the platforms whose release bundle must not hold it. The web build
  * reads `saDemo`, `saRoute` and sets `data-sa-ready` in every build (the harness and the Windows app's own switches,
- * src/ui/launchArgs.web.ts, src/debug/screenshotReady.web.ts), so those are markers for the native bundles only.
+ * src/runtime/launchArgs.web.ts, src/debug/screenshotReady.web.ts), so those are markers for the native bundles only.
  */
 export const DEBUG_MARKERS = [
   ["WidgetPreview", "the widget preview screen (app/debug-widgets.tsx)", EVERY],
   ["MailCheck", "the mail socket check (app/debug-mail.tsx)", EVERY],
-  ["saRoute", "the iOS launch arguments (src/ui/launchArgs.ts)", NATIVE],
-  ["sa-debug", "the debug deep link studiumautopilot://sa-debug (src/ui/launchArgs.ts, app/+native-intent.tsx)", NATIVE],
-  ["saDemo", "the demo launch argument of screenshot builds (src/ui/launchArgs.ts)", NATIVE],
+  ["saRoute", "the iOS launch arguments (src/runtime/launchArgs.ts)", NATIVE],
+  ["sa-debug", "the debug deep link studiumautopilot://sa-debug (src/runtime/launchArgs.ts, app/+native-intent.tsx)", NATIVE],
+  ["saDemo", "the demo launch argument of screenshot builds (src/runtime/launchArgs.ts)", NATIVE],
   ["sa-ready", "the screenshot run's ready file (src/debug/screenshotReady.ts)", NATIVE],
   ["sa-emulator-relay", "the emulators' relay wiring, Android debug builds only (src/debug/emulatorRelay.ts)", EVERY],
   ["deck-broken", "the web harness's connector stand-in, on iOS for -saConnector (src/native/webConnector.ts)", NATIVE],

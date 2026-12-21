@@ -1,14 +1,7 @@
 import { addDays, chooseShare, MAX_DAILY_MINUTES, mondayOf, semesterOfDate } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { joinParts, minutes, shortDate, weekdayLong } from "../../ui/format";
-import { MenuRow } from "../../ui/MenuRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { Segmented } from "../../ui/Segmented";
-import { Sheet } from "../../ui/Sheet";
-import { SwitchRow } from "../../ui/SwitchRow";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { joinParts, MenuRow, minutes, RowGroup, Segmented, Sheet, shortDate, SPACE, SwitchRow, Txt, weekdayLong } from "../../ui";
 import { useNow } from "../model/useNow";
 
 const SHARES = ["60", "70", "80"] as const;

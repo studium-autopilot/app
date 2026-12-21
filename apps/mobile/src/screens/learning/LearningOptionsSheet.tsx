@@ -2,15 +2,7 @@ import { DEFAULT_LEARNING_OPTIONS, formatSteps, parseSteps, type EditableOptions
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { count, percent } from "../../ui/format";
-import { MenuRow } from "../../ui/MenuRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { Sheet } from "../../ui/Sheet";
-import { SwitchRow } from "../../ui/SwitchRow";
-import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
+import { Button, count, MenuRow, percent, RowGroup, Sheet, SPACE, SwitchRow, TextField, Txt } from "../../ui";
 
 const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
 const REVIEW_CHOICES = [50, 100, 150, 200, 300, 500, 1000, 9999];

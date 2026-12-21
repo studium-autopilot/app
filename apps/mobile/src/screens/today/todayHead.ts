@@ -1,6 +1,5 @@
 import type { IsoDate } from "@studium-autopilot/core";
-import { joinParts, longDay, longDayWithYear, monthName, weekdayShort } from "../../ui/format";
-import { displayWidth, textWidth, UNSEEN } from "../../ui/textWidth";
+import { displayWidth, joinParts, longDay, longDayWithYear, monthName, textWidth, UNSEEN, weekdayShort } from "../../ui/text";
 
 /** Between the greeting and the date (`SPACE.m`). */
 const GAP = 12;

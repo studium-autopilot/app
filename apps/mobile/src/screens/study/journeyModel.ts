@@ -15,7 +15,7 @@ import {
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
-import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
+import { count, decimal, distance, fullDate, joinParts } from "../../ui/text";
 import { monthsText, ruleBasis } from "../model/rules";
 
 export interface StationView {

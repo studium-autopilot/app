@@ -3,7 +3,7 @@
  * docs/screens.md › Karteikarten): who sent them, then what came, as one meta line, and the toast after Rückgängig.
  */
 import { shownArrivals, type DeckArrival } from "../../state/deckArrivals";
-import { count, joinParts, plural } from "../../ui/format";
+import { count, joinParts, plural } from "../../ui/text";
 import { fromTitle, type AssistantLine } from "./assistantLine";
 
 /** The line for the records still shown at `now`; null when there are none. `decks`: the ids of the student's decks now. */

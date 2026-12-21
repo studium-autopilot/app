@@ -4,12 +4,9 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { RowGroup } from "../../ui/RowGroup";
-import { useToast } from "../../ui/Toast";
 import { useNow } from "../model/useNow";
 import { connectionDetail, connectionName, deletionDay, documentTextLine, failureText, placesFull, placesFullLine, transferLine } from "./assistantText";
-import { SettingRow } from "./SettingRow";
+import { Button, RowGroup, SettingRow, useToast } from "../../ui";
 
 const KIND_SYMBOL: Record<Connection["kind"], SFSymbol> = { web: "globe", local: "laptopcomputer", registered: "questionmark.circle" };
 

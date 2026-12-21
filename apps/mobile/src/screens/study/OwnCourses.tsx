@@ -2,16 +2,8 @@ import { ectsSummary, parseDecimalGrade, trackRules, type Block, type OwnCourse 
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { showActionSheet } from "../../ui/actionSheet";
-import { Button } from "../../ui/Button";
-import { decimal, ects, freeGrade, joinParts } from "../../ui/format";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
 import { useNow } from "../model/useNow";
-import { SafariEnd } from "../shared/SafariEnd";
+import { Button, decimal, ects, freeGrade, joinParts, Row, RowGroup, SafariEnd, showActionSheet, SPACE, TextField, useLayout } from "../../ui";
 
 /** ECTS of one course: halves and tenths as the handbooks give them, at most a whole semester. */
 function parseEcts(text: string): number | null {

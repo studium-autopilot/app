@@ -4,7 +4,7 @@
  * every number comes from the programme's `ExamProcedure`, every source from its rule.
  */
 import type { ExamProcedure } from "@studium-autopilot/core";
-import { count, grade } from "../../ui/format";
+import { count, grade } from "../../ui/text";
 import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
 
 /** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */

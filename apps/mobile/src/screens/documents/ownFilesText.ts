@@ -1,6 +1,6 @@
 import { catalogModule, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { AddedFiles, OwnFileRow } from "../../state/documents";
-import { count, plural } from "../../ui/format";
+import { count, plural } from "../../ui/text";
 import { moduleLabel } from "../model/moduleNames";
 
 /**
