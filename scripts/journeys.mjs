@@ -296,6 +296,7 @@ export const SMOKE_JOURNEYS = [
   "einrichtung-demo-login",
   "nav",
   "widgets-today",
+  "ui-gallery",
 ];
 
 /** Areas of the feature table without a journey, and why. */
