@@ -1,0 +1,585 @@
+{
+  "id": "bed-chemie-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Chemie",
+  "university": "Universität Tübingen",
+  "department": "chemie",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "chemie",
+    "name": "Chemie",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 2",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 2 Chemie (AmtlBek 14/2015, S. 500; geändert AmtlBek 19/2020, S. 324)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor of Education Chemie (gültig ab WS 2025/26; for the modules both POs share)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/chemie/lehre/waehrend-des-studiums/studiengaenge/lehramt/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) still holds this Besonderer Teil, listed as „II 2 Chemie (auslaufend)“",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ACLA1",
+      "title": "Allgemeine und Anorganische Chemie für Lehramtsstudierende 1",
+      "titleEn": "Allgemeine und Anorganische Chemie für Lehramtsstudierende 1",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OCLA1",
+      "title": "Organische Chemie für Lehramtsstudierende 1",
+      "titleEn": "Organische Chemie für Lehramtsstudierende 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PCLA1",
+      "title": "Physikalische Chemie für Lehramtsstudierende 1",
+      "titleEn": "Physikalische Chemie für Lehramtsstudierende 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsleistung; mündliche Prüfung oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PLA",
+      "title": "Physik für Lehramtsstudierende der Chemie",
+      "titleEn": "Physik für Lehramtsstudierende der Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ACLA2",
+      "title": "Anorganische Chemie für Lehramtsstudierende 2",
+      "titleEn": "Anorganische Chemie für Lehramtsstudierende 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OCLA2",
+      "title": "Organische Chemie für Lehramtsstudierende 2",
+      "titleEn": "Organische Chemie für Lehramtsstudierende 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur zur Instrumentellen Analytik (60 Min.); mündliche Prüfung oder Klausur zu den anderen Teilen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PCLA2",
+      "title": "Physikalische Chemie für Lehramtsstudierende 2",
+      "titleEn": "Physikalische Chemie für Lehramtsstudierende 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsleistung; mündliche Prüfung (45 Min.) oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FDCB",
+      "title": "Fachdidaktik Chemie Bachelor",
+      "titleEn": "Fachdidaktik Chemie Bachelor",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Prüfungsleistung nach Modulhandbuch",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALAP",
+      "title": "Ausgleichsmodul Physik",
+      "titleEn": "Ausgleichsmodul Physik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche und mündliche Prüfungsleistung (BT); das Modulhandbuch nennt nur unbenotete Studienleistungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BALA",
+      "title": "Bachelorarbeit Chemie",
+      "titleEn": "Bachelorarbeit Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (in deutscher Sprache)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Chemie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "physics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ACLA1",
+              "OCLA1",
+              "PCLA1",
+              "ACLA2",
+              "OCLA2",
+              "PCLA2",
+              "FDCB"
+            ]
+          }
+        },
+        {
+          "id": "physics",
+          "name": "Physik: PLA oder, mit Physik, ALAP",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PLA",
+              "ALAP"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ACLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "OCLA1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "physics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "FDCB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "PCLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "FDCB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 8,
+          "code": "PCLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "OCLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "PCLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "ACLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 5,
+          "code": "PCLA2"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "physics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 75,
+            "max": 75
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ACLA1",
+              "OCLA1",
+              "PCLA1",
+              "ACLA2",
+              "OCLA2",
+              "PCLA2",
+              "FDCB"
+            ]
+          }
+        },
+        {
+          "id": "physics",
+          "name": "Physik: PLA oder, mit Physik, ALAP",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PLA",
+              "ALAP"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit Chemie",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "BALA"
+            ]
+          }
+        }
+      ],
+      "thesis": "BALA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 15,
+          "code": "ACLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "OCLA1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "physics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "FDCB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "PCLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "FDCB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 8,
+          "code": "PCLA1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "OCLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 4,
+          "code": "PCLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "ACLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 5,
+          "code": "PCLA2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "BALA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "PCLA1",
+        "OCLA2",
+        "PCLA2"
+      ],
+      "note": "The grade of PCLA1 and PCLA2 weights the oral exam or Klausur 2 and the written lab protocols 1; OCLA2's weights the oral exam or Klausur on the lecture and lab course 2 and the Klausur on Instrumentelle Analytik 1; each step cut to one decimal (MHB, module pages; AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
+      "id": "noHandbook",
+      "modules": [
+        "ACLA1",
+        "OCLA1",
+        "PCLA1",
+        "PLA",
+        "ACLA2",
+        "OCLA2",
+        "PCLA2",
+        "ALAP",
+        "FDCB"
+      ],
+      "note": "The department publishes no handbook for PO 2015; the modules it shares with PO 2025 keep PO 2025's facts (the BT 2015 names them '… für Lehramtskandidaten …'), and FDCB's exam form is not known. The BT 2015 gives only semester ranges (ACLA1 1-2, OCLA1, PCLA1 and PLA 1-4, ACLA2 and PCLA2 4-6, OCLA2 5, ALAP 2-3, FDCB 3-4): the model plan is built from them and PO 2025's handbook plan, not taken from a published plan."
+    },
+    {
+      "id": "alapGraded",
+      "modules": [
+        "ALAP"
+      ],
+      "note": "The BT 2015 table gives no exam forms; ALAP keeps PO 2025's facts. The BT 2025 table gives it a written and an oral Prüfungsleistung, the handbook only ungraded Studienleistungen; the BT governs (AT § 10 (6) S. 2), so the catalog grades ALAP and counts it in the Fachnote; where Alma shows ALAP passed without a grade, the Fachnote lacks it until one is entered."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "In the combination with Physik, ALAP replaces PLA; otherwise PLA. Where AT § 3 (3) S. 3 frees PLA's CP, ALAP is taken instead.",
+      "source": "BT § 3 (2) S. 3-4, (3); AT § 3 (3) S. 3"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Chemie: the BT leaves it to the handbook, and the department publishes none for PO 2015. The 2025 handbook asks for ACLA1, OCLA1, PCLA1 and PLA (or ALAP) completed, and the lab courses of at least two of ACLA2, OCLA2, PCLA2 and FDCB2, among them the one in the field of the thesis; PO 2015 has no FDCB2 (its Fachdidaktik is the single module FDCB), so of ACLA2, OCLA2 and PCLA2.",
+      "source": "BT § 6; MHB 2025 (BALA)"
+    },
+    {
+      "note": "Up to 22 additional CP as Vorleistungen Masterstudium: CLAM (9 CP) and VPC (13 CP) of the M.Ed.",
+      "source": "BT § 3 (4) (AmtlBek 19/2020); AT § 3c"
+    },
+    {
+      "note": "Exams under this PO may be taken until 31.10.2029.",
+      "source": "BT 2025 § 12 S. 3 (AmtlBek 2/2025)"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
