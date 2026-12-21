@@ -3,6 +3,8 @@
  * name, as the picker lists them; a new catalog of this degree goes here.
  */
 import bedBiwi from "../../../../data/catalogs/bed-bildungswissenschaften-po2015.json";
+import bedChemie2015 from "../../../../data/catalogs/bed-chemie-po2015.json";
+import bedChemie2025 from "../../../../data/catalogs/bed-chemie-po2025.json";
 import bedDeutsch from "../../../../data/catalogs/bed-deutsch-po2022.json";
 import bedEnglisch2015 from "../../../../data/catalogs/bed-englisch-po2015.json";
 import bedEnglisch2022 from "../../../../data/catalogs/bed-englisch-po2022.json";
@@ -17,6 +19,7 @@ import bedPolitik2018 from "../../../../data/catalogs/bed-politikwissenschaft-po
 import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
 import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
+import medChemie2018 from "../../../../data/catalogs/med-chemie-po2018.json";
 import medDeutsch from "../../../../data/catalogs/med-deutsch-po2022.json";
 import medEnglisch from "../../../../data/catalogs/med-englisch-po2018.json";
 import medEvTheol from "../../../../data/catalogs/med-evangelische-theologie-po2018.json";
@@ -32,6 +35,8 @@ import { programme, type Bundled } from "./entry";
 
 export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedBiwi),
+  programme("teaching", bedChemie2025),
+  programme("teaching", bedChemie2015),
   programme("teaching", bedDeutsch),
   programme("teaching", bedEnglisch2022),
   programme("teaching", bedEnglisch2015),
@@ -46,6 +51,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedPolitik2018),
   programme("teaching", bedWiwi),
   programme("teaching", medBiwi),
+  programme("teaching", medChemie2018),
   programme("teaching", medDeutsch),
   programme("teaching", medEnglisch),
   programme("teaching", medEvTheol),
