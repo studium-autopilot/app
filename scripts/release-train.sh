@@ -106,6 +106,8 @@ else
     cp "$appx" "$artifacts/desktop/"
     appx="$artifacts/desktop/$(basename "$appx")"
     node scripts/release-train.mjs package "$(native "$records")" "$commit" "$(native "$appx")"
+    site_dir="${SA_UPDATE_SITE:-${LOCALAPPDATA:+$(native "$LOCALAPPDATA")/studium-autopilot/update-site}}"
+    [ -z "$site_dir" ] || node scripts/release-backup.mjs push --if-configured "$(native "$records")" "$(native "$site_dir")"
   fi
   if [ -n "$android_built" ]; then
     say "Android binary already built for $short (versionCode $android_built)"

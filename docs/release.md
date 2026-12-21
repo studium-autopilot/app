@@ -79,13 +79,24 @@ manifest. It publishes nothing and needs no Cloudflare or Expo login; App Store 
 - OTA manifests: the live manifest of every recorded runtime and the target's, marking frozen runtimes and reading
   `extra.release` for the commit and version.
 
-## The ledger
-`artifacts/builds/releases.jsonl` in the main checkout, beside the build records and like them outside git: copy it along to a
-new PC. One JSON line per publish on a channel no script can read back, and per update and build for the history. Only
-`scripts/release-ledger.mjs` writes it, called by `release.sh update`, `build`, `train` and `record`; it refuses a line that
-doesn't fit its channel. Never edit it by hand: a wrong line is followed by a right one, since readers take the newest. A Store
-submission made without the train is recorded with `release.sh record windows-store <appx>`, or the next train's version gate
-can't see it.
+## The ledger and R2 backup
+`artifacts/builds/releases.jsonl` in the main checkout, beside the build records and like them outside git: one JSON line per
+publish on a channel no script can read back, and per update and build for the history. Only `scripts/release-ledger.mjs` writes
+it, called by `release.sh update`, `build`, `train` and `record`; it refuses a line that doesn't fit its channel. Never edit it
+by hand: a wrong line is followed by a right one, since readers take the newest. A Store submission made without the train is
+recorded with `release.sh record windows-store <appx>`, or the next train's version gate can't see it.
+
+Both `artifacts/builds/` and `%LOCALAPPDATA%\studium-autopilot\update-site` back up to a private Cloudflare R2 bucket via
+`scripts/release-backup.mjs` (configured once in `~/.studium-autopilot/backup.json` as `{"bucket":"<name>"}` or
+`SA_BACKUP_BUCKET`, using the same Cloudflare auth as `update-pages.sh`):
+```
+npx wrangler r2 bucket create studium-autopilot-release-backup   # one-time bucket creation (Philip's OK)
+scripts/release.sh backup push                                   # incremental sync; also runs after build/update/record/train
+scripts/release.sh backup verify                                 # verify local files match remote manifest SHA-256s
+scripts/release.sh backup pull [--force]                         # restore builds/ and update-site/ on a new PC
+```
+Strict allowlist only (`releases.jsonl`, `runtime-*.json`, `update-site/public/**`, `update-site/signatures/*.sig`): signing
+keys (`~/.studium-autopilot/`) and any secret-like files or symlinks are refused.
 
 ## What needs Philip's OK
 - Running `scripts/release.sh train <commit>` or `scripts/release.sh build` (uploads to TestFlight).
