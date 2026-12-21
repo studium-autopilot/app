@@ -1,0 +1,775 @@
+{
+  "id": "bed-spanisch-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Spanisch",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "spanisch",
+    "name": "Spanisch",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 22",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 22 Spanisch (AmtlBek 15/2015, S. 584; geändert AmtlBek 15/2015, S. 589, 23/2016, S. 687, 19/2020, S. 360)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium Spanisch, gültig ab WS 2020/21 (Stand 08.01.2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "zpa",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists this Besonderer Teil and its handbook for Spanisch B.Ed. beside those of 2022 (read 13.12.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "cumulated",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, kumulierte Fassung (Stand 05.08.2026): its table of contents still publishes this Besonderer Teil as \"II 22 Spanisch (auslaufend)\" (S. 263) beside the Neufassung for a start from WS 2022/23 (S. 274); students who began earlier keep it until 31.03.2028 (BT B.Ed. Spanisch 2022 § 9 S. 3, AmtlBek 8/2022, S. 296)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+  {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPA_BE_LKW I",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_LKW II",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_LKW IIIa",
+      "title": "Literatur- und Kulturwissenschaft IIIa (Schwerpunktmodul)",
+      "titleEn": "Literatur- und Kulturwissenschaft IIIa (Schwerpunktmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_LKW IIIb",
+      "title": "Literatur- und Kulturwissenschaft IIIb (Komplementärmodul)",
+      "titleEn": "Literatur- und Kulturwissenschaft IIIb (Komplementärmodul)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SW I",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SW II",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SW IIIa",
+      "title": "Sprachwissenschaft IIIa (Schwerpunktmodul)",
+      "titleEn": "Sprachwissenschaft IIIa (Schwerpunktmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SW IIIb",
+      "title": "Sprachwissenschaft IIIb (Komplementärmodul)",
+      "titleEn": "Sprachwissenschaft IIIb (Komplementärmodul)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_FD",
+      "title": "Fachdidaktik Spanisch",
+      "titleEn": "Fachdidaktik Spanisch",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SP I",
+      "title": "Sprachpraxis I",
+      "titleEn": "Sprachpraxis I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SP II",
+      "title": "Sprachpraxis II",
+      "titleEn": "Sprachpraxis II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_SP III",
+      "title": "Sprachpraxis III",
+      "titleEn": "Sprachpraxis III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPA_BE_BA",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Spanisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 16,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "focus",
+              "didactics"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Module des ersten Studienjahrs",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_LKW I",
+              "SPA_BE_SW I",
+              "SPA_BE_SP I"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule und Sprachpraxis III",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_LKW II",
+              "SPA_BE_SW II",
+              "SPA_BE_SP II",
+              "SPA_BE_SP III"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_BE_LKW IIIa",
+              "SPA_BE_SW IIIb",
+              "SPA_BE_SW IIIa",
+              "SPA_BE_LKW IIIb"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Spanisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_FD"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPA_BE_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPA_BE_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPA_BE_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPA_BE_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPA_BE_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPA_BE_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPA_BE_SW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPA_BE_SP II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "SPA_BE_LKW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPA_BE_SP II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "SPA_BE_SP III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "SPA_BE_SP III"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 16,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "focus",
+              "didactics"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Module des ersten Studienjahrs",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_LKW I",
+              "SPA_BE_SW I",
+              "SPA_BE_SP I"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule und Sprachpraxis III",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_LKW II",
+              "SPA_BE_SW II",
+              "SPA_BE_SP II",
+              "SPA_BE_SP III"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_BE_LKW IIIa",
+              "SPA_BE_SW IIIb",
+              "SPA_BE_SW IIIa",
+              "SPA_BE_LKW IIIb"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Spanisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_FD"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPA_BE_BA"
+            ]
+          }
+        }
+      ],
+      "thesis": "SPA_BE_BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPA_BE_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPA_BE_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPA_BE_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPA_BE_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPA_BE_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPA_BE_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPA_BE_SW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "SPA_BE_SP II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "SPA_BE_LKW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "SPA_BE_SP II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "SPA_BE_SP III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "SPA_BE_SP III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "SPA_BE_BA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "planSemesters",
+      "modules": [
+        "SPA_BE_LKW I",
+        "SPA_BE_SW I",
+        "SPA_BE_SP I",
+        "SPA_BE_FD",
+        "SPA_BE_LKW II",
+        "SPA_BE_SW II",
+        "SPA_BE_SP II"
+      ],
+      "note": "The handbook's plan gives the semester totals 13/14/17/13/14/10 but its table doesn't place every course in a semester; the catalog's plan splits the modules so each semester matches those totals."
+    },
+    {
+      "id": "gradeCode",
+      "modules": [
+        "SPA_BE_SP I"
+      ],
+      "note": "§ 8 of the first version printed 'SP_BE_SP I'; the amended § 8 (S. 587; AmtlBek 23/2016, S. 688) names SPA_BE_SP I. The catalog leaves SPA_BE_SP I out of the Fachnote."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "The 18 CP of Wahlpflichtmodule are either SPA_BE_LKW IIIa with SPA_BE_SW IIIb or SPA_BE_LKW IIIb with SPA_BE_SW IIIa.",
+      "source": "BT B.Ed. Spanisch 2015 § 3 Abs. 2 footnote (AmtlBek 23/2016, S. 687)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Spanisch needs the CP of every module planned up to the 4th semester.",
+      "source": "BT B.Ed. Spanisch 2015 § 6"
+    },
+    {
+      "note": "The exams of SPA_BE_LKW IIIa/b, SPA_BE_SW IIIa/b and SPA_BE_SP III need basic Latin and a second Romance language at A2; those of SPA_BE_LKW I, SPA_BE_SW I and SPA_BE_FD Spanisch at B1.",
+      "source": "BT B.Ed. Spanisch 2015 § 5a as amended (AmtlBek 23/2016, S. 687)"
+    },
+    {
+      "note": "Up to 16 additional CP as Vorleistungen Masterstudium: SPA_MED_LKW I and SPA_MED_SW I (8 CP each).",
+      "source": "BT B.Ed. Spanisch 2015 § 3 Abs. 4 (AmtlBek 19/2020, S. 360); AT § 3c"
+    },
+    {
+      "note": "Students may take the exams under this PO until 31.03.2028; after that the PO 2022 applies and earlier credits are transferred.",
+      "source": "BT B.Ed. Spanisch 2022 § 9 S. 3-6"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
