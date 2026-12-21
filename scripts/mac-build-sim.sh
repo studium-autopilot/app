@@ -53,8 +53,9 @@ bundle=$cache/bundle-$js
 touch "$bundle" 2> /dev/null || true
 if [ ! -f "$bundle/main.jsbundle" ]; then
   rm -rf "$bundle.$$" && mkdir -p "$bundle.$$"
+  entry_file=$(cd apps/mobile && node -p "require.resolve('expo-router/entry.js')")
   (cd apps/mobile && NODE_ENV=production npx expo export:embed --platform ios --dev false \
-    --entry-file ../../node_modules/expo-router/entry.js --bundle-output "$bundle.$$/main.jsbundle" --assets-dest "$bundle.$$" \
+    --entry-file "$entry_file" --bundle-output "$bundle.$$/main.jsbundle" --assets-dest "$bundle.$$" \
     --bytecode > "$bundle.$$/export.log" 2>&1) || {
     tail -25 "$bundle.$$/export.log"
     echo "JS bundle failed (an unresolved module: node_modules may not match pnpm-lock.yaml, run pnpm install --frozen-lockfile)" >&2
@@ -83,7 +84,8 @@ if [ -z "$CLEAN" ] && [ -d ~/Developer/studium-autopilot-native/"$FP".app ]; the
   exit 0
 fi
 if ! cmp -s pnpm-lock.yaml .sa-lock-installed; then
-  if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile; else corepack pnpm install --frozen-lockfile; fi
+  . scripts/pnpm.sh
+  pnpm_cmd install --frozen-lockfile
   cp pnpm-lock.yaml .sa-lock-installed
 fi
 cd apps/mobile

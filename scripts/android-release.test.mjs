@@ -11,6 +11,7 @@ import {
   nativeNames,
   RELEASE,
   releaseGradle,
+  releaseGradleProperties,
   shippedModules,
   signerProblem,
   unlistedPermissions,
@@ -263,5 +264,12 @@ describe("the licence list", () => {
       ),
     );
     expect(Object.values(RELEASE.nativeLibraries).filter((name) => !listed.has(name))).toEqual([]);
+  });
+
+  it("replaces or appends org.gradle.jvmargs in gradle.properties cleanly", () => {
+    expect(releaseGradleProperties("foo=1\norg.gradle.jvmargs=-Xmx2g\nbar=2\n")).toBe(
+      "foo=1\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\nbar=2\n",
+    );
+    expect(releaseGradleProperties("foo=1\n")).toBe("foo=1\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\n");
   });
 });

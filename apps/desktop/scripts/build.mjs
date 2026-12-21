@@ -8,6 +8,7 @@
  * check's copy of the release, which differs from it in that one value.
  */
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -37,9 +38,10 @@ console.log(`built dist/main.cjs and dist/preload.cjs (${kind})`);
 
 if (process.argv.includes("--web")) {
   console.log("exporting the app for web into dist/web …");
+  const expoCli = createRequire(join(root, "apps/mobile/package.json")).resolve("expo/bin/cli");
   const result = spawnSync(
     process.execPath,
-    [join(root, "node_modules/expo/bin/cli"), "export", "--platform", "web", "--output-dir", join(here, "dist/web")],
+    [expoCli, "export", "--platform", "web", "--output-dir", join(here, "dist/web")],
     {
       cwd: join(root, "apps/mobile"),
       // CI=1: plain lines, never a question. The release and the check's copy never carry the debug screens or the shell's

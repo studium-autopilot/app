@@ -115,7 +115,8 @@ const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "
  * it), with their licence texts from GitHub. The licences of Chromium's own parts ship beside the app (`LICENSES.chromium.html`).
  */
 async function windowsEntries() {
-  const version = JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8")).version;
+  const desktopRequire = createRequire(join(root, "apps/desktop/package.json"));
+  const version = JSON.parse(readFileSync(desktopRequire.resolve("electron/package.json"), "utf8")).version;
   // The Chromium listed with this Electron, when the list has this Electron; else the one its DEPS names.
   const listed =
     knownEntry(committed, "Electron")?.version === version ? knownEntry(committed, "Chromium")?.version : undefined;
@@ -185,7 +186,7 @@ function nativePackageDirs() {
   const autolinking = "expo-modules-autolinking/bin/expo-modules-autolinking.js";
   const require = createRequire(join(app, "package.json"));
   return [
-    join(root, "node_modules/react-native"),
+    dirname(require.resolve("react-native/package.json")),
     ...[
       ["apple", "ios"],
       ["android", "android"],

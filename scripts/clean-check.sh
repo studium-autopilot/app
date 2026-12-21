@@ -51,7 +51,8 @@ root=${SA_CHECK_ROOT:-$HOME/sa-check}; wt="$root/$name"; mkdir -p "$root"
 git -C "$wt" checkout -q --force --detach "$commit" || exit 2
 # Files an earlier run added but this one doesn't have would still be tested; node_modules is ignored, so it stays.
 git -C "$wt" clean -fdq || exit 2
-pnpm_cmd() { if command -v pnpm >/dev/null 2>&1; then pnpm "$@"; else corepack pnpm "$@"; fi; }
+# shellcheck source=scripts/pnpm.sh
+. "$(cd "$(dirname "$0")" && pwd)/pnpm.sh"
 lock=$(git -C "$wt" hash-object pnpm-lock.yaml)
 if [ "$(cat "$wt/node_modules/.sa-lock" 2>/dev/null)" != "$lock" ]; then
   echo "pnpm install --frozen-lockfile (lockfile changed or first run)"

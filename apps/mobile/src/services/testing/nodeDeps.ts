@@ -41,18 +41,20 @@ export interface TestEnvironment {
 }
 
 /** One app installation: database file, files and Keychain survive `deps()` being called again for a restart. */
-export function createTestEnvironment(): TestEnvironment {
+export function createTestEnvironment(options: { persist?: boolean; secrets?: SecretStore } = {}): TestEnvironment {
   const root = mkdtempSync(join(tmpdir(), "studium-autopilot-"));
   // The folder holds the database and the demo downloads; it goes when the test ends (after afterEach has closed the stores).
-  onTestFinished(() => {
-    try {
-      rmSync(root, { recursive: true, force: true, maxRetries: 3 });
-    } catch {
-      // A store left open keeps its files locked on Windows; the system cleans its temporary folder.
-    }
-  });
+  if (!options.persist) {
+    onTestFinished(() => {
+      try {
+        rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+      } catch {
+        // A store left open keeps its files locked on Windows; the system cleans its temporary folder.
+      }
+    });
+  }
   const dbPath = join(root, "app.db");
-  const secrets = memorySecretStore();
+  const secrets = options.secrets ?? memorySecretStore();
   const notifications = recordingNotifier("undetermined");
   const errors: unknown[] = [];
   const cloud: NodeCloud = { reachable: true };

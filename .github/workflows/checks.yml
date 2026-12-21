@@ -109,7 +109,8 @@ jobs:
       - name: Playwright version
         id: playwright
         if: steps.changes.outputs.journeys == 'true'
-        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require(require.resolve('@playwright/test/package.json', { paths: ['./apps/desktop'] })).version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright Chromium
         id: playwright-cache
