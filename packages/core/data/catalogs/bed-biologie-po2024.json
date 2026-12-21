@@ -1,0 +1,694 @@
+{
+  "id": "bed-biologie-po2024",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Biologie",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "biologie",
+    "name": "Biologie",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 1",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 1 Biologie (AmtlBek 14/2015, S. 496; geändert AmtlBek 19/2020, S. 322)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "bt2024",
+      "title": "Satzung zur Änderung des Besonderen Teils II 1 Biologie, neue Modultabelle (AmtlBek 3/2024, S. 51)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor of Education Biologie, PO 2024 (WiSe 2026/27)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-education/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Bio-BMZ",
+      "title": "Biomoleküle und Zelle",
+      "titleEn": "Biomoleküle und Zelle",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BPT",
+      "title": "Bau und Funktion der Pflanzen und Tiere",
+      "titleEn": "Bau und Funktion der Pflanzen und Tiere",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FD1",
+      "title": "Fachdidaktik Biologie I",
+      "titleEn": "Fachdidaktik Biologie I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BOT",
+      "title": "Botanik",
+      "titleEn": "Botanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-ZOO",
+      "title": "Zoologie",
+      "titleEn": "Zoologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-GMB",
+      "title": "Genetik und Molekularbiologie",
+      "titleEn": "Genetik und Molekularbiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-MIB",
+      "title": "Mikrobiologie",
+      "titleEn": "Mikrobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-HUB",
+      "title": "Humanbiologie",
+      "titleEn": "Humanbiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-TPH",
+      "title": "Tierphysiologie",
+      "titleEn": "Tierphysiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei schriftliche Prüfungen (Gewichtung: schriftliche Prüfung VL ⅔, schriftliche Prüfung P ⅓)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-EBL",
+      "title": "Ökologie und Biodiversität (Lehramt)",
+      "titleEn": "Ökologie und Biodiversität (Lehramt)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei schriftliche Teilprüfungen (Ökologie und Biodiversität, Mikrobielle Ökologie; Gewichtung 2:1)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-CHE",
+      "title": "Chemie",
+      "titleEn": "Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BCH",
+      "title": "Biochemie",
+      "titleEn": "Biochemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-FD2",
+      "title": "Fachdidaktik Biologie II",
+      "titleEn": "Fachdidaktik Biologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche oder schriftliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio-BED",
+      "title": "Bachelorarbeit Biologie (Lehramt)",
+      "titleEn": "Bachelorarbeit Biologie (Lehramt)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Biologie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 9,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "chemistry"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BMZ",
+              "Bio-BPT",
+              "Bio-FD1",
+              "Bio-BOT",
+              "Bio-ZOO",
+              "Bio-GMB",
+              "Bio-MIB",
+              "Bio-HUB",
+              "Bio-TPH",
+              "Bio-EBL",
+              "Bio-FD2"
+            ]
+          }
+        },
+        {
+          "id": "chemistry",
+          "name": "Wahlpflicht: Chemie oder Biochemie",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio-CHE",
+              "Bio-BCH"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BMZ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BPT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "Bio-FD1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-BOT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-ZOO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio-GMB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-MIB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-TPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "Bio-TPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio-EBL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "Bio-HUB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "Bio-FD2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "Bio-FD2"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 9,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "chemistry"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BMZ",
+              "Bio-BPT",
+              "Bio-FD1",
+              "Bio-BOT",
+              "Bio-ZOO",
+              "Bio-GMB",
+              "Bio-MIB",
+              "Bio-HUB",
+              "Bio-TPH",
+              "Bio-EBL",
+              "Bio-FD2"
+            ]
+          }
+        },
+        {
+          "id": "chemistry",
+          "name": "Wahlpflicht: Chemie oder Biochemie",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio-CHE",
+              "Bio-BCH"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit Biologie",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio-BED"
+            ]
+          }
+        }
+      ],
+      "thesis": "Bio-BED",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BMZ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio-BPT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "Bio-FD1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-BOT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio-ZOO"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio-GMB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-MIB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio-TPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "Bio-TPH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio-EBL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "Bio-HUB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "Bio-FD2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "Bio-FD2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "Bio-BED"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "Bio-EBL",
+        "Bio-TPH"
+      ],
+      "note": "These modules' grades weight their two written part exams, not by CP: Bio-EBL Ökologie und Biodiversität 2, Mikrobielle Ökologie 1; Bio-TPH the lecture's exam ⅔, the lab course's ⅓ (MHB, module pages); each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
+      "id": "planChoice",
+      "modules": [
+        "Bio-BCH"
+      ],
+      "note": "The model plan puts the choice of Chemie or Biochemie in the 1st semester, where Bio-CHE lies (winter); Bio-BCH, which students combining Biologie with Chemie must take, lies in the 2nd (summer)."
+    },
+    {
+      "id": "eblEcts",
+      "modules": [
+        "Bio-EBL"
+      ],
+      "note": "The handbook's overview gives Bio-EBL 12 CP; the BT table and the module description give 9. The catalog uses 9."
+    },
+    {
+      "id": "bneEcts",
+      "modules": [],
+      "note": "The B.Ed. handbook lists the Vorleistung Bio-BNE with 6 CP; the BT (AmtlBek 3/2024) and the M.Ed. handbook give 3. The additional CP use 3 + 6 = 9."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Students combining Biologie with Chemie must take Bio-BCH Biochemie, not Bio-CHE.",
+      "source": "BT § 3 (2) S. 4 (AmtlBek 3/2024)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Biologie needs the ECTS of at least 10 of the modules in the BT table.",
+      "source": "BT § 6 (AmtlBek 3/2024)"
+    },
+    {
+      "note": "The lab course of Bio-TPH (summer) needs the written exam of its lecture (winter) passed first.",
+      "source": "BT § 5b (AmtlBek 3/2024)"
+    },
+    {
+      "note": "Up to 9 additional CP as Vorleistungen Masterstudium: Bio-BNE (3 CP) and Bio-FD3 (6 CP) of the M.Ed. may be taken in advance; the handbook asks for 150 CP of the B.Ed. first.",
+      "source": "BT § 3 (3) (AmtlBek 3/2024); AT § 3c; MHB"
+    },
+    {
+      "note": "Students who started before WS 2024/25 may finish their modules under PO 2015 until 30.09.2029.",
+      "source": "AmtlBek 3/2024 Art. 5"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

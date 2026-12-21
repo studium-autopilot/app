@@ -1,0 +1,647 @@
+{
+  "id": "bed-biologie-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Biologie",
+  "university": "Universität Tübingen",
+  "department": "biologie",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "biologie",
+    "name": "Biologie",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 1",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 1 Biologie (AmtlBek 14/2015, S. 496; geändert AmtlBek 19/2020, S. 322)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor of Education Biologie, PO 2015 (Stand 25.03.2025)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/downloads/bachelor-of-education/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Tübingen School of Education, Prüfungsordnungen: the cumulated B.Ed. ordinance (Stand 05.08.2026) lists „II 1 Biologie“ in its table of contents; that this module table still applies shows the 2024 amendment's transitional article (AmtlBek 3/2024, Art. 5 S. 3, S. 52: until 30.09.2029 for students who began before WS 2024/25) and the PO 2015 handbook still published",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Bio101",
+      "title": "Biomoleküle und Zelle",
+      "titleEn": "Biomoleküle und Zelle",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio121",
+      "title": "Bau und Funktion der Pflanzen und der Tiere",
+      "titleEn": "Bau und Funktion der Pflanzen und der Tiere",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio139",
+      "title": "Fachdidaktik Biologie I",
+      "titleEn": "Fachdidaktik Biologie I",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio104",
+      "title": "Botanik",
+      "titleEn": "Botanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio122",
+      "title": "Zoologie",
+      "titleEn": "Zoologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio111",
+      "title": "Molekulare Biologie I",
+      "titleEn": "Molekulare Biologie I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio126",
+      "title": "Molekulare Biologie II",
+      "titleEn": "Molekulare Biologie II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio125",
+      "title": "Tierphysiologie",
+      "titleEn": "Tierphysiologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur Vorlesung (WiSe) und Klausur Übung (SoSe), Gewichtung 2:1",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio127",
+      "title": "Ökologie und Biodiversität I",
+      "titleEn": "Ökologie und Biodiversität I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio106",
+      "title": "Chemie",
+      "titleEn": "Chemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio107",
+      "title": "Biochemie",
+      "titleEn": "Biochemie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio140",
+      "title": "Fachdidaktik Biologie II",
+      "titleEn": "Fachdidaktik Biologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Bio143",
+      "title": "Bachelorarbeit Biologie Lehramt",
+      "titleEn": "Bachelorarbeit Biologie Lehramt",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Biologie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 13,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "chemistry"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio101",
+              "Bio121",
+              "Bio139",
+              "Bio104",
+              "Bio122",
+              "Bio111",
+              "Bio126",
+              "Bio125",
+              "Bio127",
+              "Bio140"
+            ]
+          }
+        },
+        {
+          "id": "chemistry",
+          "name": "Wahlpflicht: Chemie oder Biochemie",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio106",
+              "Bio107"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio121"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "Bio139"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio122"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio125"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "Bio125"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio127"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "Bio126"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "Bio140"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "Bio140"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 13,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "chemistry"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio101",
+              "Bio121",
+              "Bio139",
+              "Bio104",
+              "Bio122",
+              "Bio111",
+              "Bio126",
+              "Bio125",
+              "Bio127",
+              "Bio140"
+            ]
+          }
+        },
+        {
+          "id": "chemistry",
+          "name": "Wahlpflicht: Chemie oder Biochemie",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Bio106",
+              "Bio107"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit Biologie",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Bio143"
+            ]
+          }
+        }
+      ],
+      "thesis": "Bio143",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Bio121"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "Bio139"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio104"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "Bio122"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "Bio111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "Bio125"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "Bio125"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "Bio127"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "Bio126"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "Bio140"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "chemistry"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "Bio140"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "Bio143"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "weightedParts",
+      "modules": [
+        "Bio125"
+      ],
+      "note": "Bio125's grade weights the exam on the lecture (winter) and the one on the exercises (summer) 2:1 (MHB), each step cut to one decimal (AT § 14 (3)). The catalog takes the module grade as Alma shows it and doesn't compute it from the parts."
+    },
+    {
+      "id": "planChoice",
+      "modules": [
+        "Bio106",
+        "Bio107"
+      ],
+      "note": "The handbook's plan puts the choice of Chemie or Biochemie in the 6th semester (summer), where Bio107 lies; Bio106 Chemie is offered only in winter, so the catalog recommends it for the 5th. The handbook lets both sit anywhere in semesters 1-6 (footnote 2); students combining Biologie with Chemie must take Bio107."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Students combining Biologie with Chemie must take Bio107 Biochemie, not Bio106.",
+      "source": "BT § 3 (2) S. 4"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Biologie needs the ECTS of Bio101, Bio121, Bio104, Bio122, Bio111, Bio126, Bio125 and Bio127.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "Up to 13 additional CP as Vorleistungen Masterstudium: Bio147 Ökologie und Biodiversität II (7 CP) and Bio141 Fachdidaktik Biologie III (6 CP).",
+      "source": "BT § 3 (3) (AmtlBek 19/2020); AT § 3c"
+    },
+    {
+      "note": "This PO's modules may be completed until 30.09.2029; afterwards PO 2024 applies, with the results transferred.",
+      "source": "AmtlBek 3/2024 Art. 5"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
