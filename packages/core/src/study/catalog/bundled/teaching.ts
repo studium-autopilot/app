@@ -10,6 +10,7 @@ import bedGeographie2021 from "../../../../data/catalogs/bed-geographie-po2021.j
 import bedGeschichte from "../../../../data/catalogs/bed-geschichte-po2015.json";
 import bedMathematik2018 from "../../../../data/catalogs/bed-mathematik-po2018.json";
 import bedMathematik2026 from "../../../../data/catalogs/bed-mathematik-po2026.json";
+import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
 import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
 import medEnglisch from "../../../../data/catalogs/med-englisch-po2018.json";
@@ -18,6 +19,7 @@ import medGeographie2021 from "../../../../data/catalogs/med-geographie-po2021.j
 import medGeschichte from "../../../../data/catalogs/med-geschichte-po2018.json";
 import medMathematik2018 from "../../../../data/catalogs/med-mathematik-po2018.json";
 import medMathematik2026 from "../../../../data/catalogs/med-mathematik-po2026.json";
+import medPolitik from "../../../../data/catalogs/med-politikwissenschaft-po2024.json";
 import medWiwi from "../../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import { programme, type Bundled } from "./entry";
 
@@ -30,6 +32,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedGeschichte),
   programme("teaching", bedMathematik2026),
   programme("teaching", bedMathematik2018),
+  programme("teaching", bedPolitik),
   programme("teaching", bedWiwi),
   programme("teaching", medBiwi),
   programme("teaching", medEnglisch),
@@ -38,5 +41,6 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", medGeschichte),
   programme("teaching", medMathematik2026),
   programme("teaching", medMathematik2018),
+  programme("teaching", medPolitik),
   programme("teaching", medWiwi),
 ];
