@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogModule } from "../catalog/lookup";
-import { catalog } from "../testFixtures";
-import { gradeInput, parseDecimalGrade, parseGrade, truncateDecimals } from "./gradeInput";
+import { catalog, POINTS } from "../testFixtures";
+import { gradeInput, isValidGrade, parseDecimalGrade, parseGrade, truncateDecimals } from "./gradeInput";
 
 const grades = catalog.grades;
 
@@ -45,5 +45,17 @@ describe("grade input (BRPO § 19 (1))", () => {
     expect(truncateDecimals(1.7228, 2)).toBe(1.72);
     expect(truncateDecimals(1.58, 2)).toBe(1.58);
     expect(truncateDecimals(1.999, 2)).toBe(1.99);
+  });
+
+  it("rejects leading zeros on the points scale while accepting 0 and 0.x, and checks two-decimal precision with EPSILON", () => {
+    expect(parseGrade("0", POINTS)).toEqual({ kind: "grade", value: 0 });
+    expect(parseGrade("0,5", POINTS)).toEqual({ kind: "grade", value: 0.5 });
+    expect(parseGrade("0.25", POINTS)).toEqual({ kind: "grade", value: 0.25 });
+    for (const text of ["00", "01", "04.5", "00,5"]) {
+      expect(parseGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+      expect(parseDecimalGrade(text, POINTS), text).toEqual({ kind: "invalid" });
+    }
+    expect(isValidGrade(1.58, POINTS)).toBe(true);
+    expect(isValidGrade(1.00000001, POINTS)).toBe(false);
   });
 });

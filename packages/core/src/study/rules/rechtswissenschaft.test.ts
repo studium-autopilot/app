@@ -80,10 +80,10 @@ describe("Nebenfach Rechtswissenschaft PO 2020", () => {
     // A Zielnote of 10 with the large module planned: (10 − 2,54) / 0,74 = 10,081… → 10,09 Punkte, raised so it never falls short.
     const states = [passed("A", 11), passed("Z1", 9), ...["Z2", "Z3.1", "Z4"].map(planned)];
     expect(targetOutlook(jura, states, "civil", 10)).toEqual({ kind: "needs", average: 10.09 });
-    // Before the Wahlpflicht is chosen its 24 % count as none: (10 · 0,76 − 2,54) / 0,50 = 10,12, more than it will need.
+    // Even before the Wahlpflicht is chosen, its 24 % (sum.min = 12 CP at factor 2) stays in the outlook: (10 − 2,54) / 0,74 = 10,09.
     expect(targetOutlook(jura, [passed("A", 11), passed("Z1", 9)], "civil", 10)).toEqual({
       kind: "needs",
-      average: 10.12,
+      average: 10.09,
     });
   });
 

@@ -50,4 +50,18 @@ describe("resitDue in a degree made of parts", () => {
     );
     expect(overview.periods[0]?.due).toEqual(["ISCL-BA-01"]);
   });
+
+  it("never emits a module whose attempts are exhausted even when examSitting is set to resit", () => {
+    const exhausted = state("B110", {
+      status: "failed",
+      attempt: 3,
+      examSitting: "resit",
+      plannedSemester: "WS 2026/27",
+    });
+    const overview = examOverview(
+      studyData({ catalog: ecoba, modules: [exhausted], events: [exam("2027-01-30", "B110")] }),
+      "2027-03-09",
+    );
+    expect(overview.periods[0]).toMatchObject({ period: { sitting: "resit" }, due: [] });
+  });
 });

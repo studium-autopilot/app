@@ -66,9 +66,10 @@ export interface PlacedChoices {
 }
 
 /**
- * What each study semester's block entries still lack. The modules placed in a semester fill the entries of their block there
- * first, in the plan's order; what they have beyond that fills the same block's entries in the other semesters, in the plan's
- * order. A plan often splits a block in a way no choice of modules does (7 + 8 ECTS where the choices are 15, or 9 + 6), so a
+ * What each study semester's block entries still lack. Slots are filled most-constrained-first (fewest allowed blocks first, then
+ * plan order) so a flexible `["A", "B"]` slot never steals an `"A"` module needed by a rigid `["A"]` slot. Within each constraint
+ * tier, the modules placed in a semester fill that semester's entries first; what they have beyond that fills entries in other
+ * semesters. A plan often splits a block in a way no choice of modules does (7 + 8 ECTS where the choices are 15, or 9 + 6), so a
  * block the student has covered shows no open ECTS anywhere, and one they haven't shows what it lacks in its later entries.
  */
 export function openEcts(
@@ -88,16 +89,20 @@ export function openEcts(
       module.ects -= used;
     }
   };
-  for (const slot of slots)
-    fill(
-      slot,
-      pools.filter((pool) => pool.studySemester === slot.entry.studySemester).flatMap((pool) => pool.left),
-    );
-  for (const slot of slots)
-    fill(
-      slot,
-      pools.filter((pool) => pool.studySemester !== slot.entry.studySemester).flatMap((pool) => pool.left),
-    );
+  const sizes = [...new Set(slots.map((slot) => slot.entry.blocks.length))].sort((a, b) => a - b);
+  for (const size of sizes) {
+    const tier = slots.filter((slot) => slot.entry.blocks.length === size);
+    for (const slot of tier)
+      fill(
+        slot,
+        pools.filter((pool) => pool.studySemester === slot.entry.studySemester).flatMap((pool) => pool.left),
+      );
+    for (const slot of tier)
+      fill(
+        slot,
+        pools.filter((pool) => pool.studySemester !== slot.entry.studySemester).flatMap((pool) => pool.left),
+      );
+  }
   const open = new Map<number, OpenEcts[]>();
   for (const { entry, missing } of slots) {
     if (missing <= 1e-9) continue;

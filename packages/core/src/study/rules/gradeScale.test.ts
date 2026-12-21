@@ -97,8 +97,9 @@ describe("the points' table (AT § 18 (5))", () => {
     );
   });
 
-  it("leaves a German grade as it is", () => {
+  it("leaves a German grade as it is, and returns NaN for NaN on points", () => {
     expect(asGrade(catalog.grades, 2.3)).toBe(2.3);
+    expect(Number.isNaN(asGrade(POINTS, Number.NaN))).toBe(true);
   });
 });
 

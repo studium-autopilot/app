@@ -1,6 +1,10 @@
 /** What the model plan's block entries still lack when the student's modules don't split the way the plan does. */
 import { describe, expect, it } from "vitest";
 import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
+import bscIe from "../../../data/catalogs/bsc-ie-po2023.json";
+import hfSoziologie from "../../../data/catalogs/hf-soziologie-po2023.json";
+import medBiwi from "../../../data/catalogs/med-bildungswissenschaften-po2018.json";
+import type { OwnCourse } from "../rules/ects";
 import type { ModelPlanEntry, ProgrammeCatalog } from "../rules/types";
 import { profile, studyData } from "../testFixtures";
 import { openEcts, planEntries } from "./modelPlan";
@@ -46,6 +50,32 @@ describe("openEcts", () => {
   it("counts a module planned outside the study time toward its block", () => {
     expect(asObject(openEcts(plan, [at(4, 7), at(5), at(null, 8)]))).toEqual({});
   });
+
+  it("fills most-constrained slots first so a flexible [A, B] slot never steals an A module from a rigid [A] slot", () => {
+    const sameSemester = [block(4, 6, ["A", "B"]), block(4, 6, ["A"])];
+    expect(
+      asObject(
+        openEcts(sameSemester, [
+          {
+            studySemester: 4,
+            chosen: [
+              { block: "A", ects: 6 },
+              { block: "B", ects: 6 },
+            ],
+          },
+        ]),
+      ),
+    ).toEqual({});
+    const acrossSemesters = [block(4, 6, ["A", "B"]), block(5, 6, ["A"])];
+    expect(
+      asObject(
+        openEcts(acrossSemesters, [
+          { studySemester: 4, chosen: [{ block: "A", ects: 6 }] },
+          { studySemester: 5, chosen: [{ block: "B", ects: 6 }] },
+        ]),
+      ),
+    ).toEqual({});
+  });
 });
 
 describe("Studienverlauf, B.Sc. Biologie (Schwerpunktmodule 24 in FS 5, 6 in FS 6)", () => {
@@ -79,5 +109,46 @@ describe("Studienverlauf, B.Sc. Biologie (Schwerpunktmodule 24 in FS 5, 6 in FS 
         ?.open.filter((o) => o.blocks.includes("focusModules"));
     expect(open(5)).toEqual([]);
     expect(open(6)).toEqual([]);
+  });
+});
+
+describe("Studienverlauf: passed own courses cover own-block model plan slots", () => {
+  const openFor = (catalog: ProgrammeCatalog, track: string, courses: OwnCourse[], blockId: string) =>
+    studyProgress(studyData({ catalog, profile: profile({ track }), courses }), today).semesters.flatMap((s) =>
+      s.open.filter((o) => o.blocks.includes(blockId)),
+    );
+
+  it("clears keySkills in hf-soziologie-po2023 once passed courses cover it", () => {
+    const soz = hfSoziologie as unknown as ProgrammeCatalog;
+    expect(openFor(soz, "standard", [], "keySkills").length).toBeGreaterThan(0);
+    expect(
+      openFor(soz, "standard", [{ id: "k1", title: "SQ", ects: 16, passed: true, block: "keySkills" }], "keySkills"),
+    ).toEqual([]);
+  });
+
+  it("clears schoolPlacement in med-bildungswissenschaften-po2018 once passed courses cover it", () => {
+    const biwi = medBiwi as unknown as ProgrammeCatalog;
+    expect(openFor(biwi, "withoutThesis", [], "schoolPlacement").length).toBeGreaterThan(0);
+    expect(
+      openFor(
+        biwi,
+        "withoutThesis",
+        [{ id: "p1", title: "Praxissemester", ects: 16, passed: true, block: "schoolPlacement" }],
+        "schoolPlacement",
+      ),
+    ).toEqual([]);
+  });
+
+  it("clears internationalProfile in bsc-ie-po2023 once passed courses cover it", () => {
+    const ie = bscIe as unknown as ProgrammeCatalog;
+    expect(openFor(ie, "standard", [], "internationalProfile").length).toBeGreaterThan(0);
+    expect(
+      openFor(
+        ie,
+        "standard",
+        [{ id: "ip1", title: "Sprache", ects: 30, passed: true, block: "internationalProfile" }],
+        "internationalProfile",
+      ),
+    ).toEqual([]);
   });
 });

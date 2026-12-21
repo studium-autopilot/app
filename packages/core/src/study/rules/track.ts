@@ -135,9 +135,13 @@ export function countsInChoice(
   return first && second ? { default: first.id, options } : null;
 }
 
-/** A Zusatzleistung can only be a module the track doesn't require (compulsory lists and SQ100 always count). */
+/** A Zusatzleistung can only be a module the track doesn't require (compulsory lists and SQ100 always count), and only where the ordinance allows them. */
 export function mayBeAdditional(catalog: ProgrammeCatalog, module: ModuleFacts, choice: TrackChoice): boolean {
-  return module.countsTowardDegree && !inPlan(catalog, module, undefined, choice);
+  return (
+    trackRules(catalog, choice).additionalMaxEcts !== 0 &&
+    module.countsTowardDegree &&
+    !inPlan(catalog, module, undefined, choice)
+  );
 }
 
 /** Study semester of a module in the model plan of the student's track (the earliest, as SQ100 spans two), else null. */

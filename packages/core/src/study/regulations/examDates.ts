@@ -8,24 +8,33 @@ import { nextSemester, type SemesterName } from "../semester/semesterName";
 import type { ExamProcedure } from "./types";
 import { workingDaysFrom } from "./workingDays";
 
-export type ExamForm = "written" | "oral";
+export type ExamForm = "written" | "oral" | "other";
+
+const WRITTEN =
+  /klausur|take-home|written\s+(?:exam|or\s+oral)|schriftlich(?:e[nr]?)?\s+(?:(?:modul|abschluss|teil|artenkenntnis)?prüfung|prüfungsleistung|(?:oder|und|\/)\s*mündlich)|mündlich(?:e[nr]?)?\s+(?:oder|und|\/)\s*schriftlich/i;
+const ORAL = /oral|mündlich/i;
+const NON_ORAL =
+  /hausarbeit|essay|portfolio|referat|term\s*paper|assignment|presentation|präsentation|vortrag|projekt|bericht|protokoll|bachelorarbeit|masterarbeit|abschlussarbeit|thesis|exposé|werkstück|dokumentation|keine/i;
 
 /**
- * Written unless the module's assessment names only an oral exam ("Lecture: Oral Exam", "mündliche Prüfung"): the exam plan the
- * dates come from lists written exams, and an assessment that also allows a written one is written there.
+ * Classifies an assessment as `"written"`, `"oral"`, or `"other"`: written when it allows a written exam (the exam plan lists
+ * written exams, and an empty assessment falls back to `"written"` for exams without catalog text), oral only when it names an
+ * oral exam without other non-oral forms (so "Hausarbeit oder mündliche Prüfung" stays `"other"`), and `"other"` for non-exam
+ * forms like Hausarbeit, Portfolio or "keine".
  */
 export function examForm(assessment: string): ExamForm {
-  return /oral|mündlich/i.test(assessment) && !/written|klausur|schriftlich|take-home/i.test(assessment)
-    ? "oral"
-    : "written";
+  if (assessment.trim() === "") return "written";
+  if (WRITTEN.test(assessment)) return "written";
+  if (ORAL.test(assessment) && !NON_ORAL.test(assessment)) return "oral";
+  return "other";
 }
 
 /**
  * The last day to withdraw without a reason ("bis einschließlich einen Werktag vor dem ersten Tag des Prüfungstermins"); null
- * where the rule has no number for the form or isn't confirmed for the student's exams.
+ * where the rule has no number for the form, the form is `"other"`, or the rule isn't confirmed for the student's exams.
  */
 export function withdrawalDeadline(procedure: ExamProcedure, date: IsoDate, form: ExamForm): IsoDate | null {
-  if (procedure.withdrawal.unconfirmed) return null;
+  if (procedure.withdrawal.unconfirmed || form === "other") return null;
   const { writtenWorkingDays, oralWorkingDays, saturdayCounts } = procedure.withdrawal;
   const days = form === "oral" ? oralWorkingDays : writtenWorkingDays;
   return days === null ? null : workingDaysFrom(date, days, saturdayCounts);
@@ -44,10 +53,16 @@ export function certificateDeadline(procedure: ExamProcedure, date: IsoDate): Is
 }
 
 /**
- * The latest semester of the first retake after a failed exam of `failedIn` (the semester its exam period belongs to): null where
- * the ordinance sets no deadline. Later retakes stay undated (see `RetakeRule.withinSemesters`).
+ * The latest semester for the next retake after failing `attempt` (1-indexed, defaulting to 1) in `failedIn` (the semester that
+ * failed attempt's exam period belongs to): null where no retake remains (`attempt >= maxAttempts`), where the ordinance sets no
+ * deadline, or where `attempt > 1` and `fromPrevious` is absent/false (such ordinances count from the first failure or don't say
+ * which attempt they count from, so `failedIn` of a later attempt cannot date the retake). When `attempt === 1` or `fromPrevious`
+ * is true, counts `withinSemesters[attempt - 1]` semesters from `failedIn`.
  */
-export function retakeDeadline(procedure: ExamProcedure, failedIn: SemesterName): SemesterName | null {
-  const within = procedure.retake.withinSemesters[0];
-  return within === undefined || procedure.retake.maxAttempts < 2 ? null : nextSemester(failedIn, within);
+export function retakeDeadline(procedure: ExamProcedure, failedIn: SemesterName, attempt = 1): SemesterName | null {
+  const { maxAttempts, withinSemesters, fromPrevious } = procedure.retake;
+  if (!Number.isInteger(attempt) || attempt < 1 || attempt >= maxAttempts) return null;
+  if (attempt > 1 && !fromPrevious) return null;
+  const within = withinSemesters[attempt - 1];
+  return within === undefined ? null : nextSemester(failedIn, within);
 }

@@ -4,6 +4,7 @@
  * (`catalog/registry.ts`), so a failure there is a programming error.
  */
 import { frameOf } from "../catalog/frames/index";
+import { asGrade } from "./gradeScale";
 import type { ProgrammeCatalog, TrackRules } from "./types";
 
 const EPSILON = 1e-9;
@@ -43,7 +44,11 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
   }
   if (rules.blocks.filter((block) => block.pool.kind === "areas").length > 1) at("more than one areas block");
   if (min > rules.totalEcts || max < rules.totalEcts) at(`blocks give ${min}–${max} ECTS, not ${rules.totalEcts}`);
-  for (const sum of rules.sums) sum.blocks.forEach((id) => known(id, "sum"));
+  for (const sum of rules.sums) {
+    if (sum.min > sum.max) at("sum: min above max");
+    if (new Set(sum.blocks).size !== sum.blocks.length) at("sum: duplicate block id");
+    sum.blocks.forEach((id) => known(id, "sum"));
+  }
   rules.grade.groups.forEach((group) => group.blocks.forEach((id) => known(id, "grade")));
   // A block in two groups would get its grade in the first and its ECTS in both (`groupTotals`).
   const graded = rules.grade.groups.flatMap((group) => group.blocks);
@@ -112,6 +117,9 @@ function partIssues(catalog: ProgrammeCatalog): string[] {
   if (part.excludes?.includes(part.subject)) issues.push("part: excludes its own Fachgebiet");
   const ids = [
     catalog.id,
+    ...catalog.tracks.map((t) => t.id),
+    ...catalog.sources.map((s) => s.id),
+    ...catalog.gaps.map((g) => g.id),
     ...catalog.areas.map((a) => a.id),
     ...Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((b) => b.id)),
   ];
@@ -124,6 +132,7 @@ function partIssues(catalog: ProgrammeCatalog): string[] {
 }
 
 const GERMAN_BEST = 1;
+const GERMAN_PASS = 4;
 const GERMAN_FAILED = 5;
 
 /**
@@ -147,6 +156,13 @@ function scaleIssues(catalog: ProgrammeCatalog): string[] {
     if (before && !(entry.from < before.from && entry.grade > before.grade))
       issues.push(`points: toGrade entry ${index} out of order`);
   });
+  if (
+    issues.length === 0 &&
+    (asGrade(scale, scale.passedFrom) > GERMAN_PASS + EPSILON ||
+      (scale.passedFrom > 0 && asGrade(scale, scale.passedFrom - 0.01) <= GERMAN_PASS + EPSILON))
+  ) {
+    issues.push("points: toGrade doesn't match passedFrom");
+  }
   const frame = catalog.part ? frameOf(catalog.part.frame) : undefined;
   if (frame && frame.slots.roles[0]?.role === catalog.part?.role)
     issues.push("points: a part on points can't head a degree");
