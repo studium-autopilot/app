@@ -91,4 +91,50 @@ const SYMBOL: Readonly<Record<string, SFSymbol>> = {
   "career-service": "briefcase",
 };
 
-export const linkSymbol = (id: string): SFSymbol => SYMBOL[id] ?? "safari";
+const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
+  ["-studienbeginn-lehramt", "flag"],
+  ["-studienbeginn", "flag"],
+  ["-faq-bachelor", "questionmark.circle"],
+  ["-faq-master", "questionmark.circle"],
+  ["-faq-kogni", "questionmark.circle"],
+  ["-faq-alma", "questionmark.circle"],
+  ["-faq-dekanat", "questionmark.circle"],
+  ["-faq-fachschaft", "questionmark.circle"],
+  ["-faq-abschluss", "questionmark.circle"],
+  ["-faq", "questionmark.circle"],
+  ["-downloads-bachelor", "doc.text"],
+  ["-downloads-master", "doc.text"],
+  ["-downloads-lehramt", "doc.text"],
+  ["-downloads", "doc.text"],
+  ["-ordnungen-lehramt", "doc.text"],
+  ["-ordnungen", "doc.text"],
+  ["-modulhandbuecher", "doc.text"],
+  ["-studiengaenge", "doc.text"],
+  ["-studium", "doc.text"],
+  ["-bachelor", "doc.text"],
+  ["-minor", "doc.text"],
+  ["-master", "doc.text"],
+  ["-lehramt", "doc.text"],
+  ["-pruefungsamt-lehramt", "calendar"],
+  ["-pruefungsamt", "calendar"],
+  ["-pruefungstermine", "calendar"],
+  ["-pruefungsanmeldung", "calendar"],
+  ["-pruefungen", "calendar"],
+  ["-klausuren", "calendar"],
+  ["-fristen", "calendar"],
+  ["-aktuelles", "newspaper"],
+  ["-bibliothek", "book"],
+  ["-pcb-bib", "book"],
+  ["-bb-nawi", "book"],
+  ["-urm", "laptopcomputer"],
+  ["-beratung", "person.3"],
+  ["-ausland", "person.3"],
+  ["-fachschaft", "person.3"],
+];
+
+export function linkSymbol(id: string): SFSymbol {
+  const exact = SYMBOL[id];
+  if (exact) return exact;
+  const suffix = SUFFIX_SYMBOLS.find(([end]) => id.endsWith(end));
+  return suffix ? suffix[1] : "safari";
+}

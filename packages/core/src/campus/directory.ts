@@ -5,8 +5,9 @@ import { PLACES, PORTALS } from "./places";
 import type { CampusDirectory, Contact, WeeklySlot } from "./types";
 
 /**
- * Hosts the directory may link to: the university and the Fachschaft (as the central data), the Studierendenwerk and the two
- * booking services the Studienfachberatung uses. Every link the page opens passes `isAllowedLink` with these.
+ * Hosts the directory may link to: the university, verified official Fachschaft websites (exact subdomains on multi-tenant hosts,
+ * never bare `wordpress.com` or `github.io`), the Studierendenwerk and the booking services the Studienfachberatungen use. Every
+ * link the page opens passes `isAllowedLink` with these.
  */
 export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "uni-tuebingen.de",
@@ -14,6 +15,16 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "my-stuwe.de",
   "supersaas.de",
   "etermin.net",
+  "calendly.com",
+  "fsbiotuebingen.de",
+  "fachschaft.geographie-tuebingen.de",
+  "fs-biochemie.de",
+  "fs-politik.de",
+  "fachschaft-sport-tuebingen.com",
+  "fachschaftgermanistiktue.wordpress.com",
+  "fs-philo.de",
+  "rhetnet.wordpress.com",
+  "fs-linguistics.github.io",
 ];
 
 const shownTo = (degree: Degree) => (entry: { for?: readonly Degree[] }) => !entry.for || entry.for.includes(degree);

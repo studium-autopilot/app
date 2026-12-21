@@ -1,0 +1,222 @@
+/**
+ * Contacts for MathNat departments: Geographie and Biochemie.
+ */
+import type { Contact } from "../types";
+import { CHECKED, MNF, ZPA, ZPA_COUNTER_HOURS, ZPA_MNF, slots, tuebingen } from "./helpers";
+
+const GEO = `${MNF}/geowissenschaften`;
+const IFIB = `${MNF}/interfakultaere-einrichtungen/ifib`;
+
+export const MATHNAT_GEO_BIOCHEM_CONTACTS: readonly Contact[] = [
+  // ── Geographie ─────────────────────────────────────────────────────────────
+  {
+    id: "geographie-studienfachberatung",
+    department: "geographie",
+    name: "Studienfachberatung Geographie",
+    about: "Beratung für B.Sc. und Lehramt Geographie",
+    address: tuebingen("Rümelinstraße 19–23", "72070"),
+    hours: [
+      {
+        kind: "office",
+        for: ["bachelor"],
+        audience: "bachelor",
+        slots: slots([3], "12:00", "14:00"),
+        room: "Raum W504",
+        who: "PD Dr. Harald Neidhardt",
+        email: "harald.neidhardt@uni-tuebingen.de",
+      },
+      {
+        kind: "office",
+        for: ["teaching"],
+        audience: "teaching",
+        slots: slots([4], "14:00", "16:30"),
+        room: "Raum W502",
+        who: "Dr. Joachim Eberle",
+        email: "joachim.eberle@uni-tuebingen.de",
+      },
+    ],
+    people: [
+      {
+        name: "PD Dr. Harald Neidhardt",
+        role: "B.Sc. Geographie",
+        email: "harald.neidhardt@uni-tuebingen.de",
+        phone: "+49 7071 29-77527",
+        room: "Raum W504",
+        for: ["bachelor"],
+      },
+      {
+        name: "Dr. Joachim Eberle",
+        role: "Lehramt B.Ed. & M.Ed. Geographie",
+        email: "joachim.eberle@uni-tuebingen.de",
+        phone: "+49 7071 29-73943",
+        room: "Raum W502",
+        for: ["teaching"],
+      },
+    ],
+    web: `${GEO}/studium/studienorganisation-organizing-your-studies/studienberatung/`,
+    source: { url: `${GEO}/studium/studienorganisation-organizing-your-studies/studienberatung/`, checked: CHECKED },
+  },
+  {
+    id: "geographie-pruefungsamt",
+    department: "geographie",
+    name: "Prüfungsamt Geographie (ZPA)",
+    about: "Zuständig für alle Geographie-Studiengänge",
+    address: tuebingen("Wilhelmstraße 19"),
+    hours: ZPA_COUNTER_HOURS,
+    people: [
+      {
+        name: "Claudia Döring",
+        role: "Alle Geographie-Studiengänge",
+        email: "pruefungsamt.geographie@uni-tuebingen.de",
+        phone: "+49 7071 29-77349",
+        room: "Raum 1.28",
+      },
+    ],
+    email: "pruefungsamt.geographie@uni-tuebingen.de",
+    phone: "+49 7071 29-77349",
+    web: `${GEO}/studium/studienorganisation-organizing-your-studies/pruefungsamt/`,
+    source: { url: `${ZPA}/kontakt/`, checked: CHECKED },
+  },
+  {
+    id: "geographie-fachschaft",
+    department: "geographie",
+    name: "Fachschaft Geographie",
+    about: "Studierendenvertretung Geographie, Ersti-Kompass und FAQ",
+    address: tuebingen("Rümelinstraße 19–23", "72070"),
+    room: "Raum H320",
+    hours: [],
+    email: "fachschaft@geographie.uni-tuebingen.de",
+    web: "https://fachschaft.geographie-tuebingen.de/",
+    source: { url: "https://fachschaft.geographie-tuebingen.de/", checked: CHECKED },
+  },
+  {
+    id: "geographie-auslandsbuero",
+    department: "geographie",
+    name: "Erasmus+ Geographie",
+    about: "Erasmus-Koordination Geographie",
+    address: tuebingen("Rümelinstraße 19–23", "72070"),
+    room: "UG, Raum H212",
+    hours: [],
+    people: [
+      {
+        name: "Dr. Timo Sedelmeier",
+        role: "Erasmus-Koordination",
+        email: "timo.sedelmeier@uni-tuebingen.de",
+        phone: "+49 7071 29-73940",
+        room: "UG, Raum H212",
+      },
+    ],
+    email: "timo.sedelmeier@uni-tuebingen.de",
+    phone: "+49 7071 29-73940",
+    web: `${GEO}/studium/international-1/erasmus-geographie/`,
+    source: {
+      url: `${GEO}/arbeitsgruppen/geographie/forschungsbereich/stadt-und-regionalentwicklung/arbeitsgruppe/team/timo-sedelmeier/`,
+      checked: CHECKED,
+    },
+  },
+
+  // ── Biochemie ──────────────────────────────────────────────────────────────
+  {
+    id: "biochemie-studienfachberatung",
+    department: "biochemie",
+    name: "Studienberatung Biochemie (IFIB)",
+    about: "Studienfachberatung und Koordination B.Sc. & M.Sc. Biochemie",
+    address: tuebingen("Auf der Morgenstelle 34", "72076"),
+    hours: [
+      {
+        kind: "mail",
+        for: ["bachelor"],
+        audience: "bachelor",
+        slots: [],
+        room: "4. Ebene, Raum 4X26",
+        who: "Dr. Elisabeth Fuß",
+        online: true,
+        email: "elisabeth.fuss@uni-tuebingen.de",
+      },
+      {
+        kind: "appointment",
+        for: ["master"],
+        audience: "master",
+        slots: [...slots([1, 2, 3, 4], "08:00", "16:00"), ...slots([5], "08:00", "10:00")],
+        room: "Raum 6X26",
+        who: "Dr. Markus Wolters",
+        email: "master@ifib.uni-tuebingen.de",
+      },
+    ],
+    people: [
+      {
+        name: "Dr. Elisabeth Fuß",
+        role: "B.Sc. Biochemie",
+        email: "elisabeth.fuss@uni-tuebingen.de",
+        phone: "+49 7071 29-73327",
+        room: "4. Ebene, Raum 4X26",
+        for: ["bachelor"],
+      },
+      {
+        name: "Dr. Markus Wolters",
+        role: "M.Sc. Biochemistry",
+        email: "master@ifib.uni-tuebingen.de",
+        phone: "+49 7071 29-73363",
+        room: "Raum 6X26",
+        for: ["master"],
+      },
+    ],
+    web: `${IFIB}/studium/bachelor/ansprechpartner-beratung-organisation/`,
+    source: { url: `${IFIB}/studium/bachelor/ansprechpartner-beratung-organisation/`, checked: CHECKED },
+  },
+  {
+    id: "biochemie-pruefungsamt",
+    department: "biochemie",
+    name: "Prüfungsamt Biochemie (ZPA)",
+    about: "Prüfungsanmeldung, Atteste und Abschlussarbeiten B.Sc./M.Sc.",
+    address: tuebingen("Wilhelmstraße 19"),
+    hours: ZPA_COUNTER_HOURS,
+    people: [
+      {
+        name: "Mine Eliuz",
+        role: "B.Sc. & M.Sc. Biochemie",
+        email: "pruefungsamt.biochemie@uni-tuebingen.de",
+        phone: "+49 7071 29-72451",
+      },
+    ],
+    email: "pruefungsamt.biochemie@uni-tuebingen.de",
+    phone: "+49 7071 29-72451",
+    web: `${IFIB}/studium/bachelor/pruefungsamt/`,
+    source: { url: `${ZPA_MNF}/zustaendigkeiten/`, checked: CHECKED },
+  },
+  {
+    id: "biochemie-fachschaft",
+    department: "biochemie",
+    name: "Fachschaft Biochemie",
+    about: "Studierendenvertretung am IFIB",
+    address: tuebingen("Auf der Morgenstelle 34", "72076"),
+    room: "Seminarraum 4X38",
+    hours: [{ kind: "meeting", slots: slots([3], "18:15"), room: "Seminarraum 4X38" }],
+    email: "fsbc@ifib.uni-tuebingen.de",
+    phone: "+49 7071 29-76390",
+    web: "https://fs-biochemie.de/",
+    source: { url: "https://fs-biochemie.de/impressum-datenschutz", checked: CHECKED },
+  },
+  {
+    id: "biochemie-auslandsbuero",
+    department: "biochemie",
+    name: "Auslandsstudium & Erasmus+ Biochemie",
+    about: "Erasmus+, DAAD RISE, IAESTE und Auslandsanerkennung",
+    address: tuebingen("Auf der Morgenstelle 34", "72076"),
+    room: "4. Ebene, Raum 4X26",
+    hours: [],
+    people: [
+      {
+        name: "Dr. Elisabeth Fuß",
+        role: "Auslandsstudium",
+        email: "elisabeth.fuss@uni-tuebingen.de",
+        phone: "+49 7071 29-73327",
+        room: "4. Ebene, Raum 4X26",
+      },
+    ],
+    email: "elisabeth.fuss@uni-tuebingen.de",
+    phone: "+49 7071 29-73327",
+    web: `${IFIB}/studium/bachelor/study-abroad/`,
+    source: { url: `${IFIB}/studium/bachelor/study-abroad/`, checked: CHECKED },
+  },
+];

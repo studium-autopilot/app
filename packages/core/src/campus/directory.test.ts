@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { campusDirectory } from "./directory";
+import { isAllowedLink } from "../central/fields";
+import { OTHER_PROGRAMME } from "../study/catalog/other";
+import { PROGRAMMES } from "../study/catalog/registry";
+import { CONTACTS } from "./contacts";
+import { CAMPUS_LINK_DOMAINS, campusDirectory } from "./directory";
+import { STUDY_LINKS } from "./links";
+import { PLACES, PORTALS } from "./places";
+import type { WeeklySlot } from "./types";
 
 const ids = (entries: readonly { id: string }[]) => entries.map((entry) => entry.id);
 
@@ -22,5 +29,109 @@ describe("campusDirectory", () => {
       expect.arrayContaining(["studierendensekretariat", "zentrale-studienberatung"]),
     );
     expect(ids(elsewhere.portals)).toEqual(expect.arrayContaining(["alma", "ilias"]));
+  });
+
+  it("returns department-scoped contacts (Studienfachberatung & Prüfungsamt), study links and places for every bundled programme", () => {
+    const bundled = PROGRAMMES.filter((programme) => programme.id !== OTHER_PROGRAMME);
+    expect(bundled.length).toBeGreaterThan(0);
+
+    for (const programme of bundled) {
+      const directory = campusDirectory(programme.id);
+      const deptContacts = directory.contacts.filter((c) => c.department === programme.department);
+      const deptLinks = directory.links.filter((l) => l.department === programme.department);
+      const deptPlaces = directory.places.filter((p) => p.department === programme.department);
+
+      expect(deptContacts.length, `${programme.id} (${programme.department}) contacts`).toBeGreaterThanOrEqual(2);
+      expect(
+        deptContacts.some((c) => c.id === "studienfachberatung" || c.id.endsWith("-studienfachberatung")),
+        `${programme.id} has Studienfachberatung`,
+      ).toBe(true);
+      expect(
+        deptContacts.some((c) => c.id === "pruefungsamt" || c.id.endsWith("-pruefungsamt")),
+        `${programme.id} has Prüfungsamt`,
+      ).toBe(true);
+      expect(deptLinks.length, `${programme.id} (${programme.department}) links`).toBeGreaterThanOrEqual(1);
+      expect(deptPlaces.length, `${programme.id} (${programme.department}) places`).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("uses only allowed https URLs in every contact, link, place and portal", () => {
+    const urls: { owner: string; url: string }[] = [];
+    for (const contact of CONTACTS) {
+      urls.push({ owner: `${contact.id}.web`, url: contact.web });
+      urls.push({ owner: `${contact.id}.source`, url: contact.source.url });
+      for (const hours of contact.hours) {
+        if (hours.booking) urls.push({ owner: `${contact.id}.booking`, url: hours.booking });
+      }
+    }
+    for (const entry of [...STUDY_LINKS, ...PORTALS]) {
+      urls.push({ owner: `${entry.id}.url`, url: entry.url });
+      urls.push({ owner: `${entry.id}.source`, url: entry.source.url });
+    }
+    for (const place of PLACES) {
+      urls.push({ owner: `${place.id}.source`, url: place.source.url });
+    }
+
+    const rejected = urls.filter(({ url }) => !isAllowedLink(url, CAMPUS_LINK_DOMAINS));
+    expect(rejected).toEqual([]);
+  });
+
+  it("never allowlists bare multi-tenant platforms like wordpress.com or github.io", () => {
+    expect(isAllowedLink("https://evil.wordpress.com/", CAMPUS_LINK_DOMAINS)).toBe(false);
+    expect(isAllowedLink("https://wordpress.com/", CAMPUS_LINK_DOMAINS)).toBe(false);
+    expect(isAllowedLink("https://evil.github.io/", CAMPUS_LINK_DOMAINS)).toBe(false);
+    expect(isAllowedLink("https://github.io/", CAMPUS_LINK_DOMAINS)).toBe(false);
+    expect(isAllowedLink("https://fachschaftgermanistiktue.wordpress.com/", CAMPUS_LINK_DOMAINS)).toBe(true);
+    expect(isAllowedLink("https://rhetnet.wordpress.com/", CAMPUS_LINK_DOMAINS)).toBe(true);
+    expect(isAllowedLink("https://fs-linguistics.github.io/", CAMPUS_LINK_DOMAINS)).toBe(true);
+  });
+
+  it("keeps entry IDs globally unique within contacts, study links, places and portals", () => {
+    for (const [label, list] of [
+      ["CONTACTS", CONTACTS],
+      ["STUDY_LINKS", STUDY_LINKS],
+      ["PLACES", PLACES],
+      ["PORTALS", PORTALS],
+    ] as const) {
+      const seen = new Set<string>();
+      const dupes: string[] = [];
+      for (const entry of list) {
+        if (seen.has(entry.id)) dupes.push(entry.id);
+        seen.add(entry.id);
+      }
+      expect(dupes, `duplicate IDs in ${label}`).toEqual([]);
+    }
+  });
+
+  it("uses only department identifiers present in PROGRAMMES", () => {
+    const knownDepartments = new Set(PROGRAMMES.map((programme) => programme.department));
+    const all = [...CONTACTS, ...STUDY_LINKS, ...PLACES, ...PORTALS];
+    const unknown = all
+      .filter((entry) => entry.department !== undefined && !knownDepartments.has(entry.department))
+      .map((entry) => `${entry.id}:${entry.department}`);
+    expect(unknown).toEqual([]);
+  });
+
+  it("uses valid weekday and minute ranges in every WeeklySlot", () => {
+    const checkSlot = (owner: string, slot: WeeklySlot) => {
+      expect(Number.isInteger(slot.weekday), `${owner} weekday integer`).toBe(true);
+      expect(slot.weekday, `${owner} weekday`).toBeGreaterThanOrEqual(1);
+      expect(slot.weekday, `${owner} weekday`).toBeLessThanOrEqual(7);
+      expect(slot.start, `${owner} start`).toBeGreaterThanOrEqual(0);
+      expect(slot.start, `${owner} start`).toBeLessThan(1440);
+      if (slot.end !== undefined) {
+        expect(slot.end, `${owner} end > start`).toBeGreaterThan(slot.start);
+        expect(slot.end, `${owner} end <= 1440`).toBeLessThanOrEqual(1440);
+      }
+    };
+
+    for (const contact of CONTACTS) {
+      for (const hours of contact.hours) {
+        for (const slot of hours.slots) checkSlot(contact.id, slot);
+      }
+    }
+    for (const place of PLACES) {
+      for (const slot of place.hours ?? []) checkSlot(place.id, slot);
+    }
   });
 });
