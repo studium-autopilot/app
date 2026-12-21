@@ -85,12 +85,15 @@ export function ledgerRows(ledger) {
   const hasPlay = ledger.some((entry) => entry.channel === "google-play");
   if (hasPlay) {
     const prod = latest(ledger, "google-play", (entry) => entry.track === "production");
-    const staged = latest(ledger, "google-play", (entry) => entry.track !== "production" && (!prod || Number(entry.versionCode) > Number(prod.versionCode)));
-    const highestPlay = Math.max(Number(prod?.versionCode ?? 0), Number(staged?.versionCode ?? 0));
+    const prodCode = Number(prod?.versionCode ?? 0);
+    const stagedTracks = ["closed", "internal"]
+      .map((track) => latest(ledger, "google-play", (entry) => entry.track === track))
+      .filter((entry) => entry && Number(entry.versionCode) > prodCode);
+    const highestPlay = Math.max(prodCode, ...stagedTracks.map((entry) => Number(entry.versionCode)));
     const waiting = latest(ledger, "android-binary", (entry) => Number(entry.versionCode) > highestPlay);
     const notes = [
       ...(prod ? [`production, versionCode ${prod.versionCode}`] : ["no production release yet"]),
-      ...(staged ? [`${staged.track} track ${staged.version} (versionCode ${staged.versionCode})`] : []),
+      ...stagedTracks.map((entry) => `${entry.track} track ${entry.version} (versionCode ${entry.versionCode})`),
       ...(waiting ? [`AAB ${waiting.version} (versionCode ${waiting.versionCode}, ${waiting.commit.slice(0, 9)}) built, not uploaded`] : []),
     ];
     return [

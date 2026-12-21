@@ -89,11 +89,17 @@ export function fingerprintProblems(found) {
   return problems;
 }
 
-/** The APK or AAB file in `artifacts/android/` for `versionCode`, or undefined. */
-function findAndroidFile(recordsDir, versionCode, ext) {
+/** The APK or AAB file in `artifacts/android/` matching `(versionCode, commit)`, or undefined. */
+function findAndroidFile(recordsDir, versionCode, commit, ext) {
   const dir = join(dirname(recordsDir), "android");
   if (!existsSync(dir)) return undefined;
-  const name = readdirSync(dir).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(ext));
+  const prefix = `studium-autopilot-${versionCode}-`;
+  const candidates = readdirSync(dir).filter((file) => file.startsWith(prefix) && file.endsWith(ext));
+  const exact = candidates.find((file) => {
+    const suffix = file.slice(prefix.length, -ext.length);
+    return /^[0-9a-f]{7,40}$/.test(suffix) && commit.startsWith(suffix);
+  });
+  const name = exact ?? candidates.find((file) => !/^[0-9a-f]{7,40}$/.test(file.slice(prefix.length, -ext.length)));
   return name && join(dir, name);
 }
 
@@ -101,9 +107,9 @@ function findAndroidFile(recordsDir, versionCode, ext) {
 export function existingArtifacts({ recordsDir, commit, version, ledger }) {
   const ios = latest(ledger, "ios-binary", (entry) => entry.commit === commit && entry.version === version);
   const androidLine = latest(ledger, "android-binary", (entry) => entry.commit === commit && entry.version === version);
-  const aabFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, ".aab");
-  const apkFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, ".apk");
-  const android = androidLine && (aabFile || apkFile) ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, aabFile, apkFile } : undefined;
+  const aabFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, commit, ".aab");
+  const apkFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, commit, ".apk");
+  const android = androidLine && aabFile ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, aabFile, apkFile } : undefined;
   const winLine = latest(ledger, "windows-store", (entry) => entry.commit === commit && entry.version === version);
   const winPath = winLine && join(dirname(recordsDir), "desktop", winLine.file);
   const windows = winLine && existsSync(winPath) ? { file: winLine.file, appx: winPath } : undefined;
@@ -213,8 +219,8 @@ function main([command, ...args]) {
     const found = existingArtifacts({ recordsDir, commit, version: facts.version, ledger });
     const recordAndroid = facts.android && androidBuild(recordsDir, facts.android);
     const android = found.android ?? (recordAndroid && recordAndroid.commit === commit ? recordAndroid : undefined);
-    const aabFile = found.android?.aabFile ?? (android && findAndroidFile(recordsDir, android.versionCode, ".aab"));
-    const apkFile = found.android?.apkFile ?? (android && findAndroidFile(recordsDir, android.versionCode, ".apk"));
+    const aabFile = found.android?.aabFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".aab"));
+    const apkFile = found.android?.apkFile ?? (android && findAndroidFile(recordsDir, android.versionCode, commit, ".apk"));
     const lines = checklist({
       version: facts.version,
       commit,

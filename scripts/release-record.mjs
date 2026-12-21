@@ -16,7 +16,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appVersion } from "../apps/desktop/scripts/installer.mjs";
-import { appendEntry, fileSha256 as sha256 } from "./release-ledger.mjs";
+import { appendEntry, fileSha256 as sha256, latest, readLedger } from "./release-ledger.mjs";
 import { readRecords } from "./release-sources.mjs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -31,14 +31,28 @@ export function storeEntry(recordsDir, file, resolve = fullCommit) {
   return { channel: "windows-store", step: "submitted", version: match[1], commit: resolve(match[2]), file: basename(path), sha256: sha256(path) };
 }
 
+function matchAndroidFile(dir, versionCode, commit, ext) {
+  if (!existsSync(dir)) return undefined;
+  const prefix = `studium-autopilot-${versionCode}-`;
+  const candidates = readdirSync(dir).filter((file) => file.startsWith(prefix) && file.endsWith(ext));
+  const exact = candidates.find((file) => {
+    const suffix = file.slice(prefix.length, -ext.length);
+    return /^[0-9a-f]{7,40}$/.test(suffix) && commit.startsWith(suffix);
+  });
+  if (exact) return exact;
+  return candidates.find((file) => !/^[0-9a-f]{7,40}$/.test(file.slice(prefix.length, -ext.length)));
+}
+
 function findAndroidArtifact(recordsDir, versionCode, ext) {
-  const build = readRecords(recordsDir)
+  const fromLedger = latest(readLedger(recordsDir), "android-binary", (entry) => Number(entry.versionCode) === Number(versionCode));
+  const fromRecord = readRecords(recordsDir)
     .map(({ record }) => record.builds?.android)
     .find((android) => android && Number(android.versionCode) === Number(versionCode));
+  const build = fromLedger ?? fromRecord;
   if (!build) throw new Error(`no Android build with versionCode ${versionCode} in ${recordsDir}`);
   const dir = join(dirname(recordsDir), "android");
-  const name = existsSync(dir) ? readdirSync(dir).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(ext)) : undefined;
-  if (!name) throw new Error(`no ${dir}/studium-autopilot-${versionCode}-*${ext}: the ledger keeps the sha256 of the file published`);
+  const name = matchAndroidFile(dir, versionCode, build.commit, ext);
+  if (!name) throw new Error(`no ${dir}/studium-autopilot-${versionCode}-${build.commit.slice(0, 9)}*${ext}: the ledger keeps the sha256 of the file published`);
   return { build, path: join(dir, name) };
 }
 

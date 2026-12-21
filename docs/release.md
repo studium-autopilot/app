@@ -78,7 +78,8 @@ scripts/release.sh record apk <versionCode> <url>                  # optional di
 - Once any `google-play` line is in the ledger, `release.sh status` tracks Google Play (`production`, noting newer `internal` /
   `closed` uploads) as the primary Android channel instead of the legacy APK.
 - Students migrating from a sideloaded APK signed by the upload key must uninstall it once before installing from Google Play
-  (Play App Signing re-signs with Google's app signing key); sync relay or local export preserves their study data.
+  (Play App Signing re-signs with Google's app signing key). Before uninstalling, confirm the study data is recoverable:
+  a second device has synced it, or Google's end-to-end encrypted backup applies (`docs/app-data.md`).
 
 `SA_PC_CACHE` on D: keeps the exports and the Store clone off the small C: drive.
 
