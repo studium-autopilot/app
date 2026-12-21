@@ -4,6 +4,7 @@
  * which module it is. A department adds its forms with the catalogs that use them, in a file of its own under `codeShapes/`
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
+import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
@@ -276,6 +277,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  ...ANGLISTIK_2016_SHAPES,
   ...EKW_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
