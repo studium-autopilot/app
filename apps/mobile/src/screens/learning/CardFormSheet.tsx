@@ -2,7 +2,7 @@ import { cardFace, clozeNumbers, type NoteKind } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, Segmented, SheetScreen, SPACE, TextField, useToast } from "../../ui";
 import { CardFaceView } from "./CardFaceView";
 import { CardProgress } from "./CardProgress";
@@ -12,7 +12,7 @@ import { useAsyncAction } from "../../runtime/useAsyncAction";
 /** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps; a preview of the first card; when editing, its Lernstand. */
 export function CardFormSheet() {
   const { deck: deckId, note: noteId } = useLocalSearchParams<{ deck: string; note?: string }>();
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const toast = useToast();
   const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;

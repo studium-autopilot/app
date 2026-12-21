@@ -1,4 +1,4 @@
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { groupLabel } from "../dates/groups";
 import { COURSE_KIND_LABEL, joinParts, RowGroup, SettingRow, withCourseLanguage } from "../../ui";
 import { SourcesContent } from "./SourcesSheet";
@@ -9,7 +9,7 @@ import { SourcesContent } from "./SourcesSheet";
  * where a hidden course comes back is known before one is hidden.
  */
 export function SourcesSettings() {
-  const { timetable } = useSnapshot();
+  const timetable = useSnapshotSelector((s) => s.timetable);
   const actions = useActions();
   const hidden = timetable.series.filter((s) => timetable.hiddenSeries?.has(s.id));
   return (

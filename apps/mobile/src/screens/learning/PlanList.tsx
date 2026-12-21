@@ -2,7 +2,7 @@ import { catalogModule, examOf, semesterModules, semesterOfDate, type ListSugges
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { DenseRow, EmptyState, RowGroup } from "../../ui";
@@ -16,7 +16,7 @@ import { useCodeBlock } from "./useCodeBlock";
  * and none needs one, the one sentence that says so.
  */
 export function PlanList() {
-  const { plan: plans, study, timetable, documents } = useSnapshot();
+  const { plan: plans, study, timetable, documents } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study, timetable: s.timetable, documents: s.documents }), shallowEqual);
   const actions = useActions();
   const codeBlock = useCodeBlock();
   const { today } = useNow();

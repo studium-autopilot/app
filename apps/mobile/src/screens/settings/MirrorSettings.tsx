@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { CHECK_TEXT, mirrorStatus, shownAddress } from "./mirrorText";
 import { Button, RowGroup, SettingRow, useToast } from "../../ui";
@@ -13,7 +13,7 @@ const SHEET = "/eigener-server";
  * device's copy is there, and "Auf dem Server löschen". Absent in a build that can't mirror.
  */
 export function MirrorSettings() {
-  const { mirror } = useSnapshot();
+  const mirror = useSnapshotSelector((s) => s.mirror);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

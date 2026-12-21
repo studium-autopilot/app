@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import type { SentDeckContent, SentDeckRow } from "../../state/connector";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, DenseRow, RowGroup, SheetScreen, SPACE, Txt, useToast } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -19,7 +19,7 @@ import { goBack } from "../../runtime/navigation";
  */
 export function SentDeckSheet() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { connector } = useSnapshot();
+  const connector = useSnapshotSelector((s) => s.connector);
   const actions = useActions();
   const row = connector.decks.find((deck) => deck.id === id);
   // The sheet asks once for a deck not opened yet; without an answer it says so.
@@ -59,7 +59,7 @@ function Unopened({ row, text }: { row: SentDeckRow; text: string | null }) {
 }
 
 function Content({ row, content }: { row: SentDeckRow; content: SentDeckContent }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const code = sentDeckModule(content, study.catalog);
   return (
@@ -91,7 +91,7 @@ function Content({ row, content }: { row: SentDeckRow; content: SentDeckContent 
 type Busy = "take" | "discard" | null;
 
 function Actions({ row, loading, busy, setBusy }: { row: SentDeckRow; loading: boolean; busy: Busy; setBusy: (busy: Busy) => void }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const toast = useToast();
   const content = row.opened !== null && row.opened !== "broken" ? row.opened : null;

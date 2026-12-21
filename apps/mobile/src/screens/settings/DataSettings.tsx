@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useFolderPick } from "../onboarding/FolderStep";
 import { folderSettingRow } from "../onboarding/folderText";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "./deviceWord";
 import { MirrorSettings } from "./MirrorSettings";
@@ -22,7 +22,16 @@ import { syncDetail } from "./syncText";
  * (a tap refreshes everything) and the refreshes the app ran on its own, in the Windows app the last refresh of any kind.
  */
 export function DataSettings() {
-  const { connections, demo, settings } = useSnapshot();
+  const { central, refreshRuns, refreshRunning, demo, settings } = useSnapshotSelector(
+    (s) => ({
+      central: s.connections.central,
+      refreshRuns: s.connections.refreshRuns,
+      refreshRunning: s.connections.refresh.running,
+      demo: s.demo,
+      settings: s.settings,
+    }),
+    shallowEqual,
+  );
   const actions = useActions();
   const { today } = useNow();
   const device = deviceWord();
@@ -30,15 +39,14 @@ export function DataSettings() {
   const active = settings.documentStorage.active;
   const sync = settings.sync;
   const synced = syncDetail(sync, demo, device, today);
-  const central = connections.central;
   const centralWord = central.state === "current" ? "Aktuell" : central.state === "stale" ? "Veraltet" : central.state === "paused" ? "Pause" : "Fehler";
   const relayRows = useRelayRows();
-  const refreshRow = refreshRowText(connections.refreshRuns, desktopScreens());
+  const refreshRow = refreshRowText(refreshRuns, desktopScreens());
   return (
     <>
       <RowGroup label="Speicherort der Unterlagen">
         {device === "Android" ? (
-          <FolderSettingRow recheck={connections.refresh.running} />
+          <FolderSettingRow recheck={refreshRunning} />
         ) : device === "PC" ? (
           // The Windows app's one folder: where it is, nothing to choose.
           storageChoices(device).map((choice) => <SettingRow key={choice.key} symbol="folder" title={choice.label} detail={choice.meta} active />)

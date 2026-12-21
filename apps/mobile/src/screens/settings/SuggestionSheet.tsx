@@ -11,7 +11,7 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { requestableProgramme } from "../../services/programmeRequest";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, ChoiceChips, MenuRow, RowGroup, Segmented, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { ProgrammePicker } from "./ProgrammePicker";
 import { inAppText } from "./programmeText";
@@ -32,7 +32,7 @@ const OTHER_GROUP = "andere";
  */
 export function SuggestionSheet() {
   const params = useLocalSearchParams<{ kind?: string; group?: string }>();
-  const { study, interests, settings } = useSnapshot();
+  const { study, interests, settings } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, settings: s.settings }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   // The list's name of the student's programme; one the app doesn't have as this device asked for it, else none.

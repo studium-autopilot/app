@@ -1,7 +1,7 @@
 import { addDays, fromDayNumber, learningDay, weekday, type DeckId } from "@studium-autopilot/core";
 import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { Card, count, DayBars, DayHeatmap, RADIUS, SegmentBar, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import {
@@ -43,7 +43,7 @@ export function useMaturityMarks(colour: string): Readonly<Record<MaturityKind, 
  * day. Figures and charts with nothing in them stay away (a new deck shows its maturity bar only).
  */
 export function CardStats({ deckId, label, color }: { deckId: DeckId | null; label: string; color: string }) {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const theme = useTheme();
   const marks = useMaturityMarks(color);
   const { ms } = useNow();

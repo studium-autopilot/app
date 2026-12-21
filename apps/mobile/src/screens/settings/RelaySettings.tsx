@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import type { ReactElement } from "react";
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "./deviceWord";
 import { RELAY_CONFIRM, RELAY_TITLE, relayDetail } from "./relayText";
@@ -17,7 +17,7 @@ const SHEET = "/abgleich";
  * the group draws its hairlines between them as between its own.
  */
 export function useRelayRows(): ReactElement[] {
-  const { settings, demo } = useSnapshot();
+  const { settings, demo } = useSnapshotSelector((s) => ({ settings: s.settings, demo: s.demo }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

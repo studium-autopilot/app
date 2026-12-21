@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import type { ListSuggestion } from "@studium-autopilot/core";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, count, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { moduleDetailTitle } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -21,7 +21,7 @@ const EXAMPLE = "1 Einführung · 28 S.\n  1.1 Grundbegriffe\n2 Märkte · 90 Mi
  */
 export function ChapterListSheet() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

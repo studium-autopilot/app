@@ -1,5 +1,5 @@
 import { insideDesktopApp } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { AboutSettings } from "./AboutSettings";
 import { AppearancePicker } from "./AppearancePicker";
 import { AssistantSettings } from "./AssistantSettings";
@@ -18,7 +18,7 @@ import type { TopicId } from "./topics";
  * (`ZoomRow`).
  */
 function AppearanceSettings() {
-  const { settings } = useSnapshot();
+  const settings = useSnapshotSelector((s) => s.settings);
   const actions = useActions();
   return (
     <>

@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import type { ApprovalProblem } from "../../services/connector/approval";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { AssistantConsent } from "./AssistantConsent";
 import { Note, Privacy } from "./AssistantSheet";
@@ -33,7 +33,7 @@ type Step =
 export function ApprovalSheet() {
   const { anfrage } = useLocalSearchParams<{ anfrage?: string }>();
   const token = isApprovalToken(anfrage) ? anfrage : null;
-  const { connector, clock } = useSnapshot();
+  const { connector, clock } = useSnapshotSelector((s) => ({ connector: s.connector, clock: s.clock }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const { pad } = useLayout();

@@ -1,7 +1,7 @@
 import { semesterModules } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { CardStats, useMaturityMarks } from "./CardStats";
 import { maturity, sessionMinutes, todayLine } from "./cardStatsModel";
@@ -25,7 +25,7 @@ export interface DeckListProps {
  * beside the decks they left the page's lower left empty, and the decks' column ended at a third of the screen).
  */
 export function DeckList({ onOpen }: DeckListProps) {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const { categories } = useTheme();
   const codeBlock = useCodeBlock();
   const marks = useMaturityMarks(categories.learning);
@@ -112,7 +112,7 @@ export function DeckList({ onOpen }: DeckListProps) {
 
 /** Neuer Stapel: a name and, optionally, one of this semester's modules (its daily limits are shared with the module's decks). */
 export function NewDeckSheet({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated: (deckId: string) => void }) {
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const [title, setTitle] = useState("");

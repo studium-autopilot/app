@@ -3,7 +3,7 @@ import { ILIAS_ORIGIN } from "@studium-autopilot/uni";
 import { useState, type ReactNode } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import type { LoginOutcome } from "../../state/connections";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { studentFolder } from "../../native/documentFiles";
 import { folderChoice } from "../../native/folderChoice";
@@ -53,8 +53,8 @@ export interface UniLogin {
  */
 export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
   const actions = useActions();
-  const { connections } = useSnapshot();
-  const [userName, setUserName] = useState(connections.uniLogin.userName ?? "");
+  const initialUserName = useSnapshotSelector((s) => s.connections.uniLogin.userName ?? "");
+  const [userName, setUserName] = useState(initialUserName);
   const [password, setPassword] = useState("");
   const { busy: running, run, alive } = useAsyncAction();
   const busy = running !== null;

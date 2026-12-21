@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { PlanModule } from "../../services/planView";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { Card, PRESSED_OPACITY, SPACE, Swatch, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -20,7 +20,7 @@ const LINE = 3;
  * wanted the student by today (`moduleBar`), so behind or ahead shows without reading a number. Each bar opens its module's plan.
  */
 export function ModuleBars() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   if (!plan.modules.length) return null;
   return (
     <Card>
@@ -37,7 +37,7 @@ export function ModuleBars() {
 }
 
 function Bar({ module }: { module: PlanModule }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const { colors } = useTheme();
   const colourOf = useModuleColour();

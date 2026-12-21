@@ -14,7 +14,7 @@ import {
 import * as Haptics from "expo-haptics";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { RADIUS, Row, RowGroup, Segmented, SelectionRing, SPACE, TextField, ToggleChips, Txt, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
@@ -35,7 +35,7 @@ import { studyYears } from "./onboardingSteps";
  * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
  */
 export function ProgrammeStep({ onPicked, missing }: { onPicked: (family: ProgrammeFamily) => void; missing: MissingChoice }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const families = programmeFamilies();
   // While "Mein Studiengang fehlt" is picked no programme of the list is.
   const current = missing.picked ? null : (familyOf(programmeOf(study.profile), families)?.family ?? null);
@@ -130,7 +130,7 @@ export function PoStep({
  */
 export function StartStep({ value, onChange }: { value: SemesterName; onChange: (start: SemesterName) => void }) {
   const { today } = useNow();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const now = semesterOfDate(today);
   const number = studySemesterNumber({ ...study.profile, studyStart: value, leaveSemesters: [] }, today, now);
   return (
@@ -186,7 +186,7 @@ const CELL_FRAME = 1;
  * Unterlagen (the step is left out where there is one Variante).
  */
 export function TrackStep({ value, onChange }: { value: TrackChoice; onChange: (track: TrackChoice) => void }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   return (
     <RowGroup>
       {trackChoices(study.catalog).map(({ key, label }) => (
@@ -249,7 +249,7 @@ export function AboutStep({
 
 /** The groups to follow, by kind, as chips: as rows the 23 groups ran three phone screens long. Each follow is stored at once. */
 export function InterestsStep() {
-  const { interests } = useSnapshot();
+  const interests = useSnapshotSelector((s) => s.interests);
   const actions = useActions();
   return (
     <View style={styles.stack}>

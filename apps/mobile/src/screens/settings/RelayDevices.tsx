@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, View } from "react-native";
 import type { Member, RelayFailure } from "../../state/relay";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { useNow } from "../model/useNow";
 import { RelayCode } from "./RelayCode";
@@ -23,7 +23,7 @@ const symbolOf = (label: string | null): SFSymbol => (label === "iPad" ? "ipad" 
  * hinzufügen", and right after Einrichten).
  */
 export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce: boolean }) {
-  const { settings, clock } = useSnapshot();
+  const { settings, clock } = useSnapshotSelector((s) => ({ settings: s.settings, clock: s.clock }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

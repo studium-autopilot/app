@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { LOGIN_STATE_WORD, consentDetailText } from "../../runtime/refreshLabels";
 import { RowGroup, SettingRow } from "../../ui";
 import { SignOutButton } from "./SignOutButton";
@@ -24,8 +24,7 @@ function loginDetail(login: ConnectionsSnapshot["uniLogin"]): string {
  * form or "Abmelden"; in the demo also "Demo beenden" under it, the sheet's own button with its alert.
  */
 export function LoginSettings() {
-  const { connections, demo } = useSnapshot();
-  const login = connections.uniLogin;
+  const { login, demo } = useSnapshotSelector((s) => ({ login: s.connections.uniLogin, demo: s.demo }), shallowEqual);
   const problem = login.state === "rejected" || login.state === "interactive" || login.state === "paused";
   return (
     <>

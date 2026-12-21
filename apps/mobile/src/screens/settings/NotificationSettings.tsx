@@ -1,6 +1,6 @@
 import { Linking, Platform } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { deniedText, newDocumentsDetail } from "./notificationText";
 import { RowGroup, SettingRow } from "../../ui";
 
@@ -10,9 +10,8 @@ import { RowGroup, SettingRow } from "../../ui";
  * stands above it). Heute's line "Änderungen" shows the changes either way.
  */
 export function NotificationSettings() {
-  const { connections, settings } = useSnapshot();
+  const { notifications, settings } = useSnapshotSelector((s) => ({ notifications: s.connections.notifications, settings: s.settings }), shallowEqual);
   const actions = useActions();
-  const notifications = connections.notifications;
   const off = notifications !== "on";
   const desktop = desktopScreens();
   const system = desktop ? "windows" : Platform.OS === "android" ? "android" : "ios";

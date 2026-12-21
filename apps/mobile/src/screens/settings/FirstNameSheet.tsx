@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { SheetScreen, TextField, useToast } from "../../ui";
 import { goBack } from "../../runtime/navigation";
 
 /** Vorname, from Einstellungen: for Heute's greeting; empty removes it. Stays on this device. */
 export function FirstNameSheet() {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const toast = useToast();
   const stored = study.profile.firstName;

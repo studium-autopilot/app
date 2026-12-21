@@ -14,7 +14,7 @@ import {
   type TrackChoice,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { targetRowDetail } from "../study/targetText";
 import { useNow } from "../model/useNow";
 import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
@@ -38,7 +38,7 @@ function leaveWord(leave: readonly string[]): string {
  * field.
  */
 export function ProfileSettings() {
-  const { study, settings } = useSnapshot();
+  const { study, settings } = useSnapshotSelector((s) => ({ study: s.study, settings: s.settings }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const profile = study.profile;

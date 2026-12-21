@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, keepParts, NoticeLine, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { assistantLine, deletedDecks, undoToast } from "./assistantLine";
@@ -13,7 +13,7 @@ import { assistantLine, deletedDecks, undoToast } from "./assistantLine";
  * for changes when it gets focus and its last word is a minute old (`checkPlanChanges`).
  */
 export function AssistantChangesLine({ inset = false, decks = false }: { inset?: boolean; decks?: boolean }) {
-  const { assistantChanges, connector } = useSnapshot();
+  const { assistantChanges, connector } = useSnapshotSelector((s) => ({ assistantChanges: s.assistantChanges, connector: s.connector }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();

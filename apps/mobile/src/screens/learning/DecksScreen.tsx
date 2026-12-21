@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { DenseRow, RowGroup, Screen, useTheme } from "../../ui";
 import { AssistantChangesLine } from "./AssistantChangesLine";
 import { DeckArrivalsLine } from "./DeckArrivalsLine";
@@ -24,7 +24,7 @@ const open = (deckId: string, draft = false) =>
  * before Übernehmen. With a link, the page asks the server for one when it gets focus and the server's last word is a minute old.
  */
 export function DecksScreen() {
-  const { learning, connector } = useSnapshot();
+  const { learning, connector } = useSnapshotSelector((s) => ({ learning: s.learning, connector: s.connector }), shallowEqual);
   const actions = useActions();
   const { linked } = connector;
   useFocusEffect(useCallback(() => void (linked && actions.checkSentDecks()), [actions, linked]));
@@ -78,7 +78,7 @@ export function DecksScreen() {
  * block as a deck row has it when the student has that module.
  */
 function SentDecks() {
-  const { connector, study } = useSnapshot();
+  const { connector, study } = useSnapshotSelector((s) => ({ connector: s.connector, study: s.study }), shallowEqual);
   const { categories } = useTheme();
   const codeBlock = useCodeBlock();
   if (!connector.decks.length) return null;

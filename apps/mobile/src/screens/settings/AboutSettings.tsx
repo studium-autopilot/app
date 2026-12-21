@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import * as Updates from "expo-updates";
 import { Linking } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { joinParts, RowGroup, SettingRow } from "../../ui";
 import { offersSuggestions } from "./suggestionText";
@@ -17,7 +17,7 @@ export const PRIVACY_POLICY_URL = "https://studium-autopilot.github.io/datenschu
  * privacy policy and the licences.
  */
 export function AboutSettings() {
-  const { demo } = useSnapshot();
+  const demo = useSnapshotSelector((s) => s.demo);
   const { today } = useNow();
   return (
     <>

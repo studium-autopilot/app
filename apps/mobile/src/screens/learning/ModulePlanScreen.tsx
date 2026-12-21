@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { PAST_EXAMS_FOR_TIME, type PlanModule } from "../../services/planView";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { moduleDetailTitle } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ChapterSheet, setChapter } from "./ChapterSheet";
@@ -27,7 +27,7 @@ import { WeekTimeMenu } from "./WeekTimeMenu";
  */
 export function ModulePlanScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { plan: plans } = useSnapshot();
+  const plans = useSnapshotSelector((s) => s.plan);
   const [open, setOpen] = useState<string | null>(null);
   const listMenu = useListMenu();
   const module = plans.modules.find((p) => p.moduleCode === code);
@@ -135,7 +135,7 @@ function Overview({ module }: { module: PlanModule }) {
 
 /** The module's cards for today, a link as on its module page (the plugin's module plan listed them under "Üben"). */
 function ModuleCards({ code }: { code: ModuleCode }) {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const { categories } = useTheme();
   const deck = learning.decks.find((d) => d.deck.moduleCode === code && !d.deck.paused);
   if (!deck) return null;
@@ -159,7 +159,7 @@ function ModuleCards({ code }: { code: ModuleCode }) {
  * An own list has its plan start here ("ab Mo 09.11." from the week it was made, or with the lectures).
  */
 function PlanSource({ module }: { module: PlanModule }) {
-  const { plan: plans } = useSnapshot();
+  const plans = useSnapshotSelector((s) => s.plan);
   const actions = useActions();
   const { stack } = useLayout();
   const { today } = useNow();

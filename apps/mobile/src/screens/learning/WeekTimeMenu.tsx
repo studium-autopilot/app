@@ -1,5 +1,5 @@
 import { isoWeek, type IsoDate } from "@studium-autopilot/core";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { MenuButton } from "../../ui";
 import { weekFactorsWith, WEEK_TIME } from "./modulePlanModel";
 
@@ -10,7 +10,7 @@ import { weekFactorsWith, WEEK_TIME } from "./modulePlanModel";
  * work (exam preparation), where it would change nothing.
  */
 export function WeekTimeMenu({ monday }: { monday: IsoDate }) {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const actions = useActions();
   const factors = plan.settings.weekFactors;
   const factor = factors[monday] ?? 1;

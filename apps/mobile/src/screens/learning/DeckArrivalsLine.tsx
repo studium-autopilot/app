@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, keepParts, NoticeLine, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { arrivalUndoToast, deckArrivalLine } from "./deckArrivalLine";
@@ -10,7 +10,7 @@ import { arrivalUndoToast, deckArrivalLine } from "./deckArrivalLine";
  * keeps it. The deck itself is already in the list below, as any other.
  */
 export function DeckArrivalsLine() {
-  const { deckArrivals, learning } = useSnapshot();
+  const { deckArrivals, learning } = useSnapshotSelector((s) => ({ deckArrivals: s.deckArrivals, learning: s.learning }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();

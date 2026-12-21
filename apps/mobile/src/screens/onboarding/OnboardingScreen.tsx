@@ -18,7 +18,7 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot, type AnsweredTrack } from "../../state/store";
+import { type AnsweredTrack, shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, gradeDraft, SPACE, targetHint, useLayout, useReduceMotion } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
@@ -71,7 +71,7 @@ const REGULAR_BUTTON = 240;
  */
 export function OnboardingScreen() {
   const actions = useActions();
-  const { study, interests, ready, onboarded, settings } = useSnapshot();
+  const { study, interests, ready, onboarded, settings } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests, ready: s.ready, onboarded: s.onboarded, settings: s.settings }), shallowEqual);
   const { today } = useNow();
   const { regular, wide } = useLayout();
   const reduce = useReduceMotion();

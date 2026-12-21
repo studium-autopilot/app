@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import type { MirrorCheck } from "../../state/mirror";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { CHECK_TEXT, MIRROR_CONSENT_PARTS, MIRROR_DEMO_TEXT } from "./mirrorText";
@@ -14,7 +14,7 @@ import { CHECK_TEXT, MIRROR_CONSENT_PARTS, MIRROR_DEMO_TEXT } from "./mirrorText
  * and "Server entfernen" forgets it on this device.
  */
 export function MirrorSheet() {
-  const { mirror, demo } = useSnapshot();
+  const { mirror, demo } = useSnapshotSelector((s) => ({ mirror: s.mirror, demo: s.demo }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { pad } = useLayout();

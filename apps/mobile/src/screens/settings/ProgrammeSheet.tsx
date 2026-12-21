@@ -2,7 +2,7 @@ import { headedDegree, isOtherProgramme, OTHER_PROGRAMME, partSlot, poOfFamily, 
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { SheetScreen } from "../../ui";
 import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
 import { missingProgrammeAction } from "./programmeText";
@@ -21,7 +21,7 @@ import { PartSheet } from "./PartSheet";
  */
 export function ProgrammeSheet() {
   const actions = useActions();
-  const { study, settings } = useSnapshot();
+  const { study, settings } = useSnapshotSelector((s) => ({ study: s.study, settings: s.settings }), shallowEqual);
   const { today } = useNow();
   const [missing, setMissing] = useState(isOtherProgramme(study.profile));
   const [partStep, setPartStep] = useState(false);
