@@ -1,0 +1,770 @@
+{
+  "id": "bed-franzoesisch-po2022",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Französisch",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "franzoesisch",
+    "name": "Französisch",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 7",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 7 Französisch (AmtlBek 8/2022, S. 282)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium Französisch, gültig ab WS 2022/23 (Stand 29.04.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "FRA_BE_FWE",
+      "title": "Fachwissenschaftlicher Einstieg",
+      "titleEn": "Fachwissenschaftlicher Einstieg",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung aus drei unbenoteten schriftlichen Teilen, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_L I",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_L II",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_L III",
+      "title": "Literatur- und Kulturwissenschaft III (Schwerpunktmodul)",
+      "titleEn": "Literatur- und Kulturwissenschaft III (Schwerpunktmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (ca. 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_L III K",
+      "title": "Literatur- und Kulturwissenschaft III K (Komplementärmodul)",
+      "titleEn": "Literatur- und Kulturwissenschaft III K (Komplementärmodul)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_S I",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_S II",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_S III",
+      "title": "Sprachwissenschaft III (Schwerpunktmodul)",
+      "titleEn": "Sprachwissenschaft III (Schwerpunktmodul)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_S III K",
+      "title": "Sprachwissenschaft III K (Komplementärmodul)",
+      "titleEn": "Sprachwissenschaft III K (Komplementärmodul)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60–90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_FD",
+      "title": "Fachdidaktik Französisch",
+      "titleEn": "Fachdidaktik Französisch",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_P I",
+      "title": "Sprachpraxis I",
+      "titleEn": "Sprachpraxis I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_P II",
+      "title": "Sprachpraxis II",
+      "titleEn": "Sprachpraxis II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_P III",
+      "title": "Sprachpraxis III",
+      "titleEn": "Sprachpraxis III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BE_BA",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 Seiten)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Französisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electives",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BE_L I",
+              "FRA_BE_L II",
+              "FRA_BE_S I",
+              "FRA_BE_S II",
+              "FRA_BE_P I",
+              "FRA_BE_P II",
+              "FRA_BE_P III"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_FWE",
+              "FRA_BE_L III",
+              "FRA_BE_S III K",
+              "FRA_BE_S III",
+              "FRA_BE_L III K"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Französisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BE_FD"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "FRA_BE_L I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "FRA_BE_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "FRA_BE_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FRA_BE_S I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "FRA_BE_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "FRA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "FRA_BE_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FRA_BE_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FRA_BE_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "FRA_BE_P II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FRA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "FRA_BE_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "FRA_BE_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "FRA_BE_P II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "FRA_BE_P III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "FRA_BE_P III"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 6,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electives",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BE_L I",
+              "FRA_BE_L II",
+              "FRA_BE_S I",
+              "FRA_BE_S II",
+              "FRA_BE_P I",
+              "FRA_BE_P II",
+              "FRA_BE_P III"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "FRA_BE_FWE",
+              "FRA_BE_L III",
+              "FRA_BE_S III K",
+              "FRA_BE_S III",
+              "FRA_BE_L III K"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik Französisch",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BE_FD"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BE_BA"
+            ]
+          }
+        }
+      ],
+      "thesis": "FRA_BE_BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "FRA_BE_L I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "FRA_BE_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "FRA_BE_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FRA_BE_S I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "FRA_BE_P I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "FRA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "FRA_BE_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FRA_BE_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FRA_BE_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "FRA_BE_P II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FRA_BE_FD"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "FRA_BE_L II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "FRA_BE_S II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "FRA_BE_P II"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "FRA_BE_P III"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 4,
+          "code": "FRA_BE_P III"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "FRA_BE_BA"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "twoRomanceLanguages",
+      "modules": [
+        "FRA_BE_FWE",
+        "FRA_BE_L III",
+        "FRA_BE_S III",
+        "FRA_BE_L III K",
+        "FRA_BE_S III K"
+      ],
+      "note": "The BT lists FRA_BE_FWE as compulsory, but a student with two Romance languages takes the module _BE_FWE in only one of them and both FRA_BE_L III and FRA_BE_S III in the other (§ 3 Abs. 2 S. 5). The catalog puts FRA_BE_FWE and the four Wahlpflichtmodule into one block of 24 CP, which takes both readings."
+    },
+    {
+      "id": "introSemesters",
+      "modules": [
+        "FRA_BE_L I",
+        "FRA_BE_S I"
+      ],
+      "note": "The sources disagree on which introduction comes first. The BT's table (§ 3 Abs. 2, AmtlBek 8/2022 S. 283) and the handbook's overview (MHB 2.1, S. 4) recommend FRA_BE_S I in Fachsemester 1 and FRA_BE_L I in Fachsemester 2, and FRA_BE_S I's module page recommends starting it in winter; the handbook's Studienverlaufsplan (MHB 2.2, S. 5) has FRA_BE_L I in semester 1 and FRA_BE_S I in semester 2. The model plan follows the Studienverlaufsplan; both modules are 6 CP and offered every semester, so either order keeps the semesters' totals."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "The Wahlpflichtmodule pair across the fields: FRA_BE_L III only with FRA_BE_S III K, FRA_BE_S III only with FRA_BE_L III K. With two Romance languages, the subject without FRA_BE_FWE takes FRA_BE_L III and FRA_BE_S III.",
+      "source": "BT B.Ed. Französisch 2022 § 3 Abs. 2 S. 4, 5"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit in Französisch needs the CP of FRA_BE_L I, FRA_BE_L II, FRA_BE_S I, FRA_BE_S II, FRA_BE_P I, FRA_BE_P II and FRA_BE_FD.",
+      "source": "BT B.Ed. Französisch 2022 § 6"
+    },
+    {
+      "note": "A stay of at least three months in a French-speaking country is strongly recommended during the B.Ed. and required by the end of the M.Ed.",
+      "source": "BT B.Ed. Französisch 2022 § 3 Abs. 3"
+    },
+    {
+      "note": "Taking part in FRA_BE_L I, FRA_BE_S I, FRA_BE_FD and FRA_BE_P I needs Französisch at level B1 (placement test or the Propädeutikum); FRA_BE_P III needs a second Romance language at A2 and basic Latin. Both are to be shown by the end of the study.",
+      "source": "BT B.Ed. Französisch 2022 § 5a Abs. 1; MHB 2.1"
+    },
+    {
+      "note": "Up to 6 additional CP as Vorleistungen Masterstudium: one of FRA_MED_LK and FRA_MED_SK of the M.Ed.",
+      "source": "BT B.Ed. Französisch 2022 § 3 Abs. 4; AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
