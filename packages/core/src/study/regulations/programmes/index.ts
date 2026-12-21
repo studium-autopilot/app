@@ -23,6 +23,7 @@ import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
+import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
@@ -73,6 +74,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
+  ...KUNSTGESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,

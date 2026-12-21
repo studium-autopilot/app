@@ -1,0 +1,46 @@
+/**
+ * The exam rules of the Fachbereich Altertums- und Kunstwissenschaften's B.A. general part of 2012 (AmtlBek 2012 Nr. 15,
+ * S. 987-1007, as amended by AmtlBek 2020 Nr. 1, S. 10-12), which Griechisch, Latein, Kunstgeschichte, Musikwissenschaft and
+ * Klassische Archäologie follow. Each with its paragraph and the page it stands on (read 13.12.2026); what the AT doesn't say is
+ * null, never a Rahmenordnung's value: no Überdenkung, no deadline for a Nachteilsausgleich, no grace period for retakes.
+ */
+import type { ExamProcedure, RuleSource } from "./types";
+
+const AMTLBEK = "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
+const aku = (ref: string, page: string): RuleSource => ({ doc: "AT B.A. Altertums- und Kunstwissenschaften 2012", ref, page, kind: "ordinance", url: `${AMTLBEK}2012/` });
+const akuAmendment = (ref: string, page: string): RuleSource => ({
+  doc: "AT B.A. Altertums- und Kunstwissenschaften, Erste Änderungssatzung 2020",
+  ref,
+  page,
+  kind: "ordinance",
+  url: `${AMTLBEK}2020/`,
+});
+
+export const ALTERTUM_GENERAL_PARTS: readonly ExamProcedure[] = [
+  {
+    id: "aku-ba2012",
+    name: "AT B.A. Altertums- und Kunstwissenschaften 2012",
+    withdrawal: { writtenWorkingDays: 1, oralWorkingDays: 3, saturdayCounts: false, sources: [aku("§ 33 Abs. 1 S. 3 und 4", "S. 1004")] },
+    illness: { sources: [aku("§ 33 Abs. 2", "S. 1004")], certificate: null },
+    noShow: { sources: [aku("§ 33 Abs. 1 und 3", "S. 1004 f.")] },
+    retake: {
+      maxAttempts: 3,
+      // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
+      withinSemesters: [2, 2],
+      fromPrevious: true,
+      graceWeeks: null,
+      passedRepeatable: false,
+      sources: [aku("§ 27 Abs. 1, 2 und 6", "S. 1002")],
+    },
+    // Since the amendment a module exam of several parts passes only when each part passes (§ 26 Abs. 1 S. 1).
+    passing: {
+      passedUpTo: 4,
+      averageDecimals: 2,
+      averageCut: true,
+      sources: [aku("§ 22 Abs. 3 S. 2, § 29 Abs. 2", "S. 999, 1003"), akuAmendment("Art. 2 Nr. 1 (§ 26 Abs. 1 S. 1)", "S. 11")],
+    },
+    inspection: { withinWeeks: 4, sources: [aku("§ 36 Abs. 2", "S. 1006")] },
+    reconsideration: null,
+    disadvantage: { weeksBefore: null, sources: [aku("§ 18 Abs. 4", "S. 996 f.")] },
+  },
+];

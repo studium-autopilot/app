@@ -9,6 +9,7 @@
  * other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
+import { ALTERTUM_GENERAL_PARTS } from "./generalPartsAltertum";
 import { AOW_BA_2012 } from "./generalPartsAow";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020 } from "./generalPartsJura";
@@ -205,6 +206,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   AOW_BA_2012,
   JURA_NF_2020,
   ...MATHNAT_GENERAL_PARTS,
+  ...ALTERTUM_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,
   ...MEW_BA_GENERAL_PARTS,
   ...NEUPHILOLOGIE_GENERAL_PARTS,

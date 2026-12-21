@@ -1,0 +1,494 @@
+{
+  "id": "hf-kunstgeschichte-po2020",
+  "programme": "B.A. Kunstgeschichte",
+  "university": "Universität Tübingen",
+  "department": "kunstgeschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "aku2012",
+    "role": "major",
+    "subject": "kunstgeschichte",
+    "name": "Kunstgeschichte",
+    "sources": [
+      {
+        "doc": "AT B.A. Altertums- und Kunstwissenschaften 2012",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 988 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Kunstgeschichte 2020",
+        "ref": "§ 3 Abs. 1, 2 und 4",
+        "page": "S. 27 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Kunstgeschichte, Besonderer Teil (AmtlBek 2/2020, S. 26–30), ab WS 2020/21",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die Studiengänge des Fachbereichs Altertums- und Kunstwissenschaften mit Abschluss B.A., Allgemeiner Teil (AmtlBek 15/2012, S. 987–1007)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "at2020",
+      "title": "Erste Satzung zur Änderung des Allgemeinen Teils (AmtlBek 1/2020, S. 10–12), für Kunstgeschichte ab WS 2020/21",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Kunstgeschichte (Hauptfach) Bachelor of Arts, WS 2020/21, Stand 22.10.2019",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KUG-BA-01",
+      "title": "Einführung in die Bildkünste/Architektur I",
+      "titleEn": "Einführung in die Bildkünste/Architektur I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) oder Klausur (90 Min.) im Proseminar 01.2; Studienleistungen in Vorlesung, Tutorium und Vorträgen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-02",
+      "title": "Einführung in die Bildkünste/Architektur II",
+      "titleEn": "Einführung in die Bildkünste/Architektur II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Proseminar 02.2; Studienleistung in der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-03",
+      "title": "Einführung in Methoden, Theorien und Wissenschaftsgeschichte",
+      "titleEn": "Einführung in Methoden, Theorien und Wissenschaftsgeschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) oder Klausur (90 Min.) im Proseminar 03.1; Studienleistung in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-04",
+      "title": "Geschichte der Bildmedien",
+      "titleEn": "Geschichte der Bildmedien",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Proseminar 04.2; Studienleistungen in Vorlesung, Import-Proseminar 04.3 und Tutorium",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-05",
+      "title": "Raumkünste",
+      "titleEn": "Raumkünste",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Proseminar 05.2; Studienleistung in der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-06",
+      "title": "Materialität von Kunst und Architektur",
+      "titleEn": "Materialität von Kunst und Architektur",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (12 S.) im Praxisseminar 06.1; Studienleistung in Übung oder Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-07",
+      "title": "Medialität und Kontext I",
+      "titleEn": "Medialität und Kontext I",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (25 S.) im Hauptseminar 07.1; Studienleistung im Hauptseminar 07.2",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-08",
+      "title": "Medialität und Kontext II",
+      "titleEn": "Medialität und Kontext II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (15–20 Min.) auf einer Exkursion, sechs Exkursionstage (08.3); Studienleistungen in Vorlesung und Kolloquium",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KUG-BA-09",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (etwa 25 S., neun Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "grundlagen",
+          "name": "Einführung und Aufbau (KUG-BA-01 bis 06)",
+          "ects": {
+            "min": 63,
+            "max": 63
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-BA-01",
+              "KUG-BA-02",
+              "KUG-BA-03",
+              "KUG-BA-04",
+              "KUG-BA-05",
+              "KUG-BA-06"
+            ]
+          }
+        },
+        {
+          "id": "vertiefung",
+          "name": "Medialität und Kontext (KUG-BA-07 und 08)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-BA-07",
+              "KUG-BA-08"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Prüfungsmodul (Bachelorarbeit)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KUG-BA-09"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.35
+          },
+          {
+            "blocks": [
+              "grundlagen",
+              "vertiefung"
+            ],
+            "weight": 0.65
+          }
+        ]
+      },
+      "thesis": "KUG-BA-09",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "KUG-BA-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 8,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KUG-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KUG-BA-03"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 15,
+          "code": "KUG-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "KUG-BA-05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "KUG-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "KUG-BA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "KUG-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 2,
+          "code": "KUG-BA-08"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 7,
+          "code": "KUG-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "KUG-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 1,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "keySkills",
+      "modules": [],
+      "note": "The 21 CP of überfachliche berufsfeldorientierte Kompetenzen (AT § 1 Abs. 5 S. 4, BT § 3 Abs. 4) are the handbook's module BQ: courses of the Studium Professionale, language courses or a Praktikum the student chooses, ungraded. They are courses the student enters and stay out of the Fachnote (BT § 10 Abs. 1 names only the graded modules)."
+    },
+    {
+      "id": "planKeySkills",
+      "modules": [],
+      "note": "The handbook places BQ in FS 1–6 without a split (MHB 3.2: subject CP 12, 18, 18, 15, 17, 19); the model plan fills each semester to 20 CP."
+    },
+    {
+      "id": "excursion",
+      "modules": [
+        "KUG-BA-08"
+      ],
+      "note": "KUG-BA-08.3 asks for six excursion days, collected from FS 3 on, with a graded Referat on one of them (MHB 2.6); the model plan puts its 5 CP in FS 6 with the colloquium, as the handbook's overview ends the module there."
+    },
+    {
+      "id": "noOrientation",
+      "modules": [],
+      "note": "BT section IV (S. 29): unlike AT §§ 7–14, Kunstgeschichte has no Orientierungsprüfung and no Zwischenprüfung, so the catalog has no orientation rule and no deadline for the first modules."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 10 Abs. 1 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 1003) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01 (HF 1,636… and NF 1,65 give 1,63 cut first, 1,64 uncut)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Bachelorarbeit only after KUG-BA-01 to 06 passed, regular attendance of the courses of FS 5, and English at level B2 (Abitur or a language course of at least 60 hours).",
+      "source": "BT § 8 Abs. 1 (S. 29), MHB 2.7"
+    },
+    {
+      "note": "The import Proseminar KUG-BA-04.3 must not come from the student's own Nebenfach.",
+      "source": "BT § 3 Abs. 2 S. 2 (S. 28)"
+    },
+    {
+      "note": "KUG-BA-04 to 09 need KUG-BA-01 to 03 passed; KUG-BA-07 to 09 need KUG-BA-04 to 06 passed.",
+      "source": "MHB, Verwendbarkeit and Teilnahmevoraussetzungen"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 26 Abs. 1 S. 1 as amended 2020 (AmtlBek 1/2020 S. 11)"
+    },
+    {
+      "note": "Students who began before WS 2020/21 kept the PO 2012 only until 30.09.2024 (or switched by 31.03.2021); since then this PO applies to them, with their earlier work recognised.",
+      "source": "BT § 11 S. 3 bis 6 (S. 30)"
+    }
+  ]
+}
