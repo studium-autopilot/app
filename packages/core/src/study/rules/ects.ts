@@ -5,6 +5,7 @@ import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
 import { nthStudySemester } from "../semester/studySemesters";
+import { countedEcts } from "./cap";
 import { assignment, trackRules } from "./track";
 import type { BlockId, OrientationRule, ProgrammeCatalog } from "./types";
 
@@ -37,17 +38,31 @@ export interface OrientationStatus {
 
 export interface BlockEcts {
   block: BlockId;
-  /** Done modules and counted courses in this block. */
+  /** What counts of the done modules and courses in this block: at most its maximum (`rules/cap.ts`). */
   earned: number;
+  /** Done modules and counted courses in this block, more than `earned` where the student passed more than it takes. */
+  done: number;
   min: number;
   max: number;
 }
 
+/** A sum across blocks the student passed more in than it takes (IE: Schwerpunkte plus International Profile above 87). */
+export interface SumSurplus {
+  blocks: readonly BlockId[];
+  /** The blocks' ECTS together, each block at most its own maximum. */
+  done: number;
+  max: number;
+}
+
 export interface EctsSummary {
-  /** Towards the total: done modules plus counted courses. */
+  /** Towards the total: done modules plus counted courses, each block at most its maximum and each sum at most its own. */
   earned: number;
   total: number;
+  /** The total reached with every block and sum at its minimum: nothing left to pass for the degree. */
+  complete: boolean;
   blocks: readonly BlockEcts[];
+  /** Sums across blocks with more than their maximum; the student chooses what counts by marking the rest as Zusatzleistung. */
+  sumsOver: readonly SumSurplus[];
   /** Per `own` block: what passed courses add, capped by the block, and nothing once the block's module is done. */
   courses: readonly { block: BlockId; passed: number; counted: number; max: number }[];
   additional: number;
@@ -66,6 +81,7 @@ export interface EctsData {
   courses: readonly OwnCourse[];
 }
 
+const EPSILON = 1e-9;
 const sum = (values: readonly number[]) => Math.round(values.reduce((total, value) => total + value, 0) * 100) / 100;
 
 export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
@@ -78,12 +94,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   const counted = done.filter((module) => module.countsTowardDegree && stateOf(states, module.code)?.additional !== true);
   const perBlock = new Map<BlockId, number[]>(rules.blocks.map((block) => [block.id, []]));
   // Only what a block of the track takes counts toward the total, as the blocks show it.
-  const placed: number[] = [];
   for (const module of counted) {
     const assigned = assignment(catalog, module, stateOf(states, module.code), profile.track);
-    const block = assigned ? perBlock.get(assigned.block.id) : undefined;
-    block?.push(module.ects);
-    if (block) placed.push(module.ects);
+    if (assigned) perBlock.get(assigned.block.id)?.push(module.ects);
   }
 
   const ownBlocks = rules.blocks.filter((block) => block.pool.kind === "own");
@@ -97,10 +110,19 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   });
 
   const last = rules.maxStudySemesters;
+  const kept = countedEcts(rules, new Map(rules.blocks.map((block) => [block.id, sum(perBlock.get(block.id) ?? [])])));
+  const blocks = rules.blocks.map((block) => {
+    const count = kept.blocks.get(block.id);
+    return { block: block.id, earned: sum([count?.capped ?? 0]), done: count?.done ?? 0, min: block.ects.min, max: block.ects.max };
+  });
+  const earned = sum([...kept.blocks.values()].map((count) => count.counted));
+  const sumsOk = rules.sums.every((rule) => rule.blocks.reduce((total, id) => total + (kept.blocks.get(id)?.counted ?? 0), 0) >= rule.min - EPSILON);
   return {
-    earned: sum([...placed, ...courses.map((c) => c.counted)]),
+    earned,
     total: rules.totalEcts,
-    blocks: rules.blocks.map((block) => ({ block: block.id, earned: sum(perBlock.get(block.id) ?? []), min: block.ects.min, max: block.ects.max })),
+    complete: earned >= rules.totalEcts - EPSILON && blocks.every((block) => block.earned >= block.min - EPSILON) && sumsOk,
+    blocks,
+    sumsOver: kept.sums.filter((rule) => rule.done > rule.max + EPSILON).map((rule) => ({ ...rule, done: sum([rule.done]) })),
     courses,
     additional: sum(done.filter((module) => !counted.includes(module)).map((module) => module.ects)),
     additionalMax: rules.additionalMaxEcts,
