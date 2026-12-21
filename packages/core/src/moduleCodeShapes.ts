@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
+import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -240,4 +241,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  ...LA_MATHEMATIK_SHAPES,
 ];

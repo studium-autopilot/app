@@ -13,6 +13,7 @@ import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
+import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHYSIK_RULES } from "./physik";
@@ -41,4 +42,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...BIOLOGIE_RULES,
   ...GEOGRAPHIE_RULES,
   ...GESCHICHTE_RULES,
+  ...MATHEMATIK_RULES,
 ];
