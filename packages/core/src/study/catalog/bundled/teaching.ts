@@ -25,6 +25,8 @@ import bedPolitik2018 from "../../../../data/catalogs/bed-politikwissenschaft-po
 import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedSpanisch2015 from "../../../../data/catalogs/bed-spanisch-po2015.json";
 import bedSpanisch2022 from "../../../../data/catalogs/bed-spanisch-po2022.json";
+import bedSport2015 from "../../../../data/catalogs/bed-sport-po2015.json";
+import bedSport2026 from "../../../../data/catalogs/bed-sport-po2026.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
 import medBiologie2024 from "../../../../data/catalogs/med-biologie-po2024.json";
 import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
@@ -43,6 +45,7 @@ import medPhysik2018 from "../../../../data/catalogs/med-physik-po2018.json";
 import medPhysik2025 from "../../../../data/catalogs/med-physik-po2025.json";
 import medPolitik from "../../../../data/catalogs/med-politikwissenschaft-po2024.json";
 import medSpanisch2022 from "../../../../data/catalogs/med-spanisch-po2022.json";
+import medSport2018 from "../../../../data/catalogs/med-sport-po2018.json";
 import medWiwi from "../../../../data/catalogs/med-wirtschaftswissenschaft-po2018.json";
 import { programme, type Bundled } from "./entry";
 
@@ -68,10 +71,13 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedPhysik2015),
   programme("teaching", bedPolitik),
   programme("teaching", bedPolitik2018),
+  programme("teaching", bedSport2026),
+  programme("teaching", bedSport2015),
   programme("teaching", medFranzoesisch2022),
   programme("teaching", bedSpanisch2022),
   programme("teaching", bedSpanisch2015),
   programme("teaching", medSpanisch2022),
+  programme("teaching", medSport2018),
   programme("teaching", bedWiwi),
   programme("teaching", medBiologie2024),
   programme("teaching", medBiwi),
