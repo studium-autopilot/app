@@ -6,7 +6,7 @@
  * day (docs/relay.md › Limits) with a sync each minute. The check is a local timer on `powerMonitor`'s idle time: it
  * sends nothing anywhere, it only asks the page (`DesktopRelay.onSyncRequest`), whose sync runs only while the relay is on.
  */
-import { WINDOW_SYNC_EVERY_MS } from "../../../../mobile/src/native/desktopBridge";
+import { WINDOW_SYNC_EVERY_MS } from "@studium-autopilot/bridge";
 
 /** Idle this long, then input: the student was away. */
 export const AWAY_MS = 5 * 60_000;

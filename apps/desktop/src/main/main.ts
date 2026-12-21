@@ -37,7 +37,7 @@ import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch"
 import { profileOf } from "./profile";
 import { mainRelayHttp } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
-import { storeFailureName } from "../../../mobile/src/services/relay/keeper";
+import { storeFailureName } from "@studium-autopilot/bridge/relay";
 import { createMainRelay } from "./relay/mainRelay";
 import { holdClose, quitHold } from "./relay/quitHold";
 import { removeCreatedFolders } from "./refusedFolder";

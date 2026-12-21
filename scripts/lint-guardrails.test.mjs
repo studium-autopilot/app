@@ -130,6 +130,8 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
       "packages/relay/src/testing/badRelayBuf.ts": "export const bad = Buffer;\n",
       "packages/core/src/ok.test.ts":
         'import fs from "node:fs";\nexport const ok = [fs, Intl, Buffer, process, new Date(), "a".localeCompare("b")];\n',
+      "apps/desktop/src/badCrossApp.ts": 'import { x } from "../../mobile/src/native/desktopBridge";\nexport { x };\n',
+      "apps/desktop/src/badCrossApp.test.ts": 'import { x } from "../../mobile/src/data/migrations";\nexport { x };\n',
     });
 
     expect(byFile.get("packages/core/src/over300.ts")).toContain("eslint(max-lines)");
@@ -189,6 +191,8 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("packages/relay/src/testing/okRelay.ts")).toBeUndefined();
     expect(byFile.get("packages/relay/src/testing/badRelayBuf.ts")).toContain("eslint(no-restricted-globals)");
     expect(byFile.get("packages/core/src/ok.test.ts")).toBeUndefined();
+    expect(byFile.get("apps/desktop/src/badCrossApp.ts")).toContain("eslint(no-restricted-imports)");
+    expect(byFile.get("apps/desktop/src/badCrossApp.test.ts")).toContain("eslint(no-restricted-imports)");
   });
 });
 

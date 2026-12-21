@@ -25,7 +25,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import { pipeline } from "node:stream/promises";
-import type { DesktopFiles } from "../../../../mobile/src/native/desktopBridge";
+import type { DesktopFiles } from "@studium-autopilot/bridge";
 import { PathRefused, belowRoot, confine, escapes, insideReal, rootOf, type Roots } from "./confine";
 import { isFromInternet, markFromInternet } from "./internetMark";
 import { setHidden, stagingName } from "./staging";

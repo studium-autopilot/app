@@ -9,7 +9,7 @@
  */
 import { realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { DESKTOP_ATTACHMENTS } from "../../../../mobile/src/native/desktopBridge";
+import { DESKTOP_ATTACHMENTS } from "@studium-autopilot/bridge";
 
 export interface Roots {
   /** The student's folder in Explorer: `Documents\Studium Autopilot`. */

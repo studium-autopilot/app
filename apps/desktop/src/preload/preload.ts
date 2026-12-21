@@ -6,7 +6,7 @@
  * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
-import type { DesktopBridge } from "../../../mobile/src/native/desktopBridge";
+import type { DesktopBridge } from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { IpcInput, IpcResult } from "../main/ipcSchemas";
 

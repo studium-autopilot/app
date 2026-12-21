@@ -15,18 +15,12 @@ process, before either seals or opens anything (docs/relay.md › The self-check
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { RelayPlatform } from "@studium-autopilot/relay";
-import { desktopCreation } from "../../../../mobile/src/native/desktopCreation";
-import type { RelayHttp } from "../../../../mobile/src/native/relayHttp";
-import { relayDeps } from "../../../../mobile/src/services/relay/deps";
-import { failedWith, type RelayKeeper } from "../../../../mobile/src/services/relay/keeper";
-import { relayKeychain } from "../../../../mobile/src/services/relay/keychain";
-import type {
-  SyncAvailability,
-  SyncFile,
-  SyncList,
-  SyncRead,
-  SyncWrite,
-} from "../../../../mobile/src/services/sync/backend";
+import { desktopCreation } from "@studium-autopilot/bridge";
+import type { RelayHttp } from "@studium-autopilot/bridge/relay";
+import { relayDeps } from "@studium-autopilot/bridge/relay";
+import { failedWith, type RelayKeeper } from "@studium-autopilot/bridge/relay";
+import { relayKeychain } from "@studium-autopilot/bridge/relay";
+import type { SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "@studium-autopilot/bridge";
 import type { Vault } from "../store/secrets";
 
 export interface MainRelayDeps {

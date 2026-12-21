@@ -4,7 +4,7 @@
  * (iOS's Dynamic Type), so this is the one. Chromium keeps the size for the app's origin across restarts on its own (tried with
  * `app://studium/`). The window's least width grows with the size (`minimumWidth`), so the page never gets narrower than at 100 %.
  */
-import type { DesktopZoom, DesktopZoomChange } from "../../../mobile/src/native/desktopBridge";
+import type { DesktopZoom, DesktopZoomChange } from "@studium-autopilot/bridge";
 
 const SMALLEST = 0.8;
 const LARGEST = 2;

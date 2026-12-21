@@ -1,6 +1,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { RELAY_ORIGIN } from "../../../../mobile/src/services/relay/relayBackend";
+import { RELAY_ORIGIN } from "@studium-autopilot/bridge/relay";
 import { mainRelayHttp, type NodeFetch } from "./http";
 
 let server: Server;

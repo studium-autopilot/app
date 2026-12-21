@@ -12,11 +12,6 @@
       "inputs": ["$TURBO_DEFAULT$", "!dist/**", "!.expo/**", "!.wrangler/**", "!ios/**", "!android/**"],
       "outputs": ["dist/**"]
     },
-    "@studium-autopilot/desktop#typecheck": {
-      "dependsOn": ["^typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "!dist/**", "../../apps/mobile/src/**"],
-      "outputs": []
-    },
     "//#typecheck:mobile": {
       "inputs": [
         "apps/mobile/tsconfig.json",
@@ -54,11 +49,6 @@
     "@studium-autopilot/relay#test": {
       "dependsOn": ["^transit"],
       "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../apps/connector/migrations/relay/**"],
-      "outputs": []
-    },
-    "@studium-autopilot/desktop#test": {
-      "dependsOn": ["^transit"],
-      "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../apps/mobile/src/**"],
       "outputs": []
     },
     "//#test:mobile": {

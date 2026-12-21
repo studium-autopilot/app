@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LABEL_BYTES, MAX_TEXT_BYTES } from "@studium-autopilot/relay";
 import { LIMITS } from "@studium-autopilot/uni";
-import { MAX_RELAY_REQUEST_MS } from "../../../mobile/src/native/relayHttp";
-import { RELAY_CONSENT_VERSION } from "../../../mobile/src/services/relay/keeper";
+import { MAX_RELAY_REQUEST_MS } from "@studium-autopilot/bridge/relay";
+import { RELAY_CONSENT_VERSION } from "@studium-autopilot/bridge/relay";
 import { CHANNELS, INVOKE_CHANNELS, type InvokeChannel } from "../channels";
 import { IPC_ARG_SCHEMAS, parseIpcArgs } from "./ipcSchemas";
 import { setupHarness, VALID_REQUEST } from "./ipcSchemas.testing";

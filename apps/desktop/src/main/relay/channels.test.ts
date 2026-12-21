@@ -4,19 +4,15 @@
  */
 import { noCreation, sendLabel } from "@studium-autopilot/relay";
 import { beforeEach, describe, expect, it } from "vitest";
-import { relayKeeper } from "../../../../mobile/src/services/relay/keeper";
-import { memorySecretStore } from "../../../../mobile/src/native/credentials";
-import { desktopRelay } from "../../../../mobile/src/native/desktopRelay";
-import { desktopSecrets } from "../../../../mobile/src/native/desktopSecrets";
-import { relayHttp } from "../../../../mobile/src/native/relayHttp";
-import { relayKeychain } from "../../../../mobile/src/services/relay/keychain";
-import { RELAY_ORIGIN } from "../../../../mobile/src/services/relay/relayBackend";
-import { holdsSecret, tokenSecrets } from "../../../../mobile/src/services/relay/testing/leaks";
-import {
-  relayPlatformForTests,
-  relayWorld,
-  type RelayWorld,
-} from "../../../../mobile/src/services/relay/testing/relayWorld";
+import { relayKeeper } from "@studium-autopilot/bridge/relay";
+import { memorySecretStore } from "@studium-autopilot/bridge";
+import { desktopRelay } from "@studium-autopilot/bridge";
+import { desktopSecrets } from "@studium-autopilot/bridge";
+import { relayHttp } from "@studium-autopilot/bridge/relay";
+import { relayKeychain } from "@studium-autopilot/bridge/relay";
+import { RELAY_ORIGIN } from "@studium-autopilot/bridge/relay";
+import { holdsSecret, tokenSecrets } from "@studium-autopilot/bridge/testing";
+import { relayPlatformForTests, relayWorld, type RelayWorld } from "@studium-autopilot/bridge/testing";
 import { CHANNELS } from "../../channels";
 import { mainPc, memoryVault } from "./testing/mainPc";
 

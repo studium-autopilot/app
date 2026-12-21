@@ -4,6 +4,7 @@
   "main": "./index",
   "dependencies": {
     "@expo/ui": "~58.0.27",
+    "@studium-autopilot/bridge": "workspace:*",
     "@studium-autopilot/connector": "workspace:*",
     "@studium-autopilot/core": "workspace:*",
     "@studium-autopilot/demo": "workspace:*",
