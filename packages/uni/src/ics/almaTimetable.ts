@@ -17,6 +17,7 @@ import type {
   Timetable,
 } from "@studium-autopilot/core";
 import {
+  catalogModuleInText,
   cleanLine,
   compareText,
   courseKindOf,
@@ -25,7 +26,6 @@ import {
   semesterOfDate,
   shortHash,
   titleKey,
-  titleModuleCode,
 } from "@studium-autopilot/core";
 import { ALMA_HOST, ALMA_PATHS } from "../config";
 import { isAllowedUrl, parseUrl, queryParam } from "../http/url";
@@ -42,8 +42,9 @@ export interface AlmaTimetableOptions {
   /** Last day to expand open weekly rules to (the end of the next semester is plenty). */
   until: IsoDate;
   /**
-   * The student's catalog, where the caller has it: a course is its module by the first code the catalog has (`titleModuleCode`),
-   * so neither a room number nor another programme's code earlier in the title hides it. Without it, the first distinctive code.
+   * The student's catalog, where the caller has it: a course is its module by the first code the catalog has
+   * (`catalogModuleInText`), then by `moduleCodeOf` (the catalog's titles), then by the first distinctive code
+   * (`moduleCodeInText`), so a room number in a WiWi code's form ("Raum H101") never hides the catalog's own title match.
    */
   catalog?: ProgrammeCatalog;
   /** The module of a title without a code, e.g. from the catalogue's titles. */
@@ -106,8 +107,11 @@ export function almaTimetable(text: string, options: AlmaTimetableOptions): Alma
     const id = `alma:${shortHash(`${semester}|${titleKey(title)}${note ? `|${titleKey(note)}` : ""}`)}`;
     let one = series.get(id);
     if (!one) {
-      const coded = options.catalog ? titleModuleCode(options.catalog, title) : moduleCodeInText(title);
-      const moduleCode = coded ?? options.moduleCodeOf?.(title) ?? undefined;
+      const moduleCode =
+        (options.catalog ? catalogModuleInText(options.catalog, title)?.code : null) ??
+        options.moduleCodeOf?.(title) ??
+        moduleCodeInText(title) ??
+        undefined;
       const group = GROUP.exec(title)?.[1];
       const kind = kindOf(master?.category ?? "", title);
       const sourceUrl = almaCourseLink(master?.url ?? "");

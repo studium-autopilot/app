@@ -1,11 +1,34 @@
-import { listedProgramme, searchProgrammes, type UniversityProgramme } from "@studium-autopilot/core";
-import { useState } from "react";
+import {
+  listedProgramme,
+  searchProgrammes,
+  UNIVERSITY_PROGRAMMES,
+  type UniversityProgramme,
+} from "@studium-autopilot/core";
+import { useMemo, useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 import { Button, Row, RowGroup, SearchField, SPACE, Txt } from "../../ui";
 import { IN_APP_META, noProgrammeText, PROGRAMME_SEARCH_PLACEHOLDER, programmeMoreText } from "./programmeText";
 
 /** How many matches show at once: a phone's sheet holds them under the keyboard, and typing more narrows them. */
 const SHOWN = 8;
+
+/**
+ * Matches for `query` excluding the already picked `value` before applying `limit`, so a full page of other matches renders and
+ * `more` counts only the remaining unshown ones. `pickedOnly` is true when `value` itself was the sole match.
+ */
+export function programmePickerMatches(
+  query: string,
+  value: string,
+  limit = SHOWN,
+  programmes: readonly UniversityProgramme[] = UNIVERSITY_PROGRAMMES,
+): { hits: UniversityProgramme[]; more: number; pickedOnly: boolean } {
+  const pool = value ? programmes.filter((programme) => programme.name !== value) : programmes;
+  const { hits, more } = searchProgrammes(query, limit, pool);
+  if (hits.length > 0 || !value || query.trim() === "") return { hits, more, pickedOnly: false };
+  const picked = programmes.find((programme) => programme.name === value) ?? { name: value, inApp: null };
+  const pickedOnly = searchProgrammes(query, 1, [picked]).hits.length > 0;
+  return { hits, more, pickedOnly };
+}
 
 /**
  * A Studiengang picked from the University of Tübingen's programmes (`searchProgrammes`), never typed (Philip, 12.12.: typed names
@@ -31,11 +54,10 @@ export function ProgrammePicker({
   autoFocus?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const { hits, more } = searchProgrammes(query, SHOWN);
   const typed = query.trim() !== "";
   const picked = value ? (listedProgramme(value) ?? { name: value, inApp: null }) : null;
-  // The picked one shows above, not twice.
-  const others = hits.filter((programme) => programme.name !== value);
+  // The picked one shows above, not twice; exclude it before limiting so SHOWN rows render and `more` stays exact.
+  const { hits, more, pickedOnly } = useMemo(() => programmePickerMatches(query, value, SHOWN), [query, value]);
   const pick = (programme: UniversityProgramme) => {
     setQuery("");
     Keyboard.dismiss();
@@ -63,10 +85,10 @@ export function ProgrammePicker({
         placeholder={PROGRAMME_SEARCH_PLACEHOLDER}
         {...(autoFocus ? { autoFocus } : {})}
       />
-      {typed && others.length ? <RowGroup>{others.map(row)}</RowGroup> : null}
+      {typed && hits.length ? <RowGroup>{hits.map(row)}</RowGroup> : null}
       {typed && !hits.length ? (
         <Txt variant="meta" tone="muted">
-          {noProgrammeText(query)}
+          {pickedOnly ? "Schon ausgewählt." : noProgrammeText(query)}
         </Txt>
       ) : null}
       {typed && more ? (

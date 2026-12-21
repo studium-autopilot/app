@@ -70,6 +70,21 @@ describe("searchProgrammes", () => {
     // Without its dots "med" is a word like any other: the start of Medienwissenschaft, not the Master of Education.
     expect(inList("med")).toEqual(["M.A. Medienwissenschaft"]);
     expect(inList("M.Ed.")).toEqual(["M.Ed. Lehramt Gymnasium, Fach Mathematik"]);
+    expect(inList("MEd")).toEqual(["M.Ed. Lehramt Gymnasium, Fach Mathematik"]);
+    expect(names("BEd Deutsch")).toContain("B.Ed. Lehramt Gymnasium, Fach Deutsch");
+    expect(names("MEd Mathematik")).toContain("M.Ed. Lehramt Gymnasium, Fach Mathematik");
+    expect(names("bed deutsch")).toContain("B.Ed. Lehramt Gymnasium, Fach Deutsch");
+    expect(inList("BA")).toEqual(["B.A. Psychologische Studien"]);
+    expect(inList("B A")).toEqual(["B.A. Psychologische Studien"]);
+    expect(inList("MA")).toEqual(["M.A. Medienwissenschaft"]);
+    expect(inList("M A")).toEqual(["M.A. Medienwissenschaft"]);
+    // Uppercase BA/MA ask for that degree rather than Bachelor/Mathematik; lowercase/title-case prefixes still match words.
+    expect(names("BA")).toEqual(names("B.A."));
+    expect(names("MA")).toEqual(names("M.A."));
+    expect(names("BA")).not.toContain("B.Sc. Chemie");
+    expect(names("MA")).not.toContain("B.Sc. Mathematik");
+    expect(names("Ma")).toContain("B.Sc. Mathematik");
+    expect(names("Ba")).toContain("B.Sc. Chemie");
   });
 
   it("knows common short forms and a name's initials", () => {

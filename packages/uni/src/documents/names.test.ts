@@ -32,6 +32,24 @@ describe("document and folder names", () => {
     expect(documentFileName("B180", "B180-1 Übung", "pdf", "1", plain)).toBe("B180-1 Übung.pdf");
     expect(documentFileName("B110", "B110Folien", "pdf", "1", plain)).toBe("B110 B110Folien.pdf");
     expect(documentFileName("QDS-EC1", "QDS-EC10 Folien", "pdf", "1", plain)).toBe("QDS-EC1 QDS-EC10 Folien.pdf");
+    // Composed catalog: a part's codePrefix also suppresses doubling its printed code.
+    const composed = {
+      composition: {
+        frame: "krpo2021",
+        parts: [
+          { id: "hf-geschichte-po2023", role: "major" as const, name: "Geschichte", department: "geschichte" },
+          {
+            id: "nf-politikwissenschaft-po2024",
+            role: "minor" as const,
+            name: "Politikwissenschaft",
+            department: "politikwissenschaft",
+            codePrefix: "POL-",
+          },
+        ],
+        missing: [],
+      },
+    };
+    expect(documentFileName("POL-M3", "M3 Folien", "pdf", "1", composed)).toBe("M3 Folien.pdf");
   });
 
   it("numbers collisions case- and normalization-insensitively and picks download extensions", () => {

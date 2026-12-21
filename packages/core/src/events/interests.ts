@@ -56,19 +56,38 @@ export function followedGroups(choices: ReadonlyMap<string, boolean>, inDepartme
 }
 
 /**
+ * The groups of `quellen.json` that belong to the whole university or foundations for every student: only their `required` dates
+ * reach a student outside the department without following the group, so a newly added department group or an ungrouped central
+ * `required` date without a module never leaks to students outside the department.
+ */
+const UNIVERSITY_GROUPS: ReadonlySet<string> = new Set([
+  "universitaet",
+  "studium-generale",
+  "hochschulsport",
+  "ub",
+  "fremdsprachen",
+  "tcp",
+  "career-service",
+  "international-office",
+  "studienberatung",
+  "studienstiftung",
+  "sdw",
+  "deutschlandstipendium",
+]);
+
+/**
  * A `required` date of a module comes whatever its group: relevance decides by the module (`isRelevantEvent`), so a student
  * outside the department still gets the exam of a module of the department's they take.
  */
 export function isFollowed(event: StudyEvent, interests: Interests): boolean {
-  if (
-    event.topic === "required" &&
-    (interests.inDepartment || event.moduleCode !== undefined || !isDepartmentGroup(event.groupId))
-  )
-    return true;
+  if (event.topic === "required") {
+    if (interests.inDepartment || event.moduleCode !== undefined || isUniversityGroup(event.groupId)) return true;
+    if (event.groupId === undefined) return false;
+  }
   if (event.topic !== undefined && interests.hiddenTopics.has(event.topic)) return false;
   return event.groupId === undefined || interests.followedGroups.has(event.groupId);
 }
 
-function isDepartmentGroup(groupId: string | undefined): boolean {
-  return groupId !== undefined && DEPARTMENT_GROUPS.has(groupId);
+function isUniversityGroup(groupId: string | undefined): boolean {
+  return groupId !== undefined && UNIVERSITY_GROUPS.has(groupId);
 }
