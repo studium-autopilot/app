@@ -37,6 +37,35 @@ function withDeckIds(snapshot: AgentSnapshot): AgentSnapshot {
   return { ...snapshot, cards: { ...cards, decks: cards.decks.map((deck) => ({ ...deck, ...(deck.module && DECK_IDS[deck.module] ? { id: DECK_IDS[deck.module] } : {}) })) } };
 }
 
+/**
+ * A first-semester B.A. whose Hauptfach's Besonderer Teil sets deadlines for single modules (Fristmodule, KRPO 2021 § 32): no
+ * bundled catalog has them yet, so the snapshot is invented on the demo's.
+ */
+function moduleDeadlines(snapshot: AgentSnapshot): AgentSnapshot {
+  const deadline = "2027-03-31";
+  return {
+    ...snapshot,
+    profile: { ...snapshot.profile, programme: { id: "ba-soziologie-po2021", name: "B.A. Soziologie + Nebenfach Betriebswirtschaftslehre (Bachelor)" }, studySemester: 1 },
+    progress: {
+      ...snapshot.progress,
+      orientation: { met: false, ects: 6, required: 18, deadline, kind: "moduleDeadline" },
+      milestones: [
+        { kind: "orientation", date: deadline, done: false, past: false, estimated: false },
+        ...snapshot.progress.milestones.filter((milestone) => milestone.kind !== "orientation"),
+      ],
+    },
+  };
+}
+
+/** A B.A. whose Nebenfach the app has no catalog for: the Gesamtnote and Zielnote are the Hauptfach's alone. */
+function missingMinor(snapshot: AgentSnapshot): AgentSnapshot {
+  return {
+    ...snapshot,
+    profile: { ...snapshot.profile, programme: { id: "ba-soziologie-po2021", name: "B.A. Soziologie" } },
+    progress: { ...snapshot.progress, grade: { ...snapshot.progress.grade, current: 2.3, target: 2, outlook: "needs", needs: 1.8, partsMissing: ["minor"] } },
+  };
+}
+
 async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; checkedAgo: number }> {
   const demo = await demoSnapshotAt(clock.now());
   const parts = withDeckIds(withPlanRows(demo));
@@ -57,6 +86,8 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
       checkedAgo: 0,
     };
   }
+  if (name === "moduleDeadlines") return { snapshot: moduleDeadlines(parts), checkedAgo: 0 };
+  if (name === "missingMinor") return { snapshot: missingMinor(parts), checkedAgo: 0 };
   if (name === "documents" || name === "files" || name === "filesSilent") {
     const docs = parts.documents as NonNullable<AgentSnapshot["documents"]>;
     const files = DOCUMENT_SOURCES.slice(0, 3).map((s) => ({

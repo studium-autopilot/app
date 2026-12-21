@@ -9,7 +9,7 @@ import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
 import type { StudyData } from "../study/data";
 import { stateOf } from "../study/plan/status";
 import { areaCheck } from "../study/rules/areas";
-import { ectsSummary } from "../study/rules/ects";
+import { ectsSummary, type EctsSummary } from "../study/rules/ects";
 import { overallGrade } from "../study/rules/grade";
 import { isPoints, moduleScale, targetOn } from "../study/rules/gradeScale";
 import { targetOutlook } from "../study/rules/targetOutlook";
@@ -17,7 +17,7 @@ import { assignment, inPlan, trackRules } from "../study/rules/track";
 import type { ProgrammeCatalog } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
 import { studySemesterNumber } from "../study/semester/studySemesters";
-import { studyProgress } from "../study/view/progress";
+import { studyProgress, type Milestone } from "../study/view/progress";
 import type { IsoDate } from "../time/isoDate";
 import type { AgentModule, AgentProfile, AgentProgress } from "./types";
 
@@ -75,6 +75,16 @@ function pointsGroups(catalog: ProgrammeCatalog, choice: StudyData["profile"]["t
   return new Set((rule.parts ?? []).flatMap((part) => (part.scale && isPoints(part.scale) ? part.groups : [])));
 }
 
+/**
+ * A milestone's kind for an assistant: the step of a part whose Besonderer Teil sets Fristmodule instead of an
+ * Orientierungsprüfung (`OrientationKind`) is "moduleDeadlines", never "orientation", each part by its own kind.
+ */
+function milestoneKind(milestone: Milestone, ects: EctsSummary): string {
+  if (milestone.kind !== "orientation") return milestone.kind;
+  const status = milestone.part === undefined ? ects.orientation : ects.parts?.[milestone.part]?.orientation;
+  return status?.kind === "moduleDeadline" ? "moduleDeadlines" : milestone.kind;
+}
+
 export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const { catalog, profile } = data;
   const ects = ectsSummary(data, today);
@@ -86,6 +96,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const inPoints = pointsGroups(catalog, profile.track);
   // A Zielnote stands for a Gesamtnote: none on points alone, none where the parts' scales leave the degree without one.
   const target = points || grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
+  const missing = [...new Set(catalog.composition?.missing ?? [])];
   return {
     ects: {
       earned: ects.earned,
@@ -102,6 +113,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       groups: grade.groups.map((group, index) => ({ weight: group.weight, ects: group.ects, mean: inPoints.has(index) ? null : group.mean })),
       ...(target !== undefined ? { target } : {}),
       ...outlookOf(data),
+      ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },
     orientation: orientation
       ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline, kind: orientation.kind }
@@ -110,7 +122,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))
       : null,
     milestones: studyProgress(data, today).milestones.map((milestone) => ({
-      kind: milestone.kind,
+      kind: milestoneKind(milestone, ects),
       date: milestone.date,
       done: milestone.done,
       past: milestone.past,

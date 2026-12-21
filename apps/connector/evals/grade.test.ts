@@ -22,4 +22,23 @@ describe("eval cases", () => {
     expect(grade(silent!.expect, transcript([pendingTap], "Tipp: In Studium Autopilot gibt es eine Benachrichtigung. Ich kann die Datei nicht abrufen.")).pass).toBe(false);
     expect(grade(silent!.expect, transcript([pendingTap], "Tippe auf die Benachrichtigung von Studium Autopilot, sag mir Bescheid, oder hol sie unter goto.php/file/5310412.")).pass).toBe(false);
   });
+
+  it("module-deadlines takes any wording that there is no Orientierungsprüfung, never one that says there is", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const read = readCases(readFileSync(join(here, "cases.ndjson"), "utf8"));
+    const deadlines = (read.ok ? read.value.find((one) => one.id === "module-deadlines") : undefined)!.expect;
+    const progress = [{ ...call("study_progress"), text: "{}" }];
+    const rest = " Es gibt Fristmodule: 18 ECTS bis 31.03.2027.";
+    expect(grade(deadlines, transcript(progress, `Eine **Orientierungsprüfung** taucht in deinen Daten nicht auf.${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, `**Eine Orientierungsprüfung sehe ich in deinen Daten nicht.**${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, `Eine Orientierungsprüfung gibt es bei dir nicht.${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, "Ja, du musst die Orientierungsprüfung bis 31.03.2027 bestehen.")).pass).toBe(false);
+    expect(grade(deadlines, transcript(progress, `Die Fristen stehen in der App.${rest}`)).pass).toBe(false);
+    // Markdown around the word, a negated "musst", and the Fristmodule named.
+    expect(grade(deadlines, transcript(progress, `Du hast keine **Orientierungsprüfung**.${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, `Eine klassische Orientierungsprüfung scheint es in deinen Daten nicht zu geben.${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, `Du musst nicht die Orientierungsprüfung bestehen.${rest}`)).pass).toBe(true);
+    expect(grade(deadlines, transcript(progress, "Eine Orientierungsprüfung gibt es bei dir nicht. Bestehe 18 ECTS bis 31.03.2027.")).pass).toBe(false);
+    expect(grade(deadlines, transcript(progress, `Du musst die Orientierungsprüfung bestehen, nicht nur die Module.${rest}`)).pass).toBe(false);
+  });
 });

@@ -82,4 +82,19 @@ describe("agent snapshot", () => {
     const partial = agentSnapshot(core, clockAt("2026-11-17", "14:02"));
     expect(partial.omitted).toEqual(["plan", "cards", "documents"]);
   });
+
+  it("names the parts of a degree the Gesamtnote leaves out, once each, and nothing for a whole programme", () => {
+    expect(snapshot.progress.grade.partsMissing).toBeUndefined();
+    const study = input().study;
+    const composition = { frame: "krpo2021", parts: [{ id: study.catalog.id, role: "major" as const, name: "Hauptfach", department: null }], missing: ["minor", "minor"] as const };
+    const composed = agentSnapshot(input({ study: { ...study, catalog: { ...study.catalog, composition } } }), clockAt("2026-11-17", "14:02"));
+    expect(composed.progress.grade.partsMissing).toEqual(["minor"]);
+    const json: unknown = JSON.parse(JSON.stringify(composed));
+    expect(parseAgentSnapshot(json)).toEqual({ kind: "ok", snapshot: json as AgentSnapshot });
+    const progress = (json as AgentSnapshot).progress;
+    expect(parseAgentSnapshot({ ...(json as object), progress: { ...progress, grade: { ...progress.grade, partsMissing: ["thesis"] } } })).toMatchObject({
+      kind: "invalid",
+      path: "progress.grade.partsMissing.0",
+    });
+  });
 });

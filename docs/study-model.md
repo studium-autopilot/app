@@ -139,7 +139,9 @@ its own Besonderer Teil.
 - **Module deadlines are no Orientierungsprüfung** (coordinator, 13.12.). KRPO 2021 has none; its § 32 (AmtlBek 4/2021 S. 107 f.)
   lets a part's Besonderer Teil set deadlines for single module exams, a missed one ending the Prüfungsanspruch in that part. They
   are the same rule with `kind: "moduleDeadline"`: the app names them "Fristmodule" ("Frist" where room is short, "erfüllt" once
-  met), never "Orientierungsprüfung", the connector's snapshot carries the kind, and the central department's
+  met), never "Orientierungsprüfung", the connector's snapshot carries the kind and `study_progress` tells an assistant they are
+  none (`orientation.kind` with a note: the kind alone, or a tool description naming Fristmodule, still read as one on the eval),
+  and the central department's
   Orientierungsprüfung dates attach only to a part of the department whose rule is one. Several parts' together are an
   Orientierungsprüfung only where each part's is.
 - **Picker:** one step per part. After a programme that heads a degree (a Hauptfach, a Lehramt subject) the step for the slot
@@ -235,7 +237,9 @@ What no source says is null, never another programme's value.
 - **Zielnote** (`targetOutlook`): the mean the grades still to come need. It ignores the cut of the Gesamtnote, so it errs on
   the safe side. It counts only the parts the app has: while a part of a degree is missing, the app says every outlook
   ("erreicht", "nicht mehr erreichbar", the mean needed) only for those parts ("Ohne Zweites Fach gerechnet: …"), never for the
-  degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71).
+  degree, since the missing part's grades still move the Gesamtnote (CodeRabbit, #71). The connector says it too: the snapshot's
+  `grade.partsMissing`, and `study_progress`'s `grade.parts_left_out` with a note, so an assistant doesn't give the number as the
+  degree's.
 - **Grades:** own exams give only the scale's steps (EcoBA: no 0,7, 4,3, 4,7, 5,3), since every module ends in a single exam;
   Zielnote, recognised grades and own courses take up to two decimals.
 
