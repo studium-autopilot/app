@@ -106,8 +106,36 @@ function partIssues(catalog: ProgrammeCatalog): string[] {
   return issues;
 }
 
+const GERMAN_BEST = 1;
+const GERMAN_FAILED = 5;
+
+/**
+ * A points scale's table turns every points grade into one German grade: `from` falling to 0, the grades rising, the pass limit
+ * on the scale; a degree grades on its first part's scale, so a part on points never heads one (`compose.ts`); own courses keep
+ * the degree's scale, so a catalog on points has none.
+ */
+function scaleIssues(catalog: ProgrammeCatalog): string[] {
+  const scale = catalog.grades;
+  if (scale.kind !== "points") return [];
+  const issues: string[] = [];
+  const table = scale.toGrade;
+  if (!(scale.passedFrom > 0 && scale.passedFrom <= scale.max)) issues.push("points: passedFrom off the scale");
+  if (table.length === 0 || table[table.length - 1]?.from !== 0 || (table[0]?.from ?? 0) > scale.max) issues.push("points: toGrade must run from max down to 0");
+  table.forEach((entry, index) => {
+    // The Lernplan reads the converted Zielnote as a German grade (`targetAsGrade`), so each must be one: 1,0 to 5,0.
+    if (!(entry.grade >= GERMAN_BEST && entry.grade <= GERMAN_FAILED)) issues.push(`points: toGrade entry ${index} is no German grade`);
+    const before = table[index - 1];
+    if (before && !(entry.from < before.from && entry.grade > before.grade)) issues.push(`points: toGrade entry ${index} out of order`);
+  });
+  const frame = catalog.part ? frameOf(catalog.part.frame) : undefined;
+  if (frame && frame.slots.roles[0]?.role === catalog.part?.role) issues.push("points: a part on points can't head a degree");
+  const own = Object.values(catalog.rules).some((rules) => rules.blocks.some((block) => block.pool.kind === "own"));
+  if (own) issues.push("points: own courses are graded on German grades only");
+  return issues;
+}
+
 export function catalogIssues(catalog: ProgrammeCatalog): string[] {
-  const issues: string[] = [...partIssues(catalog)];
+  const issues: string[] = [...partIssues(catalog), ...scaleIssues(catalog)];
   const trackIds = catalog.tracks.map((t) => t.id);
   if (trackIds.length === 0) issues.push("no tracks");
   if (new Set(trackIds).size !== trackIds.length) issues.push("duplicate track id");

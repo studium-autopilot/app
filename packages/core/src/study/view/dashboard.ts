@@ -8,6 +8,7 @@ import { upcomingExams, type Exam } from "../exams/exams";
 import type { StudyData } from "../data";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
 import { overallGrade, type OverallGrade } from "../rules/grade";
+import { targetOn } from "../rules/gradeScale";
 import { trackRules } from "../rules/track";
 import { studyTimeline } from "../semester/studySemesters";
 import { weekPosition, type WeekPosition } from "../semester/weeks";
@@ -45,6 +46,6 @@ export function dashboardTiles(data: StudyData, today: IsoDate): DashboardTiles 
     progress: timeline.beforeStart ? 0 : progress,
     ects: ectsSummary(data, today),
     grade: overallGrade(data.catalog, data.modules, data.profile.track, data.courses),
-    targetGrade: data.profile.targetGrade ?? null,
+    targetGrade: targetOn(data.catalog.grades, data.profile.targetGrade) ?? null,
   };
 }

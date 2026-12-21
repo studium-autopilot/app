@@ -1,10 +1,10 @@
-import { moduleProcedureOf, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
+import { moduleProcedureOf, moduleScale, stateOf, type Exam, type ExamPeriod, type OverviewPeriod } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { openPageLink } from "../../runtime/navigation";
-import { Card, DenseRow, EmptyState, ExamSeasonTimeline, joinParts, partRuns, RowGroup, Screen, seasonAction, SPACE, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
+import { Card, DenseRow, EmptyState, ExamSeasonTimeline, joinParts, markValue, partRuns, RowGroup, Screen, seasonAction, SPACE, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
 import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -80,7 +80,7 @@ export function ExamsScreen() {
       showWindow: window !== own,
       readiness: exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
       result,
-      grade: state?.grade,
+      grade: state?.grade !== undefined && exam.moduleCode ? markValue(state.grade, moduleScale(study.catalog, exam.moduleCode)) : undefined,
       pills: examPills(exam, title, registration, result, exam.interimTest ? undefined : state?.attempt),
       inResitGroup: period?.sitting === "resit",
       withdrawBy: withdrawDay(procedureOf(exam), study.catalog, exam, registration.registered, today),

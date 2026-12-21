@@ -1,14 +1,16 @@
 /**
  * The Gesamtnote of a degree made of parts, in two steps (docs/study-model.md › Degrees made of parts): each part's Fachnote from
  * its own groups by its own weighting, cut to its own decimals, then the parts by the frame's weights, scaled to the parts that
- * have grades, as groups are within a programme. The thesis is a part of its own where the frame weighs it so (Lehramt).
+ * have grades, as groups are within a programme. The thesis is a part of its own where the frame weighs it so (Lehramt). A part
+ * whose scale isn't the degree's (a Nebenfach in Punkten) forms and cuts its Fachnote on its own scale, and the degree has no
+ * Gesamtnote: no ordinance says at which step a Fachnote in Punkten becomes a German grade (docs/study-model.md › Grade scales).
  */
 import { truncateDecimals } from "../plan/gradeInput";
 import type { GradePart } from "./types";
 
 export interface PartGrade {
   part: number | "thesis";
-  /** The part's Fachnote, cut to its decimals; null without graded modules. */
+  /** The part's Fachnote on its own scale (`GradePart.scale`, else the degree's), cut to its decimals; null without graded modules. */
   mean: number | null;
   /** Its share of the Gesamtnote at the end. */
   weight: number;
@@ -50,7 +52,7 @@ function partMean(part: GradePart, groups: readonly GroupInput[]): number | null
 
 /**
  * The parts' grades, the Gesamtnote before its cut, and each group's share of the Gesamtnote at the end (its part's share times
- * its share in the part; 0 for a group of an ungraded part).
+ * its share in the part; 0 for a group of an ungraded part). `raw` is null where a part grades on its own scale (`GradePart.scale`).
  */
 export function partsGrade(parts: readonly GradePart[], groups: readonly GroupInput[]): { raw: number | null; parts: PartGrade[]; groupWeights: number[] } {
   const all = parts.reduce((total, part) => total + part.weight, 0);
@@ -64,6 +66,7 @@ export function partsGrade(parts: readonly GradePart[], groups: readonly GroupIn
     const ects = part.groups.reduce((total, index) => total + (groups[index]?.ects ?? 0), 0);
     return { part: part.part, mean: partMean(part, groups), weight: share, ects };
   });
+  if (parts.some((part) => part.scale)) return { raw: null, parts: grades, groupWeights };
   let weight = 0;
   let sum = 0;
   for (const grade of grades) {

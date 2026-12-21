@@ -1,11 +1,18 @@
-/** The study part of the agent snapshot: programme, the catalog's modules with the student's state, ECTS, grade and milestones. */
+/**
+ * The study part of the agent snapshot: programme, the catalog's modules with the student's state, ECTS, grade and milestones.
+ * The snapshot names no grade scale, so an assistant reads every grade in it as a German grade: values in juristischen Punkten (a
+ * Nebenfach Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) stay out of it. A degree with
+ * such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook either (docs/connector.md › Snapshot).
+ */
 import { chosenTrack } from "../study/catalog/lookup";
 import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
 import type { StudyData } from "../study/data";
 import { stateOf } from "../study/plan/status";
 import { areaCheck } from "../study/rules/areas";
 import { ectsSummary } from "../study/rules/ects";
-import { overallGrade, targetOutlook } from "../study/rules/grade";
+import { overallGrade } from "../study/rules/grade";
+import { isPoints, moduleScale, targetOn } from "../study/rules/gradeScale";
+import { targetOutlook } from "../study/rules/targetOutlook";
 import { assignment, inPlan, trackRules } from "../study/rules/track";
 import type { ProgrammeCatalog } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
@@ -45,7 +52,7 @@ export function agentModules(data: StudyData): AgentModule[] {
         ects: module.ects,
         status: state?.status ?? "open",
         inPlan: inPlan(catalog, module, state, profile.track),
-        ...(state?.grade !== undefined ? { grade: state.grade } : {}),
+        ...(state?.grade !== undefined && !isPoints(moduleScale(catalog, module.code)) ? { grade: state.grade } : {}),
         ...(state?.attempt !== undefined ? { attempt: state.attempt } : {}),
         ...(state?.plannedSemester !== undefined ? { semester: state.plannedSemester } : {}),
         ...(countsIn !== undefined ? { countsIn } : {}),
@@ -54,10 +61,18 @@ export function agentModules(data: StudyData): AgentModule[] {
 }
 
 function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "needs"> {
+  if (isPoints(data.catalog.grades)) return { outlook: "none" };
   const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, data.profile.targetGrade, data.courses);
   if (outlook.kind === "needs") return { outlook: "needs", needs: outlook.average };
   if (outlook.kind === "done") return { outlook: outlook.reached ? "reached" : "missed" };
   return { outlook: outlook.kind };
+}
+
+/** The grade groups whose means are in Punkten: every group of a catalog on points, else those of a part on points. */
+function pointsGroups(catalog: ProgrammeCatalog, choice: StudyData["profile"]["track"]): Set<number> {
+  const rule = trackRules(catalog, choice).grade;
+  if (isPoints(catalog.grades)) return new Set(rule.groups.map((_, index) => index));
+  return new Set((rule.parts ?? []).flatMap((part) => (part.scale && isPoints(part.scale) ? part.groups : [])));
 }
 
 export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
@@ -67,6 +82,10 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const grade = overallGrade(catalog, data.modules, profile.track, data.courses);
   const areas = areaCheck(catalog, data.modules, profile.track);
   const orientation = ects.orientation;
+  const points = isPoints(catalog.grades);
+  const inPoints = pointsGroups(catalog, profile.track);
+  // A Zielnote stands for a Gesamtnote: none on points alone, none where the parts' scales leave the degree without one.
+  const target = points || grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
   return {
     ects: {
       earned: ects.earned,
@@ -79,9 +98,9 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       })),
     },
     grade: {
-      current: grade.grade,
-      groups: grade.groups.map((group) => ({ weight: group.weight, ects: group.ects, mean: group.mean })),
-      ...(profile.targetGrade !== undefined ? { target: profile.targetGrade } : {}),
+      current: points ? null : grade.grade,
+      groups: grade.groups.map((group, index) => ({ weight: group.weight, ects: group.ects, mean: inPoints.has(index) ? null : group.mean })),
+      ...(target !== undefined ? { target } : {}),
       ...outlookOf(data),
     },
     orientation: orientation

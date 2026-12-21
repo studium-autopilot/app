@@ -1,4 +1,4 @@
-import { addDays, chooseShare, MAX_DAILY_MINUTES, mondayOf, semesterOfDate } from "@studium-autopilot/core";
+import { addDays, chooseShare, MAX_DAILY_MINUTES, mondayOf, semesterOfDate, targetAsGrade } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
 import { joinParts, MenuRow, minutes, RowGroup, Segmented, Sheet, shortDate, SPACE, SwitchRow, Txt, weekdayLong } from "../../ui";
@@ -15,7 +15,7 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
   const actions = useActions();
   const { today } = useNow();
   const { settings } = plan;
-  const share = settings.sharePercent ?? Math.round(chooseShare(null, study.profile.targetGrade ?? null).share * 100);
+  const share = settings.sharePercent ?? Math.round(chooseShare(null, targetAsGrade(study.catalog.grades, study.profile.targetGrade)).share * 100);
   const semester = semesterOfDate(today);
   const monday = mondayOf(today);
   const from = settings.start?.semester === semester ? settings.start.from : null;

@@ -59,7 +59,9 @@ export {
 } from "./rules/track";
 export { semesterModules, type CourseMembership } from "./rules/semesterModules";
 export { ectsSummary, type BlockEcts, type EctsData, type EctsSummary, type OrientationStatus, type OwnCourse, type PartEcts } from "./rules/ects";
-export { gradeGroups, overallGrade, targetOutlook, type GradeGroup, type GroupMean, type OverallGrade, type TargetOutlook } from "./rules/grade";
+export { gradeGroups, overallGrade, type GradeGroup, type GroupMean, type OverallGrade } from "./rules/grade";
+export { targetOutlook, type TargetOutlook } from "./rules/targetOutlook";
+export { bestGrade, isPoints, moduleScale, passLimit, targetAsGrade, targetOn, type PointsScale } from "./rules/gradeScale";
 export type { PartGrade } from "./rules/gradeParts";
 export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";

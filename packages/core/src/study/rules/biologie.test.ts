@@ -13,7 +13,8 @@ import { catalogModuleInText } from "../catalog/lookup";
 import { calendar, profile } from "../testFixtures";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { catalogIssues } from "./check";
-import { gradeGroups, overallGrade, targetOutlook } from "./grade";
+import { gradeGroups, overallGrade } from "./grade";
+import { targetOutlook } from "./targetOutlook";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog } from "./types";
 
