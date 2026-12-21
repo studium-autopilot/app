@@ -11,7 +11,7 @@ university too.
 [![Checks](https://github.com/studium-autopilot/app/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/studium-autopilot/app/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2763bd)](LICENSE)
 
-![Four screens of the app with demo data: Today with the next deadline, exam, ECTS and grade; new slides in their module's folder; countdown to the exam; today's flashcards](docs/images/screens.png)
+![Four iPhone screens of the app with demo data: Today with deadline, exam, ECTS and week; AI assistant over MCP quoting slides and GPA; Exams timeline with notifications; Degree path roadmap](docs/images/screens.png)
 
 ## What it does
 
