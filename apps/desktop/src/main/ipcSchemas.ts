@@ -6,7 +6,7 @@
 import * as v from "valibot";
 import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
-import type { DesktopFiles, DesktopZoom, Wired } from "../../../mobile/src/native/desktopBridge";
+import type { DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
 import type {
   CodeOutcome,
   CreateOutcome,
@@ -14,8 +14,8 @@ import type {
   MembersOutcome,
   RelayOutcome,
   RemoveOutcome,
-} from "../../../mobile/src/services/relay/keeper";
-import type { SyncAvailability, SyncList, SyncRead, SyncWrite } from "../../../mobile/src/services/sync/backend";
+} from "@studium-autopilot/bridge/relay";
+import type { SyncAvailability, SyncList, SyncRead, SyncWrite } from "@studium-autopilot/bridge";
 import { CHANNELS, type InvokeChannel } from "../channels";
 import {
   appearanceSchema,

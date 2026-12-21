@@ -7,10 +7,10 @@
 import type { IpcMain } from "electron";
 import type { RelayPlatform } from "@studium-autopilot/relay";
 import { FAKE_ORIGIN } from "@studium-autopilot/relay/testing";
-import type { DesktopRelay, DesktopSecrets } from "../../../../../mobile/src/native/desktopBridge";
-import type { RelayHttp } from "../../../../../mobile/src/native/relayHttp";
-import { RELAY_ORIGIN } from "../../../../../mobile/src/services/relay/relayBackend";
-import { relayPlatformForTests, type RelayWorld } from "../../../../../mobile/src/services/relay/testing/relayWorld";
+import type { DesktopRelay, DesktopSecrets } from "@studium-autopilot/bridge";
+import type { RelayHttp } from "@studium-autopilot/bridge/relay";
+import { RELAY_ORIGIN } from "@studium-autopilot/bridge/relay";
+import { relayPlatformForTests, type RelayWorld } from "@studium-autopilot/bridge/testing";
 import { CHANNELS } from "../../../channels";
 import { registerIpc, type IpcDeps } from "../../ipc";
 import { rendererSecrets, type Vault } from "../../store/secrets";

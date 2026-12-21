@@ -6,8 +6,8 @@
  * keeps no cookies and never reads Chromium's proxy settings; with `redirect: "error"` it fails the request at a redirect, which
  * `relayHttp` answers as none.
  */
-import { relayHttp, type RelayFetch, type RelayHttp } from "../../../../mobile/src/native/relayHttp";
-import { RELAY_ORIGIN } from "../../../../mobile/src/services/relay/relayBackend";
+import { relayHttp, type RelayFetch, type RelayHttp } from "@studium-autopilot/bridge/relay";
+import { RELAY_ORIGIN } from "@studium-autopilot/bridge/relay";
 
 /** What of Node's fetch this uses. */
 export type NodeFetch = (url: string, init: RequestInit) => Promise<Response>;

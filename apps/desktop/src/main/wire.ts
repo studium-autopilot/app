@@ -16,9 +16,9 @@ import {
   MAIN_PROCESS_SECRET,
   type WireDownload,
   type WireRequest,
-} from "../../../mobile/src/native/desktopBridge";
-import { MAX_RELAY_REQUEST_MS } from "../../../mobile/src/native/relayHttp";
-import { RELAY_CONSENT_VERSION } from "../../../mobile/src/services/relay/keeper";
+} from "@studium-autopilot/bridge";
+import { MAX_RELAY_REQUEST_MS } from "@studium-autopilot/bridge/relay";
+import { RELAY_CONSENT_VERSION } from "@studium-autopilot/bridge/relay";
 import { belowRoot, isAppPath, rootOf } from "./files/confine";
 import type { SqlValue } from "./store/database";
 import { MAX_SECRET_VALUE, RELAY_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";

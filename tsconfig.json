@@ -6,6 +6,7 @@
     { "path": "packages/demo" },
     { "path": "packages/connector" },
     { "path": "packages/relay" },
+    { "path": "packages/bridge" },
     { "path": "apps/connector" }
   ]
 }

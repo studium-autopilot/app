@@ -1,6 +1,6 @@
 /**
  * The IPC channels between the preload and the main process: one per call of the bridge (`DesktopBridge` in
- * `apps/mobile/src/native/desktopBridge.ts`), none that takes a free URL or disk path, and two the main process sends to the page.
+ * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and two the main process sends to the page.
  * Both sides import this list.
  */
 export const CHANNELS = {

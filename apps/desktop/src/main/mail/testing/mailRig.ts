@@ -22,8 +22,8 @@ import {
   type FakeSmtpOptions,
   type ScriptedServer,
 } from "../../../../../../packages/uni/src/mail/testing";
-import type { DesktopMail } from "../../../../../mobile/src/native/desktopBridge";
-import { desktopMailSockets } from "../../../../../mobile/src/native/desktopMail";
+import type { DesktopMail } from "@studium-autopilot/bridge";
+import { desktopMailSockets } from "@studium-autopilot/bridge";
 import { CHANNELS } from "../../../channels";
 import { registerIpc, type IpcDeps } from "../../ipc";
 import { createLoginWatch } from "../../uni/loginWatch";

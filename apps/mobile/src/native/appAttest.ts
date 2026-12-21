@@ -10,18 +10,8 @@ interface AppAttestModule {
   attest(clientDataHash: Uint8Array): Promise<{ keyId: string; object: string }>;
 }
 
-export type Attested =
-  | { kind: "ok"; keyId: string; object: string }
-  /** This device or binary has no App Attest. */
-  | { kind: "unsupported" }
-  /** Apple's server didn't answer: a later try may work. */
-  | { kind: "unavailable" }
-  | { kind: "failed" };
-
-export interface AppAttest {
-  supported(): boolean;
-  attest(clientDataHash: Uint8Array): Promise<Attested>;
-}
+import type { AppAttest, Attested } from "@studium-autopilot/bridge/relay";
+export type { AppAttest, Attested };
 
 export function nativeAppAttest(): AppAttest {
   const native = requireOptionalNativeModule<AppAttestModule>("AppAttest");

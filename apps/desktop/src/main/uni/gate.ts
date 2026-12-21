@@ -29,7 +29,7 @@ import {
   type Sleep,
   type TextResponse,
 } from "@studium-autopilot/uni";
-import type { WireDownload, WireRequest } from "../../../../mobile/src/native/desktopBridge";
+import type { WireDownload, WireRequest } from "@studium-autopilot/bridge";
 import type { Failure, LoginWatch } from "./loginWatch";
 import { preparePasswordForm } from "./password";
 import { DESKTOP_SERVICES, serviceOf, type DesktopService } from "./services";

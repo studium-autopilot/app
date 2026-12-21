@@ -288,5 +288,16 @@ export default {
         "eslint/no-restricted-properties": "off",
       },
     },
+    {
+      files: ["apps/desktop/src/**/*.ts"],
+      rules: {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            patterns: [{ regex: "mobile/src", message: "Import from @studium-autopilot/bridge, not apps/mobile/src." }],
+          },
+        ],
+      },
+    },
   ],
 };

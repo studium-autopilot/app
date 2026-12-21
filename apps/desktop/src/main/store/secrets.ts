@@ -7,7 +7,7 @@
  * back inside the login form POST only). Saving a new one starts the main process's login rules over.
  */
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { MAIN_PROCESS_SECRET } from "../../../../mobile/src/native/desktopBridge";
+import { MAIN_PROCESS_SECRET } from "@studium-autopilot/bridge";
 
 /** `safeStorage`'s async half; tests pass their own. */
 export interface Cipher {

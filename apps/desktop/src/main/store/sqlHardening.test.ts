@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { MIGRATIONS } from "../../../../mobile/src/data/migrations";
+import { APP_MIGRATIONS as MIGRATIONS } from "@studium-autopilot/bridge/schema";
 import { createDatabases } from "./database";
 
 const folders: string[] = [];

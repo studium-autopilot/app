@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync, constants, type SQLInputValue, type StatementSync } from "node:sqlite";
-import type { DesktopDbName } from "../../../../mobile/src/native/desktopBridge";
+import type { DesktopDbName } from "@studium-autopilot/bridge";
 
 export type SqlValue = string | number | null | Uint8Array;
 
