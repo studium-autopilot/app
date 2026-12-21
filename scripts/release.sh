@@ -69,7 +69,8 @@ mode=${1:-}
 records="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/artifacts/builds"
 site_dir="$(cygpath -u "$LOCALAPPDATA")/studium-autopilot/update-site"
 backup_if_configured() {
-  node "$repo/scripts/release-backup.mjs" push --if-configured "$(cygpath -w "$records")" "$(cygpath -w "$site_dir")"
+  node "$repo/scripts/release-backup.mjs" push --if-configured "$(cygpath -w "$records")" "$(cygpath -w "$site_dir")" ||
+    echo "BACKUP FAILED: run scripts/release.sh backup push again" >&2
 }
 case "$mode" in
 build | update | fingerprint) ;;
