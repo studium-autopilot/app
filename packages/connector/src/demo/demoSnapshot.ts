@@ -14,6 +14,8 @@ import {
   catalogOf,
   courseGroups,
   courseRegistrationEvents,
+  departmentsOf,
+  examPeriodsFor,
   followedGroups,
   iliasDateEvents,
   iliasDeadlineEvents,
@@ -65,9 +67,10 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
   const centralTimetable = read("veranstaltungen.json");
   const profile = user.profile;
   const catalog = catalogOf(profile);
-  // The Prüfungsphasen and the department's dates are the Fachbereich's, as in the app (`services/snapshot.ts`).
+  // Only the student's department(s)' exam periods and dates apply automatically, as in the app (`services/snapshot.ts`).
+  const departments = departmentsOf(catalog);
   const inDepartment = inCentralDepartment(catalog);
-  const examPeriods = inDepartment ? read("semester.json") : [];
+  const examPeriods = examPeriodsFor(read("semester.json"), departments);
   const calendar = examPeriods.length ? { ...publishedCalendar(), examPeriods } : publishedCalendar();
   const university = await readDemoUniversity(clock, addDays(today, FEED_DAYS));
 
@@ -103,9 +106,10 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     }),
   ];
   const interests = {
-    followedGroups: followedGroups(new Map(), inDepartment),
+    followedGroups: followedGroups(new Map(), departments),
     hiddenTopics: new Set<EventTopic>(),
     inDepartment,
+    departments,
   };
   const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) =>
     isFollowed(event, interests),

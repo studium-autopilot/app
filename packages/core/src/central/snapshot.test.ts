@@ -72,8 +72,8 @@ describe("central data snapshot", async () => {
     );
     const digest = await sha256Hex(utf8Bytes(JSON.stringify(output)));
     expect({ version: CENTRAL_READER_VERSION, digest }).toEqual({
-      version: 20,
-      digest: "98300cac615176a6d669075a26b6ac86d3bbeb4054997bef18efacd152bf8a4f",
+      version: 21,
+      digest: "6692b80164275f6706391c64766f726c9df3c16605c93672b02e631f25a06117",
     });
     expect(readCentralFile("termine.json", { schema: 2, termine: [] }, () => true)).toEqual({
       ok: false,

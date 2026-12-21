@@ -1,3 +1,4 @@
+import { bundledCatalog } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import calendar from "../../fixtures/ilias-pages/calendar.html?raw";
 import course from "../../fixtures/ilias-pages/course.html?raw";
@@ -39,6 +40,28 @@ describe("readMemberships", () => {
       kind: "ok",
       value: { courses: [], groups: [] },
     });
+  });
+
+  it("resolves generic catalog module codes when a catalog is passed and stays backward-compatible without one", () => {
+    const withGeneric = memberships
+      .replace(">B110 Beispielkurs Betriebswirtschaft<", ">OC1 Organische Chemie I<")
+      .replace(">S100 Beispielkurs Mathematik Zwischentests<", ">Übung zu AC1 Anorganische Chemie<");
+    const withoutCatalog = readMemberships(parseHtml(withGeneric), MEMBERSHIPS_URL);
+    if (withoutCatalog.kind !== "ok") throw new Error(withoutCatalog.kind);
+    expect(withoutCatalog.value.courses.map((c) => [c.refId, c.moduleCode])).toEqual([
+      ["2000001", null],
+      ["2000002", null],
+      ["2000003", null],
+    ]);
+
+    const chemie = bundledCatalog("bsc-chemie-po2025");
+    const withCatalog = readMemberships(parseHtml(withGeneric), MEMBERSHIPS_URL, chemie);
+    if (withCatalog.kind !== "ok") throw new Error(withCatalog.kind);
+    expect(withCatalog.value.courses.map((c) => [c.refId, c.moduleCode])).toEqual([
+      ["2000001", "OC1"],
+      ["2000002", "AC1"],
+      ["2000003", null],
+    ]);
   });
 });
 

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { event } from "../study/testFixtures";
-import { followedGroups, isFollowed, type Interests } from "./interests";
+import {
+  followedGroups,
+  groupDepartmentsOf,
+  hasDepartmentGroups,
+  isFollowed,
+  type Interests,
+  type SourceGroupMeta,
+} from "./interests";
 import type { StudyEvent } from "./types";
 
 const examRegistration = event({
@@ -93,5 +100,117 @@ describe("isFollowed", () => {
       ownDate.title,
     ]);
     expect(titles(extra, interests(true))).toEqual(extra.map((e) => e.title));
+  });
+});
+
+describe("multi-department interests", () => {
+  const GROUPS: readonly SourceGroupMeta[] = [
+    { id: "universitaet", kind: "university" },
+    { id: "fachbereich", kind: "department", department: "wiwi" },
+    { id: "wiso-fakultaet", kind: "department", department: "wiwi" },
+    { id: "pruefungsamt", kind: "university", department: "wiwi" },
+    { id: "fachschaft", kind: "studentCouncil", department: "wiwi" },
+    { id: "fachbereich-informatik", kind: "department", department: "informatik" },
+    { id: "fachschaft-informatik", kind: "studentCouncil", department: "informatik" },
+    { id: "pruefungsamt-informatik", kind: "university", department: "informatik" },
+    { id: "acm-informatik", kind: "initiative", department: "informatik" },
+    { id: "fachbereich-soziologie", kind: "department", department: "soziologie" },
+  ];
+  const groupDepartments = groupDepartmentsOf(GROUPS);
+
+  const infoExamReg = event({
+    start: "2026-12-10",
+    title: "Prüfungsanmeldung Informatik WS 2026/27",
+    category: "deadline",
+    groupId: "pruefungsamt-informatik",
+    topic: "required",
+  });
+  const infoHackathon = event({
+    start: "2027-01-20",
+    title: "Informatik Hackathon",
+    groupId: "acm-informatik",
+    topic: "initiatives",
+  });
+  const infoCouncil = event({
+    start: "2027-01-12",
+    title: "Fachschaftssitzung Informatik",
+    groupId: "fachschaft-informatik",
+    topic: "engagement",
+  });
+  const sozMandatory = event({
+    start: "2027-01-14",
+    title: "Studienberatung Pflichttermin Soziologie",
+    groupId: "fachbereich-soziologie",
+    topic: "required",
+  });
+  const MULTI = [examRegistration, reEnrolment, moduleExam, infoExamReg, infoHackathon, infoCouncil, sozMandatory];
+
+  const multiInterests = (depts: readonly string[], choices: [string, boolean][] = []): Interests => {
+    const departments = new Set(depts);
+    return {
+      followedGroups: followedGroups(new Map(choices), departments, GROUPS),
+      hiddenTopics: new Set(),
+      inDepartment: departments.has("wiwi"),
+      departments,
+      groupDepartments,
+    };
+  };
+
+  it("follows Informatik defaults and scopes required dates to Informatik without leaking WiWi or Soziologie", () => {
+    const inf = multiInterests(["informatik"]);
+    expect([...inf.followedGroups].sort()).toEqual([
+      "fachbereich-informatik",
+      "fachschaft-informatik",
+      "pruefungsamt-informatik",
+      "universitaet",
+    ]);
+    expect(titles(MULTI, inf)).toEqual([reEnrolment.title, moduleExam.title, infoExamReg.title, infoCouncil.title]);
+
+    // Required dates of the student's own department still come if they unfollow its examinations office.
+    const unfollowed = multiInterests(["informatik"], [["pruefungsamt-informatik", false]]);
+    expect(titles([infoExamReg, examRegistration], unfollowed)).toEqual([infoExamReg.title]);
+
+    // Following another department's group explicitly brings its dates.
+    const optedIn = multiInterests(
+      ["informatik"],
+      [
+        ["pruefungsamt", true],
+        ["acm-informatik", true],
+      ],
+    );
+    expect(titles([examRegistration, infoHackathon], optedIn)).toEqual([examRegistration.title, infoHackathon.title]);
+  });
+
+  it("keeps WiWi defaults unchanged and does not leak Informatik required dates to a WiWi student", () => {
+    const wiwi = multiInterests(["wiwi"]);
+    // wiso-fakultaet stays opt-in as before.
+    expect([...wiwi.followedGroups].sort()).toEqual(["fachbereich", "fachschaft", "pruefungsamt", "universitaet"]);
+    expect(titles([examRegistration, reEnrolment, infoExamReg, sozMandatory], wiwi)).toEqual([
+      examRegistration.title,
+      reEnrolment.title,
+    ]);
+  });
+
+  it("combines both departments for a composed degree (Soziologie + WiWi)", () => {
+    const composed = multiInterests(["soziologie", "wiwi"]);
+    expect([...composed.followedGroups].sort()).toEqual([
+      "fachbereich",
+      "fachbereich-soziologie",
+      "fachschaft",
+      "pruefungsamt",
+      "universitaet",
+    ]);
+    expect(titles([examRegistration, sozMandatory, infoExamReg, reEnrolment], composed)).toEqual([
+      examRegistration.title,
+      sozMandatory.title,
+      reEnrolment.title,
+    ]);
+  });
+
+  it("reports whether source groups contain any group for the student's department(s)", () => {
+    expect(hasDepartmentGroups(GROUPS, new Set(["informatik"]))).toBe(true);
+    expect(hasDepartmentGroups(GROUPS, new Set(["soziologie", "wiwi"]))).toBe(true);
+    expect(hasDepartmentGroups(GROUPS, new Set(["psychologie"]))).toBe(false);
+    expect(hasDepartmentGroups(GROUPS, new Set())).toBe(false);
   });
 });

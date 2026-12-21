@@ -6,6 +6,7 @@
 import * as v from "valibot";
 import published from "../../../data/semesters.json";
 import { isIsoDate, type IsoDate } from "../../time/isoDate";
+import { CENTRAL_DEPARTMENT } from "../catalog/department";
 import { estimateSemester } from "./estimate";
 import { isSemesterName, type SemesterName } from "./semesterName";
 
@@ -58,6 +59,17 @@ export interface ExamPeriod {
   start: IsoDate;
   end: IsoDate;
   estimated: boolean;
+  /** The department the period belongs to (`fachbereich` in `semester.json`); absent in legacy v1 JSON means `CENTRAL_DEPARTMENT`. */
+  department?: string;
+}
+
+/** Exam periods belonging to one of `departments`; periods without `department` (legacy v1 JSON) count as `CENTRAL_DEPARTMENT`. */
+export function examPeriodsFor(
+  periods: readonly ExamPeriod[],
+  departments: ReadonlySet<string>,
+): readonly ExamPeriod[] {
+  if (!departments.size) return [];
+  return periods.filter((period) => departments.has(period.department ?? CENTRAL_DEPARTMENT));
 }
 
 export interface SemesterCalendar {

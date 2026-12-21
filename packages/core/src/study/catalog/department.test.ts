@@ -1,16 +1,31 @@
 import { describe, expect, it } from "vitest";
 import type { Composition } from "../rules/types";
-import { inCentralDepartment } from "./department";
+import { departmentsOf, inCentralDepartment } from "./department";
 
-const composition = (...departments: string[]): Composition => ({
+const composition = (...departments: (string | null)[]): Composition => ({
   frame: "krpo2021",
   parts: departments.map((department, index) => ({
     id: `part-${index}`,
     role: index === 0 ? "major" : "minor",
-    name: department,
+    name: department ?? "other",
     department,
   })),
   missing: [],
+});
+
+describe("departmentsOf", () => {
+  it("collects every non-null department of a single catalog or composed degree", () => {
+    expect([...departmentsOf({ department: "wiwi" })]).toEqual(["wiwi"]);
+    expect([...departmentsOf({ department: "informatik" })]).toEqual(["informatik"]);
+    expect([...departmentsOf({ department: null })]).toEqual([]);
+    expect([...departmentsOf({ department: "soziologie", composition: composition("soziologie", "wiwi") })]).toEqual([
+      "soziologie",
+      "wiwi",
+    ]);
+    expect([...departmentsOf({ department: "soziologie", composition: composition("soziologie", null) })]).toEqual([
+      "soziologie",
+    ]);
+  });
 });
 
 describe("inCentralDepartment", () => {

@@ -69,7 +69,9 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
           onFollow={(id, follows) => void actions.study.followGroup(id, follows)}
         />
       ) : null}
-      <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
+      <Footnote>
+        {topicNote(deviceWord(), interests.hasDepartmentGroups || (!interests.groups.length && interests.inDepartment))}
+      </Footnote>
       {/* Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet. */}
       <RowGroup>
         <CompactRow title="Quellen" onPress={() => open("/quellen")} />

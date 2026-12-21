@@ -36,9 +36,9 @@ const ORDER: readonly OnboardingStep[] = [
 
 /**
  * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
- * `obsidianLeftOut`); the welcome and the login always stay. `outside`: a programme outside the department the groups are about
- * (another department's, or one the app doesn't have yet), whose student they don't concern (they are Wirtschaftswissenschaft's;
- * Einstellungen › Quellen und Interessen still has them).
+ * `obsidianLeftOut`); the welcome and the login always stay. `outside`: no group in `quellen.json` belongs to the student's
+ * department(s) yet (or the programme has no catalog), so the step stays away; Einstellungen › Quellen und Interessen still has
+ * all groups.
  */
 export function onboardingSteps({
   part = false,

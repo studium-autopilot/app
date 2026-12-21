@@ -90,11 +90,17 @@ export const sourceLink = v.pipe(
   v.check((value: string) => isAllowedLink(value, SOURCE_LINK_DOMAINS), "link"),
 );
 
-/** `gruppe`: the id of a group in `quellen.json`. A value that isn't an id is ignored; the entry stays. */
-export const groupRef = v.pipe(
+/** An optional lowercase id matching `ENTRY_ID`; an invalid value is ignored and the entry stays. */
+const optionalEntryId = v.pipe(
   v.optional(v.unknown()),
   v.transform((value) => (typeof value === "string" && ENTRY_ID.test(value) ? value : undefined)),
 );
+
+/** `gruppe`: the id of a group in `quellen.json`. A value that isn't an id is ignored; the entry stays. */
+export const groupRef = optionalEntryId;
+
+/** `fachbereich`: a department id (`"wiwi"`, `"informatik"` …), or `"alle"` in `quellen.json`. Invalid values are ignored. */
+export const departmentRef = optionalEntryId;
 
 export const V1_TOPICS = [
   "pflicht",

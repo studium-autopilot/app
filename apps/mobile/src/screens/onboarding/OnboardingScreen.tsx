@@ -149,7 +149,7 @@ export function OnboardingScreen() {
     tracks: thesisLater ? 1 : tracks.length,
     groups: interests.groups.length,
     leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
-    outside: !interests.inDepartment,
+    outside: !interests.hasDepartmentGroups,
   });
   const step = shownStep(steps, wanted);
   const count = stepCount(steps, step);

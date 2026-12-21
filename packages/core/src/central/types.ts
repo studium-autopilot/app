@@ -31,6 +31,8 @@ export interface SourceGroup {
   id: string;
   name: string;
   kind: SourceGroupKind;
+  /** The department this group belongs to (`fachbereich` in `quellen.json`); absent for university-wide groups (`"alle"`). */
+  department?: string;
   /** Empty: nothing of this group is read yet. */
   channels: SourceChannel[];
   /** Missing when the file names none (and in what a reader before the field stored). */

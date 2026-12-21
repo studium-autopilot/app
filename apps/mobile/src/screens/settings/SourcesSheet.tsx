@@ -21,7 +21,9 @@ export function SourcesContent() {
   return (
     <>
       <TopicSwitches />
-      <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
+      <Footnote>
+        {topicNote(deviceWord(), interests.hasDepartmentGroups || (!interests.groups.length && interests.inDepartment))}
+      </Footnote>
       {interests.groups.length ? (
         <>
           <GroupRows
