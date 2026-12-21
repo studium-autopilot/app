@@ -11,6 +11,8 @@ import { CHEMIE_RULES } from "./chemie";
 import { EKW_RULES } from "./ekw";
 import { ENGLISCH_LEHRAMT_RULES } from "./englischLehramt";
 import { ERZIEHUNGSWISSENSCHAFT_RULES } from "./erziehungswissenschaft";
+import { ERZIEHUNGSWISSENSCHAFT_NF_RULES } from "./erziehungswissenschaftNebenfach";
+import { ETHNOLOGIE_RULES } from "./ethnologie";
 import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
@@ -43,6 +45,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...PSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
+  ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
+  ...ETHNOLOGIE_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_PART_RULES,
   ...POLITIKWISSENSCHAFT_ALT_RULES,

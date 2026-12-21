@@ -6,8 +6,10 @@
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
  * deadline (`-psychologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
- * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
+ * other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
+ * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
+import { AOW_BA_2012 } from "./generalPartsAow";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
@@ -199,6 +201,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
+  AOW_BA_2012,
   JURA_NF_2020,
   ...MATHNAT_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,
