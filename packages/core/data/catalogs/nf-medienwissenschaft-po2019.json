@@ -1,0 +1,340 @@
+{
+  "id": "nf-medienwissenschaft-po2019",
+  "programme": "Nebenfach Medienwissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "medienwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "mew2019",
+    "role": "minor",
+    "subject": "medienwissenschaft",
+    "name": "Medienwissenschaft",
+    "sources": [
+      {
+        "doc": "AT B.A. Medienwissenschaft 2019",
+        "ref": "§ 3 Abs. 1",
+        "page": "S. 6",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      },
+      {
+        "doc": "BT B.A. Medienwissenschaft 2019",
+        "ref": "§ 2 Abs. 2 S. 2, § 3 Abs. 3",
+        "page": "S. 26, 28",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      }
+    ]
+  },
+  "codePrefix": "MEWB-",
+  "sources": [
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Medienwissenschaft, Allgemeiner Teil (AmtlBek 1/2019, S. 4–24)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Medienwissenschaft, Besonderer Teil (AmtlBek 1/2019, S. 25–31)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Medienwissenschaft Bachelor of Arts, Haupt- und Nebenfach, gültig ab WS 2021/22",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2026",
+      "title": "Besonderer Teil Nebenfach Medienwissenschaft 2026 (AmtlBek 5/2026, S. 96–99), § 10: Übergang bis 30.09.2033",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell, read 13.12.2026): lists the PO 2019 (MEW-BA-19, AT MEW-BA_AT) and the handbook 2021 next to the PO 2026",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEWB-G1",
+      "title": "Einführung in die Medienwissenschaft",
+      "titleEn": "Einführung in die Medienwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) zur Vorlesung; Studienleistungen im Tutorium/Seminar und im Seminar oder der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-G2",
+      "title": "Einführung in die Methoden der Medienforschung",
+      "titleEn": "Einführung in die Methoden der Medienforschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit (90 Min.) zur Vorlesung/zum Seminar; Studienleistung im Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-G3",
+      "title": "Medienwandel und Medienkonvergenz",
+      "titleEn": "Medienwandel und Medienkonvergenz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Werkstück",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-F1",
+      "title": "Medientheorie",
+      "titleEn": "Medientheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Werkstück oder Projektarbeit im Seminar; Studienleistung in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-F2",
+      "title": "Medienanalyse und Analysemethoden",
+      "titleEn": "Medienanalyse und Analysemethoden",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit, Werkstück oder Projektarbeit im Seminar; Studienleistung in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEWB-L1",
+      "title": "Lehrredaktionen",
+      "titleEn": "Lehrredaktionen",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio aus drei Werkstücken (drei Lehrredaktionen aus mindestens zwei Modulteilen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEWB-G1",
+              "MEWB-G2",
+              "MEWB-G3",
+              "MEWB-F1",
+              "MEWB-F2",
+              "MEWB-L1"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "MEWB-G1",
+          "MEWB-G2"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEWB-G1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEWB-G2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEWB-G3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MEWB-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEWB-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 5,
+          "code": "MEWB-L1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MEWB-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "MEWB-L1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "MEWB-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 5,
+          "code": "MEWB-L1"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "genericCodes",
+      "modules": [],
+      "note": "The BT and the handbook print generic codes (G1 … G3, F1, F2, L1, S1 I, S1a II, P1, P2), the same as the PO 2026's for partly other modules (G2 here is 'Einführung in die Methoden der Medienforschung', there 'Medientheorie'; L1 has 15 CP here, 12 there). The catalog prefixes them with 'MEWB-' (codePrefix), the PO 2026's catalogs with 'MEW-', so no code names two modules; a student who switches PO re-enters the modules the examinations office recognises (BT 2026 § 15 S. 6). The Hauptfach and the Nebenfach share the handbook's modules: one code each."
+    },
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "MEWB-G1",
+        "MEWB-G2"
+      ],
+      "note": "Orientierungsprüfung: the exams of G1 and G2 by the end of FS 2, two retakes, the claim lost unless passed by the end of FS 4 (AT § 9, BT § 8 Abs. 2). The catalog shows the FS 4 deadline."
+    },
+    {
+      "id": "frameOfNebenfach",
+      "modules": [],
+      "note": "The Nebenfach follows the AT 2019 (frame mew2019), whose only Hauptfach is Medienwissenschaft itself, which it never combines with; its students' Hauptfach is under another ordinance (KRPO 2021 or an older Fachbereich's), which takes it: the KRPO 2021's minor slot accepts a Nebenfach of any frame (KRPO § 3 Abs. 1)."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 Abs. 2 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 20) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelornote only. No sentence says so for the Fachnote, so cut is null. The app still reads it as cut: it truncates the Fachnote to its two decimals (decimals: 2) before weighting it into the Gesamtnote. What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: the exams of F1 and G3 by the end of FS 4, two retakes, the claim lost unless passed by the end of FS 6.",
+      "source": "AT § 13 (S. 11), BT § 9 Abs. 2 (S. 30)"
+    },
+    {
+      "note": "G3 needs G1 and G2 passed; L1 needs G1.",
+      "source": "MHB 2021, Teilnahmevoraussetzungen"
+    },
+    {
+      "note": "With a Hauptfach of more than 99 CP from another faculty the examination board may drop one third-year module of the Nebenfach on application.",
+      "source": "AT § 1 Abs. 5 S. 5 (S. 5)"
+    },
+    {
+      "note": "The students of the PO 2019 may complete their modules under it until 30.09.2033 and switch to the PO 2026 on application by 31.03.2027.",
+      "source": "BT Nebenfach Medienwissenschaft 2026 § 10 S. 3 bis 5 (S. 99)"
+    }
+  ]
+}
