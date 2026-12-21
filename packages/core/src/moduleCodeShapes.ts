@@ -7,6 +7,7 @@
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
   department: string;
@@ -91,6 +92,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   ...EVTHEOL_SHAPES,
   ...GESCHICHTE_SHAPES,
+  ...RHETORIK_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
     // one by one: a bare `PSY[A-Z]+` would take an upper-case "PSYCHOLOGIE" in a title for a code.
