@@ -25,6 +25,7 @@ import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
+import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHILOSOPHIE_RULES } from "./philosophie";
 import { PHYSIK_RULES } from "./physik";
@@ -73,6 +74,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
   ...MATHEMATIK_RULES,
+  ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,

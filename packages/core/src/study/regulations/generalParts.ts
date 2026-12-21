@@ -13,6 +13,7 @@ import { AOW_BA_2012 } from "./generalPartsAow";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
+import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
@@ -205,6 +206,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   JURA_NF_2020,
   ...MATHNAT_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,
+  ...MEW_BA_GENERAL_PARTS,
   ...NEUPHILOLOGIE_GENERAL_PARTS,
   ...POL_GENERAL_PARTS,
   ...RHETORIK_GENERAL_PARTS,

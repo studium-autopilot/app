@@ -1,0 +1,877 @@
+{
+  "id": "hf-medienwissenschaft-po2026",
+  "programme": "B.A. Medienwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "medienwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "major",
+    "subject": "medienwissenschaft",
+    "name": "Medienwissenschaft",
+    "sources": [
+      {
+        "doc": "BT Hauptfach Medienwissenschaft 2026",
+        "ref": "§ 1, § 3 Abs. 1 und 2",
+        "page": "S. 85 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      },
+      {
+        "doc": "BT Hauptfach Medienwissenschaft 2026",
+        "ref": "§ 4",
+        "page": "S. 86",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+      }
+    ]
+  },
+  "codePrefix": "MEW-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung Teilstudiengang Hauptfach Medienwissenschaft (B.A.), Besonderer Teil (AmtlBek 5/2026, S. 85–90)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "krpo",
+      "title": "Kombirahmenprüfungsordnung Zwei-Fächer-Bachelor (KRPO 2021), Allgemeiner Teil (AmtlBek 4/2021, S. 90–112)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "uek",
+      "title": "Satzung zum Erwerb überfachlicher Kompetenzen und beruflicher Orientierung (AmtlBek 6/2021, S. 194 ff.)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Medienwissenschaft Bachelor of Arts, Haupt- und Nebenfach, gültig ab WS 2026/27",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MEW-G1",
+      "title": "Einführung in die Medienwissenschaft",
+      "titleEn": "Einführung in die Medienwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) zur Vorlesung; Studienleistungen im Tutorium/Seminar und in der Einführung in die Medienarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-G2",
+      "title": "Medientheorie",
+      "titleEn": "Medientheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., unbenotet) zur Vorlesung/zum Seminar; Referat, Übungsaufgaben oder Portfolio und Hausarbeit im Vertiefungsseminar (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-G3",
+      "title": "Kommunikationsgeschichte, Medienwandel und -analyse",
+      "titleEn": "Kommunikationsgeschichte, Medienwandel und -analyse",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., unbenotet) zur Vorlesung/zum Seminar; Referat, Übungsaufgaben oder Portfolio und Hausarbeit im Vertiefungsseminar (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-F1",
+      "title": "Einführung in die Methoden der Medienforschung",
+      "titleEn": "Einführung in die Methoden der Medienforschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) zur Vorlesung/zum Seminar; Studienleistung im Vertiefungsseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-F2",
+      "title": "Aktuelle Forschungsfragen der Medienwissenschaft",
+      "titleEn": "Aktuelle Forschungsfragen der Medienwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min., unbenotet) zur Vorlesung; Essay, Übungsaufgaben oder Referat und Hausarbeit im Seminar (benotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-L1",
+      "title": "Lehrredaktionen",
+      "titleEn": "Lehrredaktionen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio aus drei Werkstücken (drei Lehrredaktionen aus mindestens zwei der Modulteile L1a–L1d)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-S1 I",
+      "title": "Medienkultur und Ästhetik: Analyse und Wissenstransfer in Medienkulturen",
+      "titleEn": "Medienkultur und Ästhetik: Analyse und Wissenstransfer in Medienkulturen",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Lernportfolio zur Vorlesung/zum Seminar; Essay oder Werkstück als Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-S2 I",
+      "title": "Forschungsprojekt Medienkultur und Ästhetik",
+      "titleEn": "Forschungsprojekt Medienkultur und Ästhetik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit im Forschungsseminar II; Studienleistung im Forschungsseminar I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-S1a II",
+      "title": "Medien und öffentliche Kommunikation: Sozialwissenschaftliche Statistik 1",
+      "titleEn": "Medien und öffentliche Kommunikation: Sozialwissenschaftliche Statistik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-S1b II",
+      "title": "Medien und öffentliche Kommunikation: Sozialwissenschaftliche Statistik 2",
+      "titleEn": "Medien und öffentliche Kommunikation: Sozialwissenschaftliche Statistik 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsaufgaben und Klausur (90 Min.) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-S2 II",
+      "title": "Forschungsprojekt Medien und öffentliche Kommunikation",
+      "titleEn": "Forschungsprojekt Medien und öffentliche Kommunikation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Projektarbeit im Forschungsseminar II; Studienleistung im Forschungsseminar I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-P1",
+      "title": "Praktikum",
+      "titleEn": "Praktikum",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikumsbericht (unbenotet); drei Monate in der vorlesungsfreien Zeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEW-P2",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit: wissenschaftliche Arbeit oder medienpraktisches Werkstück mit schriftlicher Dokumentation (9 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "profil1",
+      "name": "Profil I: Medienkultur und Ästhetik"
+    },
+    {
+      "id": "profil2",
+      "name": "Profil II: Medien und öffentliche Kommunikation"
+    }
+  ],
+  "undecidedTrack": "profil1",
+  "trackChoiceStudySemester": 4,
+  "rules": {
+    "profil1": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 9,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Grundlagen, Forschung und Analyse, Lehrredaktionen",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-G1",
+              "MEW-G2",
+              "MEW-G3",
+              "MEW-F1",
+              "MEW-F2",
+              "MEW-L1"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Profil I: Medienkultur und Ästhetik",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-S1 I",
+              "MEW-S2 I"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Praktikum (P1, darin 9 CP überfachliche berufsfeldorientierte Kompetenzen)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-P1"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul (Bachelorarbeit)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-P2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "pflicht",
+              "profil"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "MEW-P2",
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "MEW-G1",
+          "MEW-G2",
+          "MEW-F1"
+        ],
+        "requiredEcts": 30,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-G1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "MEW-F1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-G2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MEW-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MEW-G3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "MEW-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEW-S1 I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-S2 I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MEW-S1 I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "MEW-S2 I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "MEW-P1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "MEW-P2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    },
+    "profil2": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 9,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Grundlagen, Forschung und Analyse, Lehrredaktionen",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-G1",
+              "MEW-G2",
+              "MEW-G3",
+              "MEW-F1",
+              "MEW-F2",
+              "MEW-L1"
+            ]
+          }
+        },
+        {
+          "id": "profil",
+          "name": "Profil II: Medien und öffentliche Kommunikation",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-S1a II",
+              "MEW-S1b II",
+              "MEW-S2 II"
+            ]
+          }
+        },
+        {
+          "id": "praktikum",
+          "name": "Praktikum (P1, darin 9 CP überfachliche berufsfeldorientierte Kompetenzen)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-P1"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Abschlussmodul (Bachelorarbeit)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MEW-P2"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "pflicht",
+              "profil"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "MEW-P2",
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "MEW-G1",
+          "MEW-G2",
+          "MEW-F1"
+        ],
+        "requiredEcts": 30,
+        "deadlineStudySemester": 4
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "MEW-G1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "MEW-F1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MEW-G2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MEW-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MEW-G3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "MEW-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-L1"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MEW-S1a II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "MEW-S2 II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MEW-S1b II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "MEW-S2 II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "MEW-P1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "MEW-P2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 2,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "genericCodes",
+      "modules": [],
+      "note": "The BT and the handbook print generic codes (G1 … G3, F1, F2, L1, S1 I, S1a II, P1, P2); the catalog prefixes them with 'MEW-' (codePrefix), as the M.A.'s PO 2019 does with its M1 … M9. The PO 2019 B.A. prints the same codes for partly other modules (its G2 is 'Einführung in die Methoden der Medienforschung', its L1 has 15 CP), so its catalogs use 'MEWB-'."
+    },
+    {
+      "id": "moduleDeadline",
+      "modules": [
+        "MEW-G1",
+        "MEW-G2",
+        "MEW-F1"
+      ],
+      "note": "BT § 12 (KRPO § 32): every exam of G1, G2 and F1 by the end of FS 4, else the claim in the Teilstudiengang is lost. It is no Orientierungsprüfung (the KRPO has none): `orientation` with kind moduleDeadline and deadline FS 4; the model plan puts all three in FS 1–2."
+    },
+    {
+      "id": "keySkills",
+      "modules": [
+        "MEW-P1"
+      ],
+      "note": "The 21 CP of überfachliche berufsfeldorientierte Kompetenzen are 9 CP inside P1 Praktikum (15 CP, ungraded) and 12 CP in the module ÜbK (BT § 6 Abs. 2, S. 88). P1 stays whole in its own block, the 12 CP of ÜbK are courses the student enters. Neither counts in the Fachgesamtnote (BT § 13 S. 2)."
+    },
+    {
+      "id": "planKeySkills",
+      "modules": [],
+      "note": "BT § 6 and MHB S. 5 f. place ÜbK in FS 1–6 without a split; the model plan spreads its 12 CP over the semesters with fewer subject CP (MHB S. 7 f.: 17, 17, 18, 18, 26, 12)."
+    },
+    {
+      "id": "undecidedProfile",
+      "modules": [],
+      "note": "The two profiles differ only from FS 4 (S1 I and S2 I, or S1a II, S1b II and S2 II; MHB S. 7 f.), and no source dates the choice; until the student chooses, the catalog applies Profil I."
+    },
+    {
+      "id": "statisticsImport",
+      "modules": [
+        "MEW-S1a II"
+      ],
+      "note": "S1a II is taught as Soziologie's So-B3.1 'Sozialwissenschaftliche Statistik 1' (MHB S. 28: 'Modulnummer So-B3.1 Teil des Studiengangs BA Soziologie'; BT § 7 S. 3 lets it follow the rules of its home). The BT lists it as this Teilstudiengang's module S1a II, so the catalog keeps it under that code; with the Nebenfach Soziologie the KRPO's ban on counting a module twice applies."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "The Fachgesamtnote (BT § 13) follows KRPO § 35 Abs. 3 S. 2 (S. 109), which cites only § 19 Abs. 3 S. 2 (two decimals); the cut after them is § 19 Abs. 3 S. 3 (S. 101), which no sentence applies to the Fachgesamtnote, so cut is null. The app still reads it as cut: it truncates the Fachgesamtnote to its two decimals (decimals: 2) before weighting it into the Gesamtnote. What the reading changes: a Fachgesamtnote cut first can lower the Gesamtnote by a tenth (HF 1,8099 and NF 1,79 give 1,7 cut first, 1,8 uncut)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Bachelorarbeit only after modules of at least 60 CP including G1, G2, G3, F1, F2 and S1 I (Profil I) or S1a II and S1b II (Profil II), besides the KRPO's conditions.",
+      "source": "BT § 11 (S. 89)"
+    },
+    {
+      "note": "The Praktikum (15 CP outside university teaching) is compulsory; the examination board may grant an exception on application and then sets replacement modules, which stay out of the Fachgesamtnote.",
+      "source": "BT § 6 Abs. 3 (S. 88)"
+    },
+    {
+      "note": "At most 9 additional CP from the Teilstudiengang's modules, none of them from L1; the catalog caps the number, not the module.",
+      "source": "BT § 3 Abs. 3 (S. 86), KRPO § 2 Abs. 5 (S. 92)"
+    },
+    {
+      "note": "L1 needs G1 passed; S1b II needs G1 and F1 passed. L1 takes three Lehrredaktionen from at least two of L1a–L1d.",
+      "source": "MHB S. 23 f., 30"
+    },
+    {
+      "note": "The certificate names the profile ('Medienkultur und Ästhetik' or 'Medien und öffentliche Kommunikation').",
+      "source": "BT § 14 (S. 90)"
+    }
+  ]
+}
