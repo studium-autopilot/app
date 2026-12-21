@@ -1,8 +1,8 @@
 import type { SFSymbol } from "expo-symbols";
 import type { ConnectionsSnapshot } from "../../state/connections";
-import { count } from "../../ui/format";
-import { LOGIN_STATE_WORD } from "../../ui/labels";
-import type { SettingTone } from "./SettingRow";
+import { LOGIN_STATE_WORD } from "../../runtime/refreshLabels";
+import type { SettingTone } from "../../ui";
+import { count } from "../../ui/text";
 
 /** The topics of Einstellungen, each a page of its own (`/einstellungen/<id>`), in the list's order. */
 export const TOPICS = [

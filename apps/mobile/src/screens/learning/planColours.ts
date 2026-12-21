@@ -1,5 +1,4 @@
-import { chipColours } from "../../ui/chipColours";
-import { MARK_COLOURS, colourSetOf, markStep, schemeOf, type Look } from "../../ui/theme";
+import { chipColours, colourSetOf, type Look, MARK_COLOURS, markStep, schemeOf } from "../../ui/tokens";
 
 export interface PlanColours {
   /**

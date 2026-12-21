@@ -3,20 +3,8 @@ import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { EmptyState } from "../../ui/EmptyState";
-import { Footnote } from "../../ui/Footnote";
-import { useKindColour } from "../../ui/EventChip";
-import { dateRange, joinParts, longDay, partRuns, timeRange } from "../../ui/format";
-import { CATEGORY_LABEL, EVENT_KIND_LABEL, eventKindOf, TONE_TEXT } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { SwitchRow } from "../../ui/SwitchRow";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { goBack } from "../../ui/navigation";
-import { UnofficialMark } from "../../ui/UnofficialMark";
+import { goBack } from "../../runtime/navigation";
+import { Button, Card, CATEGORY_LABEL, dateRange, EmptyState, EVENT_KIND_LABEL, eventKindOf, Footnote, joinParts, longDay, partRuns, RADIUS, RowGroup, Screen, SPACE, SwitchRow, timeRange, TONE_TEXT, Txt, UnofficialMark, useKindColour } from "../../ui";
 import { eventDistance, eventPills, eventTitle, examPath } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -107,7 +95,7 @@ function EventDetail({ event }: { event: StudyEvent }) {
             it, not as pills on a line of their own. */}
         <Txt variant="rowTitle">
           {dayRun}
-          <Txt tone={running || event.start === today ? "accentText" : "muted"} style={styles.regular}>
+          <Txt tone={running || event.start === today ? "accentText" : "muted"} weight="regular">
             {whenRun}
           </Txt>
           {pills.map((p, i) => (
@@ -161,6 +149,5 @@ const styles = StyleSheet.create({
   kindLine: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   dot: { width: 10, height: 10, borderRadius: RADIUS.pill },
   flex: { flex: 1 },
-  regular: { fontWeight: "400" },
   actions: { flexDirection: "row", gap: SPACE.s, flexWrap: "wrap" },
 });

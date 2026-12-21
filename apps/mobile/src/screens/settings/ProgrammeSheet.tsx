@@ -3,11 +3,11 @@ import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useActions, useSnapshot } from "../../state/store";
-import { SheetScreen } from "../../ui/SheetScreen";
+import { SheetScreen } from "../../ui";
 import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
 import { missingProgrammeAction } from "./programmeText";
 import { offersSuggestions } from "./suggestionText";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * Studiengang, from Einstellungen: the first start's picker; a pick is stored and closes the sheet, as iOS lists of choices do.

@@ -1,8 +1,6 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { textScale, Txt } from "../../ui/Text";
-import { displayLineHeight, SPACE, TYPE, TYPE_COMPACT } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
+import { displayLineHeight, SPACE, textScale, Txt, TYPE, TYPE_COMPACT, useLayout } from "../../ui";
 import { todayHead } from "./todayHead";
 
 export interface TodayGreetingProps {
@@ -47,7 +45,7 @@ export function TodayGreeting({ today, minute, name, second }: TodayGreetingProp
   const date = (
     // Centred on the greeting's first line; taller (the accessibility sizes on an iPhone), it makes the row as tall as itself.
     <View style={under ? null : [styles.side, { minHeight: line }]}>
-      <Txt variant="meta" tone="text" fit={0.9} style={[under ? null : styles.right, styles.date]}>
+      <Txt variant="meta" tone="text" weight="semibold" fit={0.9} style={under ? null : styles.right}>
         {head.date}
       </Txt>
       {head.second ? (
@@ -96,5 +94,4 @@ const styles = StyleSheet.create({
   greeting: { textAlign: "left", writingDirection: "ltr" },
   side: { flexShrink: 0, alignItems: "flex-end", justifyContent: "center" },
   right: { textAlign: "right" },
-  date: { fontWeight: "600" },
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { refreshFact } from "../screens/documents/refreshFact";
 import type { ConnectionsSnapshot } from "../state/connections";
-import { refreshRunningText } from "../ui/labels";
-import { noteAfter, refreshFiles, type SyncNote } from "../ui/syncNote";
+import { refreshRunningText } from "../runtime/refreshLabels";
+import { noteAfter, refreshFiles, type SyncNote } from "../runtime/syncNote";
 import { chainedCounts, heldProgress, showProgress, step } from "./refreshStatus";
 import type { Runtime } from "./runtime";
 

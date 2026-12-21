@@ -1,19 +1,13 @@
 import { Text } from "react-native";
 import type { DocumentSearch } from "../../state/documents";
 import { useSnapshot } from "../../state/store";
-import { EmptyState } from "../../ui/EmptyState";
-import { RowGroup } from "../../ui/RowGroup";
-import { Section } from "../../ui/Screen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { FileRowView } from "./FileRowView";
 import { searchNotice, type SearchState } from "./searchOutcome";
 import { correctedText, focusSnippet, foundWords, hitPages, hitsLabel, incompleteText, snippetParts, unindexedText } from "./searchText";
 import { useFileActions } from "./useFileActions";
-import { joinParts } from "../../ui/format";
+import { EmptyState, joinParts, RowGroup, Section, SPACE, Txt, useTheme } from "../../ui";
 
 type Snippet = Extract<DocumentSearch, { kind: "ok" }>["hits"][number]["pages"][number]["snippet"];
 

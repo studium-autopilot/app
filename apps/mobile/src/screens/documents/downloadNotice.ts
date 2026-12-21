@@ -1,5 +1,5 @@
 import type { DownloadOutcome } from "../../state/documents";
-import { VPN_DOWNLOAD_TEXT } from "../../ui/eduVpn";
+import { VPN_DOWNLOAD_TEXT } from "../../runtime/eduVpn";
 
 const TEXT: Partial<Readonly<Record<DownloadOutcome, string>>> = {
   gone: "Diese Datei gibt es in ILIAS nicht mehr.",

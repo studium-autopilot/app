@@ -1,5 +1,5 @@
 import { toBerlin, type IsoDate } from "@studium-autopilot/core";
-import { instant } from "../../ui/format";
+import { instant } from "../../ui/text";
 
 /** What `expo-updates` says about the running code. */
 export interface RunningUpdate {

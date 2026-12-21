@@ -11,7 +11,7 @@
  * Stricter than the phone on purpose: the main process can't tell a tap from a background refresh, so every use of the stored
  * password counts as background. After an unclear answer or a consent page the student gets going again at once by entering the
  * password again (that check sends the typed one, not the stored one, and saving it starts the rules over); the Windows app's
- * texts say so (`ui/labels.ts`).
+ * texts say so (`runtime/refreshLabels.ts`).
  *
  * The Postfach's logins (service "mail") follow the same rules: the mail gate claims the login before it writes the stored
  * password into a PLAIN login, so a second one while it is unanswered is refused and pauses mail, and reports the server's answer

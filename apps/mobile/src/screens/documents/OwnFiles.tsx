@@ -10,13 +10,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import type { OwnFileRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { count } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { pickUploads } from "../../ui/pickFiles";
-import { useToast } from "../../ui/Toast";
-import { useTheme } from "../../ui/useTheme";
+import { pickUploads } from "../../platform/pickFiles";
+import { count, DenseRow, Icon, ICON, useTheme, useToast } from "../../ui";
 import { addedText } from "./ownFilesText";
 
 /**

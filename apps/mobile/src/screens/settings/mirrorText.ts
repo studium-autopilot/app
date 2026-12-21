@@ -6,7 +6,7 @@
  */
 import type { IsoDate } from "@studium-autopilot/core";
 import type { MirrorCheck, MirrorSnapshot } from "../../state/mirror";
-import { count, instant, joinParts } from "../../ui/format";
+import { count, instant, joinParts } from "../../ui/text";
 
 export const MIRROR_CONSENT_PARTS: readonly { label: string; text: string }[] = [
   {

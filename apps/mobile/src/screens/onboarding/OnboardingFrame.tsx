@@ -1,16 +1,8 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { Animated, Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { withAlpha } from "../../ui/colour";
-import { Icon } from "../../ui/Icon";
-import { ICON as SYMBOL } from "../../ui/iconSize";
-import { appIconRadius } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { sideColumns, stepColumn } from "./onboardingSteps";
-import { CENTRED_SCROLL } from "../../ui/WebChrome";
+import { appIconRadius, CENTRED_SCROLL, Icon, SPACE, ICON as SYMBOL, TAP, Txt, useLayout, useTheme, withAlpha } from "../../ui";
 
 import ICON from "../../../assets/icon.png";
 

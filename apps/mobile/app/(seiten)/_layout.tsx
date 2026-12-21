@@ -2,10 +2,8 @@ import { Stack, useIsFocused } from "expo-router";
 import { View } from "react-native";
 import { NavControls } from "../../src/screens/shell/NavControls";
 import { SyncNoteView } from "../../src/screens/shell/SyncNote";
-import { pageStackOptions } from "../../src/ui/stackOptions";
-import { SheetCoverProvider, useSheetCount } from "../../src/ui/sheetCover";
-import { StatusBand } from "../../src/ui/StatusBand";
-import { useTheme } from "../../src/ui/useTheme";
+import { pageStackOptions } from "../../src/runtime/stackOptions";
+import { SheetCoverProvider, StatusBand, useSheetCount, useTheme } from "../../src/ui";
 
 /** Heute is where the app starts and stays at the bottom of the history; a deep link to another page keeps it underneath. */
 export const unstable_settings = { initialRouteName: "index" };

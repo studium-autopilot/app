@@ -2,18 +2,11 @@ import { readJoinCode } from "@studium-autopilot/relay";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { useLayout } from "../../ui/useLayout";
+import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { relayConsentParts, relayLabel } from "../settings/relayText";
 import { CODE_HINT, SET_UP_ON_PHONE_FIRST, joinAnswerText } from "./joinText";
-import { goBack } from "../../ui/navigation";
-import { useAsyncAction } from "../../ui/useAsyncAction";
+import { goBack } from "../../runtime/navigation";
+import { useAsyncAction } from "../../runtime/useAsyncAction";
 
 const CONSENT = relayConsentParts("joins");
 

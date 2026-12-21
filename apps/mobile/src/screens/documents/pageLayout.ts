@@ -7,7 +7,7 @@
  */
 import { pageSections, type PageBlock, type UnitChange } from "@studium-autopilot/uni";
 import { cellText } from "./courseWeek";
-import { joinParts } from "../../ui/format";
+import { joinParts } from "../../ui/text";
 
 export interface SectionView {
   /** Its index in `pageSections`, which a change names. */

@@ -6,13 +6,8 @@
 import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { EmptyState } from "../../ui/EmptyState";
-import { LockCard } from "../../ui/LockCard";
-import { RowGroup } from "../../ui/RowGroup";
-import { loginLock } from "../../ui/loginLock";
-import { Section } from "../../ui/Screen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { loginLock } from "../../runtime/loginLock";
+import { EmptyState, LockCard, RowGroup, Section, SPACE, Txt } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { documentsLanding, storageProblem } from "../settings/storageText";
 import { VpnNotice } from "../shared/VpnNotice";

@@ -1,6 +1,6 @@
 import type { PreparedFile } from "../../state/documents";
 import type { DocumentStorageStatus } from "../../state/store";
-import { joinParts } from "../../ui/format";
+import { joinParts } from "../../ui/text";
 
 export type StorageRoot = DocumentStorageStatus["active"];
 /** "PC": the Windows app; "Android": a phone or tablet with Android (`deviceWord`). */

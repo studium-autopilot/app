@@ -103,9 +103,9 @@
  *                   before it, a TextField's caption) is F, else the first whose name or label contains F (any case). A field
  *                   is named by its label (`textbox "Benutzername"`); a placeholder names only a field without a label, so
  *                   a labelled field is found by its label, never by its placeholder ("zxabc01"). A time or date field is named
- *                   by its row's label (`--field Bis --type 08:00`, a date `24.12.2026`; `ui/DateTimeRow.web.tsx`).
+ *                   by its row's label (`--field Bis --type 08:00`, a date `24.12.2026`; `ui/rows/DateTimeRow.web.tsx`).
  *   --key K         presses K on the keyboard wherever the focus is, as Playwright names keys (`Escape`, `Alt+ArrowLeft`,
- *                   `Space`, `3`): the Windows app's keys (`ui/pageKeys.ts`).
+ *                   `Space`, `3`): the Windows app's keys (`runtime/pageKeys.ts`).
  *   --scroll N      wheel N pixels (negative scrolls up) over the middle of the viewport.
  *   --resize V      gives the window another size, a viewport's name or WxH points (a Stage Manager window dragged wider or
  *                   narrower), and waits for the app to lay itself out again.

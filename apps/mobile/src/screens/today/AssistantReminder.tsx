@@ -3,14 +3,7 @@ import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { reminderDue } from "../../state/assistantReminder";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { textScale, Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
-import { useToast } from "../../ui/Toast";
+import { Button, Card, Icon, ICON, SPACE, textScale, Txt, useTheme, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 
 /** What else a linked assistant does, after the documents' text, each in the words the consent uses for it. */

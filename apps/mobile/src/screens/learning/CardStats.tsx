@@ -2,15 +2,7 @@ import { addDays, fromDayNumber, learningDay, weekday, type DeckId } from "@stud
 import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { count } from "../../ui/format";
-import { Card } from "../../ui/Card";
-import { DayBars } from "../../ui/DayBars";
-import { DayHeatmap } from "../../ui/DayHeatmap";
-import { SegmentBar } from "../../ui/SegmentBar";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Card, count, DayBars, DayHeatmap, RADIUS, SegmentBar, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import {
   asideText,

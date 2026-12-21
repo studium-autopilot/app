@@ -6,7 +6,7 @@
  * - `ActionSheetIOS.showActionSheetWithOptions`: the options as buttons in a sheet (`dialog`); a tap closes it and calls back with
  *   the option's index.
  *   With the Windows app's screens (`desktopScreens`), not only in the harness, these three are the app's own dialogs that Android
- *   draws (`src/ui/DialogHost`): the app's colours, type and dark look, not a stand-in.
+ *   draws (`src/ui/chrome/DialogHost`): the app's colours, type and dark look, not a stand-in.
  * - `Linking.openURL`, `Linking.openSettings`: nothing opens; the harness log gets `opened: <url>` (`app-settings:` for the
  *   settings, the URL iOS opens them with). Inside the Windows app `openURL` is react-native-web's, which the main process turns
  *   into the student's browser (`openUrl.js`).
@@ -47,8 +47,8 @@ import { FitText } from "./fitText.js";
 import { harnessLog, harnessOn } from "../../src/debug/harnessLog.web";
 import { desktopScreens } from "../../src/native/desktopPlatform";
 import { insideDesktopApp } from "../../src/native/desktopPlatform.web";
-import { alertModel, promptModel, sheetModel } from "../../src/ui/dialogModel";
-import { showDialog } from "../../src/ui/dialogQueue";
+import { alertModel, promptModel, sheetModel } from "../../src/ui/chrome/dialogModel";
+import { showDialog } from "../../src/ui/chrome/dialogQueue";
 import { announce } from "./announce.js";
 import { openUrlOf } from "./openUrl.js";
 
@@ -241,7 +241,7 @@ export const AccessibilityInfo = {
   },
 };
 
-/** UIRefreshControl's band while it refreshes (`apps/mobile/src/ui/pullPhase.ts`, PULL_BAND). */
+/** UIRefreshControl's band while it refreshes (`apps/mobile/src/ui/chrome/pullPhase.ts`, PULL_BAND). */
 const PULL_BAND = 60;
 const pulls = new Set();
 

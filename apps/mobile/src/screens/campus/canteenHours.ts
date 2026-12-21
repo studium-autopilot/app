@@ -1,6 +1,6 @@
 import { groupSlots, weekday, type BerlinTime, type WeeklySlot } from "@studium-autopilot/core";
 import type { Canteen, MealDay } from "@studium-autopilot/uni";
-import { hoursRange, joinParts, time, weekdayList, weeklyHours } from "../../ui/format";
+import { hoursRange, joinParts, time, weekdayList, weeklyHours } from "../../ui/text";
 
 /** One unit that never breaks inside: "Heute 11:30–14:00". */
 const kept = (text: string) => text.replace(/ /g, "\u00a0").replace(/–/g, "\u2060–\u2060");

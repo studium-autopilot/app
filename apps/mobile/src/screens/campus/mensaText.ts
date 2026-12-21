@@ -1,8 +1,8 @@
 import { daysBetween, type IsoDate } from "@studium-autopilot/core";
 import type { Allergen, Meal, MealDay, Meat } from "@studium-autopilot/uni";
 import type { MensaPlanState } from "../../state/store";
-import type { RowState } from "../../ui/DenseRow";
-import { count, euro, instant, joinParts, shortDate } from "../../ui/format";
+import type { RowState } from "../../ui";
+import { count, euro, instant, joinParts, shortDate } from "../../ui/text";
 
 const MEAT_WORD: Readonly<Record<Meat, string>> = { fish: "Fisch", poultry: "Geflügel", veal: "Kalb", lamb: "Lamm", beef: "Rind", pork: "Schwein", game: "Wild" };
 

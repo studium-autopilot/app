@@ -4,20 +4,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { AreaHead } from "../../ui/AreaHead";
-import { DenseRow, leadStacks, leadTextStart } from "../../ui/DenseRow";
-import { useKindColour } from "../../ui/EventChip";
-import { distance, joinParts, partRuns, time, timeRange } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { withCourseLanguage } from "../../ui/courseLanguage";
-import { COURSE_KIND_LABEL, eventKindOf, type DateKind } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { sessionSlotParts, unofficialLabel } from "../../ui/unofficial";
-import { useTheme } from "../../ui/useTheme";
+import { AreaHead, COURSE_KIND_LABEL, type DateKind, DenseRow, distance, eventKindOf, Icon, ICON, joinParts, leadStacks, leadTextStart, partRuns, RADIUS, RowGroup, sessionSlotParts, SPACE, time, timeRange, Txt, unofficialLabel, useKindColour, useLayout, useTheme, withCourseLanguage } from "../../ui";
 import { sessionParams } from "../dates/sessionRoute";
 import { sessionFolderOf } from "./leadSession";
 import { runsNow } from "./runsNow";
@@ -134,12 +121,12 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
     >
       <Icon name="folder" size={ICON.row} color={colors.muted} />
       <View style={styles.flex}>
-        <Txt variant="meta" tone="text" style={styles.strong}>
+        <Txt variant="meta" tone="text" weight="semibold">
           {title}
         </Txt>
         <Txt variant="meta" tone="muted" tabular>
           {fresh ? (
-            <Txt variant="meta" tone="info" style={styles.strong}>
+            <Txt variant="meta" tone="info" weight="semibold">
               {fresh}
             </Txt>
           ) : null}
@@ -235,5 +222,4 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.control,
   },
   flex: { flex: 1, minWidth: 0 },
-  strong: { fontWeight: "600" },
 });

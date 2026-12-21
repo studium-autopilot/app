@@ -2,20 +2,7 @@ import { entriesBetween, sameSlot, type Session } from "@studium-autopilot/core"
 import { router, useLocalSearchParams } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { EmptyState } from "../../ui/EmptyState";
-import { count, dayMonth, distance, joinParts, longDay, partRuns, shortDate, time, timeRange } from "../../ui/format";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { StyleSample } from "../../ui/StyleLegend";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { officialWords, sessionSlotParts, unofficialLabel } from "../../ui/unofficial";
-import { UnofficialMark } from "../../ui/UnofficialMark";
-import { sessionStyle } from "../../ui/weekLegend";
+import { Button, Card, count, dayMonth, distance, EmptyState, joinParts, longDay, officialWords, partRuns, Row, RowGroup, sessionSlotParts, sessionStyle, SheetScreen, shortDate, SPACE, StyleSample, time, timeRange, Txt, unofficialLabel, UnofficialMark, useToast } from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { almaBookmarked } from "./almaEnrollments";
@@ -26,7 +13,7 @@ import { parallelRows } from "./parallelRows";
 import { sessionHead } from "./sessionHead";
 import { laterRemark, sessionWords } from "./sessionRemark";
 import { dateParam, sessionOn, sessionParams, startParam } from "./sessionRoute";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 /** One session, or a list to choose from when the week grid merged sessions running side by side ("a,b,c"). */
 export function SessionSheet() {
@@ -151,7 +138,7 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
       <Card>
         <Txt variant="rowTitle" strike={struck}>
           {dayRun}
-          <Txt tone={when === "heute" ? "accentText" : "muted"} style={styles.regular}>
+          <Txt tone={when === "heute" ? "accentText" : "muted"} weight="regular">
             {distanceRun}
           </Txt>
         </Txt>
@@ -162,15 +149,15 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
         {words.remark ? <Txt>{words.remark}</Txt> : null}
         {ilias ? <Txt tone="muted">{`In ILIAS: ${ilias.title}`}</Txt> : null}
         {cancelled ? (
-          <Txt tone={quiet ? "muted" : "warn"} style={styles.bold}>
+          <Txt tone={quiet ? "muted" : "warn"} weight="semibold">
             Fällt aus{quiet ? " (vorlesungsfrei)" : ""}
           </Txt>
         ) : session.status === "changed" && usual ? (
-          <Txt tone="warn" style={styles.bold}>
+          <Txt tone="warn" weight="semibold">
             {usual.startMinute !== session.startMinute ? `${time(session.startMinute)} statt ${time(usual.startMinute)}` : `${session.room ?? ""} statt ${usual.room ?? "sonst"}`}
           </Txt>
         ) : session.status === "extra" ? (
-          <Txt tone="warn" style={styles.bold}>
+          <Txt tone="warn" weight="semibold">
             Zusätzlicher Termin
           </Txt>
         ) : null}
@@ -223,7 +210,5 @@ const styles = StyleSheet.create({
   // Centred on the kind's first line (22 pt), so facts that wrap leave the sample beside the kind.
   sample: { height: 22, justifyContent: "center" },
   flex: { flex: 1 },
-  bold: { fontWeight: "600" },
-  regular: { fontWeight: "400" },
   actions: { flexDirection: "row", gap: SPACE.s, flexWrap: "wrap" },
 });

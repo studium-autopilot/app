@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { useLayout } from "../../ui/useLayout";
+import { useLayout } from "../../ui";
 import { roomSideBySide } from "./sideBySide";
 
 /**

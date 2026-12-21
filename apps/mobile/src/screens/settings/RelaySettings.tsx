@@ -2,12 +2,10 @@ import { router } from "expo-router";
 import type { ReactElement } from "react";
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { count } from "../../ui/format";
-import { useToast } from "../../ui/Toast";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "./deviceWord";
 import { RELAY_CONFIRM, RELAY_TITLE, relayDetail } from "./relayText";
-import { SettingRow } from "./SettingRow";
+import { count, SettingRow, useToast } from "../../ui";
 
 const SHEET = "/abgleich";
 

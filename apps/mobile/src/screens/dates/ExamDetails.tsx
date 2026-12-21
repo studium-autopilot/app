@@ -1,13 +1,6 @@
 import type { StudyEvent } from "@studium-autopilot/core";
 import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { BLOCK } from "../../ui/DenseRow";
-import { joinParts, longDay, timeRange } from "../../ui/format";
-import { Txt } from "../../ui/Text";
-import { grownWidth } from "../../ui/textRoom";
-import { SPACE } from "../../ui/theme";
-import { UnofficialMark } from "../../ui/UnofficialMark";
-import { useLayout } from "../../ui/useLayout";
+import { BLOCK, Button, grownWidth, joinParts, longDay, SPACE, timeRange, Txt, UnofficialMark, useLayout } from "../../ui";
 import { useEventActions } from "./useEventActions";
 
 /**

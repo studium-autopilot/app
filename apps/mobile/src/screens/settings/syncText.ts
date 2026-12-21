@@ -1,6 +1,6 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { SyncStatus } from "../../state/store";
-import { instant, joinParts } from "../../ui/format";
+import { instant, joinParts } from "../../ui/text";
 import { thisDevice, type DeviceWord } from "./storageText";
 
 /**

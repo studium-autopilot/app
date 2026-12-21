@@ -4,10 +4,8 @@ import * as Updates from "expo-updates";
 import { Linking } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useSnapshot } from "../../state/store";
-import { joinParts } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
-import { SettingRow } from "./SettingRow";
+import { joinParts, RowGroup, SettingRow } from "../../ui";
 import { offersSuggestions } from "./suggestionText";
 import { updateText } from "./updateText";
 

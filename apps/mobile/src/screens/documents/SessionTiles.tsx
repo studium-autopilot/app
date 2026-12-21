@@ -2,13 +2,7 @@ import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { FolderRow } from "../../state/documents";
 import { useActions } from "../../state/store";
-import { distance, joinParts, keepParts, partRuns, shortDate } from "../../ui/format";
-import { Txt } from "../../ui/Text";
-import { TileGrid } from "../../ui/TileGrid";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { contrast } from "../../ui/colour";
-import { useTheme } from "../../ui/useTheme";
+import { contrast, distance, joinParts, keepParts, partRuns, RADIUS, shortDate, SPACE, TileGrid, Txt, useLayout, useTheme } from "../../ui";
 import { useModuleColour } from "../model/modules";
 import { documentColours, type DocumentColours } from "./documentColours";
 import { folderMeta, folderPills, sessionNumber, sessionPageTitle } from "./folderText";
@@ -81,16 +75,16 @@ function SessionTile({ cell, today, palette, onPress }: { cell: SessionCell; tod
     >
       <View style={styles.top}>
         <Badge cell={cell} palette={palette} />
-        <Txt variant="meta" tone={now ? "accentText" : "muted"} tabular style={[styles.flex, now ? styles.strong : null]}>
+        <Txt variant="meta" tone={now ? "accentText" : "muted"} weight={now ? "semibold" : undefined} tabular style={styles.flex}>
           {keepParts(when)}
         </Txt>
       </View>
-      <Txt variant="denseTitle" tone={state === "empty" ? "muted" : "text"} style={state === "new" ? null : styles.light}>
+      <Txt variant="denseTitle" tone={state === "empty" ? "muted" : "text"} weight={state === "new" ? undefined : "regular"}>
         {title}
       </Txt>
       <Txt variant="meta" tone="muted" tabular>
         {fresh ? (
-          <Txt variant="meta" tone="info" style={styles.strong}>
+          <Txt variant="meta" tone="info" weight="semibold">
             {fresh}
           </Txt>
         ) : null}
@@ -138,6 +132,4 @@ const styles = StyleSheet.create({
   badge: { minWidth: 22, minHeight: 22, paddingHorizontal: 5, borderRadius: RADIUS.chip, alignItems: "center", justifyContent: "center" },
   dot: { minWidth: 12, width: 12, minHeight: 12, height: 12, paddingHorizontal: 0 },
   flex: { flex: 1 },
-  strong: { fontWeight: "600" },
-  light: { fontWeight: "400" },
 });

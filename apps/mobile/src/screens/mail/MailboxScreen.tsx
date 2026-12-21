@@ -3,16 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { EmptyState } from "../../ui/EmptyState";
-import { LockCard } from "../../ui/LockCard";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { Segmented } from "../../ui/Segmented";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { Button, DenseRow, EmptyState, LockCard, RowGroup, type RowState, Screen, Segmented, SPACE, Txt, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { loadFolder, useFolder } from "./mailSession";
 import { FOLDER_LABEL, NO_SUBJECT, failureText, listTime, rowPerson } from "./mailText";
@@ -137,7 +128,7 @@ function MailRow({ mail, today }: { mail: MailSummary; today: string }) {
       states={states}
       aside={time}
       leading={<View style={[styles.dot, dot]} />}
-      below={<Txt variant="denseTitle" style={mail.seen ? styles.read : null}>{subject}</Txt>}
+      below={<Txt variant="denseTitle" weight={mail.seen ? "regular" : undefined}>{subject}</Txt>}
       inline
       end={{ kind: "chevron" }}
       onPress={() => router.push({ pathname: "/postfach/[uid]", params: { uid: String(mail.uid), ordner: mail.folder } })}
@@ -151,6 +142,4 @@ const DOT = 9;
 const styles = StyleSheet.create({
   list: { gap: SPACE.m },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignSelf: "flex-start", marginRight: -SPACE.xs },
-  // The dense rows' title; unread in its semibold like the name, so an unread mail stands out on both its lines.
-  read: { fontWeight: "400" },
 });

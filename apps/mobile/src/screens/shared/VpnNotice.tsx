@@ -1,9 +1,8 @@
 import { Alert, Linking, Platform } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { eduVpnLink, VPN_SHORT_TEXT, VPN_TEXT } from "../../ui/eduVpn";
-import { NoticeLine } from "../../ui/NoticeLine";
+import { eduVpnLink, VPN_SHORT_TEXT, VPN_TEXT } from "../../runtime/eduVpn";
+import { Button, NoticeLine } from "../../ui";
 import { vpnClosed } from "./vpnClosed";
 
 /**

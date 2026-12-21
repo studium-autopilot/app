@@ -2,12 +2,8 @@ import type { ModuleCode } from "@studium-autopilot/core";
 import { Linking } from "react-native";
 import type { PlanChapter } from "../../services/planView";
 import { useActions, type AppActions } from "../../state/store";
-import { minutes, shortDate } from "../../ui/format";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { Sheet } from "../../ui/Sheet";
 import { useNow } from "../model/useNow";
-import { SafariEnd } from "../shared/SafariEnd";
+import { minutes, Row, RowGroup, SafariEnd, Sheet, shortDate } from "../../ui";
 
 /**
  * Ticks or unticks a whole chapter; unticking also unticks its sub-chapters, so nothing of it counts as understood. The rules are

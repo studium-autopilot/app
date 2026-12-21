@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAV_BUTTON, navBar, pageEnd, REST_GAP } from "../../ui/layout";
-import { SPACE } from "../../ui/theme";
+import { NAV_BUTTON, navBar, pageEnd, REST_GAP, SPACE } from "../../ui/tokens";
 import { landscapeEnds, listsFoot } from "./todayLayout";
 
 /** Heute's ends on an iPad in landscape `width` points wide, with the home indicator's 20 pt and the page's 20 pt margin. */

@@ -1,7 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { Diamond } from "./JourneyMarks";
 import type { DiamondState } from "./journeyModel";
 

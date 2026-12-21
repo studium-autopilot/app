@@ -1,6 +1,5 @@
 import { daysBetween, type Exam, type IsoDate } from "@studium-autopilot/core";
-import { distance, joinParts, time } from "../../ui/format";
-import { guessWord } from "../../ui/unofficial";
+import { distance, guessWord, joinParts, time } from "../../ui/text";
 
 /**
  * The time of the next exam, on the exam day and the day before: then it is the one fact that matters ("Mo 08.02. · heute ·

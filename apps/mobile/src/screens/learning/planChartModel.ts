@@ -1,6 +1,6 @@
 import { addDays, isoWeek, type IsoDate, type ModuleCode, type SemesterChart, type TodayPick } from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule } from "../../services/planView";
-import { count, dateRange, joinParts, minutes, shortDate } from "../../ui/format";
+import { count, dateRange, joinParts, minutes, shortDate } from "../../ui/text";
 import { catchUpWeeks, type OverdueModule, type PlanWeeks } from "./planWeeksModel";
 
 /** Minutes of planned work rounded to a quarter hour: the minutes per chapter are estimates. */

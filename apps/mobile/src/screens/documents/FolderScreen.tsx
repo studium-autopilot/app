@@ -4,8 +4,6 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import type { FolderContents } from "../../state/documents";
 import { useSnapshot } from "../../state/store";
-import { EmptyState } from "../../ui/EmptyState";
-import { Screen } from "../../ui/Screen";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";
@@ -15,7 +13,7 @@ import { FolderByKind } from "./FolderByKind";
 import { inlineFolder, newsOffPage, pageEntryKeys } from "./folderLayout";
 import { folderContext, folderTitle, sessionPageTitle } from "./folderText";
 import { openFolder } from "./openFolder";
-import { joinParts } from "../../ui/format";
+import { EmptyState, joinParts, Screen } from "../../ui";
 
 /**
  * A folder of the ILIAS tree by kind, as the module page's Unterlagen (`FolderByKind`); a module's own folder is its module page,

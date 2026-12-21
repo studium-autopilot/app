@@ -5,7 +5,7 @@
  * connection, as the privacy policy promises; the share is „Alles verstanden nach“, as the settings sheet names it.
  */
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../../state/assistantChanges";
-import { count, joinParts, plural } from "../../ui/format";
+import { count, joinParts, plural } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
 
 export interface AssistantLine {

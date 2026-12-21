@@ -6,7 +6,7 @@
  */
 import { addDays, berlinToUtc, toBerlin, type BerlinTime, type WidgetSnapshot } from "@studium-autopilot/core";
 import type { WidgetLearning } from "../src/services/widgetLearning";
-import { DEFAULT_COLOUR_SET, type ColourSet } from "../src/ui/theme";
+import { type ColourSet, DEFAULT_COLOUR_SET } from "../src/ui/tokens";
 import { widgetColours } from "./colours";
 import { dueChanges } from "./due";
 import { learnAt } from "./learn";

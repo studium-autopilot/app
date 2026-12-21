@@ -1,10 +1,7 @@
 import type { ProgrammeId } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Row, RowGroup, SPACE, Txt } from "../../ui";
 import { ProgrammePicker } from "../settings/ProgrammePicker";
 import { missingProgrammeNote, OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
 import { offersSuggestions } from "../settings/suggestionText";

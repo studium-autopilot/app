@@ -1,9 +1,8 @@
 import { Linking, Platform } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshot } from "../../state/store";
-import { RowGroup } from "../../ui/RowGroup";
 import { deniedText, newDocumentsDetail } from "./notificationText";
-import { SettingRow } from "./SettingRow";
+import { RowGroup, SettingRow } from "../../ui";
 
 /**
  * Mitteilungen, one group as iOS has it: the switch that allows them, and under it which changes and news ring (feature 27). While

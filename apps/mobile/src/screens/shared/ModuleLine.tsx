@@ -1,10 +1,7 @@
 import type { ModuleCode } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
-import { keepParts } from "../../ui/format";
-import { Swatch } from "../../ui/ModuleTag";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { keepParts, SPACE, Swatch, Txt } from "../../ui";
 import { useModuleColour } from "../model/modules";
 
 /**

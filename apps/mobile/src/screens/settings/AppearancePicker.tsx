@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { DeviceSettings } from "../../state/store";
-import { Txt } from "../../ui/Text";
-import { CATEGORY_COLOURS, PALETTES, RADIUS, SPACE, lookOf, type Look } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { CATEGORY_COLOURS, type Look, lookOf, PALETTES, RADIUS, SPACE, Txt, useLayout, useTheme } from "../../ui";
 
 type Appearance = DeviceSettings["appearance"];
 

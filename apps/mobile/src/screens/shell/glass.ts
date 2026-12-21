@@ -1,6 +1,5 @@
 import { Platform } from "react-native";
-import { withAlpha } from "../../ui/colour";
-import type { Theme } from "../../ui/theme";
+import { type Theme, withAlpha } from "../../ui/tokens";
 import { floatSurface } from "./floatLook";
 
 /** iOS 26 draws ≡ and its list as glass; before it, they get the material the system bars had then. */

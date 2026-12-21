@@ -3,19 +3,12 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ImportPreview } from "../../state/learning";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { IMPORT_WARNING_TEXT } from "../../ui/labels";
-import { pickText } from "../../ui/pickText";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { TextField } from "../../ui/TextField";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
+import { pickText } from "../../platform/pickText";
+import { Button, Card, IMPORT_WARNING_TEXT, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { importCounts, moreWarnings } from "./importText";
 import { ObsidianImportSheet } from "./ObsidianImportSheet";
-import { goBack } from "../../ui/navigation";
-import { useAsyncAction } from "../../ui/useAsyncAction";
+import { goBack } from "../../runtime/navigation";
+import { useAsyncAction } from "../../runtime/useAsyncAction";
 
 /** `/import`: into one deck (`deck`), or the decks and learning progress of an Obsidian vault (`obsidian=1`). */
 export function ImportSheet() {

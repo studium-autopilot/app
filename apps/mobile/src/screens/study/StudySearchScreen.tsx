@@ -1,12 +1,8 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useSnapshot } from "../../state/store";
-import { count } from "../../ui/format";
-import { EmptyState } from "../../ui/EmptyState";
-import { loginLock } from "../../ui/loginLock";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen, Section } from "../../ui/Screen";
-import { SearchField } from "../../ui/SearchField";
+import { loginLock } from "../../runtime/loginLock";
+import { count, EmptyState, RowGroup, Screen, SearchField, Section } from "../../ui";
 import { SearchResults } from "../documents/SearchResults";
 import { useDocumentSearch } from "../documents/useDocumentSearch";
 import { useNow } from "../model/useNow";

@@ -5,7 +5,7 @@
  */
 import type { WidgetSnapshot } from "@studium-autopilot/core";
 import type { WidgetLearning } from "../services/widgetLearning";
-import type { ColourSet } from "../ui/theme";
+import type { ColourSet } from "../ui/tokens";
 import type { WidgetWrite } from "./widgets";
 
 export type { WidgetWrite } from "./widgets";

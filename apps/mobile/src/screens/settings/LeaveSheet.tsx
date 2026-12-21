@@ -1,8 +1,6 @@
 import { compareSemesters, type SemesterName } from "@studium-autopilot/core";
 import { useActions, useSnapshot } from "../../state/store";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
+import { Row, RowGroup, SheetScreen } from "../../ui";
 import { useNow } from "../model/useNow";
 import { leaveChoices } from "./profileChoices";
 

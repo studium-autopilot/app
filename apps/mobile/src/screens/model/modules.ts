@@ -1,7 +1,7 @@
 import { moduleColours, semesterOfDate, type IsoDate, type ModuleCode, type Timetable } from "@studium-autopilot/core";
 import { useMemo } from "react";
 import { useSnapshot } from "../../state/store";
-import { useTheme } from "../../ui/useTheme";
+import { useTheme } from "../../ui";
 import { useNow } from "./useNow";
 
 export { deckTitle, moduleDetailTitle, moduleLabel, moduleShort, moduleTitle, weekModuleName } from "./moduleNames";

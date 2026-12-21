@@ -1,14 +1,6 @@
 import type { SFSymbol } from "expo-symbols";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { DenseRow } from "../../ui/DenseRow";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { LINE_GAP, PRESSED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
-import { TileGrid } from "../../ui/TileGrid";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { DenseRow, Icon, ICON, LINE_GAP, PRESSED_OPACITY, RADIUS, RowGroup, SPACE, TileGrid, Txt, useLayout, useTheme } from "../../ui";
 import { tileColumns, tilesPerRow } from "./tileColumns";
 
 export interface LinkTile {

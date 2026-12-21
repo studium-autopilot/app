@@ -1,10 +1,5 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { TAP } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { Button, Icon, ICON, TAP, Txt, useTheme } from "../../ui";
 
 /**
  * The week card's right end: the dates of the week shown (left out on an iPhone, whose day heads carry them), ‹ › to the

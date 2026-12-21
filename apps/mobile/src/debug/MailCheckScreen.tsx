@@ -9,8 +9,7 @@ import { requireOptionalNativeModule } from "expo";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { nativeMailSockets } from "../native/mailSockets";
-import { useTheme } from "../ui/useTheme";
-import { joinParts } from "../ui/format";
+import { joinParts, useTheme } from "../ui";
 
 const encode = (text: string) => new Uint8Array([...text].map((c) => c.charCodeAt(0)));
 const decode = (bytes: Uint8Array) => String.fromCharCode(...bytes);

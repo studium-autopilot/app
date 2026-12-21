@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { NAV_FOOTPRINT } from "../../ui/layout";
-import { RADIUS } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { PRESSED_OPACITY, SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { Icon, ICON, NAV_FOOTPRINT, PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { floatShadow, floatSurface } from "./floatLook";
 import { isRefreshKey } from "./refreshKeys";
 
@@ -48,7 +42,7 @@ export function RefreshButton({ right, bottom }: { right: number; bottom: number
       ]}
     >
       <View style={styles.mark}>{running ? <ActivityIndicator size="small" color={colors.muted} /> : <Icon name="arrow.clockwise" size={ICON.symbol} color={colors.text} weight="semibold" />}</View>
-      <Txt variant="meta" style={styles.label}>
+      <Txt variant="meta" weight="semibold">
         Aktualisieren
       </Txt>
     </Pressable>
@@ -82,5 +76,4 @@ const styles = StyleSheet.create({
   },
   // As wide as the spinner, so the label stays put while it turns.
   mark: { width: 20, alignItems: "center" },
-  label: { fontWeight: "600" },
 });

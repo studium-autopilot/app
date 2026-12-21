@@ -2,18 +2,10 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useSnapshot } from "../../state/store";
-import { Footnote } from "../../ui/Footnote";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { LINE_GAP, RADIUS, SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
 import { chosenRowWarn } from "./chosenRowInk";
-import { SettingSymbol } from "./SettingRow";
+import { Footnote, Icon, ICON, LINE_GAP, RADIUS, RowGroup, SettingSymbol, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { TOPIC_GROUPS, topicHref, topicState, TOPICS, type Topic, type TopicId } from "./topics";
 
 /** Shown under the list, where Einstellungen always ended. */

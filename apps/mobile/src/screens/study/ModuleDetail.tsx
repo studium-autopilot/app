@@ -2,10 +2,7 @@ import { catalogModule, examOf, semesterModules, stateOf, trackRules, type Modul
 import { useMemo, type MutableRefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { weekDigest } from "../documents/courseWeek";
 import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";

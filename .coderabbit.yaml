@@ -45,13 +45,22 @@ reviews:
         refuse or slow the connector's, and a change to what an assistant sees needs the eval numbers in the PR.
     - path: "apps/mobile/app/**"
       instructions: >-
-        Screens: UI text in German, identifiers in English; counted nouns and " · " lines through ui/format.ts, corner radii
-        from ui/radius.ts (AGENTS.md conventions 8, 12, 13). A fallback row, never a broken or silent screen, where a platform
-        lacks a native part.
+        Screens: UI text in German, identifiers in English; compose components from src/ui (never internal src/ui/*/* sub-files,
+        raw RN controls/Text, raw colors/radii/icon sizes, or visual style overrides on UI primitives — docs/components.md).
+        Counted nouns and " · " lines through src/ui (`format.ts`), corner radii from src/ui (`RADIUS`/`concentric`/`enclosing`,
+        AGENTS.md conventions 8, 12, 13). A fallback row, never a broken or silent screen, where a platform lacks a native part.
     - path: "apps/mobile/src/**"
       instructions: >-
         Synced writes only inside services/rowWrite.ts's transaction; secrets only through expo-secure-store; UI text in German
-        through ui/format.ts (AGENTS.md conventions 10, 12 and the rules table).
+        through src/ui (`format.ts`, AGENTS.md conventions 10, 12 and the rules table). Screens compose src/ui components via
+        semantic props/variants rather than restyling them; promote repeated visual treatments to src/ui/ (docs/components.md).
+        Pure modules, tests, and widgets import from zero-RN entrypoints (src/ui/tokens, src/ui/text, src/ui/charts/pure).
+    - path: "apps/mobile/src/ui/**"
+      instructions: >-
+        Component library (docs/components.md): keep src/ui/ unidirectional (no imports from state, data, services, native,
+        screens, debug, runtime, platform, or demo) and bottom-up (tokens → text → primitives/rows → chrome/charts) with
+        deliberate exports in src/ui/index.ts. Flag new or changed primitives, rows, or chrome missing component tests
+        (`*.test.tsx`) or gallery coverage in src/debug/gallery/.
     - path: "apps/mobile/app.config.ts"
       instructions: "A native change (plugins, infoPlist, a native dependency) raises runtimeVersion in the same commit."
     - path: "**/*.test.*"
@@ -69,3 +78,4 @@ knowledge_base:
     filePatterns:
       - "AGENTS.md"
       - "docs/design.md"
+      - "docs/components.md"

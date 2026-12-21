@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Fragment } from "react";
 import { Linking, StyleSheet, Text } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { useTheme } from "../../ui/useTheme";
+import { useTheme } from "../../ui";
 import { openFolder } from "./openFolder";
 import { linkDestination, linkName, type PageLinkTarget } from "./pageLink";
 import { useFileActions } from "./useFileActions";

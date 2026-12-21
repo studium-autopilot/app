@@ -1,6 +1,6 @@
 /** The words of the two import sheets (plain text, Obsidian): what an import would add, change and leave out. */
 import type { ImportPreview, ObsidianImportPreview } from "../../state/learning";
-import { count, joinParts, plural } from "../../ui/format";
+import { count, joinParts, plural } from "../../ui/text";
 
 /** "3 neu · 1 aktualisiert · 0 unverändert" */
 export function importCounts(preview: Pick<ImportPreview, "added" | "updated" | "unchanged">): string {

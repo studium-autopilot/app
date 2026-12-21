@@ -10,12 +10,8 @@
  * layout's numbers below. `WeekWidget.tsx` draws with the same numbers but can't import them: change both together.
  */
 import type { WidgetSession } from "@studium-autopilot/core";
-import { boxContent } from "../src/ui/boxContent";
-import { roomForm } from "../src/ui/boxLines";
-import { COURSE_KIND_LABEL } from "../src/ui/labels";
-import { textWidth } from "../src/ui/textWidth";
-import { unofficialLabel } from "../src/ui/unofficial";
-import { roomStyleFor } from "../src/ui/weekBoxes";
+import { boxContent, roomForm, roomStyleFor } from "../src/ui/charts/pure";
+import { COURSE_KIND_LABEL, textWidth, unofficialLabel } from "../src/ui/text";
 import type { WeekLine } from "./props";
 import type { WidgetSize } from "./size";
 

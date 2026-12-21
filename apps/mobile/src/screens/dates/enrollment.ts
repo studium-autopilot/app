@@ -16,8 +16,7 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { distance, shortDate, time } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
+import { distance, endsSoon, shortDate, time } from "../../ui/text";
 
 /** A course as the sheets know it: a timetable series, or a course with parallel groups (then without title and group). */
 export interface CourseRef {

@@ -3,14 +3,12 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { useFolderPick } from "../onboarding/FolderStep";
 import { folderSettingRow } from "../onboarding/folderText";
 import { useActions, useSnapshot } from "../../state/store";
-import { instant, joinParts } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "./deviceWord";
 import { MirrorSettings } from "./MirrorSettings";
 import { useRelayRows } from "./RelaySettings";
 import { refreshRowText } from "./refreshLogText";
-import { SettingRow } from "./SettingRow";
+import { instant, joinParts, RowGroup, SettingRow } from "../../ui";
 import { storageChoices, storageDetail } from "./storageText";
 import { syncDetail } from "./syncText";
 

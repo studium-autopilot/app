@@ -8,11 +8,8 @@
  * Never a code. Only the frame and the lines are the widget's (`WEEK_LAYOUT`).
  */
 import type { WidgetSession } from "@studium-autopilot/core";
-import { roomForm } from "../src/ui/boxLines";
-import { COURSE_KIND_LABEL } from "../src/ui/labels";
-import { moreLine, parallelSet } from "../src/ui/parallelLines";
-import { unofficialLabel } from "../src/ui/unofficial";
-import { parallelEntries, roomStyleFor } from "../src/ui/weekBoxes";
+import { moreLine, parallelEntries, parallelSet, roomForm, roomStyleFor } from "../src/ui/charts/pure";
+import { COURSE_KIND_LABEL, unofficialLabel } from "../src/ui/text";
 import type { WeekGroup, WeekLine } from "./props";
 import { quietlyCancelled, sessionSwatch } from "./today";
 import { toMeasured, WEEK_LAYOUT } from "./weekBox";

@@ -1,5 +1,4 @@
-import { over } from "../../ui/colour";
-import type { Palette } from "../../ui/palette";
+import { over, type Palette } from "../../ui/tokens";
 
 /**
  * An amber state word ("Aus", "Fehler") on the chosen row of Einstellungen' sidebar, ≥ 4.5:1 on that row's tint. The tint is a

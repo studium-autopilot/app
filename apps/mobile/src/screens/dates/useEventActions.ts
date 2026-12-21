@@ -2,8 +2,8 @@ import { courseToPick, eventStateOf, isAllowedLink, SOURCE_LINK_DOMAINS, type St
 import { router } from "expo-router";
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { fullDate, joinParts } from "../../ui/format";
-import { useToast } from "../../ui/Toast";
+import { useToast } from "../../ui";
+import { fullDate, joinParts } from "../../ui/text";
 import { useNow } from "../model/useNow";
 import { calendarEvents } from "./calendarModel";
 import { eventTick } from "./eventTick";

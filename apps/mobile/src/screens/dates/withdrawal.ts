@@ -3,7 +3,7 @@
  * and deadlines, Heute's exam time, the exam page's switch): one rule, so they never disagree.
  */
 import { catalogModule, daysBetween, examForm, withdrawalDeadline, type Exam, type ExamProcedure, type IsoDate, type ProgrammeCatalog } from "@studium-autopilot/core";
-import { shortDate } from "../../ui/format";
+import { shortDate } from "../../ui/text";
 
 /**
  * While it is ahead: the day for a registered exam still to write, with a published date (before registering there is nothing

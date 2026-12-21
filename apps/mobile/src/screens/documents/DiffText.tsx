@@ -1,10 +1,7 @@
 import type { DiffRun, UnitChange } from "@studium-autopilot/uni";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
-import { Txt, type TextVariant } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
-import { joinParts, partRuns } from "../../ui/format";
+import { joinParts, partRuns, SPACE, type TextVariant, Txt, useTheme } from "../../ui";
 
 /** The " · " `partRuns` sets between runs, no break before the "·": a table row's cells here are runs of their own. */
 const CELL_SEPARATOR = (partRuns(["-", "-"])[1] ?? "").slice(0, -1);
