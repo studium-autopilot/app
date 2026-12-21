@@ -10,6 +10,7 @@ import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
 import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
+import { ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES } from "./codeShapes/erziehungswissenschaftNf2018";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
@@ -287,6 +288,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_SPORT_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
+  ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,
   ...KOREANISTIK_SHAPES,
   ...POLITIK_SHAPES,
   ...POLITIK_2019_SHAPES,

@@ -49,6 +49,12 @@ describe("retake lines", () => {
     }
   });
 
+  it("count from the attempt before it for the B.A. and the Nebenfach Erziehungswissenschaft (AT 2012 § 24 Abs. 2, AT Nebenfach 2012 § 23 Abs. 2)", () => {
+    for (const catalogId of ["ba-erziehungswissenschaft-po2018", "nf-erziehungswissenschaft-po2018"]) {
+      expect(retakeTexts(catalogId), catalogId).toContain("Jede Wiederholung spätestens im 2. Semester nach dem vorangegangenen Fehlversuch, sonst 5,0");
+    }
+  });
+
   it("keep counting from the exam for the Rahmenordnungen", () => {
     expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
   });
