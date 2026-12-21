@@ -1,10 +1,11 @@
 /**
  * The rules of the Fachbereich Biologie's programmes over the whole study, next to their catalogs: the B.Sc. Biologie and the three
  * English-taught Masters of the 2024 reform (CIB, MIB, BEE), and the Lehramt subject Biologie (B.Ed. PO 2024 and PO 2015, M.Ed.
- * PO 2024, each under the general part of its degree). Taken from the Besondere Teile (AmtlBek 2024 Nr. 3) and the
- * Rahmenordnungen 2021, each with its paragraph and page; what no source says is null, never another programme's value. No
- * department page sets a thesis topic round or an exchange application date, so those are null. `cut` is null as for every
- * Rahmenordnung programme (§ 35 cites § 19 Abs. 3 Satz 2, not Satz 3).
+ * PO 2024, each under the general part of its degree with the department's certificate deadline `-biologie`: three working days,
+ * from its FAQ Studium allgemein). Taken from the Besondere Teile (AmtlBek 2024 Nr. 3) and the Rahmenordnungen 2021, each with its
+ * paragraph and page; what no source says is null, never another programme's value. No department page sets a thesis topic round or
+ * an exchange application date, so those are null. `cut` is null as for every Rahmenordnung programme (§ 35 cites § 19 Abs. 3 Satz
+ * 2, not Satz 3).
  */
 import { atBed, atMed } from "../lehramtSources";
 import type { StudyRules } from "../types";
@@ -70,7 +71,7 @@ function bioMaster(
   return {
     catalogId,
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...bt, ref: "§ 14 S. 2", page: pages.po }] },
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-biologie",
     allExamsBy: {
       studySemester: 8,
       sources: [
@@ -109,7 +110,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "bsc-biologie-po2024",
     po: { name: "PO 2024", from: "WS 2024/25", until: null, sources: [{ ...BT_BIO, ref: "§ 17 S. 2", page: "S. 49" }] },
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-biologie",
     allExamsBy: {
       studySemester: 9,
       sources: [
@@ -175,7 +176,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_BED_BIO_2024, ref: "Art. 5 S. 2", page: "S. 52" }],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-biologie",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
@@ -208,7 +209,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
         { ...BT_BED_BIO_2024, ref: "Art. 5 S. 3", page: "S. 52" },
       ],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-biologie",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
@@ -238,7 +239,7 @@ export const BIOLOGIE_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_MED_BIO_2024, ref: "Art. 3 S. 2", page: "S. 79" }],
     },
-    procedure: "med2018",
+    procedure: "med2018-biologie",
     allExamsBy: { studySemester: 8, sources: [atMed("§ 8a S. 1"), atMed("§ 8a S. 2")] },
     trackChoice: null,
     thesis: {

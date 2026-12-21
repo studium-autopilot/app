@@ -165,7 +165,8 @@ What no source says is null, never another programme's value.
   where an ordinance counts them). 24 and 31 December stay working days: no ordinance exempts them.
 - **Certificate after illness:** the ordinances say "unverzüglich"; a number of days comes only from a department, a rule with
   its own source: Wirtschaftswissenschaft's Studienfachberatung gives three working days (Bachelor and Master FAQs, none for the
-  Lehramt), Psychologie's Klausuren page the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
+  Lehramt), Informatik's Anmeldemodalitäten and Biologie's general FAQ (including Lehramt) give three working days, and
+  Psychologie's Klausuren page gives the third calendar day after the exam (Philip, 12.12.: a calendar-day field). A calendar
   day stays itself on a weekend, the earlier reading, so a student who keeps to it is never late.
 - **Retakes:** only the first retake is dated: most general parts don't say whether the second counts from the first attempt or
   the first retake. Some older ones count each from the attempt before it (`fromPrevious`), and the rules say so.

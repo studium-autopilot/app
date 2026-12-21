@@ -4,7 +4,7 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
- * deadline (`-psychologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
+ * deadline (`-psychologie`, `-informatik`, `-biologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
  * other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
@@ -12,9 +12,11 @@
 import type { ExamProcedure } from "./types";
 import {
   AMTLBEK_2021,
+  BIO_CERTIFICATE,
   EW_BA_2012,
   FAQ,
   FAQ_MASTER,
+  INFO_CERTIFICATE,
   MRPO_PAGES,
   PSY_CERTIFICATE,
   advancedBiochemistryMaster,
@@ -78,9 +80,15 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
+  rahmenordnung("brpo2021-informatik", "BRPO 2021", BRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
+  rahmenordnung("mrpo2021-informatik", "MRPO 2021", MRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
+  rahmenordnung("brpo2021-biologie", "BRPO 2021", BRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),
+  rahmenordnung("mrpo2021-biologie", "MRPO 2021", MRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),
   // Their pages with every Lehramt subject's citations of the same general parts (`lehramtSources.ts`).
   lehramt("bed2015", AT_BED.doc, 12, true, atBed),
+  lehramt("bed2015-biologie", AT_BED.doc, 12, true, atBed, BIO_CERTIFICATE),
   lehramt("med2018", AT_MED.doc, 1, false, atMed),
+  lehramt("med2018-biologie", AT_MED.doc, 1, false, atMed, BIO_CERTIFICATE),
   physikMaster(),
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.

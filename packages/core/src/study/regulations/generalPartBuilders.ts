@@ -4,7 +4,7 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
- * deadline (`-psychologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
+ * deadline (`-psychologie`, `-informatik`, `-biologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
  * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
@@ -38,6 +38,30 @@ const PSY_KLAUSUREN: RuleSource = {
   url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/psychologie/studium/im-studium/klausuren/",
 };
 export const PSY_CERTIFICATE: IllnessRule["certificate"] = { calendarDays: 3, sources: [PSY_KLAUSUREN] };
+
+/**
+ * Informatik's semester leaflet ("Informationen zum aktuellen Semester incl. Anmeldemodalitäten", on its downloads page):
+ * "innerhalb von 3 Werktagen nach dem Prüfungstermin dem Prüfungsamt ein ärztliches Attest vorlegen" (read 22.12.2026).
+ */
+const INFO_ANMELDEMODALITAETEN: RuleSource = {
+  doc: "Website des Fachbereichs",
+  ref: "Anmeldemodalitäten",
+  kind: "website",
+  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/informationen-und-formulare/",
+};
+export const INFO_CERTIFICATE: IllnessRule["certificate"] = { workingDays: 3, sources: [INFO_ANMELDEMODALITAETEN] };
+
+/**
+ * Biologie's general FAQ ("FAQ Studium allgemein", covering B.Sc., M.Sc., B.Ed. and M.Ed.): "Reichen Sie innerhalb von drei
+ * Werktagen ein Attest beim Prüfungsamt Biologie ein" (read 22.12.2026).
+ */
+const BIO_FAQ: RuleSource = {
+  doc: "FAQ des Fachbereichs",
+  ref: "Studium allgemein",
+  kind: "office",
+  url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/faqs/studium-allg/",
+};
+export const BIO_CERTIFICATE: IllnessRule["certificate"] = { workingDays: 3, sources: [BIO_FAQ] };
 
 /** Where the university publishes the Rahmenordnungen for every department: Amtliche Bekanntmachungen Nr. 4/2021. */
 export const AMTLBEK_2021 =
@@ -121,18 +145,19 @@ export function lehramt(
   writtenWorkingDays: number,
   unconfirmed: boolean,
   source: (ref: LehramtRef) => RuleSource,
+  certificate: IllnessRule["certificate"] = null,
 ): ExamProcedure {
   return {
     id,
     name,
     withdrawal: {
       writtenWorkingDays,
-      oralWorkingDays: id === "bed2015" ? 4 : 6,
+      oralWorkingDays: id.startsWith("bed2015") ? 4 : 6,
       saturdayCounts: false,
       sources: [source("§ 25 Abs. 2")],
       ...(unconfirmed ? { unconfirmed: true as const } : {}),
     },
-    illness: { sources: [source("§ 25 Abs. 3")], certificate: null },
+    illness: { sources: [source("§ 25 Abs. 3")], certificate },
     noShow: { sources: [source("§ 25 Abs. 1 und 4")] },
     retake: {
       maxAttempts: 3,
