@@ -1,0 +1,655 @@
+{
+  "id": "bed-deutsch-po2022",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Deutsch",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "deutsch",
+    "name": "Deutsch",
+    "sources": [
+      {
+        "doc": "BT B.Ed. Deutsch 2022",
+        "ref": "§ 1",
+        "page": "S. 88",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "BT B.Ed. Deutsch 2022",
+        "ref": "§ 3 Abs. 2",
+        "page": "S. 89",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 4 Deutsch (AmtlBek 2022 Nr. 4, S. 88-92)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Deutsch (Stand 18.11.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 2015 Nr. 14, S. 470; kumulierte Fassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "DEU-BE-1",
+      "title": "Grundlagen der Neueren deutschen Literaturwissenschaft",
+      "titleEn": "Grundlagen der Neueren deutschen Literaturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-2",
+      "title": "Grundlagen der Germanistischen Mediävistik",
+      "titleEn": "Grundlagen der Germanistischen Mediävistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-3",
+      "title": "Grundlagen der Germanistischen Linguistik",
+      "titleEn": "Grundlagen der Germanistischen Linguistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-4",
+      "title": "Neuere deutsche Literatur: Geschichte, Theorie, Medialität",
+      "titleEn": "Neuere deutsche Literatur: Geschichte, Theorie, Medialität",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-5",
+      "title": "Ältere deutsche Literatur: Kultur, Medien, Ästhetik",
+      "titleEn": "Ältere deutsche Literatur: Kultur, Medien, Ästhetik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-6",
+      "title": "Sprachwissenschaft: Syntax des Deutschen",
+      "titleEn": "Sprachwissenschaft: Syntax des Deutschen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-7",
+      "title": "Professionsorientierung",
+      "titleEn": "Professionsorientierung",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung (Studienleistungen; Vorlesung DaZ nur im Sommersemester)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-8",
+      "title": "Literatur- und Kulturgeschichte vom Mittelalter bis zur Gegenwart",
+      "titleEn": "Literatur- und Kulturgeschichte vom Mittelalter bis zur Gegenwart",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-9",
+      "title": "Sprachwissenschaft: Struktur, Bedeutung, Verwendung",
+      "titleEn": "Sprachwissenschaft: Struktur, Bedeutung, Verwendung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-10",
+      "title": "Fachdidaktik",
+      "titleEn": "Fachdidaktik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) in der Vorlesung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "DEU-BE-11",
+      "title": "Bachelor-Arbeit",
+      "titleEn": "Bachelor's Thesis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (5 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Deutsch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-1",
+              "DEU-BE-2",
+              "DEU-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Module des Fachs Deutsch",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-4",
+              "DEU-BE-5",
+              "DEU-BE-6",
+              "DEU-BE-7",
+              "DEU-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Module des Fachs Deutsch (zweifach gewichtet)",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-8",
+              "DEU-BE-9"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEU-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEU-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEU-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "DEU-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "DEU-BE-9"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 22,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Grundlagenmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-1",
+              "DEU-BE-2",
+              "DEU-BE-3"
+            ]
+          }
+        },
+        {
+          "id": "compulsory",
+          "name": "Module des Fachs Deutsch",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-4",
+              "DEU-BE-5",
+              "DEU-BE-6",
+              "DEU-BE-7",
+              "DEU-BE-10"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Module des Fachs Deutsch (zweifach gewichtet)",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-8",
+              "DEU-BE-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "DEU-BE-11"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 2
+          }
+        ],
+        "weighting": "factor"
+      },
+      "thesis": "DEU-BE-11",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEU-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "DEU-BE-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "DEU-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "DEU-BE-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "DEU-BE-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEU-BE-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "DEU-BE-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "DEU-BE-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "DEU-BE-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "DEU-BE-11"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "thesisInSubjectGrade",
+      "modules": [
+        "DEU-BE-11"
+      ],
+      "note": "BT § 8 averages all graded modules of the subject, and AT § 1 (5) makes the thesis part of the subject it is written in; but AT § 21 (2) gives the thesis its own 5 % in the B.Ed. grade. The catalog leaves the thesis out of the subject grade, as bed-wiwi-po2015 does and the M.Ed. BT § 8 says outright."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [
+        "DEU-BE-5",
+        "DEU-BE-9"
+      ],
+      "note": "The handbook gives two proposals by semester (MHB pp. 6-7); the catalog uses Vorschlag 1, which spreads DEU-BE-5 over FS 3-4 and puts DEU-BE-9 in FS 6. The BT's table recommends FS 2-3 for DEU-BE-4 to -6 and FS 4-6 for DEU-BE-7 to -10."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission to the Bachelorarbeit in Deutsch: the CP of DEU-BE-1 to DEU-BE-6.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "Up to 22 CP Vorleistungen Masterstudium in Deutsch: DEU-ME-1 (13 CP) and DEU-ME-2 (9 CP) of the M.Ed., once at least 150 CP of the B.Ed. are done (24 CP across both subjects).",
+      "source": "BT § 3 (3); AT § 3c; MHB p. 21"
+    },
+    {
+      "note": "The Bachelorarbeit is written in German unless the Prüfungsausschuss allows another language.",
+      "source": "BT § 7 S. 2, S. 91"
+    },
+    {
+      "note": "A module exam taken ahead as a Vorleistung for the M.Ed. may be retaken only once.",
+      "source": "MHB p. 21"
+    }
+  ]
+}

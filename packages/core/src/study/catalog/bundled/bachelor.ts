@@ -25,6 +25,7 @@ import bscPsyPoly2026 from "../../../../data/catalogs/bsc-psychologie-polyvalent
 import ecoba from "../../../../data/catalogs/ecoba-po2023.json";
 import hfEkw from "../../../../data/catalogs/hf-empirische-kulturwissenschaft-po2025.json";
 import hfEthnologie from "../../../../data/catalogs/hf-ethnologie-po2020.json";
+import hfGermanistik from "../../../../data/catalogs/hf-germanistik-po2022.json";
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
 import hfPolitik2019 from "../../../../data/catalogs/hf-politikwissenschaft-po2019.json";
@@ -46,6 +47,7 @@ export const BACHELOR: readonly Bundled[] = [
   // Renamed with PO 2026, which keeps its students under PO 2018 until 31.03.2030 (BT SAW § 14 S. 3).
   programme("bachelor", baErziehungswissenschaft, "ba-soziale-arbeit-und-weiterbildung"),
   programme("bachelor", hfEthnologie),
+  programme("bachelor", hfGermanistik),
   programme("bachelor", hfGeschichtswissenschaft),
   programme("bachelor", hfGeschichtswissenschaft2012),
   programme("bachelor", hfPolitik),
