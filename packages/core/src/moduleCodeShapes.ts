@@ -8,6 +8,7 @@ import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 export interface CodeShape {
@@ -250,4 +251,5 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   ...LA_MATHEMATIK_SHAPES,
   ...POLITIK_SHAPES,
+  ...POLITIK_2019_SHAPES,
 ];
