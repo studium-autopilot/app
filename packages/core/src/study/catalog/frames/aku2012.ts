@@ -7,6 +7,7 @@
  * Fachbereich runs it. Read 13.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
+import { oldBaFrame } from "./oldBa";
 import type { Frame } from "./types";
 
 const AMTLBEK_2012 =
@@ -19,26 +20,13 @@ const at = (ref: string, page: string): RuleSource => ({
   url: AMTLBEK_2012,
 });
 
-export const AKU_2012: Frame = {
+export const AKU_2012: Frame = oldBaFrame({
   id: "aku2012",
   name: "AT B.A. Altertums- und Kunstwissenschaften 2012",
-  slots: {
-    roles: [
-      { role: "major", count: 1 },
-      { role: "minor", count: 1, accepts: "any" },
-    ],
-    sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 988"), at("§ 1 Abs. 7", "S. 989"), at("§ 3 Abs. 1 S. 2 und 3", "S. 989")],
-  },
-  // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; each Besonderer Teil weighs the
-  // thesis inside the Hauptfach's Fachnote (Kunstgeschichte: 35 %).
-  thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 5 S. 3", "S. 988"), at("§ 25", "S. 1000 f.")] },
-  grade: {
-    weights: { major: 5, minor: 3 },
-    decimals: 2,
-    cut: true,
-    wording:
-      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
-    sources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 1003"), at("§ 22 Abs. 3 S. 2", "S. 999")],
-  },
-  combination: { sources: [at("§ 3 Abs. 1 S. 5 und 6", "S. 989")] },
-};
+  slotSources: [
+    at("§ 1 Abs. 5 S. 1 und 3", "S. 988"),
+    at("§ 1 Abs. 7", "S. 989"),
+    at("§ 3 Abs. 1 S. 2 und 3", "S. 989"),
+  ],
+  gradeSources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 1003"), at("§ 22 Abs. 3 S. 2", "S. 999")],
+});

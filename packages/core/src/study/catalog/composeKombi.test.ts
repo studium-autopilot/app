@@ -217,4 +217,47 @@ describe("a Kombinationsstudiengang", () => {
     expect(degree.rules.standard?.orientation?.groups).toEqual([...groups, { modules: ["N1"], requiredEcts: 30 }]);
     expect(catalogIssues(degree)).toEqual([]);
   });
+
+  it("records owned module codes per part and deduplicates shared module entries in modelPlan", () => {
+    expect(degree.composition?.parts.map((part) => part.modules)).toEqual([
+      ["H1", "H2", "SHARED", "HBA"],
+      ["N1", "N2"],
+    ]);
+    expect(degree.gaps).toEqual([]);
+    expect(degree.unchecked).toEqual([]);
+
+    const hfWithPlan: ProgrammeCatalog = {
+      ...hfCatalog,
+      rules: {
+        standard: {
+          ...(hfCatalog.rules.standard as TrackRules),
+          modelPlan: [
+            { kind: "module", studySemester: 1, ects: 3, code: "SHARED" },
+            { kind: "module", studySemester: 2, ects: 3, code: "SHARED" },
+            { kind: "module", studySemester: 1, ects: 54, code: "H1" },
+          ],
+        },
+      },
+    };
+    const nfWithPlan: ProgrammeCatalog = {
+      ...nfCatalog,
+      rules: {
+        standard: {
+          ...(nfCatalog.rules.standard as TrackRules),
+          modelPlan: [
+            { kind: "module", studySemester: 3, ects: 6, code: "SHARED" },
+            { kind: "module", studySemester: 1, ects: 30, code: "N1" },
+          ],
+        },
+      },
+    };
+    const planned = composedCatalog(KRPO_2021, [hfWithPlan, nfWithPlan], []);
+    // Part 0's spread entries for SHARED stay intact (3 + 3 = 6 ECTS); Part 1's duplicate SHARED entry is dropped.
+    expect(planned.rules.standard?.modelPlan).toEqual([
+      { kind: "module", studySemester: 1, ects: 3, code: "SHARED" },
+      { kind: "module", studySemester: 2, ects: 3, code: "SHARED" },
+      { kind: "module", studySemester: 1, ects: 54, code: "H1" },
+      { kind: "module", studySemester: 1, ects: 30, code: "N1" },
+    ]);
+  });
 });

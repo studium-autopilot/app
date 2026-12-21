@@ -157,7 +157,7 @@ describe("a Lehramt degree", () => {
     expect(grade.parts?.map((p) => p.weight)).toEqual([0.43, 0.43, 0.09, 0.05]);
   });
 
-  it("gives a subject's thesis group no share once the frame weighs the thesis apart, so its other groups keep the subject's", () => {
+  it("omits a subject's thesis group once the frame weighs the thesis apart and re-normalizes remaining share weights", () => {
     // A subject that grades its thesis in a group of its own: without the thesis, its Fachnote is its core's alone.
     const rules = englisch.rules.withThesis as TrackRules;
     const grouped = {
@@ -178,9 +178,62 @@ describe("a Lehramt degree", () => {
     const both = composedCatalog(BED_2015, [grouped, deutsch, biwi], []);
     const states = [passed("EN1", 1.3), passed("DE1", 2.7), passed("BW1", 1.7)];
     const choice = "withThesis+withoutThesis";
-    expect(both.rules[choice]?.grade.groups[1]).toEqual({ blocks: [], weight: 0 });
+    expect(catalogIssues(both)).toEqual([]);
+    expect(both.rules[choice]?.grade.groups[0]).toEqual({ blocks: ["core"], weight: 1 });
+    expect(both.rules[choice]?.grade.groups).toHaveLength(4);
     expect(targetOutlook(both, states, choice, 2)).toEqual(targetOutlook(degree, states, choice, 2));
     expect(overallGrade(both, states, choice).grade).toBe(overallGrade(degree, states, choice).grade);
+  });
+
+  it("re-normalizes multiple remaining share groups and keeps factor weights when dropping a thesis group", () => {
+    const splitBlocks = [compulsory("a", ["EN1"], 45), compulsory("b", ["EN2"], 36), compulsory("thesis", ["ENBA"], 6)];
+    const shareSubject: ProgrammeCatalog = {
+      ...englisch,
+      rules: {
+        ...englisch.rules,
+        withThesis: track(splitBlocks, {
+          thesis: "ENBA",
+          grade: {
+            groups: [
+              { blocks: ["a"], weight: 0.6 },
+              { blocks: ["b"], weight: 0.2 },
+              { blocks: ["thesis"], weight: 0.2 },
+            ],
+          },
+        }),
+      },
+    };
+    const shared = composedCatalog(BED_2015, [shareSubject, deutsch, biwi], []);
+    expect(catalogIssues(shared)).toEqual([]);
+    const [firstGroup, secondGroup] = shared.rules["withThesis+withoutThesis"]?.grade.groups ?? [];
+    expect(firstGroup?.blocks).toEqual(["a"]);
+    expect(firstGroup?.weight).toBeCloseTo(0.75);
+    expect(secondGroup?.blocks).toEqual(["b"]);
+    expect(secondGroup?.weight).toBeCloseTo(0.25);
+
+    const factorSubject: ProgrammeCatalog = {
+      ...englisch,
+      rules: {
+        ...englisch.rules,
+        withThesis: track(splitBlocks, {
+          thesis: "ENBA",
+          grade: {
+            weighting: "factor",
+            groups: [
+              { blocks: ["a"], weight: 1 },
+              { blocks: ["b"], weight: 2 },
+              { blocks: ["thesis"], weight: 3 },
+            ],
+          },
+        }),
+      },
+    };
+    const factored = composedCatalog(BED_2015, [factorSubject, deutsch, biwi], []);
+    expect(catalogIssues(factored)).toEqual([]);
+    expect(factored.rules["withThesis+withoutThesis"]?.grade.groups.slice(0, 2)).toEqual([
+      { blocks: ["a"], weight: 1 },
+      { blocks: ["b"], weight: 2 },
+    ]);
   });
 
   it("scales the weights to the parts with grades so far", () => {

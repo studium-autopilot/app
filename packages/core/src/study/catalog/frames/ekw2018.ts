@@ -41,7 +41,7 @@ export const EKW_2018: Frame = {
   },
   // "Die studienbegleitenden Prüfungsleistungen für die Bachelorprüfung im Hauptfach umfassen 89 LP … sowie die Bachelorarbeit";
   // § 25 Abs. 4 weighs the thesis inside the Hauptfach's Fachnote.
-  thesis: { roles: ["major"], weight: null, sources: [po("§ 25 Abs. 2 bis 4", "S. 15")] },
+  thesis: { roles: ["major"], weight: null },
   grade: {
     weights: { major: 2, minor: 1 },
     decimals: 1,
@@ -53,5 +53,4 @@ export const EKW_2018: Frame = {
     // Read as every Gesamtnote, § 26's included (gap `gesamtnoteCut` in the Hauptfach's catalog).
     sources: [po("§ 26 Abs. 1", "S. 15"), po("§ 9 Abs. 6", "S. 8"), a18("Art. 1 (§ 9 Abs. 2)", "S. 238")],
   },
-  combination: { sources: [po("§ 2 Abs. 1", "S. 4"), po("§ 3 Abs. 2", "S. 4")] },
 };

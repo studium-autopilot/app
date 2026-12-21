@@ -8,7 +8,7 @@ import type { CatalogPart, PartRole, ProgrammeCatalog } from "../rules/types";
 import type { SemesterName } from "../semester/semesterName";
 import { composedCatalog, composedId } from "./compose";
 import { frameOf, type Frame, type Slot } from "./frames/index";
-import { poForStart } from "./poChoice";
+import { poForStart, programmeFamilies, type ProgrammeFamily } from "./poChoice";
 import { bundledCatalog, PROGRAMMES, programmeOf, type Programme, type ProgrammeId } from "./registry";
 
 export interface DegreeParts {
@@ -125,14 +125,15 @@ export function partsOfPick(
   return degreeOf({ programme, parts: [programme, ...kept] })?.parts;
 }
 
-/** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's. */
+/** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's (including education parts). */
 export function partsForStart(
   parts: readonly ProgrammeId[],
   before: SemesterName | null,
   after: SemesterName | null,
   today: IsoDate,
+  families: readonly ProgrammeFamily[] = programmeFamilies(PROGRAMMES),
 ): ProgrammeId[] {
-  return parts.map((id) => poForStart(id, before, after, today));
+  return parts.map((id) => poForStart(id, before, after, today, families));
 }
 
 /**
@@ -160,13 +161,15 @@ export function partsWith(
   if (!degreeOf(stored) || !stored.parts || programme === undefined) return undefined;
   if (programme === stored.programme) return stored.parts;
   const family = (id: string | undefined) => PROGRAMMES.find((p) => p.id === id)?.family;
-  return family(programme) === family(stored.programme) ? [programme, ...stored.parts.slice(1)] : undefined;
+  return family(programme) === family(stored.programme)
+    ? degreeOf({ programme, parts: [programme, ...stored.parts.slice(1)] })?.parts
+    : undefined;
 }
 
 const composed = new Map<string, ProgrammeCatalog>();
 
 /** The catalog of a degree made of parts, composed once per set of parts and process. */
-export function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
+function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
   const id = composedId(degree.frame.id, degree.parts);
   const held = composed.get(id);
   if (held) return held;

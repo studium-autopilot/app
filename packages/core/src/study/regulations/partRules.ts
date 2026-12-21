@@ -12,13 +12,15 @@ import type { ExamProcedure, StudyRules } from "./types";
 
 /**
  * The part whose catalog lists the module first, where it counts (AT B.Ed./M.Ed. § 3 (3)); null outside a degree made of parts.
- * A part the app has no catalog for (an invented one in a test) lists nothing and has no rules of its own.
+ * Reads `part.modules` recorded during composition first, falling back to bundled catalogs only where absent.
  */
 function partOf(catalog: Pick<ProgrammeCatalog, "composition">, code: ModuleCode): string | null {
-  const lists = (id: string) =>
-    PROGRAMMES.some((programme) => programme.id === id) &&
-    bundledCatalog(id).modules.some((module) => module.code === code);
-  return catalog.composition?.parts.find((part) => lists(part.id))?.id ?? null;
+  const lists = (part: NonNullable<ProgrammeCatalog["composition"]>["parts"][number]) =>
+    part.modules
+      ? part.modules.includes(code)
+      : PROGRAMMES.some((programme) => programme.id === part.id) &&
+        bundledCatalog(part.id).modules.some((module) => module.code === code);
+  return catalog.composition?.parts.find(lists)?.id ?? null;
 }
 
 /** The exam rules a module's exams follow: its part's general part in a degree made of parts, else the programme's. */

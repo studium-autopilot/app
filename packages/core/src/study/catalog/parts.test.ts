@@ -41,8 +41,7 @@ describe("part catalogs", () => {
 
   it("give every frame's values a source", () => {
     for (const frame of FRAMES) {
-      for (const sourced of [frame.slots, frame.thesis, frame.grade, frame.combination])
-        expect(sourced.sources.length, frame.id).toBeGreaterThan(0);
+      for (const sourced of [frame.slots, frame.grade]) expect(sourced.sources.length, frame.id).toBeGreaterThan(0);
       const graded = Object.values(frame.grade.weights);
       expect(graded.length, frame.id).toBeGreaterThan(0);
       expect(
@@ -79,6 +78,15 @@ describe("part catalogs", () => {
       ]),
     );
     expect(parseCatalog({ ...nf, rules }).kind).toBe("invalid");
+    const { gaps: _gaps, unchecked: _unchecked, ...withoutNotes } = nf;
+    const { sources: _sources, ...partWithoutSources } = part;
+    const omitted = parseCatalog({ ...withoutNotes, part: partWithoutSources });
+    expect(omitted.kind).toBe("ok");
+    if (omitted.kind === "ok") {
+      expect(omitted.catalog.gaps).toEqual([]);
+      expect(omitted.catalog.unchecked).toEqual([]);
+      expect(omitted.catalog.part?.sources).toEqual([]);
+    }
   });
 
   it("reads an Orientierungsprüfung rule's kind, and refuses an unknown one", () => {

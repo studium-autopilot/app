@@ -30,7 +30,7 @@ export const KRPO_2021: Frame = {
     sources: [krpo("§ 1 Abs. 1 S. 2", "S. 91"), krpo("§ 2 Abs. 3", "S. 91"), krpo("§ 3 Abs. 1 S. 1 und 2", "S. 92")],
   },
   // "mindestens 12 CP im Abschlussmodul, welches stets im Hauptfach zu absolvieren ist"; its grade is the Hauptfach's BT's.
-  thesis: { roles: ["major"], weight: null, sources: [krpo("§ 2 Abs. 3 S. 3", "S. 91")] },
+  thesis: { roles: ["major"], weight: null },
   // § 35 (2) S. 2 weighs the Fachgesamtnoten "entsprechend den CP für das jeweilige Fach gemäß § 2 Abs. 3", and § 2 (3) S. 3 gives
   // the Nebenfach "stets 60 CP" and the überfachliche Kompetenzen their 21 (24 at 240) apart: "die übrigen CP werden im Hauptfach
   // erworben", 99 against 60 at 180 CP. § 35 (2) S. 1 leaves the überfachliche Kompetenzen ungraded and out of the Gesamtnote. The
@@ -57,5 +57,4 @@ export const KRPO_2021: Frame = {
       krpo("§ 35 Abs. 3", "S. 109"),
     ],
   },
-  combination: { sources: [krpo("§ 3 Abs. 1", "S. 92")] },
 };

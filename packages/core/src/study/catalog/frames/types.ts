@@ -2,7 +2,7 @@
  * A frame: the framework ordinance of a degree made of parts (docs/study-model.md › Degrees made of parts). It says which parts a
  * degree has, which of them may carry the thesis, and how the parts' grades make the Gesamtnote. Every value with its source.
  */
-import type { RuleSource, Sourced } from "../../regulations/types";
+import type { Sourced } from "../../regulations/types";
 import type { PartRole } from "../../rules/types";
 
 /**
@@ -31,7 +31,7 @@ export interface Frame {
    * The roles whose part may carry the thesis, exactly one part carrying it. `weight`: the thesis's own share of the Gesamtnote
    * (Lehramt), so the part's grade groups leave its block out; null where it counts inside its part's grade (KRPO).
    */
-  thesis: Sourced & { roles: readonly PartRole[]; weight: number | null };
+  thesis: { roles: readonly PartRole[]; weight: number | null };
   /**
    * The Gesamtnote from the parts' grades: per role its weight, or `ects` for the part's ECTS (KRPO: Hauptfach and Nebenfach by
    * CP); a role without a weight doesn't count. `unweighed`: ECTS of a part that its `ects` weight leaves out, by the part's
@@ -46,6 +46,4 @@ export interface Frame {
   };
   /** Zusatzleistungen for the whole degree where the frame caps them together; absent: each part's own. */
   additional?: Sourced & { maxEcts: number; wording?: string };
-  /** No two parts share a Fachgebiet, and a part's `excludes` rule out more: where the frame says so. */
-  combination: { sources: readonly RuleSource[] };
 }

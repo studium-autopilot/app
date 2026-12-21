@@ -23,7 +23,8 @@ import {
 import { FRAMES } from "./frames/index";
 import { KRPO_2021 } from "./frames/krpo2021";
 import { BED_2015, MED_2018 } from "./frames/lehramt";
-import { bundledCatalog, PROGRAMMES } from "./registry";
+import { programmeFamilies } from "./poChoice";
+import { bundledCatalog, PROGRAMMES, type Programme } from "./registry";
 
 const BED = "bed-wiwi-po2015";
 const MED = "med-wirtschaftswissenschaft-po2018";
@@ -165,11 +166,28 @@ describe("the picker's step per part", () => {
     expect(partsOfPick({ programme: BED, parts: [BED] }, BED)).toEqual(degree);
   });
 
-  it("moves each part's PO with the study start, an id the app lacks kept", () => {
+  it("moves each part's PO with the study start, an id the app lacks kept, including education parts", () => {
     expect(partsForStart([BED, "bed-unbekannt-po2030"], "WS 2024/25", "WS 2025/26", "2026-01-10")).toEqual([
       BED,
       "bed-unbekannt-po2030",
     ]);
+    // `programmeFamilies(PROGRAMMES)` includes education parts (unlike `PICKABLE_PROGRAMMES`), so a new Bildungswissenschaften PO migrates.
+    const eduBase = PROGRAMMES.find((p) => p.id === "bed-bildungswissenschaften-po2015") as Programme;
+    const eduNew: Programme = {
+      ...eduBase,
+      id: "bed-bildungswissenschaften-po2026",
+      po: { name: "PO 2026", from: "WS 2026/27", until: null, sources: [] },
+    };
+    const eduOld: Programme = {
+      ...eduBase,
+      po: { name: "PO 2015", from: "WS 2015/16", until: "2030-09-30", sources: [] },
+    };
+    const families = programmeFamilies([...PROGRAMMES.filter((p) => p.id !== eduBase.id), eduOld, eduNew]);
+    expect(partsForStart([BED, eduOld.id], "WS 2024/25", "WS 2026/27", "2026-10-15", families)).toEqual([
+      BED,
+      eduNew.id,
+    ]);
+    expect(programmeFamilies(PROGRAMMES).some((f) => f.pos.some((p) => p.part?.role === "education"))).toBe(true);
   });
 
   it("asks where the thesis goes only where more than one part may carry it", () => {
@@ -186,6 +204,31 @@ describe("partsWith", () => {
     expect(partsWith(stored, BED)).toEqual(stored.parts);
     expect(partsWith(stored, "ecoba-po2023")).toBeUndefined();
     expect(partsWith({ programme: BED }, BED)).toBeUndefined();
+  });
+
+  it("re-validates stored partners through degreeOf on a PO change within the same family", () => {
+    // Compatible partner stays across a PO/frame switch (pol2019 -> krpo2021).
+    const pol = {
+      programme: "hf-politikwissenschaft-po2019",
+      parts: ["hf-politikwissenschaft-po2019", "nf-bwl-po2023"],
+    };
+    expect(partsWith(pol, "hf-politikwissenschaft-po2024")).toEqual(["hf-politikwissenschaft-po2024", "nf-bwl-po2023"]);
+    // An incompatible or unknown partner is dropped instead of being stored alongside the new PO.
+    const withInvalid = {
+      programme: "hf-politikwissenschaft-po2019",
+      parts: ["hf-politikwissenschaft-po2019", "bed-wiwi-po2015"],
+    };
+    expect(partsWith(withInvalid, "hf-politikwissenschaft-po2024")).toEqual(["hf-politikwissenschaft-po2024"]);
+    // A Lehramt PO switch keeps valid subjects and fills the given education slot via degreeOf.
+    const bed = {
+      programme: "bed-englisch-po2015",
+      parts: ["bed-englisch-po2015", BED, "med-bildungswissenschaften-po2018"],
+    };
+    expect(partsWith(bed, "bed-englisch-po2022")).toEqual([
+      "bed-englisch-po2022",
+      BED,
+      "bed-bildungswissenschaften-po2015",
+    ]);
   });
 });
 
