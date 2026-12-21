@@ -30,6 +30,7 @@ import hfEthnologie from "../../../../data/catalogs/hf-ethnologie-po2020.json";
 import hfGermanistik from "../../../../data/catalogs/hf-germanistik-po2022.json";
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
+import hfInternationaleLiteraturen from "../../../../data/catalogs/hf-internationale-literaturen-po2022.json";
 import hfPolitik2019 from "../../../../data/catalogs/hf-politikwissenschaft-po2019.json";
 import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.json";
 import hfRhetorik2019 from "../../../../data/catalogs/hf-allgemeine-rhetorik-po2019.json";
@@ -52,6 +53,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", hfGermanistik),
   programme("bachelor", hfGeschichtswissenschaft),
   programme("bachelor", hfGeschichtswissenschaft2012),
+  programme("bachelor", hfInternationaleLiteraturen),
   programme("bachelor", hfPhil2026),
   programme("bachelor", hfPhil2021),
   programme("bachelor", hfPolitik),

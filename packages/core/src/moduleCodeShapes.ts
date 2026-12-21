@@ -9,6 +9,7 @@ import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
+import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
 import { LA_CHEMIE_SHAPES } from "./codeShapes/laChemie";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
@@ -103,6 +104,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...DEUTSCH_SHAPES,
   ...EVTHEOL_SHAPES,
   ...GESCHICHTE_SHAPES,
+  ...INTERNATIONALE_LITERATUREN_SHAPES,
   ...PHILOSOPHIE_SHAPES,
   ...RHETORIK_SHAPES,
   {
