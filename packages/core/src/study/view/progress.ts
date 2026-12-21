@@ -194,7 +194,7 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
     byRule("thesisAllocation", thesisRulesOf(catalog, profile.track)?.allocation, passed ? true : null);
     const entry = stations.find((s) => s.entry.semester.name === state?.plannedSemester)?.entry ?? bySemester(rules.regularStudySemesters);
     // Its date is the plan's, not a rule's: the admission stays with the rules.
-    add("thesis", entry, entry?.semester.lectureStart, passed, { estimated: entry?.semester.estimated });
+    add("thesis", entry, entry?.semester.lectureStart, passed, entry ? { estimated: entry.semester.estimated } : undefined);
   }
   const last = timeline.semesters[timeline.semesters.length - 1];
   const reached = ects.complete;
@@ -208,7 +208,10 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
       studySemester: lastSemester,
       leave: false,
     };
-    add("allExams", final, ects.finalDeadline ?? undefined, reached, { estimated: final.semester.estimated, rule: regulations?.allExamsBy });
+    add("allExams", final, ects.finalDeadline ?? undefined, reached, {
+      estimated: final.semester.estimated,
+      ...(regulations?.allExamsBy !== undefined ? { rule: regulations.allExamsBy } : {}),
+    });
   }
   return result.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

@@ -6,10 +6,10 @@
 import { berlinToUtc, type AgentSnapshot, type Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import { createSession, type Throttle } from "@studium-autopilot/uni";
-import angebote from "../../demo/data/central-v1/angebote.json?raw";
-import semester from "../../demo/data/central-v1/semester.json?raw";
-import termine from "../../demo/data/central-v1/termine.json?raw";
-import veranstaltungen from "../../demo/data/central-v1/veranstaltungen.json?raw";
+import angebote from "@studium-autopilot/demo/data/central-v1/angebote.json?raw";
+import semester from "@studium-autopilot/demo/data/central-v1/semester.json?raw";
+import termine from "@studium-autopilot/demo/data/central-v1/termine.json?raw";
+import veranstaltungen from "@studium-autopilot/demo/data/central-v1/veranstaltungen.json?raw";
 import type { Platform } from "./crypto";
 import { demoAgentSnapshot, type DemoCentralFiles } from "./demo/demoSnapshot";
 import type { HttpRequest, HttpResponse } from "./http";

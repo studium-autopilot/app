@@ -30,7 +30,7 @@ afterEach(() => vi.unstubAllGlobals());
 const NO_SOURCES = { central: { load: async () => ({ kind: "unavailable" }) }, mensa: { plan: async () => ({ kind: "unavailable" }) } } as unknown as Sources;
 const setBrake = (step: number) => relay.db.prepare("UPDATE relay_brake SET step = ?1, until = ?2, reasons = 'test'").bind(step, Date.now() + 3_600_000).run();
 
-function world(extra: Partial<Env> = {}, worker: ReturnType<typeof createWorker> = production) {
+function world(extra: { [K in keyof Env]?: Env[K] | undefined } = {}, worker: ReturnType<typeof createWorker> = production) {
   const sent: string[] = [];
   const binding: SendEmail = { send: async (m) => void sent.push(m.text) };
   const env = { DB: connector.db, RELAY: relay.db, SYNC: relay.r2, PEPPER: base64url(PEPPER), INVITE, ALERT_MAIL: binding, ALERT_TO: "alerts@example.com", SYNC_RELAY: "on", ...extra } as Env;

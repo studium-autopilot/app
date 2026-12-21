@@ -140,7 +140,7 @@ describe("module codes", () => {
 });
 
 describe("composed B.Ed. Französisch and Spanisch", () => {
-  const ids = ["bed-franzoesisch-po2022", "bed-spanisch-po2022"];
+  const ids: [string, string] = ["bed-franzoesisch-po2022", "bed-spanisch-po2022"];
   const degree = catalogOf({ programme: ids[0], parts: ids });
   const inFrench = degree.tracks.find((t) => t.name === "Bachelorarbeit in Französisch")?.id ?? "";
 

@@ -74,12 +74,12 @@ const SemesterSchema = v.object({
   lectureStart: date,
   lectureEnd: date,
   breaks: v.array(
-    v.object({ kind: v.picklist(["christmas", "whitsun", "other"]), name: v.optional(v.string()), start: date, end: date, estimated }),
+    v.object({ kind: v.picklist(["christmas", "whitsun", "other"]), name: v.exactOptional(v.string()), start: date, end: date, estimated }),
   ),
   daysOff: v.array(
     v.object({
       kind: v.picklist(["allSaints", "reformationDay", "goodFriday", "easterMonday", "labourDay", "ascension", "corpusChristi", "other"]),
-      name: v.optional(v.string()),
+      name: v.exactOptional(v.string()),
       date,
       estimated,
     }),

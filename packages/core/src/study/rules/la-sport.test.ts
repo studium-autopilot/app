@@ -135,7 +135,7 @@ describe("module codes", () => {
 });
 
 describe("composed B.Ed. Sport and Wirtschaftswissenschaft", () => {
-  const ids = ["bed-sport-po2026", "bed-wiwi-po2015"];
+  const ids: [string, string] = ["bed-sport-po2026", "bed-wiwi-po2015"];
   const degree = catalogOf({ programme: ids[0], parts: ids });
   const inSport = degree.tracks.find((t) => t.name === "Bachelorarbeit in Sport")?.id ?? "";
 

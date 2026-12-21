@@ -10,10 +10,10 @@ import { sealSnapshot } from "@studium-autopilot/connector";
 import { DECKS_HEADER, openPlanChange, PLAN_HEADER } from "@studium-autopilot/connector/client";
 import { demoAgentSnapshot, type DemoCentralFiles } from "@studium-autopilot/connector/demo";
 import { systemClock } from "@studium-autopilot/core";
-import angebote from "../../../packages/demo/data/central-v1/angebote.json?raw";
-import semester from "../../../packages/demo/data/central-v1/semester.json?raw";
-import termine from "../../../packages/demo/data/central-v1/termine.json?raw";
-import veranstaltungen from "../../../packages/demo/data/central-v1/veranstaltungen.json?raw";
+import angebote from "@studium-autopilot/demo/data/central-v1/angebote.json?raw";
+import semester from "@studium-autopilot/demo/data/central-v1/semester.json?raw";
+import termine from "@studium-autopilot/demo/data/central-v1/termine.json?raw";
+import veranstaltungen from "@studium-autopilot/demo/data/central-v1/veranstaltungen.json?raw";
 import { withPlanRows } from "../../../packages/connector/src/plan/testing";
 import { appCaller, BASE, newConnection, platform, readState, STEP } from "./e2eClient";
 

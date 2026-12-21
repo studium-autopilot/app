@@ -47,7 +47,7 @@ describe("Studienverlauf, B.Sc. Biologie (Schwerpunktmodule 24 in FS 5, 6 in FS 
     ]);
     const names = studyProgress(data([]), today).semesters.map((s) => s.entry);
     const fifth = names.find((s) => s.studySemester === 5)?.semester.name;
-    const focus = ["Bio-EVE01", "Bio-EVE08", "Bio-FBB02"].map((code) => ({ code, plannedSemester: fifth }));
+    const focus = ["Bio-EVE01", "Bio-EVE08", "Bio-FBB02"].map((code) => ({ code, ...(fifth !== undefined ? { plannedSemester: fifth } : {}) }));
     const progress = studyProgress(data(focus), today);
     const open = (n: number) => progress.semesters.find((s) => s.entry.studySemester === n)?.open.filter((o) => o.blocks.includes("focusModules"));
     expect(open(5)).toEqual([]);

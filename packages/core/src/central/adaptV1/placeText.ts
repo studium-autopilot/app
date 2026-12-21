@@ -41,7 +41,8 @@ export function parsePlace(text: string, eventDate: IsoDate): PlaceParts {
     const time = timeTaken ? null : TIME_PART.exec(part);
     if (time) {
       timeTaken = true;
-      out.startMinute = parseClock(time[2] ?? "") ?? undefined;
+      const start = parseClock(time[2] ?? "");
+      if (start !== null) out.startMinute = start;
       const end = time[3] ? parseClock(time[3]) : null;
       if (end !== null && out.startMinute !== undefined && end > out.startMinute) out.endMinute = end;
       out.opens = Boolean(time[1]);
@@ -54,7 +55,8 @@ export function parsePlace(text: string, eventDate: IsoDate): PlaceParts {
     }
     const closes = CLOSES.exec(part);
     if (closes && out.closesMinute === undefined) {
-      out.closesMinute = parseClock(closes[1] ?? "") ?? undefined;
+      const closed = parseClock(closes[1] ?? "");
+      if (closed !== null) out.closesMinute = closed;
       continue;
     }
     const until = UNTIL.exec(part);

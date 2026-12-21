@@ -42,7 +42,7 @@ export type RelayHttp = (request: RelayHttpRequest) => Promise<RelayHttpAnswer |
 
 /** What of a response's body stream this reads. */
 export interface RelayBodyStream {
-  getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array }>; cancel(reason?: unknown): Promise<void> };
+  getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array | undefined }>; cancel(reason?: unknown): Promise<void> };
 }
 
 /** What of `fetch` this uses; the global one and expo/fetch both fit. `body`: the answer as a stream, where the platform gives one. */

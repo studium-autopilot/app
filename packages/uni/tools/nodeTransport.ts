@@ -17,7 +17,15 @@ function fileWriter(path: string): ByteWriter {
 export function createNodeTransport(): FetchTransport {
   return createFetchTransport({
     // The signal comes from Node's own AbortController; the package only types it by what it uses.
-    fetch: (url, init) => fetch(url, { ...init, body: init.body ?? undefined, signal: init.signal as AbortSignal }),
+    fetch: (url, init) =>
+      fetch(url, {
+        method: init.method,
+        headers: init.headers,
+        redirect: init.redirect,
+        credentials: init.credentials,
+        ...(init.body !== null ? { body: init.body } : {}),
+        signal: init.signal as AbortSignal,
+      }),
     jar: createCookieJar(),
     clock: { now: () => Date.now() },
     openWriter: async (destination) => fileWriter(destination),

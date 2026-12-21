@@ -40,7 +40,7 @@ export async function clientWorld(gates?: SpaceGate[]): Promise<ClientWorld> {
         const response = await fake.fetch(`${fake.origin}/v1/sync/${request.path}`, {
           method: request.method,
           headers: request.headers,
-          ...(request.body !== undefined ? { body: request.body as RequestInit["body"] } : {}),
+          ...(request.body !== undefined ? { body: request.body as NonNullable<RequestInit["body"]> } : {}),
         });
         const body = new Uint8Array(await response.arrayBuffer());
         return { status: response.status, header: (name) => response.headers.get(name), body };

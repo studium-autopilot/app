@@ -38,10 +38,11 @@ async function upsertRoot(deps: LayoutDeps, membership: Membership, position: nu
     moduleCode: courseModule(membership.title, deps.catalog)?.code ?? null,
     position,
     removedAt: null,
-    period: membership.period ?? undefined,
+    ...(membership.period ? { period: membership.period } : {}),
   };
-  const row: CourseRow = existing
-    ? { ...existing, ...fields }
+  const existingWithoutPeriod = existing ? (({ period: _old, ...rest }) => rest)(existing) : null;
+  const row: CourseRow = existingWithoutPeriod
+    ? { ...existingWithoutPeriod, ...fields }
     : { refId: membership.refId, type: membership.type, ...fields, topFolder: "", subfolder: "", firstSeenAt: deps.now, completeAt: null };
   await saveCourse(deps.store, deps.tree, row);
   const root = deps.tree.containers.get(membership.refId);

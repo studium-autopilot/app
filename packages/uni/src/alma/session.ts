@@ -33,7 +33,7 @@ async function logInToAlma(session: Session, credentials: Credentials, signal: A
   let passwordSent = false;
   const load = async (at: LoginStep, url: string, form?: FormField[]) => {
     step = at;
-    const page = await session.fetchPage({ url, form, redirect: form ? "manual" : "follow", signal });
+    const page = await session.fetchPage({ url, ...(form ? { form } : {}), redirect: form ? "manual" : "follow", signal });
     const root = parseHtml(page.body);
     trace.add(at, page.status, almaPageKind(root));
     return { page, root };

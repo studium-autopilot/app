@@ -2,18 +2,9 @@
  * Bytes and the text encodings mail needs, in plain TypeScript (Hermes has no Buffer, and its TextDecoder knows only UTF-8):
  * UTF-8 both ways, base64 both ways, and "byte strings", where each character is one byte (0–255), for protocol lines.
  */
+import { concatBytes, utf8Encode } from "@studium-autopilot/core";
 
-export function concatBytes(parts: readonly Uint8Array[]): Uint8Array {
-  let length = 0;
-  for (const part of parts) length += part.length;
-  const out = new Uint8Array(length);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.length;
-  }
-  return out;
-}
+export { concatBytes, utf8Encode };
 
 /** Each character's low byte; for ASCII protocol text and byte strings. */
 export function byteStringToBytes(text: string): Uint8Array {
@@ -27,26 +18,6 @@ export function bytesToByteString(bytes: Uint8Array, from = 0, to = bytes.length
   let out = "";
   for (let i = from; i < to; i += 8192) out += String.fromCharCode(...bytes.subarray(i, Math.min(to, i + 8192)));
   return out;
-}
-
-export function utf8Encode(text: string): Uint8Array {
-  const out: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    let code = text.charCodeAt(i);
-    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
-      const low = text.charCodeAt(i + 1);
-      if (low >= 0xdc00 && low <= 0xdfff) {
-        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
-        i++;
-      }
-    }
-    if (code >= 0xd800 && code <= 0xdfff) code = 0xfffd; // a lone surrogate
-    if (code < 0x80) out.push(code);
-    else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-    else if (code < 0x10000) out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-    else out.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-  }
-  return Uint8Array.from(out);
 }
 
 function decodeUtf8(bytes: Uint8Array): { text: string; errors: number } {

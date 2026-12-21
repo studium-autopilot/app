@@ -2,13 +2,12 @@
  * The device's university transport: the package's fetch transport over expo/fetch (NSURLSession), cookies in its JS jar,
  * downloads streamed through expo-file-system. Also the plain GET the central data uses, and the JSON POST of "Fehlt etwas?".
  */
-import type { Clock, PostJson } from "@studium-autopilot/core";
+import { CENTRAL_MAX_BYTES, type Clock, type PostJson } from "@studium-autopilot/core";
 import { createCookieJar, createFetchTransport, type FetchLike, type FetchTransport } from "@studium-autopilot/uni";
 import { fetch } from "expo/fetch";
 import type { AppFileSystem } from "./files";
 
-/** The central data's largest file is 1.5 MB; anything far beyond is not the export. */
-export const CENTRAL_MAX_BYTES = 4 * 1024 * 1024;
+export { CENTRAL_MAX_BYTES };
 
 // The transport passes the signal of the platform's own AbortController; the package only types it by what it uses.
 const expoFetch: FetchLike = (url, init) => fetch(url, { ...init, signal: init.signal as AbortSignal });

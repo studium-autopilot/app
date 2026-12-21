@@ -7,13 +7,12 @@
  * at most `CENTRAL_MAX_BYTES` read, an answer within 15 s and the whole request within 60 s. A failure is a `UniError` with the
  * host only; `fetchCentralData` takes any failure for offline, as on the phone.
  */
-import { CENTRAL_BASE_URL, CENTRAL_FILE_NAMES, type HttpBytes } from "@studium-autopilot/core";
+import { CENTRAL_BASE_URL, CENTRAL_FILE_NAMES, CENTRAL_MAX_BYTES, type HttpBytes } from "@studium-autopilot/core";
 import { LIMITS, UniError, hostOf, type FetchLike } from "@studium-autopilot/uni";
 
 type FetchResponseLike = Awaited<ReturnType<FetchLike>>;
 
-/** The iPhone's cap (`CENTRAL_MAX_BYTES` in `expoTransport.ts`): the largest file is 1.5 MB, anything far beyond isn't the export. */
-export const CENTRAL_MAX_BYTES = 4 * 1024 * 1024;
+export { CENTRAL_MAX_BYTES };
 const TIMEOUT_MS = 60_000;
 const MAX_HOPS = 5;
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);

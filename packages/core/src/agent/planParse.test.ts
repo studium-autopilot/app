@@ -13,9 +13,10 @@ const e101: AgentPlanModule = {
   code: "E101", chapters: 3, understood: 1, thisWeek: 1, status: "on_track", next: ["4 Märkte"],
   semester: "WS 2026/27", target: "2027-01-24", exam: "2027-02-10", examEstimated: false, progress: 0.4, expected: 0.35, chapterList,
 };
+const { chapterList: _omitted, ...e101WithoutChapters } = e101;
 const plan: AgentPlan = {
   today: { date: "2026-11-17", minutes: 90, picks: [] },
-  modules: [e101, { ...e101, code: "B110", chapterList: undefined, chaptersLeftOut: true }],
+  modules: [e101, { ...e101WithoutChapters, code: "B110", chaptersLeftOut: true }],
   settings: { share: 60, used: 60 },
 };
 

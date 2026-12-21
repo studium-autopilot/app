@@ -15,7 +15,7 @@ const track = (blocks: TrackRules["blocks"], grade: TrackRules["grade"], thesis?
   sums: [], grade, modelPlan: blocks.map((b) => ({ kind: "block" as const, studySemester: 1, ects: b.ects.max, blocks: [b.id] })), ...(thesis ? { thesis } : {}),
 });
 const base = (id: string, part: ProgrammeCatalog["part"], modules: ModuleFacts[], rules: TrackRules, grades: ProgrammeCatalog["grades"]): ProgrammeCatalog => ({
-  id, programme: id, university: "Universität Tübingen", department: "erfunden", faculty: "jura", part, sources: [], modules, areas: [],
+  id, programme: id, university: "Universität Tübingen", department: "erfunden", faculty: "jura", ...(part !== undefined ? { part } : {}), sources: [], modules, areas: [],
   tracks: [{ id: "standard", name: id }], undecidedTrack: "standard", rules: { standard: rules }, grades, gaps: [], unchecked: [],
 });
 const SOURCES = [{ doc: "Erfunden", kind: "ordinance" as const }];

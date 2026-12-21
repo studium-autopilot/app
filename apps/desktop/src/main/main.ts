@@ -51,7 +51,15 @@ const launch = launchOf(process.argv, {
 });
 
 // Node's fetch; the package types the signal by what it uses.
-const nodeFetch: FetchLike = (url, init) => fetch(url, { ...init, body: init.body ?? undefined, signal: init.signal as AbortSignal });
+const nodeFetch: FetchLike = (url, init) =>
+  fetch(url, {
+    method: init.method,
+    headers: init.headers,
+    redirect: init.redirect,
+    credentials: init.credentials,
+    ...(init.body !== null ? { body: init.body } : {}),
+    signal: init.signal as AbortSignal,
+  });
 
 function start(profileFolder: string | null, query: string): void {
   const profile = profileOf({ userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") }, profileFolder);

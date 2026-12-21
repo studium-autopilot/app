@@ -3,6 +3,8 @@
  * comparison whose time doesn't depend on where two values differ. Decoders are strict: anything outside the alphabet, or a
  * length no encoder makes, is null, so two spellings never stand for the same secret.
  */
+import { concatBytes as joinBytes } from "@studium-autopilot/core";
+
 const URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const VALUES = new Int16Array(128).fill(-1);
 for (let i = 0; i < URL_ALPHABET.length; i++) VALUES[URL_ALPHABET.charCodeAt(i)] = i;
@@ -104,12 +106,4 @@ export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return difference === 0;
 }
 
-export function concatBytes(...parts: readonly Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
+export const concatBytes = (...parts: readonly Uint8Array[]): Uint8Array => joinBytes(parts);

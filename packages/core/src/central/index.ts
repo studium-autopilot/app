@@ -3,6 +3,7 @@ export { GROUP_LINK_DOMAINS } from "./schemas/sources";
 export { CENTRAL_FILE_NAMES, parseManifest, type CentralFileName, type Manifest } from "./schemas/manifest";
 export {
   CENTRAL_BASE_URL,
+  CENTRAL_MAX_BYTES,
   fetchCentralData,
   type AppliedChecksums,
   type CentralFetchDeps,

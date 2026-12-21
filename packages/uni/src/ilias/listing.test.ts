@@ -15,7 +15,7 @@ const I = "https://ovidius.uni-tuebingen.de";
 const TODAY = "2026-10-16";
 const COURSE_URL = `${I}/ilias.php?baseClass=ilrepositorygui&ref_id=2000001`;
 
-const read = (html: string, url = `${I}/ilias.php`, refId?: string) => readContainer(parseHtml(html), url, { today: TODAY, refId });
+const read = (html: string, url = `${I}/ilias.php`, refId?: string) => readContainer(parseHtml(html), url, { today: TODAY, ...(refId !== undefined ? { refId } : {}) });
 function items(html: string, url?: string, refId?: string): ContainerItem[] {
   const result = read(html, url, refId);
   if (result.kind !== "ok") throw new Error(`expected ok, got ${result.kind}: ${result.signature}`);
