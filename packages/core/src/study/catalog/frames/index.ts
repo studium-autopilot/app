@@ -7,8 +7,9 @@ import { KRPO_2021 } from "./krpo2021";
 import { BED_2015, MED_2018 } from "./lehramt";
 import { NEUPHIL_2017 } from "./neuphil2017";
 import type { Frame } from "./types";
+import { RHETORIK_2012 } from "./rhetorik2012";
 
-export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017];
+export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017, RHETORIK_2012];
 
 export const FRAME_IDS: readonly string[] = FRAMES.map((frame) => frame.id);
 
