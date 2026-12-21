@@ -8,6 +8,7 @@ import bedBiwi from "../../../../data/catalogs/bed-bildungswissenschaften-po2015
 import bedChemie2015 from "../../../../data/catalogs/bed-chemie-po2015.json";
 import bedChemie2025 from "../../../../data/catalogs/bed-chemie-po2025.json";
 import bedDeutsch from "../../../../data/catalogs/bed-deutsch-po2022.json";
+import bedDeutsch2015 from "../../../../data/catalogs/bed-deutsch-po2015.json";
 import bedEnglisch2015 from "../../../../data/catalogs/bed-englisch-po2015.json";
 import bedEnglisch2022 from "../../../../data/catalogs/bed-englisch-po2022.json";
 import bedEvTheol from "../../../../data/catalogs/bed-evangelische-theologie-po2015.json";
@@ -56,6 +57,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedChemie2025),
   programme("teaching", bedChemie2015),
   programme("teaching", bedDeutsch),
+  programme("teaching", bedDeutsch2015),
   programme("teaching", bedEnglisch2022),
   programme("teaching", bedEnglisch2015),
   programme("teaching", bedEvTheol),
