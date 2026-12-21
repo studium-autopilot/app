@@ -8,6 +8,7 @@ import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
+import { EKW_2018_SHAPES } from "./codeShapes/ekw2018";
 import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES } from "./codeShapes/erziehungswissenschaftNf2018";
@@ -283,6 +284,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   ...ANGLISTIK_2016_SHAPES,
   ...EKW_SHAPES,
+  ...EKW_2018_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,

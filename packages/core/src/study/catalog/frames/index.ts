@@ -4,6 +4,7 @@
  */
 import { AKU_2012 } from "./aku2012";
 import { AOW_2012 } from "./aow2012";
+import { EKW_2018 } from "./ekw2018";
 import { GESCHICHTE_2012 } from "./geschichte2012";
 import { KRPO_2021 } from "./krpo2021";
 import { BED_2015, MED_2018 } from "./lehramt";
@@ -16,7 +17,7 @@ import type { Frame } from "./types";
 import { RHETORIK_2012 } from "./rhetorik2012";
 import { UFG_2012 } from "./ufg2012";
 
-export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017, RHETORIK_2012, POL_2019, AOW_2012, MEW_2019, AKU_2012, UFG_2012, SOZ_2018, POL_2018];
+export const FRAMES: readonly Frame[] = [KRPO_2021, BED_2015, MED_2018, GESCHICHTE_2012, NEUPHIL_2017, RHETORIK_2012, POL_2019, AOW_2012, MEW_2019, AKU_2012, UFG_2012, SOZ_2018, POL_2018, EKW_2018];
 
 export const FRAME_IDS: readonly string[] = FRAMES.map((frame) => frame.id);
 
