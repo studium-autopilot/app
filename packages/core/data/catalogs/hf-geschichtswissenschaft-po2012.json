@@ -1,0 +1,673 @@
+{
+  "id": "hf-geschichtswissenschaft-po2012",
+  "programme": "B.A. Geschichtswissenschaft",
+  "university": "Universität Tübingen",
+  "department": "geschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "geschichte2012",
+    "role": "major",
+    "subject": "geschichte",
+    "name": "Geschichtswissenschaft",
+    "sources": [
+      {
+        "doc": "BT B.A. Geschichtswissenschaft 2012",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/",
+        "ref": "§ 3 Abs. 1 und 2",
+        "page": "S. 562 f."
+      },
+      {
+        "doc": "AT B.A. Geschichtswissenschaft 2012",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 542 f."
+      },
+      {
+        "doc": "BT B.A. Geschichtswissenschaft (Hauptfach) 2024",
+        "ref": "§ 16 S. 3",
+        "page": "S. 272",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists FB3-BA, GES-BA and the handbooks of 2012 and 2018 beside the BTs of 2024",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Geschichtswissenschaft, Besonderer Teil (AmtlBek 13/2012, S. 561–568)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2018",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils, Latein und Zugang zu den Aufbaumodulen ab SS 2019 (AmtlBek 1/2019, S. 2–3)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Geschichtswissenschaft, Allgemeiner Teil (AmtlBek 13/2012, S. 541–560)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Geschichtswissenschaft (Stand 1. Oktober 2018)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell): lists FB3-BA, GES-BA and the handbooks of 2012 and 2018 beside the BTs of 2024 (read 13.12.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2024",
+      "title": "Besonderer Teil Hauptfach Geschichtswissenschaft 2024, § 16 S. 3 (AmtlBek 14/2024, S. 272): finish under these rules until 31.03.2029",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Gesch_BA_GM_1",
+      "title": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "titleEn": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.) in der Vorlesung oder mündliche Prüfung (15 Min.) in einer Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_2",
+      "title": "Einführung in die Geschichte der Antike",
+      "titleEn": "Einführung in die Geschichte der Antike",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar; in mindestens einem von GM_2 bis GM_4 stattdessen eine mündliche Vorlesungsprüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_3",
+      "title": "Einführung in die Geschichte des Mittelalters",
+      "titleEn": "Einführung in die Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar; in mindestens einem von GM_2 bis GM_4 stattdessen eine mündliche Vorlesungsprüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_GM_4",
+      "title": "Einführung in die Geschichte der Neuzeit",
+      "titleEn": "Einführung in die Geschichte der Neuzeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar; in mindestens einem von GM_2 bis GM_4 stattdessen eine mündliche Vorlesungsprüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_WB",
+      "title": "Wahlbereich Geschichtswissenschaft",
+      "titleEn": "Wahlbereich Geschichtswissenschaft",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Modulprüfung; Studienleistungen in den gewählten Lehrveranstaltungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_1",
+      "title": "Vertiefung und Spezialisierung Geschichte der Antike",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Antike",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) oder Klausur (4 Std.) zur Vorlesung (50 %) und Hausarbeit (20–25 S.) im Hauptseminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_2",
+      "title": "Vertiefung und Spezialisierung Geschichte des Mittelalters",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte des Mittelalters",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) oder Klausur (4 Std.) zur Vorlesung (50 %) und Hausarbeit (20–25 S.) im Hauptseminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_AM_3",
+      "title": "Vertiefung und Spezialisierung Geschichte der Neuzeit",
+      "titleEn": "Vertiefung und Spezialisierung Geschichte der Neuzeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) oder Klausur (4 Std.) zur Vorlesung (50 %) und Hausarbeit (20–25 S.) im Hauptseminar (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BA_PM",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 S., 9 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Geschichtswissenschaft"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "introduction",
+              "antiquity",
+              "middleAges",
+              "modernAge"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Gesch_BA_GM_1: Einführung in die Grundlagen der Geschichtswissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_1"
+            ]
+          }
+        },
+        {
+          "id": "antiquity",
+          "name": "Gesch_BA_GM_2: Einführung in die Geschichte der Antike",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_2"
+            ]
+          }
+        },
+        {
+          "id": "middleAges",
+          "name": "Gesch_BA_GM_3: Einführung in die Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_3"
+            ]
+          }
+        },
+        {
+          "id": "modernAge",
+          "name": "Gesch_BA_GM_4: Einführung in die Geschichte der Neuzeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_GM_4"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Gesch_BA_WB: Wahlbereich Geschichtswissenschaft",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "own",
+            "module": "Gesch_BA_WB"
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Aufbaumodule (zwei von drei)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Gesch_BA_AM_1",
+              "Gesch_BA_AM_2",
+              "Gesch_BA_AM_3"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Gesch_BA_PM: Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BA_PM"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "orientation": {
+        "modules": [
+          "Gesch_BA_GM_1",
+          "Gesch_BA_GM_2",
+          "Gesch_BA_GM_3",
+          "Gesch_BA_GM_4"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "Gesch_BA_GM_1"
+            ],
+            "requiredEcts": 6
+          },
+          {
+            "modules": [
+              "Gesch_BA_GM_2",
+              "Gesch_BA_GM_3",
+              "Gesch_BA_GM_4"
+            ],
+            "requiredEcts": 12
+          }
+        ]
+      },
+      "thesis": "Gesch_BA_PM",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Gesch_BA_GM_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "Gesch_BA_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7,
+          "code": "Gesch_BA_GM_4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 4,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 11,
+          "code": "Gesch_BA_GM_3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 15,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "Gesch_BA_PM"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "The Orientierungsprüfung (GM_1 and one of GM_2 to GM_4) is due by the end of the 2nd semester, its retake by the end of the 3rd (BT § 8, AT § 9). The rule holds one deadline, so the app shows the end of the 3rd semester, the retake's, also before a first attempt."
+    },
+    {
+      "id": "zwischenpruefungGrade",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "The Fachnote counts the Zwischenprüfung's grade, the CP-weighted mean of GM_1 to GM_4 cut after two decimals (BT § 9 Abs. 5 with AT § 22 Abs. 2 and 3), before it is weighted; the catalog weights the uncut mean, which can move the Fachnote's second decimal by one."
+    },
+    {
+      "id": "nebenfachFaculty",
+      "modules": [],
+      "note": "AT § 3 Abs. 1 S. 3: with Geschichtswissenschaft as Hauptfach the Nebenfach is one of the Philosophische or the Wirtschafts- und Sozialwissenschaftliche Fakultät; others need the Prüfungsausschuss's approval. The app offers every Nebenfach and doesn't check the approval."
+    },
+    {
+      "id": "retakes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4"
+      ],
+      "note": "AT § 9 S. 2, § 13 S. 2 and § 27 Abs. 1 S. 1 (S. 547, 548, 555): the exams of GM_1 to GM_4, which make up the Orientierungs- and the Zwischenprüfung, may be retaken once only, those of the Orientierungsprüfung in the following semester; the general part's procedure gives every module two retakes. For these modules (42 of the Hauptfach's 99 CP) the app shows one retake too many."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "Gesch_BA_GM_1",
+        "Gesch_BA_GM_2",
+        "Gesch_BA_GM_3",
+        "Gesch_BA_GM_4",
+        "Gesch_BA_AM_1",
+        "Gesch_BA_AM_2",
+        "Gesch_BA_AM_3",
+        "Gesch_BA_PM"
+      ],
+      "note": "These codes are the PO 2024 Hauptfach's too, the same modules by title, CP and grading; each catalog keeps its own PO's exam forms. Under this PO an Aufbaumodul is an oral exam or Klausur on the lecture (50 %) plus the Hauptseminar's Hausarbeit (50 %), under PO 2024 the Hausarbeit alone; GM_1 is a Klausur or oral exam here, an essay in PO 2024."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 (S. 556 f.) applies § 22 Abs. 2 and Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only, and BT § 12 (S. 567) forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" without a word on decimals, so no text states that the Fachnote is cut. The catalog reads it as cut after two decimals, as the Bachelor-Note is; cutting it before it enters the Gesamtnote can move the Gesamtnote's last decimal."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Fachnote: the Zwischenprüfung's grade (GM_1 to GM_4 by their CP) 40 %, the two Aufbaumodule 20 % each, the Bachelorarbeit 20 %; the Wahlbereich and the überfachliche Kompetenzen don't count. Two decimals, cut (see gaps). The Bachelor-Gesamtnote weights the Hauptfach five and the Nebenfach three times, two decimals, cut.",
+      "source": "BT § 3 Abs. 2 B. und C. (S. 563 f.), § 12 Abs. 1 (S. 567); AT § 22 Abs. 3 S. 2 (S. 552), § 29 Abs. 2 (S. 556 f.)"
+    },
+    {
+      "note": "Orientierungsprüfung: GM_1 and one of GM_2 to GM_4 by the end of the 2nd semester, retaken by the end of the 3rd, or the right to examination is lost unless the student isn't to blame.",
+      "source": "BT § 8 Abs. 1 und 3 (S. 565 f.); AT § 9 (S. 547)"
+    },
+    {
+      "note": "Bachelorarbeit: the Zwischenprüfung and the Aufbaumodul of the thesis's epoch; 9 weeks, in German or English.",
+      "source": "BT § 10 Abs. 1 (S. 566 f.); AT § 23 (S. 553), § 25 Abs. 2 und 3 (S. 554)"
+    },
+    {
+      "note": "Wahlbereich: courses in history or related subjects, at most 6 CP from related subjects, recognised by the Prüfungsausschuss.",
+      "source": "BT § 3 Abs. 2 B. (S. 563)"
+    },
+    {
+      "note": "Überfachliche berufsfeldorientierte Kompetenzen: 21 CP, practica up to 12 CP; the Latinum up to 9 CP.",
+      "source": "BT § 3 Abs. 2 C. (S. 564); MHB 3.1.1"
+    },
+    {
+      "note": "Doppelabschluss-Option TübAix: its own plan with the 5th and 6th semester at Aix-Marseille. The app models the Hauptfach without it.",
+      "source": "MHB 3.1.2, 3.2.2"
+    },
+    {
+      "note": "Students under this PO may finish until 31.03.2029; after that the PO 2024 applies, with their exams credited.",
+      "source": "BT Hauptfach 2024 § 16 S. 3 und 5 (S. 272 f.)"
+    },
+    {
+      "note": "Zwischenprüfung: GM_1 to GM_4 by the end of the 4th semester; the right to examination is lost if they aren't passed by the end of the 6th. Their exams, like the Orientierungsprüfung's, may be retaken once.",
+      "source": "AT § 13 (S. 548), § 27 Abs. 1 (S. 555); BT § 9 (S. 566)"
+    },
+    {
+      "note": "Latin: the Latinum or the Klausur \"Nachweis Lateinkenntnisse Geschichte\" (at least 4,0); English and one more modern language (B1), by the Zwischenprüfung's certificate.",
+      "source": "BT § 2 Abs. 3 (S. 562) as amended 2018, Art. 1 Nr. 1 (AmtlBek 1/2019, S. 2)"
+    },
+    {
+      "note": "In at least one of GM_2 to GM_4 the module exam is an oral Vorlesungsprüfung of 15 minutes; the 2018 handbook gives the Proseminar's Hausarbeit for each.",
+      "source": "BT § 3 Abs. 2 and 3 (S. 563 f.); MHB 4."
+    },
+    {
+      "note": "An Aufbaumodul needs GM_1 and the Grundmodul of its epoch.",
+      "source": "BT § 3 Abs. 2 S. 8 and Abs. 3 S. 8 as amended 2018, Art. 1 Nr. 2 and 3 (AmtlBek 1/2019, S. 2)"
+    },
+    {
+      "note": "The AT sets no last semester for the Bachelor's exams and says nothing about Zusatzleistungen.",
+      "source": "AT §§ 9, 13, 27"
+    }
+  ]
+}
