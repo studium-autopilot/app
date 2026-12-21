@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../catalog/registry";
 import { studyRulesOf } from "../regulations/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
-import { profile, studyData } from "../testFixtures";
+import { profile, state, studyData } from "../testFixtures";
 import { studyProgress } from "./progress";
 
 // An invented degree of two bundled programmes whose thesis topic rounds differ: EcoBA's in June/July of the 4th study semester,
@@ -57,8 +57,8 @@ describe("spread modules while track choice is open", () => {
       maxStudySemesters: 10,
       additionalMaxEcts: 0,
       blocks: [
-        { id: "core", name: "Core", ects: { min: 15, max: 15 }, pool: { kind: "modules", codes: ["L300", "M600"] } },
-        { id: "elective", name: "Wahl", ects: { min: 0, max: 6 }, pool: { kind: "any" } },
+        { id: "core", name: "Core", ects: { min: 9, max: 9 }, pool: { kind: "modules", codes: ["L300"] } },
+        { id: "elective", name: "Wahl", ects: { min: 0, max: 12 }, pool: { kind: "any" } },
         { id: "thesis", name: "Arbeit", ects: { min: 6, max: 6 }, pool: { kind: "modules", codes: [thesisCode] } },
       ],
       sums: [],
@@ -85,14 +85,18 @@ describe("spread modules while track choice is open", () => {
       rules: { a: baseTrack("TH1"), b: baseTrack("TH2") },
     };
     const progress = studyProgress(
-      studyData({ catalog: multi, profile: profile({ studyStart: "WS 2026/27", track: "open" }) }),
+      studyData({
+        catalog: multi,
+        modules: [state("M600", { status: "planned" })],
+        profile: profile({ studyStart: "WS 2026/27", track: "open" }),
+      }),
       "2026-12-14",
     );
     const at = (n: number) => progress.semesters.find((s) => s.entry.studySemester === n);
     // L300 is split 3 ECTS in FS 5 + 6 ECTS in FS 6 (not all 9 dumped into FS 5).
     expect(at(5)?.modules.find((m) => m.code === "L300")).toMatchObject({ ects: 3, part: true });
     expect(at(6)?.modules.find((m) => m.code === "L300")).toMatchObject({ ects: 6, part: true });
-    // M600 is named in FS 6 of the full plan, so it stays marked named and does not consume FS 4's elective slot.
+    // M600 counts in elective (compatible with FS 4's slot) but is named in FS 6 of the full plan, so it must not consume FS 4's slot.
     expect(at(4)?.open).toEqual([{ blocks: ["elective"], ects: 6 }]);
   });
 });

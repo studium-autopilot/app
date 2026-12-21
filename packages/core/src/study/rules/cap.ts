@@ -82,7 +82,8 @@ function scaleSum(
       }
     }
     for (const id of unfrozen) counted.set(id, (counted.get(id) ?? 0) - ratio * (excess.get(id) ?? 0));
-    if (ratio >= needed - EPSILON) return;
+    if (sumOf(sum.blocks) <= sum.max + EPSILON) return;
+    if (ratio >= needed - EPSILON) break;
     for (const blocks of hits) for (const id of blocks) unfrozen.delete(id);
   }
   const remaining = sumOf(sum.blocks);

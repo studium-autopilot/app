@@ -51,7 +51,7 @@ describe("resitDue in a degree made of parts", () => {
     expect(overview.periods[0]?.due).toEqual(["ISCL-BA-01"]);
   });
 
-  it("never emits a module whose attempts are exhausted even when examSitting is set to resit", () => {
+  it("never emits a module whose attempts are exhausted in due or dateToFollow even when examSitting is set to resit", () => {
     const exhausted = state("B110", {
       status: "failed",
       attempt: 3,
@@ -63,5 +63,20 @@ describe("resitDue in a degree made of parts", () => {
       "2027-03-09",
     );
     expect(overview.periods[0]).toMatchObject({ period: { sitting: "resit" }, due: [] });
+    expect(overview.dateToFollow).not.toContain("B110");
+
+    // Per-part maxAttempts (2 for Computerlinguistik) also excludes exhausted modules from dateToFollow.
+    const clExhausted = state("ISCL-BA-01", {
+      status: "failed",
+      attempt: 2,
+      examSitting: "resit",
+      plannedSemester: "WS 2026/27",
+    });
+    const composed = examOverview(
+      studyData({ catalog: degree(ecoba, cl), modules: [clExhausted], events: [exam("2027-01-30", "ISCL-BA-01")] }),
+      "2027-03-09",
+    );
+    expect(composed.periods[0]).toMatchObject({ period: { sitting: "resit" }, due: [] });
+    expect(composed.dateToFollow).not.toContain("ISCL-BA-01");
   });
 });

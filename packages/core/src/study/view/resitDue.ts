@@ -9,11 +9,23 @@ import type { IsoDate } from "../../time/isoDate";
 import type { StudyData } from "../data";
 import { examSemester, type Exam } from "../exams/exams";
 import { moduleProcedureOf } from "../regulations/partRules";
-import { isDone, stateOf } from "../plan/status";
+import { isDone, stateOf, type ModuleState } from "../plan/status";
+import type { ProgrammeCatalog } from "../rules/types";
 import type { ExamPeriod } from "../semester/calendar";
 
 /** Without a general part the module page's "Versuch" offers three. In a degree made of parts each module's part sets its own. */
 const ATTEMPTS = 3;
+
+/** True when a failed module has used its last exam attempt under its (part's) exam rules. */
+export function attemptsExhausted(
+  catalog: ProgrammeCatalog,
+  code: ModuleCode,
+  state: ModuleState | undefined,
+): boolean {
+  if (state?.status !== "failed") return false;
+  const maxAttempts = moduleProcedureOf(catalog, code)?.retake.maxAttempts ?? ATTEMPTS;
+  return (state.attempt ?? 1) >= maxAttempts;
+}
 
 /**
  * `exams`: the student's exams in their chosen sitting; `inPeriod`: those of this period; `thisSemester`: the modules of the
@@ -34,8 +46,7 @@ export function resitDue(
     const state = stateOf(data.modules, code);
     if (!state || isDone(state.status) || inPeriod.some((exam) => exam.moduleCode === code && !exam.interimTest))
       continue;
-    const maxAttempts = moduleProcedureOf(data.catalog, code)?.retake.maxAttempts ?? ATTEMPTS;
-    if (state.status === "failed" && (state.attempt ?? 1) >= maxAttempts) continue;
+    if (attemptsExhausted(data.catalog, code, state)) continue;
     const chosen = state.examSitting === "resit" && thisSemester.has(code);
     const failedHere =
       state.status === "failed" &&

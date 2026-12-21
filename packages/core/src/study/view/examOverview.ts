@@ -16,7 +16,7 @@ import { isDone, stateOf } from "../plan/status";
 import { inPlan, placement, trackRules } from "../rules/track";
 import type { ExamPeriod, ExamSitting } from "../semester/calendar";
 import { studyTimeline } from "../semester/studySemesters";
-import { resitDue } from "./resitDue";
+import { attemptsExhausted, resitDue } from "./resitDue";
 
 export interface OverviewPeriod {
   period: ExamPeriod;
@@ -71,7 +71,12 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   const current = new Set<ModuleCode>();
   for (const module of data.catalog.modules) {
     const state = stateOf(data.modules, module.code);
-    if (!inPlan(data.catalog, module, state, data.profile.track) || (state && isDone(state.status))) continue;
+    if (
+      !inPlan(data.catalog, module, state, data.profile.track) ||
+      (state && isDone(state.status)) ||
+      attemptsExhausted(data.catalog, module.code, state)
+    )
+      continue;
     const thisSemester =
       placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester ||
       state?.status === "registered" ||

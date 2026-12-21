@@ -130,6 +130,23 @@ describe("countedEcts", () => {
     expect(result.blocks.get("b")?.counted).toBeCloseTo(12, 10);
     expect(result.blocks.get("c")?.counted).toBeCloseTo(6, 10);
   });
+
+  it("falls back to proportional scaling when block floors conflict with sum.max", () => {
+    const conflicting = {
+      ...forTrack(catalog.rules, "economics"),
+      blocks: [block("a", [], 6, 12), block("b", [], 6, 12)],
+      sums: [{ blocks: ["a", "b"], min: 0, max: 9 }],
+    };
+    const result = countedEcts(
+      conflicting,
+      new Map([
+        ["a", 12],
+        ["b", 12],
+      ]),
+    );
+    expect(result.blocks.get("a")?.counted).toBeCloseTo(4.5, 10);
+    expect(result.blocks.get("b")?.counted).toBeCloseTo(4.5, 10);
+  });
 });
 
 describe("ECTS past a block's maximum (invented programme)", () => {

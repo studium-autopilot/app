@@ -5,7 +5,7 @@
  */
 import type { ModuleCode } from "../../moduleCode";
 import { stateOf, type ModuleState } from "../plan/status";
-import { assignment, mayBeAdditional, trackRules } from "./track";
+import { assignment, isOptionalModule, trackRules } from "./track";
 import type { Area, AreaId, ProgrammeCatalog, TrackChoice } from "./types";
 
 export interface AreaTally {
@@ -104,6 +104,6 @@ export function areasRelevant(
   if (!beforeStart && studySemester !== null && studySemester >= 2) return true;
   return catalog.modules.some((module) => {
     const state = stateOf(states, module.code);
-    return state !== undefined && state.status !== "open" && mayBeAdditional(catalog, module, choice);
+    return state !== undefined && state.status !== "open" && isOptionalModule(catalog, module, choice);
   });
 }

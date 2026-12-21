@@ -11,7 +11,7 @@ import { workingDaysFrom } from "./workingDays";
 export type ExamForm = "written" | "oral" | "other";
 
 const WRITTEN =
-  /klausur|take-home|written\s+(?:exam|or\s+oral)|schriftlich(?:e[nr]?)?\s+(?:(?:modul|abschluss|teil|artenkenntnis)?prüfung|prüfungsleistung|(?:oder|und|\/)\s*mündlich)|mündlich(?:e[nr]?)?\s+(?:oder|und|\/)\s*schriftlich/i;
+  /^(?:schriftlich|written)$|klausur|take-home|written\s+exam|written\s*(?:\/|\s+(?:and\/or|or|and)\s+)\s*oral|oral\s*(?:\/|\s+(?:and\/or|or|and)\s+)\s*written|schriftlich(?:e[nr]?)?\s+(?:(?:modul|abschluss|teil|artenkenntnis)?prüfung|prüfungsleistung)|schriftlich(?:e[nr]?)?\s*(?:\/|\s+(?:und\/oder|oder|und)\s+)\s*mündlich|mündlich(?:e[nr]?)?\s*(?:\/|\s+(?:und\/oder|oder|und)\s+)\s*schriftlich/i;
 const ORAL = /oral|mündlich/i;
 const NON_ORAL =
   /hausarbeit|essay|portfolio|referat|term\s*paper|assignment|presentation|präsentation|vortrag|projekt|bericht|protokoll|bachelorarbeit|masterarbeit|abschlussarbeit|thesis|exposé|werkstück|dokumentation|keine/i;
@@ -23,9 +23,10 @@ const NON_ORAL =
  * forms like Hausarbeit, Portfolio or "keine".
  */
 export function examForm(assessment: string): ExamForm {
-  if (assessment.trim() === "") return "written";
-  if (WRITTEN.test(assessment)) return "written";
-  if (ORAL.test(assessment) && !NON_ORAL.test(assessment)) return "oral";
+  const text = assessment.trim();
+  if (text === "") return "written";
+  if (WRITTEN.test(text)) return "written";
+  if (ORAL.test(text) && !NON_ORAL.test(text)) return "oral";
   return "other";
 }
 

@@ -1,0 +1,68 @@
+import { bundledCatalog, mayBeAdditional } from "@studium-autopilot/core";
+import { describe, expect, it, vi } from "vitest";
+import { press, renderUi } from "../../ui/testing/renderUi";
+
+const setModuleState = vi.fn();
+
+vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
+vi.mock("react-native-safe-area-context", async () => (await import("../../ui/testing/rnMocks")).rnMocks.safeArea);
+vi.mock("expo-symbols", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoSymbols);
+vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoHaptics);
+vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoRouter);
+vi.mock("../../state/store", () => ({
+  useActions: () => ({ setModuleState }),
+}));
+vi.mock("../../ui", async () => {
+  const [text, { SPACE }, { useLayout }, { Button }, { TextField }, { MenuRow }, { RowGroup }, { SwitchRow }] =
+    await Promise.all([
+      import("../../ui/text"),
+      import("../../ui/tokens"),
+      import("../../ui/tokens/useLayout"),
+      import("../../ui/primitives/Button"),
+      import("../../ui/primitives/TextField"),
+      import("../../ui/rows/MenuRow"),
+      import("../../ui/rows/RowGroup"),
+      import("../../ui/rows/SwitchRow"),
+    ]);
+  return { ...text, SPACE, useLayout, useToast: () => vi.fn(), Button, TextField, MenuRow, RowGroup, SwitchRow };
+});
+
+import { ModuleStatusEditor } from "./ModuleStatusEditor";
+
+describe("ModuleStatusEditor Zusatzleistung switch", () => {
+  const psychologie = bundledCatalog("bsc-psychologie-po2021");
+  const psywirt = psychologie.modules.find((m) => m.code === "PSYWIRT");
+  if (!psywirt) throw new Error("PSYWIRT missing in bsc-psychologie-po2021");
+
+  it("hides the switch when additionalMaxEcts is 0 and no stored additional flag is set", () => {
+    expect(mayBeAdditional(psychologie, psywirt, "standard")).toBe(false);
+    const tree = renderUi(
+      <ModuleStatusEditor
+        module={psywirt}
+        state={{ code: "PSYWIRT", status: "passed" }}
+        catalog={psychologie}
+        track="standard"
+        semesters={["WS 2026/27"]}
+      />,
+    );
+    expect(tree.text()).not.toContain("Zusatzleistung");
+  });
+
+  it("keeps the switch rendered to clear a previously stored additional: true even when additionalMaxEcts is 0", () => {
+    setModuleState.mockClear();
+    const tree = renderUi(
+      <ModuleStatusEditor
+        module={psywirt}
+        state={{ code: "PSYWIRT", status: "passed", additional: true }}
+        catalog={psychologie}
+        track="standard"
+        semesters={["WS 2026/27"]}
+      />,
+    );
+    expect(tree.text()).toContain("Zusatzleistung");
+    const toggle = tree.findByRole("switch");
+    expect(toggle.props.accessibilityState).toEqual({ checked: true });
+    press(toggle);
+    expect(setModuleState).toHaveBeenCalledWith("PSYWIRT", { additional: undefined });
+  });
+});

@@ -14,12 +14,24 @@ describe("exam dates", () => {
     expect(examForm("Klausur 60 min oder mündlich")).toBe("written");
     expect(examForm("Lecture: written exam, or oral examination, or assignments")).toBe("written");
     expect(examForm("Vorlesung: Klausur (60 Minuten)")).toBe("written");
+    expect(examForm("Schriftlich")).toBe("written");
+    expect(examForm("Written")).toBe("written");
+    expect(examForm("Oral/written depending on number of students")).toBe("written");
+    expect(
+      examForm("Übungen müssen (unbenotet) bestanden werden. Schriftliche/mündliche Abschlussprüfung (benotet)."),
+    ).toBe("written");
+    expect(examForm("schriftliche und/oder mündliche Prüfungsleistung")).toBe("written");
     expect(examForm("")).toBe("written");
     expect(examForm("Hausarbeit oder mündliche Prüfung")).toBe("other");
     expect(examForm("Essay oder mündliche Prüfung")).toBe("other");
     expect(examForm("Keine Prüfung (Oral Communication I, unbenotet)")).toBe("other");
     expect(examForm("Hausarbeit")).toBe("other");
     expect(examForm("Portfolio")).toBe("other");
+    expect(examForm("Essay")).toBe("other");
+    expect(examForm("Schriftliche Ausarbeitung")).toBe("other");
+    expect(examForm("Written thesis")).toBe("other");
+    expect(examForm("Written essays")).toBe("other");
+    expect(examForm("Mündliche Präsentation und schriftliche Ausarbeitung")).toBe("other");
     expect(examForm("keine")).toBe("other");
     expect(withdrawalDeadline(brpo, "2027-02-01", "other")).toBeNull();
   });

@@ -1,10 +1,12 @@
 /** The Schwerpunkte of EcoBA through the generic areas check, with invented modules of chosen sizes. */
 import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../catalog/registry";
 import type { ModuleState } from "../plan/status";
 import { catalog, catalogWith, focusModule, state, studyData } from "../testFixtures";
 import { areaCheck, areasRelevant, type AreaCheck } from "./areas";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
+import { mayBeAdditional } from "./track";
 import type { TrackChoice } from "./types";
 
 const PLANNED = { status: "planned" } as const;
@@ -101,5 +103,14 @@ describe("when the Schwerpunkte section matters", () => {
     expect(areasRelevant(catalog, [state("E313", PLANNED)], "economics", 1, false)).toBe(true);
     expect(areasRelevant(catalog, [state("B220", PLANNED)], "economics", 1, false)).toBe(true);
     expect(areasRelevant(catalog, [state("E230", PLANNED)], "economics", 1, false)).toBe(false);
+  });
+
+  it("stays true in semester 1 when an elective module is planned even if additionalMaxEcts is 0", () => {
+    const ekwMa = bundledCatalog("ma-empirische-kulturwissenschaft-po2024");
+    const musa = ekwMa.modules.find((m) => m.code === "EKW-MA-MuSa-01");
+    expect(musa).toBeDefined();
+    expect(musa && mayBeAdditional(ekwMa, musa, "standard")).toBe(false);
+    expect(areasRelevant(ekwMa, [], "standard", 1, false)).toBe(false);
+    expect(areasRelevant(ekwMa, [state("EKW-MA-MuSa-01", PLANNED)], "standard", 1, false)).toBe(true);
   });
 });
