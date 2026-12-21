@@ -15,7 +15,7 @@ const clock: Clock = { now: () => T0 };
 const runtimes: Runtime[] = [];
 afterEach(async () => {
   for (const rt of runtimes.splice(0)) {
-    await rt.search.close();
+    await rt.docs.search.close();
     await rt.db.close();
   }
 });
@@ -132,18 +132,18 @@ describe("document acknowledgments between devices", () => {
     const cloud = memoryCloud();
     const [phone, ipad] = [await device(11), await device(29)];
     for (const rt of [phone, ipad]) {
-      await rt.documentStore.putDocument(document("1001", "a"));
-      await rt.documentStore.putState({ id: "1001", seenAt: 1, seenSha: "old", newVersion, updatedAt: 1 });
+      await rt.docs.store.putDocument(document("1001", "a"));
+      await rt.docs.store.putState({ id: "1001", seenAt: 1, seenSha: "old", newVersion, updatedAt: 1 });
     }
     // The phone has an older version of the second file than the iPad, which the student opened there.
-    await phone.documentStore.putDocument(document("1002", "v1"));
-    await ipad.documentStore.putDocument(document("1002", "v2"));
-    await phone.documentStore.putState({ id: "1002", seenAt: null, seenSha: null, newVersion, updatedAt: 1 });
-    await markSeen(phone.documentStore, ["1001"], clock);
-    await markSeen(ipad.documentStore, ["1002"], clock);
+    await phone.docs.store.putDocument(document("1002", "v1"));
+    await ipad.docs.store.putDocument(document("1002", "v2"));
+    await phone.docs.store.putState({ id: "1002", seenAt: null, seenSha: null, newVersion, updatedAt: 1 });
+    await markSeen(phone.docs.store, ["1001"], clock);
+    await markSeen(ipad.docs.store, ["1002"], clock);
     for (const rt of [phone, ipad, phone]) expect(await runSync(rt, cloud.backend())).toMatchObject({ kind: "synced" });
     const state = async (rt: Runtime, id: string) => {
-      const row = await rt.documentStore.state(id);
+      const row = await rt.docs.store.state(id);
       return [row?.seenAt, row?.seenSha, row?.newVersion !== null];
     };
     expect(await state(ipad, "1001")).toEqual([T0, "a", false]);
@@ -155,7 +155,7 @@ describe("document acknowledgments between devices", () => {
   it("stamp one made after a merged one later, also when the other device's clock is ahead", async () => {
     const cloud = memoryCloud();
     const phone = await device(11);
-    await phone.documentStore.putDocument(document("1002", "v2"));
+    await phone.docs.store.putDocument(document("1002", "v2"));
     // The iPad, its clock five minutes ahead, acknowledged the second version.
     const ahead: SyncRow = {
       kind: "documentSeen",
@@ -168,9 +168,9 @@ describe("document acknowledgments between devices", () => {
     cloud.put("dPad", STATE_FILE, encodeStateFile("dPad", [ahead]).text);
     await runSync(phone, cloud.backend());
     // Then a third version comes to the phone, and the student opens it there.
-    await phone.documentStore.putDocument(document("1002", "v3"));
-    await markSeen(phone.documentStore, ["1002"], clock);
-    const mine = phone.documentStore.seenRows().find((row) => row.key === "1002");
+    await phone.docs.store.putDocument(document("1002", "v3"));
+    await markSeen(phone.docs.store, ["1002"], clock);
+    const mine = phone.docs.store.seenRows().find((row) => row.key === "1002");
     expect([mine?.device, JSON.parse(mine?.value ?? "{}").seenSha]).toEqual([phone.device.deviceId, "v3"]);
     expect(mine?.t).toBeGreaterThan(ahead.t);
   });
@@ -178,7 +178,7 @@ describe("document acknowledgments between devices", () => {
   it("never take an older one over a newer one, also of a file this device doesn't list yet", async () => {
     const cloud = memoryCloud();
     const phone = await device(11);
-    await phone.documentStore.putDocument(document("1002", "v2"));
+    await phone.docs.store.putDocument(document("1002", "v2"));
     const seen = (key: string, by: string, t: number, seenSha: string): SyncRow => ({
       kind: "documentSeen",
       key,
@@ -200,9 +200,9 @@ describe("document acknowledgments between devices", () => {
       encodeStateFile("dMac", [seen("1001", "dMac", T0, "v1"), seen("1002", "dMac", T0, "v1")]).text,
     );
     await runSync(phone, cloud.backend());
-    await phone.documentStore.putDocument(document("1001", "v2"));
+    await phone.docs.store.putDocument(document("1001", "v2"));
     expect(
-      phone.documentStore
+      phone.docs.store
         .seenRows()
         .map((row) => [row.key, row.value, row.device])
         .sort(),

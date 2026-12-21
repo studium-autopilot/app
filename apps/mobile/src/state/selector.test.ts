@@ -203,7 +203,7 @@ describe("createSelectorReader", () => {
       expect(readRefresh().progress).toEqual({ listed: 3, toList: 0, downloaded: 2, queued: 3 });
       expect(readTodaySlices()).toBe(beforeSlices);
     } finally {
-      await rt.search.close();
+      await rt.docs.search.close();
       await rt.db.close();
     }
   });

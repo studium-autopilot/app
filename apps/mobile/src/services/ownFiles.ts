@@ -9,7 +9,7 @@ import { nameKey, ownFilePath, ownFiles } from "@studium-autopilot/uni";
 import type { AddedFiles, OwnFileRow, PickedUpload } from "../state/documents";
 import type { Runtime } from "./runtime";
 
-const ownDeps = (rt: Runtime) => ({ store: rt.documentStore, fs: rt.deps.files, catalog: rt.catalog });
+const ownDeps = (rt: Runtime) => ({ store: rt.docs.store, fs: rt.deps.files, catalog: rt.catalog });
 
 /** None while the files move between the device and iCloud Drive: the folder is half in one place, half in the other. */
 export async function listOwnFiles(rt: Runtime, code: ModuleCode): Promise<OwnFileRow[]> {

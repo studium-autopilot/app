@@ -28,8 +28,8 @@ const open = new WeakMap<Runtime, { key: string; mailbox: Mailbox }>();
 /** The mailbox for the current login; a new login (or leaving the demo) closes the old one first. */
 export function mailAccess(rt: Runtime): MailAccess {
   const demo = rt.device.demo;
-  const userName = rt.login.userName;
-  if (!demo && (!userName || !rt.login.stored)) return closed(rt, { kind: "no-login" });
+  const userName = rt.uni.login.userName;
+  if (!demo && (!userName || !rt.uni.login.stored)) return closed(rt, { kind: "no-login" });
   if (!demo && rt.device.loginState.rejectedAt !== null) return closed(rt, { kind: "refused" });
   if (!demo && !rt.deps.mailSockets) return closed(rt, { kind: "no-module" });
   const key = demo ? "demo" : `live:${userName}`;

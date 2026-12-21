@@ -77,6 +77,6 @@ export async function raceDevice(
 }
 
 export async function closeRuntime(rt: Runtime): Promise<void> {
-  await rt.search.close();
+  await rt.docs.search.close();
   await rt.db.close();
 }

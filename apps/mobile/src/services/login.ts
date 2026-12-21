@@ -61,7 +61,7 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
   if (!name || !password) return "incomplete";
   const access = accessOf(rt, "user", { userName: name, password });
   if (!access) return "incomplete";
-  rt.login = { ...rt.login, checking: true };
+  rt.uni.login = { ...rt.uni.login, checking: true };
   rt.changed();
   // The new credentials get a login state of their own: a typo must not lock or pause the stored login, which may still work.
   let checked: LoginState = INITIAL_LOGIN_STATE;
@@ -77,22 +77,22 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
     outcome = outcomeOf(attempt);
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
-      if (rt.login.userName !== null && name !== rt.login.userName) {
+      if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
         await rt.credentials.clear();
         await forgetAccountData(rt);
-      } else if (name !== rt.login.userName) {
+      } else if (name !== rt.uni.login.userName) {
         await rt.credentials
           .setFeedUrl("ilias-calendar", null)
           .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
       }
       await rt.credentials.save(name, password);
       await setDevice(rt, "loginState", checked);
-      rt.login = { userName: name, stored: true, checking: true };
+      rt.uni.login = { userName: name, stored: true, checking: true };
       await setDevice(rt, "feedRenewal", {});
       await discoverFeeds(rt);
     }
   } finally {
-    rt.login = { ...rt.login, checking: false };
+    rt.uni.login = { ...rt.uni.login, checking: false };
     rt.changed();
   }
   return outcome;
@@ -116,7 +116,7 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
     lastClosed: null,
     almaReader: 0,
   });
-  rt.refresh = { ...rt.refresh, lastSuccessAt: null, problem: null, closed: null };
+  rt.uni.refresh = { ...rt.uni.refresh, lastSuccessAt: null, problem: null, closed: null };
   await rt.db.transaction(async (tx) => {
     await replaceEvents(tx, "ilias", []);
     await replaceTimetable(tx, "alma", EMPTY_TIMETABLE);
@@ -138,7 +138,7 @@ export async function disconnectUniLogin(rt: Runtime): Promise<void> {
     await forgetAccountData(rt);
   } finally {
     // Signed out in memory too, whatever failed on the way: nothing may go on as the old account.
-    rt.login = { userName: null, stored: false, checking: false };
+    rt.uni.login = { userName: null, stored: false, checking: false };
   }
   await refreshDocumentsView(rt);
 }

@@ -108,7 +108,7 @@ export async function applyPlanChange(
       notes: rt.learning.notes.filter((n) => !gone.has(n.deckId)),
     };
     // An open session plans again without the deleted cards, as after an import.
-    for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+    for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
   }
   rt.device = { ...rt.device, assistantChanges: written.assistantChanges };
   return written.changed;
@@ -216,7 +216,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
   if (done.learning) {
     rt.learning = { ...rt.learning, ...done.learning };
-    for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+    for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
   }
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
   return {

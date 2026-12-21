@@ -248,9 +248,9 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
       }),
     close() {
       listeners.clear();
-      rt.learningSessions.delete(session);
+      rt.sync.learningSessions.delete(session);
     },
   };
-  rt.learningSessions.add(session);
+  rt.sync.learningSessions.add(session);
   return session;
 }

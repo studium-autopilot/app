@@ -94,20 +94,20 @@ describe("the student's edit of a profile field and an acknowledgment over a dev
     const { rt: phone, env } = await raceDevice(11, phoneClock);
     runtimes.push(phone);
     await study.writeProfile(pad, { targetGrade: 1.5, firstName: "Alex" }, "edit");
-    await pad.documentStore.putDocument(document("1001", "v1"));
-    await markSeen(pad.documentStore, ["1001"], padClock);
+    await pad.docs.store.putDocument(document("1001", "v1"));
+    await markSeen(pad.docs.store, ["1001"], padClock);
     await runSync(pad, cloud.backend());
-    await phone.documentStore.putDocument(document("1001", "v1"));
+    await phone.docs.store.putDocument(document("1001", "v1"));
     await runSync(phone, cloud.backend());
     await study.writeProfile(phone, { targetGrade: 2 }, "edit");
     // A new version of the file, opened on the phone.
-    await phone.documentStore.putDocument(document("1001", "v2"));
-    await markSeen(phone.documentStore, ["1001"], phoneClock);
+    await phone.docs.store.putDocument(document("1001", "v2"));
+    await markSeen(phone.docs.store, ["1001"], phoneClock);
     for (let round = 0; round < 2; round++) {
       await runSync(phone, cloud.backend());
       await runSync(pad, cloud.backend());
     }
-    const seen = (rt: Runtime) => JSON.parse(rt.documentStore.seenRows()[0]?.value ?? "{}").seenSha;
+    const seen = (rt: Runtime) => JSON.parse(rt.docs.store.seenRows()[0]?.value ?? "{}").seenSha;
     expect([phone.user.profile.targetGrade, pad.user.profile.targetGrade, pad.user.profile.firstName]).toEqual([
       2,
       2,

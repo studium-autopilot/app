@@ -176,7 +176,7 @@ export async function runRefresh(
   let left: number | null = null;
   let feeds: FeedLog = {};
   let knownModules: number | null = null;
-  let closed = request.scope === "documents" ? almaAsBefore(rt.refresh) : OPEN;
+  let closed = request.scope === "documents" ? almaAsBefore(rt.uni.refresh) : OPEN;
   // A step that throws (a storage error, a bug) must not end the refresh with the spinner on; the old state stays. The run log
   // keeps the step and the error's name, never its message.
   const guarded = async <T>(where: string, work: () => Promise<T>, fallback: T): Promise<T> => {
@@ -295,8 +295,8 @@ export async function runRefresh(
     await setDevices(rt, { ...marks, refreshRuns: runs }).catch((error: unknown) =>
       rt.deps.onError?.(error, "refresh"),
     );
-    rt.refresh = {
-      ...rt.refresh,
+    rt.uni.refresh = {
+      ...rt.uni.refresh,
       running: false,
       step: null,
       progress: null,

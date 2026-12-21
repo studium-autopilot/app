@@ -36,8 +36,8 @@ async function indexedDocuments(
   rt: Runtime,
   sha256: (bytes: Uint8Array) => Promise<Uint8Array>,
 ): Promise<{ documents: MirrorCandidate[]; hash: string }> {
-  const versions = await rt.search.versions();
-  const documents = (await mirrorCandidates(rt.documentStore))
+  const versions = await rt.docs.search.versions();
+  const documents = (await mirrorCandidates(rt.docs.store))
     .filter((candidate) => versions.has(candidate.id))
     .sort((a, b) => b.downloadedAt - a.downloadedAt || (a.id < b.id ? -1 : 1));
   const content = JSON.stringify(
@@ -73,7 +73,7 @@ export function sendDocumentText(rt: Runtime): Promise<void> {
   const run = sendText(rt)
     .catch(async (error: unknown) => {
       rt.deps.onError?.(error, "connector");
-      if (rt.connectorLinked) await setText(rt, { problem: "app" }).catch(() => undefined);
+      if (rt.connector.linked) await setText(rt, { problem: "app" }).catch(() => undefined);
     })
     .finally(() => {
       running.delete(rt);
@@ -87,11 +87,12 @@ export function sendDocumentText(rt: Runtime): Promise<void> {
 async function sendText(rt: Runtime): Promise<void> {
   const deps = rt.deps.connector;
   const client = clientOf(rt);
-  if (!deps || !client || !rt.connectorLinked || !sawText(rt) || !rt.deps.inForeground() || !rt.login.stored) return;
+  if (!deps || !client || !rt.connector.linked || !sawText(rt) || !rt.deps.inForeground() || !rt.uni.login.stored)
+    return;
   // After every await: "Alle trennen und löschen" meanwhile must not be written over with what this link heard.
   const live = sameLink(rt);
   // The index may still be taking a refresh's downloads: the pack waits for them rather than going without and an hour later.
-  if (rt.indexing) await rt.indexing;
+  if (rt.docs.indexing) await rt.docs.indexing;
   const { documents, hash } = await indexedDocuments(rt, deps.sha256);
   const { text } = rt.device.connector;
   const now = rt.deps.clock.now();
@@ -102,7 +103,7 @@ async function sendText(rt: Runtime): Promise<void> {
   if (!link) return forgetLink(rt);
   const sources: TextSource[] = [];
   for (const document of documents) {
-    const pages = await rt.search.allPages(document.id);
+    const pages = await rt.docs.search.allPages(document.id);
     sources.push({
       id: document.id,
       module: document.moduleCode,
@@ -113,7 +114,7 @@ async function sendText(rt: Runtime): Promise<void> {
     });
   }
   // Signed out, or the documents changed, while their pages were read: nothing goes, the next run builds the pack anew.
-  if (!rt.login.stored || (await indexedDocuments(rt, deps.sha256)).hash !== hash) return;
+  if (!rt.uni.login.stored || (await indexedDocuments(rt, deps.sha256)).hash !== hash) return;
   const built = await buildTextPack(deps.seal, link.key, link.linkId, sources, { built: now });
   // The link may have gone while the pack was built (Alle trennen und löschen).
   if (!live()) return;

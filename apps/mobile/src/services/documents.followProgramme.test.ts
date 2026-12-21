@@ -45,7 +45,7 @@ async function runtimeWithGroup({ built = true } = {}): Promise<Runtime> {
   return rt;
 }
 
-const modules = (rt: Runtime) => rt.iliasMemberships.map((membership) => membership.moduleCode);
+const modules = (rt: Runtime) => rt.docs.iliasMemberships.map((membership) => membership.moduleCode);
 
 describe("followProgramme", () => {
   it("resolves only once a view built with the new catalog landed, though another action's build replaced its own", async () => {
@@ -68,7 +68,7 @@ describe("followProgramme", () => {
 
   it("reports a build that failed, and reads the groups again when the programme is followed once more", async () => {
     const rt = await runtimeWithGroup();
-    vi.spyOn(rt.documentStore, "groups").mockRejectedValueOnce(new Error("disk I/O error"));
+    vi.spyOn(rt.docs.store, "groups").mockRejectedValueOnce(new Error("disk I/O error"));
     rt.user = { ...rt.user, profile: { ...rt.user.profile, programme: PIR } };
     // The profile is written by then: the follow reports the failure instead of failing the action that wrote it.
     await followProgramme(rt);
@@ -83,12 +83,12 @@ describe("followProgramme", () => {
     const ecoba = rt.user;
     rt.user = { ...ecoba, profile: { ...ecoba.profile, programme: PIR } };
     const toPir = followProgramme(rt);
-    const building = rt.documentsBuilding?.done;
+    const building = rt.docs.building?.done;
     // Back to EcoBA before PIR's build landed: the view on hand is EcoBA's, so this follow has nothing to wait for.
     rt.user = ecoba;
     await followProgramme(rt);
     await building;
-    expect([rt.viewCatalog === rt.catalog, modules(rt)]).toEqual([true, []]);
+    expect([rt.docs.viewCatalog === rt.catalog, modules(rt)]).toEqual([true, []]);
     await toPir;
   });
 

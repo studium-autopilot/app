@@ -49,11 +49,11 @@ export function nextPlanState(
 export function loadMensa(rt: Runtime, id: CanteenId, force: boolean): Promise<RefreshOutcome> {
   const canteen = canteenOf(id) ?? canteenOf(DEFAULT_CANTEEN);
   if (!canteen) return Promise.resolve("done");
-  const running = rt.mensaLoads.get(canteen.id);
+  const running = rt.mensa.loads.get(canteen.id);
   if (running) return running;
   const { clock } = rt.deps;
   if (!force && !mensaDue(rt.device.mensa.plans[canteen.id], clock.now())) return Promise.resolve("done");
-  rt.mensaLoading = new Set([...rt.mensaLoading, canteen.id]);
+  rt.mensa.loading = new Set([...rt.mensa.loading, canteen.id]);
   rt.changed();
   const load = (async (): Promise<RefreshOutcome> => {
     try {
@@ -63,11 +63,11 @@ export function loadMensa(rt: Runtime, id: CanteenId, force: boolean): Promise<R
       await setDevice(rt, "mensa", { ...mensa, plans: { ...mensa.plans, [canteen.id]: next } });
       return result.kind === "plan" ? "done" : "failed";
     } finally {
-      rt.mensaLoading = new Set([...rt.mensaLoading].filter((loading) => loading !== canteen.id));
-      rt.mensaLoads = new Map([...rt.mensaLoads].filter(([loading]) => loading !== canteen.id));
+      rt.mensa.loading = new Set([...rt.mensa.loading].filter((loading) => loading !== canteen.id));
+      rt.mensa.loads = new Map([...rt.mensa.loads].filter(([loading]) => loading !== canteen.id));
     }
   })();
-  rt.mensaLoads = new Map([...rt.mensaLoads, [canteen.id, load]]);
+  rt.mensa.loads = new Map([...rt.mensa.loads, [canteen.id, load]]);
   return load;
 }
 

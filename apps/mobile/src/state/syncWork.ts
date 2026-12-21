@@ -175,7 +175,7 @@ export function syncWork(
   async function once(r: Runtime, sync: SyncBackend): Promise<void> {
     await lock.hold(async () => {
       if (!syncing(r, key)) return;
-      r.syncRunning = { ...r.syncRunning, [key]: true };
+      r.sync.running = { ...r.sync.running, [key]: true };
       hooks.emit();
       try {
         const outcome = await runSync(r, sync, readsEnd(r), key);
@@ -184,7 +184,7 @@ export function syncWork(
       } catch (error) {
         hooks.report(error);
       } finally {
-        r.syncRunning = { ...r.syncRunning, [key]: false };
+        r.sync.running = { ...r.sync.running, [key]: false };
         hooks.emit();
       }
     });

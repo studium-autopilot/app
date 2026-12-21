@@ -43,7 +43,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
   }
 
   async function afterMerge(r: Runtime, merged: Merged): Promise<void> {
-    if (merged.data) for (const session of r.learningSessions) void session.refresh();
+    if (merged.data) for (const session of r.sync.learningSessions) void session.refresh();
     await replanNotifications(r, d.builder.study(r)).catch((error: unknown) =>
       d.deps.onError?.(error, "notifications"),
     );

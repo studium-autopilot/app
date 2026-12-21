@@ -26,12 +26,12 @@ export async function reloadAll(rt: Runtime): Promise<void> {
   rt.reference = await loadReference(rt.db);
   rt.learning = await loadLearning(rt.db, rt.device.deviceId);
   // What this run held in memory of the data before: the decks an assistant sent, the done marks, the ILIAS groups.
-  rt.sentDecks = new Map();
-  rt.doneAt = new Map();
-  rt.iliasGroups = [];
-  rt.iliasMemberships = [];
+  rt.connector.sentDecks = new Map();
+  rt.connector.doneAt = new Map();
+  rt.docs.iliasGroups = [];
+  rt.docs.iliasMemberships = [];
   // An open learning session plans again from the new cards.
-  for (const session of rt.learningSessions) void session.refresh().catch(() => undefined);
+  for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
   await openStorage(rt);
   await refreshDocumentsView(rt);
 }
@@ -43,10 +43,10 @@ export async function reloadAll(rt: Runtime): Promise<void> {
  */
 export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Promise<void> {
   if (!keepInICloud || rt.device.documentStorage.active !== "icloud")
-    await removeDownloads(rt.documentStore, rt.deps.files);
-  await rt.indexing;
-  await rt.search.clear();
-  await rt.documentStore.clear();
+    await removeDownloads(rt.docs.store, rt.deps.files);
+  await rt.docs.indexing;
+  await rt.docs.search.clear();
+  await rt.docs.store.clear();
   await rt.deps.files.removeTree(TEMP_DIR);
 }
 
@@ -68,11 +68,11 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   // The mirror's settings went with the device values; its password goes too.
   await mirrorKeychain(rt.deps.secrets).forget();
   resetTransport(rt);
-  rt.login = { userName: null, stored: false, checking: false };
-  rt.downloading = new Set();
-  rt.mensaLoading = new Set();
-  rt.mensaLoads = new Map();
-  rt.refresh = {
+  rt.uni.login = { userName: null, stored: false, checking: false };
+  rt.docs.downloading = new Set();
+  rt.mensa.loading = new Set();
+  rt.mensa.loads = new Map();
+  rt.uni.refresh = {
     running: false,
     step: null,
     progress: null,

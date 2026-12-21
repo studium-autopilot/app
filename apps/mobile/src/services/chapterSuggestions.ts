@@ -59,14 +59,14 @@ export function moduleSources(
 }
 
 export async function chapterSuggestions(rt: Runtime, moduleCode: ModuleCode): Promise<ListSuggestion[]> {
-  const { pdfs, tables, sessions } = moduleSources(rt.documents, moduleCode);
+  const { pdfs, tables, sessions } = moduleSources(rt.docs.snapshot, moduleCode);
   const contents = await Promise.all(
     pdfs
       .slice(0, CONTENTS_FILES)
-      .map(async (file) => ({ title: file.title, pages: await rt.search.firstPages(file.id, CONTENTS_PAGES) })),
+      .map(async (file) => ({ title: file.title, pages: await rt.docs.search.firstPages(file.id, CONTENTS_PAGES) })),
   );
   const files = await Promise.all(
-    pdfs.map(async (file) => ({ title: file.title, pages: await rt.search.pageCount(file.id) })),
+    pdfs.map(async (file) => ({ title: file.title, pages: await rt.docs.search.pageCount(file.id) })),
   );
   return suggestChapterLists({ contents, tables, files, sessions });
 }

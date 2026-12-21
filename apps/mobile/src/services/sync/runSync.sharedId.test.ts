@@ -220,7 +220,7 @@ describe("two iPhones with one device id, after a transfer that carried the cont
     cloud.put(oldId, STATE_FILE, JSON.stringify({ v: 1, device: oldId, rows }));
     now += MIN;
     // The merge committed; the app is killed while it takes in the acknowledgments, before the sync stores its marks.
-    vi.spyOn(phone.rt.documentStore, "applySeen").mockRejectedValue(new Error("killed"));
+    vi.spyOn(phone.rt.docs.store, "applySeen").mockRejectedValue(new Error("killed"));
     await expect(runSync(phone.rt, cloud.backend())).rejects.toThrow("killed");
     const stored = await loadDeviceValue(phone.rt.db, "sync", SYNC_DEFAULTS);
     const id = await loadDeviceValue(phone.rt.db, "deviceId", "");

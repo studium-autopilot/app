@@ -104,7 +104,7 @@ export const syncing = (rt: Runtime, key: SyncKey): boolean => rt.device[key].on
 
 /** Every synced row this device holds for its state file, in key order, so the same rows give the same bytes. */
 export async function ownRows(rt: Runtime): Promise<SyncRow[]> {
-  return [...(await allRows(rt.db)), ...rt.documentStore.seenRows()].sort((a, b) => (rowId(a) < rowId(b) ? -1 : 1));
+  return [...(await allRows(rt.db)), ...rt.docs.store.seenRows()].sort((a, b) => (rowId(a) < rowId(b) ? -1 : 1));
 }
 
 /** One version of a row, whole: two rows with the same key are the same version. */

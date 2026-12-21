@@ -106,7 +106,7 @@ export async function tellChanges(rt: Runtime, timetable: Timetable, since: numb
   const groups = sessionsOn
     ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c))))
     : [];
-  const ilias = iliasOn ? rt.documents.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
+  const ilias = iliasOn ? rt.docs.snapshot.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
   let told = new Set<string>();
   const allowed = rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
   if (allowed && (await rt.deps.notifier.permission()) === "granted") {
@@ -119,7 +119,7 @@ export async function tellChanges(rt: Runtime, timetable: Timetable, since: numb
     }
     if (ilias.length)
       await rt.deps.notifier.present({
-        ...iliasChangesText(iliasChangeCounts(ilias, rt.documents.modules)),
+        ...iliasChangesText(iliasChangeCounts(ilias, rt.docs.snapshot.modules)),
         target: ILIAS_CHANGES_TARGET,
       });
   }
