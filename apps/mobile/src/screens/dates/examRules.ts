@@ -3,8 +3,8 @@
  * before its exams, when the inspection comes after them) and the folded groups at the end, each line with its paragraphs. Pure;
  * every number comes from the programme's `ExamProcedure`, every source from its rule.
  */
-import type { ExamProcedure } from "@studium-autopilot/core";
-import { count, grade } from "../../ui/text";
+import type { ExamProcedure, PartProcedure } from "@studium-autopilot/core";
+import { count, grade, joinParts } from "../../ui/text";
 import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
 
 /** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */
@@ -27,6 +27,35 @@ export function illnessLine(procedure: ExamProcedure): RuleLine {
 export function inspectionLine(procedure: ExamProcedure): RuleLine | null {
   const weeks = procedure.inspection.withinWeeks;
   return weeks === null ? null : line(`Einsicht in der Regel innerhalb von ${count(weeks, "Woche", "Wochen")} nach dem Ergebnis`, procedure.inspection);
+}
+
+/**
+ * A period's line for exams that follow different general parts (a degree made of parts): one line where they say the same, its
+ * bases together ("laut § 22 KRPO 2021 und § 25 AT …"), else one per general part led by its parts' names ("Anglistik · Krank:
+ * …"); a part whose rules say nothing there is named by the others' lines, never covered by them.
+ */
+export function partRuleLines(
+  procedures: readonly PartProcedure[],
+  used: readonly (ExamProcedure | null)[],
+  lineOf: (procedure: ExamProcedure) => RuleLine | null,
+): RuleLine[] {
+  const ids = new Set(used.flatMap((procedure) => (procedure ? [procedure.id] : [])));
+  const entries = procedures.filter((entry) => ids.has(entry.procedure.id)).map((entry) => ({ parts: entry.parts, line: lineOf(entry.procedure) }));
+  const lines = entries.flatMap((entry) => (entry.line ? [{ ...entry, line: entry.line }] : []));
+  const [first] = lines;
+  if (!first) return [];
+  if (lines.length === entries.length && lines.every((entry) => entry.line.text === first.line.text)) {
+    return [{ text: first.line.text, basis: together(lines.map((entry) => entry.line.basis)), sources: joinParts(...new Set(lines.map((entry) => entry.line.sources))) }];
+  }
+  return lines.map(({ parts, line: own }) => ({ ...own, text: joinParts(parts.join(", "), own.text) }));
+}
+
+/** "laut A und B" from "laut A" and "laut B"; bases of another kind ("geschätzt") side by side. */
+function together(bases: readonly (string | null)[]): string | null {
+  const distinct = [...new Set(bases.filter((basis): basis is string => basis !== null))];
+  if (distinct.length < 2) return distinct[0] ?? null;
+  if (!distinct.every((basis) => basis.startsWith("laut "))) return joinParts(...distinct);
+  return `laut ${distinct.map((basis) => basis.slice("laut ".length)).join(" und ")}`;
 }
 
 /** "im 2. Semester"; the first one after is "im Semester" ("im Semester nach dem vorangegangenen Fehlversuch"). */

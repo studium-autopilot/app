@@ -17,8 +17,11 @@ import type { AgentModule, AgentProfile, AgentProgress } from "./types";
 export function agentProfile(data: StudyData, today: IsoDate): AgentProfile {
   const id = programmeOf(data.profile);
   const track = chosenTrack(data.catalog, data.profile.track);
+  // A degree made of parts names every part ("B.A. Soziologie + Nebenfach Betriebswirtschaftslehre (Bachelor)"); its id stays the
+  // first part's, as an assistant has always read it.
+  const name = data.catalog.composition ? data.catalog.programme : PROGRAMMES.find((programme) => programme.id === id)?.name;
   return {
-    programme: { id, name: PROGRAMMES.find((programme) => programme.id === id)?.name ?? data.catalog.programme },
+    programme: { id, name: name ?? data.catalog.programme },
     studySemester: data.profile.studyStart === null ? null : studySemesterNumber(data.profile, today, semesterOfDate(today)),
     track: track === null ? null : (data.catalog.tracks.find((t) => t.id === track)?.name ?? null),
   };
@@ -82,7 +85,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
       ...outlookOf(data),
     },
     orientation: orientation
-      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline }
+      ? { met: orientation.met, ects: orientation.ects, required: orientation.required, deadline: orientation.deadline, kind: orientation.kind }
       : null,
     areas: areas
       ? areas.areas.map((tally) => ({ name: tally.area.name, ects: tally.ects, min: tally.range.min, max: tally.range.max, state: tally.state }))

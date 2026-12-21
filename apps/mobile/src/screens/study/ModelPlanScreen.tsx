@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { CellLegend, type CellLook, COLUMN_GAP, DenseRow, ects, EmptyState, joinParts, RowGroup, Screen, type SemesterColumn, SemesterColumns, SPACE, Txt, useLayout } from "../../ui";
+import { CellLegend, type CellLook, COLUMN_GAP, DenseRow, ects, EmptyState, joinParts, ORIENTATION_LABEL, RowGroup, Screen, type SemesterColumn, SemesterColumns, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { modelPlanView } from "./modelPlanView";
 import { inRows, planLooks, type PlanColumn } from "./semesterPlan";
@@ -62,7 +62,10 @@ export function ModelPlanScreen() {
   const first = planned[0];
   const all = planned.flatMap((track) => track.columns);
   const total = first ? first.columns.reduce((sum, column) => sum + column.cells.reduce((cells, cell) => cells + cell.ects, 0), 0) : 0;
-  const orientation = all.some((column) => column.cells.some((cell) => cell.value === "OP"));
+  // The short forms on the cells, each explained once: "OP: Orientierungsprüfung", "Frist: Fristmodule".
+  const legend = Object.values(ORIENTATION_LABEL)
+    .filter((label) => all.some((column) => column.cells.some((cell) => cell.value === label.short)))
+    .map((label) => `${label.short}: ${label.name}`);
   const source = catalog.sources.find((s) => s.id === "modelPlans") ?? catalog.sources.find((s) => s.id === "bt");
   // "jetzt" rings the semester only in the student's own plan: in every Variante open it framed three columns at once.
   const tappable = (columns: readonly PlanColumn[], mine: boolean): SemesterColumn[] =>
@@ -141,7 +144,7 @@ export function ModelPlanScreen() {
           <View style={styles.key}>
             <CellLegend items={planLooks(all).map((look) => ({ look, label: LOOK_LABEL[look] }))} />
             <Txt variant="meta" tone="muted" tabular>
-              {joinParts(`Zusammen ${ects(total)}`, orientation ? "OP: Orientierungsprüfung" : null)}
+              {joinParts(`Zusammen ${ects(total)}`, ...legend)}
             </Txt>
           </View>
           {side && lead ? (

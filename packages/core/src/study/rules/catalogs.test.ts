@@ -61,6 +61,19 @@ describe("bundled programme catalogs", () => {
     expect(distinctive).toEqual([]);
   });
 
+  it("give a code that writes another catalog's code behind a prefix that prefix as codePrefix, so its printed code finds it", () => {
+    const codes = new Set(catalogs.flatMap(([, c]) => c.modules.map((m) => m.code)));
+    const unprefixed = catalogs.flatMap(([, c]) =>
+      c.modules.flatMap((m) =>
+        [...m.code.matchAll(/-/g)]
+          .map((dash) => (dash.index ?? 0) + 1)
+          .filter((end) => codes.has(m.code.slice(end)) && c.codePrefix !== m.code.slice(0, end))
+          .map((end) => `${c.id} ${m.code}: codePrefix ${m.code.slice(0, end)}`),
+      ),
+    );
+    expect(unprefixed).toEqual([]);
+  });
+
   it("keep Wirtschaftswissenschaft's code forms to its modules: the central data are keyed by them", () => {
     const wiwiForm = new RegExp(`^(?:${CODE_SHAPES.filter((s) => s.department === CENTRAL_DEPARTMENT).map((s) => s.pattern).join("|")})$`);
     const wiwiCodes = new Set(catalogs.filter(([, c]) => c.department === CENTRAL_DEPARTMENT).flatMap(([, c]) => c.modules.map((m) => m.code)));

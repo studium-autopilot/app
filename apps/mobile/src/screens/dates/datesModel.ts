@@ -2,7 +2,8 @@
 import {
   doneInEarlierSemester,
   examOverview,
-  examProcedureOf,
+  moduleProcedureOf,
+  partProcedures,
   examSemester,
   examsInChosenSitting,
   registrations,
@@ -12,9 +13,9 @@ import {
   stateOf,
   type Exam,
   type ExamOverview,
-  type ExamProcedure,
   type IsoDate,
   type ModuleCode,
+  type PartProcedure,
   type Registration,
   type SemesterName,
   type StudyData,
@@ -35,8 +36,11 @@ export interface ExamsModel {
   past: readonly Exam[];
   /** The result a written exam of this semester carries, by event id. */
   results: ReadonlyMap<string, ExamResult>;
-  /** The exam rules of the student's programme (its general part); null for a programme without them. */
-  procedure: ExamProcedure | null;
+  /**
+   * The exam rules of the student's programme, one per distinct general part its parts follow (a degree made of parts may have
+   * two), each with the parts under it; empty for a programme without them.
+   */
+  procedures: readonly PartProcedure[];
   /**
    * The latest semester of a retake, by module: a module failed in an exam written this semester that the student counts as the
    * first attempt (no attempt entered, or the 1st). A later attempt's deadline counts from the first failure, which the app
@@ -53,12 +57,13 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
     (e) => e.date < today && e.date >= semester.start && !e.interimTest && !doneInEarlierSemester(e, study),
   );
   const results = examResults(written);
-  const procedure = examProcedureOf(study.catalog.id);
   const retakeBy = new Map<ModuleCode, SemesterName>();
   for (const exam of written) {
     const code = exam.moduleCode;
-    if (!procedure || !code || results.get(exam.event.id) !== "failed" || (stateOf(study.modules, code)?.attempt ?? 1) > 1) continue;
-    const latest = retakeDeadline(procedure, examSemester(exam, study.calendar));
+    if (!code || results.get(exam.event.id) !== "failed" || (stateOf(study.modules, code)?.attempt ?? 1) > 1) continue;
+    // The module's part's rules: in a degree made of parts each part has its own general part.
+    const rules = moduleProcedureOf(study.catalog, code);
+    const latest = rules && retakeDeadline(rules, examSemester(exam, study.calendar));
     if (latest) retakeBy.set(code, latest);
   }
   return {
@@ -66,7 +71,7 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
     season: examSeason(overview, today, results),
     past: written.filter((e) => !inPeriods.has(e.event.id)),
     results,
-    procedure,
+    procedures: partProcedures(study.catalog),
     retakeBy,
   };
 }

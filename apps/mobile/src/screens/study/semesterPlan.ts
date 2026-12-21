@@ -4,12 +4,12 @@
  * diamonds. Pure; the screen adds the taps.
  */
 import {
-  catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type MilestoneKind, type ModuleCode, type ModuleStatus, type ProgressModule,
+  catalogModule, isDone, modelPlanColumns, stateOf, trackRules, type Milestone, type ModuleCode, type ModuleStatus, type ProgressModule,
   type ProgressSemester, type StudyData, type StudyProgress, type StudyTimeline, type TrackId,
 } from "@studium-autopilot/core";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/charts/pure";
-import { decimal, ects, grade, MODULE_STATUS_LABEL } from "../../ui/text";
-import { milestoneSemester } from "./journeyModel";
+import { decimal, ects, grade, MODULE_STATUS_LABEL, ORIENTATION_LABEL } from "../../ui/text";
+import { milestoneSemester, type MilestoneName } from "./journeyModel";
 
 export interface PlanCell {
   key: string;
@@ -91,7 +91,7 @@ function columnMetaShort(semester: ProgressSemester): string {
   return `${decimal(semester.earnedEcts)}/${decimal(semester.plannedEcts)}`;
 }
 
-export function planColumns(study: StudyData, progress: StudyProgress, milestoneName: (kind: MilestoneKind) => string): PlanColumn[] {
+export function planColumns(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): PlanColumn[] {
   const blocks = trackRules(study.catalog, study.profile.track).blocks;
   const blockNames = (ids: readonly string[]) => ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   const thesis = trackRules(study.catalog, study.profile.track).thesis;
@@ -122,9 +122,9 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       meta: columnMeta(semester),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
-      markers: milestones.map((m) => ({ key: m.kind, label: milestoneName(m.kind), state: markerState(m) })),
+      markers: milestones.map((m) => ({ key: `${m.kind}${m.part ?? ""}`, label: milestoneName(m.kind, m.part), state: markerState(m) })),
       cells,
-      accessibilityLabel: [title, entry.studySemester || entry.leave ? name : null, columnMeta(semester), ...milestones.map((m) => milestoneName(m.kind))].filter(Boolean).join(", "),
+      accessibilityLabel: [title, entry.studySemester || entry.leave ? name : null, columnMeta(semester), ...milestones.map((m) => milestoneName(m.kind, m.part))].filter(Boolean).join(", "),
     };
   });
 }
@@ -160,10 +160,10 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         label: cell.code,
         detail: facts?.short ?? facts?.title,
         name: facts?.title,
-        value: graded ?? (cell.orientation ? "OP" : undefined),
+        value: graded ?? (cell.orientation ? ORIENTATION_LABEL[cell.orientation].short : undefined),
         ects: cell.ects,
         look: LOOK[cell.status],
-        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? "Orientierungsprüfung" : null, graded ? `Note ${graded}` : null]
+        accessibilityLabel: [`${cell.code} ${facts?.title ?? ""}`.trim(), ects(cell.ects), MODULE_STATUS_LABEL[cell.status], cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null, graded ? `Note ${graded}` : null]
           .filter(Boolean)
           .join(", "),
       };

@@ -7,7 +7,21 @@ import { chosenTrack, forTrack } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { SemesterName } from "../semester/semesterName";
 import type { StudyTimeline } from "../semester/studySemesters";
-import type { AreaId, Block, BlockId, ModuleFacts, ProgrammeCatalog, TrackChoice, TrackRules } from "./types";
+import type { AreaId, Block, BlockId, ModuleFacts, OrientationKind, OrientationRule, ProgrammeCatalog, TrackChoice, TrackRules } from "./types";
+
+/** What an Orientierungsprüfung rule is: `orientationExam` unless the catalog says otherwise. */
+export function orientationKind(rule: OrientationRule): OrientationKind {
+  return rule.kind ?? "orientationExam";
+}
+
+/**
+ * The Orientierungsprüfung rule a module counts for: in a degree made of parts its part's own, whose kind may differ from the
+ * other parts', else the track's.
+ */
+export function orientationRuleOf(rules: TrackRules, code: ModuleCode): OrientationRule | undefined {
+  const own = rules.parts?.find((part) => part.orientation?.modules.includes(code))?.orientation;
+  return own ?? (rules.orientation?.modules.includes(code) ? rules.orientation : undefined);
+}
 
 /** The rules of the student's track, or of `undecidedTrack` while the choice is open. */
 export function trackRules(catalog: ProgrammeCatalog, choice: TrackChoice): TrackRules {

@@ -242,6 +242,8 @@ export interface AppActions extends ConnectorActions, AssistantChangeActions, De
    * allows it.
    */
   choosePo(po: ProgrammeId): Promise<void>;
+  /** The picker's part step (Einstellungen): the degree's parts, dropped when the stored programme is no longer `head`. */
+  chooseParts(head: ProgrammeId, parts: readonly ProgrammeId[]): Promise<void>;
   /**
    * Einstellungen › Studiengang: a programme family picked. The student's own family keeps its PO; another one takes the PO the
    * stored study start puts the student under, read inside the write.

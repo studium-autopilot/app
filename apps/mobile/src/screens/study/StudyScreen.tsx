@@ -1,10 +1,10 @@
-import { areasRelevant, isOtherProgramme, planCheck, studyProgress, trackRules, type MilestoneKind } from "@studium-autopilot/core";
+import { areasRelevant, isOtherProgramme, orientationKind, planCheck, studyProgress, trackRules } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
-import { DenseRow, milestoneLabel, RowGroup, Screen, Section } from "../../ui";
+import { DenseRow, milestoneLabel, ORIENTATION_LABEL, RowGroup, Screen, Section } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
 import { openFolder } from "../documents/openFolder";
 import { folderTitle, otherIliasCourses } from "../documents/folderText";
@@ -16,6 +16,7 @@ import { GradeCard } from "./GradeCard";
 import { OtherProgrammeStudy } from "./OtherProgrammeStudy";
 import { OwnCourses } from "./OwnCourses";
 import { PartsList } from "./PartsList";
+import type { MilestoneName } from "./journeyModel";
 import { StudyTimeline } from "./StudyTimeline";
 import { officialSources } from "./officialSources";
 import { moduleItems } from "./studyModel";
@@ -55,7 +56,16 @@ function ProgrammeStudy() {
   // Blocks of courses the student enters with no module standing for them (languages, credits from abroad); SQ courses sit on SQ100.
   const courseBlocks = trackRules(study.catalog, study.profile.track).blocks.filter(({ pool }) => pool.kind === "own" && pool.module === undefined);
   const sources = useMemo(() => officialSources(study.catalog), [study.catalog]);
-  const milestoneName = useCallback((kind: MilestoneKind) => milestoneLabel(study.catalog, study.profile.track, kind), [study.catalog, study.profile.track]);
+  // A part's own milestone (each part's Orientierungsprüfung) carries the part's name: "Orientierungsprüfung Englisch".
+  const milestoneName = useCallback<MilestoneName>(
+    (kind, part) => {
+      const own = kind === "orientation" && part !== undefined ? trackRules(study.catalog, study.profile.track).parts?.[part]?.orientation : undefined;
+      const label = own ? ORIENTATION_LABEL[orientationKind(own)].name : milestoneLabel(study.catalog, study.profile.track, kind);
+      const name = part === undefined ? undefined : study.catalog.composition?.parts[part]?.name;
+      return name ? `${label} ${name}` : label;
+    },
+    [study.catalog, study.profile.track],
+  );
   // One column on every device (Philip, 11.11.: no split on the iPad): a module opens its page.
   const open = (code: string) => router.push({ pathname: "/studium/[code]", params: { code } });
 

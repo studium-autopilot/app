@@ -1,10 +1,11 @@
-import { isOtherProgramme, PROGRAMMES, programmeOf, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
+import { headedDegree, isOtherProgramme, partSlot, PROGRAMMES, programmeOf, type SemesterName, type TrackChoice } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { deviceWord } from "../settings/deviceWord";
 import { count, freeGrade, RowGroup, SettingRow, trackLabel, useLayout, useTheme } from "../../ui";
+import { PART_MISSING, PART_SLOT_LABEL, partInSlot } from "../settings/profileChoices";
 import { OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
 import type { OnboardingStep } from "./onboardingSteps";
@@ -97,6 +98,15 @@ function entriesOf(
         ? draft.missingName.trim() || OTHER_PROGRAMME_LABEL
         : PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.name;
       return [{ key: step, step, symbol: "graduationcap", title: "Studiengang", ...(name ? { detail: name } : {}) }];
+    }
+    case "part": {
+      // The degree's second part by its short name, or that the app has none for it yet.
+      const degree = isOtherProgramme(study.profile) ? null : headedDegree(study.profile);
+      const slot = degree && partSlot(degree.frame);
+      if (!degree || !slot) return [];
+      const id = partInSlot(degree);
+      const name = id === undefined ? PART_MISSING : PROGRAMMES.find((p) => p.id === id)?.part?.name;
+      return [{ key: step, step, symbol: "book.closed", title: PART_SLOT_LABEL[slot.role], ...(name ? { detail: name } : {}) }];
     }
     case "start":
       return [{ key: step, step, symbol: "calendar", title: "Studienbeginn", state: draft.studyStart }];

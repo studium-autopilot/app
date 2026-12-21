@@ -7,7 +7,7 @@
  */
 import type { IsoDate } from "../../time/isoDate";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
-import { PROGRAMMES, type Degree, type Programme, type ProgrammeId } from "./registry";
+import { PICKABLE_PROGRAMMES, type Degree, type Programme, type ProgrammeId } from "./registry";
 
 /** A programme across its POs, as the picker lists it: the newest PO's name, its POs newest first. */
 export interface ProgrammeFamily {
@@ -29,7 +29,7 @@ function newestFirst(a: Programme, b: Programme): number {
 }
 
 /** The programmes as families, in the order of `programmes` (the picker's: by degree, then by name). */
-export function programmeFamilies(programmes: readonly Programme[] = PROGRAMMES): ProgrammeFamily[] {
+export function programmeFamilies(programmes: readonly Programme[] = PICKABLE_PROGRAMMES): ProgrammeFamily[] {
   const families: ProgrammeFamily[] = [];
   for (const programme of programmes) {
     const known = families.find((family) => family.family === programme.family);

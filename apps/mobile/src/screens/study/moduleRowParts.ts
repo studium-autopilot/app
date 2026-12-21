@@ -1,6 +1,6 @@
-import { isDone, type Exam, type IsoDate } from "@studium-autopilot/core";
+import { isDone, type Exam, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
 import type { RowState } from "../../ui";
-import { ects, grade, guessState, joinParts, keepParts, shortDate, typeset } from "../../ui/text";
+import { ects, grade, guessState, joinParts, keepParts, ORIENTATION_LABEL, shortDate, typeset } from "../../ui/text";
 import { rowPills, type ModuleItem } from "./studyModel";
 
 /** What a module row of Studium draws (`ModuleRow`), in `DenseRow`'s slots. */
@@ -30,9 +30,9 @@ export function moduleRowParts(
   {
     choosable = false,
     exam = null,
-    orientation = false,
+    orientation = null,
     largeText = false,
-  }: { choosable?: boolean; exam?: { exam: Exam; today: IsoDate } | null; orientation?: boolean; largeText?: boolean },
+  }: { choosable?: boolean; exam?: { exam: Exam; today: IsoDate } | null; orientation?: OrientationKind | null; largeText?: boolean },
 ): ModuleRowParts {
   const { code, short, title } = item.module;
   const status = item.state?.status ?? "open";
@@ -48,13 +48,13 @@ export function moduleRowParts(
   // The name once: a catalog whose short name is the name says it only in the title.
   const named = short && short !== title ? title : null;
   const credits = ects(item.module.ects);
-  const meta = joinParts(largeText ? credits : null, orientation ? "OP" : null, named ? typeset(named) : null);
+  const meta = joinParts(largeText ? credits : null, orientation ? ORIENTATION_LABEL[orientation].short : null, named ? typeset(named) : null);
   return {
     title: `${code} ${short ?? title}`,
     states,
     meta: meta ? keepParts(meta) : undefined,
     value: largeText ? undefined : credits,
-    accessibilityLabel: [`${code} ${title}`, ...states.map((state) => state.label), orientation ? "Orientierungsprüfung" : null, credits]
+    accessibilityLabel: [`${code} ${title}`, ...states.map((state) => state.label), orientation ? ORIENTATION_LABEL[orientation].name : null, credits]
       .filter((part) => part !== null)
       .join(", "),
   };

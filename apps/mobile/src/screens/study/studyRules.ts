@@ -3,9 +3,10 @@
  * diamonds mark, in the order they come, with the date the path gives them, then the Gesamtnote and Zusatzleistungen. Each
  * with its source; only what the programme's rules have (`studyRulesOf`), nothing borrowed from another programme. Pure.
  */
-import { studyRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
+import { studyRulesOf, thesisRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/text";
 import { ruleLine, type RuleGroup } from "../model/rules";
+import type { MilestoneName } from "./journeyModel";
 
 /** "(2028)" or "(31.03.2031)" from the milestone the path shows, nothing where it has none (a summer start). */
 function when(milestone: Milestone | undefined, asYear: boolean): string {
@@ -13,7 +14,7 @@ function when(milestone: Milestone | undefined, asYear: boolean): string {
   return ` (${asYear ? milestone.date.slice(0, 4) : fullDate(milestone.date)})`;
 }
 
-export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: (kind: MilestoneKind) => string): RuleGroup[] {
+export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): RuleGroup[] {
   const rules = studyRulesOf(study.catalog.id);
   if (!rules) return [];
   const milestone = (kind: MilestoneKind) => progress.milestones.find((m) => m.kind === kind);
@@ -30,7 +31,8 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
     const months = (abroad.months ?? []).map(monthName).join("/");
     add(milestoneName("abroadApplication"), `Im ${months} des ${abroad.studySemester}. Fachsemesters${when(milestone("abroadApplication"), true)}. ${abroad.wording}`, abroad);
   }
-  const thesis = rules.thesis;
+  // The part's that holds the thesis, in a degree made of parts (a Lehramt subject's BT sets its admission).
+  const thesis = study.catalog.composition ? thesisRulesOf(study.catalog, study.profile.track) : rules.thesis;
   if (thesis?.allocation) {
     const { allocation } = thesis;
     const months = (allocation.months ?? []).map(monthName).join("/");

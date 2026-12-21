@@ -7,7 +7,7 @@
  */
 import list from "../../../data/tuebingen-programmes.json";
 import { foldForSearch } from "../../text";
-import { PROGRAMMES, type ProgrammeId } from "./registry";
+import { PICKABLE_PROGRAMMES, type ProgrammeId } from "./registry";
 
 export interface UniversityProgramme {
   /** Degree and name ("B.Sc. Psychologie"), at most 80 characters: what a request sends. */
@@ -45,7 +45,7 @@ function build(): Built {
     return { programme, keys: keysOf(entry) };
   });
   const byCatalog = new Map<ProgrammeId, UniversityProgramme>();
-  for (const catalog of PROGRAMMES) {
+  for (const catalog of PICKABLE_PROGRAMMES) {
     const key = nameKey(catalog.name);
     let entry = entries.find((candidate) => candidate.keys.includes(key));
     // A catalog the list doesn't name stays pickable under its own name; the tests require every catalog to be in the list.

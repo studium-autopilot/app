@@ -11,8 +11,9 @@ const span = (min: number, max: number) => (min === max ? `${max}` : `${min}–$
 /**
  * Teile: every block of the student's track as the regulations name it, one line each with a bar of its ECTS (done solid,
  * planned as an outline, the required range as a band) and the numbers in words ("0 / 84 ECTS · 84 geplant"). A block opens
- * its modules, those ahead first, then the passed ones with their grade; modules no block takes are "Weitere". A block (or blocks
- * under a common limit) with more passed than counts says so and how the student chooses what counts.
+ * its modules, those ahead first, then the passed ones with their grade; modules no block takes are "Weitere". A degree made of
+ * parts lists each part's blocks under the part's name, since two subjects' blocks often share one ("Fachwissenschaft"). A block
+ * (or blocks under a common limit) with more passed than counts says so and how the student chooses what counts.
  */
 export function PartsList({ study, ects, plan, items, onOpen }: {
   study: StudyData;
@@ -25,10 +26,18 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
   const { pad } = useLayout();
   const [open, setOpen] = useState<string | null>(null);
   const groups = byBlock(study, items);
+  const rules = trackRules(study.catalog, study.profile.track);
   const blocks = [
-    ...trackRules(study.catalog, study.profile.track).blocks.map((block) => ({ id: block.id, name: block.name, range: block.ects })),
+    ...rules.blocks.map((block) => ({ id: block.id, name: block.name, range: block.ects })),
     ...(groups.some((g) => g.key === "outside") ? [{ id: "outside", name: groups.find((g) => g.key === "outside")?.label ?? "", range: null }] : []),
   ];
+  // Where a part's blocks begin, its name; null for a single programme.
+  const partHead = (id: string, index: number): string | null => {
+    const owner = rules.parts?.findIndex((part) => part.blocks.includes(id)) ?? -1;
+    const before = blocks[index - 1];
+    if (owner < 0 || (before && rules.parts?.[owner]?.blocks.includes(before.id))) return null;
+    return study.catalog.composition?.parts[owner]?.name ?? null;
+  };
   const nameOf = (id: string) => blocks.find((b) => b.id === id)?.name ?? id;
   const sumNotes = sumSurplusNotes(ects, nameOf);
   const ordered = (list: readonly ModuleItem[]) => [...list.filter((i) => !isDone(i.state?.status ?? "open")), ...list.filter((i) => isDone(i.state?.status ?? "open"))];
@@ -47,8 +56,16 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
         const numbers = block.range
           ? joinParts(`${decimal(earned)} / ${span(block.range.min, block.range.max)} ECTS`, planned > earned && `${decimal(planned)} geplant`, chosen)
           : count(modules.length, "Modul", "Module");
+        const head = partHead(block.id, index);
         return (
           <View key={block.id} style={index > 0 ? [styles.divided, { borderTopColor: colors.border }] : null}>
+            {head ? (
+              <View style={[styles.partHead, { paddingHorizontal: pad }]}>
+                <Txt variant="label" tone="muted">
+                  {head}
+                </Txt>
+              </View>
+            ) : null}
             <Pressable
               onPress={modules.length ? () => setOpen(expanded ? null : block.id) : undefined}
               accessibilityRole={modules.length ? "button" : undefined}
@@ -98,6 +115,7 @@ export function PartsList({ study, ects, plan, items, onOpen }: {
 const styles = StyleSheet.create({
   divided: { borderTopWidth: StyleSheet.hairlineWidth },
   head: { paddingVertical: SPACE.m, gap: 6, minHeight: 44 },
+  partHead: { paddingTop: SPACE.m },
   note: { paddingVertical: SPACE.m },
   line: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACE.s },
   flex: { flexGrow: 1, flexShrink: 1 },

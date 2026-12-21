@@ -139,7 +139,7 @@ const progress = shape({
     outlook: oneOf("none", "needs", "safe", "unreachable", "reached", "missed"),
     needs: optional(number),
   }),
-  orientation: nullable(shape({ met: flag, ects: number, required: number, deadline: date })),
+  orientation: nullable(shape({ met: flag, ects: number, required: number, deadline: date, kind: optional(oneOf("orientationExam", "moduleDeadline")) })),
   areas: nullable(list(shape({ name: text, ects: number, min: number, max: number, state: oneOf("empty", "ok", "outOfRange") }))),
   milestones: list(shape({ kind: text, date, done: nullable(flag), past: flag, estimated: flag })),
 });

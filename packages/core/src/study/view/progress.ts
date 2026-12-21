@@ -67,6 +67,8 @@ export interface Milestone {
   months?: readonly number[];
   /** Where the regulations set it; absent where only the catalog does (the Orientierungsprüfung, the degree). */
   rule?: Sourced;
+  /** A degree made of parts: the part whose step it is (an index into `composition.parts`), each with its own Orientierungsprüfung. */
+  part?: number;
 }
 
 /** Why the study takes longer: the pace so far, a module the student planned later, a failed module's retake, or the time already past the end. */
@@ -147,12 +149,13 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
     entry: StudySemester | undefined,
     date: IsoDate | undefined,
     done: boolean | null,
-    { estimated = false, rule, months }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[] } = {},
+    { estimated = false, rule, months, part }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number } = {},
   ) => {
     if (!entry || !date) return;
     const sourced = rule && rule.sources.length > 0 ? { rule: { sources: rule.sources, ...(rule.unconfirmed ? { unconfirmed: true as const } : {}) } } : {};
     const reach = done ? { reached: date < today ? date : today } : {};
-    result.push({ kind, date, studySemester: entry.studySemester, done, past: lastDay(date, months) < today, ...reach, estimated, ...(months ? { months } : {}), ...sourced });
+    const own = part === undefined ? {} : { part };
+    result.push({ kind, date, studySemester: entry.studySemester, done, past: lastDay(date, months) < today, ...reach, estimated, ...(months ? { months } : {}), ...sourced, ...own });
   };
   const byRule = (kind: MilestoneKind, when: (Sourced & StudyWhen) | null | undefined, done: boolean | null) => {
     const entry = when ? bySemester(when.studySemester) : undefined;
@@ -167,7 +170,14 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
     const when = regulations?.trackChoice ?? (catalog.trackChoiceStudySemester !== undefined ? { studySemester: catalog.trackChoiceStudySemester, sources: [] } : null);
     byRule("chooseTrack", when, chosen);
   }
-  if (rules.orientation && ects.orientation) {
+  if (rules.parts && ects.parts) {
+    // Each part's own, by its own deadline: one part's done never reads as the other's.
+    rules.parts.forEach((part, index) => {
+      const status = ects.parts?.[index]?.orientation;
+      const entry = part.orientation && bySemester(part.orientation.deadlineStudySemester);
+      if (status && entry) add("orientation", entry, entry.semester.end, status.met, { part: index });
+    });
+  } else if (rules.orientation && ects.orientation) {
     const entry = bySemester(rules.orientation.deadlineStudySemester);
     add("orientation", entry, entry?.semester.end, ects.orientation.met);
   }
@@ -264,9 +274,10 @@ function journeyStations(data: StudyData, today: IsoDate, regular: number, progn
   });
 }
 
-/** The end of the semester the last module of the Orientierungsprüfung was passed in, at the latest today. */
-function orientationReached(semesters: readonly ProgressSemester[], ects: EctsSummary, today: IsoDate): IsoDate {
-  const passed = new Set(ects.orientation?.passed ?? []);
+/** The end of the semester the last module of the Orientierungsprüfung (of one part, where given) was passed in, at the latest today. */
+function orientationReached(semesters: readonly ProgressSemester[], ects: EctsSummary, today: IsoDate, part: number | undefined): IsoDate {
+  const status = part === undefined ? ects.orientation : ects.parts?.[part]?.orientation;
+  const passed = new Set(status?.passed ?? []);
   const last = semesters.filter((s) => s.modules.some((m) => passed.has(m.code))).pop()?.entry.semester.end ?? today;
   return last < today ? last : today;
 }
@@ -355,7 +366,7 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     semesters,
     afterEnd: today > last.semester.end,
     ects,
-    milestones: milestones(data, timeline, stations, ects, today).map((m) => (m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today) } : m)),
+    milestones: milestones(data, timeline, stations, ects, today).map((m) => (m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today, m.part) } : m)),
     journey: {
       day: Math.max(0, Math.min(totalDays, daysBetween(first.semester.start, today) + 1)),
       totalDays,

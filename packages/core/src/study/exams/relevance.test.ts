@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../catalog/registry";
+import type { OrientationRule, ProgrammeCatalog, TrackRules } from "../rules/types";
 import { OTHER_PROGRAMME } from "../catalog/other";
 import { calendar, deadline, eventState, exam, profile, series, state, studyData } from "../testFixtures";
 import { examOf, upcomingExams } from "./exams";
@@ -26,6 +27,30 @@ describe("isRelevantEvent", () => {
     // Another department's programme with an Orientierungsprüfung of its own: the central deadline is the Fachbereich's.
     const elsewhere = { catalog: { ...bundledCatalog("ecoba-po2023"), department: "physik" }, calendar, profile: profile({ track: "economics", studyStart: "WS 2026/27" }), modules: [] };
     expect(isRelevantEvent(orientationDeadline, elsewhere, today)).toBe(false);
+  });
+
+  it("never gives the Orientierungsprüfung's deadline to module deadlines, nor to a degree's part of another department", () => {
+    const vwl = bundledCatalog("nf-vwl-po2023");
+    const own = vwl.rules.standard?.orientation;
+    if (!own) throw new Error("the Nebenfach VWL has an Orientierungsprüfung");
+    const deadlines = { ...own, kind: "moduleDeadline" as const };
+    const withRules = (catalog: ProgrammeCatalog, orientation: OrientationRule, parts?: TrackRules["parts"]): ProgrammeCatalog => ({
+      ...catalog,
+      rules: { standard: { ...(catalog.rules.standard as TrackRules), orientation, ...(parts ? { parts } : {}) } },
+    });
+    const sees = (catalog: ProgrammeCatalog) =>
+      isRelevantEvent(orientationDeadline, { catalog, calendar, profile: profile({ track: "standard", studyStart: "WS 2026/27" }), modules: [] }, today);
+    expect(sees(withRules(vwl, deadlines))).toBe(false);
+    // A degree made of parts: the Fachbereich's part with an Orientierungsprüfung brings it; module deadlines, or the same rule in
+    // another department's part, don't.
+    const part = (id: string, department: string) => ({ id, role: "minor" as const, name: id, department });
+    const degree = (rules: [OrientationRule, OrientationRule], departments: [string, string]): ProgrammeCatalog => ({
+      ...withRules(vwl, { ...own, kind: "moduleDeadline" }, rules.map((orientation) => ({ track: "standard", blocks: [], totalEcts: 60, orientation }))),
+      composition: { frame: "krpo2021", parts: [part("hf-x-po2021", departments[0]), part("nf-vwl-po2023", departments[1])], missing: [] },
+    });
+    expect(sees(degree([deadlines, own], ["soziologie", "wiwi"]))).toBe(true);
+    expect(sees(degree([own, deadlines], ["soziologie", "wiwi"]))).toBe(false);
+    expect(sees(degree([deadlines, deadlines], ["wiwi", "wiwi"]))).toBe(false);
   });
 
   it("hides central exams and windows of catalog modules placed in another semester unless the student takes them then", () => {

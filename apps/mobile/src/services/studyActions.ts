@@ -5,8 +5,12 @@
  */
 import {
   berlinToday,
-  bundledCatalog,
+  catalogOf,
+  degreeOf,
   familyOf,
+  partsForStart,
+  partsOfPick,
+  partsWith,
   poChoices,
   poForStart,
   poOfFamily,
@@ -103,9 +107,11 @@ export async function completeFirstStart(rt: Runtime, studyStart: SemesterName, 
   await profileWrite(
     rt,
     (stored) => {
-      const programme = stored.programme === undefined ? undefined : poForStart(stored.programme, studyStart, studyStart, berlinToday(rt.deps.clock));
+      const today = berlinToday(rt.deps.clock);
+      const programme = stored.programme === undefined ? undefined : poForStart(stored.programme, studyStart, studyStart, today);
+      const parts = movedParts(stored, studyStart, studyStart, today);
       const kept = track !== "open" && track.of === programmeOf({ programme }) ? track.id : "open";
-      return { studyStart, onboarded: true, ...(programme !== stored.programme ? { programme } : {}), track: kept };
+      return { studyStart, onboarded: true, ...(programme !== stored.programme ? { programme } : {}), ...(parts ? { parts } : {}), track: kept };
     },
     "firstStart",
   );
@@ -114,10 +120,37 @@ export async function completeFirstStart(rt: Runtime, studyStart: SemesterName, 
 /**
  * Einstellungen › Studiengang: a programme family picked. The family the student is in keeps its PO; another one takes the PO
  * the stored study start puts the student under, read in this write, so a start that sync brought since the sheet showed it
- * picks the PO, as it would for a start edit.
+ * picks the PO, as it would for a start edit. The programme and parts the student already has write nothing (a sheet dismissed
+ * before its part step): a fresh stamp of the same choice would win over a degree another device composed meanwhile.
  */
 export async function chooseFamily(rt: Runtime, family: ProgrammeFamily): Promise<void> {
-  await profileWrite(rt, (stored) => ({ programme: poOfFamily(family, programmeOf(stored), stored.studyStart, berlinToday(rt.deps.clock)) }), "edit");
+  const pick = (stored: StudyProfile) => {
+    const programme = poOfFamily(family, programmeOf(stored), stored.studyStart, berlinToday(rt.deps.clock));
+    // A part heads its degree with the stored degree's other parts that still fit it (`partsOfPick`).
+    return { programme, parts: partsOfPick(stored, programme) };
+  };
+  await profileWrite(
+    rt,
+    (stored) => {
+      const { programme, parts } = pick(stored);
+      return { programme, ...(parts ? { parts } : {}) };
+    },
+    "edit",
+    (stored) => {
+      const { programme, parts } = pick(stored);
+      return programme !== stored.programme || JSON.stringify(parts ?? null) !== JSON.stringify(stored.parts ?? null);
+    },
+  );
+}
+
+/**
+ * A degree's parts with each part's PO moved with the study start as a single programme's moves (`partsForStart`); null for a
+ * single programme or where no part's PO moves.
+ */
+function movedParts(profile: StudyProfile, from: SemesterName | null, to: SemesterName, today: IsoDate): ProgrammeId[] | null {
+  if (!degreeOf(profile) || !profile.parts) return null;
+  const parts = partsForStart(profile.parts, from, to, today);
+  return parts.some((id, i) => id !== profile.parts?.[i]) ? parts : null;
 }
 
 /**
@@ -145,15 +178,21 @@ async function profileWrite(
     // leave it (a start tap moves it, `move`, and the completion checks it, `completeFirstStart`).
     const follows = move ?? (start && source === "edit" ? { from: profile.studyStart ?? null, to: start } : null);
     if (follows && !("programme" in asked) && profile.programme !== undefined) {
-      const po = poForStart(profile.programme, follows.from, follows.to, berlinToday(rt.deps.clock));
+      const today = berlinToday(rt.deps.clock);
+      const po = poForStart(profile.programme, follows.from, follows.to, today);
+      const parts = movedParts(profile, follows.from, follows.to, today);
+      if (parts) fields.parts = parts;
       if (po !== profile.programme) fields.programme = po;
     }
     if (move && Object.keys(fields).length === 0) return { profile, onboarded };
-    if ("programme" in fields || "track" in fields) {
+    // Programme, parts and track are one choice: written together, so no merge pairs one device's parts with another's programme.
+    if ("programme" in fields || "track" in fields || "parts" in fields) {
       const programme = "programme" in fields ? fields.programme : profile.programme;
+      const parts = "parts" in fields ? fields.parts : partsWith(profile, programme);
       const track = ("track" in fields ? fields.track : profile.track) ?? "open";
-      const catalog = bundledCatalog(programmeOf(programme === undefined ? {} : { programme }));
+      const catalog = catalogOf({ ...(programme === undefined ? {} : { programme }), ...(parts ? { parts } : {}) });
       fields.programme = programme;
+      fields.parts = parts;
       fields.track = track === "open" || catalog.tracks.some((one) => one.id === track) ? track : "open";
     }
     await writeProfileFields(tx, fields, source === "firstStart" ? stamper.provisional(tx, provisionalHeld(held, device)) : stamper.next(tx));
@@ -161,6 +200,14 @@ async function profileWrite(
   });
   rt.user = { ...rt.user, profile: stored.profile, onboarded: stored.onboarded };
   await followProgramme(rt);
+}
+
+/**
+ * The picker's part step: the degree's parts with the student's pick (`withPart`), written only while the stored programme still is
+ * the first part the step showed, so a programme another device chose meanwhile is never paired with this pick.
+ */
+export async function chooseParts(rt: Runtime, head: ProgrammeId, parts: readonly ProgrammeId[]): Promise<void> {
+  await writeProfile(rt, { programme: head, parts }, "edit", (stored) => programmeOf(stored) === head);
 }
 
 /**

@@ -27,7 +27,7 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, bundledCatalog, programmeOf, type IsoDate, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { berlinToday, catalogOf, type IsoDate, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { AppFileSystem } from "../native/files";
 import type { ChangeEntry, CoursePage, DocumentSearch, DocumentsSnapshot, DownloadOutcome, FileRow, FolderContents, FolderRow, ItemEntry, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
@@ -231,7 +231,7 @@ async function buildDocumentsView(rt: Runtime, build: number, catalog: Programme
 }
 
 /**
- * The catalog of the profile's programme, after a write here or a merge from another device: a new one reads the ILIAS groups'
+ * The catalog of the profile's programme or degree made of parts (`catalogOf`), after a write here or a merge from another device: a new one reads the ILIAS groups'
  * modules again (`myIliasGroups` reads titles with it), so a group "M13 …" a WiWi catalog left without one gets PIR-M13. It
  * returns once a view built with that catalog has landed, so the action publishes and plans its reminders with it. A build
  * another action starts meanwhile (a sync's progress, a tap) replaces any started before it, so this waits for the newest
@@ -242,7 +242,7 @@ async function buildDocumentsView(rt: Runtime, build: number, catalog: Programme
  * merge still says what it merged; the next follow, or any view build that lands, puts the groups right.
  */
 export async function followProgramme(rt: Runtime): Promise<void> {
-  rt.catalog = bundledCatalog(programmeOf(rt.user.profile));
+  rt.catalog = catalogOf(rt.user.profile);
   try {
     while (rt.viewCatalog !== null && rt.viewCatalog !== rt.catalog) {
       const newest = rt.documentsBuilding;

@@ -6,8 +6,8 @@ import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
 import { nthStudySemester } from "../semester/studySemesters";
 import { countedEcts } from "./cap";
-import { assignment, trackRules } from "./track";
-import type { BlockId, OrientationRule, ProgrammeCatalog } from "./types";
+import { assignment, orientationKind, trackRules } from "./track";
+import type { BlockId, OrientationKind, OrientationRule, ProgrammeCatalog } from "./types";
 
 /** A course the student enters (SQ course, language course, credits from abroad); only passed ones count. */
 export interface OwnCourse {
@@ -22,6 +22,8 @@ export interface OwnCourse {
 }
 
 export interface OrientationStatus {
+  /** An Orientierungsprüfung, or module deadlines a Besonderer Teil sets (`OrientationKind`); several parts' together: see `together`. */
+  kind: OrientationKind;
   /** ECTS from passed orientation modules, capped at `required`, less what a group of the rule still lacks. */
   ects: number;
   required: number;
@@ -68,9 +70,18 @@ export interface EctsSummary {
   additional: number;
   /** Null where the ordinance sets no limit. */
   additionalMax: number | null;
+  /** In a degree made of parts: every part's met, the earliest deadline, and its ECTS and modules together (`parts` has each). */
   orientation: OrientationStatus | null;
   /** The end of the last study semester for all exams; null where the ordinance sets none. */
   finalDeadline: IsoDate | null;
+  /** A degree made of parts: each part's ECTS and own Orientierungsprüfung, in `composition.parts`' order. */
+  parts?: readonly PartEcts[];
+}
+
+export interface PartEcts {
+  earned: number;
+  total: number;
+  orientation: OrientationStatus | null;
 }
 
 export interface EctsData {
@@ -110,11 +121,18 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   });
 
   const last = rules.maxStudySemesters;
+  const codes = counted.map((m) => m.code);
   const kept = countedEcts(rules, new Map(rules.blocks.map((block) => [block.id, sum(perBlock.get(block.id) ?? [])])));
   const blocks = rules.blocks.map((block) => {
     const count = kept.blocks.get(block.id);
     return { block: block.id, earned: sum([count?.capped ?? 0]), done: count?.done ?? 0, min: block.ects.min, max: block.ects.max };
   });
+  const countedIn = (ids: readonly BlockId[]) => sum(ids.map((id) => kept.blocks.get(id)?.counted ?? 0));
+  const parts = rules.parts?.map((part): PartEcts => ({
+    earned: countedIn(part.blocks),
+    total: part.totalEcts,
+    orientation: part.orientation ? orientation(data, codes, part.orientation, today) : null,
+  }));
   const earned = sum([...kept.blocks.values()].map((count) => count.counted));
   const sumsOk = rules.sums.every((rule) => rule.blocks.reduce((total, id) => total + (kept.blocks.get(id)?.counted ?? 0), 0) >= rule.min - EPSILON);
   return {
@@ -126,8 +144,29 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     courses,
     additional: sum(done.filter((module) => !counted.includes(module)).map((module) => module.ects)),
     additionalMax: rules.additionalMaxEcts,
-    orientation: rules.orientation ? orientation(data, counted.map((m) => m.code), rules.orientation, today) : null,
+    orientation: parts ? together(parts.flatMap((p) => p.orientation ?? [])) : rules.orientation ? orientation(data, codes, rules.orientation, today) : null,
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
+    ...(parts ? { parts } : {}),
+  };
+}
+
+/**
+ * The parts' Orientierungsprüfungen as one: met once every part's is, by the earliest deadline (the safe side); an
+ * Orientierungsprüfung only where every part's is one.
+ */
+function together(parts: readonly OrientationStatus[]): OrientationStatus | null {
+  const [first, ...more] = parts;
+  if (!first) return null;
+  if (more.length === 0) return first;
+  const earliest = parts.reduce((a, b) => (b.deadline < a.deadline ? b : a));
+  return {
+    kind: parts.every((p) => p.kind === "orientationExam") ? "orientationExam" : "moduleDeadline",
+    ects: sum(parts.map((p) => p.ects)),
+    required: sum(parts.map((p) => p.required)),
+    passed: [...new Set(parts.flatMap((p) => p.passed))],
+    met: parts.every((p) => p.met),
+    deadline: earliest.deadline,
+    resitGraceUntil: earliest.resitGraceUntil,
   };
 }
 
@@ -144,6 +183,7 @@ function orientation(
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
   return {
+    kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,

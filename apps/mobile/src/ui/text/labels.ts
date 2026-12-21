@@ -3,8 +3,8 @@
  * words up here instead of spelling them inline.
  */
 import {
-  chosenTrack, daysBetween, trackRules, type IsoDate, type CourseKind, type EventCategory, type MilestoneKind, type ModuleStatus, type PlanStatusKind, type ProgrammeCatalog,
-  type StudyEvent, type TrackChoice,
+  chosenTrack, daysBetween, orientationKind, trackRules, type IsoDate, type CourseKind, type EventCategory, type MilestoneKind, type ModuleStatus, type OrientationKind,
+  type OrientationStatus, type PlanStatusKind, type ProgrammeCatalog, type StudyEvent, type TrackChoice,
 } from "@studium-autopilot/core";
 import type { EventKind } from "../tokens/theme";
 import { TONE_TEXT, type Tone } from "../tokens/tone";
@@ -50,6 +50,22 @@ export const COURSE_KIND_LABEL: Readonly<Record<CourseKind, string>> = {
 /** "Nach Teil": modules no block of the regulations takes (the maths preparatory course). */
 export const OUTSIDE_BLOCKS = "Weitere";
 
+/**
+ * An Orientierungsprüfung rule by what it is (`OrientationKind`): its name; `short` where room is short (a module row, a model
+ * plan cell, a Heute tile: "OP 12 / 24"); `done` once met. Module deadlines a Besonderer Teil sets under KRPO 2021, which has no
+ * Orientierungsprüfung, are never called one: "Fristmodule", the modules due by a study semester.
+ */
+export const ORIENTATION_LABEL: Readonly<Record<OrientationKind, { name: string; short: string; done: string }>> = {
+  orientationExam: { name: "Orientierungsprüfung", short: "OP", done: "bestanden" },
+  moduleDeadline: { name: "Fristmodule", short: "Frist", done: "erfüllt" },
+};
+
+/** An Orientierungsprüfung's state in a short line, as a Heute tile has room for: "OP 12 / 24", "OP bestanden", "Frist erfüllt". */
+export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" | "ects" | "required">): string {
+  const label = ORIENTATION_LABEL[status.kind];
+  return status.met ? `${label.short} ${label.done}` : `${label.short} ${status.ects} / ${status.required}`;
+}
+
 const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesisAllocation">, string>> = {
   chooseTrack: "Variante wählen",
   orientation: "Orientierungsprüfung",
@@ -64,6 +80,8 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesis
  * topic choice with it ("Bachelorarbeit: Themenwahl").
  */
 export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, kind: MilestoneKind): string {
+  const orientation = kind === "orientation" ? trackRules(catalog, track).orientation : undefined;
+  if (orientation) return ORIENTATION_LABEL[orientationKind(orientation)].name;
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
   const { blocks, thesis } = trackRules(catalog, track);
   const name = blocks.find(({ pool }) => pool.kind === "modules" && thesis !== undefined && pool.codes.includes(thesis))?.name ?? "Abschlussarbeit";

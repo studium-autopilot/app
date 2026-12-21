@@ -5,13 +5,13 @@
 import type { CourseSeries, EventState, StudyEvent } from "../../events/types";
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
-import { inCentralDepartment } from "../catalog/department";
+import { CENTRAL_DEPARTMENT, inCentralDepartment } from "../catalog/department";
 import { catalogModule } from "../catalog/lookup";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import { membershipSemester, type CourseMembership } from "../rules/semesterModules";
-import { inPlan, placement, trackRules } from "../rules/track";
-import type { ModuleFacts, ProgrammeCatalog } from "../rules/types";
+import { inPlan, orientationKind, placement, trackRules } from "../rules/track";
+import type { ModuleFacts, OrientationRule, ProgrammeCatalog } from "../rules/types";
 import type { ExamSitting, SemesterCalendar } from "../semester/calendar";
 import { compareSemesters, nextSemester, semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { studyStartOf, studyTimeline, type StudyTimeline } from "../semester/studySemesters";
@@ -114,8 +114,19 @@ function takesCatalogued(module: ModuleFacts, event: StudyEvent, data: Relevance
  * regulations have one, in any of its tracks rather than the student's (IE's Triple Degree has one the catalog can't express, its
  * `unchecked`, and its deadline is the same). Another department's Orientierungsprüfung has its own rules and dates.
  */
+/**
+ * Whether the student sits the central department's Orientierungsprüfung, whose dates the central data carry: a programme of the
+ * department with one, or in a degree made of parts a part of the department with one. Module deadlines (`moduleDeadline`) are no
+ * Orientierungsprüfung, so its dates never attach to them, nor to another department's part.
+ */
 function hasOrientationExam(catalog: ProgrammeCatalog): boolean {
-  return inCentralDepartment(catalog) && Object.values(catalog.rules).some((rules) => rules.orientation !== undefined);
+  const exam = (rule: OrientationRule | undefined) => rule !== undefined && orientationKind(rule) === "orientationExam";
+  const parts = catalog.composition?.parts;
+  return Object.values(catalog.rules).some((rules) =>
+    parts && rules.parts
+      ? rules.parts.some((part, index) => exam(part.orientation) && parts[index]?.department === CENTRAL_DEPARTMENT)
+      : inCentralDepartment(catalog) && exam(rules.orientation),
+  );
 }
 
 type TakingData = Pick<EventData, "profile" | "modules" | "courseWindows" | "almaSeries" | "memberships">;

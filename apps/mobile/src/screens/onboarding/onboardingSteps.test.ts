@@ -15,6 +15,19 @@ describe("onboardingSteps", () => {
   });
 });
 
+describe("onboardingSteps: the degree's second part", () => {
+  it("asks for it right after the programme, only for a programme that heads a degree made of parts", () => {
+    expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("part");
+    expect(onboardingSteps({ part: true, tracks: 1, groups: 2 }).slice(0, 4)).toEqual(["welcome", "programme", "part", "start"]);
+  });
+
+  it("goes back to the programme when a single programme was picked instead, and lists the answer once reached", () => {
+    const degree = onboardingSteps({ part: true, tracks: 1, groups: 2 });
+    expect(shownStep(onboardingSteps({ tracks: 1, groups: 2 }), "part")).toBe("programme");
+    expect(summarySteps(degree, "start", "start", false)).toEqual(["programme", "part"]);
+  });
+});
+
 describe("onboardingSteps: the Prüfungsordnung", () => {
   it("asks for it only where the study start leaves two, right after the start", () => {
     expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("po");

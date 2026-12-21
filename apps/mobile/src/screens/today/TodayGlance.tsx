@@ -10,7 +10,7 @@ import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { type Category, CATEGORY_EDGE, CategoryEdge, dateWithDistance, distance, endsSoon, guessWord, joinParts, keepParts, LINE_GAP, PRESSED_OPACITY, ProgressBar, RADIUS, shortDate, SPACE, tileColours, time, Txt, useTheme } from "../../ui";
+import { type Category, CATEGORY_EDGE, CategoryEdge, dateWithDistance, distance, endsSoon, guessWord, joinParts, keepParts, LINE_GAP, orientationLine, PRESSED_OPACITY, ProgressBar, RADIUS, shortDate, SPACE, tileColours, time, Txt, useTheme } from "../../ui";
 
 /** Space between the tiles, and their inner padding: the first screen of a phone holds what Obsidian's dashboard holds. */
 const GAP = SPACE.s;
@@ -78,7 +78,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           value={String(tiles.ects.earned)}
           unit={`/ ${tiles.ects.total}`}
           // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
-          sub={!orientation ? undefined : orientation.met ? "OP bestanden" : `OP ${orientation.ects} / ${orientation.required}`}
+          sub={!orientation ? undefined : orientationLine(orientation)}
           onPress={() => openPage("/studium")}
         />
         <MiniTile

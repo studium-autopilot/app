@@ -1,5 +1,5 @@
-import { examProcedureOf, stateOf, type IsoDate } from "@studium-autopilot/core";
-import { useMemo, type ReactNode } from "react";
+import { moduleProcedureOf, stateOf, type IsoDate } from "@studium-autopilot/core";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
 import { Card, ExamDayStrip, RowGroup, SPACE, type StripPin, TONE_TEXT, Txt, useLayout } from "../../ui";
@@ -26,7 +26,6 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
   const openExam = useOpenExam();
   const { regular, pad } = useLayout();
   const colourOf = useModuleColour();
-  const procedure = useMemo(() => examProcedureOf(study.catalog.id), [study.catalog.id]);
 
   const rows = (compact ? soonExams(time.exams, today) : time.exams).map((exam) => {
     const title = examTitle(exam, study.catalog);
@@ -38,7 +37,7 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
       registration,
       pills: examPills(exam, title, registration, undefined, attempt),
       readiness: exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
-      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(moduleProcedureOf(study.catalog, exam.moduleCode), study.catalog, exam, registration.registered, today),
     };
   });
   const shared = cardShared(rows, time.exams);
