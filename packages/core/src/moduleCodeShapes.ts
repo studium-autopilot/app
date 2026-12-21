@@ -12,6 +12,7 @@ import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
+import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
@@ -101,6 +102,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...DEUTSCH_SHAPES,
   ...EVTHEOL_SHAPES,
   ...GESCHICHTE_SHAPES,
+  ...PHILOSOPHIE_SHAPES,
   ...RHETORIK_SHAPES,
   {
     // The Psychologie Bachelors' modules (PSYALG1, PSYWISS2, PSYLABPRAK) and the polyvalent Bachelor's own (PPSYPRAK1), listed
