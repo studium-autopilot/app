@@ -1,0 +1,385 @@
+{
+  "id": "nf-soziologie-po2018",
+  "programme": "Nebenfach Soziologie (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "soziologie",
+  "faculty": "wiso",
+  "codePrefix": "SOZ18-",
+  "part": {
+    "frame": "soz2018",
+    "role": "minor",
+    "subject": "soziologie",
+    "name": "Soziologie",
+    "sources": [
+      {
+        "doc": "AT B.A. Soziologie 2018",
+        "ref": "§ 1 Abs. 6 S. 9",
+        "page": "S. 267",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT B.A. Soziologie 2018",
+        "ref": "§ 3 Abs. 1 und 3",
+        "page": "S. 288, 290",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      },
+      {
+        "doc": "BT Nebenfach Soziologie 2023",
+        "ref": "§ 8 S. 3",
+        "page": "S. 273",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      },
+      {
+        "doc": "Institut für Soziologie, Prüfungsordnungen, read 13.12.2026",
+        "ref": "lists the Prüfungsordnung and the Modulhandbuch B.A. Soziologie (2018/19) beside those of 2023/24",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Soziologie und Bachelor-Nebenfach Soziologie, Allgemeiner Teil (AmtlBek 7/2018, S. 265–286)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Soziologie Hauptfach und Teilstudiengang Nebenfach, Besonderer Teil (AmtlBek 7/2018, S. 287–293)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Soziologie, Bachelor of Arts Teilstudiengang Hauptfach und Nebenfach, ab WS 2018/19 (Fassung 20.02.2019)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    },
+    {
+      "id": "office",
+      "title": "Institut für Soziologie, Prüfungsordnungen (read 13.12.2026): lists the Prüfungsordnung and the Modulhandbuch Soziologie Bachelor of Arts (2018/19) beside those of 2023/24",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/soziologie/studium/pruefungen/pruefungsordnungen/"
+    },
+    {
+      "id": "bt2023",
+      "title": "Besonderer Teil Nebenfach Soziologie 2023, § 8 S. 3 (AmtlBek 18/2023, S. 273): students who began before WS 2023/24 finish under this PO until 30.09.2028",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SOZ18-So-B1",
+      "title": "Grundlagen der Soziologie",
+      "titleEn": "Grundlagen der Soziologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Einführung in die Soziologie und Einführung in die soziologische Theorie (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B2",
+      "title": "Sozialwissenschaftliche Methodenlehre",
+      "titleEn": "Sozialwissenschaftliche Methodenlehre",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausuren zu den Vorlesungen Methoden der qualitativen und der quantitativen Sozialforschung (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B3.1",
+      "title": "Sozialwissenschaftliche Statistik 1",
+      "titleEn": "Sozialwissenschaftliche Statistik 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B4.1",
+      "title": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "titleEn": "Sozialstruktur Deutschlands im internationalen Vergleich",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur 90 Min.",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.1",
+      "title": "Einführung in die Angewandte Soziologie",
+      "titleEn": "Einführung in die Angewandte Soziologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-B5.2",
+      "title": "Weiterführende Angewandte Soziologie",
+      "titleEn": "Weiterführende Angewandte Soziologie",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Seminare, je Hausarbeit oder Portfolio (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "So-BN6",
+      "title": "Freie wissenschaftliche Hausarbeit",
+      "titleEn": "Freie wissenschaftliche Hausarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (4 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Soziologie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 0,
+      "blocks": [
+        {
+          "id": "pflicht",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SOZ18-So-B1",
+              "So-B2",
+              "So-B3.1",
+              "So-B4.1",
+              "So-B5.1",
+              "So-B5.2",
+              "So-BN6"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "pflicht"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "SOZ18-So-B1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SOZ18-So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SOZ18-So-B1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "So-B3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "So-B4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "So-B5.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "So-B5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "So-B5.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "So-BN6"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "So-B1 (here 12 CP and two Klausuren, in PO 2023 15 CP with a Hausarbeit) and So-B4.2 (here 9 CP, in PO 2023 6 CP) carry the prefix SOZ18-: PO 2023 prints the same codes for other modules. The catalog's codePrefix SOZ18- lets a course title naming So-B1 or So-B4.2 find them among the student's own modules; for anyone else the printed code names no module. Every other code names the same module as in PO 2023 (title, CP, grading, exams: BT 2018 § 3, MHB 2018 pp. 7–29) and is shared."
+    },
+    {
+      "id": "hausarbeitSemester",
+      "modules": [
+        "So-BN6"
+      ],
+      "note": "BT § 3 (3) recommends So-BN6 in FS 6; the handbook (pp. 8, 10) plans it in FS 5, ending the Nebenfach after five semesters with more CP in FS 2. The catalog follows the BT."
+    },
+    {
+      "id": "orientationPartOfModule",
+      "modules": [
+        "SOZ18-So-B1"
+      ],
+      "note": "The Orientierungsprüfung is the exam of the lecture with tutorial Einführung in die Soziologie alone, one of So-B1's two Klausuren (BT § 8 (1)); it is due by the end of FS 2, may be retaken once, in the following semester, and the claim is lost after FS 3 (BT § 8 (4)). The app asks for all of So-B1 by the end of FS 3, so a student who passed that exam but not the theory one sees the Orientierungsprüfung open though it is passed; and it counts the AT's two retakes (§ 24 (1)) where the Orientierungsprüfung allows one: a failed retake of Einführung in die Soziologie is final."
+    },
+    {
+      "id": "gradeReference",
+      "modules": [],
+      "note": "AT § 33 (1) S. 3 applies § 18 (2) and (3) S. 2 to the Gesamtnote, but § 18 is the Antwort-Wahl-Verfahren; § 33 (2) S. 2 and BT § 11 (3) name § 17 (2) and (3) S. 2, two decimals with the rest cut, which the catalog applies to Fachnote and Gesamtnote."
+    },
+    {
+      "id": "noFinalDeadline",
+      "modules": [],
+      "note": "The AT lets the Besonderer Teil set a semester by which every exam must be passed (§ 31); this one sets none, so the catalog has no maximum study duration."
+    },
+    {
+      "id": "transition",
+      "modules": [],
+      "note": "Students who began before WS 2023/24 finish under this PO until 30.09.2028 (BT Nebenfach 2023 § 8 S. 3, S. 273); then their remaining modules follow PO 2023, which counts the modules passed so far (S. 4–6)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "So-BN6 needs So-B1, So-B2, So-B3.1, So-B4.1, So-B5.1 and So-B5.2 (BT); the handbook names So-B1, So-B2 and So-B3.1 passed.",
+      "source": "BT § 9 (2) (S. 292); MHB p. 29"
+    },
+    {
+      "note": "Modulnote So-B1 and So-B2: the better of the module's two lecture Klausuren, if the worse is at least 4,0.",
+      "source": "BT § 6 (2); MHB pp. 13, 15"
+    },
+    {
+      "note": "Zusatzleistungen: the AT allows additional CP only where the Besonderer Teil provides for them; this one doesn't.",
+      "source": "AT § 1 Abs. 6 S. 8 (S. 267)"
+    }
+  ]
+}

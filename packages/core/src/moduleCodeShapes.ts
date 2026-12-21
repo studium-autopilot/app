@@ -28,6 +28,7 @@ import { PHILOSOPHIE_SHAPES } from "./codeShapes/philosophie";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
+import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
 import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
@@ -290,5 +291,6 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...POLITIK_SHAPES,
   ...POLITIK_2019_SHAPES,
   ...SOZIOLOGIE_SHAPES,
+  ...SOZIOLOGIE_2018_SHAPES,
   ...UFG_SHAPES,
 ];
