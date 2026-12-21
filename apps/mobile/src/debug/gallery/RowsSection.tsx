@@ -6,6 +6,8 @@ import {
   count,
   DenseRow,
   joinParts,
+  MenuButton,
+  MenuRow,
   moduleColour,
   Row,
   RowGroup,
@@ -22,6 +24,8 @@ export function RowsSection() {
   const [notify, setNotify] = useState(true);
   const [beforeLecture, setBeforeLecture] = useState(false);
   const [appearance, setAppearance] = useState<"light" | "dark">("light");
+  const [examTerm, setExamTerm] = useState<"main" | "resit">("main");
+  const [weekTime, setWeekTime] = useState<"full" | "half">("full");
 
   return (
     <View style={styles.section}>
@@ -114,6 +118,34 @@ export function RowsSection() {
           value={beforeLecture}
           onChange={setBeforeLecture}
         />
+        <MenuRow
+          title="Prüfung"
+          value={examTerm}
+          options={[
+            { key: "main", label: "Haupttermin" },
+            { key: "resit", label: "Nachholtermin" },
+          ]}
+          detail="Welchen Termin du planst"
+          onChange={setExamTerm}
+        />
+      </RowGroup>
+
+      <RowGroup
+        label="Wochenzeit"
+        accessory={
+          <MenuButton
+            label="Wochenzeit"
+            value={weekTime}
+            quiet="full"
+            options={[
+              { key: "full", label: "Volle Zeit" },
+              { key: "half", label: "Halbe Zeit" },
+            ]}
+            onChange={setWeekTime}
+          />
+        }
+      >
+        <CompactRow title="Aktuelle Wahl" state={weekTime === "full" ? "Volle Zeit" : "Halbe Zeit"} />
       </RowGroup>
     </View>
   );

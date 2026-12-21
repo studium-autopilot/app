@@ -1,6 +1,6 @@
 import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
-import { useMemo, useState } from "react";
-import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
+import { BackHandler, Keyboard, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
@@ -15,6 +15,7 @@ import {
   SCRIM,
   SPACE,
   SYSTEM_RADIUS,
+  useDialogFocus,
   useEscape,
   useLayout,
   useTheme,
@@ -25,7 +26,7 @@ import { floatShadow, floatSurface } from "./floatLook";
 import { bodyLine, codeColumn, menuRows, menuWidth } from "./menuHeight";
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
 import { menuPlacement } from "./menuPlacement";
-import { PageMenuList } from "./PageMenuList";
+import { PageMenuList, type DrawnMenuMetrics } from "./PageMenuList";
 
 /** Where ≡ sits, matching iOS (`NavControls.ios.tsx`): pages end above `clear`. */
 export function useNavBar() {
@@ -46,6 +47,7 @@ export function NavControls() {
   const bar = useNavBar();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const buttonRef = useRef<ComponentRef<typeof View>>(null);
   const [state, setState] = useState<MenuOpen>({ regular, open: false });
   const now = menuOpenIn(state, regular);
   if (now !== state) setState(now);
@@ -60,7 +62,7 @@ export function NavControls() {
     close();
     openPage(href);
   };
-  useEscape(open ? close : () => undefined);
+  useEscape(close, open);
 
   return (
     <View
@@ -69,9 +71,17 @@ export function NavControls() {
       onLayout={(event) => setArea(event.nativeEvent.layout)}
     >
       {regular && open ? (
-        <FloatingPanel window={area ?? screen} insets={insets} bar={bar} onOpen={go} onClose={close} />
+        <FloatingPanel
+          window={area ?? screen}
+          insets={insets}
+          bar={bar}
+          triggerRef={buttonRef}
+          onOpen={go}
+          onClose={close}
+        />
       ) : null}
       <Pressable
+        ref={buttonRef}
         style={({ pressed }) => [
           styles.button,
           {
@@ -103,12 +113,14 @@ export function NavControls() {
             <Pressable
               style={[styles.beside, { backgroundColor: SCRIM }]}
               accessibilityLabel="Schließen"
+              tabIndex={-1}
               onPress={close}
             />
             <View
               role="dialog"
               aria-modal
               aria-label="Seiten"
+              accessibilityViewIsModal
               style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + SPACE.s }]}
             >
               <PageMenuList container={SYSTEM_RADIUS.sheet} onOpen={go} />
@@ -124,12 +136,14 @@ function FloatingPanel({
   window,
   insets,
   bar,
+  triggerRef,
   onOpen,
   onClose,
 }: {
   window: { width: number; height: number };
   insets: { top: number; right: number; bottom: number; left: number };
   bar: { right: number; bottom: number };
+  triggerRef: RefObject<ComponentRef<typeof View> | null>;
   onOpen: (href: string) => void;
   onClose: () => void;
 }) {
@@ -138,14 +152,29 @@ function FloatingPanel({
   const { study, timetable, settings } = useSnapshot();
   const { today } = useNow();
   const screen = useWindowDimensions();
+  const panelRef = useRef<ComponentRef<typeof View>>(null);
+  const [drawn, setDrawn] = useState<DrawnMenuMetrics | null>(null);
+  useDialogFocus(panelRef, { open: true, returnFocusRef: triggerRef });
+
+  // Regular-width Android tablets render outside Modal, so consume hardware Back while the panel is open.
+  useEffect(() => {
+    if (Platform.OS !== "android") return undefined;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
+
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const pages = menuPages(isOtherProgramme(study.profile));
   const names = modules.map((code) => moduleShort(study.catalog, code));
   const codes = codeColumn(modules, screen.fontScale);
   const labels = [...pages.study, ...pages.campus].map((page) => page.label);
   const panelWidth = menuWidth([...labels, SETTINGS_PAGE.label], screen.fontScale);
-  const rows = menuRows(names, panelWidth, screen.fontScale, codes, settings.menuModulesOpen, labels);
-  const line = bodyLine(screen.fontScale);
+  const estimatedRows = menuRows(names, panelWidth, screen.fontScale, codes, settings.menuModulesOpen, labels);
+  const rows = drawn && drawn.rows.length === estimatedRows.length ? drawn.rows : estimatedRows;
+  const line = drawn?.line ?? bodyLine(screen.fontScale);
   const placed = menuPlacement({ width: panelWidth, rows, line }, window, insets, {
     right: bar.right,
     bottom: bar.bottom,
@@ -154,11 +183,20 @@ function FloatingPanel({
 
   return (
     <>
-      <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Menü schließen" onPress={onClose} />
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        accessible={false}
+        importantForAccessibility="no"
+        tabIndex={-1}
+        onPress={onClose}
+      />
       <View
+        ref={panelRef}
         role="dialog"
         aria-modal
         aria-label="Seiten"
+        accessibilityViewIsModal
+        onAccessibilityEscape={onClose}
         style={[
           styles.panel,
           {
@@ -172,7 +210,7 @@ function FloatingPanel({
           },
         ]}
       >
-        <PageMenuList container={RADIUS.menu} onOpen={onOpen} />
+        <PageMenuList container={RADIUS.menu} onOpen={onOpen} onMeasure={setDrawn} />
       </View>
     </>
   );

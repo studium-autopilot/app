@@ -26,7 +26,7 @@ export interface MenuRowProps<K extends string> {
 
 /**
  * Unified React Native `MenuRow` for Android and Web/Windows (`MenuRow.ios.tsx` uses native SwiftUI).
- * Opens an anchored pull-down popover on Web/Windows and regular-width Android tablets, or a bottom sheet on compact Android.
+ * Opens an anchored pull-down dialog on Web/Windows and regular-width Android tablets, or a bottom sheet on compact Android.
  */
 export function MenuRow<K extends string>({
   title,
@@ -41,6 +41,7 @@ export function MenuRow<K extends string>({
   const { pad, width, margin, largeText, regular } = useLayout();
   const { fontScale } = useWindowDimensions();
   const trigger = useRef<ComponentRef<typeof View>>(null);
+  const buttonRef = useRef<ComponentRef<typeof View>>(null);
   const [rowWidth, setRowWidth] = useState(width - 2 * margin);
   const [anchor, setAnchor] = useState<TriggerRect | null>(null);
   const current = options.find((option) => option.key === value)?.label;
@@ -48,6 +49,7 @@ export function MenuRow<K extends string>({
   const lead = symbol ? symbol.size + SPACE.xs + SPACE.s : 0;
   const under = largeText || !stateBeside(title, shown, rowWidth - 2 * pad - lead - 3 * SPACE.s - ICON.chevron, fontScale);
   const usePopover = Platform.OS === "web" || regular;
+  if (!usePopover && anchor !== null) setAnchor(null);
 
   const open = () => {
     if (!usePopover) {
@@ -60,11 +62,12 @@ export function MenuRow<K extends string>({
   return (
     <View ref={trigger} collapsable={false} style={styles.measure} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
       <Pressable
+        ref={buttonRef}
         style={({ pressed }) => [styles.row, { paddingHorizontal: pad }, pressed ? { backgroundColor: colors.surface2 } : null]}
         accessibilityRole="button"
         accessibilityLabel={`${title} ${shown}`}
         aria-expanded={anchor !== null}
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         android_ripple={{ color: colors.border }}
         onPress={open}
       >
@@ -103,7 +106,9 @@ export function MenuRow<K extends string>({
       {usePopover ? (
         <MenuPopover
           open={anchor !== null}
+          label={title}
           anchor={anchor}
+          triggerRef={buttonRef}
           options={options}
           value={value}
           onSelect={onChange}

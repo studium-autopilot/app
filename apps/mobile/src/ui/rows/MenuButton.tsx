@@ -11,7 +11,7 @@ import type { TriggerRect } from "./menuPlace";
 
 /**
  * Unified React Native `MenuButton` for Android and Web/Windows (`MenuButton.ios.tsx` uses native SwiftUI).
- * Opens an anchored pull-down popover on Web/Windows and regular-width Android tablets, or a bottom sheet on compact Android.
+ * Opens an anchored pull-down dialog on Web/Windows and regular-width Android tablets, or a bottom sheet on compact Android.
  */
 export function MenuButton<K extends string>({
   value,
@@ -29,10 +29,12 @@ export function MenuButton<K extends string>({
   const { colors } = useTheme();
   const { regular } = useLayout();
   const trigger = useRef<ComponentRef<typeof View>>(null);
+  const buttonRef = useRef<ComponentRef<typeof View>>(null);
   const [anchor, setAnchor] = useState<TriggerRect | null>(null);
   const current = options.find((option) => option.key === value)?.label ?? "";
   const hushed = quiet !== undefined && value === quiet;
   const usePopover = Platform.OS === "web" || regular;
+  if (!usePopover && anchor !== null) setAnchor(null);
 
   const open = () => {
     if (!usePopover) {
@@ -45,11 +47,12 @@ export function MenuButton<K extends string>({
   return (
     <View ref={trigger} collapsable={false}>
       <Pressable
+        ref={buttonRef}
         style={styles.button}
         accessibilityRole="button"
         accessibilityLabel={`${label} ${current}`.trim()}
         aria-expanded={anchor !== null}
-        aria-haspopup="listbox"
+        aria-haspopup="dialog"
         onPress={open}
       >
         {hushed ? (
@@ -69,7 +72,9 @@ export function MenuButton<K extends string>({
       {usePopover ? (
         <MenuPopover
           open={anchor !== null}
+          label={label}
           anchor={anchor}
+          triggerRef={buttonRef}
           options={options}
           value={value}
           onSelect={onChange}

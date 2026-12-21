@@ -38,7 +38,7 @@ export function menuPlace(trigger: TriggerRect, { width, height }: WindowSize): 
   const vertical =
     below >= MENU_ROOM || below >= above
       ? { top: trigger.bottom + MENU_GAP, maxHeight: below }
-      : { bottom: Math.max(WINDOW_MARGIN, height - trigger.top + MENU_GAP), maxHeight: above };
+      : { bottom: Math.max(WINDOW_MARGIN, height - trigger.top + MENU_GAP), maxHeight: Math.max(0, Math.min(above, height - 2 * WINDOW_MARGIN)) };
   if (trigger.right - WINDOW_MARGIN >= MENU_WIDTH.max) {
     const right = Math.max(WINDOW_MARGIN, width - trigger.right);
     return { right, ...widths(Math.max(0, width - right - WINDOW_MARGIN)), ...vertical };

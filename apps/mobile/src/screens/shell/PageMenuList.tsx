@@ -1,24 +1,38 @@
 import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { usePathname } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { menuPages, openInMenu, SETTINGS_PAGE } from "../../runtime/pages";
+import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
 import { useActions, useSnapshot } from "../../state/store";
 import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { MENU_PADDING } from "./menuHeight";
+import { MENU_PADDING, type RowSpan } from "./menuHeight";
 
 const LEAD = 24;
 const SWATCH = 6;
 const EDGE_WIDTH = 3;
 
+export interface DrawnMenuMetrics {
+  rows: readonly RowSpan[];
+  line: number;
+}
+
 /**
  * The list of navigation pages, semester module disclosure row, and settings row shared by the floating panel and bottom sheet
- * in `NavControls.tsx`.
+ * in `NavControls.tsx`. When `onMeasure` is provided (regular-width floating panel), reports the actual rendered row spans and
+ * single-line label height so `menuPlacement` cuts overflowing lists halfway through a drawn line at any `fontScale`.
  */
-export function PageMenuList({ container, onOpen }: { container: number; onOpen: (href: string) => void }) {
+export function PageMenuList({
+  container,
+  onOpen,
+  onMeasure,
+}: {
+  container: number;
+  onOpen: (href: string) => void;
+  onMeasure?: (metrics: DrawnMenuMetrics) => void;
+}) {
   const { colors } = useTheme();
   const { study, timetable, settings } = useSnapshot();
   const actions = useActions();
@@ -30,6 +44,35 @@ export function PageMenuList({ container, onOpen }: { container: number; onOpen:
   const colourOf = useModuleColour();
   const rowRadius = concentric(container, MENU_PADDING);
 
+  const rowOrder = [
+    ...[...pages.study, ...pages.campus].map((p) => p.href),
+    ...(modules.length ? ["modules"] : []),
+    ...(modules.length && unfolded ? modules : []),
+    SETTINGS_PAGE.href,
+  ];
+  const sampleKey = STUDY_PAGES[0].href;
+  const spansRef = useRef(new Map<string, { top: number; height: number }>());
+  const textRef = useRef(new Map<string, number>());
+  const reportedRef = useRef("");
+
+  const flushMeasurements = () => {
+    if (!onMeasure) return;
+    const line = textRef.current.get(sampleKey);
+    if (!line || line <= 0) return;
+    const rows: RowSpan[] = [];
+    for (const id of rowOrder) {
+      const box = spansRef.current.get(id);
+      if (!box) return;
+      const textHeight = textRef.current.get(id);
+      const lines = textHeight && textHeight > 0 ? Math.max(1, Math.round(textHeight / line)) : undefined;
+      rows.push({ top: box.top, end: box.top + box.height, ...(lines ? { lines } : {}) });
+    }
+    const sig = `${Math.round(line)}:${rows.map((r) => `${Math.round(r.top)}-${Math.round(r.end)}-${r.lines ?? 0}`).join(",")}`;
+    if (sig === reportedRef.current) return;
+    reportedRef.current = sig;
+    onMeasure({ rows, line });
+  };
+
   const row = (
     key: string,
     label: string,
@@ -40,6 +83,15 @@ export function PageMenuList({ container, onOpen }: { container: number; onOpen:
   ) => (
     <Pressable
       key={key}
+      onLayout={
+        onMeasure
+          ? (e) => {
+              const { y, height } = e.nativeEvent.layout;
+              spansRef.current.set(key, { top: y, height });
+              flushMeasurements();
+            }
+          : undefined
+      }
       style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
         styles.row,
         { borderRadius: rowRadius },
@@ -54,9 +106,21 @@ export function PageMenuList({ container, onOpen }: { container: number; onOpen:
     >
       <View style={[styles.edge, isActive ? { backgroundColor: colors.accentText } : null]} />
       <View style={styles.lead}>{lead}</View>
-      <Txt variant={isActive ? "rowTitle" : "title500"} tone={isActive ? "accentText" : "text"} style={styles.label}>
-        {end ? "Module" : label}
-      </Txt>
+      <View
+        style={styles.label}
+        onLayout={
+          onMeasure
+            ? (e) => {
+                textRef.current.set(key, e.nativeEvent.layout.height);
+                flushMeasurements();
+              }
+            : undefined
+        }
+      >
+        <Txt variant={isActive ? "rowTitle" : "title500"} tone={isActive ? "accentText" : "text"}>
+          {end ? "Module" : label}
+        </Txt>
+      </View>
       {end?.trailing}
     </Pressable>
   );

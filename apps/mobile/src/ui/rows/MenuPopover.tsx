@@ -1,6 +1,7 @@
-import type { ComponentRef, RefObject } from "react";
+import { useRef, type ComponentRef, type RefObject } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { showActionSheet } from "../chrome/actionSheet";
+import { useDialogFocus } from "../chrome/useDialogFocus";
 import { useEscape } from "../chrome/useEscape";
 import { Icon } from "../primitives/Icon";
 import { Txt } from "../primitives/Text";
@@ -59,19 +60,24 @@ export function measureTrigger(
 }
 
 /**
- * Clean React Native anchored pull-down menu used on Web/Windows and regular-width Android tablets (`MenuButton`, `MenuRow`).
- * Follows `docs/design.md`: card surface, concentric option highlight corners, soft floating shadow, Escape and scrim dismiss.
+ * Clean React Native anchored pull-down menu dialog used on Web/Windows and regular-width Android tablets (`MenuButton`,
+ * `MenuRow`). Follows `docs/design.md`: card surface, concentric option highlight corners, soft floating shadow, Escape,
+ * scrim dismiss (excluded from Tab order), accessible dialog name, and keyboard focus management.
  */
 export function MenuPopover<K extends string>({
   open,
+  label,
   anchor,
+  triggerRef,
   options,
   value,
   onSelect,
   onClose,
 }: {
   open: boolean;
+  label: string;
   anchor: TriggerRect | null;
+  triggerRef?: RefObject<ComponentRef<typeof View> | null>;
   options: readonly MenuOption<K>[];
   value: K | null;
   onSelect: (key: K) => void;
@@ -80,8 +86,11 @@ export function MenuPopover<K extends string>({
   const theme = useTheme();
   const { colors } = theme;
   const screen = useWindowDimensions();
-  useEscape(open ? onClose : () => undefined);
-  if (!open || !anchor) return null;
+  const dialogRef = useRef<ComponentRef<typeof View>>(null);
+  const shown = open && anchor !== null;
+  useEscape(onClose, shown);
+  useDialogFocus(dialogRef, { open: shown, returnFocusRef: triggerRef, arrowNavigation: true });
+  if (!shown) return null;
   const place = menuPlace(anchor, screen);
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={onClose}>
@@ -91,10 +100,14 @@ export function MenuPopover<K extends string>({
           onPress={onClose}
           accessible={false}
           importantForAccessibility="no"
+          tabIndex={-1}
         />
         <View
+          ref={dialogRef}
           role="dialog"
           aria-modal
+          aria-label={label}
+          accessibilityViewIsModal
           style={[
             styles.card,
             {
@@ -105,14 +118,14 @@ export function MenuPopover<K extends string>({
             place,
           ]}
         >
-          <ScrollView bounces={false} role="list">
+          <ScrollView bounces={false}>
             {options.map((option) => {
               const chosen = option.key === value;
               return (
                 <Pressable
                   key={option.key}
-                  role="option"
-                  aria-selected={chosen}
+                  accessibilityRole="button"
+                  aria-pressed={chosen}
                   accessibilityState={{ selected: chosen }}
                   onPress={() => {
                     onClose();

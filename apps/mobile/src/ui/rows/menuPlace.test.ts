@@ -23,4 +23,10 @@ describe("menuPlace", () => {
     expect(place.left).toBe(108);
     expect(place.left! + place.minWidth).toBeLessThanOrEqual(320 - 12);
   });
+
+  it("caps upward maxHeight to usable window height when the window shrinks below a stale anchor", () => {
+    const place = menuPlace({ top: 700, bottom: 744, left: 20, right: 200 }, { width: 800, height: 400 });
+    expect(place.bottom).toBe(12);
+    expect(place.maxHeight).toBe(400 - 24);
+  });
 });
