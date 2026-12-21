@@ -25,9 +25,9 @@ function store(): AppStoreHandle {
 describe("a degree made of parts in the store", () => {
   it("stores the first start's degree with its parts and loads the composed catalog, through the completion's start", async () => {
     const app = store();
-    await app.actions.answerFirstStart({ programme: BED, parts: [BED] });
+    await app.actions.study.answerFirstStart({ programme: BED, parts: [BED] });
     expect(app.getSnapshot().study.catalog.id.startsWith("bed2015:bed-wiwi-po2015")).toBe(true);
-    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     const { profile, catalog } = app.getSnapshot().study;
     expect(profile.programme).toBe(BED);
     expect(profile.parts?.[0]).toBe(BED);
@@ -37,24 +37,24 @@ describe("a degree made of parts in the store", () => {
 
   it("drops a part step's pick once the stored first part is another programme", async () => {
     const app = store();
-    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    await app.actions.updateProfile({ programme: "ecoba-po2023" });
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.study.updateProfile({ programme: "ecoba-po2023" });
     // The sheet showed the B.Ed.; another device's programme arrived meanwhile.
-    await app.actions.chooseParts(BED, [BED]);
+    await app.actions.study.chooseParts(BED, [BED]);
     expect(app.getSnapshot().study.profile.programme).toBe("ecoba-po2023");
     expect(app.getSnapshot().study.profile.parts).toBeUndefined();
   });
 
   it("leaves a single programme when another programme is written without parts, and a Variante it lacks open", async () => {
     const app = store();
-    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     // As the Studiengang sheet stores a picked first part; the part step's pick then goes through `chooseParts`.
-    await app.actions.updateProfile({ programme: BED, parts: [BED] });
-    await app.actions.chooseParts(BED, [BED]);
+    await app.actions.study.updateProfile({ programme: BED, parts: [BED] });
+    await app.actions.study.chooseParts(BED, [BED]);
     expect(app.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
-    await app.actions.updateProfile({ track: "withThesis" });
+    await app.actions.study.updateProfile({ track: "withThesis" });
     expect(app.getSnapshot().study.profile.track).toBe("withThesis");
-    await app.actions.updateProfile({ programme: "ecoba-po2023" });
+    await app.actions.study.updateProfile({ programme: "ecoba-po2023" });
     const { profile, catalog } = app.getSnapshot().study;
     expect(profile.parts).toBeUndefined();
     expect(profile.track).toBe("open");
@@ -63,19 +63,19 @@ describe("a degree made of parts in the store", () => {
 
   it("keeps a B.Ed. from before parts a single programme when Einstellungen picks it again, until the part step's pick", async () => {
     const app = store();
-    await app.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    await app.actions.updateProfile({ programme: BED });
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.study.updateProfile({ programme: BED });
     const family = familyOf(BED);
     if (!family) throw new Error("B.Ed. is pickable");
     // The Studiengang sheet stores the pick, then opens its part step; the student dismisses it there.
-    await app.actions.chooseFamily(family);
+    await app.actions.study.chooseFamily(family);
     expect(app.getSnapshot().study.profile.parts).toBeUndefined();
     expect(app.getSnapshot().study.catalog.id).toBe(BED);
     // "Mein Fach fehlt" is the student's choice of the degree made of parts.
-    await app.actions.chooseParts(BED, [BED]);
+    await app.actions.study.chooseParts(BED, [BED]);
     expect(app.getSnapshot().study.catalog.composition?.missing).toContain("subject");
     // Picked again once it is one, it keeps its parts.
-    await app.actions.chooseFamily(family);
+    await app.actions.study.chooseFamily(family);
     expect(app.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
   });
 });

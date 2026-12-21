@@ -17,7 +17,7 @@ export function useDocumentSearch(query: string): SearchState | null {
     if (!typed) return;
     let current = true;
     const timer = setTimeout(() => {
-      settleSearch(actions.searchDocuments(typed), typed).then((search) => current && setResult(search));
+      settleSearch(actions.documents.searchDocuments(typed), typed).then((search) => current && setResult(search));
     }, DEBOUNCE_MS);
     return () => {
       current = false;

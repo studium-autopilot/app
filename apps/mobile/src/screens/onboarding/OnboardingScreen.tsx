@@ -155,7 +155,7 @@ export function OnboardingScreen() {
     // the Variante only under the PO it was answered for: this closure may be the one a sign-in started with, from before an
     // Obsidian link changed the programme, and a start tap's move may still be on its way.
     const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
-    void actions
+    void actions.study
       .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: programmeId } })
       .finally(() => {
         finishing.current = false;

@@ -34,15 +34,15 @@ const deckIds = (store: Store) => store.getSnapshot().learning.decks.map((row) =
  */
 async function renamedFirst() {
   const opened = await open({ start: "plan-decks" });
-  await opened.store.actions.saveUniLogin("demo", "x");
+  await opened.store.actions.account.saveUniLogin("demo", "x");
   await vi.waitFor(
     () => expect(opened.store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON }),
     { timeout: FIRST_REFRESH_MS },
   );
   opened.advance(2 * HOUR);
-  await opened.store.actions.updateDeck(WEB_DELETED_DECK, { title: "Mathe" });
+  await opened.store.actions.learning.updateDeck(WEB_DELETED_DECK, { title: "Mathe" });
   opened.advance(-HOUR);
-  const outcome = await opened.store.actions.connectAssistant();
+  const outcome = await opened.store.actions.connector.connectAssistant();
   if (outcome.kind !== "code") throw new Error(`no code: ${JSON.stringify(outcome)}`);
   return opened;
 }
@@ -66,7 +66,7 @@ describe("decks an assistant deletes", () => {
     expect(opened.kind === "ok" && opened.snapshot.cards?.decks.map((deck) => deck.id)).toContain(WEB_DELETED_DECK);
 
     // The upload's answer listed the change from claude.ai, confirmed: applied at once (and asking again finds nothing new).
-    await store.actions.checkPlanChanges();
+    await store.actions.connector.checkPlanChanges();
     expect(deckIds(store)).not.toContain(WEB_DELETED_DECK);
     expect(server.routes()).toContain("DELETE /v1/plan/planWeb000000000000000");
     const records = store.getSnapshot().assistantChanges;
@@ -77,7 +77,7 @@ describe("decks an assistant deletes", () => {
     });
     expect(deletedDecks(records, clock.now())).toBe(true);
 
-    expect(await store.actions.undoAssistantChanges()).toEqual({ undone: 1, kept: 0, shareKept: false });
+    expect(await store.actions.connector.undoAssistantChanges()).toEqual({ undone: 1, kept: 0, shareKept: false });
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
     expect(store.getSnapshot().learning.notes(WEB_DELETED_DECK).length).toBeGreaterThan(0);
     expect(
@@ -89,15 +89,15 @@ describe("decks an assistant deletes", () => {
   it("takes the deleted cards out of an open session and puts them back with Rückgängig", async () => {
     // chatgpt.com, new, sent the deletion: it waits until "Ja", so the session opens on every deck first.
     const { store } = await linked("plan-decks-new");
-    const session = await store.actions.startLearning({});
+    const session = await store.actions.learning.startLearning({});
     const total = () => session.getSnapshot().done + session.getSnapshot().remaining;
     const before = total();
-    await store.actions.confirmConnection("grant-chatgpt.com");
-    await store.actions.checkPlanChanges();
+    await store.actions.connector.confirmConnection("grant-chatgpt.com");
+    await store.actions.connector.checkPlanChanges();
     expect(deckIds(store)).not.toContain(WEB_DELETED_DECK);
     await vi.waitFor(() => expect(total()).toBeLessThan(before));
     expect(session.getSnapshot().card?.deckId).not.toBe(WEB_DELETED_DECK);
-    await store.actions.undoAssistantChanges();
+    await store.actions.connector.undoAssistantChanges();
     await vi.waitFor(() => expect(total()).toBe(before));
   });
 
@@ -109,7 +109,7 @@ describe("decks an assistant deletes", () => {
   ] as const) {
     it(`brings a deck back only from its own deletion, never from ${other}`, async () => {
       const opened = await linked("plan-decks");
-      await opened.store.actions.checkPlanChanges();
+      await opened.store.actions.connector.checkPlanChanges();
       expect(deckIds(opened.store)).not.toContain(WEB_DELETED_DECK);
       await closeStore(opened.store);
       const db = openNodeDb(opened.env.dbPath);
@@ -117,14 +117,14 @@ describe("decks an assistant deletes", () => {
       await db.close();
       const again = await open({ env: opened.env, server: opened.server });
       expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
-      expect(await again.store.actions.undoAssistantChanges()).toMatchObject({ undone: 0 });
+      expect(await again.store.actions.connector.undoAssistantChanges()).toMatchObject({ undone: 0 });
       expect(deckIds(again.store)).not.toContain(WEB_DELETED_DECK);
     });
   }
 
   it("brings back the deck but not a card the student deleted later on its own", async () => {
     const opened = await linked("plan-decks");
-    await opened.store.actions.checkPlanChanges();
+    await opened.store.actions.connector.checkPlanChanges();
     await closeStore(opened.store);
     const db = openNodeDb(opened.env.dbPath);
     const notes = await db.all<{ key: string }>(
@@ -139,7 +139,7 @@ describe("decks an assistant deletes", () => {
     );
     await db.close();
     const again = await open({ env: opened.env, server: opened.server });
-    await again.store.actions.undoAssistantChanges();
+    await again.store.actions.connector.undoAssistantChanges();
     expect(deckIds(again.store)).toContain(WEB_DELETED_DECK);
     const back = again.store
       .getSnapshot()
@@ -151,7 +151,7 @@ describe("decks an assistant deletes", () => {
   it("keeps a deck the student renamed after the deletion was sent, and says so", async () => {
     // Renamed at 14:00, the deletion sent at 13:00: the student's later edit wins, as over an assistant's tick.
     const { store, clock } = await renamedFirst();
-    await store.actions.checkPlanChanges();
+    await store.actions.connector.checkPlanChanges();
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
     expect(assistantLine(store.getSnapshot().assistantChanges, clock.now())?.meta).toBe(
       "1 Stapel hattest du seitdem selbst geändert, er bleibt",
@@ -160,7 +160,7 @@ describe("decks an assistant deletes", () => {
 
   it("announces only plan changes for a link at consent 5, so no deletion is sent, until the notice is OK'd", async () => {
     const opened = await atConsent(await linked("connected"), 5);
-    await opened.store.actions.refreshConnections();
+    await opened.store.actions.connector.refreshConnections();
     const last = opened.server.requests.at(-1)?.headers ?? {};
     expect([last[PLAN_HEADER], last[DECK_DELETES_HEADER]]).toEqual(["1", undefined]);
   });
@@ -168,8 +168,8 @@ describe("decks an assistant deletes", () => {
   it("deletes nothing on a device below consent 6, even when a deletion reaches it, and says it didn't open", async () => {
     // chatgpt.com, new, sent the deletion: it waits until "Ja", by when the device reads as consent 5 (an older build over it).
     const opened = await atConsent(await linked("plan-decks-new"), 5);
-    await opened.store.actions.confirmConnection("grant-chatgpt.com");
-    await opened.store.actions.checkPlanChanges();
+    await opened.store.actions.connector.confirmConnection("grant-chatgpt.com");
+    await opened.store.actions.connector.checkPlanChanges();
     expect(opened.server.routes()).toContain("GET /v1/plan/planWeb000000000000000");
     expect(deckIds(opened.store)).toContain(WEB_DELETED_DECK);
     expect(assistantLine(opened.store.getSnapshot().assistantChanges, opened.clock.now())?.title).toBe(

@@ -15,11 +15,11 @@ export function useAlmaSwitch(): (code: ModuleCode, sitting: ExamSitting, on: bo
     const state = stateOf(study.modules, code);
     if (on) {
       before.current.set(code, state ?? { code, status: "open" });
-      void actions.setModuleState(code, registerPatch(state, sitting));
+      void actions.study.setModuleState(code, registerPatch(state, sitting));
       return;
     }
     const patch = withdrawPatch(state, before.current.get(code), mainExamAhead);
     before.current.delete(code);
-    if (patch) void actions.setModuleState(code, patch);
+    if (patch) void actions.study.setModuleState(code, patch);
   };
 }

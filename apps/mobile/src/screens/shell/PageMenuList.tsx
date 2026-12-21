@@ -151,7 +151,7 @@ export function PageMenuList({
             "modules",
             `Module ${modules.length}`,
             !unfolded && active.module !== null,
-            () => void actions.setMenuModulesOpen(!unfolded),
+            () => void actions.settings.setMenuModulesOpen(!unfolded),
             <ModuleSwatches colours={modules.map(colourOf)} />,
             {
               expanded: unfolded,

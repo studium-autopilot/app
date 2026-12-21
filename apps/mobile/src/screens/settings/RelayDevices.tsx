@@ -41,7 +41,7 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
 
   /** The list again; asked with the number held, so an unchanged one is a 304. True when it changed. */
   const load = useCallback(async (): Promise<Member[] | null> => {
-    const listed = await actions
+    const listed = await actions.relay
       .relayDevices(seq.current)
       .catch(() => ({ kind: "failed", reason: "offline" }) as const);
     if (!alive()) return null;

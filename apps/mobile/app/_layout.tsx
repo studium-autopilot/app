@@ -151,7 +151,7 @@ function AppStack() {
     demoStarted.current = true;
     if (onboarded) setDemoAnswered(true);
     // The store publishes the signed-in snapshot before the promise resolves, so a successful sign-in never shows the first start.
-    else void actions.saveUniLogin("demo", "demo").finally(() => setDemoAnswered(true));
+    else void actions.account.saveUniLogin("demo", "demo").finally(() => setDemoAnswered(true));
   }, [ready, onboarded, args.demo, actions]);
 
   useEffect(() => {

@@ -25,7 +25,7 @@ export function RefreshLine() {
         variant="quiet"
         small
         busy={refresh.running}
-        onPress={() => void actions.refresh("documents")}
+        onPress={() => void actions.account.refresh("documents")}
       />
     </View>
   );

@@ -22,7 +22,7 @@ export function DeckArrivalsLine() {
   if (!line) return null;
   const undo = () => {
     setBusy(true);
-    void actions
+    void actions.connector
       .undoDeckArrivals()
       .then((removed) => toast({ text: arrivalUndoToast(removed) }))
       .finally(() => setBusy(false));

@@ -26,7 +26,7 @@ export function useOwnFiles(code: ModuleCode, watch: string): { files: OwnFileRo
   const reload = useCallback(() => setRound((n) => n + 1), []);
   useEffect(() => {
     let live = true;
-    void actions.ownFiles(code).then(
+    void actions.documents.ownFiles(code).then(
       (files) => {
         if (live) setFound({ code, files });
       },
@@ -59,7 +59,7 @@ export function useAddOwnFiles(code: ModuleCode, onAdded: () => void): () => Pro
       if (!picked.length) return;
       // A running refresh goes first, which can take a while.
       toast({ text: "Wird hinzugefügt …" });
-      toast({ text: addedText(await actions.addOwnFiles(code, picked)) });
+      toast({ text: addedText(await actions.documents.addOwnFiles(code, picked)) });
     } catch {
       toast({ text: "Die Dateien ließen sich nicht hinzufügen." });
     }

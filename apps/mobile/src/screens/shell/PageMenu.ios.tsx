@@ -151,7 +151,7 @@ export function PageMenu({
             label={`Module ${modules.length}`}
             text="Module"
             active={!unfolded && open.module !== null}
-            onPress={() => void actions.setMenuModulesOpen(!unfolded)}
+            onPress={() => void actions.settings.setMenuModulesOpen(!unfolded)}
             container={container}
             measure={drawn.measure("row:modules")}
             measureText={drawn.measureText("row:modules")}

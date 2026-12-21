@@ -72,7 +72,7 @@ export function AssistantSettings() {
           text: "Löschen",
           style: "destructive",
           onPress: () =>
-            void actions
+            void actions.connector
               .disconnectAll()
               .then((result) =>
                 toast({ text: result === "deleted" ? "Gelöscht." : "Wird gelöscht, sobald du online bist." }),

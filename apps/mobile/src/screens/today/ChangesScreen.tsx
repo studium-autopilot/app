@@ -22,7 +22,7 @@ export function ChangesScreen() {
     (s) => ({ timetableChanges: s.timetableChanges, timetable: s.timetable, documents: s.documents, study: s.study }),
     shallowEqual,
   );
-  const { markTimetableChangesSeen } = useActions();
+  const { markTimetableChangesSeen } = useActions().study;
   const { today } = useNow();
   const { colors } = useTheme();
   // What this visit marked seen stays shown until the page closes; a change a refresh undid meanwhile goes.

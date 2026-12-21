@@ -34,8 +34,8 @@ const kinds = (store: AppStoreHandle) => store.getSnapshot().connections.refresh
 async function demoInstall(): Promise<TestEnvironment> {
   const env = createTestEnvironment();
   const store = open(env, { now: () => T0 });
-  await store.actions.saveUniLogin("demo", "x");
-  await store.actions.refresh();
+  await store.actions.account.saveUniLogin("demo", "x");
+  await store.actions.account.refresh();
   expect(store.getSnapshot().connections.refreshRuns[0]).toMatchObject({
     kind: "user",
     problem: null,
@@ -59,13 +59,13 @@ describe("Alma's page Belegungen", () => {
     // The demo student registered for nothing: the first refresh read that for the demo semester.
     expect(read()).toBe("none");
     expect(store.getSnapshot().enrollments).toEqual({ on: "2026-11-09", state: "none", semester: "WS 2026/27" });
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(read()).toBeUndefined();
     now = T0 + 24 * 60 * MINUTE;
     await store.backgroundRefresh();
     expect(kinds(store)[0]).toBe("background");
     expect(read()).toBeUndefined();
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(read()).toBe("none");
     expect(store.getSnapshot().enrollments?.on).toBe("2026-11-10");
   });
@@ -111,8 +111,8 @@ describe("Alma's page Belegungen", () => {
       openDb: async () => openNodeDb(env.dbPath, note),
     });
     stores.push(store);
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     expect(waitedOut).toBe(false);
     expect(writes.indexOf("documents")).toBeGreaterThanOrEqual(0);
     expect(writes.indexOf("documents")).toBeLessThan(writes.indexOf("enrollments"));
@@ -143,8 +143,8 @@ describe("a first sync that outlasts the foreground budget", () => {
       ...(noBackgroundRefresh ? { noBackgroundRefresh: true as const } : {}),
     });
     stores.push(store);
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     const run = store.getSnapshot().connections.refreshRuns[0];
     return { downloads: run?.downloads ?? 0, ms: run?.ms ?? 0 };
   }

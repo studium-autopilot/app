@@ -62,11 +62,11 @@ describe("linking an assistant", () => {
   it("shows the connection a code made as new until the student says it was them", async () => {
     const { store, advance } = await linked();
     advance(5_000);
-    const connections = await store.actions.refreshConnections();
+    const connections = await store.actions.connector.refreshConnections();
     expect(connections).toMatchObject([{ id: "grant-new", client: "claude.ai", new: true }]);
-    await store.actions.confirmConnection("grant-new");
+    await store.actions.connector.confirmConnection("grant-new");
     expect(store.getSnapshot().connector.connections).toMatchObject([{ id: "grant-new", new: false }]);
-    expect(await store.actions.endConnection("grant-new")).toBe(true);
+    expect(await store.actions.connector.endConnection("grant-new")).toBe(true);
     expect(store.getSnapshot().connector.connections).toEqual([]);
   });
 
@@ -75,37 +75,41 @@ describe("linking an assistant", () => {
     expect(store.getSnapshot().connector.maxConnections).toBe(3);
     server.net.places = 5;
     advance(5_000);
-    const connections = await store.actions.refreshConnections();
+    const connections = await store.actions.connector.refreshConnections();
     const { maxConnections } = store.getSnapshot().connector;
     expect(maxConnections).toBe(5);
     expect(connections).toHaveLength(1);
     const times = (n: number) => Array.from({ length: n }, () => connections).flat();
     expect([placesFull(times(3), maxConnections), placesFull(times(5), maxConnections)]).toEqual([false, true]);
     server.net.places = null;
-    await store.actions.refreshConnections();
+    await store.actions.connector.refreshConnections();
     expect(store.getSnapshot().connector.maxConnections).toBe(3);
   });
 
   it("asks for a fresh code for a further assistant without linking again", async () => {
     const { store, server } = await linked();
     const before = server.requests.length;
-    const again = await store.actions.connectAssistant();
+    const again = await store.actions.connector.connectAssistant();
     expect(again.kind).toBe("code");
     expect(server.routes().slice(before)).toEqual(["POST /v1/link/code"]);
   });
 
   it("never calls the server on a device without App Attest", async () => {
     const { store, server } = await open({ start: "unsupported" });
-    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.account.saveUniLogin("demo", "x");
     expect(store.getSnapshot().connector.available).toBe(false);
-    expect(await store.actions.connectAssistant()).toEqual({ kind: "failed", reason: "unsupported", retryAfter: null });
+    expect(await store.actions.connector.connectAssistant()).toEqual({
+      kind: "failed",
+      reason: "unsupported",
+      retryAfter: null,
+    });
     expect(server.requests).toEqual([]);
   });
 
   it("says offline and keeps nothing when the server can't be reached", async () => {
     const { store, env, server } = await open({ start: "offline" });
-    await store.actions.saveUniLogin("demo", "x");
-    expect(await store.actions.connectAssistant()).toMatchObject({ kind: "failed", reason: "offline" });
+    await store.actions.account.saveUniLogin("demo", "x");
+    expect(await store.actions.connector.connectAssistant()).toMatchObject({ kind: "failed", reason: "offline" });
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(store.getSnapshot().connector.linked).toBe(false);
     expect(server.routes()).toEqual(["POST /v1/link/challenge"]);
@@ -118,7 +122,7 @@ describe("uploads", () => {
     const puts = () => server.routes().filter((route) => route === "PUT /v1/snapshot").length;
     expect(puts()).toBe(1);
     advance(10 * MINUTE);
-    await store.actions.addTodo({ text: "Blatt 3 abgeben" });
+    await store.actions.study.addTodo({ text: "Blatt 3 abgeben" });
     await store.background();
     expect(puts()).toBe(1);
     advance(25 * MINUTE);
@@ -134,7 +138,7 @@ describe("uploads", () => {
 describe("deleting", () => {
   it("deletes everything at once with Alle trennen und löschen", async () => {
     const { store, env, server } = await linked();
-    expect(await store.actions.disconnectAll()).toBe("deleted");
+    expect(await store.actions.connector.disconnectAll()).toBe("deleted");
     expect(server.routes().at(-1)).toBe("DELETE /v1/link");
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(store.getSnapshot().connector).toMatchObject({ linked: false, deleting: false, connections: [] });
@@ -143,7 +147,7 @@ describe("deleting", () => {
   it("keeps an offline deletion in the Keychain and finishes it at the next foreground", async () => {
     const { store, env, server } = await linked();
     server.net.offline = true;
-    expect(await store.actions.disconnectAll()).toBe("pending");
+    expect(await store.actions.connector.disconnectAll()).toBe("pending");
     expect(store.getSnapshot().connector).toMatchObject({ linked: false, deleting: true });
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(await env.secrets.get("connector.delete")).not.toBeNull();
@@ -157,7 +161,7 @@ describe("deleting", () => {
   it("forgets a link the server no longer has", async () => {
     const { store, env, server } = await linked();
     server.net.gone = true;
-    await store.actions.refreshConnections();
+    await store.actions.connector.refreshConnections();
     expect(store.getSnapshot().connector.linked).toBe(false);
     expect(await env.secrets.get("connector.link")).toBeNull();
   });
@@ -176,7 +180,7 @@ describe("deleting", () => {
 
   it("deletes the demo's link when the demo ends", async () => {
     const { store, server } = await linked();
-    await store.actions.removeUniLogin();
+    await store.actions.account.removeUniLogin();
     expect(server.routes()).toContain("DELETE /v1/link");
     expect(store.getSnapshot().connector.linked).toBe(false);
   });
@@ -185,13 +189,17 @@ describe("deleting", () => {
 describe("a snapshot this device can't seal", () => {
   it("ends linking in a failure the sheet shows, and takes the new link back", async () => {
     const { store, env, server } = await open();
-    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.account.saveUniLogin("demo", "x");
     await vi.waitFor(
       () => expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON }),
       { timeout: FIRST_REFRESH_MS },
     );
     server.net.sealThrows = true;
-    expect(await store.actions.connectAssistant()).toEqual({ kind: "failed", reason: "broken", retryAfter: null });
+    expect(await store.actions.connector.connectAssistant()).toEqual({
+      kind: "failed",
+      reason: "broken",
+      retryAfter: null,
+    });
     expect(server.routes()).toEqual(["POST /v1/link/challenge", "POST /v1/link", "DELETE /v1/link"]);
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(store.getSnapshot().connector).toMatchObject({
@@ -201,15 +209,15 @@ describe("a snapshot this device can't seal", () => {
       problem: null,
     });
     server.net.sealThrows = false;
-    expect((await store.actions.connectAssistant()).kind).toBe("code");
+    expect((await store.actions.connector.connectAssistant()).kind).toBe("code");
   });
 
   it("after a refresh, says so on the Daten row and the topic until an upload is taken, whatever else the server answers", async () => {
     const { store, server, advance } = await linked();
     server.net.sealThrows = true;
     advance(31 * MINUTE);
-    await store.actions.addTodo({ text: "Blatt 4 abgeben" });
-    await store.actions.refresh();
+    await store.actions.study.addTodo({ text: "Blatt 4 abgeben" });
+    await store.actions.account.refresh();
     const now = NOON + 31 * MINUTE;
     await until(() => expect(store.getSnapshot().connector.problem).toBe("app"));
     expect(server.routes().filter((route) => route === "PUT /v1/snapshot")).toHaveLength(1);
@@ -219,11 +227,11 @@ describe("a snapshot this device can't seal", () => {
       warn: true,
     });
     // Opening Einstellungen › KI-Assistenten asks for the connections: that answer says nothing about the snapshot.
-    await store.actions.refreshConnections();
+    await store.actions.connector.refreshConnections();
     expect(store.getSnapshot().connector.problem).toBe("app");
     server.net.sealThrows = false;
     advance(31 * MINUTE);
-    await store.actions.addTodo({ text: "Blatt 5 abgeben" });
+    await store.actions.study.addTodo({ text: "Blatt 5 abgeben" });
     await store.background();
     expect(store.getSnapshot().connector.problem).toBeNull();
   });
@@ -232,7 +240,7 @@ describe("a snapshot this device can't seal", () => {
 describe("the stand-in's scenarios", () => {
   it("lists a link's known connections, an ended one among them", async () => {
     const { store } = await linked("ended");
-    const connections = await store.actions.refreshConnections();
+    const connections = await store.actions.connector.refreshConnections();
     expect(connections.map((connection) => [connection.client, connection.new, connection.ended !== null])).toEqual([
       ["claude.ai", false, false],
       ["chatgpt.com", true, false],

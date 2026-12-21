@@ -122,7 +122,7 @@ export function NewFiles({
           <Button
             label="Alle als gelesen markieren"
             small
-            onPress={() => void actions.markDocumentsSeen(files.map((f) => f.id))}
+            onPress={() => void actions.documents.markDocumentsSeen(files.map((f) => f.id))}
           />
         </View>
       )}

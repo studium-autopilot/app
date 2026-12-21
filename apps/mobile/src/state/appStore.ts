@@ -270,10 +270,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
    */
   const actOnDates = makeActOnDates(act);
 
-  const grouped: Pick<
-    AppActions,
-    "study" | "account" | "documents" | "learning" | "mail" | "mensa" | "settings" | "connector" | "mirror" | "relay"
-  > = {
+  const actions: AppActions = {
     study: studyActions(act, actOnDates, {
       ...deps,
       onOnboarded: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
@@ -328,9 +325,6 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     mirror: mirrorActions(act),
     relay: relayActions(act, syncs.relay),
   };
-
-  // Temporary flat compatibility aliases until the remaining screens and tests move onto the grouped properties in part 3/3.
-  const actions: AppActions = Object.assign({}, grouped, ...Object.values(grouped));
 
   return {
     getSnapshot: () => snapshot,

@@ -176,7 +176,7 @@ async function buildSeededDemo(): Promise<SeededDemo> {
   const store = createAppStore({ ...env.deps(clock), connector: connector(clock).deps });
   await store.ready;
   try {
-    await store.actions.saveUniLogin("demo", "x");
+    await store.actions.account.saveUniLogin("demo", "x");
     await vi.waitFor(
       () => {
         const { refresh, refreshRuns } = store.getSnapshot().connections;
@@ -211,7 +211,7 @@ export async function linked(start: WebConnectorStart = null, env?: TestEnvironm
     opened = await open({ start, env: await cloneSeededDemoEnv() });
   } else {
     opened = await open({ start, ...(env ? { env } : {}), ...(deps ? { deps } : {}) });
-    await opened.store.actions.saveUniLogin("demo", "x");
+    await opened.store.actions.account.saveUniLogin("demo", "x");
     await vi.waitFor(
       () => {
         const { refresh, refreshRuns } = opened.store.getSnapshot().connections;
@@ -226,7 +226,7 @@ export async function linked(start: WebConnectorStart = null, env?: TestEnvironm
       { timeout: FIRST_REFRESH_MS },
     );
   }
-  const outcome = await opened.store.actions.connectAssistant();
+  const outcome = await opened.store.actions.connector.connectAssistant();
   if (outcome.kind !== "code") throw new Error(`no code: ${JSON.stringify(outcome)}`);
   return { ...opened, outcome };
 }

@@ -67,12 +67,12 @@ export function MensaScreen() {
   // When the page comes into view, and on a new day: a page left open overnight shows the new day's plan in the morning.
   // The focus effect loads on the way in (and on a switch of canteen); the day's effect only when the day turns, so opening the
   // page asks once, not twice.
-  useFocusEffect(useCallback(() => void actions.loadMensa(canteen.id), [actions, canteen.id]));
+  useFocusEffect(useCallback(() => void actions.mensa.loadMensa(canteen.id), [actions, canteen.id]));
   const day = useRef(today);
   useEffect(() => {
     if (day.current === today) return;
     day.current = today;
-    void actions.loadMensa(canteen.id);
+    void actions.mensa.loadMensa(canteen.id);
   }, [actions, canteen.id, today]);
   const status = mensaStatus(plan, loading, today);
   // Once today's food is over, today folds above the days ahead, on a phone and an iPad alike.
@@ -91,7 +91,7 @@ export function MensaScreen() {
           label="Mensa"
           value={canteen.id}
           options={CANTEEN_OPTIONS}
-          onChange={(id) => void actions.chooseCanteen(id)}
+          onChange={(id) => void actions.mensa.chooseCanteen(id)}
         />
         <Txt variant="meta" tone={status.warn ? "warn" : "muted"} tabular style={styles.status}>
           {status.text}
@@ -109,7 +109,7 @@ export function MensaScreen() {
     </View>
   );
   return (
-    <Screen head={{ title: "Mensa", below: head }} onRefresh={() => actions.loadMensa(canteen.id, true)}>
+    <Screen head={{ title: "Mensa", below: head }} onRefresh={() => actions.mensa.loadMensa(canteen.id, true)}>
       {shown.days.length || shown.over ? (
         <>
           {/* The line under the canteen already says when it is closed today. */}
@@ -135,7 +135,7 @@ export function MensaScreen() {
           plan={plan}
           loading={loading}
           canteen={canteen}
-          onRetry={() => void actions.loadMensa(canteen.id, true)}
+          onRetry={() => void actions.mensa.loadMensa(canteen.id, true)}
         />
       )}
       {aboutInGrid ? null : about}

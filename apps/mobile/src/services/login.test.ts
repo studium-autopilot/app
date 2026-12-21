@@ -24,7 +24,7 @@ describe("connecting the uni login", () => {
     // The fake university's IdP rejects every user name but "demo", as the real one rejects a wrong password.
     const store = createAppStore({ ...env.deps(MONDAY), transport: createDemoTransport({ clock: MONDAY }) });
     stores.push(store);
-    expect(await store.actions.saveUniLogin("zxabc02", "typo")).toBe("rejected");
+    expect(await store.actions.account.saveUniLogin("zxabc02", "typo")).toBe("rejected");
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "verified", userName: "zxabc01" });
     expect([await env.secrets.get("uni.username"), await env.secrets.get("uni.password")]).toEqual([
       "zxabc01",
@@ -93,8 +93,8 @@ describe("the result of a new Uni-Login", () => {
       autoRefresh: false,
     });
     stores.push(store);
-    expect(await store.actions.saveUniLogin("zxabc01", "")).toBe("incomplete");
-    expect(await store.actions.saveUniLogin("  ", "secret")).toBe("incomplete");
+    expect(await store.actions.account.saveUniLogin("zxabc01", "")).toBe("incomplete");
+    expect(await store.actions.account.saveUniLogin("  ", "secret")).toBe("incomplete");
   });
 
   it("doesn't count a login an existing session let through as checked", () => {

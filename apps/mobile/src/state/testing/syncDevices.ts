@@ -70,7 +70,7 @@ export async function learn(
   ratings: readonly (1 | 2 | 3 | 4)[],
   undo = 0,
 ): Promise<void> {
-  const session = await store.actions.startLearning({ deckId });
+  const session = await store.actions.learning.startLearning({ deckId });
   for (const rating of ratings) {
     if (!session.getSnapshot().card) break;
     await session.answer(rating, 4000);

@@ -56,8 +56,8 @@ describe("a fresh or restored container", () => {
     const env = createTestEnvironment();
     const phone = device();
     const first = open(env, T0, phone.deps);
-    await first.actions.saveUniLogin("demo", "x");
-    await first.actions.refresh();
+    await first.actions.account.saveUniLogin("demo", "x");
+    await first.actions.account.refresh();
     const local = allFiles(first.getSnapshot()).filter((file) => file.uri !== null);
     expect(local.length).toBeGreaterThan(20);
     expect(phone.state).toMatchObject({ present: true, excluded: [] });
@@ -77,7 +77,7 @@ describe("a fresh or restored container", () => {
     const restored = open(env, T0 + 2 * HOUR, phone.deps);
     await restored.ready;
     expect(allFiles(restored.getSnapshot()).filter((file) => file.uri !== null)).toEqual([]);
-    await restored.actions.refresh();
+    await restored.actions.account.refresh();
     expect(allFiles(restored.getSnapshot()).filter((file) => file.uri !== null)).toHaveLength(local.length);
   });
 
@@ -85,8 +85,8 @@ describe("a fresh or restored container", () => {
     const env = createTestEnvironment();
     const phone = device();
     const first = open(env, T0, phone.deps);
-    await first.actions.saveUniLogin("demo", "x");
-    await first.actions.refresh();
+    await first.actions.account.saveUniLogin("demo", "x");
+    await first.actions.account.refresh();
     const [file] = allFiles(first.getSnapshot());
     await close(first);
 
@@ -95,6 +95,6 @@ describe("a fresh or restored container", () => {
     phone.state.present = false;
     const restored = open(env, T0 + HOUR, phone.deps);
     await restored.ready;
-    expect(await restored.actions.downloadDocument(file?.id ?? "")).toBe("no-login");
+    expect(await restored.actions.documents.downloadDocument(file?.id ?? "")).toBe("no-login");
   });
 });

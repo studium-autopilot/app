@@ -27,14 +27,14 @@ async function demo() {
   const store = createAppStore(env.deps(NOON));
   stores.push(store);
   await store.ready;
-  await store.actions.saveUniLogin("demo", PASSWORD);
+  await store.actions.account.saveUniLogin("demo", PASSWORD);
   await vi.waitFor(
     () => expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, lastSuccessAt: NOON.now() }),
     { timeout: FIRST_REFRESH_MS },
   );
-  const deckId = await store.actions.addDeck({ title: "Statistik", moduleCode: "S110" });
-  await store.actions.addNote(deckId, { kind: "basic", front: CARD_FRONT, back: CARD_BACK });
-  await store.actions.addTodo({ text: "Blatt 3 abgeben", moduleCode: "S110" });
+  const deckId = await store.actions.learning.addDeck({ title: "Statistik", moduleCode: "S110" });
+  await store.actions.learning.addNote(deckId, { kind: "basic", front: CARD_FRONT, back: CARD_BACK });
+  await store.actions.study.addTodo({ text: "Blatt 3 abgeben", moduleCode: "S110" });
   return store;
 }
 
@@ -63,7 +63,7 @@ describe("the snapshot the assistant reads", () => {
   it("carries a deck's statistics after learning, and no card's text, as the server opens the sealed snapshot", async () => {
     const store = await demo();
     const deckId = store.getSnapshot().learning.decks.find((row) => row.deck.title === "Statistik")?.deck.id as string;
-    const session = await store.actions.startLearning({ deckId });
+    const session = await store.actions.learning.startLearning({ deckId });
     await session.answer(3, 5_000);
     session.close();
     const platform = webPlatform(globalThis as unknown as WebGlobals);

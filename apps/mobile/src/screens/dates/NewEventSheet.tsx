@@ -77,8 +77,8 @@ export function NewEventSheet() {
       note: note.trim(),
     };
     const done = await run("run", async () => {
-      if (existing) await actions.updateOwnEvent(existing.id, input);
-      else await actions.addOwnEvent(input);
+      if (existing) await actions.study.updateOwnEvent(existing.id, input);
+      else await actions.study.addOwnEvent(input);
     });
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Termin geändert." : "Termin angelegt." });

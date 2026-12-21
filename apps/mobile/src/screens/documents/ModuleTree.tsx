@@ -53,7 +53,7 @@ export function ModuleTree({
   memory?: TreeMemory;
 }) {
   const documents = useSnapshotSelector((s) => s.documents);
-  const { markChangesSeen } = useActions();
+  const { markChangesSeen } = useActions().documents;
   const actions = useFileActions();
   const see = useSeenOnLeave();
   const fallback = useTreeMemory();

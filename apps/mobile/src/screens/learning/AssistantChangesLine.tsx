@@ -27,7 +27,7 @@ export function AssistantChangesLine({ inset = false, decks = false }: { inset?:
   if (!line || (decks && !deletedDecks(assistantChanges, ms))) return null;
   const undo = () => {
     setBusy(true);
-    void actions
+    void actions.connector
       .undoAssistantChanges()
       .then((outcome) => toast({ text: undoToast(outcome) }))
       .finally(() => setBusy(false));

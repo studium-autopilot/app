@@ -87,7 +87,7 @@ describe("the documents' text for the assistant", () => {
     await sentText(link);
     link.advance(2 * 3_600_000);
     await link.store.foreground();
-    await link.store.actions.refresh();
+    await link.store.actions.account.refresh();
     await vi.waitFor(() => expect(link.store.getSnapshot().connections.refresh.running).toBe(false), {
       timeout: 60_000,
     });
@@ -99,7 +99,7 @@ describe("the documents' text for the assistant", () => {
     await link.store.foreground();
     expect(link.store.getSnapshot().connector).toMatchObject({ consentNotice: 4, text: null });
     expect(link.server.requests.slice(link.before).some((request) => request.url.endsWith("/v1/text"))).toBe(false);
-    await link.store.actions.consentNoticeSeen();
+    await link.store.actions.connector.consentNoticeSeen();
     await vi.waitFor(() => expect(link.store.getSnapshot().connector.text?.at).toBe(NOON), { timeout: 60_000 });
     expect(link.server.requests.slice(link.before).filter((request) => request.url.endsWith("/v1/text"))).toHaveLength(
       1,
@@ -123,7 +123,7 @@ describe("the documents' text for the assistant", () => {
   it("goes with the link: Alle trennen und löschen forgets it", async () => {
     const link = await linked();
     await sentText(link);
-    expect(await link.store.actions.disconnectAll()).toBe("deleted");
+    expect(await link.store.actions.connector.disconnectAll()).toBe("deleted");
     expect(link.store.getSnapshot().connector.text).toBeNull();
     expect(link.server.routes().at(-1)).toBe("DELETE /v1/link");
   });

@@ -11,7 +11,7 @@ const stub = vi.hoisted(() => ({
 vi.mock("expo-router", () => ({ router: { push: () => undefined } }));
 vi.mock("react-native", () => ({ Linking: { openURL: async () => undefined } }));
 vi.mock("../../state/store", () => ({
-  useActions: () => ({ markDocumentsSeen: stub.markDocumentsSeen, prepareFile: stub.prepareFile }),
+  useActions: () => ({ documents: { markDocumentsSeen: stub.markDocumentsSeen, prepareFile: stub.prepareFile } }),
 }));
 vi.mock("../../ui", () => ({ useToast: () => stub.toast }));
 vi.mock("../../platform/openDocument", () => ({ openDocument: stub.openDocument, shareDocuments: async () => 0 }));

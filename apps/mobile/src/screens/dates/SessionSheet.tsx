@@ -181,10 +181,10 @@ function OneSession({ seriesId, date, start }: { seriesId: string; date: string;
     today,
   );
   const hide = () => {
-    void actions.setSeriesHidden(series.id, true);
+    void actions.study.setSeriesHidden(series.id, true);
     toast({
       text: "Ausgeblendet.",
-      action: { label: "Rückgängig", onPress: () => void actions.setSeriesHidden(series.id, false) },
+      action: { label: "Rückgängig", onPress: () => void actions.study.setSeriesHidden(series.id, false) },
     });
     goBack();
   };

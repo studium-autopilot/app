@@ -54,8 +54,8 @@ export async function demoWithServer(
   stores.push(store);
   await store.ready;
   if (!store.getSnapshot().onboarded) {
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
   }
   await pushed(store);
   return { store, env, server, advance: (ms) => void (now += ms) };

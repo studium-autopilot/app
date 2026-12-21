@@ -27,7 +27,7 @@ export function VpnNotice({ scope = "all", short = false }: { scope?: "all" | "d
       icon="arrow.clockwise"
       variant="quiet"
       small
-      onPress={() => void actions.refresh(scope)}
+      onPress={() => void actions.account.refresh(scope)}
     />
   );
   if (short) {

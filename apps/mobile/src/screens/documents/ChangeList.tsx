@@ -161,7 +161,7 @@ function ChangeRow({ change, today, onFolder, onExpand }: ChangeRowProps) {
         )}
         end={entry?.kind === "folder" ? { kind: "chevron" } : url ? { kind: "safari" } : undefined}
         onPress={() => {
-          void actions.markChangesSeen([change.id]);
+          void actions.documents.markChangesSeen([change.id]);
           openPlace?.();
         }}
       />
