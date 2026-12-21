@@ -13,6 +13,7 @@ export const WORLDS = [
   "missingMinor",
   "pointsMinor",
   "pointsDegree",
+  "composedDegree",
 ] as const;
 export type WorldName = (typeof WORLDS)[number];
 export type ArgsPattern = Readonly<Record<string, unknown>>;

@@ -5,7 +5,7 @@
  * it can't check stores nothing. The app deletes them as the student's own Löschen does (a tombstone each; the cards' history
  * stays) and shows them with Rückgängig (docs/connector.md › Inbox › plan).
  */
-import { MAX_DECK_IDS, isAgentDeckId, isModuleCode, truncate, type AgentDeck } from "@studium-autopilot/core";
+import { MAX_DECK_IDS, isAgentDeckId, isStoredModuleCode, truncate, type AgentDeck } from "@studium-autopilot/core";
 import { instant } from "../format";
 import { cleanAgentText } from "../sanitize";
 import type { PlanWrite, SnapshotRecord } from "../store";
@@ -38,11 +38,11 @@ const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(truncate(deck.name, 
 /** The deck as the answer names it: its name, module and cards, so the agent can tell the student what goes. */
 function deckRow(id: string, deck: AgentDeck) {
   const cards = deck.stats ? Object.values(deck.stats.cards).reduce((sum, count) => sum + count, 0) : undefined;
-  // A module only as a code: the snapshot's reader takes any text there, the answer stays small.
+  // A module only as a stored code: the snapshot's reader takes any text there, a newer build may know other forms, and the answer stays small.
   return compact({
     id,
     name: nameOf(deck),
-    module: deck.module !== undefined && isModuleCode(deck.module) ? deck.module : undefined,
+    module: deck.module !== undefined && isStoredModuleCode(deck.module) ? deck.module : undefined,
     cards,
   });
 }

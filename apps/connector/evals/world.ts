@@ -12,6 +12,7 @@ import {
   withAppParts,
 } from "../../../packages/connector/src/testing";
 import type { WorldName } from "./case";
+import { withComposedStudy } from "./composed";
 import { DOCUMENT_SOURCES, documentsText, INJECTED } from "./documents";
 import { deviceFiles } from "./files";
 import { withPointsStudy } from "./points";
@@ -86,13 +87,14 @@ function moduleDeadlines(snapshot: AgentSnapshot): AgentSnapshot {
   };
 }
 
-/** A B.A. whose Nebenfach the app has no catalog for: the Gesamtnote and Zielnote are the Hauptfach's alone. */
+/** A B.A. whose Nebenfach the app has no catalog for: the Gesamtnote, Zielnote and ECTS are the Hauptfach's alone. */
 function missingMinor(snapshot: AgentSnapshot): AgentSnapshot {
   return {
     ...snapshot,
     profile: { ...snapshot.profile, programme: { id: "ba-soziologie-po2021", name: "B.A. Soziologie" } },
     progress: {
       ...snapshot.progress,
+      ects: { ...snapshot.progress.ects, earned: 60, total: 120 },
       grade: {
         ...snapshot.progress.grade,
         current: 2.3,
@@ -110,6 +112,7 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
   const parts = withDeckIds(withPlanRows(demo));
   if (name === "pointsMinor" || name === "pointsDegree")
     return { snapshot: withPointsStudy(parts, name, clock.now()), checkedAgo: 0 };
+  if (name === "composedDegree") return { snapshot: withComposedStudy(parts, clock.now()), checkedAgo: 0 };
   if (name === "reading") return { snapshot: withAppParts(demo), checkedAgo: 0 };
   if (name === "stale") return { snapshot: parts, checkedAgo: 3 * DAY - 2 * 60 * 60_000 };
   if (name === "problem")

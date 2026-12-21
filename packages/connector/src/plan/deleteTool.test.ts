@@ -90,6 +90,26 @@ describe("delete_flashcards", () => {
     expect(performance.now() - started).toBeLessThan(2_000);
   });
 
+  it("keeps module codes from newer builds (`isStoredModuleCode`) while dropping invalid module strings", async () => {
+    const parts = await withDeckIds();
+    await handlerOn({
+      ...parts,
+      cards: {
+        ...parts.cards!,
+        decks: [
+          { id: "deck-newcode", name: "Neues Fach", module: "NEU-2027 12.b", due: 3 },
+          { id: "deck-badcode", name: "Steuerzeichen", module: "BAD\nCODE", due: 1 },
+        ],
+      },
+    });
+    const res = await call({ decks: ["deck-newcode", "deck-badcode"] });
+    expect(res.isError).toBeUndefined();
+    expect((res.structuredContent as { decks: unknown[] }).decks).toEqual([
+      { id: "deck-newcode", name: "Neues Fach", module: "NEU-2027 12.b" },
+      { id: "deck-badcode", name: "Steuerzeichen" },
+    ]);
+  });
+
   it("refuses names, ids the snapshot lacks and an upload without ids, storing nothing", async () => {
     expect(errorOf(await call({})).code).toBe("invalid_argument");
     expect(errorOf(await call({ decks: "Testdeck S100" })).code).toBe("invalid_argument");

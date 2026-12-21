@@ -145,6 +145,15 @@ export interface AgentDate {
 
 export type AgentOutlook = "none" | "needs" | "safe" | "unreachable" | "reached" | "missed";
 
+export interface AgentOrientationPart {
+  name: string;
+  met: boolean;
+  ects: number;
+  required: number;
+  deadline: IsoDate;
+  kind: OrientationKind;
+}
+
 export interface AgentProgress {
   ects: {
     earned: number;
@@ -157,7 +166,7 @@ export interface AgentProgress {
    */
   grade: {
     current: number | null;
-    /** `points`: the mean of a group graded in Punkten, where `mean` is null. */
+    /** `points`: the mean of a group graded in Punkten, where `mean` is null. Empty on `mixedScales` so no cross-scale weight leaks. */
     groups: readonly { weight: number; ects: number; mean: number | null; points?: number }[];
     target?: number;
     /** What the grades still to come need for the target (`targetOutlook`). */
@@ -173,18 +182,36 @@ export interface AgentProgress {
     /** A degree whose parts grade on different scales: it has no Gesamtnote (`OverallGrade.mixedScales`). */
     mixedScales?: true;
     /**
-     * With `mixedScales`: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`. No weight:
-     * without a Gesamtnote there is nothing to weigh them in, and a weight invites an average.
+     * A composed degree's parts: each part's Fachnote on its own scale, a German grade as `grade`, one in Punkten as `points`.
+     * `weight` is its share of the Gesamtnote; absent with `mixedScales` (without a Gesamtnote there is nothing to weigh them in,
+     * and a weight invites an average) and from older apps.
      */
-    parts?: readonly { name: string; grade?: number; points?: number; ects: number }[];
+    parts?: readonly { name: string; grade?: number; points?: number; weight?: number; ects: number }[];
   };
-  /** `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps. */
-  orientation: { met: boolean; ects: number; required: number; deadline: IsoDate; kind?: OrientationKind } | null;
+  /**
+   * `kind`: an Orientierungsprüfung, or deadlines a Besonderer Teil sets for single modules (`OrientationKind`); absent from older apps.
+   * `parts`: in a composed degree where more than one part has its own rule, each part's status, kind and deadline.
+   */
+  orientation: {
+    met: boolean;
+    ects: number;
+    required: number;
+    deadline: IsoDate;
+    kind?: OrientationKind;
+    parts?: readonly AgentOrientationPart[];
+  } | null;
   areas:
     | readonly { name: string; ects: number; min: number; max: number; state: "empty" | "ok" | "outOfRange" }[]
     | null;
-  /** `kind`: the study's step (`MilestoneKind`); a part's Fristmodule are "moduleDeadlines", not "orientation". */
-  milestones: readonly { kind: string; date: IsoDate; done: boolean | null; past: boolean; estimated: boolean }[];
+  /** `kind`: the study's step (`MilestoneKind`); a part's Fristmodule are "moduleDeadlines", not "orientation". `part`: the part's name in a composed degree. */
+  milestones: readonly {
+    kind: string;
+    part?: string;
+    date: IsoDate;
+    done: boolean | null;
+    past: boolean;
+    estimated: boolean;
+  }[];
 }
 
 export interface AgentTodo {

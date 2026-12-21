@@ -109,6 +109,15 @@ const module = shape({
 });
 
 const outlook = oneOf("none", "needs", "safe", "unreachable", "reached", "missed");
+const orientationKind = oneOf("orientationExam", "moduleDeadline");
+const orientationPart = shape({
+  name: text,
+  met: flag,
+  ects: number,
+  required: number,
+  deadline: date,
+  kind: orientationKind,
+});
 
 const progress = shape({
   ects: shape({
@@ -125,7 +134,17 @@ const progress = shape({
     partsMissing: optional(list(oneOf(...PART_ROLES))),
     points: optional(shape({ current: nullable(number), target: optional(number), outlook, needs: optional(number) })),
     mixedScales: optional(yes),
-    parts: optional(list(shape({ name: text, grade: optional(number), points: optional(number), ects: number }))),
+    parts: optional(
+      list(
+        shape({
+          name: text,
+          grade: optional(number),
+          points: optional(number),
+          weight: optional(number),
+          ects: number,
+        }),
+      ),
+    ),
   }),
   orientation: nullable(
     shape({
@@ -133,13 +152,16 @@ const progress = shape({
       ects: number,
       required: number,
       deadline: date,
-      kind: optional(oneOf("orientationExam", "moduleDeadline")),
+      kind: optional(orientationKind),
+      parts: optional(list(orientationPart)),
     }),
   ),
   areas: nullable(
     list(shape({ name: text, ects: number, min: number, max: number, state: oneOf("empty", "ok", "outOfRange") })),
   ),
-  milestones: list(shape({ kind: text, date, done: nullable(flag), past: flag, estimated: flag })),
+  milestones: list(
+    shape({ kind: text, part: optional(text), date, done: nullable(flag), past: flag, estimated: flag }),
+  ),
 });
 
 const ratings = shape({ total: number, correct: number });
