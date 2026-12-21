@@ -25,6 +25,7 @@ import { POLITIKWISSENSCHAFT_ALT_RULES } from "./politikwissenschaftAlt";
 import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
+import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
 import { WIWI_BACHELOR_RULES } from "./wiwiBachelors";
 import { WIWI_MASTER_RULES } from "./wiwiMasters";
@@ -55,4 +56,5 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
+  ...SOZIOLOGIE_RULES,
 ];
