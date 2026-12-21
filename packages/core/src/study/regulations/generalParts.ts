@@ -9,6 +9,7 @@
  * other departments that keep a general part of their own from before 2021 have it here too, with its own name.
  */
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
+import { JURA_NF_2020 } from "./generalPartsJura";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
@@ -198,6 +199,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
   EW_BA_2012,
+  JURA_NF_2020,
   ...MATHNAT_GENERAL_PARTS,
   ...GESCHICHTE_GENERAL_PARTS,
   ...NEUPHILOLOGIE_GENERAL_PARTS,

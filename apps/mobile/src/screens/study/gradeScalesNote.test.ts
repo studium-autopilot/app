@@ -1,4 +1,4 @@
-import { catalogOf, frameOf, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { bundledCatalog, catalogOf, frameOf, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { noGesamtnoteBasis, noGesamtnoteRule } from "./gradeScalesNote";
 
@@ -24,6 +24,25 @@ describe("why a degree with a Fachnote in Punkten has no Gesamtnote", () => {
     expect(frame?.sources).toContainEqual(rule.sources[0]);
     // Citations keep their parts together with no-break spaces (`tie`).
     expect(noGesamtnoteBasis(onPoints(bed))?.replace(/\u00a0/g, " ")).toBe("laut § 21 Abs. 2 S. 1 AT B.Ed. 2015");
+  });
+
+  it("names the KRPO's rule and where the AT Nebenfach Rechtswissenschaft leaves the Gesamtnote", () => {
+    // Only what the note reads: the frame and the parts with their scales.
+    const points = bundledCatalog("nf-rechtswissenschaft-po2020").grades;
+    const degree = {
+      ...bed,
+      composition: {
+        frame: "krpo2021",
+        parts: [
+          { id: "hf-erfunden", role: "major", name: "Erfunden", department: null },
+          { id: "nf-rechtswissenschaft-po2020", role: "minor", name: "Rechtswissenschaft", department: null, scale: { grades: points, modules: [] } },
+        ],
+        missing: [],
+      },
+    } as ProgrammeCatalog;
+    expect(noGesamtnoteBasis(degree)?.replace(/\u00a0/g, " ")).toBe(
+      "laut § 35 Abs. 2 S. 1 und 2 KRPO 2021, § 23 Abs. 1 S. 2 AT Nebenfach Rechtswissenschaft 2020, § 18 Abs. 5 AT Nebenfach Rechtswissenschaft 2020",
+    );
   });
 
   it("names nothing for a catalog that isn't a degree", () => {
