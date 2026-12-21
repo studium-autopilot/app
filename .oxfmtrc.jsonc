@@ -10,11 +10,12 @@
   "objectWrap": "preserve",
   "sortPackageJson": false,
   "ignorePatterns": [
-    // Build, native, and generated directories (mirrors eslint.config.mjs).
+    // Build, native, and generated directories (mirrors oxlint.config.mjs).
     "**/node_modules/**",
     "**/dist/**",
     "**/.expo/**",
     "**/.wrangler/**",
+    "**/.turbo/**",
     "apps/mobile/ios/**",
     "apps/mobile/android/**",
     "apps/mobile/modules/*/android/**/build/**",
@@ -25,7 +26,7 @@
     "**/*.tsbuildinfo",
 
     // Lockfile, generated manifests, checksum-pinned demo data, fixtures, and large programme catalogues.
-    "package-lock.json",
+    "pnpm-lock.yaml",
     "apps/mobile/assets/licenses*.json",
     "packages/core/data/**",
     "packages/demo/data/**",

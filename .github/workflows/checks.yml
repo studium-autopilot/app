@@ -47,23 +47,25 @@ jobs:
             match() { echo "$files" | grep -Eq "$1" && echo true || echo false; }
             echo "selfhost=$(match '^selfhost/')" >> "$GITHUB_OUTPUT"
             echo "android_mail=$(match '^apps/mobile/modules/mail-socket/android/')" >> "$GITHUB_OUTPUT"
-            echo "desktop=$(match '^(apps/desktop/|apps/mobile/|packages/|package(-lock)?\.json|scripts/release-bundle\.mjs|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
-            echo "mobile_bundle=$(match '^(apps/mobile/|packages/|package(-lock)?\.json|scripts/(release-bundle|licenses)\.mjs|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
-            echo "journeys=$(match '^(apps/mobile/|packages/|package(-lock)?\.json|scripts/(web-|journey)|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
+            echo "desktop=$(match '^(apps/desktop/|apps/mobile/|packages/|package\.json|pnpm-(lock\.yaml|workspace\.yaml)|scripts/release-bundle\.mjs|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
+            echo "mobile_bundle=$(match '^(apps/mobile/|packages/|package\.json|pnpm-(lock\.yaml|workspace\.yaml)|scripts/(release-bundle|licenses)\.mjs|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
+            echo "journeys=$(match '^(apps/mobile/|packages/|package\.json|pnpm-(lock\.yaml|workspace\.yaml)|scripts/(web-|journey)|\.github/workflows/checks\.yml)')" >> "$GITHUB_OUTPUT"
           else
             for key in selfhost android_mail desktop mobile_bundle journeys; do echo "$key=true" >> "$GITHUB_OUTPUT"; done
           fi
 
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci --no-audit --no-fund
-      - run: npm test -- --maxWorkers=3
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test -- --maxWorkers=3
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm run format:check
 
       - name: Self-hosted MCP server
         if: steps.changes.outputs.selfhost == 'true'
@@ -79,7 +81,7 @@ jobs:
       - name: Windows app builds
         if: steps.changes.outputs.desktop == 'true'
         run: |
-          npm run build -w apps/desktop -- --release --web
+          pnpm --filter @studium-autopilot/desktop run build -- --release --web
           node scripts/release-bundle.mjs check apps/desktop/dist/web --platform web
 
       - name: iOS and Android bundles
@@ -113,9 +115,9 @@ jobs:
         if: steps.changes.outputs.journeys == 'true'
         run: |
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
+            pnpm exec playwright install-deps chromium
           else
-            npx playwright install --with-deps chromium
+            pnpm exec playwright install --with-deps chromium
           fi
 
       - name: Playwright journeys
@@ -158,7 +160,7 @@ jobs:
           fi
           if [[ "$range" == *..* ]]; then
             files=$(git diff --name-only "$range")
-            if echo "$files" | grep -Eq '^(apps/desktop/|apps/mobile/|packages/|package(-lock)?\.json|\.github/workflows/checks\.yml)'; then
+            if echo "$files" | grep -Eq '^(apps/desktop/|apps/mobile/|packages/|package\.json|pnpm-(lock\.yaml|workspace\.yaml)|\.github/workflows/checks\.yml)'; then
               echo "run=true" >> "$GITHUB_OUTPUT"
             else
               echo "run=false" >> "$GITHUB_OUTPUT"
@@ -167,21 +169,24 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        if: steps.changes.outputs.run == 'true'
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.changes.outputs.run == 'true'
         with:
           node-version: "24"
-          cache: npm
+          cache: pnpm
 
       - if: steps.changes.outputs.run == 'true'
-        run: npm ci --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
 
       - name: Windows desktop smoke
         if: steps.changes.outputs.run == 'true'
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-        run: npm run smoke -w apps/desktop -- --web
+        run: pnpm --filter @studium-autopilot/desktop run smoke -- --web
 
       - name: Upload desktop smoke screenshot
         if: failure() && steps.changes.outputs.run == 'true'

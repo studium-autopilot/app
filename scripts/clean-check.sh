@@ -6,8 +6,8 @@
 # The tree is HEAD plus the working-tree state of each PATH (added, changed or deleted) plus each patch applied to HEAD's
 # version (`git apply --cached`; for shared files that also carry other threads' hunks). It never touches the shared index or
 # the other threads' changes. The checks run in a worktree of its own, `$SA_CHECK_ROOT/<name>` (default ~/sa-check, not /tmp:
-# Windows' Storage Sense empties the temp folder when the disk runs low), with its own node_modules (`npm ci` only when the
-# lockfile changed); logs go next to it as `<name>.{test,typecheck,lint}.log`.
+# Windows' Storage Sense empties the temp folder when the disk runs low), with its own node_modules (`pnpm install --frozen-lockfile` only when the
+# lockfile changed); logs go next to it as `<name>.{test,typecheck,lint,format-check}.log`.
 # --commit: on green, a signed commit of that tree moves the branch with a compare-and-swap, and the paths' index entries are
 # reset to it. If other commits landed meanwhile but touch none of these paths, the change is rebuilt on top of them and lands
 # without a second run (they were checked on their own). Exit 0 green, 1 a check failed, 2 usage or setup, 3 another commit
@@ -51,15 +51,16 @@ root=${SA_CHECK_ROOT:-$HOME/sa-check}; wt="$root/$name"; mkdir -p "$root"
 git -C "$wt" checkout -q --force --detach "$commit" || exit 2
 # Files an earlier run added but this one doesn't have would still be tested; node_modules is ignored, so it stays.
 git -C "$wt" clean -fdq || exit 2
-lock=$(git -C "$wt" hash-object package-lock.json)
+pnpm_cmd() { if command -v pnpm >/dev/null 2>&1; then pnpm "$@"; else corepack pnpm "$@"; fi; }
+lock=$(git -C "$wt" hash-object pnpm-lock.yaml)
 if [ "$(cat "$wt/node_modules/.sa-lock" 2>/dev/null)" != "$lock" ]; then
-  echo "npm ci (lockfile changed or first run)"
-  (cd "$wt" && npm ci --no-audit --no-fund >"$root/$name.npm.log" 2>&1) || { echo "npm ci failed: $root/$name.npm.log"; exit 2; }
+  echo "pnpm install --frozen-lockfile (lockfile changed or first run)"
+  (cd "$wt" && pnpm_cmd install --frozen-lockfile >"$root/$name.pnpm.log" 2>&1) || { echo "pnpm install failed: $root/$name.pnpm.log"; exit 2; }
   echo "$lock" >"$wt/node_modules/.sa-lock"
 fi
 fail=0
-for check in test typecheck lint; do
-  if (cd "$wt" && npm run "$check" >"$root/$name.$check.log" 2>&1); then echo "$check: ok"; else echo "$check: FAILED ($root/$name.$check.log)"; fail=1; fi
+for check in test typecheck lint format:check; do
+  if (cd "$wt" && pnpm_cmd run "$check" >"$root/$name.${check/:/-}.log" 2>&1); then echo "$check: ok"; else echo "$check: FAILED ($root/$name.${check/:/-}.log)"; fail=1; fi
 done
 grep -E "^ +Tests " "$root/$name.test.log" | tail -1
 ((fail)) && exit 1

@@ -1,15 +1,9 @@
-import { RuleTester } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, it } from "vitest";
-import rule from "./no-ui-restyle.mjs";
-
-const tester = new RuleTester({
-  languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-});
+import { runStudiumRuleTest } from "./oxlintTester.mjs";
 
 describe("studium/no-ui-restyle", () => {
   it("allows layout styles on owned UI components and rejects visual overrides or Txt fontWeight hacks", () => {
-    tester.run("no-ui-restyle", rule, {
+    runStudiumRuleTest("no-ui-restyle", {
       valid: [
         `import { Button, Card, Txt } from "../../ui";
          const styles = StyleSheet.create({ fill: { flex: 1 }, btn: { minWidth: 240, marginTop: 8 } });

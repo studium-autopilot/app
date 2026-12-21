@@ -63,13 +63,13 @@ in-place document files, App/Key Attest, widgets). The MCP server and the end-to
 Cloudflare Workers (D1, R2). [AGENTS.md](AGENTS.md) describes the layout.
 
 ```sh
-npm ci
-npx playwright install chromium     # once, for the web harness below
-npm test            # Vitest, all packages
-npm run typecheck
-npm run lint
-npm run format:check
-node scripts/web-shot.mjs --build   # the demo app in Chromium, without a phone
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium # once, for the web harness below
+pnpm test                             # Vitest, all packages (`pnpm run test:cached` for Turborepo caching)
+pnpm run typecheck
+pnpm run lint
+pnpm run format:check
+node scripts/web-shot.mjs --build     # the demo app in Chromium, without a phone
 ```
 
 Every change reaches `main` through a pull request: Checks must pass, CodeRabbit reviews it, and it lands as one squashed

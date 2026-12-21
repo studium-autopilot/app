@@ -6,9 +6,11 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
+    "typecheck": "tsc -b && tsc -p tools",
+    "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/uni",
     "canary:bundle": "rolldown tools/canary.ts --file dist/canary.mjs --platform node --format esm",
     "mail-probe:bundle": "rolldown tools/mailProbe.ts --file dist/mail-probe.mjs --platform node --format esm"
   },
-  "dependencies": { "@studium-autopilot/core": "*" },
+  "dependencies": { "@studium-autopilot/core": "workspace:*" },
   "devDependencies": {}
 }

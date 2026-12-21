@@ -17,7 +17,7 @@ reviews:
     drafts: false
   # Generated or recorded files: reviewed through the scripts and tests that make them.
   path_filters:
-    - "!package-lock.json"
+    - "!pnpm-lock.yaml"
     - "!apps/mobile/assets/licenses*.json"
     - "!docs/datenschutz.md"
     - "!apps/desktop/src/main/mail/testing/certs/**"

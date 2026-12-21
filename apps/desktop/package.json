@@ -7,6 +7,8 @@
   "description": "The Windows app: Electron around the app's web export, with the university, the database, secrets and documents in the main process",
   "main": "dist/main.cjs",
   "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run --config ../../vitest.config.mts --project desktop",
     "build": "node scripts/build.mjs",
     "start": "node scripts/build.mjs && electron .",
     "smoke": "node scripts/smoke.mjs",
@@ -17,10 +19,10 @@
   "devDependencies": {
     "@electron/asar": "3.4.1",
     "@electron/fuses": "1.8.0",
-    "@studium-autopilot/connector": "*",
-    "@studium-autopilot/core": "*",
-    "@studium-autopilot/relay": "*",
-    "@studium-autopilot/uni": "*",
+    "@studium-autopilot/connector": "workspace:*",
+    "@studium-autopilot/core": "workspace:*",
+    "@studium-autopilot/relay": "workspace:*",
+    "@studium-autopilot/uni": "workspace:*",
     "electron": "45.3.2",
     "electron-builder": "26.18.0",
     "pngjs": "3.4.0",

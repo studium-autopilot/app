@@ -6,16 +6,17 @@ Thanks for your interest in contributing. All architecture rules, coding convent
 ## Local Setup & Checks
 
 ```sh
-npm ci
-npm test            # Vitest across all packages
-npm run typecheck   # tsc -b for packages, app, and tools
-npm run lint        # ESLint
+pnpm install --frozen-lockfile
+pnpm test             # Vitest across all packages (`pnpm run test:cached` for Turborepo caching)
+pnpm run typecheck    # Turborepo parallel incremental tsc across packages, app, and tools
+pnpm run lint         # Turborepo + oxlint
+pnpm run format:check # oxfmt check (`pnpm run format` writes)
 ```
 
 To preview screens without a Mac or phone:
 
 ```sh
-npx playwright install chromium   # once
+pnpm exec playwright install chromium   # once
 node scripts/web-shot.mjs --build
 ```
 
@@ -23,7 +24,7 @@ node scripts/web-shot.mjs --build
 
 1. Create a topic branch from `origin/main` (one topic per PR).
 2. Keep files focused (one concept per file, at most 300 non-blank/comment lines) and add colocated `*.test.ts` tests with invented/anonymised fixtures.
-3. Ensure `npm test`, `npm run typecheck`, and `npm run lint` all pass cleanly.
+3. Ensure `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, and `pnpm run format:check` all pass cleanly.
 4. Open a pull request against `main` describing what changed and how it was proven. Checks and automated CodeRabbit review run on every PR; changes land as one squashed commit.
 
 For security issues, please see [SECURITY.md](SECURITY.md) instead of opening a public issue.

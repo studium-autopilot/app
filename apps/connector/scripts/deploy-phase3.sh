@@ -128,7 +128,7 @@ say "${dry:+DRY RUN: }connector phase 3; logs in $out"
 say "  temp folder (secrets while it runs, removed at the end): $tmp"
 # Deploy a commit: no change to the connector, the packages or the lock, nothing untracked (an untracked migration would be
 # applied to production), and wrangler.toml as committed or with only the D1 id step 1 writes.
-dirty=$(git -C "$repo" status --porcelain --untracked-files=all -- apps/connector packages package.json package-lock.json ':!apps/connector/wrangler.toml')
+dirty=$(git -C "$repo" status --porcelain --untracked-files=all -- apps/connector packages package.json pnpm-lock.yaml pnpm-workspace.yaml ':!apps/connector/wrangler.toml')
 [ -z "$dirty" ] || die "uncommitted or untracked files ($(printf '%s\n' "$dirty" | head -n 5 | paste -sd ';')): deploy a commit"
 others=$(git -C "$repo" ls-files --others -- apps/connector/migrations)
 [ -z "$others" ] || die "files in migrations/ that git doesn't track (ignored ones too): $others"
