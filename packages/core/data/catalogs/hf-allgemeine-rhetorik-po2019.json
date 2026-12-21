@@ -1,0 +1,618 @@
+{
+  "id": "hf-allgemeine-rhetorik-po2019",
+  "programme": "B.A. Allgemeine Rhetorik",
+  "university": "Universität Tübingen",
+  "department": "rhetorik",
+  "faculty": "phil",
+  "codePrefix": "ARHT-",
+  "part": {
+    "frame": "rhetorik2012",
+    "role": "major",
+    "subject": "allgemeine-rhetorik",
+    "name": "Allgemeine Rhetorik",
+    "sources": [
+      {
+        "doc": "BT B.A. Allgemeine Rhetorik 2019",
+        "ref": "§ 1, § 3 Abs. 1 und 2",
+        "page": "S. 172 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      },
+      {
+        "doc": "AT B.A. Allgemeine Rhetorik 2012",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 1360 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT Hauptfach Allgemeine Rhetorik 2023",
+        "ref": "§ 16 S. 3",
+        "page": "S. 636",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists B.A. Allgemeine Rhetorik ab WS 19/20 (RHT-AT-BA, RHE-BA, Modulhandbücher 2019 HF und NF) beside the KRPO BTs of 2023 and 2026",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Allgemeine Rhetorik, Besonderer Teil (AmtlBek 2019 Nr. 6, S. 172-178)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.A. Allgemeine Rhetorik, Allgemeiner Teil (AmtlBek 2012 Nr. 17, S. 1358-1380)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Allgemeine Rhetorik Hauptfach (Stand 18.12.2018, Fassung 06.05.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2023",
+      "title": "Besonderer Teil Hauptfach Allgemeine Rhetorik 2023, § 16 S. 3 (AmtlBek 2022 Nr. 25, S. 636) (Übergang bis \"31.09.2028\")",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt: Prüfungsordnungen und Modulhandbücher, aktuell (read 13.12.2026): B.A. Allgemeine Rhetorik ab WS 19/20 with AT RHT-AT-BA, BT RHE-BA and the 2019 handbooks, still listed",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ARHT-RHT_BA-1",
+      "title": "Grundlagenmodul: Einführung in die Rhetorik I",
+      "titleEn": "Grundlagenmodul: Einführung in die Rhetorik I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Proseminar) und Klausur (Vorlesung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-2",
+      "title": "Grundlagenmodul: Einführung in die Rhetorik II",
+      "titleEn": "Grundlagenmodul: Einführung in die Rhetorik II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Proseminar), Klausur (Vorlesung) und Terminologie-Klausur (Progymnasma)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-3",
+      "title": "Grundlagenmodul: Rhetorische Praxis",
+      "titleEn": "Grundlagenmodul: Rhetorische Praxis",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung (Praxisseminare)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-4",
+      "title": "Aufbaumodul: Rhetorische Textanalyse",
+      "titleEn": "Aufbaumodul: Rhetorische Textanalyse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (Proseminar)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-5",
+      "title": "Aufbaumodul: Interdisziplinäre Rhetorik",
+      "titleEn": "Aufbaumodul: Interdisziplinäre Rhetorik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Essay oder Klausur (Proseminar) und Klausur (Vorlesung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-6",
+      "title": "Aufbaumodul: Historische Rhetorik",
+      "titleEn": "Aufbaumodul: Historische Rhetorik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Proseminar) und Klausur (Vorlesung)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-7",
+      "title": "Aufbaumodul: Moderne Rhetorik",
+      "titleEn": "Aufbaumodul: Moderne Rhetorik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Proseminar) und mündliche Prüfung (Rhetorikum)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-8",
+      "title": "Wahlpflichtmodul",
+      "titleEn": "Wahlpflichtmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Seminar) oder Bericht (Projekt, Praktikum)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-9",
+      "title": "Spezialisierungsmodul",
+      "titleEn": "Spezialisierungsmodul",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Hausarbeiten (Seminare)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ARHT-RHT_BA-10",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (12 CP) und mündliche Abschlussprüfung (30 Min., 6 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach Allgemeine Rhetorik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "orientation1",
+          "name": "Grundlagenmodul: Einführung in die Rhetorik I",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-1"
+            ]
+          }
+        },
+        {
+          "id": "orientation2",
+          "name": "Grundlagenmodul: Einführung in die Rhetorik II (Orientierungsprüfung)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-2"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Grundlagen- und Aufbaumodule",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-3",
+              "ARHT-RHT_BA-4",
+              "ARHT-RHT_BA-5",
+              "ARHT-RHT_BA-6"
+            ]
+          }
+        },
+        {
+          "id": "modern",
+          "name": "Aufbaumodul: Moderne Rhetorik (Rhetorikum)",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-7"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-8"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-9"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ARHT-RHT_BA-10"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.45
+          },
+          {
+            "blocks": [
+              "specialisation"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "elective"
+            ],
+            "weight": 0.05
+          },
+          {
+            "blocks": [
+              "modern"
+            ],
+            "weight": 0.15
+          },
+          {
+            "blocks": [
+              "orientation2"
+            ],
+            "weight": 0.15
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "ARHT-RHT_BA-1",
+          "ARHT-RHT_BA-2"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "ARHT-RHT_BA-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "ARHT-RHT_BA-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ARHT-RHT_BA-3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 8,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ARHT-RHT_BA-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "ARHT-RHT_BA-3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ARHT-RHT_BA-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ARHT-RHT_BA-5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 8,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ARHT-RHT_BA-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "ARHT-RHT_BA-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "ARHT-RHT_BA-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ARHT-RHT_BA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ARHT-RHT_BA-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 18,
+          "code": "ARHT-RHT_BA-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "transitionDate",
+      "modules": [],
+      "note": "The BTs of 2023 let students who began before SS 2023 finish under this PO until \"31.09.2028\" (BT HF 2023 § 16 S. 3, S. 636; BT NF 2023 § 12 S. 3, S. 698), a date that doesn't exist; the catalog reads it as 30.09.2028, the end of the summer semester."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT 2019 § 12 forms the Fachnote \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT 2012 § 29 (2) S. 2 (S. 1375) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither says so for the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "ARHT-RHT_BA-1",
+        "ARHT-RHT_BA-2"
+      ],
+      "note": "AT § 9 S. 2 (S. 1364) allows the exams of the Orientierungsprüfung one retake only, in the following semester, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "Codes carry the prefix ARHT- as in the PO 2023 catalog, whose modules this PO has with the same titles, CP and grading (BT 2019 § 3; MHB 2019 p. 7): the PO 2026 handbooks print RHT_BA-01 to -08 and RHT_BA-11 to -16 for other modules."
+    },
+    {
+      "id": "subExamGrades",
+      "modules": [
+        "ARHT-RHT_BA-2",
+        "ARHT-RHT_BA-7"
+      ],
+      "note": "Fachnote from exams, not modules: BT § 12 (1) weighs the Orientierungsprüfung's grade (the Terminologie-Klausur in RHT_BA-2, § 8 (5)) and the Rhetorikum's (the oral exam in RHT_BA-7, § 9 (5)). The shape weighs modules, so the catalog weighs the module grades of RHT_BA-2 and RHT_BA-7 in their place; where those modules have further graded exams, the figure differs from the office's. These two shares are 30 % of the Fachnote (15 % each)."
+    },
+    {
+      "id": "thesisAndOral",
+      "modules": [
+        "ARHT-RHT_BA-10"
+      ],
+      "note": "BT § 12 (1) weighs the Bachelorarbeit 30 % and the oral exam 15 %; the catalog weighs RHT_BA-10 45 %, whose grade is the CP-weighted mean of the two (AT § 22 (3) S. 1: 12 and 6 CP), the same 2:1. One difference: AT § 22 (3) S. 2 cuts the module grade to two decimals before the Fachnote weighs it, so the app's Fachnote can come out up to 0.0045 higher (worse) before its own cut."
+    },
+    {
+      "id": "rhetorikumDeadline",
+      "modules": [
+        "ARHT-RHT_BA-7"
+      ],
+      "note": "The second year ends with the Rhetorikum (BT § 3 (1) S. 3, S. 173), but the BT names no Zwischenprüfung. If the office treats the Rhetorikum as the Zwischenprüfung of AT § 13, it is due by the end of the 4th semester and its Prüfungsanspruch is lost after the 6th (S. 1366); the app warns about neither."
+    },
+    {
+      "id": "keySkillsPlan",
+      "modules": [],
+      "note": "The handbook spreads the 21 CP überfachliche Kompetenzen over FS 1 to 6 without numbers (MHB p. 7); the catalog plans them as the PO 2023 catalog does."
+    },
+    {
+      "id": "nebenfachFaculty",
+      "modules": [],
+      "note": "AT § 3 Abs. 1 S. 3 (S. 1360) allows the Nebenfächer of the Philosophische and the Wirtschafts- und Sozialwissenschaftliche Fakultät; \"Andere Nebenfächer können auf Antrag genehmigt werden\" (S. 4). The app offers every Nebenfach of any frame and doesn't check that a Nebenfach of another faculty was approved."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Admission to the Rhetorikum: the courses of the 2nd year, the Orientierungsprüfung, and English and a second modern language by the Abitur or an equal certificate.",
+      "source": "BT § 9 (1)"
+    },
+    {
+      "note": "Admission to the Prüfungsmodul: the courses of the 3rd year and the Rhetorikum, besides the Orientierungsprüfung of AT § 23.",
+      "source": "BT § 10 (1); AT § 23"
+    },
+    {
+      "note": "RHT_BA-1, -4, -5 and -6 are graded but not in the Fachnote.",
+      "source": "BT § 12 (1)"
+    },
+    {
+      "note": "The Bachelorarbeit has 9 weeks and is written in German or English.",
+      "source": "AT § 25 (2), (3)"
+    },
+    {
+      "note": "The 21 CP überfachliche berufsfeldorientierte Kompetenzen (Studium Professionale) are planned for semesters 1 to 6.",
+      "source": "BT § 3 (4); AT § 3 (2)"
+    }
+  ]
+}
