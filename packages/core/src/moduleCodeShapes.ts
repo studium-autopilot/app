@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
+import { EAS_SHAPES } from "./codeShapes/eas";
 import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
@@ -175,6 +176,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EWSA-1", "EWSA-7a", "EWSA-8.IIa", "EWSA-14.10", "SAW-10b", "SAW-9b.1"],
   },
+  ...EAS_SHAPES,
   ...ENGLISCH_BIWI_SHAPES,
   {
     // Institut für Politikwissenschaft: the Masters' handbooks print M1 ... M16, with the programme before them: PIR- (M.A. Peace
