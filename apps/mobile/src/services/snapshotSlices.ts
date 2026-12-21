@@ -99,7 +99,11 @@ export const deviceSettingsOf = (
   menuModulesOpen,
   modulePart,
   programmeRequest: programmeRequest
-    ? { programme: programmeRequest.programme, sent: programmeRequest.sentAt !== null }
+    ? {
+        programme: programmeRequest.programme,
+        sent: programmeRequest.sentAt !== null,
+        ...(programmeRequest.sentAt === null && programmeRequest.refused ? { refused: true as const } : {}),
+      }
     : null,
   sync,
   relay,

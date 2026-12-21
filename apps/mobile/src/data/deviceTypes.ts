@@ -276,6 +276,8 @@ export interface ProgrammeRequest {
   programme: string;
   /** When the request arrived; null while it waits for a connection. */
   sentAt: number | null;
+  /** Non-retryable refusal (4xx other than 408, or invalid body): keeps the name without retrying or claiming it was sent. */
+  refused?: true;
 }
 
 /** What a refresh stored of a mandatory date it reminds of (`services/dateChanges.ts`), keyed by what stays when the date moves. */

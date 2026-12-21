@@ -20,26 +20,27 @@ export function requestableProgramme(name: string): string | null {
 
 /**
  * Keeps the request and tries it at once. The same name again, sent or waiting, asks nothing new: going back and forth through
- * the first start sends one request.
+ * the first start sends one request. A fresh choice after a terminal refusal clears the refusal marker and tries again.
  */
 export async function askForProgramme(rt: Runtime, name: string): Promise<void> {
   const programme = requestableProgramme(name);
   if (!programme) return;
-  if (rt.device.programmeRequest?.programme !== programme)
+  if (rt.device.programmeRequest?.programme !== programme || rt.device.programmeRequest.refused)
     await setDevice(rt, "programmeRequest", { programme, sentAt: null });
   await sendProgrammeRequest(rt);
 }
 
 /**
  * Sends a waiting request while the student is still on "Mein Studiengang fehlt"; it keeps waiting without a connection, on a
- * timeout (408), the receiver's limit (429) or a server error (5xx). A non-retryable 4xx refusal (or invalid body) drops the
- * request rather than marking it sent or retrying forever. A listed programme the app now bundles is kept for its displayed name
- * without sending; an unlisted name typed in an earlier version is deleted unsent so the student picks again in Studiengang.
+ * timeout (408), the receiver's limit (429) or a server error (5xx). A non-retryable 4xx refusal (or invalid body) marks the
+ * request refused so the chosen name stays on the device without retrying or claiming it was sent. A listed programme the app
+ * now bundles is kept for its displayed name without sending; an unlisted name typed in an earlier version is deleted unsent
+ * so the student picks again in Studiengang.
  */
 export async function sendProgrammeRequest(rt: Runtime): Promise<void> {
   const waiting = rt.device.programmeRequest;
   const post = rt.deps.postJson;
-  if (!waiting || waiting.sentAt !== null || !post || rt.device.demo) return;
+  if (!waiting || waiting.sentAt !== null || waiting.refused || !post || rt.device.demo) return;
   if (!isOtherProgramme(rt.user.profile)) return;
   const listed = listedProgramme(waiting.programme);
   if (!listed) {
@@ -59,7 +60,9 @@ export async function sendProgrammeRequest(rt: Runtime): Promise<void> {
   if (result.kind !== "sent" && !refused) return;
   // Only if no newer name replaced it meanwhile.
   if (rt.device.programmeRequest !== waiting) return;
-  const next: ProgrammeRequest | null = refused ? null : { ...waiting, sentAt: rt.deps.clock.now() };
+  const next: ProgrammeRequest = refused
+    ? { programme: waiting.programme, sentAt: null, refused: true }
+    : { programme: waiting.programme, sentAt: rt.deps.clock.now() };
   await setDevice(rt, "programmeRequest", next);
   rt.changed();
 }

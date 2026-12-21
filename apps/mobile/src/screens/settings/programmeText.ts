@@ -1,8 +1,13 @@
-import { isOtherProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
+import { isOtherProgramme, listedProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
 import type { DeviceSettings } from "../../state/store";
 import { count } from "../../ui/text";
 
 type Request = DeviceSettings["programmeRequest"];
+
+/** Whether the stored requested programme is now bundled in the app. */
+function requestInApp(request: Request): boolean {
+  return request !== null && listedProgramme(request.programme)?.inApp != null;
+}
 
 /** The row "Mein Studiengang fehlt" under the programmes, and the profile's programme on a device that didn't ask. */
 export const OTHER_PROGRAMME_LABEL = "Mein Studiengang fehlt";
@@ -18,18 +23,23 @@ export function programmeName(profile: Pick<StudyProfile, "programme">, request:
 
 /**
  * Under the request's field and in Einstellungen: where the request is. `sends` is false in the Windows app, which has no
- * "Fehlt etwas?" (`offersSuggestions`) and so never sends it: there it says nothing rather than promise it goes out.
+ * "Fehlt etwas?" (`offersSuggestions`) and so never sends it: there it says nothing rather than promise it goes out. Also
+ * silent once the programme is bundled in the app or after a terminal refusal stopped automatic retries.
  */
 export function requestState(request: Request, sends: boolean): string | null {
-  if (!request || !sends) return null;
+  if (!request || !sends || request.refused || requestInApp(request)) return null;
   return request.sent ? "Wunsch ist angekommen." : "Wunsch geht raus, sobald du online bist.";
 }
 
 /**
- * Studium's line for a programme the app doesn't have: what is missing and why, and where the request is. The pages that only
- * the regulations fill are away (`ui/pages.ts`); the courses below it are all there is.
+ * Studium's line for a programme the app doesn't have: what is missing and why, and where the request is. If an app update
+ * brought the requested programme meanwhile, it points to Studiengang instead of claiming it is still missing or pending. The
+ * pages that only the regulations fill are away (`ui/pages.ts`); the courses below it are all there is.
  */
 export function otherProgrammeLine(request: Request, sends: boolean): string {
+  if (request && requestInApp(request)) {
+    return `${request.programme} ist jetzt in der App. Wähle ihn über „Studiengang ändern“ aus, dann hast du auch Module, Noten, ECTS und Lernplan.`;
+  }
   const missing = request
     ? `${request.programme} ist noch nicht in der App.`
     : "Dein Studiengang ist noch nicht in der App.";
