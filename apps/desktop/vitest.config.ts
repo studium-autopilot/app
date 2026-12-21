@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-/** The main process's parts run in Node (Node 24 has `node:sqlite`, as Electron 45's main process does); Electron itself only in `npm run smoke`. */
+/** The main process's parts run in Node (Node 24 has `node:sqlite`, as Electron 45's main process does); Electron itself only in `pnpm run smoke`. */
 export default defineConfig({
   test: {
     name: "desktop",

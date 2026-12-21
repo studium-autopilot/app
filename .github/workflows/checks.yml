@@ -61,11 +61,19 @@ jobs:
           node-version: "24"
           cache: pnpm
 
+      - name: Cache Turborepo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo
+          key: turbo-ubuntu-24.04-${{ github.sha }}
+          restore-keys: |
+            turbo-ubuntu-24.04-
+
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test -- --maxWorkers=3
-      - run: pnpm run typecheck
       - run: pnpm run lint
       - run: pnpm run format:check
+      - run: pnpm run typecheck
+      - run: pnpm test -- --maxWorkers=3
 
       - name: Self-hosted MCP server
         if: steps.changes.outputs.selfhost == 'true'

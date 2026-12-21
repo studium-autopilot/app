@@ -87,7 +87,7 @@ export async function sha256Bytes(bytes: Uint8Array): Promise<Uint8Array> {
 
 /**
  * What the sync relay's formats need (`@studium-autopilot/relay`): the same AES-256-GCM, gzip and capped gunzip, and SHA-256, on
- * which the package builds HMAC and HKDF (expo-crypto has neither). `packages/relay/src/agreement.test.ts` holds its bytes to
+ * which the package builds HMAC and HKDF (expo-crypto has neither). `relayAgreement.test.ts` holds its bytes to
  * WebCrypto's, the Worker's and Windows'.
  */
 export const relayPlatform: RelayPlatform = {

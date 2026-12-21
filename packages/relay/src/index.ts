@@ -1,7 +1,7 @@
 /**
  * The sync relay's shared part: the keys from S, the sealed file, name and label formats, the pathId and the join code. Every
  * device kind and the server compute these byte for byte alike, so each format is pinned by a golden test beside it and run on
- * both platforms in `agreement.test.ts`; a change to any of them is a new version byte, never an edit. And a device's steps for
+ * both platforms in `apps/mobile/src/native/relayAgreement.test.ts`; a change to any of them is a new version byte, never an edit. And a device's steps for
  * its space (`client/`), which every device kind calls with its own HTTP and keeps S and T in its own secret store.
  */
 export type { RelayPlatform } from "./platform";

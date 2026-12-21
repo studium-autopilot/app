@@ -1,5 +1,5 @@
 /**
- * The journey suite's manifest (`web-journeys.mjs` runs it, `npm run journeys`): the main user journeys, each a
+ * The journey suite's manifest (`web-journeys.mjs` runs it, `pnpm run journeys`): the main user journeys, each a
  * web-shot run with checks. `area` names an area in `.claude/skills/verify-app/areas.md` (e.g. `heute`), `covers` the
  * sub-features it proves, `args` web-shot's page options and steps as written on its command line (an array: no
  * shell quoting, no Git Bash path rewriting), always with --date and --time and at least one check.
@@ -277,7 +277,7 @@ export const JOURNEYS = [
 ];
 
 /**
- * Fast PR smoke subset (`web-journeys.mjs --smoke`, `npm run journeys:smoke`): one or two representative journeys per area,
+ * Fast PR smoke subset (`web-journeys.mjs --smoke`, `pnpm run journeys:smoke`): one or two representative journeys per area,
  * covering both phone and iPad viewports, onboarding without demo, menu navigation and every major screen in ~30–60 s.
  */
 export const SMOKE_JOURNEYS = [
