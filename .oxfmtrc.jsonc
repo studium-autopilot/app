@@ -1,0 +1,58 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "objectWrap": "preserve",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    // Build, native, and generated directories (mirrors eslint.config.mjs).
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.expo/**",
+    "**/.wrangler/**",
+    "apps/mobile/ios/**",
+    "apps/mobile/android/**",
+    "apps/mobile/modules/*/android/**/build/**",
+    "apps/mobile/modules/*/android/**/.gradle/**",
+    "artifacts/**",
+    "coverage/**",
+    "**/*.d.ts",
+    "**/*.tsbuildinfo",
+
+    // Lockfile, generated manifests, checksum-pinned demo data, fixtures, and large programme catalogues.
+    "package-lock.json",
+    "apps/mobile/assets/licenses*.json",
+    "packages/core/data/**",
+    "packages/demo/data/**",
+    "packages/connector/src/attest/fixtures/**",
+    "packages/connector/src/tools/golden/**",
+    "packages/uni/fixtures/**",
+
+    // Hashed raw by @expo/fingerprint for Android OTA runtimes; touch only in a runtime-bump commit.
+    "apps/mobile/plugins/**",
+
+    // Prose docs (incl. generated docs/datenschutz.md), workflow YAML, and HTML fixtures stay outside code formatting.
+    "**/*.md",
+    "**/*.html",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.toml",
+    "**/*.css",
+
+    // Staged rollout: remove one workspace per dedicated reformat PR (record its commit in .git-blame-ignore-revs).
+    "apps/connector/**",
+    "apps/desktop/**",
+    "apps/mobile/**",
+    "packages/connector/**",
+    "packages/core/**",
+    "packages/demo/**",
+    "packages/relay/**",
+    "packages/uni/**",
+    "scripts/**",
+  ],
+}

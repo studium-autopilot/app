@@ -63,6 +63,7 @@ npx playwright install chromium     # once, for the web harness below
 npm test            # Vitest, all packages
 npm run typecheck
 npm run lint
+npm run format:check
 node scripts/web-shot.mjs --build   # the demo app in Chromium, without a phone
 ```
 
