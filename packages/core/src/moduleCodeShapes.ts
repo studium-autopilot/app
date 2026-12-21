@@ -8,6 +8,7 @@ import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
 import { POLITIK_2019_SHAPES } from "./codeShapes/politik2019";
 import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
@@ -182,6 +183,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["EKW-M 1", "EKW-M 5", "EKW-MA-MuSa-01", "EKW-MA-Div-02", "EKW-MA-Dig-03"],
   },
+  ...NF_RECHTSWISSENSCHAFT_SHAPES,
   {
     // Physik: Grundkurse PGK1, PGKAM, Mathematik MP1, Praktika PP1, Vertiefungsfächer VF1–VF9, the Master's FSMA and MKPP.
     department: "physik",
