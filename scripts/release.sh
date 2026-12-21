@@ -42,7 +42,7 @@
 # checked as a device would see it (scripts/update-check.mjs); a failed check ends in an error.
 #
 # The commit is exported to a folder of its own outside the repo (SA_PC_CACHE/release.XXXXXX, default under
-# %LOCALAPPDATA%\studium-autopilot; removed at the end except after a dry run) and installed with npm ci, with the release env
+# %LOCALAPPDATA%\studium-autopilot; removed at the end except after a dry run) and installed with pnpm (or npm ci on older commits), with the release env
 # (EXPO_NO_DOTENV, no EXPO_PUBLIC_SA_DEBUG). Every build records the native fingerprint of its platform and runtime version in artifacts/builds/
 # (scripts/fingerprint.mjs: an update reaches only that platform's binaries, and apps/mobile/fingerprint.config.js keeps what only
 # Android's build reads out of the iOS one). An update is refused when its fingerprint differs from that record: the binaries of

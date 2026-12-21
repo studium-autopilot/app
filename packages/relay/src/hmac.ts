@@ -1,6 +1,6 @@
 /**
  * HMAC-SHA256 (RFC 2104) and HKDF-SHA256 (RFC 5869) on the platform's SHA-256, since expo-crypto offers neither. Byte for byte
- * what WebCrypto computes (`hmac.test.ts` holds the RFC 4231 and 5869 vectors, `agreement.test.ts` both platforms).
+ * what WebCrypto computes (`hmac.test.ts` holds the RFC 4231 and 5869 vectors, `relayAgreement.test.ts` both platforms).
  */
 import type { RelayCrypto } from "./platform";
 

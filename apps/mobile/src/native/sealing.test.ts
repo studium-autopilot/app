@@ -3,38 +3,15 @@ import { openSnapshot, webPlatform, type WebGlobals } from "@studium-autopilot/c
 import { openDeck, sealDeck, sealSnapshot, type DeckPayload } from "@studium-autopilot/connector/client";
 import { agentSnapshot, berlinToUtc, type AgentSnapshot } from "@studium-autopilot/core";
 import { deriveSpaceKeys, newJoinCode, openFile, openJoin, openLabel, openName, sealFile, sealJoin, sealLabel, sealName } from "@studium-autopilot/relay";
-import AesModule from "../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.js";
 import { planData } from "../services/testing/planData";
 import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
+import { onAndroid9 } from "./testing/android9Aes";
 
 /*
- * Node has no expo-crypto native half. Its JavaScript (`aesEncryptAsync`, which hands the nonce and the associated data over as
- * base64, and `SealedData.ciphertext({ includeTag })`) runs here as on the device, over its web half: WebCrypto. On iOS the same
- * JavaScript reaches CryptoKit's `AES.GCM.seal`, whose ciphertext and 16-byte tag are what WebCrypto returns as one (both follow
- * NIST SP 800-38D); that the device's bytes open is for the device test.
+ * Node has no expo-crypto native half. `apps/mobile/vitest.config.mts` routes its JS (`aesEncryptAsync`, `SealedData.ciphertext`)
+ * through its web half (WebCrypto). On iOS the same JavaScript reaches CryptoKit's `AES.GCM.seal`, whose ciphertext and 16-byte
+ * tag are what WebCrypto returns as one (both follow NIST SP 800-38D); that the device's bytes open is for the device test.
  */
-vi.mock("expo", () => ({
-  NativeModule: class {},
-  registerWebModule: (Module: new () => object) => new Module(),
-  CodedError: class extends Error {
-    constructor(
-      readonly code: string,
-      message: string,
-    ) {
-      super(message);
-    }
-  },
-  UnavailabilityError: class extends Error {},
-  requireNativeModule: () => {
-    throw new Error("no native modules in Node");
-  },
-}));
-vi.mock("../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.js", async () => ({
-  default: (await import("../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.web.js")).default,
-}));
-vi.mock("../../../../node_modules/expo-crypto/build/ExpoCrypto.js", async () => ({
-  default: (await import("../../../../node_modules/expo-crypto/build/ExpoCrypto.web.js")).default,
-}));
 
 const server = webPlatform(globalThis as unknown as WebGlobals);
 const clock = { now: () => berlinToUtc("2026-11-23", 600) };
@@ -103,20 +80,6 @@ describe("opening a sent deck with expo-crypto and fflate", () => {
     expect((await openPlatform.gunzip(big, 400 * 1024))?.length).toBe(400 * 1024);
   });
 });
-
-/**
- * expo-crypto's decryption as it is before 58.0.9 on Android 9 and older (expo/expo#54151): Conscrypt counts the tag in its output
- * estimate, so the module returns the plaintext and the 16 bytes it reserved for the tag, never written, after it.
- */
-function onAndroid9() {
-  const decrypt = AesModule.decryptAsync.bind(AesModule) as (...args: unknown[]) => Promise<Uint8Array>;
-  vi.spyOn(AesModule, "decryptAsync").mockImplementation(async (...args: unknown[]) => {
-    const plaintext = await decrypt(...args);
-    const reserved = new Uint8Array(plaintext.length + 16);
-    reserved.set(plaintext);
-    return reserved;
-  });
-}
 
 describe("opening on Android 9 and older, whose expo-crypto returns 16 zero bytes behind the plaintext", () => {
   afterEach(() => vi.restoreAllMocks());

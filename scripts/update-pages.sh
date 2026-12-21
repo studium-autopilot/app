@@ -10,7 +10,7 @@
 # empty, which would leave the apps of every other runtime with 404; --fresh-site starts it for the very first deploy only. iOS's
 # runtimes and Android's (a1, …) share the site, each in its runtime-<n>/ folder.
 #
-# wrangler is the repo's own (node_modules/.bin/wrangler, pinned and checked by package-lock.json) when it is installed, else
+# wrangler is the repo's own (node_modules/.bin/wrangler, pinned and checked by pnpm-lock.yaml) when it is installed, else
 # exactly $WRANGLER through npx. It deploys with its own login on this PC (`wrangler login`). On another machine, ~/.studium-autopilot/cloudflare.env
 # holds CLOUDFLARE_API_TOKEN (Account / Cloudflare Pages / Edit, on Philip's account only) and CLOUDFLARE_ACCOUNT_ID; when the
 # file is there, both are required. They are read, not sourced, and given to wrangler alone. Tokens in the caller's environment
@@ -19,7 +19,7 @@
 # Every step stops the script when it fails (set -e). Functions are therefore only ever called as statements of their own: in
 # `f && …`, `f || …`, `if f` or `! f` bash ignores set -e inside f, and a failed rename went on to deploy an old site.
 set -euo pipefail
-WRANGLER=wrangler@4.160.1
+WRANGLER=wrangler@4.157.0
 PROJECT=studium-autopilot
 # What the apps ask, so "what Pages serves" below is what devices get. A dry run points this at a local server of a folder;
 # never set otherwise.

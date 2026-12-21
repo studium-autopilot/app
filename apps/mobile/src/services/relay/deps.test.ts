@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkPlatform, type RelayPlatform } from "@studium-autopilot/relay";
 import { BROKEN_PLATFORMS } from "@studium-autopilot/relay/testing";
 import { aesDecryptAsync, AESEncryptionKey, AESSealedData } from "expo-crypto";
-import AesModule from "../../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.js";
 import { appAttestProof } from "../../native/appAttestProof";
 import { memorySecretStore } from "../../native/credentials";
 import { relayHttp } from "../../native/relayHttp";
 import { relayPlatform } from "../../native/sealing";
+import { onAndroid9 } from "../../native/testing/android9Aes";
 import { relayDeps } from "./deps";
 import { relayKeychain } from "./keychain";
 import { FAKE_APP_ATTEST, relayPlatformForTests, relayWorld, type RelayWorld } from "./testing/relayWorld";
@@ -16,30 +16,6 @@ vi.mock("@studium-autopilot/relay", async (importOriginal) => {
   const relay = await importOriginal<{ checkPlatform: typeof checkPlatform }>();
   return { ...relay, checkPlatform: vi.fn(relay.checkPlatform) };
 });
-
-// expo-crypto's JavaScript over its web half, as `native/sealing.test.ts` runs it: the app's own binding, Node having no native one.
-vi.mock("expo", () => ({
-  NativeModule: class {},
-  registerWebModule: (Module: new () => object) => new Module(),
-  CodedError: class extends Error {
-    constructor(
-      readonly code: string,
-      message: string,
-    ) {
-      super(message);
-    }
-  },
-  UnavailabilityError: class extends Error {},
-  requireNativeModule: () => {
-    throw new Error("no native modules in Node");
-  },
-}));
-vi.mock("../../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.js", async () => ({
-  default: (await import("../../../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.web.js")).default,
-}));
-vi.mock("../../../../../node_modules/expo-crypto/build/ExpoCrypto.js", async () => ({
-  default: (await import("../../../../../node_modules/expo-crypto/build/ExpoCrypto.web.js")).default,
-}));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -59,15 +35,6 @@ function depsOver(world: RelayWorld, platform: RelayPlatform, secrets = memorySe
     log: (line) => void log.push(line),
   });
   return { ...deps, log, secrets };
-}
-
-/** expo-crypto's decryption before 58.0.9 on Android 9 and older (expo/expo#54151): 16 zero bytes behind every plaintext. */
-function onAndroid9() {
-  const decrypt = AesModule.decryptAsync.bind(AesModule) as (...args: unknown[]) => Promise<Uint8Array>;
-  vi.spyOn(AesModule, "decryptAsync").mockImplementation(async (...args: unknown[]) => {
-    const plaintext = await decrypt(...args);
-    return Uint8Array.from([...plaintext, ...new Uint8Array(16)]);
-  });
 }
 
 /** The app's platform with expo-crypto's plaintext taken as it comes, without `native/sealing.ts`'s cut. */

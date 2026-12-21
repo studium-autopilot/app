@@ -8,9 +8,9 @@
   "scripts": {
     "typecheck": "tsc -b && tsc -p tools",
     "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/uni",
-    "canary:bundle": "rolldown tools/canary.ts --file dist/canary.mjs --platform node --format esm",
-    "mail-probe:bundle": "rolldown tools/mailProbe.ts --file dist/mail-probe.mjs --platform node --format esm"
+    "canary:bundle": "esbuild tools/canary.ts --bundle --platform=node --format=esm --outfile=dist/canary.mjs",
+    "mail-probe:bundle": "esbuild tools/mailProbe.ts --bundle --platform=node --format=esm --outfile=dist/mail-probe.mjs"
   },
   "dependencies": { "@studium-autopilot/core": "workspace:*" },
-  "devDependencies": {}
+  "devDependencies": { "esbuild": "0.28.2", "vitest": "^5.1.0" }
 }

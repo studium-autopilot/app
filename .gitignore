@@ -18,3 +18,4 @@ artifacts/
 # Eval runs: results rows and summaries, kept locally (evals/README.md).
 apps/connector/evals/runs/
 __pycache__/
+.ruff_cache/

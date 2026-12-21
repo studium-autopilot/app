@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The first step of .github/workflows/sim-shots.yml: checks its routes and `more` inputs before any billed minute is spent, so a
-// mistake in them fails in seconds instead of after npm ci and the build (8 to 34 minutes).
+// mistake in them fails in seconds instead of after pnpm install and the build (8 to 34 minutes).
 //
 //   ROUTES=<input> MORE=<input> node scripts/sim-shots-args.mjs <file>
 //

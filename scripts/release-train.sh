@@ -11,7 +11,7 @@
 # native code on an already-built runtime.
 #
 # Then it builds whatever isn't already built for this exact commit & version (local checks before EAS):
-#   1. Windows Store package (`npm run dist:store` in a clean commit clone).
+#   1. Windows Store package (`pnpm run dist:store` in a clean commit clone).
 #   2. Android universal APK + AAB (`release.sh build --platform android`).
 #   3. iOS TestFlight build (`release.sh build`, internal group for Philip only).
 #   4. The App Store version's record and its screenshots from the main checkout's artifacts/store (scripts/store-listing.mjs).
@@ -75,7 +75,7 @@ fi
 bash scripts/release.sh fingerprint "$commit" | tee "$fingerprints"
 node scripts/release-train.mjs fingerprints "$(native "$fingerprints")" "$commit"
 
-# The exports, the Store clone and its npm ci are several GB, made anew by every train.
+# The exports, the Store clone and its dependency install are several GB, made anew by every train.
 [ -n "${SA_PC_CACHE:-}" ] || echo "train: SA_PC_CACHE is unset, so its exports and the Store clone go to C:, which is small" >&2
 
 if [ -n "$windows_built" ]; then

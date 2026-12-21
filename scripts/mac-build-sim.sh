@@ -69,7 +69,7 @@ find "$cache" -maxdepth 1 -name 'bundle-*' -mtime +2 -exec rm -rf {} + 2>/dev/nu
 if [ "$state" = none ]; then
   mac_lock
   scripts/mac-sync.sh
-  # Low priority for every step (npm ci, prebuild, pods, xcodebuild): the Mac is someone's daily laptop.
+  # Low priority for every step (pnpm install, prebuild, pods, xcodebuild): the Mac is someone's daily laptop.
   ssh mac "FP='$fp' CLEAN='$clean' nice -n 15 bash -s" <<'REMOTE'
 set -euo pipefail
 export EXPO_PUBLIC_SA_DEBUG=1

@@ -1,39 +1,29 @@
 /** Cross-device crypto/format agreement: WebCrypto (Windows/Worker) and expo-crypto (mobile) seal and open identical bytes. */
-import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
-import { openFile, sealFile } from "./envelope";
-import { hkdfSha256, hmacSha256 } from "./hmac";
-import { joinLookup, openJoin, sealJoin } from "./join";
-import { newJoinCode, type JoinCode } from "./joinCode";
-import { openLabel, sealLabel } from "./labels";
-import { openName, pathIdOf, sealName } from "./names";
-import type { RelayPlatform } from "./platform";
-import { FILE, IV, MONTH, SLOT, SPACE_KEY, TEXT, golden, keysOf } from "./testing/fixtures";
-import { counting, fromHex, hex, webRelayPlatform as web } from "./testing/platforms";
-import { GCM_CASE_16, RFC4231, RFC5869 } from "./testing/vectors";
+import { describe, expect, it } from "vitest";
+import { newJoinCode, openFile, openJoin, openLabel, openName, pathIdOf, sealFile, sealJoin, sealLabel, sealName } from "@studium-autopilot/relay";
+import {
+  FILE,
+  GCM_CASE_16,
+  IV,
+  MONTH,
+  RFC4231,
+  RFC5869,
+  SLOT,
+  SPACE_KEY,
+  TEXT,
+  counting,
+  fromHex,
+  golden,
+  hex,
+  hkdfSha256,
+  hmacSha256,
+  joinLookup,
+  keysOf,
+  webRelayPlatform as web,
+  type JoinCode,
+} from "@studium-autopilot/relay/testing";
+import { relayPlatform as expo } from "./sealing";
 
-vi.mock("expo", () => ({
-  NativeModule: class {},
-  registerWebModule: (Module: new () => object) => new Module(),
-  CodedError: class extends Error {
-    constructor(readonly code: string, message: string) {
-      super(message);
-    }
-  },
-  UnavailabilityError: class extends Error {},
-  requireNativeModule: () => {
-    throw new Error("no native modules in Node");
-  },
-}));
-vi.mock("../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.js", async () => ({
-  default: (await import("../../../node_modules/expo-crypto/build/aes/ExpoCryptoAES.web.js")).default,
-}));
-vi.mock("../../../node_modules/expo-crypto/build/ExpoCrypto.js", async () => ({
-  default: (await import("../../../node_modules/expo-crypto/build/ExpoCrypto.web.js")).default,
-}));
-
-const SEALING = fileURLToPath(new URL("../../../apps/mobile/src/native/sealing.ts", import.meta.url).href);
-const { relayPlatform: expo } = (await import(/* @vite-ignore */ SEALING)) as { relayPlatform: RelayPlatform };
 const PLATFORMS = [["WebCrypto", web], ["expo-crypto", expo]] as const;
 const CODE = "K7Q2M9XH4T3RW8BZP6NA" as JoinCode;
 

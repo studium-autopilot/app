@@ -3,6 +3,10 @@
   "ui": "stream",
   "globalDependencies": ["tsconfig.base.json", "tsconfig.json"],
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!dist/**", "!.expo/**", "!.wrangler/**", "!ios/**", "!android/**"]
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "inputs": ["$TURBO_DEFAULT$", "!dist/**", "!.expo/**", "!.wrangler/**", "!ios/**", "!android/**"],
@@ -30,7 +34,7 @@
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^test"],
+      "dependsOn": ["^transit"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../vitest.config.mts",
@@ -43,22 +47,17 @@
       "outputs": []
     },
     "@studium-autopilot/core#test": {
+      "dependsOn": ["^transit"],
       "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../packages/demo/data/central-v1/**"],
       "outputs": []
     },
     "@studium-autopilot/relay#test": {
-      "dependsOn": ["^test"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "../../vitest.config.mts",
-        "!dist/**",
-        "../../apps/mobile/src/native/sealing.ts",
-        "../../apps/connector/migrations/relay/**"
-      ],
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../apps/connector/migrations/relay/**"],
       "outputs": []
     },
     "@studium-autopilot/desktop#test": {
-      "dependsOn": ["^test"],
+      "dependsOn": ["^transit"],
       "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../apps/mobile/src/**"],
       "outputs": []
     },
