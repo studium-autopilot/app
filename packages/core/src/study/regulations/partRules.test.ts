@@ -36,6 +36,18 @@ describe("a degree made of parts: each module and the thesis follow their own pa
     expect(moduleProcedureOf(both, "XYZ999")?.id).toBe("brpo2021");
   });
 
+  it("skips a part the app has no catalog for and still finds a later part's rules", () => {
+    // An invented first part, then the Physik one: the unknown part lists nothing, it doesn't stop the lookup.
+    const both = degree("PHY-MA");
+    const unknownFirst: ProgrammeCatalog = {
+      ...both,
+      composition: { ...both.composition!, parts: [{ id: "invented-part", role: "major", name: "Erfunden", department: "test" }, both.composition!.parts[1]!] },
+    };
+    expect(moduleProcedureOf(unknownFirst, "FSMA")?.id).toBe("mrpo2021-physik-msc");
+    expect(moduleProcedureOf(unknownFirst, "XYZ999")?.id).toBe("brpo2021");
+    expect(thesisRulesOf(unknownFirst, "economics")).toEqual(studyRulesOf(physik.id)?.thesis);
+  });
+
   it("gives the thesis the admission of the part that holds it", () => {
     expect(thesisRulesOf(degree("BA302"), "economics")).toEqual(studyRulesOf(ecoba.id)?.thesis);
     expect(thesisRulesOf(degree("PHY-MA"), "economics")).toEqual(studyRulesOf(physik.id)?.thesis);

@@ -1,4 +1,4 @@
-import { bundledCatalog, examsInChosenSitting, publishedCalendar, type ModuleState, type StudyData, type StudyEvent } from "@studium-autopilot/core";
+import { bundledCatalog, examsInChosenSitting, publishedCalendar, type ModuleState, type ProgrammeCatalog, type StudyData, type StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { almaRegistration, registerPatch, withdrawPatch } from "./almaRegistration";
 
@@ -51,5 +51,32 @@ describe("almaRegistration state transitions", () => {
     const withdrawn = { ...registered, ...withdrawPatch(registered, undefined, state?.mainExamAhead ?? false) };
     expect(withdrawn).toMatchObject({ status: "failed", attempt: 1 });
     expect(examsInChosenSitting(study([withdrawn], [main, resit]) as never, TODAY).map((e) => e.event.id)).toContain("central:b180");
+  });
+});
+
+describe("almaRegistration in a degree made of parts", () => {
+  // An invented degree of EcoBA (BRPO 2021, three attempts) and the B.A. Computerlinguistik (its AT 2014, two).
+  const ecoba = bundledCatalog("ecoba-po2023");
+  const cl = bundledCatalog("ba-computerlinguistik-po2014");
+  const degree = (major: ProgrammeCatalog, minor: ProgrammeCatalog): ProgrammeCatalog => ({
+    ...ecoba,
+    id: `krpo2021:${major.id}+${minor.id}`,
+    modules: [...major.modules, ...minor.modules],
+    composition: {
+      frame: "krpo2021",
+      parts: [
+        { id: major.id, role: "major", name: "Hauptfach", department: "test" },
+        { id: minor.id, role: "minor", name: "Nebenfach", department: "test" },
+      ],
+      missing: [],
+    },
+  });
+  const secondFailed = (catalog: ProgrammeCatalog, code: string) =>
+    almaRegistration(exam({ id: `central:${code}`, title: `Klausur ${code}`, moduleCode: code }), { ...study([{ code, status: "failed", attempt: 2 }]), catalog }, TODAY);
+
+  it("offers a retake only while the module's own part's rules leave an attempt, whichever part comes first", () => {
+    expect(secondFailed(degree(cl, ecoba), "B110")).toMatchObject({ code: "B110", on: false, status: "failed" });
+    expect(secondFailed(degree(ecoba, cl), "ISCL-BA-01")).toBeNull();
+    expect(secondFailed(cl, "ISCL-BA-01")).toBeNull();
   });
 });

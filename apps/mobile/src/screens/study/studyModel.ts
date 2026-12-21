@@ -1,6 +1,6 @@
 /** The module list of Studium (which modules show, by Teil or as the Studienverlauf, the search) and the module page's agenda. Pure, on core's study rules. */
 import {
-  addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
+  addDays, assignment, compareSemesters, entriesBetween, gradeGroups, inPlan, overallGrade, isDone, lastDay, moduleProcedureOf, placement, sameSlot, stateOf, studyTimeline, titleKey, trackRules,
   visibleEvents, type CourseSeries, type EventData, type IsoDate, type Milestone, type ModuleCode, type ModuleFacts, type ModuleState, type ModuleStatus,
   type GradeScale, type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
   type StudyProgress, type StudyTimeline, type Timetable,
@@ -192,6 +192,18 @@ export function timelineOf(study: StudyData, today: IsoDate): StudyTimeline {
 }
 
 /** The thesis of some track of the programme. */
+/** Where no exam rules say how many attempts a module has: three, as most general parts allow. */
+const DEFAULT_ATTEMPTS = 3;
+
+/**
+ * The attempts the module page's "Versuch" offers: up to the module's own part's limit (two under the AT B.A. Computerlinguistik),
+ * and one stored beyond it as well, so the row still shows it.
+ */
+export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
+  const max = Math.max(moduleProcedureOf(catalog, code)?.retake.maxAttempts ?? DEFAULT_ATTEMPTS, stored ?? 1);
+  return Array.from({ length: max }, (_, index) => String(index + 1));
+}
+
 export function isThesis(catalog: ProgrammeCatalog, code: ModuleCode): boolean {
   return Object.values(catalog.rules).some((rules) => rules.thesis === code);
 }

@@ -4,15 +4,19 @@
  * module's withdrawal and retake rules and the thesis's admission are its part's, never the first part's for all.
  */
 import type { ModuleCode } from "../../moduleCode";
-import { bundledCatalog } from "../catalog/registry";
+import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { trackRules } from "../rules/track";
 import type { ProgrammeCatalog, TrackChoice } from "../rules/types";
 import { examProcedureOf, studyRulesOf } from "./registry";
 import type { ExamProcedure, StudyRules } from "./types";
 
-/** The part whose catalog lists the module first, where it counts (AT B.Ed./M.Ed. § 3 (3)); null outside a degree made of parts. */
+/**
+ * The part whose catalog lists the module first, where it counts (AT B.Ed./M.Ed. § 3 (3)); null outside a degree made of parts.
+ * A part the app has no catalog for (an invented one in a test) lists nothing and has no rules of its own.
+ */
 function partOf(catalog: Pick<ProgrammeCatalog, "composition">, code: ModuleCode): string | null {
-  return catalog.composition?.parts.find((part) => bundledCatalog(part.id).modules.some((module) => module.code === code))?.id ?? null;
+  const lists = (id: string) => PROGRAMMES.some((programme) => programme.id === id) && bundledCatalog(id).modules.some((module) => module.code === code);
+  return catalog.composition?.parts.find((part) => lists(part.id))?.id ?? null;
 }
 
 /** The exam rules a module's exams follow: its part's general part in a degree made of parts, else the programme's. */

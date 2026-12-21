@@ -21,8 +21,8 @@ import { withdrawDay } from "./withdrawal";
 
 export type ModulePatch = Partial<Omit<ModuleState, "code">>;
 
-/** The attempts a module's exam has (the module page's "Versuch" offers 1–3): a third one failed leaves none to register for. */
-const LAST_ATTEMPT = 3;
+/** Without a general part a module's exam has three attempts (the module page's "Versuch" offers 1–3). */
+const ATTEMPTS = 3;
 
 export interface AlmaRegistration {
   code: ModuleCode;
@@ -41,7 +41,7 @@ export interface AlmaRegistration {
  * Whether the checklist offers the switch for an exam: an exam of a module (not an exam period, not an interim test, which the module's
  * registration doesn't cover) that is still ahead and not ticked as written, of the student's own (not another cohort's of a module
  * done, `notStudentsExam`, nor one of a passed or recognised module); an estimated or unofficial date too, since Alma registers
- * for the module's exam, whatever its date. A failed third attempt has no retake to register for.
+ * for the module's exam, whatever its date. A failed last attempt (its part's rules) has no retake to register for.
  */
 export function almaRegistration(event: StudyEvent, study: StudyData, today: IsoDate): AlmaRegistration | null {
   if (event.category !== "exam" || event.interimTest || event.moduleCode === undefined) return null;
@@ -51,9 +51,11 @@ export function almaRegistration(event: StudyEvent, study: StudyData, today: Iso
   const code = event.moduleCode;
   const state = stateOf(study.modules, code);
   const status = state?.status ?? "open";
-  if (status === "failed" && (state?.attempt ?? 1) >= LAST_ATTEMPT) return null;
+  // The module's part's rules: in a degree made of parts each part has its own general part (two attempts or three).
+  const procedure = moduleProcedureOf(study.catalog, code);
+  if (status === "failed" && (state?.attempt ?? 1) >= (procedure?.retake.maxAttempts ?? ATTEMPTS)) return null;
   const on = isRegisteredFor(state, exam.sitting);
-  const withdrawBy = withdrawDay(moduleProcedureOf(study.catalog, code), study.catalog, exam, on, today);
+  const withdrawBy = withdrawDay(procedure, study.catalog, exam, on, today);
   return { code, sitting: exam.sitting, on, status, withdrawBy, mainExamAhead: mainExamAhead(study, code, today) };
 }
 
