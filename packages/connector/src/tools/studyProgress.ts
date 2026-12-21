@@ -2,8 +2,9 @@
  * `study_progress`: grades, ECTS and the regulations' checks as the app computed them; the server adds no rule of its own. With
  * `module`, those modules with their exams; without, the student's planned and started modules.
  */
-import type { AgentModule, AgentSnapshot } from "@studium-autopilot/core";
+import type { AgentModule, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
 import { clock } from "../format";
+import { NOTES, PART_ROLE_NAMES } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitList } from "./result";
@@ -41,6 +42,17 @@ function moduleRow(module: AgentModule, snapshot: AgentSnapshot, withExams: bool
   });
 }
 
+/**
+ * What the regulations' early deadline is. A part's Besonderer Teil may set deadlines for single modules instead of an
+ * Orientierungsprüfung (KRPO 2021 § 32), which an assistant must not call one; an app before kinds sent only the former.
+ */
+const ORIENTATION_KIND: Readonly<Record<OrientationKind, string>> = { orientationExam: "orientierungspruefung", moduleDeadline: "module_deadlines" };
+
+/**
+ * Whether the grade shows a number the missing parts would change (`current`, an outlook): only then does `parts_left_out` need
+ * its note. A degree without any (one with a Fachnote in Punkten has no Gesamtnote) carries the list alone.
+ */
+const qualifies = (row: { current?: number; outlook?: string }) => row.current !== undefined || (row.outlook !== undefined && row.outlook !== "none");
 
 export const studyProgress: ToolDefinition = {
   name: "study_progress",
@@ -60,11 +72,32 @@ export const studyProgress: ToolDefinition = {
       return { ok: true, value: fitList(personal(record, now.now(), { programme, modules }), "modules", () => NEXT.narrow("study_progress")) };
     }
     const { ects, grade, orientation, areas, milestones } = progress;
+    const row = compact({
+      current: grade.current ?? undefined,
+      target: grade.target,
+      outlook: grade.outlook,
+      needs: grade.needs,
+      groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })),
+    });
     const value = personal(record, now.now(), compact({
       programme,
       ects: { done: ects.earned, required: ects.total, by_block: ects.blocks.map((block) => ({ name: block.name, done: block.earned, min: block.min, max: block.max })) },
-      grade: compact({ current: grade.current ?? undefined, target: grade.target, outlook: grade.outlook, needs: grade.needs, groups: grade.groups.map((group) => compact({ weight: group.weight, ects: group.ects, mean: group.mean ?? undefined })) }),
-      orientation: orientation ? { status: orientation.met ? "met" : "open", ects: orientation.ects, required: orientation.required, due: orientation.deadline } : undefined,
+      grade: compact({
+        ...row,
+        // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
+        parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
+        note: grade.partsMissing?.length && qualifies(row) ? NOTES.partsLeftOut : undefined,
+      }),
+      orientation: orientation
+        ? compact({
+            kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
+            status: orientation.met ? "met" : "open",
+            ects: orientation.ects,
+            required: orientation.required,
+            due: orientation.deadline,
+            note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
+          })
+        : undefined,
       areas: areas?.map((area) => ({ name: area.name, ects: area.ects, min: area.min, max: area.max, state: area.state })),
       milestones: milestones.map((milestone) =>
         compact({ kind: milestone.kind, date: milestone.date, state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open", past: milestone.past, estimated: milestone.estimated }),
