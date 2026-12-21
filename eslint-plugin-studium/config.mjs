@@ -24,7 +24,7 @@ const UI_INTERNALS_IMPORT = {
     "Import from the public component library entrypoints (ui, ui/tokens, ui/text, ui/charts, or ui/charts/pure) instead of internal ui/ sub-files.",
 };
 const UI_OUTWARD_IMPORTS = {
-  regex: "(^|/)\\.\\./\\.\\./(state|data|services|native|screens|debug|runtime|platform)(/|$)",
+  regex: "(^|/)\\.\\./(?:\\.\\./)?(state|data|services|native|screens|debug|runtime|platform)(/|$)",
   message:
     "The component library (src/ui/) must stay independent of app state, services, native bridges, screens, routing, and platform I/O.",
 };
@@ -129,6 +129,13 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
           "error",
           { paths: [ACTION_SHEET_IMPORT, UI_DEMO_IMPORT], patterns: [testing, merge, UI_OUTWARD_IMPORTS] },
         ],
+      },
+    },
+    {
+      // `actionSheet.ts` is the sole wrapper permitted to import ActionSheetIOS, while still obeying every other isolation rule.
+      files: ["apps/mobile/src/ui/chrome/actionSheet.ts"],
+      rules: {
+        "no-restricted-imports": ["error", { paths: [UI_DEMO_IMPORT], patterns: [testing, merge, UI_OUTWARD_IMPORTS] }],
       },
     },
     {

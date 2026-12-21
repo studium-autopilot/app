@@ -46,7 +46,7 @@ All rules above are enforced as ESLint errors (`eslint-plugin-studium/` + `eslin
 - `studium/no-ui-restyle` — blocks visual style overrides on owned `src/ui/` components and `fontWeight` overrides on `Txt`.
 - `studium/radius-token` — rejects raw non-zero corner radius numbers outside `ui/tokens/radius.ts`.
 - `studium/icon-size` — rejects raw numeric `size` props on `<Icon>` outside miniature mockups (`GuideShot.tsx`).
-- `studium/no-raw-colors` — rejects hard-coded hex and `rgb`/`hsl` literals outside `ui/tokens/{palette,obsidianPalette,colour}.ts`.
+- `studium/no-raw-colors` — rejects hard-coded hex and `rgb`/`hsl` literals outside `ui/tokens/{palette,obsidianPalette,colour}.ts` and legacy debug widget stand-ins (`src/debug/**`).
 - `no-restricted-imports` / `no-restricted-properties` — enforces public UI entrypoints, bans raw RN controls/text outside `src/ui/`, and keeps `src/ui/` (and its `tokens/` and `text/` base layers) strictly isolated from app/platform/state code.
 
 ## Verification & Gallery

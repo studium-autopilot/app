@@ -9,6 +9,7 @@ import {
   count,
   DateBlock,
   EmptyState,
+  joinParts,
   LockCard,
   moduleColour,
   NoticeLine,
@@ -99,7 +100,7 @@ export function PrimitivesSection() {
 
       <Card label="Kacheln & Marken">
         <TileGrid columns={2}>
-          <Tile label="Nächste Frist" value="Mi 18.11." sub="Abgabe Blatt 4 · 12:00" category="deadline" highlight="warn" />
+          <Tile label="Nächste Frist" value="Mi 18.11." sub={joinParts("Abgabe Blatt 4", "12:00")} category="deadline" highlight="warn" />
           <Tile label="Lernplan" value="65 %" sub="13 von 20 Kapiteln" bar={0.65} category="learning" />
           <Tile label="Prüfungen" value="3" sub="nächste in 74 Tagen" category="exam" />
           <Tile label="Unterlagen" value="7 neu" sub="5 Kurse" category="documents" />

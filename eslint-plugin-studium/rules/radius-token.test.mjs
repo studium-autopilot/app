@@ -23,6 +23,7 @@ describe("studium/radius-token", () => {
         { code: "const s = { borderRadius: 8 };", errors: [{ message: /RADIUS/ }] },
         { code: "const s = { borderRadius: 1.5 };", errors: [{ message: /RADIUS/ }] },
         { code: "const s = { borderTopRightRadius: 12 };", errors: [{ message: /RADIUS/ }] },
+        { code: "const s = { borderRadius: -8 };", errors: [{ message: /borderRadius: -8/ }] },
         { code: "const s = { borderRadius: open ? 8 : 0 };", errors: [{ message: /RADIUS/ }] },
       ],
     });

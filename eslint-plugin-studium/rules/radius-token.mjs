@@ -29,6 +29,12 @@ function isNonZeroNumber(node) {
   return false;
 }
 
+function numericLabel(node) {
+  if (node.type === "Literal") return String(node.value);
+  if (node.type === "UnaryExpression") return `${node.operator}${numericLabel(node.argument)}`;
+  return "";
+}
+
 function checkValue(context, node, prop) {
   if (!node) return;
   if (node.type === "TSAsExpression" || node.type === "TSSatisfiesExpression") {
@@ -47,7 +53,7 @@ function checkValue(context, node, prop) {
   if (isNonZeroNumber(node)) {
     context.report({
       node,
-      message: `Use RADIUS, SYSTEM_RADIUS, concentric(), enclosing(), or appIconRadius() instead of raw '${prop}: ${node.value}'.`,
+      message: `Use RADIUS, SYSTEM_RADIUS, concentric(), enclosing(), or appIconRadius() instead of raw '${prop}: ${numericLabel(node)}'.`,
     });
   }
 }

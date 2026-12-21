@@ -5,7 +5,7 @@
  * Obsidian vs Cobalt, Light vs Dark, iPhone vs iPad, and default vs AX1+ Dynamic Type.
  */
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   Card,
@@ -16,6 +16,7 @@ import {
   Screen,
   Segmented,
   SPACE,
+  ToastProvider,
   Txt,
   useLayout,
   useTheme,
@@ -55,9 +56,19 @@ export default function ComponentGalleryScreen() {
   const [colourSet, setColourSet] = useState<ColourSet>(() => parseColourSet(params.colourSet));
   const [part, setPart] = useState<Part>(() => parsePart(params.part));
 
+  useEffect(() => {
+    if (params.colourSet !== undefined) setColourSet(parseColourSet(params.colourSet));
+  }, [params.colourSet]);
+
+  useEffect(() => {
+    if (params.part !== undefined) setPart(parsePart(params.part));
+  }, [params.part]);
+
   return (
     <ColourSetProvider value={colourSet}>
-      <GalleryBody colourSet={colourSet} onColourSet={setColourSet} part={part} onPart={setPart} />
+      <ToastProvider>
+        <GalleryBody colourSet={colourSet} onColourSet={setColourSet} part={part} onPart={setPart} />
+      </ToastProvider>
     </ColourSetProvider>
   );
 }

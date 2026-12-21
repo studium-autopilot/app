@@ -2,7 +2,7 @@ import { Redirect } from "expo-router";
 import type { ComponentType } from "react";
 
 /**
- * Isolated component library gallery (`/debug-ui`, optionally `?part=tokens|primitives|rows|chrome|charts` and
+ * Isolated component library gallery (`/debug-ui`, optionally `?part=tokens|primitives|rows|chrome` and
  * `?colourSet=obsidian|app`). Only debug / screenshot builds contain the screen (`EXPO_PUBLIC_SA_DEBUG=1`): in every release
  * build Metro folds the condition and leaves the require, and everything only this screen imports, out of the bundle.
  */
