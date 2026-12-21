@@ -1,10 +1,9 @@
 /**
- * The default Expo config, plus swaps for the web harness (scripts/web-shot.mjs): web bundles get stand-ins for
- * `@expo/ui/swift-ui`, which has no web implementation, for `expo-widgets`, whose web stub forgets the widgets' layouts the debug
- * route draws, and for the parts of react-native-web the app's iOS calls need (`web-shims/react-native/`: alerts, action sheets,
- * links, accessibility states, focus and announcements, the end of editing, Dynamic Type, pull to refresh, the switch's thumb). Web and Android
- * bundles get one stand-in for `expo-symbols`, whose view there draws no SF Symbol: the Material one the app's single table names
- * (`web-shims/materialSymbols.js`). iOS resolves exactly as without this file.
+ * The default Expo config, plus swaps for the web harness (scripts/web-shot.mjs): web bundles stub `@expo/ui/swift-ui` only for
+ * the dead imports in Babel-compiled `widgets/*.tsx` (all app SwiftUI views live in `.ios.tsx` adapters), swap `expo-widgets` so
+ * the debug route retains widget layout sources, and wrap the react-native-web APIs the app's calls need (`web-shims/react-native/`).
+ * Web and Android bundles share one stand-in for `expo-symbols`, drawing the Material glyph named in `web-shims/materialSymbols.js`.
+ * iOS resolves exactly as without this file.
  */
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -30,8 +29,8 @@ const WEB_STAND_INS = {
   "react-native-web/dist/exports/Text": shim("react-native/Text.js"),
   "react-native-web/dist/exports/TextInput": shim("react-native/TextInput.js"),
   "react-native-web/dist/exports/useWindowDimensions": shim("react-native/useWindowDimensions.js"),
-  "@expo/ui/swift-ui": shim("swift-ui.js"),
-  "@expo/ui/swift-ui/modifiers": shim("swift-ui-modifiers.js"),
+  "@expo/ui/swift-ui": shim("swift-ui-unused.js"),
+  "@expo/ui/swift-ui/modifiers": shim("swift-ui-unused.js"),
   "expo-widgets": shim("expo-widgets.js"),
 };
 // Web and Android draw the Material glyph for each SF name, with the code points expo-symbols' own view draws with, which its

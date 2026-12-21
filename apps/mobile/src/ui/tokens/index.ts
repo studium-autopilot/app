@@ -39,6 +39,7 @@ export {
   MODULE_COLOURS,
   PALETTES,
   PRESSED_OPACITY,
+  SCRIM,
   SPACE,
   TAP,
   TINT,
