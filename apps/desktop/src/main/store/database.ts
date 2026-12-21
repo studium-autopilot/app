@@ -107,15 +107,6 @@ export interface Databases {
   closeAll(): void;
 }
 
-const isSqlValue = (value: unknown): value is SqlValue =>
-  value === null || typeof value === "string" || typeof value === "number" || value instanceof Uint8Array;
-
-/** The parameters the renderer sent, checked: an array of SQLite values, nothing else. */
-export function sqlParams(params: unknown): SqlValue[] {
-  if (!Array.isArray(params) || !params.every(isSqlValue)) throw new TypeError("SQL parameters must be strings, numbers, null or bytes");
-  return params;
-}
-
 /** The PRAGMAs the app's migrations and drivers run (`apps/mobile/src/data`), and FTS5's own read of `data_version`; none names a file. */
 const PRAGMAS = new Set(["busy_timeout", "data_version", "foreign_keys", "journal_mode", "synchronous", "user_version"]);
 
@@ -176,7 +167,7 @@ export function createDatabases(folder: string): Databases {
 
   return {
     open(name) {
-      if (!(name in FILES)) throw new TypeError("unknown database");
+      if (!Object.hasOwn(FILES, name)) throw new TypeError("unknown database");
       const known = byName.get(name);
       if (known !== undefined) return known;
       const database = new DatabaseSync(join(folder, FILES[name]));

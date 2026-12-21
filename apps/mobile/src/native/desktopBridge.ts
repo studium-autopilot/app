@@ -60,7 +60,8 @@ export interface WireError {
 export type Wired<T> = { ok: true; value: T } | { ok: false; error: WireError };
 
 /** The app's two database files: its data and the search index (`AppStoreDeps.openDb`, `openSearchDb`). */
-export type DesktopDbName = "app" | "search";
+export const DESKTOP_DB_NAMES = ["app", "search"] as const;
+export type DesktopDbName = (typeof DESKTOP_DB_NAMES)[number];
 
 export interface DesktopUni {
   /** `id` names the request for `abort`; one per request, chosen by the renderer. */
@@ -174,7 +175,8 @@ export interface DesktopRelay {
 }
 
 /** Darstellung for the window: Windows' own appearance ("system"), or Hell or Dunkel whatever Windows uses. */
-export type DesktopAppearance = "system" | "light" | "dark";
+export const DESKTOP_APPEARANCES = ["system", "light", "dark"] as const;
+export type DesktopAppearance = (typeof DESKTOP_APPEARANCES)[number];
 
 /** The window itself. */
 export interface DesktopWindow {
@@ -187,7 +189,7 @@ export interface DesktopWindow {
    * The window's size, which Strg + Plus, Strg + Minus and Strg + 0 change too (`apps/desktop/src/main/zoom.ts`): a step up or
    * down, back to 100 %, or "get" for the size alone. Returns the size after it.
    */
-  zoom(change: DesktopZoomChange | "get"): Promise<DesktopZoom>;
+  zoom(change: DesktopZoomRequest): Promise<DesktopZoom>;
 }
 
 /** The window's size: whole percent, and whether a step down or up is left (80 % to 200 %). */
@@ -198,7 +200,12 @@ export interface DesktopZoom {
 }
 
 /** A step of the window's size: bigger, smaller, or back to 100 %. */
-export type DesktopZoomChange = "in" | "out" | "reset";
+export const DESKTOP_ZOOM_CHANGES = ["in", "out", "reset"] as const;
+export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
+
+/** A zoom step or reading the current size ("get"). */
+export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
+export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
 export interface DesktopBridge {
   readonly version: 1;

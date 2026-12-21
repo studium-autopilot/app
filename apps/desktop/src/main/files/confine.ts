@@ -28,17 +28,34 @@ export class PathRefused extends Error {
   }
 }
 
+export const MAX_APP_PATH = 4096;
+
 const TOPS: Readonly<Record<string, keyof Roots>> = { Documents: "documents", Device: "documents", tmp: "tmp" };
 // Reserved characters; controls (also DEL) are checked by code point. Windows' device names with or without an extension.
 const BAD_SEGMENT = /[\\/:*?"<>|]/;
 const hasControl = (text: string) => [...text].some((character) => character.charCodeAt(0) < 0x20 || character.charCodeAt(0) === 0x7f);
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i;
 
+const isSafeSegment = (segment: string): boolean =>
+  segment !== "" &&
+  segment !== "." &&
+  segment !== ".." &&
+  !BAD_SEGMENT.test(segment) &&
+  !hasControl(segment) &&
+  !DEVICE_NAME.test(segment) &&
+  // Windows drops trailing dots and spaces, so "a." would name the file "a".
+  !/[. ]$/.test(segment);
+
 /** Throws `PathRefused` for a segment no app path may hold; `shellOpen.ts` checks the segments of a URI with it too. */
 export function checkSegment(segment: string): void {
-  if (segment === "" || segment === "." || segment === ".." || BAD_SEGMENT.test(segment) || hasControl(segment) || DEVICE_NAME.test(segment)) throw new PathRefused();
-  // Windows drops trailing dots and spaces, so "a." would name the file "a".
-  if (/[. ]$/.test(segment)) throw new PathRefused();
+  if (!isSafeSegment(segment)) throw new PathRefused();
+}
+
+/** True for an app path whose root (`Documents`, `Device`, `tmp`) and segments stay inside its folder by syntax. */
+export function isAppPath(path: string): boolean {
+  if (path.length === 0 || path.length > MAX_APP_PATH) return false;
+  const [top = "", ...rest] = path.split("/");
+  return Object.hasOwn(TOPS, top) && rest.every(isSafeSegment);
 }
 
 const [ATTACHMENTS_TOP, ATTACHMENTS_NAME] = DESKTOP_ATTACHMENTS.split("/") as [string, string];
@@ -46,7 +63,7 @@ const [ATTACHMENTS_TOP, ATTACHMENTS_NAME] = DESKTOP_ATTACHMENTS.split("/") as [s
 /** The root of an app path and its segments below that root; `tmp/postfach` in any case (Windows ignores it) is the attachments'. */
 function placeOf(path: string): { root: keyof Roots; rest: string[] } {
   const [top = "", ...rest] = path.split("/");
-  const root = TOPS[top];
+  const root = Object.hasOwn(TOPS, top) ? TOPS[top] : undefined;
   if (!root) throw new PathRefused();
   if (top === ATTACHMENTS_TOP && rest[0]?.toLowerCase() === ATTACHMENTS_NAME) return { root: "attachments", rest: rest.slice(1) };
   return { root, rest };
@@ -54,7 +71,7 @@ function placeOf(path: string): { root: keyof Roots; rest: string[] } {
 
 /** The path on disk of an app path, or `PathRefused`. A root's own path (`Documents`, `tmp`, `tmp/postfach`) names that folder. */
 export function confine(roots: Roots, path: string): string {
-  if (typeof path !== "string" || path.length === 0 || path.length > 4096) throw new PathRefused();
+  if (typeof path !== "string" || path.length === 0 || path.length > MAX_APP_PATH) throw new PathRefused();
   const { root, rest } = placeOf(path);
   rest.forEach(checkSegment);
   const full = join(roots[root], ...rest);

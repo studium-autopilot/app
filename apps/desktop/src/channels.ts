@@ -77,3 +77,24 @@ export interface DesktopInfo {
   documentsFolder: string;
   attachmentsFolder: string;
 }
+
+/** Channels the main process sends to the page (one-way, never invoked). */
+export type PushChannel = typeof CHANNELS.uniAnswered | typeof CHANNELS.relaySyncRequest | typeof CHANNELS.relayQuitting;
+
+/** The one synchronous channel the preload calls before the page runs. */
+export type SyncChannel = typeof CHANNELS.info;
+
+/** Every channel the renderer invokes through `ipcRenderer.invoke` and the main process handles via `ipcMain.handle`. */
+export type InvokeChannel = Exclude<(typeof CHANNELS)[keyof typeof CHANNELS], PushChannel | SyncChannel>;
+
+const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
+  CHANNELS.info,
+  CHANNELS.uniAnswered,
+  CHANNELS.relaySyncRequest,
+  CHANNELS.relayQuitting,
+]);
+
+/** Every invoke channel, in declaration order. */
+export const INVOKE_CHANNELS: readonly InvokeChannel[] = Object.values(CHANNELS).filter(
+  (channel): channel is InvokeChannel => !NON_INVOKE.has(channel),
+);
