@@ -2,12 +2,17 @@
  * Lehramt (B.Ed., M.Ed.): the subjects (role `subject`) and the Bildungswissenschaften (role `education`). One line each, by
  * name, as the picker lists them; a new catalog of this degree goes here.
  */
+import bedBiwi from "../../../../data/catalogs/bed-bildungswissenschaften-po2015.json";
+import bedEnglisch2015 from "../../../../data/catalogs/bed-englisch-po2015.json";
+import bedEnglisch2022 from "../../../../data/catalogs/bed-englisch-po2022.json";
 import bedEvTheol from "../../../../data/catalogs/bed-evangelische-theologie-po2015.json";
 import bedGeographie2021 from "../../../../data/catalogs/bed-geographie-po2021.json";
 import bedGeschichte from "../../../../data/catalogs/bed-geschichte-po2015.json";
 import bedMathematik2018 from "../../../../data/catalogs/bed-mathematik-po2018.json";
 import bedMathematik2026 from "../../../../data/catalogs/bed-mathematik-po2026.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
+import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
+import medEnglisch from "../../../../data/catalogs/med-englisch-po2018.json";
 import medEvTheol from "../../../../data/catalogs/med-evangelische-theologie-po2018.json";
 import medGeographie2021 from "../../../../data/catalogs/med-geographie-po2021.json";
 import medGeschichte from "../../../../data/catalogs/med-geschichte-po2018.json";
@@ -17,12 +22,17 @@ import medWiwi from "../../../../data/catalogs/med-wirtschaftswissenschaft-po201
 import { programme, type Bundled } from "./entry";
 
 export const TEACHING: readonly Bundled[] = [
+  programme("teaching", bedBiwi),
+  programme("teaching", bedEnglisch2022),
+  programme("teaching", bedEnglisch2015),
   programme("teaching", bedEvTheol),
   programme("teaching", bedGeographie2021),
   programme("teaching", bedGeschichte),
   programme("teaching", bedMathematik2026),
   programme("teaching", bedMathematik2018),
   programme("teaching", bedWiwi),
+  programme("teaching", medBiwi),
+  programme("teaching", medEnglisch),
   programme("teaching", medEvTheol),
   programme("teaching", medGeographie2021),
   programme("teaching", medGeschichte),

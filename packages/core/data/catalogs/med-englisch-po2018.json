@@ -1,0 +1,369 @@
+{
+  "id": "med-englisch-po2018",
+  "programme": "M.Ed. Lehramt Gymnasium, Fach Englisch",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "med2018",
+    "role": "subject",
+    "subject": "englisch",
+    "name": "Englisch",
+    "sources": [
+      {
+        "doc": "AT M.Ed. 2018",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 5",
+        "page": "S. 797, 824",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Besonderer Teil II 5 Englisch (AmtlBek 20/2018, S. 849)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 20/2018, S. 795; Lesefassung)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Ed. Lehramt Gymnasium Hauptfach Englisch, WS 2024/25",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ENG_ME_1",
+      "title": "Linguistics",
+      "titleEn": "Linguistics",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (60-90 Min.) oder Hausarbeit im Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_ME_2",
+      "title": "Literary and Cultural Studies",
+      "titleEn": "Literary and Cultural Studies",
+      "ects": 8,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit im Seminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_ME_3",
+      "title": "Colloquium and Independent Study",
+      "titleEn": "Colloquium and Independent Study",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (40 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_ME_4",
+      "title": "Teaching English as a Foreign Language M. Ed.",
+      "titleEn": "Teaching English as a Foreign Language M. Ed.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 Min.), Klausur (90 Min.) oder Hausarbeit; Projektarbeit im Schulpraxissemester als Voraussetzung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ENG_ME_5",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (16 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Masterarbeit in einem anderen Studienbereich"
+    },
+    {
+      "id": "withThesis",
+      "name": "Masterarbeit in Englisch"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 28,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module ENG_ME_1 bis ENG_ME_4",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_ME_1",
+              "ENG_ME_2",
+              "ENG_ME_3",
+              "ENG_ME_4"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "ENG_ME_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "ENG_ME_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "ENG_ME_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "ENG_ME_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ENG_ME_3"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 43,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 21,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Module ENG_ME_1 bis ENG_ME_4",
+          "ects": {
+            "min": 28,
+            "max": 28
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_ME_1",
+              "ENG_ME_2",
+              "ENG_ME_3",
+              "ENG_ME_4"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "ENG_ME_5: Masterarbeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ENG_ME_5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ENG_ME_5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "ENG_ME_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "ENG_ME_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 8,
+          "code": "ENG_ME_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 8,
+          "code": "ENG_ME_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ENG_ME_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "ENG_ME_5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "titles",
+      "modules": [
+        "ENG_ME_1",
+        "ENG_ME_2",
+        "ENG_ME_4",
+        "ENG_ME_5"
+      ],
+      "note": "The BT names them 'Master Module: Linguistics', 'Master Module: Literary and Cultural Studies', 'Master Module: Teaching English as a Foreign Language' and 'Master Thesis'; the handbook (2024) 'Linguistics', 'Literary and Cultural Studies', 'Teaching English as a Foreign Language M. Ed.' and 'Masterarbeit', as the B.Ed.'s Vorleistungen table does. The catalog uses the handbook's."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This part's grade is its Abschlussnote without the Masterarbeit. The M.Ed. grade weights the two subjects 27 % each, Bildungswissenschaften 32 % and the Masterarbeit 14 %, one decimal, cut.",
+      "source": "AT M.Ed. § 21 (2)"
+    },
+    {
+      "note": "One of ENG_ME_1 and ENG_ME_2 takes a language-practice exercise (Translation II or Advanced Composition), the other a lecture or exercise of its own area.",
+      "source": "MHB pp. 7-8, fn. 1-2"
+    },
+    {
+      "note": "ENG_ME_3's oral exam needs the courses of ENG_ME_1 and/or ENG_ME_2 of the chosen focus attended.",
+      "source": "MHB p. 9"
+    },
+    {
+      "note": "Admission to the Masterarbeit in Englisch needs the CP of the module of the area it is written in (ENG_ME_1, ENG_ME_2 or ENG_ME_4); it is written in English.",
+      "source": "BT §§ 6, 7"
+    },
+    {
+      "note": "Studienberatung invites students with fewer than 9 CP by the end of FS 2 or 15 CP by the end of FS 3 in Englisch.",
+      "source": "BT § 5a"
+    },
+    {
+      "note": "The choice of where the Masterarbeit is written becomes binding when the application for admission reaches that Prüfungsausschuss; admission needs the Schulpraxissemester passed.",
+      "source": "AT M.Ed. § 15 Nr. 4, § 17 (1), (1a)"
+    },
+    {
+      "note": "The Schulpraxissemester (16 CP; FS 1 for a start in winter, FS 2 for a start in summer) lies outside the subject (a block of med-bildungswissenschaften-po2018); it must be passed before the Masterarbeit.",
+      "source": "AT M.Ed. § 3a, § 15 Nr. 4"
+    },
+    {
+      "note": "At most 21 CP beyond the 120 of the M.Ed., across both subjects and Bildungswissenschaften together, outside every grade.",
+      "source": "AT M.Ed. § 1 (4) S. 4-6"
+    },
+    {
+      "note": "The model plan is the one for a start in winter; the handbook gives another for a start in summer (ENG_ME_1 in FS 1, ENG_ME_2 in FS 2, ENG_ME_4 in FS 3).",
+      "source": "BT § 3 (2) footnote; MHB 3.2.2 p. 5"
+    }
+  ]
+}
