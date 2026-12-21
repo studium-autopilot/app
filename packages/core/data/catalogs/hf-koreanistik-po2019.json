@@ -1,0 +1,575 @@
+{
+  "id": "hf-koreanistik-po2019",
+  "programme": "B.A. Koreanistik/Korean Studies",
+  "university": "Universität Tübingen",
+  "department": "koreanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow2012",
+    "role": "major",
+    "subject": "koreanistik",
+    "name": "Koreanistik",
+    "sources": [
+      {
+        "doc": "AT B.A. Asien- und Orientwissenschaften 2012",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 1089 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Koreanistik/Korean Studies, Zweite Änderungssatzung 2019",
+        "ref": "Art. 1 Nr. 2 (§ 3 Abs. 2)",
+        "page": "S. 501 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Koreanistik/Korean Studies, Besonderer Teil (AmtlBek 15/2012, S. 1177–1182), mit Erster Änderungssatzung (AmtlBek 16/2013, S. 761–763) und Berichtigung (AmtlBek 20/2013, S. 954)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "bt2019",
+      "title": "Zweite Satzung zur Änderung des Besonderen Teils (AmtlBek 17/2019, S. 501–504): § 3 neu, ab WS 2019/20",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2019/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung für die dreijährigen Studiengänge des Fachbereichs Asien- und Orientwissenschaften mit Abschluss B.A., Allgemeiner Teil ohne Flexibilitätsfenster (AmtlBek 15/2012, S. 1088–1108), geändert AmtlBek 14/2019, S. 374–376",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Koreanistik, Haupt- und Nebenfach, Stand Juli 2019",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KOR-BA-01",
+      "title": "Koreanisch Grundstufe I",
+      "titleEn": "Koreanisch Grundstufe I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-02",
+      "title": "Koreanisch Grundstufe II",
+      "titleEn": "Koreanisch Grundstufe II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-03",
+      "title": "Koreanisch Grundstufe III",
+      "titleEn": "Koreanisch Grundstufe III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-04",
+      "title": "Koreanisch Mittelstufe I",
+      "titleEn": "Koreanisch Mittelstufe I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden; in Korea",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-05",
+      "title": "Koreanisch Mittelstufe II",
+      "titleEn": "Koreanisch Mittelstufe II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 %) und mündliche Prüfung (40 %), jede muss bestanden werden; in Korea",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-06",
+      "title": "Koreanisch Vertiefungsstufe",
+      "titleEn": "Koreanisch Vertiefungsstufe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-07",
+      "title": "Einführungsmodul",
+      "titleEn": "Einführungsmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur; Studienleistungen in Vorlesung und Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-08",
+      "title": "Basismodul",
+      "titleEn": "Basismodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (4000 Wörter) zu einem der zwei Proseminare",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-09",
+      "title": "Aufbaumodul",
+      "titleEn": "Aufbaumodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit (4000 Wörter) zu einem der zwei Proseminare",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-10",
+      "title": "Auslandsmodul",
+      "titleEn": "Auslandsmodul",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit im Proseminar Modernes Korea an der Partneruniversität in Korea",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-11",
+      "title": "Vertiefungsmodul",
+      "titleEn": "Vertiefungsmodul",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (10 Min.) zu einem von zwei vorgegebenen Themenbereichen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOR-BA-12",
+      "title": "Prüfungsmodul Bachelor-Arbeit",
+      "titleEn": "Prüfungsmodul Bachelor-Arbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (12.000 Wörter)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "sprache",
+          "name": "Sprachmodule (KOR-BA-01 bis 06)",
+          "ects": {
+            "min": 51,
+            "max": 51
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-BA-01",
+              "KOR-BA-02",
+              "KOR-BA-03",
+              "KOR-BA-04",
+              "KOR-BA-05",
+              "KOR-BA-06"
+            ]
+          }
+        },
+        {
+          "id": "fach",
+          "name": "Fachmodule (KOR-BA-07 bis 11)",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-BA-07",
+              "KOR-BA-08",
+              "KOR-BA-09",
+              "KOR-BA-10",
+              "KOR-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "abschluss",
+          "name": "Prüfungsmodul Bachelor-Arbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOR-BA-12"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "abschluss"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "sprache",
+              "fach"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "KOR-BA-02",
+          "KOR-BA-08"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "KOR-BA-12",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KOR-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KOR-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KOR-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KOR-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "KOR-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "KOR-BA-09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "KOR-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KOR-BA-10"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 8,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "KOR-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "KOR-BA-12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 7,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "KOR-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "KOR-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "KOR-BA-12"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "keySkills",
+      "modules": [],
+      "note": "The 21 CP of überfachliche berufsfeldorientierte Kompetenzen are the BT's 'Modul BQ Interkulturelle Kompetenz' (§ 3 Abs. 2 S. 2 as amended 2019, S. 502): Vorbereitungskurs Interkulturalität (3 CP, FS 3), Auslandspraxis und Projektarbeit in Korea (15 CP: Praktikum 9, Projektarbeit 6, FS 4–5) and Nachbereitungskurs Interkulturalität (3 CP, FS 6). They are courses the student enters and stay out of the Fachnote (BT § 12 Abs. 1)."
+    },
+    {
+      "id": "planKeySkills",
+      "modules": [],
+      "note": "The handbook's table (S. 30) gives the 15 CP of Auslandspraxis to FS 4–5 together; the model plan splits them 8 and 7."
+    },
+    {
+      "id": "abroad",
+      "modules": [
+        "KOR-BA-04",
+        "KOR-BA-05",
+        "KOR-BA-10"
+      ],
+      "note": "FS 4 and 5 are two compulsory semesters at the Tübingen Center for Korean Studies at Korea University (TUCKU) in Seoul (BT § 4a Abs. 1, S. 1180); exceptions only on application in hardship cases (§ 4a Abs. 2). Taking part needs the modules of FS 1 and 2 (§ 4a Abs. 3 as added 2013, S. 762)."
+    },
+    {
+      "id": "offeredTerms",
+      "modules": [
+        "KOR-BA-11"
+      ],
+      "note": "The handbook's module description offers KOR-BA-11 'jedes Wintersemester', its table (S. 30) puts it in FS 6, a summer semester for the winter start the handbook prescribes. The catalog follows the table."
+    },
+    {
+      "id": "propaedeutikum",
+      "modules": [],
+      "note": "The Propädeutikum before FS 1 (learning the Korean script, 0 CP) is in the handbook only; it carries no CP and no exam, so it is no module here."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "KOR-BA-02",
+        "KOR-BA-08"
+      ],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9, S. 1094). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for these modules the app counts one attempt more than the student has."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT § 12 Abs. 1 forms the Fachnote 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 1104) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01 (HF 1,7634… and NF 1,65 give 1,71 cut first, 1,72 uncut)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Zwischenprüfung: KOR-BA-04 and 09, by the end of FS 4, lost after FS 6.",
+      "source": "BT § 9 Abs. 3 as amended 2019 (S. 503), AT § 13"
+    },
+    {
+      "note": "Bachelorarbeit only after regular and successful attendance of the courses of FS 5 and the Zwischenprüfung.",
+      "source": "BT § 10 Abs. 1 (S. 1181 f.)"
+    },
+    {
+      "note": "Each language module's exam is a Klausur and an oral exam, both of which must pass.",
+      "source": "MHB KOR-BA-01 to 05"
+    },
+    {
+      "note": "A module exam of several graded parts passes only when each part passes.",
+      "source": "AT § 26 Abs. 1 as amended 2019 (AmtlBek 14/2019 S. 374 ff.)"
+    },
+    {
+      "note": "Students who began before WS 2019/20 may finish under the earlier version (BT 2012 as amended 2013) without a deadline, or switched by 31.03.2021; that version is not in the app (see the PR).",
+      "source": "BT Zweite Änderungssatzung 2019 Art. 2 S. 3 und 4 (S. 503)"
+    }
+  ]
+}
