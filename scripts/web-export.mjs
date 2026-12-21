@@ -54,7 +54,13 @@ export async function takeLock(lock, { waitLimit, log, now = Date.now, sleep = (
     try {
       mkdirSync(lock);
       writeFileSync(join(lock, "owner.json"), JSON.stringify({ pid: process.pid, since: new Date(now()).toISOString() }));
-      const release = () => rmSync(lock, { recursive: true, force: true });
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        process.off("exit", release);
+        rmSync(lock, { recursive: true, force: true });
+      };
       process.once("exit", release);
       return release;
     } catch (error) {

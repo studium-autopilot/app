@@ -19,6 +19,7 @@
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "journeys": "node scripts/web-journeys.mjs",
+    "journeys:smoke": "node scripts/web-journeys.mjs --smoke",
     "dist:store": "node apps/desktop/scripts/dist-store.mjs"
   },
   "devDependencies": {
