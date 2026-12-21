@@ -4,7 +4,7 @@
  * mark as Zusatzleistung, and until then counts each module of the block with the same share.
  */
 import type { EctsSummary } from "@studium-autopilot/core";
-import { decimal, ects } from "../../ui/format";
+import { decimal, ects } from "../../ui/text";
 
 /** "18 ECTS bestanden, es zählen höchstens 12 ECTS. …" */
 export function surplusNote(done: number, max: number): string {
