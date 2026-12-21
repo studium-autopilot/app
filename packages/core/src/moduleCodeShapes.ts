@@ -11,6 +11,7 @@ import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
+import { KUNSTGESCHICHTE_SHAPES } from "./codeShapes/kunstgeschichte";
 import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
 import { LA_CHEMIE_SHAPES } from "./codeShapes/laChemie";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
@@ -273,6 +274,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
   ...EKW_SHAPES,
+  ...KUNSTGESCHICHTE_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
