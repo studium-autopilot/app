@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -21,7 +21,7 @@ import { connectedText, RELAY_CONSENT_PARTS, RELAY_FAILURE_TEXT, relayConsentPar
  */
 export function RelaySheet() {
   const { code: codeParam } = useLocalSearchParams<{ code?: string }>();
-  const { settings, demo } = useSnapshot();
+  const { settings, demo } = useSnapshotSelector((s) => ({ settings: s.settings, demo: s.demo }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

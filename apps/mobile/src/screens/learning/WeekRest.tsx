@@ -2,7 +2,7 @@ import type { ModuleCode } from "@studium-autopilot/core";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import type { PlanChapter, PlanModule } from "../../services/planView";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { BLOCK, DenseRow, grownWidth, joinParts, keepParts, minutes, RowGroup, shortDate, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet, setChapter } from "./ChapterSheet";
@@ -24,7 +24,7 @@ type Part = { key: "late" | "due"; label: string; rows: Row[] };
  * that opens it in place and, open, heads its rows and folds them again, so the modules follow today's rows on the first screen.
  */
 export function WeekRest() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const actions = useActions();
   const { today } = useNow();
   const { wide } = useLayout();

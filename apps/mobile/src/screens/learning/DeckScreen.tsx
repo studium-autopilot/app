@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { DeckRow, LearningSnapshot } from "../../state/learning";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { deckTitle, moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";
@@ -24,7 +24,7 @@ function noteStates(learning: LearningSnapshot, noteId: string): RowState[] {
 
 /** The deck's menu with this semester's modules to move it to. */
 function useDeckMenu(row: DeckRow | undefined, onDeleted?: () => void) {
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   return () => row && openDeckMenu(row, semesterModules(study, today, timetable), actions, onDeleted);
@@ -37,7 +37,7 @@ function useDeckMenu(row: DeckRow | undefined, onDeleted?: () => void) {
  */
 export function DeckScreen() {
   const { deckId, draft } = useLocalSearchParams<{ deckId: string; draft?: string }>();
-  const { learning, study } = useSnapshot();
+  const { learning, study } = useSnapshotSelector((s) => ({ learning: s.learning, study: s.study }), shallowEqual);
   const actions = useActions();
   const row = learning.decks.find((d) => d.deck.id === deckId);
   const menu = useDeckMenu(row, () => goBack("/karteikarten"));
@@ -72,7 +72,7 @@ export function DeckScreen() {
 
 /** The deck's contents, one under another on every screen: Lernen, Üben and "noch 10 neue", statistics, the cards by chapter. */
 function DeckDetail({ deckId }: { deckId: string }) {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const toast = useToast();
   const { categories } = useTheme();

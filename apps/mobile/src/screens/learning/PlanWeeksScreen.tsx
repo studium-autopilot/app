@@ -1,7 +1,7 @@
 import type { ModuleCode } from "@studium-autopilot/core";
 import { useState } from "react";
 import { View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Card, DenseRow, EmptyState, joinParts, keepParts, RowGroup, Screen, shortDate, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet, setChapter } from "./ChapterSheet";
@@ -20,7 +20,7 @@ import { WeekTimeMenu } from "./WeekTimeMenu";
  * the time stands beside the check on an iPad.
  */
 export function PlanWeeksScreen() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const actions = useActions();
   const { today } = useNow();
   const codeBlock = useCodeBlock();

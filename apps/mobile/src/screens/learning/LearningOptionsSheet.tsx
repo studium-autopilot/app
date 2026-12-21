@@ -1,7 +1,7 @@
 import { DEFAULT_LEARNING_OPTIONS, formatSteps, parseSteps, type EditableOptions, type NewOrder } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, count, MenuRow, percent, RowGroup, Sheet, SPACE, SwitchRow, TextField, Txt } from "../../ui";
 
 const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
@@ -62,7 +62,7 @@ function StepsField({ label, steps, onSave }: { label: string; steps: readonly n
  * maximum interval, when a card counts as difficult and when a day begins. A change applies from now on.
  */
 export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const o = learning.options;
   const set = (patch: Partial<EditableOptions>) => void actions.setLearningOptions(patch);

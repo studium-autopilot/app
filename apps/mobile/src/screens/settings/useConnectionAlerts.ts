@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { connectionAlert } from "./assistantText";
@@ -15,7 +15,7 @@ import { consentNotice } from "./consentText";
  * screen. After them, once, a student who linked under an older consent is told what it says now.
  */
 export function useConnectionAlerts(): void {
-  const { connector, ready } = useSnapshot();
+  const { connector, ready } = useSnapshotSelector((s) => ({ connector: s.connector, ready: s.ready }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

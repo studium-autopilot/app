@@ -1,6 +1,6 @@
 import { parseDecimalGrade, targetOn } from "@studium-autopilot/core";
 import { useState } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { gradeDraft, SheetScreen, targetHint, TextField, typedGrade, useToast } from "../../ui";
 import { goBack } from "../../runtime/navigation";
 import { targetEdit } from "./targetEdit";
@@ -10,7 +10,7 @@ import { targetEdit } from "./targetEdit";
  * Nebenfach Rechtswissenschaft on its own), or empty to remove it.
  */
 export function TargetGradeSheet() {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const toast = useToast();
   const scale = study.catalog.grades;

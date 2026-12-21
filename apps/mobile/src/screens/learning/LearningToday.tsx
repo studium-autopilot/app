@@ -2,7 +2,7 @@ import { isOtherProgramme, MAX_DAILY_MINUTES } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { Card, dayMonth, DenseRow, joinParts, keepParts, minutes, ProgressBar, RowGroup, SPACE, StepButton, TAP, Txt, useLayout, useTheme, useToast, weekdayShort } from "../../ui";
 import { useCodeBlock } from "./useCodeBlock";
@@ -23,7 +23,7 @@ import { TodayRest } from "./TodayRest";
  * reads as that week's. Nothing for a programme the app doesn't have yet: its Lernplan, by module, stays away (`ui/pages.ts`).
  */
 export function LearningToday(props: LearningTodayProps = {}) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   return isOtherProgramme(study.profile) ? null : <TodayCard {...props} />;
 }
 
@@ -34,7 +34,7 @@ interface LearningTodayProps {
 }
 
 function TodayCard({ heading = false, room, dated = false }: LearningTodayProps) {
-  const { plan, todos } = useSnapshot();
+  const { plan, todos } = useSnapshotSelector((s) => ({ plan: s.plan, todos: s.todos }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

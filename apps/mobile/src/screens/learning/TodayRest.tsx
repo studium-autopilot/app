@@ -1,7 +1,7 @@
 import { isoWeek, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { count, DenseRow, FitRows, joinParts, keepParts, minutes, shortDate, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet } from "./ChapterSheet";
@@ -26,7 +26,7 @@ function groupLabel(key: RestGroup["key"], today: IsoDate, dated: boolean): stri
  * today's rows, and a chapter is ticked in its sheet or on the Lernplan. `dated`: the groups say until when (`groupLabel`).
  */
 export function TodayRest({ height, dated = false }: { height: number; dated?: boolean }) {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const { today } = useNow();
   const codeBlock = useCodeBlock();
   const [expanded, setExpanded] = useState(false);

@@ -1,5 +1,5 @@
 import { headedDegree, isOtherProgramme, partSlot, poOfFamily, withPart } from "@studium-autopilot/core";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { goBack } from "../../runtime/navigation";
 import { SheetScreen } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -13,7 +13,7 @@ import { PART_SLOT_LABEL, partInSlot } from "./profileChoices";
  */
 export function PartSheet() {
   const actions = useActions();
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const degree = isOtherProgramme(study.profile) ? null : headedDegree(study.profile);
   const slot = degree && partSlot(degree.frame);

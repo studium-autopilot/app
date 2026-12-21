@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
 import type { CodeOutcome } from "../../services/connector/link";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { AssistantCode } from "./AssistantCode";
 import { AssistantConsent } from "./AssistantConsent";
@@ -38,7 +38,7 @@ type Step =
  */
 export function AssistantSheet() {
   const { lesen } = useLocalSearchParams<{ lesen?: string }>();
-  const { connector, clock } = useSnapshot();
+  const { connector, clock } = useSnapshotSelector((s) => ({ connector: s.connector, clock: s.clock }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const { pad } = useLayout();

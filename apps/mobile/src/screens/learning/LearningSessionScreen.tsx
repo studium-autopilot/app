@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import type { LearningScope, LearningSession, LearningSessionSnapshot } from "../../state/learning";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { reviewKey } from "../../runtime/pageKeys";
 import { listenKeys } from "../../runtime/usePageKeys";
 import { Button, count, DISABLED_OPACITY, headTop, Icon, ICON, inInterval, interval, joinParts, PRESSED_OPACITY, RADIUS, RATING_LABEL, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
@@ -71,7 +71,7 @@ export function LearningSessionScreen() {
   const params = useLocalSearchParams<{ deck?: string; module?: string; practice?: string; check?: string; only?: string; chapter?: string }>();
   const { deck, module, practice, check, only, chapter } = params;
   const actions = useActions();
-  const { clock } = useSnapshot();
+  const clock = useSnapshotSelector((s) => s.clock);
   const { colors } = useTheme();
   const { regular, margin, pad } = useLayout();
   const insets = useSafeAreaInsets();

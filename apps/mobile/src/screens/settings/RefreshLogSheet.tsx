@@ -1,7 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import { Platform } from "react-native";
 import type { FeedLog, RefreshKind, RefreshRun } from "../../state/connections";
-import { useSnapshot } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import { refreshProblemText } from "../../runtime/refreshLabels";
 import { useNow } from "../model/useNow";
 import { emptyLogText, expiredWord } from "./refreshLogText";
@@ -45,9 +45,8 @@ function detailOf(run: RefreshRun): string {
 
 /** The last 20 refreshes, newest first: when the background refresh really ran, and how it went. */
 export function RefreshLogSheet() {
-  const { connections } = useSnapshot();
+  const runs = useSnapshotSelector((s) => s.connections.refreshRuns);
   const { today } = useNow();
-  const runs = connections.refreshRuns;
   const empty = emptyLogText(runs);
   return (
     <SheetScreen title="Aktualisierungen">

@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef } from "react";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { LINK_PARAMS, readObsidianLink, type LinkParams, type ObsidianAnswers } from "./obsidianLink";
 
@@ -13,7 +13,7 @@ import { LINK_PARAMS, readObsidianLink, type LinkParams, type ObsidianAnswers } 
  */
 export function useObsidianLink(onAnswers: (answers: ObsidianAnswers) => void): void {
   const params = useLocalSearchParams() as LinkParams;
-  const { ready, onboarded } = useSnapshot();
+  const { ready, onboarded } = useSnapshotSelector((s) => ({ ready: s.ready, onboarded: s.onboarded }), shallowEqual);
   const { today } = useNow();
   const actions = useActions();
   const handled = useRef<string | null>(null);

@@ -2,7 +2,7 @@ import { headedDegree, isOtherProgramme, partSlot, PROGRAMMES, programmeOf, type
 import type { SFSymbol } from "expo-symbols";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector, type useSnapshot } from "../../state/store";
 import { deviceWord } from "../settings/deviceWord";
 import { count, RowGroup, SettingRow, trackLabel, typedGrade, useLayout, useTheme } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL, partInSlot } from "../settings/profileChoices";
@@ -46,7 +46,7 @@ const EDGE = 3;
 export function OnboardingSummary({ steps, current, draft, onOpen }: { steps: readonly OnboardingStep[]; current: OnboardingStep | null; draft: OnboardingDraft; onOpen: (step: OnboardingStep) => void }) {
   const { colors } = useTheme();
   const { pad } = useLayout();
-  const { study, interests } = useSnapshot();
+  const { study, interests } = useSnapshotSelector((s) => ({ study: s.study, interests: s.interests }), shallowEqual);
   const groups = steps
     .map((step) => ({ step, entries: entriesOf(step, step === current, draft, study, interests.followedGroups.size) }))
     .filter(({ entries }) => entries.length > 0);

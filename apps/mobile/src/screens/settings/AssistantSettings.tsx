@@ -3,7 +3,7 @@ import type { SFSymbol } from "expo-symbols";
 import { router } from "expo-router";
 import { useEffect } from "react";
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { connectionDetail, connectionName, deletionDay, documentTextLine, failureText, placesFull, placesFullLine, transferLine } from "./assistantText";
 import { Button, RowGroup, SettingRow, useToast } from "../../ui";
@@ -19,7 +19,7 @@ const CONSENT = "/ki-assistent?lesen=1";
  * und löschen". The page asks the server for the connections when it opens.
  */
 export function AssistantSettings() {
-  const { connector } = useSnapshot();
+  const connector = useSnapshotSelector((s) => s.connector);
   const actions = useActions();
   const toast = useToast();
   const { today, ms } = useNow();

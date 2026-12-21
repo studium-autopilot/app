@@ -1,5 +1,5 @@
 import { Alert } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, useToast } from "../../ui";
 import { signOutAndSay } from "./signOutToast";
 
@@ -10,7 +10,7 @@ import { signOutAndSay } from "./signOutToast";
  * the student's other devices too.
  */
 export function SignOutButton({ onDone }: { onDone?: () => void }) {
-  const { demo, settings } = useSnapshot();
+  const { demo, settings } = useSnapshotSelector((s) => ({ demo: s.demo, settings: s.settings }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
   const verb = demo ? "Demo beenden" : "Abmelden";

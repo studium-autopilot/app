@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useSnapshot } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
 import { chosenRowWarn } from "./chosenRowInk";
@@ -34,11 +34,20 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
   const theme = useTheme();
   const { colors } = theme;
   const { largeText, pad } = useLayout();
-  const { connections, interests, connector } = useSnapshot();
+  const { loginState, notifications, centralState, interests, connector } = useSnapshotSelector(
+    (s) => ({
+      loginState: s.connections.uniLogin.state,
+      notifications: s.connections.notifications,
+      centralState: s.connections.central.state,
+      interests: s.interests,
+      connector: s.connector,
+    }),
+    shallowEqual,
+  );
   const { ms } = useNow();
   const followedGroups = interests.groups.filter((group) => interests.followedGroups.has(group.id)).length;
   const assistant = assistantState(connector, ms);
-  const state = topicState(topic.id, { login: connections.uniLogin.state, notifications: connections.notifications, central: connections.central.state, followedGroups, assistant, desktop: desktopScreens() });
+  const state = topicState(topic.id, { login: loginState, notifications, central: centralState, followedGroups, assistant, desktop: desktopScreens() });
   const selected = place.kind === "sidebar" && place.selected === topic.id;
   const stateView = state ? (
     <Txt
@@ -84,7 +93,7 @@ function ProfileRow({ place, onPress }: { place: Place; onPress: () => void }) {
   const { colors } = useTheme();
   const { pad } = useLayout();
   const { fontScale } = useWindowDimensions();
-  const name = useSnapshot().study.profile.firstName;
+  const name = useSnapshotSelector((s) => s.study.profile.firstName);
   const selected = place.kind === "sidebar" && place.selected === "angaben";
   const disc = Math.round(MONOGRAM * Math.min(Math.max(fontScale, 1), 1.5));
   return (

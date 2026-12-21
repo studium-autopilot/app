@@ -2,7 +2,7 @@ import { mondayOf, type SemesterName } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { PlanModule } from "../../services/planView";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, cardKinds, cardsForToday, count, DenseRow, joinParts, PLAN_STATUS_LABEL, PLAN_STATUS_TONE, RowGroup, shortDate, SPACE, useLayout, useTheme } from "../../ui";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -29,7 +29,7 @@ import { WeekRest } from "./WeekRest";
  * the state words.
  */
 export function PlanOverview() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const { wide, gap, stack } = useLayout();
   const doing = (
     <View style={{ gap: stack }}>
@@ -66,7 +66,7 @@ export function PlanOverview() {
 
 /** The page's headline (`PlanHeadline`), and the once-per-semester question beside it on a wide iPad, under it elsewhere. */
 function Standing() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const { today } = useNow();
   const { wide } = useLayout();
   if (!plan.modules.length) return null;
@@ -106,7 +106,7 @@ function StartButtons({ semester, modules }: { semester: SemesterName; modules: 
 
 /** A row per module with a plan: what the headline sums, one tap from each module's own plan. */
 function Modules() {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   if (!plan.modules.length) return null;
   return (
     <RowGroup>
@@ -122,7 +122,7 @@ function Modules() {
  * understood and the exam ("ca." while estimated); opens its plan, where its chapters stand as a strip.
  */
 function ModuleRow({ module }: { module: PlanModule }) {
-  const { study } = useSnapshot();
+  const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   const codeBlock = useCodeBlock();
   const counts = chapterCounts(module.chapters);
@@ -145,7 +145,7 @@ function ModuleRow({ module }: { module: PlanModule }) {
 
 /** "13 Wochen bis Fr 12.02.": how many weeks "Stunden je Woche" draws and up to which exam; null once they are over. */
 function useWeeksMeta(): string | null {
-  const { plan } = useSnapshot();
+  const plan = useSnapshotSelector((s) => s.plan);
   const { today } = useNow();
   const weeks = plan.chart ? planWeeks(plan.chart, overdueModules(plan.modules), today) : null;
   if (!weeks) return null;
@@ -160,7 +160,7 @@ function useWeeksMeta(): string | null {
  * on a screen disagree (review 12.11.).
  */
 function Links() {
-  const { learning } = useSnapshot();
+  const learning = useSnapshotSelector((s) => s.learning);
   const { categories } = useTheme();
   const weeks = useWeeksMeta();
   const { due } = learning;

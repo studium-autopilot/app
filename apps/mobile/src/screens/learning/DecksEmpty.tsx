@@ -2,7 +2,7 @@ import { catalogModule, semesterModules } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { DenseRow, RowGroup, useLayout, useTheme } from "../../ui";
 import { moduleShort, moduleTitle } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -16,7 +16,7 @@ import { useCodeBlock } from "./useCodeBlock";
  * one sentence, a button and two rows left two thirds of the page blank).
  */
 export function DecksEmpty({ onCreate, onImport, onOpen }: { onCreate: () => void; onImport: () => void; onOpen: (deckId: string, draft: boolean) => void }) {
-  const { study, timetable } = useSnapshot();
+  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const { categories } = useTheme();
   const codeBlock = useCodeBlock();

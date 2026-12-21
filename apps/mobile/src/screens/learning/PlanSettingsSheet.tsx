@@ -1,6 +1,6 @@
 import { addDays, chooseShare, MAX_DAILY_MINUTES, mondayOf, semesterOfDate, targetAsGrade } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { useActions, useSnapshot } from "../../state/store";
+import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { joinParts, MenuRow, minutes, RowGroup, Segmented, Sheet, shortDate, SPACE, SwitchRow, Txt, weekdayLong } from "../../ui";
 import { useNow } from "../model/useNow";
 
@@ -11,7 +11,7 @@ const choicesWith = (value: number) => (MINUTE_CHOICES.includes(value) ? MINUTE_
 
 /** The Lernplan's settings, for all modules: when everything should be understood, pre-learning, study time, plan start. */
 export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { plan, study } = useSnapshot();
+  const { plan, study } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study }), shallowEqual);
   const actions = useActions();
   const { today } = useNow();
   const { settings } = plan;

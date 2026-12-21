@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { useActions, useSnapshot } from "../../state/store";
+import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, EmptyState, Footnote, SheetScreen, SPACE } from "../../ui";
 import { TopicSwitches } from "../dates/TopicSheet";
 import { deviceWord } from "./deviceWord";
@@ -16,7 +16,7 @@ import { offersSuggestions } from "./suggestionText";
  * follow stay out of Termine and Heute. Einstellungen' page and the sheet from the calendar's filter.
  */
 export function SourcesContent() {
-  const { interests } = useSnapshot();
+  const interests = useSnapshotSelector((s) => s.interests);
   const actions = useActions();
   return (
     <>
