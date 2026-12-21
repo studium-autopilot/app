@@ -1,8 +1,9 @@
 /**
  * The study part of the agent snapshot: programme, the catalog's modules with the student's state, ECTS, grade and milestones.
- * The snapshot names no grade scale, so an assistant reads every grade in it as a German grade: values in juristischen Punkten (a
- * Nebenfach Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) stay out of it. A degree with
- * such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook either (docs/connector.md › Snapshot).
+ * A reader that knows no scale reads every grade as a German grade, so values in juristischen Punkten (a Nebenfach
+ * Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) go only to `points` fields, which an
+ * older server doesn't read. A degree with such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook
+ * either; it carries each part's Fachnote on its own scale instead (docs/connector.md › Snapshot).
  */
 import { chosenTrack } from "../study/catalog/lookup";
 import { PROGRAMMES, programmeOf } from "../study/catalog/registry";
@@ -11,15 +12,16 @@ import { stateOf } from "../study/plan/status";
 import { areaCheck } from "../study/rules/areas";
 import { ectsSummary, type EctsSummary } from "../study/rules/ects";
 import { overallGrade } from "../study/rules/grade";
+import type { PartGrade } from "../study/rules/gradeParts";
 import { isPoints, moduleScale, targetOn } from "../study/rules/gradeScale";
 import { targetOutlook } from "../study/rules/targetOutlook";
 import { assignment, inPlan, trackRules } from "../study/rules/track";
-import type { ProgrammeCatalog } from "../study/rules/types";
+import type { ProgrammeCatalog, TrackChoice } from "../study/rules/types";
 import { semesterOfDate } from "../study/semester/semesterName";
 import { studySemesterNumber } from "../study/semester/studySemesters";
 import { studyProgress, type Milestone } from "../study/view/progress";
 import type { IsoDate } from "../time/isoDate";
-import type { AgentModule, AgentProfile, AgentProgress } from "./types";
+import type { AgentModule, AgentOutlook, AgentProfile, AgentProgress } from "./types";
 
 export function agentProfile(data: StudyData, today: IsoDate): AgentProfile {
   const id = programmeOf(data.profile);
@@ -52,7 +54,7 @@ export function agentModules(data: StudyData): AgentModule[] {
         ects: module.ects,
         status: state?.status ?? "open",
         inPlan: inPlan(catalog, module, state, profile.track),
-        ...(state?.grade !== undefined && !isPoints(moduleScale(catalog, module.code)) ? { grade: state.grade } : {}),
+        ...(state?.grade === undefined ? {} : isPoints(moduleScale(catalog, module.code)) ? { points: state.grade } : { grade: state.grade }),
         ...(state?.attempt !== undefined ? { attempt: state.attempt } : {}),
         ...(state?.plannedSemester !== undefined ? { semester: state.plannedSemester } : {}),
         ...(countsIn !== undefined ? { countsIn } : {}),
@@ -60,19 +62,31 @@ export function agentModules(data: StudyData): AgentModule[] {
     });
 }
 
-function outlookOf(data: StudyData): Pick<AgentProgress["grade"], "outlook" | "needs"> {
-  if (isPoints(data.catalog.grades)) return { outlook: "none" };
-  const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, data.profile.targetGrade, data.courses);
+function outlookOf(data: StudyData, target: number | undefined): { outlook: AgentOutlook; needs?: number } {
+  if (target === undefined) return { outlook: "none" };
+  const outlook = targetOutlook(data.catalog, data.modules, data.profile.track, target, data.courses);
   if (outlook.kind === "needs") return { outlook: "needs", needs: outlook.average };
   if (outlook.kind === "done") return { outlook: outlook.reached ? "reached" : "missed" };
   return { outlook: outlook.kind };
 }
 
 /** The grade groups whose means are in Punkten: every group of a catalog on points, else those of a part on points. */
-function pointsGroups(catalog: ProgrammeCatalog, choice: StudyData["profile"]["track"]): Set<number> {
+function pointsGroups(catalog: ProgrammeCatalog, choice: TrackChoice): Set<number> {
   const rule = trackRules(catalog, choice).grade;
   if (isPoints(catalog.grades)) return new Set(rule.groups.map((_, index) => index));
   return new Set((rule.parts ?? []).flatMap((part) => (part.scale && isPoints(part.scale) ? part.groups : [])));
+}
+
+/** Each part's Fachnote on its own scale, by the part's name (the thesis where the frame weighs it on its own, by its title). */
+function partGrades(catalog: ProgrammeCatalog, parts: readonly PartGrade[], choice: TrackChoice): NonNullable<AgentProgress["grade"]["parts"]> {
+  const rules = trackRules(catalog, choice).grade.parts ?? [];
+  const thesis = catalog.modules.find((module) => module.code === trackRules(catalog, choice).thesis)?.title;
+  return parts.map((part, index) => {
+    const name = part.part === "thesis" ? (thesis ?? "thesis") : (catalog.composition?.parts[part.part]?.name ?? catalog.programme);
+    const scale = rules[index]?.scale ?? catalog.grades;
+    const mean = part.mean === null ? {} : isPoints(scale) ? { points: part.mean } : { grade: part.mean };
+    return { name, ...mean, ects: part.ects };
+  });
 }
 
 /**
@@ -94,8 +108,9 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
   const orientation = ects.orientation;
   const points = isPoints(catalog.grades);
   const inPoints = pointsGroups(catalog, profile.track);
-  // A Zielnote stands for a Gesamtnote: none on points alone, none where the parts' scales leave the degree without one.
-  const target = points || grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
+  // A Zielnote stands for a Gesamtnote: on points alone one in Punkten, none where the parts' scales leave the degree without one.
+  const target = grade.mixedScales ? undefined : targetOn(catalog.grades, profile.targetGrade);
+  const german = points ? undefined : target;
   const missing = [...new Set(catalog.composition?.missing ?? [])];
   return {
     ects: {
@@ -110,9 +125,15 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
     },
     grade: {
       current: points ? null : grade.grade,
-      groups: grade.groups.map((group, index) => ({ weight: group.weight, ects: group.ects, mean: inPoints.has(index) ? null : group.mean })),
-      ...(target !== undefined ? { target } : {}),
-      ...outlookOf(data),
+      groups: grade.groups.map((group, index) =>
+        inPoints.has(index)
+          ? { weight: group.weight, ects: group.ects, mean: null, ...(group.mean !== null ? { points: group.mean } : {}) }
+          : { weight: group.weight, ects: group.ects, mean: group.mean },
+      ),
+      ...(german !== undefined ? { target: german } : {}),
+      ...(points ? { outlook: "none" as const } : outlookOf(data, german)),
+      ...(points ? { points: { current: grade.grade, ...(target !== undefined ? { target } : {}), ...outlookOf(data, target) } } : {}),
+      ...(grade.mixedScales ? { mixedScales: true as const, parts: partGrades(catalog, grade.parts ?? [], profile.track) } : {}),
       ...(missing.length > 0 ? { partsMissing: missing } : {}),
     },
     orientation: orientation
