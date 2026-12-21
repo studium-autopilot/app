@@ -157,7 +157,7 @@ jobs:
           fi
           if [[ "$range" == *..* ]]; then
             files=$(git diff --name-only "$range")
-            if echo "$files" | grep -Eq '^(apps/desktop/|apps/mobile/src/native/desktop|apps/mobile/web-shims/|package(-lock)?\.json|\.github/workflows/checks\.yml)'; then
+            if echo "$files" | grep -Eq '^(apps/desktop/|apps/mobile/|packages/|package(-lock)?\.json|\.github/workflows/checks\.yml)'; then
               echo "run=true" >> "$GITHUB_OUTPUT"
             else
               echo "run=false" >> "$GITHUB_OUTPUT"

@@ -63,8 +63,15 @@ describe("parseJourneyArgs", () => {
     expect(parseJourneyArgs(["--build"], { SA_WEB_EXPORT_LIMIT: "180" }).exportLimit).toBe(180);
   });
 
-  it("rejects combining --smoke with --only", () => {
+  it("rejects combining --smoke with --only (including an empty operand)", () => {
     expect(parseJourneyArgs(["--smoke", "--only", "heute"]).error).toContain("--smoke and --only");
+    expect(parseJourneyArgs(["--smoke", "--only", ""]).error).toBeDefined();
+  });
+
+  it("rejects empty --only and --export-limit operands instead of ignoring them", () => {
+    expect(parseJourneyArgs(["--only", ""]).error).toContain("malformed");
+    expect(parseJourneyArgs(["--only", ","]).error).toContain("malformed");
+    expect(parseJourneyArgs(["--export-limit", ""], { SA_WEB_EXPORT_LIMIT: "180" }).error).toContain("malformed");
   });
 
   it("rejects malformed options and missing values", () => {

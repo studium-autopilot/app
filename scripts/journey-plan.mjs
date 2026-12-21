@@ -42,6 +42,7 @@ export function planJourney(journey) {
  */
 export function parseJourneyArgs(argv, env = {}) {
   const only = [];
+  let sawOnly = false;
   let smoke = false;
   let build = false;
   let jobs = 4;
@@ -60,13 +61,17 @@ export function parseJourneyArgs(argv, env = {}) {
     const value = argv[i + 1];
     if (value === undefined) return { error: `${flag} needs a value` };
     i++;
-    if (flag === "--only") only.push(...value.split(",").filter(Boolean));
-    else if (flag === "--jobs" && /^[1-9]\d?$/.test(value)) jobs = Number(value);
+    if (flag === "--only") {
+      sawOnly = true;
+      const values = value.split(",").filter(Boolean);
+      if (values.length === 0) return { error: `unknown or malformed option ${flag} ${value}` };
+      only.push(...values);
+    } else if (flag === "--jobs" && /^[1-9]\d?$/.test(value)) jobs = Number(value);
     else if (flag === "--name" && /^[\w.-]+$/.test(value)) name = value;
-    else if (flag === "--export-limit") rawLimit = value;
+    else if (flag === "--export-limit" && value !== "") rawLimit = value;
     else return { error: `unknown or malformed option ${flag} ${value}` };
   }
-  if (smoke && only.length > 0) return { error: "--smoke and --only cannot be combined" };
+  if (smoke && sawOnly) return { error: "--smoke and --only cannot be combined" };
   const parsedLimit = parseLimit(rawLimit ?? env.SA_WEB_EXPORT_LIMIT);
   if (parsedLimit === null) return { error: `malformed --export-limit ${rawLimit ?? env.SA_WEB_EXPORT_LIMIT}` };
   return { only, smoke, build, jobs, name, exportLimit: parsedLimit ?? EXPORT_LIMIT };
