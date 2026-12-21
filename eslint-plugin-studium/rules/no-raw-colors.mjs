@@ -30,7 +30,8 @@ export default {
         if (!isRawColor(text)) return;
         context.report({
           node,
-          message: "Hard-coded colour literal in template string bypasses the theme. Take colours from useTheme() or ui/tokens.",
+          message:
+            "Hard-coded colour literal in template string bypasses the theme. Take colours from useTheme() or ui/tokens.",
         });
       },
     };

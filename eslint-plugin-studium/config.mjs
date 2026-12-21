@@ -118,7 +118,12 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
     {
       // Component library isolation: src/ui/ never imports from app layers, state, services, native, screens, or demo.
       files: ["apps/mobile/src/ui/**/*.{ts,tsx}"],
-      ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/testing/**", "apps/mobile/src/ui/chrome/actionSheet.ts"],
+      ignores: [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "apps/mobile/src/ui/testing/**",
+        "apps/mobile/src/ui/chrome/actionSheet.ts",
+      ],
       rules: {
         "no-restricted-imports": [
           "error",

@@ -92,7 +92,10 @@ function collectStyleSheets(ast) {
     if (stmt.type !== "VariableDeclaration") continue;
     for (const decl of stmt.declarations) {
       if (decl.id.type !== "Identifier" || !decl.init) continue;
-      const init = decl.init.type === "TSAsExpression" || decl.init.type === "TSSatisfiesExpression" ? decl.init.expression : decl.init;
+      const init =
+        decl.init.type === "TSAsExpression" || decl.init.type === "TSSatisfiesExpression"
+          ? decl.init.expression
+          : decl.init;
       if (init.type === "ObjectExpression") {
         objectVars.set(decl.id.name, init);
         continue;
@@ -124,9 +127,13 @@ function collectStyleObjects(expr, sheets, objectVars, seen = new Set()) {
     return collectStyleObjects(expr.expression, sheets, objectVars, seen);
   }
   if (expr.type === "ObjectExpression") return [expr];
-  if (expr.type === "ArrayExpression") return expr.elements.flatMap((el) => collectStyleObjects(el, sheets, objectVars, seen));
+  if (expr.type === "ArrayExpression")
+    return expr.elements.flatMap((el) => collectStyleObjects(el, sheets, objectVars, seen));
   if (expr.type === "ConditionalExpression") {
-    return [...collectStyleObjects(expr.consequent, sheets, objectVars, seen), ...collectStyleObjects(expr.alternate, sheets, objectVars, seen)];
+    return [
+      ...collectStyleObjects(expr.consequent, sheets, objectVars, seen),
+      ...collectStyleObjects(expr.alternate, sheets, objectVars, seen),
+    ];
   }
   if (expr.type === "LogicalExpression") return collectStyleObjects(expr.right, sheets, objectVars, seen);
   if (expr.type === "Identifier" && objectVars.has(expr.name) && !seen.has(expr.name)) {
@@ -176,7 +183,8 @@ export default {
         if (!owned && !isTxt) return;
 
         for (const attr of node.attributes) {
-          if (attr.type !== "JSXAttribute" || attr.name.type !== "JSXIdentifier" || attr.name.name !== "style") continue;
+          if (attr.type !== "JSXAttribute" || attr.name.type !== "JSXIdentifier" || attr.name.name !== "style")
+            continue;
           if (!attr.value || attr.value.type !== "JSXExpressionContainer") continue;
           const objects = collectStyleObjects(attr.value.expression, sheets, objectVars);
           for (const obj of objects) {
@@ -186,7 +194,8 @@ export default {
               if (isTxt && name === "fontWeight") {
                 context.report({
                   node: attr,
-                  message: "Use Txt's `weight` prop (\"regular\" | \"medium\" | \"semibold\") instead of overriding 'fontWeight' in style.",
+                  message:
+                    'Use Txt\'s `weight` prop ("regular" | "medium" | "semibold") instead of overriding \'fontWeight\' in style.',
                 });
               } else if (owned && !LAYOUT_PROPS.has(name)) {
                 context.report({

@@ -24,7 +24,8 @@ function keyName(key, computed) {
 function isNonZeroNumber(node) {
   if (!node) return false;
   if (node.type === "Literal" && typeof node.value === "number") return node.value !== 0;
-  if (node.type === "UnaryExpression" && (node.operator === "-" || node.operator === "+")) return isNonZeroNumber(node.argument);
+  if (node.type === "UnaryExpression" && (node.operator === "-" || node.operator === "+"))
+    return isNonZeroNumber(node.argument);
   return false;
 }
 

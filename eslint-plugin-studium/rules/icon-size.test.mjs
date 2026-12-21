@@ -14,7 +14,7 @@ describe("studium/icon-size", () => {
         '<Icon name="chevron.right" size={ICON.chevron} />',
         '<Icon name="safari" size={small ? ICON.symbol : ICON.row} />',
         '<Icon name="checkmark" />',
-        '<Other size={14} />',
+        "<Other size={14} />",
       ],
       invalid: [
         { code: '<Icon name="chevron.right" size={13} />', errors: [{ message: /ICON\.\*/ }] },

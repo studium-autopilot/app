@@ -23,7 +23,14 @@ export default defineConfig({
       "apps/mobile",
       "apps/connector",
       "apps/desktop",
-      { test: { name: "scripts", include: ["scripts/*.test.mjs", "eslint-plugin-studium/**/*.test.mjs"], testTimeout: GUARD_MS, hookTimeout: GUARD_MS } },
+      {
+        test: {
+          name: "scripts",
+          include: ["scripts/*.test.mjs", "eslint-plugin-studium/**/*.test.mjs"],
+          testTimeout: GUARD_MS,
+          hookTimeout: GUARD_MS,
+        },
+      },
     ],
   },
 });
