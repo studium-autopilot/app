@@ -35,6 +35,16 @@ const NAME_CHARS = 120;
 const CLEANED_CHARS = 4 * NAME_CHARS;
 const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(truncate(deck.name, CLEANED_CHARS)), NAME_CHARS);
 
+/**
+ * A deck's module as a stored code, checked again after cleaning so NFKC expansion inside `cleanAgentText` cannot grow a 40-char
+ * input past the stored-code bound and push a 20-deck answer over `MAX_RESULT_BYTES`.
+ */
+function moduleOf(deck: AgentDeck): string | undefined {
+  if (deck.module === undefined || !isStoredModuleCode(deck.module)) return undefined;
+  const cleaned = cleanAgentText(deck.module);
+  return isStoredModuleCode(cleaned) ? cleaned : undefined;
+}
+
 /** The deck as the answer names it: its name, module and cards, so the agent can tell the student what goes. */
 function deckRow(id: string, deck: AgentDeck) {
   const cards = deck.stats ? Object.values(deck.stats.cards).reduce((sum, count) => sum + count, 0) : undefined;
@@ -42,7 +52,7 @@ function deckRow(id: string, deck: AgentDeck) {
   return compact({
     id,
     name: nameOf(deck),
-    module: deck.module !== undefined && isStoredModuleCode(deck.module) ? deck.module : undefined,
+    module: moduleOf(deck),
     cards,
   });
 }

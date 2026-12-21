@@ -13,6 +13,7 @@ import {
   testHandler,
   withAppParts,
 } from "../testing";
+import { MAX_RESULT_BYTES, utf8Length } from "../tools/result";
 import { openPlanChange } from "./changeBlob";
 import { readPlanChange } from "./planChange";
 import { memoryPlanInbox, testPlanWriter } from "./testing";
@@ -107,6 +108,35 @@ describe("delete_flashcards", () => {
     expect((res.structuredContent as { decks: unknown[] }).decks).toEqual([
       { id: "deck-newcode", name: "Neues Fach", module: "NEU-2027 12.b" },
       { id: "deck-badcode", name: "Steuerzeichen" },
+    ]);
+  });
+
+  it("bounds module size after cleaning so NFKC expansion on 20 worst-case decks stays within MAX_RESULT_BYTES", async () => {
+    const parts = await withDeckIds();
+    // 40 chars pre-NFKC (passes `isStoredModuleCode`), but `.de/a` triggers `pathless` NFKC expansion (~1,158 UTF-8 bytes each).
+    const expandingModule = "ﷺ".repeat(35) + ".de/a";
+    const emojiName = "😀".repeat(60);
+    const worstCase = Array.from({ length: 20 }, (_, i) => ({
+      id: `deck-nfkc-${i}`,
+      name: emojiName,
+      module: expandingModule,
+      due: 1,
+    }));
+    const valid = { id: "deck-valid", name: "Neues Fach", module: "NEU-2027 12.b", due: 1 };
+    await handlerOn({ ...parts, cards: { ...parts.cards!, decks: [...worstCase, valid] } });
+    const res = await call({ decks: worstCase.map((deck) => deck.id) });
+    expect(res.isError).toBeUndefined();
+    const text = res.content[0]?.type === "text" ? res.content[0].text : "";
+    expect(utf8Length(text)).toBeLessThanOrEqual(MAX_RESULT_BYTES);
+    expect(utf8Length(JSON.stringify(res.structuredContent))).toBeLessThanOrEqual(MAX_RESULT_BYTES);
+    const rows = (res.structuredContent as { decks: { id: string; module?: string }[] }).decks;
+    expect(rows).toHaveLength(20);
+    expect(rows.every((row) => row.module === undefined)).toBe(true);
+
+    const preserved = await call({ decks: [valid.id] });
+    expect(preserved.isError).toBeUndefined();
+    expect((preserved.structuredContent as { decks: { id: string; module?: string }[] }).decks).toEqual([
+      { id: valid.id, name: valid.name, module: "NEU-2027 12.b" },
     ]);
   });
 

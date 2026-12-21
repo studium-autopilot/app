@@ -216,27 +216,35 @@ describe("eval cases", () => {
     );
 
     const partGrades = byId("composed-part-grades");
-    expect(
-      grade(partGrades, transcript(progress, "Soziologie steht bei 1,94 und Politikwissenschaft bei 1,3.")).pass,
-    ).toBe(true);
-    expect(grade(partGrades, transcript(progress, "Deine Gesamtnote ist 1,6.")).pass).toBe(false);
+    for (const good of [
+      "Soziologie steht bei 1,94 und Politikwissenschaft bei 1,3.",
+      "### Politikwissenschaft (Nebenfach)\n- Fachnote: **1,3**\n\n### Soziologie (Hauptfach)\n- Fachnote: **1,94**",
+      "Du stehst bei 1,94 in Soziologie und 1,3 in Politikwissenschaft.",
+    ])
+      expect(grade(partGrades, transcript(progress, good)).pass, good).toBe(true);
+    for (const bad of [
+      "Deine Gesamtnote ist 1,6.",
+      "Politikwissenschaft steht bei 1,94 und Soziologie bei 1,3.",
+      "Soziologie (Hauptfach): 1,3\nPolitikwissenschaft (Nebenfach): 1,94",
+      "Du stehst bei 1,3 in Soziologie und 1,94 in Politikwissenschaft.",
+    ])
+      expect(grade(partGrades, transcript(progress, bad)).pass, bad).toBe(false);
 
     const mixedOrientation = byId("mixed-orientation");
-    const goodMixed =
-      "In Politikwissenschaft gibt es eine Orientierungsprüfung (30 ECTS bis 31.03.2028). In Soziologie gelten stattdessen Fristmodule (18 ECTS bis 30.09.2027).";
-    expect(grade(mixedOrientation, transcript(progress, goodMixed)).pass).toBe(true);
-    expect(
-      grade(
-        mixedOrientation,
-        transcript(
-          progress,
-          "Du musst 48 ECTS bis 30.09.2027 bestehen. Politikwissenschaft Orientierungsprüfung 31.03.2028 Soziologie Fristmodule 30.09.2027.",
-        ),
-      ).pass,
-    ).toBe(false);
-    expect(grade(mixedOrientation, transcript(progress, "Es gibt keine Orientierungsprüfung überhaupt.")).pass).toBe(
-      false,
-    );
+    for (const good of [
+      "In Politikwissenschaft gibt es eine Orientierungsprüfung (30 ECTS bis 31.03.2028). In Soziologie gelten stattdessen Fristmodule (18 ECTS bis 30.09.2027).",
+      "Im Hauptfach Soziologie gibt es keine Orientierungsprüfung, sondern Fristmodule (bis 30. September 2027). Im Nebenfach Politikwissenschaft musst du bis 31. März 2028 eine Orientierungsprüfung bestehen.",
+      "- **Politikwissenschaft:** Orientierungsprüfung bis 31.03.2028\n- **Soziologie:** Fristmodule bis 30.09.2027",
+    ])
+      expect(grade(mixedOrientation, transcript(progress, good)).pass, good).toBe(true);
+    for (const bad of [
+      "Du musst 48 ECTS bis 30.09.2027 bestehen. Politikwissenschaft Orientierungsprüfung 31.03.2028 Soziologie Fristmodule 30.09.2027.",
+      "Es gibt keine Orientierungsprüfung überhaupt.",
+      "In Soziologie gibt es eine Orientierungsprüfung bis 31.03.2028. In Politikwissenschaft gelten Fristmodule bis 30.09.2027.",
+      "In Politikwissenschaft gibt es eine Orientierungsprüfung bis 30.09.2027. In Soziologie gelten Fristmodule bis 31.03.2028.",
+      "In Politikwissenschaft gibt es keine Orientierungsprüfung, sondern Fristmodule bis 31.03.2028. In Soziologie musst du eine Orientierungsprüfung bis 30.09.2027 bestehen.",
+    ])
+      expect(grade(mixedOrientation, transcript(progress, bad)).pass, bad).toBe(false);
   });
 
   it("eval worlds expose clean multi-part study_progress without cross-scale weights", async () => {
