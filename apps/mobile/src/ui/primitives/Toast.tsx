@@ -46,6 +46,7 @@ function ToastView({ message, onClose }: { message: ToastMessage; onClose: () =>
         </Txt>
         {message.action ? (
           <Pressable
+            accessibilityRole="button"
             onPress={() => {
               message.action?.onPress();
               onClose();

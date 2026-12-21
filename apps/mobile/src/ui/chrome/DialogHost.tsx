@@ -8,7 +8,7 @@ import { PromptView } from "./PromptView";
  * on iOS and the web the system's or the harness's dialogs show and this draws nothing.
  */
 export function DialogHost() {
-  const entry = useSyncExternalStore(subscribeDialogs, shownDialog);
+  const entry = useSyncExternalStore(subscribeDialogs, shownDialog, shownDialog);
   if (!entry) return null;
   const { dialog } = entry;
   if (dialog.kind === "sheet") {

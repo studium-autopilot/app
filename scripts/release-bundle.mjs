@@ -36,6 +36,7 @@ const EVERY = [...NATIVE, "web"];
 export const DEBUG_MARKERS = [
   ["WidgetPreview", "the widget preview screen (app/debug-widgets.tsx)", EVERY],
   ["MailCheck", "the mail socket check (app/debug-mail.tsx)", EVERY],
+  ["ComponentGallery", "the component library gallery (app/debug-ui.tsx)", EVERY],
   ["saRoute", "the iOS launch arguments (src/runtime/launchArgs.ts)", NATIVE],
   ["sa-debug", "the debug deep link studiumautopilot://sa-debug (src/runtime/launchArgs.ts, app/+native-intent.tsx)", NATIVE],
   ["saDemo", "the demo launch argument of screenshot builds (src/runtime/launchArgs.ts)", NATIVE],

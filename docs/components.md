@@ -48,3 +48,8 @@ All rules above are enforced as ESLint errors (`eslint-plugin-studium/` + `eslin
 - `studium/icon-size` — rejects raw numeric `size` props on `<Icon>` outside miniature mockups (`GuideShot.tsx`).
 - `studium/no-raw-colors` — rejects hard-coded hex and `rgb`/`hsl` literals outside `ui/tokens/{palette,obsidianPalette,colour}.ts`.
 - `no-restricted-imports` / `no-restricted-properties` — enforces public UI entrypoints, bans raw RN controls/text outside `src/ui/`, and keeps `src/ui/` (and its `tokens/` and `text/` base layers) strictly isolated from app/platform/state code.
+
+## Verification & Gallery
+
+- **Component tests (`npm test`):** `src/ui/*/*.test.tsx` render primitives, rows, and chrome directly in Node through React 19 (`src/ui/testing/renderUi.tsx`, no jsdom or extra dependencies) to verify theme token switching, interaction guards (`disabled`/`busy`), callbacks, and accessibility roles/states/labels.
+- **Isolated gallery (`/debug-ui`):** debug and screenshot builds (`EXPO_PUBLIC_SA_DEBUG=1`) include an isolated gallery route (`app/debug-ui.tsx` → `src/debug/ComponentGalleryScreen.tsx`) with live Obsidian/Cobalt switching and `?part=tokens|primitives|rows|chrome` plus `?colourSet=obsidian|app` filters for inspecting or screenshotting every layer across light/dark, iPhone/iPad, and AX1+ Dynamic Type (`--text-scale`). Every release bundle must strip it (`ComponentGallery` marker in `scripts/release-bundle.mjs check`).
