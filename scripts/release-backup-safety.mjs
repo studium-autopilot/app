@@ -4,7 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 
 const RUNTIME_ID = "(?:[0-9]+|a[0-9]+)";
 const SAFE_SEGMENT = /^[A-Za-z0-9._@+-]+$/;
@@ -53,6 +53,24 @@ export function assertNotSymlink(path) {
   const stat = lstatOrNull(path);
   if (stat?.isSymbolicLink()) throw new Error(`release backup: refused symlink ${path}`);
   return stat;
+}
+
+/** Rejects any existing symbolic link or junction at `path` or any of its ancestor directories. */
+export function assertNoSymlinkAncestors(path) {
+  const chain = [];
+  let cur = resolve(path);
+  while (true) {
+    chain.push(cur);
+    const parent = dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  let leafStat = null;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const stat = assertNotSymlink(chain[i]);
+    if (i === 0) leafStat = stat;
+  }
+  return leafStat;
 }
 
 function walkFiles(root, prefix, out) {
@@ -122,7 +140,7 @@ export function assertSafeRestorePath(key, recordsDir, siteDir) {
   const isBuilds = key.startsWith("builds/");
   const base = isBuilds ? recordsDir : siteDir;
   const parts = key.slice(isBuilds ? "builds/".length : "update-site/".length).split("/");
-  const baseStat = assertNotSymlink(base);
+  const baseStat = assertNoSymlinkAncestors(base);
   if (baseStat && !baseStat.isDirectory()) throw new Error(`release backup: restore root is not a directory (${base})`);
   let cur = base;
   for (let i = 0; i < parts.length; i++) {

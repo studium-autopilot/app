@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ import {
 
 const dirs = [];
 const makeDir = () => {
-  const dir = mkdtempSync(join(tmpdir(), "sa-backup-test-"));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "sa-backup-test-"));
   dirs.push(dir);
   return dir;
 };
@@ -201,7 +201,7 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
     expect(() => pullBackup({ recordsDir, siteDir, store })).toThrow(/not empty/);
     expect(pullBackup({ recordsDir, siteDir, store, force: true }).restored).toBe(7);
 
-    // Symlinked directory inside restore target must be refused even under --force.
+    // Symlinked directory inside restore target and symlinked ancestor of restore root must both be refused under --force.
     const evilTarget = makeDir();
     const linkedDest = makeDir();
     mkdirSync(join(linkedDest, "update-site/public"), { recursive: true });
@@ -210,6 +210,18 @@ describe("pushBackup, verifyBackup and pullBackup", () => {
         pullBackup({ recordsDir: join(linkedDest, "builds"), siteDir: join(linkedDest, "update-site"), store, force: true }),
       ).toThrow(/symlink/);
       expect(existsSync(join(evilTarget, "manifest.json"))).toBe(false);
+    }
+    const linkedAncestor = join(makeDir(), "linked-parent");
+    if (trySymlink(evilTarget, linkedAncestor, "junction")) {
+      expect(() =>
+        pullBackup({
+          recordsDir: join(linkedAncestor, "builds"),
+          siteDir: join(makeDir(), "update-site"),
+          store,
+          force: true,
+        }),
+      ).toThrow(/symlink/);
+      expect(existsSync(join(evilTarget, "builds/releases.jsonl"))).toBe(false);
     }
 
     // Tamper remote blob and verify pull refuses before writing any file.
