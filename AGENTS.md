@@ -156,6 +156,7 @@ Prefer architectural, type, lint, or focused test enforcement over prose alone; 
 | Production connector proven in workerd | `apps/connector/src/workerdSmoke.test.ts` (bundled Worker offline in Miniflare workerd, every MCP & relay route and cron) |
 | Windows main-process sandbox, launch lock & Store packaging | `apps/desktop/src/main/**` security/launch/mail/relay/file tests; `dist-store.mjs` + `storeCheck.mjs` identity/fuses/tiles checks; `npm run smoke` & `install-check` by hand |
 | Release train, signing, licences & clean release bundles | `scripts/release.sh` gates (`testflight-check.mjs`, `build-order.mjs`, `frozen-runtime.mjs`, `build-record.mjs`, `update-check.mjs`, `android-release.mjs`) + `scripts/*.test.mjs`; CI checks bundles, licences & no debug tools (path-gated) |
+| Formatting & editor standards | `oxfmt` (`.oxfmtrc.jsonc`), `.editorconfig`, and `npm run format:check` in CI |
 | Git history, commit identity, dependencies & PRs | GitHub ruleset on `main` (squash-only PR + green Checks); CI "Commit identity" & "One history" (`3b85b575`) + `scripts/check-deps.mjs` before test/typecheck; Philip's OK & privacy-policy publish: review |
 
 ## Commands
@@ -163,9 +164,10 @@ Prefer architectural, type, lint, or focused test enforcement over prose alone; 
 npm test            # Vitest, all packages
 npm run typecheck   # tsc -b for the packages, then the app and the uni tools (tsc -b alone skips the app)
 npm run lint        # ESLint
+npm run format:check # oxfmt check (`npm run format` writes)
 ```
 `npm test` and `npm run typecheck` first verify `node_modules` matches `package-lock.json` (`scripts/check-deps.mjs`); run
-`npm ci` if stale. Locally, all three must pass as they do in CI: a red check is never "unrelated". On the maintainer's
+`npm ci` if stale. Locally, all four must pass as they do in CI: a red check is never "unrelated". On the maintainer's
 machines the full suite normally runs on a separate build server.
 Screens without the Mac: `node scripts/web-shot.mjs --build` (demo app in Chromium; proves content and flows, not native
 look; `scripts/README.md` › Web harness). App and Mac: see `scripts/README.md`.
