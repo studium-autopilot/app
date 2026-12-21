@@ -176,7 +176,8 @@ npm run format:check # oxfmt check (`npm run format` writes)
 `npm ci` if stale. Locally, all four must pass as they do in CI: a red check is never "unrelated". On the maintainer's
 machines the full suite normally runs on a separate build server.
 Screens without the Mac: `node scripts/web-shot.mjs --build` (demo app in Chromium; proves content and flows, not native
-look; `scripts/README.md` › Web harness). App and Mac: see `scripts/README.md`.
+look; `scripts/README.md` › Web harness), then any screen within seconds by name or route with `node scripts/shot.mjs`
+(`--list`; `--live` for the code as saved, no export; `scripts/README.md` › Shot server). App and Mac: see `scripts/README.md`.
 To prove a change to screens or behaviour, follow skill `verify-app` (`.claude/skills/verify-app/SKILL.md`).
 A change to what the connector shows an assistant (instructions, tool or field descriptions, errors and hints, result shapes,
 how arguments are read) runs the eval with real models, `npm run eval -w apps/connector` (`apps/connector/evals/README.md`):

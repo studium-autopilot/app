@@ -35,6 +35,27 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
 - **Proves:** screen content, routes, demo data/scenarios, tap/type/long-press/scroll/back flows, time-of-day lines, and iPhone/iPad responsive layout. Uses web stand-ins (`*.web.ts`, `webDb.ts` without FTS5 so **PDF text search finds nothing on web**, in-memory files/secrets, dialog stand-ins, Material Symbols via `web-shims/materialSymbols.js`).
 - **Cannot prove (use Mac or device):** SwiftUI native controls/dialogs/widgets, SF Pro & Dynamic Type look, safe areas, Files/QuickLook/share sheets, delivered notifications, iCloud, PDF page text, and native mail sockets.
 
+## Shot server: any screen within seconds
+
+`scripts/shot.mjs` takes the web harness's shots from a server that stays running with warm pages (`shot-server.mjs`, started by
+the first shot, stops after 30 idle minutes): about 1.5 s per shot instead of web-shot's 7–8 s. A shot is web-shot's with the
+same arguments, pixel for pixel (checked against cold loads on 13.12.), so everything under Web harness holds for it too.
+```
+node scripts/shot.mjs --list                               # the screen catalog (scripts/screens*.mjs): id, area, what it shows
+node scripts/shot.mjs modul-menue termine --viewport ipad  # catalog screens by id; an area by name or area:<name>
+node scripts/shot.mjs all --name vorher                    # every screen, plus artifacts/web/shots-vorher/index.html to review
+node scripts/shot.mjs --route /studium/S100 --tap Kursseite  # anything else: web-shot's options and steps
+node scripts/shot.mjs --live modul                         # the code as saved now, without an export (design work)
+node scripts/shot.mjs --status | --stop
+```
+- **Which build:** by default the last export (`--build` makes a new one, 75–130 s; the server picks it up). `--live` instead
+  runs a Metro of the server's own (first start minutes on a cold cache): a shot right after a saved change waits for it
+  (about 15 s), then shots are warm again; each line names the build (`live-3`). One server per checkout, so a before/after
+  pair is two checkouts (a worktree of `origin/main`), each shooting its own.
+- **Catalog:** every screen, sheet and dialog the demo reaches, on its reference day at 10:00, so two runs show the same data.
+  An entry that taps checks where it landed; a screen added to the app gets an entry in the same change.
+- **Memory:** each warm page holds about 200 MB; the server keeps at most 6 and stops when idle. `--stop` frees them at once.
+
 ## Updates, Clean check, Licences & Release bundles
 
 - **Updates (`release.sh update`):** publishes a signed OTA update to the runtime's host (`updates.studium-autopilot.de` on Cloudflare Pages from runtime 4; `--platform android` for Android), after `build-record.mjs --check` verifies the signing certificate and `update-check.mjs` reads it back like a device. `%LOCALAPPDATA%\studium-autopilot\update-site` is the **only copy** of the live Pages site — never delete it. Use `release.sh fingerprint [<commit>]` to check native fingerprints and `release.sh update --dry-run` to test locally via `update-serve.mjs`.

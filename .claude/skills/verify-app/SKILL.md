@@ -8,8 +8,9 @@ description: Use when proving or checking a change to the Studium Autopilot app'
 ## Workflow
 
 1. **Identify touched areas:** list changed and untracked paths (`git diff --name-only $(git merge-base origin/main HEAD)` and `git ls-files --others --exclude-standard`) and map them to routes in [`areas.md`](./areas.md).
-2. **Web first (PC):** build the web export once per code change (`node scripts/web-shot.mjs --build`), then run targeted `web-shot.mjs` commands for each affected route and interaction. Check the deciding lines in `.txt` / `.aria.txt` and visual layout in `.png`.
-   - For any screen change, capture before/after at the same viewport, appearance and route (using a separate `origin/main` worktree after `npm ci` and `--build`).
+2. **Web first (PC):** build the web export once per code change (`node scripts/web-shot.mjs --build`), then shoot each affected route and interaction. Prefer `node scripts/shot.mjs` (same arguments and shots as `web-shot.mjs`, ~1.5 s each from a warm server; named screens via `--list`; `--live` follows saved code without an export, see [`scripts/README.md`](../../../scripts/README.md) › Shot server). Check the deciding lines in `.txt` / `.aria.txt` and visual layout in `.png`.
+   - For any screen change, capture before/after at the same viewport, appearance and route (using a separate `origin/main` worktree after `npm ci` and `--build`); `shot.mjs <area> --name before|after` in each gives a gallery page per run.
+   - A new screen, sheet or dialog gets an entry in the screen catalog (`scripts/screens*.mjs`) in the same change.
    - Before landing a screen or behaviour change, run `npm run journeys` against the export and confirm every journey is `ok`. Update `scripts/journeys.mjs` in the same commit when a change intentionally alters a flow or wording; fix any other failure as a regression.
 3. **Unit tests:** run targeted `npx vitest run <path>` for logic no screen shows (scheduling, notifications, sync, widgets props, university access).
 4. **Mac simulator (native look only):** run `scripts/mac-sim-run.sh` (or `.github/workflows/sim-shots.yml` via `gh workflow run` when the Mac sleeps; no OK needed) only for what web cannot prove: SF Pro and SF Symbols, Dynamic Type, safe areas, native sheets/pickers/menus, SwiftUI widgets, `/debug-mail`.
