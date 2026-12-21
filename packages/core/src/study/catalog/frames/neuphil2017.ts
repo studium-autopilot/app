@@ -1,9 +1,9 @@
 /**
  * The Fachbereich Neuphilologie's general part for its B.A. programmes of 2017 (AmtlBek 2017 Nr. 7, S. 175-196), whose
- * Hauptfächer from before the KRPO keep it (Allgemeine Sprachwissenschaft): one Hauptfach of 99 CP with the Bachelorarbeit, one
- * Nebenfach of 60 CP, which may be any Nebenfach of the Philosophische or the Wirtschafts- und Sozialwissenschaftliche Fakultät,
- * the KRPO 2021 ones and those of older frames, and 21 CP überfachliche Kompetenzen the Hauptfach's catalog holds. Read
- * 13.12.2026.
+ * Hauptfächer from before the KRPO keep it (Allgemeine Sprachwissenschaft PO 2013, Germanistik PO 2012): one Hauptfach of 99
+ * CP with the Bachelorarbeit, one Nebenfach of 60 CP, which may be any Nebenfach of the Philosophische or the Wirtschafts- und
+ * Sozialwissenschaftliche Fakultät, the KRPO 2021 ones and those of older frames, and 21 CP überfachliche Kompetenzen the
+ * Hauptfach's catalog holds. Read 13.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
 import type { Frame } from "./types";

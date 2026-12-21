@@ -1,0 +1,487 @@
+{
+  "id": "nf-germanistik-po2012",
+  "programme": "Nebenfach Germanistik (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "germanistik",
+  "faculty": "phil",
+  "codePrefix": "GERNF-",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "minor",
+    "subject": "deutsch",
+    "name": "Germanistik",
+    "sources": [
+      {
+        "doc": "BT B.A. Germanistik 2012",
+        "ref": "§ 3 Abs. 3",
+        "page": "S. 919",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1 S. 2 Nr. 1",
+        "page": "S. 176 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      },
+      {
+        "doc": "BT Nebenfach Germanistik 2022",
+        "ref": "§ 9 S. 3",
+        "page": "S. 121",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2022/"
+      },
+      {
+        "doc": "Zentrales Prüfungsamt, Prüfungsordnungen und Modulhandbücher (aktuell), read 13.12.2026",
+        "ref": "lists B.A. Germanistik under FB4-BA-18 with BT GER-BA and Modulhandbuch 2020 as current, beside the KRPO BTs of 2022",
+        "kind": "office",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.A. Germanistik, Besonderer Teil (AmtlBek 2012 Nr. 14, S. 917-923)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung des Fachbereichs Neuphilologie für die B.A.-Studiengänge, Allgemeiner Teil (AmtlBek 2017 Nr. 7, S. 175-196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Germanistik (Stand 19.11.2015, ab WS 2016/17; auf der Seite des Prüfungsamts als Fassung 2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "office",
+      "title": "Zentrales Prüfungsamt: Prüfungsordnungen und Modulhandbücher, aktuell (read 13.12.2026): B.A. Germanistik FB4-BA-18, BT GER-BA, Modulhandbuch 2020, still listed",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GERNF-GER-BA-01",
+      "title": "Methodische Grundlagen der Neueren deutschen Literaturwissenschaft",
+      "titleEn": "Methodische Grundlagen der Neueren deutschen Literaturwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-02",
+      "title": "Methodische und fachwissenschaftliche Grundlagen der modernen Sprachwissenschaft",
+      "titleEn": "Methodische und fachwissenschaftliche Grundlagen der modernen Sprachwissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-03",
+      "title": "Methodische Grundlagen der germanistischen Mediävistik",
+      "titleEn": "Methodische Grundlagen der germanistischen Mediävistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-04",
+      "title": "NDL: Literaturgeschichte und Literaturtheorie",
+      "titleEn": "NDL: Literaturgeschichte und Literaturtheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-05",
+      "title": "Sprachwissenschaft: Deutsche Grammatik",
+      "titleEn": "Sprachwissenschaft: Deutsche Grammatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-06",
+      "title": "Mittelalterliche Literatur: Texte, Themen, Perspektiven",
+      "titleEn": "Mittelalterliche Literatur: Texte, Themen, Perspektiven",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-07",
+      "title": "Erweiterungsmodul",
+      "titleEn": "Erweiterungsmodul",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung (Studienleistungen)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-09",
+      "title": "Spezialisierungsmodul NDL",
+      "titleEn": "Spezialisierungsmodul NDL",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-10",
+      "title": "Spezialisierungsmodul Linguistik",
+      "titleEn": "Spezialisierungsmodul Linguistik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GERNF-GER-BA-11",
+      "title": "Spezialisierungsmodul Mediävistik",
+      "titleEn": "Spezialisierungsmodul Mediävistik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach Germanistik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Methodische Grundlagen",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GERNF-GER-BA-01",
+              "GERNF-GER-BA-02",
+              "GERNF-GER-BA-03"
+            ]
+          }
+        },
+        {
+          "id": "core",
+          "name": "Zwei der Module des zweiten Studienjahrs",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GERNF-GER-BA-04",
+              "GERNF-GER-BA-05",
+              "GERNF-GER-BA-06"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "extension",
+          "name": "Erweiterungsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GERNF-GER-BA-07"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Spezialisierungsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GERNF-GER-BA-09",
+              "GERNF-GER-BA-10",
+              "GERNF-GER-BA-11"
+            ],
+            "count": 1
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "specialisation"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "GERNF-GER-BA-01",
+          "GERNF-GER-BA-02",
+          "GERNF-GER-BA-03"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GERNF-GER-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GERNF-GER-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GERNF-GER-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GERNF-GER-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "core"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "core"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 12,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "GERNF-GER-BA-07"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "prefix",
+      "modules": [],
+      "note": "The handbook prints GER-BA-01 to GER-BA-12; PO 2022 prints the same codes for other modules (GER-BA-01: \"Grundlagen der Neueren deutschen Literaturwissenschaft\"), and this PO gives GER-BA-07 and -09 to -11 other CP in the Hauptfach than in the Nebenfach. So the Hauptfach's catalog writes them with GERHF-, the Nebenfach's with GERNF-. One catalog has one prefix, and HF and NF can't share it: GER-BA-07 and -09 to -11 have other CP in each. HF and NF Germanistik never combine (AT § 3 Abs. 1 S. 10), so a student never meets both codes of GER-BA-01 to -06."
+    },
+    {
+      "id": "orientationDeadline",
+      "modules": [
+        "GERNF-GER-BA-01",
+        "GERNF-GER-BA-02",
+        "GERNF-GER-BA-03"
+      ],
+      "note": "The Orientierungsprüfung (two of GER-BA-01 to -03, BT § 8) by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd (AT § 9); the catalog keeps the 3rd."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [
+        "GERNF-GER-BA-01",
+        "GERNF-GER-BA-02",
+        "GERNF-GER-BA-03"
+      ],
+      "note": "AT § 9 S. 2 (S. 181) allows the exams of the Orientierungsprüfung one retake only, where the exam procedure counts three attempts for every module: a student who fails one of them twice has lost the Prüfungsanspruch, although the app still shows a third attempt."
+    },
+    {
+      "id": "zwischenpruefungDeadline",
+      "modules": [
+        "GERNF-GER-BA-04",
+        "GERNF-GER-BA-05",
+        "GERNF-GER-BA-06"
+      ],
+      "note": "The Zwischenprüfung is due by the end of the 4th semester with two retakes, and its Prüfungsanspruch is lost if it isn't done by the end of the 6th (AT § 13 S. 1 to 3, S. 182). The app has one deadline rule per part, which the Orientierungsprüfung takes, so it doesn't warn about this one."
+    },
+    {
+      "id": "modelPlan",
+      "modules": [
+        "GERNF-GER-BA-04"
+      ],
+      "note": "The handbook's module table (MHB 2.2) recommends GER-BA-04 for FS 2, its plan by semester (MHB 2.3) the two modules chosen from GER-BA-04 to -06 for FS 3 and 4; the catalog follows the plan, so GER-BA-04 is recommended for FS 3."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BT 2012 § 12 (2) (S. 923) forms the Nebenfach's grade \"unter Berücksichtigung der weiteren Regelungen in § 29\" of the AT, and AT § 29 (2) S. 2 (S. 192) applies § 22 (2) and (3) S. 2, the cut after two decimals, to the Bachelornote only; neither text cuts the Fachnote. Read as cutting the Fachnote after two decimals, as the app cuts every average; cut before the frame weighs it, the Fachnote can move the Gesamtnote's last decimal."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Zwischenprüfung (the modules of the first two years) by the end of the 4th semester, and its grade.",
+      "source": "BT § 9; AT §§ 12-14"
+    },
+    {
+      "note": "The Spezialisierungsmodul must follow one of the two modules chosen from GER-BA-04 to -06.",
+      "source": "BT § 3 (3) footnote ****"
+    },
+    {
+      "note": "English and a further modern or classical language by the Zwischenprüfung.",
+      "source": "BT § 2 (3), § 9 (2) Nr. 3"
+    },
+    {
+      "note": "The old PO's Hauptfach Internationale Literaturen can't take Nebenfach Germanistik; that Hauptfach isn't built (its students finish by 30.09.2027).",
+      "source": "AT § 3 Abs. 1 S. 8, S. 178"
+    }
+  ]
+}

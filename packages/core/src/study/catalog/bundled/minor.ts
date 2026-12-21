@@ -12,6 +12,7 @@ import nfEkw from "../../../../data/catalogs/nf-empirische-kulturwissenschaft-po
 import nfErziehungswissenschaft from "../../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
 import nfEthnologie from "../../../../data/catalogs/nf-ethnologie-po2020.json";
 import nfGermanistik from "../../../../data/catalogs/nf-germanistik-po2022.json";
+import nfGermanistik2012 from "../../../../data/catalogs/nf-germanistik-po2012.json";
 import nfGeschichtswissenschaft2012 from "../../../../data/catalogs/nf-geschichtswissenschaft-po2012.json";
 import nfGeschichtswissenschaft from "../../../../data/catalogs/nf-geschichtswissenschaft-po2024.json";
 import nfInternationaleLiteraturen from "../../../../data/catalogs/nf-internationale-literaturen-po2022.json";
@@ -39,6 +40,7 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfErziehungswissenschaft),
   programme("minor", nfEthnologie),
   programme("minor", nfGermanistik),
+  programme("minor", nfGermanistik2012),
   programme("minor", nfGeschichtswissenschaft),
   programme("minor", nfGeschichtswissenschaft2012),
   programme("minor", nfInternationaleLiteraturen),
