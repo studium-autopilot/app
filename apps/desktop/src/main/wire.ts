@@ -1,20 +1,27 @@
 /**
- * Checks of what the renderer sends over IPC, before any of it is used: a uni request has exactly the transport request's fields
- * with sane types and limits, a download a destination under `tmp/`. Values the main process doesn't expect end the call with a
- * TypeError; nothing is sent then. The relay's arguments are checked here for their shape only; the relay backend judges the rest.
+ * Declarative Valibot schemas for what the renderer sends over IPC, before any handler logic runs: uni requests have exact
+ * fields with sane bounds and stripped renderer headers, downloads target `tmp/` (never `tmp/postfach/`), file paths stay
+ * syntactically inside the app's folders (`isAppPath`), secret keys refuse `relay.*`, and enums derive from the shared bridge
+ * constants. Every schema carries a fixed message so rejected payloads never echo untrusted values (secrets, paths, URLs) into
+ * error messages.
  */
+import * as v from "valibot";
+import { utf8Length } from "@studium-autopilot/core";
+import { LABEL_BYTES, MAX_TEXT_BYTES } from "@studium-autopilot/relay";
 import { LIMITS } from "@studium-autopilot/uni";
-import type { WireDownload, WireRequest } from "../../../mobile/src/native/desktopBridge";
-import { LABEL_BYTES } from "@studium-autopilot/relay";
+import {
+  DESKTOP_APPEARANCES,
+  DESKTOP_DB_NAMES,
+  DESKTOP_ZOOM_REQUESTS,
+  MAIN_PROCESS_SECRET,
+  type WireDownload,
+  type WireRequest,
+} from "../../../mobile/src/native/desktopBridge";
 import { MAX_RELAY_REQUEST_MS } from "../../../mobile/src/native/relayHttp";
 import { RELAY_CONSENT_VERSION } from "../../../mobile/src/services/relay/keeper";
-
-const fail = (what: string): never => {
-  throw new TypeError(`bad ${what}`);
-};
-
-const object = (value: unknown, what: string): Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : fail(what);
+import { belowRoot, isAppPath, rootOf } from "./files/confine";
+import type { SqlValue } from "./store/database";
+import { MAX_SECRET_VALUE, RELAY_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";
 
 /** A request's form body: the university's forms are a few KB; nothing near this is one. */
 export const MAX_BODY_CHARS = 4 * 1024 * 1024;
@@ -23,80 +30,191 @@ export const MAX_BODY_CHARS = 4 * 1024 * 1024;
  * in base64 (25 MB before encoding). One message never holds more than this in the main process's memory.
  */
 export const MAX_BYTES = 64 * 1024 * 1024;
+/** SQL statement text cap (1 MiB). */
+export const MAX_SQL_CHARS = 1024 * 1024;
+/** Maximum length of a `file://` URI crossing the bridge. */
+export const MAX_URI_CHARS = 8192;
 
-const positive = (value: unknown, max: number, what: string): number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.min(value, max) : fail(what);
+const MAX_SQL_PARAMS = 100_000;
+const MAX_STRING_LIST = 10_000;
+// Match `packages/relay/src/parts.ts` (`MAX_ID_LENGTH`, `MAX_NAME_LENGTH`).
+const MAX_RELAY_ID = 64;
+const MAX_RELAY_NAME = 128;
 
-export function checkRequest(value: unknown): WireRequest {
-  const request = object(value, "request");
-  const { url, method, body, redirect, timeoutMs, answerTimeoutMs, maxBytes, anonymous } = request;
-  if (typeof url !== "string" || url.length > 16 * 1024) fail("url");
-  if (method !== "GET" && method !== "POST") fail("method");
-  if (body !== null && (typeof body !== "string" || method !== "POST" || body.length > MAX_BODY_CHARS)) fail("body");
-  if (redirect !== "follow" && redirect !== "manual") fail("redirect");
+const MAIL_SERVERS = ["imap", "smtp"] as const;
+const HTTP_METHODS = ["GET", "POST"] as const;
+const REDIRECT_MODES = ["follow", "manual"] as const;
+
+const boundedString = (what: string, max: number) =>
+  v.pipe(v.string(`bad ${what}`), v.maxLength(max, `bad ${what}`));
+
+const positiveClamped = (max: number, what: string) =>
+  v.pipe(
+    v.number(`bad ${what}`),
+    v.finite(`bad ${what}`),
+    v.gtValue(0, `bad ${what}`),
+    v.transform((value) => Math.min(value, max)),
+  );
+
+export const positiveIdSchema = v.pipe(v.number("bad id"), v.safeInteger("bad id"), v.minValue(1, "bad id"));
+
+export const positiveTimeoutSchema = v.pipe(v.number("bad timeout"), v.finite("bad timeout"), v.gtValue(0, "bad timeout"));
+
+export const bytesSchema = v.pipe(
+  v.instance(Uint8Array, "bad bytes"),
+  v.check((bytes) => bytes.byteLength <= MAX_BYTES, "bad bytes"),
+);
+
+export const hostsSchema = v.pipe(
+  v.array(boundedString("hosts", 1024), "bad hosts"),
+  v.maxLength(MAX_STRING_LIST, "bad hosts"),
+);
+
+export const centralUrlSchema = boundedString("url", 1024);
+
+export const appPathSchema = v.pipe(v.string("bad path"), v.check(isAppPath, "bad path"));
+
+export const fileUriSchema = v.pipe(
+  v.string("bad uri"),
+  v.maxLength(MAX_URI_CHARS, "bad uri"),
+  v.startsWith("file://", "bad uri"),
+);
+
+export const fileUriListSchema = v.pipe(
+  v.array(fileUriSchema, "bad uris"),
+  v.maxLength(MAX_STRING_LIST, "bad uris"),
+);
+
+export const dbNameSchema = v.picklist(DESKTOP_DB_NAMES, "bad database");
+
+export const sqlSchema = boundedString("sql", MAX_SQL_CHARS);
+
+const sqlValueSchema: v.GenericSchema<SqlValue> = v.union(
+  [
+    v.null("bad sql params"),
+    boundedString("sql params", MAX_BYTES),
+    v.pipe(v.number("bad sql params"), v.finite("bad sql params")),
+    bytesSchema,
+  ],
+  "bad sql params",
+);
+
+export const sqlParamsSchema = v.pipe(
+  v.array(sqlValueSchema, "bad sql params"),
+  v.maxLength(MAX_SQL_PARAMS, "bad sql params"),
+);
+
+/** Renderer secret keys: valid syntax and never `relay.*` (S and T stay in the main process, AGENTS.md rule 10). */
+export const rendererSecretKeySchema = v.pipe(
+  v.string("bad secret key"),
+  v.regex(SECRET_KEY_PATTERN, "bad secret key"),
+  v.check((key) => !MAIN_PROCESS_SECRET.test(key), RELAY_SECRET_ERROR),
+);
+
+export const secretValueSchema = boundedString("secret", MAX_SECRET_VALUE);
+
+export const mailServerSchema = v.picklist(MAIL_SERVERS, "bad mail server");
+
+export const appearanceSchema = v.picklist(DESKTOP_APPEARANCES, "bad appearance");
+
+export const zoomRequestSchema = v.picklist(DESKTOP_ZOOM_REQUESTS, "bad zoom");
+
+const allowedHostsInputSchema = v.custom<readonly string[]>(
+  (value) => Array.isArray(value) && value.length <= 100 && value.every((item) => typeof item === "string" && item.length <= 1024),
+  "bad allowedHosts",
+);
+
+const wireHeadersSchema = v.pipe(
+  v.record(boundedString("headers", 256), boundedString("headers", 4096), "bad headers"),
+  v.check((headers) => Object.keys(headers).length <= 100, "bad headers"),
+);
+
+const wireRequestEntries = {
+  url: boundedString("url", 16 * 1024),
+  method: v.picklist(HTTP_METHODS, "bad method"),
+  // Accepted for shape compatibility with `TransportRequest`, then discarded: the main process sets its own headers.
+  headers: v.optional(wireHeadersSchema),
+  body: v.nullable(boundedString("body", MAX_BODY_CHARS)),
+  redirect: v.picklist(REDIRECT_MODES, "bad redirect"),
+  timeoutMs: positiveClamped(LIMITS.fileTimeoutMs, "timeout"),
+  answerTimeoutMs: v.optional(positiveClamped(LIMITS.fileTimeoutMs, "answer timeout")),
+  maxBytes: positiveClamped(2 * 1024 * 1024 * 1024, "size limit"),
+  allowedHosts: v.optional(allowedHostsInputSchema),
+  anonymous: v.optional(v.boolean("bad anonymous")),
+};
+
+function normalizeWireRequest(request: {
+  url: string;
+  method: WireRequest["method"];
+  body: string | null;
+  redirect: WireRequest["redirect"];
+  timeoutMs: number;
+  answerTimeoutMs?: number;
+  maxBytes: number;
+  anonymous?: boolean;
+}): WireRequest {
   return {
-    url: url as string,
-    method: method as WireRequest["method"],
+    url: request.url,
+    method: request.method,
     // The main process's sessions set their own headers; the renderer's are not sent.
     headers: {},
-    body: body as string | null,
-    redirect: redirect as WireRequest["redirect"],
-    timeoutMs: positive(timeoutMs, LIMITS.fileTimeoutMs, "timeout"),
-    ...(answerTimeoutMs === undefined ? {} : { answerTimeoutMs: positive(answerTimeoutMs, LIMITS.fileTimeoutMs, "answer timeout") }),
-    maxBytes: positive(maxBytes, 2 * 1024 * 1024 * 1024, "size limit"),
-    ...(anonymous === true ? { anonymous: true } : {}),
+    body: request.body,
+    redirect: request.redirect,
+    timeoutMs: request.timeoutMs,
+    ...(request.answerTimeoutMs === undefined ? {} : { answerTimeoutMs: request.answerTimeoutMs }),
+    maxBytes: request.maxBytes,
+    ...(request.anonymous === true ? { anonymous: true } : {}),
   };
 }
 
-export function checkDownload(value: unknown): WireDownload {
-  const destination = object(value, "download").destination;
-  if (typeof destination !== "string" || !destination.startsWith("tmp/")) fail("destination");
-  return { ...checkRequest(value), destination: destination as string };
-}
+export const wireRequestSchema = v.pipe(
+  v.strictObject(wireRequestEntries, "bad request"),
+  v.check((request) => request.body === null || request.method === "POST", "bad body"),
+  v.transform(normalizeWireRequest),
+);
 
-export function checkId(value: unknown): number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : fail("id");
-}
+/** Confined strictly below `tmp/` (rejects `tmp` itself and `tmp/postfach/` in any letter case, which belongs to mail attachments). */
+const downloadDestinationSchema = v.pipe(
+  v.string("bad destination"),
+  v.check((path) => isAppPath(path) && rootOf(path) === "tmp" && belowRoot(path), "bad destination"),
+);
 
-export function checkString(value: unknown, what: string, max = 1024 * 1024): string {
-  return typeof value === "string" && value.length <= max ? value : fail(what);
-}
-
-export function checkStrings(value: unknown, what: string): string[] {
-  return Array.isArray(value) && value.length <= 10_000 && value.every((item) => typeof item === "string") ? (value as string[]) : fail(what);
-}
-
-export function checkBytes(value: unknown): Uint8Array {
-  return value instanceof Uint8Array && value.byteLength <= MAX_BYTES ? value : fail("bytes");
-}
+export const wireDownloadSchema = v.pipe(
+  v.strictObject({ ...wireRequestEntries, destination: downloadDestinationSchema }, "bad download"),
+  v.check((request) => request.method === "GET" && request.body === null, "bad download"),
+  v.transform((request): WireDownload => ({ ...normalizeWireRequest(request), destination: request.destination })),
+);
 
 /** The relay's listing number the renderer holds, or null for a full listing. */
-export function checkSince(value: unknown): number | null {
-  return value === null || (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) ? value : fail("since");
-}
+export const sinceSchema = v.nullable(v.pipe(v.number("bad since"), v.safeInteger("bad since"), v.minValue(0, "bad since")));
+
+export const relayDeviceSchema = boundedString("device", MAX_RELAY_ID);
+export const relayNameSchema = boundedString("name", MAX_RELAY_NAME);
+export const relayCodeSchema = boundedString("code", 200);
+export const relaySlotSchema = boundedString("slot", MAX_RELAY_ID);
 
 /** A sync file as a listing gave it: a device id, a file name and a version, each short (`isRelayId`, `isFileName` judge them). */
-export function checkSyncFile(value: unknown): { device: string; name: string; version: string | null } {
-  const { device, name, version } = object(value, "file");
-  if (version !== null && (typeof version !== "string" || version.length > 64)) fail("version");
-  return { device: checkString(device, "device", 64), name: checkString(name, "name", 64), version: version as string | null };
-}
+export const syncFileSchema = v.strictObject(
+  {
+    device: relayDeviceSchema,
+    name: relayNameSchema,
+    version: v.nullable(boundedString("version", 64)),
+  },
+  "bad file",
+);
 
-export function checkBoolean(value: unknown, what: string): boolean {
-  return typeof value === "boolean" ? value : fail(what);
-}
+export const switchSchema = v.boolean("bad switch");
 
-/** A device's label for the relay's device list ("Windows-PC"): short text, which the keeper seals. */
-export function checkLabel(value: unknown): string {
-  return checkString(value, "label", LABEL_BYTES);
-}
+/** A device's label for the relay's device list ("Windows-PC"): short UTF-8 text within `LABEL_BYTES`, which the keeper seals. */
+export const labelSchema = v.pipe(
+  v.string("bad label"),
+  v.check((value) => utf8Length(value) <= LABEL_BYTES, "bad label"),
+);
 
-/** The consent the student agreed to before a join: only the version the app shows (`RELAY_CONSENT_VERSION`). */
-export function checkConsent(value: unknown): number {
-  return value === RELAY_CONSENT_VERSION ? value : fail("consent");
-}
+/** The consent the student agreed to before a join or create: only the version the app shows (`RELAY_CONSENT_VERSION`). */
+export const consentSchema = v.literal(RELAY_CONSENT_VERSION, "bad consent");
 
 /** A read's wait, at most the relay's longest request. */
-export function checkWait(value: unknown): number {
-  return positive(value, MAX_RELAY_REQUEST_MS, "wait");
-}
+export const waitSchema = positiveClamped(MAX_RELAY_REQUEST_MS, "wait");
+
+export const relayTextSchema = boundedString("text", MAX_TEXT_BYTES);
