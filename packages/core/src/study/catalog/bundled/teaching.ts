@@ -10,6 +10,7 @@ import bedGeographie2021 from "../../../../data/catalogs/bed-geographie-po2021.j
 import bedGeschichte from "../../../../data/catalogs/bed-geschichte-po2015.json";
 import bedMathematik2018 from "../../../../data/catalogs/bed-mathematik-po2018.json";
 import bedMathematik2026 from "../../../../data/catalogs/bed-mathematik-po2026.json";
+import bedPolitik2018 from "../../../../data/catalogs/bed-politikwissenschaft-po2018.json";
 import bedPolitik from "../../../../data/catalogs/bed-politikwissenschaft-po2024.json";
 import bedWiwi from "../../../../data/catalogs/bed-wiwi-po2015.json";
 import medBiwi from "../../../../data/catalogs/med-bildungswissenschaften-po2018.json";
@@ -33,6 +34,7 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedMathematik2026),
   programme("teaching", bedMathematik2018),
   programme("teaching", bedPolitik),
+  programme("teaching", bedPolitik2018),
   programme("teaching", bedWiwi),
   programme("teaching", medBiwi),
   programme("teaching", medEnglisch),
