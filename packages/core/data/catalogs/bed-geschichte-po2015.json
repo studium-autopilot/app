@@ -1,0 +1,750 @@
+{
+  "id": "bed-geschichte-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Geschichte",
+  "university": "Universität Tübingen",
+  "department": "geschichte",
+  "faculty": "phil",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "geschichte",
+    "name": "Geschichte",
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 9",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "BT B.Ed. Geschichte 2015, Änderung 2018",
+        "ref": "Art. 1 (§ 3 Abs. 2)",
+        "page": "S. 712",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 9 Geschichte (AmtlBek 14/2015, S. 526–530)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "bt2018",
+      "title": "Erste Satzung zur Änderung des Besonderen Teils II 9 Geschichte, neue Modultabelle, Zulassung und Abschlussnote ab WS 2018/19 (AmtlBek 18/2018, S. 712–714)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; Lesefassung 05.08.2026)",
+      "url": "https://uni-tuebingen.de/de/232760"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Geschichte (gültig ab WS 2024/25, Update 01.03.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "Gesch_BE_GM_1",
+      "title": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "titleEn": "Einführung in die methodischen, theoretischen und historiographischen Grundlagen der Geschichtswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (Essay, 5–7 S.) in der Übung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_GM_2",
+      "title": "Einführung in die Geschichte der Antike",
+      "titleEn": "Einführung in die Geschichte der Antike",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_GM_3",
+      "title": "Einführung in die Geschichte des Mittelalters",
+      "titleEn": "Einführung in die Geschichte des Mittelalters",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_GM_4",
+      "title": "Einführung in die Geschichte der Neuzeit",
+      "titleEn": "Einführung in die Geschichte der Neuzeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (10–15 S.) im Proseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_GM_5",
+      "title": "Einführung in die Theorie und Didaktik der Geschichtswissenschaft",
+      "titleEn": "Einführung in die Theorie und Didaktik der Geschichtswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (15–20 S.) im Seminar mit fachdidaktischem Schwerpunkt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_AM_H1",
+      "title": "Vertiefung und Spezialisierung – Geschichte der Antike",
+      "titleEn": "Vertiefung und Spezialisierung – Geschichte der Antike",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (4 Std., 35 %) in der Vorlesung und Hausarbeit (20–25 S., 65 %) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_AM_H2",
+      "title": "Vertiefung und Spezialisierung – Geschichte des Mittelalters",
+      "titleEn": "Vertiefung und Spezialisierung – Geschichte des Mittelalters",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (4 Std., 35 %) in der Vorlesung und Hausarbeit (20–25 S., 65 %) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_AM_H3",
+      "title": "Vertiefung und Spezialisierung – Geschichte der Neuzeit",
+      "titleEn": "Vertiefung und Spezialisierung – Geschichte der Neuzeit",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (4 Std., 35 %) in der Vorlesung und Hausarbeit (20–25 S., 65 %) im Hauptseminar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Gesch_BE_PM",
+      "title": "Abschlussmodul – schriftliche Bachelorarbeit",
+      "titleEn": "Abschlussmodul – schriftliche Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 S., 5 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Geschichte"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 0,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "antiquity"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "middleAges"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "modernAge"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "didactics"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "premodernAdvanced"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "modernAdvanced"
+            ],
+            "weight": 0.25
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Gesch_BE_GM_1: Einführung in die Grundlagen der Geschichtswissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_1"
+            ]
+          }
+        },
+        {
+          "id": "antiquity",
+          "name": "Gesch_BE_GM_2: Einführung in die Geschichte der Antike",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_2"
+            ]
+          }
+        },
+        {
+          "id": "middleAges",
+          "name": "Gesch_BE_GM_3: Einführung in die Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_3"
+            ]
+          }
+        },
+        {
+          "id": "modernAge",
+          "name": "Gesch_BE_GM_4: Einführung in die Geschichte der Neuzeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_4"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Gesch_BE_GM_5: Theorie und Didaktik (Fachdidaktik)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_5"
+            ]
+          }
+        },
+        {
+          "id": "premodernAdvanced",
+          "name": "Aufbaumodul Antike oder Mittelalter (Wahlpflicht)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Gesch_BE_AM_H1",
+              "Gesch_BE_AM_H2"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "modernAdvanced",
+          "name": "Gesch_BE_AM_H3: Aufbaumodul Neuzeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_AM_H3"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Gesch_BE_GM_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "Gesch_BE_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "Gesch_BE_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "Gesch_BE_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "Gesch_BE_GM_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "Gesch_BE_GM_5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "premodernAdvanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "Gesch_BE_GM_5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "Gesch_BE_AM_H3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "premodernAdvanced"
+          ]
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 0,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "antiquity"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "middleAges"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "modernAge"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "didactics"
+            ],
+            "weight": 0.125
+          },
+          {
+            "blocks": [
+              "premodernAdvanced"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "modernAdvanced"
+            ],
+            "weight": 0.25
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Gesch_BE_GM_1: Einführung in die Grundlagen der Geschichtswissenschaft",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_1"
+            ]
+          }
+        },
+        {
+          "id": "antiquity",
+          "name": "Gesch_BE_GM_2: Einführung in die Geschichte der Antike",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_2"
+            ]
+          }
+        },
+        {
+          "id": "middleAges",
+          "name": "Gesch_BE_GM_3: Einführung in die Geschichte des Mittelalters",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_3"
+            ]
+          }
+        },
+        {
+          "id": "modernAge",
+          "name": "Gesch_BE_GM_4: Einführung in die Geschichte der Neuzeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_4"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Gesch_BE_GM_5: Theorie und Didaktik (Fachdidaktik)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_GM_5"
+            ]
+          }
+        },
+        {
+          "id": "premodernAdvanced",
+          "name": "Aufbaumodul Antike oder Mittelalter (Wahlpflicht)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "Gesch_BE_AM_H1",
+              "Gesch_BE_AM_H2"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "modernAdvanced",
+          "name": "Gesch_BE_AM_H3: Aufbaumodul Neuzeit",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_AM_H3"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Gesch_BE_PM: Abschlussmodul Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "Gesch_BE_PM"
+            ]
+          }
+        }
+      ],
+      "thesis": "Gesch_BE_PM",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "Gesch_BE_GM_1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "Gesch_BE_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "Gesch_BE_GM_2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "Gesch_BE_GM_3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "Gesch_BE_GM_4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "Gesch_BE_GM_5"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "premodernAdvanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7,
+          "code": "Gesch_BE_GM_5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 15,
+          "code": "Gesch_BE_AM_H3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "premodernAdvanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "Gesch_BE_PM"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "gradeWeights",
+      "modules": [
+        "Gesch_BE_AM_H1",
+        "Gesch_BE_AM_H2",
+        "Gesch_BE_AM_H3"
+      ],
+      "note": "BT § 8 (2018) counts GM_2 to GM_5 once ('einfach') and the two Aufbaumodule twice ('doppelt'), GM_1 not at all, and replaced the 2015 rule's CP-weighted mean. Reading A: each listed module is one share, the Aufbaumodule two, whatever their CP (12, 12, 12, 9, 15, 15 CP all count 1, 1, 1, 1, 2, 2). Reading B: the CP-weighted mean with the Aufbaumodule's CP doubled. The catalog uses reading A, the wording's plain sense."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "Gesch_BE_GM_5",
+        "Gesch_BE_PM"
+      ],
+      "note": "The handbook's description of GM_5 prints \"Gesch_BE_GM5\", and the 2015 table and the handbook's semester plan call the thesis \"Gesch_BE_AB\"; the 2018 table, by which the modules are taken, prints Gesch_BE_GM_5 and Gesch_BE_PM. The catalog uses the 2018 table."
+    },
+    {
+      "id": "languageDeadline",
+      "modules": [
+        "Gesch_BE_AM_H1",
+        "Gesch_BE_AM_H2"
+      ],
+      "note": "AT B.Ed. § 1 Abs. 8 S. 1, 3 and 4 (S. 472): where an ancient language the subject requires (BT § 5a: the Latinum for AM_H2, the Latinum or Graecum for AM_H1) is not shown by the Abitur certificate, up to two semesters per language are not counted, and the § 8a deadline is extended accordingly for every subject studied, by decision of the Allgemeiner Prüfungsausschuss (also on the student's application). The app shows the end of the 12th semester and names the extension next to it; it doesn't add the semesters, which the committee decides."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote; GM_1 and the thesis are not in it. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal. The subject's grade keeps one decimal, cut (BT § 8 S. 2 applies AT § 14 Abs. 2 and Abs. 3 S. 2).",
+      "source": "BT § 8 (AmtlBek 18/2018, S. 713 f.); AT § 14 Abs. 3 S. 2 (S. 482), § 21 Abs. 2"
+    },
+    {
+      "note": "Aufbaumodul Antike: GM_1, GM_2 and GM_5 passed, Latinum or Graecum, English and one more modern language; Mittelalter: GM_1, GM_3, GM_5 and the Latinum; Neuzeit: GM_1, GM_4, GM_5, English and one more modern language.",
+      "source": "BT § 5a (AmtlBek 18/2018, S. 713)"
+    },
+    {
+      "note": "Thesis in Geschichte: the CP of GM_1 to GM_5 and of the Aufbaumodul of the thesis's epoch; its topic not one of the Hausarbeiten handed in. With the thesis in Geschichte, the Hausarbeit of that Aufbaumodul's seminar may be replaced by a four-hour Klausur.",
+      "source": "BT § 6 (AmtlBek 18/2018, S. 713); MHB S. 15"
+    },
+    {
+      "note": "Students below 25 CP at the end of the 2nd semester are invited to the Studienberatung.",
+      "source": "BT § 5b (AmtlBek 14/2015, S. 528 f.)"
+    },
+    {
+      "note": "No Vorleistungen Masterstudium: the BT lists no M.Ed. modules to take in advance, so no Zusatzleistungen in this subject.",
+      "source": "AT § 3c; BT § 3"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}
