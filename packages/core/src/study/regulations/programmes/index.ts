@@ -25,6 +25,7 @@ import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
+import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
@@ -62,6 +63,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
   ...ETHNOLOGIE_RULES,
+  ...KOREANISTIK_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_PART_RULES,
   ...POLITIKWISSENSCHAFT_ALT_RULES,
