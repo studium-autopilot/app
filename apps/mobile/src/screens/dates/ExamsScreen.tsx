@@ -3,20 +3,8 @@ import { router } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Card } from "../../ui/Card";
-import { DenseRow } from "../../ui/DenseRow";
-import { EmptyState } from "../../ui/EmptyState";
-import { ExamSeasonTimeline } from "../../ui/ExamSeasonTimeline";
-import { joinParts, partRuns } from "../../ui/format";
-import { openPageLink } from "../../ui/navigation";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { seasonAction } from "../../ui/seasonAction";
-import { TONE_TEXT } from "../../ui/labels";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { openPageLink } from "../../runtime/navigation";
+import { Card, DenseRow, EmptyState, ExamSeasonTimeline, joinParts, partRuns, RowGroup, Screen, seasonAction, SPACE, TONE_TEXT, Txt, useLayout, useTheme } from "../../ui";
 import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -113,7 +101,7 @@ export function ExamsScreen() {
       />
     ));
     const header = shared ? (
-      <Txt variant="meta" tone={TONE_TEXT[shared.tone]} style={styles.word}>
+      <Txt variant="meta" tone={TONE_TEXT[shared.tone]} weight="semibold">
         {shared.label}
       </Txt>
     ) : undefined;
@@ -273,7 +261,6 @@ export function ExamsScreen() {
 
 const styles = StyleSheet.create({
   rows: { borderTopWidth: StyleSheet.hairlineWidth },
-  word: { fontWeight: "600" },
   seasonHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m, rowGap: SPACE.xs },
   shrink: { flexShrink: 1 },
   cards: { gap: SPACE.s },

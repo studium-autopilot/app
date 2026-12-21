@@ -1,11 +1,8 @@
 import { parseDecimalGrade } from "@studium-autopilot/core";
 import { useState } from "react";
 import { useActions, useSnapshot } from "../../state/store";
-import { freeGrade } from "../../ui/format";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { TextField } from "../../ui/TextField";
-import { useToast } from "../../ui/Toast";
-import { goBack } from "../../ui/navigation";
+import { freeGrade, SheetScreen, TextField, useToast } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 /** Zielnote, from Einstellungen and Studium's grades: a grade from the best to the pass limit, or empty to remove it. */
 export function TargetGradeSheet() {

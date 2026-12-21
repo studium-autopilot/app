@@ -1,16 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { CopyButton } from "../../ui/CopyButton";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Button, Card, CopyButton, Icon, ICON, Row, RowGroup, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { FIRST_QUESTIONS, GUIDES, OPTIONAL_CHOICES, shotFor, STANDARD_CHOICES, type AssistantChoice } from "./assistantGuide";
 import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";

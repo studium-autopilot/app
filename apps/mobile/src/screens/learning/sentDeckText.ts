@@ -5,8 +5,7 @@
  */
 import { catalogModule, toBerlin, type IsoDate, type KeptLineCode, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 import type { SentDeckContent, SentDeckRow } from "../../state/connector";
-import { count, instant, joinParts, shortDate } from "../../ui/format";
-import { IMPORT_WARNING_TEXT } from "../../ui/labels";
+import { count, IMPORT_WARNING_TEXT, instant, joinParts, shortDate } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
 
 /** How many of its cards the sheet shows before Übernehmen. */

@@ -1,6 +1,5 @@
 import { groupSlots, weekday, type Address, type Audience, type BerlinTime, type Contact, type HoursKind, type OfficeHours } from "@studium-autopilot/core";
-import { joinParts, time, weeklyHours } from "../../ui/format";
-import { typeset } from "../../ui/typeset";
+import { joinParts, time, typeset, weeklyHours } from "../../ui/text";
 
 /**
  * A number stays with its word, as a module code does: "Wilhelmstraße 19", "Raum 3.25", "Microsoft 365", "1. OG". A narrow

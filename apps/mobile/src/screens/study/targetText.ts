@@ -1,5 +1,5 @@
 import type { PartRole, TargetOutlook } from "@studium-autopilot/core";
-import { averageGrade } from "../../ui/format";
+import { averageGrade } from "../../ui/text";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
 const OUTLOOK: Readonly<Record<Exclude<TargetOutlook["kind"], "needs" | "done">, string>> = {

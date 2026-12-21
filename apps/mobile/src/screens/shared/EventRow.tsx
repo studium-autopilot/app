@@ -2,16 +2,7 @@ import type { SFSymbol } from "expo-symbols";
 import type { IsoDate, StudyEvent } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { DateBlock } from "../../ui/DateBlock";
-import { DenseRow } from "../../ui/DenseRow";
-import { useKindColour } from "../../ui/EventChip";
-import { joinParts, keepParts } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { eventKindOf, type DateKind } from "../../ui/labels";
-import { Row } from "../../ui/Row";
-import { grownWidth } from "../../ui/textRoom";
-import { useTheme } from "../../ui/useTheme";
+import { DateBlock, type DateKind, DenseRow, eventKindOf, grownWidth, Icon, ICON, joinParts, keepParts, Row, useKindColour, useTheme } from "../../ui";
 import { rowDay, whenBesideDay, whenUnderDay } from "../dates/calendarModel";
 import { eventHref, eventPills, eventTitle, eventWhen } from "../model/events";
 

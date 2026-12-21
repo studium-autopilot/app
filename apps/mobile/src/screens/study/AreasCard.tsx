@@ -1,16 +1,7 @@
 import { areaCheck, inPlan, isDone, stateOf, trackRules, type ModuleCode, type StudyData } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Card } from "../../ui/Card";
-import { decimal, ects, joinParts } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RangeBar } from "../../ui/RangeBar";
-import { Row } from "../../ui/Row";
-import { Txt } from "../../ui/Text";
-import { PRESSED_OPACITY, RADIUS, SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Card, decimal, ects, Icon, ICON, joinParts, PRESSED_OPACITY, RADIUS, RangeBar, Row, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { RULE_WORD, ruleLines, span, TAG_LABEL } from "./areaRules";
 
 type ChipLook = "done" | "here" | "elsewhere" | "free";

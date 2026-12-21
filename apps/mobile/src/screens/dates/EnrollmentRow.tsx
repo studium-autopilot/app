@@ -1,10 +1,8 @@
 import { router } from "expo-router";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
 import { eventHref } from "../model/events";
 import type { EnrollmentLine } from "./enrollment";
-import { joinParts } from "../../ui/format";
-import { goBack } from "../../ui/navigation";
+import { joinParts, Row, RowGroup } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * A course's open or coming enrollment window on a date sheet, as a row of its own: "Anmeldung bis Fr 21.11., 12:00" over

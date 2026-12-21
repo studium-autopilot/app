@@ -1,8 +1,6 @@
 import type { CardFace } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { SPACE, Txt, useTheme } from "../../ui";
 
 /** A card's front, and with `revealed` its answer; cloze cards hide the active gap as "[…]" (or its hint) until revealed. */
 export function CardFaceView({ face, revealed, size = "large" }: { face: CardFace; revealed: boolean; size?: "large" | "small" }) {
@@ -34,13 +32,13 @@ export function CardFaceView({ face, revealed, size = "large" }: { face: CardFac
           if (!segment.active) return segment.text;
           if (!revealed) {
             return (
-              <Txt key={i} variant={variant} tone="accentText" style={styles.bold}>
+              <Txt key={i} variant={variant} tone="accentText" weight="semibold">
                 {segment.hint ? `[${segment.hint}]` : "[…]"}
               </Txt>
             );
           }
           return (
-            <Txt key={i} variant={variant} style={[styles.bold, { backgroundColor: theme.tint(colors.accentText, "soft", colors.card) }]}>
+            <Txt key={i} variant={variant} weight="semibold" style={{ backgroundColor: theme.tint(colors.accentText, "soft", colors.card) }}>
               {segment.text}
             </Txt>
           );
@@ -58,5 +56,4 @@ export function CardFaceView({ face, revealed, size = "large" }: { face: CardFac
 const styles = StyleSheet.create({
   face: { gap: SPACE.m },
   rule: { height: StyleSheet.hairlineWidth, marginVertical: SPACE.s },
-  bold: { fontWeight: "600" },
 });

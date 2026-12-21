@@ -1,10 +1,6 @@
 import { useActions, useSnapshot } from "../../state/store";
-import { joinParts } from "../../ui/format";
-import { withCourseLanguage } from "../../ui/courseLanguage";
-import { COURSE_KIND_LABEL } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
 import { groupLabel } from "../dates/groups";
-import { SettingRow } from "./SettingRow";
+import { COURSE_KIND_LABEL, joinParts, RowGroup, SettingRow, withCourseLanguage } from "../../ui";
 import { SourcesContent } from "./SourcesSheet";
 
 /**

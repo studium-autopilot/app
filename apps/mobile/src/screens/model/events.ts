@@ -1,9 +1,7 @@
 /** German lines for events, deadlines, exams and registration windows, shared by Heute, Termine, Studium and the event detail. */
 import { isPeerFeedback, lastDay, type AgendaRow, type Deadline, type Exam, type IsoDate, type Registration, type StudyEvent } from "@studium-autopilot/core";
-import { dateWithDistance, distance, joinParts, partAfter, shortDate, time, timeRange } from "../../ui/format";
-import { eventKindOf, type Tone } from "../../ui/labels";
 import { groupLabel } from "../dates/groups";
-import { guessState } from "../../ui/unofficial";
+import { dateWithDistance, distance, eventKindOf, guessState, joinParts, partAfter, shortDate, time, timeRange, type Tone } from "../../ui/text";
 
 /** The event detail, pushed over whichever page lists the event. */
 export function eventHref(id: string) {

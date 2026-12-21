@@ -24,11 +24,12 @@ export interface Vault {
 export const PASSWORD_KEY = "uni.password";
 /** The stored user name: the mail gate sends the stored password with it only (`mail/line.ts`). */
 export const USERNAME_KEY = "uni.username";
-const KEY = /^[A-Za-z0-9._:-]{1,100}$/;
-const MAX_VALUE = 64 * 1024;
+export const SECRET_KEY_PATTERN = /^[A-Za-z0-9._:-]{1,100}$/;
+export const MAX_SECRET_VALUE = 64 * 1024;
+export const RELAY_SECRET_ERROR = "the relay's secrets stay in the main process: use the relay channels";
 
 export function checkKey(key: unknown): string {
-  if (typeof key !== "string" || !KEY.test(key)) throw new TypeError("bad secret key");
+  if (typeof key !== "string" || !SECRET_KEY_PATTERN.test(key)) throw new TypeError("bad secret key");
   return key;
 }
 
@@ -110,7 +111,7 @@ export function createVault(file: string, cipher: Cipher): Vault {
       }
     },
     async set(key, value) {
-      if (typeof value !== "string" || value.length > MAX_VALUE) throw new TypeError("bad secret value");
+      if (typeof value !== "string" || value.length > MAX_SECRET_VALUE) throw new TypeError("bad secret value");
       const checked = checkKey(key);
       const sealed = Buffer.from(await cipher.encrypt(value)).toString("base64");
       await change(await load(), checked, sealed);
@@ -130,7 +131,7 @@ export function createVault(file: string, cipher: Cipher): Vault {
  */
 function rendererKey(key: unknown): string {
   const checked = checkKey(key);
-  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError("the relay's secrets stay in the main process: use the relay channels");
+  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError(RELAY_SECRET_ERROR);
   return checked;
 }
 

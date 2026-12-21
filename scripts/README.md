@@ -27,7 +27,8 @@ gh run download <run id> -n sim-shots                                           
 node scripts/web-shot.mjs --build                      # export web build, then shoot iPhone & iPad Heute
 node scripts/web-shot.mjs --route /studium/suche --type Makro --viewport iphone
 node scripts/web-shot.mjs --no-demo --tap "Los geht"   # first start instead of demo
-npm run journeys                                       # run scripts/journeys.mjs against the last export
+npm run journeys                                       # run scripts/journeys.mjs against the last export (add -- --build to export first)
+npm run journeys:smoke                                 # fast subset (SMOKE_JOURNEYS, one or two per area; PR gate in checks.yml)
 ```
 Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `--build` serialises exports per checkout (`web-export.mjs`, default `--export-limit` 480 s); without `--build`, both `web-shot.mjs` and `npm run journeys` reuse the last export.
 
@@ -44,7 +45,7 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
 
 ## Screenshot builds & Expo SDK upgrades
 
-- **Screenshot builds:** `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`, enabling `-saDemo 1`, `-saRoute <path>`, `-saConnector <state>` (`mac-sim-run.sh --connector`, using the web connector stand-in since the simulator has no App Attest), `/debug-widgets?part=widgets|week|lock`, `/debug-mail`, and disabling OTA updates. All release builds leave the variable unset (verified by CI's release-bundle check).
+- **Screenshot builds:** `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`, enabling `-saDemo 1`, `-saRoute <path>`, `-saConnector <state>` (`mac-sim-run.sh --connector`, using the web connector stand-in since the simulator has no App Attest), `/debug-widgets?part=widgets|week|lock`, `/debug-ui?part=tokens|primitives|rows|chrome&colourSet=obsidian|app`, `/debug-mail`, and disabling OTA updates. All release builds leave the variable unset (verified by CI's release-bundle check).
 - **App Store images:** `store-shots.mjs` builds the listing's images (the style of T3 Code's listing: headline, device frame,
   pieces of the screen lifted out) from light demo shots of `sim-shots.yml` on `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`, with
   `-f more='--wait 45'` (a runner's first launch is slow). The cards sit on row borders measured from those shots (`MEASURED`):

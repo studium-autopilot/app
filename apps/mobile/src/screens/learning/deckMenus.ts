@@ -3,9 +3,8 @@ import { Alert } from "react-native";
 import { limitKey } from "@studium-autopilot/core";
 import type { DeckRow, LearningSnapshot } from "../../state/learning";
 import type { AppActions } from "../../state/store";
-import { showActionSheet } from "../../ui/actionSheet";
-import { count } from "../../ui/format";
-import { showPrompt } from "../../ui/prompt";
+import { showActionSheet, showPrompt } from "../../ui";
+import { count } from "../../ui/text";
 
 export interface MenuOption {
   label: string;

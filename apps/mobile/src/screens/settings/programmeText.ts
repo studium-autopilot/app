@@ -1,6 +1,6 @@
 import { isOtherProgramme, PROGRAMMES, programmeOf, type StudyProfile } from "@studium-autopilot/core";
 import type { DeviceSettings } from "../../state/store";
-import { count } from "../../ui/format";
+import { count } from "../../ui/text";
 
 type Request = DeviceSettings["programmeRequest"];
 

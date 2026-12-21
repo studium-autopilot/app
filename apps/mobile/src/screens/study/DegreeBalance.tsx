@@ -1,11 +1,6 @@
 import { trackRules, type EctsSummary, type StudyData } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { decimal } from "../../ui/format";
-import { ORIENTATION_LABEL } from "../../ui/labels";
-import { ProgressBar } from "../../ui/ProgressBar";
-import { SlotMeter } from "../../ui/SlotMeter";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { decimal, ORIENTATION_LABEL, ProgressBar, SlotMeter, SPACE, Txt } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { orientationSlots } from "./studyModel";
 

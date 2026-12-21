@@ -5,16 +5,7 @@ import {
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { freeGrade, grade as formatGrade } from "../../ui/format";
-import { MODULE_STATUS_LABEL } from "../../ui/labels";
-import { MenuRow } from "../../ui/MenuRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { SwitchRow } from "../../ui/SwitchRow";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { useLayout } from "../../ui/useLayout";
+import { Button, grade as formatGrade, freeGrade, MenuRow, MODULE_STATUS_LABEL, RowGroup, SPACE, SwitchRow, TextField, useLayout, useToast } from "../../ui";
 import { hasExam, isThesis } from "./studyModel";
 
 const ATTEMPTS = ["1", "2", "3"] as const;

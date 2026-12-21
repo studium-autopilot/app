@@ -6,8 +6,7 @@
  * "Übung zu …", also S110's Tutorien, which the central data names as their teachers do (`docs/central-data.md`).
  */
 import { courseKindOf, type CourseSeries, type MyGroup, type ProgrammeCatalog } from "@studium-autopilot/core";
-import { withCourseLanguage } from "../../ui/courseLanguage";
-import { COURSE_KIND_LABEL } from "../../ui/labels";
+import { COURSE_KIND_LABEL, withCourseLanguage } from "../../ui/text";
 import { moduleLabel, moduleShort, moduleTitle } from "../model/moduleNames";
 import { groupLabel } from "./groups";
 

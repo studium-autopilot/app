@@ -1,7 +1,6 @@
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { useToast } from "../../ui/Toast";
+import { Button, useToast } from "../../ui";
 import { signOutAndSay } from "./signOutToast";
 
 /**

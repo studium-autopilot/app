@@ -1,19 +1,7 @@
 import type { Connection, PairingCode } from "@studium-autopilot/connector/client";
 import { Platform, StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { CopyButton } from "../../ui/CopyButton";
-import { Footnote } from "../../ui/Footnote";
-import { joinParts } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { concentric, RADIUS } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
-import { waitingSymbol } from "../../ui/waitingSymbol";
+import { Button, Card, concentric, CopyButton, Footnote, Icon, ICON, joinParts, RADIUS, SPACE, Txt, useLayout, useTheme, waitingSymbol } from "../../ui";
 import { GUIDES, type AssistantChoice } from "./assistantGuide";
 import { codeValidity, pairingLine } from "./assistantText";
 

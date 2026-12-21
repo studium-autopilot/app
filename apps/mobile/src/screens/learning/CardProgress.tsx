@@ -2,12 +2,7 @@ import type { CardStatus, IsoDate } from "@studium-autopilot/core";
 import { Alert, StyleSheet, View } from "react-native";
 import type { NoteCard } from "../../state/learning";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { instant, joinParts, shortDate } from "../../ui/format";
-import { RATING_LABEL } from "../../ui/labels";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Button, Card, instant, joinParts, RATING_LABEL, shortDate, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 
 const STATUS: Readonly<Record<CardStatus, string>> = {

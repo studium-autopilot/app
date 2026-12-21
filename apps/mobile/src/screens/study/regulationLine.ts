@@ -1,6 +1,5 @@
 import { assignment, countsInChoice, orientationKind, orientationRuleOf, trackRules, type ModuleFacts, type ModuleState, type ProgrammeCatalog, type TrackChoice } from "@studium-autopilot/core";
-import { decimal, joinParts, percent } from "../../ui/format";
-import { ORIENTATION_LABEL } from "../../ui/labels";
+import { decimal, joinParts, ORIENTATION_LABEL, percent } from "../../ui/text";
 
 /** Factors the regulations put in words ("zählt doppelt", "mit dem halben Gewicht"); any other reads "1,5-fach". */
 const FACTOR_WORDS: ReadonlyMap<number, string> = new Map([

@@ -4,7 +4,7 @@
  * and "geschätzt" where the value couldn't be checked against its source. Pure.
  */
 import type { RuleSource, Sourced } from "@studium-autopilot/core";
-import { joinParts, monthName } from "../../ui/format";
+import { joinParts, monthName } from "../../ui/text";
 
 /**
  * Keeps a citation's and a rule's parts on one line (no-break spaces): "§ 22", "Abs. 1", "S. 79", "Nr. 1", "Satz 3", "BRPO 2021",

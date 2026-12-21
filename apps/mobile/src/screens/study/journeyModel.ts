@@ -17,8 +17,7 @@ import {
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
-import { count, decimal, distance, fullDate, joinParts } from "../../ui/format";
-import { ORIENTATION_LABEL } from "../../ui/labels";
+import { count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
 import { onePerDay } from "./milestoneDays";
 import { monthsText, ruleBasis } from "../model/rules";
 
@@ -198,7 +197,7 @@ export function journeyView(study: StudyData, progress: StudyProgress, today: Is
 
   const forecast = journey.forecast;
   const late = forecast.kind === "behind";
-  const reached = ects.earned >= ects.total;
+  const reached = ects.complete;
   const degree = degreeShort(study.catalog.programme);
   // The path shows at most four semesters past the regular ones; beyond them the goal names how many it shows, not a date.
   const shown = Math.max(0, ...journey.stations.map((s) => s.entry.studySemester ?? 0));

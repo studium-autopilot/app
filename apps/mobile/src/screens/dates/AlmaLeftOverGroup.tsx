@@ -1,10 +1,7 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import { Linking } from "react-native";
-import { DenseRow } from "../../ui/DenseRow";
-import { joinParts, shortDate } from "../../ui/format";
-import { RowGroup } from "../../ui/RowGroup";
-import { useTheme } from "../../ui/useTheme";
+import { DenseRow, joinParts, RowGroup, shortDate, useTheme } from "../../ui";
 import type { AlmaLeftOver } from "./almaEnrollments";
 
 const ALMA_ENROLMENTS = ALMA_ORIGIN + ALMA_PATHS.enrollments;

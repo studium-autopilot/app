@@ -2,15 +2,8 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { Linking } from "react-native";
 import type { FileRow } from "../../state/documents";
-import { showActionSheet } from "../../ui/actionSheet";
-import { joinParts, pageRanges } from "../../ui/format";
-import type { Tone } from "../../ui/labels";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { useTheme } from "../../ui/useTheme";
 import { DiffText } from "./DiffText";
-import { DenseRow } from "../../ui/DenseRow";
+import { DenseRow, Icon, ICON, joinParts, pageRanges, showActionSheet, type Tone, Txt, useTheme } from "../../ui";
 import { fileDetails, fileMeta, fileNote, fileSymbol } from "./folderText";
 
 /** "Folien Kapitel III": ILIAS's title; the type stands in the meta line ("PDF"), so "Reading List.pdf" drops its extension. */

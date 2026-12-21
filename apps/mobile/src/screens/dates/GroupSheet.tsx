@@ -2,22 +2,13 @@ import { addDays, NO_GROUP, planWeek, roomName } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { EmptyState } from "../../ui/EmptyState";
-import { joinParts, timeRange, weekdayShort } from "../../ui/format";
-import { COURSE_KIND_LABEL } from "../../ui/labels";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
+import { Button, COURSE_KIND_LABEL, EmptyState, joinParts, Row, RowGroup, SheetScreen, SPACE, timeRange, Txt, useLayout, weekdayShort } from "../../ui";
 import { weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { enrollmentEvents, enrollmentLine, registeredWindows } from "./enrollment";
 import { EnrollmentRow } from "./EnrollmentRow";
 import { groupFixed, groupIntro, groupLabel, groupPills } from "./groups";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * The parallel groups of one course (route param `kurs`, `CourseGroups.key`): day · time · room, to pick the student's from.

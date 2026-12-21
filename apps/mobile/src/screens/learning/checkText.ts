@@ -1,5 +1,5 @@
 import type { CheckOverview, DeckStage } from "@studium-autopilot/core";
-import { count, joinParts } from "../../ui/format";
+import { count, joinParts } from "../../ui/text";
 
 /**
  * The line under Abfragen on Karteikarten: "120 Karten gelernt · 15 wackelig" (below 90 % recall: worth a check), "… · heute

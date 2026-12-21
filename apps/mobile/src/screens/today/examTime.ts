@@ -1,7 +1,6 @@
 import { addDays, daysBetween, type EmptyWeek, type Exam, type IsoDate } from "@studium-autopilot/core";
-import type { PinText } from "../../ui/ExamDayStrip";
-import { dayStrip, type PeriodStrip } from "../../ui/examSeason";
-import { dayOfMonth, distance, shortDate, timeRange, weekdayShort } from "../../ui/format";
+import { dayStrip, type PeriodStrip, type PinText } from "../../ui/charts/pure";
+import { dayOfMonth, distance, shortDate, timeRange, weekdayShort } from "../../ui/text";
 import { sharedPill, type StatePill } from "../dates/examState";
 
 /** The strip reaches the last exam within this many days; the ones after it are on Prüfungen. */

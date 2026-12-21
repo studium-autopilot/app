@@ -200,6 +200,11 @@ What no source says is null, never another programme's value.
 ## Study rules (`rules/`)
 - Done = passed or recognised. `inPlan` never takes additional modules or courses outside the regulations; a Zusatzleistung
   can't replace a compulsory module.
+- **More than a block takes** (`rules/cap.ts`): the student chooses which modules count when the account is closed, and the
+  app takes that choice from the modules marked Zusatzleistung. Until then a block counts at most its maximum and blocks under a
+  sum at most the sum's maximum, every module of a block that is over with the same share, in the ECTS, the degree's
+  completeness and the grade; the Teile card says how much is over. Never a pick for the student (first passed, best grades):
+  no ordinance found says which, and the BRPO leaves a partly surplus module to the Prüfungsausschuss.
 - **"Zählt in":** a module of a compulsory list and an `own` pool's module are fixed. Any other counts where the student put it
   (`countsIn`, a block or an area id) if that place takes it, else in the first place in block order. An area it may not count
   in leaves it in the areas block without an area, as does a module nothing else takes. Module rows stored before `countsIn`
@@ -297,6 +302,7 @@ What no source says is null, never another programme's value.
 | Grade 66 %/34 %, ECTS-weighted block means, not cut; SQ100 excluded | BT § 13 (passes the means on unchanged); BRPO § 35 (2) applies to the Gesamtnote only |
 | Gesamtnote cut after two decimals, as every average the app shows | BRPO § 35 (2) S. 2 with § 19 (3); Philip, 12.11. (see Open) |
 | Additional modules ≤ 30 ECTS, outside the degree's ECTS and the grade | BT § 2 (3); BRPO § 2 (5) |
+| More passed than a block takes: the student chooses what counts, the rest are Zusatzleistungen; the blocks' ranges stay | BRPO/MRPO/KRPO § 2 (5), (6); FAQ Bachelor („Kann ich mehr ECTS-Credits absolvieren“); Biologie, Merkblatt drittes Studienjahr (Schließungserklärung) |
 | Grade steps, no 0,7/4,3/4,7/5,3; every module ends in a single exam, so own grades are always steps | BRPO § 19 (1); MHB |
 | Module grades cut after two decimals | BRPO § 19 (3) S. 3 |
 | Resits in the first four weeks count to the semester before | BRPO § 26 (6) |

@@ -1,8 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { EmptyState } from "../../ui/EmptyState";
-import { count, joinParts } from "../../ui/format";
-import { Screen } from "../../ui/Screen";
+import { count, EmptyState, joinParts, Screen } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ModuleLine } from "../shared/ModuleLine";

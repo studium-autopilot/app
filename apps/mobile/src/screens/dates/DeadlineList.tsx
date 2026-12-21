@@ -1,11 +1,6 @@
 import { type IsoDate, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { DenseRow } from "../../ui/DenseRow";
-import { useKindColour } from "../../ui/EventChip";
-import { count, distance, joinParts, shortDate } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { guessState } from "../../ui/unofficial";
+import { count, DenseRow, distance, endsSoon, guessState, joinParts, RowGroup, shortDate, useKindColour } from "../../ui";
 import { eventHref } from "../model/events";
 import { moduleLabel } from "../model/modules";
 import type { DecisionDeadline } from "./decisionDeadlines";

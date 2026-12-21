@@ -11,7 +11,7 @@ import { openLine, type LineDeps, type MailLine } from "./line";
 const MAX_PER_SERVER = 2;
 
 export interface MailGate {
-  open(server: unknown): Promise<number>;
+  open(server: MailServer): Promise<number>;
   write(id: number, bytes: Uint8Array): Promise<void>;
   read(id: number, timeoutMs: number): Promise<Uint8Array | null>;
   startTls(id: number): Promise<void>;

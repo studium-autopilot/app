@@ -6,7 +6,7 @@
  */
 import React from "react";
 import { Pressable, View } from "react-native";
-import { SYSTEM_RADIUS } from "../src/ui/radius";
+import { SYSTEM_RADIUS } from "../src/ui/tokens";
 import { openMenus, overlayKey } from "./overlayKeys.js";
 
 const h = React.createElement;

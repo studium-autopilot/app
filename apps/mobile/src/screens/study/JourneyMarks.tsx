@@ -3,12 +3,7 @@
  * station, a milestone's diamond, the goal, the pin on today and the labels under stations and the goal.
  */
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RingGauge } from "../../ui/RingGauge";
-import { Txt } from "../../ui/Text";
-import { RADIUS } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { Icon, ICON, RADIUS, RingGauge, Txt, useTheme } from "../../ui";
 import type { Box, Point } from "./journeyGeometry";
 import type { DiamondState, StationView } from "./journeyModel";
 

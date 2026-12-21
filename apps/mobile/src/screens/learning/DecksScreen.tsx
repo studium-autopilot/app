@@ -1,10 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useActions, useSnapshot } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { useTheme } from "../../ui/useTheme";
+import { DenseRow, RowGroup, Screen, useTheme } from "../../ui";
 import { AssistantChangesLine } from "./AssistantChangesLine";
 import { DeckArrivalsLine } from "./DeckArrivalsLine";
 import { chooseFrom, importCards } from "./deckMenus";

@@ -3,22 +3,14 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { dateWithDistance, distance, joinParts, keepParts, shortDate, time } from "../../ui/format";
-import { endsSoon, orientationLine } from "../../ui/labels";
-import { openPage } from "../../ui/navigation";
-import { ProgressBar } from "../../ui/ProgressBar";
-import { Txt } from "../../ui/Text";
-import { CATEGORY_EDGE, LINE_GAP, PRESSED_OPACITY, RADIUS, SPACE, type Category } from "../../ui/theme";
-import { CategoryEdge } from "../../ui/Tile";
-import { tileColours } from "../../ui/tileColours";
-import { useTheme } from "../../ui/useTheme";
+import { openPage } from "../../runtime/navigation";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { guessWord } from "../../ui/unofficial";
+import { type Category, CATEGORY_EDGE, CategoryEdge, dateWithDistance, distance, endsSoon, guessWord, joinParts, keepParts, LINE_GAP, orientationLine, PRESSED_OPACITY, ProgressBar, RADIUS, shortDate, SPACE, tileColours, time, Txt, useTheme } from "../../ui";
 
 /** Space between the tiles, and their inner padding: the first screen of a phone holds what Obsidian's dashboard holds. */
 const GAP = SPACE.s;

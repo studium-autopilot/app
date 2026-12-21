@@ -2,14 +2,7 @@ import { toBerlin, type IsoDate } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ChangeInfo } from "../../state/documents";
-import { DenseRow } from "../../ui/DenseRow";
-import { count, shortDate } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { count, DenseRow, Icon, ICON, shortDate, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { DiffText } from "./DiffText";
 import { diffPreview } from "./diffPreview";
 

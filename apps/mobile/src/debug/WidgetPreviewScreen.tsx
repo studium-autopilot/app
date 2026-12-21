@@ -17,8 +17,7 @@ import { widgetTimelines, type WidgetTimelines } from "../../widgets/timeline";
 import { writeWidgetSnapshot, type WidgetWrite } from "../native/widgets";
 import { learningToday } from "../services/widgetLearning";
 import { useSnapshot } from "../state/store";
-import { enclosing, RADIUS, SYSTEM_RADIUS } from "../ui/radius";
-import { PALETTES, lookOf } from "../ui/theme";
+import { enclosing, lookOf, PALETTES, RADIUS, SYSTEM_RADIUS } from "../ui";
 import { WidgetCanvas } from "./WidgetCanvas";
 
 type WidgetName = "NextDateWidget" | "TodayWidget" | "WeekWidget" | "NextClassWidget" | "LearnWidget";

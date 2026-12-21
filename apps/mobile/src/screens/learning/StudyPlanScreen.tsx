@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Screen } from "../../ui/Screen";
+import { Screen } from "../../ui";
 import { PlanOverview } from "./PlanOverview";
 import { PlanSettingsSheet } from "./PlanSettingsSheet";
 

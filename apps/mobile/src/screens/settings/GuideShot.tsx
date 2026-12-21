@@ -1,9 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { concentric, enclosing, RADIUS } from "../../ui/radius";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { concentric, enclosing, Icon, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import type { FormShot, MenuShot, MenuShotItem, Shot, ShotField } from "./assistantShots";
 import { addressLine } from "./sourceText";
 
@@ -135,7 +131,7 @@ function MenuItem({ item, radius }: { item: MenuShotItem; radius: number }) {
       ]}
     >
       {item.icon ? <Icon name={item.icon} size={12} color={marked ? colors.accentText : colors.muted} /> : null}
-      <Txt variant="small" tone={marked ? "text" : "muted"} style={[styles.grow, marked ? styles.markedLabel : null]}>
+      <Txt variant="small" tone={marked ? "text" : "muted"} weight={marked ? "semibold" : undefined} style={styles.grow}>
         {item.label}
       </Txt>
       {item.chevron ? <Icon name="chevron.right" size={10} color={marked ? colors.accentText : colors.faint} /> : null}
@@ -193,5 +189,4 @@ const styles = StyleSheet.create({
   popover: { alignSelf: "flex-end", maxWidth: "100%", borderRadius: INNER_RADIUS, borderWidth: 1, padding: SPACE.xs, gap: SPACE.xs },
   menuRows: { gap: SPACE.xs },
   menuRow: { flexDirection: "row", alignItems: "center", gap: SPACE.s, paddingHorizontal: SPACE.s, paddingVertical: 5 },
-  markedLabel: { fontWeight: "600" },
 });

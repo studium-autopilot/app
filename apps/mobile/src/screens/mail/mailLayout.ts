@@ -1,4 +1,4 @@
-import { TYPE } from "../../ui/theme";
+import { TYPE } from "../../ui/tokens";
 
 /** About 85 characters of body text per line (design.md: running text wraps at ~90). */
 const MEASURE_EM = 40;

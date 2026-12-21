@@ -1,6 +1,6 @@
 import { isoWeek, type IsoDate } from "@studium-autopilot/core";
 import { useActions, useSnapshot } from "../../state/store";
-import { MenuButton } from "../../ui/MenuButton";
+import { MenuButton } from "../../ui";
 import { weekFactorsWith, WEEK_TIME } from "./modulePlanModel";
 
 /**

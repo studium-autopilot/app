@@ -4,7 +4,7 @@
  * with its source; only what the programme's rules have (`studyRulesOf`), nothing borrowed from another programme. Pure.
  */
 import { studyRulesOf, thesisRulesOf, type Milestone, type MilestoneKind, type Sourced, type StudyData, type StudyProgress } from "@studium-autopilot/core";
-import { count, fullDate, monthName } from "../../ui/format";
+import { count, fullDate, monthName } from "../../ui/text";
 import { ruleLine, type RuleGroup } from "../model/rules";
 import type { MilestoneName } from "./journeyModel";
 

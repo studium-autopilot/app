@@ -3,16 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { fileSize } from "../../ui/format";
-import { pickFiles } from "../../ui/pickFiles";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
+import { pickFiles } from "../../platform/pickFiles";
+import { Button, fileSize, Row, RowGroup, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { openedMail, sentChanged, touch } from "./mailSession";
 import { addressField, attachmentMeta, failureText, forwarded, quoted, replyIntro } from "./mailText";
 import { useMailAccess } from "./useMailAccess";
@@ -161,7 +153,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
             <TextField label="Blindkopie" value={bcc} onChangeText={setBcc} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
           </>
         ) : (
-          <Button label="Kopie und Blindkopie" variant="quiet" small style={styles.flush} onPress={() => setCopies(true)} />
+          <Button label="Kopie und Blindkopie" variant="quiet" small flush="leading" onPress={() => setCopies(true)} />
         )}
         <TextField label="Betreff" value={subject} onChangeText={setSubject} />
         <TextField label="Text" value={text} onChangeText={setText} multiline lines={10} autoFocus={mode === "antworten" || mode === "allen"} />
@@ -220,6 +212,4 @@ function start(mode: Mode, original: MailMessage | null): { to: string; cc: stri
 const styles = StyleSheet.create({
   fields: { gap: SPACE.m },
   attachments: { gap: SPACE.xs },
-  // A quiet button's text on the fields' edge, its touch area reaching past it.
-  flush: { marginLeft: -SPACE.s },
 });

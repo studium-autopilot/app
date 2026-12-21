@@ -3,18 +3,7 @@ import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { count } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { COURSE_KIND_LABEL } from "../../ui/labels";
-import { StyleLegend } from "../../ui/StyleLegend";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
-import { styleLegend } from "../../ui/weekLegend";
-import { WeekGridView } from "../../ui/WeekGridView";
+import { Button, Card, count, COURSE_KIND_LABEL, Icon, ICON, SPACE, styleLegend, StyleLegend, Txt, useTheme, WeekGridView } from "../../ui";
 import { missingGroups } from "../dates/groups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -110,7 +99,7 @@ export function WeekCard({ monday, label, accessory, hourHeight, cardHeight, fil
         hitSlop={8}
         style={styles.missingChip}
       >
-        <Txt variant="meta" tone="accentText" numberOfLines={1} style={styles.missingText}>
+        <Txt variant="meta" tone="accentText" weight="semibold" numberOfLines={1}>
           {missingWords}
         </Txt>
         <Icon name={missing.length === 1 ? "chevron.right" : missingOpen ? "chevron.up" : "chevron.down"} size={ICON.inline} color={colors.accentText} weight="semibold" />
@@ -187,5 +176,4 @@ const styles = StyleSheet.create({
   missing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   // The whole line is the button, 44 pt high, without making the card taller than its text.
   missingChip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
-  missingText: { fontWeight: "600" },
 });

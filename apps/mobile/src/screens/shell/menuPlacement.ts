@@ -1,4 +1,4 @@
-import { SPACE } from "../../ui/theme";
+import { SPACE } from "../../ui/tokens";
 import { shownHeight, type RowSpan } from "./menuHeight";
 
 /** Between the ≡ button and the list above it, and between the list and the safe area's edges. */

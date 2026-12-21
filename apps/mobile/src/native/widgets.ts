@@ -11,7 +11,7 @@ import type { WidgetSnapshot } from "@studium-autopilot/core";
 import { requireOptionalNativeModule } from "expo";
 import { Dimensions } from "react-native";
 import type { WidgetLearning } from "../services/widgetLearning";
-import type { ColourSet } from "../ui/theme";
+import type { ColourSet } from "../ui/tokens";
 import LearnWidget from "../../widgets/LearnWidget";
 import NextClassWidget from "../../widgets/NextClassWidget";
 import NextDateWidget from "../../widgets/NextDateWidget";

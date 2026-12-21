@@ -11,18 +11,11 @@ import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshot } from "../../state/store";
-import { NAV_BUTTON, NAV_FOOTPRINT, navBar } from "../../ui/layout";
-import { openPage } from "../../ui/navigation";
-import type { PAGES } from "../../ui/pages";
-import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../ui/pages";
-import { concentric, SYSTEM_RADIUS } from "../../ui/radius";
-import { ICON } from "../../ui/iconSize";
-import { RADIUS, SPACE, TAP } from "../../ui/theme";
-import { typeset } from "../../ui/typeset";
-import { listenKeys } from "../../ui/usePageKeys";
-import { useLayout } from "../../ui/useLayout";
-import { useReduceMotion } from "../../ui/useReduceMotion";
-import { useTheme } from "../../ui/useTheme";
+import { openPage } from "../../runtime/navigation";
+import type { PAGES } from "../../runtime/pages";
+import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
+import { listenKeys } from "../../runtime/usePageKeys";
+import { CLEAR_COLOUR, concentric, ICON, NAV_BUTTON, NAV_FOOTPRINT, navBar, RADIUS, SPACE, SYSTEM_RADIUS, TAP, typeset, useLayout, useReduceMotion, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { floatShadow } from "./floatLook";
@@ -44,7 +37,7 @@ const LEAD = 24;
 const EDGE = 3;
 const EDGE_HEIGHT = 20;
 const EDGE_INSET = SPACE.xs;
-const CLEAR = "#00000000";
+const CLEAR = CLEAR_COLOUR;
 
 /**
  * Where the ≡ button sits: `top` is the button's top above the screen's bottom, `clear` where a page's last row ends so that ≡

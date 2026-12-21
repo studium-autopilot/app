@@ -3,21 +3,14 @@ import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import type { SentDeckContent, SentDeckRow } from "../../state/connector";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { DenseRow } from "../../ui/DenseRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
+import { Button, Card, DenseRow, RowGroup, SheetScreen, SPACE, Txt, useToast } from "../../ui";
 import { moduleLabel } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { failureText } from "../settings/assistantText";
 import { ModuleLine } from "../shared/ModuleLine";
 import { noteMeta, noteTitle } from "./cardText";
 import { BROKEN_TEXT, FAILED_TEXT, keptLine, SAMPLE_NOTES, sampleLabel, sentDeckAdds, sentDeckLine, sentDeckModule, takenText } from "./sentDeckText";
-import { goBack } from "../../ui/navigation";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * `/ki-stapel?id=…`: a deck an assistant sent, before anything of it is in the app (K10). What it is, from whom and until when it

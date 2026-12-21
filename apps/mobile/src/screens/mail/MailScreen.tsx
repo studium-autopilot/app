@@ -4,18 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions } from "../../state/store";
-import { DenseRow } from "../../ui/DenseRow";
-import { EmptyState } from "../../ui/EmptyState";
-import { LockCard } from "../../ui/LockCard";
-import type { PageAction } from "../../ui/PageHead";
-import { RowGroup } from "../../ui/RowGroup";
-import { Screen } from "../../ui/Screen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { openDocument } from "../../ui/openDocument";
-import { useToast } from "../../ui/Toast";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { openDocument } from "../../platform/openDocument";
+import { DenseRow, EmptyState, LockCard, type PageAction, RowGroup, Screen, SPACE, Txt, useLayout, useTheme, useToast } from "../../ui";
 import { MailBody } from "./MailBody";
 import { mailTextColumn } from "./mailLayout";
 import { knownMail, markSeen, rememberOpened, touch } from "./mailSession";
@@ -156,7 +146,7 @@ function MailHead({ from, to, cc, receivedAt }: { from: MailAddress | null; to: 
 function HeadLine({ label, text }: { label: string; text: string }) {
   return (
     <Txt variant="meta" tone="muted" selectable>
-      <Txt variant="meta" style={styles.label}>
+      <Txt variant="meta" weight="semibold">
         {`${label} `}
       </Txt>
       {text}
@@ -239,5 +229,4 @@ const styles = StyleSheet.create({
   // The time beside the name where both fit, else under it.
   fromLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: SPACE.m, marginBottom: 2 },
   from: { flexShrink: 1 },
-  label: { fontWeight: "600" },
 });

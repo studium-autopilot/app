@@ -1,5 +1,5 @@
 import type { SessionMode } from "../../state/learning";
-import { count, joinParts } from "../../ui/format";
+import { count, joinParts } from "../../ui/text";
 
 const MODE_WORD: Readonly<Record<SessionMode, string | null>> = { learn: null, practice: "Üben", check: "Abfragen" };
 

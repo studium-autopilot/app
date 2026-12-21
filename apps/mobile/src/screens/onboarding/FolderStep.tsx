@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { folderChoice, type FolderState } from "../../native/folderChoice";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { Row, RowGroup, SPACE, Txt } from "../../ui";
 import { folderRow, NOT_LOCAL_TEXT } from "./folderText";
 
 /** The picked folder's state for the storage step on Android; null while it is read, and everywhere else (`folderChoice` null). */

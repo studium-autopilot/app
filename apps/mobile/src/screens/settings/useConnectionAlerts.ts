@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { useToast } from "../../ui/Toast";
+import { useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { connectionAlert } from "./assistantText";
 import { connectionAlertQueue } from "./connectionAlertQueue";

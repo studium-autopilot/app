@@ -1,5 +1,4 @@
-import { REST_GAP } from "../../ui/layout";
-import { SPACE } from "../../ui/theme";
+import { REST_GAP, SPACE } from "../../ui/tokens";
 
 /** iPad landscape (1180–1376 pt): the week and the lists side by side. Portrait (1032 pt) stacks them: side by side, the week's
  * columns would shrink to about 127 pt and the lists to 290 pt. */

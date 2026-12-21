@@ -1,15 +1,7 @@
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import type { FolderRow } from "../../state/documents";
-import { Button } from "../../ui/Button";
-import { DenseRow } from "../../ui/DenseRow";
-import { count } from "../../ui/format";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Button, count, DenseRow, Icon, ICON, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { Disclosure, DISCLOSURE } from "./EntryRows";
 import { folderPills } from "./folderText";
 import type { TreeNote } from "./treeChildren";

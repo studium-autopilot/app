@@ -28,7 +28,7 @@ import { createWebFiles } from "./webFiles";
 import { createExpoNotifier } from "./expoNotifier";
 import { createKeychainStore } from "./expoSecrets";
 import { CENTRAL_MAX_BYTES, createExpoTransport, postJson } from "./expoTransport";
-import { readLaunchArgs } from "../ui/launchArgs";
+import { readLaunchArgs } from "../runtime/launchArgs";
 import { openPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { writeWidgetSnapshot } from "./widgets";
 

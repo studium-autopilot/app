@@ -86,7 +86,7 @@ tunnel, which expires after 20 h) or, presumably, on campus (not verified for ed
   `unavailable` (the Shibboleth login times out at its first request, ILIAS's `shib_login.php`, before any password is read;
   Alma's at its start page), feeds and client reads throw it. Each session is one service's, so whatever came back
   `vpn-required` came from the service the caller asked; the app names only the services its steps found closed
-  (docs/app-data.md → Refresh) and words it (`apps/mobile/src/ui/eduVpn.ts`; docs/screens.md → Heute, eduVPN notice).
+  (docs/app-data.md → Refresh) and words it (`apps/mobile/src/runtime/eduVpn.ts`; docs/screens.md → Heute, eduVPN notice).
 - **Temporary.** The reading exists only because of the block. When the ZDV lifts it, remove it (the probe, `vpn-required` and
   the app's hint; the note is at `http/session.ts` `explain`): afterwards an ILIAS or Alma server that hangs while the website
   answers would still tell the student to connect eduVPN. Until then that hang reads the same as the closed network, so the hint

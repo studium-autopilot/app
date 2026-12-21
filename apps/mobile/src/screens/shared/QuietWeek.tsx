@@ -2,13 +2,7 @@ import { addDays, isoWeek, quietWeek, weekAgenda, type EmptyWeek, type IsoDate }
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { FitRows } from "../../ui/FitRows";
-import { count, dateRange, joinParts } from "../../ui/format";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Button, count, dateRange, FitRows, joinParts, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { CompactAgendaRow } from "./CompactAgendaRow";
 import { quietWeekText, repeatsHeading } from "./quietWeekText";
 
@@ -72,7 +66,7 @@ export function QuietWeek({ monday, empty, today, onShowWeek, last = true }: Qui
       {next !== null && leads ? (
         <View style={styles.next}>
           {/* The quiet button's own padding pulled back, so its words start where the lines above do. */}
-          <Button label="Zur nächsten Vorlesungswoche" variant="quiet" small style={styles.nextButton} onPress={() => onShowWeek?.(next)} />
+          <Button label="Zur nächsten Vorlesungswoche" variant="quiet" small flush="leading" onPress={() => onShowWeek?.(next)} />
           <Txt variant="small" tone="muted" tabular>
             {joinParts(`KW ${isoWeek(next).week}`, dateRange(next, addDays(next, 4), today))}
           </Txt>
@@ -87,5 +81,4 @@ const styles = StyleSheet.create({
   what: { gap: SPACE.xs },
   rows: { borderTopWidth: StyleSheet.hairlineWidth },
   next: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.m },
-  nextButton: { marginLeft: -SPACE.s },
 });

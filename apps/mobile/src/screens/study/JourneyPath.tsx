@@ -1,9 +1,7 @@
 import type { IsoDate, MilestoneKind } from "@studium-autopilot/core";
 import { Fragment, useMemo, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Txt } from "../../ui/Text";
-import { RADIUS } from "../../ui/theme";
-import { useTheme } from "../../ui/useTheme";
+import { RADIUS, Txt, useTheme } from "../../ui";
 import { journeyLayout } from "./journeyGeometry";
 import { Diamond, Goal, Label, Pin, Station, Stroke } from "./JourneyMarks";
 import type { JourneyView } from "./journeyModel";

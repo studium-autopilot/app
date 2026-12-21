@@ -2,15 +2,7 @@ import { type IsoDate, type ProgrammeCatalog, type Registration } from "@studium
 import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { DenseRow, type RowState } from "../../ui/DenseRow";
-import { dayMonth, distance, joinParts, keepParts, shortDate } from "../../ui/format";
-import { endsSoon } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Button, dayMonth, DenseRow, distance, endsSoon, joinParts, keepParts, RowGroup, type RowState, shortDate, SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
 import type { ChecklistItem, RegistrationChecklist } from "./registrationChecklist";
 import { useAlmaSwitch } from "./useAlmaSwitch";

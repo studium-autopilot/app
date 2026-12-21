@@ -1,16 +1,10 @@
 import type { ExamProcedure } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { RADIUS, SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { RuleList } from "../model/RuleList";
 import { tie } from "../model/rules";
 import { examRuleGroups } from "./examRules";
-import { joinParts } from "../../ui/format";
+import { Icon, ICON, joinParts, RADIUS, SPACE, Txt, useLayout, useTheme } from "../../ui";
 
 /**
  * Prüfungen's last card, folded as in Obsidian: "Regeln", what it holds and the general part; open, a group each for

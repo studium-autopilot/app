@@ -4,10 +4,8 @@
  * Code and kind only, never the course title (`props.ts`).
  */
 import { addDays, planWeek, type BerlinTime, type WidgetSession, type WidgetSnapshot } from "@studium-autopilot/core";
-import { joinParts, shortDate, time, timeRange, weekdayShort } from "../src/ui/format";
-import { roomForm } from "../src/ui/boxLines";
-import { COURSE_KIND_LABEL } from "../src/ui/labels";
-import { unofficialLabel } from "../src/ui/unofficial";
+import { roomForm } from "../src/ui/charts/pure";
+import { COURSE_KIND_LABEL, joinParts, shortDate, time, timeRange, unofficialLabel, weekdayShort } from "../src/ui/text";
 import type { ClassItem, ClassProps } from "./props";
 import { emptyWeekText } from "./today";
 

@@ -1,17 +1,22 @@
 /**
  * The sandboxed preload: hands the page `window.studiumDesktop` (`DesktopBridge`), one named function per channel and nothing
- * else: no `ipcRenderer`, no generic invoke, no Node. Arguments go through unchanged; the main process checks them. The main
- * process's messages to the page (sync now, the window closes, a uni request's answer arriving: an id at most) reach only the
- * listeners the page gave, without the event (which names the sender).
+ * else: no `ipcRenderer`, no generic invoke, no Node. Arguments go through unchanged; the main process checks them against
+ * `IPC_ARG_SCHEMAS`, whose inferred types hold this file to the exact channel contract at compile time. The main process's
+ * messages to the page (sync now, the window closes, a uni request's answer arriving: an id at most) reach only the listeners
+ * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
 import type { DesktopBridge } from "../../../mobile/src/native/desktopBridge";
-import { CHANNELS, type DesktopInfo } from "../channels";
+import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
+import type { IpcInput, IpcResult } from "../main/ipcSchemas";
+
+const invoke = <C extends InvokeChannel>(channel: C, ...args: IpcInput<C>): Promise<IpcResult<C>> =>
+  ipcRenderer.invoke(channel, ...args) as Promise<IpcResult<C>>;
 
 const call =
-  <A extends unknown[], R>(channel: string) =>
-  (...args: A): Promise<R> =>
-    ipcRenderer.invoke(channel, ...args) as Promise<R>;
+  <C extends InvokeChannel>(channel: C) =>
+  (...args: IpcInput<C>): Promise<IpcResult<C>> =>
+    invoke(channel, ...args);
 
 const info = ipcRenderer.sendSync(CHANNELS.info) as DesktopInfo | null;
 
@@ -30,10 +35,10 @@ const bridge: DesktopBridge = {
     text: call(CHANNELS.uniText),
     download: call(CHANNELS.uniDownload),
     abort: call(CHANNELS.uniAbort),
-    clearCookies: (hosts) => ipcRenderer.invoke(CHANNELS.uniClearCookies, [...hosts]),
+    clearCookies: (hosts) => invoke(CHANNELS.uniClearCookies, [...hosts]),
     onAnswered: (listener) => {
       const answered = (_event: unknown, id: unknown) => {
-        if (typeof id === "number") listener(id);
+        if (typeof id === "number" && Number.isSafeInteger(id) && id > 0) listener(id);
       };
       ipcRenderer.on(CHANNELS.uniAnswered, answered);
       return () => void ipcRenderer.removeListener(CHANNELS.uniAnswered, answered);
@@ -45,9 +50,11 @@ const bridge: DesktopBridge = {
   db: {
     open: call(CHANNELS.dbOpen),
     exec: call(CHANNELS.dbExec),
-    run: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbRun, handle, sql, [...params]),
-    all: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbAll, handle, sql, [...params]),
-    get: (handle, sql, params) => ipcRenderer.invoke(CHANNELS.dbGet, handle, sql, [...params]),
+    run: (handle, sql, params) => invoke(CHANNELS.dbRun, handle, sql, [...params]),
+    all: <T>(handle: number, sql: string, params: Parameters<DesktopBridge["db"]["all"]>[2]) =>
+      invoke(CHANNELS.dbAll, handle, sql, [...params]) as Promise<T[]>,
+    get: <T>(handle: number, sql: string, params: Parameters<DesktopBridge["db"]["get"]>[2]) =>
+      invoke(CHANNELS.dbGet, handle, sql, [...params]) as Promise<T | null>,
     close: call(CHANNELS.dbClose),
   },
   secrets: {
@@ -75,7 +82,7 @@ const bridge: DesktopBridge = {
     writeChunk: call(CHANNELS.fileWriteChunk),
     closeWriter: call(CHANNELS.fileCloseWriter),
     open: call(CHANNELS.fileOpen),
-    reveal: (uris) => ipcRenderer.invoke(CHANNELS.fileReveal, [...uris]),
+    reveal: (uris) => invoke(CHANNELS.fileReveal, [...uris]),
   },
   mail: {
     open: call(CHANNELS.mailOpen),
@@ -91,7 +98,8 @@ const bridge: DesktopBridge = {
   relay: {
     availability: call(CHANNELS.relayAvailability),
     list: call(CHANNELS.relayList),
-    read: (file, timeoutMs) => ipcRenderer.invoke(CHANNELS.relayRead, { device: file.device, name: file.name, version: file.version }, timeoutMs),
+    read: (file, timeoutMs) =>
+      invoke(CHANNELS.relayRead, { device: file.device, name: file.name, version: file.version }, timeoutMs),
     write: call(CHANNELS.relayWrite),
     full: call(CHANNELS.relayFull),
     cleanUp: call(CHANNELS.relayCleanUp),
@@ -109,7 +117,7 @@ const bridge: DesktopBridge = {
         void Promise.resolve()
           .then(flush)
           .catch(() => undefined)
-          .then(() => ipcRenderer.invoke(CHANNELS.relayFlushed));
+          .then(() => invoke(CHANNELS.relayFlushed));
       }),
   },
 };

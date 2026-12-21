@@ -1,8 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { keepParts } from "../../ui/format";
-import { textScale, Txt } from "../../ui/Text";
-import { TYPE } from "../../ui/theme";
-import { useLineRoom } from "../../ui/useLineRoom";
+import { keepParts, textScale, Txt, TYPE, useLineRoom } from "../../ui";
 import type { Standing } from "./planChartModel";
 
 /**

@@ -1,9 +1,6 @@
 import { isDone, type Exam, type IsoDate, type OrientationKind } from "@studium-autopilot/core";
-import type { RowState } from "../../ui/DenseRow";
-import { ects, grade, joinParts, keepParts, shortDate } from "../../ui/format";
-import { ORIENTATION_LABEL } from "../../ui/labels";
-import { typeset } from "../../ui/typeset";
-import { guessState } from "../../ui/unofficial";
+import type { RowState } from "../../ui";
+import { ects, grade, guessState, joinParts, keepParts, ORIENTATION_LABEL, shortDate, typeset } from "../../ui/text";
 import { rowPills, type ModuleItem } from "./studyModel";
 
 /** What a module row of Studium draws (`ModuleRow`), in `DenseRow`'s slots. */

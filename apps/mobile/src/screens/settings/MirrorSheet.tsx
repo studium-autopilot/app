@@ -3,15 +3,8 @@ import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import type { MirrorCheck } from "../../state/mirror";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { useAsyncAction } from "../../ui/useAsyncAction";
-import { useLayout } from "../../ui/useLayout";
+import { useAsyncAction } from "../../runtime/useAsyncAction";
+import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { CHECK_TEXT, MIRROR_CONSENT_PARTS, MIRROR_DEMO_TEXT } from "./mirrorText";
 
 /**

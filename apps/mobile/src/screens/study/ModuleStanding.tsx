@@ -2,13 +2,8 @@ import { daysBetween, isDone, type Exam, type IsoDate, type ModuleState } from "
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { distance, grade, joinParts, keepParts, partRuns, shortDate, timeRange } from "../../ui/format";
-import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, TONE_TEXT } from "../../ui/labels";
-import { Txt } from "../../ui/Text";
-import { PRESSED_OPACITY, SPACE, TYPE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
 import { eventHref } from "../model/events";
-import { guessWord } from "../../ui/unofficial";
+import { distance, grade, guessWord, joinParts, keepParts, MODULE_STATUS_LABEL, MODULE_STATUS_TONE, partRuns, PRESSED_OPACITY, shortDate, SPACE, timeRange, TONE_TEXT, Txt, TYPE, useLayout } from "../../ui";
 import { headlineLeads, statusInHeader, type ModuleHeadline } from "./moduleHeadline";
 import { examFact } from "./studyModel";
 
@@ -89,7 +84,7 @@ export function ModuleStanding({ state, headline, exam, examExpected, today }: {
         ) : null}
         {rest}
         {last ? (
-          <Txt tone={tone} style={[size, tone === "muted" ? null : styles.strong]}>
+          <Txt tone={tone} weight={tone === "muted" ? undefined : "semibold"} style={size}>
             {last}
           </Txt>
         ) : null}
@@ -117,7 +112,6 @@ export function ModuleStanding({ state, headline, exam, examExpected, today }: {
 
 const styles = StyleSheet.create({
   part: { gap: SPACE.xs },
-  strong: { fontWeight: "600" },
   // A phone's line at the dense rows' title size, in their line.
   compact: { fontSize: TYPE.dense, lineHeight: 19 },
   pressed: { opacity: PRESSED_OPACITY },

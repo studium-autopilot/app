@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { useActions, useSnapshot } from "../../state/store";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { TextField } from "../../ui/TextField";
-import { useToast } from "../../ui/Toast";
-import { goBack } from "../../ui/navigation";
+import { SheetScreen, TextField, useToast } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 /** Vorname, from Einstellungen: for Heute's greeting; empty removes it. Stays on this device. */
 export function FirstNameSheet() {

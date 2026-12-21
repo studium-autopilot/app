@@ -1,14 +1,7 @@
 import { overallGrade, targetOutlook, type StudyData } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Card } from "../../ui/Card";
-import { averageGrade, decimal, freeGrade, joinParts, percent } from "../../ui/format";
-import { GradeScale, Mark, type GradeMark, type GradeMarkKind } from "../../ui/GradeScale";
-import { ProgressBar } from "../../ui/ProgressBar";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
+import { averageGrade, Card, decimal, freeGrade, type GradeMark, type GradeMarkKind, GradeScale, joinParts, Mark, percent, ProgressBar, Row, RowGroup, SPACE, Txt } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
 import { gradeParts } from "./studyModel";
 import { outlookText } from "./targetText";

@@ -2,14 +2,7 @@ import { moduleProcedureOf, stateOf, type IsoDate } from "@studium-autopilot/cor
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshot } from "../../state/store";
-import { Card } from "../../ui/Card";
-import { ExamDayStrip } from "../../ui/ExamDayStrip";
-import type { StripPin } from "../../ui/examSeason";
-import { TONE_TEXT } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
+import { Card, ExamDayStrip, RowGroup, SPACE, type StripPin, TONE_TEXT, Txt, useLayout } from "../../ui";
 import { ExamRow, examTitle } from "../dates/ExamRow";
 import { examPills, examReadiness, examRegistration } from "../dates/examState";
 import { withdrawDay } from "../dates/withdrawal";
@@ -52,7 +45,7 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
   const pinText = ({ exam }: StripPin) => examPin(exam, exam.interimTest || !exam.moduleCode ? exam.event.title : moduleLabel(study.catalog, exam.moduleCode), today, compact);
 
   const sharedWord = shared ? (
-    <Txt variant="meta" tone={TONE_TEXT[shared.tone]} numberOfLines={1} style={styles.word}>
+    <Txt variant="meta" tone={TONE_TEXT[shared.tone]} weight="semibold" numberOfLines={1}>
       {shared.label}
     </Txt>
   ) : null;
@@ -91,5 +84,4 @@ export function ExamTimeCard({ time, today, accessory, stripWidth, compact = fal
 
 const styles = StyleSheet.create({
   strip: { paddingTop: SPACE.xs, paddingBottom: SPACE.s },
-  word: { fontWeight: "600" },
 });

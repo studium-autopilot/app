@@ -1,7 +1,7 @@
 import { headedDegree, isOtherProgramme, partSlot, poOfFamily, withPart } from "@studium-autopilot/core";
 import { useActions, useSnapshot } from "../../state/store";
-import { goBack } from "../../ui/navigation";
-import { SheetScreen } from "../../ui/SheetScreen";
+import { goBack } from "../../runtime/navigation";
+import { SheetScreen } from "../../ui";
 import { useNow } from "../model/useNow";
 import { PartStep } from "../onboarding/PartStep";
 import { PART_SLOT_LABEL, partInSlot } from "./profileChoices";

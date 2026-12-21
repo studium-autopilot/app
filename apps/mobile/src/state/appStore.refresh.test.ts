@@ -5,7 +5,7 @@ import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { idle } from "./testing/idle";
-import { syncNoteOf } from "../ui/syncNote";
+import { syncNoteOf } from "../runtime/syncNote";
 
 /** Monday 9 November 2026, 10:00 in Berlin. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);

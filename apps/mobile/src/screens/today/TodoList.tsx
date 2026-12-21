@@ -3,15 +3,7 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { FitRows } from "../../ui/FitRows";
-import { count, dateWithDistance, joinParts, keepParts } from "../../ui/format";
-import { DenseRow } from "../../ui/DenseRow";
-import { RowGroup } from "../../ui/RowGroup";
-import { TextField } from "../../ui/TextField";
-import { SPACE } from "../../ui/theme";
-import { useToast } from "../../ui/Toast";
-import { useLayout } from "../../ui/useLayout";
+import { Button, count, dateWithDistance, DenseRow, FitRows, joinParts, keepParts, RowGroup, SPACE, TextField, useLayout, useToast } from "../../ui";
 import { weekModuleName } from "../model/modules";
 
 /**

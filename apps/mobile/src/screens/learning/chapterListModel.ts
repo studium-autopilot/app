@@ -22,7 +22,7 @@ import {
   type OwnList,
   type SemesterName,
 } from "@studium-autopilot/core";
-import { count, joinParts } from "../../ui/format";
+import { count, joinParts } from "../../ui/text";
 
 export interface ListChoice {
   /** Over the field ("Liste aus SS 2027"); empty for the module's own list of this semester. */

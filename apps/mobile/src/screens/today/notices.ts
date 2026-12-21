@@ -6,7 +6,7 @@
  * and the row beside ≡ stood empty, review 17.11.).
  */
 import type { IsoDate, SessionChangeGroup } from "@studium-autopilot/core";
-import { count } from "../../ui/format";
+import { count } from "../../ui/text";
 import { changesLine } from "./changeText";
 
 export interface NoticeRow {

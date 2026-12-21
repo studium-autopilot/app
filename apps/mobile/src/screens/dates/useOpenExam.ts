@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { openPageLink } from "../../ui/navigation";
+import { openPageLink } from "../../runtime/navigation";
 import { eventHref } from "../model/events";
 import { useNow } from "../model/useNow";
 import { examLink, examsModel } from "./datesModel";

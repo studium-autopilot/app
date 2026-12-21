@@ -5,7 +5,7 @@ import {
   type OrientationRule, type ProgrammeCatalog, type ProgressSemester, type SemesterName, type Session, type StudyData, type StudyEvent,
   type StudyProgress, type StudyTimeline, type Timetable,
 } from "@studium-autopilot/core";
-import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/labels";
+import { MODULE_STATUS_LABEL, MODULE_STATUS_TONE, OUTSIDE_BLOCKS, type Tone } from "../../ui/text";
 import { milestoneSemester } from "./journeyModel";
 
 export interface ModuleItem {

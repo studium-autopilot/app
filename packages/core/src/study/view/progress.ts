@@ -195,7 +195,7 @@ function milestones(data: StudyData, timeline: StudyTimeline, stations: readonly
     add("thesis", entry, entry?.semester.lectureStart, passed, { estimated: entry?.semester.estimated });
   }
   const last = timeline.semesters[timeline.semesters.length - 1];
-  const reached = ects.earned >= ects.total;
+  const reached = ects.complete;
   add("degree", last, last?.semester.end, reached);
   // Past the timeline (FS 9 of a six-semester Bachelor): its own entry, which the journey shows only where it runs that far.
   // Where the ordinance sets no last study semester, there is no such station.
@@ -241,7 +241,7 @@ function forecast(data: StudyData, timeline: StudyTimeline, ects: EctsSummary, t
     if (state?.status === "failed") retake = Math.max(retake, at > now ? at : now + 1);
     else plan = Math.max(plan, at);
   }
-  const done = ects.earned >= ects.total;
+  const done = ects.complete;
   const needs: [ForecastCause, number][] = [
     ["plan", plan],
     ["retake", retake],

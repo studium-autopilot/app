@@ -5,8 +5,8 @@
  * (07.02. – 11.04.2027).
  */
 import { lastDay, lectureFreeDays, type IsoDate, type LectureFreeDay, type SemesterCalendar, type StudyEvent } from "@studium-autopilot/core";
-import { eventKindOf, isPhaseKind } from "../../ui/labels";
-import type { DayPhase } from "../../ui/monthPhases";
+import type { DayPhase } from "../../ui/charts/pure";
+import { eventKindOf, isPhaseKind } from "../../ui/text";
 import { breakName, dayOffName } from "../model/calendarNames";
 import { eventTitle } from "../model/events";
 

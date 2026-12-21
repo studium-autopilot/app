@@ -1,6 +1,5 @@
 import type { DeckRow } from "../../state/learning";
-import { capsHeadBeside } from "../../ui/capsHead";
-import { cardsForToday, count, joinParts, keepParts } from "../../ui/format";
+import { capsHeadBeside, cardsForToday, count, joinParts, keepParts } from "../../ui/text";
 
 /** The head of a deck page's first card: its caps label and the line of counts. */
 export interface DeckHead {

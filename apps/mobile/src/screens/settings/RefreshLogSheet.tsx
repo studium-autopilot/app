@@ -2,14 +2,10 @@ import type { SFSymbol } from "expo-symbols";
 import { Platform } from "react-native";
 import type { FeedLog, RefreshKind, RefreshRun } from "../../state/connections";
 import { useSnapshot } from "../../state/store";
-import { count, instant, joinParts } from "../../ui/format";
-import { refreshProblemText } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
+import { refreshProblemText } from "../../runtime/refreshLabels";
 import { useNow } from "../model/useNow";
 import { emptyLogText, expiredWord } from "./refreshLogText";
-import { SettingRow } from "./SettingRow";
+import { count, instant, joinParts, RowGroup, SettingRow, SheetScreen, Txt } from "../../ui";
 
 const KIND_WORD: Readonly<Record<RefreshKind, string>> = { background: "Im Hintergrund", auto: "Beim Öffnen", user: "Von dir" };
 const KIND_SYMBOL: Readonly<Record<RefreshKind, SFSymbol>> = { background: "moon", auto: "clock.arrow.circlepath", user: "hand.tap" };

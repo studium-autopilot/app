@@ -1,6 +1,6 @@
 # Design
 
-One calm design, light and dark, that looks like it was made together. Derived from Philip's feedback on the Obsidian edition ("Designsprache Ruhig"); where a native platform pattern does the job, the native pattern wins. Concrete token values live in `apps/mobile/src/ui/`; this doc holds the rules, rationale, and rejected patterns.
+One calm design, light and dark, that looks like it was made together. Derived from Philip's feedback on the Obsidian edition ("Designsprache Ruhig"); where a native platform pattern does the job, the native pattern wins. Concrete token values and primitives live in `apps/mobile/src/ui/` (component boundaries and enforcement: [`docs/components.md`](./components.md)); this doc holds the visual rules, rationale, and rejected patterns.
 
 ## Principles
 1. **One glance.** Show what matters today first (≤ ~2 iPad screen heights). Long lists (sessions, new files, own files) show this week/summary on shared pages and link to a dedicated page ("Alle …"), never expanding inline; module folders expand in place as ILIAS's tree (Philip, 06.12.) while keeping initial auto-open ≤ ~12 rows. Rarely needed info goes behind "Modulinfo"; infrequent actions go in `⋯` or long press.
@@ -17,13 +17,13 @@ One calm design, light and dark, that looks like it was made together. Derived f
 
 ## Navigation and Layout
 - **Floating ≡ button** (bottom right, Liquid Glass, no bottom bar — Philip, 13.11.): opens a glass popover above ≡ on iPad, a height-fitted sheet on iPhone/narrow windows (never full-height opaque detent — Philip, 11.11.). Scrolling lists clipped to overflow end halfway through a line so overflow is obvious; pages pad cleanly above ≡ with no wasted band below.
-- **Flat page list** (`ui/pages.ts`): one item per line, active page highlighted (`accentSoft`/`accentText`), collapsible **Module** group (collapsed by default — Philip, 20.11.), **Einstellungen** below a divider. Choosing a page moves it to the top of history; Heute stays at the bottom.
+- **Flat page list** (`runtime/pages.ts`): one item per line, active page highlighted (`accentSoft`/`accentText`), collapsible **Module** group (collapsed by default — Philip, 20.11.), **Einstellungen** below a divider. Choosing a page moves it to the top of history; Heute stays at the bottom.
 - **In-page headers (`PageHead`):** no native top nav bar on pages (saves 50–100 pt — Philip, 11.11.). Display serif title under status bar with right-aligned 44 pt actions; detail pages put a compact `‹` chevron on the title line (no standalone back row); sheets keep `SheetBar` ("Abbrechen"/"Fertig", wrapping title below buttons at large text sizes without ellipsis). Every screen name appears once; module titles are `<Code> <Short name>` with full name only under the module screen's title.
 - **Search & keyboard:** search lives on its own page (`SearchField` pinned while results scroll — Philip, 12.11.). Keyboard lifts only the focused field, never moving background pages under sheets.
 - **iPad width:** single unified scrolling page — **no independently scrolling columns** (Philip, 11.11.) and no master-detail list splits except Einstellungen's sidebar card (Philip, 18.11.). Tabbed panes hold a constant height across tabs so controls never jump (Philip, 11.11.). Heute in iPad landscape fits without scrolling when lists are closed. Never cap pages at a narrow max width with empty margins; balance heterogeneous cards with `Columns`.
 
 ## Colours
-All colours come from `useTheme()` (`ui/theme.ts`, `palette.ts`, `obsidianPalette.ts`); never hard-code colours. Two sets (each light & dark):
+All colours come from `useTheme()` (`ui/tokens/theme.ts`, `palette.ts`, `obsidianPalette.ts`); never hard-code colours. Two sets (each light & dark):
 1. **The Obsidian set (default — Philip, 17.11.):** matches the Obsidian template **Elfenbein** (ivory paper / warm near-black, slate accent, template `color-mix` tinting). Smallest OKLab adjustments (≤ 0.02) where needed to keep all text ≥ 4.5:1 and interactive/state controls ≥ 3:1 (WCAG 1.4.11: solid exam chip, `SelectionRing` on chosen segment, lifted dark switch track). Keeps the app's semantic roles across both sets (milestones `good`/`accentText`, amber = overdue/warning).
 2. **App-icon cobalt set (opt-in in Einstellungen):** cool paper light, slate night dark (surface chroma ≤ 0.05 light / ≤ 0.025 dark, no pure black). Opaque shaded fills (`theme.tint`), deeper framing lines in dark (`theme.edgeColour`), and two-step luminance separation (`MARK_LUMINANCE`, ≥ 3:1) so adjacent marks distinguish without colour vision.
 
@@ -45,9 +45,9 @@ All colours come from `useTheme()` (`ui/theme.ts`, `palette.ts`, `obsidianPalett
 ## Type, Shape, Spacing and Components
 - **Three-level page hierarchy** (Philip, 12.11., 13.11.): (1) **Header** (`PageHead` display serif + full name + single standing headline/line + closing hairline); (2) **Area head** (`AreaHead` serif + optional tinted lead row `DenseRow lead`; wide screens use one unified two-column grid); (3) **Group label** (caps, omitted if redundant with area head or self-naming row). Sheets/details have **one** serif heading only (Philip, 18.11.).
 - **Typography:** **Vollkorn LF** (`assets/fonts`, weight 500, lining figures) for display headings/metrics; system font (SF Pro) with Dynamic Type everywhere else; tabular numerals where numbers stand in columns. At AX1+ (`largeText`), remove line clamps, stack compact row states under titles, and widen tiles.
-- **Symbols:** sizes come from `ICON` (`ui/iconSize.ts`) by role; one meaning per symbol across screens.
+- **Symbols:** sizes come from `ICON` (`ui/tokens/iconSize.ts`) by role; one meaning per symbol across screens.
 - **Cross-platform icons:** all screens reference SF Symbol names; `apps/mobile/web-shims/materialSymbols.js` maps every used name to bundled Material Symbols (outlined + filled fonts; verified by `expo-symbols.test.mjs`). Android uses platform idioms (`⋮` for `⋯`, `←` for back, Android share, hourglass for waiting).
-- **Corners (`ui/radius.ts`, AGENTS.md rule 13):** all radii come from `RADIUS`/`SYSTEM_RADIUS`; nested rounded shapes follow concentric curves via `concentric(outer, inset)` or `enclosing(inner, gap)` (Philip, 18.11.).
+- **Corners (`ui/tokens/radius.ts`, AGENTS.md rule 13):** all radii come from `RADIUS`/`SYSTEM_RADIUS`; nested rounded shapes follow concentric curves via `concentric(outer, inset)` or `enclosing(inner, gap)` (Philip, 18.11.).
 - **Spacing:** 4 pt scale (`SPACE`) via `useLayout`; horizontal margins respect safe areas; group labels align with the rows' leading edge (`pad`, where a row's symbol or date block starts). No shadows on page cards; soft shadows only on floating chrome (sheets, ≡, sync note).
 - **Shared component rules:**
   - `DenseRow` (6 rows in half a phone screen): single meta line with coloured state words, folders bold (`600`), files regular (`400`).
@@ -84,7 +84,7 @@ Built from the same shared screens (`One app, one release train`, Philip, 07.12.
 | **Unterlagen**, **neu**, **neue Fassung**, **Text geändert** | "Dateien", "Materialien", "Update", "aktualisiert" |
 | **Eigene Dateien** (what the student added to a module, kept apart from ILIAS's Unterlagen) | |
 
-All date, number, count, and `" · "` formatting lives in `apps/mobile/src/ui/format.ts` (`count`, `plural`, `joinParts`, `partRuns`; AGENTS.md rule 12).
+All date, number, count, and `" · "` formatting lives in `apps/mobile/src/ui/text/format.ts` (`count`, `plural`, `joinParts`, `partRuns`; AGENTS.md rule 12).
 
 ## Checking a screen
 Verify every screen change with simulator screenshots (`scripts/mac-sim-run.sh`) on iPhone and iPad (portrait + landscape, light + dark, demo mode) — Philip judges primarily on iPad Pro 13" landscape:

@@ -20,15 +20,15 @@ describe("exportEnv", () => {
 
 describe("markersIn", () => {
   it("finds the debug deep link and the iOS markers between Hermes' other bytes", () => {
-    const text = "studiumautopilot://sa-debug?demo=1\0saRoute\0WidgetPreviewScreen\0MailCheckScreen";
+    const text = "studiumautopilot://sa-debug?demo=1\0saRoute\0WidgetPreviewScreen\0MailCheckScreen\0ComponentGalleryScreen";
     const bytes = Buffer.concat([Buffer.from([0xc6, 0x1f, 0xbc, 0x03]), Buffer.from(text)]);
-    expect(markersIn(bytes)).toEqual(["WidgetPreview", "MailCheck", "saRoute", "sa-debug"]);
+    expect(markersIn(bytes)).toEqual(["WidgetPreview", "MailCheck", "ComponentGallery", "saRoute", "sa-debug"]);
   });
 
   it("finds the screenshot build's demo switch and ready file in a native bundle, not in the web one", () => {
-    const bytes = Buffer.from("x\0saDemo\0Library/Caches/sa-ready\0WidgetPreviewScreen");
-    expect(markersIn(bytes, "android")).toEqual(["WidgetPreview", "saDemo", "sa-ready"]);
-    expect(markersIn(bytes, "web")).toEqual(["WidgetPreview"]);
+    const bytes = Buffer.from("x\0saDemo\0Library/Caches/sa-ready\0WidgetPreviewScreen\0ComponentGallery");
+    expect(markersIn(bytes, "android")).toEqual(["WidgetPreview", "ComponentGallery", "saDemo", "sa-ready"]);
+    expect(markersIn(bytes, "web")).toEqual(["WidgetPreview", "ComponentGallery"]);
   });
 
   it("finds nothing in a bundle without them", () => {

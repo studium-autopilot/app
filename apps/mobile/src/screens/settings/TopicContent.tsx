@@ -1,6 +1,5 @@
 import { insideDesktopApp } from "../../native/desktopPlatform";
 import { useActions, useSnapshot } from "../../state/store";
-import { RowGroup } from "../../ui/RowGroup";
 import { AboutSettings } from "./AboutSettings";
 import { AppearancePicker } from "./AppearancePicker";
 import { AssistantSettings } from "./AssistantSettings";
@@ -8,7 +7,7 @@ import { DataSettings } from "./DataSettings";
 import { LoginSettings } from "./LoginSettings";
 import { NotificationSettings } from "./NotificationSettings";
 import { ProfileSettings } from "./ProfileSettings";
-import { SettingRow } from "./SettingRow";
+import { RowGroup, SettingRow } from "../../ui";
 import { SourcesSettings } from "./SourcesSettings";
 import { ZoomRow } from "./ZoomRow";
 import type { TopicId } from "./topics";

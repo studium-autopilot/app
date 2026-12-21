@@ -1,9 +1,10 @@
 /**
  * The journey suite's rules for one journey of the manifest (`journeys.mjs`): its arguments read as web-shot reads them
- * (`web-args.mjs`, `web-options.mjs`) into the page settings and steps the runner (`web-journeys.mjs`) drives, and which journeys
- * `--only` picks.
+ * (`web-args.mjs`, `web-options.mjs`) into the page settings and steps the runner (`web-journeys.mjs`) drives, CLI options for
+ * the runner, and which journeys `--only` or `--smoke` picks.
  */
 import { parseArgs, stepError } from "./web-args.mjs";
+import { EXPORT_LIMIT, parseLimit } from "./web-export.mjs";
 import { PAGE_FLAGS, PAGE_OPTIONS, pageSettings } from "./web-options.mjs";
 import { sizeOf } from "./web-page.mjs";
 
@@ -36,12 +37,55 @@ export function planJourney(journey) {
 }
 
 /**
- * The journeys `--only` picks: each value an id or an area, the journeys in manifest order; `{ error }` naming a value that is
- * neither. Without values, all.
+ * CLI arguments for `web-journeys.mjs`, or `{ error }`. `--smoke` and `--only` are mutually exclusive; `--export-limit` takes
+ * seconds (> 0) and defaults to `SA_WEB_EXPORT_LIMIT` or `EXPORT_LIMIT`.
  */
-export function selectJourneys(journeys, only) {
+export function parseJourneyArgs(argv, env = {}) {
+  const only = [];
+  let sawOnly = false;
+  let smoke = false;
+  let build = false;
+  let jobs = 4;
+  let name = null;
+  let rawLimit;
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i];
+    if (flag === "--smoke") {
+      smoke = true;
+      continue;
+    }
+    if (flag === "--build") {
+      build = true;
+      continue;
+    }
+    const value = argv[i + 1];
+    if (value === undefined) return { error: `${flag} needs a value` };
+    i++;
+    if (flag === "--only") {
+      sawOnly = true;
+      const values = value.split(",").filter(Boolean);
+      if (values.length === 0) return { error: `unknown or malformed option ${flag} ${value}` };
+      only.push(...values);
+    } else if (flag === "--jobs" && /^[1-9]\d?$/.test(value)) jobs = Number(value);
+    else if (flag === "--name" && /^[\w.-]+$/.test(value)) name = value;
+    else if (flag === "--export-limit" && value !== "") rawLimit = value;
+    else return { error: `unknown or malformed option ${flag} ${value}` };
+  }
+  if (smoke && sawOnly) return { error: "--smoke and --only cannot be combined" };
+  const parsedLimit = parseLimit(rawLimit ?? env.SA_WEB_EXPORT_LIMIT);
+  if (parsedLimit === null) return { error: `malformed --export-limit ${rawLimit ?? env.SA_WEB_EXPORT_LIMIT}` };
+  return { only, smoke, build, jobs, name, exportLimit: parsedLimit ?? EXPORT_LIMIT };
+}
+
+/**
+ * The journeys `--only` picks: each value an id or an area, the journeys in manifest order; `{ error }` naming a value that is
+ * neither. With `idsOnly` (`--smoke`), matches only exact journey ids so an id that shares an area's name (like `lernplan` or
+ * `postfach`) doesn't pull in the whole area. Without values, all.
+ */
+export function selectJourneys(journeys, only, { idsOnly = false } = {}) {
   if (only.length === 0) return { journeys };
-  const unknown = only.filter((value) => !journeys.some((j) => j.id === value || j.area === value));
-  if (unknown.length > 0) return { error: `--only: no journey or area ${unknown.join(", ")}` };
-  return { journeys: journeys.filter((j) => only.includes(j.id) || only.includes(j.area)) };
+  const matches = (journey, value) => journey.id === value || (!idsOnly && journey.area === value);
+  const unknown = only.filter((value) => !journeys.some((j) => matches(j, value)));
+  if (unknown.length > 0) return { error: `${idsOnly ? "--smoke" : "--only"}: no journey${idsOnly ? "" : " or area"} ${unknown.join(", ")}` };
+  return { journeys: journeys.filter((j) => only.some((value) => matches(j, value))) };
 }

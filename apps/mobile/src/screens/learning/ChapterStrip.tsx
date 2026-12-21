@@ -1,6 +1,5 @@
 import type { PlanChapter } from "../../services/planView";
-import { CellStrip } from "../../ui/CellStrip";
-import { useTheme } from "../../ui/useTheme";
+import { CellStrip, useTheme } from "../../ui";
 import { chapterCells } from "./planChartModel";
 import { planColours } from "./planColours";
 

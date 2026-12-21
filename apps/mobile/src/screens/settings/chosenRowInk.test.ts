@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, over } from "../../ui/colour";
-import { PALETTES, type Look } from "../../ui/palette";
-import { ink } from "../../ui/theme";
+import { contrast, ink, type Look, over, PALETTES } from "../../ui/tokens";
 import { chosenRowWarn } from "./chosenRowInk";
 
 describe("chosenRowWarn", () => {

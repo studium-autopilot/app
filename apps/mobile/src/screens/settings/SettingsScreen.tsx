@@ -1,12 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AreaHead } from "../../ui/AreaHead";
-import { pageEnd } from "../../ui/layout";
-import { Screen } from "../../ui/Screen";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useScreenRest } from "../../ui/useScreenRest";
+import { AreaHead, pageEnd, Screen, SPACE, useLayout, useScreenRest } from "../../ui";
 import { TopicContent } from "./TopicContent";
 import { TopicList, TopicSidebar } from "./TopicList";
 import { settingsView, sidebarWidth, type Topic } from "./topics";

@@ -47,7 +47,7 @@ runs=$(mktemp)
 fingerprints=$(mktemp)
 plan_file=$(mktemp)
 trap 'rm -f "$runs" "$fingerprints" "$plan_file"' EXIT
-gh run list --commit "$commit" --workflow checks.yml --json status,conclusion,url --limit 20 > "$runs"
+gh run list --commit "$commit" --workflow checks.yml --event push --json status,conclusion,url --limit 20 > "$runs"
 node scripts/release-train.mjs preflight "$(native "$records")" "$commit" "$(native "$runs")"
 node scripts/release-train.mjs plan "$(native "$records")" "$commit" > "$plan_file"
 version= ios_runtime= android_runtime= ios_built= android_built= windows_built=

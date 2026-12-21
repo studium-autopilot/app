@@ -2,14 +2,7 @@ import { lineRuns, type PageBlock, type PageLines, type UnitLinks } from "@studi
 import { Fragment } from "react";
 import { Linking, StyleSheet, View, type ViewStyle } from "react-native";
 import type { ChangeInfo, CoursePage } from "../../state/documents";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { Section } from "../../ui/Screen";
-import { Txt, type TextVariant } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { typeset } from "../../ui/typeset";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
+import { Button, Card, Section, SPACE, type TextVariant, Txt, typeset, useLayout, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 import { cellDates, cellRuns, cellText, PASSWORD_LINE, rowRuns, weekRows } from "./courseWeek";
 import { RunsText } from "./PageLinkText";

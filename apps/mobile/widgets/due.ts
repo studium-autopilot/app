@@ -3,8 +3,8 @@
  * and drops a row once it passed, for days without the app running.
  */
 import { addDays, daysBetween, type BerlinTime, type IsoDate, type WidgetDue, type WidgetSnapshot } from "@studium-autopilot/core";
-import { nameForms } from "../src/ui/boxLines";
-import { distance, joinParts, plural, shortDate, time } from "../src/ui/format";
+import { nameForms } from "../src/ui/charts/pure";
+import { distance, joinParts, plural, shortDate, time } from "../src/ui/text";
 import { inlineLine, lockLine, setText, type Room } from "./fit";
 import type { DueItem } from "./props";
 

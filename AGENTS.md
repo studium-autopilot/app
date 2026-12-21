@@ -34,9 +34,12 @@ the Windows app's page and the test harness, not a product of its own. A release
 
 ## Layout
 ```
-apps/mobile        Expo app (expo-router; Release builds only, never Expo Go): screens, storage (expo-sqlite), native bits
+apps/mobile        Expo app (expo-router; Release builds only, never Expo Go): `src/ui/` formal component library (tokens, text,
+                   primitives, rows, chrome, charts; `docs/components.md`), `src/runtime/` routing & launch, `src/platform/` device
+                   I/O, screens, storage (expo-sqlite), native bits
 apps/desktop       the Windows app: Electron around the web export; university, SQLite, secrets and the student's folder in the
                    main process, behind a narrow preload bridge (docs/desktop.md)
+eslint-plugin-studium  local ESLint rules enforcing design tokens and component library look ownership (tested in Vitest)
 packages/core      pure logic: time, text, catalog, semester, plan, events, timetable, central data, learning, study plan
 packages/uni       university access: transport, HTML parsing, login, ILIAS, Alma, ICS, document sync, mail (IMAP, SMTP)
 packages/demo      fixture transport and invented data: used by tests, screenshots and the App Review demo mode
@@ -125,13 +128,14 @@ data. Reason from the published code and public data, not from Philip's own vaul
     löschen" delete everything on the server.
 11. **Design work loads the `frontend-design:frontend-design` skill first** (Philip, 12.11.: "Always use frontend design skill
     when editing the frontend design of the app"). That covers any change to how a screen looks: layout, colour, type, charts.
-    A reviewer of screens loads it too. `docs/design.md` holds the app's current design rules.
-12. **Counted nouns and lines with " · "** go through `apps/mobile/src/ui/format.ts`: `count(n, "Termin", "Termine")` (`plural`
-    for the word alone), `joinParts(...parts)` for parts between " · " (`partRuns([...])` where parts have their own style).
-    Hand-built ones said "1 Termine" and left "Üben · " dangling.
-13. **Corners** come from `apps/mobile/src/ui/radius.ts` (`RADIUS`, `SYSTEM_RADIUS`), and a rounded shape inside another follows its
-    curve: `concentric(outer, inset)`, or `enclosing(inner, gap)` for a frame round a shape (Philip, 18.11.: the ≡ menu's
-    highlight looked pinched in the popover's corner). `docs/design.md` › Corners.
+    A reviewer of screens loads it too. `docs/design.md` holds the app's current design rules; `docs/components.md` holds the
+    component library contract (exports in `apps/mobile/src/ui/` own their look — pick variants/props, never restyle from screens).
+12. **Counted nouns and lines with " · "** go through `apps/mobile/src/ui/text/format.ts` (exported from `ui` / `ui/text`):
+    `count(n, "Termin", "Termine")` (`plural` for the word alone), `joinParts(...parts)` for parts between " · " (`partRuns([...])`
+    where parts have their own style). Hand-built ones said "1 Termine" and left "Üben · " dangling.
+13. **Corners** come from `apps/mobile/src/ui/tokens/radius.ts` (`RADIUS`, `SYSTEM_RADIUS`), and a rounded shape inside another
+    follows its curve: `concentric(outer, inset)`, or `enclosing(inner, gap)` for a frame round a shape (Philip, 18.11.: the ≡
+    menu's highlight looked pinched in the popover's corner). `docs/design.md` › Corners. Enforced by `studium/radius-token`.
 14. **Docs say only what the code can't** (Philip, 01.12.): every doc (`docs/`, the READMEs, `.claude/skills/verify-app/`) keeps
     the rules and promises (what must never happen, to which data, what a student is promised), why a non-obvious choice was made
     (and what was rejected, briefly), and how to run, deploy and operate (commands, order, rollback, what needs Philip's OK). Cut
@@ -146,16 +150,19 @@ Prefer architectural, type, lint, or focused test enforcement over prose alone; 
 | Rule | Enforced by |
 |---|---|
 | 1 One concept per file, ≤ 300 lines; deliberate package APIs | ESLint `max-lines` (300, blank/comment lines excluded) across JS/TS; conceptual splits, native files, and `src/index.ts` APIs: review |
-| 2–4, 6, 8, 11–14 Architecture, naming, design, format/radius tokens, docs | ESLint bans `Date.now` in packages; types enforce discriminated unions; rest: review |
+| 2–4, 6, 8, 11–14 Architecture, naming, design, format/radius tokens, docs | ESLint bans `Date.now` in packages; `eslint-plugin-studium` enforces `radius-token`, `icon-size`, `no-raw-colors`, and `no-ui-restyle`; types enforce discriminated unions; rest: review |
+| Component library boundaries & raw RN controls (`docs/components.md`) | ESLint `no-restricted-imports` enforces curated `src/ui` entrypoints, unidirectional `src/ui/` isolation (and pure `tokens/` & `text/` layers), and bans raw RN controls/text outside `src/ui/`; `eslint-plugin-studium` rules unit-tested in Vitest |
 | 5 & 7 Time via `core/time`; pure Hermes-safe packages | ESLint in `packages/*/src` bans `Date`, `Intl`, `toLocale*`, `localeCompare`, Node/RN/Expo imports, `Buffer`, `process`, and WebCrypto/encoding globals in `packages/relay/src`; CI iOS Hermes bundle |
 | 9 Colocated tests & invented fixtures | `npm test` in CI; invented/anonymised fixtures and regression coverage: review |
 | 10 University, mail, lock-screen, connector, mirror & relay safety | Unit tests in `packages/uni`, `apps/mobile`, `apps/desktop/src/main`, `apps/connector`, `packages/relay`; `selfhost/mcp` Python tests & Android `mail-socket` JVM tests in CI (path-gated); native Android instrumented tests (`:mail-socket`, `:document-files`) & emulator checks by hand |
 | Android encrypted-only backup, device-only secrets & restore recovery | `apps/mobile/backupRules.test.ts`, `data/expoDb.test.ts`, `native/expoSecrets.test.ts`, `state/appStore.restoreFolder.test.ts`; emulator `bmgr` check by hand |
-| Cross-platform dialogs & Material icon coverage | ESLint bans `ActionSheetIOS` imports and `Alert.prompt` outside `ui/actionSheet.ts` & `ui/prompt.ts`; `web-shims/expo-symbols.test.mjs` verifies every SF Symbol has web & Android glyphs |
+| Cross-platform dialogs & Material icon coverage | ESLint bans `ActionSheetIOS` imports and `Alert.prompt` outside `ui/chrome/actionSheet.ts` & `ui/chrome/prompt.ts`; `web-shims/expo-symbols.test.mjs` verifies every SF Symbol has web & Android glyphs |
 | Synced writes in `SyncedTx` transactions; multi-device & relay parity | TypeScript `SyncedTx` parameter type + ESLint `no-restricted-imports` (`testing/`, `mergeWrite`); `packages/relay` crypto goldens + `selfCheck.ts` on device start; `apps/mobile/src/services/sync` & `apps/connector` workerd/D1/R2/brake tests |
 | Production connector proven in workerd | `apps/connector/src/workerdSmoke.test.ts` (bundled Worker offline in Miniflare workerd, every MCP & relay route and cron) |
-| Windows main-process sandbox, launch lock & Store packaging | `apps/desktop/src/main/**` security/launch/mail/relay/file tests; `dist-store.mjs` + `storeCheck.mjs` identity/fuses/tiles checks; `npm run smoke` & `install-check` by hand |
+| End-to-end screen journeys (demo & flows) | `scripts/journey-plan.test.mjs` in `npm test`; Playwright `web-journeys.mjs` in CI (path-gated: `--smoke` on PRs, full suite on `main`) |
+| Windows main-process sandbox, launch lock & Store packaging | `apps/desktop/src/main/**` security/launch/mail/relay/file tests; `dist-store.mjs` + `storeCheck.mjs` identity/fuses/tiles checks; `npm run smoke` in CI (`desktop-smoke`, path-gated) & `install-check` by hand |
 | Release train, signing, licences & clean release bundles | `scripts/release.sh` gates (`testflight-check.mjs`, `build-order.mjs`, `frozen-runtime.mjs`, `build-record.mjs`, `update-check.mjs`, `android-release.mjs`) + `scripts/*.test.mjs`; CI checks bundles, licences & no debug tools (path-gated) |
+| Formatting & editor standards | `oxfmt` (`.oxfmtrc.jsonc`), `.editorconfig`, and `npm run format:check` in CI |
 | Git history, commit identity, dependencies & PRs | GitHub ruleset on `main` (squash-only PR + green Checks); CI "Commit identity" & "One history" (`3b85b575`) + `scripts/check-deps.mjs` before test/typecheck; Philip's OK & privacy-policy publish: review |
 
 ## Commands
@@ -163,9 +170,10 @@ Prefer architectural, type, lint, or focused test enforcement over prose alone; 
 npm test            # Vitest, all packages
 npm run typecheck   # tsc -b for the packages, then the app and the uni tools (tsc -b alone skips the app)
 npm run lint        # ESLint
+npm run format:check # oxfmt check (`npm run format` writes)
 ```
 `npm test` and `npm run typecheck` first verify `node_modules` matches `package-lock.json` (`scripts/check-deps.mjs`); run
-`npm ci` if stale. Locally, all three must pass as they do in CI: a red check is never "unrelated". On the maintainer's
+`npm ci` if stale. Locally, all four must pass as they do in CI: a red check is never "unrelated". On the maintainer's
 machines the full suite normally runs on a separate build server.
 Screens without the Mac: `node scripts/web-shot.mjs --build` (demo app in Chromium; proves content and flows, not native
 look; `scripts/README.md` › Web harness). App and Mac: see `scripts/README.md`.

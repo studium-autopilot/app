@@ -1,17 +1,8 @@
 import { CAMPUS_LINK_DOMAINS, isAllowedLink, type BerlinTime, type Contact, type Person } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { DenseRow } from "../../ui/DenseRow";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { Txt } from "../../ui/Text";
-import { PRESSED_OPACITY, SPACE, TAP } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { addressLine, caption, contactActions, hoursDetail, hoursLabel, keepNumbers, mailUrl, mapsHint, openAddress, showsAudiences, SLOT_WORD, slotLines, telUrl, todayLabel } from "./contactText";
-import { joinParts, partRuns } from "../../ui/format";
+import { Button, Card, DenseRow, Icon, ICON, joinParts, partRuns, PRESSED_OPACITY, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 
 /** A link from the bundled directory opens only on its allowed hosts, as every link the app opens (docs/central-data.md). */
 export function openCampusLink(url: string): void {
@@ -25,7 +16,7 @@ export function openCampusLink(url: string): void {
  */
 export function ContactCard({ contact, now }: { contact: Contact; now: BerlinTime }) {
   return (
-    <Card style={styles.card}>
+    <Card>
       <View style={styles.head}>
         <Txt variant="rowTitle">{contact.name}</Txt>
         <Txt variant="meta" tone="muted">
@@ -75,12 +66,12 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
         const detail = hoursDetail(hours);
         return (
           <View key={index} style={styles.hours}>
-            <Txt variant="meta" tone="muted" style={styles.label}>
+            <Txt variant="meta" tone="muted" weight="semibold" style={styles.label}>
               {hoursLabel(hours, audiences)}
             </Txt>
             <View style={styles.times}>
               {slotLines(hours, now).map((line) => (
-                <Txt key={line.text} variant="meta" tone={line.state ? "accentText" : "text"} tabular style={line.state ? styles.today : null}>
+                <Txt key={line.text} variant="meta" tone={line.state ? "accentText" : "text"} weight={line.state ? "semibold" : undefined} tabular>
                   {partRuns([line.text, line.state && SLOT_WORD[line.state]]).join("")}
                 </Txt>
               ))}
@@ -123,7 +114,7 @@ function PersonLine({ person }: { person: Person }) {
   const meta = keepNumbers(joinParts(person.role, person.room));
   const text = (
     <View style={styles.title}>
-      <Txt variant="meta" style={styles.person}>
+      <Txt variant="meta" weight="semibold">
         {person.name}
       </Txt>
       {meta ? (
@@ -149,15 +140,12 @@ function PersonLine({ person }: { person: Person }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: SPACE.s },
   details: { gap: SPACE.s },
   head: { gap: 1, marginBottom: SPACE.xs },
   title: { flex: 1, minWidth: 0, gap: 1 },
   hours: { flexDirection: "row", gap: SPACE.s },
-  label: { width: 96, fontWeight: "600" },
+  label: { width: 96 },
   times: { flex: 1, minWidth: 0, gap: 1 },
-  today: { fontWeight: "600" },
-  person: { fontWeight: "600" },
   personLine: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 36 },
   address: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP - 8 },
   addressText: { flex: 1, minWidth: 0 },

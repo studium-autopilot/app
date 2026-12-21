@@ -16,7 +16,10 @@
     "pretypecheck": "node scripts/check-deps.mjs",
     "typecheck": "tsc -b && tsc -p apps/mobile --noEmit && tsc -p packages/uni/tools && tsc -p apps/desktop",
     "lint": "eslint .",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
     "journeys": "node scripts/web-journeys.mjs",
+    "journeys:smoke": "node scripts/web-journeys.mjs --smoke",
     "dist:store": "node apps/desktop/scripts/dist-store.mjs"
   },
   "devDependencies": {
@@ -27,6 +30,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "miniflare": "5.20261103.0-beta",
+    "oxfmt": "0.83.0",
     "react-dom": "19.3.0",
     "react-native-web": "^0.21.4",
     "sql.js": "^1.16.0",

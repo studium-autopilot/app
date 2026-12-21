@@ -1,7 +1,7 @@
 /** The event detail's lines that read the event's state. */
 import { closingDay, phaseOf, type IsoDate, type Registration, type StudyEvent } from "@studium-autopilot/core";
-import { fullDate, joinParts } from "../../ui/format";
-import type { TextTone } from "../../ui/Text";
+import { fullDate, joinParts } from "../../ui/text";
+import type { TextTone } from "../../ui/tokens";
 
 /**
  * The registration window in words, ending on the day it closes (`closingDay`: a talk's window that names only its opening

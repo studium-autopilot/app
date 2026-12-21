@@ -1,8 +1,6 @@
 import { familyOf, partOptions, partSlot, programmeFamilies, type DegreeParts, type ProgrammeFamily } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { Row } from "../../ui/Row";
-import { RowGroup } from "../../ui/RowGroup";
-import { SPACE } from "../../ui/theme";
+import { Row, RowGroup, SPACE } from "../../ui";
 import { partInSlot, partSections } from "../settings/profileChoices";
 
 /**

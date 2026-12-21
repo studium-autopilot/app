@@ -1,5 +1,5 @@
 import { lastDay, type EmptyWeek, type IsoDate, type QuietWeek, type StudyEvent } from "@studium-autopilot/core";
-import { dateRange, joinParts, shortDate } from "../../ui/format";
+import { dateRange, joinParts, shortDate } from "../../ui/text";
 import { breakName } from "../model/calendarNames";
 
 const SITTING = { main: "Haupttermin", resit: "Nachholtermin" } as const;

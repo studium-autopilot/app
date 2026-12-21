@@ -4,23 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import type { ApprovalProblem } from "../../services/connector/approval";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
-import { Icon } from "../../ui/Icon";
-import { ICON } from "../../ui/iconSize";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { Txt } from "../../ui/Text";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useTheme } from "../../ui/useTheme";
 import { useNow } from "../model/useNow";
 import { AssistantConsent } from "./AssistantConsent";
 import { Note, Privacy } from "./AssistantSheet";
 import { approvalFull, approvalGives, approvalHead, approvalRetries, approvalStopText, APPROVAL_FIRST_LINK, APPROVAL_WARNING, APPROVED, DECLINED } from "./approvalText";
 import { connectionDetail, connectionName, failureText, pairingLine } from "./assistantText";
 import { watchCode } from "./codeWatch";
-import { SettingRow } from "./SettingRow";
+import { Button, Card, Icon, ICON, RowGroup, SettingRow, SheetScreen, SPACE, Txt, useLayout, useTheme } from "../../ui";
 
 type Step =
   | { kind: "working" }

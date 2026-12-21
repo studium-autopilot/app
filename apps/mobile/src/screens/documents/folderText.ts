@@ -1,7 +1,6 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { ChangeEntry, ChangeInfo, FileRow, FolderContents, FolderRow, ItemEntry, SessionInfo } from "../../state/documents";
-import { count, dateRange, fileSize, joinParts, keepParts, pastDate, shortDate, timeRange } from "../../ui/format";
-import { itemTypeLabel, itemTypePlural, type Tone } from "../../ui/labels";
+import { count, dateRange, fileSize, itemTypeLabel, itemTypePlural, joinParts, keepParts, pastDate, shortDate, timeRange, type Tone } from "../../ui/text";
 import { iliasDates } from "./iliasDates";
 
 export function folderTitle(folder: FolderRow): string {

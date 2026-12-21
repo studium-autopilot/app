@@ -9,7 +9,7 @@
 import * as widgets from "expo-widgets";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text as RNText, View, type TextStyle, type ViewStyle } from "react-native";
-import { RADIUS } from "../ui/radius";
+import { RADIUS } from "../ui";
 import type { WidgetCanvasProps } from "./WidgetCanvas";
 
 interface Modifier {

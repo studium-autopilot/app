@@ -1,5 +1,5 @@
 import { linkHost, type IsoDate, type SourceChannel, type SourceChannelKind, type SourceChannelStatus, type SourceGroup, type SourceGroupKind, type SourceWebsite } from "@studium-autopilot/core";
-import { distance, joinParts, wholeWords } from "../../ui/format";
+import { distance, joinParts, wholeWords } from "../../ui/text";
 import type { DeviceWord } from "./storageText";
 
 export const GROUP_KIND_LABEL: Readonly<Record<SourceGroupKind, string>> = {

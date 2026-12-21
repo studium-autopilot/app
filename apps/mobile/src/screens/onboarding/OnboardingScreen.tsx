@@ -19,11 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Linking, StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshot, type AnsweredTrack } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { SPACE } from "../../ui/theme";
-import { useLayout } from "../../ui/useLayout";
-import { useReduceMotion } from "../../ui/useReduceMotion";
-import { freeGrade } from "../../ui/format";
+import { Button, freeGrade, SPACE, useLayout, useReduceMotion } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
@@ -267,7 +263,7 @@ export function OnboardingScreen() {
             label="Ich nutze die App schon auf einem anderen Gerät"
             variant="quiet"
             wide={!regular}
-            style={regular ? styles.underRow : null}
+            flush={regular ? "leading" : undefined}
             onPress={() => router.push("/verbinden")}
           />
         ) : null}
@@ -332,6 +328,4 @@ const styles = StyleSheet.create({
   besideButtons: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   stackedButtons: { alignSelf: "stretch", gap: SPACE.xs },
   welcomeButtons: { gap: SPACE.xs },
-  // A quiet button's text stands in by its padding: pulled back by it, the line starts where the column and "Los geht’s" do.
-  underRow: { alignSelf: "flex-start", marginLeft: -SPACE.s },
 });

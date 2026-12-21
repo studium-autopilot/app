@@ -3,6 +3,8 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
+import { createMobileUiConfig } from "./eslint-plugin-studium/config.mjs";
+import studium from "./eslint-plugin-studium/index.mjs";
 
 /**
  * Packages run on Hermes and must behave the same in Node tests and on the phone: no locale-dependent formatting or
@@ -10,16 +12,28 @@ import tseslint from "typescript-eslint";
  */
 const DATE_SYNTAX = [
   { selector: "NewExpression[callee.name='Date']", message: "Dates go through core/time (IsoDate, Berlin wall time)." },
-  { selector: "CallExpression[callee.name='Date']", message: "Dates go through core/time (IsoDate, Berlin wall time)." },
-  { selector: "MemberExpression[object.name='Date'][property.name=/^(now|parse)$/]", message: "Use the injected Clock and core/time." },
+  {
+    selector: "CallExpression[callee.name='Date']",
+    message: "Dates go through core/time (IsoDate, Berlin wall time).",
+  },
+  {
+    selector: "MemberExpression[object.name='Date'][property.name=/^(now|parse)$/]",
+    message: "Use the injected Clock and core/time.",
+  },
   {
     selector: "MemberExpression[object.name=/^(globalThis|global|window|self)$/][property.name='Date']",
     message: "Dates go through core/time and the injected Clock, also when reached through the global object.",
   },
 ];
 const LOCALE_SYNTAX = [
-  { selector: "MemberExpression[property.name=/^toLocale/]", message: "Locale formatting differs between Node and Hermes; the app writes the text." },
-  { selector: "MemberExpression[property.name='localeCompare']", message: "Collation follows the device; use core/sources/order." },
+  {
+    selector: "MemberExpression[property.name=/^toLocale/]",
+    message: "Locale formatting differs between Node and Hermes; the app writes the text.",
+  },
+  {
+    selector: "MemberExpression[property.name='localeCompare']",
+    message: "Collation follows the device; use core/sources/order.",
+  },
 ];
 const NO_TARGET = [
   ":not([value])",
@@ -34,20 +48,28 @@ const PACKAGE_GLOBALS = [
   { name: "Buffer", message: "Node only; use Uint8Array." },
   { name: "process", message: "Node only; pass configuration in." },
 ];
-const RELAY_PLATFORM = ["crypto", "TextEncoder", "TextDecoder", "CompressionStream", "DecompressionStream", "atob", "btoa"];
+const RELAY_PLATFORM = [
+  "crypto",
+  "TextEncoder",
+  "TextDecoder",
+  "CompressionStream",
+  "DecompressionStream",
+  "atob",
+  "btoa",
+];
 const relayPlatformMessage = (name) =>
   `packages/relay runs on every device kind and in the Worker: take ${name}'s work from the RelayPlatform passed in, or move this code into a testing/ folder if only tests need it.`;
 
-const TESTING_IMPORT = { regex: "(^|/)testing/", message: "Only tests and testing/ folders import test helpers: data/testing/syncedTx.ts casts a plain transaction to SyncedTx." };
+const TESTING_IMPORT = {
+  regex: "(^|/)testing/",
+  message:
+    "Only tests and testing/ folders import test helpers: data/testing/syncedTx.ts casts a plain transaction to SyncedTx.",
+};
 const MERGE_IMPORT = {
   regex: "(^|/)rowWrite$",
   importNames: ["mergeWrite"],
-  message: "Only a sync's merge (services/sync) writes in mergeWrite's transaction; the student's writes take writeRows, writeEvent or syncedWrite.",
-};
-const ACTION_SHEET_IMPORT = {
-  name: "react-native",
-  importNames: ["ActionSheetIOS"],
-  message: "ActionSheetIOS throws on Android: use showActionSheet from apps/mobile/src/ui/actionSheet.ts.",
+  message:
+    "Only a sync's merge (services/sync) writes in mergeWrite's transaction; the student's writes take writeRows, writeEvent or syncedWrite.",
 };
 
 export default tseslint.config(
@@ -79,9 +101,10 @@ export default tseslint.config(
   {
     files: ["apps/mobile/**/*.{ts,tsx}"],
     languageOptions: { globals: { ...globals.browser } },
-    plugins: { "react-hooks": reactHooks },
+    plugins: { "react-hooks": reactHooks, studium },
     rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" },
   },
+  ...createMobileUiConfig(studium, { testing: TESTING_IMPORT, merge: MERGE_IMPORT }),
   {
     // A Protected group without a target lets expo-router fall back to the first unguarded route on cold start.
     files: ["apps/mobile/app/**/*.tsx"],
@@ -90,32 +113,28 @@ export default tseslint.config(
         "error",
         {
           selector: "JSXOpeningElement[name.property.name='Protected']:not(:has(JSXAttribute[name.name='redirectTo']))",
-          message: "Give every Protected group a redirectTo; without one expo-router falls back to the first unguarded route.",
+          message:
+            "Give every Protected group a redirectTo; without one expo-router falls back to the first unguarded route.",
         },
         {
           selector: `JSXOpeningElement[name.property.name='Protected'] > JSXAttribute[name.name='redirectTo']:matches(${NO_TARGET.join(", ")})`,
-          message: "Give every Protected group a redirectTo; without one expo-router falls back to the first unguarded route.",
+          message:
+            "Give every Protected group a redirectTo; without one expo-router falls back to the first unguarded route.",
         },
       ],
     },
   },
   {
     files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/**/testing/**", "apps/mobile/src/services/sync/**", "apps/mobile/src/ui/actionSheet.ts"],
-    rules: { "no-restricted-imports": ["error", { paths: [ACTION_SHEET_IMPORT], patterns: [TESTING_IMPORT, MERGE_IMPORT] }] },
-  },
-  {
-    files: ["apps/mobile/src/services/sync/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "apps/mobile/src/**/testing/**"],
-    rules: { "no-restricted-imports": ["error", { paths: [ACTION_SHEET_IMPORT], patterns: [TESTING_IMPORT] }] },
-  },
-  {
-    files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/prompt.ts"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/chrome/prompt.ts"],
     rules: {
       "no-restricted-properties": [
         "error",
-        { object: "Alert", property: "prompt", message: "Alert.prompt does nothing on Android: use showPrompt from apps/mobile/src/ui/prompt.ts." },
+        {
+          object: "Alert",
+          property: "prompt",
+          message: "Alert.prompt does nothing on Android: use showPrompt from apps/mobile/src/ui.",
+        },
       ],
     },
   },
@@ -124,7 +143,14 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    files: ["**/*.config.{js,mjs,cjs,ts}", "scripts/**", "apps/connector/scripts/**", "apps/connector/evals/**", "**/tools/**"],
+    files: [
+      "**/*.config.{js,mjs,cjs,ts}",
+      "eslint-plugin-studium/**/*.mjs",
+      "scripts/**",
+      "apps/connector/scripts/**",
+      "apps/connector/evals/**",
+      "**/tools/**",
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {
@@ -138,7 +164,10 @@ export default tseslint.config(
           paths: NODE_BUILTINS.map((name) => ({ name, message: "Packages run on Hermes: no Node APIs." })),
           patterns: [
             { group: ["node:*"], message: "Packages run on Hermes: no Node APIs." },
-            { group: ["react-native", "react-native/*", "expo", "expo-*", "@expo/*"], message: "Only the app touches native modules." },
+            {
+              group: ["react-native", "react-native/*", "expo", "expo-*", "@expo/*"],
+              message: "Only the app touches native modules.",
+            },
           ],
         },
       ],
@@ -151,8 +180,29 @@ export default tseslint.config(
     rules: {
       "no-restricted-globals": [
         "error",
-        ...["Intl", "Buffer", "process", "URL", "fetch", "Request", "Response", "Headers", "TextEncoder", "TextDecoder", "crypto", "CompressionStream",
-          "DecompressionStream", "atob", "btoa", "console", "setTimeout"].map((name) => ({ name, message: "The connector reaches the platform only through Platform, HttpRequest and its injected dependencies." })),
+        ...[
+          "Intl",
+          "Buffer",
+          "process",
+          "URL",
+          "fetch",
+          "Request",
+          "Response",
+          "Headers",
+          "TextEncoder",
+          "TextDecoder",
+          "crypto",
+          "CompressionStream",
+          "DecompressionStream",
+          "atob",
+          "btoa",
+          "console",
+          "setTimeout",
+        ].map((name) => ({
+          name,
+          message:
+            "The connector reaches the platform only through Platform, HttpRequest and its injected dependencies.",
+        })),
       ],
     },
   },
@@ -160,8 +210,19 @@ export default tseslint.config(
     files: ["packages/relay/src/**/*.ts"],
     ignores: ["**/*.test.ts", "**/*.bench.ts", "packages/relay/src/**/testing/**"],
     rules: {
-      "no-restricted-globals": ["error", ...PACKAGE_GLOBALS, ...RELAY_PLATFORM.map((name) => ({ name, message: relayPlatformMessage(name) }))],
-      "no-restricted-properties": ["error", ...RELAY_PLATFORM.map((property) => ({ object: "globalThis", property, message: relayPlatformMessage(property) }))],
+      "no-restricted-globals": [
+        "error",
+        ...PACKAGE_GLOBALS,
+        ...RELAY_PLATFORM.map((name) => ({ name, message: relayPlatformMessage(name) })),
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...RELAY_PLATFORM.map((property) => ({
+          object: "globalThis",
+          property,
+          message: relayPlatformMessage(property),
+        })),
+      ],
     },
   },
   {

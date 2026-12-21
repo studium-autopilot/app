@@ -1,12 +1,9 @@
 import { router } from "expo-router";
 import { Alert } from "react-native";
 import { useActions, useSnapshot } from "../../state/store";
-import { Button } from "../../ui/Button";
-import { RowGroup } from "../../ui/RowGroup";
-import { useToast } from "../../ui/Toast";
 import { useNow } from "../model/useNow";
 import { CHECK_TEXT, mirrorStatus, shownAddress } from "./mirrorText";
-import { SettingRow } from "./SettingRow";
+import { Button, RowGroup, SettingRow, useToast } from "../../ui";
 
 const SHEET = "/eigener-server";
 

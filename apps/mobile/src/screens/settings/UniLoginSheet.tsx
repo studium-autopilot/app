@@ -1,10 +1,7 @@
 import { router } from "expo-router";
 import { useSnapshot } from "../../state/store";
-import { LOGIN_STATE_WORD } from "../../ui/labels";
-import { RowGroup } from "../../ui/RowGroup";
-import { SheetScreen } from "../../ui/SheetScreen";
-import { useToast } from "../../ui/Toast";
-import { SettingRow } from "./SettingRow";
+import { LOGIN_STATE_WORD } from "../../runtime/refreshLabels";
+import { RowGroup, SettingRow, SheetScreen, useToast } from "../../ui";
 import { SignOutButton } from "./SignOutButton";
 import { UniLoginForm } from "./UniLoginForm";
 
