@@ -33,6 +33,9 @@
 #                                                         App Store Connect's key
 #   scripts/release.sh record windows-store <appx> | apk <versionCode> <url>
 #                                                         records in the ledger what Philip did by hand (scripts/release-record.mjs)
+#   scripts/release.sh backup [push|verify|pull|status] [--force]
+#                                                         backs up or restores artifacts/builds and the local update-site mirror
+#                                                         to the configured private Cloudflare R2 bucket (scripts/release-backup.mjs)
 #
 # Before anything is sent, an update must pass what Checks asks of a release bundle (scripts/release-bundle.mjs check) and the
 # dry run's check from a local site of its own; one publish runs at a time (SA_PC_CACHE/deploy.lock). Every update is then
@@ -64,13 +67,28 @@ repo=$PWD
 mode=${1:-}
 [ $# -eq 0 ] || shift
 records="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/artifacts/builds"
+site_dir="$(cygpath -u "$LOCALAPPDATA")/studium-autopilot/update-site"
+backup_if_configured() {
+  node "$repo/scripts/release-backup.mjs" push --if-configured "$(cygpath -w "$records")" "$(cygpath -w "$site_dir")" ||
+    echo "BACKUP FAILED: run scripts/release.sh backup push again" >&2
+}
 case "$mode" in
 build | update | fingerprint) ;;
 train) exec bash "$repo/scripts/release-train.sh" "$@" ;;
-status | record)
+backup)
+  sub=${1:-status}
+  [ $# -eq 0 ] || shift
+  exec node "$repo/scripts/release-backup.mjs" "$sub" "$@" "$(cygpath -w "$records")" "$(cygpath -w "$site_dir")"
+  ;;
+status)
   # status compares with origin/main as it is now; without a network it says so and uses the last fetch.
-  [ "$mode" = record ] || git fetch -q origin main || echo "status: couldn't fetch origin: origin/main is the last fetch's" >&2
-  exec node "$repo/scripts/release-$mode.mjs" "$(cygpath -w "$records")" "$@"
+  git fetch -q origin main || echo "status: couldn't fetch origin: origin/main is the last fetch's" >&2
+  exec node "$repo/scripts/release-status.mjs" "$(cygpath -w "$records")" "$@"
+  ;;
+record)
+  node "$repo/scripts/release-record.mjs" "$(cygpath -w "$records")" "$@"
+  backup_if_configured
+  exit 0
   ;;
 *) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 2 ;;
 esac
@@ -249,6 +267,7 @@ REMOTE
   echo "published update $id ($short) for runtime $runtime"
   # Into the ledger once it is out, also when the check below fails: it was published all the same.
   ledger $platform-ota "runtime=$runtime" "updateId=$id"
+  backup_if_configured
   # A host may take a few seconds to switch; a check that still fails after that means devices don't get this update.
   for try in 1 2 3; do
     node "$repo/scripts/update-check.mjs" --platform $platform "$url" "$id" "$(cygpath -w "$work/apps/mobile")" && break
@@ -266,6 +285,7 @@ else
     bash "$repo/scripts/android-release.sh" "$work" "$code" "$url" "$(dirname "$records")/android" "studium-autopilot-$code-$short"
     (cd "$repo" && node scripts/build-record.mjs "$(cygpath -w "$record")" android "$commit" "$fingerprint" "$(date -Iseconds)" "$code")
     ledger android-binary "runtime=$runtime" "versionCode=$code"
+    backup_if_configured
     echo "recorded $record: versionCode $code"
     exit 0
   fi
@@ -288,5 +308,6 @@ else
   # Into the record, beside the other platform's build of this runtime, with the commit's certificate (scripts/build-record.mjs).
   (cd "$repo" && node scripts/build-record.mjs "$(cygpath -w "$record")" $platform "$commit" "$fingerprint" "$(date -Iseconds)")
   ledger ios-binary "runtime=$runtime" "build=$taken"
+  backup_if_configured
   echo "recorded $record"
 fi
