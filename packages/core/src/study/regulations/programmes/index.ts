@@ -21,6 +21,7 @@ import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHYSIK_RULES } from "./physik";
 import { POLITIKWISSENSCHAFT_RULES } from "./politikwissenschaft";
+import { POLITIKWISSENSCHAFT_ALT_RULES } from "./politikwissenschaftAlt";
 import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
@@ -42,6 +43,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
   ...POLITIKWISSENSCHAFT_PART_RULES,
+  ...POLITIKWISSENSCHAFT_ALT_RULES,
   ...EKW_RULES,
   ...PHYSIK_RULES,
   ...CHEMIE_RULES,
