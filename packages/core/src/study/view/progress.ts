@@ -335,23 +335,28 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     const state = stateOf(data.modules, code);
     return state !== undefined && isDone(state.status) && !state.additional && catalogModule(catalog, code)?.countsTowardDegree === true;
   };
-  const semesters = [...timeline.semesters, ...outside]
-    .sort((a, b) => compareSemesters(a.semester.name, b.semester.name))
-    .map((entry): ProgressSemester => {
-      const { semester, studySemester } = entry;
-      const rows = placed.get(semester.name) ?? [];
-      // The student's own choices placed here fill the model plan's block entries; modules the plan names don't.
-      const chosen = rows.flatMap((m) => (m.inPlan && !m.named && m.block !== null ? [{ block: m.block, ects: m.ects }] : []));
-      return {
-        entry,
-        when: semester.end < today ? "past" : semester.start <= today ? "current" : "future",
-        modules: rows.map(({ block: _block, named: _named, ...module }) => module),
-        plannedEcts: sum(rows.filter((m) => m.inPlan).map((m) => m.ects)),
-        earnedEcts: sum(rows.filter((m) => counted(m.code)).map((m) => m.ects)),
-        open: studySemester === null ? [] : openEcts(entries, studySemester, chosen),
-        choosable: studySemester === null ? [] : (choosable.get(studySemester) ?? []),
-      };
-    });
+  const columns = [...timeline.semesters, ...outside].sort((a, b) => compareSemesters(a.semester.name, b.semester.name));
+  // The student's own choices fill the model plan's block entries; modules the plan names don't.
+  const open = openEcts(
+    entries,
+    columns.map(({ semester, studySemester }) => ({
+      studySemester,
+      chosen: (placed.get(semester.name) ?? []).flatMap((m) => (m.inPlan && !m.named && m.block !== null ? [{ block: m.block, ects: m.ects }] : [])),
+    })),
+  );
+  const semesters = columns.map((entry): ProgressSemester => {
+    const { semester, studySemester } = entry;
+    const rows = placed.get(semester.name) ?? [];
+    return {
+      entry,
+      when: semester.end < today ? "past" : semester.start <= today ? "current" : "future",
+      modules: rows.map(({ block: _block, named: _named, ...module }) => module),
+      plannedEcts: sum(rows.filter((m) => m.inPlan).map((m) => m.ects)),
+      earnedEcts: sum(rows.filter((m) => counted(m.code)).map((m) => m.ects)),
+      open: studySemester === null ? [] : (open.get(studySemester) ?? []),
+      choosable: studySemester === null ? [] : (choosable.get(studySemester) ?? []),
+    };
+  });
   const first = timeline.semesters[0] as StudySemester;
   // The timeline runs on to today; the days count the regular study time.
   const last = timeline.semesters.find((s) => s.studySemester === regular) ?? (timeline.semesters[timeline.semesters.length - 1] as StudySemester);

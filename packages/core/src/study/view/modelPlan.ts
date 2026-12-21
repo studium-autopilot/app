@@ -48,23 +48,36 @@ export interface OpenEcts {
   ects: number;
 }
 
+/** The student's own choices placed in one semester (modules the plan doesn't name), by the block they count in. */
+export interface PlacedChoices {
+  /** Null for a semester outside the study time. */
+  studySemester: number | null;
+  chosen: readonly { block: BlockId; ects: number }[];
+}
+
 /**
- * What a semester's block entries still lack: the student's modules placed there that the plan doesn't name (a focus module, a
- * chosen profile module) fill the entry of their block, in the plan's order.
+ * What each study semester's block entries still lack. The modules placed in a semester fill the entries of their block there
+ * first, in the plan's order; what they have beyond that fills the same block's entries in the other semesters, in the plan's
+ * order. A plan often splits a block in a way no choice of modules does (7 + 8 ECTS where the choices are 15, or 9 + 6), so a
+ * block the student has covered shows no open ECTS anywhere, and one they haven't shows what it lacks in its later entries.
  */
-export function openEcts(entries: readonly ModelPlanEntry[], studySemester: number, chosen: readonly { block: BlockId; ects: number }[]): OpenEcts[] {
-  const left = chosen.map((module) => ({ ...module }));
-  const open: OpenEcts[] = [];
-  for (const entry of entries) {
-    if (entry.kind !== "block" || entry.studySemester !== studySemester) continue;
-    let missing = entry.ects;
-    for (const module of left) {
-      if (missing <= 0 || !entry.blocks.includes(module.block)) continue;
-      const used = Math.min(missing, module.ects);
-      missing -= used;
+export function openEcts(entries: readonly ModelPlanEntry[], placed: readonly PlacedChoices[]): Map<number, OpenEcts[]> {
+  const pools = placed.map((semester) => ({ studySemester: semester.studySemester, left: semester.chosen.map((module) => ({ ...module })) }));
+  const slots = entries.flatMap((entry) => (entry.kind === "block" ? [{ entry, missing: entry.ects }] : []));
+  const fill = (slot: (typeof slots)[number], modules: { block: BlockId; ects: number }[]) => {
+    for (const module of modules) {
+      if (slot.missing <= 0 || !slot.entry.blocks.includes(module.block)) continue;
+      const used = Math.min(slot.missing, module.ects);
+      slot.missing -= used;
       module.ects -= used;
     }
-    if (missing > 0) open.push({ blocks: entry.blocks, ects: Math.round(missing * 10) / 10 });
+  };
+  for (const slot of slots) fill(slot, pools.filter((pool) => pool.studySemester === slot.entry.studySemester).flatMap((pool) => pool.left));
+  for (const slot of slots) fill(slot, pools.filter((pool) => pool.studySemester !== slot.entry.studySemester).flatMap((pool) => pool.left));
+  const open = new Map<number, OpenEcts[]>();
+  for (const { entry, missing } of slots) {
+    if (missing <= 1e-9) continue;
+    open.set(entry.studySemester, [...(open.get(entry.studySemester) ?? []), { blocks: entry.blocks, ects: Math.round(missing * 10) / 10 }]);
   }
   return open;
 }
