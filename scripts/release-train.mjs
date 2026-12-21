@@ -23,7 +23,7 @@ import { appendEntry, fileSha256, latest, readLedger } from "./release-ledger.mj
 import { configFacts, readRecords } from "./release-sources.mjs";
 import { compareVersions } from "./testflight-check.mjs";
 
-const VERSIONED_CHANNELS = new Set(["windows-store", "apk", "ios-binary", "android-binary"]);
+const VERSIONED_CHANNELS = new Set(["windows-store", "google-play", "apk", "ios-binary", "android-binary"]);
 
 /** Why Checks' runs (`gh run list --json status,conclusion,url`) don't show `commit` green, or null when one passed. */
 export function ciProblem(runs, commit) {
@@ -89,20 +89,21 @@ export function fingerprintProblems(found) {
   return problems;
 }
 
-/** The APK file in `artifacts/android/` for `versionCode`, or undefined. */
-function findApk(recordsDir, versionCode) {
-  const apks = join(dirname(recordsDir), "android");
-  if (!existsSync(apks)) return undefined;
-  const name = readdirSync(apks).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(".apk"));
-  return name && join(apks, name);
+/** The APK or AAB file in `artifacts/android/` for `versionCode`, or undefined. */
+function findAndroidFile(recordsDir, versionCode, ext) {
+  const dir = join(dirname(recordsDir), "android");
+  if (!existsSync(dir)) return undefined;
+  const name = readdirSync(dir).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(ext));
+  return name && join(dir, name);
 }
 
 /** Artifacts already built for this exact `(commit, version)` so a resumed train reuses them instead of rebuilding. */
 export function existingArtifacts({ recordsDir, commit, version, ledger }) {
   const ios = latest(ledger, "ios-binary", (entry) => entry.commit === commit && entry.version === version);
   const androidLine = latest(ledger, "android-binary", (entry) => entry.commit === commit && entry.version === version);
-  const apkFile = androidLine && findApk(recordsDir, androidLine.versionCode);
-  const android = androidLine && apkFile ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, apkFile } : undefined;
+  const aabFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, ".aab");
+  const apkFile = androidLine && findAndroidFile(recordsDir, androidLine.versionCode, ".apk");
+  const android = androidLine && (aabFile || apkFile) ? { versionCode: Number(androidLine.versionCode), runtime: androidLine.runtime, aabFile, apkFile } : undefined;
   const winLine = latest(ledger, "windows-store", (entry) => entry.commit === commit && entry.version === version);
   const winPath = winLine && join(dirname(recordsDir), "desktop", winLine.file);
   const windows = winLine && existsSync(winPath) ? { file: winLine.file, appx: winPath } : undefined;
@@ -110,7 +111,7 @@ export function existingArtifacts({ recordsDir, commit, version, ledger }) {
 }
 
 /** Philip's two-phase checklist: test on Philip's TestFlight first, then promote all three platforms together. */
-export function checklist({ version, commit, iosBuild, appx, sha256, ledger, android, apkFile, apkSha256, dryRun }) {
+export function checklist({ version, commit, iosBuild, appx, sha256, ledger, android, aabFile, aabSha256, apkFile, apkSha256, dryRun }) {
   const send = dryRun ? " (dry run: a real train would ask for this)" : "";
   const buildLabel = iosBuild ? `build ${iosBuild}` : "the new TestFlight build";
   const lines = [
@@ -126,15 +127,18 @@ export function checklist({ version, commit, iosBuild, appx, sha256, ledger, and
     lines.push(`    sha256 ${sha256}; certification takes up to 3 days.`);
     lines.push(`    Afterwards: scripts/release.sh record windows-store ${basename(appx)}`);
   }
-  const apkDone = android && latest(ledger, "apk", (entry) => Number(entry.versionCode) === Number(android.versionCode));
-  if (!apkDone) {
+  const playDone = android && latest(ledger, "google-play", (entry) => entry.track === "production" && Number(entry.versionCode) === Number(android.versionCode));
+  if (!playDone) {
     if (android) {
-      lines.push(`[ ] Public APK: publish ${apkFile ?? `artifacts/android/studium-autopilot-${android.versionCode}-*.apk`} (versionCode ${android.versionCode})${send}`);
-      if (apkSha256) lines.push(`    sha256 ${apkSha256}`);
-      lines.push(`    Publishing it is public: Philip's OK. Afterwards: scripts/release.sh record apk ${android.versionCode} <its URL>`);
+      lines.push(`[ ] Google Play Console: upload ${aabFile ?? `artifacts/android/studium-autopilot-${android.versionCode}-*.aab`} (versionCode ${android.versionCode})${send}`);
+      if (aabSha256) lines.push(`    sha256 ${aabSha256}`);
+      lines.push(`    Afterwards: scripts/release.sh record google-play ${android.versionCode} production  (or internal / closed)`);
+      if (apkFile) {
+        lines.push(`    Optional direct APK fallback: ${apkFile}${apkSha256 ? ` (sha256 ${apkSha256})` : ""}`);
+      }
     } else {
-      lines.push(`[ ] Public APK: publish the ${version} APK once built${send}`);
-      lines.push("    Publishing it is public: Philip's OK. Afterwards: scripts/release.sh record apk <versionCode> <its URL>");
+      lines.push(`[ ] Google Play Console: upload the ${version} AAB once built${send}`);
+      lines.push("    Afterwards: scripts/release.sh record google-play <versionCode> production");
     }
   }
   lines.push("");
@@ -209,7 +213,8 @@ function main([command, ...args]) {
     const found = existingArtifacts({ recordsDir, commit, version: facts.version, ledger });
     const recordAndroid = facts.android && androidBuild(recordsDir, facts.android);
     const android = found.android ?? (recordAndroid && recordAndroid.commit === commit ? recordAndroid : undefined);
-    const apkFile = found.android?.apkFile ?? (android && findApk(recordsDir, android.versionCode));
+    const aabFile = found.android?.aabFile ?? (android && findAndroidFile(recordsDir, android.versionCode, ".aab"));
+    const apkFile = found.android?.apkFile ?? (android && findAndroidFile(recordsDir, android.versionCode, ".apk"));
     const lines = checklist({
       version: facts.version,
       commit,
@@ -218,6 +223,8 @@ function main([command, ...args]) {
       sha256: fileSha256(appx),
       ledger,
       android,
+      aabFile,
+      aabSha256: aabFile && existsSync(aabFile) ? fileSha256(aabFile) : undefined,
       apkFile,
       apkSha256: apkFile && existsSync(apkFile) ? fileSha256(apkFile) : undefined,
       dryRun: args[3] === "--dry-run",

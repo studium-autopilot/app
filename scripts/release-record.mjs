@@ -2,8 +2,9 @@
 /**
  * Records in the release ledger (`release-ledger.mjs`) what only Philip does by hand (`release.sh record`, docs/release.md):
  *
- *   node scripts/release-record.mjs <records dir> windows-store <appx>         a package uploaded in Partner Center
- *   node scripts/release-record.mjs <records dir> apk <versionCode> <url>      the universal APK published for download
+ *   node scripts/release-record.mjs <records dir> windows-store <appx>                        a package uploaded in Partner Center
+ *   node scripts/release-record.mjs <records dir> google-play <versionCode> [track]           the AAB uploaded to Google Play (default: production)
+ *   node scripts/release-record.mjs <records dir> apk <versionCode> <url>                     the universal APK published for download
  *
  * The version, commit and sha256 come from the files and the repo, never typed: the package's name says its version and commit
  * (`Studium-Autopilot-<version>-<commit>.appx`, as `dist:store` names it; a bare name is looked up in `artifacts/desktop/`), and an
@@ -30,24 +31,41 @@ export function storeEntry(recordsDir, file, resolve = fullCommit) {
   return { channel: "windows-store", step: "submitted", version: match[1], commit: resolve(match[2]), file: basename(path), sha256: sha256(path) };
 }
 
-/** The ledger line of the APK of Android build `versionCode`, published at `url`. */
-export function apkEntry(recordsDir, versionCode, url, versionAt = (commit) => appVersion(git("show", `${commit}:apps/mobile/app.config.ts`))) {
+function findAndroidArtifact(recordsDir, versionCode, ext) {
   const build = readRecords(recordsDir)
     .map(({ record }) => record.builds?.android)
     .find((android) => android && Number(android.versionCode) === Number(versionCode));
   if (!build) throw new Error(`no Android build with versionCode ${versionCode} in ${recordsDir}`);
-  const apks = join(dirname(recordsDir), "android");
-  const name = existsSync(apks) ? readdirSync(apks).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(".apk")) : undefined;
-  if (!name) throw new Error(`no ${apks}/studium-autopilot-${versionCode}-*.apk: the ledger keeps the sha256 of the file published`);
-  return { channel: "apk", version: versionAt(build.commit), commit: build.commit, versionCode: String(versionCode), url, sha256: sha256(join(apks, name)) };
+  const dir = join(dirname(recordsDir), "android");
+  const name = existsSync(dir) ? readdirSync(dir).find((file) => file.startsWith(`studium-autopilot-${versionCode}-`) && file.endsWith(ext)) : undefined;
+  if (!name) throw new Error(`no ${dir}/studium-autopilot-${versionCode}-*${ext}: the ledger keeps the sha256 of the file published`);
+  return { build, path: join(dir, name) };
+}
+
+/** The ledger line of the AAB of Android build `versionCode`, uploaded to Google Play `track` (default `production`). */
+export function playEntry(
+  recordsDir,
+  versionCode,
+  track = "production",
+  versionAt = (commit) => appVersion(git("show", `${commit}:apps/mobile/app.config.ts`)),
+) {
+  const { build, path } = findAndroidArtifact(recordsDir, versionCode, ".aab");
+  return { channel: "google-play", version: versionAt(build.commit), commit: build.commit, versionCode: String(versionCode), track, sha256: sha256(path) };
+}
+
+/** The ledger line of the APK of Android build `versionCode`, published at `url`. */
+export function apkEntry(recordsDir, versionCode, url, versionAt = (commit) => appVersion(git("show", `${commit}:apps/mobile/app.config.ts`))) {
+  const { build, path } = findAndroidArtifact(recordsDir, versionCode, ".apk");
+  return { channel: "apk", version: versionAt(build.commit), commit: build.commit, versionCode: String(versionCode), url, sha256: sha256(path) };
 }
 
 function main([recordsDir, what, ...args]) {
   let entry;
   if (recordsDir && what === "windows-store" && args.length === 1) entry = storeEntry(recordsDir, args[0]);
+  else if (recordsDir && what === "google-play" && (args.length === 1 || args.length === 2)) entry = playEntry(recordsDir, args[0], args[1] ?? "production");
   else if (recordsDir && what === "apk" && args.length === 2) entry = apkEntry(recordsDir, args[0], args[1]);
   else {
-    console.error("usage: node scripts/release-record.mjs <records dir> windows-store <appx> | apk <versionCode> <url>");
+    console.error("usage: node scripts/release-record.mjs <records dir> windows-store <appx> | google-play <versionCode> [internal|closed|production] | apk <versionCode> <url>");
     process.exit(2);
   }
   console.log(`recorded: ${JSON.stringify(appendEntry(recordsDir, entry))}`);

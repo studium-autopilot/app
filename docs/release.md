@@ -2,16 +2,18 @@
 
 One release ships one commit of `main` at one version to every platform together (AGENTS.md › One app, one release train;
 Philip, 09.12.). Philip tests every new version first in his own TestFlight group before promoting that same version to the App
-Store, the Microsoft Store and the public Android APK. `release.sh train` builds and stages all three platforms; `release.sh
-status` shows what each channel runs and whether they are aligned. Everything runs from Git Bash on the PC, on the commit
-exported outside the repo, never on a working tree (`scripts/README.md` › Updates).
+Store, the Microsoft Store (maintenance mode, `docs/desktop.md`) and Google Play (Philip, 21.12.: moving Android off manual
+sideloaded APKs onto Play AABs). `release.sh train` builds and stages all three platforms; `release.sh status` shows what each
+channel runs and whether they are aligned. Everything runs from Git Bash on the PC, on the commit exported outside the repo,
+never on a working tree (`scripts/README.md` › Updates).
 
 | Channel | What reaches devices | Made by | Read live from |
 |---|---|---|---|
 | TestFlight (Philip) | iOS binary for Philip's one internal group (tested first), and the one tester he chose | `release.sh train` / `release.sh build`, EAS | App Store Connect |
 | App Store | the same iOS binary, promoted after Philip tested it | App Store Connect (Philip) | App Store Connect |
-| Microsoft Store | the Windows app, JavaScript and Electron together | `release.sh train` / `npm run dist:store`; uploaded by Philip | the ledger |
-| Android APK | the universal Android APK, published by Philip | `release.sh train` / `release.sh build --platform android` | the ledger |
+| Microsoft Store | the Windows app, JavaScript and Electron together (maintenance mode) | `release.sh train` / `npm run dist:store`; uploaded by Philip | the ledger |
+| Google Play | the signed Android AAB (`internal` / `closed` / `production`), uploaded by Philip | `release.sh train` / `release.sh build --platform android` | the ledger |
+| Android APK (fallback) | optional universal APK for direct sideloading during cutover | `release.sh train` / `release.sh build --platform android` | the ledger |
 | iOS & Android OTA | emergency same-version hotfixes or freezing an old runtime | `release.sh update [--platform android]` | the update site (`extra.release`) |
 
 The Windows app has no over-the-air path: every version goes through a Microsoft Store submission. Over-the-air updates never
@@ -38,8 +40,9 @@ stays on one coherent version and Philip always gets new versions first on TestF
 scripts/release.sh status                          # alignment and what each channel runs, against origin/main
 scripts/release.sh train --dry-run <commit>        # every gate and Windows package check, nothing uploaded or recorded
 scripts/release.sh train <commit>                  # builds Windows, Android and Philip's TestFlight (needs Philip's OK)
-scripts/release.sh record windows-store <appx>     # after Philip's upload in Partner Center
-scripts/release.sh record apk <versionCode> <url>  # after Philip published the APK
+scripts/release.sh record windows-store <appx>                     # after Philip's upload in Partner Center
+scripts/release.sh record google-play <versionCode> [track]        # after Philip's upload in Play Console (default: production)
+scripts/release.sh record apk <versionCode> <url>                  # optional direct APK fallback during cutover
 ```
 `train` runs, stopping at the first failure:
 1. **Gates** (`scripts/release-train.mjs`, `scripts/testflight-check.mjs`, `scripts/build-order.mjs`): on `origin/main`; Checks
@@ -63,9 +66,19 @@ scripts/release.sh record apk <versionCode> <url>  # after Philip published the 
    it prints the command to run again.
 5. **Philip's two-step checklist**:
    - First, test the new version on iPhone/iPad via TestFlight (Philip only).
-   - Once tested, promote that same version to the App Store, Microsoft Partner Center and the public Android APK together, then
-     record the Store upload and APK URL in the ledger. Once the new version is live in the App Store, freeze any older iOS
-     runtime that no longer gets updates (`docs/device-setup.md` › Frozen runtimes).
+   - Once tested, promote that same version to the App Store, Microsoft Partner Center and Google Play Console together, then
+     record the Store upload and Google Play track in the ledger. Once the new version is live in the App Store, freeze any older
+     iOS runtime that no longer gets updates (`docs/device-setup.md` › Frozen runtimes).
+
+## Android Google Play cutover
+`release.sh build --platform android` already builds a Play-ready AAB signed with the Play App Signing upload key, verified for
+16 KB ELF alignment, permission allowlist and Android Maven licences (`scripts/android-release.mjs`).
+- Roll out in Play Console from `internal` → `closed` (Play's 12-tester closed test for personal accounts) → `production`,
+  recording each upload with `scripts/release.sh record google-play <versionCode> <track>`.
+- Once any `google-play` line is in the ledger, `release.sh status` tracks Google Play (`production`, noting newer `internal` /
+  `closed` uploads) as the primary Android channel instead of the legacy APK.
+- Students migrating from a sideloaded APK signed by the upload key must uninstall it once before installing from Google Play
+  (Play App Signing re-signs with Google's app signing key); sync relay or local export preserves their study data.
 
 `SA_PC_CACHE` on D: keeps the exports and the Store clone off the small C: drive.
 
@@ -102,7 +115,7 @@ keys (`~/.studium-autopilot/`) and any secret-like files or symlinks are refused
 - Running `scripts/release.sh train <commit>` or `scripts/release.sh build` (uploads to TestFlight).
 - Promoting the tested build to the App Store in App Store Connect.
 - Each Microsoft Store submission: the upload in Partner Center and its submission.
-- Publishing the public Android APK.
+- Each Google Play upload / promotion (and any fallback public Android APK).
 - Any emergency `scripts/release.sh update` publish or anything that makes the repo or a store listing public (AGENTS.md › Git).
 
 ## Rollback

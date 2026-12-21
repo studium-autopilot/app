@@ -2,6 +2,8 @@
 
 `apps/desktop`: Electron around the app's web export (react-native-web through Expo), with all device-specific access (university HTTP, SQLite, DPAPI secrets, student documents, mail sockets, sync relay) in Electron's main process behind a narrow preload bridge (`apps/desktop/src/channels.ts`). The renderer has no Node access, and the main process enforces AGENTS.md rule 10 regardless of what the renderer requests.
 
+**Maintenance mode (Philip, 21.12.):** the Windows app stays on the unified release train (Microsoft Store packages continue to build, pass `storeCheck.mjs` and ship with each release, and security/compatibility fixes remain maintained), with no new desktop-specific UI or feature investment. Shared mobile/web improvements still reach Windows through the common codebase.
+
 ## Architecture and Sandboxing
 - **Protocol & CSP:** served from `app://studium/` (release web export, no debug screens), never `file://`. Strict CSP: own scripts only, connections only to self and `blob:`.
 - **Window & Sessions:** `contextIsolation: true`, `nodeIntegration: false`, sandboxed renderer, no `<webview>`, no default menu or DevTools shortcuts. External links open via Windows shell only for `https:`, `http:`, bare `mailto:`, and `tel:`; all other navigations/new windows and permissions are denied. Sessions disable spellchecker/dictionary downloads (points Hunspell URL to `127.0.0.1:1`) and pass `--no-proxy-server` (prevents WPAD queries) and `--lang=de-DE`.
