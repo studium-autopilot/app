@@ -11,10 +11,14 @@
     "./web": "./src/webPlatform.ts",
     "./demo": "./src/demo/index.ts"
   },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/connector"
+  },
   "dependencies": {
-    "@studium-autopilot/core": "*",
-    "@studium-autopilot/demo": "*",
-    "@studium-autopilot/uni": "*"
+    "@studium-autopilot/core": "workspace:*",
+    "@studium-autopilot/demo": "workspace:*",
+    "@studium-autopilot/uni": "workspace:*"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.4.0",

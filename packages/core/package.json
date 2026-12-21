@@ -5,6 +5,10 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/core"
+  },
   "dependencies": { "valibot": "1.5.0" },
   "devDependencies": { "ts-fsrs": "6.0.0" }
 }

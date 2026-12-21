@@ -112,7 +112,12 @@ echo "exported $short to $work"
   cp "$repo/apps/mobile/fingerprint.config.js" "$work/apps/mobile/"
   echo "$short has no apps/mobile/fingerprint.config.js: using this checkout's"
 }
-(cd "$work" && npm ci --no-audit --no-fund --loglevel=error)
+if [ -f "$work/pnpm-lock.yaml" ]; then
+  (cd "$work" && if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile; else corepack pnpm install --frozen-lockfile; fi)
+else
+  # Historical commits before the pnpm migration keep package-lock.json.
+  (cd "$work" && npm ci --no-audit --no-fund --loglevel=error)
+fi
 cd "$work/apps/mobile"
 unset EXPO_PUBLIC_SA_DEBUG SA_FINGERPRINT_PLATFORM
 # No .env file may change what a release holds (git ignores them, so a commit can't show one): as Checks' export.

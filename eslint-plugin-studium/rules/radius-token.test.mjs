@@ -1,15 +1,9 @@
-import { RuleTester } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, it } from "vitest";
-import rule from "./radius-token.mjs";
-
-const tester = new RuleTester({
-  languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-});
+import { runStudiumRuleTest } from "./oxlintTester.mjs";
 
 describe("studium/radius-token", () => {
   it("accepts radius tokens and zero, and rejects raw numbers or division", () => {
-    tester.run("radius-token", rule, {
+    runStudiumRuleTest("radius-token", {
       valid: [
         "const s = { borderRadius: RADIUS.card };",
         "const s = { borderRadius: SYSTEM_RADIUS.popover };",

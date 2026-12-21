@@ -1,15 +1,9 @@
-import { RuleTester } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, it } from "vitest";
-import rule from "./no-raw-colors.mjs";
-
-const tester = new RuleTester({
-  languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-});
+import { runStudiumRuleTest } from "./oxlintTester.mjs";
 
 describe("studium/no-raw-colors", () => {
   it("rejects hard-coded hex and rgb/hsl strings while allowing theme tokens and URL fragments", () => {
-    tester.run("no-raw-colors", rule, {
+    runStudiumRuleTest("no-raw-colors", {
       valid: [
         "const c = colors.accentText;",
         'const url = "https://app.eduvpn.org/#windows";',

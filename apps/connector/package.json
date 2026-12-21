@@ -4,16 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/connector-worker",
     "dev": "wrangler dev --local --env dev --ip 127.0.0.1 --port 8787",
     "migrate:local": "wrangler d1 migrations apply DB --local --env dev",
     "e2e": "vitest run --config e2e/vitest.config.ts",
     "eval": "node evals/run.mjs"
   },
   "dependencies": {
-    "@studium-autopilot/connector": "*",
-    "@studium-autopilot/core": "*",
-    "@studium-autopilot/demo": "*",
-    "@studium-autopilot/relay": "*",
+    "@studium-autopilot/connector": "workspace:*",
+    "@studium-autopilot/core": "workspace:*",
+    "@studium-autopilot/demo": "workspace:*",
+    "@studium-autopilot/relay": "workspace:*",
     "toqr": "0.1.1"
   },
   "devDependencies": {

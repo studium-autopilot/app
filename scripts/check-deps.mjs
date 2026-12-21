@@ -1,37 +1,57 @@
 #!/usr/bin/env node
-// Fails when node_modules no longer matches package-lock.json, before tests or the type check run against it.
+// Fails when node_modules no longer matches pnpm-lock.yaml, before tests or the type check run against it.
 //
-//   node scripts/check-deps.mjs        (runs before `npm test` and `npm run typecheck`, from the repo root)
+//   node scripts/check-deps.mjs        (runs before `pnpm test` and `pnpm run typecheck`, from the repo root)
 //
-// A checkout that pulls a dependency change without `npm ci` keeps the old node_modules: tests then fail with "cannot find
-// module" in files nobody touched, and CI, which installs fresh, stays green. npm records what it installed in
-// node_modules/.package-lock.json; this compares that with the lockfile. Optional packages for other platforms are skipped.
+// A checkout that pulls a dependency change without `pnpm install --frozen-lockfile` keeps the old node_modules: tests then
+// fail with "cannot find module" in files nobody touched, and CI, which installs fresh, stays green. pnpm records the lockfile
+// it installed in node_modules/.pnpm/lock.yaml with the same top-level sections (in a different order, without leading `---`);
+// this compares every top-level section against pnpm-lock.yaml.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const root = process.cwd();
-const installedPath = join(root, "node_modules/.package-lock.json");
-const read = (path) => JSON.parse(readFileSync(path, "utf8")).packages;
-
-if (!existsSync(installedPath)) {
-  console.error("node_modules is missing or was not installed by npm. Run `npm ci`.");
-  process.exit(1);
+/** Splits a pnpm lockfile into its top-level YAML sections (ignoring leading `---` and CRLF differences). */
+export function splitLockSections(text) {
+  const sections = new Map();
+  let current = null;
+  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
+    if (line === "---") continue;
+    const match = line.match(/^([A-Za-z0-9_-]+):/);
+    if (match) {
+      current = match[1];
+      sections.set(current, [line]);
+    } else if (current !== null) {
+      sections.get(current).push(line);
+    }
+  }
+  return new Map([...sections].map(([key, lines]) => [key, lines.join("\n").trim()]));
 }
 
-const locked = read(join(root, "package-lock.json"));
-const installed = read(installedPath);
-const problems = [];
-for (const [path, entry] of Object.entries(locked)) {
-  if (path === "" || entry.optional) continue;
-  const have = installed[path];
-  if (!have) problems.push(`${path}: missing (lockfile has ${entry.version ?? "a link"})`);
-  else if (have.version !== entry.version) problems.push(`${path}: ${have.version} installed, lockfile has ${entry.version}`);
+/** Names of top-level sections that differ between `locked` and `installed` lockfile text. */
+export function lockfileMismatch(lockedText, installedText) {
+  const locked = splitLockSections(lockedText);
+  const installed = splitLockSections(installedText);
+  const keys = new Set([...locked.keys(), ...installed.keys()]);
+  return [...keys].filter((key) => locked.get(key) !== installed.get(key)).sort();
 }
 
-if (problems.length > 0) {
-  console.error(`node_modules does not match package-lock.json (${problems.length}):`);
-  for (const line of problems.slice(0, 10)) console.error(`  ${line}`);
-  if (problems.length > 10) console.error(`  … and ${problems.length - 10} more`);
-  console.error("Run `npm ci`, then rerun the command.");
-  process.exit(1);
+function main() {
+  const root = process.cwd();
+  const lockPath = join(root, "pnpm-lock.yaml");
+  const installedPath = join(root, "node_modules/.pnpm/lock.yaml");
+
+  if (!existsSync(installedPath)) {
+    console.error("node_modules is missing or was not installed by pnpm. Run `pnpm install --frozen-lockfile`.");
+    process.exit(1);
+  }
+
+  const diffs = lockfileMismatch(readFileSync(lockPath, "utf8"), readFileSync(installedPath, "utf8"));
+  if (diffs.length > 0) {
+    console.error(`node_modules does not match pnpm-lock.yaml (changed sections: ${diffs.join(", ")}).`);
+    console.error("Run `pnpm install --frozen-lockfile`, then rerun the command.");
+    process.exit(1);
+  }
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json", "tsconfig.json"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "!dist/**", "!.expo/**", "!.wrangler/**", "!ios/**", "!android/**"],
+      "outputs": ["dist/**"]
+    },
+    "@studium-autopilot/desktop#typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "!dist/**", "../../apps/mobile/src/**"],
+      "outputs": []
+    },
+    "//#typecheck:mobile": {
+      "inputs": [
+        "apps/mobile/tsconfig.json",
+        "apps/mobile/package.json",
+        "apps/mobile/**/*.ts",
+        "apps/mobile/**/*.tsx",
+        "apps/mobile/**/*.mts",
+        "!apps/mobile/ios/**",
+        "!apps/mobile/android/**",
+        "!apps/mobile/.expo/**",
+        "packages/*/package.json",
+        "packages/*/src/**",
+        "packages/*/data/**"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^test"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../vitest.config.mts",
+        "!dist/**",
+        "!.expo/**",
+        "!.wrangler/**",
+        "!ios/**",
+        "!android/**"
+      ],
+      "outputs": []
+    },
+    "@studium-autopilot/desktop#test": {
+      "dependsOn": ["^test"],
+      "inputs": ["$TURBO_DEFAULT$", "../../vitest.config.mts", "!dist/**", "../../apps/mobile/src/**"],
+      "outputs": []
+    },
+    "//#test:mobile": {
+      "inputs": [
+        "vitest.config.mts",
+        "apps/mobile/**",
+        "!apps/mobile/ios/**",
+        "!apps/mobile/android/**",
+        "!apps/mobile/.expo/**",
+        "packages/**",
+        "!packages/*/dist/**"
+      ],
+      "outputs": []
+    },
+    "//#test:scripts": {
+      "inputs": [
+        "vitest.config.mts",
+        "scripts/**",
+        "eslint-plugin-studium/**",
+        "oxlint.config.mjs",
+        "apps/mobile/app.config.ts",
+        "apps/mobile/fingerprint.config.js",
+        "apps/mobile/plugins/**",
+        "apps/mobile/assets/licenses.json",
+        "apps/mobile/src/debug/emulatorRelay.ts",
+        "apps/mobile/src/native/webConnector.ts"
+      ],
+      "outputs": []
+    },
+    "//#lint:oxlint": {
+      "inputs": [
+        "oxlint.config.mjs",
+        "eslint-plugin-studium/**",
+        "scripts/oxlint-guardrails.mjs",
+        "apps/**",
+        "packages/**",
+        "scripts/**",
+        "*.{js,mjs,cjs,ts,tsx,mts}",
+        "!**/dist/**",
+        "!**/.expo/**",
+        "!**/.wrangler/**",
+        "!**/.turbo/**",
+        "!apps/mobile/ios/**",
+        "!apps/mobile/android/**",
+        "!apps/mobile/modules/*/android/**/build/**",
+        "!apps/mobile/modules/*/android/**/.gradle/**",
+        "!**/*.d.ts",
+        "!**/*.tsbuildinfo",
+        "!artifacts/**"
+      ],
+      "outputs": []
+    }
+  }
+}

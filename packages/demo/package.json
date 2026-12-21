@@ -10,6 +10,10 @@
     "./done": "./src/done/index.ts",
     "./data/*": "./data/*"
   },
-  "dependencies": { "@studium-autopilot/core": "*", "@studium-autopilot/uni": "*" },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run --config ../../vitest.config.mts --project @studium-autopilot/demo"
+  },
+  "dependencies": { "@studium-autopilot/core": "workspace:*", "@studium-autopilot/uni": "workspace:*" },
   "devDependencies": {}
 }

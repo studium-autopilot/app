@@ -51,15 +51,16 @@ root=${SA_CHECK_ROOT:-$HOME/sa-check}; wt="$root/$name"; mkdir -p "$root"
 git -C "$wt" checkout -q --force --detach "$commit" || exit 2
 # Files an earlier run added but this one doesn't have would still be tested; node_modules is ignored, so it stays.
 git -C "$wt" clean -fdq || exit 2
-lock=$(git -C "$wt" hash-object package-lock.json)
+pnpm_cmd() { if command -v pnpm >/dev/null 2>&1; then pnpm "$@"; else corepack pnpm "$@"; fi; }
+lock=$(git -C "$wt" hash-object pnpm-lock.yaml)
 if [ "$(cat "$wt/node_modules/.sa-lock" 2>/dev/null)" != "$lock" ]; then
-  echo "npm ci (lockfile changed or first run)"
-  (cd "$wt" && npm ci --no-audit --no-fund >"$root/$name.npm.log" 2>&1) || { echo "npm ci failed: $root/$name.npm.log"; exit 2; }
+  echo "pnpm install --frozen-lockfile (lockfile changed or first run)"
+  (cd "$wt" && pnpm_cmd install --frozen-lockfile >"$root/$name.pnpm.log" 2>&1) || { echo "pnpm install failed: $root/$name.pnpm.log"; exit 2; }
   echo "$lock" >"$wt/node_modules/.sa-lock"
 fi
 fail=0
-for check in test typecheck lint; do
-  if (cd "$wt" && npm run "$check" >"$root/$name.$check.log" 2>&1); then echo "$check: ok"; else echo "$check: FAILED ($root/$name.$check.log)"; fail=1; fi
+for check in test typecheck lint format:check; do
+  if (cd "$wt" && pnpm_cmd run "$check" >"$root/$name.${check/:/-}.log" 2>&1); then echo "$check: ok"; else echo "$check: FAILED ($root/$name.${check/:/-}.log)"; fail=1; fi
 done
 grep -E "^ +Tests " "$root/$name.test.log" | tail -1
 ((fail)) && exit 1

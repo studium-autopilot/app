@@ -95,10 +95,12 @@ jobs:
           MORE: ${{ inputs.more }}
         run: node scripts/sim-shots-args.mjs "$RUNNER_TEMP/shot-args"
 
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-          cache: npm
+          cache: pnpm
 
       - name: Xcode and simulator
         run: |
@@ -146,7 +148,7 @@ jobs:
           echo "SA_PC_BIN=$pc" >> "$GITHUB_ENV"
           echo "SA_PC_CACHE=$RUNNER_TEMP/studium-autopilot" >> "$GITHUB_ENV"
 
-      - run: npm ci --no-audit --no-fund
+      - run: pnpm install --frozen-lockfile
 
       - name: Native fingerprint
         id: fingerprint
@@ -169,7 +171,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/CocoaPods
-          key: sim-pods-${{ hashFiles('package-lock.json') }}
+          key: sim-pods-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: sim-pods-
 
       - name: Build

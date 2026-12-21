@@ -1,15 +1,9 @@
-import { RuleTester } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, it } from "vitest";
-import rule from "./icon-size.mjs";
-
-const tester = new RuleTester({
-  languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-});
+import { runStudiumRuleTest } from "./oxlintTester.mjs";
 
 describe("studium/icon-size", () => {
   it("requires ICON role tokens on <Icon size={...}>", () => {
-    tester.run("icon-size", rule, {
+    runStudiumRuleTest("icon-size", {
       valid: [
         '<Icon name="chevron.right" size={ICON.chevron} />',
         '<Icon name="safari" size={small ? ICON.symbol : ICON.row} />',

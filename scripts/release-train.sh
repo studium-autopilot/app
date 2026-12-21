@@ -89,7 +89,11 @@ else
   # From the repository itself, not this checkout: a worktree's folder holds only a link to it.
   git clone -q --shared --no-checkout "$(git rev-parse --path-format=absolute --git-common-dir)" "$store"
   git -C "$store" checkout -q --detach "$commit"
-  (cd "$store" && npm ci --no-audit --no-fund --loglevel=error && npm run dist:store)
+  if [ -f "$store/pnpm-lock.yaml" ]; then
+    (cd "$store" && if command -v pnpm >/dev/null 2>&1; then pnpm install --frozen-lockfile && pnpm run dist:store; else corepack pnpm install --frozen-lockfile && corepack pnpm run dist:store; fi)
+  else
+    (cd "$store" && npm ci --no-audit --no-fund --loglevel=error && npm run dist:store)
+  fi
   built=("$store"/artifacts/desktop/Studium-Autopilot-*.appx)
   [ ${#built[@]} -eq 1 ] && [ -f "${built[0]}" ] || { echo "train: dist:store left no single package in $store/artifacts/desktop" >&2; exit 1; }
   appx=${built[0]}

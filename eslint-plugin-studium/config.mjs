@@ -1,7 +1,6 @@
-/**
- * Flat-config rule blocks enforcing the mobile component library (`apps/mobile/src/ui/`, docs/components.md):
- * design tokens, primitive look ownership, curated public entrypoints, raw RN control bans, and bottom-up layer isolation.
- */
+// Oxlint override blocks enforcing the mobile component library (`apps/mobile/src/ui/`, docs/components.md):
+// design tokens, primitive look ownership, curated public entrypoints, raw RN control bans, and bottom-up layer isolation.
+// Ordered from broad to narrow so later overrides grant the documented exceptions (oxlint applies overrides in order).
 const ACTION_SHEET_IMPORT = {
   name: "react-native",
   importNames: ["ActionSheetIOS"],
@@ -18,8 +17,22 @@ const RAW_RN_TEXT = {
   importNames: ["Text"],
   message: "Use Txt from src/ui so typography, Dynamic Type, theme tones, and German hyphenation stay consistent.",
 };
+const UI_PREFIXES = ["./ui", "../ui", "../**/ui"];
+const PUBLIC_UI_ENTRYPOINTS = [
+  "index",
+  "tokens",
+  "tokens/index",
+  "text",
+  "text/index",
+  "charts",
+  "charts/index",
+  "charts/pure",
+];
 const UI_INTERNALS_IMPORT = {
-  regex: "^\\.\\.?/(?:.*/)?ui/(?!((index|tokens|text|charts)(/index)?|charts/pure)$).+",
+  group: [
+    ...UI_PREFIXES.map((prefix) => `${prefix}/**`),
+    ...UI_PREFIXES.flatMap((prefix) => PUBLIC_UI_ENTRYPOINTS.map((entry) => `!${prefix}/${entry}`)),
+  ],
   message:
     "Import from the public component library entrypoints (ui, ui/tokens, ui/text, ui/charts, or ui/charts/pure) instead of internal ui/ sub-files.",
 };
@@ -33,58 +46,45 @@ const UI_DEMO_IMPORT = {
   message: "The component library (src/ui/) must not depend on demo fixtures.",
 };
 
-export function createMobileUiConfig(plugin, { testing, merge }) {
+export function createMobileUiConfig({ testing, merge }) {
   return [
     {
       // Design token enforcement across the mobile app (docs/design.md, docs/components.md).
       files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-      ignores: ["**/*.test.ts", "**/*.test.tsx", "apps/mobile/src/ui/tokens/radius.ts"],
-      plugins: { studium: plugin },
-      rules: { "studium/radius-token": "error" },
+      rules: { "studium/radius-token": "error", "studium/no-raw-colors": "error" },
     },
     {
-      files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-      ignores: [
-        "**/*.test.ts",
-        "**/*.test.tsx",
+      files: ["apps/mobile/src/ui/tokens/radius.ts"],
+      rules: { "studium/radius-token": "off" },
+    },
+    {
+      files: [
         "apps/mobile/src/debug/**",
         "apps/mobile/src/ui/tokens/palette.ts",
         "apps/mobile/src/ui/tokens/obsidianPalette.ts",
         "apps/mobile/src/ui/tokens/colour.ts",
       ],
-      plugins: { studium: plugin },
-      rules: { "studium/no-raw-colors": "error" },
+      rules: { "studium/no-raw-colors": "off" },
     },
     {
+      // Icon size tokens and primitive look ownership (modeled on T3 Code's shadcn/no-restyle).
       files: ["apps/mobile/{app,src}/**/*.tsx"],
+      rules: { "studium/icon-size": "error", "studium/no-ui-restyle": "error" },
+    },
+    {
       // GuideShot draws miniature browser/menu mockups at 9–12 pt scale.
-      ignores: ["**/*.test.tsx", "apps/mobile/src/screens/settings/GuideShot.tsx"],
-      plugins: { studium: plugin },
-      rules: { "studium/icon-size": "error" },
+      files: ["apps/mobile/src/screens/settings/GuideShot.tsx"],
+      rules: { "studium/icon-size": "off" },
     },
     {
-      // Component library look ownership (modeled on T3 Code's shadcn/no-restyle): screens compose UI primitives via props/variants, never restyling them.
-      files: ["apps/mobile/{app,src}/**/*.tsx"],
-      ignores: ["**/*.test.tsx", "apps/mobile/src/ui/**"],
-      plugins: { studium: plugin },
-      rules: { "studium/no-ui-restyle": "error" },
+      files: ["apps/mobile/src/ui/**/*.tsx"],
+      rules: { "studium/no-ui-restyle": "off" },
     },
     {
-      // Public API boundary & raw primitive guard outside src/ui/ (except sync, tests, and the three inline rich-text span renderers).
+      // Public API boundary & raw primitive guard outside src/ui/.
       files: ["apps/mobile/{app,src,widgets}/**/*.{ts,tsx}"],
-      ignores: [
-        "**/*.test.ts",
-        "**/*.test.tsx",
-        "apps/mobile/src/**/testing/**",
-        "apps/mobile/src/ui/**",
-        "apps/mobile/src/services/sync/**",
-        "apps/mobile/src/screens/documents/PageLinkText.tsx",
-        "apps/mobile/src/screens/documents/SearchResults.tsx",
-        "apps/mobile/src/screens/mail/MailBody.tsx",
-        "apps/mobile/src/debug/**",
-      ],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           { paths: [RAW_RN_PRIMITIVES, RAW_RN_TEXT], patterns: [testing, merge, UI_INTERNALS_IMPORT] },
         ],
@@ -99,7 +99,7 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
         "apps/mobile/src/debug/**/*.{ts,tsx}",
       ],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           { paths: [RAW_RN_PRIMITIVES], patterns: [testing, merge, UI_INTERNALS_IMPORT] },
         ],
@@ -107,9 +107,8 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
     },
     {
       files: ["apps/mobile/src/services/sync/**/*.{ts,tsx}"],
-      ignores: ["**/*.test.ts", "apps/mobile/src/**/testing/**"],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           { paths: [RAW_RN_PRIMITIVES, RAW_RN_TEXT], patterns: [testing, UI_INTERNALS_IMPORT] },
         ],
@@ -118,14 +117,8 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
     {
       // Component library isolation: src/ui/ never imports from app layers, state, services, native, screens, or demo.
       files: ["apps/mobile/src/ui/**/*.{ts,tsx}"],
-      ignores: [
-        "**/*.test.ts",
-        "**/*.test.tsx",
-        "apps/mobile/src/ui/testing/**",
-        "apps/mobile/src/ui/chrome/actionSheet.ts",
-      ],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           { paths: [ACTION_SHEET_IMPORT, UI_DEMO_IMPORT], patterns: [testing, merge, UI_OUTWARD_IMPORTS] },
         ],
@@ -135,15 +128,17 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
       // `actionSheet.ts` is the sole wrapper permitted to import ActionSheetIOS, while still obeying every other isolation rule.
       files: ["apps/mobile/src/ui/chrome/actionSheet.ts"],
       rules: {
-        "no-restricted-imports": ["error", { paths: [UI_DEMO_IMPORT], patterns: [testing, merge, UI_OUTWARD_IMPORTS] }],
+        "eslint/no-restricted-imports": [
+          "error",
+          { paths: [UI_DEMO_IMPORT], patterns: [testing, merge, UI_OUTWARD_IMPORTS] },
+        ],
       },
     },
     {
       // Pure token layer cannot import higher UI layers (keeps ui/tokens safe for Node tests and widgets).
       files: ["apps/mobile/src/ui/tokens/**/*.{ts,tsx}"],
-      ignores: ["**/*.test.ts", "**/*.test.tsx"],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           {
             paths: [ACTION_SHEET_IMPORT, UI_DEMO_IMPORT],
@@ -163,9 +158,8 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
     {
       // Pure text layer can depend only on tokens, never on React Native components in primitives/rows/chrome/charts.
       files: ["apps/mobile/src/ui/text/**/*.{ts,tsx}"],
-      ignores: ["**/*.test.ts", "**/*.test.tsx"],
       rules: {
-        "no-restricted-imports": [
+        "eslint/no-restricted-imports": [
           "error",
           {
             paths: [ACTION_SHEET_IMPORT, UI_DEMO_IMPORT],
@@ -180,6 +174,19 @@ export function createMobileUiConfig(plugin, { testing, merge }) {
             ],
           },
         ],
+      },
+    },
+    {
+      files: ["apps/mobile/src/**/testing/**"],
+      rules: { "eslint/no-restricted-imports": "off" },
+    },
+    {
+      files: ["**/*.test.ts", "**/*.test.tsx"],
+      rules: {
+        "studium/radius-token": "off",
+        "studium/no-raw-colors": "off",
+        "studium/icon-size": "off",
+        "studium/no-ui-restyle": "off",
       },
     },
   ];
