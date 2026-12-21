@@ -33,7 +33,9 @@ export const CHANNELS = {
   "android-binary": { runtime: RUNTIME_ANDROID, versionCode: COUNT },
   /** The Store package: `package` when the train built it for submission, `submitted` once Philip uploaded it. */
   "windows-store": { step: /^(package|submitted)$/, file: /^Studium-Autopilot-[0-9.]+-[0-9a-f]+\.appx$/, sha256: SHA256 },
-  /** The universal APK published for download, and where. */
+  /** An AAB uploaded to Google Play Console (`internal`, `closed`, or `production` track). */
+  "google-play": { versionCode: COUNT, track: /^(internal|closed|production)$/, sha256: SHA256 },
+  /** The universal APK published for download, and where (legacy/fallback beside Google Play). */
   apk: { versionCode: COUNT, url: /^https:\/\/\S+$/, sha256: SHA256 },
 };
 const COMMON = { version: /^[0-9]+\.[0-9]+\.[0-9]+$/, commit: /^[0-9a-f]{40}$/ };

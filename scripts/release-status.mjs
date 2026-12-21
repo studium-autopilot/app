@@ -71,20 +71,44 @@ export function ascRows(asc, records, ledger) {
 }
 
 /**
- * The rows the ledger alone knows: the Windows Store's newest submission and the public APK's newest publish, each noting any
- * newer built artifact that has not yet been marked submitted/published.
+ * The rows the ledger alone knows: the Windows Store's newest submission and Android's newest publish (Google Play once any
+ * `google-play` entry is recorded, otherwise legacy direct APK), each noting any newer staged/built artifact.
  */
 export function ledgerRows(ledger) {
   const submitted = latest(ledger, "windows-store", (entry) => entry.step === "submitted");
   const waitingStore = latest(ledger, "windows-store", (entry) => entry.step === "package" && (!submitted || ledger.indexOf(entry) > ledger.indexOf(submitted)));
   const laterStore = waitingStore ? [`package ${waitingStore.version} (${waitingStore.commit.slice(0, 9)}) built, not marked submitted`] : [];
+  const winRow = submitted
+    ? { channel: "Windows Store", version: submitted.version, commit: submitted.commit, date: submitted.at, note: ["submitted in Partner Center", ...laterStore].join(", ") }
+    : { channel: "Windows Store", note: ["no submission in the ledger", ...laterStore].join(", ") };
+
+  const hasPlay = ledger.some((entry) => entry.channel === "google-play");
+  if (hasPlay) {
+    const prod = latest(ledger, "google-play", (entry) => entry.track === "production");
+    const prodCode = Number(prod?.versionCode ?? 0);
+    const stagedTracks = ["closed", "internal"]
+      .map((track) => latest(ledger, "google-play", (entry) => entry.track === track))
+      .filter((entry) => entry && Number(entry.versionCode) > prodCode);
+    const highestPlay = Math.max(prodCode, ...stagedTracks.map((entry) => Number(entry.versionCode)));
+    const waiting = latest(ledger, "android-binary", (entry) => Number(entry.versionCode) > highestPlay);
+    const notes = [
+      ...(prod ? [`production, versionCode ${prod.versionCode}`] : ["no production release yet"]),
+      ...stagedTracks.map((entry) => `${entry.track} track ${entry.version} (versionCode ${entry.versionCode})`),
+      ...(waiting ? [`AAB ${waiting.version} (versionCode ${waiting.versionCode}, ${waiting.commit.slice(0, 9)}) built, not uploaded`] : []),
+    ];
+    return [
+      winRow,
+      prod
+        ? { channel: "Google Play", version: prod.version, commit: prod.commit, date: prod.at, note: notes.join(", ") }
+        : { channel: "Google Play", note: notes.join(", ") },
+    ];
+  }
+
   const apk = latest(ledger, "apk");
   const waitingApk = latest(ledger, "android-binary", (entry) => !apk || Number(entry.versionCode) > Number(apk.versionCode));
-  const laterApk = waitingApk ? [`APK ${waitingApk.version} (versionCode ${waitingApk.versionCode}, ${waitingApk.commit.slice(0, 9)}) built, not marked published`] : [];
+  const laterApk = waitingApk ? [`AAB/APK ${waitingApk.version} (versionCode ${waitingApk.versionCode}, ${waitingApk.commit.slice(0, 9)}) built, not marked published`] : [];
   return [
-    submitted
-      ? { channel: "Windows Store", version: submitted.version, commit: submitted.commit, date: submitted.at, note: ["submitted in Partner Center", ...laterStore].join(", ") }
-      : { channel: "Windows Store", note: ["no submission in the ledger", ...laterStore].join(", ") },
+    winRow,
     apk
       ? { channel: "Android APK", version: apk.version, commit: apk.commit, date: apk.at, note: [`versionCode ${apk.versionCode}, ${apk.url}`, ...laterApk].join(", ") }
       : { channel: "Android APK", note: ["nothing in the ledger", ...laterApk].join(", ") },
@@ -97,15 +121,19 @@ export function alignmentSummary(asc, ledger) {
     ? "unknown"
     : asc.versions.filter((v) => ON_SALE.has(v.state)).sort((a, b) => compareVersions(a.versionString, b.versionString)).at(-1)?.versionString ?? "none";
   const windows = latest(ledger, "windows-store", (entry) => entry.step === "submitted")?.version ?? "none";
-  const android = latest(ledger, "apk")?.version ?? "none";
+  const hasPlay = ledger.some((entry) => entry.channel === "google-play");
+  const androidLabel = hasPlay ? "Google Play" : "Android APK";
+  const android = hasPlay
+    ? latest(ledger, "google-play", (entry) => entry.track === "production")?.version ?? "none"
+    : latest(ledger, "apk")?.version ?? "none";
   const testflight = asc.error ? undefined : asc.newest?.version;
   const staged = testflight && testflight !== appStore ? ` (TestFlight staging ${testflight})` : "";
   const audience = asc.groups ? audienceProblem(asc.groups) : null;
   const warn = audience ? `\nwarning: ${audience}` : "";
   if (appStore !== "none" && appStore !== "unknown" && appStore === windows && appStore === android) {
-    return `alignment: aligned on ${appStore} (App Store, Windows Store, Android APK)${staged}${warn}`;
+    return `alignment: aligned on ${appStore} (App Store, Windows Store, ${androidLabel})${staged}${warn}`;
   }
-  return `alignment: diverged — App Store ${appStore}, Windows Store ${windows}, Android APK ${android}${staged}${warn}`;
+  return `alignment: diverged — App Store ${appStore}, Windows Store ${windows}, ${androidLabel} ${android}${staged}${warn}`;
 }
 
 /** "2026-12-07 13:18" in Berlin, or "" for none. */

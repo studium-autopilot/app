@@ -31,7 +31,7 @@
 #   scripts/release.sh status [<commit>]                  what every channel runs, against origin/main by default
 #                                                         (scripts/release-status.mjs); publishes nothing, needs no login but
 #                                                         App Store Connect's key
-#   scripts/release.sh record windows-store <appx> | apk <versionCode> <url>
+#   scripts/release.sh record windows-store <appx> | google-play <versionCode> [track] | apk <versionCode> <url>
 #                                                         records in the ledger what Philip did by hand (scripts/release-record.mjs)
 #   scripts/release.sh backup [push|verify|pull|status] [--force]
 #                                                         backs up or restores artifacts/builds and the local update-site mirror
