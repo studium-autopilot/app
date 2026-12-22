@@ -20,14 +20,14 @@ function widthFor(code: string): number {
 }
 
 describe("week-box fit for short-names.json and bundled catalogs", () => {
-  it("fits every short-names.json entry into 2 lines of the narrowest iPhone 45-minute box", () => {
+  it("fits every short-names.json entry in 2 lines at 51.8 / SHRINK (except 4 pre-existing untouched WiWi entries checked at 52.1 / SHRINK)", () => {
     const failed = Object.entries(shortNames)
       .filter(([code, name]) => !fitsTwoLines(name, widthFor(code)))
       .map(([code, name]) => `${code}: "${name}"`);
     expect(failed).toEqual([]);
   });
 
-  it("fits every bundled catalog module's short name (or its main form) into 2 lines", () => {
+  it("fits every bundled catalog module's short name (or its main form) in 2 lines at 51.8 / SHRINK (except 4 pre-existing untouched WiWi entries checked at 52.1 / SHRINK)", () => {
     const failed: string[] = [];
     for (const { id } of PROGRAMMES) {
       const catalog = bundledCatalog(id);
