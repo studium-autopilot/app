@@ -1,4 +1,4 @@
-# CodeRabbit's review of every pull request (AGENTS.md › Git). Schema: https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit's review of every pull request (AGENTS.md). Schema: https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
 tone_instructions: "Be brief and concrete: name the file, the line and the input that goes wrong. Skip praise and style nits."
 early_access: false
@@ -46,18 +46,18 @@ reviews:
     - path: "apps/mobile/app/**"
       instructions: >-
         Screens: UI text in German, identifiers in English; compose components from src/ui (never internal src/ui/*/* sub-files,
-        raw RN controls/Text, raw colors/radii/icon sizes, or visual style overrides on UI primitives — docs/components.md).
+        raw RN controls/Text, raw colors/radii/icon sizes, or visual style overrides on UI primitives —).
         Counted nouns and " · " lines through src/ui (`format.ts`), corner radii from src/ui (`RADIUS`/`concentric`/`enclosing`,
         AGENTS.md conventions 8, 12, 13). A fallback row, never a broken or silent screen, where a platform lacks a native part.
     - path: "apps/mobile/src/**"
       instructions: >-
         Synced writes only inside services/rowWrite.ts's transaction; secrets only through expo-secure-store; UI text in German
         through src/ui (`format.ts`, AGENTS.md conventions 10, 12 and the rules table). Screens compose src/ui components via
-        semantic props/variants rather than restyling them; promote repeated visual treatments to src/ui/ (docs/components.md).
+        semantic props/variants rather than restyling them; promote repeated visual treatments to src/ui/.
         Pure modules, tests, and widgets import from zero-RN entrypoints (src/ui/tokens, src/ui/text, src/ui/charts/pure).
     - path: "apps/mobile/src/ui/**"
       instructions: >-
-        Component library (docs/components.md): keep src/ui/ unidirectional (no imports from state, data, services, native,
+        Component library: keep src/ui/ unidirectional (no imports from state, data, services, native,
         screens, debug, runtime, platform, or demo) and bottom-up (tokens → text → primitives/rows → chrome/charts) with
         deliberate exports in src/ui/index.ts. Flag new or changed primitives, rows, or chrome missing component tests
         (`*.test.tsx`) or gallery coverage in src/debug/gallery/.
@@ -77,5 +77,3 @@ knowledge_base:
     enabled: true
     filePatterns:
       - "AGENTS.md"
-      - "docs/design.md"
-      - "docs/components.md"
