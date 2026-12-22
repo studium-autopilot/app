@@ -48,7 +48,9 @@ Each run writes `.png`, `.aria.txt`, and `.txt` (plus `.after.*` after steps). `
 - **Screenshot builds:** `mac-build-sim.sh` sets `EXPO_PUBLIC_SA_DEBUG=1`, enabling `-saDemo 1`, `-saRoute <path>`, `-saConnector <state>` (`mac-sim-run.sh --connector`, using the web connector stand-in since the simulator has no App Attest), `/debug-widgets?part=widgets|week|lock`, `/debug-ui?part=tokens|primitives|rows|chrome&colourSet=obsidian|app`, `/debug-mail`, and disabling OTA updates. All release builds leave the variable unset (verified by CI's release-bundle check).
 - **App Store images:** `store-shots.mjs` builds the listing's images (the style of T3 Code's listing: headline, device frame,
   pieces of the screen lifted out) from light demo shots of `sim-shots.yml` on `iPhone 18 Pro` and `iPad Pro 13-inch (M5)`, with
-  `-f more='--wait 45'` (a runner's first launch is slow). The cards sit on row borders measured from those shots (`MEASURED`):
-  after a layout change, measure them again and check that no card cuts a row. The commands are in its header. The images go to
-  App Store Connect with the next `release.sh train` (`docs/release.md`, step 4).
+  `-f more='--wait 45'` (a runner's first launch is slow). Both devices say the same (`store-content.mjs`); the iPad has its own
+  composition (`store-ipad.mjs`), since the phone's, scaled to a 3:4 canvas, cut the iPad in half: the whole iPad stays in view and
+  the cards break out of one side of the frame. The cards sit on row borders measured from those shots (`MEASURED`,
+  `IPAD_MEASURED`): after a layout change, measure them again and check that no card cuts a row. The commands are in each file's
+  header. The images go to App Store Connect with the next `release.sh train` (`docs/release.md`, step 4).
 - **Expo SDK upgrade:** (1) `pnpm exec expo install expo@^<new> --fix` in `apps/mobile`, then `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, `pnpm run format:check`; (2) `node scripts/licenses.mjs` and check `PODS` vs new `Podfile.lock`; (3) `scripts/mac-sim-run.sh --clean --demo` across all routes on iPhone & iPad; (4) bump `runtimeVersion`, run `scripts/release.sh build`, and verify a real Uni-Login + document sync on a device.

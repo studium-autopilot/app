@@ -43,22 +43,24 @@ export const DEVICES = {
       hero: { headline: 150, device: 600, fade: [2120, 2420], foot: 2470 },
     },
   },
+  // The whole iPad stays in view: a 3:4 canvas has no room for a cut-off frame that still shows a screen's worth. Our cards
+  // are sized like the iPad's own panels and break out of one side of the frame instead of spanning it.
   ipad: {
     width: 1290,
     height: 1720,
     scale: 1.6,
     screen: { w: 1032, h: 1376 },
-    frame: 1080,
+    frame: 944,
     bezel: 22,
-    radius: 64,
+    radius: 46,
     island: false,
-    cardScale: 0.75,
+    cardScale: 0.62,
     shots: "iPad-Pro-13-inch-M5",
-    headline: { size: 110, line: 106, side: 96 },
+    headline: { size: 88, line: 88, side: 96 },
     layouts: {
-      top: { headline: 96, device: 540, fade: [1480, 1700] },
-      bottom: { device: 60, fade: [1000, 1260], headline: 1330 },
-      hero: { headline: 96, device: 470, fade: [1180, 1400], foot: 1440 },
+      top: { headline: 100, device: 430 },
+      bottom: { device: 56, headline: 1376 },
+      hero: { headline: 100, device: 430 },
     },
   },
 };
@@ -75,6 +77,7 @@ const GLYPH = {
   mail: `<rect x="2.8" y="5.5" width="18.4" height="13.5" rx="2.4" fill="#fff"/><path d="m3.8 7 8.2 6.2L20.2 7" fill="none" stroke-width="1.8" style="stroke:var(--tile)"/>`,
   fork: `<path d="M7.5 3v7.5M5 3v5a2.5 2.5 0 0 0 5 0V3M7.5 10.5V21M16.5 21V3c-2.2 1.2-3.3 4-3.3 7.2 0 1.8 1.4 2.8 3.3 2.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
   cards: `<rect x="6" y="3" width="13" height="16" rx="2.2" fill="#fff" opacity=".55"/><rect x="3.5" y="5.5" width="13" height="16" rx="2.2" fill="#fff"/>`,
+  pdf: `<path d="M6 2.5h8.5L19.5 7.5v14H6z" fill="#fff" stroke="#c9c9ce" stroke-width=".8"/><path d="M14.5 2.5v5h5" fill="none" stroke="#c9c9ce" stroke-width=".8"/><rect x="4" y="12.5" width="11" height="5.5" rx="1.2" fill="#E5483F"/><text x="9.5" y="16.9" font-size="4.2" font-weight="700" font-family="Inter" fill="#fff" text-anchor="middle">PDF</text>`,
   insta: `<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/>`,
   globe: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/>`,
   envelope: `<rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
@@ -91,8 +94,7 @@ export function frameFor(deviceName, layoutName, src) {
     pt = scrW / d.screen.w,
     scrH = Math.round(d.screen.h * pt);
   const frameH = scrH + 2 * d.bezel,
-    cardW = Math.round(d.frame * 1.09),
-    cardL = (d.width - cardW) / 2;
+    cardW = Math.round(d.frame * 1.09);
   /** Where a screen point lands on the canvas. */
   const y = (p) => Math.round(lay.device + d.bezel + p * pt);
 
@@ -147,38 +149,57 @@ export function frameFor(deviceName, layoutName, src) {
       <img src="${src(screen)}" style="width:${Math.round(d.screen.w * k)}px;left:${-Math.round(r.x * k)}px;top:${-Math.round(r.y * k)}px"></div>`;
   };
 
-  /** Our own card's content at the device's `cardScale`, filling the card. */
-  const scaled = (html) =>
-    d.cardScale === 1
-      ? html
-      : `<div class="scaled" style="width:${100 / d.cardScale}%;height:${100 / d.cardScale}%;transform:scale(${d.cardScale})">${html}</div>`;
+  /**
+   * Our own card's content at the device's `cardScale`, filling the card. `zoom` rather than a transform, so a card without a
+   * fixed height takes its content's scaled height.
+   */
+  const scaled = (html) => (d.cardScale === 1 ? html : `<div class="scaled" style="zoom:${d.cardScale}">${html}</div>`);
+
+  /**
+   * Where a card of width `w` sits sideways: centred over the frame by default, or breaking out of its `left` or `right` edge by
+   * `out` canvas pixels.
+   */
+  const across = ({ w = cardW, side = "center", out = 0 }) =>
+    side === "left" ? left - out : side === "right" ? left + d.frame + out - w : Math.round((d.width - w) / 2);
 
   /**
    * A card of our own between two row borders (points; above the screen's top is negative), or from a row border down to its
    * content's height.
    */
-  const card = (html, { from, to, cls = "" }) => {
+  const card = (html, { from, to, cls = "", ...place }) => {
     const top = y(from),
+      w = place.w ?? cardW,
       height = to === undefined ? "" : `;height:${y(to) - top}px`;
-    return `<div class="pop ${cls}" style="left:${cardL}px;top:${top}px;width:${cardW}px${height}">${scaled(html)}</div>`;
+    return `<div class="pop ${cls}" style="left:${across(place)}px;top:${top}px;width:${w}px${height}">${scaled(html)}</div>`;
   };
 
-  /** Cards stacked between two row borders over a blurred screen, like iOS notifications: the gaps show no half rows. */
-  const stack = (htmls, from, to, gap = 18) => {
+  /**
+   * Cards stacked between two row borders, like iOS notifications: the gaps show no half rows. `blur` softens the screen behind
+   * them (on the iPhone, where they span it).
+   */
+  const stack = (htmls, from, to, { gap = 18, blur = true, ...place } = {}) => {
     const top = y(from),
       bottom = y(to),
+      w = place.w ?? cardW,
       h = Math.floor((bottom - top - gap * (htmls.length - 1)) / htmls.length);
-    const blur = `<div class="behind" style="left:${left + d.bezel}px;width:${scrW}px;top:${top}px;height:${bottom - top}px"></div>`;
+    const behind = blur
+      ? `<div class="behind" style="left:${left + d.bezel}px;width:${scrW}px;top:${top}px;height:${bottom - top}px"></div>`
+      : "";
     return (
-      blur +
+      behind +
       htmls
         .map(
           (x, i) =>
-            `<div class="pop glass" style="left:${cardL}px;top:${top + i * (h + gap)}px;width:${cardW}px;height:${h}px">${scaled(x)}</div>`,
+            `<div class="pop glass" style="left:${across(place)}px;top:${top + i * (h + gap)}px;width:${w}px;height:${h}px">${scaled(x)}</div>`,
         )
         .join("")
     );
   };
+
+  /** The services as a dock on the frame's lower edge (iPad), with the label above its tiles. */
+  const dock = (label, items, { bottom = 44 } = {}) =>
+    `<div class="dock" style="bottom:${bottom}px"><p>${label}</p>
+    <div class="tiles">${items.map(([g, t]) => `<div><span>${svg(g, 64)}</span>${t}</div>`).join("")}</div></div>`;
 
   const fade = () => {
     if (!lay.fade) return "";
@@ -189,7 +210,7 @@ export function frameFor(deviceName, layoutName, src) {
   const foot = (label, items) => `<div class="foot" style="top:${lay.foot}px"><p>${label}</p>
     <div class="tiles">${items.map(([g, t]) => `<div><span>${svg(g, 64)}</span>${t}</div>`).join("")}</div></div>`;
 
-  return { headline, device, lift, card, stack, fade, foot };
+  return { headline, device, lift, card, stack, fade, foot, dock };
 }
 
 /** The page around one image; `fonts` is the folder holding VollkornLF-Medium.ttf. */
@@ -220,7 +241,7 @@ body{position:relative;font-family:Inter,system-ui,sans-serif;color:${INK};-webk
 .fade{position:absolute;left:0;right:0;z-index:3}
 .pop{position:absolute;z-index:4;background:#FFFDF8;border-radius:40px;box-shadow:0 2px 0 rgba(0,0,0,.02),0 40px 90px -20px rgba(20,20,30,.22),0 0 0 1.5px rgba(0,0,0,.04);overflow:hidden}
 .crop img{position:absolute;max-width:none}
-.scaled{transform-origin:0 0}
+.scaled{height:100%}
 .behind{position:absolute;z-index:4;backdrop-filter:blur(30px);background:rgba(251,248,241,.5)}
 .glass{background:rgba(250,250,252,.95);backdrop-filter:blur(40px) saturate(1.4);border-radius:48px}
 .app{padding:44px 48px;height:100%;display:flex;flex-direction:column;justify-content:center}
@@ -240,8 +261,19 @@ body{position:relative;font-family:Inter,system-ui,sans-serif;color:${INK};-webk
 .a{font:400 38px/1.42 Inter;color:#1d1d1f}.a b{font-weight:600}
 .cite{display:inline-flex;gap:10px;align-items:center;margin-top:16px;border-radius:999px;border:2px solid #e3e1dc;padding:10px 22px 10px 16px;font:500 28px/1 Inter;color:#55534d}
 .cite i{width:30px;height:30px;border-radius:8px;background:${TILE.cobalt};display:inline-block}
+.files{padding:40px 48px 26px;background:#fff}
+.files .path{font:500 26px/1.2 Inter;color:#8a8a90}
+.files .dir{font:700 48px/1.2 Inter;letter-spacing:-.02em;margin:8px 0 14px}
+.file{display:flex;gap:24px;align-items:center;padding:22px 0;border-top:2px solid #ececef}
+.file svg{flex:0 0 64px}.fn{min-width:0}
+.fn .t{font:500 32px/1.25 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fn .d{font:400 26px/1.3 Inter;color:#8a8a90}
 .foot{position:absolute;left:0;right:0;z-index:5;text-align:center}
 .foot p{font:500 36px/1 Inter;color:#55555c;margin-bottom:40px}
 .tiles{display:flex;justify-content:center;gap:34px}
 .tiles div{display:flex;flex-direction:column;align-items:center;gap:18px;font:500 28px/1 Inter;color:#55555c}
-.tiles span{--tile:${INK};width:124px;height:124px;border-radius:32px;background:${INK};display:grid;place-items:center}`;
+.tiles span{--tile:${INK};width:124px;height:124px;border-radius:32px;background:${INK};display:grid;place-items:center}
+.dock{position:absolute;left:50%;transform:translateX(-50%);z-index:5;padding:30px 44px 34px;border-radius:52px;text-align:center;
+background:rgba(250,250,252,.86);backdrop-filter:blur(36px) saturate(1.5);box-shadow:0 0 0 1.5px rgba(0,0,0,.05),0 40px 80px -24px rgba(20,20,30,.3)}
+.dock p{font:500 24px/1 Inter;color:#55555c;margin-bottom:24px}
+.dock .tiles{gap:30px}.dock .tiles div{gap:12px;font-size:20px}
+.dock .tiles span{width:84px;height:84px;border-radius:22px}.dock .tiles svg{width:48px;height:48px}`;
