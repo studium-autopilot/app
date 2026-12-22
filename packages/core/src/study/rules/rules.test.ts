@@ -154,8 +154,8 @@ describe("programme rules beyond EcoBA's", () => {
     );
     expect(ects.courses).toEqual([{ block: "language", passed: 15, counted: 12, max: 12 }]);
     expect(ects.earned).toBe(18);
-    // (6 · 3,0 + 9 · 1,0 + 6 · 2,0) / 21 = 1,857…, one decimal kept.
-    expect(overallGrade(programme, states, "open", courses).grade).toBe(1.8);
+    // Equal share (12/15 = 0,8): (6 · 3,0 + 7,2 · 1,0 + 4,8 · 2,0) / 18 = 34,8 / 18 = 1,933…, one decimal kept.
+    expect(overallGrade(programme, states, "open", courses).grade).toBe(1.9);
   });
 });
 

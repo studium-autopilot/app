@@ -11,7 +11,8 @@ export type GradeInput = { kind: "empty" } | { kind: "grade"; value: number } | 
 /** Floating-point slack for comparisons and for cutting decimals (1.58 · 100 is 157.99999999999997). */
 const EPSILON = 1e-9;
 
-const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < EPSILON;
+const POINTS_PATTERN = /^(?:0|[1-9]\d?)(\.\d{1,2})?$/;
 
 /**
  * A grade one exam or module can have: a step of the German scale; on the points scale 0 to 18 with up to two decimals, since a
@@ -26,7 +27,7 @@ export function isValidGrade(value: number, scale: GradeScale): boolean {
 export function parseGrade(text: string, scale: GradeScale): GradeInput {
   const value = text.trim().replace(",", ".");
   if (value === "") return { kind: "empty" };
-  if (!(isPoints(scale) ? /^\d{1,2}(\.\d{1,2})?$/ : /^\d(\.\d)?$/).test(value)) return { kind: "invalid" };
+  if (!(isPoints(scale) ? POINTS_PATTERN : /^\d(\.\d)?$/).test(value)) return { kind: "invalid" };
   const grade = Number(value);
   return isValidGrade(grade, scale) ? { kind: "grade", value: grade } : { kind: "invalid" };
 }
@@ -38,7 +39,7 @@ export function parseGrade(text: string, scale: GradeScale): GradeInput {
 export function parseDecimalGrade(text: string, scale: GradeScale): GradeInput {
   const value = text.trim().replace(",", ".");
   if (value === "") return { kind: "empty" };
-  if (!(isPoints(scale) ? /^\d{1,2}(\.\d{1,2})?$/ : /^\d(\.\d{1,2})?$/).test(value)) return { kind: "invalid" };
+  if (!(isPoints(scale) ? POINTS_PATTERN : /^\d(\.\d{1,2})?$/).test(value)) return { kind: "invalid" };
   const grade = Number(value);
   const [low, high] = [bestGrade(scale), passLimit(scale)].sort((a, b) => a - b) as [number, number];
   return grade >= low - EPSILON && grade <= high + EPSILON ? { kind: "grade", value: grade } : { kind: "invalid" };

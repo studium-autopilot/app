@@ -8,11 +8,32 @@ const part = (id: string) => GENERAL_PARTS.find((p) => p.id === id) as ExamProce
 const brpo = part("brpo2021");
 
 describe("exam dates", () => {
-  it("reads an assessment as oral only where it names nothing written", () => {
+  it("reads an assessment as oral only where it names nothing written or other non-oral form, and classifies pure non-exams as other", () => {
     expect(examForm("Lecture: Oral Exam")).toBe("oral");
+    expect(examForm("Mündliche Prüfung (20 Min.)")).toBe("oral");
     expect(examForm("Klausur 60 min oder mündlich")).toBe("written");
     expect(examForm("Lecture: written exam, or oral examination, or assignments")).toBe("written");
     expect(examForm("Vorlesung: Klausur (60 Minuten)")).toBe("written");
+    expect(examForm("Schriftlich")).toBe("written");
+    expect(examForm("Written")).toBe("written");
+    expect(examForm("Oral/written depending on number of students")).toBe("written");
+    expect(
+      examForm("Übungen müssen (unbenotet) bestanden werden. Schriftliche/mündliche Abschlussprüfung (benotet)."),
+    ).toBe("written");
+    expect(examForm("schriftliche und/oder mündliche Prüfungsleistung")).toBe("written");
+    expect(examForm("")).toBe("written");
+    expect(examForm("Hausarbeit oder mündliche Prüfung")).toBe("other");
+    expect(examForm("Essay oder mündliche Prüfung")).toBe("other");
+    expect(examForm("Keine Prüfung (Oral Communication I, unbenotet)")).toBe("other");
+    expect(examForm("Hausarbeit")).toBe("other");
+    expect(examForm("Portfolio")).toBe("other");
+    expect(examForm("Essay")).toBe("other");
+    expect(examForm("Schriftliche Ausarbeitung")).toBe("other");
+    expect(examForm("Written thesis")).toBe("other");
+    expect(examForm("Written essays")).toBe("other");
+    expect(examForm("Mündliche Präsentation und schriftliche Ausarbeitung")).toBe("other");
+    expect(examForm("keine")).toBe("other");
+    expect(withdrawalDeadline(brpo, "2027-02-01", "other")).toBeNull();
   });
 
   it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {
@@ -116,6 +137,8 @@ describe("exam dates", () => {
     const procedure = examProcedureOf("msc-advanced-biochemistry-po2026");
     expect(procedure && retakeDeadline(procedure, "WS 2026/27")).toBe("SS 2027");
     expect(procedure && retakeDeadline(procedure, "SS 2027")).toBe("WS 2027/28");
+    expect(procedure && retakeDeadline(procedure, "SS 2027", 2)).toBe("WS 2027/28");
+    expect(procedure && retakeDeadline(procedure, "WS 2027/28", 3)).toBeNull();
     expect(procedure?.retake).toMatchObject({
       maxAttempts: 3,
       withinSemesters: [1, 1],
@@ -131,5 +154,23 @@ describe("exam dates", () => {
     expect(procedure && withdrawalDeadline(procedure, "2027-02-01", "oral")).toBe(
       withdrawalDeadline(part("mrpo2021-uni"), "2027-02-01", "oral"),
     );
+  });
+
+  it("honors attempt, withinSemesters[attempt - 1], and fromPrevious in retakeDeadline", () => {
+    // fromPrevious absent/false: attempt 1 works, attempt > 1 returns null (deadline counts from first failure or is unspecified).
+    expect(retakeDeadline(brpo, "WS 2026/27", 1)).toBe("WS 2027/28");
+    expect(retakeDeadline(brpo, "SS 2027", 2)).toBeNull();
+    expect(retakeDeadline(part("biochemie-bsc-at2014"), "SS 2027", 2)).toBeNull();
+    // fromPrevious: true with distinct per-retake spans uses withinSemesters[attempt - 1].
+    const custom: ExamProcedure = {
+      ...brpo,
+      retake: { ...brpo.retake, maxAttempts: 3, withinSemesters: [1, 2], fromPrevious: true },
+    };
+    expect(retakeDeadline(custom, "WS 2026/27", 1)).toBe("SS 2027");
+    expect(retakeDeadline(custom, "SS 2027", 2)).toBe("SS 2028");
+    expect(retakeDeadline(custom, "SS 2028", 3)).toBeNull();
+    // Invalid / exhausted attempt returns null.
+    expect(retakeDeadline(custom, "WS 2026/27", 0)).toBeNull();
+    expect(retakeDeadline(part("jura-nf2020"), "WS 2026/27", 2)).toBeNull();
   });
 });

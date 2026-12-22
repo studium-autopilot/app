@@ -231,6 +231,8 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   const prognosis = forecast(data, timeline, ects, today, regular);
   const stations = journeyStations(data, today, regular, prognosis);
   const entries = planEntries(catalog, profile.track);
+  // Spread parts and named modules follow the full model plan (the undecided track's while open), not only shared semesters.
+  const fullEntries = trackRules(catalog, profile.track).modelPlan;
   const listed = new Set(
     Object.values(catalog.rules).flatMap((rules) =>
       rules.blocks.flatMap(({ pool }) => (pool.kind === "modules" || pool.kind === "choose" ? pool.codes : [])),
@@ -248,14 +250,14 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
       }
       continue;
     }
-    const spread = place.source === "modelPlan" ? spreadParts(entries, module.code) : [];
+    const spread = place.source === "modelPlan" ? spreadParts(fullEntries, module.code) : [];
     const shares = spread.flatMap((part) => {
       const name = timeline.semesters.find((s) => s.studySemester === part.studySemester)?.semester.name;
       return name ? [{ name, ects: part.ects }] : [];
     });
     const parts = shares.length > 1 ? shares : [{ name: place.semester, ects: module.ects }];
     const block = planned ? (assignment(catalog, module, state, profile.track)?.block.id ?? null) : null;
-    const named = entries.some((entry) => entry.kind === "module" && entry.code === module.code);
+    const named = fullEntries.some((entry) => entry.kind === "module" && entry.code === module.code);
     for (const part of parts) {
       const row: PlacedModule = {
         code: module.code,
@@ -290,16 +292,17 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
   const columns = [...timeline.semesters, ...outside].sort((a, b) =>
     compareSemesters(a.semester.name, b.semester.name),
   );
-  // The student's own choices fill the model plan's block entries; modules the plan names don't.
-  const open = openEcts(
-    entries,
-    columns.map(({ semester, studySemester }) => ({
+  // The student's own choices (modules and passed own courses) fill the model plan's block entries; modules the plan names don't.
+  const courseChoices = ects.courses.filter((c) => c.counted > 0).map((c) => ({ block: c.block, ects: c.counted }));
+  const open = openEcts(entries, [
+    ...columns.map(({ semester, studySemester }) => ({
       studySemester,
       chosen: (placed.get(semester.name) ?? []).flatMap((m) =>
         m.inPlan && !m.named && m.block !== null ? [{ block: m.block, ects: m.ects }] : [],
       ),
     })),
-  );
+    ...(courseChoices.length > 0 ? [{ studySemester: null, chosen: courseChoices }] : []),
+  ]);
   const semesters = columns.map((entry): ProgressSemester => {
     const { semester, studySemester } = entry;
     const rows = placed.get(semester.name) ?? [];

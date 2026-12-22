@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 import bscBiologie from "../../../data/catalogs/bsc-biologie-po2024.json";
+import mscEconomics from "../../../data/catalogs/msc-economics-po2023.json";
+import mscQds from "../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
 import { forTrack } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import { catalog, profile, state, studyData } from "../testFixtures";
@@ -81,9 +83,69 @@ describe("countedEcts", () => {
     // a + b: 24 → 12 (6 each); then a + b + c: 24 → 18 (4.5, 4.5, 9).
     expect([...result.blocks.values()].map((b) => b.counted)).toEqual([4.5, 4.5, 9]);
     expect(result.sums).toEqual([
-      { blocks: ["a", "b", "c"], done: 36, max: 18 },
+      { blocks: ["a", "b", "c"], done: 24, max: 18 },
       { blocks: ["a", "b"], done: 24, max: 12 },
     ]);
+  });
+
+  it("does not report an outer sum as overflowing once its nested sum is capped", () => {
+    const sums = [
+      { blocks: ["a", "b", "c"], min: 0, max: 18 },
+      { blocks: ["a", "b"], min: 0, max: 12 },
+    ];
+    const result = countedEcts(
+      rules(sums),
+      new Map([
+        ["a", 12],
+        ["b", 12],
+        ["c", 6],
+      ]),
+    );
+    expect([...result.blocks.values()].map((b) => b.counted)).toEqual([6, 6, 6]);
+    expect(result.sums).toEqual([
+      { blocks: ["a", "b", "c"], done: 18, max: 18 },
+      { blocks: ["a", "b"], done: 24, max: 12 },
+    ]);
+  });
+
+  it("respects block floors and nested sum minimums when scaling an overflowing outer sum", () => {
+    const nested = {
+      ...forTrack(catalog.rules, "economics"),
+      blocks: [block("a", [], 0, 20), block("b", [], 0, 20), block("c", [], 0, 20)],
+      sums: [
+        { blocks: ["a", "b"], min: 24, max: 30 },
+        { blocks: ["a", "b", "c"], min: 30, max: 30 },
+      ],
+    };
+    const result = countedEcts(
+      nested,
+      new Map([
+        ["a", 15],
+        ["b", 15],
+        ["c", 15],
+      ]),
+    );
+    // a + b stops at its inner min 24 (12 each), and c absorbs the rest down to 6.
+    expect(result.blocks.get("a")?.counted).toBeCloseTo(12, 10);
+    expect(result.blocks.get("b")?.counted).toBeCloseTo(12, 10);
+    expect(result.blocks.get("c")?.counted).toBeCloseTo(6, 10);
+  });
+
+  it("falls back to proportional scaling when block floors conflict with sum.max", () => {
+    const conflicting = {
+      ...forTrack(catalog.rules, "economics"),
+      blocks: [block("a", [], 6, 12), block("b", [], 6, 12)],
+      sums: [{ blocks: ["a", "b"], min: 0, max: 9 }],
+    };
+    const result = countedEcts(
+      conflicting,
+      new Map([
+        ["a", 12],
+        ["b", 12],
+      ]),
+    );
+    expect(result.blocks.get("a")?.counted).toBeCloseTo(4.5, 10);
+    expect(result.blocks.get("b")?.counted).toBeCloseTo(4.5, 10);
   });
 });
 
@@ -184,5 +246,81 @@ describe("ECTS past a block's maximum on bundled catalogs", () => {
       earned: 30,
       done: 42,
     });
+  });
+
+  it("M.Sc. Economics (economicHistory): passing extra electives keeps trackCompulsory + trackElective at their 21 CP floor", () => {
+    const eco = mscEconomics as unknown as ProgrammeCatalog;
+    const eh = forTrack(eco.rules, "economicHistory");
+    const done = new Map<string, number>([
+      ["coreMicro", 9],
+      ["coreMacro", 9],
+      ["coreEconometrics", 9],
+      ["trackCompulsory", 18],
+      ["trackElective", 3],
+      ["specialization", 39],
+      ["elective", 9],
+      ["advancedTopics", 9],
+      ["thesis", 24],
+    ]);
+    const kept = countedEcts(eh, done);
+    expect(kept.blocks.get("trackCompulsory")?.counted).toBeCloseTo(18, 10);
+    expect(kept.blocks.get("trackElective")?.counted).toBeCloseTo(3, 10);
+    expect(
+      (kept.blocks.get("trackCompulsory")?.counted ?? 0) + (kept.blocks.get("trackElective")?.counted ?? 0),
+    ).toBeCloseTo(21, 10);
+    expect(kept.blocks.get("specialization")?.counted).toBeCloseTo(33, 10);
+    expect(kept.blocks.get("elective")?.counted).toBeCloseTo(6, 10);
+    // And via ectsSummary, passing extra electives never flips complete to false.
+    const states = [
+      "E424",
+      "E433",
+      "S422",
+      "CM5_02",
+      "MA5_02",
+      "E480",
+      "E580",
+      "E481",
+      "S414",
+      "E422",
+      "E431",
+      "E432",
+      "E434",
+      "E435",
+      "E410",
+      "DS401",
+    ].map((code) => passed(code, 2.0));
+    const ehStates = states.map((s) =>
+      ["E422", "E431", "E432", "E434", "E435", "E410"].includes(s.code)
+        ? { ...s, countsIn: "specialization" }
+        : s.code === "DS401"
+          ? { ...s, countsIn: "elective" }
+          : s,
+    );
+    const result = summary(eco, ehStates, "economicHistory");
+    expect(result.earned).toBe(120);
+    expect(result.complete).toBe(true);
+  });
+
+  it("M.Sc. Quantitative Data Science Methods: overflowing the 90-CP sum never shrinks compulsory foundationsCompulsory (15 CP)", () => {
+    const qds = mscQds as unknown as ProgrammeCatalog;
+    const std = forTrack(qds.rules, "standard");
+    const kept = countedEcts(
+      std,
+      new Map([
+        ["foundationsCompulsory", 15],
+        ["foundations", 12],
+        ["psychometrics", 30],
+        ["econometrics", 24],
+        ["machineLearning", 18],
+        ["thesis", 30],
+      ]),
+    );
+    expect(kept.blocks.get("foundationsCompulsory")?.counted).toBeCloseTo(15, 10);
+    expect(kept.blocks.get("machineLearning")?.counted).toBeCloseTo(18, 10);
+    const sum90 = ["foundationsCompulsory", "foundations", "psychometrics", "econometrics", "machineLearning"].reduce(
+      (total, id) => total + (kept.blocks.get(id)?.counted ?? 0),
+      0,
+    );
+    expect(sum90).toBeCloseTo(90, 10);
   });
 });

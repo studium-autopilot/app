@@ -65,6 +65,42 @@ describe("ECTS", () => {
   it("skips module states the catalog doesn't know", () => {
     expect(summary([state("X999", { status: "passed" })]).earned).toBe(0);
   });
+
+  it("ignores non-positive ECTS on own courses", () => {
+    const courses: OwnCourse[] = [
+      { id: "neg", title: "Fehler", ects: -6, passed: true },
+      { id: "zero", title: "Leer", ects: 0, passed: true },
+      { id: "ok", title: "Spanisch", ects: 6, passed: true },
+    ];
+    const result = summary([], courses);
+    expect(result.earned).toBe(6);
+    expect(result.courses).toEqual([{ block: "keySkills", passed: 6, counted: 6, max: 9 }]);
+  });
+
+  it("is never complete while a composed degree is missing a part", () => {
+    const economics = forTrack(catalog.rules, "economics");
+    const tiny: typeof catalog = {
+      ...catalog,
+      composition: {
+        frame: "krpo2021",
+        parts: [{ id: catalog.id, role: "major", name: "EcoBA", department: "wiwi" }],
+        missing: ["minor"],
+      },
+      rules: {
+        ...catalog.rules,
+        economics: {
+          ...economics,
+          totalEcts: 6,
+          blocks: [
+            { id: "compulsory", name: "Pflicht", ects: { min: 6, max: 6 }, pool: { kind: "modules", codes: ["B110"] } },
+          ],
+          sums: [],
+        },
+      },
+    };
+    const result = ectsSummary(studyData({ catalog: tiny, modules: [state("B110", { status: "passed" })] }), today);
+    expect(result).toMatchObject({ earned: 6, total: 6, complete: false });
+  });
 });
 
 describe("Orientierungsprüfung", () => {
@@ -122,5 +158,47 @@ describe("Orientierungsprüfung", () => {
     expect(ectsSummary(unbounded, today)).toMatchObject({ finalDeadline: null, additionalMax: null });
     expect(studyProgress(unbounded, today).milestones.map((m) => m.kind)).not.toContain("allExams");
     expect(studyProgress(studyData(), today).milestones.map((m) => m.kind)).toContain("allExams");
+  });
+
+  it("uses the earliest unmet part's deadline for combined orientation when one part is already met", () => {
+    const economics = forTrack(catalog.rules, "economics");
+    const withParts: typeof catalog = {
+      ...catalog,
+      rules: {
+        ...catalog.rules,
+        economics: {
+          ...economics,
+          parts: [
+            {
+              track: "economics",
+              blocks: ["compulsory"],
+              totalEcts: 84,
+              orientation: { modules: ["B110"], requiredEcts: 6, deadlineStudySemester: 2 },
+            },
+            {
+              track: "economics",
+              blocks: ["focus"],
+              totalEcts: 75,
+              orientation: { modules: ["S100"], requiredEcts: 6, deadlineStudySemester: 4 },
+            },
+          ],
+        },
+      },
+    };
+    const neither = ectsSummary(studyData({ catalog: withParts, modules: [] }), today).orientation;
+    expect(neither).toMatchObject({ met: false, deadline: "2027-09-30", resitGraceUntil: "2027-10-28" });
+    const firstMet = ectsSummary(
+      studyData({ catalog: withParts, modules: [state("B110", { status: "passed" })] }),
+      today,
+    ).orientation;
+    expect(firstMet).toMatchObject({ met: false, deadline: "2028-09-30", resitGraceUntil: "2028-10-28" });
+    const bothMet = ectsSummary(
+      studyData({
+        catalog: withParts,
+        modules: [state("B110", { status: "passed" }), state("S100", { status: "passed" })],
+      }),
+      today,
+    ).orientation;
+    expect(bothMet).toMatchObject({ met: true, deadline: "2027-09-30", resitGraceUntil: "2027-10-28" });
   });
 });

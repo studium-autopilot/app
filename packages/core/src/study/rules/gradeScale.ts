@@ -39,7 +39,7 @@ export function withinScale(scale: GradeScale, value: number): boolean {
 
 /** A grade as a German grade: itself, or the points' entry of `toGrade`; only for `targetAsGrade`. */
 export function asGrade(scale: GradeScale, value: number): number {
-  if (!isPoints(scale)) return value;
+  if (!isPoints(scale) || Number.isNaN(value)) return value;
   const entry = scale.toGrade.find((e) => value >= e.from - EPSILON) ?? scale.toGrade[scale.toGrade.length - 1];
   return entry?.grade ?? value;
 }

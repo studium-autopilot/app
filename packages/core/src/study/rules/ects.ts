@@ -117,7 +117,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
     const standIn = block.pool.kind === "own" ? block.pool.module : undefined;
     const replaced = standIn !== undefined && counted.some((module) => module.code === standIn);
     const passed = sum(
-      data.courses.filter((c) => c.passed && (c.block ?? ownBlocks[0]?.id) === block.id).map((c) => c.ects),
+      data.courses
+        .filter((c) => c.passed && c.ects > 0 && (c.block ?? ownBlocks[0]?.id) === block.id)
+        .map((c) => c.ects),
     );
     const counts = replaced ? 0 : Math.min(block.ects.max, passed);
     perBlock.get(block.id)?.push(counts);
@@ -147,11 +149,15 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
   const sumsOk = rules.sums.every(
     (rule) => rule.blocks.reduce((total, id) => total + (kept.blocks.get(id)?.counted ?? 0), 0) >= rule.min - EPSILON,
   );
+  const missingParts = (catalog.composition?.missing.length ?? 0) > 0;
   return {
     earned,
     total: rules.totalEcts,
     complete:
-      earned >= rules.totalEcts - EPSILON && blocks.every((block) => block.earned >= block.min - EPSILON) && sumsOk,
+      !missingParts &&
+      earned >= rules.totalEcts - EPSILON &&
+      blocks.every((block) => block.earned >= block.min - EPSILON) &&
+      sumsOk,
     blocks,
     sumsOver: kept.sums
       .filter((rule) => rule.done > rule.max + EPSILON)
@@ -177,13 +183,15 @@ function together(parts: readonly OrientationStatus[]): OrientationStatus | null
   const [first, ...more] = parts;
   if (!first) return null;
   if (more.length === 0) return first;
-  const earliest = parts.reduce((a, b) => (b.deadline < a.deadline ? b : a));
+  const unmet = parts.filter((p) => !p.met);
+  const relevant = unmet.length > 0 ? unmet : parts;
+  const earliest = relevant.reduce((a, b) => (b.deadline < a.deadline ? b : a));
   return {
     kind: parts.every((p) => p.kind === "orientationExam") ? "orientationExam" : "moduleDeadline",
     ects: sum(parts.map((p) => p.ects)),
     required: sum(parts.map((p) => p.required)),
     passed: [...new Set(parts.flatMap((p) => p.passed))],
-    met: parts.every((p) => p.met),
+    met: unmet.length === 0,
     deadline: earliest.deadline,
     resitGraceUntil: earliest.resitGraceUntil,
   };

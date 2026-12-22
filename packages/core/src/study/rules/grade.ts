@@ -16,8 +16,10 @@ import { countedEcts } from "./cap";
 import type { OwnCourse } from "./ects";
 import { partsGrade, type PartGrade } from "./gradeParts";
 import { moduleScale, passes, withinScale } from "./gradeScale";
-import { assignment, inPlan, trackRules } from "./track";
-import type { BlockId, ProgrammeCatalog, TrackChoice } from "./types";
+import { assignment, trackRules } from "./track";
+import type { BlockId, ProgrammeCatalog, TrackChoice, TrackRules } from "./types";
+
+const EPSILON = 1e-9;
 
 export interface GroupMean {
   /** The group's share of the Gesamtnote (with factors: of the ECTS it ends with, times its factor). */
@@ -69,7 +71,7 @@ function blockShares(
 
 /**
  * Passed courses with ECTS in their `own` block, unless the block's module (SQ100) stands for them, each with the ECTS that count:
- * a block counts at most its maximum (as `ectsSummary` does), so a course past it counts only with what is left of it.
+ * a block counts at most its maximum (as `ectsSummary` does), scaled by equal share when passed courses exceed it.
  */
 function countedCourses(
   catalog: ProgrammeCatalog,
@@ -78,15 +80,20 @@ function countedCourses(
   choice: TrackChoice,
 ) {
   const own = trackRules(catalog, choice).blocks.filter((block) => block.pool.kind === "own");
-  const left = new Map(own.map((block) => [block.id, block.ects.max]));
-  return courses.flatMap((course) => {
+  const eligible = courses.flatMap((course) => {
     const block = own.find((b) => b.id === (course.block ?? own[0]?.id));
     if (!block || block.pool.kind !== "own" || !course.passed || !(course.ects > 0)) return [];
     const standIn = block.pool.module;
     if (standIn !== undefined && isDone(stateOf(states, standIn)?.status ?? "open")) return [];
-    const ects = Math.min(course.ects, left.get(block.id) ?? 0);
-    left.set(block.id, (left.get(block.id) ?? 0) - ects);
-    return ects > 0 ? [{ block: block.id, ects, grade: course.grade }] : [];
+    return [{ block, ects: course.ects, grade: course.grade }];
+  });
+  const totals = new Map<BlockId, number>();
+  for (const course of eligible) totals.set(course.block.id, (totals.get(course.block.id) ?? 0) + course.ects);
+  return eligible.flatMap(({ block, ects, grade }) => {
+    const total = totals.get(block.id) ?? 0;
+    const share = total > block.ects.max ? block.ects.max / total : 1;
+    const counted = ects * share;
+    return counted > 0 ? [{ block: block.id, ects: counted, grade }] : [];
   });
 }
 
@@ -185,9 +192,47 @@ function factorShares(groups: readonly { weight: number }[], totals: readonly nu
 }
 
 /**
- * The ECTS each group ends with: per block, what the plan puts in it within its range, of which the ECTS that will never carry a
- * grade (ungraded, or recognised as "bestanden") are only those the block's graded modules and its open room can't fill, so a
- * block over its cap keeps its graded ECTS; less the counted courses without a grade; never below 0.
+ * Fills any sum still below its `min` (e.g. Wahlpflicht alternatives whose blocks each have `min: 0`) across its blocks up to
+ * their `max` and any other sum's `max`, smaller sums first, proportionally to each block's remaining room.
+ */
+function fillSumMins(rules: TrackRules, held: Map<BlockId, number>): void {
+  const maxOf = new Map(rules.blocks.map((block) => [block.id, block.ects.max]));
+  const sumOf = (ids: readonly BlockId[]) => ids.reduce((total, id) => total + (held.get(id) ?? 0), 0);
+  const ordered = [...rules.sums].sort((a, b) => a.blocks.length - b.blocks.length);
+  for (const sum of ordered) {
+    const inSum = new Set(sum.blocks);
+    const caps = rules.sums.filter((other) => other !== sum && other.blocks.some((id) => inSum.has(id)));
+    for (let step = 0; step <= caps.length + sum.blocks.length; step++) {
+      const need = sum.min - sumOf(sum.blocks);
+      if (need <= EPSILON) break;
+      const room = new Map<BlockId, number>();
+      let avail = 0;
+      for (const id of sum.blocks) {
+        let r = Math.max(0, (maxOf.get(id) ?? 0) - (held.get(id) ?? 0));
+        for (const c of caps) if (c.blocks.includes(id)) r = Math.min(r, Math.max(0, c.max - sumOf(c.blocks)));
+        if (r > EPSILON) {
+          room.set(id, r);
+          avail += r;
+        }
+      }
+      if (avail <= EPSILON) break;
+      let ratio = Math.min(1, need / avail);
+      for (const c of caps) {
+        let addInCap = 0;
+        for (const id of c.blocks) addInCap += room.get(id) ?? 0;
+        if (addInCap > EPSILON) ratio = Math.min(ratio, Math.max(0, c.max - sumOf(c.blocks)) / addInCap);
+      }
+      if (ratio <= EPSILON) break;
+      for (const [id, r] of room) held.set(id, (held.get(id) ?? 0) + ratio * r);
+    }
+  }
+}
+
+/**
+ * The ECTS each group ends with: per block, what the plan (and entered courses) puts in it within its range and its sums' ranges.
+ * Once a block is full from done modules/courses, its graded ECTS match the share `overallGrade` gives them (so a mixed graded +
+ * ungraded block past its cap never leaves phantom open ECTS). While room remains beyond done modules, planned ungraded modules
+ * only reduce the open room they occupy.
  */
 export function groupTotals(
   catalog: ProgrammeCatalog,
@@ -196,42 +241,64 @@ export function groupTotals(
   courses: readonly OwnCourse[],
 ): number[] {
   const rules = trackRules(catalog, choice);
-  const planned = new Map<string, number>();
-  const ungraded = new Map<string, number>();
-  const add = (map: Map<string, number>, id: string, ects: number) => map.set(id, (map.get(id) ?? 0) + ects);
+  const doneTotal = new Map<BlockId, number>();
+  const doneUngraded = new Map<BlockId, number>();
+  const plannedOnly = new Map<BlockId, number>();
+  const plannedOnlyUngraded = new Map<BlockId, number>();
+  const add = (map: Map<BlockId, number>, id: BlockId, ects: number) => map.set(id, (map.get(id) ?? 0) + ects);
   for (const module of catalog.modules) {
     const state = stateOf(states, module.code);
     const assigned = assignment(catalog, module, state, choice)?.block;
     if (!assigned) continue;
-    const listed = inPlan(catalog, module, state, choice);
-    if (listed) add(planned, assigned.id, module.ects);
     const done = state !== undefined && isDone(state.status);
-    // An ungraded module in the plan, done or not (an `own` block's module only once done: the courses standing in for it may
-    // carry grades), and a module recognised without a grade.
+    // An `own` block's stand-in module (SQ100) replaces entered courses only once done; while open, courses fill the block.
+    if (assigned.pool.kind === "own" && !done) continue;
     const neverGraded = !module.graded || (state?.status === "recognised" && state.grade === undefined);
-    if (!neverGraded || (!done && (!listed || assigned.pool.kind === "own"))) continue;
-    if (listed || done) add(ungraded, assigned.id, module.ects);
+    if (done) {
+      add(doneTotal, assigned.id, module.ects);
+      if (neverGraded) add(doneUngraded, assigned.id, module.ects);
+    } else {
+      add(plannedOnly, assigned.id, module.ects);
+      if (neverGraded) add(plannedOnlyUngraded, assigned.id, module.ects);
+    }
   }
-  // Each block holds what the plan puts in it within its range, and blocks under a sum at most the sum's maximum.
-  const held = countedEcts(
-    rules,
-    new Map(rules.blocks.map((block) => [block.id, Math.max(block.ects.min, planned.get(block.id) ?? 0)])),
-  ).blocks;
-  const totals = rules.grade.groups.map((group) =>
-    group.blocks.reduce((total, id) => {
-      const holds = held.get(id)?.counted;
-      if (holds === undefined) return total;
-      const inBlock = planned.get(id) ?? 0;
-      const room = Math.max(0, holds - inBlock);
-      return total + Math.min(holds, inBlock - (ungraded.get(id) ?? 0) + room);
-    }, 0),
-  );
   for (const course of countedCourses(catalog, states, courses, choice)) {
-    if (course.grade !== undefined) continue;
-    const group = rules.grade.groups.findIndex((g) => g.blocks.includes(course.block));
-    if (group >= 0 && totals[group] !== undefined) totals[group] -= course.ects;
+    add(doneTotal, course.block, course.ects);
+    if (course.grade === undefined) add(doneUngraded, course.block, course.ects);
   }
-  return totals.map((total) => Math.max(0, total));
+  const doneKept = countedEcts(rules, doneTotal).blocks;
+  const planned = new Map(
+    rules.blocks.map((block) => [block.id, (doneTotal.get(block.id) ?? 0) + (plannedOnly.get(block.id) ?? 0)]),
+  );
+  const held = new Map(
+    [
+      ...countedEcts(
+        rules,
+        new Map(rules.blocks.map((block) => [block.id, Math.max(block.ects.min, planned.get(block.id) ?? 0)])),
+      ).blocks,
+    ].map(([id, block]) => [id, block.counted]),
+  );
+  fillSumMins(rules, held);
+  return rules.grade.groups.map((group) =>
+    Math.max(
+      0,
+      group.blocks.reduce((total, id) => {
+        const holds = held.get(id);
+        if (holds === undefined) return total;
+        const done = doneKept.get(id);
+        const doneCounted = done?.counted ?? 0;
+        const doneAll = doneTotal.get(id) ?? 0;
+        const doneGraded = doneAll - (doneUngraded.get(id) ?? 0);
+        if (doneCounted >= holds - EPSILON) return total + (doneAll > 0 ? (doneGraded * holds) / doneAll : 0);
+        const committed = doneGraded * (done?.share ?? 1);
+        const extra = holds - doneCounted;
+        const open = plannedOnly.get(id) ?? 0;
+        const openGraded = open - (plannedOnlyUngraded.get(id) ?? 0);
+        const room = Math.max(0, extra - open);
+        return total + committed + Math.min(extra, openGraded + room);
+      }, 0),
+    ),
+  );
 }
 
 export interface GradeGroup extends GroupMean {
@@ -240,18 +307,36 @@ export interface GradeGroup extends GroupMean {
   total: number;
 }
 
-/** The groups of the Gesamtnote with their blocks, mean, graded ECTS and the ECTS they end with: how much of each is still open. */
+/**
+ * The groups of the Gesamtnote with their blocks, mean, graded ECTS and the ECTS they end with: how much of each is still open.
+ * An unchosen optional group in a multi-group grade (every block has `min === 0` with nothing planned or done, such as an unpicked
+ * Wahlpflicht alternative in Nebenfach Rechtswissenschaft) reports `total: 0` so callers don't show a phantom row for it, while
+ * `groupTotals` and `targetOutlook` still account for its sum's `min`.
+ */
 export function gradeGroups(
   catalog: ProgrammeCatalog,
   states: readonly ModuleState[],
   choice: TrackChoice,
   courses: readonly OwnCourse[] = [],
 ): GradeGroup[] {
-  const rule = trackRules(catalog, choice).grade;
+  const rules = trackRules(catalog, choice);
+  const rule = rules.grade;
   const totals = groupTotals(catalog, states, choice, courses);
-  return overallGrade(catalog, states, choice, courses).groups.map((group, index) => ({
-    ...group,
-    blocks: rule.groups[index]?.blocks ?? [],
-    total: Math.max(totals[index] ?? 0, group.ects),
-  }));
+  const active = new Set<BlockId>(rules.blocks.filter((b) => b.ects.min > 0).map((b) => b.id));
+  for (const module of catalog.modules) {
+    const state = stateOf(states, module.code);
+    const assigned = assignment(catalog, module, state, choice)?.block;
+    if (assigned && (assigned.pool.kind !== "own" || (state !== undefined && isDone(state.status))))
+      active.add(assigned.id);
+  }
+  for (const course of countedCourses(catalog, states, courses, choice)) active.add(course.block);
+  return overallGrade(catalog, states, choice, courses).groups.map((group, index) => {
+    const blocks = rule.groups[index]?.blocks ?? [];
+    const chosen = rule.groups.length === 1 || group.ects > 0 || blocks.some((id) => active.has(id));
+    return {
+      ...group,
+      blocks,
+      total: chosen ? Math.max(totals[index] ?? 0, group.ects) : 0,
+    };
+  });
 }

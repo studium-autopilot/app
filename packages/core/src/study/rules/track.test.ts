@@ -157,4 +157,13 @@ describe("Zusatzleistung", () => {
     expect(mayBeAdditional(catalog, module("BA302"), "economics")).toBe(false);
     expect(mayBeAdditional(catalog, module("SQ888"), "open")).toBe(false);
   });
+
+  it("is never possible where the ordinance sets additionalMaxEcts to 0, and stays allowed when it is null", () => {
+    const economics = catalog.rules.economics;
+    if (!economics) throw new Error("economics");
+    const disallowed = { ...catalog, rules: { ...catalog.rules, economics: { ...economics, additionalMaxEcts: 0 } } };
+    const unbounded = { ...catalog, rules: { ...catalog.rules, economics: { ...economics, additionalMaxEcts: null } } };
+    expect(mayBeAdditional(disallowed, module("E313"), "economics")).toBe(false);
+    expect(mayBeAdditional(unbounded, module("E313"), "economics")).toBe(true);
+  });
 });

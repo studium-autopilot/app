@@ -185,7 +185,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
           options={choice.options.map((option) => ({ key: option.id, label: option.name }))}
         />
       ) : null}
-      {mayBeAdditional(catalog, module, track) ? (
+      {mayBeAdditional(catalog, module, track) || state?.additional === true ? (
         <SwitchRow
           title="Zusatzleistung"
           detail={state?.additional ? "Steht im Transcript, zählt nicht für ECTS und Note" : "Zählt für ECTS und Note"}

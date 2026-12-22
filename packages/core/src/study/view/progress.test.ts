@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../catalog/registry";
 import { studyRulesOf } from "../regulations/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
-import { profile, studyData } from "../testFixtures";
+import { profile, state, studyData } from "../testFixtures";
 import { studyProgress } from "./progress";
 
 // An invented degree of two bundled programmes whose thesis topic rounds differ: EcoBA's in June/July of the 4th study semester,
@@ -33,5 +33,70 @@ describe("the thesis topic round in a degree made of parts", () => {
     expect(studyRulesOf(degree("PSYTHES").id)?.thesis?.allocation?.studySemester).toBe(4);
     expect(allocation(degree("PSYTHES"))).toMatchObject({ studySemester: 5, months: [11], date: "2028-11-01" });
     expect(allocation(degree("BA302"))).toMatchObject({ studySemester: 4, months: [6, 7] });
+  });
+});
+
+describe("spread modules while track choice is open", () => {
+  it("reads spreadParts and named modules from the undecided track's full model plan, not only shared semesters", () => {
+    const module = (code: string, ects: number, recommendedSemester: number) => ({
+      code,
+      title: code,
+      titleEn: code,
+      ects,
+      graded: true,
+      areas: [],
+      recommendedSemester,
+      offered: ["winter", "summer"] as const,
+      languages: ["de"] as const,
+      assessment: "Klausur",
+      countsTowardDegree: true,
+    });
+    const baseTrack = (thesisCode: string): TrackRules => ({
+      totalEcts: 21,
+      regularStudySemesters: 6,
+      maxStudySemesters: 10,
+      additionalMaxEcts: 0,
+      blocks: [
+        { id: "core", name: "Core", ects: { min: 9, max: 9 }, pool: { kind: "modules", codes: ["L300"] } },
+        { id: "elective", name: "Wahl", ects: { min: 0, max: 12 }, pool: { kind: "any" } },
+        { id: "thesis", name: "Arbeit", ects: { min: 6, max: 6 }, pool: { kind: "modules", codes: [thesisCode] } },
+      ],
+      sums: [],
+      grade: { groups: [{ blocks: ["core", "thesis"], weight: 1 }] },
+      thesis: thesisCode,
+      modelPlan: [
+        // FS 1..5 are shared across both tracks; FS 6 differs by thesis module.
+        { kind: "block", studySemester: 4, ects: 6, blocks: ["elective"] },
+        { kind: "module", studySemester: 5, ects: 3, code: "L300" },
+        { kind: "module", studySemester: 6, ects: 6, code: "L300" },
+        { kind: "module", studySemester: 6, ects: 6, code: "M600" },
+        { kind: "module", studySemester: 6, ects: 6, code: thesisCode },
+      ],
+    });
+    const multi: ProgrammeCatalog = {
+      ...ecoba,
+      modules: [module("L300", 9, 5), module("M600", 6, 6), module("TH1", 6, 6), module("TH2", 6, 6)],
+      areas: [],
+      tracks: [
+        { id: "a", name: "Track A" },
+        { id: "b", name: "Track B" },
+      ],
+      undecidedTrack: "a",
+      rules: { a: baseTrack("TH1"), b: baseTrack("TH2") },
+    };
+    const progress = studyProgress(
+      studyData({
+        catalog: multi,
+        modules: [state("M600", { status: "planned" })],
+        profile: profile({ studyStart: "WS 2026/27", track: "open" }),
+      }),
+      "2026-12-14",
+    );
+    const at = (n: number) => progress.semesters.find((s) => s.entry.studySemester === n);
+    // L300 is split 3 ECTS in FS 5 + 6 ECTS in FS 6 (not all 9 dumped into FS 5).
+    expect(at(5)?.modules.find((m) => m.code === "L300")).toMatchObject({ ects: 3, part: true });
+    expect(at(6)?.modules.find((m) => m.code === "L300")).toMatchObject({ ects: 6, part: true });
+    // M600 counts in elective (compatible with FS 4's slot) but is named in FS 6 of the full plan, so it must not consume FS 4's slot.
+    expect(at(4)?.open).toEqual([{ blocks: ["elective"], ects: 6 }]);
   });
 });
