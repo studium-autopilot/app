@@ -64,25 +64,31 @@ const qualifies = (row: { current?: number; outlook?: string }) =>
 const PUNKTE = "punkte";
 
 type Grade = AgentProgress["grade"];
+type Orientation = NonNullable<AgentProgress["orientation"]>;
 
 /**
- * The grade as agents get it: on Punkte alone in Punkten, with `scale`; a degree without a Gesamtnote with its parts' Fachnoten.
+ * The grade as agents get it: on Punkte alone in Punkten, with `scale`; a composed degree with its parts' Fachnoten (without
+ * weights on `mixedScales`, where there is no Gesamtnote and `groups` stays out so older apps' cross-scale weights never leak).
  * Wherever a value comes in Punkten, `scale` says so and the value is the one in Punkten, whatever else a snapshot holds.
  */
 function gradeRow(grade: Grade) {
-  const groups = grade.groups.map((group) =>
-    compact({
-      weight: group.weight,
-      ects: group.ects,
-      mean: group.points ?? group.mean ?? undefined,
-      scale: group.points === undefined ? undefined : PUNKTE,
-    }),
-  );
+  const groups =
+    grade.mixedScales && grade.parts?.length
+      ? undefined
+      : grade.groups.map((group) =>
+          compact({
+            weight: grade.mixedScales ? undefined : group.weight,
+            ects: group.ects,
+            mean: group.points ?? group.mean ?? undefined,
+            scale: group.points === undefined ? undefined : PUNKTE,
+          }),
+        );
   const parts = grade.parts?.map((part) =>
     compact({
       name: part.name,
       grade: part.points ?? part.grade,
       scale: part.points === undefined ? undefined : PUNKTE,
+      weight: grade.mixedScales ? undefined : part.weight,
       ects: part.ects,
     }),
   );
@@ -95,6 +101,37 @@ function gradeRow(grade: Grade) {
     needs: own.needs,
     groups,
     parts,
+  });
+}
+
+/**
+ * Early-deadline status: for one rule its own numbers and kind; where several parts of a composed degree each set one, each
+ * part's entry on its own so neither different deadlines nor Orientierungsprüfung vs. Fristmodule collapse into one.
+ */
+function orientationRow(orientation: Orientation) {
+  if (orientation.parts && orientation.parts.length > 1) {
+    const hasExam = orientation.parts.some((part) => part.kind === "orientationExam");
+    const hasDeadlines = orientation.parts.some((part) => part.kind === "moduleDeadline");
+    const kind =
+      hasExam && hasDeadlines ? undefined : ORIENTATION_KIND[hasDeadlines ? "moduleDeadline" : "orientationExam"];
+    const note = !hasExam ? NOTES.moduleDeadlines : hasDeadlines ? NOTES.mixedOrientation : undefined;
+    const parts = orientation.parts.map((part) => ({
+      name: part.name,
+      kind: ORIENTATION_KIND[part.kind],
+      status: part.met ? "met" : "open",
+      ects: part.ects,
+      required: part.required,
+      due: part.deadline,
+    }));
+    return compact({ kind, status: orientation.met ? "met" : "open", parts, note });
+  }
+  return compact({
+    kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
+    status: orientation.met ? "met" : "open",
+    ects: orientation.ects,
+    required: orientation.required,
+    due: orientation.deadline,
+    note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
   });
 }
 
@@ -166,6 +203,10 @@ export const studyProgress: ToolDefinition = {
     const { ects, grade, orientation, areas, milestones } = progress;
     const listed = snapshot.modules.filter((module) => module.inPlan || module.status !== "open");
     const row = gradeRow(grade);
+    // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
+    const leftOut = grade.partsMissing?.length
+      ? [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role])
+      : undefined;
     const value = personal(
       record,
       now.now(),
@@ -180,23 +221,14 @@ export const studyProgress: ToolDefinition = {
             min: block.min,
             max: block.max,
           })),
+          ...(leftOut ? { parts_left_out: leftOut, note: NOTES.ectsPartsLeftOut } : {}),
         },
         grade: compact({
           ...row,
-          // Once per role: the app sends each once, but the parser takes a list, and a result never grows past its budget.
-          parts_left_out: grade.partsMissing && [...new Set(grade.partsMissing)].map((role) => PART_ROLE_NAMES[role]),
-          note: grade.partsMissing?.length && qualifies(row) ? NOTES.partsLeftOut : undefined,
+          parts_left_out: leftOut,
+          note: leftOut && qualifies(row) ? NOTES.partsLeftOut : undefined,
         }),
-        orientation: orientation
-          ? compact({
-              kind: ORIENTATION_KIND[orientation.kind ?? "orientationExam"],
-              status: orientation.met ? "met" : "open",
-              ects: orientation.ects,
-              required: orientation.required,
-              due: orientation.deadline,
-              note: orientation.kind === "moduleDeadline" ? NOTES.moduleDeadlines : undefined,
-            })
-          : undefined,
+        orientation: orientation ? orientationRow(orientation) : undefined,
         areas: areas?.map((area) => ({
           name: area.name,
           ects: area.ects,
@@ -207,6 +239,7 @@ export const studyProgress: ToolDefinition = {
         milestones: milestones.map((milestone) =>
           compact({
             kind: milestone.kind,
+            part: milestone.part,
             date: milestone.date,
             state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open",
             past: milestone.past,

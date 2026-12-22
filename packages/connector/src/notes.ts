@@ -8,8 +8,13 @@ import type { PartRole } from "@studium-autopilot/core";
 export const NOTES = {
   moduleDeadlines:
     "Not an Orientierungsprüfung: deadlines the regulations set for passing certain modules (Fristmodule).",
+  mixedOrientation:
+    "Each part has its own rule and deadline (orientation.parts): orientierungspruefung is an Orientierungsprüfung; " +
+    "module_deadlines are deadlines for single modules (Fristmodule), not an Orientierungsprüfung.",
   partsLeftOut:
     "Computed without parts_left_out, which the app doesn't have yet: current, outlook and needs aren't the degree's Gesamtnote.",
+  ectsPartsLeftOut:
+    "Computed without parts_left_out, which the app doesn't have yet: done and required aren't the full degree's ECTS.",
   punkte:
     'scale "punkte": juristische Punkte, 0 to 18, higher is better, passed from 4. They are not German grades (1,0 to 5,0): give ' +
     "them in Punkte and never convert them.",

@@ -63,19 +63,17 @@ describe("study_progress in Punkten", () => {
     expect(body.note).toBe(NOTES.punkte);
   });
 
-  it("gives a degree without a Gesamtnote each Fachnote on its own scale and says why there is none", async () => {
+  it("gives a degree without a Gesamtnote each Fachnote on its own scale without cross-scale weights and says why there is none", async () => {
     const body = await progressOf([module("H1", { grade: 1.7 }), module("J1", { points: 9 })], MIXED);
+    // Even an older app's snapshot carrying KRPO weights on `groups` must not leak cross-scale weights alongside `parts`.
     expect(body.grade).toEqual({
       outlook: "none",
-      groups: [
-        { weight: 0.6, ects: 20, mean: 1.7 },
-        { weight: 0.4, ects: 20, mean: 9, scale: "punkte" },
-      ],
       parts: [
         { name: "Hauptfach", grade: 1.7, ects: 20 },
         { name: "Jura", grade: 9, scale: "punkte", ects: 20 },
       ],
     });
+    expect(body.grade).not.toHaveProperty("groups");
     expect(body.note).toBe(`${NOTES.noOverall} ${NOTES.punkte}`);
   });
 
@@ -110,21 +108,64 @@ describe("study_progress in Punkten", () => {
   });
 
   it("gives the value in Punkten wherever a snapshot holds one beside a German grade, so a scale never labels the wrong number", async () => {
-    const body = await progressOf([module("J1", { points: 9, grade: 1.7 })], {
-      ...MIXED,
+    const onPoints = await progressOf([module("J1", { points: 9, grade: 1.7 })], {
+      current: null,
       groups: [{ weight: 1, ects: 20, mean: 1.7, points: 9 }],
+      outlook: "none",
+      points: { current: 9, outlook: "none" },
+    });
+    expect((onPoints.modules as unknown[])[0]).toMatchObject({ grade: 9, scale: "punkte" });
+    expect(onPoints.grade).toMatchObject({ groups: [{ mean: 9, scale: "punkte" }] });
+    const mixed = await progressOf([module("J1", { points: 9, grade: 1.7 })], {
+      ...MIXED,
       parts: [{ name: "Jura", grade: 1.7, points: 9, ects: 20 }],
     });
-    expect((body.modules as unknown[])[0]).toMatchObject({ grade: 9, scale: "punkte" });
-    expect(body.grade).toMatchObject({
-      groups: [{ mean: 9, scale: "punkte" }],
-      parts: [{ name: "Jura", grade: 9, scale: "punkte" }],
-    });
+    expect(mixed.grade).toMatchObject({ parts: [{ name: "Jura", grade: 9, scale: "punkte" }] });
   });
 
-  it("gives no part a weight: without a Gesamtnote there is nothing to weigh the Fachnoten in", async () => {
-    const body = await progressOf([module("H1", { grade: 1.7 })], MIXED);
-    for (const part of (body.grade as { parts: object[] }).parts) expect(part).not.toHaveProperty("weight");
+  it("never emits cross-scale weights on mixedScales, even on parts or snapshots without parts", async () => {
+    const withPartWeight = await progressOf([module("H1", { grade: 1.7 })], {
+      ...MIXED,
+      parts: [
+        { name: "Hauptfach", grade: 1.7, weight: 0.6, ects: 20 },
+        { name: "Jura", points: 9, weight: 0.4, ects: 20 },
+      ],
+    });
+    expect(withPartWeight.grade).not.toHaveProperty("groups");
+    for (const part of (withPartWeight.grade as { parts: object[] }).parts) expect(part).not.toHaveProperty("weight");
+    const withoutParts = await progressOf([module("H1", { grade: 1.7 }), module("J1", { points: 9 })], {
+      current: null,
+      groups: [
+        { weight: 0.6, ects: 20, mean: 1.7 },
+        { weight: 0.4, ects: 20, mean: null, points: 9 },
+      ],
+      outlook: "none",
+      mixedScales: true,
+    });
+    for (const group of (withoutParts.grade as { groups: object[] }).groups) expect(group).not.toHaveProperty("weight");
+  });
+
+  it("exposes grade.parts with weights for German-scale composed degrees", async () => {
+    const body = await progressOf([module("H1", { grade: 1.7 }), module("N1", { grade: 2.3 })], {
+      current: 1.9,
+      groups: [
+        { weight: 0.62, ects: 20, mean: 1.7 },
+        { weight: 0.38, ects: 20, mean: 2.3 },
+      ],
+      outlook: "none",
+      parts: [
+        { name: "Soziologie", grade: 1.7, weight: 0.62, ects: 20 },
+        { name: "Politik", grade: 2.3, weight: 0.38, ects: 20 },
+      ],
+    });
+    expect(body.grade).toMatchObject({
+      current: 1.9,
+      parts: [
+        { name: "Soziologie", grade: 1.7, weight: 0.62, ects: 20 },
+        { name: "Politik", grade: 2.3, weight: 0.38, ects: 20 },
+      ],
+    });
+    expect(body).not.toHaveProperty("note");
   });
 
   it("drops a Zielnote off the German scale from an app before Punkte, with the outlook computed on it", async () => {
