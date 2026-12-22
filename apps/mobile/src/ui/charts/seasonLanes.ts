@@ -106,7 +106,7 @@ export function seasonLanes(
     const own = windowsOf(period);
     const first = own.length ? Math.min(...own.map((w) => w.window.from)) : null;
     return {
-      key: `${period.period.semester}-${period.period.sitting}`,
+      key: `${period.period.semester}-${period.period.sitting}-${period.period.start}`,
       period,
       openStart: period.period.start < season.from,
       windows: own,

@@ -75,4 +75,44 @@ describe("semester calendar and estimates", () => {
       },
     ]);
   });
+
+  it("keeps disjoint exam periods separate while merging touching or overlapping ones", () => {
+    const periods: readonly ExamPeriod[] = [
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-03-01",
+        end: "2027-03-07",
+        estimated: true,
+        department: "soziologie",
+      },
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-02-08",
+        end: "2027-02-12",
+        estimated: false,
+        department: "informatik",
+      },
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-02-01",
+        end: "2027-02-07",
+        estimated: false,
+        department: "wiwi",
+      },
+    ];
+    expect(examPeriodsFor(periods, new Set(["wiwi", "informatik", "soziologie"]))).toEqual([
+      { semester: "WS 2026/27", sitting: "main", start: "2027-02-01", end: "2027-02-12", estimated: false },
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-03-01",
+        end: "2027-03-07",
+        estimated: true,
+        department: "soziologie",
+      },
+    ]);
+  });
 });

@@ -53,10 +53,8 @@ const RUNS_KEPT = 20;
 
 async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
   const { clock } = rt.deps;
-  if (await forgetOtherReader(rt.db, rt.device.centralReader)) {
-    await setDevice(rt, "centralReader", CENTRAL_READER_VERSION);
-    rt.reference = await loadReference(rt.db);
-  }
+  const forgot = await forgetOtherReader(rt.db, rt.device.centralReader);
+  if (forgot) rt.reference = await loadReference(rt.db);
   // Taken after a new reader forgot the old data: a reader's first read is a baseline, not a list of changes.
   const before = rt.reference.timetables.central;
   // The web harness's central scenario only once the demo student synced: paused at the start, the demo would have no data.
@@ -69,6 +67,15 @@ async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
     : liveCentralSource({ get: rt.deps.centralGet, sha256: rt.deps.sha256, utf8: rt.deps.utf8, clock });
   const result = await source(rt.reference.checksums);
   const applied = await applyCentral(rt.db, result, clock.now());
+  // Remember the new reader version only once `quellen.json` was read by it, so a failed offline upgrade keeps legacy normalization.
+  if (
+    forgot &&
+    result.kind === "ok" &&
+    !applied.failed.includes("quellen.json") &&
+    result.files["quellen.json"].status !== "absent"
+  ) {
+    await setDevice(rt, "centralReader", CENTRAL_READER_VERSION);
+  }
   await setDevice(rt, "central", centralStatus(result, applied, rt.device.central, clock.now()));
   if (applied.updated.length > 0) {
     rt.reference = await loadReference(rt.db);

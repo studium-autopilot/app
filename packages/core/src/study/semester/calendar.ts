@@ -5,7 +5,7 @@
  */
 import * as v from "valibot";
 import published from "../../../data/semesters.json";
-import { isIsoDate, type IsoDate } from "../../time/isoDate";
+import { addDays, isIsoDate, type IsoDate } from "../../time/isoDate";
 import { CENTRAL_DEPARTMENT } from "../catalog/department";
 import { estimateSemester } from "./estimate";
 import { isSemesterName, type SemesterName } from "./semesterName";
@@ -65,36 +65,57 @@ export interface ExamPeriod {
 
 /**
  * Exam periods belonging to one of `departments`; periods without `department` (legacy v1 JSON) count as `CENTRAL_DEPARTMENT`.
- * When a composed degree spans several departments that each publish a period for the same `(semester, sitting)`, those periods
- * are merged into one union range so callers keep the single-period-per-`(semester, sitting)` invariant.
+ * For each `(semester, sitting)`, overlapping or adjacent periods (e.g. from two departments of a composed degree) are merged
+ * into one range, while disjoint periods stay separate so gaps between them aren't labelled as an exam period.
  */
 export function examPeriodsFor(
   periods: readonly ExamPeriod[],
   departments: ReadonlySet<string>,
 ): readonly ExamPeriod[] {
   if (!departments.size) return [];
-  const merged = new Map<string, { period: ExamPeriod; depts: Set<string> }>();
+  const grouped = new Map<string, { period: ExamPeriod; dept: string }[]>();
   for (const period of periods) {
     const dept = period.department ?? CENTRAL_DEPARTMENT;
     if (!departments.has(dept)) continue;
     const key = `${period.semester}\0${period.sitting}`;
-    const entry = merged.get(key);
-    if (!entry) {
-      merged.set(key, { period, depts: new Set([dept]) });
-      continue;
-    }
-    entry.depts.add(dept);
-    const singleDept = entry.depts.size === 1 ? (entry.period.department ?? period.department) : undefined;
-    entry.period = {
-      semester: entry.period.semester,
-      sitting: entry.period.sitting,
-      start: period.start < entry.period.start ? period.start : entry.period.start,
-      end: period.end > entry.period.end ? period.end : entry.period.end,
-      estimated: entry.period.estimated || period.estimated,
-      ...(singleDept !== undefined ? { department: singleDept } : {}),
-    };
+    const list = grouped.get(key);
+    if (list) list.push({ period, dept });
+    else grouped.set(key, [{ period, dept }]);
   }
-  return [...merged.values()].map((entry) => entry.period);
+  const result: ExamPeriod[] = [];
+  for (const items of grouped.values()) {
+    items.sort((a, b) =>
+      a.period.start < b.period.start
+        ? -1
+        : a.period.start > b.period.start
+          ? 1
+          : a.period.end < b.period.end
+            ? -1
+            : a.period.end > b.period.end
+              ? 1
+              : 0,
+    );
+    const merged: { period: ExamPeriod; depts: Set<string> }[] = [];
+    for (const { period, dept } of items) {
+      const prev = merged[merged.length - 1];
+      if (!prev || period.start > addDays(prev.period.end, 1)) {
+        merged.push({ period, depts: new Set([dept]) });
+        continue;
+      }
+      prev.depts.add(dept);
+      const singleDept = prev.depts.size === 1 ? (prev.period.department ?? period.department) : undefined;
+      prev.period = {
+        semester: prev.period.semester,
+        sitting: prev.period.sitting,
+        start: prev.period.start,
+        end: period.end > prev.period.end ? period.end : prev.period.end,
+        estimated: prev.period.estimated || period.estimated,
+        ...(singleDept !== undefined ? { department: singleDept } : {}),
+      };
+    }
+    for (const entry of merged) result.push(entry.period);
+  }
+  return result;
 }
 
 export interface SemesterCalendar {

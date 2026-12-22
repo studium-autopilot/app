@@ -2,20 +2,23 @@
  * Reference data: what the central data, the ILIAS calendar feed and the Alma timetable feed say. Replaceable as a whole per
  * source; the student's state hangs on the same ids in separate rows (`userRepo.ts`), so replacing never loses it.
  */
-import type {
-  AppliedChecksums,
-  CentralData,
-  CentralFileName,
-  ChapterList,
-  CourseSeries,
-  ExamPeriod,
-  ModuleLiterature,
-  Session,
-  SourceGroup,
-  StudyEvent,
-  Timetable,
+import {
+  CENTRAL_DEPARTMENT,
+  DEPARTMENT_GROUPS,
+  type AppliedChecksums,
+  type CentralData,
+  type CentralFileName,
+  type ChapterList,
+  type CourseSeries,
+  type ExamPeriod,
+  type ModuleLiterature,
+  type Session,
+  type SourceGroup,
+  type StudyEvent,
+  type Timetable,
 } from "@studium-autopilot/core";
 import { parseJson, type Db } from "./db";
+import { loadDeviceValue } from "./deviceRepo";
 
 /**
  * `offers` are the talks of `angebote.json`: central events, kept in their own layer so each file replaces only its rows. Like
@@ -40,7 +43,25 @@ export interface ReferenceState {
 
 export const EMPTY_TIMETABLE: Timetable = { series: [], sessions: [] };
 
+/** First `CENTRAL_READER_VERSION` whose cached `quellen.json` `SourceGroup` entries carry `department`. */
+const SOURCE_GROUP_DEPARTMENT_READER = 21;
+
+/**
+ * Cached `quellen.json` from a pre-21 reader omits `department` on every group. Without normalizing legacy WiWi groups at read
+ * time, an offline upgrade would classify them as university-wide (`null`) until the first online refresh. Reader-21+ caches
+ * are never touched, because `department: undefined` there means explicit `fachbereich: "alle"`.
+ */
+function normalizeLegacySourceGroups(groups: SourceGroup[], centralReader: number): SourceGroup[] {
+  if (centralReader >= SOURCE_GROUP_DEPARTMENT_READER || groups.length === 0) return groups;
+  return groups.map((group) =>
+    group.department === undefined && DEPARTMENT_GROUPS.has(group.id)
+      ? { ...group, department: CENTRAL_DEPARTMENT }
+      : group,
+  );
+}
+
 export async function loadReference(db: Db): Promise<ReferenceState> {
+  const centralReader = await loadDeviceValue(db, "centralReader", 0);
   const fileRows = await db.all<{ name: CentralFileName; sha256: string; data: string | null }>(
     "SELECT name, sha256, data FROM central_file",
   );
@@ -68,7 +89,7 @@ export async function loadReference(db: Db): Promise<ReferenceState> {
     checksums,
     examPeriods: stored<ExamPeriod>("semester.json"),
     chapterLists: stored<ChapterList>("kapitel.json"),
-    sourceGroups: stored<SourceGroup>("quellen.json"),
+    sourceGroups: normalizeLegacySourceGroups(stored<SourceGroup>("quellen.json"), centralReader),
     literature: stored<ModuleLiterature>("literatur.json"),
     events,
     timetables: { central: await loadTimetable(db, "central"), alma: await loadTimetable(db, "alma") },

@@ -78,7 +78,7 @@ export async function applyCentral(db: Db, result: CentralFetchResult, now: numb
 
 /**
  * Data stored by another version of the reader is read again: the device forgets its checksums, so the next fetch replaces
- * every file. True when it did; the caller then remembers `CENTRAL_READER_VERSION` and reloads the reference state.
+ * every file. True when it did; the caller reloads the reference state and remembers `CENTRAL_READER_VERSION` once fetched.
  */
 export async function forgetOtherReader(db: Db, storedVersion: number): Promise<boolean> {
   if (storedVersion === CENTRAL_READER_VERSION) return false;
