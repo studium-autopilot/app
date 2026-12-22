@@ -17,7 +17,7 @@ export function useFileActions() {
     if (file.uri) return file.uri;
     if (file.state === "remote") {
       toast({ text: "Wird geladen …" });
-      const notice = downloadNotice(await actions.downloadDocument(file.id));
+      const notice = downloadNotice(await actions.documents.downloadDocument(file.id));
       const url = file.iliasUrl;
       const action =
         notice?.action === "login"
@@ -41,7 +41,7 @@ export function useFileActions() {
         if (file.state !== "remote") toast({ text: "Die Datei ist noch nicht auf diesem Gerät." });
         return;
       }
-      const problem = preparedText(await actions.prepareFile(file.id));
+      const problem = preparedText(await actions.documents.prepareFile(file.id));
       if (problem) {
         toast({ text: problem });
         return;
@@ -51,7 +51,8 @@ export function useFileActions() {
       // second tap while another file's viewer comes up ("busy", nothing to say) stays new.
       if (opened === "missing") toast({ text: "Die Datei gibt es auf diesem Gerät nicht mehr." });
       if (opened === "unsupported") toast({ text: "Diese Datei lässt sich hier nicht öffnen." });
-      if (opened === "opened" && (file.state === "new" || file.newVersion)) await actions.markDocumentsSeen([file.id]);
+      if (opened === "opened" && (file.state === "new" || file.newVersion))
+        await actions.documents.markDocumentsSeen([file.id]);
     },
     async share(files: readonly FileRow[]) {
       const local = files.filter((f) => f.uri !== null);
@@ -59,14 +60,14 @@ export function useFileActions() {
         toast({ text: "Diese Unterlagen sind noch nicht auf diesem Gerät." });
         return;
       }
-      const prepared = await Promise.all(local.map((f) => actions.prepareFile(f.id)));
+      const prepared = await Promise.all(local.map((f) => actions.documents.prepareFile(f.id)));
       const uris = local.flatMap((f, index) => (prepared[index] === "ready" && f.uri ? [f.uri] : []));
       const problem = prepared.map(preparedText).find((text) => text !== null);
       if (problem) toast({ text: problem });
       if (uris.length) await shareDocuments(uris);
     },
     async seen(files: readonly FileRow[]) {
-      await actions.markDocumentsSeen(files.map((f) => f.id));
+      await actions.documents.markDocumentsSeen(files.map((f) => f.id));
       toast({ text: files.length === 1 ? "Als gelesen markiert." : `${files.length} als gelesen markiert.` });
     },
   };

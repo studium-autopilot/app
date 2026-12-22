@@ -59,14 +59,14 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const requests: string[] = [];
     const store = liveStore(env, requests);
-    await store.actions.completeOnboarding({
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2025/26",
       track: { id: "economics", of: "ecoba-po2023" },
     });
-    await Promise.all([store.actions.refresh(), store.actions.refresh()]);
+    await Promise.all([store.actions.account.refresh(), store.actions.account.refresh()]);
     expect(requests).toHaveLength(1 + CENTRAL_FILE_NAMES.length);
     expect(store.getSnapshot().connections.central.state).toBe("current");
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(requests).toHaveLength(2 + CENTRAL_FILE_NAMES.length);
     expect(env.errors).toEqual([]);
   });
@@ -77,8 +77,8 @@ describe("app store actions", () => {
     stores.push(store);
     po.checked = [];
     // An Obsidian link answered the programme while the sign-in ran; the completion's start comes from before it.
-    await store.actions.answerFirstStart({ programme: "msc-economics-po2023", track: "economics" });
-    await store.actions.completeOnboarding({
+    await store.actions.study.answerFirstStart({ programme: "msc-economics-po2023", track: "economics" });
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2025/26",
       track: { id: "economics", of: "msc-economics-po2023" },
     });
@@ -96,9 +96,9 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     // An Obsidian answer admitted while the completion ran, queued behind it: it would undo the completion's PO check.
-    await store.actions.answerFirstStart({ programme: "msc-economics-po2023", firstName: "Kim" });
+    await store.actions.study.answerFirstStart({ programme: "msc-economics-po2023", firstName: "Kim" });
     expect(store.getSnapshot().study.profile.programme).toBeUndefined();
     expect(store.getSnapshot().study.profile.firstName).toBeUndefined();
   });
@@ -107,11 +107,11 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     // The programme the row holds by then (as sync brings one); Einstellungen sends the start alone.
-    await store.actions.updateProfile({ programme: "msc-economics-po2023" });
+    await store.actions.study.updateProfile({ programme: "msc-economics-po2023" });
     po.checked = [];
-    await store.actions.updateProfile({ studyStart: "WS 2024/25" });
+    await store.actions.study.updateProfile({ studyStart: "WS 2024/25" });
     expect(po.checked).toEqual([["msc-economics-po2023", "WS 2025/26", "WS 2024/25", "2026-11-09"]]);
     expect(store.getSnapshot().study.profile).toMatchObject({
       programme: "msc-european-economics-po2023",
@@ -123,15 +123,15 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     // A profile without a start holds the newest PO by default (M.Sc. Advanced Biochemistry PO 2026, from WS 2026/27).
-    await store.actions.updateProfile({ programme: "msc-advanced-biochemistry-po2026", studyStart: null });
+    await store.actions.study.updateProfile({ programme: "msc-advanced-biochemistry-po2026", studyStart: null });
     expect(store.getSnapshot().study.profile).toMatchObject({
       programme: "msc-advanced-biochemistry-po2026",
       studyStart: null,
     });
     po.checked = [];
-    await store.actions.updateProfile({ studyStart: "WS 2025/26" });
+    await store.actions.study.updateProfile({ studyStart: "WS 2025/26" });
     expect(po.checked).toEqual([["msc-advanced-biochemistry-po2026", null, "WS 2025/26", "2026-11-09"]]);
     // The start falls under the old PO, which still runs; the newest was no choice of the student's.
     expect(store.getSnapshot().study.profile).toMatchObject({
@@ -146,17 +146,17 @@ describe("app store actions", () => {
     stores.push(store);
     const programme = () => store.getSnapshot().study.profile.programme;
     // Start WS 2025/26 on the old PO (M.Sc. Biochemistry PO 2012), its default; PO 2026 runs from WS 2026/27.
-    await store.actions.answerFirstStart({ programme: "msc-biochemistry-po2012" });
+    await store.actions.study.answerFirstStart({ programme: "msc-biochemistry-po2012" });
     // Two taps before the first one's write landed: WS 2026/27 moves to PO 2026, and WS 2024/25 moves that back to the old PO.
     // Worked out from the PO the screen still showed (PO 2012), the second tap would keep it as a choice and leave PO 2026 standing.
     await Promise.all([
-      store.actions.followFirstStart("WS 2025/26", "WS 2026/27"),
-      store.actions.followFirstStart("WS 2026/27", "WS 2024/25"),
+      store.actions.study.followFirstStart("WS 2025/26", "WS 2026/27"),
+      store.actions.study.followFirstStart("WS 2026/27", "WS 2024/25"),
     ]);
     expect(programme()).toBe("msc-biochemistry-po2012");
     // Once onboarded, a tap of the first start is dropped.
-    await store.actions.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
-    await store.actions.followFirstStart("WS 2024/25", "WS 2027/28");
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    await store.actions.study.followFirstStart("WS 2024/25", "WS 2027/28");
     expect(programme()).toBe("msc-biochemistry-po2012");
   });
 
@@ -165,10 +165,10 @@ describe("app store actions", () => {
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
     // Erziehungswissenschaft PO 2018 and Soziale Arbeit und Weiterbildung PO 2026 both have adultEducation; PO 2026 from WS 2026/27.
-    await store.actions.answerFirstStart({ programme: "ba-erziehungswissenschaft-po2018" });
+    await store.actions.study.answerFirstStart({ programme: "ba-erziehungswissenschaft-po2018" });
     // The student answered adultEducation for PO 2018, tapped WS 2026/27 and finished before that tap's move came back.
-    const tap = store.actions.followFirstStart("WS 2025/26", "WS 2026/27");
-    await store.actions.completeOnboarding({
+    const tap = store.actions.study.followFirstStart("WS 2025/26", "WS 2026/27");
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "adultEducation", of: "ba-erziehungswissenschaft-po2018" },
     });
@@ -183,8 +183,8 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.answerFirstStart({ programme: "ba-soziale-arbeit-und-weiterbildung-po2026" });
-    await store.actions.completeOnboarding({
+    await store.actions.study.answerFirstStart({ programme: "ba-soziale-arbeit-und-weiterbildung-po2026" });
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "adultEducation", of: "ba-soziale-arbeit-und-weiterbildung-po2026" },
     });
@@ -198,13 +198,13 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2024/25", track: "open" });
     const biochemistry = familyOf("msc-advanced-biochemistry-po2026");
     if (!biochemistry) throw new Error("no Biochemistry family");
     // The sheet showed WS 2024/25, which falls under PO 2012; a start that sync brought (WS 2026/27, PO 2026) lands first.
     await Promise.all([
-      store.actions.updateProfile({ studyStart: "WS 2026/27" }),
-      store.actions.chooseFamily(biochemistry),
+      store.actions.study.updateProfile({ studyStart: "WS 2026/27" }),
+      store.actions.study.chooseFamily(biochemistry),
     ]);
     expect(store.getSnapshot().study.profile).toMatchObject({
       programme: "msc-advanced-biochemistry-po2026",
@@ -216,19 +216,19 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    await store.actions.updateProfile({ programme: "msc-economics-po2023" });
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await store.actions.study.updateProfile({ programme: "msc-economics-po2023" });
     const programme = () => store.getSnapshot().study.profile.programme;
     // The start no longer allows the PO the row offered.
     po.allowed = ["msc-economics-po2023"];
-    await store.actions.choosePo("msc-european-economics-po2023");
+    await store.actions.study.choosePo("msc-european-economics-po2023");
     expect(programme()).toBe("msc-economics-po2023");
     po.allowed = [...po.two];
-    await store.actions.choosePo("msc-european-economics-po2023");
+    await store.actions.study.choosePo("msc-european-economics-po2023");
     expect(programme()).toBe("msc-european-economics-po2023");
     // Another family came in (as sync brings one) before the row's choice for the old one ran.
-    await store.actions.updateProfile({ programme: "msc-accounting-and-finance-po2023" });
-    await store.actions.choosePo("msc-economics-po2023");
+    await store.actions.study.updateProfile({ programme: "msc-accounting-and-finance-po2023" });
+    await store.actions.study.choosePo("msc-economics-po2023");
     expect(programme()).toBe("msc-accounting-and-finance-po2023");
   });
 
@@ -236,11 +236,11 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
-    await store.actions.addTodo({ text: "Bibliotheksausweis verlängern" });
-    expect(await store.actions.saveUniLogin("demo", "x")).toBe("rejected");
+    await store.actions.study.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
+    await store.actions.study.addTodo({ text: "Bibliotheksausweis verlängern" });
+    expect(await store.actions.account.saveUniLogin("demo", "x")).toBe("rejected");
     expect(store.getSnapshot().demo).toBe(false);
-    expect(await store.actions.saveUniLogin("zxabc01", "secret")).toBe("offline");
+    expect(await store.actions.account.saveUniLogin("zxabc01", "secret")).toBe("offline");
     expect(await env.secrets.get("uni.password")).toBeNull();
   });
 
@@ -254,9 +254,9 @@ describe("app store actions", () => {
       autoRefresh: false,
     });
     stores.push(store);
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "rejected", stored: true });
-    await store.actions.removeUniLogin();
+    await store.actions.account.removeUniLogin();
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ state: "none", stored: false });
     expect(await env.secrets.get("uni.password")).toBeNull();
   });
@@ -265,12 +265,12 @@ describe("app store actions", () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
-    await store.actions.saveUniLogin("demo", "demo");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "demo");
+    await store.actions.account.refresh();
     const [moduleFolder = ""] = await readdir(join(env.root, "Documents"));
     await writeFile(join(env.root, "Documents", "Lebenslauf.pdf"), "own file");
     await writeFile(join(env.root, "Documents", moduleFolder, "Mitschrift.pdf"), "own notes");
-    await store.actions.removeUniLogin();
+    await store.actions.account.removeUniLogin();
     expect(store.getSnapshot()).toMatchObject({ onboarded: false, demo: false, todos: [] });
     expect(await env.secrets.get("uni.username")).toBeNull();
     expect((await readdir(join(env.root, "Documents"))).sort()).toEqual(["Lebenslauf.pdf", moduleFolder].sort());

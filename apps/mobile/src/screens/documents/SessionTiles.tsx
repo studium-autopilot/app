@@ -151,7 +151,7 @@ export function SessionTiles({
 }) {
   const theme = useTheme();
   const colourOf = useModuleColour();
-  const { markChangesSeen } = useActions();
+  const { markChangesSeen } = useActions().documents;
   const { wide, regular } = useLayout();
   if (!sessions.length) return null;
   const palette = documentColours(theme.look, {

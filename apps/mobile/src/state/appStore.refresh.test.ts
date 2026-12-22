@@ -67,8 +67,8 @@ const fullDisk = (db: Db): Db => ({
 async function demoInstall(): Promise<TestEnvironment> {
   const env = createTestEnvironment();
   const store = open(env, { now: () => T0 });
-  await store.actions.saveUniLogin("demo", "x");
-  await store.actions.refresh();
+  await store.actions.account.saveUniLogin("demo", "x");
+  await store.actions.account.refresh();
   expect(store.getSnapshot().connections.refreshRuns[0]).toMatchObject({
     kind: "user",
     problem: null,
@@ -96,11 +96,11 @@ describe("refresh kinds and the refresh log", () => {
     const env = createTestEnvironment();
     let now = T0;
     const store = open(env, { now: () => now }, { autoRefresh: true });
-    await store.actions.completeOnboarding({
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "economics", of: "ecoba-po2023" },
     });
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(kinds(store)).toEqual(["user"]);
     now += 5 * MINUTE;
     await store.foreground();
@@ -128,11 +128,11 @@ describe("refresh kinds and the refresh log", () => {
   it("keeps the last 20 refreshes, also after a restart", async () => {
     const env = createTestEnvironment();
     const store = open(env, { now: () => T0 });
-    await store.actions.completeOnboarding({
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "economics", of: "ecoba-po2023" },
     });
-    for (let i = 0; i < 21; i++) await store.actions.refresh();
+    for (let i = 0; i < 21; i++) await store.actions.account.refresh();
     expect(kinds(store)).toHaveLength(20);
     await store.close();
     stores.splice(stores.indexOf(store), 1);
@@ -151,12 +151,12 @@ describe("the 15 minutes", () => {
       openDb: async () => fullDisk(openNodeDb(env.dbPath)),
     });
     stores.push(store);
-    await store.actions.completeOnboarding({
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "economics", of: "ecoba-po2023" },
     });
     // The run's write fails: reported, and the refresh still ends (its marks kept in memory), never with the spinner on.
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(env.errors.some((error) => error instanceof Error && error.message.includes("disk is full"))).toBe(true);
     expect(store.getSnapshot().connections.refresh.running).toBe(false);
     await store.close();
@@ -189,11 +189,11 @@ describe("the 15 minutes", () => {
       openDb: async () => startFails(openNodeDb(env.dbPath)),
     });
     stores.push(store);
-    await store.actions.completeOnboarding({
+    await store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "economics", of: "ecoba-po2023" },
     });
-    await expect(store.actions.refresh()).rejects.toThrow("disk is full");
+    await expect(store.actions.account.refresh()).rejects.toThrow("disk is full");
     expect(store.getSnapshot().connections.refresh).toMatchObject({ running: false, watched: true, outcome: "threw" });
   });
 
@@ -215,21 +215,21 @@ describe("the 15 minutes", () => {
       openDb: async () => startFails(openNodeDb(env.dbPath)),
     });
     stores.push(store);
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     // Off campus now (the demo moves there after its first sync): ILIAS and Alma need eduVPN.
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     const outside = store.getSnapshot().connections.refresh;
     expect(outside).toMatchObject({ problem: "vpn-required" });
     expect(["alma", "both"]).toContain(outside.closed);
     failStart = true;
-    await expect(store.actions.refresh()).rejects.toThrow("disk is full");
+    await expect(store.actions.account.refresh()).rejects.toThrow("disk is full");
     const threw = store.getSnapshot().connections.refresh;
     expect(threw).toMatchObject({ running: false, outcome: "threw", problem: "vpn-required", closed: outside.closed });
     expect(syncNoteOf(threw)).toEqual({ kind: "problem", failed: true, problem: null, closed: null });
     // The next refresh of the documents alone asks ILIAS only: Alma stays as closed as the run before the failure found it.
     failStart = false;
-    await store.actions.refresh("documents");
+    await store.actions.account.refresh("documents");
     const closed = store.getSnapshot().connections.refresh.closed;
     expect(closed === "alma" || closed === "both").toBe(true);
   });
@@ -246,8 +246,8 @@ describe("the 15 minutes", () => {
         told.set(refresh.runs, [...(told.get(refresh.runs) ?? []), refresh.progress.downloaded]);
       if (!refresh.running && refresh.outcome !== null) ended.set(refresh.runs, refresh.downloaded);
     });
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     unsubscribe();
     // The run that loaded the demo: both syncs, the first version's files and the second's.
     const all = store.getSnapshot().connections.refreshRuns.find((run) => run.downloads > 0)?.downloads ?? 0;
@@ -262,7 +262,7 @@ describe("the 15 minutes", () => {
   it("let the launch after a killed refresh try once more, and one that keeps dying (a crash) wait them", async () => {
     const env = createTestEnvironment();
     const first = dying(env, { now: () => T0 }, false);
-    await first.store.actions.completeOnboarding({
+    await first.store.actions.study.completeOnboarding({
       studyStart: "WS 2026/27",
       track: { id: "economics", of: "ecoba-po2023" },
     });

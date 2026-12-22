@@ -88,7 +88,7 @@ export function FolderList({
 }: FolderListProps) {
   const actions = useFileActions();
   const { colors } = useTheme();
-  const { markChangesSeen } = useActions();
+  const { markChangesSeen } = useActions().documents;
   const documents = useSnapshotSelector((s) => s.documents);
   const { width } = useLayout();
   const { fontScale } = useWindowDimensions();

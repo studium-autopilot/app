@@ -36,11 +36,11 @@ export function AssistantReminder() {
   const { categories } = useTheme();
   if (!reminderDue(connector.reminder, ms)) return null;
   const connect = () => {
-    void actions.putAwayAssistantReminder();
+    void actions.connector.putAwayAssistantReminder();
     router.push("/ki-assistent");
   };
   const later = () => {
-    void actions.putAwayAssistantReminder();
+    void actions.connector.putAwayAssistantReminder();
     toast({ text: "Jederzeit unter Einstellungen › KI-Assistenten." });
   };
   return (

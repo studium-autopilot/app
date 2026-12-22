@@ -53,10 +53,10 @@ const groupModules = (store: AppStoreHandle) =>
 describe("a programme change and the ILIAS groups", () => {
   it("reads a group's module with the new programme's catalog when the student picks it here", async () => {
     const device = await deviceWithGroup(testClock(T0), null);
-    await device.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await device.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     // EcoBA has no M13: the group has no module.
     expect(groupModules(device.store)).toEqual([]);
-    await device.store.actions.updateProfile({ programme: PIR });
+    await device.store.actions.study.updateProfile({ programme: PIR });
     expect(groupModules(device.store)).toEqual(["PIR-M13"]);
   });
 
@@ -65,14 +65,14 @@ describe("a programme change and the ILIAS groups", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.ready;
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     await phone.store.sync();
     clock.advance(60_000);
     const ipad = await deviceWithGroup(clock, cloud);
     await ipad.store.sync();
     expect(groupModules(ipad.store)).toEqual([]);
 
-    await phone.store.actions.updateProfile({ programme: PIR });
+    await phone.store.actions.study.updateProfile({ programme: PIR });
     await phone.store.sync();
     clock.advance(60_000);
     await ipad.store.sync();

@@ -29,8 +29,10 @@ describe("the mirror to the student's own server", () => {
 
   it("switches on only after a check that worked, and stores nothing before", async () => {
     const { store, server, env } = await demoWithServer("login");
-    expect(await store.actions.enableMirror({ ...LOGIN, address: "http://dav.example.org/ablage/" })).toBe("address");
-    expect(await store.actions.enableMirror(LOGIN)).toBe("login");
+    expect(await store.actions.mirror.enableMirror({ ...LOGIN, address: "http://dav.example.org/ablage/" })).toBe(
+      "address",
+    );
+    expect(await store.actions.mirror.enableMirror(LOGIN)).toBe("login");
     expect(store.getSnapshot().mirror).toMatchObject({ setUp: false, on: false });
     expect(await env.secrets.get("mirror.password")).toBeNull();
     expect(server.requests).toEqual(["MKCOL studium-autopilot/"]);
@@ -38,7 +40,7 @@ describe("the mirror to the student's own server", () => {
 
   it("uploads every downloaded file as a blob named by its hash, then a manifest of them; the password stays in the Keychain", async () => {
     const { store, server, env } = await demoWithServer();
-    expect(await store.actions.enableMirror(LOGIN)).toBe("ok");
+    expect(await store.actions.mirror.enableMirror(LOGIN)).toBe("ok");
     await pushed(store);
     const { blobs, manifest } = onServer(server);
     expect(manifest?.pending).toBe(0);
@@ -67,7 +69,7 @@ describe("the mirror to the student's own server", () => {
 
   it("sends nothing at all when the tree didn't change", async () => {
     const { store, server } = await demoWithServer();
-    await store.actions.enableMirror(LOGIN);
+    await store.actions.mirror.enableMirror(LOGIN);
     await pushed(store);
     const before = server.requests.length;
     await store.foreground();
@@ -77,13 +79,13 @@ describe("the mirror to the student's own server", () => {
 
   it("uploads a file the student annotated under its own hash and deletes the blob no file names any more", async () => {
     const { store, server, env } = await demoWithServer();
-    await store.actions.enableMirror(LOGIN);
+    await store.actions.mirror.enableMirror(LOGIN);
     await pushed(store);
     const [first, second] = onServer(server).manifest?.files ?? [];
     if (!first || !second) throw new Error("the demo has files");
     appendFileSync(join(env.root, "Documents", first.path), "\n% Notizen");
     rmSync(join(env.root, "Documents", second.path));
-    await store.actions.checkMirror();
+    await store.actions.mirror.checkMirror();
     await pushed(store);
     const { blobs, manifest } = onServer(server);
     const annotated = manifest?.files.find((file) => file.path === first.path);
@@ -98,12 +100,12 @@ describe("the mirror to the student's own server", () => {
   it("waits while the server can't be reached and never fails the refresh; then it goes on", async () => {
     const { store, server } = await demoWithServer();
     server.state = "offline";
-    expect(await store.actions.enableMirror(LOGIN)).toBe("unreachable");
+    expect(await store.actions.mirror.enableMirror(LOGIN)).toBe("unreachable");
     server.state = "up";
-    await store.actions.enableMirror(LOGIN);
+    await store.actions.mirror.enableMirror(LOGIN);
     server.state = "offline";
     await pushed(store);
-    const refresh = await store.actions.refresh();
+    const refresh = await store.actions.account.refresh();
     await pushed(store);
     expect(refresh).toBeDefined();
     expect(store.getSnapshot().connections.refresh.problem).toBeNull();
@@ -117,7 +119,7 @@ describe("the mirror to the student's own server", () => {
 
   it("leaves another device's copy alone until the student takes it over", async () => {
     const { store, server } = await demoWithServer("other-device");
-    expect(await store.actions.enableMirror(LOGIN)).toBe("other-device");
+    expect(await store.actions.mirror.enableMirror(LOGIN)).toBe("other-device");
     await pushed(store);
     expect(store.getSnapshot().mirror.problem).toBe("other-device");
     expect(onServer(server)).toMatchObject({ blobs: [], manifest: { writer: "anderes-geraet" } });
@@ -128,7 +130,7 @@ describe("the mirror to the student's own server", () => {
       "studium-autopilot/manifest.json",
       new TextEncoder().encode(`{"format":1,"writer":"anderes-geraet","pending":0,"files":[{"sha256":"${theirs}"}]}`),
     );
-    await store.actions.takeOverMirror();
+    await store.actions.mirror.takeOverMirror();
     await pushed(store);
     expect(onServer(server).manifest?.writer).not.toBe("anderes-geraet");
     expect(onServer(server).blobs).not.toContain(theirs);
@@ -137,26 +139,26 @@ describe("the mirror to the student's own server", () => {
 
   it("stops pushing when switched off, and „Auf dem Server löschen“ deletes studium-autopilot/ there", async () => {
     const { store, server } = await demoWithServer();
-    await store.actions.enableMirror(LOGIN);
+    await store.actions.mirror.enableMirror(LOGIN);
     await pushed(store);
-    await store.actions.setMirrorOn(false);
+    await store.actions.mirror.setMirrorOn(false);
     const before = server.requests.length;
     await store.backgroundRefresh();
     expect(server.requests.length).toBe(before);
-    expect(await store.actions.deleteMirrorOnServer()).toBe("deleted");
+    expect(await store.actions.mirror.deleteMirrorOnServer()).toBe("deleted");
     expect([...server.files.keys()]).toEqual([]);
-    await store.actions.forgetMirror();
+    await store.actions.mirror.forgetMirror();
     expect(store.getSnapshot().mirror).toMatchObject({ setUp: false, address: null });
   });
 
   it("leaves a file past 50 MB off the server and reaches no server from demo mode", async () => {
     const { store, server, env } = await demoWithServer();
-    await store.actions.enableMirror(LOGIN);
+    await store.actions.mirror.enableMirror(LOGIN);
     await pushed(store);
     const [first] = onServer(server).manifest?.files ?? [];
     if (!first) throw new Error("the demo has files");
     writeFileSync(join(env.root, "Documents", first.path), new Uint8Array(MIRROR_MAX_BYTES + 1));
-    await store.actions.checkMirror();
+    await store.actions.mirror.checkMirror();
     await pushed(store);
     expect([...server.files.values()].every((bytes) => bytes.length <= MIRROR_MAX_BYTES)).toBe(true);
 
@@ -168,8 +170,8 @@ describe("the mirror to the student's own server", () => {
       mirror: { fetch: demoServer.fetch },
     });
     own.push(demoStore);
-    await demoStore.actions.saveUniLogin("demo", "x");
-    expect(await demoStore.actions.enableMirror(LOGIN)).toBe("unreachable");
+    await demoStore.actions.account.saveUniLogin("demo", "x");
+    expect(await demoStore.actions.mirror.enableMirror(LOGIN)).toBe("unreachable");
     expect(demoServer.requests).toEqual([]);
   });
 });

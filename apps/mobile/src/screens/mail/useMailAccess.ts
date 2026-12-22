@@ -19,7 +19,7 @@ export function useMailAccess(): MailAccess | null {
   const [access, setAccess] = useState<MailAccess | null>(null);
   useEffect(() => {
     let current = true;
-    void actions.mailAccess().then((next) => {
+    void actions.mail.mailAccess().then((next) => {
       if (!current) return;
       followMailbox(next.kind === "ready" ? next.mailbox : null);
       setAccess(next);

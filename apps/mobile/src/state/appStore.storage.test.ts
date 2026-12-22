@@ -82,9 +82,9 @@ const fileAt = (snapshot: AppSnapshot, full: string) =>
 /** Demo mode with its documents in iCloud Drive from the start. */
 async function demoInICloud(env: TestEnvironment, cloud: ReturnType<typeof cloudDrive>): Promise<AppStoreHandle> {
   const store = open(env, T0, cloud.drive);
-  await store.actions.setDocumentStorage("icloud");
-  await store.actions.saveUniLogin("demo", "x");
-  await store.actions.refresh();
+  await store.actions.settings.setDocumentStorage("icloud");
+  await store.actions.account.saveUniLogin("demo", "x");
+  await store.actions.account.refresh();
   return store;
 }
 
@@ -93,8 +93,8 @@ describe("where the documents live", () => {
     const env = createTestEnvironment();
     const cloud = cloudDrive(env);
     const store = open(env, T0, cloud.drive);
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     const device = join(env.root, "Documents");
     const downloaded = filesUnder(device);
     expect(downloaded.length).toBeGreaterThan(20);
@@ -104,7 +104,7 @@ describe("where the documents live", () => {
     const everything = [...downloaded, "Lebenslauf.pdf"].sort();
     const shown = localFiles(store.getSnapshot()).length;
 
-    await store.actions.setDocumentStorage("icloud");
+    await store.actions.settings.setDocumentStorage("icloud");
     const inCloud = cloud.folderOf("a");
     expect(store.getSnapshot().settings.documentStorage).toEqual({
       chosen: "icloud",
@@ -119,11 +119,11 @@ describe("where the documents live", () => {
     expect(rows).toHaveLength(shown);
     expect(rows.every((file) => fileURLToPath(file.uri ?? "").startsWith(inCloud))).toBe(true);
 
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(store.getSnapshot().connections.refreshRuns[0]?.downloads).toBe(0);
     expect(localFiles(store.getSnapshot())).toHaveLength(shown);
 
-    await store.actions.setDocumentStorage("device");
+    await store.actions.settings.setDocumentStorage("device");
     expect(store.getSnapshot().settings.documentStorage).toEqual({
       chosen: "device",
       active: "device",
@@ -146,21 +146,23 @@ describe("where the documents live", () => {
 
     await evict(join(inCloud, opened));
     expect(filesUnder(inCloud)).not.toContain(opened);
-    expect(await store.actions.prepareFile(fileAt(store.getSnapshot(), join(inCloud, opened))?.id ?? "")).toBe("ready");
+    expect(
+      await store.actions.documents.prepareFile(fileAt(store.getSnapshot(), join(inCloud, opened))?.id ?? ""),
+    ).toBe("ready");
     expect(filesUnder(inCloud)).toEqual(all);
 
     const stuckId = fileAt(store.getSnapshot(), join(inCloud, stuck))?.id ?? "";
     await evict(join(inCloud, stuck));
     env.cloud.reachable = false;
-    expect(await store.actions.prepareFile(stuckId)).toBe("pending");
-    await store.actions.setDocumentStorage("device");
+    expect(await store.actions.documents.prepareFile(stuckId)).toBe("pending");
+    await store.actions.settings.setDocumentStorage("device");
     expect(store.getSnapshot().settings.documentStorage).toMatchObject({
       chosen: "device",
       active: "icloud",
       moving: true,
     });
-    expect(await store.actions.downloadDocument(stuckId)).toBe("busy");
-    await store.actions.refresh();
+    expect(await store.actions.documents.downloadDocument(stuckId)).toBe("busy");
+    await store.actions.account.refresh();
     expect(store.getSnapshot().connections.refreshRuns[0]?.downloads).toBe(0);
 
     env.cloud.reachable = true;
@@ -184,7 +186,7 @@ describe("where the documents live", () => {
     const stuck = all[1] ?? "";
     await evict(join(inCloud, stuck));
     env.cloud.reachable = false;
-    await store.actions.setDocumentStorage("device");
+    await store.actions.settings.setDocumentStorage("device");
     expect(store.getSnapshot().settings.documentStorage).toMatchObject({
       chosen: "device",
       active: "icloud",
@@ -193,7 +195,7 @@ describe("where the documents live", () => {
     expect(filesUnder(join(env.root, "Documents")).length).toBeGreaterThan(0);
 
     env.cloud.reachable = true;
-    await store.actions.setDocumentStorage("icloud");
+    await store.actions.settings.setDocumentStorage("icloud");
     expect(store.getSnapshot().settings.documentStorage).toEqual({
       chosen: "icloud",
       active: "icloud",
@@ -222,7 +224,7 @@ describe("where the documents live", () => {
       problem: "icloud-off",
     });
     expect(localFiles(store.getSnapshot())).toEqual([]);
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(filesUnder(join(env.root, "Documents"))).toEqual(before);
 
     cloud.state.account = "a";
@@ -252,7 +254,7 @@ describe("where the documents live", () => {
     const store = open(env, T0 + HOUR, cloud.drive);
     await store.ready;
     expect(store.getSnapshot().settings.documentStorage).toMatchObject({ active: "icloud", problem: null });
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(filesUnder(cloud.folderOf("b"))).toEqual(before);
     expect(filesUnder(cloud.folderOf("a"))).toEqual(before);
   });
@@ -269,13 +271,13 @@ describe("where the documents live", () => {
       createDemoTransport({ clock, writeFile: (destination, bytes) => deps.files.writeBytes(destination, bytes) });
     const store = createAppStore({ ...deps, iCloud: cloud.drive, transport: live(), autoRefresh: false });
     stores.push(store);
-    await store.actions.setDocumentStorage("icloud");
-    await store.actions.refresh();
+    await store.actions.settings.setDocumentStorage("icloud");
+    await store.actions.account.refresh();
     const inCloud = cloud.folderOf("a");
     const before = filesUnder(inCloud);
     expect(before.length).toBeGreaterThan(20);
 
-    await store.actions.removeUniLogin();
+    await store.actions.account.removeUniLogin();
     expect(store.getSnapshot().documents.modules).toEqual([]);
     expect(filesUnder(inCloud)).toEqual(before);
 
@@ -284,7 +286,7 @@ describe("where the documents live", () => {
     await createCredentials(env.secrets).save("demo", "x");
     const again = createAppStore({ ...env.deps(clock), iCloud: cloud.drive, transport: live(), autoRefresh: false });
     stores.push(again);
-    await again.actions.refresh();
+    await again.actions.account.refresh();
     expect(filesUnder(inCloud)).toEqual(before);
     expect(localFiles(again.getSnapshot())).toHaveLength(before.length);
   });

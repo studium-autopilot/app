@@ -49,23 +49,23 @@ describe("another university account on the same device", () => {
     const store = createAppStore({ ...deps, transport: anyAccount(deps.files), autoRefresh: false });
     stores.push(store);
     await store.ready;
-    expect(await store.actions.saveUniLogin("zxabc01", "pw")).toBe("verified");
-    await store.actions.refresh();
+    expect(await store.actions.account.saveUniLogin("zxabc01", "pw")).toBe("verified");
+    await store.actions.account.refresh();
     const documents = join(env.root, "Documents");
     expect(filesUnder(documents).length).toBeGreaterThan(5);
-    await store.actions.setMailFrom("anna@student.uni-tuebingen.de");
+    await store.actions.mail.setMailFrom("anna@student.uni-tuebingen.de");
     // The central data are offline in tests: the refresh ends with a problem, which the account's sign-out clears.
     expect(store.getSnapshot().connections.refresh.problem).not.toBeNull();
 
-    expect(await store.actions.saveUniLogin("zxabc02", "pw")).toBe("verified");
+    expect(await store.actions.account.saveUniLogin("zxabc02", "pw")).toBe("verified");
     expect(filesUnder(documents)).toEqual([]);
     expect(await env.secrets.get("mail.from")).toBeNull();
-    expect(await store.actions.mailFrom()).toBeNull();
+    expect(await store.actions.mail.mailFrom()).toBeNull();
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: "zxabc02" });
 
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     expect(filesUnder(documents).length).toBeGreaterThan(5);
-    await store.actions.removeUniLogin();
+    await store.actions.account.removeUniLogin();
     expect(filesUnder(documents)).toEqual([]);
     expect(store.getSnapshot().connections.refresh).toMatchObject({ lastSuccessAt: null, problem: null, closed: null });
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: null });

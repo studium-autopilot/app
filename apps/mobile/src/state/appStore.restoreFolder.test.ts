@@ -106,8 +106,8 @@ describe("a restored database whose folder the student hasn't picked again", () 
     const oldEnv = createTestEnvironment();
     const old = phone(true);
     const first = open(oldEnv, T0, old);
-    await first.actions.saveUniLogin("demo", "x");
-    await first.actions.refresh();
+    await first.actions.account.saveUniLogin("demo", "x");
+    await first.actions.account.refresh();
     const local = localFiles(first.getSnapshot()).length;
     expect(local).toBeGreaterThan(20);
     expect(old.state.marker).toBe(true);
@@ -137,7 +137,7 @@ describe("a restored database whose folder the student hasn't picked again", () 
 
     // The student picks the folder, empty on the new phone: the refresh checks the files first, so they download again.
     restored.state.folder = true;
-    await again.actions.refresh();
+    await again.actions.account.refresh();
     expect(restored.state.marker).toBe(true);
     expect(localFiles(again.getSnapshot())).toHaveLength(local);
     await close(again);
@@ -150,8 +150,8 @@ describe("another folder picked on a phone whose marker is there", () => {
     const env = createTestEnvironment();
     const device = phone(true);
     const store = open(env, T0, device);
-    await store.actions.saveUniLogin("demo", "x");
-    await store.actions.refresh();
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
     const local = localFiles(store.getSnapshot()).length;
     expect(local).toBeGreaterThan(20);
     expect(device.state.marker).toBe(true);
@@ -159,7 +159,7 @@ describe("another folder picked on a phone whose marker is there", () => {
     // The new folder is empty: the files stay in the old one (here: moved out of the way).
     renameSync(join(env.root, "Documents"), join(env.root, "Documents-A"));
     device.state.tree = "content://tree/B";
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     const db = openNodeDb(env.dbPath);
     try {
       expect(

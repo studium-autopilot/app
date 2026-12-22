@@ -31,8 +31,8 @@ describe("a degree made of parts on two devices", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.ready;
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    await phone.store.actions.updateProfile({ programme: BED });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await phone.store.actions.study.updateProfile({ programme: BED });
     await phone.store.sync();
     let ipadOnline = true;
     clock.advance(MIN);
@@ -43,14 +43,14 @@ describe("a degree made of parts on two devices", () => {
     // Offline, the iPad makes the B.Ed. a degree made of parts ("Mein Fach fehlt").
     ipadOnline = false;
     clock.advance(MIN);
-    await ipad.store.actions.chooseParts(BED, [BED]);
+    await ipad.store.actions.study.chooseParts(BED, [BED]);
     expect(ipad.store.getSnapshot().study.catalog.composition?.parts[0]?.id).toBe(BED);
 
     // Later the phone picks the same B.Ed. in Einstellungen and dismisses the part step: nothing changed there.
     clock.advance(MIN);
     const family = familyOf(BED);
     if (!family) throw new Error("B.Ed. is pickable");
-    await phone.store.actions.chooseFamily(family);
+    await phone.store.actions.study.chooseFamily(family);
     await phone.store.sync();
 
     ipadOnline = true;

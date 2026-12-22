@@ -130,7 +130,7 @@ export function ItemRow({
 }) {
   const { colors } = useTheme();
   const { today } = useNow();
-  const { markChangesSeen } = useActions();
+  const { markChangesSeen } = useActions().documents;
   const url = item.iliasUrl;
   const change = item.change;
   return (

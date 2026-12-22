@@ -81,7 +81,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
     if (!mailbox) return;
     let current = true;
     void (async () => {
-      const chosen = await actions.mailFrom();
+      const chosen = await actions.mail.mailFrom();
       if (chosen) return current && setFrom((f) => f || chosen);
       const known = await mailbox.senderAddresses();
       const first = known.kind === "ok" ? known.value[0] : undefined;
@@ -157,7 +157,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
         attachments: files,
       });
       if (result.kind !== "ok") return setProblem(failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt.");
-      await actions.setMailFrom(addressField([sender]));
+      await actions.mail.setMailFrom(addressField([sender]));
       sentChanged();
       toast({ text: result.value.savedToSent ? "Gesendet." : "Gesendet. Die Kopie unter Gesendet fehlt." });
       if (router.canGoBack()) router.back();

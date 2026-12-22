@@ -43,7 +43,7 @@ export function MirrorSettings() {
           text: "Löschen",
           style: "destructive",
           onPress: () =>
-            void actions
+            void actions.mirror
               .deleteMirrorOnServer()
               .then((outcome) =>
                 toast({ text: outcome === "deleted" ? "Auf dem Server gelöscht." : CHECK_TEXT[outcome] }),

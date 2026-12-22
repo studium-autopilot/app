@@ -12,7 +12,7 @@ export function useOwnFileActions() {
   const actions = useActions();
   const toast = useToast();
   const ready = async (file: OwnFileRow): Promise<boolean> => {
-    const problem = preparedText(await actions.prepareOwnFile(file.path));
+    const problem = preparedText(await actions.documents.prepareOwnFile(file.path));
     if (problem) toast({ text: problem });
     return problem === null;
   };

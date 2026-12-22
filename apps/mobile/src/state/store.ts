@@ -91,24 +91,8 @@ export interface InterestsSnapshot extends Interests {
   groups: readonly SourceGroup[];
 }
 
-/**
- * Domain-grouped actions plus temporary flat compatibility aliases (removed in the follow-up PR once the remaining
- * screens and store tests switch to the domain sub-objects).
- */
-export interface AppActions
-  extends
-    StudyActions,
-    AccountActions,
-    DocumentActions,
-    LearningActions,
-    MailActions,
-    MensaActions,
-    SettingsActions,
-    ConnectorActions,
-    AssistantChangeActions,
-    DeckArrivalActions,
-    MirrorActions,
-    RelayActions {
+/** Domain-grouped store actions exposed by `useActions()` and `AppStore.actions`. */
+export interface AppActions {
   readonly study: StudyActions;
   readonly account: AccountActions;
   readonly documents: DocumentActions;

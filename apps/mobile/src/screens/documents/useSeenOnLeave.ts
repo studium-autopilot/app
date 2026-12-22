@@ -7,7 +7,7 @@ import { useActions } from "../../state/store";
  * the screen, so what was just opened doesn't vanish while it is being read. Returns `see(ids)` for what was expanded.
  */
 export function useSeenOnLeave(): (ids: readonly string[]) => void {
-  const { markChangesSeen } = useActions();
+  const { markChangesSeen } = useActions().documents;
   const pending = useRef(new Set<string>());
   useFocusEffect(
     useCallback(

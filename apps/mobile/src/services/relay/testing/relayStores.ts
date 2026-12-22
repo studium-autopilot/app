@@ -70,7 +70,7 @@ export async function relayStore(
   open.push(device.store);
   await device.store.ready;
   if (options.onboard !== false && !options.env)
-    await device.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await device.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
   return device;
 }
 

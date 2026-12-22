@@ -38,15 +38,15 @@ describe("two devices of one student", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.ready;
-    await phone.store.actions.completeOnboarding({
+    await phone.store.actions.study.completeOnboarding({
       studyStart: "WS 2025/26",
       track: { id: "economics", of: "ecoba-po2023" },
     });
-    await phone.store.actions.addTodo({ text: "Übungsblatt 3 abgeben" });
-    await phone.store.actions.setModuleState("B110", { status: "passed", grade: 1.7 });
-    const deck = await phone.store.actions.addDeck({ title: "Makro", moduleCode: null });
+    await phone.store.actions.study.addTodo({ text: "Übungsblatt 3 abgeben" });
+    await phone.store.actions.study.setModuleState("B110", { status: "passed", grade: 1.7 });
+    const deck = await phone.store.actions.learning.addDeck({ title: "Makro", moduleCode: null });
     for (const front of ["BIP", "Inflation", "Zins"])
-      await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
+      await phone.store.actions.learning.addNote(deck, { kind: "basic", front, back: `${front}?` });
     await learn(phone.store, deck, [3, 1], 1);
     await phone.store.sync();
 
@@ -61,15 +61,15 @@ describe("two devices of one student", () => {
     ipadOnline = false;
     clock.advance(MIN);
     const phoneTodo = phone.store.getSnapshot().todos[0]!.id;
-    await ipad.store.actions.addTodo({ text: "Bibliothek" });
-    await ipad.store.actions.deleteTodo(phoneTodo);
+    await ipad.store.actions.study.addTodo({ text: "Bibliothek" });
+    await ipad.store.actions.study.deleteTodo(phoneTodo);
     await learn(ipad.store, deck, [4, 2, 3], 1);
     await ipad.store.sync();
     expect(ipad.store.getSnapshot().settings.sync.problem).toBe("unavailable");
     // Meanwhile on the phone: the deleted to-do ticked, before the deletion's stamp, so the deletion wins; a grade changed after.
-    await phone.store.actions.setTodoDone(phoneTodo, true);
+    await phone.store.actions.study.setTodoDone(phoneTodo, true);
     clock.advance(MIN);
-    await phone.store.actions.setModuleState("B110", { status: "passed", grade: 1.3 });
+    await phone.store.actions.study.setModuleState("B110", { status: "passed", grade: 1.3 });
     await learn(phone.store, deck, [3], 0);
     await phone.store.sync();
 
@@ -101,7 +101,7 @@ describe("two devices of one student", () => {
     const cloud = memoryCloud();
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     await phone.store.sync();
     const before = new Map(cloud.files);
     const old = track(openDevice(clock, null));
@@ -114,9 +114,9 @@ describe("two devices of one student", () => {
       lastSyncAt: null,
       problem: null,
     });
-    await old.store.actions.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
-    await old.store.actions.addTodo({ text: "Nur hier" });
-    await old.store.actions.setSync(true);
+    await old.store.actions.study.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
+    await old.store.actions.study.addTodo({ text: "Nur hier" });
+    await old.store.actions.settings.setSync(true);
     await old.store.sync();
     await old.store.foreground();
     await vi.advanceTimersByTimeAsync(10_000);
@@ -131,11 +131,11 @@ describe("two devices of one student", () => {
     const ipad = track(openDevice(clock, cloud));
     // The syncs of both launches are done: from here on only the scheduled ones run.
     await Promise.all([phone.store.sync(), ipad.store.sync()]);
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(cloud.files.size).toBe(0);
     // A second write moves the wait: both go out in one write.
-    await phone.store.actions.addTodo({ text: "Mensa-Karte aufladen" });
+    await phone.store.actions.study.addTodo({ text: "Mensa-Karte aufladen" });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(cloud.files.size).toBe(0);
     await vi.advanceTimersByTimeAsync(1_500);
@@ -151,8 +151,8 @@ describe("two devices of one student", () => {
     const cloud = memoryCloud();
     const phone = track(openDevice(testClock(T0), cloud));
     await phone.store.sync();
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    await phone.store.actions.addTodo({ text: "Mensa-Karte aufladen" });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await phone.store.actions.study.addTodo({ text: "Mensa-Karte aufladen" });
     expect(cloud.files.size).toBe(0);
     // iOS may not run the app again for a while: the write doesn't wait for its 3 s.
     await phone.store.background();
@@ -163,17 +163,17 @@ describe("two devices of one student", () => {
     const cloud = memoryCloud();
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
-    await phone.store.actions.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    const deck = await phone.store.actions.addDeck({ title: "Makro", moduleCode: null });
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    const deck = await phone.store.actions.learning.addDeck({ title: "Makro", moduleCode: null });
     for (const front of ["BIP", "Inflation"])
-      await phone.store.actions.addNote(deck, { kind: "basic", front, back: `${front}?` });
+      await phone.store.actions.learning.addNote(deck, { kind: "basic", front, back: `${front}?` });
     await phone.store.sync();
     const ipad = track(openDevice(clock, cloud));
     await ipad.store.ready;
-    const session = await phone.store.actions.startLearning({ deckId: deck });
+    const session = await phone.store.actions.learning.startLearning({ deckId: deck });
     const first = session.getSnapshot().card?.cardId;
     // The student answers that card on the iPad too, Easy: it isn't due again today.
-    const there = await ipad.store.actions.startLearning({ deckId: deck });
+    const there = await ipad.store.actions.learning.startLearning({ deckId: deck });
     expect(there.getSnapshot().card?.cardId).toBe(first);
     await there.answer(4, 4000);
     there.close();
@@ -189,7 +189,7 @@ describe("two devices of one student", () => {
     const clock = testClock(T0);
     const phone = track(openDevice(clock, cloud));
     await phone.store.sync();
-    await phone.store.actions.addTodo({ text: "Mensa-Karte aufladen" });
+    await phone.store.actions.study.addTodo({ text: "Mensa-Karte aufladen" });
     await vi.advanceTimersByTimeAsync(3_000);
     await until(() => expect(cloud.files.size).toBe(1));
     const listed = phone.listings();

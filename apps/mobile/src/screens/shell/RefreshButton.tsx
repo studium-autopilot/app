@@ -23,7 +23,7 @@ export function RefreshButton({ right, bottom }: { right: number; bottom: number
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
-      onPress={() => void actions.refresh(SCOPE)}
+      onPress={() => void actions.account.refresh(SCOPE)}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -73,7 +73,7 @@ export function useRefreshKeys(active: boolean): void {
       if (!isRefreshKey(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) void actions.refresh(SCOPE);
+      if (!event.repeat) void actions.account.refresh(SCOPE);
     };
     window.addEventListener("keydown", press, true);
     return () => window.removeEventListener("keydown", press, true);

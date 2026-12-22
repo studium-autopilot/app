@@ -42,15 +42,15 @@ export function TodoList({
   const add = () => {
     const value = text.trim();
     if (!value) return;
-    void actions.addTodo({ text: value });
+    void actions.study.addTodo({ text: value });
     setText("");
   };
   const tick = (todo: Todo) => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    void actions.setTodoDone(todo.id, true);
+    void actions.study.setTodoDone(todo.id, true);
     toast({
       text: "Erledigt.",
-      action: { label: "Rückgängig", onPress: () => void actions.setTodoDone(todo.id, false) },
+      action: { label: "Rückgängig", onPress: () => void actions.study.setTodoDone(todo.id, false) },
     });
   };
   const rows = open.map((todo) => ({

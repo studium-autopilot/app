@@ -34,7 +34,7 @@ export function TopicSwitches() {
           key={topic}
           title={TOPIC_LABEL[topic]}
           value={!interests.hiddenTopics.has(topic)}
-          onChange={(shown) => void actions.hideTopic(topic, !shown)}
+          onChange={(shown) => void actions.study.hideTopic(topic, !shown)}
         />
       ))}
     </RowGroup>
@@ -66,7 +66,7 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
         <GroupRows
           groups={interests.groups}
           followed={interests.followedGroups}
-          onFollow={(id, follows) => void actions.followGroup(id, follows)}
+          onFollow={(id, follows) => void actions.study.followGroup(id, follows)}
         />
       ) : null}
       <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>

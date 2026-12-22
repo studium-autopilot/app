@@ -33,13 +33,13 @@ export function useEventActions(event: StudyEvent) {
   const tick = eventTick(event, calendarEvents(study, today), study.eventStates, study.groupDates);
   // One after the other: each write replans the notifications.
   const setDone = async (done: boolean) => {
-    for (const id of done ? tick.ticks : tick.clears) await actions.setEventState(id, { done });
+    for (const id of done ? tick.ticks : tick.clears) await actions.study.setEventState(id, { done });
   };
   const hide = () => {
-    void actions.setEventState(event.id, { hidden: true });
+    void actions.study.setEventState(event.id, { hidden: true });
     toast({
       text: "Ausgeblendet.",
-      action: { label: "Rückgängig", onPress: () => void actions.setEventState(event.id, { hidden: false }) },
+      action: { label: "Rückgängig", onPress: () => void actions.study.setEventState(event.id, { hidden: false }) },
     });
   };
   const edit = () => router.push({ pathname: "/termin-neu", params: { id: event.id } });
@@ -51,7 +51,7 @@ export function useEventActions(event: StudyEvent) {
         text: "Löschen",
         style: "destructive",
         onPress: () => {
-          void actions.deleteOwnEvent(event.id);
+          void actions.study.deleteOwnEvent(event.id);
           toast({ text: "Termin gelöscht." });
           then?.();
         },

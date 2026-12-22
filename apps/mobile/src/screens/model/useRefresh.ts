@@ -26,7 +26,7 @@ export function useRefresh(scope: "all" | "documents" = "all", needsLogin = fals
   const onRefresh = async () => {
     const at = read().connections.refresh;
     try {
-      return await actions.refresh(scope);
+      return await actions.account.refresh(scope);
     } finally {
       told.current = noteTells(at, read().connections.refresh);
     }

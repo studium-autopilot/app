@@ -31,8 +31,8 @@ function picked(env: TestEnvironment, name: string, content: string): { uri: str
 }
 
 async function demo(store: AppStoreHandle): Promise<string> {
-  await store.actions.saveUniLogin("demo", "x");
-  await store.actions.refresh();
+  await store.actions.account.saveUniLogin("demo", "x");
+  await store.actions.account.refresh();
   const code = store.getSnapshot().documents.modules.find((module) => module.moduleCode)?.moduleCode;
   expect(code).toBeTruthy();
   return code ?? "";
@@ -46,7 +46,7 @@ describe("Datei hinzufügen", () => {
     const first = picked(env, "Altklausur WS25.pdf", "Altklausur");
     const second = picked(env, "Altklausur WS25.pdf", "Andere Altklausur");
 
-    expect(await store.actions.addOwnFiles(code, [first, second])).toEqual({
+    expect(await store.actions.documents.addOwnFiles(code, [first, second])).toEqual({
       kind: "done",
       added: [
         { name: "Altklausur WS25.pdf", renamed: false },
@@ -55,7 +55,7 @@ describe("Datei hinzufügen", () => {
       failed: 0,
     });
     expect([first, second].some((file) => existsSync(fileURLToPath(file.uri)))).toBe(false);
-    const added = await store.actions.ownFiles(code);
+    const added = await store.actions.documents.ownFiles(code);
     expect(added.map((file) => [file.name, file.folder])).toEqual([
       ["Altklausur WS25 (2).pdf", ""],
       ["Altklausur WS25.pdf", ""],
@@ -64,7 +64,7 @@ describe("Datei hinzufügen", () => {
     expect(folder).toBe(join(env.root, "Documents", added[0]?.path.split("/")[1] ?? ""));
     expect(readFileSync(join(folder, "Altklausur WS25.pdf"), "utf8")).toBe("Altklausur");
     expect(readFileSync(join(folder, "Altklausur WS25 (2).pdf"), "utf8")).toBe("Andere Altklausur");
-    expect(await store.actions.prepareOwnFile(added[0]?.path ?? "")).toBe("ready");
+    expect(await store.actions.documents.prepareOwnFile(added[0]?.path ?? "")).toBe("ready");
 
     // One the Files app put into a folder of the student's.
     mkdirSync(join(folder, "Fachschaft"));
@@ -74,11 +74,11 @@ describe("Datei hinzufügen", () => {
       ["Altklausur WS25.pdf", ""],
       ["Klausur 2024.pdf", "Fachschaft"],
     ];
-    expect((await store.actions.ownFiles(code)).map((file) => [file.name, file.folder])).toEqual(all);
+    expect((await store.actions.documents.ownFiles(code)).map((file) => [file.name, file.folder])).toEqual(all);
 
-    await store.actions.refresh();
-    expect((await store.actions.ownFiles(code)).map((file) => [file.name, file.folder])).toEqual(all);
-    await store.actions.removeUniLogin();
+    await store.actions.account.refresh();
+    expect((await store.actions.documents.ownFiles(code)).map((file) => [file.name, file.folder])).toEqual(all);
+    await store.actions.account.removeUniLogin();
     expect(readFileSync(join(folder, "Altklausur WS25.pdf"), "utf8")).toBe("Altklausur");
     expect(readFileSync(join(folder, "Fachschaft", "Klausur 2024.pdf"), "utf8")).toBe("Klausur 2024");
   });
@@ -95,10 +95,10 @@ describe("Datei hinzufügen", () => {
       uploadProblem: async () => null,
     };
     const store = open(env, iCloud);
-    await store.actions.setDocumentStorage("icloud");
+    await store.actions.settings.setDocumentStorage("icloud");
     const code = await demo(store);
-    await store.actions.addOwnFiles(code, [picked(env, "Scan.pdf", "Scan")]);
-    const [scan] = await store.actions.ownFiles(code);
+    await store.actions.documents.addOwnFiles(code, [picked(env, "Scan.pdf", "Scan")]);
+    const [scan] = await store.actions.documents.ownFiles(code);
     expect(fileURLToPath(scan?.uri ?? "").startsWith(cloud)).toBe(true);
     expect(readFileSync(fileURLToPath(scan?.uri ?? ""), "utf8")).toBe("Scan");
   });

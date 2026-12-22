@@ -42,11 +42,11 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     expect(store.getSnapshot()).toBe(first);
 
     // 1. First start via the demo login.
-    expect(await store.actions.saveUniLogin(" Demo ", "egal")).toBe("demo");
+    expect(await store.actions.account.saveUniLogin(" Demo ", "egal")).toBe("demo");
     expect(store.getSnapshot()).toMatchObject({ onboarded: true, demo: true });
 
     // 2. Refresh (joins the refresh the login started).
-    await store.actions.refresh();
+    await store.actions.account.refresh();
     const snap = store.getSnapshot();
     expect(snap.connections.refresh).toMatchObject({ running: false, problem: null });
     expect(snap.connections.uniLogin).toMatchObject({ state: "verified", userName: "demo" });
@@ -90,20 +90,20 @@ describe("createAppStore on node:sqlite in demo mode", () => {
       ?.units[0]?.parts[0]?.filter((run) => run.mark === "added")
       .map((run) => run.text);
     expect(room).toEqual(["Die Vorlesung ist ab sofort im Hörsaal 21."]);
-    await store.actions.markChangesSeen(changes.map((c) => c.id));
+    await store.actions.documents.markChangesSeen(changes.map((c) => c.id));
     expect(store.getSnapshot().documents.changes).toEqual([]);
     // Search: the demo PDFs' text is read into the index after the refresh; a word inside a longer one and a typo still find it.
     const search = await until(async () => {
-      const result = await store.actions.searchDocuments("gewinnfunktion");
+      const result = await store.actions.documents.searchDocuments("gewinnfunktion");
       expect(result.kind === "ok" && result.unindexed).toBe(0);
       return result;
     });
     const found = (result: typeof search) =>
       result.kind === "ok" ? result.hits.map((hit) => hit.file.moduleCode) : [];
     expect(found(search)).toContain("S100");
-    const typo = await store.actions.searchDocuments("Gewinfunktion");
+    const typo = await store.actions.documents.searchDocuments("Gewinfunktion");
     expect(typo.kind === "ok" && typo.corrected).toEqual([{ term: "gewinfunktion", word: "gewinnfunktion" }]);
-    expect(found(await store.actions.searchDocuments("Formelsammlung"))).toEqual(["S100"]);
+    expect(found(await store.actions.documents.searchDocuments("Formelsammlung"))).toEqual(["S100"]);
     // S100's week plan marks this week's row ("Diese Woche").
     const s100Page = snap.documents.coursePages.find((page) => page.moduleCode === "S100");
     const tables = s100Page?.blocks.flatMap((block) => (block.kind === "table" ? [block] : [])) ?? [];
@@ -122,7 +122,7 @@ describe("createAppStore on node:sqlite in demo mode", () => {
 
     // Notifications: demo mode never asks by itself; the switch asks once and plans, never an ILIAS title on the lock screen.
     expect(env.notifications.requests()).toBe(0);
-    await store.actions.setNotifications(true);
+    await store.actions.settings.setNotifications(true);
     expect(env.notifications.requests()).toBe(1);
     expect(env.notifications.scheduled.length).toBeGreaterThan(0);
     const iliasTitles = snap.study.events.filter((e) => e.source === "ilias").map((e) => e.title);
@@ -130,7 +130,7 @@ describe("createAppStore on node:sqlite in demo mode", () => {
       for (const title of iliasTitles) expect(`${n.title} ${n.body}`).not.toContain(title);
 
     // 3c. Rating a card persists; undo takes it back. B180 has only new cards (S100 has a history, so a due card comes first).
-    const session = await store.actions.startLearning({ deckId: "demo-deck-b180" });
+    const session = await store.actions.learning.startLearning({ deckId: "demo-deck-b180" });
     const shown = session.getSnapshot();
     expect(shown.card).not.toBeNull();
     expect(shown.preview).toHaveLength(4);
@@ -150,14 +150,14 @@ describe("createAppStore on node:sqlite in demo mode", () => {
     expect(after.learning.stats(null).today.reviews).toBe(1);
 
     // A few user writes to see after the restart.
-    await store.actions.setModuleState("S220", { status: "registered" });
-    await store.actions.addTodo({ text: "Neues To-do" });
+    await store.actions.study.setModuleState("S220", { status: "registered" });
+    await store.actions.study.addTodo({ text: "Neues To-do" });
     const pick = after.plan.today.find((p) => p.kind === "chapter");
     if (pick?.kind !== "chapter") throw new Error("no chapter in Heute");
     const sharesOf = (s: AppSnapshot) =>
       s.plan.modules.find((p) => p.moduleCode === pick.moduleCode)?.chapters[pick.index]?.share;
     expect(sharesOf(after)).toBeLessThan(1);
-    await store.actions.setTick(pick.moduleCode, pick.key, true);
+    await store.actions.learning.setTick(pick.moduleCode, pick.key, true);
     expect(sharesOf(store.getSnapshot())).toBe(1);
     const before = store.getSnapshot();
 

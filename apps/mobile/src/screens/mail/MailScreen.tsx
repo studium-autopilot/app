@@ -207,7 +207,10 @@ type CachedFiles = Map<string, { path: string; uri: string }>;
 function useCachedFiles(): CachedFiles {
   const actions = useActions();
   const [files] = useState<CachedFiles>(() => new Map());
-  useEffect(() => () => void actions.clearMailAttachments([...files.values()].map((f) => f.path)), [actions, files]);
+  useEffect(
+    () => () => void actions.mail.clearMailAttachments([...files.values()].map((f) => f.path)),
+    [actions, files],
+  );
   return files;
 }
 
@@ -239,7 +242,7 @@ function Attachments({ mailbox, message, cached }: { mailbox: Mailbox; message: 
           return mounted.current
             ? toast({ text: failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt." })
             : undefined;
-        file = await actions.cacheMailAttachment(attachment.fileName, result.value);
+        file = await actions.mail.cacheMailAttachment(attachment.fileName, result.value);
         cached.set(attachment.part, file);
       }
     } finally {
