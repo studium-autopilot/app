@@ -1,10 +1,14 @@
-// Custom AST guardrails loaded by `oxlint.config.mjs` via `jsPlugins` (AGENTS.md › Rules and what enforces them).
+// Custom AST guardrails loaded by `oxlint.config.mjs` via `jsPlugins` (AGENTS.md).
 // Kept outside Rust built-ins only because these checks match project-specific AST shapes:
 // - `sa/protected-redirect-to`: every expo-router `<*.Protected>` group must declare a non-empty `redirectTo`.
 // - `sa/no-date`: packages use `core/time` (`IsoDate`, injected `Clock`), never `Date`.
 // - `sa/no-locale`: packages never call `toLocale*` or `localeCompare` (Node vs Hermes divergence).
 // - `sa/no-hand-plural`, `sa/no-hand-joined-parts`: the app's counted nouns and " · " lines go through ui/text.
 // - `sa/no-date-string`: the app never lets `Date` parse a string (a bare `YYYY-MM-DD` parses as UTC midnight).
+// - `sa/vocabulary`: the app's word list (scripts/oxlint-vocabulary.mjs).
+// - `sa/screen-boundaries`, `sa/no-mensa-in-refresh`: `sa/plan-exam-only`: where the app's layers may reach (scripts/oxlint-app-boundaries.mjs).
+import { noMensaInRefreshRule, planExamOnlyRule, screenBoundariesRule } from "./oxlint-app-boundaries.mjs";
+import { vocabularyRule } from "./oxlint-vocabulary.mjs";
 function staticPropName(node) {
   if (!node.computed) return node.property?.type === "Identifier" ? node.property.name : null;
   return node.property?.type === "Literal" && typeof node.property.value === "string" ? node.property.value : null;
@@ -149,6 +153,10 @@ export default {
         };
       },
     },
+    vocabulary: vocabularyRule,
+    "screen-boundaries": screenBoundariesRule,
+    "no-mensa-in-refresh": noMensaInRefreshRule,
+    "plan-exam-only": planExamOnlyRule,
     "no-date-string": {
       create(context) {
         const message =

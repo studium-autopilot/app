@@ -3,10 +3,15 @@
 export const APP_TEXT_OVERRIDES = [
   {
     files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
-    rules: { "sa/no-hand-plural": "error", "sa/no-hand-joined-parts": "error", "sa/no-date-string": "error" },
+    rules: {
+      "sa/no-hand-plural": "error",
+      "sa/no-hand-joined-parts": "error",
+      "sa/no-date-string": "error",
+      "sa/vocabulary": "error",
+    },
   },
   {
     files: ["apps/mobile/src/ui/text/**", "apps/mobile/src/debug/**"],
-    rules: { "sa/no-hand-plural": "off", "sa/no-hand-joined-parts": "off" },
+    rules: { "sa/no-hand-plural": "off", "sa/no-hand-joined-parts": "off", "sa/vocabulary": "off" },
   },
 ];
