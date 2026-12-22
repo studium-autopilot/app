@@ -94,4 +94,29 @@ describe("short-names.json", () => {
     expect(moduleShortName(psychologie, "PSYALG1")).toBe("Allg. Psych. 1");
     expect(moduleShortName(psychologie, "BPSY-PSYDIAG")).toBe("Basis Diagn.");
   });
+
+  it("disambiguates Lehramt Französisch and Spanisch short names for composed degrees", () => {
+    const pairs = [
+      ["bed-franzoesisch-po2015", "bed-spanisch-po2015"],
+      ["bed-franzoesisch-po2022", "bed-spanisch-po2022"],
+      ["med-franzoesisch-po2022", "med-spanisch-po2022"],
+    ] as const;
+    const thesisTitles = new Set(["Bachelorarbeit", "Masterarbeit"]);
+    const collisions: string[] = [];
+
+    for (const [fraId, spaId] of pairs) {
+      const fra = bundledCatalog(fraId);
+      const spa = bundledCatalog(spaId);
+      const fraNames = new Map(
+        fra.modules.filter((m) => !thesisTitles.has(m.title)).map((m) => [moduleShortName(fra, m.code), m.code]),
+      );
+      for (const m of spa.modules) {
+        if (thesisTitles.has(m.title)) continue;
+        const name = moduleShortName(spa, m.code);
+        const fraCode = fraNames.get(name);
+        if (fraCode) collisions.push(`${fraId}+${spaId}: "${name}" (${fraCode} vs ${m.code})`);
+      }
+    }
+    expect(collisions).toEqual([]);
+  });
 });
