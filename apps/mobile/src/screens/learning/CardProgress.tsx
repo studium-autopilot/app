@@ -43,7 +43,11 @@ export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind
       "Die Karte kommt wieder als neue Karte. Ihre Bewertungen bleiben in der Statistik.",
       [
         { text: "Abbrechen", style: "cancel" },
-        { text: "Zurücksetzen", style: "destructive", onPress: () => void actions.setCard(card.cardId, "reset") },
+        {
+          text: "Zurücksetzen",
+          style: "destructive",
+          onPress: () => void actions.learning.setCard(card.cardId, "reset"),
+        },
       ],
     );
   return (
@@ -72,14 +76,14 @@ export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind
                 label={card.status === "suspended" ? "Fortsetzen" : "Markierung entfernen"}
                 small
                 variant="quiet"
-                onPress={() => void actions.setCard(card.cardId, "unsuspend")}
+                onPress={() => void actions.learning.setCard(card.cardId, "unsuspend")}
               />
             ) : (
               <Button
                 label="Aussetzen"
                 small
                 variant="quiet"
-                onPress={() => void actions.setCard(card.cardId, "suspend")}
+                onPress={() => void actions.learning.setCard(card.cardId, "suspend")}
               />
             )}
             {card.reviews.length ? (

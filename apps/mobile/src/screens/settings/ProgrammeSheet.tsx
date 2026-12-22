@@ -35,8 +35,8 @@ export function ProgrammeSheet() {
   // A name typed before the list existed isn't one to send again: the student picks it from the list.
   const [name, setName] = useState(() => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "");
   const send = () => {
-    void actions.updateProfile({ programme: OTHER_PROGRAMME });
-    void actions.askForProgramme(name);
+    void actions.study.updateProfile({ programme: OTHER_PROGRAMME });
+    void actions.study.askForProgramme(name);
     goBack("/einstellungen");
   };
   if (partStep) return <PartSheet />;
@@ -59,7 +59,7 @@ export function ProgrammeSheet() {
           // The same programme keeps its PO; another one takes the PO the stored study start puts the student under, worked out
           // in the write with the parts of the degree it heads. The catalog follows; a Variante the new one doesn't have goes back to
           // "noch offen" (`writeProfile`).
-          const written = actions.chooseFamily(family);
+          const written = actions.study.chooseFamily(family);
           // A degree with a part to choose goes on to it once stored, so the part page shows this one's parts.
           const degree = headedDegree({
             programme: poOfFamily(family, programmeOf(study.profile), study.profile.studyStart, today),

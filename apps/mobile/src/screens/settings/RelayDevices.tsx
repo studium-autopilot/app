@@ -55,12 +55,12 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
 
   const issue = useCallback(async () => {
     const done = await run("code", () =>
-      actions.relayDevices(null).then(async (listed) => {
+      actions.relay.relayDevices(null).then(async (listed) => {
         if (listed.kind === "members" && alive()) {
           seq.current = listed.seq;
           setMembers(listed.members);
         }
-        return { listed, outcome: await actions.issueRelayCode(label) };
+        return { listed, outcome: await actions.relay.issueRelayCode(label) };
       }),
     ).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
@@ -105,7 +105,7 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
         text: confirm.action,
         style: "destructive",
         onPress: () =>
-          void actions.removeRelayDevice(member.slot).then((outcome) => {
+          void actions.relay.removeRelayDevice(member.slot).then((outcome) => {
             if (outcome.kind === "failed") return toast({ text: RELAY_FAILURE_TEXT[outcome.reason] });
             setMembers((held) => held.filter((one) => one.slot !== member.slot));
             void load();
@@ -122,7 +122,7 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
         style: "destructive",
         onPress: () => {
           void run(which, () =>
-            which === "reconnect" ? actions.reconnectRelay(label) : actions.deleteRelayOnServer(),
+            which === "reconnect" ? actions.relay.reconnectRelay(label) : actions.relay.deleteRelayOnServer(),
           ).then((done) => {
             if (!done.ran || !alive()) return;
             const outcome = done.value;

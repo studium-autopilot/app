@@ -84,7 +84,7 @@ export function SuggestionSheet() {
   const send = async () => {
     if (sending || !ready) return;
     setProblem(null);
-    const done = await run("run", () => actions.sendSuggestion(input)).catch(() => null);
+    const done = await run("run", () => actions.study.sendSuggestion(input)).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     if (!done) return setProblem("Das ging gerade nicht. Versuch es gleich noch einmal.");
     const said = suggestionResultText(done.value);

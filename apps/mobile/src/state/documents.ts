@@ -252,3 +252,19 @@ export type AddedFiles =
  * files are moving), "missing" when it isn't there any more (deleted in the Files app), "failed" when iCloud reported an error.
  */
 export type PreparedFile = "ready" | "pending" | "missing" | "failed";
+
+export interface DocumentActions {
+  downloadDocument(id: string): Promise<DownloadOutcome>;
+  markDocumentsSeen(ids: readonly string[]): Promise<void>;
+  /** The student saw these changes (`ChangeInfo.id`): expanded the edit or opened the new thing. */
+  markChangesSeen(ids: readonly string[]): Promise<void>;
+  searchDocuments(query: string): Promise<DocumentSearch>;
+  /** Downloads an iCloud-evicted file before opening or sharing (`FileRow.uri`). */
+  prepareFile(id: string): Promise<PreparedFile>;
+  /** The module page's "Eigene Dateien": what is in the module's folder that didn't come from ILIAS. */
+  ownFiles(code: ModuleCode): Promise<OwnFileRow[]>;
+  /** "Datei hinzufügen": copies picked files into the module's folder without replacing existing names. */
+  addOwnFiles(code: ModuleCode, files: readonly PickedUpload[]): Promise<AddedFiles>;
+  /** `prepareFile` for an own file. */
+  prepareOwnFile(path: string): Promise<PreparedFile>;
+}

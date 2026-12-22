@@ -32,7 +32,7 @@ export function CardFormSheet() {
     const input = { kind, front: front.trim(), back: back.trim() };
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", () =>
-      existing ? actions.updateNote(existing.id, input) : actions.addNote(deckId, input),
+      existing ? actions.learning.updateNote(existing.id, input) : actions.learning.addNote(deckId, input),
     );
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Karte gesichert." : "Karte hinzugefügt." });
@@ -46,9 +46,12 @@ export function CardFormSheet() {
   const remove = async () => {
     if (!existing || busy) return;
     const id = existing.id;
-    const done = await run("remove", () => actions.deleteNote(id));
+    const done = await run("remove", () => actions.learning.deleteNote(id));
     if (!done.ran || !alive()) return;
-    toast({ text: "Karte gelöscht.", action: { label: "Rückgängig", onPress: () => void actions.restoreNote(id) } });
+    toast({
+      text: "Karte gelöscht.",
+      action: { label: "Rückgängig", onPress: () => void actions.learning.restoreNote(id) },
+    });
     goBack("/karteikarten");
   };
 

@@ -4,12 +4,7 @@
  */
 import { cacheAttachment, clearAttachments, emittingOnLogin, mailAccess } from "../services/mail";
 import type { Runtime } from "../services/runtime";
-import type { AppActions } from "./store";
-
-type MailActions = Pick<
-  AppActions,
-  "mailAccess" | "cacheMailAttachment" | "clearMailAttachments" | "mailFrom" | "setMailFrom"
->;
+import type { MailActions } from "./mail";
 
 export function mailActions(runtime: () => Promise<Runtime>, emit: () => void): MailActions {
   return {

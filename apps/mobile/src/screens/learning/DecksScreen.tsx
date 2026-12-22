@@ -30,7 +30,7 @@ export function DecksScreen() {
   );
   const actions = useActions();
   const { linked } = connector;
-  useFocusEffect(useCallback(() => void (linked && actions.checkSentDecks()), [actions, linked]));
+  useFocusEffect(useCallback(() => void (linked && actions.connector.checkSentDecks()), [actions, linked]));
   const [creating, setCreating] = useState(false);
   // After "Neuer Stapel": open the new deck, or go on to import cards into it.
   const [then, setThen] = useState<"open" | "import">("open");

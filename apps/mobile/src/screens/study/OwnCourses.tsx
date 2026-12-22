@@ -61,7 +61,7 @@ export function OwnCourses({ block }: { block: Block }) {
 
   const save = (course: OwnCourse, patch: Partial<Omit<OwnCourse, "id">>) => {
     const { id, ...rest } = course;
-    void actions.saveOwnCourse(id, { ...rest, block: block.id, ...patch });
+    void actions.study.saveOwnCourse(id, { ...rest, block: block.id, ...patch });
   };
   const reset = () => {
     setEditing(null);
@@ -72,7 +72,7 @@ export function OwnCourses({ block }: { block: Block }) {
   const submit = () => {
     if (!ready || value === null) return;
     const passed = study.courses.find((course) => course.id === editing)?.passed ?? false;
-    void actions.saveOwnCourse(editing, {
+    void actions.study.saveOwnCourse(editing, {
       title,
       ects: value,
       passed,
@@ -96,7 +96,7 @@ export function OwnCourses({ block }: { block: Block }) {
           setEctsText(decimal(course.ects));
           setGradeText(course.grade !== undefined ? freeGrade(course.grade) : "");
         }
-        if (index === 1) void actions.deleteOwnCourse(course.id);
+        if (index === 1) void actions.study.deleteOwnCourse(course.id);
       },
     );
 

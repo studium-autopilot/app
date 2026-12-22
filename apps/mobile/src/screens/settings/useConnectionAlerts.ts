@@ -40,14 +40,14 @@ export function useConnectionAlerts(): void {
           { cancelable: false },
         );
       },
-      end: (id) => latest.current.actions.endConnection(id),
-      confirm: (id) => latest.current.actions.confirmConnection(id),
+      end: (id) => latest.current.actions.connector.endConnection(id),
+      confirm: (id) => latest.current.actions.connector.confirmConnection(id),
       tell: (text) => latest.current.toast({ text }),
       showNotice: (read) => {
         const { title, message } = consentNotice(latest.current.from ?? 1);
         Alert.alert(title, message, [{ text: "OK", onPress: read }], { cancelable: false });
       },
-      noticeRead: () => latest.current.actions.consentNoticeSeen(),
+      noticeRead: () => latest.current.actions.connector.consentNoticeSeen(),
     }),
   );
   useEffect(() => {

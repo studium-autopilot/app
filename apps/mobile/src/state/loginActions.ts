@@ -10,8 +10,8 @@ import { connectUniLogin, disconnectUniLogin } from "../services/login";
 import { clearAttachments, closeMailbox } from "../services/mail";
 import { stopMirrorPush } from "../services/mirror/push";
 import type { Runtime } from "../services/runtime";
+import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
-import type { AppActions } from "./store";
 
 export interface LoginWork {
   /** Resolves once no refresh, "Datei hinzufügen" or tapped download runs. */
@@ -33,7 +33,7 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
-export function loginActions(act: Act, work: LoginWork): Pick<AppActions, "saveUniLogin" | "removeUniLogin"> {
+export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
   return {
     saveUniLogin: act(async (r, userName, password) => {
       if (isDemoUsername(userName)) {

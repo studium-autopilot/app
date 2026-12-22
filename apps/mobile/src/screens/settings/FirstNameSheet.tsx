@@ -13,7 +13,7 @@ export function FirstNameSheet() {
   const save = () => {
     const value = name.trim() || undefined;
     if (value !== stored) {
-      void actions.updateProfile({ firstName: value });
+      void actions.study.updateProfile({ firstName: value });
       toast({ text: value === undefined ? "Vorname entfernt." : "Vorname gesichert." });
     }
     goBack("/einstellungen");

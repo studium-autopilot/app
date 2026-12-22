@@ -10,7 +10,7 @@ import { minutes, Row, RowGroup, SafariEnd, Sheet, shortDate } from "../../ui";
  * core's (`understoodGroup`), the same an assistant's change takes (`setUnderstood`).
  */
 export function setChapter(actions: AppActions, moduleCode: ModuleCode, chapter: PlanChapter, done: boolean): void {
-  void actions.setUnderstood(moduleCode, chapter.key, done);
+  void actions.learning.setUnderstood(moduleCode, chapter.key, done);
 }
 
 /** One chapter: understood as a whole or by sub-chapter, its days and its textbook link. */
@@ -49,7 +49,7 @@ export function ChapterSheet({
                   end={{
                     kind: "check",
                     checked: part.done,
-                    onToggle: () => void actions.setUnderstood(moduleCode, part.key, !part.done),
+                    onToggle: () => void actions.learning.setUnderstood(moduleCode, part.key, !part.done),
                     label: "Unterkapitel abhaken",
                   }}
                 />

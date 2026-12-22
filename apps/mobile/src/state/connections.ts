@@ -160,3 +160,12 @@ export type LoginOutcome =
   | "offline"
   | "vpn-required"
   | "demo";
+
+export interface AccountActions {
+  /** Verifies against the IdP before storing (Keychain, this device only); user name `demo` enters demo mode. */
+  saveUniLogin(userName: string, password: string): Promise<LoginOutcome>;
+  /** In demo mode this leaves the demo, back to the first start. */
+  removeUniLogin(): Promise<void>;
+  /** Pull-to-refresh and the "Aktualisieren" button; resolves when done with the outcome of the refresh it started or joined. */
+  refresh(scope?: "all" | "documents" | "central"): Promise<RefreshOutcome>;
+}

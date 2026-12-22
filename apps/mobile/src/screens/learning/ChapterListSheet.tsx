@@ -36,7 +36,7 @@ export function ChapterListSheet() {
   useEffect(() => {
     if (start.editing || !code) return;
     let open = true;
-    void actions.chapterSuggestions(code).then((suggestions) => {
+    void actions.learning.chapterSuggestions(code).then((suggestions) => {
       if (!open) return;
       setFound(suggestions);
       if (!start.choices.length && suggestions[0])
@@ -52,10 +52,10 @@ export function ChapterListSheet() {
   const id = { moduleCode: code ?? "", semester };
 
   const commit = async () => {
-    const before = await actions.saveChapterList({ ...id, text, source: choice?.source ?? "" });
+    const before = await actions.learning.saveChapterList({ ...id, text, source: choice?.source ?? "" });
     toast({
       text: start.editing ? "Kapitel gesichert." : "Lernplan angelegt.",
-      action: { label: "Rückgängig", onPress: () => void actions.restoreChapterList(id, before) },
+      action: { label: "Rückgängig", onPress: () => void actions.learning.restoreChapterList(id, before) },
     });
     goBack("/karteikarten");
   };

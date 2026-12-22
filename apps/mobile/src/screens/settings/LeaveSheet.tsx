@@ -11,7 +11,7 @@ export function LeaveSheet() {
   const { today } = useNow();
   const { studyStart, leaveSemesters } = study.profile;
   const toggle = (name: SemesterName) =>
-    void actions.updateProfile({
+    void actions.study.updateProfile({
       leaveSemesters: leaveSemesters.includes(name)
         ? leaveSemesters.filter((s) => s !== name)
         : [...leaveSemesters, name].sort(compareSemesters),

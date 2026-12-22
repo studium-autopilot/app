@@ -85,10 +85,10 @@ export function AssistantSheet() {
   /** A fresh code for this device's link, unless ended connections wait to be seen or every place is taken. */
   const codeForLink = useCallback(async () => {
     setStep({ kind: "working" });
-    const connections = await actions.refreshConnections();
+    const connections = await actions.connector.refreshConnections();
     if (connections.some((connection) => connection.ended !== null)) return setStep({ kind: "ended" });
     if (placesFull(connections, maxConnections)) return setStep({ kind: "full" });
-    const outcome = await actions.newPairingCode();
+    const outcome = await actions.connector.newPairingCode();
     show(outcome, connections);
   }, [actions, show, maxConnections]);
 
@@ -105,7 +105,7 @@ export function AssistantSheet() {
       expiresAt: step.code.expiresAt,
       before: step.before,
       now: () => clock.now(),
-      poll: actions.refreshConnections,
+      poll: actions.connector.refreshConnections,
       expired: () => setTick((t) => t + 1),
     });
   }, [step, used, inFront, clock, actions]);
@@ -121,14 +121,14 @@ export function AssistantSheet() {
   const agree = () =>
     attempt(async () => {
       setStep({ kind: "working" });
-      const outcome = await actions.connectAssistant();
+      const outcome = await actions.connector.connectAssistant();
       // What the first upload heard: a new link has none, so whatever comes later came with this code.
-      show(outcome, outcome.kind === "code" ? await actions.refreshConnections() : []);
+      show(outcome, outcome.kind === "code" ? await actions.connector.refreshConnections() : []);
     });
   const seen = () =>
     attempt(async () => {
       setStep({ kind: "working" });
-      for (const connection of ended) await actions.confirmConnection(connection.id);
+      for (const connection of ended) await actions.connector.confirmConnection(connection.id);
       await codeForLink();
     });
   // One renewal at a time: the server refuses a second within its cooldown, and a second tap before `renewing` renders must neither
@@ -140,7 +140,7 @@ export function AssistantSheet() {
       try {
         let ok = false;
         await attempt(async () => {
-          const outcome = await actions.newPairingCode();
+          const outcome = await actions.connector.newPairingCode();
           show(outcome, connector.connections);
           ok = outcome.kind === "code";
         });

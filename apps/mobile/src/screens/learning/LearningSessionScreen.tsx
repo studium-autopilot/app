@@ -68,7 +68,7 @@ export function LearningSessionScreen() {
       ...(only === "failed" || only === "leech" ? { only } : {}),
       ...(chapter ? { chapter } : {}),
     };
-    void actions.startLearning(scope).then((s) => {
+    void actions.learning.startLearning(scope).then((s) => {
       opened = s;
       if (live) setSession(s);
       else s.close();

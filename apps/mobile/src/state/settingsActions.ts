@@ -8,20 +8,8 @@ import { chooseStorage } from "../services/documentStorage";
 import { replanNotifications } from "../services/notifications";
 import { setDevice, type Runtime } from "../services/runtime";
 import type { Act } from "./learningActions";
-import type { AppActions } from "./store";
+import type { SettingsActions } from "./settings";
 import type { SyncWork } from "./syncWork";
-
-type SettingsActions = Pick<
-  AppActions,
-  | "setAppearance"
-  | "setColourSet"
-  | "setDocumentStorage"
-  | "setSync"
-  | "setNotifications"
-  | "setChangeNotifications"
-  | "setMenuModulesOpen"
-  | "setModulePart"
->;
 
 export interface SettingsEffects {
   emit(): void;

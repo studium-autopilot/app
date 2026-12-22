@@ -36,7 +36,7 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
     }
     let live = true;
     const id = setTimeout(() => {
-      void actions.previewImport(deckId, text).then((p) => live && setShown({ text, preview: p }));
+      void actions.learning.previewImport(deckId, text).then((p) => live && setShown({ text, preview: p }));
     }, 250);
     return () => {
       live = false;

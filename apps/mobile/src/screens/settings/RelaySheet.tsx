@@ -58,7 +58,7 @@ export function RelaySheet() {
     setProblem(null);
     // Before the action: the snapshot that shows the devices arrives with its answer, and the code shows only if asked at once.
     setJustSetUp(true);
-    const done = await run("create", () => actions.setUpRelay(label)).catch(() => null);
+    const done = await run("create", () => actions.relay.setUpRelay(label)).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     const outcome = done ? done.value : ({ kind: "failed", reason: "offline" } as const);
     if (outcome.kind === "failed") {
@@ -70,7 +70,7 @@ export function RelaySheet() {
   const join = async () => {
     if (demo || busy) return;
     setProblem(null);
-    const done = await run("join", () => actions.joinRelay(typed, label)).catch(() => null);
+    const done = await run("join", () => actions.relay.joinRelay(typed, label)).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     const outcome = done ? done.value : ({ kind: "failed", reason: "offline" } as const);
     if (outcome.kind === "failed") return setProblem(RELAY_FAILURE_TEXT[outcome.reason]);

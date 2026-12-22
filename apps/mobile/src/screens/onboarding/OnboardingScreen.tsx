@@ -181,7 +181,7 @@ export function OnboardingScreen() {
   // Only at the first start: while the store loads, every launch shows this screen for a moment (the guard knows no student yet),
   // and a fetch from there ran at each launch, held back the launch's full refresh and filled the refresh log with "Von dir".
   useEffect(() => {
-    if (ready && !onboarded) void actions.refresh("central");
+    if (ready && !onboarded) void actions.account.refresh("central");
   }, [actions, ready, onboarded]);
   // Each step slides in a little from the side it comes from; under Reduce Motion it fades in place.
   useEffect(() => {
@@ -197,9 +197,9 @@ export function OnboardingScreen() {
   /** Vorname and Zielnote, both optional, stored as their step is left either way, as Einstellungen' sheets store them. */
   const storeAbout = () => {
     const name = firstName.trim() || undefined;
-    if (name !== study.profile.firstName) void actions.answerFirstStart({ firstName: name });
+    if (name !== study.profile.firstName) void actions.study.answerFirstStart({ firstName: name });
     if (!other && grade.kind === "grade" && grade.value !== study.profile.targetGrade)
-      void actions.answerFirstStart({ targetGrade: grade.value });
+      void actions.study.answerFirstStart({ targetGrade: grade.value });
   };
   const goTo = (next: OnboardingStep) => {
     // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
@@ -207,10 +207,10 @@ export function OnboardingScreen() {
     // Not past the programme step, by Weiter or a row of "Deine Angaben", while "Mein Studiengang fehlt" has no name.
     if (forward && step === "programme" && missingUnnamed) return;
     // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
-    if (forward && step === "programme" && other) void actions.askForProgramme(missingName);
+    if (forward && step === "programme" && other) void actions.study.askForProgramme(missingName);
     if (step === "about") storeAbout();
     // Before the login, so the first documents already land in the chosen place.
-    if (forward && step === "storage" && storage) void actions.setDocumentStorage(storage);
+    if (forward && step === "storage" && storage) void actions.settings.setDocumentStorage(storage);
     setDirection(forward ? 1 : -1);
     setWanted(next);
     setFurthest((reached) => furthestOf(reached, next));
@@ -225,7 +225,7 @@ export function OnboardingScreen() {
    * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
    */
   const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) =>
-    void actions.answerFirstStart({ programme, parts });
+    void actions.study.answerFirstStart({ programme, parts });
   /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
   const pickPart = (subject: ProgrammeFamily | null) => {
     if (!degree) return;
@@ -239,7 +239,7 @@ export function OnboardingScreen() {
    */
   const changeStart = (start: SemesterName) => {
     setStudyStart(start);
-    if (family) void actions.followFirstStart(studyStart, start);
+    if (family) void actions.study.followFirstStart(studyStart, start);
   };
   const go = (by: 1 | -1) => {
     const next = neighbour(steps, step, by);

@@ -102,7 +102,7 @@ export function ProfileSettings() {
             value={programmeId}
             options={poOptions}
             // Written only while the profile still is this family and its start allows the PO (`choosePo`).
-            onChange={(po) => void actions.choosePo(po)}
+            onChange={(po) => void actions.study.choosePo(po)}
             detail="Nach ihr zählen Module, ECTS und Note"
           />
         ) : null}
@@ -112,7 +112,7 @@ export function ProfileSettings() {
             title={thesis ? "Abschlussarbeit" : "Variante"}
             value={track ?? "open"}
             options={tracks}
-            onChange={(choice) => void actions.updateProfile({ track: choice })}
+            onChange={(choice) => void actions.study.updateProfile({ track: choice })}
             detail={thesis ? "Das Fach, in dem du sie schreibst" : "Deine Spezialisierung im Studiengang"}
           />
         ) : (
@@ -133,7 +133,7 @@ export function ProfileSettings() {
           options={studyStartChoices(today, profile.studyStart).map((s) => ({ key: s, label: s }))}
           // The write takes the stored PO along (`writeProfile`): one the old start put the student under follows the new start,
           // one they chose stays while the new start allows it. Not the PO shown here, which sync may have changed meanwhile.
-          onChange={(studyStart) => void actions.updateProfile({ studyStart })}
+          onChange={(studyStart) => void actions.study.updateProfile({ studyStart })}
           detail="Ab hier zählen deine Fachsemester"
         />
         <SettingRow

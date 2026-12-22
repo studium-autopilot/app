@@ -25,7 +25,7 @@ export function PartSheet() {
           degree={degree}
           onPicked={(family) => {
             const part = family ? poOfFamily(family, partInSlot(degree) ?? "", study.profile.studyStart, today) : null;
-            void actions.chooseParts(head, withPart(degree, part));
+            void actions.study.chooseParts(head, withPart(degree, part));
             goBack("/einstellungen");
           }}
         />

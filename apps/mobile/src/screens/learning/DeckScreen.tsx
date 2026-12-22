@@ -61,7 +61,7 @@ export function DeckScreen() {
   const row = learning.decks.find((d) => d.deck.id === deckId);
   const menu = useDeckMenu(row, () => goBack("/karteikarten"));
   useEffect(
-    () => (draft && deckId ? () => void actions.discardEmptyDeck(deckId) : undefined),
+    () => (draft && deckId ? () => void actions.learning.discardEmptyDeck(deckId) : undefined),
     [actions, deckId, draft],
   );
   if (!row || !deckId) {
@@ -120,7 +120,7 @@ function DeckDetail({ deckId }: { deckId: string }) {
     </Txt>
   );
   const moreNew = async () => {
-    const freed = await actions.moreNewCards(deckId);
+    const freed = await actions.learning.moreNewCards(deckId);
     toast({
       text: freed ? `${count(freed, "neue Karte", "neue Karten")} mehr für heute.` : "Keine neuen Karten mehr.",
     });

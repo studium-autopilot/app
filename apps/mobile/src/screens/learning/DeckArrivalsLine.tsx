@@ -32,7 +32,13 @@ export function DeckArrivalsLine() {
       {line.undoable ? (
         <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} />
       ) : null}
-      <Button label="OK" variant="quiet" small disabled={busy} onPress={() => void actions.dismissDeckArrivals()} />
+      <Button
+        label="OK"
+        variant="quiet"
+        small
+        disabled={busy}
+        onPress={() => void actions.connector.dismissDeckArrivals()}
+      />
     </NoticeLine>
   );
 }

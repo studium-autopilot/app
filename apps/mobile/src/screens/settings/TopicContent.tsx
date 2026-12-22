@@ -25,7 +25,7 @@ function AppearanceSettings() {
       <RowGroup>
         <AppearancePicker
           value={settings.appearance}
-          onChange={(appearance) => void actions.setAppearance(appearance)}
+          onChange={(appearance) => void actions.settings.setAppearance(appearance)}
         />
         {/* The template's colours are the default; the switch names the other design, so on means a change from it. */}
         <SettingRow
@@ -35,7 +35,7 @@ function AppearanceSettings() {
           active={settings.colourSet === "app"}
           toggle={{
             value: settings.colourSet === "app",
-            onChange: (on) => void actions.setColourSet(on ? "app" : "obsidian"),
+            onChange: (on) => void actions.settings.setColourSet(on ? "app" : "obsidian"),
           }}
         />
       </RowGroup>

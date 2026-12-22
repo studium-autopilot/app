@@ -22,7 +22,7 @@ export function AssistantChangesLine({ inset = false, decks = false }: { inset?:
   const { ms } = useNow();
   const [busy, setBusy] = useState(false);
   const linked = connector.linked;
-  useFocusEffect(useCallback(() => void (linked && actions.checkPlanChanges()), [actions, linked]));
+  useFocusEffect(useCallback(() => void (linked && actions.connector.checkPlanChanges()), [actions, linked]));
   const line = assistantLine(assistantChanges, ms);
   if (!line || (decks && !deletedDecks(assistantChanges, ms))) return null;
   const undo = () => {
@@ -37,7 +37,13 @@ export function AssistantChangesLine({ inset = false, decks = false }: { inset?:
       {line.undoable ? (
         <Button label="Rückgängig" icon="arrow.uturn.backward" variant="quiet" small busy={busy} onPress={undo} />
       ) : null}
-      <Button label="OK" variant="quiet" small disabled={busy} onPress={() => void actions.dismissAssistantChanges()} />
+      <Button
+        label="OK"
+        variant="quiet"
+        small
+        disabled={busy}
+        onPress={() => void actions.connector.dismissAssistantChanges()}
+      />
     </NoticeLine>
   );
 }

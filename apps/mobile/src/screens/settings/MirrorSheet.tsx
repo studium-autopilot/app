@@ -32,7 +32,7 @@ export function MirrorSheet() {
     if (demo) return;
     setResult(null);
     const done = await runAction(kind, () =>
-      kind === "check" ? actions.checkMirrorLogin(login) : actions.enableMirror(login),
+      kind === "check" ? actions.mirror.checkMirrorLogin(login) : actions.mirror.enableMirror(login),
     );
     if (!done.ran || !alive()) return;
     const outcome = done.value;
@@ -55,7 +55,7 @@ export function MirrorSheet() {
           text: "Entfernen",
           style: "destructive",
           onPress: () =>
-            void runAction("save", () => actions.forgetMirror()).then((done) => {
+            void runAction("save", () => actions.mirror.forgetMirror()).then((done) => {
               if (!done.ran || !alive()) return;
               toast({ text: "Server entfernt." });
               close();
