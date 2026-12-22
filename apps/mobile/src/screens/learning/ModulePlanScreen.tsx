@@ -1,8 +1,10 @@
+import { planExam, semesterOfDate } from "@studium-autopilot/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
-import { useSnapshotSelector } from "../../state/store";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { moduleDetailTitle } from "../model/modules";
+import { useNow } from "../model/useNow";
 
 import { ChapterSheet } from "./ChapterSheet";
 
@@ -20,17 +22,23 @@ import { ModuleCards, Overview, PlanSource, SwitchCard, useListMenu, Weeks } fro
 
 export function ModulePlanScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const plans = useSnapshotSelector((s) => s.plan);
+  const { plan: plans, study } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study }), shallowEqual);
+  const { today } = useNow();
   const [open, setOpen] = useState<string | null>(null);
   const listMenu = useListMenu();
   const module = plans.modules.find((p) => p.moduleCode === code);
   if (!module || !code) {
+    const canPlan = Boolean(code && planExam(study, semesterOfDate(today), code, today));
     return (
       <Screen head={{ title: code ? moduleDetailTitle("Lernplan", code) : "Lernplan", back: true }}>
         <EmptyState
-          text="Für dieses Modul gibt es in diesem Semester keine Kapitelliste."
+          text={
+            !code || canPlan
+              ? "Für dieses Modul gibt es in diesem Semester keine Kapitelliste."
+              : "Für dieses Modul steht in diesem Semester kein offener Prüfungstermin an."
+          }
           action={
-            code
+            code && canPlan
               ? { label: "Lernplan anlegen", onPress: () => router.push({ pathname: "/kapitel", params: { code } }) }
               : undefined
           }
