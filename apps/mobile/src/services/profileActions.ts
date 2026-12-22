@@ -19,7 +19,7 @@ import { syncedWrite } from "./rowWrite";
 import type { Runtime } from "./runtime";
 
 /**
- * Who writes the profile. An answer of the first start is provisional (docs/sync.md › First start): the student may have set up
+ * Who writes the profile. An answer of the first start is provisional: the student may have set up
  * another device whose profile hasn't come down yet, and that profile wins over it field by field on every device. An edit stands.
  */
 export type ProfileSource = "firstStart" | "edit";

@@ -4,7 +4,7 @@
  * code but no kind, the course page as URL. Lectures, exercises (S100's and B180's beside the central data's Tutorium groups
  * of those modules), a seminar and a Ringvorlesung of no module (Alma lists it without a code) run from four weeks before the shown
  * week to seven weeks after it, within the semester's lecture period as Alma's export does: from the end of lectures the week is
- * empty and Heute shows the exam season (`-saDate`, docs/demo.md). A rule starts and ends on a teaching day and leaves out the
+ * empty and Heute shows the exam season (`-saDate`). A rule starts and ends on a teaching day and leaves out the
  * dates in a break or on a day off as EXDATEs, so the Christmas break is a week without sessions: Alma's feed of 03.11.2026
  * lists every date from 23.12. to 06.01. so (no weekday off fell in its weeks). In revision 2 (the default) the B180 lecture is
  * cancelled in the shown week (EXDATE) and the E230 lecture moves to another room (a RECURRENCE-ID override; how Alma writes a

@@ -1,6 +1,6 @@
 /**
  * The mirror's part of the store contract (`store.ts`): what Einstellungen › Unterlagen und Daten › Eigener Server and the sheet
- * `/eigener-server` show, and what they can do (`services/mirror/`, docs/mirror.md). The password never reaches the snapshot.
+ * `/eigener-server` show, and what they can do (`services/mirror/`). The password never reaches the snapshot.
  */
 import type { MirrorLogin, MirrorCheck } from "../services/mirror/setup";
 import type { MirrorProblem } from "../services/mirror/values";

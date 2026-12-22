@@ -66,10 +66,10 @@
  * (`saMirror`) sets how it behaves: `up` (default), `offline`, `full`, `login` (another password), `other-device` (another
  * device's copy is there) or `slow` (1.5 s per upload).
  * --network takes the demo device off campus once its first sync is done
- * (`saNetwork`, docs/demo.md): `outside` the university network without eduVPN, ILIAS and Alma time out, so the first refresh
+ * (`saNetwork`): `outside` the university network without eduVPN, ILIAS and Alma time out, so the first refresh
  * ends with the eduVPN notice; `offline` every host does, and it ends offline; `slow` ILIAS and Alma answer each request 1.5 s
- * late, so a pull's refresh runs for some seconds after its spinner (the sync note). Scenarios on top of the demo (docs/demo.md ›
- * Scenarios), web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
+ * late, so a pull's refresh runs for some seconds after its spinner (the sync note). Scenarios on top of the demo,
+ * web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
  * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
  * that isn't the feed (`broken`) or a plan with two unreadable entries (`partial`). --mail (`saMail`) the demo Postfach sends in
@@ -79,12 +79,12 @@
  * of runtime N, so Heute shows the App Store card of a frozen one (4 or 5; never with --desktop). --text-scale F stands in for a Dynamic Type size, F being its factor for body
  * text (1.35 the largest normal size, 3.12 the largest accessibility size, AX5): the app reads it as `fontScale` and every text
  * grows by it up to its own limit, as on iOS (`web-shims/react-native/index.js`); the font is still not SF Pro. --demo worst
- * loads the demo with the worst texts real data brings (`saDemo=worst`, docs/demo.md › Worst case): long titles, rooms and
+ * loads the demo with the worst texts real data brings (`saDemo=worst`): long titles, rooms and
  * holidays, and a three-word first name; `worst-long`, `worst-two`, `worst-hyphen`, `worst-arabic` and `worst-hebrew` the same with
- * another first name. --demo edge loads the edge case (`saDemo=edge`, docs/demo.md › Edge case): the rarer states the normal demo
+ * another first name. --demo edge loads the edge case (`saDemo=edge`): the rarer states the normal demo
  * never shows (a central notice, dates per tutorial group, a leech, a resit date, …), web only. --demo large loads a module at a
- * real course's size (`saDemo=large`, docs/demo.md › Real size), web only. --demo done gives the demo a
- * student who has finished (`saDemo=1&saStudent=done`, docs/demo.md › Finished study), web only. Default `normal`, the demo App
+ * real course's size (`saDemo=large`), web only. --demo done gives the demo a
+ * student who has finished (`saDemo=1&saStudent=done`), web only. Default `normal`, the demo App
  * Review sees.
  *
  * Steps act on visible elements only, never on the screens hidden underneath, and in the topmost open dialog (an alert, an

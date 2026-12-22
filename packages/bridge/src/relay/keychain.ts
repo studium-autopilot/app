@@ -6,8 +6,8 @@
  * - `relay.delete`: devices to delete on the server once it answers (one an earlier install of the app left, R4's "off"
  *   while offline), kept with their credential only: S goes, nothing is ever opened with it again; and when a pause the server
  *   asked of a deletion ends, until which none is sent (`relay.standing`'s rules: at most `MAX_PAUSE_MS` ahead).
- * - `relay.standing`: what the server last said of this device's credential, so nothing is sent while it refuses (docs/sync.md ›
- *   Backend): when its pause ends, for every request or for uploads only, and whether it no longer knows the device. No secret.
+ * - `relay.standing`: what the server last said of this device's credential, so nothing is sent while it refuses:
+ * when its pause ends, for every request or for uploads only, and whether it no longer knows the device. No secret.
  */
 import { base64url, fromBase64url } from "@studium-autopilot/connector/client";
 import { isRelayId, SPACE_KEY_BYTES, type RelayCredential, type SpaceSecret } from "@studium-autopilot/relay";

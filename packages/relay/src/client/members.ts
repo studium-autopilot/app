@@ -1,5 +1,5 @@
 /**
- * The space's members as a device shows them (docs/relay.md › Routes): the listing's devices with their labels opened, asked with
+ * The space's members as a device shows them (docs/relay.md): the listing's devices with their labels opened, asked with
  * `If-None-Match` and the number of the list this device holds, so a code screen asking every few seconds reads two rows on the
  * server per ask. Any member removes any device, its own included (switching off), and deletes the whole space; the last device's
  * removal deletes the space too.

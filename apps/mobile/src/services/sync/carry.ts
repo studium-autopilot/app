@@ -1,5 +1,5 @@
 /**
- * Carrying (docs/sync.md › Carrying): on each backend it syncs, this device keeps every other device's months it holds events of
+ * Carrying: on each backend it syncs, this device keeps every other device's months it holds events of
  * complete, so ratings cross between iCloud and the relay and outlive the device that made them. It never writes another
  * device's own month file: only the folder's own device writes `learning-YYYY-MM.jsonl`, and a carrier writes its copy beside it,
  * `carried-YYYY-MM.jsonl` (`copyFile.ts`), so no listing, however far behind, can make a carrier replace a device's own file.

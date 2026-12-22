@@ -26,7 +26,7 @@ import {
 export * from "./palette";
 
 /**
- * How much of a colour's fill (`fillBase`) lies over the surface, for the week grid, chips and soft tints (design.md). A lecture
+ * How much of a colour's fill (`fillBase`) lies over the surface, for the week grid, chips and soft tints. A lecture
  * in dark is a deep block, not a lit one: a week of boxes must not outshine the page's text, and the box's own colour returns in
  * its edge and its code. Dark's outlined and changed boxes take enough of their fill to stand lighter than the card the week lies
  * in: the fills are mixed over the page, which lies deep under the card.

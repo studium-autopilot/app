@@ -28,8 +28,6 @@ university too.
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
 
-Some of these features aren't in the Windows app; [docs/desktop.md](docs/desktop.md) lists which.
-
 No account, no ads, and no analytics or tracking in the app. Requests to our servers (update checks, and the connector and
 relay once a student switches them on) run through Cloudflare, which keeps their IP address and derived country for at
 least 31 days; the [privacy policy](https://studium-autopilot.github.io/datenschutz/) lists everything. Try the app without a
@@ -73,8 +71,8 @@ node scripts/web-shot.mjs --build     # the demo app in Chromium, without a phon
 ```
 
 Every change reaches `main` through a pull request: Checks must pass, CodeRabbit reviews it, and it lands as one squashed
-commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md), the design of each area in
-[`docs/`](docs).
+commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md); [`docs/`](docs) holds the
+runbooks for releases and the server.
 
 ## Background
 

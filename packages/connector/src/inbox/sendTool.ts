@@ -4,7 +4,7 @@
  * lines that would be lost, and those read into a card with a remark. The inbox stores the parsed notes sealed under K, so the
  * app imports exactly what the agent was told; the payload passes the app's own reader (`readDeckPayload`) before it is sealed, so
  * nothing is queued that the app would refuse. The tool never opens the snapshot: what it answers is the agent's own text and
- * counts (docs/connector.md › Inbox).
+ * counts (docs/connector.md).
  */
 import {
   cleanLine,

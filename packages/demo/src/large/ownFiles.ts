@@ -1,5 +1,5 @@
 /**
- * The real-size demo's own files (docs/demo.md › Real size): 60 files the student put into S110's folder, most of them in the
+ * The real-size demo's own files: 60 files the student put into S110's folder, most of them in the
  * course's own folders beside its downloads, as a student's notes and worked copies lie. The app writes them into the module's
  * folder after the first sync; they are tiny text files whatever their names say.
  */

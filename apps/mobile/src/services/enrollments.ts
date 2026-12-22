@@ -1,5 +1,5 @@
 /**
- * Alma's page "Belegungen" (docs/uni-access.md), read once a day by the app's own refreshes: an Alma run (login, one GET, logout)
+ * Alma's page "Belegungen", read once a day by the app's own refreshes: an Alma run (login, one GET, logout)
  * takes several requests 2 s apart, and the background task's seconds go to the documents. The page is only of use while the app
  * is open anyway, and opening it refreshes. A failed read keeps the last one and is tried again with the next refresh; a page the
  * reader doesn't know counts as read (`unknown`), shows nothing and goes to the refresh log, as do units it doesn't model. The

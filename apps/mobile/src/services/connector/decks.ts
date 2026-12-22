@@ -1,5 +1,5 @@
 /**
- * A deck an AI assistant sent (docs/connector.md › Inbox), on this device: fetched from the server and opened with K, held in
+ * A deck an AI assistant sent (docs/connector.md), on this device: fetched from the server and opened with K, held in
  * memory only (`Runtime.sentDecks`), and deleted on the server once the student took it (`services/sentDecks.ts`) or discarded it.
  * A deck is done before its `DELETE` goes (`decksDone`, stored), so one whose `DELETE` waits (offline) is never offered, nor
  * imported, twice. Nothing about a deck goes to a notification or the lock screen.

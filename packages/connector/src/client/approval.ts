@@ -1,5 +1,5 @@
 /**
- * Approving a sign-in in the app (docs/connector.md › Approving in the app), the part the app and the server share: where the
+ * Approving a sign-in in the app (docs/connector.md), the part the app and the server share: where the
  * link points, how the app finds the request in it, and what the server answers about the request. The link carries a request
  * token, sealed by the server: it names the request and its client, and finishes nothing by itself (only the browser that opened
  * the sign-in can, by its cookie).

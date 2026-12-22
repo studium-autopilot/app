@@ -3,8 +3,8 @@
  * it is deleted, before anything leaves the device): what the assistant reads, naming every part of the snapshot the app sends
  * (`services/connector/agentInput.ts`, held to it by `consentText.test.ts`), what it doesn't, where the data lie and who can read
  * them when, what the assistant may send (a deck of cards the app adds on its own from a confirmed connection, with Rückgängig,
- * `docs/connector.md` › Inbox), what the
- * assistant's provider does, what it may change in the Lernplan (ticks and the share, `docs/connector.md` › Inbox), which decks
+ * docs/connector.md), what the
+ * assistant's provider does, what it may change in the Lernplan (ticks and the share, docs/connector.md), which decks
  * it may delete (consent 6, with Rückgängig), and deleting. The privacy policy's section says the same (`docs/datenschutz.md`). A student who linked under an older consent is told
  * once what it says now (`consentNotice`); until then the app uploads none of what it didn't name (`agentCards`, `sawPlan`).
  */

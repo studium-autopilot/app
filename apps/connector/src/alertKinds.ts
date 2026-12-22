@@ -79,7 +79,7 @@ export const KINDS: Record<string, Kind> = {
     says: () =>
       "The INVITE secret is missing or not 32 bytes of base64url, so no link can be made: POST /v1/link answers 403.",
     todo: `Run ${DEPLOY}: its step 4 sets a missing secret (with ~/.studium-autopilot/connector-invite gone, --rotate-invite).`,
-    docs: `${LIMITS_DOC} › The invite; Deploying › Secrets`,
+    docs: "docs/connector.md › Deploying › Secrets",
   },
   pepper_unset: {
     severity: "alert",
@@ -92,33 +92,33 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: () => "D1 reported no size_after, so the size check fails closed: every new link is refused.",
     todo: `Check Cloudflare's D1 status; \`${HEALTH}\` reads the size as D1's API reports it. Nothing to roll back: linked students are unaffected.`,
-    docs: `${LIMITS_DOC} › D1's 500 MB; Deploying › D1 measurements (size_after)`,
+    docs: "docs/connector.md › D1 measurements",
   },
   connector_full: {
     severity: "alert",
     says: (finding) =>
       `The connector is full: ${fullBy(finding) || "links or bytes at their cap"}. New links are refused; linked students are unaffected.`,
     todo: `If the links aren't real students', the invite has leaked: \`${DEPLOY} --rotate-invite\`, then delete those links by hand. Otherwise D1's room is the limit (What is left).`,
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_today: {
     severity: "alert",
     says: (finding) => `${num(finding, "links")} links were made this UTC day, the cap: no new link until 00:00 UTC.`,
     todo: `If that many students didn't link today, the invite has leaked: \`${DEPLOY} --rotate-invite\`.`,
-    docs: `${LIMITS_DOC} › New links: 300 a UTC day`,
+    docs: LIMITS_DOC,
   },
   failed: {
     severity: "alert",
     says: (finding) =>
       `A request to ${endpointOf(finding)} threw and was answered 503 temporarily_unavailable (the consent page: its error page).`,
     todo: D1_TODO,
-    docs: `${LIMITS_DOC} › D1 rows written a day; Deploying › Alerts`,
+    docs: LIMITS_DOC,
   },
   d1_unavailable: {
     severity: "alert",
     says: () => "The hourly check couldn't read D1's totals.",
     todo: D1_TODO,
-    docs: `${LIMITS_DOC} › D1 rows written a day; Deploying › Alerts`,
+    docs: LIMITS_DOC,
   },
   attest_refused: {
     severity: "alert",
@@ -197,20 +197,20 @@ export const KINDS: Record<string, Kind> = {
     severity: "warning",
     says: (finding) => `D1 holds ${mb(finding.bytes)}; new links stop at ${mb(FULL_BYTES)}.`,
     todo: "Nothing breaks yet. Decide before it fills: delete links that aren't real students', or plan for more room.",
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_filling: {
     severity: "warning",
     says: (finding) => `${num(finding, "links")} links; new links stop at ${num(finding, "full_at")}.`,
     todo: "Nothing breaks yet. If they aren't real students', the invite has leaked.",
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_today_filling: {
     severity: "warning",
     says: (finding) =>
       `${num(finding, "links")} links made this UTC day; new links stop at ${num(finding, "stop_at")} until 00:00 UTC.`,
     todo: "Nothing breaks yet. If that many students didn't link today, the invite has leaked.",
-    docs: `${LIMITS_DOC} › New links: 300 a UTC day`,
+    docs: LIMITS_DOC,
   },
   links_count_drift: {
     severity: "warning",

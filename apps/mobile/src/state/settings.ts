@@ -22,7 +22,7 @@ export interface DeviceSettings {
   programmeRequest: { programme: string; sent: boolean; refused?: true } | null;
   /** iCloud's. */
   sync: SyncStatus;
-  /** Our relay's (docs/sync.md › Backend), with its devices; `supported` false in a build without it. */
+  /** Our relay's, with its devices; `supported` false in a build without it. */
   relay: RelayStatus;
 }
 

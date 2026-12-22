@@ -1,6 +1,6 @@
 /**
  * Sessions, logins, the ILIAS client, Alma runs and feed links for one piece of work (a refresh, a login, a tap), wired as
- * docs/uni-access.md → Using sessions and logins says. Throttles are shared by the whole app (one per service), so the limits
+ *), so the limits
  * hold across overlapping work, and so is the timeout probe, so its answer serves every piece of work; the client is new per
  * piece of work, because a failed login sticks to a client until it is replaced. Logins of ILIAS and Alma take turns app-wide: work
  * on both at once (Alma's "Belegungen" beside the documents) never sends the password twice before the first answer is recorded,
@@ -51,7 +51,7 @@ export interface Throttles {
   logins: RunQueue;
 }
 
-/** Real limits; demo mode passes `noWait`, since the fake university needs no protection (docs/demo.md). */
+/** Real limits; demo mode passes `noWait`, since the fake university needs no protection. */
 export function createThrottles(clock: Clock, sleep: Sleep, noWait = false): Throttles {
   if (noWait) {
     const free: Throttle = { acquire: async () => () => undefined };

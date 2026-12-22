@@ -332,7 +332,7 @@ fi
 # CA store accepts; the zone's parking already answers on $HOST with a valid one.
 say "  waiting for $url to answer as a version that serves HTTPS only, 3 times in a row (DNS, certificate; up to $wait_min minutes)"
 node scripts/address-wait.mjs "$url" "$wait_min" || case $? in
-  3) die "$url refuses itself as plain HTTP, so no client gets in: only the version before ends it, and a rerun would deploy the same code again (docs/connector.md › HTTPS only)" ;;
+  3) die "$url refuses itself as plain HTTP, so no client gets in: only the version before ends it, and a rerun would deploy the same code again (docs/connector.md)" ;;
   *) die "$url doesn't answer as a version that serves HTTPS only, 3 times in a row, after $wait_min minutes (PEPPER missing answers 503; a new certificate can take longer: run again)" ;;
 esac
 # Only HTTPS at the address: plain HTTP, Cloudflare's other ports and the host with a trailing dot redirected or refused, HSTS on
@@ -350,7 +350,7 @@ if [ -n "$dry" ]; then
 else
   checks=(--canonical "https://$HOST" --http "http://$HOST" --http "http://$HOST:8080" --other-https "https://$HOST:8443" --other-https "https://$HOST.")
 fi
-node scripts/https-check.mjs "$HOST" "${checks[@]}" > "$out/https.json" || die "$HOST doesn't serve HTTPS only: $(jq_ "((j || {}).problems || ['no report']).join('; ')" < "$out/https.json") ($out/https.json; docs/connector.md › HTTPS only)"
+node scripts/https-check.mjs "$HOST" "${checks[@]}" > "$out/https.json" || die "$HOST doesn't serve HTTPS only: $(jq_ "((j || {}).problems || ['no report']).join('; ')" < "$out/https.json") ($out/https.json; docs/connector.md)"
 say "  only HTTPS: $(jq_ "j.answers.length" < "$out/https.json") answers as they must be (plain HTTP, the other ports and $HOST. redirected or refused, HSTS $(jq_ "j.answers.find((a) => a.role === 'canonical').hsts" < "$out/https.json"))"
 [ -n "$dry" ] || sleep 10 # the tail connects
 for step in pair revoke production; do

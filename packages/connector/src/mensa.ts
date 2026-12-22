@@ -6,7 +6,7 @@
  *
  * One fetch at a time, whatever the canteen: a call for the canteen being fetched shares that fetch, a call for another gets its
  * last plan or `busy` at once, never a place in a queue. In workerd a request waiting on a promise it made itself, which only
- * another request resolves, is cancelled as hung, and a slot handed to it then is lost for good (docs/connector.md › Public
+ * another request resolves, is cancelled as hung, and a slot handed to it then is lost for good (docs/connector.md
  * data); the shared fetch's promise belongs to the request that fetches, which workerd lets the others await. A fetch still
  * unsettled `runningMs` after it started was cut off with its request, so it counts as running no longer.
  */

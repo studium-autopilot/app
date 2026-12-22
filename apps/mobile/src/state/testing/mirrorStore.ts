@@ -1,6 +1,6 @@
 /**
  * Test support, imported only by tests: the store with the demo signed in and refreshed, against the stand-in WebDAV server
- * (`native/webMirror.ts`), for the mirror's flow tests (docs/mirror.md).
+ * (`native/webMirror.ts`), for the mirror's flow tests.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { createWebMirror, WEB_MIRROR_LOGIN, type WebMirrorServer, type WebMirrorStart } from "../../native/webMirror";

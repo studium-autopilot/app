@@ -1,5 +1,5 @@
 /**
- * The journey suite's journeys of the finished student (`--demo done`, docs/demo.md › Finished study): what a student who has
+ * The journey suite's journeys of the finished student (`--demo done`): what a student who has
  * passed everything sees and the normal demo never does, one journey per page. The rules of `journeys.mjs` hold; each check here
  * fails without `--demo done` (the map's lines say how).
  */

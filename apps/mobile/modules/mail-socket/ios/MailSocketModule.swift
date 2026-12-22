@@ -1,7 +1,7 @@
 import ExpoModulesCore
 
 /**
- * Byte streams to the university's mail servers for the Postfach (`docs/mail.md`). JavaScript speaks IMAP and SMTP itself
+ * Byte streams to the university's mail servers for the Postfach. JavaScript speaks IMAP and SMTP itself
  * (`packages/uni/src/mail`); this module only connects, upgrades SMTP to TLS, and moves bytes.
  *
  * - `open("imap" | "smtp")` connects to `mailserv.uni-tuebingen.de:993` (TLS from the first byte) or

@@ -1,5 +1,5 @@
 /**
- * The learning log between devices (docs/sync.md › Files): each device writes the events it brought into the log, one file per
+ * The learning log between devices: each device writes the events it brought into the log, one file per
  * month (`learning-2026-11.jsonl`, by the Berlin month of the event's time): `{"v":1}` on the first line, then one event per line.
  * Events never change or go, so a month's file only grows, and once the month is over it stays as it is. Another device's file
  * is untrusted: each line goes through `decodeEvent`, and a line that isn't an event is skipped and counted; one whose event

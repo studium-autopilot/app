@@ -1,5 +1,5 @@
 /**
- * The Postfach's actions (docs/mail.md): the mailbox, its attachments' cache and the sending address. None is an `act`: the
+ * The Postfach's actions: the mailbox, its attachments' cache and the sending address. None is an `act`: the
  * mailbox keeps its own state, and only a login it carries out publishes a snapshot (`emittingOnLogin`).
  */
 import { cacheAttachment, clearAttachments, emittingOnLogin, mailAccess } from "../services/mail";

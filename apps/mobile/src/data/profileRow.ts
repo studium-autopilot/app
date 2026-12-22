@@ -1,5 +1,5 @@
 /**
- * The profile's one row (kind and key `profile`) in the field form (core `sync/fields.ts`, docs/sync.md › Merge): every field with
+ * The profile's one row (kind and key `profile`) in the field form (core `sync/fields.ts`): every field with
  * its own stamp, so a write changes only the fields it names, an edit after a first start stamps only what it changed, and each of
  * the first start's answers stays provisional on its own. The fields sit where they always did: an older bundle reads them as
  * before and ignores the stamps, and a row it writes in the whole-row form merges as what it meant.
@@ -43,7 +43,7 @@ function stampTime(stored: Record<string, unknown>, field: string): number | nul
 /**
  * Whether the parts are a first start's beside a programme the student's edit wrote without them: an older app's edit, merged
  * with a new device's answers given before its first sync. This app writes programme and parts together, so that edit chose the
- * degree without parts, and as every edit it wins over the provisional answers (docs/sync.md › Merge). Parts the student chose in
+ * degree without parts, and as every edit it wins over the provisional answers. Parts the student chose in
  * Einstellungen carry a real stamp and stay, also beside an older app's later programme.
  */
 function partsGaveWay(stored: Record<string, unknown>): boolean {

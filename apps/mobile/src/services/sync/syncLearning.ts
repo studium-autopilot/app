@@ -27,7 +27,7 @@ import { replayAll } from "../learningLog";
 
 /**
  * One device's events; `source` null for this device's own files, read like any other's: after a restore, and while another
- * device writes this folder under the same id, their events join this device's own (docs/sync.md › One id on two devices).
+ * device writes this folder under the same id, their events join this device's own.
  */
 export interface EventBatch {
   source: string | null;

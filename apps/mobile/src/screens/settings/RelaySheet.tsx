@@ -20,7 +20,7 @@ import {
 } from "./relayText";
 
 /**
- * "Über unseren Server abgleichen" (`/abgleich`, docs/sync.md). Not set up (or this device removed, its key
+ * "Über unseren Server abgleichen" (`/abgleich`). Not set up (or this device removed, its key
  * missing, its lone space ended): the consent, all of it before either button, then **Zustimmen und einrichten** where this device
  * can start a space and, with a code typed, **Zustimmen und verbinden**. Nothing goes to our server before one of them. The Windows
  * app can't start a space yet: it says where the code comes from and shows the consent of a device that joins. Set up: the

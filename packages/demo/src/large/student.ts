@@ -1,5 +1,5 @@
 /**
- * The real-size demo's student (docs/demo.md › Real size): the demo student, but taking S110 this semester instead of having
+ * The real-size demo's student: the demo student, but taking S110 this semester instead of having
  * passed it, in tutorial group 5 of the central timetable. No chapter of it is ticked, so its plan is behind.
  */
 import type { DemoDay } from "../dates";

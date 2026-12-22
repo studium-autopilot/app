@@ -1,5 +1,5 @@
 /**
- * The mail `saMail=edge` adds to the demo Postfach (web harness only, docs/demo.md › Scenarios): no sender, as a mail whose From
+ * The mail `saMail=edge` adds to the demo Postfach (web harness only): no sender, as a mail whose From
  * the server can't read arrives, and a mailto link in its text, which opens a new mail in the app. Invented, example.org.
  */
 import type { DemoMail } from "../mail/mails";

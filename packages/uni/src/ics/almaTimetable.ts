@@ -34,7 +34,7 @@ import { parseIcs, type IcsWarning } from "./parse";
 
 /**
  * Raise it with any change that makes this reader return other sessions for the same feed (times, rooms, status, ids): the app's
- * next read is then a baseline, not a list of changes that never happened (`docs/calendars.md` → Changes between reads).
+ * next read is then a baseline, not a list of changes that never happened.
  */
 export const ALMA_TIMETABLE_READER = 1;
 

@@ -1,5 +1,5 @@
 /**
- * Two iPhones with one device id (docs/sync.md › One id on two devices): a transfer from iPhone to iPhone carries the app's
+ * Two iPhones with one device id: a transfer from iPhone to iPhone carries the app's
  * container, so the database with its device id and its learning log. Every event id carries a tag of its own (core `eventId`),
  * so the two never give two ratings one id: every device takes the union of both logs, whichever version of a file iCloud keeps.
  */

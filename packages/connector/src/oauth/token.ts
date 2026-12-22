@@ -18,7 +18,7 @@ import { formOf, sameResource, serverOf, single, type Params } from "./params";
 
 /**
  * Grants per link: one student's Claude, ChatGPT and Claude Code. A link may have its own cap, set by hand (`LinkRecord.maxGrants`,
- * docs/connector.md › Pairing).
+ * docs/connector.md).
  */
 export const MAX_GRANTS = 3;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;

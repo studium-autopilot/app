@@ -1,5 +1,5 @@
 /**
- * When the store syncs through one backend with the student's other devices (docs/sync.md): at launch and coming to the
+ * When the store syncs through one backend with the student's other devices: at launch and coming to the
  * foreground, a while after a synced write (`schedule`, from the device clock's stamps; how long is the backend's `SyncTiming`),
  * when the app goes to the background with a write still waiting, in the background task, and soon after another device changed
  * a file while the app runs. One sync at a time, across backends too (`SyncLock`): asked for while one runs, it runs once more

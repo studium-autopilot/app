@@ -1,4 +1,4 @@
-/** Names the real-size course and the student's own files share (docs/demo.md › Real size); all invented. */
+/** Names the real-size course and the student's own files share; all invented. */
 
 /** The lab material's folder; on disk its slashes become hyphens. */
 export const LAB_FOLDER = "Codes/Skripte/Daten/Aufzeichnungen aus dem Data Science Lab";

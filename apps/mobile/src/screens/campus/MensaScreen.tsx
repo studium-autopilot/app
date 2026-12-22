@@ -48,7 +48,7 @@ const META_LINE = 18;
 
 /**
  * Mensa (feature list no. 28): today's and the coming days' meals of the canteen picked last, from the Studierendenwerk's own
- * plan (docs/mensa.md). A meal is a row: its parts, vegan or vegetarian in green or its meats, the counter, the student price and
+ * plan. A meal is a row: its parts, vegan or vegetarian in green or its meats, the counter, the student price and
  * the allergens; buffets, sides and desserts close the day in one line. The next day the student can eat at leads, with the
  * accent's edge: today, after its food tomorrow (today then one folded row above it). One rule on every device: the days of the
  * first row are open and the days after it fold under it, across the width, each naming its meals; a phone's row is the leading

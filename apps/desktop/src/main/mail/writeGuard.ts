@@ -1,5 +1,5 @@
 /**
- * What the renderer may write to a mail server (AGENTS.md rule 10). The renderer holds only the placeholder for the stored password
+ * What the renderer may write to a mail server (AGENTS.md › Promises). The renderer holds only the placeholder for the stored password
  * (`store/secrets.ts`), so packages/uni's login sends `base64("\0user\0<placeholder>")`. This guard recognises exactly that login
  * and nothing else as the place for the password:
  * - IMAP: one write that is the whole line `<tag> AUTHENTICATE PLAIN <base64>`, while only CAPABILITY, NOOP or LOGOUT came before

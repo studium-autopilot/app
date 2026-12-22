@@ -3,7 +3,7 @@
  * the module, a serif title "Übung zu Explorative Datenanalyse" and a serif date, and nobody could tell which was the heading).
  * The title is the module, named as everywhere ("S110 Datenanalyse"); the kind line says Vorlesung, Übung or Tutorium. Alma's
  * title of the course follows only where it says more than those two and names no other kind: Alma titles every group course
- * "Übung zu …", also S110's Tutorien, which the central data names as their teachers do (`docs/central-data.md`).
+ * "Übung zu …", also S110's Tutorien, which the central data names as their teachers do.
  */
 import { courseKindOf, type CourseSeries, type MyGroup, type ProgrammeCatalog } from "@studium-autopilot/core";
 import { COURSE_KIND_LABEL, withCourseLanguage } from "../../ui/text";

@@ -200,7 +200,7 @@ const config: ExpoConfig = {
     icon: { light: "./assets/icon.png", dark: "./assets/icon-dark.png", tinted: "./assets/icon-tinted.png" },
     supportsTablet: true,
     entitlements: { ...iCloudEntitlements, ...appAttestEntitlement },
-    // The connector's `/approve/<token>` opens the app's approval sheet (docs/connector.md › Approving in the app): the host's
+    // The connector's `/approve/<token>` opens the app's approval sheet (docs/connector.md): the host's
     // apple-app-site-association names this App ID for that path alone, so every other page of it stays in the browser.
     associatedDomains: [`applinks:${CONNECTOR_HOST}`],
     infoPlist: {

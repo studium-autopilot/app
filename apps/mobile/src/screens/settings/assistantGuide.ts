@@ -311,7 +311,7 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
   },
 };
 
-/** What the student can ask first, once connected: each answered from what the snapshot holds (docs/connector.md › Tools). */
+/** What the student can ask first, once connected: each answered from what the snapshot holds (docs/connector.md). */
 export const FIRST_QUESTIONS: readonly string[] = [
   "Was steht diese Woche an?",
   "Welche Fristen laufen bald ab?",

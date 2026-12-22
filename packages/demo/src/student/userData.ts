@@ -39,7 +39,7 @@ export interface DemoUserData {
   eventStates: EventState[];
   /**
    * The student's group per course (`CourseGroups.key`, series id): S220's exercise group 4 of the central snapshot, which Alma
-   * cancelled after they chose it, so S220 asks for another group (`docs/demo.md`). The snapshot's ids, not the clock's semester.
+   * cancelled after they chose it, so S220 asks for another group. The snapshot's ids, not the clock's semester.
    */
   groupChoices: { course: string; seriesId: string }[];
   decks: DemoDeck[];

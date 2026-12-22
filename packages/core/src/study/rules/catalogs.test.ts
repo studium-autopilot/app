@@ -34,6 +34,11 @@ describe("bundled programme catalogs", () => {
     });
   }
 
+  it("keep the grade scale they shipped with: another one would re-read every grade students stored", () => {
+    const points = catalogs.filter(([, catalog]) => catalog.grades.kind === "points").map(([, catalog]) => catalog.id);
+    expect(points).toEqual(["nf-rechtswissenschaft-po2020"]);
+  });
+
   it("use module codes the app recognises in ILIAS and Alma titles, or say which they don't", () => {
     const unknown = catalogs.flatMap(([, catalog]) =>
       catalog.modules.filter((m) => !isModuleCode(m.code)).map((m) => `${catalog.id} ${m.code}`),

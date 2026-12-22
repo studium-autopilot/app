@@ -3,7 +3,7 @@
  * app to apply. The tool opens the snapshot to check what it writes: the module resolves as the reading tools resolve it, every
  * id must be one of that module's chapter rows (`chapterLookup.ts`), and module and semester come from the snapshot, so the
  * change names exact chapter keys. Anything it can't check stores nothing. The change passes the app's own reader
- * (`readPlanChange`) before it is sealed, so nothing is queued that the app would refuse (docs/connector.md › Inbox › plan).
+ * (`readPlanChange`) before it is sealed, so nothing is queued that the app would refuse (docs/connector.md).
  */
 import { MAX_CHAPTER_IDS, type AgentShare, type AgentSnapshot } from "@studium-autopilot/core";
 import { MAX_SEALED_PLAN_BYTES } from "../client/contract";

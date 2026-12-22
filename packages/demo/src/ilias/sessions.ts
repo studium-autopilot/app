@@ -16,7 +16,7 @@ import { slides } from "../documents/files";
 import type { CourseNode, FileNode, SessionNode } from "./tree";
 
 export interface WeeklySessions {
-  /** A session for every lecture week of the semester instead of the window (the real-size demo, docs/demo.md). */
+  /** A session for every lecture week of the semester instead of the window (the real-size demo). */
   wholeSemester?: boolean;
   /** 1–9: keeps ref ids of different courses apart. */
   course: number;

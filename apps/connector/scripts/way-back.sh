@@ -1,4 +1,4 @@
-# Sourced by deploy-phase3.sh after phase3-common.sh (docs/connector.md › HTTPS only): the way back, the version that was active
+# Sourced by deploy-phase3.sh after phase3-common.sh (docs/connector.md): the way back, the version that was active
 # before the first deploy of a series of runs, which every stop names (`stop_note`). A rerun after a run that had deployed finds
 # that run's code active, so the first run keeps what step 3 read in `way_back_file` (`<version id or none> <run> <commit>`,
 # written once before its deploy, then the names of the secrets step 4 puts, ` PEPPER,INVITE`, never a value), every rerun
@@ -40,7 +40,7 @@ way_back_say() {
   # wrangler 4.157's `handleRollback`: Cloudflare refuses it past a changed secret (10220), and `confirm2` answers yes without a terminal.
   stop_note+=" ${who^} put ${way_back_put// / and } (step 4): the rollback goes past that change, which wrangler asks about in a terminal and says yes to by itself without one, and the version that comes back may run with the values it had"
   [[ " $way_back_put " != *" INVITE "* ]] || stop_note+=", so ~/.studium-autopilot/connector-invite may not match the Worker's INVITE until a deploy with --rotate-invite"
-  stop_note+=" (docs/connector.md › HTTPS only)."
+  stop_note+=" (docs/connector.md)."
 }
 
 # Step 4 put the secret $1 (its name; never a value): every later stop says what a rollback does with it, and so does every stop

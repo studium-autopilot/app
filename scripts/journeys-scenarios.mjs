@@ -1,5 +1,5 @@
 /**
- * The journey suite's journeys of the scenarios on top of the demo (`--central`, `--mensa`, `--mail`; docs/demo.md › Scenarios):
+ * The journey suite's journeys of the scenarios on top of the demo (`--central`, `--mensa`, `--mail`):
  * one journey per switch value, since each is a page load of its own. The rules of `journeys.mjs` hold; each check here fails
  * without its switch (the map's lines say how).
  */

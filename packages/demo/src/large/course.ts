@@ -1,5 +1,5 @@
 /**
- * The real-size course (docs/demo.md › Real size): S110 as a course organised by folders and object groups, at the size of a
+ * The real-size course: S110 as a course organised by folders and object groups, at the size of a
  * real one late in the semester. About 80 files: the lecture's slides, comprehension questions whose first file ILIAS no longer
  * lists once the second version is published, data and code, 29 videos in a subfolder, exercise sheets and lab material in a
  * subfolder each, extra reading; a forum, an empty folder, five groups to join in an object group, and a week plan on the course

@@ -1,5 +1,5 @@
 /**
- * The real-size demo's own files (docs/demo.md › Real size; web harness only): written once into their module's folder, where the
+ * The real-size demo's own files (web harness only): written once into their module's folder, where the
  * module page's "Eigene Dateien" finds them like files a student put there. Nothing in every other demo.
  */
 import { demoOwnFiles } from "@studium-autopilot/demo";

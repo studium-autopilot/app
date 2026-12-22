@@ -1,5 +1,5 @@
 /**
- * Joining and leaving the student's relay space on this device (docs/sync.md): every step runs only after the
+ * Joining and leaving the student's relay space on this device: every step runs only after the
  * student agreed to the consent sheet (`/abgleich`, its version kept in the device value `relay`), never in demo mode. The steps
  * with the space's secrets are the keeper's (`keeper.ts`); here is what the device values keep of them.
  * - **Einrichten:** a new space through App Attest; this device draws S. **Code eingeben:** joins the space whose code was typed.

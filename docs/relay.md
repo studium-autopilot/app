@@ -1,18 +1,12 @@
-# Sync relay (`packages/relay/src/server`, `apps/connector/src/relay*.ts`)
+# Sync relay runbook (`apps/connector/src/relay*.ts`)
 
-Server through which a student's devices (iPhone, iPad, Windows, Android) exchange sync files when iCloud cannot reach all of them (`docs/sync.md`). Every file, name, device label and join blob is sealed on the device under keys derived from the space secret S, which the server never receives. Runs inside the connector Worker at `https://mcp.studium-autopilot.de/v1/sync/`.
-
-## Routes and invariants
-- **Joins:** no gate required: a member vouches for the joiner through the code. The joiner's attestation waits at most 10 s, so Apple outages never block a join; a valid one permanently upgrades an `open` space to `attested` (one attestation lifts one space).
+What Philip needs to run the relay inside the connector Worker (`https://mcp.studium-autopilot.de/v1/sync/`). The alert mails
+link here. The design is in the code and its tests.
 
 ## Creating a space
 - **`invite`:** Worker secret `INVITE`, for e2e and tests only, never in app builds.
 - **`open` (proof of work, `SYNC_OPEN`):** lets devices without an attestation (Windows, Mac, Simulator, unattested Android) sync without an iPhone. Its work bounds are tuned for slow Hermes phones (~15–20 s at `15x8`).
 - **Device fallback (`client/create.ts`):** falls back once to the next gate when one is unsupported, off or refused its proof, never on Apple, network or full errors. The UI names distinct causes; only App Attest failures mention Apple.
-
-## Device steps & self-check
-- S never enters a request; T enters only the creation or claim and `Authorization`; join codes only HKDF. Secrets persist before labels or codes are sent; a failed join decryption deletes the claimed slot at once.
-- **Platform self-check (`selfCheck.ts`):** catches native bugs such as Android 9's 16 trailing zero bytes or Java's modified UTF-8 before the relay uses a platform's crypto. Any new format needs a golden in `selfCheck.ts`.
 
 ## Limits, Budgets and the Brake
 - **Budgets:** the relay takes 30 % of each shared Cloudflare Free limit, R2 by hard caps beside the connector's worst case. Counts flush per isolate, and failed flushes are retried, so the relay brakes early rather than late. Account-wide usage needs `CF_ANALYTICS_TOKEN` and `CF_ACCOUNT_ID`. `node apps/connector/scripts/health.mjs --relay` checks the same rules.

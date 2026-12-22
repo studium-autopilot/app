@@ -38,7 +38,7 @@ import {
   useTheme,
 } from "../../ui";
 
-/** A link from the bundled directory opens only on its allowed hosts, as every link the app opens (docs/central-data.md). */
+/** A link from the bundled directory opens only on its allowed hosts, as every link the app opens. */
 export function openCampusLink(url: string): void {
   if (isAllowedLink(url, CAMPUS_LINK_DOMAINS)) void Linking.openURL(url);
 }

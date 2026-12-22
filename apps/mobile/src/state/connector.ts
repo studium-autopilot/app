@@ -37,7 +37,7 @@ export interface ConnectorSnapshot {
    */
   consentNotice: number | null;
   /**
-   * The documents' text on the server (docs/connector.md › Document text): the last pack it took, what it held, what kept the
+   * The documents' text on the server (docs/connector.md): the last pack it took, what it held, what kept the
    * next from going. Null while not linked or before the student saw consent 5 (the app sends none then).
    */
   text: DocumentTextView | null;

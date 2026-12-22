@@ -1,5 +1,5 @@
 /**
- * What the mirror copies to the student's own server (the app's docs/mirror.md) and the manifest that names it: every downloaded
+ * What the mirror copies to the student's own server (the app's) and the manifest that names it: every downloaded
  * ILIAS file up to the automatic download limit, videos left out, under the name the sync gave it, with its bytes as they are on
  * disk. The manifest is deterministic (fixed key order, files sorted by path), so an unchanged tree gives the same bytes and the
  * app sends nothing. It is metadata for the MCP server there: bytes are only ever read from `blobs/<sha256>`.
@@ -70,7 +70,7 @@ function isVideo(row: DocumentRow): boolean {
 
 /**
  * The files to copy: on disk as a row's file, not deleted by the student, no video, within the limit. The student's own files
- * (`ownFiles.ts`) are not among them: no row holds them, and the consent names ILIAS's documents only (docs/mirror.md › What).
+ * (`ownFiles.ts`) are not among them: no row holds them, and the consent names ILIAS's documents only.
  */
 export function mirrorCandidatesOf(rows: {
   tree: DocumentTree;

@@ -1,5 +1,5 @@
 /**
- * The document text at rest (docs/connector.md › Document text): one object per link, the text pack, made and sealed by the app.
+ * The document text at rest (docs/connector.md): one object per link, the text pack, made and sealed by the app.
  * Layout: a header (version byte, 16-byte pack id, the directory's length as 4 bytes big-endian), the sealed directory, then the
  * sealed parts and index shards back to back. Each sealed piece is `IV ‖ AES-256-GCM(K, gzip(JSON))` under the link's key K
  * itself (the app has AES but no HKDF), with `studium-autopilot text v1\n<link id>\n<pack id>\n<piece>` as associated data, so a
@@ -19,7 +19,7 @@ const IV_BYTES = 12;
 const TAG_BYTES = 16;
 export const PIECE_OVERHEAD = IV_BYTES + TAG_BYTES;
 
-/** The whole pack: 3,000 links at the cap fit R2's free 10 GB (docs/connector.md › Document text › Limits). */
+/** The whole pack: 3,000 links at the cap fit R2's free 10 GB (docs/connector.md). */
 export const MAX_TEXT_PACK_BYTES = 3_000_000;
 /** The directory, sealed: about 1,000 documents. */
 export const MAX_SEALED_DIRECTORY_BYTES = 65_536;

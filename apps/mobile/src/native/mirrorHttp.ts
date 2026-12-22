@@ -1,10 +1,10 @@
 /**
- * WebDAV to the student's own server (AGENTS.md rule 10 › Mirror): only below the address the student entered, `…/studium-autopilot/`,
+ * WebDAV to the student's own server (AGENTS.md › Promises): only below the address the student entered, `…/studium-autopilot/`,
  * only HTTPS with the system's certificate check, without cookies, without following a redirect. Only these paths go out: the
  * folder itself, `blobs/`, `blobs/<sha256>`, `manifest.json` and the connection check's probe file. A request to anything else
  * is never sent, and an answer from another address counts as none. The password is read from the Keychain right before each
  * request and goes only into its `Authorization` header. The device passes expo/fetch (NSURLSession), which holds a body in
- * memory: files are at most 50 MB (`MIRROR_MAX_BYTES`; why not a streaming upload: docs/mirror.md › HTTP).
+ * memory: files are at most 50 MB (`MIRROR_MAX_BYTES`).
  */
 import { base64url } from "@studium-autopilot/connector/client";
 import { untilAborted } from "./abortable";

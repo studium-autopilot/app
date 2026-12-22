@@ -1,10 +1,10 @@
 /**
- * When this device's state file needn't be written after a merge (docs/sync.md › Files): every row it would hold is one it held
+ * When this device's state file needn't be written after a merge: every row it would hold is one it held
  * while its file carried it, or one this sync read from the state file that answers for that row (`answers`). The state it then
  * holds unwritten is the covered state (`SyncValues.coveredState`), and it rests on those files still holding what they held. A
  * device's file only grows, since it writes every row it holds, except where this device can see it: a folder lost (a complete
  * listing no longer has it), and a file read again that no longer holds, or holds in a version that loses, a row it answers for
- * (two devices with one id, of whose writes the cloud kept the older, docs/sync.md › One id on two devices; an acknowledgment that
+ * (two devices with one id, of whose writes the cloud kept the older; an acknowledgment that
  * left with its document; a file this app can't read). Either ends the covered state, and the state is written whole at this sync
  * or the next. A row is covered by the same file that is watched for it, so no file it rests on can go back unseen. Only for a
  * backend that skips echo writes (`SyncBackend.skipEchoWrites`, the relay); iCloud writes after every merge.

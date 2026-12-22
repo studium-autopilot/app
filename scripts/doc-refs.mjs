@@ -5,10 +5,9 @@
  * A comment that points at a deleted or renamed section sends the next reader on a search for nothing.
  *
  *   node scripts/doc-refs.mjs            prints the broken references, exits 1 when there is one
- *   node scripts/doc-refs.mjs --fix      drops references to missing files and missing sections (keeps the file name)
  */
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +37,9 @@ export function docRefs(line) {
   }));
 }
 
+/** AGENTS.md has no numbered rules: a "rule 10" of it sends the reader looking for nothing. */
+const NUMBERED = /AGENTS\.md\)?,?\s*\(?(?:rule|convention)s? \d+/i;
+
 /** Whether `section` names one of `docAnchors`: a heading holds it ("Deploying" in "Running locally and Deploying"), or
  * it starts with a heading (a section cited with its subtitle). */
 export function resolves(section, docAnchors) {
@@ -49,6 +51,7 @@ export function resolves(section, docAnchors) {
 export function refProblems(file, text, docAnchors) {
   const problems = [];
   text.split("\n").forEach((line, i) => {
+    if (NUMBERED.test(line)) problems.push({ file, line: i + 1, why: "AGENTS.md has no numbered rules" });
     for (const ref of docRefs(line)) {
       const found = docAnchors(ref.doc);
       if (!found) problems.push({ file, line: i + 1, ref, why: `no such doc ${ref.doc}` });
@@ -59,29 +62,6 @@ export function refProblems(file, text, docAnchors) {
     }
   });
   return problems;
-}
-
-/** A line with its broken references taken out: a missing section falls back to its file, a missing file goes. */
-export function fixLine(line, docAnchors) {
-  let out = line;
-  for (const ref of docRefs(line).reverse()) {
-    const found = docAnchors(ref.doc);
-    if (found && ref.sections.every((s) => resolves(s, found))) continue;
-    const before = out.slice(0, ref.start);
-    const after = out.slice(ref.end);
-    if (found) {
-      out = `${before}${ref.doc}${after}`;
-    } else if (/\(\s*$/.test(before) && /^\s*\)/.test(after)) {
-      out = before.replace(/\s*\(\s*$/, "") + after.replace(/^\s*\)/, "");
-    } else if (/,\s*$/.test(before)) {
-      out = before.replace(/,\s*$/, "") + after;
-    } else if (/^\s*,\s*/.test(after)) {
-      out = before + after.replace(/^\s*,\s*/, "");
-    } else if (/^\s*[›→]?\s*$/.test(after) || /^\s*\)/.test(after)) {
-      out = before.replace(/[\s;,]+$/, "") + after;
-    }
-  }
-  return out;
 }
 
 function repo() {
@@ -107,16 +87,6 @@ function repo() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { files, docAnchors } = repo();
-  if (process.argv.includes("--fix")) {
-    for (const file of files) {
-      const text = readFileSync(join(ROOT, file), "utf8");
-      const fixed = text
-        .split("\n")
-        .map((line) => fixLine(line, docAnchors))
-        .join("\n");
-      if (fixed !== text) writeFileSync(join(ROOT, file), fixed);
-    }
-  }
   const problems = files.flatMap((file) => refProblems(file, readFileSync(join(ROOT, file), "utf8"), docAnchors));
   for (const p of problems) console.log(`${p.file}:${p.line}: ${p.why}`);
   console.log(`${problems.length} broken doc reference(s)`);

@@ -1,6 +1,6 @@
 /**
  * The two files that let a phone open `https://mcp.studium-autopilot.de/approve/<token>` in the app rather than the browser
- * (docs/connector.md › Approving in the app): Apple's `apple-app-site-association` for universal links and Android's
+ * (docs/connector.md): Apple's `apple-app-site-association` for universal links and Android's
  * `assetlinks.json` for App Links. Each names the app by the identity the Worker already holds for attestation, both public in
  * every build: `APP_ATTEST_APP_ID` (the App ID, `<team id>.<bundle id>`) and `ANDROID_KEY_APP` (the package and Play App Signing's
  * certificate digests). Unset or malformed, the file is 404: the link then opens the page in the browser, whose button opens

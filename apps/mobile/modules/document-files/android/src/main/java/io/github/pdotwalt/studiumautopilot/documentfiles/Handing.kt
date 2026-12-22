@@ -14,7 +14,7 @@ import java.io.File
  *
  * - A document of the student's folder goes by the content URI of its place in the picked tree, the very file the Files app
  *   shows. An app that opens it may also save into it (read and write grant), as QuickLook's markup saves into the file on iOS;
- *   the sync keeps a file another app changed and puts a new version next to it (docs/documents.md). Sharing sends it read only.
+ *   the sync keeps a file another app changed and puts a new version next to it. Sharing sends it read only.
  * - A Postfach attachment goes through `AttachmentProvider`, read only.
  * - Anything else is refused (`ERR_INVALID_PATH`): another tree or provider, an id outside the picked folder, a folder, a file of
  *   the app's storage outside the attachments folder.

@@ -187,10 +187,10 @@ export async function openDocumentStore(db: Db, stamper?: Stamper): Promise<SqlD
       if (from && row.seenAt === from.seenAt && row.seenSha === from.seenSha) return carry(row, from);
       const held = states.get(row.id);
       const acknowledged = row.seenAt !== null && (held?.seenAt !== row.seenAt || held.seenSha !== row.seenSha);
-      // An acknowledgment is its own row's write, which the merge's `applySeen` weighs (docs/sync.md › Merge).
+      // An acknowledgment is its own row's write, which the merge's `applySeen` weighs.
       const stamp = acknowledged && stamper ? stamper.acknowledgment() : null;
       // The student's act wins over the acknowledgment held, also one a device whose clock runs ahead made: stamped just after
-      // it (docs/sync.md › Limits). The device's clock doesn't move for it (`lastStamp` caps acknowledgments).
+      // it. The device's clock doesn't move for it (`lastStamp` caps acknowledgments).
       const before = seenStamps.get(row.id) ?? NO_STAMP;
       await writeState(row, stamp ? { t: Math.max(stamp.at, before.t + 1), by: stamp.by } : before);
       if (stamp) stamper?.wrote();

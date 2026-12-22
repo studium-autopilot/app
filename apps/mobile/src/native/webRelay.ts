@@ -1,7 +1,7 @@
 /**
  * Web harness only (`scripts/web-shot.mjs --relay`, query `saRelay`): a stand-in for our sync relay in the page's memory, so the
  * relay's rows in Einstellungen › Unterlagen und Daten and the sheet `/abgleich` can be shot in every state without a server or
- * App Attest. It answers the routes as the relay does (docs/relay.md › Routes) and takes any attestation. Sync never runs in demo
+ * App Attest. It answers the routes as the relay does (docs/relay.md) and takes any attestation. Sync never runs in demo
  * mode, so these show without the demo (web-shot's `REAL` steps). Besides the page's own space it holds another device's, an
  * iPhone with a code waiting (`WEB_RELAY_CODE`), so the sheet's code field joins it. Once the page set up a space of its own:
  * - `empty`: nothing else happens;

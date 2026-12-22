@@ -1,5 +1,5 @@
 /**
- * The browser's side of approving in the app (docs/connector.md › Approving in the app). `GET /authorize/wait?session=…` is the
+ * The browser's side of approving in the app (docs/connector.md). `GET /authorize/wait?session=…` is the
  * page that waits: it carries the sealed sign-in and works only with the cookie of the browser that opened it, as the code form
  * does. Until the app answers it shows the QR code (a computer) or the button that opens the app (a phone), and reloads itself
  * (`<meta http-equiv="refresh">`: the page has no script); then it finishes as a typed code would, or, after Nein, sends the

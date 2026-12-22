@@ -106,7 +106,7 @@ export interface LinkClient {
   planChange(credential: Credential, id: string): Promise<Call<PlanEntryBlob | null>>;
   /** The app applied it (or couldn't open it); a change already gone is done too. */
   deletePlanChange(credential: Credential, id: string): Promise<Call<null>>;
-  /** The text pack (docs/connector.md › Document text) in place of the one stored; the server's time of it. */
+  /** The text pack (docs/connector.md) in place of the one stored; the server's time of it. */
   putText(credential: Credential, pack: Uint8Array): Promise<Call<{ at: number }>>;
   /** The text pack deleted; none stored is done too. */
   deleteText(credential: Credential): Promise<Call<null>>;

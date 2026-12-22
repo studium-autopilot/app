@@ -1,5 +1,5 @@
 /**
- * The mirror's files with their bytes as they are on disk (docs/mirror.md › What): a file still as the sync wrote it (same size
+ * The mirror's files with their bytes as they are on disk: a file still as the sync wrote it (same size
  * and time) has the row's hash without a read; one the student changed is hashed once per change and the hash kept by its size
  * and time (`MirrorValues.hashes`). Reading the size and time of a file evicted from iCloud Drive doesn't download it; only a
  * changed one is downloaded to be hashed. An upload reads the file (`readBytes`, which downloads it first) and names the blob by

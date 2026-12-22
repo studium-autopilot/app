@@ -1,5 +1,5 @@
 /**
- * A device's side of the relay's routes for joining and leaving a space (docs/relay.md › Routes), over HTTP the device brings: the
+ * A device's side of the relay's routes for joining and leaving a space (docs/relay.md), over HTTP the device brings: the
  * app's `native/relayHttp.ts` on iOS, the Windows main process's own. Each step takes what it needs passed in and returns what
  * the server answered as data; keeping S and T in the device's secret store, obeying a pause and the words are the caller's.
  * - S and T are read from the `SpaceSecret` passed in; T goes only into the `Authorization` header, S into no request, and the

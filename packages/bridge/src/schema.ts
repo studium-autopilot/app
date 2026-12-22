@@ -7,7 +7,7 @@
  *   replaceable, re-fetched from the central data, the ILIAS and Alma feeds and ILIAS listings. Keyed by the packages' stable ids.
  * - **User state** (`user_row` since V2, `document_state`, `learning_event`): the student's own rows, overlaid on reference rows
  *   by id. Every write stamps `updated_at` from a hybrid logical clock (and `updated_by` with the device) and deletions are
- *   tombstones (`deleted`), so sync merges them between the student's devices by their stamps (docs/sync.md). An acknowledged
+ *   tombstones (`deleted`), so sync merges them between the student's devices by their stamps. An acknowledged
  *   document version is stamped in `seen_t`/`seen_by`; `learning_event` is append-only, syncs as the learning log and names in
  *   `source` the device whose file brought an event.
  * - **Device** (`device_value`, `card_state`, `review_log`, `doc_change`): this device only; `card_state` and `review_log` are
@@ -206,7 +206,7 @@ ALTER TABLE user_row ADD COLUMN effective_at INTEGER;
 `;
 
 /**
- * Sync between the student's devices (docs/sync.md). A document's acknowledgment (`seen_at`, `seen_sha`) gets its own stamp,
+ * Sync between the student's devices. A document's acknowledgment (`seen_at`, `seen_sha`) gets its own stamp,
  * apart from `updated_at`, which `new_version` (this device's own finding) moves too. Acknowledgments made before take a
  * provisional stamp (1, below every real one: their row's time may be a later download's) and this device, so they pass to a
  * device that has none and give way to every acknowledgment made since. A learning event remembers the device whose sync file

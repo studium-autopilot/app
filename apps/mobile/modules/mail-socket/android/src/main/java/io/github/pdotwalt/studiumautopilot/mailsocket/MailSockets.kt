@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.X509TrustManager
 
 /**
- * Byte streams to the university's mail servers for the Postfach (`docs/mail.md`), the Android core of the `MailSocket` Expo
+ * Byte streams to the university's mail servers for the Postfach, the Android core of the `MailSocket` Expo
  * module: the same functions, errors and timeouts as `modules/mail-socket/ios`, so `src/native/mailSockets.ts` runs unchanged.
  * JavaScript speaks IMAP and SMTP itself (`packages/uni/src/mail`); this only connects, upgrades SMTP to TLS, and moves bytes.
  *

@@ -1,5 +1,5 @@
 /**
- * What the body of a read is (docs/sync.md › Files): the file; bytes that will never open (`unreadable`: read at their version,
+ * What the body of a read is: the file; bytes that will never open (`unreadable`: read at their version,
  * so their device writes the file again and nobody fetches them at every sync); an envelope whose first byte this app doesn't
  * know (`newer`: a newer app's, left unread with `newer-app` and read again once this app is updated, as a file of a newer
  * format version is; the bytes alone decide it); or nothing known of the file (`pending`: read again at the next sync). Only

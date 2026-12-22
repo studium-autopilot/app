@@ -1,5 +1,5 @@
 /**
- * Sync's backend on iCloud (`services/sync/backend.ts`, docs/sync.md › Backend): the document-files module's sync functions
+ * Sync's backend on iCloud (`services/sync/backend.ts`): the document-files module's sync functions
  * (`SyncFolder.swift`), on files in the app's iCloud container outside the student's visible folder. Binaries before runtime 6
  * have the module without them: then this is null, and the app neither syncs nor shows the switch.
  */

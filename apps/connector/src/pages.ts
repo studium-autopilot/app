@@ -12,9 +12,9 @@ import { asking, esc, html, ownPage, respond } from "./pageFrame";
  * Everything the app sends, in few words: the app's consent says it at length before anything leaves the phone
  * (`apps/mobile/src/screens/settings/consentText.ts`), and its test holds this page to each of its phrases. Not that the client may
  * send a deck: the page shows before the code names a link, and only a link whose app announced decks, after its student saw the
- * consent say so, lets a client send one (docs/connector.md › Inbox); for any other link the sentence would be false. What it may
+ * consent say so, lets a client send one (docs/connector.md); for any other link the sentence would be false. What it may
  * change in the Lernplan is said with that same condition, so it stays true for every link, 1.0.0's included, and so is the
- * documents' text, which a link sends only from consent 5 (docs/connector.md › Document text).
+ * documents' text, which a link sends only from consent 5 (docs/connector.md).
  */
 const READS =
   "Es liest: Studiengang und Fachsemester, Module mit Status, Noten und ECTS, Fortschritt im Studium, Stundenplan mit Ausfällen und " +
@@ -46,7 +46,7 @@ const ERRORS: Readonly<Record<Exclude<PageError, "full">, string>> = {
   internal: "Etwas ist schiefgegangen. Hol dir in der App einen neuen Code und versuch es noch einmal.",
 };
 
-/** Numbers up to twelve in words, as German writes them; a link's own cap (docs/connector.md › Pairing) may be larger. */
+/** Numbers up to twelve in words, as German writes them; a link's own cap (docs/connector.md) may be larger. */
 const WORDS: Readonly<Record<number, string>> = {
   2: "zwei",
   3: "drei",

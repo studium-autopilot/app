@@ -1,5 +1,5 @@
 /**
- * A degree made of parts between two devices, one with an app from before parts (docs/sync.md › Merge): whatever the older app
+ * A degree made of parts between two devices, one with an app from before parts: whatever the older app
  * writes, the merged profile reads as what it meant, and never as a programme with another programme's parts.
  */
 import { describe, expect, it } from "vitest";

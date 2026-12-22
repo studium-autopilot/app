@@ -1,5 +1,5 @@
 /**
- * A device's new id (docs/sync.md › One id on two devices, › A database in another container): what a sync takes when another
+ * A device's new id (› A database in another container): what a sync takes when another
  * device writes its folder, and what a database takes before any sync when it came into another container (a backup restored, a
  * transfer) or was emptied. Under the new id it writes its own folder anew; the old folder is another device's, read like any
  * other and written only by carrying (`carry.ts`), so a listing that is behind never lets it write over a file there.

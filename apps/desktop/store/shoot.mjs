@@ -93,7 +93,7 @@ process.exit(failed ? 1 : 0);
 async function shootListing(app, page, shot) {
   const out = join(here, "screenshots");
   mkdirSync(out, { recursive: true });
-  // The first refresh brings the demo's second version (docs/demo.md): its notice on Heute says it has arrived.
+  // The first refresh brings the demo's second version: its notice on Heute says it has arrived.
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
   await page
     .getByText(/\d Änderungen/)

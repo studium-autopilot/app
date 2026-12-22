@@ -1,5 +1,5 @@
 /**
- * Test support, imported only by tests: carrying (`carry.ts`, docs/sync.md › Carrying) between two clouds in memory, "iCloud" and
+ * Test support, imported only by tests: carrying (`carry.ts`) between two clouds in memory, "iCloud" and
  * a relay-like one whose writes count (`skipEchoWrites`, numbered listings). The carrier syncs both; another device's month
  * files are put as their device (`NAME`) or another carrier (`COPY`) wrote them. Each test file closes its worlds after each case (`closeWorlds`).
  */

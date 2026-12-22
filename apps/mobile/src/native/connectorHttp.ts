@@ -1,7 +1,7 @@
 /**
  * HTTP to the AI connector (`AppHttp`): only `https://mcp.studium-autopilot.de/v1/…`, without cookies, without following a redirect,
  * 20 s at most. A request to any other address is never sent, and an answer from another one counts as none: the upload secret
- * goes only to the connector's own HTTPS address (docs/connector.md › HTTPS only). The device passes expo/fetch (NSURLSession).
+ * goes only to the connector's own HTTPS address (docs/connector.md). The device passes expo/fetch (NSURLSession).
  */
 import type { AppHttp } from "@studium-autopilot/connector/client";
 import { untilAborted } from "./abortable";

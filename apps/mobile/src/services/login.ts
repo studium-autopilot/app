@@ -1,5 +1,5 @@
 /**
- * Connecting and disconnecting the university login (docs/uni-access.md → Using sessions and logins). `verifyCredentials`
+ * Connecting and disconnecting the university login. `verifyCredentials`
  * against ILIAS comes first: it clears the cookies and sends the password, and only an accepted password is stored (Keychain,
  * this device only). Alma is asked for its feed link only after that, so it never sees an unchecked password. The login state
  * stays on this device.

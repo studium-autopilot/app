@@ -4,7 +4,7 @@
  */
 import type { MailFolder, MailServer } from "./mail/types";
 
-/** A service the Uni-Login signs in to; "mail" is IMAP and SMTP (docs/mail.md). */
+/** A service the Uni-Login signs in to; "mail" is IMAP and SMTP. */
 export type ServiceId = "ilias" | "alma" | "mail";
 /**
  * A session belongs to exactly one service and may only reach that service's hosts: those of the Uni-Login, the

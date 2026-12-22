@@ -165,7 +165,7 @@ internal class MailConnection(
 
   /**
    * The socket's own timeout covers connecting, the handshake and reads; nothing bounds a write that the server doesn't take
-   * up. A second after the timeout this closes the connection, which ends the call (iOS's watchdog, docs/mail.md).
+   * up. A second after the timeout this closes the connection, which ends the call (iOS's watchdog).
    */
   private fun <T> watched(timeoutMs: Double, work: (Int) -> T): T {
     if (closed) throw MailException(MailErrorKind.CLOSED)

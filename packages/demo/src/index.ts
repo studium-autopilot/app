@@ -1,6 +1,6 @@
 /**
  * Demo mode: a fake university behind the real `Transport` contract and an invented student, for App Review, simulator
- * screenshots and tests. Everything is relative to the injected clock. Spec: docs/demo.md.
+ * screenshots and tests. Everything is relative to the injected clock.
  */
 import { DEMO_USERNAME } from "./http";
 

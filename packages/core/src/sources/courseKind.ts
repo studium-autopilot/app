@@ -2,7 +2,7 @@
  * The kind of course a text names: Alma's course type ("Übung") or a course's title. "Tutorium" anywhere wins; otherwise the
  * first kind word: "Übung zur Vorlesung" is an exercise, "Vorlesung mit Übung" a lecture. Read where nothing better says the
  * kind: Alma's timetable without a course type, and the session sheet, which leaves out a title naming another kind than the
- * course's (Alma titles every group course "Übung zu …", also the ones their teachers run as Tutorien, `docs/central-data.md`).
+ * course's (Alma titles every group course "Übung zu …", also the ones their teachers run as Tutorien).
  */
 import type { CourseKind } from "../events/types";
 

@@ -1,6 +1,6 @@
 /**
  * A restore where the files' folder can't be read at the first launch (Android: the picked folder's grant isn't in the backup, so
- * the student picks it again; docs/sync.md). The new device id comes at that launch all the
+ * the student picks it again). The new device id comes at that launch all the
  * same, before any sync; the files' check waits for the folder and runs before the first document sync with it, so no file a
  * restore didn't bring back counts as deleted by the student.
  */

@@ -86,7 +86,7 @@ export function createExpoDeps(): AppStoreDeps {
       ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- a conditional require is what keeps it out of release bundles
         standInConnector(require("./webConnector") as typeof WebConnector, clock, connectorStart)
       : {}),
-    // expo/fetch holds the body in memory (its `File` body too): files go up to 50 MB (docs/mirror.md › HTTP).
+    // expo/fetch holds the body in memory (its `File` body too): files go up to 50 MB.
     mirror: {
       fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
     },

@@ -82,7 +82,7 @@ const RELAY_STARTS = [
   "unsupported",
 ];
 const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"];
-/** The scenarios on top of the demo (docs/demo.md › Scenarios); `bundled` alone is for a page without the demo. */
+/** The scenarios on top of the demo; `bundled` alone is for a page without the demo. */
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
 const MENSA_STARTS = ["down", "broken", "partial"];
 const MAIL_STARTS = ["slow", "no-copy", "fails", "empty", "edge"];

@@ -10,7 +10,7 @@ import { count, SettingRow, useToast } from "../../ui";
 const SHEET = "/abgleich";
 
 /**
- * The relay's rows in Einstellungen › Unterlagen und Daten › "Deine Daten", under iCloud's (docs/sync.md).
+ * The relay's rows in Einstellungen › Unterlagen und Daten › "Deine Daten", under iCloud's.
  * Not set up: one row to the sheet `/abgleich`, greyed in demo mode. Set up: the switch with its line (when it last ran and how
  * many devices, or in `warn` why it waits), then "Gerät hinzufügen" and "Deine Geräte"; removed, without its key or its lone space
  * ended, the way back instead ("Neu verbinden", "Neu einrichten"). None in a build without the relay. Rows, not one element, so

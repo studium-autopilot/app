@@ -155,7 +155,7 @@ const MATERIAL = {
 };
 
 /**
- * Where Android has a glyph of its own for the same job (design.md › Symbols on Android): the overflow menu's ⋮, the back
+ * Where Android has a glyph of its own for the same job: the overflow menu's ⋮, the back
  * arrow and the share glyph. Web keeps the shapes iOS users know from the iPhone.
  */
 const ANDROID = {

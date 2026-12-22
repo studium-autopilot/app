@@ -1,5 +1,5 @@
 /**
- * The text pack's directory (docs/connector.md › Document text): its documents in the app's order (newest first), each with the
+ * The text pack's directory (docs/connector.md): its documents in the app's order (newest first), each with the
  * parts that hold its pages, and the word index's shards with the first word of each. Places are counted from the end of the
  * directory (`at`), so the directory needn't know its own sealed length. The app that made it may be an attacker's own, so the
  * server reads it with `readDirectory`, which takes only what it can use safely and refuses the rest.

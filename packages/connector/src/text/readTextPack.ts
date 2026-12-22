@@ -1,5 +1,5 @@
 /**
- * The server's side of the text pack (docs/connector.md › Document text): the directory from the object's first bytes, then only
+ * The server's side of the text pack (docs/connector.md): the directory from the object's first bytes, then only
  * the shards a search needs or the parts a read needs, each a range of the stored object and opened under K. A piece that doesn't
  * open, or an object replaced between two reads (the app uploaded a new pack), makes the call `unreadable`, never a guess.
  */
@@ -152,7 +152,7 @@ export async function openTextPack(
       }
       // Per document index: which of the words (a bit each) each page has, and which its title and folder path have. Students
       // name a sheet by its title, which is often on none of its pages, and a document counts the words its title and a page have
-      // together (docs/connector.md › Search).
+      // together (docs/connector.md).
       const masks = new Map<number, Map<number, number>>();
       const titleWords = directory.documents.map((document) => wordsOf(titleText(document)));
       const titleMasks = titleWords.map(() => 0);

@@ -1,13 +1,13 @@
 import Foundation
 
 /**
- * The files the student's devices sync their data through (docs/sync.md › Files): `<container>/Sync/<device>/state.json` and
+ * The files the student's devices sync their data through: `<container>/Sync/<device>/state.json` and
  * `learning-YYYY-MM.jsonl` in the app's iCloud container, but outside `Documents/`, the part the student sees as "iCloud Drive ›
  * Studium Autopilot". So the Files app never shows them, and the documents' code, which works only under `Documents/`
  * (`iCloudDocuments`, its listing scope, `uploadProblem` of that folder), never lists, moves or deletes them. Each device writes
  * only its own folder. Two devices with one id (a transfer that carried the container) write one folder, and iCloud may keep the
  * other's write of a file as a conflict version; each device takes in what the current version holds and writes the union
- * again (docs/sync.md › One id on two devices), so `writeSyncFile` removes the other versions after each write.
+ * again, so `writeSyncFile` removes the other versions after each write.
  */
 
 private let syncFolderName = "Sync"

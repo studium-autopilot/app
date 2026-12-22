@@ -10,7 +10,7 @@
  * still run the version before, and when that one lacks HSTS one good answer let the checks after it meet the old code and stop;
  * three in a row make that unlikely, not impossible (a stop right after a deploy is run again once). It doesn't prove that the
  * version just deployed answers: the version before sends HSTS too since 22.11.2026, so the two answer alike here
- * (docs/connector.md › HTTPS only).
+ * (docs/connector.md).
  *
  *   node apps/connector/scripts/address-wait.mjs <origin> <minutes> [<seconds between answers, 5>]
  *

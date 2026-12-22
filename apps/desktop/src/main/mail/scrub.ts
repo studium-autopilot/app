@@ -1,5 +1,5 @@
 /**
- * Nothing a mail server sends back may hand the renderer the stored password (AGENTS.md rule 10): a server that echoes the login
+ * Nothing a mail server sends back may hand the renderer the stored password (AGENTS.md › Promises): a server that echoes the login
  * line in its answer to it. From the login until that answer, every occurrence of the password and of the PLAIN credential the
  * gate wrote is overwritten with `*` of the same length before the bytes reach the renderer, so IMAP's literal counts still fit.
  * A chunk that ends in the first bytes of one of them keeps those bytes back until the next chunk shows whether it goes on. After

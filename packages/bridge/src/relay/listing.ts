@@ -1,7 +1,7 @@
 /**
- * The relay's listing (`GET /v1/sync/files`, docs/relay.md › Routes) as the sync's: each file's sealed name opened and its pathId
+ * The relay's listing (`GET /v1/sync/files`, docs/relay.md) as the sync's: each file's sealed name opened and its pathId
  * computed again from it, so the server can't show one file under another's name; a name that doesn't open, or opens to another
- * pathId, is skipped like a file name this app doesn't know (docs/sync.md › Files). The server reads the files and `list_seq` in
+ * pathId, is skipped like a file name this app doesn't know. The server reads the files and `list_seq` in
  * one batch, so the listing shows every file as of that number: it is complete, and the number is the one a 304 answers to. It
  * also says how many devices the space has and whether it is of class `open`, which Einstellungen shows (and from which a lone
  * space's end is told, `relayText.ts`: 24 hours for `open`, 7 days for the rest).

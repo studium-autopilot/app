@@ -1,5 +1,5 @@
 /**
- * The student's rows as devices exchange them (docs/sync.md): every row with the stamp of its last write, a deletion as a
+ * The student's rows as devices exchange them: every row with the stamp of its last write, a deletion as a
  * tombstone row. Devices merge row by row: the value that counts from later wins, then the higher stamp, the device id breaking a
  * tie, so every device that has seen the same rows holds the same ones, whatever the order and however often it merged them. A
  * row in the field form (the profile, `fields.ts`) merges field by field instead.

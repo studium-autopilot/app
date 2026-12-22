@@ -1,5 +1,5 @@
 /**
- * The text store (docs/connector.md › Document text): the link row's columns in D1 (`migrations/0005_text.sql`) and the objects in
+ * The text store (docs/connector.md): the link row's columns in D1 (`migrations/0005_text.sql`) and the objects in
  * R2 (`r2Text.ts`). An upload is claimed by one statement that checks the limits as it writes, so of many uploads at once one
  * writes; the object follows. Only with the R2 binding: without it the store has no text (`d1Store`).
  */

@@ -22,7 +22,7 @@ export type PushResult = "sent" | "off" | "gone" | "failed";
 /**
  * What a wake-up carries: the request's id, who asks (named as the consent page named it), and when the request expires (so the
  * push provider drops an undelivered wake once D1 does), never what is asked for (no document, course or page: the lock screen,
- * AGENTS.md rule 10).
+ * AGENTS.md › Promises).
  */
 export interface FileWake {
   id: string;

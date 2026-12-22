@@ -1,5 +1,5 @@
 /**
- * Test support for approving a sign-in in the app (docs/connector.md › Approving in the app), imported only by tests: the
+ * Test support for approving a sign-in in the app (docs/connector.md), imported only by tests: the
  * browser's side (the consent page, its wait page with the cookie it holds or another) and the app's (the request it was opened
  * with, its answer), so each test reads as the flow it checks.
  */

@@ -1,5 +1,5 @@
 /**
- * Enforces AGENTS.md rule 13: every corner radius comes from `RADIUS`, `SYSTEM_RADIUS`,
+ * Enforces AGENTS.md: every corner radius comes from `RADIUS`, `SYSTEM_RADIUS`,
  * `concentric()`, `enclosing()`, or `appIconRadius()` in `ui/tokens/radius.ts`. Only `0` (flush edges) may be written raw.
  */
 const RADIUS_PROPS = new Set([

@@ -129,7 +129,7 @@ export const LINK_COLUMNS = [
 ];
 
 /**
- * `texts`: the R2 bucket of the text packs and the files' copies; without it the store keeps neither (docs/connector.md › Document
+ * `texts`: the R2 bucket of the text packs and the files' copies; without it the store keeps neither (docs/connector.md
  * text, › Files).
  */
 export const pairingFrom = (row: Row): PairingRecord => ({

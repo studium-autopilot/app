@@ -1,5 +1,5 @@
 /**
- * The login rules (AGENTS.md rule 10) kept by the main process itself, with packages/uni's policy (`decideAttempt`,
+ * The login rules (AGENTS.md › Promises) kept by the main process itself, with packages/uni's policy (`decideAttempt`,
  * `recordOutcome`), for the stored password only, whatever the renderer believes: a rejected password stays locked until the
  * student enters one again, an unclear answer pauses that service for 24 h, a consent or second-factor page holds it until a login
  * worked. The outcome is read from the answer to the login POST that carried the stored password, or to the redirect it gave

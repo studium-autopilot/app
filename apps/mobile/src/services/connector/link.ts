@@ -1,5 +1,5 @@
 /**
- * Linking the app to the student's AI assistant and managing the connections (docs/connector.md › Pairing): the consent given,
+ * Linking the app to the student's AI assistant and managing the connections (docs/connector.md): the consent given,
  * the app makes K and U, has App Attest (an Android: its gates, `linkGates.ts`) vouch for this install over the server's challenge
  * and U, links, uploads the first snapshot and shows the pairing code. Then: a fresh code per further assistant, "Warst du das?"
  * answered (acknowledge, or

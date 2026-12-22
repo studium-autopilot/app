@@ -1,7 +1,6 @@
 /**
  * University access: configuration, errors, transport and session, ILIAS, login, Alma and the Studierendenwerk's meal plans;
- * each folder's `index.ts` names its public part. The HTML parser stays internal; only the readers' result type is public. Spec:
- * docs/uni-access.md.
+ * each folder's `index.ts` names its public part. The HTML parser stays internal; only the readers' result type is public.
  */
 export * from "./config";
 export * from "./errors";

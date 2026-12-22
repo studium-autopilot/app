@@ -1,6 +1,6 @@
 // Flashcards: FSRS-6 scheduling, the way to learnt and the check (Abfragen), card text and TSV import, decks sent by an AI assistant, the event log with replay, day plan,
 // session, practice, stats.
-// What the app uses, sync (docs/sync.md) included.
+// What the app uses, sync included.
 export { cardStatus, newCardState, type CardPhase, type CardState, type CardStatus } from "./cardState";
 export { CHECK_ROUND, checkOverview, checkRound, SHAKY_RECALL, type CheckOverview } from "./check";
 export {

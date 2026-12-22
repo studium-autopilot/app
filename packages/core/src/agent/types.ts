@@ -161,7 +161,7 @@ export interface AgentProgress {
     blocks: readonly { name: string; earned: number; min: number; max: number }[];
   };
   /**
-   * Every value here is a German grade; one in juristischen Punkten goes to a `points` field (docs/connector.md › Snapshot), which
+   * Every value here is a German grade; one in juristischen Punkten goes to a `points` field (docs/connector.md), which
    * older apps leave out and older servers don't read, so neither shows Punkte as a German grade.
    */
   grade: {

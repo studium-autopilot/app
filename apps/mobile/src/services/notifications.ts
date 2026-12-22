@@ -59,7 +59,7 @@ export async function notifyNewDocuments(rt: Runtime, report: SyncReport): Promi
  * first read of a central reader is a baseline. Never in the demo.
  */
 export async function tellDateChanges(rt: Runtime, study: StudyData): Promise<void> {
-  // The demo's deadlines move with the day (docs/demo.md): every refresh would tell them as moved.
+  // The demo's deadlines move with the day: every refresh would tell them as moved.
   if (rt.device.demo || !rt.user.onboarded || !rt.device.notificationsOn) return;
   // Until a fetch under this reader applied the dates (a new reader forgets the checksums), they are the old reader's: compared
   // later, its reading would ring as a move.

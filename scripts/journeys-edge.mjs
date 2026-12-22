@@ -1,5 +1,5 @@
 /**
- * The journey suite's journeys of the edge case (`--demo edge`, docs/demo.md › Edge case): the rarer states the normal demo
+ * The journey suite's journeys of the edge case (`--demo edge`): the rarer states the normal demo
  * never shows, one journey per page they are on. The rules of `journeys.mjs` hold; each check here fails without `--demo edge`
  * (the map's lines say how).
  */

@@ -1,5 +1,5 @@
 /**
- * The app's side of `/v1/*` (docs/connector.md › Endpoints): what each answer holds, read strictly, since it comes over the
+ * The app's side of `/v1/*` (docs/connector.md): what each answer holds, read strictly, since it comes over the
  * network: connections, the deck and the Lernplan changes waiting. Times are ms. Shared with the server where both must agree
  * byte for byte: the client data an App Attest attestation for a new link is made over.
  */
@@ -36,11 +36,11 @@ export const DECK_DELETES_HEADER = "studium-autopilot-deck-deletes";
 
 /**
  * Plan changes that wait for one link at most, and the sealed bytes they may take together, which is also the most one may take
- * (docs/connector.md › Inbox › plan). 1,536 keeps D1's 400 MB check with the pages a link's changes leave half empty as they come
+ * (docs/connector.md). 1,536 keeps D1's 400 MB check with the pages a link's changes leave half empty as they come
  * and go (Limits); a call of every row of a module at the row cap, with the app's own ids, seals to about 1,220.
  */
 /**
- * The text pack's place (docs/connector.md › Document text): `PUT` with the pack as the body (at most `MAX_TEXT_PACK_BYTES`, its
+ * The text pack's place (docs/connector.md): `PUT` with the pack as the body (at most `MAX_TEXT_PACK_BYTES`, its
  * `content-length` given), `DELETE` to take it away. 503 `text_off` where the server keeps no text.
  */
 export const TEXT_PATH = "/v1/text";

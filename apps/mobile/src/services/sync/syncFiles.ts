@@ -1,5 +1,5 @@
 /**
- * The two halves of a sync's file work (docs/sync.md › Files): reading every device's files that changed since they were last
+ * The two halves of a sync's file work: reading every device's files that changed since they were last
  * read, this device's own included (they may hold more than the database), and writing this device's own files when what they
  * would hold changed or they are gone. An own file is replaced only once this device has read the version it replaces. A folder's
  * month comes as its own file and as a carrier's copy beside it (`copyFile.ts`), both read as that folder's events; this device
@@ -277,8 +277,8 @@ export interface OwnFiles {
  * The state file with every synced row this device knows (its own and the ones it merged, in key order, so the same rows give
  * the same bytes), written when its hash changed, unless every row in it is one this backend's files carry already (`covering`:
  * a merge of another device's rows changed nothing of this device's own); then, newest first, each month file whose number of
- * events changed, or whose version this sync read lacks one of them (another device with this id wrote over it: docs/sync.md ›
- * One id on two devices); not one this sync read whole with every event of its month, nor, where writes count, a missing one
+ * events changed, or whose version this sync read lacks one of them (another device with this id wrote over it:);
+ * not one this sync read whole with every event of its month, nor, where writes count, a missing one
  * whose copy this sync read so (a carrier brought this device's history first). Either is written again when a complete
  * listing doesn't have it (lost, or the student deleted the app's data in iCloud). The backend's answer to each write goes back
  * to the sync (`Written.writes`, `refused`). An own file may

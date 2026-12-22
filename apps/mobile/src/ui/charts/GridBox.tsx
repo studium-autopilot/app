@@ -38,7 +38,7 @@ export interface GridBoxProps {
 }
 
 /**
- * One session in the week grid, drawn by kind and state as design.md says (lecture filled, exercise outlined, exception warn).
+ * One session in the week grid, drawn by kind and state (lecture filled, exercise outlined, exception warn).
  * What it says follows `boxContent`: the module's name first, in every box (Philip, 16.11.: no legend of the modules), then a
  * change or later start, the room, the code (an iPad's), the kind.
  */

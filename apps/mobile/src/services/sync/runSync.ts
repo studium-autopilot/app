@@ -1,5 +1,5 @@
 /**
- * One sync with the student's other devices (docs/sync.md): read the files that changed since the last sync, merge their rows and
+ * One sync with the student's other devices: read the files that changed since the last sync, merge their rows and
  * learning events into this device's database, then write this device's own files, then the other devices' month files this
  * backend lacks events of that this device holds (`carry.ts`). Never in demo mode, never with the switch off. Every step can run again: a sync killed on the way reads the same files at the next one and comes to the same rows.
  */
@@ -28,7 +28,7 @@ export interface Merged {
   /** The profile arrived from another device: a fresh install skips its first start. */
   onboarded: boolean;
   /**
-   * Another device writes this device's folder under the same id (docs/sync.md › One id on two devices): this one took a new id and
+   * Another device writes this device's folder under the same id: this one took a new id and
    * writes nothing in this sync.
    */
   renamed: boolean;

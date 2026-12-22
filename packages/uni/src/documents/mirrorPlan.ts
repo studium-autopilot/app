@@ -1,6 +1,6 @@
 /**
- * One push of the mirror, planned from what the device has and what the server is known to hold (the app's docs/mirror.md ›
- * A push): the blobs to upload within the budget, the manifest naming what is up, and the blobs to delete once it is. Blobs are
+ * One push of the mirror, planned from what the device has and what the server is known to hold (the app's):
+ * the blobs to upload within the budget, the manifest naming what is up, and the blobs to delete once it is. Blobs are
  * named by their content, so a rename in ILIAS changes only the manifest, an interrupted push just runs again, and two files with
  * the same bytes are one upload.
  */

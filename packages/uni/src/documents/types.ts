@@ -5,7 +5,7 @@
  * Two kinds of data are kept apart. Listing and file rows (`CourseRow`, `ContainerRow`, `DocumentRow`, `ItemRow`, `PageKeysRow`,
  * `SyncStateRow`, `GroupRow`) belong to this device and can be fetched again from ILIAS. `DocumentStateRow` is the
  * student's own state (seen, acknowledged version, new-version flag); the acknowledged version syncs between the student's
- * devices (the app's docs/sync.md), the new-version flag stays on the device that found it.
+ * devices (the app's), the new-version flag stays on the device that found it.
  */
 import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
 import type { PageBlock } from "../ilias/coursePage";

@@ -43,8 +43,8 @@ export interface Stamper {
   /**
    * A stamp below every real one: every version another device wrote for real wins over it, and so does an earlier first start's
    * (`provisionalBase`). After `held`, this device's own latest provisional stamp in the row (0 without one), so a later answer
-   * replaces an earlier one. The first start's answers, before this device has merged the student's other devices (docs/sync.md ›
-   * First start). They stay provisional until the student edits the field.
+   * replaces an earlier one. The first start's answers, before this device has merged the student's other devices.
+   * They stay provisional until the student edits the field.
    */
   provisional(tx: SyncedTx, held: number): Stamp;
   /**

@@ -10,7 +10,7 @@
  * - Consent and MFA are never answered automatically; background attempts wait until a tap logs in.
  *
  * Alma needs no rule of its own: the app stores a password only after ILIAS accepted it (`verifyCredentials`). Mail (IMAP and
- * SMTP) is one more service under the same rules (docs/mail.md).
+ * SMTP) is one more service under the same rules.
  *
  * A state stored before a service existed has no entry for it; that service reads as fresh.
  */

@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { anchors, docRefs, fixLine, refProblems, resolves } from "./doc-refs.mjs";
+import { anchors, docRefs, refProblems, resolves } from "./doc-refs.mjs";
 
 const relay = anchors("# Relay\n## Going live\n- **Rows:** seven a PUT\n## Creating a space (`gate/`)\n");
 const docAnchors = (doc) => (doc === "docs/relay.md" ? relay : null);
@@ -29,11 +29,10 @@ describe("doc references", () => {
     ]);
   });
 
-  it("fixes a missing section to its file and drops a reference to a missing file", () => {
-    expect(fixLine(" * the brake (docs/relay.md › Budgets).", docAnchors)).toBe(" * the brake (docs/relay.md).");
-    expect(fixLine(" * tokens (docs/design.md): the icon", docAnchors)).toBe(" * tokens: the icon");
-    expect(fixLine(" * labels (`Kind`, docs/design.md › Words), pure", docAnchors)).toBe(" * labels (`Kind`), pure");
-    expect(fixLine(" * kept (docs/relay.md › Rows)", docAnchors)).toBe(" * kept (docs/relay.md › Rows)");
+  it("names a numbered rule of AGENTS.md, which has none", () => {
+    expect(
+      refProblems("x.ts", "a (AGENTS.md rule 10)\nb (AGENTS.md)", (d) => (d === "AGENTS.md" ? [] : null)),
+    ).toMatchObject([{ line: 1, why: "AGENTS.md has no numbered rules" }]);
   });
 });
 

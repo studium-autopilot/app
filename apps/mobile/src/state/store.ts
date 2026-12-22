@@ -78,7 +78,7 @@ export interface AppSnapshot {
   mensa: MensaSnapshot;
   /** Einstellungen › KI-Assistenten (`services/connector/`). */
   connector: ConnectorSnapshot;
-  /** Einstellungen › Unterlagen und Daten › Eigener Server (`services/mirror/`, docs/mirror.md). */
+  /** Einstellungen › Unterlagen und Daten › Eigener Server (`services/mirror/`). */
   mirror: MirrorSnapshot;
   /** What linked assistants changed in the Lernplan, newest first (`state/assistantChanges.ts`). */
   assistantChanges: readonly AssistantChange[];

@@ -1,7 +1,7 @@
 /**
  * The mail contract: what the app's Postfach asks of a mailbox, and what a mailbox needs from the device. `createImapMailbox`
  * implements `Mailbox` over IMAP and SMTP on `MailSockets` (the app's native TLS module, Node's tls for live checks, a script in
- * tests); the demo implements `Mailbox` with an invented mailbox. Spec: docs/mail.md.
+ * tests); the demo implements `Mailbox` with an invented mailbox.
  *
  * Data only: no German text, no rendering. Mail content stays in memory; nothing here logs, stores or reports it, and failures
  * carry kinds, codes and counts, never a subject, an address or a line of a mail.
@@ -25,7 +25,7 @@ export interface MailSocket {
    * Upgrades the connection to TLS (SMTP's STARTTLS, after the server's 220). Bytes that came in plain text and are still
    * unread must never read as if they came over TLS (STARTTLS injection): the SMTP code refuses to upgrade while its reader
    * holds any; the Node socket throws `UniError` "protocol" while its queue holds any; the native socket's TLS layer takes
-   * them as handshake bytes, so the handshake fails (measured, docs/mail.md).
+   * them as handshake bytes, so the handshake fails (measured).
    */
   startTls(): Promise<void>;
   close(): Promise<void>;

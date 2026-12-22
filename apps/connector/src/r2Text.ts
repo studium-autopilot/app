@@ -1,5 +1,5 @@
 /**
- * The text packs' objects in R2 (docs/connector.md › Document text): `text/<link id>`, written as the app's body streams in, read
+ * The text packs' objects in R2 (docs/connector.md): `text/<link id>`, written as the app's body streams in, read
  * in ranges. The first read takes the head (header and directory); every later one of the same call asks for that same version
  * (`onlyIf: etagMatches`), so a pack replaced meanwhile reads as none, never as a mix of two packs. The rows that decide live in
  * D1 (`d1Text.ts`).

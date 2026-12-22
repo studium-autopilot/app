@@ -15,7 +15,7 @@ the publisher's name and e-mail to IARC.
 | Alcohol, tobacco, drugs | **No** | As above |
 | Gambling, simulated gambling, loot boxes | **No** | Nothing of the kind |
 | Digital purchases, in-app purchases | **No** | Free, no purchases, no ads |
-| Users interact or exchange content | **Yes** | The Postfach is the student's university mailbox: they read and write e-mail to anyone (`docs/mail.md`). Unfiltered by us, since the app only shows what the university's mail server holds |
+| Users interact or exchange content | **Yes** | The Postfach is the student's university mailbox: they read and write e-mail to anyone. Unfiltered by us, since the app only shows what the university's mail server holds |
 | Shares the user's location | **No** | The app reads no location; Mensa and Kontakte & Orte show fixed places |
 | Shares personal data with third parties | **No** | The app keeps everything on the PC and sends nothing to us; it talks only to the university's servers, the Studierendenwerk's meal plans and our public website (docs/desktop.md). The student's own mail goes where they send it |
 | Unrestricted internet access (a browser or search) | **No** | The app is no browser; links (ILIAS pages, eduVPN) open in the student's own browser |

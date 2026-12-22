@@ -1,5 +1,5 @@
 /**
- * What a token of a link with a text pack gets for the text tools (docs/connector.md › Document text): the pack read from the
+ * What a token of a link with a text pack gets for the text tools (docs/connector.md): the pack read from the
  * store and opened under K, per call. Each call costs a few of R2's reads (the head, then the shards or parts it needs), which
  * Cloudflare bills past the free tier. A link's calls are counted in the isolate's memory, approximate as the other limits there
  * are (`limits.ts`): a runaway agent stops at `TEXT_CALLS_PER_DAY`, a determined one across isolates doesn't. What keeps R2 free

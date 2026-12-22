@@ -10,7 +10,8 @@ import type { Canteen, MealPlanResult } from "./types";
 export const MEAL_PLAN_MAX_BYTES = 2 * 1024 * 1024;
 
 /**
- * The feed of one canteen. The site sends it with a year's `max-age`, so iOS's URL cache would keep serving the first answer:
+ * The feed of one canteen, from the Studierendenwerk itself: OpenMensa, a third party's daily scraper, once showed a closed
+ * canteen open. The site sends it with a year's `max-age`, so iOS's URL cache would keep serving the first answer:
  * `t` (minutes since 1970) makes every minute a new URL, as the central data's manifest does.
  */
 export function mealPlanUrl(canteen: Canteen, now: number): string {

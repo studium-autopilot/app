@@ -8,10 +8,10 @@
  * them and planning them does nothing. The AI connector is a stand-in in memory (`webConnector.ts`, `saConnector`), sealing
  * with expo-crypto's web half (WebCrypto). The student's own server is a stand-in in memory too (`webMirror.ts`, `saMirror`), which
  * demo mode may push to. `saDemo=worst` (web-shot `--demo worst`) makes the demo the worst case, `saDemo=edge` (`--demo edge`)
- * the edge case and `saDemo=large` (`--demo large`) the real-size one (`AppStoreDeps.demoVariant`, docs/demo.md); the device's
- * `expoDeps.ts` never sets it. `saStudent=done` (web-shot `--demo done`) gives the demo the finished student instead (docs/demo.md
- * › Finished study), imported here alone (the demo package's `./done` export), so only the web bundle holds it. The scenarios on
- * top of the demo (`AppStoreDeps.demoScenarios`, docs/demo.md › Scenarios) come from here alone too: `saCentral=paused|stale`
+ * the edge case and `saDemo=large` (`--demo large`) the real-size one (`AppStoreDeps.demoVariant`); the device's
+ * `expoDeps.ts` never sets it. `saStudent=done` (web-shot `--demo done`) gives the demo the finished student instead,
+ * imported here alone (the demo package's `./done` export), so only the web bundle holds it. The scenarios on
+ * top of the demo (`AppStoreDeps.demoScenarios`) come from here alone too: `saCentral=paused|stale`
  * (web-shot `--central`), `saMensa` (`--mensa`) and `saMail` (`--mail`). Our sync relay is a stand-in in memory with `saRelay` (web-shot
  * `--relay`, `webRelay.ts`), App Attest included, never in the Windows app. `saCentral=bundled` (`--central bundled`, a page without the demo)
  * serves the bundled central data (`webCentral.ts`), so the first start has its interests step.

@@ -1,5 +1,5 @@
 /**
- * Demo mode (docs/demo.md): user name `demo` in the Uni-Login sheet, allowed only while the app holds no real data. It loads the
+ * Demo mode: user name `demo` in the Uni-Login sheet, allowed only while the app holds no real data. It loads the
  * central snapshot and the invented student (`demoUserData`) into the same tables as real data, marks the first start done,
  * and signs in to the fake university through the real login flow. Leaving it deletes everything and returns to the first start.
  */
@@ -155,7 +155,7 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
 /**
  * After the demo's first complete document sync, which showed the first version of the demo slides: the older files count as
  * opened, the fake ILIAS publishes the second version and `sync` runs again, so "neue Fassung · S. 2–3" is there from the
- * start (docs/demo.md), and the real-size demo's own files are in their folders (`writeDemoOwnFiles`). Returns that second report; null outside this one moment. `demoPublished` is stored last: an app killed
+ * start, and the real-size demo's own files are in their folders (`writeDemoOwnFiles`). Returns that second report; null outside this one moment. `demoPublished` is stored last: an app killed
  * before it publishes again at the next refresh, one killed after it compares the Alma timetable then (`comparesAlma`).
  */
 export async function publishDemoVersion(

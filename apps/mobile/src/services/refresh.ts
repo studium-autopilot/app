@@ -152,7 +152,7 @@ async function documentStep(
 }
 
 /**
- * The demo's second revision also cancels and moves a session in the shown week (docs/demo.md): while its comparison is due (the
+ * The demo's second revision also cancels and moves a session in the shown week: while its comparison is due (the
  * documents step published it, or a killed refresh did and this one read no timetable), the timetable is read again, so the
  * refresh shows them as changes, as it shows "neue Fassung".
  */

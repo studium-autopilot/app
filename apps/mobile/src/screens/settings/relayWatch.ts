@@ -1,5 +1,5 @@
 /**
- * The code card's watch for the new device (`RelayCode`, docs/sync.md): while the code is up and nobody came
+ * The code card's watch for the new device (`RelayCode`): while the code is up and nobody came
  * with it, the device list every 3 s in the first minute, then every 15 s, each asked with `If-None-Match` (a 304 reads two rows on
  * the server). It stops at the first join and when the code runs out: at most 56 asks a code, well inside a device's 400 requests
  * a day. The sheet stops it in the background too, and starts it again in front.

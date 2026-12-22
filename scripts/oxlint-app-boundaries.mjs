@@ -2,7 +2,7 @@
 // - `sa/screen-boundaries`: screens show the snapshot and call actions; storage and the network belong to data/ and
 //   services/, so a screen never imports expo-sqlite, expo-file-system or a value from data/, and never calls fetch.
 // - `sa/no-mensa-in-refresh`: the Mensa page fetches its plans only while it is open, never in a refresh or the background
-//   task (docs/mensa.md: the app contacts the Studierendenwerk only when the student looks).
+//   task (the app contacts the Studierendenwerk only when the student looks).
 // - `sa/plan-exam-only`: the Lernplan decides a module's end date in one place (`planExam`, which `plannedModules` uses);
 //   a learning screen that asks `examOf` itself disagrees with the plan (4 of 12 agent runs in the 2026-12-22 ablation).
 // - `sa/no-mail-to-assistant`: the consent and the privacy policy promise that mail never reaches the student's AI assistant,

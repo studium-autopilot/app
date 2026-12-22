@@ -1,5 +1,5 @@
 /**
- * The text pack's routes (docs/connector.md › Document text): `PUT /v1/text` stores the pack the app sealed in place of the one
+ * The text pack's routes (docs/connector.md): `PUT /v1/text` stores the pack the app sealed in place of the one
  * stored, `DELETE /v1/text` takes it away. The body is never read here: the Worker hands it on as a stream of the length it
  * declared (`HttpRequest.passed`), and the store writes it to R2, so a pack of 3 MB costs no more CPU than a heartbeat. The server
  * checks only its length and the link's limits; whether it opens is up to the tools, under K. Where the Worker keeps no text (no

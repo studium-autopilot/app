@@ -1,7 +1,7 @@
 /**
  * Kontakte & Orte: the offices a student of the Fachbereich turns to, the buildings they look for and the university's portals.
  * Public facts from the university's own pages; every entry names the page it comes from and the day someone checked it there.
- * The app bundles them (`directory.ts`): a new file in the public central data needs Philip's OK (`docs/campus.md`).
+ * The app bundles them (`directory.ts`): a new file in the public central data needs Philip's OK.
  */
 import type { Degree } from "../study/catalog/registry";
 import type { IsoDate } from "../time/isoDate";

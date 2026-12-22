@@ -1,5 +1,5 @@
 /**
- * A write of the student's synced data (docs/sync.md › Merge): one transaction that takes its stamp inside it and reads what the
+ * A write of the student's synced data: one transaction that takes its stamp inside it and reads what the
  * new value builds on from the rows as stored, never from the copies in memory (`rt.user`, `rt.learning`). The database runs
  * transactions one after another, so a sync's merge lands before such a write or after it, never between its read and its write:
  * one that committed while the action waited is in what the write reads, and its stamps are below the write's, since the merge

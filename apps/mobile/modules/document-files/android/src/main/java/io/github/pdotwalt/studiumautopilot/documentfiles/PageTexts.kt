@@ -18,7 +18,7 @@ import java.text.Normalizer
  *
  * Both engines are PDFium: Android's own where it has a text API (`PdfRenderer` from API 35, `PdfRendererPreV` on API 31–34 with the
  * S extension 13), else the copy the app bundles (PdfiumAndroid). So a phone that updates to Android 15 reads a PDF as before, and the
- * page keys it stored still match (docs/documents.md).
+ * page keys it stored still match.
  */
 internal object PageTexts {
   enum class Engine { PLATFORM, PLATFORM_PRE_V, BUNDLED }

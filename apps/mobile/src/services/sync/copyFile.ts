@@ -1,5 +1,5 @@
 /**
- * A carrier's copy of another device's month (docs/sync.md › Carrying): `carried-2026-11.jsonl` beside the folder's own
+ * A carrier's copy of another device's month: `carried-2026-11.jsonl` beside the folder's own
  * `learning-2026-11.jsonl`, in the same text format (core `encodeEventFile`). Only the folder's own device writes the own name and
  * only carriers write the copy's, so whether a file is its device's own is a fact of its path. Every sync build before the copy
  * skips the name (it knows only the own one) without a problem.

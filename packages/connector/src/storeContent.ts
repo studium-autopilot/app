@@ -2,7 +2,7 @@
 /**
  * What the connector keeps, and the interface to the store that keeps it (the Worker implements it on D1, `apps/connector`).
  * Nothing here is readable alone: the snapshot is sealed with the link's key K, K is stored only wrapped under live secrets,
- * and every secret is stored as a hash (docs/connector.md › Crypto). The store is plain rows; the rules live in the callers.
+ * and every secret is stored as a hash (docs/connector.md). The store is plain rows; the rules live in the callers.
  */
 import type { AgentSnapshot } from "@studium-autopilot/core";
 import type { FileAccess } from "./file/fileAccess";

@@ -141,7 +141,7 @@ export async function calendarAgain(
 
 /**
  * Whether an Alma read is compared with the stored timetable. The demo's exceptions move with the week, so the demo compares once:
- * at the first read after it published its second revision (docs/demo.md), in whichever refresh that is. A refresh killed after
+ * at the first read after it published its second revision, in whichever refresh that is. A refresh killed after
  * the publication leaves it to the next one, so the cancelled and the moved lecture never come without their changes.
  */
 /** Calendars expand until the end of the next semester. */

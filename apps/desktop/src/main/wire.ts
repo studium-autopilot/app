@@ -104,7 +104,7 @@ export const sqlParamsSchema = v.pipe(
   v.maxLength(MAX_SQL_PARAMS, "bad sql params"),
 );
 
-/** Renderer secret keys: valid syntax and never `relay.*` (S and T stay in the main process, AGENTS.md rule 10). */
+/** Renderer secret keys: valid syntax and never `relay.*` (S and T stay in the main process, AGENTS.md › Promises). */
 export const rendererSecretKeySchema = v.pipe(
   v.string("bad secret key"),
   v.regex(SECRET_KEY_PATTERN, "bad secret key"),

@@ -8,7 +8,7 @@ import { Button, RowGroup, SettingRow, useToast } from "../../ui";
 const SHEET = "/eigener-server";
 
 /**
- * Einstellungen › Unterlagen und Daten › Eigener Server (docs/mirror.md › The app side). Not set up: one row to the sheet. Set up:
+ * Einstellungen › Unterlagen und Daten › Eigener Server. Not set up: one row to the sheet. Set up:
  * the switch with the address, how far the copy is, "Verbindung prüfen", "Server ändern", "Dieses Gerät übernehmen" while another
  * device's copy is there, and "Auf dem Server löschen". Absent in a build that can't mirror.
  */
