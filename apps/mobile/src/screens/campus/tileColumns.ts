@@ -91,4 +91,51 @@ const SYMBOL: Readonly<Record<string, SFSymbol>> = {
   "career-service": "briefcase",
 };
 
-export const linkSymbol = (id: string): SFSymbol => SYMBOL[id] ?? "safari";
+// Multi-segment suffixes precede single-segment ones so shorter suffixes (like "-lehramt") never shadow longer ones.
+const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
+  ["-studienbeginn-lehramt", "flag"],
+  ["-faq-bachelor", "questionmark.circle"],
+  ["-faq-master", "questionmark.circle"],
+  ["-faq-kogni", "questionmark.circle"],
+  ["-faq-alma", "questionmark.circle"],
+  ["-faq-dekanat", "questionmark.circle"],
+  ["-faq-fachschaft", "questionmark.circle"],
+  ["-faq-abschluss", "questionmark.circle"],
+  ["-downloads-bachelor", "doc.text"],
+  ["-downloads-master", "doc.text"],
+  ["-downloads-lehramt", "doc.text"],
+  ["-ordnungen-lehramt", "doc.text"],
+  ["-pruefungsamt-lehramt", "calendar"],
+  ["-pcb-bib", "book"],
+  ["-bb-nawi", "book"],
+  ["-studienbeginn", "flag"],
+  ["-faq", "questionmark.circle"],
+  ["-downloads", "doc.text"],
+  ["-ordnungen", "doc.text"],
+  ["-modulhandbuecher", "doc.text"],
+  ["-studiengaenge", "doc.text"],
+  ["-studium", "doc.text"],
+  ["-bachelor", "doc.text"],
+  ["-minor", "doc.text"],
+  ["-master", "doc.text"],
+  ["-lehramt", "doc.text"],
+  ["-pruefungsamt", "calendar"],
+  ["-pruefungstermine", "calendar"],
+  ["-pruefungsanmeldung", "calendar"],
+  ["-pruefungen", "calendar"],
+  ["-klausuren", "calendar"],
+  ["-fristen", "calendar"],
+  ["-aktuelles", "newspaper"],
+  ["-bibliothek", "book"],
+  ["-urm", "laptopcomputer"],
+  ["-beratung", "person.3"],
+  ["-ausland", "person.3"],
+  ["-fachschaft", "person.3"],
+];
+
+export function linkSymbol(id: string): SFSymbol {
+  const exact = SYMBOL[id];
+  if (exact) return exact;
+  const suffix = SUFFIX_SYMBOLS.find(([end]) => id.endsWith(end));
+  return suffix ? suffix[1] : "safari";
+}

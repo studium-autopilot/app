@@ -7,6 +7,7 @@ import {
   type Contact,
   type HoursKind,
   type OfficeHours,
+  type Person,
 } from "@studium-autopilot/core";
 import { joinParts, time, typeset, weeklyHours } from "../../ui/text";
 
@@ -119,14 +120,16 @@ export function hoursDetail(hours: OfficeHours): string {
 /** About how many lines a contact's card takes (head, hours, people, address, buttons): to balance the iPad's columns. */
 export function contactLines(contact: Contact): number {
   // Measured on the iPad (r2 shots, 12.11.): a card without hours or people is about 8.5 lines (padding, head, address, one row
-  // of buttons); each hours line adds one, each further group of hours a gap, a person 2.3, a second row of buttons 2.
+  // of buttons); each hours line adds one, each further group of hours a gap, a person 2.3 (plus 1.5 with a phone link), a
+  // second row of buttons 2.
   const groups = contact.hours.map(
     (h) => (h.kind === "mail" ? 1 : groupSlots(h.slots).length) + (hoursDetail(h) ? 1 : 0),
   );
   const actions = contactActions(contact);
   const buttons = 1 + [actions.booking, actions.email, actions.phone].filter(Boolean).length;
   const hours = groups.reduce((sum, lines) => sum + lines, 0) + 0.4 * Math.max(0, groups.length - 1);
-  return 8.5 + hours + 2.3 * (contact.people?.length ?? 0) + (buttons > 3 ? 2 : 0);
+  const people = (contact.people ?? []).reduce((sum, person) => sum + 2.3 + (person.phone ? 1.5 : 0), 0);
+  return 8.5 + hours + people + (buttons > 3 ? 2 : 0);
 }
 
 /** "Nauklerstraße 47, Büro 113" */
@@ -186,5 +189,37 @@ export function contactActions(contact: Contact): {
     booking: contact.hours.find((h) => h.booking)?.booking ?? null,
     email: contact.hours.find((h) => h.email)?.email ?? contact.email ?? null,
     phone: contact.phone ?? contact.hours.find((h) => h.kind === "phone")?.phone ?? null,
+  };
+}
+
+export interface PersonLink {
+  url: string;
+  label: string;
+}
+
+export interface PersonPhoneLink extends PersonLink {
+  /** Phone number with non-breaking spaces so narrow cards never split digits across lines. */
+  display: string;
+}
+
+export interface PersonActions {
+  /** Role and room shown under the person's name. */
+  meta: string;
+  email: PersonLink | null;
+  phone: PersonPhoneLink | null;
+}
+
+/** What a person's row shows and opens: role/room metadata, mail link and callable phone link. */
+export function personActions(person: Person): PersonActions {
+  return {
+    meta: keepNumbers(joinParts(person.role, person.room)),
+    email: person.email ? { url: mailUrl(person.email), label: `E-Mail an ${person.name}` } : null,
+    phone: person.phone
+      ? {
+          display: keepNumbers(person.phone),
+          url: telUrl(person.phone),
+          label: `${person.name} anrufen, ${person.phone}`,
+        }
+      : null,
   };
 }

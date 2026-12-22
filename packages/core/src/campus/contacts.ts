@@ -3,6 +3,7 @@
  * here: an office whose page names no hours has none (the Fachbereich's exchange office), and a room the page doesn't give is
  * left out. Hours that differ by degree carry `for`.
  */
+import { DEPARTMENT_CONTACTS } from "./departments";
 import type { Address, Contact, WeeklySlot } from "./types";
 
 const CHECKED = "2026-11-11";
@@ -132,6 +133,7 @@ export const CONTACTS: readonly Contact[] = [
     web: OUTGOING_PAGE,
     source: { url: OUTGOING_PAGE, checked: RECHECKED },
   },
+  ...DEPARTMENT_CONTACTS,
   {
     id: "international-office",
     name: "International Office, Erasmus-Büro",

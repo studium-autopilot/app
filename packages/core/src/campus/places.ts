@@ -2,6 +2,7 @@
  * Buildings and portals of `Kontakte & Orte`, as their pages said on the day in `source.checked`. Addresses come from the
  * university's site plans (Lagepläne), opening hours only where the building's own page gives them.
  */
+import { DEPARTMENT_PLACES, DEPARTMENT_PORTALS } from "./departments";
 import type { Place, Portal } from "./types";
 
 const CHECKED = "2026-11-11";
@@ -35,6 +36,7 @@ export const PLACES: readonly Place[] = [
     hours: weekdays([1, 2, 3, 4, 5], 9 * 60, 20 * 60),
     source: { url: `${WIWI}/fb-wiwi/einrichtungen-wirtschaftswissenschaft/bibliothek/bibliothek/`, checked: CHECKED },
   },
+  ...DEPARTMENT_PLACES,
   {
     id: "kupferbau",
     name: "Kupferbau",
@@ -104,6 +106,7 @@ export const PORTALS: readonly Portal[] = [
     url: `${WIWI}/fb-wiwi/einrichtungen-wirtschaftswissenschaft/bibliothek/bibliothek/`,
     source: { url: `${WIWI}/fb-wiwi/einrichtungen-wirtschaftswissenschaft/bibliothek/bibliothek/`, checked: ADDED },
   },
+  ...DEPARTMENT_PORTALS,
   {
     id: "zdv",
     name: "ZDV für Studierende",

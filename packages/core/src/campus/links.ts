@@ -3,6 +3,7 @@
  * studies (first steps, FAQ, module handbooks and plans, changes to the courses), and the university's advice pages beyond the
  * offices. Pages that exist per degree carry `for`; each was opened on the day in `source.checked`.
  */
+import { DEPARTMENT_LINKS } from "./departments";
 import type { Portal } from "./types";
 
 const CHECKED = "2026-11-12";
@@ -93,6 +94,7 @@ export const STUDY_LINKS: readonly Portal[] = [
       `${SERVICE}/studienorganisation/aktuelles-zum-studium/`,
     ),
   ),
+  ...DEPARTMENT_LINKS,
   page(
     "beeintraechtigung",
     "Studieren mit Beeinträchtigung",
