@@ -160,4 +160,20 @@ describe("campusDirectory", () => {
     expect(ids(deptLinks)).toContain("neuphilologie-master");
     expect(ids(deptLinks)).toContain("neuphilologie-downloads-master");
   });
+
+  it("does not encode non-weekly meetings such as chemie-fachschaft as WeeklySlots", () => {
+    const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
+    expect(chemie).toBeDefined();
+    expect(chemie?.hours).toEqual([]);
+    expect(chemie?.about).toContain("14-täglich");
+    expect(chemie?.source.url).toContain("fachschaftssitzungen");
+
+    const nonWeeklyPattern = /14-täg|zweiwöch|monatlich|biweekly|alle 2/i;
+    const misleadingSlots = CONTACTS.flatMap((contact) =>
+      contact.hours
+        .filter((h) => h.slots.length > 0 && nonWeeklyPattern.test(`${h.room ?? ""} ${h.who ?? ""}`))
+        .map((h) => `${contact.id}:${h.room ?? h.who ?? ""}`),
+    );
+    expect(misleadingSlots).toEqual([]);
+  });
 });

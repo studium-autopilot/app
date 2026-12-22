@@ -13,10 +13,10 @@ import {
   contactActions,
   hoursDetail,
   hoursLabel,
-  keepNumbers,
   mailUrl,
   mapsHint,
   openAddress,
+  personActions,
   showsAudiences,
   SLOT_WORD,
   slotLines,
@@ -29,7 +29,6 @@ import {
   DenseRow,
   Icon,
   ICON,
-  joinParts,
   partRuns,
   PRESSED_OPACITY,
   SPACE,
@@ -171,34 +170,53 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
   );
 }
 
-/** A person to write to: name, role and room; the line writes the mail. */
+/** A person to contact: name, role and room; the line writes the mail and calls their phone where listed. */
 function PersonLine({ person }: { person: Person }) {
   const { colors } = useTheme();
-  const meta = keepNumbers(joinParts(person.role, person.room));
+  const actions = personActions(person);
   const text = (
     <View style={styles.title}>
       <Txt variant="meta" weight="semibold">
         {person.name}
       </Txt>
-      {meta ? (
+      {actions.meta ? (
         <Txt variant="meta" tone="muted">
-          {meta}
+          {actions.meta}
         </Txt>
       ) : null}
     </View>
   );
-  if (!person.email) return <View style={styles.personLine}>{text}</View>;
-  return (
+  const header = actions.email ? (
     <Pressable
-      onPress={() => void Linking.openURL(mailUrl(person.email!))}
+      onPress={() => void Linking.openURL(actions.email!.url)}
       accessibilityRole="link"
-      accessibilityLabel={`E-Mail an ${person.name}`}
-      hitSlop={{ top: SPACE.xs, bottom: SPACE.xs }}
+      accessibilityLabel={actions.email.label}
+      hitSlop={{ top: SPACE.xs, bottom: actions.phone ? 0 : SPACE.xs }}
       style={({ pressed }) => [styles.personLine, pressed ? { opacity: PRESSED_OPACITY } : null]}
     >
       {text}
       <Icon name="envelope" size={ICON.symbol} color={colors.accentText} />
     </Pressable>
+  ) : (
+    <View style={styles.personLine}>{text}</View>
+  );
+  if (!actions.phone) return header;
+  return (
+    <View>
+      {header}
+      <Pressable
+        onPress={() => void Linking.openURL(actions.phone!.url)}
+        accessibilityRole="link"
+        accessibilityLabel={actions.phone.label}
+        hitSlop={{ top: 0, bottom: SPACE.xs }}
+        style={({ pressed }) => [styles.personPhone, pressed ? { opacity: PRESSED_OPACITY } : null]}
+      >
+        <Icon name="phone" size={ICON.symbol} color={colors.accentText} />
+        <Txt variant="meta" tone="accentText" tabular>
+          {actions.phone.display}
+        </Txt>
+      </Pressable>
+    </View>
   );
 }
 
@@ -210,6 +228,7 @@ const styles = StyleSheet.create({
   label: { width: 96 },
   times: { flex: 1, minWidth: 0, gap: 1 },
   personLine: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 36 },
+  personPhone: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 32 },
   address: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP - 8 },
   addressText: { flex: 1, minWidth: 0 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
