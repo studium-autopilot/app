@@ -80,12 +80,23 @@ function orientation(rules: readonly (OrientationRule | undefined)[]): Orientati
 const sumOrNull = (values: readonly (number | null)[]) =>
   values.some((v) => v === null) ? null : values.reduce<number>((t, v) => t + (v ?? 0), 0);
 
+/** The composed block ids of one part that can hold `code`, falling back to all of that part's blocks. */
+function partBlockIdsFor(partBlocks: readonly Block[], code: ModuleCode): BlockId[] {
+  const matching = partBlocks
+    .filter(({ pool: p }) =>
+      p.kind === "modules" || p.kind === "choose" ? p.codes.includes(code) : p.kind === "own" && p.module === code,
+    )
+    .map((block) => block.id);
+  return matching.length > 0 ? matching : partBlocks.map((block) => block.id);
+}
+
 function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: ComposedTrack): TrackRules {
   const own = parts.map((part, index) => forTrack(part.rules, track.tracks[index] as string));
   const groups: { blocks: BlockId[]; weight: number }[] = [];
   const gradeParts: GradePart[] = [];
   const trackParts: TrackPart[] = [];
   const blocks: Block[] = [];
+  const partBlocks: Block[][] = [];
   const thesisWeight = frame.thesis.weight;
   const carrier = track.thesisPart === null ? undefined : own[track.thesisPart];
   const thesis = thesisWeight !== null && carrier ? thesisBlock(carrier) : undefined;
@@ -93,9 +104,13 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     const part = parts[index] as ProgrammeCatalog;
     const prefix = prefixOf(parts, index);
     const ids = rules.blocks.map((block) => prefix + block.id);
-    blocks.push(
-      ...rules.blocks.map((block) => ({ ...block, id: prefix + block.id, pool: pool(part, rules, block.pool) })),
-    );
+    const resolved = rules.blocks.map((block) => ({
+      ...block,
+      id: prefix + block.id,
+      pool: pool(part, rules, block.pool),
+    }));
+    blocks.push(...resolved);
+    partBlocks.push(resolved);
     const first = groups.length;
     // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; an emptied group is omitted and
     // remaining share weights are re-normalized so the part's other groups keep their relative shares and sum to 1.
@@ -146,13 +161,19 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
   }
   const last = own.flatMap((rules) => (rules.maxStudySemesters === null ? [] : [rules.maxStudySemesters]));
   const composedOrientation = orientation(own.map((rules) => rules.orientation));
-  // Keep a module's model-plan entries only from the first part whose plan names it, preserving multi-semester spreads within that part.
+  // Keep a module's model-plan entries only from the first part whose plan names it, preserving multi-semester spreads within that
+  // part; replace duplicate entries in later parts with an open ECTS slot in that part's block so the plan still totals `totalEcts`.
   const plannedModules = new Set<ModuleCode>();
   const plan = own.flatMap((rules, index): ModelPlanEntry[] => {
     const prefix = prefixOf(parts, index);
+    const ownBlocks = partBlocks[index] ?? [];
     const kept = rules.modelPlan.flatMap((entry): ModelPlanEntry[] => {
       if (entry.kind === "block") return [{ ...entry, blocks: entry.blocks.map((id) => prefix + id) }];
-      return plannedModules.has(entry.code) ? [] : [entry];
+      if (!plannedModules.has(entry.code)) return [entry];
+      const replacement = partBlockIdsFor(ownBlocks, entry.code);
+      return replacement.length > 0
+        ? [{ kind: "block", studySemester: entry.studySemester, ects: entry.ects, blocks: replacement }]
+        : [];
     });
     for (const entry of kept) if (entry.kind === "module") plannedModules.add(entry.code);
     return kept;

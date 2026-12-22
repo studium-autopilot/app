@@ -206,20 +206,38 @@ describe("partsWith", () => {
     expect(partsWith({ programme: BED }, BED)).toBeUndefined();
   });
 
-  it("re-validates stored partners through degreeOf on a PO change within the same family", () => {
+  it("drops known incompatible partners but preserves unknown future-bundle partners on same-family PO edits", () => {
     // Compatible partner stays across a PO/frame switch (pol2019 -> krpo2021).
     const pol = {
       programme: "hf-politikwissenschaft-po2019",
       parts: ["hf-politikwissenschaft-po2019", "nf-bwl-po2023"],
     };
     expect(partsWith(pol, "hf-politikwissenschaft-po2024")).toEqual(["hf-politikwissenschaft-po2024", "nf-bwl-po2023"]);
-    // An incompatible or unknown partner is dropped instead of being stored alongside the new PO.
+    // A known incompatible partner is dropped instead of being stored alongside the new PO.
     const withInvalid = {
       programme: "hf-politikwissenschaft-po2019",
       parts: ["hf-politikwissenschaft-po2019", "bed-wiwi-po2015"],
     };
     expect(partsWith(withInvalid, "hf-politikwissenschaft-po2024")).toEqual(["hf-politikwissenschaft-po2024"]);
-    // A Lehramt PO switch keeps valid subjects and fills the given education slot via degreeOf.
+    // An unknown partner synced from a newer bundle stays while the new PO still has an unfilled partner slot.
+    const withFuturePartner = {
+      programme: "hf-politikwissenschaft-po2019",
+      parts: ["hf-politikwissenschaft-po2019", "nf-future-po2027"],
+    };
+    expect(partsWith(withFuturePartner, "hf-politikwissenschaft-po2024")).toEqual([
+      "hf-politikwissenschaft-po2024",
+      "nf-future-po2027",
+    ]);
+    // Once all slots of the new PO are filled by known parts, stray unknown ids are not kept.
+    const alreadyFull = {
+      programme: "hf-politikwissenschaft-po2019",
+      parts: ["hf-politikwissenschaft-po2019", "nf-bwl-po2023", "nf-future-po2027"],
+    };
+    expect(partsWith(alreadyFull, "hf-politikwissenschaft-po2024")).toEqual([
+      "hf-politikwissenschaft-po2024",
+      "nf-bwl-po2023",
+    ]);
+    // A Lehramt PO switch keeps valid subjects, drops known incompatible ones, and fills the given education slot.
     const bed = {
       programme: "bed-englisch-po2015",
       parts: ["bed-englisch-po2015", BED, "med-bildungswissenschaften-po2018"],
@@ -228,6 +246,16 @@ describe("partsWith", () => {
       "bed-englisch-po2022",
       BED,
       "bed-bildungswissenschaften-po2015",
+    ]);
+    // A Lehramt PO switch with an unknown future second subject preserves it while the second subject slot is open.
+    const bedFuture = {
+      programme: "bed-englisch-po2015",
+      parts: ["bed-englisch-po2015", "bed-future-po2027", "bed-bildungswissenschaften-po2015"],
+    };
+    expect(partsWith(bedFuture, "bed-englisch-po2022")).toEqual([
+      "bed-englisch-po2022",
+      "bed-bildungswissenschaften-po2015",
+      "bed-future-po2027",
     ]);
   });
 });

@@ -5,7 +5,7 @@
  * part's (`partRules.ts`); these stand for the degree as a whole.
  */
 import { frameOf } from "../catalog/frames/index";
-import type { RuleSource, StudyRules } from "./types";
+import type { PartAllExamsBy, RuleSource, StudyRules } from "./types";
 
 const sourceKey = (source: RuleSource) =>
   `${source.doc}\0${source.ref ?? ""}\0${source.page ?? ""}\0${source.kind}\0${source.url ?? ""}`;
@@ -23,42 +23,60 @@ function mergeSources(sources: readonly RuleSource[]): RuleSource[] {
 /**
  * Each part's Zusatzleistungen under its own cap (KRPO 2021 § 2 Abs. 5 S. 1: "für den jeweiligen Teilstudiengang", up to what its
  * Besonderer Teil allows), so the degree's are their sum, as the composed catalog's `additionalMaxEcts`; unknown where one part's
- * is, without a limit where one part has none (noting any capped parts in the wording).
+ * is, without a degree-wide limit where one part has none, with per-part limits in `byPart` whenever parts carry caps.
  */
 function partsAdditional(own: readonly StudyRules[]): StudyRules["additional"] {
   const caps = own.map((rules) => rules.additional);
   if (caps.some((cap) => cap === null)) return null;
   const known = caps as NonNullable<StudyRules["additional"]>[];
   if (known.length === 1) return known[0] ?? null;
-  const sources = known.flatMap((cap) => cap.sources);
-  const limits = known.map((cap) => cap.maxEcts);
-  const capped = limits.filter((limit): limit is number => limit !== null);
-  if (capped.length < limits.length) {
-    if (capped.length === 0) return { maxEcts: null, sources };
-    const limitsText = capped.map((limit) => (limit === 0 ? "keine vorgesehen" : `bis zu ${limit} ECTS`)).join(", ");
-    const wording =
-      capped.length === 1
-        ? `jeder Teil nach seiner eigenen Ordnung; ein Teil: ${limitsText}`
-        : `jeder Teil nach seiner eigenen Ordnung; begrenzte Teile: ${limitsText}`;
-    return { maxEcts: null, wording, sources };
+  const sources = mergeSources(known.flatMap((cap) => cap.sources));
+  const unconfirmed = known.some((cap) => cap.unconfirmed) ? { unconfirmed: true as const } : {};
+  const byPart = own.map((rules, index) => ({
+    part: rules.catalogId,
+    maxEcts: (known[index] as NonNullable<StudyRules["additional"]>).maxEcts,
+  }));
+  const capped = byPart.filter((entry): entry is { part: string; maxEcts: number } => entry.maxEcts !== null);
+  if (capped.length < byPart.length) {
+    if (capped.length === 0) return { maxEcts: null, sources, ...unconfirmed };
+    return { maxEcts: null, byPart, sources, ...unconfirmed };
   }
-  const maxEcts = capped.reduce((total, limit) => total + limit, 0);
-  if (maxEcts === 0) return { maxEcts: 0, sources };
-  return { maxEcts, wording: "jeder Teil nach seiner eigenen Ordnung, zusammen", sources };
+  const maxEcts = capped.reduce((total, entry) => total + entry.maxEcts, 0);
+  if (maxEcts === 0) return { maxEcts: 0, sources, ...unconfirmed };
+  return { maxEcts, byPart, sources, ...unconfirmed };
 }
 
-/** The earliest all-exams deadline across parts, merging sources when multiple parts tie on that semester. */
+/**
+ * The earliest all-exams deadline across parts, merging sources when multiple parts tie on that semester. Identical exceptions
+ * across all tied parts stay on `wording`; where tied parts differ, each part's own exception stays scoped in `byPart`.
+ */
 function earliestAllExamsBy(own: readonly StudyRules[]): StudyRules["allExamsBy"] {
-  const exams = own.flatMap((rules) => (rules.allExamsBy ? [rules.allExamsBy] : []));
+  const exams = own.flatMap((rules) => (rules.allExamsBy ? [{ part: rules.catalogId, rule: rules.allExamsBy }] : []));
   if (exams.length === 0) return null;
-  const min = Math.min(...exams.map((rule) => rule.studySemester));
-  const tied = exams.filter((rule) => rule.studySemester === min);
-  const wordings = [...new Set(tied.flatMap((rule) => (rule.wording ? [rule.wording] : [])))];
+  const min = Math.min(...exams.map(({ rule }) => rule.studySemester));
+  const tied = exams.filter(({ rule }) => rule.studySemester === min);
+  const firstWording = tied[0]?.rule.wording;
+  const sameWording = tied.every(({ rule }) => rule.wording === firstWording);
+  const byPart: PartAllExamsBy[] = sameWording
+    ? []
+    : tied.flatMap(({ part, rule }) =>
+        rule.wording
+          ? [
+              {
+                part,
+                wording: rule.wording,
+                sources: rule.sources,
+                ...(rule.unconfirmed ? { unconfirmed: true as const } : {}),
+              },
+            ]
+          : [],
+      );
   return {
     studySemester: min,
-    sources: mergeSources(tied.flatMap((rule) => rule.sources)),
-    ...(wordings.length > 0 ? { wording: wordings.join("; ") } : {}),
-    ...(tied.some((rule) => rule.unconfirmed) ? { unconfirmed: true as const } : {}),
+    sources: mergeSources(tied.flatMap(({ rule }) => rule.sources)),
+    ...(sameWording && firstWording ? { wording: firstWording } : {}),
+    ...(byPart.length > 0 ? { byPart } : {}),
+    ...(tied.some(({ rule }) => rule.unconfirmed) ? { unconfirmed: true as const } : {}),
   };
 }
 

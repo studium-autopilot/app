@@ -152,7 +152,8 @@ export function choosesThesisPart(frame: Frame): boolean {
 
 /**
  * The parts to store with a programme written without them: the stored ones while the programme stays, or only its PO moves (a
- * change of study start, the Prüfungsordnung row), with the new PO first; none for another programme.
+ * change of study start, the Prüfungsordnung row), with the new PO first; none for another programme. Known partners that no
+ * longer fit the new PO's frame are dropped, while unknown (newer-bundle) partner ids stay while the new PO still has an open slot.
  */
 export function partsWith(
   stored: Pick<StudyProfile, "programme" | "parts">,
@@ -161,9 +162,15 @@ export function partsWith(
   if (!degreeOf(stored) || !stored.parts || programme === undefined) return undefined;
   if (programme === stored.programme) return stored.parts;
   const family = (id: string | undefined) => PROGRAMMES.find((p) => p.id === id)?.family;
-  return family(programme) === family(stored.programme)
-    ? degreeOf({ programme, parts: [programme, ...stored.parts.slice(1)] })?.parts
-    : undefined;
+  const nextFamily = family(programme);
+  if (nextFamily === undefined || nextFamily !== family(stored.programme)) return undefined;
+  const next = degreeOf({ programme, parts: [programme, ...stored.parts.slice(1)] });
+  if (!next) return undefined;
+  const unknown =
+    next.missing.length > 0
+      ? [...new Set(stored.parts.slice(1).filter((id) => !PROGRAMMES.some((p) => p.id === id)))]
+      : [];
+  return [...next.parts, ...unknown];
 }
 
 const composed = new Map<string, ProgrammeCatalog>();

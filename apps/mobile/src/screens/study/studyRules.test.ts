@@ -1,25 +1,53 @@
-import type { StudyData, StudyProgress, StudyRules } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  catalogOf,
+  type StudyData,
+  type StudyProgress,
+  type StudyRules,
+} from "@studium-autopilot/core";
 import type * as Core from "@studium-autopilot/core";
 import { describe, expect, it, vi } from "vitest";
 import { studyRuleGroups } from "./studyRules";
 
-// EcoBA's rules, with Zusatzleistungen as an ordinance before 2021 may give them: allowed without a number, or not mentioned.
-const replaced = vi.hoisted(() => ({ additional: undefined as StudyRules["additional"] | undefined }));
+// EcoBA's rules, with overrides for Zusatzleistungen and allExamsBy to exercise composed/edge cases.
+const replaced = vi.hoisted(() => ({
+  additional: undefined as StudyRules["additional"] | undefined,
+  allExamsBy: undefined as StudyRules["allExamsBy"] | undefined,
+}));
 vi.mock("@studium-autopilot/core", async (importOriginal) => {
   const core = await importOriginal<typeof Core>();
   return {
     ...core,
     studyRulesOf: (id: string) => {
       const rules = core.studyRulesOf(id);
-      return rules && replaced.additional !== undefined ? { ...rules, additional: replaced.additional } : rules;
+      if (!rules) return rules;
+      return {
+        ...rules,
+        ...(replaced.additional !== undefined ? { additional: replaced.additional } : {}),
+        ...(replaced.allExamsBy !== undefined ? { allExamsBy: replaced.allExamsBy } : {}),
+      };
     },
   };
 });
 
 const study = { catalog: { id: "ecoba-po2023", tracks: [] } } as unknown as StudyData;
+const composedStudy = {
+  catalog: {
+    ...bundledCatalog("ecoba-po2023"),
+    composition: {
+      frame: "krpo2021",
+      parts: [
+        { id: "hf-a", role: "major", name: "Politikwissenschaft", department: "wiso" },
+        { id: "nf-b", role: "minor", name: "Betriebswirtschaftslehre", department: "wiso" },
+      ],
+      missing: [],
+    },
+  },
+  profile: { track: "economics" },
+} as unknown as StudyData;
 const progress = { milestones: [] } as unknown as StudyProgress;
-const additionalLine = () =>
-  studyRuleGroups(study, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
+const additionalLine = (data: StudyData = study) =>
+  studyRuleGroups(data, progress, (kind) => kind).find((g) => g.title === "Zusatzleistungen")?.lines[0]?.text;
 // The line's soft hyphens and word joiners (`tie`) out, its no-break spaces as spaces.
 const [SHY, JOINER, NBSP] = [0xad, 0x2060, 0xa0].map((code) => String.fromCharCode(code)) as [string, string, string];
 const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOINER).join("").split(NBSP).join(" ");
@@ -27,6 +55,7 @@ const plain = (text: string | undefined) => text?.split(SHY).join("").split(JOIN
 describe("studyRuleGroups: Zusatzleistungen", () => {
   it("names the ordinance's limit, says where it sets none or allows none, and leaves the line out where no source says", () => {
     replaced.additional = undefined;
+    replaced.allExamsBy = undefined;
     expect(plain(additionalLine())).toBe("Bis zu 30 ECTS über den Abschluss hinaus; sie zählen nicht in die Note");
     replaced.additional = { maxEcts: null, sources: [{ doc: "AT 2013", ref: "§ 2 Abs. 3", kind: "ordinance" }] };
     expect(plain(additionalLine())).toBe(
@@ -36,6 +65,46 @@ describe("studyRuleGroups: Zusatzleistungen", () => {
     expect(plain(additionalLine())).toBe("Keine über den Abschluss hinaus vorgesehen");
     replaced.additional = null;
     expect(additionalLine()).toBeUndefined();
+  });
+
+  it("formats structured per-part limits cleanly in German for mixed and summed caps", () => {
+    replaced.allExamsBy = undefined;
+    const sources = [{ doc: "KRPO 2021", ref: "§ 2 Abs. 5", kind: "ordinance" as const }];
+    replaced.additional = {
+      maxEcts: null,
+      byPart: [
+        { part: "hf-a", maxEcts: null },
+        { part: "nf-b", maxEcts: 15 },
+      ],
+      sources,
+    };
+    expect(plain(additionalLine(composedStudy))).toBe(
+      "Über den Abschluss hinaus möglich (Politikwissenschaft: ohne Obergrenze, Betriebswirtschaftslehre: bis zu 15 ECTS); sie zählen nicht in die Note",
+    );
+
+    replaced.additional = {
+      maxEcts: null,
+      byPart: [
+        { part: "hf-a", maxEcts: null },
+        { part: "nf-b", maxEcts: 0 },
+      ],
+      sources,
+    };
+    expect(plain(additionalLine(composedStudy))).toBe(
+      "Über den Abschluss hinaus möglich (Politikwissenschaft: ohne Obergrenze, Betriebswirtschaftslehre: keine vorgesehen); sie zählen nicht in die Note",
+    );
+
+    replaced.additional = {
+      maxEcts: 45,
+      byPart: [
+        { part: "hf-a", maxEcts: 30 },
+        { part: "nf-b", maxEcts: 15 },
+      ],
+      sources,
+    };
+    expect(plain(additionalLine(composedStudy))).toBe(
+      "Bis zu 45 ECTS über den Abschluss hinaus (Politikwissenschaft: bis zu 30 ECTS, Betriebswirtschaftslehre: bis zu 15 ECTS); sie zählen nicht in die Note",
+    );
   });
 });
 
@@ -60,6 +129,7 @@ describe("studyRuleGroups: all exams by", () => {
     ["msc-klinische-psychologie-und-psychotherapie-po2023", 8],
   ])("names the no-fault exception for %s", (id, semester) => {
     replaced.additional = undefined;
+    replaced.allExamsBy = undefined;
     const lines = studyRuleGroups(
       { catalog: { id, tracks: [] } } as unknown as StudyData,
       progress,
@@ -68,5 +138,43 @@ describe("studyRuleGroups: all exams by", () => {
     expect(lines.map((line) => plain(line.text))).toContain(
       `Alle Prüfungen bis zum Ende des ${semester}. Fachsemesters; später, wer die Fristüberschreitung nicht zu vertreten hat, sonst erlischt der Prüfungsanspruch`,
     );
+  });
+
+  it("scopes tied allExamsBy exceptions to their part instead of applying them degree-wide", () => {
+    replaced.additional = undefined;
+    replaced.allExamsBy = undefined;
+    // M.Ed. Biologie (8 FS, no extension) + Geschichte (8 FS, Latinum extension) + Bildungswissenschaften (8 FS, own note).
+    const med = catalogOf({
+      programme: "med-biologie-po2024",
+      parts: ["med-biologie-po2024", "med-geschichte-po2018", "med-bildungswissenschaften-po2018"],
+    });
+    const group = studyRuleGroups(
+      { catalog: med, profile: { track: med.undecidedTrack } } as unknown as StudyData,
+      progress,
+      (kind) => kind,
+    ).find((g) => g.title === "allExams");
+    const texts = group?.lines.map((line) => plain(line.text));
+    expect(texts?.[0]).toBe("Alle Prüfungen bis zum Ende des 8. Fachsemesters, sonst erlischt der Prüfungsanspruch");
+    expect(texts?.[1]).toMatch(/^Geschichte: wer das Latinum nicht mit dem Reifezeugnis nachweist/);
+    expect(texts?.[2]).toMatch(/^Bildungswissenschaften: Ohne das Schulpraxissemester/);
+  });
+
+  it("groups parts that share the same tied allExamsBy exception into one line", () => {
+    replaced.additional = undefined;
+    const srcA = { doc: "BT A", ref: "§ 9", kind: "ordinance" as const };
+    const srcB = { doc: "BT B", ref: "§ 9", kind: "ordinance" as const };
+    replaced.allExamsBy = {
+      studySemester: 12,
+      sources: [srcA, srcB],
+      byPart: [
+        { part: "hf-a", wording: "bis zu 2 Semester später", sources: [srcA] },
+        { part: "nf-b", wording: "bis zu 2 Semester später", sources: [srcB] },
+      ],
+    };
+    const group = studyRuleGroups(composedStudy, progress, (kind) => kind).find((g) => g.title === "allExams");
+    expect(group?.lines.map((line) => plain(line.text))).toEqual([
+      "Alle Prüfungen bis zum Ende des 12. Fachsemesters, sonst erlischt der Prüfungsanspruch",
+      "Politikwissenschaft, Betriebswirtschaftslehre: bis zu 2 Semester später",
+    ]);
   });
 });

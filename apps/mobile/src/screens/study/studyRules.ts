@@ -8,12 +8,14 @@ import {
   thesisRulesOf,
   type Milestone,
   type MilestoneKind,
+  type PartAdditional,
+  type PartAllExamsBy,
   type Sourced,
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
 import { count, fullDate, monthName } from "../../ui/text";
-import { ruleLine, type RuleGroup } from "../model/rules";
+import { mergedRules, ruleLine, type RuleGroup, type RuleLine } from "../model/rules";
 import { NO_GESAMTNOTE, noGesamtnoteRule } from "./gradeScalesNote";
 import type { MilestoneName } from "./journeyModel";
 
@@ -21,6 +23,33 @@ import type { MilestoneName } from "./journeyModel";
 function when(milestone: Milestone | undefined, asYear: boolean): string {
   if (!milestone) return "";
   return ` (${asYear ? milestone.date.slice(0, 4) : fullDate(milestone.date)})`;
+}
+
+const partName = (catalog: StudyData["catalog"], partId: string) =>
+  catalog.composition?.parts.find((part) => part.id === partId)?.name ?? partId;
+
+/** Part-scoped all-exams exception lines, grouping parts that share identical exception wording. */
+function partExceptionLines(catalog: StudyData["catalog"], byPart: readonly PartAllExamsBy[] | undefined): RuleLine[] {
+  if (!byPart || byPart.length === 0) return [];
+  const grouped: { parts: string[]; wording: string; rules: Sourced[] }[] = [];
+  for (const entry of byPart) {
+    const name = partName(catalog, entry.part);
+    const existing = grouped.find((item) => item.wording === entry.wording);
+    if (existing) {
+      existing.parts.push(name);
+      existing.rules.push(entry);
+    } else {
+      grouped.push({ parts: [name], wording: entry.wording, rules: [entry] });
+    }
+  }
+  return grouped.map(({ parts, wording, rules }) => ruleLine(`${parts.join(", ")}: ${wording}`, mergedRules(...rules)));
+}
+
+function partAdditionalText(catalog: StudyData["catalog"], entry: PartAdditional): string {
+  const name = partName(catalog, entry.part);
+  if (entry.maxEcts === null) return `${name}: ohne Obergrenze`;
+  if (entry.maxEcts === 0) return `${name}: keine vorgesehen`;
+  return `${name}: bis zu ${entry.maxEcts} ECTS`;
 }
 
 export function studyRuleGroups(study: StudyData, progress: StudyProgress, milestoneName: MilestoneName): RuleGroup[] {
@@ -59,11 +88,14 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const final = rules.allExamsBy;
   if (final) {
     const extension = final.wording ? `; ${final.wording}` : "";
-    add(
-      milestoneName("allExams"),
+    const baseLine = ruleLine(
       `Alle Prüfungen bis zum Ende des ${final.studySemester}. Fachsemesters${when(milestone("allExams"), false)}${extension}, sonst erlischt der Prüfungsanspruch`,
       final,
     );
+    groups.push({
+      title: milestoneName("allExams"),
+      lines: [baseLine, ...partExceptionLines(study.catalog, final.byPart)],
+    });
   }
   const { grade, additional } = rules;
   const decimals =
@@ -80,10 +112,16 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
     : [];
   groups.push({ title: "Gesamtnote", lines: [gradeLine, ...apart] });
   if (additional) {
-    const wording = additional.wording ? ` (${additional.wording})` : "";
+    const byPartText = additional.byPart?.length
+      ? additional.byPart.map((entry) => partAdditionalText(study.catalog, entry)).join(", ")
+      : null;
+    const note = byPartText ?? additional.wording;
+    const wording = note ? ` (${note})` : "";
     const amount =
       additional.maxEcts === null
-        ? "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze"
+        ? byPartText
+          ? "Über den Abschluss hinaus möglich"
+          : "Über den Abschluss hinaus möglich, die Ordnung nennt keine Obergrenze"
         : `Bis zu ${additional.maxEcts} ECTS über den Abschluss hinaus`;
     // A cap of 0 is an ordinance that allows none (MRPO § 2 Abs. 5 leaves them to the Besonderer Teil): no amount, no grade.
     const text =
