@@ -67,6 +67,9 @@ async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
     : liveCentralSource({ get: rt.deps.centralGet, sha256: rt.deps.sha256, utf8: rt.deps.utf8, clock });
   const result = await source(rt.reference.checksums);
   const applied = await applyCentral(rt.db, result, clock.now());
+  if (applied.updated.includes("quellen.json")) {
+    rt.device = { ...rt.device, sourceGroupsReader: CENTRAL_READER_VERSION };
+  }
   // Remember the new reader version only once `quellen.json` was read by it, so a failed offline upgrade keeps legacy normalization.
   if (
     forgot &&

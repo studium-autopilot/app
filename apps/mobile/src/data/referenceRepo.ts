@@ -4,6 +4,7 @@
  */
 import {
   CENTRAL_DEPARTMENT,
+  CENTRAL_READER_VERSION,
   DEPARTMENT_GROUPS,
   type AppliedChecksums,
   type CentralData,
@@ -18,7 +19,7 @@ import {
   type Timetable,
 } from "@studium-autopilot/core";
 import { parseJson, type Db } from "./db";
-import { loadDeviceValue } from "./deviceRepo";
+import { loadDeviceValue, saveDeviceValue } from "./deviceRepo";
 
 /**
  * `offers` are the talks of `angebote.json`: central events, kept in their own layer so each file replaces only its rows. Like
@@ -51,8 +52,8 @@ const SOURCE_GROUP_DEPARTMENT_READER = 21;
  * time, an offline upgrade would classify them as university-wide (`null`) until the first online refresh. Reader-21+ caches
  * are never touched, because `department: undefined` there means explicit `fachbereich: "alle"`.
  */
-function normalizeLegacySourceGroups(groups: SourceGroup[], centralReader: number): SourceGroup[] {
-  if (centralReader >= SOURCE_GROUP_DEPARTMENT_READER || groups.length === 0) return groups;
+function normalizeLegacySourceGroups(groups: SourceGroup[], readerVersion: number): SourceGroup[] {
+  if (readerVersion >= SOURCE_GROUP_DEPARTMENT_READER || groups.length === 0) return groups;
   return groups.map((group) =>
     group.department === undefined && DEPARTMENT_GROUPS.has(group.id)
       ? { ...group, department: CENTRAL_DEPARTMENT }
@@ -62,6 +63,8 @@ function normalizeLegacySourceGroups(groups: SourceGroup[], centralReader: numbe
 
 export async function loadReference(db: Db): Promise<ReferenceState> {
   const centralReader = await loadDeviceValue(db, "centralReader", 0);
+  const sourceGroupsReader = await loadDeviceValue(db, "sourceGroupsReader", 0);
+  const quellenReader = Math.max(centralReader, sourceGroupsReader);
   const fileRows = await db.all<{ name: CentralFileName; sha256: string; data: string | null }>(
     "SELECT name, sha256, data FROM central_file",
   );
@@ -89,7 +92,7 @@ export async function loadReference(db: Db): Promise<ReferenceState> {
     checksums,
     examPeriods: stored<ExamPeriod>("semester.json"),
     chapterLists: stored<ChapterList>("kapitel.json"),
-    sourceGroups: normalizeLegacySourceGroups(stored<SourceGroup>("quellen.json"), centralReader),
+    sourceGroups: normalizeLegacySourceGroups(stored<SourceGroup>("quellen.json"), quellenReader),
     literature: stored<ModuleLiterature>("literatur.json"),
     events,
     timetables: { central: await loadTimetable(db, "central"), alma: await loadTimetable(db, "alma") },
@@ -129,13 +132,18 @@ export async function forgetCentralChecksums(db: Db, read: readonly CentralFileN
   await db.run("UPDATE central_file SET sha256 = ''");
 }
 
-/** The data of a file without a table of its own, next to its checksum. */
+/**
+ * The data of a file without a table of its own, next to its checksum. For `quellen.json`, records `sourceGroupsReader` in the
+ * same transaction so a crash before `centralReader` updates never misclassifies freshly written groups as pre-21.
+ */
 export async function putCentralData<K extends "semester.json" | "kapitel.json" | "literatur.json" | "quellen.json">(
   db: Db,
   name: K,
   data: CentralData[K],
+  readerVersion: number = CENTRAL_READER_VERSION,
 ): Promise<void> {
   await db.run("UPDATE central_file SET data = ? WHERE name = ?", [JSON.stringify(data), name]);
+  if (name === "quellen.json") await saveDeviceValue(db, "sourceGroupsReader", readerVersion);
 }
 
 /** Replaces every event of the layer. */

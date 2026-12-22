@@ -46,7 +46,7 @@ const WRITERS: { [K in CentralFileName]: (tx: Db, data: CentralData[K]) => Promi
   "kapitel.json": (tx, lists) => putCentralData(tx, "kapitel.json", lists),
   "angebote.json": (tx, talks) => replaceEvents(tx, "offers", talks),
   "literatur.json": (tx, lists) => putCentralData(tx, "literatur.json", lists),
-  "quellen.json": (tx, groups) => putCentralData(tx, "quellen.json", groups),
+  "quellen.json": (tx, groups) => putCentralData(tx, "quellen.json", groups, CENTRAL_READER_VERSION),
 };
 
 export async function applyCentral(db: Db, result: CentralFetchResult, now: number): Promise<CentralApplied> {
