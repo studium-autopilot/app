@@ -6,6 +6,7 @@
  * 13.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
+import { oldBaFrame } from "./oldBa";
 import type { Frame } from "./types";
 
 const AMTLBEK_2019 =
@@ -18,25 +19,10 @@ const at = (ref: string, page: string): RuleSource => ({
   url: AMTLBEK_2019,
 });
 
-export const MEW_2019: Frame = {
+export const MEW_2019: Frame = oldBaFrame({
   id: "mew2019",
   name: "AT B.A. Medienwissenschaft 2019",
-  slots: {
-    roles: [
-      { role: "major", count: 1 },
-      { role: "minor", count: 1, accepts: "any" },
-    ],
-    sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 5"), at("§ 1 Abs. 7", "S. 6"), at("§ 3 Abs. 2 S. 1", "S. 6")],
-  },
-  // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; its grade is inside the
-  // Hauptfach's Fachnote by the Besonderer Teil (§ 12 Abs. 1: 20 %).
-  thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 5 S. 3", "S. 5")] },
-  grade: {
-    weights: { major: 5, minor: 3 },
-    decimals: 2,
-    cut: true,
-    wording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet",
-    sources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 20"), at("§ 22 Abs. 3 S. 2", "S. 16")],
-  },
-  combination: { sources: [at("§ 3 Abs. 2 und 3", "S. 6")] },
-};
+  slotSources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 5"), at("§ 1 Abs. 7", "S. 6"), at("§ 3 Abs. 2 S. 1", "S. 6")],
+  gradeWording: "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet",
+  gradeSources: [at("§ 29 Abs. 2 S. 1 und 2", "S. 20"), at("§ 22 Abs. 3 S. 2", "S. 16")],
+});

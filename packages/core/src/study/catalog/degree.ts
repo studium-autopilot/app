@@ -8,7 +8,7 @@ import type { CatalogPart, PartRole, ProgrammeCatalog } from "../rules/types";
 import type { SemesterName } from "../semester/semesterName";
 import { composedCatalog, composedId } from "./compose";
 import { frameOf, type Frame, type Slot } from "./frames/index";
-import { poForStart } from "./poChoice";
+import { poForStart, programmeFamilies, type ProgrammeFamily } from "./poChoice";
 import { bundledCatalog, PROGRAMMES, programmeOf, type Programme, type ProgrammeId } from "./registry";
 
 export interface DegreeParts {
@@ -125,14 +125,15 @@ export function partsOfPick(
   return degreeOf({ programme, parts: [programme, ...kept] })?.parts;
 }
 
-/** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's. */
+/** Each part's PO after the study start moved from `before` to `after`, as `poForStart` moves a single programme's (including education parts). */
 export function partsForStart(
   parts: readonly ProgrammeId[],
   before: SemesterName | null,
   after: SemesterName | null,
   today: IsoDate,
+  families: readonly ProgrammeFamily[] = programmeFamilies(PROGRAMMES),
 ): ProgrammeId[] {
-  return parts.map((id) => poForStart(id, before, after, today));
+  return parts.map((id) => poForStart(id, before, after, today, families));
 }
 
 /**
@@ -151,7 +152,8 @@ export function choosesThesisPart(frame: Frame): boolean {
 
 /**
  * The parts to store with a programme written without them: the stored ones while the programme stays, or only its PO moves (a
- * change of study start, the Prüfungsordnung row), with the new PO first; none for another programme.
+ * change of study start, the Prüfungsordnung row), with the new PO first; none for another programme. Known partners that no
+ * longer fit the new PO's frame are dropped, while unknown (newer-bundle) partner ids stay while the new PO still has an open slot.
  */
 export function partsWith(
   stored: Pick<StudyProfile, "programme" | "parts">,
@@ -160,13 +162,21 @@ export function partsWith(
   if (!degreeOf(stored) || !stored.parts || programme === undefined) return undefined;
   if (programme === stored.programme) return stored.parts;
   const family = (id: string | undefined) => PROGRAMMES.find((p) => p.id === id)?.family;
-  return family(programme) === family(stored.programme) ? [programme, ...stored.parts.slice(1)] : undefined;
+  const nextFamily = family(programme);
+  if (nextFamily === undefined || nextFamily !== family(stored.programme)) return undefined;
+  const next = degreeOf({ programme, parts: [programme, ...stored.parts.slice(1)] });
+  if (!next) return undefined;
+  const unknown =
+    next.missing.length > 0
+      ? [...new Set(stored.parts.slice(1).filter((id) => !PROGRAMMES.some((p) => p.id === id)))]
+      : [];
+  return [...next.parts, ...unknown];
 }
 
 const composed = new Map<string, ProgrammeCatalog>();
 
 /** The catalog of a degree made of parts, composed once per set of parts and process. */
-export function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
+function degreeCatalog(degree: DegreeParts): ProgrammeCatalog {
   const id = composedId(degree.frame.id, degree.parts);
   const held = composed.get(id);
   if (held) return held;

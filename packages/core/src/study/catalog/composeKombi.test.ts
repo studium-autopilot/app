@@ -217,4 +217,58 @@ describe("a Kombinationsstudiengang", () => {
     expect(degree.rules.standard?.orientation?.groups).toEqual([...groups, { modules: ["N1"], requiredEcts: 30 }]);
     expect(catalogIssues(degree)).toEqual([]);
   });
+
+  it("records owned module codes per part and replaces duplicate shared modelPlan modules with block slots", () => {
+    expect(degree.composition?.parts.map((part) => part.modules)).toEqual([
+      ["H1", "H2", "SHARED", "HBA"],
+      ["N1", "N2"],
+    ]);
+    expect(degree.gaps).toEqual([]);
+    expect(degree.unchecked).toEqual([]);
+
+    const hfWithPlan: ProgrammeCatalog = {
+      ...hfCatalog,
+      rules: {
+        standard: {
+          ...(hfCatalog.rules.standard as TrackRules),
+          modelPlan: [
+            { kind: "module", studySemester: 1, ects: 3, code: "SHARED" },
+            { kind: "module", studySemester: 2, ects: 3, code: "SHARED" },
+            { kind: "module", studySemester: 1, ects: 54, code: "H1" },
+            { kind: "module", studySemester: 2, ects: 27, code: "H2" },
+            { kind: "module", studySemester: 6, ects: 12, code: "HBA" },
+            { kind: "block", studySemester: 4, ects: 21, blocks: ["keySkills"] },
+          ],
+        },
+      },
+    };
+    const nfWithPlan: ProgrammeCatalog = {
+      ...nfCatalog,
+      rules: {
+        standard: {
+          ...(nfCatalog.rules.standard as TrackRules),
+          modelPlan: [
+            { kind: "module", studySemester: 3, ects: 6, code: "SHARED" },
+            { kind: "module", studySemester: 1, ects: 30, code: "N1" },
+            { kind: "module", studySemester: 2, ects: 24, code: "N2" },
+          ],
+        },
+      },
+    };
+    const planned = composedCatalog(KRPO_2021, [hfWithPlan, nfWithPlan], []);
+    // Part 0's spread entries for SHARED stay intact (3 + 3 = 6 ECTS); Part 1's duplicate becomes an open slot in its block so
+    // totalEcts (120 + 60 = 180) still matches the model plan sum.
+    expect(planned.rules.standard?.modelPlan).toEqual([
+      { kind: "module", studySemester: 1, ects: 3, code: "SHARED" },
+      { kind: "module", studySemester: 2, ects: 3, code: "SHARED" },
+      { kind: "module", studySemester: 1, ects: 54, code: "H1" },
+      { kind: "module", studySemester: 2, ects: 27, code: "H2" },
+      { kind: "module", studySemester: 6, ects: 12, code: "HBA" },
+      { kind: "block", studySemester: 4, ects: 21, blocks: ["keySkills"] },
+      { kind: "block", studySemester: 3, ects: 6, blocks: ["nf-test:core"] },
+      { kind: "module", studySemester: 1, ects: 30, code: "N1" },
+      { kind: "module", studySemester: 2, ects: 24, code: "N2" },
+    ]);
+    expect(catalogIssues(planned)).toEqual([]);
+  });
 });

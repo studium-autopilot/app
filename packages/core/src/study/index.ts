@@ -195,6 +195,8 @@ export { examProcedureOf, studyRulesOf } from "./regulations/registry";
 export { moduleProcedureOf, partProcedures, thesisRulesOf, type PartProcedure } from "./regulations/partRules";
 export type {
   ExamProcedure,
+  PartAdditional,
+  PartAllExamsBy,
   PoValidity,
   RuleSource,
   SourceKind,

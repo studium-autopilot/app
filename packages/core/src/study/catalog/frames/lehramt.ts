@@ -8,13 +8,6 @@ import type { Frame } from "./types";
 
 const AMTLBEK =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
-const BT_BIWI_BED: RuleSource = {
-  doc: "BT B.Ed. Bildungswissenschaften",
-  ref: "§ 6",
-  page: "S. 494",
-  kind: "ordinance",
-  url: `${AMTLBEK}2015/`,
-};
 const BT_IV_BED: RuleSource = {
   doc: "BT IV B.Ed. Vorleistungen Masterstudium",
   ref: "§ 1 Abs. 2 S. 1",
@@ -34,7 +27,7 @@ export const BED_2015: Frame = {
   // Two subjects of 81 CP, the Bildungswissenschaften 12 CP, the Bachelorarbeit 6 CP.
   slots: { roles: SUBJECTS, sources: [bed("§ 1 Abs. 4"), bed("§ 3 Abs. 3 S. 1")] },
   // Part of the subject it is written in; none in the Bildungswissenschaften.
-  thesis: { roles: ["subject"], weight: 5, sources: [bed("§ 1 Abs. 5 S. 2"), BT_BIWI_BED, bed("§ 21 Abs. 2 S. 1")] },
+  thesis: { roles: ["subject"], weight: 5 },
   grade: {
     weights: { subject: 43, education: 9 },
     decimals: 1,
@@ -48,7 +41,6 @@ export const BED_2015: Frame = {
     wording: "Vorleistungen Masterstudium, in beiden Fächern und den Bildungswissenschaften zusammen",
     sources: [BT_IV_BED],
   },
-  combination: { sources: [bed("§ 3 Abs. 2")] },
 };
 
 export const MED_2018: Frame = {
@@ -58,7 +50,7 @@ export const MED_2018: Frame = {
   // rules, § 3a S. 1) and the Masterarbeit 15 CP.
   slots: { roles: SUBJECTS, sources: [med("§ 1 Abs. 4"), med("§ 3 Abs. 3 S. 1"), med("§ 3a S. 1")] },
   // In a subject or in the Bildungswissenschaften, by the student's choice, binding once the application reaches that board.
-  thesis: { roles: ["subject", "education"], weight: 14, sources: [med("§ 1 Abs. 5 S. 2-4"), med("§ 17 Abs. 1 S. 1")] },
+  thesis: { roles: ["subject", "education"], weight: 14 },
   grade: {
     weights: { subject: 27, education: 32 },
     decimals: 1,
@@ -71,5 +63,4 @@ export const MED_2018: Frame = {
     wording: "in beiden Fächern und den Bildungswissenschaften zusammen",
     sources: [med("§ 1 Abs. 4 S. 4")],
   },
-  combination: { sources: [med("§ 3 Abs. 2")] },
 };

@@ -32,7 +32,7 @@ export const SOZ_2018: Frame = {
   },
   // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 8 ECTS-Punkte auf die Bachelorarbeit)"; the BT weighs the Prüfungsmodul
   // inside the Hauptfach's Fachnote.
-  thesis: { roles: ["major"], weight: null, sources: [at("§ 1 Abs. 6 S. 3", "S. 267"), at("§ 26", "S. 279 f.")] },
+  thesis: { roles: ["major"], weight: null },
   grade: {
     weights: { major: 2, minor: 1 },
     decimals: 2,
@@ -42,5 +42,4 @@ export const SOZ_2018: Frame = {
     // § 33 (1) S. 3 cites § 18, the Antwort-Wahl-Verfahren; (2) S. 2 names § 17 (2) and (3) S. 2 (gap `gradeReference`).
     sources: [at("§ 33 Abs. 1 S. 1 und 2, Abs. 2 S. 2", "S. 283"), at("§ 17 Abs. 2 und 3 S. 2", "S. 275")],
   },
-  combination: { sources: [at("§ 3 Abs. 1 S. 4 und 5", "S. 268")] },
 };

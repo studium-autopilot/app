@@ -119,14 +119,31 @@ export interface PoValidity extends Sourced {
   until: IsoDate | null;
 }
 
+/** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */
+export interface PartAllExamsBy extends Sourced {
+  /** The part's catalog id. */
+  part: string;
+  wording: string;
+}
+
+/** One part's cap on Zusatzleistungen in a composed degree whose parts carry their own limits. */
+export interface PartAdditional {
+  /** The part's catalog id. */
+  part: string;
+  maxEcts: number | null;
+}
+
 /** The rules of one programme over the whole study, next to its catalog (same id). */
 export interface StudyRules {
   catalogId: string;
   po: PoValidity;
   /** The general part whose exam rules apply. */
   procedure: string;
-  /** All exams by the end of this study semester (the catalog's `maxStudySemesters`); `wording` for an extension. */
-  allExamsBy: (Sourced & { studySemester: number; wording?: string }) | null;
+  /**
+   * All exams by the end of this study semester (the catalog's `maxStudySemesters`); `wording` for an extension that applies to
+   * the whole degree, `byPart` where tied parts in a composed degree differ on their exception.
+   */
+  allExamsBy: (Sourced & { studySemester: number; wording?: string; byPart?: readonly PartAllExamsBy[] }) | null;
   /**
    * Choosing the track, where it falls inside the study: EcoBA by the start of the 3rd study semester (only the model plan says
    * so), International Economics' Double Degree by 31 January of the 1st. Null where it happens before the study starts.
@@ -148,7 +165,7 @@ export interface StudyRules {
   grade: Sourced & { wording: string; decimals: number; cut: true | null; inDegree?: Sourced };
   /**
    * Zusatzleistungen beyond the degree (the catalog's `additionalMaxEcts`): `maxEcts` null where the ordinance allows them without
-   * a limit; the rule null where no source says.
+   * a limit; `byPart` in a composed degree whose parts carry their own limits; the rule null where no source says.
    */
-  additional: (Sourced & { maxEcts: number | null; wording?: string }) | null;
+  additional: (Sourced & { maxEcts: number | null; wording?: string; byPart?: readonly PartAdditional[] }) | null;
 }

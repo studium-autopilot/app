@@ -118,4 +118,35 @@ describe("a degree made of parts: each module and the thesis follow their own pa
       ...(studyRulesOf("nf-bwl-po2023")?.additional?.sources ?? []),
     ]);
   });
+
+  it("reads part ownership from composition.parts[].modules for synthetic/non-bundled catalogs", () => {
+    // Synthetic modules not in any bundled catalog JSON: partOf reads `part.modules` recorded by composedCatalog.
+    const synMajor: ProgrammeCatalog = {
+      ...ecoba,
+      part: { frame: "krpo2021", role: "major", subject: "wiwi", name: "EcoBA", sources: [] },
+      modules: [...ecoba.modules, { ...ecoba.modules[0]!, code: "SYN-HF" }],
+    };
+    const synMinor: ProgrammeCatalog = {
+      ...physik,
+      part: { frame: "krpo2021", role: "minor", subject: "physik", name: "Physik", sources: [] },
+      modules: [...physik.modules, { ...physik.modules[0]!, code: "SYN-NF" }],
+      rules: Object.fromEntries(
+        Object.entries(physik.rules).map(([trackId, { thesis: _thesis, ...withoutThesis }]) => [
+          trackId,
+          withoutThesis,
+        ]),
+      ),
+    };
+    const composed = composedCatalog(KRPO_2021, [synMajor, synMinor], []);
+    expect(moduleProcedureOf(composed, "SYN-HF")?.id).toBe("brpo2021");
+    expect(moduleProcedureOf(composed, "SYN-NF")?.id).toBe("mrpo2021-physik-msc");
+    // Thesis rules resolve through `part.modules` even when the thesis module code is synthetic.
+    const withSynThesis: ProgrammeCatalog = {
+      ...composed,
+      rules: Object.fromEntries(
+        Object.entries(composed.rules).map(([trackId, r]) => [trackId, { ...r, thesis: "SYN-NF" }]),
+      ),
+    };
+    expect(thesisRulesOf(withSynThesis, withSynThesis.undecidedTrack)).toEqual(studyRulesOf(physik.id)?.thesis);
+  });
 });

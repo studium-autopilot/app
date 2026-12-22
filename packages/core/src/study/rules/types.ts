@@ -62,6 +62,8 @@ export interface Composition {
     name: string;
     department: string | null;
     codePrefix?: string;
+    /** Module codes this part owns (listed here first, where they count). */
+    modules?: readonly ModuleCode[];
     scale?: { grades: GradeScale; modules: readonly ModuleCode[] };
   }[];
   missing: readonly PartRole[];

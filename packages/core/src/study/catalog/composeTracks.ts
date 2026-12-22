@@ -44,10 +44,15 @@ export function composedTracks(
         ? roles.includes(parts[first as number]?.part?.role as PartRole)
         : carriers.length === 0 && (elsewhere || roles.length === 0);
     const off = tracks.filter((track, index) => index !== first && track !== parts[index]?.undecidedTrack).length;
-    return { tracks, thesisPart: first ?? null, allowed, order, off };
+    return { tracks, thesisPart: first ?? null, carriers: carriers.length, allowed, order, off };
   });
-  // Never none: a degree whose parts' data allow no combination keeps the first, and the tests catch it for bundled ones.
-  const allowed = all.some((combo) => combo.allowed) ? all.filter((combo) => combo.allowed) : all.slice(0, 1);
+  // Never none: a degree whose parts' data allow no combination avoids double-thesis combos (prefer 0-carrier, then 1-carrier), and the tests catch it for bundled ones.
+  const fallback = all.find((combo) => combo.carriers === 0) ?? all.find((combo) => combo.carriers === 1) ?? all[0];
+  const allowed = all.some((combo) => combo.allowed)
+    ? all.filter((combo) => combo.allowed)
+    : fallback
+      ? [fallback]
+      : [];
   return allowed
     .sort((a, b) => (a.thesisPart ?? Infinity) - (b.thesisPart ?? Infinity) || a.off - b.off || a.order - b.order)
     .map(({ tracks, thesisPart }) => {
@@ -62,8 +67,9 @@ export function composedTracks(
 }
 
 /**
- * The names of the parts' tracks where a part has a choice, a part's track without the thesis left out where another part carries
- * it: "Bachelorarbeit in Englisch", as the Lehramt subjects name their thesis tracks. A degree without a choice: its first part's.
+ * The names of the parts' tracks where a part has a choice, a part's single track without the thesis left out where another part
+ * carries it: "Bachelorarbeit in Englisch", as the Lehramt subjects name their thesis tracks. Parts with multiple non-thesis
+ * specialization tracks keep their name. A degree without a choice: its first part's.
  */
 function trackName(
   parts: readonly ProgrammeCatalog[],
@@ -74,10 +80,12 @@ function trackName(
   const names = tracks.flatMap((track, index) => {
     const part = parts[index];
     if (!part || !choices[index]) return [];
+    const nonThesisCount = part.tracks.filter((t) => !carries(part, t.id)).length;
     if (
       thesisPart !== null &&
       index !== thesisPart &&
       !carries(part, track) &&
+      nonThesisCount === 1 &&
       part.tracks.some((t) => carries(part, t.id))
     )
       return [];

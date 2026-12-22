@@ -7,6 +7,7 @@
  * on application (§ 3 Abs. 1 S. 2 Nr. 5), so the minor slot takes the Nebenfächer of any frame. Read 14.12.2026.
  */
 import type { RuleSource } from "../../regulations/types";
+import { oldBaFrame } from "./oldBa";
 import type { Frame } from "./types";
 
 const AMTLBEK =
@@ -19,30 +20,13 @@ const at = (ref: string, page: string): RuleSource => ({
   url: `${AMTLBEK}2018/`,
 });
 
-export const POL_2018: Frame = {
+export const POL_2018: Frame = oldBaFrame({
   id: "pol2018",
   name: "AT B.A. Politikwissenschaft 2018",
-  slots: {
-    roles: [
-      { role: "major", count: 1 },
-      { role: "minor", count: 1, accepts: "any" },
-    ],
-    sources: [at("§ 1 Abs. 5 S. 1 und 3", "S. 350 f."), at("§ 1 Abs. 7", "S. 351"), at("§ 3 Abs. 1 S. 2", "S. 351 f.")],
-  },
-  // "99 ECTS-Punkte entfallen auf das Hauptfach (davon 12 ECTS-Punkte auf die Bachelorarbeit)"; its grade is inside the
-  // Hauptfach's Fachnote by the Besonderer Teil (§ 12 Abs. 1: 25 %).
-  thesis: {
-    roles: ["major"],
-    weight: null,
-    sources: [at("§ 1 Abs. 5 S. 3", "S. 350 f."), at("§ 25 Abs. 1 S. 3", "S. 362")],
-  },
-  grade: {
-    weights: { major: 5, minor: 3 },
-    decimals: 2,
-    cut: true,
-    wording:
-      "Fachnote des Hauptfachs fünffach, des Nebenfachs dreifach gewichtet; zwei Dezimalstellen, alle weiteren gestrichen",
-    sources: [at("§ 29 Abs. 2", "S. 365"), at("§ 22 Abs. 3 S. 2", "S. 361")],
-  },
-  combination: { sources: [at("§ 3 Abs. 1 S. 4 und 5", "S. 352")] },
-};
+  slotSources: [
+    at("§ 1 Abs. 5 S. 1 und 3", "S. 350 f."),
+    at("§ 1 Abs. 7", "S. 351"),
+    at("§ 3 Abs. 1 S. 2", "S. 351 f."),
+  ],
+  gradeSources: [at("§ 29 Abs. 2", "S. 365"), at("§ 22 Abs. 3 S. 2", "S. 361")],
+});

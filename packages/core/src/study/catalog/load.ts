@@ -91,7 +91,7 @@ const PartSchema = v.object({
   subject: key,
   name: v.pipe(v.string(), v.minLength(1)),
   excludes: v.exactOptional(v.array(key)),
-  sources: v.pipe(v.array(SourceSchema), v.minLength(1)),
+  sources: v.exactOptional(v.pipe(v.array(SourceSchema), v.minLength(1))),
 });
 
 const CatalogSchema = v.object({
@@ -127,8 +127,8 @@ const CatalogSchema = v.object({
       toGrade: v.array(v.object({ from: v.number(), grade: v.number() })),
     }),
   ]),
-  gaps: v.array(v.object({ id: v.string(), modules: v.array(code), note: v.string() })),
-  unchecked: v.array(v.object({ note: v.string(), source: v.string() })),
+  gaps: v.exactOptional(v.array(v.object({ id: v.string(), modules: v.array(code), note: v.string() })), []),
+  unchecked: v.exactOptional(v.array(v.object({ note: v.string(), source: v.string() })), []),
 });
 
 export type CatalogResult = { kind: "ok"; catalog: ProgrammeCatalog } | { kind: "invalid"; issues: readonly string[] };
@@ -141,6 +141,8 @@ export function parseCatalog(raw: unknown): CatalogResult {
       issues: result.issues.map((issue) => `${v.getDotPath(issue) ?? "catalog"}: ${issue.message}`),
     };
   }
-  const issues = catalogIssues(result.output);
-  return issues.length ? { kind: "invalid", issues } : { kind: "ok", catalog: result.output };
+  const { part, ...rest } = result.output;
+  const catalog: ProgrammeCatalog = { ...rest, ...(part ? { part: { ...part, sources: part.sources ?? [] } } : {}) };
+  const issues = catalogIssues(catalog);
+  return issues.length ? { kind: "invalid", issues } : { kind: "ok", catalog };
 }

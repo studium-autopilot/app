@@ -1,7 +1,7 @@
 /**
  * One catalog from the parts of a degree (docs/study-model.md › Degrees made of parts), so every view that reads a catalog keeps
  * working. Modules once per code (a code is one module in every catalog), in the first part that lists them. Every part but the
- * first prefixes its block, area and gap ids with its id, so the stored "Zählt in" of a student who had only the first part keeps
+ * first prefixes its block and source ids with its id, so the stored "Zählt in" of a student who had only the first part keeps
  * matching. Per composed track: the parts' blocks, sums and model plans together, their ECTS summed, the strictest last
  * semester, the grade as the frame weighs the parts (`GradePart`), each part's Orientierungsprüfung, and the thesis of the part
  * that carries it. A part's `any` pool takes only that part's modules. The degree grades on the first part's scale; a part on
@@ -39,24 +39,17 @@ const ownScale = (parts: readonly ProgrammeCatalog[], index: number): GradeScale
   return scale && (scale.kind ?? "grade") !== (parts[0]?.grades.kind ?? "grade") ? scale : undefined;
 };
 
-function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool, prefix: string): Pool {
-  if (given.kind === "any") {
-    const fixed = new Set(
-      rules.blocks.flatMap(({ pool: p }) =>
-        p.kind === "modules" ? p.codes : p.kind === "own" && p.module ? [p.module] : [],
-      ),
-    );
-    return {
-      kind: "choose",
-      codes: part.modules.filter((m) => m.countsTowardDegree && !fixed.has(m.code)).map((m) => m.code),
-    };
-  }
-  if (given.kind !== "areas" || prefix === "") return given;
-  const keyed = <T>(record: Readonly<Record<string, T>> | undefined) =>
-    record && Object.fromEntries(Object.entries(record).map(([id, v]) => [prefix + id, v]));
-  const ranges = keyed(given.ranges);
-  const required = given.required?.map((id) => prefix + id);
-  return { ...given, ...(ranges ? { ranges } : {}), ...(required ? { required } : {}) };
+function pool(part: ProgrammeCatalog, rules: TrackRules, given: Pool): Pool {
+  if (given.kind !== "any") return given;
+  const fixed = new Set(
+    rules.blocks.flatMap(({ pool: p }) =>
+      p.kind === "modules" ? p.codes : p.kind === "own" && p.module ? [p.module] : [],
+    ),
+  );
+  return {
+    kind: "choose",
+    codes: part.modules.filter((m) => m.countsTowardDegree && !fixed.has(m.code)).map((m) => m.code),
+  };
 }
 
 /** The block of a track that holds its thesis module. */
@@ -87,12 +80,23 @@ function orientation(rules: readonly (OrientationRule | undefined)[]): Orientati
 const sumOrNull = (values: readonly (number | null)[]) =>
   values.some((v) => v === null) ? null : values.reduce<number>((t, v) => t + (v ?? 0), 0);
 
+/** The composed block ids of one part that can hold `code`, falling back to all of that part's blocks. */
+function partBlockIdsFor(partBlocks: readonly Block[], code: ModuleCode): BlockId[] {
+  const matching = partBlocks
+    .filter(({ pool: p }) =>
+      p.kind === "modules" || p.kind === "choose" ? p.codes.includes(code) : p.kind === "own" && p.module === code,
+    )
+    .map((block) => block.id);
+  return matching.length > 0 ? matching : partBlocks.map((block) => block.id);
+}
+
 function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: ComposedTrack): TrackRules {
   const own = parts.map((part, index) => forTrack(part.rules, track.tracks[index] as string));
   const groups: { blocks: BlockId[]; weight: number }[] = [];
   const gradeParts: GradePart[] = [];
   const trackParts: TrackPart[] = [];
   const blocks: Block[] = [];
+  const partBlocks: Block[][] = [];
   const thesisWeight = frame.thesis.weight;
   const carrier = track.thesisPart === null ? undefined : own[track.thesisPart];
   const thesis = thesisWeight !== null && carrier ? thesisBlock(carrier) : undefined;
@@ -100,31 +104,38 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
     const part = parts[index] as ProgrammeCatalog;
     const prefix = prefixOf(parts, index);
     const ids = rules.blocks.map((block) => prefix + block.id);
-    blocks.push(
-      ...rules.blocks.map((block) => ({
-        ...block,
-        id: prefix + block.id,
-        pool: pool(part, rules, block.pool, prefix),
-      })),
-    );
+    const resolved = rules.blocks.map((block) => ({
+      ...block,
+      id: prefix + block.id,
+      pool: pool(part, rules, block.pool),
+    }));
+    blocks.push(...resolved);
+    partBlocks.push(resolved);
     const first = groups.length;
-    for (const group of rules.grade.groups) {
-      // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; a group of nothing else keeps its
-      // place (the parts index the groups) but no weight, or the part's other groups would lose that share of the Gesamtnote.
+    // Where the frame weighs the thesis on its own, its block leaves the part's Fachnote; an emptied group is omitted and
+    // remaining share weights are re-normalized so the part's other groups keep their relative shares and sum to 1.
+    const keptGroups = rules.grade.groups.flatMap((group) => {
       const kept = group.blocks.filter((id) => !(index === track.thesisPart && id === thesis?.id));
-      groups.push({ blocks: kept.map((id) => prefix + id), weight: kept.length > 0 ? group.weight : 0 });
-    }
+      return kept.length > 0 ? [{ blocks: kept.map((id) => prefix + id), weight: group.weight }] : [];
+    });
+    const dropped = keptGroups.length < rules.grade.groups.length;
+    const keptSum = keptGroups.reduce((total, group) => total + group.weight, 0);
+    const normalized =
+      dropped && rules.grade.weighting !== "factor" && keptSum > 0
+        ? keptGroups.map((group) => ({ ...group, weight: group.weight / keptSum }))
+        : keptGroups;
+    groups.push(...normalized);
     const role = part.part?.role as PartRole;
     const weight = frame.grade.weights[role];
     const scale = ownScale(parts, index);
-    if (weight !== undefined) {
+    if (weight !== undefined && normalized.length > 0) {
       const unweighed =
         frame.grade.unweighed?.role === role
           ? (frame.grade.unweighed.ects.find((e) => e.partEcts === rules.totalEcts)?.ects ?? 0)
           : 0;
       gradeParts.push({
         part: index,
-        groups: rules.grade.groups.map((_, offset) => first + offset),
+        groups: normalized.map((_, offset) => first + offset),
         weight: weight === "ects" ? rules.totalEcts - unweighed : weight,
         ...(rules.grade.weighting ? { weighting: rules.grade.weighting } : {}),
         decimals: part.grades.decimals,
@@ -150,11 +161,22 @@ function trackRules(frame: Frame, parts: readonly ProgrammeCatalog[], track: Com
   }
   const last = own.flatMap((rules) => (rules.maxStudySemesters === null ? [] : [rules.maxStudySemesters]));
   const composedOrientation = orientation(own.map((rules) => rules.orientation));
+  // Keep a module's model-plan entries only from the first part whose plan names it, preserving multi-semester spreads within that
+  // part; replace duplicate entries in later parts with an open ECTS slot in that part's block so the plan still totals `totalEcts`.
+  const plannedModules = new Set<ModuleCode>();
   const plan = own.flatMap((rules, index): ModelPlanEntry[] => {
     const prefix = prefixOf(parts, index);
-    return rules.modelPlan.map((entry) =>
-      entry.kind === "block" ? { ...entry, blocks: entry.blocks.map((id) => prefix + id) } : entry,
-    );
+    const ownBlocks = partBlocks[index] ?? [];
+    const kept = rules.modelPlan.flatMap((entry): ModelPlanEntry[] => {
+      if (entry.kind === "block") return [{ ...entry, blocks: entry.blocks.map((id) => prefix + id) }];
+      if (!plannedModules.has(entry.code)) return [entry];
+      const replacement = partBlockIdsFor(ownBlocks, entry.code);
+      return replacement.length > 0
+        ? [{ kind: "block", studySemester: entry.studySemester, ects: entry.ects, blocks: replacement }]
+        : [];
+    });
+    for (const entry of kept) if (entry.kind === "module") plannedModules.add(entry.code);
+    return kept;
   });
   const milestones = own.flatMap((rules) => rules.milestones ?? []);
   return {
@@ -187,15 +209,10 @@ export function composedCatalog(
   // The part each module counts in: the first that lists it.
   const counted = parts.map((): ModuleCode[] => []);
   parts.forEach((part, index) => {
-    const prefix = prefixOf(parts, index);
     for (const module of part.modules) {
-      const areas = module.areas.map((id) => prefix + id);
-      const held = modules.get(module.code);
-      if (!held) counted[index]?.push(module.code);
-      modules.set(
-        module.code,
-        held ? { ...held, areas: [...new Set([...held.areas, ...areas])] } : { ...module, areas },
-      );
+      if (modules.has(module.code)) continue;
+      counted[index]?.push(module.code);
+      modules.set(module.code, module);
     }
   });
   const tracks = composedTracks(frame, parts, missing);
@@ -216,13 +233,15 @@ export function composedCatalog(
       frame: frame.id,
       parts: parts.map((part, index) => {
         const scale = ownScale(parts, index);
+        const owned = counted[index] ?? [];
         return {
           id: part.id,
           role: part.part?.role as PartRole,
           name: part.part?.name ?? part.programme,
           department: part.department,
           ...(part.codePrefix ? { codePrefix: part.codePrefix } : {}),
-          ...(scale ? { scale: { grades: scale, modules: counted[index] ?? [] } } : {}),
+          modules: owned,
+          ...(scale ? { scale: { grades: scale, modules: owned } } : {}),
         };
       }),
       missing,
@@ -231,15 +250,14 @@ export function composedCatalog(
       part.sources.map((source) => ({ ...source, id: prefixOf(parts, index) + source.id })),
     ),
     modules: [...modules.values()],
-    areas: parts.flatMap((part, index) =>
-      part.areas.map((area) => ({ ...area, id: prefixOf(parts, index) + area.id })),
-    ),
+    // `partIssues` allows areas only in a Hauptfach (index 0), never in later parts.
+    areas: head.areas,
     tracks: tracks.map(({ id, name }) => ({ id, name })),
     undecidedTrack: (tracks[0] as ComposedTrack).id,
     ...(choice.length > 0 ? { trackChoiceStudySemester: Math.min(...choice) } : {}),
     rules: Object.fromEntries(tracks.map((track) => [track.id, trackRules(frame, parts, track)])),
     grades: { ...head.grades, decimals: frame.grade.decimals },
-    gaps: parts.flatMap((part, index) => part.gaps.map((gap) => ({ ...gap, id: prefixOf(parts, index) + gap.id }))),
-    unchecked: parts.flatMap((part) => part.unchecked),
+    gaps: [],
+    unchecked: [],
   };
 }
