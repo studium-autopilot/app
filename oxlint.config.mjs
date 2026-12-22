@@ -1,5 +1,6 @@
 import { builtinModules } from "node:module";
 import { createMobileUiConfig } from "./eslint-plugin-studium/config.mjs";
+import { APP_TEXT_OVERRIDES } from "./scripts/oxlint-app-text.mjs";
 
 // Single linter config (Rust `oxlint` + local AST `jsPlugins` in scripts/oxlint-guardrails.mjs & eslint-plugin-studium).
 // Enforces all JS/TS/React-Hooks recommended rules, `max-lines: 300`, mobile component-library boundaries & tokens,
@@ -201,6 +202,7 @@ export default {
       rules: { "eslint/no-restricted-properties": ["error", ALERT_PROMPT_PROPERTY] },
     },
     { files: ["apps/mobile/src/ui/chrome/prompt.ts"], rules: { "eslint/no-restricted-properties": "off" } },
+    ...APP_TEXT_OVERRIDES,
     {
       files: ["apps/mobile/plugins/**/*.js", "apps/mobile/fingerprint.config.js"],
       env: { commonjs: true, node: true },

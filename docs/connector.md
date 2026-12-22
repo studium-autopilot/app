@@ -96,16 +96,16 @@ Both `POST /v1/link` and relay space creation (`docs/relay.md`) share one attest
 - **Prompt injection (`sanitize.ts`):** every string returned to an agent (including errors/hints) is decoded (numeric + common named entities), stripped of invisible/control/bidi chars (`cleanText`), stripped of HTML/Markdown images/links/schemes, and has every non-university URL or schemeless host/path reduced to its bare host. Excerpts ≤ 500 chars, infos ≤ 300 chars. Residual: defanged text ("evil [dot] dev"), unexpanded rare HTML entities, plain-text prompt instructions (mitigated by system instructions).
 - **MCP protocol & tools:** stateless Streamable HTTP supporting both 2025 and 2026 eras on `/mcp` and `/open/mcp`. Logs record only endpoint, known method/tool, status, era, duration, and error code (never arguments, IDs, tokens, or text). Flat tool schemas with `outputSchema` and annotations, lenient input parsing, `isError` JSON errors, `as_of` freshness header first in personal results, results capped at 24,000 UTF-8 bytes with `next` / `next_page`.
 - **Public data:** central data cached 15 min/isolate (verified by manifest checksums). Mensa feeds cached 30 min/isolate (5 min negative cache, 256 KB / 5 s cap, no student data sent; Philip, 23.11.: accepted Impressum reuse risk, one-line switch-off if requested). One Mensa fetch at a time per isolate under `waitUntil` (never queue across requests in workerd — waiting on another request's promise triggers workerd HTTP 500 hung cancellation).
-- **Eval:** changes to assistant-visible instructions, tool descriptions, errors, or output shapes run `npm run eval -w apps/connector` (`apps/connector/evals/README.md`).
+- **Eval:** changes to assistant-visible instructions, tool descriptions, errors, or output shapes run `pnpm --filter @studium-autopilot/connector-worker run eval` (`apps/connector/evals/README.md`).
 
 ## Running locally and Deploying
 `src/worker.ts` is production (no demo/dev imports); `src/dev.ts` (`wrangler dev --env dev`) adds demo data and `Bearer dev`.
 ```
-npm run migrate:local -w @studium-autopilot/connector-worker
-npm run dev -w @studium-autopilot/connector-worker               # http://127.0.0.1:8787
-E2E_STEP=pair E2E_STATE=<file> npm run e2e -w @studium-autopilot/connector-worker   # then deck, plan, revoke
+pnpm --filter @studium-autopilot/connector-worker run migrate:local
+pnpm --filter @studium-autopilot/connector-worker run dev               # http://127.0.0.1:8787
+E2E_STEP=pair E2E_STATE=<file> pnpm --filter @studium-autopilot/connector-worker run e2e   # then deck, plan, revoke
 ```
-Delete `apps/connector/.wrangler` afterwards. Because Node lacks workerd's hang/binding checks, `workerdSmoke.test.ts` runs the bundled production Worker offline in Miniflare's workerd in `npm test`.
+Delete `apps/connector/.wrangler` afterwards. Because Node lacks workerd's hang/binding checks, `workerdSmoke.test.ts` runs the bundled production Worker offline in Miniflare's workerd in `pnpm test`.
 
 ### Deploy (`apps/connector/scripts/deploy-phase3.sh`, `rollback-phase3.sh`)
 - **Needs Philip's OK.** Run from Git Bash with wrangler logged in via OAuth, in the background (up to 60+ min timeout: zone/cert/analytics waits). Test with `--dry-run` first. Requires a clean committed tree for connector/packages/lock and additive-only migrations (old Workers run on new schema during rollback).

@@ -11,7 +11,7 @@ never on a working tree (`scripts/README.md` › Updates).
 |---|---|---|---|
 | TestFlight (Philip) | iOS binary for Philip's one internal group (tested first), and the one tester he chose | `release.sh train` / `release.sh build`, EAS | App Store Connect |
 | App Store | the same iOS binary, promoted after Philip tested it | App Store Connect (Philip) | App Store Connect |
-| Microsoft Store | the Windows app, JavaScript and Electron together (maintenance mode) | `release.sh train` / `npm run dist:store`; uploaded by Philip | the ledger |
+| Microsoft Store | the Windows app, JavaScript and Electron together (maintenance mode) | `release.sh train` / `pnpm run dist:store`; uploaded by Philip | the ledger |
 | Google Play | the signed Android AAB (`internal` / `closed` / `production`), uploaded by Philip | `release.sh train` / `release.sh build --platform android` | the ledger |
 | Android APK (fallback) | optional universal APK for direct sideloading during cutover | `release.sh train` / `release.sh build --platform android` | the ledger |
 | iOS & Android OTA | emergency same-version hotfixes or freezing an old runtime | `release.sh update [--platform android]` | the update site (`extra.release`) |
@@ -49,7 +49,7 @@ scripts/release.sh record apk <versionCode> <url>                  # optional di
    passed on the commit; `version` higher than every other commit's release in the ledger; TestFlight has only Philip's one
    internal group and at most the one tester; App Store Connect accepts `version`; neither runtime is older than one already built; neither platform
    changed native code on an already-built runtime.
-2. **Windows Store package**: built and checked (`npm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`)
+2. **Windows Store package**: built and checked (`pnpm run dist:store` in a clone of the commit at `SA_PC_CACHE/train-store`)
    unless already built for this exact commit and version. `--dry-run` stops here: nothing is copied, built on Android/EAS,
    uploaded, or recorded.
 3. **Stage all three platforms for Philip**: copies and records the Windows `.appx` in `artifacts/desktop/`, builds the Android

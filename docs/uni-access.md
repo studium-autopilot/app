@@ -132,7 +132,7 @@ containers), downloads the smallest listed file once (deleted at once), reads bo
 logs out. Every result the app couldn't use, and every listed object type the app doesn't know, becomes one value-free line in
 the hint file; outages are no alert. A Belegungen unit the reader doesn't model alerts as `unknown-unit`. Its login state persists, so a rejected password is never
 sent again until the credentials change.
-- `npm run canary:bundle -w @studium-autopilot/uni` writes `packages/uni/dist/canary.mjs`; copy it to the server after every
+- `pnpm --filter @studium-autopilot/uni run canary:bundle` writes `packages/uni/dist/canary.mjs`; copy it to the server after every
   change to `packages/uni` that ships.
 - `node canary.mjs <credentials file> <state dir> [hint file] [keep folder]`; the credentials file has `username=` and
   `password=` lines.

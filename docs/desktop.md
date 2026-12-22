@@ -26,19 +26,19 @@ Previewable in the web harness with `--desktop`:
 
 ## Commands
 ```
-npm run build -w apps/desktop -- --web    # build main, preload and web export
+pnpm --filter @studium-autopilot/desktop run build -- --web    # build main, preload and web export
 npx electron apps/desktop                 # run against real profile
 npx electron apps/desktop --sa-profile=<dir> --sa-query="?saDemo=1"   # throwaway demo (source build only)
-npm run smoke -w apps/desktop             # headless-shell smoke test (needs display + Electron binary, not in CI)
-npm run dist -w apps/desktop              # unsigned NSIS tester installer (clean tree only)
-npm run install-check -w apps/desktop     # silent install, verify launch lock & screens, silent uninstall
-npm run dist:store                        # Microsoft Store x64 AppX (clean tree only; --placeholder-identity for dry check)
+pnpm --filter @studium-autopilot/desktop run smoke             # headless-shell smoke test (needs display + Electron binary, not in CI)
+pnpm --filter @studium-autopilot/desktop run dist              # unsigned NSIS tester installer (clean tree only)
+pnpm --filter @studium-autopilot/desktop run install-check     # silent install, verify launch lock & screens, silent uninstall
+pnpm run dist:store                        # Microsoft Store x64 AppX (clean tree only; --placeholder-identity for dry check)
 ```
 Store listing texts, certification notes, and screenshots live in `apps/desktop/store/`.
 
 ## Packaging, Launch Lock and Store Submission
-- **Launch arguments (`main/launch.ts`, build-time `SA_BUILD`):** release builds (NSIS and Store) accept **no switches** (only empty or a dropped file path; anything else exits 64 before `whenReady`, removing empty Chromium `--user-data-dir` folders). Prevents pointing the shipped app at another profile, passing harness queries, or attaching a debugger. Only source builds (`npm run build`) and the internal `--check` copy accept `--sa-profile` / `--sa-query`.
+- **Launch arguments (`main/launch.ts`, build-time `SA_BUILD`):** release builds (NSIS and Store) accept **no switches** (only empty or a dropped file path; anything else exits 64 before `whenReady`, removing empty Chromium `--user-data-dir` folders). Prevents pointing the shipped app at another profile, passing harness queries, or attaching a debugger. Only source builds (`pnpm --filter @studium-autopilot/desktop run build`) and the internal `--check` copy accept `--sa-profile` / `--sa-query`.
 - **Electron fuses:** disable `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS`, and `--inspect`; require ASAR integrity validation and encrypted cookies. Inspect with `npx electron-fuses read --app "<exe>"`.
-- **NSIS tester installer (`npm run dist`):** requires clean git tree (including assume-unchanged/skip-worktree), exports release web build, bundles no updater (`app-update.yml` removed), outputs `artifacts/desktop/Studium-Autopilot-Setup-<version>-<commit>.exe` + SHA-256. Installs per-user without admin; uninstall keeps `%APPDATA%` and `Documents\Studium Autopilot`. Unsigned (SmartScreen warning; Smart App Control blocks it).
-- **Microsoft Store AppX (`npm run dist:store`):** Partner Center identity lives solely in `apps/desktop/scripts/storeIdentity.mjs` (refuses placeholder unless `--placeholder-identity`). Version is `app.config.ts` `x.y.z` + `.0` (must increase per submission; `release.sh train` enforces this). Capabilities: `runFullTrust` only; tiles drawn from `apps/mobile/assets/icon.png` (rejects sample assets). `storeCheck.mjs` validates manifest, identity, tiles, release `main.cjs`, fuses, and absence of updater before copying to `artifacts/desktop/`. Build Store package after NSIS (`npm run dist` empties `artifacts/desktop/`).
+- **NSIS tester installer (`pnpm --filter @studium-autopilot/desktop run dist`):** requires clean git tree (including assume-unchanged/skip-worktree), exports release web build, bundles no updater (`app-update.yml` removed), outputs `artifacts/desktop/Studium-Autopilot-Setup-<version>-<commit>.exe` + SHA-256. Installs per-user without admin; uninstall keeps `%APPDATA%` and `Documents\Studium Autopilot`. Unsigned (SmartScreen warning; Smart App Control blocks it).
+- **Microsoft Store AppX (`pnpm run dist:store`):** Partner Center identity lives solely in `apps/desktop/scripts/storeIdentity.mjs` (refuses placeholder unless `--placeholder-identity`). Version is `app.config.ts` `x.y.z` + `.0` (must increase per submission; `release.sh train` enforces this). Capabilities: `runFullTrust` only; tiles drawn from `apps/mobile/assets/icon.png` (rejects sample assets). `storeCheck.mjs` validates manifest, identity, tiles, release `main.cjs`, fuses, and absence of updater before copying to `artifacts/desktop/`. Build Store package after NSIS (`pnpm --filter @studium-autopilot/desktop run dist` empties `artifacts/desktop/`).
 - **Store runtime notes:** Store signs, hosts, and updates the app. Uninstall deletes `%LOCALAPPDATA%\Packages\…` app data (keeping `Documents\Studium Autopilot`). Uninstall any NSIS build and clear `%APPDATA%\Studium Autopilot` before installing from Store. Local test-signing changes `LocalMachine\TrustedPeople` and needs Philip's OK, as do uploading and submitting. WACK passes (optional "Blocked executables" warning on Electron strings and ILIAS `cmd=` params is expected and non-blocking).

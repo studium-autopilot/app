@@ -22,7 +22,7 @@ Screen rules and promises live in [`docs/screens.md`](../../../docs/screens.md),
 | Komponenten | `/debug-ui` (`?part=tokens\|primitives\|rows\|chrome`, `?colourSet=obsidian\|app`) | `src/ui/`, `src/debug/ComponentGalleryScreen.tsx`, `src/debug/gallery/` | Debug/screenshot builds only (stripped in release bundles, `release-bundle.mjs check`). Use `--dark`, `--viewport ipad`, and `--text-scale 1.65` to check Cobalt/Obsidian, Light/Dark, and AX1+ without navigating full screens. |
 
 Platform overlays:
-- **Windows desktop (`--desktop`):** tests `desktopPlatform.web.ts` and `DialogHost` differences (eduVPN Windows link, desktop sync note, no mobile-only actions). Full app smoke: `npm run smoke -w apps/desktop`.
+- **Windows desktop (`--desktop`):** tests `desktopPlatform.web.ts` and `DialogHost` differences (eduVPN Windows link, desktop sync note, no mobile-only actions). Full app smoke: `pnpm --filter @studium-autopilot/desktop run smoke`.
 - **Network scenarios:** `--network outside` (eduVPN notices), `--network offline`, `--network slow`.
 
 ## Native checks (Mac & Android)

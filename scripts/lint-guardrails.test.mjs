@@ -194,6 +194,34 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("apps/desktop/src/badCrossApp.ts")).toContain("eslint(no-restricted-imports)");
     expect(byFile.get("apps/desktop/src/badCrossApp.test.ts")).toContain("eslint(no-restricted-imports)");
   });
+
+  it("makes the app's counted nouns, ' · ' lines and dates go through ui/text and core/time", () => {
+    const bad = [
+      'export const suffix = (n: number) => `${n} Termin${n === 1 ? "" : "e"}`;',
+      'export const whole = (n: number) => (n === 1 ? "1 Termin" : `${n} Termine`);',
+      'export const negated = (n: number) => (n !== 1 ? `${n} Karten` : "eine Karte");',
+      "export const joined = (a: string, b: string) => `${a} · ${b}`;",
+      'export const list = (xs: string[]) => xs.join(" · ");',
+      'export const day = new Date("2026-01-01");',
+      "export const parsed = (s: string) => Date.parse(s);",
+    ].join("\n");
+    const ok = [
+      'export const wording = (n: number) => (n === 1 ? "im Semester" : `im ${n}. Semester`);',
+      'export const fixed = "Mo · Di";',
+      "export const now = new Date(0);",
+    ].join("\n");
+    const byFile = runOxlintInFixture({
+      "apps/mobile/src/screens/badText.ts": bad,
+      "apps/mobile/src/screens/okText.ts": ok,
+      "apps/mobile/src/ui/text/words.ts": bad.split("\n").slice(0, 5).join("\n"),
+    });
+    const codes = byFile.get("apps/mobile/src/screens/badText.ts") ?? [];
+    expect(codes.filter((c) => c === "sa(no-hand-plural)")).toHaveLength(3);
+    expect(codes.filter((c) => c === "sa(no-hand-joined-parts)")).toHaveLength(2);
+    expect(codes.filter((c) => c === "sa(no-date-string)")).toHaveLength(2);
+    expect(byFile.get("apps/mobile/src/screens/okText.ts")).toBeUndefined();
+    expect(byFile.get("apps/mobile/src/ui/text/words.ts")).toBeUndefined();
+  });
 });
 
 describe("check-deps lockfile comparison", () => {

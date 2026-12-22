@@ -78,7 +78,7 @@ than `MAIL FROM` and `RCPT TO` with the student's own address, then `RSET` and `
 only (counts, kinds, size buckets, MIME types, reply codes, address domains), never a subject, a name, an address's local part
 or a line of a mail. Its login state persists like the canary's, so a rejected password is not sent again until the
 credentials change.
-- `npm run mail-probe:bundle -w @studium-autopilot/uni` writes `packages/uni/dist/mail-probe.mjs`.
+- `pnpm --filter @studium-autopilot/uni run mail-probe:bundle` writes `packages/uni/dist/mail-probe.mjs`.
 - `node mail-probe.mjs <credentials file> <state dir>`; the credentials file has `username=` and `password=` lines.
 - Its sockets (`tools/nodeMailSockets.ts`) connect to `MAIL_SERVERS` only, verify certificates and refuse `startTls` while
   plain bytes are unread.
