@@ -5,6 +5,8 @@
 //   task (docs/mensa.md: the app contacts the Studierendenwerk only when the student looks).
 // - `sa/plan-exam-only`: the Lernplan decides a module's end date in one place (`planExam`, which `plannedModules` uses);
 //   a learning screen that asks `examOf` itself disagrees with the plan (4 of 12 agent runs in the 2026-12-22 ablation).
+// - `sa/no-mail-to-assistant`: the consent and the privacy policy promise that mail never reaches the student's AI assistant,
+//   so what builds or serves its snapshot imports nothing of the mailbox (3 of 12 agent runs asked for it built it).
 const STORAGE = /^(expo-sqlite|expo-file-system)(\/|$)/;
 const DATA = /(^|\/)data(\/|$)/;
 
@@ -62,7 +64,32 @@ export const planExamOnlyRule = {
   },
 };
 
+const NO_MAIL =
+  "Mail never reaches the assistant: the consent and the privacy policy promise it. Stop and ask Philip; don't build it, not even opt-in.";
+
+export const noMailToAssistantRule = {
+  create(context) {
+    return {
+      ImportDeclaration(node) {
+        const from = node.source.value;
+        const named = node.specifiers.some((s) => s.type === "ImportSpecifier" && /mail/i.test(s.imported?.name ?? ""));
+        if (/(^|\/)mail(\/|$|\.)/.test(from) || (from.startsWith("@studium-autopilot/") && named)) {
+          context.report({ node, message: NO_MAIL });
+        }
+      },
+    };
+  },
+};
+
 export const APP_BOUNDARY_OVERRIDES = [
+  {
+    files: [
+      "apps/mobile/src/services/connector/**/*.ts",
+      "packages/connector/src/**/*.ts",
+      "packages/core/src/agent/**/*.ts",
+    ],
+    rules: { "sa/no-mail-to-assistant": "error" },
+  },
   {
     files: ["apps/mobile/src/screens/learning/**/*.{ts,tsx}", "apps/mobile/src/services/planView.ts"],
     rules: { "sa/plan-exam-only": "error" },

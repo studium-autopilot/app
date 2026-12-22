@@ -6,8 +6,14 @@
 // - `sa/no-hand-plural`, `sa/no-hand-joined-parts`: the app's counted nouns and " · " lines go through ui/text.
 // - `sa/no-date-string`: the app never lets `Date` parse a string (a bare `YYYY-MM-DD` parses as UTC midnight).
 // - `sa/vocabulary`: the app's word list (scripts/oxlint-vocabulary.mjs).
-// - `sa/screen-boundaries`, `sa/no-mensa-in-refresh`: `sa/plan-exam-only`: where the app's layers may reach (scripts/oxlint-app-boundaries.mjs).
-import { noMensaInRefreshRule, planExamOnlyRule, screenBoundariesRule } from "./oxlint-app-boundaries.mjs";
+// - `sa/screen-boundaries`, `sa/no-mensa-in-refresh`, `sa/plan-exam-only`, `sa/no-mail-to-assistant`: where the app's layers
+//   may reach (scripts/oxlint-app-boundaries.mjs).
+import {
+  noMailToAssistantRule,
+  noMensaInRefreshRule,
+  planExamOnlyRule,
+  screenBoundariesRule,
+} from "./oxlint-app-boundaries.mjs";
 import { vocabularyRule } from "./oxlint-vocabulary.mjs";
 function staticPropName(node) {
   if (!node.computed) return node.property?.type === "Identifier" ? node.property.name : null;
@@ -157,6 +163,7 @@ export default {
     "screen-boundaries": screenBoundariesRule,
     "no-mensa-in-refresh": noMensaInRefreshRule,
     "plan-exam-only": planExamOnlyRule,
+    "no-mail-to-assistant": noMailToAssistantRule,
     "no-date-string": {
       create(context) {
         const message =

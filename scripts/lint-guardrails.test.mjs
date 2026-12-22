@@ -237,6 +237,12 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
       "apps/mobile/src/services/refresh.ts": 'import { loadMensa } from "../state/mensa";\nexport const r = loadMensa;',
       "apps/mobile/src/screens/learning/badPlan.ts":
         'import { examOf } from "@studium-autopilot/core";\nexport const e = examOf;',
+      "apps/mobile/src/services/connector/badShare.ts": [
+        'import type { MailListPage } from "@studium-autopilot/uni";',
+        'import { inboxReader } from "../mail";',
+        "export const share = (page: MailListPage) => inboxReader(page);",
+      ].join("\n"),
+      "packages/connector/src/tools/badTool.ts": 'import { mail } from "./mail";\nexport const tools = [mail];',
     });
     expect(
       byFile.get("apps/mobile/src/screens/badScreen.ts")?.filter((c) => c === "sa(screen-boundaries)"),
@@ -244,6 +250,10 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("apps/mobile/src/screens/okScreen.ts")).toBeUndefined();
     expect(byFile.get("apps/mobile/src/services/refresh.ts")).toContain("sa(no-mensa-in-refresh)");
     expect(byFile.get("apps/mobile/src/screens/learning/badPlan.ts")).toContain("sa(plan-exam-only)");
+    expect(
+      byFile.get("apps/mobile/src/services/connector/badShare.ts")?.filter((c) => c === "sa(no-mail-to-assistant)"),
+    ).toHaveLength(2);
+    expect(byFile.get("packages/connector/src/tools/badTool.ts")).toContain("sa(no-mail-to-assistant)");
   });
 });
 
