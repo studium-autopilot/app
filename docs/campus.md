@@ -1,20 +1,11 @@
 # Kontakte & Orte (`packages/core/src/campus`)
 
-What a student looks for in the first semester, in one place (feature list no. 22): the offices with their hours and how to
-reach them, the Fachbereich's pages for the studies, the buildings, the portals. The page is `screens/campus/ContactsScreen` (`docs/screens.md` → Kontakte & Orte).
+What a student looks for in the first semester, in one place: the offices with their hours and how to reach them, the
+Fachbereich's pages for the studies, the buildings, the portals. The page is `screens/campus/ContactsScreen`.
 
 ## Data
-Bundled with the app as typed data (`contacts.ts`, `links.ts`, `places.ts`), because publishing a new file in the public `ecoba-daten` repo
-needs Philip's OK. Every entry names its page (`source.url`) and the day it was checked there (`source.checked`); the page shows
-the oldest of these days. Only what the office's own page states is in it: an office whose page names no hours has none, a room
-the page doesn't give is left out. The portals keep the order of Obsidian's page "Kontakte & Links". A student sees only the
-hours, people and pages for their own degree, and a department's offices, buildings and pages (`department`) only in its own
-programmes: a student of another department gets the university's (`campusDirectory`).
-
-**Links** pass `isAllowedLink` with `CAMPUS_LINK_DOMAINS`: the university, verified Fachschaft websites (exact subdomains only
-on multi-tenant hosts, never bare `wordpress.com` or `github.io`), the Studierendenwerk and the booking services used by
-Studienfachberatungen. The test checks every bundled link; the page checks again before opening one. Maps, mail and phone links
-are built by the app (`contactText.ts`).
+Bundled with the app as typed data, because publishing a new file in the public `ecoba-daten` repo needs Philip's OK. Only what
+the office's own page states is in it: an office whose page names no hours has none, a room the page doesn't give is left out.
 
 ## Left out, and why that is no regression
 Obsidian's page "Kontakte & Links" also had these, which the app leaves out:

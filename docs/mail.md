@@ -1,9 +1,8 @@
 # Mail (`packages/uni/src/mail`)
 
 How the app reads the student's university mail and sends mail: IMAP and SMTP over a byte socket (`MailSockets`), the rules
-around the password and the mail content, and the choices the code can't explain. The contract is `src/mail/types.ts`, hosts,
-folders and limits are in `config.ts` (`MAIL_SERVERS`, `MAIL_FOLDERS`, `MAIL_LIMITS`), and AGENTS.md rule 10 (**Mail**) holds
-the safety rules; its rules table names the tests that enforce them.
+around the password and the mail content, and the choices the code can't explain. AGENTS.md rule 10 (**Mail**) holds the safety
+rules.
 
 ## Why IMAP and SMTP directly
 The university's mail servers speak the standard protocols the university documents for every mail program (Thunderbird,
@@ -26,17 +25,11 @@ tested against scripted servers and run unchanged on Node (the probe) and in the
   failed: authentication failure`; so a rejection is recognised by its text too.
 
 ## The password rule, and why
-- **Where it goes.** Only into IMAP `AUTHENTICATE PLAIN` with SASL-IR on the IMAP socket, and into SMTP `AUTH PLAIN` after
-  STARTTLS succeeded. Never IMAP `LOGIN`, never anything else. Without STARTTLS in the first EHLO, or when it fails, the login
-  stops before any credential is written (`unclear`, or `unavailable` for a 4xx). Bytes that arrive between the STARTTLS answer
-  and the handshake stop it too: injected plain text must never read as the server's answer after TLS. A server that offers no
-  `AUTH=PLAIN` with `SASL-IR` (SMTP: no `AUTH PLAIN`) gets no password (`unclear`).
-- **When it is read.** Through `Credentials.readPassword()` right before that one write, and dropped after. It is never in an
+- **Where it goes.** A server that offers no `AUTH=PLAIN` with `SASL-IR` (SMTP: no `AUTH PLAIN`) gets no password (`unclear`).
+- **When it is read.** Through `Credentials.readPassword()` right before the one write that carries it, and dropped after. It is never in an
   error, a signature, a trace or a test snapshot (encoded credential appears in at most one write per login, raw password in none).
 - **How often.** At most one login per connection; at most one new connection per server in 30 s.
-- **The policy.** Every mail login, IMAP and SMTP, runs through `attemptWithPolicy` as service `"mail"` with the device's
-  `LoginStateStore`: a rejection locks every service; an unclear result pauses background mail logins for 24 h, as the IdP's
-  do. No username or no password sends nothing. A send always counts as a tap.
+- **The policy.** A send always counts as a tap.
 - **Why.** Wrong passwords count towards the university account's lockout, and the mail servers are the same account's front
   door. A plain-text password on 587 would be readable on any network the phone joins.
 
@@ -47,28 +40,15 @@ tested against scripted servers and run unchanged on Node (the probe) and in the
 - At most one new connection per server in 30 s, so no bug or outage turns into a stream of logins. For IMAP a call that
   would need a second one sooner is `unavailable`; a send waits out the rest instead, so a student who sends two mails in a
   row sees neither fail.
-- An answer the client doesn't recognise is `unknown` with a value-free signature (command and status words only), never an
-  empty list. A line or literal over `MAIL_LIMITS` is a protocol error, never buffered.
 - A connection lost after the last byte of a mail is `unavailable`, although the server may have taken it: SMTP can't tell.
 
 ## Reading a mail
-- Every leaf part but the body and its plain or HTML alternative is an attachment, inline images too, so a pasted
-  screenshot is never lost when the plain alternative is shown. An attached mail is one attachment, never opened up.
+- Inline images count as attachments, so a pasted screenshot is never lost when the plain alternative is shown. An attached mail
+  is one attachment, never opened up.
 - ISO-8859-1, ISO-8859-15 and Windows-1252 come from the package's own tables (Hermes' TextDecoder knows only UTF-8);
   ISO-8859-1 reads as Windows-1252, as browsers do; an unknown charset reads as UTF-8 with replacement characters.
-- HTML is never rendered: the package's own parser turns it into text blocks. Links only to http, https and mailto (any other
-  href is plain text). Scripts, styles, forms, frames, media and hidden elements are dropped, and images too: only a non-empty
-  alt text stays, and never a tracking pixel's (0 or 1 pixel).
 - A body over the limits in `MAIL_LIMITS` is cut and says so (`truncated`).
-- Opening a mail in the inbox marks it read (`\Seen`), as a mail program does; in sent and drafts nothing changes. Content
-  stays in memory: nothing here stores, logs or reports a subject, an address or a line of a mail.
-
-## Writing and sending
-- Bcc only in the SMTP envelope, never in a header. Line breaks in a subject or name become spaces, so no input can add a
-  header. EHLO names `[127.0.0.1]`, nothing about the device.
-- When the server refuses any recipient, the transaction is reset and nothing is sent (`recipients-refused`).
-- Then the same bytes go into the sent folder with `APPEND … (\Seen)`, as the webmail did; a mail SMTP took is `ok` even when
-  that copy failed (`savedToSent` says so).
+- Content stays in memory: nothing here stores, logs or reports a subject, an address or a line of a mail.
 
 ## Live probe
 `tools/mailProbe.ts` checks the layer against the real servers with a student's own login, run with Node, never in the
@@ -84,31 +64,28 @@ credentials change.
   plain bytes are unread.
 
 ## In the app (`apps/mobile`)
-- **Native sockets** (`modules/mail-socket`): the module fixes both hosts and ports itself (JavaScript names the server's role
-  only) and checks the certificate for that host before a byte goes either way. A second after a read's or write's timeout the
-  module cancels the connection itself: the stream task's own timeout didn't fire while a TLS handshake waited on a peer that
-  never finished it. Plain-text bytes a server slips in after its STARTTLS answer don't come out as TLS data; they break the
-  handshake. Measured on the Mac: badssl.com's wrong-host, self-signed and expired certificates fail in 0.5 s, a
-  fake server that appends a plain line to its "220" fails the handshake, the university's servers pass. In a binary without
-  the module the Postfach says it comes with the next app version, and the rest of the app keeps getting over-the-air updates.
-- **Android** (`modules/mail-socket/android`): the same module function for function and error code for error code, so
-  `src/native/mailSockets.ts` doesn't know the platform. Its core is plain JVM Kotlin without `android.*`, so the promises above
-  are tested with JUnit on any JDK (`android/jvm-test`, `./gradlew test`, by hand) against local fake servers with certificates
-  made for each run. Android's `SSLSocket` checks no host name (developer.android.com/privacy-and-security/security-ssl), so
-  the module's own trust manager runs inside the handshake: the system's evaluation (the default `TrustManagerFactory`, the
-  system CAs as the Network Security Config allows them; from API 24 no user-added CA), then the fixed host name against the
-  certificate's DNS names (RFC 6125, at most one left-most wildcard label). Rejected: `endpointIdentificationAlgorithm =
-  "HTTPS"`, which leaves the check to the platform's TLS provider, so a JVM test wouldn't show what Conscrypt does on the phone,
-  and `HttpsURLConnection`'s default verifier, which is a different one on the JVM. Beyond iOS it refuses STARTTLS while
-  plain-text bytes wait unread, and before STARTTLS it sends only whole EHLO, HELO, STARTTLS, NOOP, RSET and QUIT lines and
-  closes the connection on anything else, so no JavaScript bug puts a credential on the plain connection. A Java socket has no
-  write timeout: a write the server doesn't take up ends at the watchdog, a second after its timeout. Both Swift and Kotlin modules keep one API, one set of error codes, and the same two hosts.
+- **Native sockets** (`modules/mail-socket`): a second after a read's or write's timeout the module cancels the connection
+  itself: the stream task's own timeout didn't fire while a TLS handshake waited on a peer that never finished it. Measured on
+  the Mac: badssl.com's wrong-host, self-signed and expired certificates fail in 0.5 s, a fake server that appends a plain line
+  to its "220" fails the handshake, the university's servers pass. In a binary without the module the Postfach says it comes
+  with the next app version, and the rest of the app keeps getting over-the-air updates.
+- **Android** (`modules/mail-socket/android`): its core is plain JVM Kotlin without `android.*`, so the promises above are tested
+  with JUnit on any JDK (`android/jvm-test`, `./gradlew test`, in CI when the module's Android code changes) against local fake
+  servers with certificates made for each run. Android's `SSLSocket` checks no host name
+  (developer.android.com/privacy-and-security/security-ssl), so the module's own trust manager runs inside the handshake: the
+  system's evaluation (the default `TrustManagerFactory`, the system CAs as the Network Security Config allows them; from API 24
+  no user-added CA), then the fixed host name against the certificate's DNS names (RFC 6125, at most one left-most wildcard
+  label). Rejected: `endpointIdentificationAlgorithm = "HTTPS"`, which leaves the check to the platform's TLS provider, so a JVM
+  test wouldn't show what Conscrypt does on the phone, and `HttpsURLConnection`'s default verifier, which is a different one on
+  the JVM. Beyond iOS it refuses STARTTLS while plain-text bytes wait unread, and before STARTTLS it sends only whole EHLO, HELO, STARTTLS, NOOP, RSET and QUIT lines and closes the connection on
+  anything else, so no JavaScript bug puts a credential on the plain connection. A Java socket has no write timeout: a write the
+  server doesn't take up ends at the watchdog, a second after its timeout.
 - **Android's calls never wait on Expo's queue.** Expo runs every plain async function of every module on one thread, so a read
-  that waits out its timeout there would hold up every other module's calls; each of the module's five functions is a
-  `Coroutine` that moves to the IO pool at once (`MailCalls`). What only a device shows is tested on the emulator
-  (`android/src/androidTest`, `./gradlew :mail-socket:connectedAndroidTest` from the prebuilt `apps/mobile/android`, by hand):
-  Android's own TLS and trust store refuse a wrong-host, self-signed or unknown-CA certificate before a byte goes either way,
-  and the app's module uses the Network Security Config's system CAs only.
+  that waits out its timeout there would hold up every other module's calls; each of the module's functions moves to the IO
+  pool at once (`MailCalls`). What only a device shows is tested on the emulator (`android/src/androidTest`,
+  `./gradlew :mail-socket:connectedAndroidTest` from the prebuilt `apps/mobile/android`, by hand): Android's own TLS and trust
+  store refuse a wrong-host, self-signed or unknown-CA certificate before a byte goes either way, and the app's module uses the
+  Network Security Config's system CAs only.
 - **Which mailbox** (`services/mail.ts`): the demo's (`docs/demo.md`) in demo mode, also in a binary without the module; else
   the stored Uni-Login through the mail login policy. None without a stored login, none after the university refused it (the
   lock card). A login refused by the mail server changes the login state, and the store publishes a new snapshot at
