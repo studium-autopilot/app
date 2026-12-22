@@ -41,7 +41,6 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         for: ["master"],
       },
     ],
-    email: "ba-beratung@ds.uni-tuebingen.de",
     web: `${DS}/studiengaenge/studienberatung/`,
     source: { url: `${DS}/studiengaenge/studienberatung/`, checked: CHECKED },
   },

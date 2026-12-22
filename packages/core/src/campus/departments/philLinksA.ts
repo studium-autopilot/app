@@ -1,6 +1,6 @@
 /**
  * Study links ("Studium & Beratung") for Philosophische Fakultät (part 1):
- * Germanistik, Anglistik, Philosophie, Romanistik, Geschichte, Rhetorik, Medienwissenschaft.
+ * Germanistik, Anglistik, Philosophie, Romanistik, Geschichte, Rhetorik.
  */
 import type { Portal } from "../types";
 import { PHIL, ZPA_PHIL, deptLink, philZpaLinks } from "./helpers";
@@ -11,7 +11,6 @@ const PHILO = `${PHIL}/philosophie-rhetorik-medien/philosophisches-seminar`;
 const ROM = `${PHIL}/neuphilologie/romanisches-seminar`;
 const HIST = `${PHIL}/geschichtswissenschaft`;
 const RHET = `${PHIL}/philosophie-rhetorik-medien/seminar-fuer-allgemeine-rhetorik`;
-const MEWI = `${PHIL}/philosophie-rhetorik-medien/institut-fuer-medienwissenschaft`;
 
 export const PHIL_LINKS_A: readonly Portal[] = [
   // Germanistik
@@ -261,52 +260,5 @@ export const PHIL_LINKS_A: readonly Portal[] = [
     "Seminar für Allgemeine Rhetorik",
     "Neuigkeiten, Veranstaltungen und Kolloquien",
     `${RHET}/institut/`,
-  ),
-
-  // Medienwissenschaft
-  deptLink(
-    "medienwissenschaft",
-    "bachelor",
-    "B.A. Medienwissenschaft",
-    "Studienaufbau, Module und Infos für Erstsemester",
-    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2026/`,
-    ["bachelor", "minor"],
-  ),
-  deptLink(
-    "medienwissenschaft",
-    "faq-bachelor",
-    "FAQ B.A. Medienwissenschaft",
-    "Häufige Fragen vor Bewerbung und im Studium",
-    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2026/faq-informationen-zum-studium/vor-der-bewerbung/`,
-    ["bachelor", "minor"],
-  ),
-  deptLink(
-    "medienwissenschaft",
-    "faq-abschluss",
-    "FAQ B.A.-Arbeit & Abschluss",
-    "Anmeldung, Umfang, Bearbeitungszeit und Abgabe",
-    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2019/faq-informationen-zum-studium/ba-arbeit-und-studienabschluss/`,
-    ["bachelor", "minor"],
-  ),
-  deptLink(
-    "medienwissenschaft",
-    "downloads",
-    "Studienunterlagen & Downloads",
-    "Prüfungsordnungen, Modulhandbücher und Leitfäden",
-    `${MEWI}/studium/studienunterlagen/`,
-  ),
-  deptLink(
-    "medienwissenschaft",
-    "pruefungsamt",
-    "Prüfungsamt Geisteswissenschaften",
-    "Zuständigkeiten, Fristen und Formulare (ZPA)",
-    `${ZPA_PHIL}/`,
-  ),
-  deptLink(
-    "medienwissenschaft",
-    "aktuelles",
-    "Aktuelles Medienwissenschaft",
-    "Neuigkeiten und Termine des Instituts",
-    `${MEWI}/aktuelles/`,
   ),
 ];

@@ -1,10 +1,11 @@
 /**
  * Study links ("Studium & Beratung") for Philosophische Fakultät (part 2):
- * Sprachwissenschaft, Ethnologie, Koreanistik, Kunstgeschichte, UFG, Neuphilologie.
+ * Medienwissenschaft, Sprachwissenschaft, Ethnologie, Koreanistik, Kunstgeschichte, UFG, Neuphilologie.
  */
 import type { Portal } from "../types";
 import { PHIL, ZPA_PHIL, deptLink, philZpaLinks } from "./helpers";
 
+const MEWI = `${PHIL}/philosophie-rhetorik-medien/institut-fuer-medienwissenschaft`;
 const SFS = `${PHIL}/neuphilologie/seminar-fuer-sprachwissenschaft`;
 const ETHNO = `${PHIL}/asien-orient-wissenschaften/ethnologie`;
 const KOR = `${PHIL}/asien-orient-wissenschaften/koreanistik`;
@@ -13,6 +14,53 @@ const UFG = `${PHIL}/altertums-und-kunstwissenschaften/ur-und-fruehgeschichte-un
 const DS = `${PHIL}/neuphilologie/deutsches-seminar`;
 
 export const PHIL_LINKS_B: readonly Portal[] = [
+  // Medienwissenschaft
+  deptLink(
+    "medienwissenschaft",
+    "bachelor",
+    "B.A. Medienwissenschaft",
+    "Studienaufbau, Module und Infos für Erstsemester",
+    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2026/`,
+    ["bachelor", "minor"],
+  ),
+  deptLink(
+    "medienwissenschaft",
+    "faq-bachelor",
+    "FAQ B.A. Medienwissenschaft",
+    "Häufige Fragen vor Bewerbung und im Studium",
+    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2026/faq-informationen-zum-studium/vor-der-bewerbung/`,
+    ["bachelor", "minor"],
+  ),
+  deptLink(
+    "medienwissenschaft",
+    "faq-abschluss",
+    "FAQ B.A.-Arbeit & Abschluss",
+    "Anmeldung, Umfang, Bearbeitungszeit und Abgabe",
+    `${MEWI}/studium/studiengaenge/ba-medienwissenschaft-ab-2019/faq-informationen-zum-studium/ba-arbeit-und-studienabschluss/`,
+    ["bachelor", "minor"],
+  ),
+  deptLink(
+    "medienwissenschaft",
+    "downloads",
+    "Studienunterlagen & Downloads",
+    "Prüfungsordnungen, Modulhandbücher und Leitfäden",
+    `${MEWI}/studium/studienunterlagen/`,
+  ),
+  deptLink(
+    "medienwissenschaft",
+    "pruefungsamt",
+    "Prüfungsamt Geisteswissenschaften",
+    "Zuständigkeiten, Fristen und Formulare (ZPA)",
+    `${ZPA_PHIL}/`,
+  ),
+  deptLink(
+    "medienwissenschaft",
+    "aktuelles",
+    "Aktuelles Medienwissenschaft",
+    "Neuigkeiten und Termine des Instituts",
+    `${MEWI}/aktuelles/`,
+  ),
+
   // Sprachwissenschaft
   deptLink(
     "sprachwissenschaft",
@@ -170,7 +218,7 @@ export const PHIL_LINKS_B: readonly Portal[] = [
   ...philZpaLinks("ufg"),
   deptLink("ufg", "aktuelles", "Aktuelles UFG", "Hinweise und Meldungen des Instituts", `${UFG}/aktuelles/`),
 
-  // Neuphilologie
+  // Neuphilologie (M.A. Literatur- und Kulturtheorie)
   deptLink(
     "neuphilologie",
     "master",
@@ -187,28 +235,7 @@ export const PHIL_LINKS_B: readonly Portal[] = [
     `${DS}/studiengaenge/ma-studiengaenge/ma-literatur-und-kulturtheorie-1/downloads-zum-master-literatur-und-kulturtheorie/`,
     ["master"],
   ),
-  deptLink(
-    "neuphilologie",
-    "studium",
-    "Studium Internationale Literaturen",
-    "Beratung, Portfolio, Importmodul und Auslandsaufenthalt",
-    `${DS}/abteilungen/internationale-literaturen/studium/`,
-  ),
-  deptLink(
-    "neuphilologie",
-    "downloads-bachelor",
-    "Downloads B.A. (Deutsches Seminar)",
-    "Modulhandbücher, Prüfungsordnungen und Formulare",
-    `${DS}/studiengaenge/ba-studiengaenge/downloads/`,
-    ["bachelor", "minor"],
-  ),
-  deptLink(
-    "neuphilologie",
-    "pruefungsamt",
-    "Prüfungsamt Geisteswissenschaften",
-    "Zuständigkeiten, Fristen und Formulare (ZPA)",
-    `${ZPA_PHIL}/`,
-  ),
+  ...philZpaLinks("neuphilologie"),
   deptLink(
     "neuphilologie",
     "aktuelles",

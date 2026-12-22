@@ -1,5 +1,7 @@
 import { campusDirectory, PROGRAMMES } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
+import { STUDY_LINKS } from "../../../../../packages/core/src/campus/links";
+import { PORTALS } from "../../../../../packages/core/src/campus/places";
 import { linkSymbol } from "./tileColumns";
 
 describe("linkSymbol", () => {
@@ -13,8 +15,15 @@ describe("linkSymbol", () => {
     expect(linkSymbol("aktuelles")).toBe("newspaper");
   });
 
-  it("maps every bundled programme's study links and portals to a specific symbol", () => {
+  it("matches longer multi-segment suffixes before shorter ones", () => {
+    expect(linkSymbol("politikwissenschaft-pruefungsamt-lehramt")).toBe("calendar");
+  });
+
+  it("maps every study link, portal and bundled programme entry to a specific symbol", () => {
     const unmapped = new Set<string>();
+    for (const entry of [...STUDY_LINKS, ...PORTALS]) {
+      if (linkSymbol(entry.id) === "safari") unmapped.add(entry.id);
+    }
     for (const programme of PROGRAMMES) {
       const directory = campusDirectory(programme.id);
       for (const entry of [...directory.links, ...directory.portals]) {

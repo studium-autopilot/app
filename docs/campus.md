@@ -11,9 +11,10 @@ the page doesn't give is left out. The portals keep the order of Obsidian's page
 hours, people and pages for their own degree, and a department's offices, buildings and pages (`department`) only in its own
 programmes: a student of another department gets the university's (`campusDirectory`).
 
-**Links** pass `isAllowedLink` with `CAMPUS_LINK_DOMAINS`: the central data's hosts, the Studierendenwerk and the two booking
-services. The test checks every bundled link; the page checks again before opening one. Maps, mail and phone links are built
-by the app (`contactText.ts`).
+**Links** pass `isAllowedLink` with `CAMPUS_LINK_DOMAINS`: the university, verified Fachschaft websites (exact subdomains only
+on multi-tenant hosts, never bare `wordpress.com` or `github.io`), the Studierendenwerk and the booking services used by
+Studienfachberatungen. The test checks every bundled link; the page checks again before opening one. Maps, mail and phone links
+are built by the app (`contactText.ts`).
 
 ## Left out, and why that is no regression
 Obsidian's page "Kontakte & Links" also had these, which the app leaves out:

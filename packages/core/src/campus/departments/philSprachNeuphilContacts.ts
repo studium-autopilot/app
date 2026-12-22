@@ -1,5 +1,5 @@
 /**
- * Contacts for Fachbereich Neuphilologie (part 2): Sprachwissenschaft and Neuphilologie (Theoriemaster / Int. Literaturen).
+ * Contacts for Fachbereich Neuphilologie (part 2): Sprachwissenschaft and Neuphilologie (M.A. Literatur- und Kulturtheorie).
  */
 import type { Contact } from "../types";
 import { CHECKED, PHIL, philPruefungsamt, slots, tuebingen } from "./helpers";
@@ -84,7 +84,7 @@ export const PHIL_SPRACH_NEUPHIL_CONTACTS: readonly Contact[] = [
     id: "neuphilologie-studienfachberatung",
     department: "neuphilologie",
     name: "Studienfachberatung Neuphilologie",
-    about: "Beratung für M.A. Literatur- und Kulturtheorie & Internationale Literaturen",
+    about: "Beratung für M.A. Literatur- und Kulturtheorie (Theoriemaster)",
     address: tuebingen("Wilhelmstraße 50"),
     hours: [
       {
@@ -94,15 +94,6 @@ export const PHIL_SPRACH_NEUPHIL_CONTACTS: readonly Contact[] = [
         slots: [],
         email: "theoriemaster@nphil.uni-tuebingen.de",
       },
-      {
-        kind: "office",
-        for: ["bachelor", "minor"],
-        audience: "bachelor",
-        slots: slots([4], "11:00", "12:00"),
-        room: "Raum 318",
-        who: "Dr. Max Roehl",
-        email: "max.roehl@uni-tuebingen.de",
-      },
     ],
     people: [
       {
@@ -110,14 +101,6 @@ export const PHIL_SPRACH_NEUPHIL_CONTACTS: readonly Contact[] = [
         role: "M.A. Literatur- und Kulturtheorie (Theoriemaster)",
         email: "theoriemaster@nphil.uni-tuebingen.de",
         for: ["master"],
-      },
-      {
-        name: "Dr. Max Roehl",
-        role: "Internationale Literaturen",
-        email: "max.roehl@uni-tuebingen.de",
-        phone: "+49 7071 29-78427",
-        room: "Raum 318",
-        for: ["bachelor", "minor"],
       },
     ],
     email: "theoriemaster@nphil.uni-tuebingen.de",
@@ -127,39 +110,9 @@ export const PHIL_SPRACH_NEUPHIL_CONTACTS: readonly Contact[] = [
   philPruefungsamt("neuphilologie", [
     {
       name: "Dr. Eckhard Sauer",
-      role: "Internationale Literaturen & Literatur- und Kulturtheorie",
+      role: "M.A. Literatur- und Kulturtheorie",
       phone: "+49 7071 29-74343",
       room: "Raum 1.23",
     },
   ]),
-  {
-    id: "neuphilologie-fachschaft",
-    department: "neuphilologie",
-    name: "Fachschaft Internationale Literaturen",
-    about: "Studentische Vertretung im Brechtbau Raum 141",
-    address: tuebingen("Wilhelmstraße 50"),
-    room: "Raum 141",
-    hours: [],
-    email: "fs-il.tuebingen@web.de",
-    web: `${DS}/abteilungen/internationale-literaturen/il-fachschaft/`,
-    source: { url: `${DS}/abteilungen/internationale-literaturen/il-fachschaft/`, checked: CHECKED },
-  },
-  {
-    id: "neuphilologie-auslandsbuero",
-    department: "neuphilologie",
-    name: "Erasmus-Koordination Int. Literaturen",
-    about: "Erasmus+-Austausch der Abteilung Internationale Literaturen",
-    address: tuebingen("Wilhelmstraße 50"),
-    hours: [],
-    people: [
-      {
-        name: "Julian Sieler, M.A.",
-        role: "Erasmus-Koordination",
-        email: "erasmus.internationale-literaturen@ds.uni-tuebingen.de",
-      },
-    ],
-    email: "erasmus.internationale-literaturen@ds.uni-tuebingen.de",
-    web: `${DS}/abteilungen/internationale-literaturen/erasmus/`,
-    source: { url: `${DS}/abteilungen/internationale-literaturen/erasmus/`, checked: CHECKED },
-  },
 ];

@@ -134,4 +134,30 @@ describe("campusDirectory", () => {
       for (const slot of place.hours ?? []) checkSlot(place.id, slot);
     }
   });
+
+  it("does not leak B.A.-specific top-level email or phone to other degrees", () => {
+    const ezwTeaching = campusDirectory("bed-bildungswissenschaften-po2015").contacts.find(
+      (c) => c.id === "erziehungswissenschaft-studienfachberatung",
+    );
+    expect(ezwTeaching).toBeDefined();
+    expect(ezwTeaching?.email).toBeUndefined();
+    expect(ezwTeaching?.phone).toBeUndefined();
+    expect(ezwTeaching?.hours.map((h) => h.email)).toEqual(["martin.harant@ife.uni-tuebingen.de"]);
+
+    for (const id of ["ma-deutsche-literatur-po2022", "bed-deutsch-po2022"] as const) {
+      const germ = campusDirectory(id).contacts.find((c) => c.id === "germanistik-studienfachberatung");
+      expect(germ).toBeDefined();
+      expect(germ?.email).toBeUndefined();
+    }
+  });
+
+  it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
+    const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
+    const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");
+    const deptLinks = neuphil.links.filter((l) => l.department === "neuphilologie");
+    expect(ids(deptContacts)).toEqual(["neuphilologie-studienfachberatung", "neuphilologie-pruefungsamt"]);
+    expect(deptLinks.some((l) => l.url.includes("internationale-literaturen"))).toBe(false);
+    expect(ids(deptLinks)).toContain("neuphilologie-master");
+    expect(ids(deptLinks)).toContain("neuphilologie-downloads-master");
+  });
 });

@@ -54,8 +54,6 @@ export const WISO_EZW_EKW_CONTACTS: readonly Contact[] = [
         for: ["teaching"],
       },
     ],
-    email: "studienberatung.ba@ife.uni-tuebingen.de",
-    phone: "+49 7071 29-78312",
     web: `${IFE}/studium/studienberatung-faq/`,
     source: { url: `${IFE}/studium/studienberatung-faq/`, checked: CHECKED },
   },
@@ -102,6 +100,8 @@ export const WISO_EZW_EKW_CONTACTS: readonly Contact[] = [
     name: "Fachschaft Erziehungswissenschaft",
     about: "Orientierungswoche, Ersti-Guide, Vertretung am IfE",
     address: tuebingen("Münzgasse 26", "72070"),
+    // Weekly Wed 19:00 meeting is only the Hauptbereich Erziehungswissenschaft (B.A./M.A.) subgroup;
+    // BWS / Berufliches Lehramt has its own biweekly subgroup linked from `web`.
     hours: [{ kind: "meeting", for: ["bachelor", "minor", "master"], slots: slots([3], "19:00"), online: true }],
     email: "sef-info@uni-tuebingen.de",
     web: `${IFE}/studium/fachschaft/`,

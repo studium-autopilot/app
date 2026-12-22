@@ -7,7 +7,8 @@ import { MATHNAT_BIO_PHY_CONTACTS } from "./mathnatBioPhyContacts";
 import { MATHNAT_CHEM_MATH_CONTACTS } from "./mathnatChemMathContacts";
 import { MATHNAT_GEO_BIOCHEM_CONTACTS } from "./mathnatGeoBiochemContacts";
 import { MATHNAT_INF_PSY_CONTACTS } from "./mathnatInfPsyContacts";
-import { MATHNAT_LINKS } from "./mathnatLinks";
+import { MATHNAT_LINKS_A } from "./mathnatLinksA";
+import { MATHNAT_LINKS_B } from "./mathnatLinksB";
 import { MATHNAT_PLACES, MATHNAT_PORTALS } from "./mathnatPlaces";
 import { PHIL_ALTERTUM_CONTACTS } from "./philAltertumContacts";
 import { PHIL_AOI_CONTACTS } from "./philAoiContacts";
@@ -42,7 +43,8 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
 ];
 
 export const DEPARTMENT_LINKS: readonly Portal[] = [
-  ...MATHNAT_LINKS,
+  ...MATHNAT_LINKS_A,
+  ...MATHNAT_LINKS_B,
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
   ...PHIL_LINKS_A,
