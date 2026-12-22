@@ -96,6 +96,24 @@ export const groupRef = v.pipe(
   v.transform((value) => (typeof value === "string" && ENTRY_ID.test(value) ? value : undefined)),
 );
 
+/**
+ * `fachbereich` in `quellen.json`: optional lowercase id matching `ENTRY_ID` (including `"alle"` for university-wide).
+ * Present invalid values reject the entry rather than coercing it to university-wide.
+ */
+export const sourceDepartmentRef = v.optional(v.pipe(v.string("type"), v.regex(ENTRY_ID, "department")));
+
+/**
+ * `fachbereich` in `semester.json`: optional lowercase department id matching `ENTRY_ID`, excluding `"alle"`.
+ * Present invalid values reject the entry rather than coercing it to legacy `"wiwi"`.
+ */
+export const departmentRef = v.optional(
+  v.pipe(
+    v.string("type"),
+    v.regex(ENTRY_ID, "department"),
+    v.check((value: string) => value !== "alle", "department"),
+  ),
+);
+
 export const V1_TOPICS = [
   "pflicht",
   "kurse",

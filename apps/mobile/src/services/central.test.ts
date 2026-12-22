@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CENTRAL_FILE_NAMES, CENTRAL_READER_VERSION, type CentralFetchResult } from "@studium-autopilot/core";
+import {
+  CENTRAL_FILE_NAMES,
+  CENTRAL_READER_VERSION,
+  groupDepartmentsOf,
+  type CentralFetchResult,
+  type SourceGroup,
+} from "@studium-autopilot/core";
+import { loadDeviceValue, saveDeviceValue } from "../data/deviceRepo";
 import { migrate } from "../data/migrations";
 import { loadReference } from "../data/referenceRepo";
 import { openNodeDb } from "../data/testing/nodeDb";
@@ -119,5 +126,100 @@ describe("central data", () => {
     expect(after.checksums["kapitel.json"]).toBe(before.checksums["kapitel.json"]);
     expect(after.examPeriods).toEqual(before.examPeriods);
     expect(centralStatus(next, applied, { state: "current", checkedAt: 1, notice: null }, NOW).state).toBe("stale");
+  });
+
+  it("normalizes pre-21 cached sourceGroups on read without mutating SQLite, and preserves reader-21 university-wide groups", async () => {
+    const db = await freshDb();
+    const cached: readonly SourceGroup[] = [
+      { id: "fachbereich", name: "Fachbereich WiWi", kind: "department", channels: [] },
+      { id: "pruefungsamt", name: "Prüfungsamt", kind: "university", channels: [] },
+      { id: "universitaet", name: "Universität", kind: "university", channels: [] },
+      { id: "fachbereich-informatik", name: "Informatik", kind: "department", department: "informatik", channels: [] },
+    ];
+    const rawJson = JSON.stringify(cached);
+    await db.run("INSERT INTO central_file (name, sha256, applied_at, data) VALUES ('quellen.json', ?, 0, ?)", [
+      "a".repeat(64),
+      rawJson,
+    ]);
+
+    // Pre-21 reader cache (reader 20): legacy DEPARTMENT_GROUPS normalize to "wiwi" at read time.
+    await saveDeviceValue(db, "centralReader", 20);
+    const legacy = await loadReference(db);
+    expect(legacy.sourceGroups.map((g) => [g.id, g.department])).toEqual([
+      ["fachbereich", "wiwi"],
+      ["pruefungsamt", "wiwi"],
+      ["universitaet", undefined],
+      ["fachbereich-informatik", "informatik"],
+    ]);
+    expect(groupDepartmentsOf(legacy.sourceGroups).get("pruefungsamt")).toBe("wiwi");
+    // Read-only: SQLite still holds the untouched cached JSON.
+    const stored = await db.get<{ data: string }>("SELECT data FROM central_file WHERE name = 'quellen.json'");
+    expect(stored?.data).toBe(rawJson);
+
+    // Reader 21+: missing department means explicit fachbereich: "alle" (university-wide) and must stay undefined.
+    await saveDeviceValue(db, "centralReader", CENTRAL_READER_VERSION);
+    const current = await loadReference(db);
+    expect(current.sourceGroups.map((g) => [g.id, g.department])).toEqual([
+      ["fachbereich", undefined],
+      ["pruefungsamt", undefined],
+      ["universitaet", undefined],
+      ["fachbereich-informatik", "informatik"],
+    ]);
+    expect(groupDepartmentsOf(current.sourceGroups).get("pruefungsamt")).toBeNull();
+  });
+
+  it("recognizes reader-21 quellen.json immediately on restart even before centralReader updates to 21", async () => {
+    const db = await freshDb();
+    // Simulate a pre-21 cache that never wrote sourceGroupsReader.
+    const legacyGroups: readonly SourceGroup[] = [
+      { id: "pruefungsamt", name: "Prüfungsamt", kind: "university", channels: [] },
+    ];
+    await db.run("INSERT INTO central_file (name, sha256, applied_at, data) VALUES ('quellen.json', ?, 0, ?)", [
+      "a".repeat(64),
+      JSON.stringify(legacyGroups),
+    ]);
+    await saveDeviceValue(db, "centralReader", 20);
+    expect(groupDepartmentsOf((await loadReference(db)).sourceGroups).get("pruefungsamt")).toBe("wiwi");
+
+    // Apply a reader-21 quellen.json with explicit fachbereich: "alle", without updating centralReader yet (crash window).
+    const base = await demoCentralSource({});
+    if (base.kind !== "ok") throw new Error(base.kind);
+    const unchanged = { status: "unchanged" as const, sha256: "a".repeat(64) };
+    const quellenOnly: CentralFetchResult = {
+      ...base,
+      files: {
+        "termine.json": unchanged,
+        "semester.json": unchanged,
+        "veranstaltungen.json": unchanged,
+        "kapitel.json": unchanged,
+        "angebote.json": unchanged,
+        "literatur.json": unchanged,
+        "quellen.json": {
+          status: "updated",
+          sha256: "b".repeat(64),
+          json: {
+            schema: 1,
+            stand: "2026-11-09",
+            gruppen: [
+              { id: "pruefungsamt", name: "Prüfungsamt", art: "uni", fachbereich: "alle", kanaele: [] },
+              { id: "fachbereich", name: "Fachbereich WiWi", art: "fachbereich", fachbereich: "wiwi", kanaele: [] },
+            ],
+          },
+        },
+      },
+    };
+    const applied = await applyCentral(db, quellenOnly, NOW);
+    expect(applied).toEqual({ updated: ["quellen.json"], failed: [] });
+    expect(await loadDeviceValue(db, "centralReader", 0)).toBe(20);
+    expect(await loadDeviceValue(db, "sourceGroupsReader", 0)).toBe(CENTRAL_READER_VERSION);
+
+    // centralReader is still 20, yet loadReference() must preserve department: undefined (null in groupDepartmentsOf).
+    const afterCrash = await loadReference(db);
+    expect(afterCrash.sourceGroups.map((g) => [g.id, g.department])).toEqual([
+      ["pruefungsamt", undefined],
+      ["fachbereich", "wiwi"],
+    ]);
+    expect(groupDepartmentsOf(afterCrash.sourceGroups).get("pruefungsamt")).toBeNull();
+    expect(groupDepartmentsOf(afterCrash.sourceGroups).get("fachbereich")).toBe("wiwi");
   });
 });

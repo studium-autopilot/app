@@ -22,6 +22,7 @@ import { demoAgentSnapshot, type DemoCentralFiles } from "@studium-autopilot/con
 import { DECKS_HEADER } from "@studium-autopilot/connector/client";
 import { berlinToUtc, type AgentSnapshot } from "@studium-autopilot/core";
 import angebote from "@studium-autopilot/demo/data/central-v1/angebote.json?raw";
+import quellen from "@studium-autopilot/demo/data/central-v1/quellen.json?raw";
 import semester from "@studium-autopilot/demo/data/central-v1/semester.json?raw";
 import termine from "@studium-autopilot/demo/data/central-v1/termine.json?raw";
 import veranstaltungen from "@studium-autopilot/demo/data/central-v1/veranstaltungen.json?raw";
@@ -56,6 +57,7 @@ export const DEMO_CENTRAL: DemoCentralFiles = {
   "veranstaltungen.json": JSON.parse(veranstaltungen),
   "semester.json": JSON.parse(semester),
   "angebote.json": JSON.parse(angebote),
+  "quellen.json": JSON.parse(quellen),
 };
 
 /** D1 with every migration, and an R2 bucket for the text packs, which a test passes to `d1Store` when it wants text. */

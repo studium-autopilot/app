@@ -86,9 +86,16 @@ export interface AppSnapshot {
   deckArrivals: readonly DeckArrival[];
 }
 
+/**
+ * What the student follows among the central dates (the Quellen screen, onboarding, the Termine filter). `study.events` already
+ * holds only the dates these let through; a `required` date always comes when it carries a module, is university-wide or belongs
+ * to one of the student's departments, and otherwise only while they follow its group (core `isFollowed`).
+ */
 export interface InterestsSnapshot extends Interests {
   /** The groups of `quellen.json` and which of their channels the university sync reads. */
   groups: readonly SourceGroup[];
+  /** Whether `groups` includes any group belonging to one of the student's departments. */
+  hasDepartmentGroups: boolean;
 }
 
 /** Domain-grouped store actions exposed by `useActions()` and `AppStore.actions`. */

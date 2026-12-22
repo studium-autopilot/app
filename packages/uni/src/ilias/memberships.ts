@@ -6,7 +6,13 @@
  * Fails closed like the container reader: every course or group linked in the centre column must come out as an item, and an
  * empty result needs a centre column without any such link.
  */
-import { moduleCodeInText, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import {
+  moduleCodeInText,
+  titleModuleCode,
+  type IsoDate,
+  type ModuleCode,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 import { attr, closest, findAll, findFirst, hasClass, previousElementSibling, textOf } from "../html/query";
 import { readFailed, readOk, type Read } from "../html/read";
 import type { ElementNode } from "../html/tree";
@@ -20,7 +26,7 @@ export interface Membership {
   refId: string;
   type: "crs" | "grp";
   title: string;
-  /** The module code the title starts with ("B110 …"), else null. */
+  /** The module code the title names (via `titleModuleCode` when a catalog is given, else a leading distinctive code), else null. */
   moduleCode: ModuleCode | null;
   url: string;
   description: string;
@@ -41,7 +47,8 @@ export interface Memberships {
 
 const MEMBERSHIP_LINK = /\/goto\.php\/(crs|grp)\/(\d+)|[?&]target=(crs|grp)_(\d+)/;
 
-function leadingModuleCode(title: string): ModuleCode | null {
+function membershipModuleCode(title: string, catalog?: ProgrammeCatalog): ModuleCode | null {
+  if (catalog) return titleModuleCode(catalog, title);
   const code = moduleCodeInText(title);
   return code && title.trimStart().startsWith(code) ? code : null;
 }
@@ -70,7 +77,7 @@ function periodOf(item: ElementNode | null): Membership["period"] {
   return value && hasClass(value, "il-item-property-value") ? parseIliasPeriod(textOf(value)) : null;
 }
 
-export function readMemberships(root: ElementNode, url: string): Read<Memberships> {
+export function readMemberships(root: ElementNode, url: string, catalog?: ProgrammeCatalog): Read<Memberships> {
   const signature = pageSignature(root, url);
   const page = readIliasPage(root, url, signature);
   if (page.kind === "failed") return page.read;
@@ -99,7 +106,7 @@ export function readMemberships(root: ElementNode, url: string): Read<Membership
       refId,
       type,
       title,
-      moduleCode: leadingModuleCode(title),
+      moduleCode: membershipModuleCode(title, catalog),
       url: href,
       description,
       heading: headingOf(item),

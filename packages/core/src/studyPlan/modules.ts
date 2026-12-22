@@ -42,7 +42,10 @@ export function planExam(
   const raw = examOf(study, today, moduleCode);
   const exam = raw && raw.date < today && examSemester(raw, study.calendar) !== semester ? null : raw;
   if (exam) return exam.date < today ? null : { date: exam.date, estimated: exam.estimated };
-  const period = study.calendar.examPeriods.find((p) => p.semester === semester && p.sitting === "main");
+  const mainPeriods = study.calendar.examPeriods
+    .filter((p) => p.semester === semester && p.sitting === "main")
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const period = mainPeriods.find((p) => p.start >= today) ?? mainPeriods[0];
   const date = period?.start ?? semesterDates(study.calendar, semester).lectureEnd;
   return date < today ? null : { date, estimated: true };
 }

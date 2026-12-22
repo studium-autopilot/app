@@ -46,7 +46,7 @@ const WRITERS: { [K in CentralFileName]: (tx: Db, data: CentralData[K]) => Promi
   "kapitel.json": (tx, lists) => putCentralData(tx, "kapitel.json", lists),
   "angebote.json": (tx, talks) => replaceEvents(tx, "offers", talks),
   "literatur.json": (tx, lists) => putCentralData(tx, "literatur.json", lists),
-  "quellen.json": (tx, groups) => putCentralData(tx, "quellen.json", groups),
+  "quellen.json": (tx, groups) => putCentralData(tx, "quellen.json", groups, CENTRAL_READER_VERSION),
 };
 
 export async function applyCentral(db: Db, result: CentralFetchResult, now: number): Promise<CentralApplied> {
@@ -78,7 +78,7 @@ export async function applyCentral(db: Db, result: CentralFetchResult, now: numb
 
 /**
  * Data stored by another version of the reader is read again: the device forgets its checksums, so the next fetch replaces
- * every file. True when it did; the caller then remembers `CENTRAL_READER_VERSION` and reloads the reference state.
+ * every file. True when it did; the caller reloads the reference state and remembers `CENTRAL_READER_VERSION` once fetched.
  */
 export async function forgetOtherReader(db: Db, storedVersion: number): Promise<boolean> {
   if (storedVersion === CENTRAL_READER_VERSION) return false;

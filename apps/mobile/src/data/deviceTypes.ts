@@ -225,6 +225,8 @@ export interface DeviceValues {
   central: CentralStatus;
   /** `CENTRAL_READER_VERSION` of the reader that stored the central data (0: none yet). */
   centralReader: number;
+  /** `CENTRAL_READER_VERSION` that stored the current `quellen.json` row (0: pre-21 or none yet). */
+  sourceGroupsReader: number;
   enrollments: EnrollmentCheck | null;
   mensa: MensaValues;
   /** The timetable's changes the student hasn't seen in Änderungen, of today and later (`mergeChanges`). */
@@ -437,6 +439,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   refreshRuns: [],
   central: { state: "stale", checkedAt: null, notice: null },
   centralReader: 0,
+  sourceGroupsReader: 0,
   enrollments: null,
   mensa: { canteen: DEFAULT_CANTEEN, plans: {} },
   sessionChanges: [],

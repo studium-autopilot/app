@@ -6,7 +6,7 @@ import { Button, EmptyState, Footnote, SheetScreen, SPACE } from "../../ui";
 import { TopicSwitches } from "../dates/TopicSheet";
 import { deviceWord } from "./deviceWord";
 import { GroupRows } from "./GroupRows";
-import { groupNote, topicNote } from "./sourceText";
+import { groupNote, hasDepartmentSources, topicNote } from "./sourceText";
 import { offersSuggestions } from "./suggestionText";
 
 /**
@@ -21,7 +21,7 @@ export function SourcesContent() {
   return (
     <>
       <TopicSwitches />
-      <Footnote>{topicNote(deviceWord(), interests.inDepartment)}</Footnote>
+      <Footnote>{topicNote(deviceWord(), hasDepartmentSources(interests))}</Footnote>
       {interests.groups.length ? (
         <>
           <GroupRows

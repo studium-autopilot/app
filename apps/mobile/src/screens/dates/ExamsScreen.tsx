@@ -185,7 +185,7 @@ export function ExamsScreen() {
     );
     return (
       <ExamPeriodCard
-        key={`${entry.period.semester}-${entry.period.sitting}`}
+        key={`${entry.period.semester}-${entry.period.sitting}-${entry.period.start}`}
         entry={entry}
         today={today}
         catalog={study.catalog}

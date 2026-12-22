@@ -36,7 +36,7 @@ export {
   printedModuleCode,
   titleModuleCode,
 } from "./catalog/lookup";
-export { CENTRAL_DEPARTMENT, inCentralDepartment } from "./catalog/department";
+export { CENTRAL_DEPARTMENT, departmentsOf, inCentralDepartment } from "./catalog/department";
 export {
   defaultPo,
   familyOf,
@@ -49,6 +49,7 @@ export {
 
 export * from "./semester/semesterName";
 export {
+  examPeriodsFor,
   publishedCalendar,
   semesterDates,
   type BreakKind,

@@ -1,4 +1,4 @@
-import { parseSemesterName, type SemesterName } from "@studium-autopilot/core";
+import { parseSemesterName, type SemesterName, type SourceGroup } from "@studium-autopilot/core";
 import type { ObsidianAnswers } from "./obsidianLink";
 
 /**
@@ -35,10 +35,18 @@ const ORDER: readonly OnboardingStep[] = [
 ];
 
 /**
+ * Groups offered in the onboarding interests step: university-wide groups plus groups belonging to the student's own
+ * department(s). Other departments' groups stay out of onboarding and remain reachable under Einstellungen › Quellen und Interessen.
+ */
+export function onboardingGroups(groups: readonly SourceGroup[], departments?: ReadonlySet<string>): SourceGroup[] {
+  return groups.filter((group) => group.department === undefined || (departments?.has(group.department) ?? false));
+}
+
+/**
  * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
- * `obsidianLeftOut`); the welcome and the login always stay. `outside`: a programme outside the department the groups are about
- * (another department's, or one the app doesn't have yet), whose student they don't concern (they are Wirtschaftswissenschaft's;
- * Einstellungen › Quellen und Interessen still has them).
+ * `obsidianLeftOut`); the welcome and the login always stay. `outside`: no group in `quellen.json` belongs to the student's
+ * department(s) yet (or the programme has no catalog), so the step stays away; Einstellungen › Quellen und Interessen still has
+ * all groups.
  */
 export function onboardingSteps({
   part = false,

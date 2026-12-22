@@ -14,7 +14,10 @@ import {
   catalogOf,
   courseGroups,
   courseRegistrationEvents,
+  departmentsOf,
+  examPeriodsFor,
   followedGroups,
+  groupDepartmentsOf,
   iliasDateEvents,
   iliasDeadlineEvents,
   inCentralDepartment,
@@ -42,7 +45,7 @@ import { readDemoUniversity } from "./demoUniversity";
 
 /** The central files the demo needs, as parsed JSON (the demo snapshot of `packages/demo/data/central-v1`). */
 export type DemoCentralFiles = Readonly<
-  Record<"termine.json" | "veranstaltungen.json" | "semester.json" | "angebote.json", unknown>
+  Record<"termine.json" | "veranstaltungen.json" | "semester.json" | "angebote.json" | "quellen.json", unknown>
 >;
 
 /** The feeds reach this far: past the end of the next semester. */
@@ -65,11 +68,13 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
   const centralTimetable = read("veranstaltungen.json");
   const profile = user.profile;
   const catalog = catalogOf(profile);
-  // The Prüfungsphasen and the department's dates are the Fachbereich's, as in the app (`services/snapshot.ts`).
+  // Only the student's department(s)' exam periods and dates apply automatically, as in the app (`services/snapshot.ts`).
+  const departments = departmentsOf(catalog);
   const inDepartment = inCentralDepartment(catalog);
-  const examPeriods = inDepartment ? read("semester.json") : [];
+  const examPeriods = examPeriodsFor(read("semester.json"), departments);
   const calendar = examPeriods.length ? { ...publishedCalendar(), examPeriods } : publishedCalendar();
-  const university = await readDemoUniversity(clock, addDays(today, FEED_DAYS));
+  const sourceGroups = read("quellen.json");
+  const university = await readDemoUniversity(clock, addDays(today, FEED_DAYS), catalog);
 
   const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
   const relevance = { catalog, profile, modules: user.moduleStates, timeline };
@@ -103,9 +108,11 @@ export async function demoAppState(clock: Clock, central: DemoCentralFiles): Pro
     }),
   ];
   const interests = {
-    followedGroups: followedGroups(new Map(), inDepartment),
+    followedGroups: followedGroups(new Map(), departments, sourceGroups),
     hiddenTopics: new Set<EventTopic>(),
     inDepartment,
+    departments,
+    groupDepartments: groupDepartmentsOf(sourceGroups),
   };
   const followed = [...read("termine.json"), ...read("angebote.json"), ...ilias].filter((event) =>
     isFollowed(event, interests),

@@ -23,8 +23,11 @@ tutorial group is a series of `veranstaltungen`, `docs/calendars.md`). The expor
 
 ## Reading
 Of `semester` the app reads only the exam periods: semesters, breaks and days off come from the calendar bundled with the app.
-The exam periods are the Fachbereich's: a student of another department's programme, or of one the app doesn't have, gets none
-(`inCentralDepartment`), so Heute and the semester strip never show Wirtschaftswissenschaft's Prüfungsphase as theirs.
+Each entry in `pruefungsphasen` carries an optional `fachbereich` id (lowercase id matching `ENTRY_ID`, excluding `"alle"`;
+invalid values drop the entry; absent in legacy v1 JSON means `wiwi`). A student gets only the exam periods matching one of
+their programme's departments (`departmentsOf`, `examPeriodsFor`, merging overlapping periods of the same `(semester, sitting)`
+for a composed degree into one union range), so Heute and the semester strip never show another department's Prüfungsphase as
+theirs.
 A file whose frame the reader rejects (wrong `schema`, no list, too many entries) counts as failed: it keeps its last state. The
 demo mode hands the bundled snapshot's JSON to the same reader.
 
@@ -129,8 +132,11 @@ doctoral candidates), each a voluntary event of its group. Their links must be o
 module's documents (`unterlage`) keeps its text only, as the app names documents as ILIAS does. The slide references (`beleg`)
 are not read. As the contract says, an invalid work, link or row drops the whole module. The app shows a module's newest list (`literatureOf`).
 
-**Source groups:** a channel the app doesn't know is skipped and the group stays; an empty list means nothing of the group is
-read yet. `webseiten` (Philip's D97) are the group's pages to open, in the file's order, at most five, each address once. A
+**Source groups:** each entry in `gruppen` carries an optional `fachbereich` id: `"alle"` or absent on a university-wide group
+means university-wide (`department: undefined`), a department id (`"wiwi"`, `"informatik"` …) scopes the group to that
+department, and a present invalid value drops the entry. Where a legacy v1 file omits `fachbereich`, the eleven
+legacy WiWi group ids (`DEPARTMENT_GROUPS`) fall back to `wiwi` and all other groups are university-wide. A channel the app
+doesn't know is skipped and the group stays; an empty list means nothing of the group is read yet. `webseiten` (Philip's D97) are the group's pages to open, in the file's order, at most five, each address once. A
 website is kept only on `GROUP_LINK_DOMAINS` (the university, the Fachschaft and each group's own site, the same list as
 `FORMAT.md`) and with a `titel` of 1–60 characters; any other is skipped and the group stays. The export publishes a website
 only while its daily check passes (it answers, isn't a login page, its title still names the page). Unknown fields are
@@ -140,15 +146,15 @@ ignored, so the export could add `webseiten` without a new app.
 Read time only, nothing is filtered when storing. Events: the study model's `isRelevantEvent` (one rule, including the
 Orientierungsprüfung's programme and cohort). Before that, central dates and talks pass the student's interests (`isFollowed` in
 `core/events/interests`, applied in `services/studyView.ts`, so Heute, Termine, reminders and widgets agree): a `required`
-date always comes, except a date of the department's groups (`DEPARTMENT_GROUPS`) about no module to a student outside the
-department (another department's programme, or "Mein Studiengang fehlt": the catalog's `department`, `inCentralDepartment`): it
-comes only while they follow that group, as Wirtschaftswissenschaft's
-Prüfungsanmeldung or Klausurphase isn't their programme's (one about a module comes once they take it). A date of a hidden topic
-never does; a date of a group comes only while the student follows the group. A group the student made no choice for follows
-`DEFAULT_FOLLOWED_GROUPS` (Fachbereich, Universität, Prüfungsamt, Fachschaft), for a student outside the department only the
-Universität. This is decided when read, not written as `followedGroup` rows (the student's own synced choices), so a change of
-programme applies at once. The department's groups are a list in code: `quellen.json` says no group's scope (its `art` files
-the Prüfungsamt under `uni`). The choices are user rows `followedGroup` and `hiddenTopic` (`apps/mobile/src/data/userRows.ts`, `docs/app-data.md` › Tables). Central series: `isRelevantSeries` in `core/sources` (this semester, modules the study rules
+date with a module always passes (relevance decides by the module), and one without a module passes automatically when its group
+is university-wide or belongs to one of the student's departments (`departmentsOf`), and otherwise only while they follow that
+group, so another department's Prüfungsanmeldung or Klausurphase never leaks into their calendar. A date of a hidden topic never
+comes; a non-`required` date of a group comes only while the student follows the group. A group the student made no choice for
+follows university-wide defaults (`universitaet`) plus the student's own department(s)' `fachbereich`, `fachschaft` and
+`pruefungsamt` / `pruefungsamt-*` groups (with `DEFAULT_FOLLOWED_GROUPS` as the legacy fallback before `quellen.json` arrives).
+This is decided when read, not written as `followedGroup` rows (the student's own synced choices), so a change of programme
+applies at once. The choices are user rows `followedGroup` and `hiddenTopic` (`apps/mobile/src/data/userRows.ts`,
+`docs/app-data.md` › Tables). Central series: `isRelevantSeries` in `core/sources` (this semester, modules the study rules
 place in it, or registered or running; never passed ones). Parallel exercise groups are left to the timetable merge
 (`docs/calendars.md`).
 

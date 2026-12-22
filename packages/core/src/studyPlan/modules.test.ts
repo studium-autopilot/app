@@ -162,4 +162,19 @@ describe("planExam", () => {
     });
     expect(planExam(sameSemester, SEMESTER, MODULE, "2027-01-20")).toBeNull();
   });
+
+  it("picks the earliest upcoming main exam period across disjoint department periods, then returns null once all started", () => {
+    const calendar: SemesterCalendar = {
+      ...publishedCalendar(),
+      examPeriods: [
+        { semester: SEMESTER, sitting: "main", start: "2027-02-15", end: "2027-02-26", estimated: true },
+        { semester: SEMESTER, sitting: "main", start: "2027-01-29", end: "2027-02-05", estimated: true },
+      ],
+    };
+    const study = studyData({ calendar, modules: [state(MODULE, { status: "running" })] });
+
+    expect(planExam(study, SEMESTER, MODULE, "2026-11-10")).toEqual({ date: "2027-01-29", estimated: true });
+    expect(planExam(study, SEMESTER, MODULE, "2027-02-01")).toEqual({ date: "2027-02-15", estimated: true });
+    expect(planExam(study, SEMESTER, MODULE, "2027-02-20")).toBeNull();
+  });
 });

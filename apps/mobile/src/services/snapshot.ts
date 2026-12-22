@@ -4,10 +4,13 @@
  */
 import {
   berlinToday,
+  departmentsOf,
+  examPeriodsFor,
   followedGroups,
+  groupDepartmentsOf,
+  hasDepartmentGroups,
   inCentralDepartment,
   type Clock,
-  type ExamPeriod,
   type EventTopic,
   type ModuleLiterature,
   type ProgrammeCatalog,
@@ -41,9 +44,6 @@ import {
 } from "./snapshotSlices";
 import { createStudyView } from "./studyView";
 
-/** Another department's student: no Prüfungsphasen (one list, so the calendar's memo holds). */
-const NO_EXAM_PERIODS: readonly ExamPeriod[] = [];
-
 export interface SnapshotBuilder {
   snapshot(rt: Runtime | null): AppSnapshot;
   study(rt: Runtime): StudyData;
@@ -59,8 +59,12 @@ export function createSnapshotBuilder(
   const planView = memo(buildPlans);
   const notReady = emptySnapshot(clock, catalog, published);
 
-  const followed = memo((follows: ReadonlyMap<string, boolean>, inDepartment: boolean) =>
-    followedGroups(follows, inDepartment),
+  const departments = memo(departmentsOf);
+  const examPeriods = memo(examPeriodsFor);
+  const groupDepartments = memo(groupDepartmentsOf);
+  const followed = memo(
+    (follows: ReadonlyMap<string, boolean>, depts: ReadonlySet<string>, groups: readonly SourceGroup[]) =>
+      followedGroups(follows, depts, groups),
   );
   const interests = memo(
     (
@@ -68,31 +72,39 @@ export function createSnapshotBuilder(
       following: ReadonlySet<string>,
       hiddenTopics: ReadonlySet<EventTopic>,
       inDepartment: boolean,
+      depts: ReadonlySet<string>,
+      groupDepts: ReadonlyMap<string, string | null>,
+      hasOwnGroups: boolean,
     ): InterestsSnapshot => ({
       groups,
       followedGroups: following,
       hiddenTopics,
       inDepartment,
+      departments: depts,
+      groupDepartments: groupDepts,
+      hasDepartmentGroups: hasOwnGroups,
     }),
   );
   const interestsOf = (rt: Runtime) => {
+    const depts = departments(rt.catalog);
     const inDepartment = inCentralDepartment(rt.catalog);
+    const groups = rt.reference.sourceGroups;
     return interests(
-      rt.reference.sourceGroups,
-      followed(rt.user.follows, inDepartment),
+      groups,
+      followed(rt.user.follows, depts, groups),
       rt.user.hiddenTopics,
       inDepartment,
+      depts,
+      groupDepartments(groups),
+      hasDepartmentGroups(groups, depts),
     );
   };
 
   const study = (rt: Runtime): StudyData =>
     studyView.study({
       catalog: rt.catalog,
-      // The Prüfungsphasen are the Fachbereich's: another department's student gets none rather than WiWi's.
-      calendar: studyView.calendar(
-        rt.published,
-        inCentralDepartment(rt.catalog) ? rt.reference.examPeriods : NO_EXAM_PERIODS,
-      ),
+      // Only exam periods of the student's department(s) enter the calendar.
+      calendar: studyView.calendar(rt.published, examPeriods(rt.reference.examPeriods, departments(rt.catalog))),
       profile: rt.user.profile,
       modules: rt.user.modules,
       central: rt.reference.events.central,

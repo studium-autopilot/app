@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { examPeriodsFor } from "../study/semester/calendar";
+import { adaptSourceGroups } from "./adaptV1/sources";
 import { parseEventsFile } from "./schemas/events";
+import { parseExamPeriods } from "./schemas/semester";
+import { parseSourcesFile } from "./schemas/sources";
 
 const EVENT = {
   id: "2026-10-12-vorlesungsbeginn-ws-2026-27",
@@ -56,5 +60,90 @@ describe("termine.json schema", () => {
       ok: false,
       reason: "too-many-entries",
     });
+  });
+});
+
+describe("semester.json exam periods per department", () => {
+  const period = (extra: Record<string, unknown> = {}) => ({
+    art: "Haupttermin",
+    semester: "WS 2026/27",
+    von: "2027-02-01",
+    bis: "2027-02-14",
+    status: "offiziell",
+    ...extra,
+  });
+
+  it("reads optional fachbereich, rejects invalid values (including 'alle'), and filters/merges by department", () => {
+    const parsed = parseExamPeriods({
+      schema: 1,
+      pruefungsphasen: [
+        period(),
+        period({ fachbereich: "informatik", von: "2027-02-08", bis: "2027-02-26" }),
+        period({ fachbereich: "soziologie", von: "2027-02-10", bis: "2027-02-20" }),
+        period({ fachbereich: "BAD ID", von: "2027-02-02", bis: "2027-02-12" }),
+        period({ fachbereich: "Informatik", von: "2027-02-03", bis: "2027-02-12" }),
+        period({ fachbereich: 123, von: "2027-02-04", bis: "2027-02-12" }),
+        period({ fachbereich: "alle", von: "2027-02-05", bis: "2027-02-12" }),
+      ],
+    });
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.list.rejected.map((r) => [r.index, r.field, r.code])).toEqual([
+      [3, "fachbereich", "department"],
+      [4, "fachbereich", "department"],
+      [5, "fachbereich", "type"],
+      [6, "fachbereich", "department"],
+    ]);
+    expect(parsed.list.entries.map((p) => p.department)).toEqual([undefined, "informatik", "soziologie"]);
+
+    expect(examPeriodsFor(parsed.list.entries, new Set(["informatik"])).map((p) => p.start)).toEqual(["2027-02-08"]);
+    expect(examPeriodsFor(parsed.list.entries, new Set(["wiwi"])).map((p) => p.start)).toEqual(["2027-02-01"]);
+    expect(examPeriodsFor(parsed.list.entries, new Set(["soziologie", "wiwi"]))).toEqual([
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-02-01",
+        end: "2027-02-20",
+        estimated: false,
+      },
+    ]);
+    expect(examPeriodsFor(parsed.list.entries, new Set())).toEqual([]);
+  });
+});
+
+describe("quellen.json source groups per department", () => {
+  const group = (id: string, art: string, fachbereich?: unknown) => ({
+    id,
+    name: id,
+    art,
+    ...(fachbereich !== undefined ? { fachbereich } : {}),
+    kanaele: [],
+  });
+
+  it("maps fachbereich, treats 'alle' as university-wide, falls back to legacy WiWi groups when omitted, and rejects invalid fachbereich", () => {
+    const parsed = parseSourcesFile({
+      schema: 1,
+      gruppen: [
+        group("fachbereich", "fachbereich"),
+        group("universitaet", "uni"),
+        group("fachbereich-informatik", "fachbereich", "informatik"),
+        group("pruefungsamt", "uni", "alle"),
+        group("fachschaft-psychologie", "fachschaft", "INVALID!"),
+        group("fachschaft-jura", "fachschaft", "Jura"),
+        group("fachschaft-physik", "fachschaft", 42),
+      ],
+    });
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.list.rejected.map((r) => [r.id, r.field, r.code])).toEqual([
+      ["fachschaft-psychologie", "fachbereich", "department"],
+      ["fachschaft-jura", "fachbereich", "department"],
+      ["fachschaft-physik", "fachbereich", "type"],
+    ]);
+    const adapted = adaptSourceGroups(parsed.list.entries);
+    expect(adapted.map((g) => [g.id, g.department])).toEqual([
+      ["fachbereich", "wiwi"],
+      ["universitaet", undefined],
+      ["fachbereich-informatik", "informatik"],
+      ["pruefungsamt", undefined],
+    ]);
   });
 });

@@ -4,7 +4,7 @@
  * A channel or website the app doesn't know or can't open is skipped and the group stays; a group without a known kind is dropped.
  */
 import * as v from "valibot";
-import { contractDate, entryId, isAllowedLink, requiredLine } from "../fields";
+import { contractDate, entryId, isAllowedLink, requiredLine, sourceDepartmentRef } from "../fields";
 import { parseListFile, type ListParse } from "../listFile";
 
 export const V1_CHANNEL_KINDS = ["web", "instagram", "newsletter", "rundmail"] as const;
@@ -87,6 +87,7 @@ export const v1SourceGroupSchema = v.object(
     id: entryId,
     name: requiredLine(60),
     art: v.picklist(V1_SOURCE_GROUP_KINDS, "kind"),
+    fachbereich: sourceDepartmentRef,
     kanaele: channels,
     webseiten: websites,
   },
@@ -96,5 +97,5 @@ export const v1SourceGroupSchema = v.object(
 export type V1SourceGroup = v.InferOutput<typeof v1SourceGroupSchema>;
 
 export function parseSourcesFile(json: unknown): ListParse<V1SourceGroup> {
-  return parseListFile(json, { key: "gruppen", maxEntries: 100, entry: v1SourceGroupSchema });
+  return parseListFile(json, { key: "gruppen", maxEntries: 500, entry: v1SourceGroupSchema });
 }

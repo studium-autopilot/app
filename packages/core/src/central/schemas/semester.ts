@@ -4,7 +4,7 @@
  */
 import * as v from "valibot";
 import type { ExamPeriod } from "../../study/semester/calendar";
-import { contractDate, optionalLine, semesterName } from "../fields";
+import { contractDate, departmentRef, optionalLine, semesterName } from "../fields";
 import { parseListFile, type ListParse } from "../listFile";
 
 const examPeriodSchema = v.pipe(
@@ -16,6 +16,7 @@ const examPeriodSchema = v.pipe(
       bis: contractDate,
       status: v.picklist(["offiziell", "geschätzt"], "status"),
       hinweis: optionalLine(200),
+      fachbereich: departmentRef,
     },
     "not-object",
   ),
@@ -26,9 +27,10 @@ const examPeriodSchema = v.pipe(
     start: p.von,
     end: p.bis,
     estimated: p.status === "geschätzt",
+    ...(p.fachbereich ? { department: p.fachbereich } : {}),
   })),
 );
 
 export function parseExamPeriods(semesterJson: unknown): ListParse<ExamPeriod> {
-  return parseListFile(semesterJson, { key: "pruefungsphasen", maxEntries: 100, entry: examPeriodSchema });
+  return parseListFile(semesterJson, { key: "pruefungsphasen", maxEntries: 1000, entry: examPeriodSchema });
 }
