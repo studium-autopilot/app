@@ -3,7 +3,17 @@
  * followed groups and hidden topics and to-dos (`todoActions.ts`; the study plan's rows: `planActions.ts`). Each write is one
  * transaction stamped inside it (`writeRows`), a value that builds on the stored one read there, and then replaces the in-memory copy.
  */
-import type { EventState, EventTopic, ModuleCode, ModuleState, OwnCourse, StudyEvent } from "@studium-autopilot/core";
+import {
+  catalogOf,
+  isGradeCompatible,
+  moduleScale,
+  type EventState,
+  type EventTopic,
+  type ModuleCode,
+  type ModuleState,
+  type OwnCourse,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import * as userRepo from "../data/userRepo";
 import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
@@ -29,11 +39,17 @@ export async function setModuleState(
   patch: Partial<Omit<ModuleState, "code">>,
 ): Promise<void> {
   const next = await writeRows(rt, async (tx, at) => {
-    const current = (await userRepo.loadUserState(tx)).modules.find((m) => m.code === code) ?? {
+    const stored = await userRepo.loadUserState(tx);
+    const current = stored.modules.find((m) => m.code === code) ?? {
       code,
       status: "open" as const,
     };
     const state: ModuleState = { ...current, ...patch, code };
+    // On a status-only change, decide from the live stored record whether its grade still fits the new status.
+    if (patch.status !== undefined && !("grade" in patch) && state.grade !== undefined) {
+      const scale = moduleScale(catalogOf(stored.profile), code);
+      if (!isGradeCompatible(state.grade, patch.status, scale)) delete state.grade;
+    }
     // `undefined` in a patch clears the field (a grade removed): drop it so the stored JSON has no such key.
     for (const key of Object.keys(state) as (keyof ModuleState)[]) if (state[key] === undefined) delete state[key];
     await userRepo.putModuleState(tx, state, at);

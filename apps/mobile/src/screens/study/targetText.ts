@@ -1,15 +1,16 @@
 import {
+  isGradeCompatible,
   isPoints,
   parseDecimalGrade,
   parseGrade,
   targetOn,
   type GradeScale,
-  type ModuleStatus,
   type PartRole,
   type PointsScale,
   type ProgrammeCatalog,
   type TargetOutlook,
 } from "@studium-autopilot/core";
+export { isGradeCompatible };
 import { averageOn, count, targetHint, typedGrade } from "../../ui/text";
 import { PART_SLOT_LABEL } from "../settings/profileChoices";
 
@@ -114,16 +115,6 @@ export function validateModuleGrade(text: string, status: GradedModuleStatus, sc
   if (status === "passed" && !passed) return { kind: "invalid", problem: words.mismatch };
   if (status === "failed" && passed) return { kind: "invalid", problem: words.mismatch };
   return parsed;
-}
-
-/** Whether a stored grade fits `status` on `scale`; incompatible grades are cleared on status changes. */
-export function isGradeCompatible(grade: number | undefined, status: ModuleStatus, scale: GradeScale): boolean {
-  if (grade === undefined) return true;
-  const passed = targetOn(scale, grade) !== undefined;
-  if (status === "passed") return parseGrade(String(grade), scale).kind === "grade" && passed;
-  if (status === "failed") return parseGrade(String(grade), scale).kind === "grade" && !passed;
-  if (status === "recognised") return passed;
-  return true;
 }
 
 /** Scale-aware label for an own course's grade row ("Note 1,7" or "11 Punkte"). */

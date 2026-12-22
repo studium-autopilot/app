@@ -34,7 +34,7 @@ import {
   useToast,
 } from "../../ui";
 import { attemptChoices, hasExam, isThesis } from "./studyModel";
-import { isGradeCompatible, moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
+import { moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
 
 /**
  * The grade field on the module's scale: a passing grade when passed, a failing grade when failed, any passing decimal grade when
@@ -116,9 +116,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   const countsIn = choice?.options.some((o) => o.id === state?.countsIn) ? state?.countsIn : choice?.default;
 
   const setStatus = (next: ModuleStatus) => {
-    if (next === status) return;
-    const clearGrade = state?.grade !== undefined && !isGradeCompatible(state.grade, next, scale);
-    set(clearGrade ? { status: next, grade: undefined } : { status: next });
+    if (next !== status) set({ status: next });
   };
   const saveGrade = (grade: number | undefined) => {
     set({ grade });

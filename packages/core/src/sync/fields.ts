@@ -115,23 +115,29 @@ const later = (field: string, a: Version | null, b: Version | null): Version | n
   !a ? b : !b ? a : compare(field, a, b) >= 0 ? a : b;
 
 /**
- * Whether two versions of a row merge field by field: where either is in the field form, where only one of them says a one-way
- * field is `true`, or where two distinct rows include an older bundle's unfinished whole-row profile (`isUnfinishedWholeProfile`),
- * so field-form and whole-row merges remain associative and settled unfinished profiles stay below provisional answers.
+ * Whether two versions of a row merge field by field: never for two identical rows (keeping idempotence and the whole-row form
+ * when nothing changed), always for two distinct profile rows (so whole-row profiles, unfinished older-bundle profiles, tombstones
+ * and field-form profiles share one associative merge path), and for any other kind where either is in the field form or only one
+ * says a one-way field is `true`.
  */
 export function mergesByField(a: SyncRow, b: SyncRow): boolean {
-  if (isFieldRow(a) || isFieldRow(b) || ONE_WAY.some((field) => saysDone(a, field) !== saysDone(b, field))) return true;
   if (
-    a.value === b.value &&
-    a.t === b.t &&
-    a.device === b.device &&
-    a.deleted === b.deleted &&
-    (a.origin ?? "student") === (b.origin ?? "student") &&
-    (a.effectiveAt ?? a.t) === (b.effectiveAt ?? b.t)
+    a === b ||
+    (a.value === b.value &&
+      a.t === b.t &&
+      a.device === b.device &&
+      a.deleted === b.deleted &&
+      (a.origin ?? "student") === (b.origin ?? "student") &&
+      (a.effectiveAt ?? a.t) === (b.effectiveAt ?? b.t))
   ) {
     return false;
   }
-  return isUnfinishedWholeProfile(a) || isUnfinishedWholeProfile(b);
+  return (
+    a.kind === "profile" ||
+    isFieldRow(a) ||
+    isFieldRow(b) ||
+    ONE_WAY.some((field) => saysDone(a, field) !== saysDone(b, field))
+  );
 }
 
 function saysDone(row: SyncRow, field: string): boolean {

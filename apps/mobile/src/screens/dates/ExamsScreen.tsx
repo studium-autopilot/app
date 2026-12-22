@@ -12,10 +12,8 @@ import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPageLink } from "../../runtime/navigation";
 import {
-  Card,
   DenseRow,
   EmptyState,
-  ExamSeasonTimeline,
   joinParts,
   markValue,
   partRuns,
@@ -42,9 +40,9 @@ import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
 import { ExamRow, examTitle } from "./ExamRow";
 import { ExamRulesCard } from "./ExamRulesCard";
+import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
 import { examPills, examReadiness, examRegistration, sharedPill } from "./examState";
-import { RegistrationBlock } from "./RegistrationBlock";
 import { registrationChecklist } from "./registrationChecklist";
 import { DueRows, ToFollowGroup } from "./UndatedModules";
 import { useExamFocus } from "./useExamFocus";
@@ -105,6 +103,7 @@ export function ExamsScreen() {
     const registration = examRegistration(exam, window, almaOf(exam, period));
     const result = model.results.get(exam.event.id);
     const title = examTitle(exam, study.catalog);
+    const procedure = procedureOf(exam);
     return {
       exam,
       title,
@@ -117,9 +116,16 @@ export function ExamsScreen() {
         state?.grade !== undefined && exam.moduleCode
           ? markValue(state.grade, moduleScale(study.catalog, exam.moduleCode))
           : undefined,
-      pills: examPills(exam, title, registration, result, exam.interimTest ? undefined : state?.attempt),
+      pills: examPills(
+        exam,
+        title,
+        registration,
+        result,
+        exam.interimTest ? undefined : state?.attempt,
+        procedure?.retake.maxAttempts,
+      ),
       inResitGroup: period?.sitting === "resit",
-      withdrawBy: withdrawDay(procedureOf(exam), study.catalog, exam, registration.registered, today),
+      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
       retakeBy:
         (!exam.interimTest &&
           exam.moduleCode &&
@@ -254,28 +260,16 @@ export function ExamsScreen() {
   });
   // The checklist is the season card's own part (one card for what the season asks: never a second one saying the same).
   const timeline = season ? (
-    <Card flush>
-      <View style={[styles.season, { padding: pad }]}>
-        {/* What to do next names the card, in the deadline's amber only while a registration ends within 7 days; the semester only
-            quietly beside it, and only while the lanes don't name theirs. Both wrap instead of cutting each other at large text sizes. */}
-        <View style={styles.seasonHead}>
-          {action ? (
-            <Txt variant="section" tone={action.warn ? "warn" : "text"} tabular style={styles.shrink}>
-              {action.text}
-            </Txt>
-          ) : null}
-          {semesterList.length === 1 ? (
-            <Txt variant="meta" tone="muted">
-              {semesters}
-            </Txt>
-          ) : null}
-        </View>
-        <ExamSeasonTimeline season={season} today={today} showSemester={semesterList.length > 1} />
-      </View>
-      {checklist ? (
-        <RegistrationBlock checklist={checklist} catalog={study.catalog} today={today} onOpenExam={openExam} />
-      ) : null}
-    </Card>
+    <ExamSeasonCard
+      season={season}
+      action={action}
+      semester={semesterList.length === 1 ? semesters : null}
+      showSemester={semesterList.length > 1}
+      checklist={checklist}
+      catalog={study.catalog}
+      today={today}
+      onOpenExam={openExam}
+    />
   ) : null;
 
   return (
@@ -314,15 +308,5 @@ export function ExamsScreen() {
 
 const styles = StyleSheet.create({
   rows: { borderTopWidth: StyleSheet.hairlineWidth },
-  seasonHead: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    columnGap: SPACE.m,
-    rowGap: SPACE.xs,
-  },
-  shrink: { flexShrink: 1 },
   cards: { gap: SPACE.s },
-  season: { gap: SPACE.m },
 });

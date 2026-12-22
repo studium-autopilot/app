@@ -131,4 +131,37 @@ describe("field merge", () => {
     expect(merged(localProvisional, olderUnfinished).programme).toBe("msc-economics-po2023");
     expect(merged(olderUnfinished, localProvisional).programme).toBe("msc-economics-po2023");
   });
+
+  it("remains strictly associative, commutative and idempotent across conflicting whole-row profiles and unfinished profiles", () => {
+    const row = (value: Record<string, unknown>, t: number): SyncRow => ({
+      kind: "profile",
+      key: "profile",
+      value: JSON.stringify(value),
+      t,
+      device: "a",
+      deleted: false,
+    });
+    const A = row({ programme: "A" }, 1);
+    const B = row({ firstName: "X", programme: "B" }, 1);
+    const C = row({ onboarded: false, programme: "A" }, 2);
+
+    const merge = (x: SyncRow, y: SyncRow) => mergeRows([x], [y]).get(rowId(A))!;
+    const left = merge(merge(A, B), C);
+    const right = merge(A, merge(B, C));
+    expect(left).toEqual(right);
+
+    for (const [x, y, z] of [
+      [A, B, C],
+      [A, C, B],
+      [B, A, C],
+      [B, C, A],
+      [C, A, B],
+      [C, B, A],
+    ] as const) {
+      expect(merge(merge(x, y), z)).toEqual(left);
+      expect(merge(x, merge(y, z))).toEqual(left);
+    }
+    expect(merge(left, left)).toEqual(left);
+    expect(merge(A, A)).toEqual(A);
+  });
 });

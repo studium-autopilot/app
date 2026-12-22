@@ -84,7 +84,14 @@ export type { StudyProfile } from "./profile";
 export type { StudyData } from "./data";
 
 export { MODULE_STATUSES, isDone, stateOf, type ModuleState, type ModuleStatus } from "./plan/status";
-export { gradeInput, parseDecimalGrade, parseGrade, truncateDecimals, type GradeInput } from "./plan/gradeInput";
+export {
+  gradeInput,
+  isGradeCompatible,
+  parseDecimalGrade,
+  parseGrade,
+  truncateDecimals,
+  type GradeInput,
+} from "./plan/gradeInput";
 export {
   assignment,
   countsInChoice,
