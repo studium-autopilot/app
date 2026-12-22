@@ -1,4 +1,5 @@
 import { PROGRAMMES, type Degree, type ProgrammeId } from "../study/catalog/registry";
+import type { ProgrammeCatalog } from "../study/rules/types";
 import { CONTACTS } from "./contacts";
 import { STUDY_LINKS } from "./links";
 import { PLACES, PORTALS } from "./places";
@@ -27,31 +28,79 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "fs-linguistics.github.io",
 ];
 
-const shownTo = (degree: Degree) => (entry: { for?: readonly Degree[] }) => !entry.for || entry.for.includes(degree);
-/** The university's entries, and a department's only for its own students. */
-const ofDepartment = (department: string | null) => (entry: { department?: string }) =>
-  entry.department === undefined || entry.department === department;
+type DirectoryInput = ProgrammeId | Pick<ProgrammeCatalog, "id" | "department" | "composition">;
 
-function forDegree(contact: Contact, degree: Degree): Contact {
-  const people = contact.people?.filter(shownTo(degree));
-  return { ...contact, hours: contact.hours.filter(shownTo(degree)), ...(people ? { people } : {}) };
+interface Scope {
+  departments: ReadonlySet<string>;
+  degrees: ReadonlySet<Degree>;
+  byDepartment: ReadonlyMap<string, ReadonlySet<Degree>>;
+}
+
+function scopeOf(input: DirectoryInput): Scope {
+  const departments = new Set<string>();
+  const degrees = new Set<Degree>();
+  const byDepartment = new Map<string, Set<Degree>>();
+  const add = (department: string | null | undefined, degree: Degree | undefined) => {
+    if (department) departments.add(department);
+    if (degree) {
+      degrees.add(degree);
+      if (department) {
+        let set = byDepartment.get(department);
+        if (!set) {
+          set = new Set();
+          byDepartment.set(department, set);
+        }
+        set.add(degree);
+      }
+    }
+  };
+  if (typeof input === "string") {
+    const known = PROGRAMMES.find((p) => p.id === input);
+    add(known?.department, known?.degree);
+  } else if (input.composition?.parts.length) {
+    if (input.department) departments.add(input.department);
+    for (const part of input.composition.parts) {
+      const known = PROGRAMMES.find((p) => p.id === part.id);
+      add(part.department ?? known?.department, known?.degree);
+    }
+  } else {
+    const known = PROGRAMMES.find((p) => p.id === input.id);
+    add(input.department ?? known?.department, known?.degree);
+  }
+  if (!degrees.size) degrees.add("bachelor");
+  return { departments, degrees, byDepartment };
+}
+
+const degreesFor = (scope: Scope, department: string | undefined): ReadonlySet<Degree> =>
+  (department ? scope.byDepartment.get(department) : undefined) ?? scope.degrees;
+
+const shownTo = (degrees: ReadonlySet<Degree>) => (entry: { for?: readonly Degree[] }) =>
+  !entry.for || entry.for.some((d) => degrees.has(d));
+/** The university's entries, and a department's only for its own students. */
+const ofDepartments = (departments: ReadonlySet<string>) => (entry: { department?: string }) =>
+  entry.department === undefined || departments.has(entry.department);
+
+function forDegree(contact: Contact, degrees: ReadonlySet<Degree>): Contact {
+  const matches = shownTo(degrees);
+  const people = contact.people?.filter(matches);
+  return { ...contact, hours: contact.hours.filter(matches), ...(people ? { people } : {}) };
 }
 
 /**
- * Kontakte & Orte for a student of `programme`: hours, people and pages that are for another degree are left out (the
- * Studienfachberatung's Master hours and the Master FAQ for a Bachelor student), and so are the offices, buildings and pages of a
- * department not the student's (the Fachbereich Wirtschaftswissenschaft's for an Informatik student). An unknown programme counts
- * as a Bachelor of no department: the university's entries only.
+ * Kontakte & Orte for a student of `programme` (a programme id or the student's catalog, composed degrees included): hours,
+ * people and pages that are for another degree are left out (the Studienfachberatung's Master hours and the Master FAQ for a
+ * Bachelor student), and so are the offices, buildings and pages of a department none of the student's parts belong to (the
+ * Fachbereich Wirtschaftswissenschaft's for an Informatik student). An unknown programme counts as a Bachelor of no department:
+ * the university's entries only.
  */
-export function campusDirectory(programme: ProgrammeId): CampusDirectory {
-  const known = PROGRAMMES.find((p) => p.id === programme);
-  const degree = known?.degree ?? "bachelor";
-  const own = ofDepartment(known?.department ?? null);
+export function campusDirectory(programme: DirectoryInput): CampusDirectory {
+  const scope = scopeOf(programme);
+  const own = ofDepartments(scope.departments);
   return {
-    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degree)),
+    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
     places: PLACES.filter(own),
-    links: STUDY_LINKS.filter(own).filter(shownTo(degree)),
-    portals: PORTALS.filter(own).filter(shownTo(degree)),
+    links: STUDY_LINKS.filter(own).filter((link) => shownTo(degreesFor(scope, link.department))(link)),
+    portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),
   };
 }
 

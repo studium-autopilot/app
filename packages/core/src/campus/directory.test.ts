@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isAllowedLink } from "../central/fields";
+import { catalogOf } from "../study/catalog/degree";
 import { OTHER_PROGRAMME } from "../study/catalog/other";
 import { PROGRAMMES } from "../study/catalog/registry";
 import { CONTACTS } from "./contacts";
@@ -175,5 +176,36 @@ describe("campusDirectory", () => {
         .map((h) => `${contact.id}:${h.room ?? h.who ?? ""}`),
     );
     expect(misleadingSlots).toEqual([]);
+  });
+
+  it("includes WiWi contacts, Prüfungsamt people, links and buildings for composed degrees regardless of subject order", () => {
+    const hfKunstNfBwl = catalogOf({
+      programme: "hf-kunstgeschichte-po2020",
+      parts: ["hf-kunstgeschichte-po2020", "nf-bwl-po2023"],
+    });
+    const minorDir = campusDirectory(hfKunstNfBwl);
+    expect(ids(minorDir.contacts)).toEqual(
+      expect.arrayContaining(["studienfachberatung", "pruefungsamt", "fachschaft"]),
+    );
+    expect(minorDir.contacts.find((c) => c.id === "pruefungsamt")?.people?.length).toBeGreaterThan(0);
+    expect(ids(minorDir.places)).toContain("nauklerstrasse-47");
+    expect(ids(minorDir.links)).toContain("faq-bachelor");
+    expect(ids(minorDir.portals)).toContain("fachbibliothek");
+    expect(
+      campusDirectory("nf-bwl-po2023").contacts.find((c) => c.id === "pruefungsamt")?.people?.length,
+    ).toBeGreaterThan(0);
+
+    const geschWiwi = campusDirectory(
+      catalogOf({ programme: "bed-geschichte-po2015", parts: ["bed-geschichte-po2015", "bed-wiwi-po2015"] }),
+    );
+    const wiwiGesch = campusDirectory(
+      catalogOf({ programme: "bed-wiwi-po2015", parts: ["bed-wiwi-po2015", "bed-geschichte-po2015"] }),
+    );
+    expect(geschWiwi).toEqual(wiwiGesch);
+    expect(ids(geschWiwi.contacts)).toEqual(expect.arrayContaining(["studienfachberatung", "pruefungsamt"]));
+    expect(geschWiwi.contacts.find((c) => c.id === "studienfachberatung")?.hours.map((h) => h.audience)).toEqual([
+      "teaching",
+    ]);
+    expect(ids(geschWiwi.links)).toEqual(expect.arrayContaining(["studienbeginn", "faq-bachelor", "faq-master"]));
   });
 });

@@ -43,9 +43,14 @@ interface Found {
 function codeFinder(catalog: ProgrammeCatalog): (text: string) => ModuleFacts | null {
   const written = new Map<string, ModuleFacts>();
   for (const module of catalog.modules) written.set(module.code, module);
+  const printedCounts = new Map<string, number>();
   for (const module of catalog.modules) {
     const printed = printedModuleCode(catalog, module.code);
-    if (printed !== null && !written.has(printed)) written.set(printed, module);
+    if (printed !== null) printedCounts.set(printed, (printedCounts.get(printed) ?? 0) + 1);
+  }
+  for (const module of catalog.modules) {
+    const printed = printedModuleCode(catalog, module.code);
+    if (printed !== null && printedCounts.get(printed) === 1 && !written.has(printed)) written.set(printed, module);
   }
   // Longest first, so of two codes starting at the same place (`GEO 21-1`, `GEO 21`) the whole one wins.
   const words = [...written.keys()]
@@ -87,10 +92,10 @@ function within(code: { code: string; start: number }, start: number, length: nu
 
 /**
  * Printed codes titles use for other things: a letter alone is an initial or a mark ("Prof. M. Maier", "(P) Grundpraktikum"), BA
- * and MA name the degrees ("Infotag BA/MA", "M.A."). Chemie's CHE-P, CHE-M and CHE-BA and Physik's PHY-BA and PHY-MA count in a
- * title only by their whole code.
+ * and MA name the degrees ("Infotag BA/MA", "M.A."), EIN and VOR are common German words, and a mixed-case word without digits
+ * ("Kritik" of ETH-Kritik) is an ordinary noun ("Kritik der reinen Vernunft"). Those count in a title only by their whole code.
  */
-const DEGREES = new Set(["BA", "MA"]);
+const GENERIC_PRINTED = new Set(["BA", "MA", "EIN", "VOR"]);
 
 /** The catalog's `codePrefix` a code starts with; a degree made of parts keeps each part's. */
 function prefixOf(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">, code: ModuleCode): string | undefined {
@@ -101,7 +106,8 @@ function prefixOf(catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">,
 
 /**
  * A code of the catalog's `codePrefix` as its handbook prints it ("MA-01" for MEW-MA-01, "OC1" for CHE-OC1), where a word of a
- * title can stand for it among the student's own modules: two characters at least, a letter among them, not a degree. Else null.
+ * title can stand for it among the student's own modules: two characters at least, a letter among them, neither a generic word
+ * nor a mixed-case word without digits. Else null.
  */
 export function printedModuleCode(
   catalog: Pick<ProgrammeCatalog, "codePrefix" | "composition">,
@@ -110,7 +116,9 @@ export function printedModuleCode(
   const prefix = prefixOf(catalog, code);
   if (!prefix) return null;
   const printed = code.slice(prefix.length);
-  return printed.length >= 2 && /\p{L}/u.test(printed) && !DEGREES.has(printed) ? printed : null;
+  if (printed.length < 2 || !/\p{L}/u.test(printed) || GENERIC_PRINTED.has(printed)) return null;
+  if (!/\d/.test(printed) && /\p{Ll}/u.test(printed)) return null;
+  return printed;
 }
 
 /**
@@ -131,12 +139,24 @@ export function moduleShortCode(catalog: ProgrammeCatalog, code: ModuleCode): st
 
 const shortCodes = new WeakMap<ProgrammeCatalog, ReadonlyMap<ModuleCode, string>>();
 
+function sharedDashPrefix(codes: readonly ModuleCode[]): string {
+  const first = codes[0] ?? "";
+  let shared = "";
+  let from = 0;
+  while (true) {
+    const dash = first.indexOf("-", from);
+    if (dash <= 0) break;
+    const candidate = first.slice(0, dash + 1);
+    if (!codes.every((code) => code.startsWith(candidate) && /^\p{L}/u.test(code.slice(candidate.length)))) break;
+    shared = candidate;
+    from = dash + 1;
+  }
+  return shared;
+}
+
 function shortCodesOf(catalog: ProgrammeCatalog): ReadonlyMap<ModuleCode, string> {
   const codes = catalog.modules.map((module) => module.code);
-  const first = codes[0] ?? "";
-  const dash = first.indexOf("-");
-  const head = dash > 0 ? first.slice(0, dash + 1) : "";
-  const shared = head && codes.every((code) => code.startsWith(head)) ? head : "";
+  const shared = sharedDashPrefix(codes);
   const restOf = (code: ModuleCode): string | null => {
     const prefix = prefixOf(catalog, code) ?? shared;
     const rest = prefix && code.startsWith(prefix) ? code.slice(prefix.length) : "";

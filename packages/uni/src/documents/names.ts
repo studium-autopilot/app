@@ -20,7 +20,7 @@ const MAX_BYTES = 240;
 const idFallback = (id: string) => `ILIAS ${id.replace(/[^A-Za-z0-9._-]/g, "-")}`;
 
 /** What a file's name needs of the student's catalog: how its handbook prints a prefixed code (`printedModuleCode`). */
-export type NamingCatalog = Pick<ProgrammeCatalog, "codePrefix">;
+export type NamingCatalog = Pick<ProgrammeCatalog, "codePrefix" | "composition">;
 
 /**
  * `<Code> <title>.<ext>`; the code isn't doubled when the title already starts with it as a word of its own, whole or as its

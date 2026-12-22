@@ -61,11 +61,12 @@ describe("almaTimetable", () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it("names a course's module by the student's catalog first, then by the first distinctive code, then by `moduleCodeOf`", () => {
+  it("names a course's module by the student's catalog first, then by `moduleCodeOf`, then by the first distinctive code", () => {
     const events = [
       weekly("oc", "OC1 Organische Chemie (Raum C102)", "20261020T101500", "20261020T114500", 2, "Hörsaal N6"),
       weekly("bwl", "B110 Einführung in die BWL", "20261021T101500", "20261021T114500", 2),
       weekly("ac", "Anorganische Chemie II", "20261022T101500", "20261022T114500", 2),
+      weekly("acRoom", "Anorganische Chemie II (Raum H101)", "20261023T101500", "20261023T114500", 2),
     ];
     const moduleCodeOf = (title: string) => (title.startsWith("Anorganische") ? "AC2" : null);
     const result = almaTimetable(calendar(events), {
@@ -78,6 +79,7 @@ describe("almaTimetable", () => {
       ["OC1 Organische Chemie (Raum C102)", "OC1"],
       ["B110 Einführung in die BWL", "B110"],
       ["Anorganische Chemie II", "AC2"],
+      ["Anorganische Chemie II (Raum H101)", "AC2"],
     ]);
     // Without the catalog (the demo, the canary) a title's distinctive code still names its module.
     expect(read([events[1] ?? []]).timetable.series[0]?.moduleCode).toBe("B110");

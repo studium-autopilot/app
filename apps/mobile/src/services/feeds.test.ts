@@ -16,16 +16,21 @@ const calendar = (...events: string[][]) =>
     "END:VCALENDAR",
     "",
   ].join("\r\n");
+const vevent = (uid: string, summary: string, day: string, extra: readonly string[] = []) => [
+  `UID:${uid}`,
+  `SUMMARY:${summary}`,
+  ...extra,
+  `DTSTART;TZID=Europe/Berlin:${day}T100000`,
+  `DTEND;TZID=Europe/Berlin:${day}T120000`,
+];
 /** Alma's answer to a dead link: a complete calendar without events (measured 09.11.2026). */
 const EMPTY = calendar();
-const LECTURE = calendar([
-  "UID:1",
-  "SUMMARY:Mathematische Methoden der Wirtschaftswissenschaft",
-  "CATEGORIES:Vorlesung",
-  "DTSTART;TZID=Europe/Berlin:20261109T100000",
-  "DTEND;TZID=Europe/Berlin:20261109T120000",
-  "RRULE:FREQ=WEEKLY;COUNT=2",
-]);
+const LECTURE = calendar(
+  vevent("1", "Mathematische Methoden der Wirtschaftswissenschaft", "20261109", [
+    "CATEGORIES:Vorlesung",
+    "RRULE:FREQ=WEEKLY;COUNT=2",
+  ]),
+);
 const STORED: Timetable = {
   series: [],
   sessions: [
@@ -179,30 +184,10 @@ describe("Alma timetable feed", () => {
       ],
     } as typeof ecoba;
     const feed = calendar(
-      [
-        "UID:1",
-        `SUMMARY:${shared[0]?.title ?? ""}`,
-        "DTSTART;TZID=Europe/Berlin:20261109T100000",
-        "DTEND;TZID=Europe/Berlin:20261109T120000",
-      ],
-      [
-        "UID:2",
-        "SUMMARY:Parametrisierte Algorithmen",
-        "DTSTART;TZID=Europe/Berlin:20261110T100000",
-        "DTEND;TZID=Europe/Berlin:20261110T120000",
-      ],
-      [
-        "UID:3",
-        "SUMMARY:Parameterized Algorithms (Seminar)",
-        "DTSTART;TZID=Europe/Berlin:20261111T100000",
-        "DTEND;TZID=Europe/Berlin:20261111T120000",
-      ],
-      [
-        "UID:4",
-        "SUMMARY:S312 Topics",
-        "DTSTART;TZID=Europe/Berlin:20261112T100000",
-        "DTEND;TZID=Europe/Berlin:20261112T120000",
-      ],
+      vevent("1", shared[0]?.title ?? "", "20261109"),
+      vevent("2", "Parametrisierte Algorithmen", "20261110"),
+      vevent("3", "Parameterized Algorithms (Seminar)", "20261111"),
+      vevent("4", "S312 Topics", "20261112"),
     );
     const { deps } = setup({ [`${ALMA}old`]: { status: 200, body: feed } }, { "alma-timetable": `${ALMA}old` });
     const result = await refreshAlmaTimetable(deps, UNTIL, twins, STORED);
@@ -218,17 +203,38 @@ describe("Alma timetable feed", () => {
   });
 
   it("finds a module by its name alone, without the former name the department's list adds to it", async () => {
-    const body = calendar([
-      "UID:2",
-      "SUMMARY:Deep Learning",
-      "CATEGORIES:Vorlesung",
-      "DTSTART;TZID=Europe/Berlin:20261109T100000",
-      "DTEND;TZID=Europe/Berlin:20261109T120000",
-      "RRULE:FREQ=WEEKLY;COUNT=2",
-    ]);
+    const body = calendar(
+      vevent("2", "Deep Learning", "20261109", ["CATEGORIES:Vorlesung", "RRULE:FREQ=WEEKLY;COUNT=2"]),
+    );
     const { deps } = setup({ [`${ALMA}old`]: { status: 200, body } }, { "alma-timetable": `${ALMA}old` });
     const result = await refreshAlmaTimetable(deps, UNTIL, bundledCatalog("msc-machine-learning-po2021"), STORED);
     expect(result.kind === "ok" ? result.value.timetable.series.map((s) => s.moduleCode) : result).toEqual(["ML-4103"]);
+  });
+
+  it("matches module titles only on whole words and before a room number in WiWi's code form", async () => {
+    const base = bundledCatalog("bsc-chemie-po2025");
+    const custom = {
+      ...base,
+      modules: [
+        ...base.modules,
+        { ...base.modules[0]!, code: "TST-STAT", title: "Statistik", titleEn: "Statistics" },
+        { ...base.modules[0]!, code: "TST-INFO", title: "Informatik", titleEn: "Computer Science" },
+      ],
+    };
+    const feed = calendar(
+      vevent("1", "Wirtschaftsstatistik", "20261109"),
+      vevent("2", "Bioinformatik", "20261110"),
+      vevent("3", "Grundpraktikum der Anorganischen Chemie (Raum H101)", "20261111"),
+    );
+    const { deps } = setup({ [`${ALMA}old`]: { status: 200, body: feed } }, { "alma-timetable": `${ALMA}old` });
+    const result = await refreshAlmaTimetable(deps, UNTIL, custom, STORED);
+    expect(
+      result.kind === "ok" ? result.value.timetable.series.map((s) => [s.title, s.moduleCode ?? null]) : result,
+    ).toEqual([
+      ["Wirtschaftsstatistik", null],
+      ["Bioinformatik", null],
+      ["Grundpraktikum der Anorganischen Chemie (Raum H101)", "AC2"],
+    ]);
   });
 });
 

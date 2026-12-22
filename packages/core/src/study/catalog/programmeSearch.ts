@@ -68,14 +68,19 @@ const MINOR = new Set([
   "fach",
 ]);
 
-/** Folded for comparison, umlauts written out folded too ("ae" as "a"), and dotted degrees as one marker ("b.sc." → "#bsc"). */
+/**
+ * Folded for comparison, umlauts written out folded too ("ae" as "a"), and degrees as one marker ("b.sc." → "#bsc"). Without
+ * dots, "BEd", "MEd", "BA" and "MA" count by their capitals (and "bed" in any case), so lowercase "med", "ba" and "ma" keep
+ * matching the starts of Medienwissenschaft, Medizin, Bachelor and Mathematik while typing.
+ */
 function fold(text: string): string {
-  return foldForSearch(text)
+  const cased = text.replace(/\b([BM])Ed\b/g, ` ${DEGREE}$1ed `).replace(/\b([BM])A\b/g, ` ${DEGREE}$1a `);
+  return foldForSearch(cased)
     .replace(/ß/g, "ss")
     .replace(/([aou])e/g, "$1")
     .replace(/\b(b|m)\s*\.\s*(sc|a|ed)\b\.?/g, ` ${DEGREE}$1$2 `)
-    .replace(/\b(b|m)\s+(sc|ed)\b/g, ` ${DEGREE}$1$2 `)
-    .replace(/\b(bsc|msc)\b/g, ` ${DEGREE}$1 `)
+    .replace(/\b(b|m)\s+(sc|a|ed)\b/g, ` ${DEGREE}$1$2 `)
+    .replace(/\b(bsc|msc|bed)\b/g, ` ${DEGREE}$1 `)
     .replace(/\bll\s*\.?\s*m\b\.?/g, ` ${DEGREE}llm `);
 }
 

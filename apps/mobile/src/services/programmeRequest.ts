@@ -5,7 +5,7 @@
  * on: at once when asked, else with the next refresh. Only the programme's name from the university's list (Philip, 12.12.: no
  * typed names) and the app version go out, as from the sheet; nothing in demo mode.
  */
-import { listedProgramme, sendSuggestion } from "@studium-autopilot/core";
+import { isOtherProgramme, listedProgramme, sendSuggestion } from "@studium-autopilot/core";
 import type { ProgrammeRequest } from "../data/deviceRepo";
 import { setDevice, type Runtime } from "./runtime";
 
@@ -20,42 +20,49 @@ export function requestableProgramme(name: string): string | null {
 
 /**
  * Keeps the request and tries it at once. The same name again, sent or waiting, asks nothing new: going back and forth through
- * the first start sends one request.
+ * the first start sends one request. A fresh choice after a terminal refusal clears the refusal marker and tries again.
  */
 export async function askForProgramme(rt: Runtime, name: string): Promise<void> {
   const programme = requestableProgramme(name);
   if (!programme) return;
-  if (rt.device.programmeRequest?.programme !== programme)
+  if (rt.device.programmeRequest?.programme !== programme || rt.device.programmeRequest.refused)
     await setDevice(rt, "programmeRequest", { programme, sentAt: null });
   await sendProgrammeRequest(rt);
 }
 
 /**
- * Sends a waiting request; it keeps waiting without a connection, on the receiver's limit or a server error. A refusal (another
- * 4xx) would come again with the same body, so the request is dropped; the programme stays for its name. A name that isn't
- * requestable, typed in an earlier version that kept it waiting while offline, never goes out: the request is deleted unsent,
- * and the student picks their programme again in Studiengang.
+ * Sends a waiting request while the student is still on "Mein Studiengang fehlt"; it keeps waiting without a connection, on a
+ * timeout (408), the receiver's limit (429) or a server error (5xx). A non-retryable 4xx refusal (or invalid body) marks the
+ * request refused so the chosen name stays on the device without retrying or claiming it was sent. A listed programme the app
+ * now bundles is kept for its displayed name without sending; an unlisted name typed in an earlier version is deleted unsent
+ * so the student picks again in Studiengang.
  */
 export async function sendProgrammeRequest(rt: Runtime): Promise<void> {
   const waiting = rt.device.programmeRequest;
   const post = rt.deps.postJson;
-  if (!waiting || waiting.sentAt !== null || !post || rt.device.demo) return;
-  if (!requestableProgramme(waiting.programme)) {
+  if (!waiting || waiting.sentAt !== null || waiting.refused || !post || rt.device.demo) return;
+  if (!isOtherProgramme(rt.user.profile)) return;
+  const listed = listedProgramme(waiting.programme);
+  if (!listed) {
     await setDevice(rt, "programmeRequest", null);
     rt.changed();
     return;
   }
+  if (listed.inApp !== null) return;
   const result = await sendSuggestion(post, {
     kind: "programme",
-    programme: waiting.programme,
+    programme: listed.name,
     appVersion: rt.deps.appVersion,
   });
   const refused =
-    result.kind === "invalid" || (result.kind === "failed" && result.status >= 400 && result.status < 500);
+    result.kind === "invalid" ||
+    (result.kind === "failed" && result.status >= 400 && result.status < 500 && result.status !== 408);
   if (result.kind !== "sent" && !refused) return;
   // Only if no newer name replaced it meanwhile.
   if (rt.device.programmeRequest !== waiting) return;
-  const done: ProgrammeRequest = { ...waiting, sentAt: rt.deps.clock.now() };
-  await setDevice(rt, "programmeRequest", done);
+  const next: ProgrammeRequest = refused
+    ? { programme: waiting.programme, sentAt: null, refused: true }
+    : { programme: waiting.programme, sentAt: rt.deps.clock.now() };
+  await setDevice(rt, "programmeRequest", next);
   rt.changed();
 }

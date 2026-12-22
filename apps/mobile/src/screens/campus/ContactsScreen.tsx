@@ -1,4 +1,4 @@
-import { campusDirectory, groupSlots, programmeOf, type Place, type Portal } from "@studium-autopilot/core";
+import { campusDirectory, groupSlots, type Place, type Portal } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { Linking, Platform } from "react-native";
@@ -63,7 +63,7 @@ export function ContactsScreen() {
   const study = useSnapshotSelector((s) => s.study);
   const { now } = useNow();
   const { regular, wide } = useLayout();
-  const directory = useMemo(() => campusDirectory(programmeOf(study.profile)), [study.profile]);
+  const directory = useMemo(() => campusDirectory(study.catalog), [study.catalog]);
   const checked = [...directory.contacts, ...directory.places, ...directory.links, ...directory.portals]
     .map((entry) => entry.source.checked)
     .sort()[0];

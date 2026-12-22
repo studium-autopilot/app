@@ -15,8 +15,11 @@ export interface DeviceSettings {
   menuModulesOpen: boolean;
   /** The module page's part in one column: the one the student used last, on any module; Unterlagen at first. */
   modulePart: ModulePart;
-  /** "Mein Studiengang fehlt": the programme the student named, and whether the request went out yet. This device's only. */
-  programmeRequest: { programme: string; sent: boolean } | null;
+  /**
+   * "Mein Studiengang fehlt": the programme the student named, whether the request went out yet, and whether a terminal
+   * refusal stopped automatic retries. This device's only.
+   */
+  programmeRequest: { programme: string; sent: boolean; refused?: true } | null;
   /** iCloud's. */
   sync: SyncStatus;
   /** Our relay's (docs/sync.md › Backend), with its devices; `supported` false in a build without it. */

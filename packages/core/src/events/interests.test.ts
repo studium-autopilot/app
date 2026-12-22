@@ -74,4 +74,24 @@ describe("isFollowed", () => {
       ),
     ).toEqual([examRegistration.title, councilMeeting.title, reEnrolment.title, moduleExam.title]);
   });
+
+  it("never fails open on unknown groups or ungrouped required dates without a module for students outside the department", () => {
+    const unknownGroup = event({
+      start: "2027-01-20",
+      title: "Neue WiWi-Frist",
+      groupId: "neue-wiwi-gruppe",
+      topic: "required",
+    });
+    const ungroupedRequired = event({ start: "2027-01-21", title: "Frist ohne Gruppe", topic: "required" });
+    const ubRequired = event({ start: "2026-10-14", title: "UB-Einführung", groupId: "ub", topic: "required" });
+    const ownDate = event({ start: "2027-01-22", title: "Eigener Termin", source: "own" });
+    const extra = [unknownGroup, ungroupedRequired, ubRequired, ownDate];
+    expect(titles(extra, interests(false))).toEqual([ubRequired.title, ownDate.title]);
+    expect(titles(extra, interests(false, [["neue-wiwi-gruppe", true]]))).toEqual([
+      unknownGroup.title,
+      ubRequired.title,
+      ownDate.title,
+    ]);
+    expect(titles(extra, interests(true))).toEqual(extra.map((e) => e.title));
+  });
 });

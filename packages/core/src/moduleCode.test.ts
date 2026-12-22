@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isModuleCode, moduleCodeInText } from "./moduleCode";
+import { isModuleCode, moduleCodeInText, startsWithCode } from "./moduleCode";
 import { CODE_SHAPES } from "./moduleCodeShapes";
 
 describe("isModuleCode", () => {
@@ -76,7 +76,10 @@ describe("moduleCodeInText", () => {
     expect(moduleCodeInText("B100a Übung")).toBeNull();
     expect(moduleCodeInText("Bio-BMZtest")).toBeNull();
     expect(moduleCodeInText("ÜB110 Einführung")).toBeNull();
+    expect(moduleCodeInText("ÜB110 Einführung".normalize("NFD"))).toBeNull();
     expect(moduleCodeInText("Klausur B110ß")).toBeNull();
+    expect(startsWithCode("OC1\u0308 Übung", "OC1")).toBe(false);
+    expect(startsWithCode("B110\u0308 Übung", "B110")).toBe(false);
     expect(moduleCodeInText("Tutoriumb110 und SQ100x")).toBeNull();
     // M.Sc. KliPP's codes end in capitals (M_KliPP_S); a title's word running on from one is another word.
     expect(moduleCodeInText("M_KliPP_Seminar Psychotherapie")).toBeNull();

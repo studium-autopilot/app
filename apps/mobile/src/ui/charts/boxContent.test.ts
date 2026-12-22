@@ -40,3 +40,47 @@ describe("a box's code where its name fits no line", () => {
     expect(said(boxContent(box(fits("EC1a"))))).toEqual({ code: false, shortCode: undefined, name: [] });
   });
 });
+
+describe("a box's code on the primary layout path when the name fits", () => {
+  const headed = (width: number, shortCode?: string | null): BoxInput => ({
+    code: "MEDMAT-MAT-40-51",
+    ...(shortCode === undefined ? {} : { shortCode }),
+    name: "Mathe",
+    room: null,
+    style: "number",
+    note: [],
+    noteFace: "regular",
+    kind: null,
+    width,
+    lines: 3,
+  });
+
+  it("keeps the whole code when it fits the shrunk line width", () => {
+    expect(said(boxContent(headed(fits("MEDMAT-MAT-40-51"), "MAT-40-51")))).toEqual({
+      code: true,
+      shortCode: undefined,
+      name: ["Mathe"],
+    });
+  });
+
+  it("falls back to shortCode when the full code overflows wide", () => {
+    expect(said(boxContent(headed(fits("MAT-40-51"), "MAT-40-51")))).toEqual({
+      code: true,
+      shortCode: "MAT-40-51",
+      name: ["Mathe"],
+    });
+  });
+
+  it("omits the code rather than overflowing when neither code nor shortCode fits wide", () => {
+    expect(said(boxContent(headed(fits("Mathe"), "MAT-40-51")))).toEqual({
+      code: false,
+      shortCode: undefined,
+      name: ["Mathe"],
+    });
+    expect(said(boxContent(headed(fits("MAT-40-51"), null)))).toEqual({
+      code: false,
+      shortCode: undefined,
+      name: ["Mathe"],
+    });
+  });
+});

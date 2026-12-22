@@ -10,7 +10,7 @@ vi.mock("expo-symbols", async () => (await import("../../ui/testing/rnMocks")).r
 vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rnMocks.expoRouter);
 vi.mock("../../state/store", () => ({
-  useActions: () => ({ setModuleState }),
+  useActions: () => ({ study: { setModuleState } }),
 }));
 vi.mock("../../ui", async () => {
   const [text, { SPACE }, { useLayout }, { Button }, { TextField }, { MenuRow }, { RowGroup }, { SwitchRow }] =

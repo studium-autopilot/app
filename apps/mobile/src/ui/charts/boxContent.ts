@@ -153,7 +153,14 @@ export function boxContent(input: BoxInput): BoxContent {
           1,
         ),
       ];
-  const codeWidth = code ? textWidth(code, "semibold") : 0;
+  const shownCode =
+    code && textWidth(code, "semibold") <= wide
+      ? code
+      : code && shortCode && shortCode !== code && textWidth(shortCode, "semibold") <= wide
+        ? shortCode
+        : null;
+  const usedShortCode = shownCode !== null && shownCode !== code ? shownCode : undefined;
+  const codeWidth = shownCode ? textWidth(shownCode, "semibold") : 0;
   const roomText = room ? roomFit(room, width, "regular", style) : null;
   // The room set for a number of lines, worked out once per box: the candidates below ask the same few again and again.
   const roomSets = new Map<number, ReturnType<typeof roomSet>>();
@@ -172,9 +179,9 @@ export function boxContent(input: BoxInput): BoxContent {
     const heads: Array<{ code: boolean; head: string | null; name: string[]; codeLine: number | null }> = [
       { code: false, head: null, name: set, codeLine: null },
     ];
-    if (code) {
+    if (shownCode) {
       heads.push({ code: true, head: null, name: set, codeLine: codeWidth });
-      const together = `${code} ${form}`;
+      const together = `${shownCode} ${form}`;
       if (set.length === 1 && textWidth(together, "semibold") <= (shrunk ? wide : width))
         heads.push({ code: true, head: form, name: [], codeLine: textWidth(together, "semibold") });
     }
@@ -191,6 +198,7 @@ export function boxContent(input: BoxInput): BoxContent {
         const left = lines - top;
         const base = {
           code: head.code,
+          ...(head.code && usedShortCode ? { shortCode: usedShortCode } : {}),
           head: head.head,
           name: head.name,
           kind: pill,
@@ -238,7 +246,7 @@ export function boxContent(input: BoxInput): BoxContent {
         const last = head.head ?? head.name[head.name.length - 1];
         if (roomText && last) {
           const line =
-            textWidth(head.head ? `${code} ${head.head}` : last, "semibold") +
+            textWidth(head.head ? `${shownCode} ${head.head}` : last, "semibold") +
             (head.head && pill && !pill.ownLine ? pillWidth(pill.label) : 0);
           const inline = partRuns([last, roomText])[1] ?? "";
           if (line + textWidth(inline, "regular") <= width / UNSEEN)

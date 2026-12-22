@@ -70,4 +70,19 @@ describe("myIliasGroups", () => {
     expect((await myIliasGroups(store, chemie)).map((g) => g.moduleCode)).toEqual(["AC1"]);
     expect((await iliasMemberships(store, chemie)).map((m) => m.moduleCode)).toEqual(["AC1", "AC1"]);
   });
+
+  it("re-resolves stored course titles against the current catalog after a switch of PO or programme", async () => {
+    const store = createMemoryDocumentStore();
+    await store.putCourse({ ...course("200", "PSYDIAG"), title: "PSYDIAG Basis Diagnostik (WS 2026/27)" });
+    await store.putContainer({ ...rootContainer("9", "grp", "Übungsgruppe 1", 0), courseId: "200", parentId: "200" });
+    await store.putGroups([group("9", "Übungsgruppe 1")]);
+    const psych26 = bundledCatalog("bsc-psychologie-po2026");
+    expect((await myIliasGroups(store, psych26)).map((g) => g.moduleCode)).toEqual(["BPSY-PSYDIAG"]);
+    expect((await iliasMemberships(store, psych26)).map((m) => m.moduleCode)).toEqual(["BPSY-PSYDIAG", "BPSY-PSYDIAG"]);
+
+    const switched = createMemoryDocumentStore();
+    await switched.putCourse({ ...course("300", "C102"), title: "OC1 Organische Chemie (Raum C102) WS 2026/27" });
+    const chemie = bundledCatalog("bsc-chemie-po2025");
+    expect((await iliasMemberships(switched, chemie)).map((m) => m.moduleCode)).toEqual(["OC1"]);
+  });
 });

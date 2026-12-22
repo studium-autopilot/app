@@ -6,7 +6,7 @@
  * expired PO is never offered or chosen by default; a student already on it keeps it until they choose (ids are never removed).
  */
 import type { IsoDate } from "../../time/isoDate";
-import { compareSemesters, type SemesterName } from "../semester/semesterName";
+import { compareSemesters, semesterOfDate, type SemesterName } from "../semester/semesterName";
 import { PICKABLE_PROGRAMMES, type Degree, type Programme, type ProgrammeId } from "./registry";
 
 /** A programme across its POs, as the picker lists it: the newest PO's name, its POs newest first. */
@@ -55,15 +55,21 @@ const appliesTo = (programme: Programme, start: SemesterName) =>
 
 /**
  * The POs a student who started in `studyStart` may study under on `today`, newest first: the one their start falls under and
- * every newer one they may have switched to, of those still running. Without a study start every running PO. Never empty: where
- * every PO has run out, the newest.
+ * every newer one they may have switched to, of those still running and already in force (a future PO whose first semester
+ * hasn't started on `today` isn't offered for earlier starts or without a start, only once `studyStart` reaches it). Without a
+ * study start every running PO in force on `today`. Never empty: where every PO has run out or lies ahead, the newest running
+ * one, else the newest.
  */
 export function poChoices(family: ProgrammeFamily, studyStart: SemesterName | null, today: IsoDate): Programme[] {
   const live = family.pos.filter((programme) => running(programme, today));
-  if (studyStart === null) return live.length ? live : family.pos.slice(0, 1);
-  const own = live.findIndex((programme) => appliesTo(programme, studyStart));
+  const nowSemester = semesterOfDate(today);
+  const asOf = studyStart !== null && compareSemesters(studyStart, nowSemester) > 0 ? studyStart : nowSemester;
+  const started = live.filter((programme) => appliesTo(programme, asOf));
+  const pool = started.length ? started : live;
+  if (studyStart === null) return pool.length ? pool : family.pos.slice(0, 1);
+  const own = pool.findIndex((programme) => appliesTo(programme, studyStart));
   // A start before every running PO's first semester: its old PO has run out, and its students are under the oldest running one.
-  const choices = own === -1 ? live : live.slice(0, own + 1);
+  const choices = own === -1 ? pool : pool.slice(0, own + 1);
   return choices.length ? choices : family.pos.slice(0, 1);
 }
 
@@ -96,9 +102,14 @@ export function poForStart(
   const fallback = defaultPo(family, after, today);
   if (id === defaultPo(family, before, today)) return fallback;
   if (poChoices(family, after, today).some((programme) => programme.id === id)) return id;
-  // Past its deadline, an old PO stays the student's until they choose (ids are never removed), while the start is its own.
-  const own = after === null ? undefined : family.pos.find((programme) => appliesTo(programme, after));
-  return own?.id === id ? id : fallback;
+  // Past its deadline, an old PO stays the student's until they choose (ids are never removed), while the start isn't under a newer one.
+  const current = family.pos.find((programme) => programme.id === id);
+  if (current && !running(current, today) && after !== null) {
+    const own = family.pos.findIndex((programme) => appliesTo(programme, after));
+    const allowed = own === -1 ? family.pos.length - 1 : own;
+    if (family.pos.indexOf(current) <= allowed) return id;
+  }
+  return fallback;
 }
 
 /** The PO after the student picked `family` in the programme picker: theirs where it is that family's, else the start's. */

@@ -23,12 +23,12 @@ export function isModuleCode(value: string): value is ModuleCode {
  * "ÜOC1" hold no code, while "SQ100-Kurs", "B180-1" and "Übung_B110" do.
  */
 export function asWord(source: string): string {
-  return `(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`;
+  return `(?<![\\p{L}\\p{M}\\p{N}])(?:${source})(?![\\p{L}\\p{M}\\p{N}])`;
 }
 
 /** The text begins with `code` as a word of its own (`asWord`): "B180-1 Übung" with B180, not "OC10" or "OC1a" with OC1. */
 export function startsWithCode(text: string, code: string): boolean {
-  return code !== "" && text.startsWith(code) && !/^[\p{L}\p{N}]/u.test(text.slice(code.length));
+  return code !== "" && text.startsWith(code) && !/^[\p{L}\p{M}\p{N}]/u.test(text.slice(code.length));
 }
 
 /**

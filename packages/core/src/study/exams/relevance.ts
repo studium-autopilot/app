@@ -124,11 +124,6 @@ function takesCatalogued(
 }
 
 /**
- * The central data's Orientierungsprüfung deadline is the Fachbereich's: it concerns a programme of the department whose
- * regulations have one, in any of its tracks rather than the student's (IE's Triple Degree has one the catalog can't express, its
- * `unchecked`, and its deadline is the same). Another department's Orientierungsprüfung has its own rules and dates.
- */
-/**
  * Whether the student sits the central department's Orientierungsprüfung, whose dates the central data carry: a programme of the
  * department with one, or in a degree made of parts a part of the department with one. Module deadlines (`moduleDeadline`) are no
  * Orientierungsprüfung, so its dates never attach to them, nor to another department's part.
