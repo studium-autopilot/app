@@ -1,5 +1,5 @@
 /**
- * A new link proved through this device's gates in order (docs/connector.md › Kinds, › Linking without an attestation): Android's
+ * A new link proved through this device's gates in order (docs/connector.md, › Linking without an attestation): Android's
  * hardware key attestation (`android-key`), then `open`, a proof of work, as Android starts a relay space (`native/androidKeyProof.ts`,
  * the same `CreationProof`). Each gate asks a challenge naming its kind, so the server checks that kind's switch and names an `open`
  * challenge's work. The first gate unsupported on this device, switched off on the server (403 `<kind>_off`) or refused (403

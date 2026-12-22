@@ -1,5 +1,5 @@
 /**
- * The end-to-end run against a running Worker: `wrangler dev` on 127.0.0.1:8787 (docs/connector.md › Running it locally), or the
+ * The end-to-end run against a running Worker: `wrangler dev` on 127.0.0.1:8787 (docs/connector.md), or the
  * deployed one with E2E_BASE=https://mcp.studium-autopilot.de (`scripts/deploy-phase3.sh`). Not part of `npm test`. Five steps, chosen with E2E_STEP:
  *   pair        the app links (as 1.0.0 does, without announcing decks) and uploads the demo snapshot sealed with its key; an AI
  *               client registers (DCR) and signs in with the pairing code through the official SDK's OAuth helper, playing the

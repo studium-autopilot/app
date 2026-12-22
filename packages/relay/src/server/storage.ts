@@ -2,7 +2,7 @@
  * What the relay's server needs of its storage, as two small interfaces: the part of Cloudflare's D1 it uses (the Worker passes
  * the `RELAY` binding, the fake sql.js) and a bucket of sealed bodies (the Worker R2's `SYNC` through `apps/connector`, the fake
  * memory). Statements are read with `all`, `run` and `batch` only, never `first`, so every answer carries D1's `meta`: the rows it
- * read and wrote are what the relay's budget counts (docs/relay.md › Rows).
+ * read and wrote are what the relay's budget counts (docs/relay.md).
  */
 
 /** What D1 says a statement did; `rows_read` and `rows_written` are absent where the database doesn't count them (the fake). */

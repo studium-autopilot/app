@@ -34,7 +34,7 @@ const REFRESH_PROBLEM_TEXT: Readonly<Record<RefreshProblem, string>> = {
 
 /**
  * After a consent page, in the Windows app: its main process can't tell a tap from a background refresh, so the stored login waits
- * until the student enters the password again (docs/desktop.md › Login rules). On the phone a tap after confirming is enough.
+ * until the student enters the password again (docs/desktop.md). On the phone a tap after confirming is enough.
  */
 const DESKTOP_CONSENT_TEXT = "Im Browser bei ILIAS bestätigen, dann Passwort neu eingeben";
 

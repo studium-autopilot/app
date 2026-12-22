@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Web harness: the demo app in Chromium on the PC (react-native-web, Playwright), no Mac. What it can prove: scripts/README.md.
+ * Web harness: the demo app in Chromium on the PC (react-native-web, Playwright), no Mac. It proves content and flows, not native look (SF fonts and symbols, Dynamic Type, safe areas, native sheets, widgets): those need the Mac or Android.
  *
  *   node scripts/web-shot.mjs --build [--export-limit S]   web export into artifacts/web/export, then shoot (20–130 s, a cold
  *                                                     Metro cache and a busy PC the upper end)
@@ -42,7 +42,7 @@
  * (`saDemo=0`) instead of the demo; a --route then is the page's own address with its query, as a link the app starts from
  * (`--no-demo --route "/einrichtung?von=obsidian&v=1"`), since the app opens `saRoute` only once set up. --notifications granted
  * runs with notifications allowed (default denied). --desktop shows the screens as the Windows app does (`saDesktop=1`,
- * docs/desktop.md › What the screens do differently); the data stays the demo's.
+ * docs/desktop.md); the data stays the demo's.
  * The AI connector is a stand-in in the page (apps/mobile/src/native/
  * webConnector.ts): the page links through Einstellungen › KI-Assistenten, and claude.ai connects 4 s after a code. --connector
  * (`saConnector`) sets what it knows instead: a link made starts with claude.ai and a new chatgpt.com (`connected`), the same with

@@ -194,7 +194,7 @@ const same = (a: unknown, b: unknown) =>
 /**
  * The earliest time from which `after` schedules an event differently from `before` (limits, goal and order don't schedule), or
  * null when they agree at every time. After a sync brought another device's options: when an event at or after that time is
- * already applied here, every card is replayed (docs/learning.md › App integration).
+ * already applied here, every card is replayed.
  */
 export function optionsChangedFrom(before: readonly OptionsVersion[], after: readonly OptionsVersion[]): number | null {
   const starts = [

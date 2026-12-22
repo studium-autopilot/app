@@ -1,5 +1,5 @@
 /**
- * Design tokens from docs/design.md: the app icon's cobalt on cool paper in light, on a slate night in dark, or the Obsidian
+ * Design tokens: the app icon's cobalt on cool paper in light, on a slate night in dark, or the Obsidian
  * template's colours where the student chose them. Components take colours only from here. Pure data and colour arithmetic;
  * the React hook lives in `useTheme.ts`, the font loading in `fonts.ts`.
  */

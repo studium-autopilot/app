@@ -12,7 +12,7 @@ export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso",
 export type Faculty = (typeof FACULTIES)[number];
 
 /**
- * What a part of a degree made of parts is (docs/study-model.md › Degrees made of parts): `major` Hauptfach (with its
+ * What a part of a degree made of parts is: `major` Hauptfach (with its
  * überfachliche berufsfeldorientierte Kompetenzen, as its Besonderer Teil counts them), `minor` Nebenfach, `subject` a Lehramt
  * subject, `education` the Bildungswissenschaften.
  */
@@ -33,7 +33,7 @@ export interface CatalogPart {
 }
 
 /**
- * A grade scale (docs/study-model.md › Grade scales). `grade`, where `kind` is absent: the German grades, lower is better, valid
+ * A grade scale. `grade`, where `kind` is absent: the German grades, lower is better, valid
  * `steps` (1,0, 1,3 … 5,0) up to the pass limit `passedUpTo`. `points`: the juristische Punkte, higher is better, a grade from 0 to
  * `max` with up to two decimals (a module of several exams is their CP-weighted mean), passed from `passedFrom`; `toGrade` is the
  * ordinance's table from Punkte to German grades, the first entry whose `from` a value reaches, highest `from` first: read only

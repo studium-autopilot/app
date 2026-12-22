@@ -13,7 +13,12 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TOP = ["apps", "packages", "scripts", "docs", "selfhost", "eslint-plugin-studium", ".github", ".claude"];
 /** Generated or store text, not instructions: the privacy policy, store listings, fixture notes. */
-const SKIP = [/^docs\/datenschutz\.md$/, /^apps\/desktop\/store\//, /\/fixtures\//, /\/evals\/runs\//];
+const SKIP = [
+  /^docs\/datenschutz\.md$/,
+  /^apps\/desktop\/store\/(listing|iarc|certification)/,
+  /\/fixtures\//,
+  /\/evals\/runs\//,
+];
 /** Build output a doc may name before it exists. */
 const GENERATED = /(^|\/)(dist|\.wrangler|android|ios|node_modules)(\/|$)/;
 const STATUS = /\b(live since|not yet live|isn't live yet|until \d{1,2}\.\d{1,2}\.(\d{2,4})? it was|phase \d+ must)\b/i;

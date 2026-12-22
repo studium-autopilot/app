@@ -207,7 +207,7 @@ export async function buildDocumentsSnapshot(
 
 /**
  * At launch, before any sync. A missing device marker means a fresh or restored container. A database this container didn't make
- * takes a new device id first (`adoptDatabase`, docs/sync.md › A database in another container): its old folder may hold what the
+ * takes a new device id first (`adoptDatabase`, docs/sync.md): its old folder may hold what the
  * old install wrote after the backup. After a backup restore the database came back without the downloaded files (they are
  * excluded from backup), so they download again instead of counting as deleted by the student. Files still on disk, as on the
  * first launch of a build with the exclusion, are excluded now. The marker comes last, so a launch cut short does it all again,

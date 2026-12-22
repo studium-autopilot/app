@@ -1,6 +1,6 @@
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 /**
- * The Windows app's smoke test (docs/desktop.md › Smoke test): builds the main process and preload, starts Electron from source
+ * The Windows app's smoke test (docs/desktop.md): builds the main process and preload, starts Electron from source
  * with a throwaway profile (`--sa-profile`, so the real app data and Documents folder stay untouched) in demo mode on Monday
  * 16.11.2026, and checks through Playwright:
  * - the window's security options as Electron reports them, and that the page has the bridge but no Node;

@@ -12,7 +12,7 @@
 //                                                           --platform iOS and Android (Checks' export); release.sh checks the one
 //                                                           platform it exported, and `web` the web export (`_expo/static/js/web`)
 //
-// Debug tools exist only in simulator screenshot builds (scripts/README.md › Screenshot builds): Metro folds
+// Debug tools exist only in simulator screenshot builds: Metro folds
 // `process.env.EXPO_PUBLIC_SA_DEBUG === "1"` and drops what only that branch reaches. A marker is a string only such code holds, so
 // finding one in a release bundle means the fold failed. Hermes keeps strings and names as plain bytes, which a byte search finds.
 import { execFileSync } from "node:child_process";

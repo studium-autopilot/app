@@ -131,21 +131,21 @@ export const KINDS: Record<string, Kind> = {
     says: () =>
       "APP_ATTEST_APP_ID is set but isn't <team id>.<bundle id>, so App Attest is off: no student can link from the app (POST /v1/link/challenge answers 403 app_attest_off).",
     todo: 'A Worker secret: `npx wrangler secret put APP_ATTEST_APP_ID --env=""` in apps/connector, the 10 capitals and digits of the team id, a dot and the bundle id, no space or line break; or `secret delete` to keep it off.',
-    docs: "docs/connector.md › App Attest › The switch",
+    docs: "docs/connector.md",
   },
   link_open_invalid: {
     severity: "alert",
     says: () =>
       "LINK_OPEN is set but isn't <bits> or <bits>x<parts> (bits 1-30, parts 1-16), so linking without an attestation is off (POST /v1/link/challenge with kind open answers 403 open_off).",
     todo: "A Worker variable: set it as docs/connector.md says, or delete it to keep it off.",
-    docs: "docs/connector.md › Linking without an attestation",
+    docs: "docs/connector.md",
   },
   open_links_today: {
     severity: "alert",
     says: (finding) =>
       `${num(finding, "links")} links were made without an attestation this UTC day, their cap: no such link until 00:00 UTC; attested devices still link.`,
     todo: "If that many Windows, Mac or unattested Android students didn't link today, a script is spending the work: delete LINK_OPEN to switch it off.",
-    docs: "docs/connector.md › Linking without an attestation",
+    docs: "docs/connector.md",
   },
   apns_unset: {
     severity: "alert",
@@ -165,20 +165,20 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: () => "ANDROID_KEY_APP isn't <package>:<sha256>[,<sha256>], so android-key is off.",
     todo: 'A Worker secret: `npx wrangler secret put ANDROID_KEY_APP --env=""` in apps/connector, as the docs say; or `secret delete`.',
-    docs: "docs/connector.md › Android key › The switch",
+    docs: "docs/connector.md",
   },
   attest_status_stale: {
     severity: "alert",
     says: (finding) =>
       `Google's attestation status list ${typeof finding.days === "number" ? `was last checked ${finding.days} days ago` : "was never checked"}; android-key goes off ${num(finding, "off_after_days")} days after the last check.`,
     todo: "Read the status cron's attest_status lines in Workers Logs: failed is Google or the network, refused a list under 100 entries.",
-    docs: "docs/connector.md › Android key › The status list",
+    docs: "docs/connector.md",
   },
   attest_roots_changed: {
     severity: "alert",
     says: () => "Google's attestation roots aren't the pinned keys; chains on a new root are refused until a deploy.",
     todo: "Check Google's key attestation page; a new root goes into GOOGLE_ROOT_KEYS (attest/googleRoots.ts) by a reviewed commit.",
-    docs: "docs/connector.md › Android key › The status list",
+    docs: "docs/connector.md",
   },
   mail_gate_failed: {
     severity: "alert",
@@ -191,7 +191,7 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: (finding) => `${num(finding, "links")} links, ${num(finding, "expected")} expected.`,
     todo: `Only Philip and the deploy agent have the invite: \`${DEPLOY} --rotate-invite\`.`,
-    docs: "docs/connector.md › Deploying › Demo only",
+    docs: "docs/connector.md",
   },
   connector_filling: {
     severity: "warning",

@@ -1,5 +1,5 @@
-// Rules of the B.Sc. EcoBA (PO 2023) as data for the generated catalog. Each rule names its source; docs/study-model.md lists
-// what was checked against the primary texts and what is still open. Module data comes from the notes, not from here.
+// Rules of the B.Sc. EcoBA (PO 2023) as data for the generated catalog. Each rule names its source and what
+// was checked against the primary texts. Module data comes from the notes, not from here.
 
 export const SOURCES = [
   {

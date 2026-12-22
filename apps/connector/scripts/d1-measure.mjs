@@ -20,7 +20,7 @@
  * exit 1 when it lies beyond the tolerance of d1 info's size or the reclaim probe fails; exit 3 when nothing is wrong but `d1
  * info` failed, gave no size, or hadn't caught up with the probe's rows after four asks, so size_after wasn't compared with D1's
  * own, at rest or with those rows in; the write comparison changes none of them. After 1 and 3 the deployed version stays
- * (docs/connector.md › Deploying › If step 7 stops); after 4 Philip decides.
+ * (docs/connector.md); after 4 Philip decides.
  *
  *   node apps/connector/scripts/d1-measure.mjs --out <dir>
  *   node apps/connector/scripts/d1-measure.mjs --local --persist-to <dir> --out <dir>   the dry run: no insights, no sizes

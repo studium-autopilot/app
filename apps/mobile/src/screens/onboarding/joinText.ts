@@ -1,5 +1,5 @@
 /**
- * The words of the Windows app's "Mit deinen Geräten verbinden" (`JoinSheet.tsx`, docs/screens.md › First start) beside the relay's
+ * The words of the Windows app's "Mit deinen Geräten verbinden" (`JoinSheet.tsx`) beside the relay's
  * consent, which is the iPhone's worded for a device that joins (`relayConsentParts("joins")`): where the code comes from, a hint
  * while what is typed can't be one, and the sheet's answer to the join.
  */

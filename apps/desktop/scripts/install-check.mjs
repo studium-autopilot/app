@@ -1,5 +1,5 @@
 /**
- * Proves a built installer on this PC (docs/desktop.md › Install check) without touching the student's own app. On the shipped
+ * Proves a built installer on this PC (docs/desktop.md) without touching the student's own app. On the shipped
  * bits: installs the installer silently (`/S`) per user, checks the exe, the Start-menu entry, the uninstall entry's Publisher,
  * that no updater copy stayed, every fuse `installer.mjs` sets, the packaged window options and that no updater is packed; then
  * starts the installed exe once per switch of `checkCopy.mjs` and checks each start is refused (exit 64 within seconds, before a

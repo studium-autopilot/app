@@ -5,7 +5,7 @@
  * alert reset too. A kind that only moves forward: a claim never sets `next_at` back.
  *
  * One mail's kinds are claimed in one statement and recorded in one, however many there are: a cron's invocation shares Workers
- * Free's 50 D1 queries with the connector's janitor and the sync relay's (docs/relay.md › A cron's D1 queries), so the gate costs two.
+ * Free's 50 D1 queries with the connector's janitor and the sync relay's (docs/relay.md), so the gate costs two.
  */
 import type { D1Database } from "./d1Store";
 

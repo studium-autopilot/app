@@ -63,7 +63,7 @@ export interface Attestation {
 }
 
 /**
- * A proof of a kind other than App Attest over a link's challenge (docs/connector.md › Kinds): the gate's proof as the relay's
+ * A proof of a kind other than App Attest over a link's challenge (docs/connector.md): the gate's proof as the relay's
  * creation gates give it, `kind` included (`android-key`: `{kind, chain}`; `open`: `{kind, work}`).
  */
 export interface KindProof {

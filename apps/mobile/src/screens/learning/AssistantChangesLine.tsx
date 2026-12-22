@@ -6,7 +6,7 @@ import { useNow } from "../model/useNow";
 import { assistantLine, deletedDecks, undoToast } from "./assistantLine";
 
 /**
- * What a linked assistant changed in the Lernplan, atop Heute and the Lernplan for 7 days or until OK (docs/screens.md › Lernplan,
+ * What a linked assistant changed in the Lernplan, atop Heute and the Lernplan for 7 days or until OK (
  * Karteikarten): „Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt · Alles verstanden nach 60 %“, then Rückgängig and OK.
  * A page's quiet line (`NoticeLine`). `inset`: on a page whose blocks bring no side padding of their own (the Lernplan), the line
  * takes the page's. `decks`: under Karteikarten, only while a change shown deleted decks. With a link, the page asks the server

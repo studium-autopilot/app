@@ -1,5 +1,5 @@
 /**
- * A grade scale's order and conversion (docs/study-model.md › Grade scales): German grades, where 1,0 is best and 4,0 the last
+ * A grade scale's order and conversion: German grades, where 1,0 is best and 4,0 the last
  * that passes, and juristische Punkte, where 18 is best and 4 the last that passes. Every comparison of grades goes through here,
  * so no rule reads "lower is better" into a scale where higher is.
  */

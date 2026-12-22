@@ -186,7 +186,7 @@ else
   fi
   # Step 3's Cron Triggers need it (header). Making one is Philip's: its name is public, <name>.workers.dev.
   sub=$(cf_read subdomain) || die "could not read the account's workers.dev subdomain"
-  [ "$(printf '%s' "$sub" | jq_ "j.missing === true")" != true ] || die "the account has no workers.dev subdomain, and Cron Triggers need one even with workers_dev = false: Cloudflare refuses them (10063) only after uploading the Worker and attaching $HOST. Philip makes it once with a name he picks that says nothing personal (it is public, <name>.workers.dev): PUT /accounts/<account>/workers/subdomain with {\"subdomain\":\"<name>\"}. The dashboard's first visit to Workers & Pages makes one too, but the name it picks may come from the account: check it there and rename it if needed. Then run again (docs/connector.md › Deploying › workers.dev)"
+  [ "$(printf '%s' "$sub" | jq_ "j.missing === true")" != true ] || die "the account has no workers.dev subdomain, and Cron Triggers need one even with workers_dev = false: Cloudflare refuses them (10063) only after uploading the Worker and attaching $HOST. Philip makes it once with a name he picks that says nothing personal (it is public, <name>.workers.dev): PUT /accounts/<account>/workers/subdomain with {\"subdomain\":\"<name>\"}. The dashboard's first visit to Workers & Pages makes one too, but the name it picks may come from the account: check it there and rename it if needed. Then run again (docs/connector.md)"
   say "  the account has its workers.dev subdomain (for the Cron Triggers; this Worker stays off it)"
 fi
 
@@ -356,7 +356,7 @@ say "  only HTTPS: $(jq_ "j.answers.length" < "$out/https.json") answers as they
 for step in pair revoke production; do
   if E2E_BASE=$url E2E_INVITE=$(cat "$invite_file") E2E_STATE=$tmp/e2e-state.json E2E_LEDGER=$ledger E2E_STEP=$step vitest run --config e2e/vitest.config.ts --silent=false > "$out/e2e-$step.txt" 2>&1; then
     say "  $step: $(grep -oE 'Tests +[0-9]+ passed[^)]*\)' "$out/e2e-$step.txt" | tr -s ' ')"
-    ! grep -q '^ADVISORY mensa' "$out/e2e-$step.txt" || say "  mensa: upstream_unavailable, the Studierendenwerk's feed didn't answer the Worker: not a stop; ask /open/mcp again later (docs/connector.md › Deploying › After the deploy)"
+    ! grep -q '^ADVISORY mensa' "$out/e2e-$step.txt" || say "  mensa: upstream_unavailable, the Studierendenwerk's feed didn't answer the Worker: not a stop; ask /open/mcp again later (docs/connector.md)"
   else
     tail -n 30 "$out/e2e-$step.txt"; die "e2e $step failed ($out/e2e-$step.txt)"
   fi
@@ -405,15 +405,15 @@ fi
 say "  health: $(jq_ "j.alerts.map((a) => a.name).join(' ') || 'no alert'" < "$out/health.json"); warnings: $(jq_ "j.warnings.map((w) => w.name).join(' ') || 'none'" < "$out/health.json")"
 [ "$status" = 0 ] || die "health reported a problem ($out/health.json)"
 # The write counts never stop a run (advisory, D226: D1's insights measure none); d1-measure printed them. After its stops 3 and
-# 1 the deployed version stays (docs/connector.md › Deploying › If step 7 stops), so the way back's record goes; after 4 Philip
+# 1 the deployed version stays (docs/connector.md), so the way back's record goes; after 4 Philip
 # decides. 3: nothing is wrong, but `d1 info` failed, gave no size, or hadn't caught up with the reclaim probe's rows after four
 # asks, so size_after wasn't compared with D1's own, at rest or with those rows in.
 case $measured in
 0) ;;
-3) way_back_kept; die "the Worker is live and passed, but d1 info failed, gave no size, or hadn't caught up with the reclaim probe's rows after four asks, so size_after wasn't compared with D1's own size, at rest or with those rows in: unmeasured, not wrong ($out/d1-measure.json's unmeasured says which; docs/connector.md › Deploying › If step 7 stops)" ;;
-4) die "size_after missing: the Worker refuses every new link (size_unknown), so nobody can link; report it before anyone gets the invite ($out/d1-measure.json's problems; docs/connector.md › Deploying › If step 7 stops)" ;;
+3) way_back_kept; die "the Worker is live and passed, but d1 info failed, gave no size, or hadn't caught up with the reclaim probe's rows after four asks, so size_after wasn't compared with D1's own size, at rest or with those rows in: unmeasured, not wrong ($out/d1-measure.json's unmeasured says which; docs/connector.md)" ;;
+4) die "size_after missing: the Worker refuses every new link (size_unknown), so nobody can link; report it before anyone gets the invite ($out/d1-measure.json's problems; docs/connector.md)" ;;
 1) [ -s "$out/d1-measure.json" ] || die "d1-measure.mjs failed before it wrote its report ($out)"
-  way_back_kept; die "D1's size or space measurement found a problem: size_after beyond d1 info's size by more than the tolerance, or the reclaim probe failed ($out/d1-measure.json's problems; docs/connector.md › Deploying › If step 7 stops)" ;;
+  way_back_kept; die "D1's size or space measurement found a problem: size_after beyond d1 info's size by more than the tolerance, or the reclaim probe failed ($out/d1-measure.json's problems; docs/connector.md)" ;;
 *) die "d1-measure.mjs failed (exit $measured, $out)" ;;
 esac
 # This version stays: the next run's way back is what is active then.

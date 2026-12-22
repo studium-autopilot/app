@@ -7,7 +7,7 @@
  * that asked for one), never a secret. The Windows app starts a space through `open` (`desktopCreation`), its proof of work done
  * here in slices between the process's other tasks, or joins one with a code.
 Both are made by the app's `relayDeps`, so the PC's WebCrypto passes the same self-check as every device's platform, once per
-process, before either seals or opens anything (docs/relay.md › The self-check).
+process, before either seals or opens anything (docs/relay.md).
  *
  * A space an earlier install left is never taken over silently: when the app's database is new (`store/database.ts`'s
  * `isNewAppDatabase`) its key goes before any relay call runs, and its device waits to be deleted on the server (`cleanUp`), as on

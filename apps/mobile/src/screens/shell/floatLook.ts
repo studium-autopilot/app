@@ -19,7 +19,7 @@ export const SHADOW_INK = { light: 0.2, dark: 0.55 } as const;
 /** How far it lifts: ≡ and the notes beside it sit low, the iPad's ≡ panel stands higher above the page. */
 const LIFT = { button: { y: 2, light: 10, dark: 12 }, panel: { y: 6, light: 24, dark: 28 } } as const;
 
-/** The soft shadow of what floats over the pages (docs/design.md › Navigation, Sync note). */
+/** The soft shadow of what floats over the pages (Sync note). */
 export function floatShadow({ colors, scheme }: Look, lift: keyof typeof LIFT = "button"): string {
   const { y, light, dark } = LIFT[lift];
   return scheme === "dark"

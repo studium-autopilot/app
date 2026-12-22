@@ -1,5 +1,5 @@
 /**
- * The relay's setup steps on the side that holds the space's secrets (docs/sync.md › The relay's switch): the Keychain item
+ * The relay's setup steps on the side that holds the space's secrets (docs/sync.md): the Keychain item
  * `relay.space` with S and T, and every request made with them. On the iPhone and iPad this runs in the app over the Keychain and
  * `native/relayHttp.ts`; in the Windows app it runs in the main process over its vault and HTTP (`apps/desktop/src/main/relay/`),
  * and the page reaches it through channels (`native/desktopRelayKeeper.ts`), so S and T never reach the page. What it answers

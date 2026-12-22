@@ -1,5 +1,5 @@
 /**
- * How the app names where a rule stands (docs/screens.md, Prüfungen and Studium): "laut § 22 BRPO 2021" where the ordinance says
+ * How the app names where a rule stands (Prüfungen and Studium): "laut § 22 BRPO 2021" where the ordinance says
  * it, else the document that does ("laut FAQ der Studienfachberatung", "laut Website des Fachbereichs", "laut Musterplan"),
  * and "geschätzt" where the value couldn't be checked against its source. Pure.
  */

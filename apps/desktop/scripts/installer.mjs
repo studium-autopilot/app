@@ -148,7 +148,7 @@ export function builderConfig({ version, commit, icon, include, output }) {
 }
 
 /**
- * The install check's copy of the release (docs/desktop.md › Install check): the release's configuration for the same arguments,
+ * The install check's copy of the release (docs/desktop.md): the release's configuration for the same arguments,
  * unpacked into a folder of its own (`win-unpacked`) instead of an installer, so there is nothing to install or pass on. `dist.mjs`
  * packs it from the same export with the main process built as `--check`, the one value it differs in (`src/main/launch.ts`). A
  * new object: electron-builder changes the configuration it is given, so the release's can't be passed to it twice.

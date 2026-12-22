@@ -1,5 +1,5 @@
 /**
- * The Store package's identity from Partner Center (docs/desktop.md › Microsoft Store package): Philip's app › Product management
+ * The Store package's identity from Partner Center (docs/desktop.md): Philip's app › Product management
  * › Product identity, copied exactly (case and spaces matter). The values are public, every installed package carries them.
  * `store.test.mjs` checks their shape and that they belong together.
  */

@@ -1,6 +1,6 @@
 /**
  * A secure lock screen shows none of the app's notifications, under every lock-screen setting of the student's (rule 10,
- * docs/screens.md › Notifications), and a tap opens the page the notification is about: copies `notifications/*.kt` into the
+ *), and a tap opens the page the notification is about: copies `notifications/*.kt` into the
  * app's sources and declares their receiver in place of expo-notifications' own, with the same actions (scheduling, the alarm,
  * the reboot, an app update). expo-notifications sends each of them to the app's receiver that answers the action, so with its
  * own removed every notification is built through `LockScreenPresentation`.

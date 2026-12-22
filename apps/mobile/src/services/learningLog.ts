@@ -1,5 +1,5 @@
 /**
- * Writes to the learning log (docs/learning.md → App integration) with these call sequences:
+ * Writes to the learning log with these call sequences:
  * - rating, undo (an `undo` event naming the rating), suspend, unsuspend, reset, bury: in one transaction, stamp the event
  *   (`writeEvent`), store it and `replay` that card from its history as the transaction sees it → overwrite its state and review
  *   rows;

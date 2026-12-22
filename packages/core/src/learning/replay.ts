@@ -90,7 +90,7 @@ export function replay(
 }
 
 /**
- * The cards new events change, which a sync replays (docs/learning.md › App integration): each card event's card, and for an
+ * The cards new events change, which a sync replays: each card event's card, and for an
  * undo the card of its target, among the new events or through `cardOf` among those the device already holds. An undo whose
  * target is nowhere yet changes nothing; its card is replayed, this undo included, when the target arrives.
  */

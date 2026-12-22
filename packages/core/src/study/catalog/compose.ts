@@ -1,5 +1,5 @@
 /**
- * One catalog from the parts of a degree (docs/study-model.md › Degrees made of parts), so every view that reads a catalog keeps
+ * One catalog from the parts of a degree, so every view that reads a catalog keeps
  * working. Modules once per code (a code is one module in every catalog), in the first part that lists them. Every part but the
  * first prefixes its block and source ids with its id, so the stored "Zählt in" of a student who had only the first part keeps
  * matching. Per composed track: the parts' blocks, sums and model plans together, their ECTS summed, the strictest last

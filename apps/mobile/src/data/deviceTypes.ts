@@ -177,7 +177,7 @@ export interface DeviceValues {
   deviceId: string;
   /**
    * The id this database holds in a container whose device marker isn't written yet: the id it was made with there, or took
-   * there (docs/sync.md › A database in another container). Null once the marker is written. With it, a container whose marker
+   * there (docs/sync.md). Null once the marker is written. With it, a container whose marker
    * can't be written gives its database a new id once, not at every launch.
    */
   unmarkedId: string | null;

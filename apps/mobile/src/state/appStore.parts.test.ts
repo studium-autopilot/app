@@ -1,5 +1,5 @@
 /**
- * A degree made of parts through the store (docs/study-model.md › Degrees made of parts): programme, parts and track written
+ * A degree made of parts through the store: programme, parts and track written
  * together, the composed catalog loaded from them, a part step's pick dropped once the stored first part changed, another
  * programme written alone leaving a single programme, and a B.Ed. from before parts picked again staying one.
  */

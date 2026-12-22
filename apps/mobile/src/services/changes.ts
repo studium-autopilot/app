@@ -1,5 +1,5 @@
 /**
- * Änderungen (docs/screens.md → Heute, Notifications): what changed in the timetable and in ILIAS, each rung once. The timetable's
+ * Änderungen (Notifications): what changed in the timetable and in ILIAS, each rung once. The timetable's
  * changes come from comparing each stored source with its new read whenever a refresh replaces one (`timetableChanges`: the Alma
  * feed, the central data), no request of its own; they stay on this device until the student opened Änderungen or their day
  * passed, and ring at the end of a refresh until one notification said them, so a refresh iOS ends early loses none. ILIAS's are

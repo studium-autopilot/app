@@ -1,5 +1,5 @@
 /**
- * Two invented part catalogs for the juristische Punkte (docs/study-model.md › Grade scales): a Hauptfach in German grades and a
+ * Two invented part catalogs for the juristische Punkte: a Hauptfach in German grades and a
  * Nebenfach in Punkten, for tests of a points part on its own and in a degree.
  */
 import type { ModuleFacts, ProgrammeCatalog, TrackRules } from "./rules/types";

@@ -1,5 +1,5 @@
 /**
- * The `open` kind's two switches (A039; docs/relay.md › Creating a space, docs/connector.md › Linking without an attestation):
+ * The `open` kind's two switches (A039; docs/relay.md › Creating a space, docs/connector.md):
  * a proof of work for a device without an attestation (`openAttester`). It is kept out of the attestation registry
  * (`attesters.ts`), whose kinds both gates take and whose spaces are `attested`: `SYNC_OPEN` lets it create sync spaces (class
  * `open`, a pool of its own, `relayMount.ts`), `LINK_OPEN` link an assistant (a cap a UTC day of its own, `OPEN_LINKS_PER_DAY`).

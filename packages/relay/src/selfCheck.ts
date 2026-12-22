@@ -1,5 +1,5 @@
 /**
- * The relay's crypto checked on the device that runs it (docs/relay.md › The self-check). Each device kind brings its own
+ * The relay's crypto checked on the device that runs it (docs/relay.md). Each device kind brings its own
  * AES-GCM, SHA-256, gzip and UTF-8 (`RelayPlatform`), and one that opens its own bytes but differs from the others passes every
  * probe of its own: it writes files no other device reads and reads none of theirs, silently (Android 9's expo-crypto returned
  * 16 zero bytes behind every plaintext). So the golden S goes through every format here as the golden tests take it through

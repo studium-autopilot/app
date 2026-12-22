@@ -1,5 +1,5 @@
 /**
- * Enforces docs/design.md › Symbols: every `<Icon size={...}>` uses an `ICON.*` role size from `ui/tokens/iconSize.ts`
+ * Every `<Icon size={...}>` uses an `ICON.*` role size from `ui/tokens/iconSize.ts`
  * rather than an arbitrary numeric literal, so identical roles draw at the same size across screens.
  */
 function hasRawNumber(node) {

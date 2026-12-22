@@ -1,5 +1,5 @@
 /**
- * German words for the enums core and the data layer return (docs/design.md word list, docs/glossary.md). Pure; screens look
+ * German words for the enums core and the data layer return (the word list in scripts/oxlint-vocabulary.mjs). Pure; screens look
  * words up here instead of spelling them inline.
  */
 import {

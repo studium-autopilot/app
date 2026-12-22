@@ -35,7 +35,7 @@ describe("docProblems", () => {
       "`apps/mobile/src/ui/text/format.ts`, `docs/`, `apps/*/src`, `apps/<name>`, `packages/uni/dist/canary.mjs`.",
       "`pnpm test`, `pnpm run lint`, `pnpm install --frozen-lockfile`, `pnpm --filter @studium-autopilot/uni run canary:bundle`.",
     ].join("\n");
-    expect(docProblems("docs/x.md", text, context)).toEqual([]);
+    expect(docProblems("guide.md", text, context)).toEqual([]);
   });
 });
 

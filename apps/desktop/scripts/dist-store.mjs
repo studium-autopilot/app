@@ -1,5 +1,5 @@
 /**
- * Builds the Microsoft Store package (docs/desktop.md › Microsoft Store package) from the checked-out commit, as `dist.mjs` builds
+ * Builds the Microsoft Store package (docs/desktop.md) from the checked-out commit, as `dist.mjs` builds
  * the installer: refuses a working tree with any change, builds the release (`build.mjs --web --release`), then an unsigned AppX
  * with electron-builder, then unpacks it and checks it (`storeCheck.mjs`): the manifest's identity, version, language, minimum
  * Windows, Application Id and only `runFullTrust`; the tile images drawn from the icon (`tiles.mjs`) and no others; `app.asar`

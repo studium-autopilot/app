@@ -1,6 +1,6 @@
 /**
  * Test support, imported only by tests: a device launched as the app launches it on iOS, its database opened and then
- * `adoptContainer` with the device marker of its container (docs/sync.md › A database in another container). The marker lives
+ * `adoptContainer` with the device marker of its container (docs/sync.md). The marker lives
  * with the container, not the database: a test environment is one container, and `eraseContainer` takes its marker away (the
  * phone erased, or a copy of the database on a new phone, which `copyDatabase` makes).
  */

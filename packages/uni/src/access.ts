@@ -13,7 +13,7 @@ export * from "./mensa";
 export * from "./mail";
 /**
  * The page readers the Windows app's main process needs to judge the answer to a login POST it sent with the stored password
- * (apps/desktop, docs/desktop.md › Login rules): the same classification the login flows use, so both sides agree.
+ * (apps/desktop, docs/desktop.md): the same classification the login flows use, so both sides agree.
  */
 export { parseHtml } from "./html/tree";
 export { classifyIliasPage } from "./ilias/pageKind";

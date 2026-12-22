@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Step 5's wait for the address (docs/connector.md › Deploying › The address): asks <origin>'s metadata every 5 seconds until it
+ * Step 5's wait for the address (docs/connector.md): asks <origin>'s metadata every 5 seconds until it
  * answers as a version that serves HTTPS only (`arrival` in `httpsRules.ts`: its issuer, and HSTS over HTTPS), over a
  * certificate Node's CA store accepts, three times in a row. The zone's proxied wildcard already answers on the hostname with a
  * valid certificate, and versions before 22.11.2026 gave the same issuer without HSTS, so neither a connection nor the issuer

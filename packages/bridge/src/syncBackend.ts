@@ -103,7 +103,7 @@ export interface SyncBackend {
   /**
    * True where each write counts against what the student's plan allows (the relay): a sync that only merged rows this backend's
    * files carry already leaves this device's state file unwritten (the covered state, `covered.ts`), accepting the window
-   * docs/sync.md › Limits names. False (iCloud): the state file is written after every merge that changed it.
+   * docs/sync.md): the state file is written after every merge that changed it.
    */
   readonly skipEchoWrites: boolean;
   /**

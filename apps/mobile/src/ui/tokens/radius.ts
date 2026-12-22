@@ -1,5 +1,5 @@
 /**
- * Corner radii (docs/design.md › Corners): the app's radii by role, the system containers it nests in, and the one rule for a
+ * Corner radii: the app's radii by role, the system containers it nests in, and the one rule for a
  * rounded shape inside another. The only file with radius numbers; the lint (`studium/radius-token`) rejects them elsewhere.
  */
 

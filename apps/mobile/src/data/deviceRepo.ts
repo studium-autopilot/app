@@ -80,7 +80,7 @@ export async function saveDeviceValues(db: Db, values: Partial<DeviceValues>): P
  * the schema floor and `unmarkedId`, which describe the database and its container. A key no value names any more (the dark
  * palette's "darkVariant", from when Warm and Grau were a choice) is never read and goes with the reset. The device takes
  * `deviceId`, a new id: its folders still hold what the emptied database held, and it reads them back as another device's,
- * never writes over them (docs/sync.md › A database in another container). Each sync switch is the student's choice for this
+ * never writes over them (docs/sync.md). Each sync switch is the student's choice for this
  * device and stays; the marks beside it describe the emptied database and go, so the next sync reads every file again.
  */
 export async function resetDeviceValues(db: Db, deviceId: string): Promise<void> {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Takes phase 3 of the connector back (docs/connector.md › Deploying › Rollback and the address): detaches the custom domain
+# Takes phase 3 of the connector back (docs/connector.md): detaches the custom domain
 # mcp.studium-autopilot.de (`cf-detach.mjs`), then deletes the Worker (its secrets go with it) and the D1 database, each only if
 # it is there and stopping at the first that fails, and puts the placeholder id back into wrangler.toml. A rerun is harmless.
 # Runs from Git Bash on the PC with the repo's wrangler, logged in to Philip's account by OAuth, as deploy-phase3.sh does.

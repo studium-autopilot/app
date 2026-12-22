@@ -1,5 +1,5 @@
 /**
- * Every date, time, number and grade the app shows, in German (docs/design.md, "Words"). Screens never format on their own.
+ * Every date, time, number and grade the app shows, in German ("Words"). Screens never format on their own.
  * Berlin wall time through `core/time`; no `Intl`, no `toLocale*`, no `Date` parsing.
  */
 import {

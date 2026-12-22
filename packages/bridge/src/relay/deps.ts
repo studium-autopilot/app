@@ -4,7 +4,7 @@
  * (`CreationProof`). One place makes both from the same parts, so the sync and the setup steps read one Keychain and send through
  * one HTTP, on the iPhone, iPad and Android as in the Windows main process (`apps/desktop/src/main/relay/mainRelay.ts`).
  *
- * Both run only over a platform that passed the self-check (`checkPlatform`, docs/relay.md › The self-check), run once when they
+ * Both run only over a platform that passed the self-check (`checkPlatform`, docs/relay.md), run once when they
  * are made: a platform that seals or opens a format unlike the other device kinds would write files nobody else reads and read
  * none of theirs, without a sign. On a mismatch the relay is `unavailable` and every step that seals or opens answers
  * `unsupported`, before anything is sent; leaving and deleting, which neither seal nor open, still go.

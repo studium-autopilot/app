@@ -1,5 +1,5 @@
 /**
- * Agent cards v1: every card's text and scheduling summary, for the AI connector's card tool (docs/learning.md › Cards for the
+ * Agent cards v1: every card's text and scheduling summary, for the AI connector's card tool (
  * AI connector). The app cuts each deck into segments of at most `AGENT_CARDS_SEGMENT_BYTES` of JSON, the server stores them
  * sealed per deck, and an index says which segment holds what, so the tool opens only the segments that can match. Values that
  * change with the date (status, due date, recall chance) are worked out when the agent asks (`deriveAgentCard`), so the upload

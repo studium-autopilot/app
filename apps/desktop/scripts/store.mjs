@@ -1,5 +1,5 @@
 /**
- * What the Microsoft Store package is (docs/desktop.md › Microsoft Store package), as plain data for `dist-store.mjs` and its
+ * What the Microsoft Store package is (docs/desktop.md), as plain data for `dist-store.mjs` and its
  * tests: the release `installer.mjs` describes, packed as an AppX for the Store instead of an NSIS installer. The Store re-signs,
  * hosts and updates it, so it carries no signature, no update source and no installer script of ours.
  */

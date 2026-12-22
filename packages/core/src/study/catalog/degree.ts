@@ -1,5 +1,5 @@
 /**
- * The student's degree from the profile (docs/study-model.md › Degrees made of parts): a single programme, or the parts of a degree
+ * The student's degree from the profile: a single programme, or the parts of a degree
  * made of parts with the slots the app has no catalog for. `catalogOf` is the one place that loads the student's catalog.
  */
 import type { IsoDate } from "../../time/isoDate";

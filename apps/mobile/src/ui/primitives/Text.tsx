@@ -116,7 +116,7 @@ export interface TxtProps {
   hyphens?: boolean;
 }
 
-/** All text of the app: one of the type sizes (`TYPE`, docs/design.md › Type, shape, spacing), one colour token, Dynamic Type on, set with `typeset` (hyphens, codes kept with their word). */
+/** All text of the app: one of the type sizes (`TYPE`, shape, spacing), one colour token, Dynamic Type on, set with `typeset` (hyphens, codes kept with their word). */
 export function Txt({
   children,
   variant = "body",

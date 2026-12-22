@@ -48,7 +48,7 @@ export function mergeWrite<T>(rt: Runtime, work: (tx: SyncedTx) => Promise<T>): 
   return rt.db.transaction((tx) => work(tx as SyncedTx));
 }
 
-/** A new learning event of this device with what it changes: its id and time taken inside the transaction (docs/learning.md). */
+/** A new learning event of this device with what it changes: its id and time taken inside the transaction. */
 export interface StampedEvent<B extends EventBody> {
   clock: DeviceClock;
   event: EventHeader & B;

@@ -47,7 +47,7 @@ describe("the snapshot of a Nebenfach in Punkten", () => {
     expect(modules.find((m) => m.code === "J1")).toMatchObject({ points: 11 });
     expect(modules.find((m) => m.code === "J1")).not.toHaveProperty("grade");
     const { grade } = agentProgress(data, TODAY);
-    // No Gesamtnote while a Fachnote is in Punkten (docs/study-model.md › Grade scales), so no Zielnote, outlook or cross-scale
+    // No Gesamtnote while a Fachnote is in Punkten, so no Zielnote, outlook or cross-scale
     // groups either; the Fachnoten are cut on their own scales: (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 1,85…, (20 · 11 + 40 · 9,25) / 60 = 9,83….
     expect(grade).toEqual({
       current: null,

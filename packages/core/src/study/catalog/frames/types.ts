@@ -1,5 +1,5 @@
 /**
- * A frame: the framework ordinance of a degree made of parts (docs/study-model.md › Degrees made of parts). It says which parts a
+ * A frame: the framework ordinance of a degree made of parts. It says which parts a
  * degree has, which of them may carry the thesis, and how the parts' grades make the Gesamtnote. Every value with its source.
  */
 import type { Sourced } from "../../regulations/types";

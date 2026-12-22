@@ -47,7 +47,7 @@ export const JURA_RULES: readonly StudyRules[] = [
         { ...AT, ref: "§ 23 Abs. 2 mit § 18 Abs. 3 S. 2", page: "S. 47, 49" },
       ],
       // The Bachelor-Gesamtnote is the Hauptfach's ordinance's to form, and the only table from Punkte to grades doesn't say when
-      // it applies: why a degree with this part has none (docs/study-model.md › Grade scales).
+      // it applies: why a degree with this part has none.
       inDegree: {
         sources: [
           { ...AT, ref: "§ 23 Abs. 1 S. 2", page: "S. 49" },

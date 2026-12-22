@@ -1,7 +1,7 @@
 /**
  * The Microsoft Store listing's pictures, from the Windows app itself (Electron from source, never the web harness, so the
  * desktop branches show: "Aktualisieren", the PC's words), in demo mode with a throwaway profile, so the real app data and
- * Documents stay untouched. Needs the web export (`npm run build -w apps/desktop -- --web`).
+ * Documents stay untouched. Needs the web export (`pnpm --filter @studium-autopilot/desktop run build -- --web`).
  *
  *   node apps/desktop/store/shoot.mjs --profile <empty folder>            the screenshots and the 300×300 tile icon
  *   node apps/desktop/store/shoot.mjs --profile <empty folder> --demo-login <out folder>

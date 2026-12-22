@@ -1,6 +1,6 @@
 /** SQL fragments and row mappers for D1/R2 file-request storage. */
 /**
- * The file requests on D1 (`migrations/0012_files.sql`) and their copies in R2 (`r2Files.ts`): docs/connector.md › Files. Every
+ * The file requests on D1 (`migrations/0012_files.sql`) and their copies in R2 (`r2Files.ts`): docs/connector.md
  * cap is checked by the statement that writes, in one batch (one transaction) with the counts it moves: a request goes in or is
  * woken only while its link's day and everyone's `live` leave room, an upload is claimed only while everyone's uploads of the day
  * and `stored` bytes do, and the counts move only where this call's `mark` stands. A copy's object is named by its claim's mark,

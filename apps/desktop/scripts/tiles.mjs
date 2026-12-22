@@ -1,5 +1,5 @@
 /**
- * The Store package's tile and logo images (docs/desktop.md › Microsoft Store package), drawn from the iPhone app's icon
+ * The Store package's tile and logo images (docs/desktop.md), drawn from the iPhone app's icon
  * (`apps/mobile/assets/icon.png`) at build time. Without images of its own, electron-builder packs its sample ones, which the Store
  * rejects (policy 10.1.1). Each image is the icon scaled down, centred on the icon's own background colour where the tile is wider.
  */

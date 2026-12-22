@@ -61,7 +61,7 @@ export function measureTrigger(
 
 /**
  * Clean React Native anchored pull-down menu dialog used on Web/Windows and regular-width Android tablets (`MenuButton`,
- * `MenuRow`). Follows `docs/design.md`: card surface, concentric option highlight corners, soft floating shadow, Escape,
+ * `MenuRow`). Card surface, concentric option highlight corners, soft floating shadow, Escape,
  * scrim dismiss (excluded from Tab order), accessible dialog name, and keyboard focus management.
  */
 export function MenuPopover<K extends string>({

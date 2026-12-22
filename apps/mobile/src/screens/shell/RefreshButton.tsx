@@ -9,7 +9,7 @@ import { isRefreshKey } from "./refreshKeys";
 const SCOPE = "all";
 
 /**
- * The Windows app's way to refresh, where a mouse can't pull (docs/design.md › Components): "Aktualisieren" left of ≡, in the
+ * The Windows app's way to refresh, where a mouse can't pull: "Aktualisieren" left of ≡, in the
  * sync note's place and of its shape, so the note that follows grows out of the button that started it. Its own spinner shows
  * till the refresh reached ILIAS or Alma, or while one the app started runs; a click then joins it, and the note shows the rest.
  * Tab reaches it, Enter and Space press it; F5 and Ctrl+R do the same anywhere (`useRefreshKeys`).

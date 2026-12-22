@@ -28,7 +28,7 @@ way_back_say() {
   if [ -n "${way_back_stays:-}" ]; then
     local undo="no version was active before $way_back_by"
     [ "$way_back_to" = none ] || undo="should Philip undo it all the same, the version active before $way_back_by is $rollback"
-    stop_note="The deployed version stays (docs/connector.md › Deploying › If step 7 stops): $way_back_stays, so the next deploy names it as the way back; $undo. $not"
+    stop_note="The deployed version stays (docs/connector.md): $way_back_stays, so the next deploy names it as the way back; $undo. $not"
   elif [ "$way_back_to" = none ]; then
     stop_note="No version was active before $way_back_by, so \`wrangler rollback\` has none to go back to ($stays say so too). \`deploy-phase3.sh rollback\` is something else: it deletes the Worker and its D1 database (Philip's call)."
   else
@@ -119,7 +119,7 @@ way_back_read() {
 
 way_back_done() { rm -f "$way_back_file"; }
 
-# A stop after which the deployed version stays (step 7's, docs/connector.md › Deploying › If step 7 stops): the record goes, so
+# A stop after which the deployed version stays (step 7's, docs/connector.md): the record goes, so
 # the next deploy's way back is this version, and the stop says so instead of advising a rollback.
 way_back_kept() {
   [ -n "${way_back_to:-}" ] || return 0 # a dry run reads and keeps nothing

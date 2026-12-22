@@ -1,5 +1,5 @@
 /**
- * R2's reads for everyone together (docs/connector.md › Document text › R2's free tier): R2 bills reads past 10 million a month
+ * R2's reads for everyone together (docs/connector.md): R2 bills reads past 10 million a month
  * and has no spending cap, so the store counts them per UTC day in D1, by the statement that writes, and a text call that would pass
  * `R2_READS_PER_DAY` reads nothing. 31 days at the cap stay within the free tier, wherever Cloudflare's billing month begins.
  * Each call takes the most it can read (`READS_PER_CALL`); an isolate takes them from the store `READ_BLOCK` at a time, so the

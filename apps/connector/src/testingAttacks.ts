@@ -93,6 +93,6 @@ export const IPV6 = (n: number) => `2001:db8:1:2::${n.toString(16)}`;
 
 /**
  * One credential's D1 rows a UTC day at every limit but the files': `credentialWrites.test.ts` computes it from the rows it
- * measures and holds it here, `fileWrites.test.ts` adds the files' day to it (docs/connector.md › Limits › D1 rows written a day).
+ * measures and holds it here, `fileWrites.test.ts` adds the files' day to it (docs/connector.md).
  */
 export const CREDENTIAL_DAY = 7_550;
