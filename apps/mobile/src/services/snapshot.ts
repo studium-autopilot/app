@@ -73,7 +73,7 @@ export function createSnapshotBuilder(
       hiddenTopics: ReadonlySet<EventTopic>,
       inDepartment: boolean,
       depts: ReadonlySet<string>,
-      groupDepts: ReadonlyMap<string, string>,
+      groupDepts: ReadonlyMap<string, string | null>,
       hasOwnGroups: boolean,
     ): InterestsSnapshot => ({
       groups,

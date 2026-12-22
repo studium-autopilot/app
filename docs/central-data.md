@@ -23,10 +23,11 @@ tutorial group is a series of `veranstaltungen`, `docs/calendars.md`). The expor
 
 ## Reading
 Of `semester` the app reads only the exam periods: semesters, breaks and days off come from the calendar bundled with the app.
-Each entry in `pruefungsphasen` carries an optional `fachbereich` id (lowercase id matching `ENTRY_ID`; invalid values are
-ignored without dropping the entry; absent in legacy v1 JSON means `wiwi`). A student gets only the exam periods matching one
-of their programme's departments (`departmentsOf`, `examPeriodsFor`), so Heute and the semester strip never show another
-department's Prüfungsphase as theirs.
+Each entry in `pruefungsphasen` carries an optional `fachbereich` id (lowercase id matching `ENTRY_ID`, excluding `"alle"`;
+invalid values drop the entry; absent in legacy v1 JSON means `wiwi`). A student gets only the exam periods matching one of
+their programme's departments (`departmentsOf`, `examPeriodsFor`, merging overlapping periods of the same `(semester, sitting)`
+for a composed degree into one union range), so Heute and the semester strip never show another department's Prüfungsphase as
+theirs.
 A file whose frame the reader rejects (wrong `schema`, no list, too many entries) counts as failed: it keeps its last state. The
 demo mode hands the bundled snapshot's JSON to the same reader.
 
@@ -133,7 +134,7 @@ are not read. As the contract says, an invalid work, link or row drops the whole
 
 **Source groups:** each entry in `gruppen` carries an optional `fachbereich` id: `"alle"` or absent on a university-wide group
 means university-wide (`department: undefined`), a department id (`"wiwi"`, `"informatik"` …) scopes the group to that
-department, and an invalid value is ignored without dropping the group. Where a legacy v1 file omits `fachbereich`, the eleven
+department, and a present invalid value drops the entry. Where a legacy v1 file omits `fachbereich`, the eleven
 legacy WiWi group ids (`DEPARTMENT_GROUPS`) fall back to `wiwi` and all other groups are university-wide. A channel the app
 doesn't know is skipped and the group stays; an empty list means nothing of the group is read yet. `webseiten` (Philip's D97) are the group's pages to open, in the file's order, at most five, each address once. A
 website is kept only on `GROUP_LINK_DOMAINS` (the university, the Fachschaft and each group's own site, the same list as

@@ -7,6 +7,7 @@ import { deviceWord } from "../settings/deviceWord";
 import { trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
 import { storageChoices, type StorageRoot } from "../settings/storageText";
+import { onboardingGroups } from "./onboardingSteps";
 
 /**
  * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
@@ -94,13 +95,14 @@ export function AboutStep({
   );
 }
 
-/** The groups to follow, by kind, as chips: as rows the 23 groups ran three phone screens long. Each follow is stored at once. */
+/** The groups to follow, by kind, as chips: university-wide plus the student's own department(s). Each follow is stored at once. */
 export function InterestsStep() {
   const interests = useSnapshotSelector((s) => s.interests);
   const actions = useActions();
+  const visible = onboardingGroups(interests.groups, interests.departments);
   return (
     <View style={styles.stack}>
-      {groupsByKind(interests.groups).map(({ kind, groups }) => (
+      {groupsByKind(visible).map(({ kind, groups }) => (
         <ToggleChips
           key={kind}
           label={GROUP_KIND_LABEL[kind]}

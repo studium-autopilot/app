@@ -7,7 +7,7 @@ import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, CompactRow, Footnote, RowGroup, Sheet, SwitchRow } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { GroupRows } from "../settings/GroupRows";
-import { topicNote } from "../settings/sourceText";
+import { hasDepartmentSources, topicNote } from "../settings/sourceText";
 import { offersSuggestions } from "../settings/suggestionText";
 
 /** Every topic but `required`: deadlines, exams and semester dates always show. */
@@ -69,9 +69,7 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
           onFollow={(id, follows) => void actions.study.followGroup(id, follows)}
         />
       ) : null}
-      <Footnote>
-        {topicNote(deviceWord(), interests.hasDepartmentGroups || (!interests.groups.length && interests.inDepartment))}
-      </Footnote>
+      <Footnote>{topicNote(deviceWord(), hasDepartmentSources(interests))}</Footnote>
       {/* Philip's decision on 15: subtle, but where sources are chosen. Chunk 11's Quellen screen and request sheet. */}
       <RowGroup>
         <CompactRow title="Quellen" onPress={() => open("/quellen")} />

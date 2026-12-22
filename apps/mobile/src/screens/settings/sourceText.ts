@@ -111,6 +111,13 @@ const TOPIC_PLACES: Readonly<Record<DeviceWord, string>> = {
   PC: "Termine und Heute",
 };
 
+/** Whether the central data covers the student's department(s) (before `quellen.json` arrives, `inDepartment` is the fallback). */
+export const hasDepartmentSources = (interests: {
+  hasDepartmentGroups: boolean;
+  groups: readonly unknown[];
+  inDepartment: boolean;
+}): boolean => interests.hasDepartmentGroups || (!interests.groups.length && interests.inDepartment);
+
 /**
  * What hiding a topic or a group changes, and what it never hides: under the topics' switches. A student whose department has no
  * groups in the central data yet gets another department's Pflicht dates about no module only from the groups they follow; those

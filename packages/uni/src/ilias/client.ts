@@ -4,7 +4,7 @@
  * Concurrent requests that hit the login page share one login; a client logs in at most twice, and after a failed login it
  * returns that attempt for every further request instead of trying again. Use one client per process for both crawl and feeds.
  */
-import type { IsoDate } from "@studium-autopilot/core";
+import type { IsoDate, ProgrammeCatalog } from "@studium-autopilot/core";
 import { IDP_HOST, ILIAS_ORIGIN, ILIAS_PATHS } from "../config";
 import { readFailed, readOk, type Read } from "../html/read";
 import { parseHtml, type ElementNode } from "../html/tree";
@@ -54,7 +54,7 @@ export interface IliasClientDeps {
 }
 
 export interface IliasClient {
-  memberships(signal?: AbortSignalLike | null): Promise<ClientRead<Memberships>>;
+  memberships(signal?: AbortSignalLike | null, catalog?: ProgrammeCatalog): Promise<ClientRead<Memberships>>;
   container(target: ContainerTarget, signal?: AbortSignalLike | null): Promise<ClientRead<ContainerListing>>;
   /** The link to store for the ICS layer, or why there is none. */
   calendarFeedUrl(signal?: AbortSignalLike | null): Promise<ClientRead<string>>;
@@ -213,9 +213,9 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
   }
 
   return {
-    async memberships(signal = null) {
+    async memberships(signal = null, catalog?: ProgrammeCatalog) {
       const fetched = await fetchIlias(ILIAS_ORIGIN + ILIAS_PATHS.memberships, signal);
-      return fetched.kind === "page" ? readMemberships(fetched.root, fetched.page.url) : fetched;
+      return fetched.kind === "page" ? readMemberships(fetched.root, fetched.page.url, catalog) : fetched;
     },
 
     async container(target, signal = null) {

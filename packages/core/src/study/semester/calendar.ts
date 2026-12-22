@@ -63,13 +63,38 @@ export interface ExamPeriod {
   department?: string;
 }
 
-/** Exam periods belonging to one of `departments`; periods without `department` (legacy v1 JSON) count as `CENTRAL_DEPARTMENT`. */
+/**
+ * Exam periods belonging to one of `departments`; periods without `department` (legacy v1 JSON) count as `CENTRAL_DEPARTMENT`.
+ * When a composed degree spans several departments that each publish a period for the same `(semester, sitting)`, those periods
+ * are merged into one union range so callers keep the single-period-per-`(semester, sitting)` invariant.
+ */
 export function examPeriodsFor(
   periods: readonly ExamPeriod[],
   departments: ReadonlySet<string>,
 ): readonly ExamPeriod[] {
   if (!departments.size) return [];
-  return periods.filter((period) => departments.has(period.department ?? CENTRAL_DEPARTMENT));
+  const merged = new Map<string, { period: ExamPeriod; depts: Set<string> }>();
+  for (const period of periods) {
+    const dept = period.department ?? CENTRAL_DEPARTMENT;
+    if (!departments.has(dept)) continue;
+    const key = `${period.semester}\0${period.sitting}`;
+    const entry = merged.get(key);
+    if (!entry) {
+      merged.set(key, { period, depts: new Set([dept]) });
+      continue;
+    }
+    entry.depts.add(dept);
+    const singleDept = entry.depts.size === 1 ? (entry.period.department ?? period.department) : undefined;
+    entry.period = {
+      semester: entry.period.semester,
+      sitting: entry.period.sitting,
+      start: period.start < entry.period.start ? period.start : entry.period.start,
+      end: period.end > entry.period.end ? period.end : entry.period.end,
+      estimated: entry.period.estimated || period.estimated,
+      ...(singleDept !== undefined ? { department: singleDept } : {}),
+    };
+  }
+  return [...merged.values()].map((entry) => entry.period);
 }
 
 export interface SemesterCalendar {

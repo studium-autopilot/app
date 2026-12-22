@@ -1,9 +1,10 @@
 /** The initial not-ready `AppSnapshot` served while the database opens and migrates (`services/snapshot.ts`). */
 import {
   collectionStats,
-  DEFAULT_FOLLOWED_GROUPS,
   DEFAULT_LEARNING_OPTIONS,
   departmentsOf,
+  followedGroups,
+  inCentralDepartment,
   type Clock,
   type ProgrammeCatalog,
   type SemesterCalendar,
@@ -29,6 +30,7 @@ const EMPTY_LEARNING: LearningSnapshot = {
 };
 
 export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published: SemesterCalendar): AppSnapshot {
+  const departments = departmentsOf(catalog);
   return {
     ready: false,
     failed: null,
@@ -94,10 +96,10 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
     },
     interests: {
       groups: [],
-      followedGroups: new Set(DEFAULT_FOLLOWED_GROUPS),
+      followedGroups: followedGroups(new Map(), departments),
       hiddenTopics: new Set(),
-      inDepartment: true,
-      departments: departmentsOf(catalog),
+      inDepartment: inCentralDepartment(catalog),
+      departments,
       groupDepartments: new Map(),
       hasDepartmentGroups: false,
     },

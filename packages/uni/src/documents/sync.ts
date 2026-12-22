@@ -110,7 +110,7 @@ async function crawl(run: Run): Promise<Stop | null> {
   const layoutDeps = { fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now: run.startedAt };
   let memberships: Awaited<ReturnType<IliasClient["memberships"]>>;
   try {
-    memberships = await run.client.memberships(run.signal);
+    memberships = await run.client.memberships(run.signal, run.catalog);
   } catch (error) {
     const stop = thrownStop(error);
     if (typeof stop !== "string") return stop;

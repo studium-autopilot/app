@@ -37,6 +37,7 @@ import {
   neighbour,
   obsidianLeftOut,
   obsidianTaken,
+  onboardingGroups,
   onboardingSteps,
   shownStep,
   stepCount,
@@ -147,7 +148,7 @@ export function OnboardingScreen() {
     part: slot !== null,
     pos: poPicks.length ? 2 : 1,
     tracks: thesisLater ? 1 : tracks.length,
-    groups: interests.groups.length,
+    groups: onboardingGroups(interests.groups, interests.departments).length,
     leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
     outside: !interests.hasDepartmentGroups,
   });

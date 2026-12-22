@@ -1,5 +1,6 @@
+import type { SourceGroup } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { crossesProgramme, onboardingSteps, shownStep, summarySteps } from "./onboardingSteps";
+import { crossesProgramme, onboardingGroups, onboardingSteps, shownStep, summarySteps } from "./onboardingSteps";
 
 describe("onboardingSteps", () => {
   it("asks for the interests only where the central data brought groups and the programme is the department's", () => {
@@ -69,5 +70,38 @@ describe("crossesProgramme", () => {
     expect(crossesProgramme("programme", "welcome")).toBe(false);
     expect(crossesProgramme("start", "about")).toBe(false);
     expect(crossesProgramme("about", "programme")).toBe(false);
+  });
+});
+
+describe("onboardingGroups", () => {
+  const group = (id: string, kind: SourceGroup["kind"], department?: string): SourceGroup => ({
+    id,
+    name: id,
+    kind,
+    ...(department ? { department } : {}),
+    channels: [],
+  });
+
+  it("keeps university-wide groups and the student's own department(s), hiding other departments during onboarding", () => {
+    const all = [
+      group("universitaet", "university"),
+      group("fachbereich", "department", "wiwi"),
+      group("inone-consult", "initiative", "wiwi"),
+      group("fachbereich-informatik", "department", "informatik"),
+      group("acm-informatik", "initiative", "informatik"),
+      group("fachbereich-soziologie", "department", "soziologie"),
+    ];
+    expect(onboardingGroups(all, new Set(["informatik"])).map((g) => g.id)).toEqual([
+      "universitaet",
+      "fachbereich-informatik",
+      "acm-informatik",
+    ]);
+    expect(onboardingGroups(all, new Set(["soziologie", "wiwi"])).map((g) => g.id)).toEqual([
+      "universitaet",
+      "fachbereich",
+      "inone-consult",
+      "fachbereich-soziologie",
+    ]);
+    expect(onboardingGroups(all, new Set()).map((g) => g.id)).toEqual(["universitaet"]);
   });
 });

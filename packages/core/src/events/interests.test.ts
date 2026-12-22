@@ -99,7 +99,18 @@ describe("isFollowed", () => {
       ubRequired.title,
       ownDate.title,
     ]);
-    expect(titles(extra, interests(true))).toEqual(extra.map((e) => e.title));
+    // Offline / without groupDepartments, unknown groups fail closed even for WiWi (so another department's
+    // group cannot leak before quellen.json loads); ungrouped central required dates still reach WiWi.
+    expect(titles(extra, interests(true))).toEqual([ungroupedRequired.title, ubRequired.title, ownDate.title]);
+    // Once quellen.json assigns the new group to WiWi, it reaches WiWi students automatically.
+    const withNewWiwiGroup: Interests = {
+      ...interests(true),
+      groupDepartments: new Map([
+        ["neue-wiwi-gruppe", "wiwi"],
+        ["ub", null],
+      ]),
+    };
+    expect(titles(extra, withNewWiwiGroup)).toEqual(extra.map((e) => e.title));
   });
 });
 
@@ -212,5 +223,58 @@ describe("multi-department interests", () => {
     expect(hasDepartmentGroups(GROUPS, new Set(["soziologie", "wiwi"]))).toBe(true);
     expect(hasDepartmentGroups(GROUPS, new Set(["psychologie"]))).toBe(false);
     expect(hasDepartmentGroups(GROUPS, new Set())).toBe(false);
+  });
+
+  it("respects university-wide fachbereich: 'alle' on a legacy DEPARTMENT_GROUPS id like pruefungsamt", () => {
+    const universalGroups: readonly SourceGroupMeta[] = [
+      { id: "universitaet", kind: "university" },
+      { id: "pruefungsamt", kind: "university" },
+      { id: "fachbereich-informatik", kind: "department", department: "informatik" },
+    ];
+    const depts = new Set(["informatik"]);
+    const map = groupDepartmentsOf(universalGroups);
+    expect(map.get("pruefungsamt")).toBeNull();
+    const followed = followedGroups(new Map(), depts, universalGroups);
+    expect([...followed].sort()).toEqual(["fachbereich-informatik", "pruefungsamt", "universitaet"]);
+    // Even if unfollowed, a university-wide required event on `pruefungsamt` reaches every student.
+    const inf: Interests = {
+      followedGroups: followedGroups(new Map([["pruefungsamt", false]]), depts, universalGroups),
+      hiddenTopics: new Set(),
+      inDepartment: false,
+      departments: depts,
+      groupDepartments: map,
+    };
+    expect(isFollowed(examRegistration, inf)).toBe(true);
+  });
+
+  it("fails closed on unknown or not-yet-loaded department groups and ungrouped required dates without a module", () => {
+    const unknownRequired = event({
+      start: "2027-01-22",
+      title: "Pflichttermin Jura",
+      groupId: "fachbereich-jura",
+      topic: "required",
+    });
+    const ungroupedRequired = event({
+      start: "2027-01-10",
+      title: "Allgemeine Semesterfrist",
+      topic: "required",
+    });
+
+    // With loaded quellen.json, unknown groupId does not auto-pass unless explicitly followed, and ungrouped
+    // required dates without a module reach only CENTRAL_DEPARTMENT (never failing open outside it).
+    const inf = multiInterests(["informatik"]);
+    expect(isFollowed(unknownRequired, inf)).toBe(false);
+    expect(isFollowed(ungroupedRequired, inf)).toBe(false);
+    expect(isFollowed(ungroupedRequired, multiInterests(["wiwi"]))).toBe(true);
+    expect(isFollowed(unknownRequired, multiInterests(["informatik"], [["fachbereich-jura", true]]))).toBe(true);
+
+    // Offline / before quellen.json loads (no groupDepartments), unknown non-WiWi groupId also fails closed.
+    const offlineWiwi = interests(true);
+    const offlineOther = interests(false);
+    expect(isFollowed(infoExamReg, offlineWiwi)).toBe(false);
+    expect(isFollowed(infoExamReg, offlineOther)).toBe(false);
+    expect(isFollowed(reEnrolment, offlineOther)).toBe(true);
+    expect(isFollowed(ungroupedRequired, offlineWiwi)).toBe(true);
+    expect(isFollowed(ungroupedRequired, offlineOther)).toBe(false);
   });
 });

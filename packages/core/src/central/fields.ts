@@ -90,17 +90,29 @@ export const sourceLink = v.pipe(
   v.check((value: string) => isAllowedLink(value, SOURCE_LINK_DOMAINS), "link"),
 );
 
-/** An optional lowercase id matching `ENTRY_ID`; an invalid value is ignored and the entry stays. */
-const optionalEntryId = v.pipe(
+/** `gruppe`: the id of a group in `quellen.json`. A value that isn't an id is ignored; the entry stays. */
+export const groupRef = v.pipe(
   v.optional(v.unknown()),
   v.transform((value) => (typeof value === "string" && ENTRY_ID.test(value) ? value : undefined)),
 );
 
-/** `gruppe`: the id of a group in `quellen.json`. A value that isn't an id is ignored; the entry stays. */
-export const groupRef = optionalEntryId;
+/**
+ * `fachbereich` in `quellen.json`: optional lowercase id matching `ENTRY_ID` (including `"alle"` for university-wide).
+ * Present invalid values reject the entry rather than coercing it to university-wide.
+ */
+export const sourceDepartmentRef = v.optional(v.pipe(v.string("type"), v.regex(ENTRY_ID, "department")));
 
-/** `fachbereich`: a department id (`"wiwi"`, `"informatik"` …), or `"alle"` in `quellen.json`. Invalid values are ignored. */
-export const departmentRef = optionalEntryId;
+/**
+ * `fachbereich` in `semester.json`: optional lowercase department id matching `ENTRY_ID`, excluding `"alle"`.
+ * Present invalid values reject the entry rather than coercing it to legacy `"wiwi"`.
+ */
+export const departmentRef = v.optional(
+  v.pipe(
+    v.string("type"),
+    v.regex(ENTRY_ID, "department"),
+    v.check((value: string) => value !== "alle", "department"),
+  ),
+);
 
 export const V1_TOPICS = [
   "pflicht",

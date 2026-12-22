@@ -8,6 +8,7 @@ import type { DemoCentralFiles } from "@studium-autopilot/connector/demo";
 import { systemClock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import angebote from "@studium-autopilot/demo/data/central-v1/angebote.json";
+import quellen from "@studium-autopilot/demo/data/central-v1/quellen.json";
 import semester from "@studium-autopilot/demo/data/central-v1/semester.json";
 import termine from "@studium-autopilot/demo/data/central-v1/termine.json";
 import veranstaltungen from "@studium-autopilot/demo/data/central-v1/veranstaltungen.json";
@@ -20,6 +21,7 @@ const CENTRAL: DemoCentralFiles = {
   "veranstaltungen.json": veranstaltungen,
   "semester.json": semester,
   "angebote.json": angebote,
+  "quellen.json": quellen,
 };
 
 /** Built on the first request, as Workers want: nothing runs at module scope but definitions. */

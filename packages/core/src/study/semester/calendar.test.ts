@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calendar } from "../testFixtures";
-import { parseSemesterCalendar, publishedCalendar, semesterDates } from "./calendar";
+import { examPeriodsFor, parseSemesterCalendar, publishedCalendar, semesterDates, type ExamPeriod } from "./calendar";
 import { easterSunday, estimateSemester, holidays } from "./estimate";
 import { nextSemester, semesterBounds } from "./semesterName";
 
@@ -33,5 +33,46 @@ describe("semester calendar and estimates", () => {
     expect(estimateSemester("SS 2031")).toMatchObject({ lectureStart: "2031-04-15", lectureEnd: "2031-07-26" });
     expect(semesterDates(calendar, "WS 2029/30").estimated).toBe(true);
     expect(holidays(2027).some((h) => h.kind === "ascension" && h.date === "2027-05-06")).toBe(true);
+  });
+
+  it("merges overlapping exam periods for a composed degree into one period per (semester, sitting)", () => {
+    const periods: readonly ExamPeriod[] = [
+      { semester: "WS 2026/27", sitting: "main", start: "2027-02-01", end: "2027-02-14", estimated: false },
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-02-10",
+        end: "2027-02-22",
+        estimated: true,
+        department: "soziologie",
+      },
+      {
+        semester: "WS 2026/27",
+        sitting: "main",
+        start: "2027-02-05",
+        end: "2027-02-28",
+        estimated: false,
+        department: "informatik",
+      },
+      {
+        semester: "WS 2026/27",
+        sitting: "resit",
+        start: "2027-03-22",
+        end: "2027-04-02",
+        estimated: false,
+        department: "wiwi",
+      },
+    ];
+    expect(examPeriodsFor(periods, new Set(["soziologie", "wiwi"]))).toEqual([
+      { semester: "WS 2026/27", sitting: "main", start: "2027-02-01", end: "2027-02-22", estimated: true },
+      {
+        semester: "WS 2026/27",
+        sitting: "resit",
+        start: "2027-03-22",
+        end: "2027-04-02",
+        estimated: false,
+        department: "wiwi",
+      },
+    ]);
   });
 });

@@ -3,7 +3,14 @@
  * memberships, the ILIAS calendar feed, the Alma timetable feed before and after the demo's exceptions (revision 1, then 2),
  * and each ILIAS object's module from a walk of the courses, as the document crawl gives it (`objectModules`).
  */
-import { berlinToday, type Clock, type IsoDate, type ModuleCode, type Timetable } from "@studium-autopilot/core";
+import {
+  berlinToday,
+  type Clock,
+  type IsoDate,
+  type ModuleCode,
+  type ProgrammeCatalog,
+  type Timetable,
+} from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import {
   INITIAL_LOGIN_STATE,
@@ -49,7 +56,11 @@ const descends = (item: ContainerItem) =>
   item.refId !== null &&
   item.url !== null;
 
-export async function readDemoUniversity(clock: Clock, until: IsoDate): Promise<DemoUniversity> {
+export async function readDemoUniversity(
+  clock: Clock,
+  until: IsoDate,
+  catalog?: ProgrammeCatalog,
+): Promise<DemoUniversity> {
   const transport = createDemoTransport({ clock, documentRevision: 1 });
   let state: LoginState = INITIAL_LOGIN_STATE;
   const store: LoginStateStore = { load: async () => state, save: async (next) => void (state = next) };
@@ -72,7 +83,7 @@ export async function readDemoUniversity(clock: Clock, until: IsoDate): Promise<
   });
   await verifyCredentials({ login, session: iliasSession, store, clock });
 
-  const memberships = ok(await client.memberships(), "memberships");
+  const memberships = ok(await client.memberships(null, catalog), "memberships");
   const iliasFeed = ok(await client.calendarFeedUrl(), "ILIAS feed link");
   const almaFeed = ok(await alma.timetableFeedUrl(), "Alma feed link");
   const readAlma = async () => {

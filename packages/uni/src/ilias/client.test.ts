@@ -1,3 +1,4 @@
+import { bundledCatalog } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import subscription from "../../fixtures/ilias-pages/calendar-subscription.html?raw";
 import calendar from "../../fixtures/ilias-pages/calendar.html?raw";
@@ -149,5 +150,18 @@ describe("createIliasClient", () => {
     } as ContainerItem;
     expect(await client.download(video, { destination: "tmp/v", maxBytes: 1 })).toEqual({ kind: "not-downloadable" });
     expect(memberships.length).toBeGreaterThan(0);
+  });
+
+  it("forwards an optional catalog through client.memberships to resolve generic module codes", async () => {
+    const withGeneric = memberships.replace(">B110 Beispielkurs Betriebswirtschaft<", ">OC1 Organische Chemie I<");
+    const { client, state } = ilias({ "GET ovidius.uni-tuebingen.de/ilias.php": html(withGeneric) });
+    state.in = true;
+    const withoutCatalog = await client.memberships();
+    if (withoutCatalog.kind !== "ok") throw new Error(withoutCatalog.kind);
+    expect(withoutCatalog.value.courses[0]?.moduleCode).toBeNull();
+
+    const withCatalog = await client.memberships(null, bundledCatalog("bsc-chemie-po2025"));
+    if (withCatalog.kind !== "ok") throw new Error(withCatalog.kind);
+    expect(withCatalog.value.courses[0]?.moduleCode).toBe("OC1");
   });
 });

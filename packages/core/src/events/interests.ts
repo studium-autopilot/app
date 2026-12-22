@@ -3,7 +3,8 @@
  * A date of a group reaches the student only while they follow that group, a date of a hidden topic never does, and a `required`
  * date (Pflicht) passes automatically when it carries a module (relevance decides by the module), belongs to a university-wide
  * group, or belongs to one of the student's departments; another department's `required` date without a module comes only while
- * the student follows that group. Dates without a group reach everyone, subject to their topic.
+ * the student follows that group. Non-`required` dates without a group reach everyone, subject to their topic; ungrouped
+ * `required` dates without a module reach only `CENTRAL_DEPARTMENT` so they never fail open outside it.
  */
 import type { SourceGroup } from "../central/types";
 import { CENTRAL_DEPARTMENT } from "../study/catalog/department";
@@ -23,10 +24,12 @@ export interface Interests {
    */
   departments?: ReadonlySet<string>;
   /**
-   * Group id → department id from `quellen.json` (`groupDepartmentsOf`). Groups absent from the map fall back to
-   * `DEPARTMENT_GROUPS` → `CENTRAL_DEPARTMENT` so legacy callers without `quellen.json` keep their behaviour.
+   * Group id → department id (or `null` for university-wide) from `quellen.json` (`groupDepartmentsOf`). When present and
+   * non-empty, only groups in this map can auto-pass as `required`: `null` (university-wide) or a department of the student's.
+   * Unknown groups fail closed and require explicit follow. When absent or empty (offline / legacy callers), `DEPARTMENT_GROUPS`
+   * map to `CENTRAL_DEPARTMENT` and `LEGACY_UNIVERSITY_GROUPS` map to university-wide; unknown groups still fail closed.
    */
-  groupDepartments?: ReadonlyMap<string, string>;
+  groupDepartments?: ReadonlyMap<string, string | null>;
 }
 
 /**
@@ -48,6 +51,25 @@ export const DEPARTMENT_GROUPS: ReadonlySet<string> = new Set([
   "wiwi-netzwerk",
 ]);
 
+/**
+ * The legacy university-wide groups of `quellen.json` v1, used as the fallback when `quellen.json` hasn't been loaded yet so
+ * offline / legacy callers recognise university-wide required dates without auto-passing unknown department group ids.
+ */
+const LEGACY_UNIVERSITY_GROUPS: ReadonlySet<string> = new Set([
+  "universitaet",
+  "studium-generale",
+  "hochschulsport",
+  "ub",
+  "fremdsprachen",
+  "tcp",
+  "career-service",
+  "international-office",
+  "studienberatung",
+  "studienstiftung",
+  "sdw",
+  "deutschlandstipendium",
+]);
+
 /** Followed until the student decides otherwise (legacy defaults): the department, university, examinations office, student council. */
 export const DEFAULT_FOLLOWED_GROUPS: readonly string[] = ["fachbereich", "universitaet", "pruefungsamt", "fachschaft"];
 
@@ -56,13 +78,17 @@ const EMPTY_DEPARTMENTS: ReadonlySet<string> = new Set();
 
 export type SourceGroupMeta = Pick<SourceGroup, "id" | "kind" | "department">;
 
-/** Maps every department-scoped group of `quellen.json` to its department id; university-wide groups are omitted. */
+/**
+ * Maps every group of `quellen.json` to its department id, or `null` when university-wide (`department === undefined`).
+ * Preserving university-wide groups as `null` distinguishes explicit `fachbereich: "alle"` (including on legacy ids like
+ * `pruefungsamt`) from unknown / not-yet-loaded groups.
+ */
 export function groupDepartmentsOf(
   groups: readonly Pick<SourceGroup, "id" | "department">[],
-): ReadonlyMap<string, string> {
-  const map = new Map<string, string>();
+): ReadonlyMap<string, string | null> {
+  const map = new Map<string, string | null>();
   for (const group of groups) {
-    if (group.department !== undefined) map.set(group.id, group.department);
+    map.set(group.id, group.department ?? null);
   }
   return map;
 }
@@ -88,10 +114,11 @@ function isDefaultDepartmentGroup(group: SourceGroupMeta, departments: ReadonlyS
 }
 
 /**
- * The followed groups from the student's choices (group id → follows). Without an explicit choice: university-wide defaults
- * (`universitaet`), legacy WiWi defaults when `wiwi` is among the student's departments, and any group in `groups` belonging to
- * one of the student's departments with kind `department` (`fachbereich`), `studentCouncil` (`fachschaft`), or an examinations
- * office id (`pruefungsamt` / `pruefungsamt-*`).
+ * The followed groups from the student's choices (group id → follows). When `groups` is provided and non-empty, defaults are
+ * derived from `groups`: university-wide `"universitaet"`, any university-wide group in `DEFAULT_FOLLOWED_GROUPS` (such as a
+ * university-wide `pruefungsamt`), and any group belonging to one of the student's `departments` with kind `department`
+ * (`fachbereich`), `studentCouncil` (`fachschaft`), or an examinations office id (`pruefungsamt` / `pruefungsamt-*`). When
+ * `groups` is absent or empty, falls back to `DEFAULT_FOLLOWED_GROUPS` filtered by `DEPARTMENT_GROUPS` for WiWi.
  */
 export function followedGroups(
   choices: ReadonlyMap<string, boolean>,
@@ -104,11 +131,18 @@ export function followedGroups(
         ? CENTRAL_DEPARTMENT_SET
         : EMPTY_DEPARTMENTS
       : inDepartmentOrDepartments;
-  const inCentral = departments.has(CENTRAL_DEPARTMENT);
-  const followed = new Set(DEFAULT_FOLLOWED_GROUPS.filter((groupId) => inCentral || !DEPARTMENT_GROUPS.has(groupId)));
-  if (groups) {
+  const followed = new Set<string>();
+  if (groups && groups.length > 0) {
+    const uni = groups.find((group) => group.id === "universitaet");
+    if (!uni || uni.department === undefined || departments.has(uni.department)) followed.add("universitaet");
     for (const group of groups) {
       if (isDefaultDepartmentGroup(group, departments)) followed.add(group.id);
+      else if (group.department === undefined && DEFAULT_FOLLOWED_GROUPS.includes(group.id)) followed.add(group.id);
+    }
+  } else {
+    const inCentral = departments.has(CENTRAL_DEPARTMENT);
+    for (const groupId of DEFAULT_FOLLOWED_GROUPS) {
+      if (inCentral || !DEPARTMENT_GROUPS.has(groupId)) followed.add(groupId);
     }
   }
   for (const [groupId, follows] of choices) {
@@ -119,37 +153,19 @@ export function followedGroups(
 }
 
 /**
- * The groups of `quellen.json` that belong to the whole university or foundations for every student: only their `required` dates
- * reach a student outside the department without following the group, so a newly added department group or an ungrouped central
- * `required` date without a module never leaks to students outside the department.
- */
-const UNIVERSITY_GROUPS: ReadonlySet<string> = new Set([
-  "universitaet",
-  "studium-generale",
-  "hochschulsport",
-  "ub",
-  "fremdsprachen",
-  "tcp",
-  "career-service",
-  "international-office",
-  "studienberatung",
-  "studienstiftung",
-  "sdw",
-  "deutschlandstipendium",
-]);
-
-/**
  * A `required` date of a module comes whatever its group: relevance decides by the module (`isRelevantEvent`), so a student
  * outside a department still gets the exam of a module of that department they take. A `required` date without a module passes
- * automatically when its group is university-wide or belongs to one of the student's departments, and otherwise only when followed.
+ * automatically when its group is known to be university-wide or belongs to one of the student's departments; ungrouped
+ * `required` dates without a module reach only `CENTRAL_DEPARTMENT` so they never fail open outside it, and unknown or other
+ * departments' groups fail closed and come only while followed.
  */
 export function isFollowed(event: StudyEvent, interests: Interests): boolean {
   if (event.topic === "required") {
     if (event.moduleCode !== undefined) return true;
     const depts = studentDepartments(interests);
     if (event.groupId === undefined) return depts.has(CENTRAL_DEPARTMENT);
-    const dept = groupDepartment(event.groupId, interests.groupDepartments);
-    if (dept !== undefined ? depts.has(dept) : UNIVERSITY_GROUPS.has(event.groupId)) return true;
+    const scope = groupScope(event.groupId, interests.groupDepartments);
+    if (scope === null || (scope !== undefined && depts.has(scope))) return true;
   }
   if (event.topic !== undefined && interests.hiddenTopics.has(event.topic)) return false;
   return event.groupId === undefined || interests.followedGroups.has(event.groupId);
@@ -160,12 +176,15 @@ function studentDepartments(interests: Pick<Interests, "inDepartment" | "departm
   return interests.inDepartment ? CENTRAL_DEPARTMENT_SET : EMPTY_DEPARTMENTS;
 }
 
-function groupDepartment(
-  groupId: string | undefined,
-  groupDepartments?: ReadonlyMap<string, string>,
-): string | undefined {
-  if (groupId === undefined) return undefined;
-  const explicit = groupDepartments?.get(groupId);
-  if (explicit !== undefined) return explicit;
-  return DEPARTMENT_GROUPS.has(groupId) ? CENTRAL_DEPARTMENT : undefined;
+/**
+ * Resolves a group id for `required`-event scoping: `null` = known university-wide, `string` = department id,
+ * `undefined` = unknown (fails closed, never auto-passes).
+ */
+function groupScope(groupId: string, groupDepartments?: ReadonlyMap<string, string | null>): string | null | undefined {
+  if (groupDepartments && groupDepartments.size > 0) {
+    return groupDepartments.has(groupId) ? (groupDepartments.get(groupId) ?? null) : undefined;
+  }
+  if (DEPARTMENT_GROUPS.has(groupId)) return CENTRAL_DEPARTMENT;
+  if (LEGACY_UNIVERSITY_GROUPS.has(groupId)) return null;
+  return undefined;
 }
