@@ -66,6 +66,28 @@ describe("exam dates", () => {
     }
   });
 
+  it("gives Informatik and Biologie three working days for the certificate, matching the base ordinance otherwise", () => {
+    const cases: readonly [string, string, "website" | "office"][] = [
+      ["brpo2021-informatik", "brpo2021-uni", "website"],
+      ["mrpo2021-informatik", "mrpo2021-uni", "website"],
+      ["brpo2021-biologie", "brpo2021-uni", "office"],
+      ["mrpo2021-biologie", "mrpo2021-uni", "office"],
+      ["bed2015-biologie", "bed2015", "office"],
+      ["med2018-biologie", "med2018", "office"],
+    ];
+    for (const [id, baseId, kind] of cases) {
+      const procedure = part(id);
+      const base = part(baseId);
+      // Thursday 4 February 2027 + 3 working days (Saturdays not counted) = Tuesday 9 February 2027.
+      expect(certificateDeadline(procedure, "2027-02-04"), id).toBe("2027-02-09");
+      expect(
+        procedure.illness.certificate?.sources.map((source) => source.kind),
+        id,
+      ).toEqual([kind]);
+      expect({ ...procedure, id: base.id, illness: base.illness }, id).toEqual(base);
+    }
+  });
+
   it("gives another department's student the university's ordinances without WiWi's FAQ deadline", () => {
     for (const id of ["brpo2021-uni", "krpo2021-uni", "mrpo2021-uni"]) {
       const uni = part(id);

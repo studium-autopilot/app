@@ -1,9 +1,10 @@
 /**
  * The rules of the Fachbereich Informatik's programmes (Mathematisch-Naturwissenschaftliche Fakultät) over the whole study, from
- * their Besondere Teile in the university's Amtliche Bekanntmachungen, each with its paragraph and page. No source in the app
- * dates a thesis topic round or an Erasmus application for them, so those are null. Every Besonderer Teil here cuts the
- * Gesamtnote after the first decimal ("alle weiteren Nachkommastellen werden ohne Rundung gestrichen"), which `decimals` and
- * `cut` carry; `wording` keeps the ordinance's own words for what the app has no field for.
+ * their Besondere Teile in the university's Amtliche Bekanntmachungen, each with its paragraph and page. Exams follow BRPO/MRPO
+ * 2021 with the department's certificate deadline (`-informatik`: three working days after the exam, from its Anmeldemodalitäten
+ * leaflet). No source in the app dates a thesis topic round or an Erasmus application for them, so those are null. Every Besonderer
+ * Teil here cuts the Gesamtnote after the first decimal ("alle weiteren Nachkommastellen werden ohne Rundung gestrichen"), which
+ * `decimals` and `cut` carry; `wording` keeps the ordinance's own words for what the app has no field for.
  */
 import type { RuleSource, StudyRules } from "../types";
 
@@ -36,7 +37,7 @@ function infoBachelor(
   return {
     catalogId,
     po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...doc, ref: "§ 17 S. 2", page: pages.s17 }] },
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-informatik",
     allExamsBy: {
       studySemester: 10,
       wording: NO_FAULT,
@@ -75,7 +76,7 @@ function infoMaster(
   return {
     catalogId,
     po: { name: "PO 2021", from: "WS 2021/22", until: null, sources: [{ ...doc, ref: refs.s17, page: pages.s17 }] },
-    procedure: "mrpo2021-uni",
+    procedure: "mrpo2021-informatik",
     allExamsBy: {
       studySemester: 7,
       wording: NO_FAULT,
@@ -130,7 +131,7 @@ export const INFORMATIK_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_KOGWIS, ref: "§ 14 S. 2", page: "S. 260" }],
     },
-    procedure: "brpo2021-uni",
+    procedure: "brpo2021-informatik",
     allExamsBy: {
       studySemester: 10,
       wording: NO_FAULT,

@@ -45,4 +45,70 @@ describe("regulations", () => {
     expect(GENERAL_PARTS.find((p) => p.id === "med2018")?.passing.sources).toEqual([atMed("§ 14 Abs. 3, § 18 Abs. 1")]);
     expect(atMed("§ 14 Abs. 3, § 18 Abs. 1").page).toBe("S. 812, 815");
   });
+
+  it("carries verified 3-working-day certificate deadlines for Informatik and Biologie and leaves departments without one null", () => {
+    const informatikIds = [
+      "bsc-informatik-po2021",
+      "bsc-bioinformatik-po2021",
+      "bsc-medieninformatik-po2021",
+      "bsc-kognitionswissenschaft-po2022",
+      "msc-informatik-po2021",
+      "msc-bioinformatik-po2021",
+      "msc-machine-learning-po2021",
+    ];
+    for (const id of informatikIds) {
+      const cert = examProcedureOf(id)?.illness.certificate;
+      expect(cert, id).toMatchObject({ workingDays: 3 });
+      expect(cert?.unconfirmed, id).toBeUndefined();
+      expect(cert?.sources.length, id).toBeGreaterThan(0);
+      expect(
+        cert?.sources.every(
+          (source) => source.url?.startsWith("https://uni-tuebingen.de/") && source.url.includes("/informatik/"),
+        ),
+        id,
+      ).toBe(true);
+    }
+
+    const biologieIds = [
+      "bsc-biologie-po2024",
+      "msc-biodiversity-ecology-and-evolution-po2024",
+      "msc-cellular-and-immunological-biosciences-po2024",
+      "msc-microbiology-and-infection-biology-po2024",
+      "bed-biologie-po2024",
+      "bed-biologie-po2015",
+      "med-biologie-po2024",
+    ];
+    for (const id of biologieIds) {
+      const cert = examProcedureOf(id)?.illness.certificate;
+      expect(cert, id).toMatchObject({ workingDays: 3 });
+      expect(cert?.unconfirmed, id).toBeUndefined();
+      expect(cert?.sources.length, id).toBeGreaterThan(0);
+      expect(
+        cert?.sources.every(
+          (source) => source.url?.startsWith("https://uni-tuebingen.de/") && source.url.includes("/biologie/"),
+        ),
+        id,
+      ).toBe(true);
+    }
+
+    expect(examProcedureOf("bed-biologie-po2024")?.withdrawal).toMatchObject({
+      writtenWorkingDays: 12,
+      oralWorkingDays: 4,
+      unconfirmed: true,
+    });
+    expect(examProcedureOf("med-biologie-po2024")?.withdrawal).toMatchObject({
+      writtenWorkingDays: 1,
+      oralWorkingDays: 6,
+    });
+
+    for (const id of [
+      "bsc-physik-po2022",
+      "bsc-chemie-po2025",
+      "hf-geschichtswissenschaft-po2024",
+      "hf-allgemeine-rhetorik-po2026",
+      "bed-wiwi-po2015",
+    ]) {
+      expect(examProcedureOf(id)?.illness.certificate, id).toBeNull();
+    }
+  });
 });

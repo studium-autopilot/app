@@ -45,8 +45,9 @@ export interface WithdrawalRule extends Sourced {
 export interface IllnessRule extends Sourced {
   /**
    * When the certificate must be in after the exam, where a source gives a number, never the ordinance: working days
-   * (Wirtschaftswissenschaft's Studienfachberatung, 3 for Klausuren) or calendar days (Psychologie's Klausuren page, "bis zum
-   * 3. Tag nach der verpassten Prüfung"). Its own source, so it never reads as the ordinance's.
+   * (Wirtschaftswissenschaft's Studienfachberatung, Informatik's Anmeldemodalitäten, Biologie's FAQ Studium allgemein: 3) or
+   * calendar days (Psychologie's Klausuren page, "bis zum 3. Tag nach der verpassten Prüfung"). Its own source, so it never reads
+   * as the ordinance's.
    */
   certificate: (Sourced & ({ workingDays: number } | { calendarDays: number })) | null;
 }

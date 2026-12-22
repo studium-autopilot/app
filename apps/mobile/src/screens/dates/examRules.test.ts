@@ -87,6 +87,24 @@ describe("illnessLine", () => {
     expect(plain(illnessLine(procedureOf("msc-psychologie-po2024")).text)).toBe(
       "Krank: sofort zurücktreten, Attest bis zum 3. Tag nach der Prüfung",
     );
+    const informatik = illnessLine(procedureOf("bsc-informatik-po2021"));
+    expect(plain(informatik.text)).toBe("Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen");
+    expect(informatik.basis).toBe("laut Website des Fachbereichs");
+    expect(plain(informatik.sources)).toContain("§ 22 Abs. 2 und 4 BRPO 2021");
+    expect(plain(informatik.sources)).toContain("Website des Fachbereichs (Anmeldemodalitäten)");
+    expect(plain(illnessLine(procedureOf("msc-machine-learning-po2021")).text)).toBe(
+      "Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen",
+    );
+    const biologie = illnessLine(procedureOf("bsc-biologie-po2024"));
+    expect(plain(biologie.text)).toBe("Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen");
+    expect(biologie.basis).toBe("laut FAQ des Fachbereichs");
+    expect(plain(biologie.sources)).toContain("§ 22 Abs. 2 und 4 BRPO 2021");
+    expect(plain(biologie.sources)).toContain("FAQ des Fachbereichs (Studium allgemein)");
+    for (const id of ["bed-biologie-po2024", "med-biologie-po2024"]) {
+      const lehramtBio = illnessLine(procedureOf(id));
+      expect(plain(lehramtBio.text), id).toBe("Krank: sofort zurücktreten, Attest innerhalb von 3 Werktagen");
+      expect(lehramtBio.basis, id).toBe("laut FAQ des Fachbereichs");
+    }
     expect(illnessLine(procedureOf("med-wirtschaftswissenschaft-po2018")).text).toBe(
       "Krank: unverzüglich zurücktreten, mit ärztlichem Attest",
     );
