@@ -7,7 +7,7 @@ import {
   Button,
   decimal,
   ects,
-  freeGrade,
+  gradeDraft,
   joinParts,
   Row,
   RowGroup,
@@ -17,6 +17,7 @@ import {
   TextField,
   useLayout,
 } from "../../ui";
+import { ownCourseGradeField, ownCourseGradeText } from "./targetText";
 
 /** ECTS of one course: halves and tenths as the handbooks give them, at most a whole semester. */
 function parseEcts(text: string): number | null {
@@ -55,8 +56,10 @@ export function OwnCourses({ block }: { block: Block }) {
   const courses = study.courses
     .filter((course) => (course.block ?? first) === block.id)
     .sort((a, b) => Number(b.passed) - Number(a.passed) || a.title.localeCompare(b.title, "de"));
+  const scale = study.catalog.grades;
+  const gradeField = ownCourseGradeField(scale);
   const value = parseEcts(ectsText);
-  const grade = graded ? parseDecimalGrade(gradeText, study.catalog.grades) : ({ kind: "empty" } as const);
+  const grade = graded ? parseDecimalGrade(gradeText, scale) : ({ kind: "empty" } as const);
   const ready = title.trim() !== "" && value !== null && grade.kind !== "invalid";
 
   const save = (course: OwnCourse, patch: Partial<Omit<OwnCourse, "id">>) => {
@@ -94,7 +97,7 @@ export function OwnCourses({ block }: { block: Block }) {
           setEditing(course.id);
           setTitle(course.title);
           setEctsText(decimal(course.ects));
-          setGradeText(course.grade !== undefined ? freeGrade(course.grade) : "");
+          setGradeText(course.grade !== undefined ? gradeDraft(course.grade, scale) : "");
         }
         if (index === 1) void actions.study.deleteOwnCourse(course.id);
       },
@@ -116,7 +119,7 @@ export function OwnCourses({ block }: { block: Block }) {
             title={course.title}
             meta={joinParts(
               ects(course.ects),
-              course.grade !== undefined ? `Note ${freeGrade(course.grade)}` : null,
+              course.grade !== undefined ? ownCourseGradeText(course.grade, scale) : null,
               course.passed ? "bestanden" : "geplant",
             )}
             end={{
@@ -155,12 +158,12 @@ export function OwnCourses({ block }: { block: Block }) {
             {graded ? (
               <View style={styles.flex}>
                 <TextField
-                  label="Note (leer: unbenotet)"
+                  label={gradeField.label}
                   value={gradeText}
                   onChangeText={setGradeText}
-                  placeholder="z. B. 1,7"
+                  placeholder={gradeField.example}
                   keyboardType="decimal-pad"
-                  problem={grade.kind === "invalid" ? "Eine Note von 1,0 bis 4,0, z. B. 2,4." : null}
+                  problem={grade.kind === "invalid" ? gradeField.problem : null}
                 />
               </View>
             ) : (

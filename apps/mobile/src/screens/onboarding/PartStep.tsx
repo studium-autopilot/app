@@ -38,7 +38,7 @@ export function PartStep({
             <RowGroup key={section.faculty} {...(section.label ? { label: section.label } : {})}>
               {section.rows.map((row) => (
                 <Row
-                  key={row.family.family}
+                  key={`${row.family.family}:${row.name}`}
                   title={row.name}
                   end={{ kind: "pick", picked: current === row.family.family }}
                   onPress={() => onPicked(row.family)}

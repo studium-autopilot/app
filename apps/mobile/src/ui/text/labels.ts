@@ -21,6 +21,7 @@ import {
 } from "@studium-autopilot/core";
 import type { EventKind } from "../tokens/theme";
 import { TONE_TEXT, type Tone } from "../tokens/tone";
+import { decimal } from "./format";
 
 export { TONE_TEXT, type Tone };
 
@@ -76,7 +77,9 @@ export const ORIENTATION_LABEL: Readonly<Record<OrientationKind, { name: string;
 /** An Orientierungsprüfung's state in a short line, as a Heute tile has room for: "OP 12 / 24", "OP bestanden", "Frist erfüllt". */
 export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" | "ects" | "required">): string {
   const label = ORIENTATION_LABEL[status.kind];
-  return status.met ? `${label.short} ${label.done}` : `${label.short} ${status.ects} / ${status.required}`;
+  return status.met
+    ? `${label.short} ${label.done}`
+    : `${label.short} ${decimal(status.ects)} / ${decimal(status.required)}`;
 }
 
 const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesisAllocation">, string>> = {

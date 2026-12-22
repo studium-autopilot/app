@@ -2,7 +2,7 @@
  * Grade input: the valid grades of a scale (BRPO § 19 (1) steps; juristische Punkte 0–18 with up to two decimals), grades with
  * decimals (Zielnote, recognised grades), which input a module's status asks for, and cutting decimals as the grade rules do.
  */
-import { bestGrade, isPoints, passLimit, withinScale } from "../rules/gradeScale";
+import { bestGrade, isPoints, passLimit, targetOn, withinScale } from "../rules/gradeScale";
 import type { GradeScale, ModuleFacts } from "../rules/types";
 import type { ModuleStatus } from "./status";
 
@@ -53,6 +53,16 @@ export function gradeInput(module: ModuleFacts, status: ModuleStatus): "steps" |
   if (!module.graded) return "none";
   if (status === "passed" || status === "failed") return "steps";
   return status === "recognised" ? "decimal" : "none";
+}
+
+/** Whether a stored grade fits `status` on `scale`; incompatible grades are cleared on status changes. */
+export function isGradeCompatible(grade: number | undefined, status: ModuleStatus, scale: GradeScale): boolean {
+  if (grade === undefined) return true;
+  const passed = targetOn(scale, grade) !== undefined;
+  if (status === "passed") return isValidGrade(grade, scale) && passed;
+  if (status === "failed") return isValidGrade(grade, scale) && !passed;
+  if (status === "recognised") return passed;
+  return true;
 }
 
 /** Keeps `decimals` decimals and drops the rest without rounding. */

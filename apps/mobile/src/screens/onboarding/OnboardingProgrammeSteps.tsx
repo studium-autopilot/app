@@ -1,10 +1,13 @@
 import {
   familyOf,
+  poChoices,
   programmeFamilies,
+  PROGRAMMES,
   programmeOf,
   semesterOfDate,
   studySemesterNumber,
   type Degree,
+  type IsoDate,
   type Programme,
   type ProgrammeFamily,
   type ProgrammeId,
@@ -90,46 +93,91 @@ export function ProgrammeStep({
   );
 }
 
-/**
- * The Prüfungsordnung, where the study start leaves two (`poChoices`): the start's own, preselected, and the newer one an earlier
- * student may have switched to. Under them what decides it, so the default doesn't read as a guess. A renamed programme's POs
- * carry the name of each (`poLabel`).
- */
-export function PoStep({
-  family,
-  choices,
-  value,
-  start,
-  onChange,
-}: {
+/** One part's Prüfungsordnung choice in `PoStep`. */
+export interface PoPick {
+  /** Heading for the row group when picking a part's PO alongside another or on its own. */
+  label?: string;
   family: ProgrammeFamily;
   choices: readonly Programme[];
   value: ProgrammeId;
-  start: SemesterName;
   onChange: (po: ProgrammeId) => void;
-}) {
-  const own = choices[choices.length - 1];
+}
+
+/** Builds the PO choice groups for `PoStep` across Part 0 and the partner part (wherever `poChoices` leaves >1 PO). */
+export function buildPoPicks(input: {
+  programmeId: ProgrammeId;
+  partnerId: ProgrammeId | undefined;
+  other: boolean;
+  studyStart: SemesterName;
+  today: IsoDate;
+  onHead: (po: ProgrammeId) => void;
+  onPartner: (po: ProgrammeId) => void;
+}): PoPick[] {
+  const family = input.other ? undefined : familyOf(input.programmeId);
+  const partnerFamily = input.partnerId ? familyOf(input.partnerId) : undefined;
+  const pos = family ? poChoices(family, input.studyStart, input.today) : [];
+  const partnerPos = partnerFamily ? poChoices(partnerFamily, input.studyStart, input.today) : [];
+  const partName = (id: ProgrammeId, fallback: string) => PROGRAMMES.find((p) => p.id === id)?.part?.name ?? fallback;
+  return [
+    ...(family && pos.length > 1
+      ? [
+          {
+            ...(partnerPos.length > 1 ? { label: partName(input.programmeId, family.name) } : {}),
+            family,
+            choices: pos,
+            value: input.programmeId,
+            onChange: input.onHead,
+          },
+        ]
+      : []),
+    ...(partnerFamily && input.partnerId && partnerPos.length > 1
+      ? [
+          {
+            label: partName(input.partnerId, partnerFamily.name),
+            family: partnerFamily,
+            choices: partnerPos,
+            value: input.partnerId,
+            onChange: input.onPartner,
+          },
+        ]
+      : []),
+  ];
+}
+
+/**
+ * The Prüfungsordnung, where the study start leaves two or more (`poChoices`) for the main programme or the partner part: each
+ * part's start default preselected alongside the newer ones an earlier student may have switched to. Under each what decides it,
+ * so the default doesn't read as a guess. A renamed programme's POs carry the name of each (`poLabel`).
+ */
+export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: SemesterName }) {
   return (
     <View style={styles.stack}>
-      <RowGroup>
-        {choices.map((programme) => {
-          const meta = poMeta(programme.po);
-          return (
-            <Row
-              key={programme.id}
-              title={poLabel(family, programme)}
-              {...(meta ? { meta } : {})}
-              end={{ kind: "pick", picked: value === programme.id }}
-              onPress={() => onChange(programme.id)}
-            />
-          );
-        })}
-      </RowGroup>
-      {own ? (
-        <Txt variant="meta" tone="muted">
-          {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(family, own)}, außer du bist in eine neuere gewechselt.`}
-        </Txt>
-      ) : null}
+      {picks.map((pick) => {
+        const own = pick.choices[pick.choices.length - 1];
+        return (
+          <View key={pick.family.family} style={styles.stack}>
+            <RowGroup {...(pick.label ? { label: pick.label } : {})}>
+              {pick.choices.map((programme) => {
+                const meta = poMeta(programme.po);
+                return (
+                  <Row
+                    key={programme.id}
+                    title={poLabel(pick.family, programme)}
+                    {...(meta ? { meta } : {})}
+                    end={{ kind: "pick", picked: pick.value === programme.id }}
+                    onPress={() => pick.onChange(programme.id)}
+                  />
+                );
+              })}
+            </RowGroup>
+            {own ? (
+              <Txt variant="meta" tone="muted">
+                {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(pick.family, own)}, außer du bist in eine neuere gewechselt.`}
+              </Txt>
+            ) : null}
+          </View>
+        );
+      })}
     </View>
   );
 }

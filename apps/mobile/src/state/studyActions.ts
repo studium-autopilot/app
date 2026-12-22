@@ -26,6 +26,7 @@ export function studyActions(
     }),
     updateProfile: actOnDates((r, patch) => study.writeProfile(r, patch, "edit")),
     choosePo: actOnDates((r, po) => study.choosePo(r, po)),
+    choosePartPo: actOnDates((r, partIndex, po) => study.choosePartPo(r, partIndex, po)),
     chooseFamily: actOnDates((r, family) => study.chooseFamily(r, family)),
     chooseParts: actOnDates((r, head, parts) => study.chooseParts(r, head, parts)),
     answerFirstStart: actOnDates((r, patch) => study.writeProfile(r, patch, "firstStart")),

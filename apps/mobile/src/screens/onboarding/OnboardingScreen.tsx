@@ -3,35 +3,36 @@ import {
   familyOf,
   headedDegree,
   isOtherProgramme,
-  OTHER_PROGRAMME,
   parseDecimalGrade,
   partSlot,
   partsOfPick,
-  poChoices,
   poOfFamily,
   programmeOf,
   withPart,
   type ProgrammeFamily,
+  type ProgrammeId,
   type SemesterName,
 } from "@studium-autopilot/core";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Linking } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector, type AnsweredTrack } from "../../state/store";
-import { gradeDraft, targetHint, useLayout, useReduceMotion } from "../../ui";
+import { gradeDraft, useLayout, useReduceMotion } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { deviceWord } from "../settings/deviceWord";
 import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
 import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
-import { FolderStep, useFolderPick } from "./FolderStep";
+import { useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
 import { heldTrack, obsidianFor } from "./heldTrack";
 import { anchorOf, OnboardingAction } from "./OnboardingAction";
+import { OnboardingBody } from "./OnboardingBody";
 import { StackedFrame, WideFrame, type FrameParts } from "./OnboardingFrame";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
 import {
+  crossesProgramme,
   furthestOf,
   neighbour,
   obsidianLeftOut,
@@ -42,21 +43,10 @@ import {
   summarySteps,
   type OnboardingStep,
 } from "./onboardingSteps";
-import {
-  AboutStep,
-  InterestsStep,
-  LoginStep,
-  PoStep,
-  ProgrammeStep,
-  StartStep,
-  StorageStep,
-  TrackStep,
-} from "./OnboardingStepViews";
-import { PartStep } from "./PartStep";
+import { buildPoPicks } from "./OnboardingStepViews";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
 import { useObsidianLink } from "./useObsidianLink";
-import { WelcomeStep } from "./WelcomeStep";
 
 /** How far a step slides in from the side it comes from, and how long it takes. */
 const SLIDE = 24;
@@ -121,23 +111,41 @@ export function OnboardingScreen() {
   const [noObsidian, setNoObsidian] = useState(false);
   const tracks = study.catalog.tracks;
   const other = isOtherProgramme(study.profile);
+  const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
   // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
   const missingUnnamed = other && requestableProgramme(missingName) === null;
   const programmeId = programmeOf(study.profile);
-  // A Variante belongs to its PO: one picked or brought from Obsidian for another PO is no answer while this one is held.
-  const track = heldTrack(programmeId, picked, fromObsidian);
-  const obsidian = obsidianFor(programmeId, fromObsidian);
+  const catalogId = study.catalog.id;
+  // A Variante belongs to its catalog (PO or composed degree): one picked or brought from Obsidian for another is no answer here.
+  const track = heldTrack(catalogId, picked, fromObsidian);
+  const obsidian = obsidianFor(catalogId, fromObsidian);
   const taken = obsidian ? obsidianTaken(obsidian) : [];
   const family = other ? undefined : familyOf(programmeId);
-  // The POs the study start leaves open: the step asks only where there are two.
-  const pos = family ? poChoices(family, studyStart, today) : [];
-  // A degree made of parts: its second part is a step of its own, where the thesis goes a choice for later (Einstellungen).
   const degree = other ? null : headedDegree(study.profile);
   const slot = degree && partSlot(degree.frame);
+  const partnerId = degree ? partInSlot(degree) : undefined;
+  /**
+   * The programme, with the parts of the degree it heads (the stored ones that still fit it kept, `partsOfPick`); a single
+   * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
+   */
+  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) =>
+    void actions.study.answerFirstStart({ programme, parts });
+  const pickPartnerPo = (po: ProgrammeId) => {
+    if (degree) pickProgramme(programmeId, withPart(degree, po));
+  };
+  const poPicks = buildPoPicks({
+    programmeId,
+    partnerId,
+    other,
+    studyStart,
+    today,
+    onHead: pickProgramme,
+    onPartner: pickPartnerPo,
+  });
   const thesisLater = degree !== null && choosesThesisPart(degree.frame);
   const steps = onboardingSteps({
     part: slot !== null,
-    pos: pos.length,
+    pos: poPicks.length ? 2 : 1,
     tracks: thesisLater ? 1 : tracks.length,
     groups: interests.groups.length,
     leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
@@ -146,17 +154,21 @@ export function OnboardingScreen() {
   const step = shownStep(steps, wanted);
   const count = stepCount(steps, step);
   const grade = parseDecimalGrade(targetGrade, study.catalog.grades);
+  const scaleKind = study.catalog.grades.kind ?? "grade";
+  const prevScaleKind = useRef(scaleKind);
+  useEffect(() => {
+    if (prevScaleKind.current === scaleKind) return;
+    prevScaleKind.current = scaleKind;
+    setTargetGrade((current) => (parseDecimalGrade(current, study.catalog.grades).kind === "invalid" ? "" : current));
+  }, [scaleKind, study.catalog.grades]);
   // "Später" tapped twice, or after "Verbinden" already finished: the start completes once.
   const finishing = useRef(false);
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
-    // A programme with one Variante has nothing to choose. The store checks the PO against this start in the same write, and keeps
-    // the Variante only under the PO it was answered for: this closure may be the one a sign-in started with, from before an
-    // Obsidian link changed the programme, and a start tap's move may still be on its way.
     const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
     void actions.study
-      .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: programmeId } })
+      .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: catalogId } })
       .finally(() => {
         finishing.current = false;
       });
@@ -198,16 +210,18 @@ export function OnboardingScreen() {
   const storeAbout = () => {
     const name = firstName.trim() || undefined;
     if (name !== study.profile.firstName) void actions.study.answerFirstStart({ firstName: name });
-    if (!other && grade.kind === "grade" && grade.value !== study.profile.targetGrade)
-      void actions.study.answerFirstStart({ targetGrade: grade.value });
+    if (other || mixedScales || grade.kind === "invalid") return;
+    const next = grade.kind === "grade" ? grade.value : undefined;
+    if (next !== study.profile.targetGrade) void actions.study.answerFirstStart({ targetGrade: next });
   };
   const goTo = (next: OnboardingStep) => {
     // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
     const forward = next !== step && furthestOf(step, next) === next;
-    // Not past the programme step, by Weiter or a row of "Deine Angaben", while "Mein Studiengang fehlt" has no name.
-    if (forward && step === "programme" && missingUnnamed) return;
+    const leavingProgramme = crossesProgramme(step, next);
+    // Not past the programme step, by Weiter or a row of "Deine Angaben" from welcome/programme, while "Mein Studiengang fehlt" has no name.
+    if (leavingProgramme && missingUnnamed) return;
     // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
-    if (forward && step === "programme" && other) void actions.study.askForProgramme(missingName);
+    if (leavingProgramme && other) void actions.study.askForProgramme(missingName);
     if (step === "about") storeAbout();
     // Before the login, so the first documents already land in the chosen place.
     if (forward && step === "storage" && storage) void actions.settings.setDocumentStorage(storage);
@@ -217,15 +231,10 @@ export function OnboardingScreen() {
   };
   /** A row of "Deine Angaben": its step, also one the short path left out, which then stays in it. */
   const open = (next: OnboardingStep) => {
+    if (crossesProgramme(step, next) && missingUnnamed) return;
     if (!steps.includes(next)) setOpened((before) => [...before, next]);
     goTo(next);
   };
-  /**
-   * The programme, with the parts of the degree it heads (the stored ones that still fit it kept, `partsOfPick`); a single
-   * programme clears them. Another programme, also another PO, asks its own Variante (`heldTrack`).
-   */
-  const pickProgramme = (programme: string, parts = partsOfPick(study.profile, programme)) =>
-    void actions.study.answerFirstStart({ programme, parts });
   /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
   const pickPart = (subject: ProgrammeFamily | null) => {
     if (!degree) return;
@@ -246,51 +255,38 @@ export function OnboardingScreen() {
     if (next) goTo(next);
   };
 
-  const body =
-    step === "welcome" ? (
-      <WelcomeStep fromObsidian={fromObsidian !== null} noObsidian={noObsidian} />
-    ) : step === "programme" ? (
-      <ProgrammeStep
-        onPicked={(picked) => pickProgramme(poOfFamily(picked, programmeId, studyStart, today))}
-        missing={{
-          picked: other,
-          onPick: () => pickProgramme(OTHER_PROGRAMME),
-          name: missingName,
-          onName: setMissingName,
-        }}
-      />
-    ) : step === "part" ? (
-      degree ? (
-        <PartStep degree={degree} onPicked={pickPart} />
-      ) : null
-    ) : step === "start" ? (
-      <StartStep value={studyStart} onChange={changeStart} />
-    ) : step === "po" ? (
-      family ? (
-        <PoStep family={family} choices={pos} value={programmeId} start={studyStart} onChange={pickProgramme} />
-      ) : null
-    ) : step === "track" ? (
-      <TrackStep value={track ?? "open"} onChange={(id) => setPicked({ id, of: programmeId })} />
-    ) : step === "about" ? (
-      <AboutStep
-        name={firstName}
-        onName={setFirstName}
-        grade={targetGrade}
-        onGrade={setTargetGrade}
-        hint={targetHint(study.catalog.grades)}
-        gradeProblem={grade.kind === "invalid"}
-        withGrade={!other}
-      />
-    ) : step === "interests" ? (
-      <InterestsStep />
-    ) : step === "storage" && folder ? (
-      <FolderStep folder={folder} />
-    ) : step === "storage" ? (
-      // Without a pick the files stay on the device, so that is what the step shows; only a pick is stored.
-      <StorageStep value={storage ?? "device"} onChange={setStorage} />
-    ) : (
-      <LoginStep fields={login.fields} remedy={login.remedy} />
-    );
+  const body = (
+    <OnboardingBody
+      step={step}
+      fromObsidian={fromObsidian !== null}
+      noObsidian={noObsidian}
+      other={other}
+      mixedScales={mixedScales}
+      programmeId={programmeId}
+      studyStart={studyStart}
+      today={today}
+      degree={degree}
+      poPicks={poPicks}
+      track={track ?? "open"}
+      firstName={firstName}
+      targetGrade={targetGrade}
+      gradeScale={study.catalog.grades}
+      gradeProblem={grade.kind === "invalid"}
+      missingName={missingName}
+      storage={storage ?? "device"}
+      folder={folder}
+      loginFields={login.fields}
+      loginRemedy={login.remedy}
+      onPickProgramme={pickProgramme}
+      onPickPart={pickPart}
+      onChangeStart={changeStart}
+      onPickTrack={(id) => setPicked({ id, of: catalogId })}
+      onFirstName={setFirstName}
+      onTargetGrade={setTargetGrade}
+      onMissingName={setMissingName}
+      onStorage={setStorage}
+    />
+  );
   // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
   const pull = () => {
     setNoObsidian(false);
@@ -305,7 +301,8 @@ export function OnboardingScreen() {
       loginConnect={login.connect}
       folder={folder}
       continueDisabled={
-        (step === "about" && grade.kind === "invalid" && !other) || (step === "programme" && missingUnnamed)
+        (step === "about" && grade.kind === "invalid" && !other && !mixedScales) ||
+        (step === "programme" && missingUnnamed)
       }
       onGo={go}
       onFinish={finish}
@@ -316,7 +313,7 @@ export function OnboardingScreen() {
     studyStart,
     track: track ?? "open",
     firstName,
-    targetGrade: grade.kind === "grade" ? grade.value : null,
+    targetGrade: !other && !mixedScales && grade.kind === "grade" ? grade.value : null,
     storage: storage ?? "device",
     ...(folder ? { folder: folder.state?.kind === "ready" ? folderPath(folder.state.uri) : "" } : {}),
     missingName,

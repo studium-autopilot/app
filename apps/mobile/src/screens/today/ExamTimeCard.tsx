@@ -46,20 +46,15 @@ export function ExamTimeCard({
     const title = examTitle(exam, study.catalog);
     const registration = examRegistration(exam, null, null);
     const attempt = exam.interimTest || !exam.moduleCode ? undefined : stateOf(study.modules, exam.moduleCode)?.attempt;
+    const procedure = moduleProcedureOf(study.catalog, exam.moduleCode);
     return {
       exam,
       title,
       registration,
-      pills: examPills(exam, title, registration, undefined, attempt),
+      pills: examPills(exam, title, registration, undefined, attempt, procedure?.retake.maxAttempts),
       readiness:
         exam.moduleCode && !exam.interimTest ? examReadiness(exam.moduleCode, plan.modules, learning.decks) : null,
-      withdrawBy: withdrawDay(
-        moduleProcedureOf(study.catalog, exam.moduleCode),
-        study.catalog,
-        exam,
-        registration.registered,
-        today,
-      ),
+      withdrawBy: withdrawDay(procedure, study.catalog, exam, registration.registered, today),
     };
   });
   const shared = cardShared(rows, time.exams);

@@ -141,10 +141,20 @@ export function partInSlot(degree: DegreeParts): ProgrammeId | undefined {
   return degree.parts.slice(1).find((id) => PROGRAMMES.find((p) => p.id === id)?.part?.role === slot?.role);
 }
 
+/** A part family's short names, newest first: two for a renamed part programme, whose POs carry both (`renamedTo`). */
+function partNames(family: ProgrammeFamily): string[] {
+  return [
+    ...new Set(
+      family.pos.length ? family.pos.map((programme) => programme.part?.name ?? programme.name) : [family.name],
+    ),
+  ];
+}
+
 /**
- * The part step's rows: the catalogs that may fill the slot (`partOptions`) as one row per subject under its short name
- * ("Betriebswirtschaftslehre", not "Nebenfach Betriebswirtschaftslehre (Bachelor)": the step says which slot), its POs left to
- * the study start as the programme step leaves them; under its faculty where the list holds several, as the programme picker.
+ * The part step's rows: the catalogs that may fill the slot (`partOptions`) as one row per subject name under its short name
+ * ("Betriebswirtschaftslehre", not "Nebenfach Betriebswirtschaftslehre (Bachelor)": the step says which slot), expanding renamed
+ * part programmes under both names like `programmeGroups`, its POs left to the study start; under its faculty where the list holds
+ * several, as the programme picker.
  */
 export function partSections(
   options: readonly Programme[],
@@ -156,7 +166,7 @@ export function partSections(
     label: faculties.length > 1 ? FACULTY_LABEL[faculty] : null,
     rows: families
       .filter((family) => family.faculty === faculty)
-      .map((family) => ({ family, name: family.pos[0]?.part?.name ?? family.name }))
+      .flatMap((family) => partNames(family).map((name) => ({ family, name })))
       .sort((a, b) => compareText(a.name, b.name)),
   }));
 }
@@ -187,9 +197,9 @@ export function poMeta(po: PoValidity): string | null {
 }
 
 /**
- * Programme names as rows under their degree's tab: without the first word when every name of the tab starts with it ("M.Sc."
- * under Master, "Nebenfach" under Nebenfach), since the tab says it; kept where they differ (B.Ed. and M.Ed. under Lehramt) and
- * for a tab of one. Under Master every second name wrapped with it on a phone, and the step no longer fit the screen.
+ * Programme names as rows under their degree's tab: without the first word when every name of the tab starts with it (e.g.
+ * "Nebenfach" under Nebenfach), since the tab says it; kept where they differ (B.Sc./B.A. under Bachelor, M.Sc./M.A. under
+ * Master, B.Ed./M.Ed. under Lehramt) and for a tab of one.
  */
 export function rowNames(names: readonly string[]): string[] {
   const first = (name: string) => name.split(" ", 1)[0] ?? "";

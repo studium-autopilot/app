@@ -6,11 +6,8 @@ import {
   MODULE_STATUSES,
   mayBeAdditional,
   moduleScale,
-  parseDecimalGrade,
-  parseGrade,
   type GradeScale,
   type ModuleFacts,
-  type PointsScale,
   type ModuleState,
   type ModuleStatus,
   type SemesterName,
@@ -37,44 +34,21 @@ import {
   useToast,
 } from "../../ui";
 import { attemptChoices, hasExam, isThesis } from "./studyModel";
-
-/** What the field says on each scale: its label, an example, and what it takes when the text isn't a grade. */
-const FIELD = {
-  grade: {
-    steps: { label: "Note", example: "z. B. 2,3", problem: "Nur Noten wie 1,0 · 1,3 · 1,7 … 4,0 oder 5,0." },
-    decimal: {
-      label: "Anerkannte Note (leer: bestanden)",
-      example: "z. B. 2,4",
-      problem: "Eine Note von 1,0 bis 4,0, z. B. 2,4.",
-    },
-  },
-} as const;
-
-/** The same on the points scale, its bounds from the scale. A module of several exams has their mean with two decimals (AT Nebenfach Rechtswissenschaft § 18 (3)). */
-const pointsField = (scale: PointsScale) => ({
-  steps: {
-    label: "Punkte",
-    example: "z. B. 11 oder 9,25",
-    problem: `Punkte von 0 bis ${scale.max}, höchstens zwei Nachkommastellen.`,
-  },
-  decimal: {
-    label: "Anerkannte Punkte (leer: bestanden)",
-    example: "z. B. 9,5",
-    problem: `Punkte von ${scale.passedFrom} bis ${scale.max}, z. B. 9,5.`,
-  },
-});
+import { moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
 
 /**
- * The grade field on the module's scale: a grade of it after the module's own exam (grade steps; Punkte 0–18), any grade from
- * the best to the pass limit when recognised (empty: bestanden). Keyed by the stored grade and the input kind, so a grade saved
- * elsewhere or a status change starts it afresh.
+ * The grade field on the module's scale: a passing grade when passed, a failing grade when failed, any passing decimal grade when
+ * recognised (empty: bestanden). Keyed by status, input kind and stored grade, so a grade saved elsewhere or a status change
+ * starts it afresh.
  */
 function GradeField({
+  status,
   input,
   stored,
   scale,
   onSave,
 }: {
+  status: GradedModuleStatus;
   input: "steps" | "decimal";
   stored: number | undefined;
   scale: GradeScale;
@@ -91,12 +65,12 @@ function GradeField({
           ? freeGrade(value)
           : formatGrade(value);
   const [text, setText] = useState(shown(stored));
-  const parsed = input === "decimal" ? parseDecimalGrade(text, scale) : parseGrade(text, scale);
-  const words = (points ? pointsField(scale) : FIELD.grade)[input];
-  const problem = parsed.kind !== "invalid" ? null : words.problem;
+  const validated = validateModuleGrade(text, status, scale);
+  const words = moduleGradeField(status, scale);
+  const problem = validated.kind === "invalid" ? validated.problem : null;
   const save = () => {
-    if (parsed.kind === "invalid") return;
-    const value = parsed.kind === "grade" ? parsed.value : undefined;
+    if (validated.kind === "invalid") return;
+    const value = validated.kind === "grade" ? validated.value : undefined;
     if (value !== stored) onSave(value);
   };
   return (
@@ -160,9 +134,10 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
         onChange={setStatus}
         options={MODULE_STATUSES.map((s) => ({ key: s, label: MODULE_STATUS_LABEL[s] }))}
       />
-      {input !== "none" ? (
+      {input !== "none" && (status === "passed" || status === "failed" || status === "recognised") ? (
         <GradeField
-          key={`${input}:${state?.grade ?? ""}`}
+          key={`${status}:${input}:${state?.grade ?? ""}`}
+          status={status}
           input={input}
           stored={state?.grade}
           scale={scale}

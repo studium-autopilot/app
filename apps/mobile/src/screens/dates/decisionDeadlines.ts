@@ -74,7 +74,9 @@ export function decisionDeadlines({
       ? [{ kind: "disadvantage" as const, date, exam, weeks }]
       : [];
   });
-  const next = applications.sort((a, b) => (a.exam.date < b.exam.date ? -1 : a.exam.date > b.exam.date ? 1 : 0))[0];
+  const next = applications.sort((a, b) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 : a.exam.date < b.exam.date ? -1 : a.exam.date > b.exam.date ? 1 : 0,
+  )[0];
   if (next) out.push(next);
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

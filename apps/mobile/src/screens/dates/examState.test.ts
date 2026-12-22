@@ -1,6 +1,12 @@
-import type { Exam, Registration, StudyEvent } from "@studium-autopilot/core";
+import {
+  bundledCatalog,
+  moduleProcedureOf,
+  type Exam,
+  type Registration,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { examRegistration, examResults } from "./examState";
+import { examPills, examRegistration, examResults } from "./examState";
 
 function exam(date: string, code: string, overrides: Partial<Exam> = {}): Exam {
   const event = { id: `${code}-${date}`, title: `Klausur ${code}`, start: date } as StudyEvent;
@@ -64,5 +70,22 @@ describe("examResults", () => {
       [resit.event.id, "passed"],
       [failed.event.id, "failed"],
     ]);
+  });
+});
+
+describe("examPills", () => {
+  const reg = { registered: false, alma: null, missing: false, window: null };
+
+  it("warns on the final attempt using maxAttempts (2 on 2-attempt ordinances, default 3)", () => {
+    const juraMax = moduleProcedureOf(bundledCatalog("nf-rechtswissenschaft-po2020"), "JURNF-A")?.retake.maxAttempts;
+    const clMax = moduleProcedureOf(bundledCatalog("ba-computerlinguistik-po2014"), "ISCL-BA-01")?.retake.maxAttempts;
+    expect(juraMax).toBe(2);
+    expect(clMax).toBe(2);
+
+    const openExam = exam("2027-02-06", "JURNF-A");
+    expect(examPills(openExam, "Klausur", reg, undefined, 2, juraMax)).toEqual([{ label: "2. Versuch", tone: "warn" }]);
+    expect(examPills(openExam, "Klausur", reg, undefined, 2, clMax)).toEqual([{ label: "2. Versuch", tone: "warn" }]);
+    expect(examPills(openExam, "Klausur", reg, undefined, 2)).toEqual([{ label: "2. Versuch", tone: "neutral" }]);
+    expect(examPills(openExam, "Klausur", reg, undefined, 3)).toEqual([{ label: "3. Versuch", tone: "warn" }]);
   });
 });

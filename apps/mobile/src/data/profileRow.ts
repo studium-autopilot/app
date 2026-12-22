@@ -25,11 +25,19 @@ export const profileRow = (db: Db): Promise<SyncRow | null> => syncRow(db, KIND,
 const optional = <K extends string, V>(key: K, value: V | null): Partial<Record<K, V>> =>
   (value === null ? {} : { [key]: value }) as Partial<Record<K, V>>;
 
-/** A field's stamp time in a stored value's `~`, null where it has none (the whole-row form). */
+/** A field's validated stamp time in a stored value's `~` via `fieldVersions`, null where it has none (the whole-row form or invalid stamp). */
 function stampTime(stored: Record<string, unknown>, field: string): number | null {
-  const stamps = stored["~"];
-  const stamp = isRecord(stamps) ? stamps[field] : undefined;
-  return Array.isArray(stamp) && typeof stamp[0] === "number" ? stamp[0] : null;
+  if (!isRecord(stored["~"])) return null;
+  const { fields } = fieldVersions({
+    kind: KIND,
+    key: KEY,
+    value: JSON.stringify(stored),
+    t: -1,
+    device: "",
+    deleted: false,
+  });
+  const version = fields.find((one) => one.field === field);
+  return version && version.t >= 0 ? version.t : null;
 }
 
 /**

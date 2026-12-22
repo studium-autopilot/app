@@ -223,4 +223,44 @@ describe("two devices of one student", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(phone.listings()).toBe(listed + 1);
   });
+
+  it("does not let an older bundle's unfinished whole-row profile in state.json overwrite local provisional first-start answers", async () => {
+    const cloud = memoryCloud();
+    const clock = testClock(T0);
+    // An older bundle started onboarding and wrote a whole-row profile with onboarded: false at a real timestamp into state.json.
+    const olderWhole: SyncRow = {
+      kind: "profile",
+      key: "profile",
+      value: JSON.stringify({
+        programme: "ecoba-po2023",
+        studyStart: null,
+        track: "open",
+        leaveSemesters: [],
+        onboarded: false,
+      }),
+      t: T0,
+      device: "dOlderBundle",
+      deleted: false,
+    };
+    cloud.put("dOlderBundle", STATE_FILE, encodeStateFile("dOlderBundle", [olderWhole]).text);
+
+    clock.advance(MIN);
+    const phone = track(openDevice(clock, cloud));
+    await phone.store.ready;
+    // The student answers the first start provisionally on the updated bundle.
+    await phone.store.actions.study.answerFirstStart({ programme: "msc-economics-po2023", firstName: "Lina" });
+    expect(phone.store.getSnapshot().study.profile).toMatchObject({
+      programme: "msc-economics-po2023",
+      firstName: "Lina",
+    });
+
+    // A sync round-trip re-reading or merging against the older state.json must not resurrect the old unfinished whole-row.
+    cloud.put("dOlderBundle", STATE_FILE, encodeStateFile("dOlderBundle", [{ ...olderWhole, t: T0 + 2 * MIN }]).text);
+    await phone.store.sync();
+    expect(phone.store.getSnapshot().study.profile).toMatchObject({
+      programme: "msc-economics-po2023",
+      firstName: "Lina",
+    });
+    expect(phone.store.getSnapshot().onboarded).toBe(false);
+  });
 });

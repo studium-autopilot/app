@@ -262,7 +262,6 @@ export function timelineOf(study: StudyData, today: IsoDate): StudyTimeline {
   );
 }
 
-/** The thesis of some track of the programme. */
 /** Where no exam rules say how many attempts a module has: three, as most general parts allow. */
 const DEFAULT_ATTEMPTS = 3;
 

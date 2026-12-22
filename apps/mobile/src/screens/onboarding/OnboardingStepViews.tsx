@@ -1,10 +1,8 @@
 import { type TrackChoice } from "@studium-autopilot/core";
-
 import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { RADIUS, Row, RowGroup, SPACE, TextField, ToggleChips, Txt, useLayout } from "../../ui";
-
 import { deviceWord } from "../settings/deviceWord";
 import { trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
@@ -20,8 +18,12 @@ import { storageChoices, type StorageRoot } from "../settings/storageText";
  * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
  * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
  */
-export { PoStep, ProgrammeStep, StartStep } from "./OnboardingProgrammeSteps";
+export { buildPoPicks, PoStep, ProgrammeStep, StartStep, type PoPick } from "./OnboardingProgrammeSteps";
 
+/**
+ * The Varianten of the programme and "noch offen" as rows with a check on the chosen one, the pick list of Studiengang and
+ * Unterlagen (the step is left out where there is one Variante).
+ */
 export function TrackStep({ value, onChange }: { value: TrackChoice; onChange: (track: TrackChoice) => void }) {
   const study = useSnapshotSelector((s) => s.study);
   return (

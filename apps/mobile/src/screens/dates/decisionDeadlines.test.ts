@@ -129,4 +129,32 @@ describe("decisionDeadlines", () => {
       "2027-03-15 registration",
     ]);
   });
+
+  it("picks the earliest Nachteilsausgleich application deadline even when it belongs to a later exam", () => {
+    const data = {
+      catalog: bundledCatalog(),
+      profile: { studyStart: "WS 2026/27", track: "open", leaveSemesters: [] },
+      calendar,
+      modules: [
+        { code: "B180", status: "running" },
+        { code: "S100", status: "running" },
+      ],
+      events: [exam("B180", "2027-02-05"), exam("S100", "2027-02-12")],
+      eventStates: [],
+    } as unknown as StudyData;
+    const base = moduleProcedureOf(data.catalog, "B180")!;
+    // B180 (earlier exam, 4 weeks -> 2027-01-08) vs S100 (later exam, 6 weeks -> 2027-01-01): S100's application is due first.
+    const procedureOf = (e: Exam) => ({
+      ...base,
+      disadvantage: { weeksBefore: e.moduleCode === "S100" ? 6 : 4, sources: [] },
+    });
+    const out = decisionDeadlines({
+      overview: examOverview(data, "2026-12-10"),
+      procedureOf,
+      today: "2026-12-10",
+      registered: () => false,
+      withdrawBy: () => null,
+    });
+    expect(out).toMatchObject([{ kind: "disadvantage", date: "2027-01-01", exam: { moduleCode: "S100" }, weeks: 6 }]);
+  });
 });
