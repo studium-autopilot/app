@@ -1,4 +1,4 @@
-import { catalogModule, examOf, semesterModules, semesterOfDate, type ListSuggestion } from "@studium-autopilot/core";
+import { catalogModule, planExam, semesterModules, semesterOfDate, type ListSuggestion } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
@@ -34,8 +34,7 @@ export function PlanList() {
     const module = catalogModule(study.catalog, code);
     if (!module || !module.ects || !hasExam(study.catalog, module) || plans.modules.some((m) => m.moduleCode === code))
       return false;
-    const exam = examOf(study, today, code);
-    return !exam || exam.date >= today;
+    return planExam(study, semester, code, today) !== null;
   });
   // The best suggestion per module, read from the device when the modules or their documents change.
   const [found, setFound] = useState<ReadonlyMap<string, ListSuggestion>>(new Map());

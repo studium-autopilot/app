@@ -78,7 +78,7 @@ export interface PlanModule {
   /** "Alles verstanden" by this day. */
   target: IsoDate;
   exam: IsoDate;
-  /** The exam date is estimated (or only the exam period is known). */
+  /** The exam date is estimated (or only the exam period or lecture end is known). */
   examEstimated: boolean;
   /** Where the chapter list comes from ("Folien 00, S. 3"), and whether it is partly estimated. */
   source: string;
