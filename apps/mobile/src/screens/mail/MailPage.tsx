@@ -8,7 +8,7 @@ import { MailBody } from "./MailBody";
 import { failureText } from "./mailFailureText";
 import { MailHead } from "./MailHead";
 import { mailMeasure, mailTextColumn } from "./mailLayout";
-import { knownMail, mailGone, markSeen, openedMail, rememberOpened, touch } from "./mailSession";
+import { knownMail, openedMail, openMail, rememberOpened } from "./mailSession";
 import { NO_SUBJECT } from "./mailText";
 import { useMailActions } from "./useMailActions";
 
@@ -43,14 +43,11 @@ export function MailPage({
   useEffect(() => {
     if (uid <= 0) return;
     let current = true;
-    touch(mailbox);
-    void mailbox.open(folder, uid).then((result) => {
-      if (result.kind === "not-found") mailGone({ folder, uid });
+    void openMail(mailbox, folder, uid).then((result) => {
       if (!current) return;
       if (result.kind !== "ok") return setFailure(result);
       setMessage(result.value);
       rememberOpened(mailbox, result.value);
-      if (folder === "inbox") markSeen({ folder, uid });
     });
     return () => {
       current = false;

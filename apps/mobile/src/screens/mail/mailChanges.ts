@@ -3,7 +3,7 @@
  * change back when the server didn't do it; the result says what to tell the student (`mailFailureText.ts`).
  */
 import type { Mailbox, MailFlag, MailResult, MailSummary, MailUndo } from "@studium-autopilot/uni";
-import { insertMail, isCurrent, outdated, replaceMail, touch, type Places } from "./mailSession";
+import { insertMail, isCurrent, knownMail, outdated, replaceMail, touch, type Places } from "./mailSession";
 
 /** A deleted mail as "Rückgängig" needs it: its place in the trash, itself, and the lists it stood in. */
 export interface Deleted {
@@ -57,7 +57,13 @@ export async function markMail(
   touch(mailbox);
   replaceMail(mail, { ...mail, [flag]: on });
   const result = await answer(mailbox.mark(mail, flag, on));
-  if (result.kind === "ok" || !isCurrent(mailbox)) return result;
+  if (!isCurrent(mailbox)) return result;
+  if (result.kind === "ok") {
+    // Again: the mail, read anew when its page opened, may have come meanwhile and counted as read.
+    const now = knownMail(mailbox, mail.folder, mail.uid);
+    if (now && now[flag] !== on) replaceMail(now, { ...now, [flag]: on });
+    return result;
+  }
   if (result.kind === "not-found") {
     replaceMail(mail, null);
     outdated(mail.folder);

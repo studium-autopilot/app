@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
+import { createDemoTransport } from "@studium-autopilot/demo";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment, offlineTransport } from "../services/testing/nodeDeps";
 import type { AppStoreDeps } from "../services/runtime";
@@ -114,6 +115,27 @@ describe("the unread mails at the app's start", () => {
       await settle();
       expect(sockets.opened("imap")).toBe(stays ? 1 : 0);
     }
+  });
+
+  it("never holds up the refresh, with a mail server that doesn't answer", async () => {
+    const university = createDemoTransport({ clock: MONDAY, writeFile: async () => undefined });
+    const asDemo = (body: string | null) => body?.replace(`=${USER}`, "=demo") ?? null;
+    let asked = false;
+    const { store } = await started({
+      deps: {
+        autoRefresh: true,
+        transport: {
+          text: (request) => university.text({ ...request, body: asDemo(request.body) }),
+          download: (request) => university.download({ ...request, body: asDemo(request.body) }),
+          clearCookies: (hosts) => university.clearCookies(hosts),
+        },
+        mailSockets: { open: () => ((asked = true), new Promise(() => {})) },
+      },
+    });
+    // The documents' login takes its turn after the feeds'.
+    const finished = () => store.getSnapshot().connections.refreshRuns[0];
+    await vi.waitFor(() => expect(finished()).toMatchObject({ kind: "auto", startedAt: now }), 4_000);
+    await vi.waitFor(() => expect(asked).toBe(true));
   });
 
   it("sends a wrong password once and then locks the login, as every other service does", async () => {

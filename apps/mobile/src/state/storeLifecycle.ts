@@ -56,7 +56,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     void d.checkIn(r);
     void d.syncForeground(r);
     await d.autoRefresh();
-    // Where no refresh was due, or none reached ILIAS or Alma (`refreshStatus.ts#reach` asks sooner).
+    // After the refresh: a mail server that doesn't answer would hold up its logins, which take turns.
     void countUnread(r);
     if (r.device.documentStorage.chosen !== null) await settleFiles(r);
     void pushInForeground(r);

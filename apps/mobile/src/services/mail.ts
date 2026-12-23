@@ -6,8 +6,8 @@
  * - Otherwise IMAP and SMTP through the native socket module (`native/mailSockets.ts`) with the stored Uni-Login, through the
  *   mail login policy (`packages/uni`): only credentials ILIAS accepted are stored, a rejection locks every service.
  * - The number of unread mails (Philip, 23.12.: "Yes, only the number"): asked for once per start, in the foreground, after
- *   ILIAS or Alma answered (or no refresh was due), in its turn among the logins. So the start never waits for it, and a password
- *   the university rejects goes out once, not to two services.
+ *   the start's refresh (or none was due), in its turn among the logins. So the start never waits for it, and a password the
+ *   university rejects goes out once, not to two services.
  * - Attachments open from `tmp/postfach/<random>/<name>` (Caches, never in a backup): the mail page deletes its files when it
  *   closes, the app at every launch and on signing out. A student who wants to keep one shares it ("In Dateien sichern").
  */

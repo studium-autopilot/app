@@ -2,7 +2,7 @@ import type { Mailbox } from "@studium-autopilot/uni";
 import { afterEach, describe, expect, it } from "vitest";
 import { fakeMail, fakeMailbox, ok, type FakeMailboxOptions } from "../../../../../packages/uni/src/mail/testing";
 import { deleteMail, markMail, restoreMail } from "./mailChanges";
-import { folderView, followMailbox, knownMail, loadFolder, markSeen } from "./mailSession";
+import { folderView, followMailbox, knownMail, loadFolder, markSeen, openMail } from "./mailSession";
 
 afterEach(() => followMailbox(null));
 
@@ -78,6 +78,15 @@ describe("deleting in the lists", () => {
 });
 
 describe("marking in the lists", () => {
+  it("shows every mail the server marked read, also one left before it came, and keeps the student's last word", async () => {
+    const { mailbox, mail, folders } = await shown();
+    const opening = [openMail(mailbox, "inbox", 3), openMail(mailbox, "inbox", 4)];
+    const unread = markMail(mailbox, mail(4), "seen", false);
+    await Promise.all([...opening, unread]);
+    expect(folders.INBOX?.map((m) => m.flags)).toEqual([["\\Seen"], ["\\Seen"], ["\\Seen"], []]);
+    expect([mail(3).seen, mail(4).seen, list().unseen]).toEqual([true, false, 1]);
+  });
+
   it("makes a read mail unread and counts it, and takes it back when the server didn't", async () => {
     const { mailbox, mail, folders } = await shown();
     markSeen({ folder: "inbox", uid: 4 });

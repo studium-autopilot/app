@@ -4,7 +4,15 @@
  * mail (`mailChanges.ts`) changes it in every list here, so a list is right when it comes back.
  * After five minutes without a mail action the connection to the server closes (LOGOUT); the next action opens a new one.
  */
-import type { Mailbox, MailFailure, MailFolder, MailMessage, MailRef, MailSummary } from "@studium-autopilot/uni";
+import type {
+  Mailbox,
+  MailFailure,
+  MailFolder,
+  MailMessage,
+  MailRef,
+  MailResult,
+  MailSummary,
+} from "@studium-autopilot/uni";
 import { useSyncExternalStore } from "react";
 import type { RefreshOutcome } from "../../state/connections";
 
@@ -253,6 +261,20 @@ export function mailGone(ref: Pick<MailRef, "folder" | "uid">): void {
 export function markSeen(ref: Pick<MailRef, "folder" | "uid">): void {
   const mail = known(ref);
   if (mail && !mail.seen) replaceMail(ref, { ...mail, seen: true });
+}
+
+/**
+ * Reads a mail and tells the lists what the server has now, also when the student went on to the next mail before this one
+ * came: the server marked it read all the same.
+ */
+export async function openMail(mailbox: Mailbox, folder: MailFolder, uid: number): Promise<MailResult<MailMessage>> {
+  touch(mailbox);
+  const result = await mailbox.open(folder, uid);
+  if (isCurrent(mailbox)) {
+    if (result.kind === "not-found") mailGone({ folder, uid });
+    if (result.kind === "ok" && folder === "inbox") markSeen({ folder, uid });
+  }
+  return result;
 }
 
 const known = (ref: Pick<MailRef, "folder" | "uid">): MailSummary | null =>

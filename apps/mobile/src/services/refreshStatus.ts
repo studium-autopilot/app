@@ -4,7 +4,6 @@
  */
 import type { SyncProgress } from "@studium-autopilot/uni";
 import type { RefreshStep } from "../state/connections";
-import { countUnread } from "./mail";
 import type { Runtime } from "./runtime";
 
 /** The run's step; the documents' progress stays through the steps after them (a second read of the calendar), so every place keeps the count. */
@@ -15,14 +14,12 @@ export function step(rt: Runtime, current: RefreshStep): void {
 
 /**
  * A step read something from ILIAS or Alma: the connection works and the login holds, so a pull's spinner gives way to the sync
- * note while the documents still load (Philip, 24.11.: the spinner stayed through a whole catch-up). Now the start's count of
- * unread mails can go too.
+ * note while the documents still load (Philip, 24.11.: the spinner stayed through a whole catch-up).
  */
 export function reach(rt: Runtime): void {
   if (rt.uni.refresh.connected || !rt.uni.refresh.running) return;
   rt.uni.refresh = { ...rt.uni.refresh, connected: true };
   rt.changed();
-  void countUnread(rt);
 }
 
 /** The student asked for the running refresh too (a pull joined it): the sync note shows it from now on. */
