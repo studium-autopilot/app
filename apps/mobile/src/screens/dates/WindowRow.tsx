@@ -4,7 +4,7 @@ import { Linking, StyleSheet, useWindowDimensions, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
 import { Button, DenseRow, joinParts, SPACE, typeset, useKindColour, useLayout } from "../../ui";
 import { eventHref, eventTitle } from "../model/events";
-import { ROW_STEP, RowLead } from "../shared/EventRow";
+import { RowLead } from "../shared/EventRow";
 import type { CalendarDate } from "./calendarDates";
 import { rowDay } from "./calendarModel";
 import { WINDOW_LINK_LABEL, type WindowLink } from "./windowLink";
@@ -64,15 +64,13 @@ export function WindowRow({
       title={eventTitle(date)}
       titleLines={0}
       leading={
-        <View style={regular ? styles.lead : null}>
-          <RowLead
-            day={day && (endless ? "same" : day)}
-            date={rowDay(date, ended)}
-            colour={colour}
-            symbol={window.registered ? "checkmark" : "hourglass"}
-            compact={!regular}
-          />
-        </View>
+        <RowLead
+          day={day && (endless ? "same" : day)}
+          date={rowDay(date, ended)}
+          colour={colour}
+          symbol={window.registered ? "checkmark" : "hourglass"}
+          compact={!regular}
+        />
       }
       states={soon && lead ? [{ label: lead, tone: "warn" }, ...states] : states}
       // The place hyphenated here: it can hold a word wider than a phone's line at large text ("Zentrum für Medienkompetenz").
@@ -94,7 +92,6 @@ export function WindowRow({
 }
 
 const styles = StyleSheet.create({
-  lead: { marginRight: ROW_STEP },
   button: { marginTop: 4, alignItems: "flex-start" },
   beside: { alignSelf: "center", marginLeft: SPACE.s },
 });

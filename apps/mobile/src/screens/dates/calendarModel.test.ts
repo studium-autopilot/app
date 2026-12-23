@@ -57,5 +57,11 @@ describe("Termine lists every window open today", () => {
     expect(chipLabel(course)).toBe("B290 Anmeldung: Tutorial on Global Strategy");
     expect(chipLabel(course, true)).toBe("Anmeldung B290");
     expect(chipLabel(GENERAL, true)).toBe(GENERAL.title);
+    // Without its time, which took the name's place where the two don't fit together.
+    const timed = { ...course, endMinute: 720 };
+    expect(monthEntries([timed], registrationStudy([], [])).map((entry) => entry.minute)).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 });

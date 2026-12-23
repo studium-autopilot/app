@@ -11,8 +11,6 @@ import {
   Icon,
   ICON,
   joinParts,
-  keepParts,
-  Row,
   useKindColour,
   useTheme,
 } from "../../ui";
@@ -70,46 +68,22 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   const leading = (
     <RowLead day={day} date={rowDay(event, ended)} colour={colour} symbol={symbol} compact={Boolean(compact)} />
   );
-  if (compact) {
-    const states = [...(done ? [{ label: "erledigt", tone: "good" as const }] : []), ...eventPills(event)];
-    return (
-      <DenseRow
-        title={eventTitle(event)}
-        titleLines={0}
-        leading={leading}
-        states={states}
-        meta={keepParts(shownMeta)}
-        metaLines={0}
-        onPress={open}
-        {...(label ? { accessibilityLabel: label } : {})}
-      />
-    );
-  }
-  // On a wide page the meta line sits on the right, so most events take one line, as in Obsidian's agenda.
-  if (when !== null)
-    return (
-      <Row
-        title={eventTitle(event)}
-        strike={done}
-        leading={leading}
-        pills={eventPills(event)}
-        meta={shownMeta}
-        inline
-        end={{ kind: "chevron" }}
-        onPress={open}
-        {...(label ? { accessibilityLabel: label } : {})}
-      />
-    );
+  const states = [...(done ? [{ label: "erledigt", tone: "good" as const }] : []), ...eventPills(event)];
   return (
-    <Row
+    <DenseRow
       title={eventTitle(event)}
-      strike={done}
-      symbol={{ name: symbol, color: colour }}
-      pills={eventPills(event)}
-      meta={meta}
-      inline
-      end={{ kind: "chevron" }}
+      titleLines={0}
+      strike={done && !compact}
+      leading={leading}
+      states={states}
+      meta={shownMeta}
+      metaLines={0}
+      // On a wide page the meta line sits on the right, so most events take one line, as in Obsidian's agenda.
+      inline={!compact}
+      roomy={!compact}
+      end={compact ? undefined : { kind: "chevron" }}
       onPress={open}
+      {...(label ? { accessibilityLabel: label } : {})}
     />
   );
 }
@@ -118,9 +92,6 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
 const DAY_WIDTH = 52;
 /** The kind symbol's disc, on a phone and on a wide page. */
 export const KIND_DISC = { compact: 26, regular: 30 };
-
-/** A wide page's `Row` sets its text 4 pt further from what leads it than `DenseRow`: added there, the titles of one list line up. */
-export const ROW_STEP = 4;
 
 /** What leads a row of Termine: in a list by day the day's block (`first`) or its empty place (`same`), then the kind's symbol. */
 export function RowLead({

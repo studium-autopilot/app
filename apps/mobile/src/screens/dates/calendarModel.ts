@@ -65,7 +65,13 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData):
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
       for (const day of daysOf(event)) {
-        const minute = day === event.start ? event.startMinute : event.endMinute;
+        // A course's registration shows its name rather than its time, which the day's list has: both fit no cell.
+        const minute =
+          short === `${REGISTRATION} ${event.moduleCode}`
+            ? undefined
+            : day === event.start
+              ? event.startMinute
+              : event.endMinute;
         entries.push({
           id: `${dateKey(event)}@${day}`,
           ...named,

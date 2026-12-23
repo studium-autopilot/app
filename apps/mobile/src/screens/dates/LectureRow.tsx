@@ -2,7 +2,7 @@ import type { ProgrammeCatalog } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { DenseRow, sessionStyle, StyleSample, Txt, useLayout } from "../../ui";
-import { KIND_DISC, ROW_STEP } from "../shared/EventRow";
+import { KIND_DISC } from "../shared/EventRow";
 import { useModuleColour } from "../model/modules";
 import { lectureWords, type DayLecture } from "./dayLectures";
 
@@ -21,14 +21,7 @@ export function LectureRow({ lecture, catalog }: { lecture: DayLecture; catalog:
       titleLines={0}
       strike={words.struck}
       leading={
-        <View
-          style={[
-            styles.slot,
-            regular ? styles.regular : null,
-            { width: regular ? KIND_DISC.regular : KIND_DISC.compact },
-          ]}
-          accessible={false}
-        >
+        <View style={[styles.slot, { width: regular ? KIND_DISC.regular : KIND_DISC.compact }]} accessible={false}>
           <StyleSample style={sessionStyle(series.kind, session.online)} colour={colourOf(series.moduleCode)} />
         </View>
       }
@@ -55,4 +48,4 @@ export function LectureRow({ lecture, catalog }: { lecture: DayLecture; catalog:
   );
 }
 
-const styles = StyleSheet.create({ slot: { alignItems: "center" }, regular: { marginRight: ROW_STEP } });
+const styles = StyleSheet.create({ slot: { alignItems: "center" } });
