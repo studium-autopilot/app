@@ -1,4 +1,4 @@
-/** What Prüfungen and Anmeldungen list. */
+/** What Prüfungen lists. */
 import {
   doneInEarlierSemester,
   examOverview,
@@ -6,7 +6,6 @@ import {
   partProcedures,
   examSemester,
   examsInChosenSitting,
-  registrations,
   retakeDeadline,
   semesterDates,
   semesterOfDate,
@@ -16,7 +15,6 @@ import {
   type IsoDate,
   type ModuleCode,
   type PartProcedure,
-  type Registration,
   type SemesterName,
   type StudyData,
 } from "@studium-autopilot/core";
@@ -92,26 +90,4 @@ export type ExamLink = { kind: "row"; path: string } | { kind: "page"; id: strin
 
 export function examLink(model: ExamsModel, eventId: string): ExamLink {
   return listsExam(model, eventId) ? { kind: "row", path: examPath(eventId) } : { kind: "page", id: eventId };
-}
-
-/**
- * Registration windows of this semester (one window under two titles counts once, `registrations`), the closed ones too, as
- * Obsidian's table kept them greyed: which group one missed stays findable. Without a row that only says the student is in an
- * ILIAS group (`ownIliasGroup`).
- */
-export function semesterRegistrations(study: StudyData, today: IsoDate): Registration[] {
-  const semester = semesterDates(study.calendar, semesterOfDate(today));
-  return registrations(study, today, { horizon: semester.end, closedSince: semester.start }).filter(
-    (r) => !ownIliasGroup(r),
-  );
-}
-
-/**
- * The sign-up window of an ILIAS group the student is in, and nothing else: ILIAS lists a group's dates only to its members, so
- * the student sees the window of their own group and of no other, one tutorial group among several (Philip, 05.12.: "Entweder
- * alle oder keine"). It asks nothing of them, and their group stays in the week, the group sheet and the module's ILIAS folders.
- * A row merged with another source's window (Alma's of the course) is that window, which the student needs, and stays.
- */
-function ownIliasGroup(r: Registration): boolean {
-  return r.eventIds.length === 1 && r.event.source === "ilias" && r.event.registration?.registered === true;
 }

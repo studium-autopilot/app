@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { press, renderUi } from "../testing/renderUi";
+import { cleanText, press, renderUi, textOf } from "../testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
 vi.mock("react-native-safe-area-context", async () => (await import("../testing/rnMocks")).rnMocks.safeArea);
@@ -77,6 +77,19 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(leadStacks({ regular: false, largeText: true })).toBe(true);
     expect(leadStacks({ regular: true, largeText: true })).toBe(false);
     expect(leadStacks({ regular: false, largeText: false })).toBe(false);
+  });
+
+  it("DenseRow strikes a cancelled lecture's title in a wide row, never the state behind it", () => {
+    const tree = renderUi(
+      <DenseRow title="S100 Mathe" strike states={[{ label: "fällt aus", tone: "warn" }]} inline />,
+      {
+        width: 1366,
+        height: 1024,
+      },
+    );
+    const struck = tree.findAllByType("Text").filter((node) => node.style.textDecorationLine === "line-through");
+    expect(struck.map((node) => cleanText(textOf(node)))).toEqual(["S100 Mathe"]);
+    expect(tree.text()).toContain("fällt aus");
   });
 
   it("SwitchRow toggles via row press and exposes switch role and checked state", () => {

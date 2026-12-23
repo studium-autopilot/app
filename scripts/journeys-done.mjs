@@ -47,17 +47,19 @@ export const DONE_JOURNEYS = [
     ],
   },
   {
-    // Every window hidden and no course booked in Alma.
+    // Every window hidden and no course booked in Alma: an old link to Anmeldungen opens Termine without "Läuft".
     id: "done-anmeldungen",
     area: "termine",
-    covers: ["anm-empty"],
+    covers: ["termine-registrations"],
     args: [
       ...DONE,
       ...monday("14:00"),
       ...IPHONE,
       "--route",
       "/anmeldungen",
-      ...expect("Gerade keine Anmeldungen offen oder angekündigt."),
+      ...aria('heading "Termine"'),
+      "--expect-not",
+      "LÄUFT",
     ],
   },
 ];

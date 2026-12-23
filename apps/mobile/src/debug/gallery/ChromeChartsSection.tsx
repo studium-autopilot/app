@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   AreaHead,
-  axisBar,
   Button,
   Card,
   CellStrip,
@@ -24,25 +23,12 @@ import {
   SPACE,
   StyleLegend,
   TextField,
-  timeAxis,
-  TimelineHead,
   Txt,
   useTheme,
   useToast,
   WeekBox,
-  WindowBar,
-  WindowLegend,
-  type WindowState,
 } from "../../ui";
 
-const TODAY = "2026-11-16";
-const WINDOWS: readonly { label: string; from?: string; closes?: string; state: WindowState }[] = [
-  { label: "Offen", from: "2026-11-02", closes: "2026-12-04", state: "open" },
-  { label: "Angemeldet", from: "2026-11-05", closes: "2026-11-28", state: "registered" },
-  { label: "Demnächst", from: "2026-12-01", closes: "2026-12-20", state: "upcoming" },
-  { label: "Vorbei", from: "2026-10-20", closes: "2026-11-10", state: "closed" },
-];
-const WINDOW_STATES = new Set<WindowState>(["open", "registered", "upcoming", "closed"]);
 const DAY_VALUES = [12, 8, 15, 4, 0, 9, 6];
 const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const STYLE_ENTRIES = [
@@ -58,8 +44,6 @@ export function ChromeChartsSection() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetNote, setSheetNote] = useState("Beispieltext im Sheet");
   const [lastAction, setLastAction] = useState("Keine Aktion ausgelöst.");
-
-  const axis = useMemo(() => timeAxis(WINDOWS, TODAY), []);
 
   const openActionSheet = () => {
     showActionSheet(
@@ -189,16 +173,6 @@ export function ChromeChartsSection() {
             { index: 6, text: "So" },
           ]}
         />
-        <TimelineHead axis={axis} />
-        {WINDOWS.map((w) => (
-          <View key={w.label} style={styles.windowRow}>
-            <Txt variant="small" tone="muted">
-              {w.label}
-            </Txt>
-            <WindowBar axis={axis} bar={axisBar(axis, w)} state={w.state} />
-          </View>
-        ))}
-        <WindowLegend states={WINDOW_STATES} />
         <View style={styles.weeks}>
           <WeekBox look={{ fill: theme.tint(moduleColour(look, 1), "lecture") }} style={styles.weekBox} />
           <WeekBox look={{ outline: colors.borderStrong, hatch: colors.borderStrong }} style={styles.weekBox} />
@@ -220,7 +194,6 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   gauges: { flexDirection: "row", alignItems: "center", gap: SPACE.l },
   gaugeMeta: { flex: 1, gap: SPACE.s },
-  windowRow: { gap: SPACE.xs },
   weeks: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   weekBox: { width: 24, height: 18, borderRadius: RADIUS.cell, overflow: "hidden" },
 });

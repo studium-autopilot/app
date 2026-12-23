@@ -1,10 +1,11 @@
 import { examOverview, registrationRow, type StudyData, type StudyEvent } from "@studium-autopilot/core";
-import { ALMA_ORIGIN } from "@studium-autopilot/uni";
+import { ALMA_ORIGIN, ILIAS_ORIGIN } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
 import { ALMA_START } from "./almaLinks";
 import { registrationChecklist } from "./registrationChecklist";
 import { examOn, examWindow, GENERAL, registrationStudy, running } from "./testing/registrationStudy";
-import { windowLink } from "./windowLink";
+import { calendarDates } from "./calendarDates";
+import { rowLink, windowLink } from "./windowLink";
 
 const link = (study: StudyData, event: StudyEvent, today: string) =>
   windowLink(
@@ -29,7 +30,7 @@ describe("a registration window's page leads to where one registers", () => {
     });
   });
 
-  it("a course registration to Alma, at the course's page where the window names it, never for one in ILIAS", () => {
+  it("a course registration to Alma, at the course's page where the window names it; one in ILIAS to its course", () => {
     const course = examWindow("kurs", "2027-01-04", "2027-01-31", {
       title: "Belegfrist Seminar",
       registration: { kind: "course", from: "2027-01-04", until: "2027-01-31" },
@@ -41,5 +42,24 @@ describe("a registration window's page leads to where one registers", () => {
     expect(link(courses, course, "2027-01-14")).toEqual({ kind: "alma", url: ALMA_START });
     expect(link(courses, paged, "2027-01-14")).toEqual({ kind: "alma", url });
     expect(link(courses, ilias, "2027-01-14")).toBeNull();
+    const there = { ...ilias, sourceUrl: `${ILIAS_ORIGIN}/goto.php/crs/1` };
+    expect(link(registrationStudy([], [there]), there, "2027-01-14")).toEqual({ kind: "ilias", url: there.sourceUrl });
+  });
+
+  it("on its row in Termine only while it is open; a form's to its source's page", () => {
+    const sourceUrl = "https://uni-tuebingen.de/formular";
+    const form = examWindow("formular", "2027-01-04", "2027-01-31", {
+      title: "Anmeldung Vortrag",
+      place: "Online-Formular",
+      registration: { kind: "course", from: "2027-01-04", until: "2027-01-31" },
+      sourceUrl,
+    });
+    const on = (today: string) => {
+      const [date] = calendarDates(registrationStudy([], [form]), today);
+      return date?.window ? rowLink(date, date.window, null) : undefined;
+    };
+    expect(on("2027-01-14")).toEqual({ kind: "source", url: sourceUrl });
+    expect(on("2027-01-03")).toBeNull();
+    expect(on("2027-02-01")).toBeNull();
   });
 });

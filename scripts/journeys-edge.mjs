@@ -46,7 +46,7 @@ export const EDGE_JOURNEYS = [
       "--route",
       "/termine",
       ...expect("November 2026"),
-      ...tap("Abende mit Literatur und Musik, läuft"),
+      ...tap("Alles", "Abende mit Literatur und Musik, läuft"),
       ...expect("geprüft 12.11.2026"),
       "--back",
       ...expect("November 2026"),
@@ -87,10 +87,10 @@ export const EDGE_JOURNEYS = [
     ],
   },
   {
-    // The resit's exam as the other sitting on Prüfungen; a talk whose window names only its opening on Anmeldungen.
+    // The resit's exam as the other sitting on Prüfungen; a talk whose window names only its opening on Termine.
     id: "edge-pruefungen",
     area: "termine",
-    covers: ["pruef-other-sitting", "anm-talk-closes"],
+    covers: ["pruef-other-sitting", "termine-talk-closes"],
     args: [
       ...EDGE,
       ...monday("14:00"),
@@ -100,9 +100,11 @@ export const EDGE_JOURNEYS = [
       ...aria('button "S100 Mathe, Nachholtermin Mi 31.03."'),
       ...MENU,
       "--tap-exact",
-      "Anmeldungen",
+      "Termine",
+      "--tap-exact",
+      "Alles",
       ...aria(
-        'button "Wie Märkte Vertrauen schaffen: Ökonomie der Reputation läuft seit Fr 13.11. · bis Fr 20.11. · in 4 Tagen"',
+        'button "Anmeldung: Wie Märkte Vertrauen schaffen: Ökonomie der Reputation, freiwillig, läuft seit Fr 13.11. · bis Fr 20.11. · in 4 Tagen"',
       ),
     ],
   },

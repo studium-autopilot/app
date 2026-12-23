@@ -46,6 +46,7 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
     ),
     setMenuModulesOpen: act((r, open) => setDevice(r, "menuModulesOpen", open)),
     setModulePart: act((r, part) => setDevice(r, "modulePart", part)),
+    setDatesView: act((r, view) => setDevice(r, "datesView", view)),
     putAwayLoginCard: act((r) => setDevice(r, "loginCardPutAway", true)),
   };
 }

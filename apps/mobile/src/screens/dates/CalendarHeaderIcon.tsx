@@ -8,16 +8,10 @@ export function CalendarHeaderIcon({
   name,
   label,
   onPress,
-  color,
 }: {
-  name:
-    | "chevron.left"
-    | "chevron.right"
-    | "line.3.horizontal.decrease.circle"
-    | "line.3.horizontal.decrease.circle.fill";
+  name: "chevron.left" | "chevron.right";
   label: string;
   onPress: () => void;
-  color?: string;
 }) {
   const { colors } = useTheme();
   return (
@@ -28,12 +22,7 @@ export function CalendarHeaderIcon({
       hitSlop={4}
       style={styles.headerButton}
     >
-      <Icon
-        name={name}
-        size={ICON.bar}
-        color={color ?? colors.accentText}
-        weight={name.startsWith("chevron") ? "semibold" : "regular"}
-      />
+      <Icon name={name} size={ICON.bar} color={colors.accentText} weight="semibold" />
     </Pressable>
   );
 }

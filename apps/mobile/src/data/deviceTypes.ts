@@ -25,7 +25,7 @@ import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
 import type { AssistantChange } from "../state/assistantChanges";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
-import type { MensaPlanState, ModulePart, SyncProblem } from "../state/store";
+import type { DatesView, MensaPlanState, ModulePart, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -246,6 +246,8 @@ export interface DeviceValues {
   menuModulesOpen: boolean;
   /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
   modulePart: ModulePart;
+  /** Termine's switch "Pflicht | Alles". */
+  datesView: DatesView;
   /**
    * The programme the student asked for at "Mein Studiengang fehlt", kept until the request went out (`sentAt`) and after, for
    * its name in Deine Angaben (`services/programmeRequest.ts`). This device's only: the profile syncs just `other`.
@@ -453,6 +455,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   remindedDates: null,
   menuModulesOpen: false,
   modulePart: "files",
+  datesView: "required",
   programmeRequest: null,
   connector: NO_CONNECTOR,
   assistantReminder: null,
