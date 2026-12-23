@@ -24,7 +24,7 @@ import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
 import type { AssistantChange } from "../state/assistantChanges";
 import type { DeckArrival } from "../state/deckArrivals";
-import type { ClosedServices, EnrollmentCheck, RefreshProblem, RefreshRun } from "../state/connections";
+import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
 import type { MensaPlanState, ModulePart, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
@@ -210,6 +210,8 @@ export interface DeviceValues {
   loginState: LoginState;
   feedRenewal: Partial<Record<FeedId, number>>;
   lastSuccessAt: number | null;
+  /** Null on an install from before it was kept: then the run log says it (`openRuntime`). */
+  feedsReadAt: FeedsReadAt | null;
   lastProblem: RefreshProblem | null;
   /** With `lastProblem` "vpn-required": the services that refresh found closed. */
   lastClosed: ClosedServices | null;
@@ -434,6 +436,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   loginState: INITIAL_LOGIN_STATE,
   feedRenewal: {},
   lastSuccessAt: null,
+  feedsReadAt: null,
   lastProblem: null,
   lastClosed: null,
   lastRefreshAt: null,

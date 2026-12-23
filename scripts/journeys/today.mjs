@@ -126,6 +126,22 @@ export const todayJourneys = [
     ],
   },
   {
+    // Also above the line that says how old the data is.
+    id: "heute-registration-offline",
+    area: "heute",
+    covers: ["heute-registration", "heute-data-age"],
+    args: [
+      "--date",
+      "2027-01-14",
+      "--time",
+      "10:00",
+      ...IPHONE,
+      "--network",
+      "offline",
+      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - text: Keine Verbindung · Stand 10:00'),
+    ],
+  },
+  {
     // Without the login and before any data: the way to the login, no "keine", no card about documents that aren't there.
     id: "heute-no-login",
     area: "heute",

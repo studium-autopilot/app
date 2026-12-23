@@ -51,8 +51,7 @@ const uniLogin = { state: "verified", stored: true, userName: null, pausedUntil:
 const loaded = {
   uniLogin,
   central: { state: "current", checkedAt: 1, notice: null },
-  refresh: { lastSuccessAt: 1, running: false, problem: null },
-  refreshRuns: [],
+  refresh: { lastSuccessAt: 1, feedsReadAt: { ilias: 1, alma: 1 }, running: false, problem: null },
 };
 
 beforeEach(() => {

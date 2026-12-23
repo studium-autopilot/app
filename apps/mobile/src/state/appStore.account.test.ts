@@ -54,11 +54,14 @@ describe("another university account on the same device", () => {
     const documents = join(env.root, "Documents");
     expect(filesUnder(documents).length).toBeGreaterThan(5);
     await store.actions.mail.setMailFrom("anna@student.uni-tuebingen.de");
+    const read = () => store.getSnapshot().connections.refresh.feedsReadAt;
+    expect(read()).toEqual({ ilias: MONDAY.now(), alma: MONDAY.now() });
     // The central data are offline in tests: the refresh ends with a problem, which the account's sign-out clears.
     expect(store.getSnapshot().connections.refresh.problem).not.toBeNull();
 
     expect(await store.actions.account.saveUniLogin("zxabc02", "pw")).toBe("verified");
     expect(filesUnder(documents)).toEqual([]);
+    expect(read()).toEqual({ ilias: null, alma: null });
     expect(await env.secrets.get("mail.from")).toBeNull();
     expect(await store.actions.mail.mailFrom()).toBeNull();
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: "zxabc02" });

@@ -6,7 +6,7 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { ConnectionsSnapshot } from "../../state/connections";
 import { asOf, joinParts } from "../../ui/text";
 
-type Connections = Pick<ConnectionsSnapshot, "central" | "refresh" | "refreshRuns" | "uniLogin">;
+type Connections = Pick<ConnectionsSnapshot, "central" | "refresh" | "uniLogin">;
 
 /** Never loaded on this device, by what an empty part of Heute would otherwise claim. */
 export interface MissingData {
@@ -20,15 +20,10 @@ export interface MissingData {
   ilias: boolean;
 }
 
-/** `hasCentral`: some central date is stored. A stop met before the first fetch is a check without data. */
-export function missingData(
-  { central, refresh, refreshRuns, uniLogin }: Connections,
-  hasCentral: boolean,
-): MissingData {
-  const noCentral = central.checkedAt === null || (central.state === "paused" && !hasCentral);
-  // A refresh with a problem elsewhere still read a feed, which its log says.
-  const never = (feed: "ilias" | "alma") =>
-    uniLogin.stored && refresh.lastSuccessAt === null && !refreshRuns.some((run) => run.feeds?.[feed]);
+/** `hasCentral`: some central date is stored. A stop met before the first fetch, or a first fetch without its dates, is a check without data. */
+export function missingData({ central, refresh, uniLogin }: Connections, hasCentral: boolean): MissingData {
+  const noCentral = central.checkedAt === null || (central.state !== "current" && !hasCentral);
+  const never = (feed: "ilias" | "alma") => uniLogin.stored && refresh.feedsReadAt[feed] === null;
   const ilias = never("ilias");
   return { central: noCentral, dates: noCentral || ilias, timetable: noCentral || never("alma"), ilias };
 }
@@ -42,12 +37,15 @@ export const OLD_AFTER_MS = 3 * 60 * 60_000;
  * their own notice (eduVPN, the login) or the sync note, so the line keeps to the age.
  */
 export function dataAge(
-  { central, refresh }: Connections,
+  { central, refresh, uniLogin }: Connections,
   now: number,
   today: IsoDate,
 ): { text: string; warn: boolean } | null {
-  const at = refresh.lastSuccessAt ?? central.checkedAt;
-  if (at === null) return null;
+  // As old as its oldest part: a refresh of the documents alone makes no timetable newer.
+  const { ilias, alma } = refresh.feedsReadAt;
+  const read = [central.checkedAt, ...(uniLogin.stored ? [ilias, alma] : [])].filter((time) => time !== null);
+  if (!read.length) return null;
+  const at = Math.min(...read);
   const failed = !refresh.running && refresh.problem !== null;
   if (!failed && now - at < OLD_AFTER_MS) return null;
   return {

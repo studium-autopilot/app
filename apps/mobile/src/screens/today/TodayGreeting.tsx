@@ -79,7 +79,7 @@ export function TodayGreeting({ today, minute, name, second }: TodayGreetingProp
   );
   return (
     <View style={styles.head}>
-      <View style={styles.row}>
+      <View style={[styles.row, under ? null : styles.beside]}>
         {/* No line limit: where a font runs wider than the estimate, it wraps after the comma or between the name's words, never "…". */}
         <View accessible accessibilityRole="header" accessibilityLabel={sentence(head.greeting)} style={styles.grow}>
           <Txt variant="display" hyphens={false} style={[styles.greeting, type]}>
@@ -118,7 +118,9 @@ function sentence(greeting: string): string {
 
 const styles = StyleSheet.create({
   head: { marginBottom: SPACE.xs },
-  row: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.m },
+  row: { flexDirection: "row", alignItems: "flex-start" },
+  // Only before the date: `todayHead` gives a greeting without one all the room up to the search button.
+  beside: { gap: SPACE.m },
   grow: { flex: 1, minWidth: 0 },
   // At the left edge whatever the name's script: a line starting with an Arabic or Hebrew letter would otherwise align to its own
   // start, the right, and stand under the date as a third line of it (review 22.11.). Its words in the order the name has them:

@@ -16,6 +16,7 @@ import { type SyncProgress, type SyncReport, type Trigger } from "@studium-autop
 
 import { loadReference } from "../data/referenceRepo";
 import type { FeedLog, RefreshKind, RefreshOutcome, RefreshProblem, RefreshRun } from "../state/connections";
+import { feedsReadNow } from "./feedsRead";
 import { backgroundBudget, backgroundStop, leftFor, logRun, type BackgroundRound } from "./backgroundRounds";
 import { applyCentral, centralStatus, forgetOtherReader, liveCentralSource } from "./central";
 import { noteTimetableChanges, tellChanges } from "./changes";
@@ -297,7 +298,9 @@ export async function runRefresh(
     const problem = told.problem;
     const shut = told.closed ?? null;
     // One write, kept in memory also when it fails (a full disk): the spinner ends and the reminders follow either way.
+    const feedsReadAt = feedsReadNow(rt.uni.refresh.feedsReadAt, feeds, clock.now());
     const marks = {
+      feedsReadAt,
       ...(problem === null ? { lastSuccessAt: clock.now() } : {}),
       lastProblem: problem,
       lastClosed: shut,
@@ -313,6 +316,7 @@ export async function runRefresh(
       downloaded: downloads,
       outcome,
       lastSuccessAt: rt.device.lastSuccessAt,
+      feedsReadAt,
       problem,
       closed: shut,
     };

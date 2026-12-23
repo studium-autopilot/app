@@ -78,6 +78,11 @@ describe("app store actions", () => {
     await Promise.all([store.actions.account.refresh(), store.actions.account.refresh()]);
     expect(requests).toHaveLength(1 + CENTRAL_FILE_NAMES.length);
     expect(store.getSnapshot().connections.central.state).toBe("current");
+    // The first start's success read no feed: a login after it still has ILIAS and Alma to load.
+    expect(store.getSnapshot().connections.refresh).toMatchObject({
+      lastSuccessAt: MONDAY.now(),
+      feedsReadAt: { ilias: null, alma: null },
+    });
     await store.actions.account.refresh();
     expect(requests).toHaveLength(2 + CENTRAL_FILE_NAMES.length);
     expect(env.errors).toEqual([]);

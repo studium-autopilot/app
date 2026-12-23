@@ -3,7 +3,7 @@ import { Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import { dataAge } from "./dataState";
 
-/** Under Heute's greeting, how old everything below is (`dataAge`): one line for the tiles, the day and the week; none while fresh. */
+/** At the top of Heute, under the exams still to register, how old everything below is (`dataAge`): one line for the tiles, the day and the week; none while fresh. */
 export function DataAgeLine() {
   const connections = useSnapshotSelector((s) => s.connections);
   const { today, ms } = useNow();

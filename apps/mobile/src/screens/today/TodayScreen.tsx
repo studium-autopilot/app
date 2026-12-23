@@ -207,8 +207,8 @@ export function TodayScreen() {
           name={study.profile.firstName}
           second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
         />
-        <DataAgeLine />
         <RegistrationDueRows today={today} />
+        <DataAgeLine />
         {phone ? (
           <>
             <TodayNext empty={planEmpty} />

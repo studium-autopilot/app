@@ -14,6 +14,7 @@ import { EMPTY_TIMETABLE } from "../data/referenceRepo";
 import { EMPTY_PROFILE } from "../data/userRepo";
 import type { LearningSnapshot } from "../state/learning";
 import type { AppSnapshot } from "../state/store";
+import { NEVER_READ } from "./feedsRead";
 import { NO_LINK } from "./connector/view";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { NO_MIRROR_VIEW } from "./mirror/view";
@@ -67,6 +68,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
         watched: false,
         outcome: null,
         lastSuccessAt: null,
+        feedsReadAt: NEVER_READ,
         problem: null,
         closed: null,
       },
