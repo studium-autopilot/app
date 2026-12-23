@@ -126,3 +126,34 @@ describe("the widgets' next deadline", () => {
       }
   });
 });
+
+describe("an exam on a deadline's day", () => {
+  const REGISTRATION = ["Nächste Frist", "Mo 18.01."];
+  const EXAM = ["Nächste Prüfung", "Mo 18.01."];
+  const SHEET = deadline("blatt", "Übungsblatt", "2027-01-18", { startMinute: 720 });
+  const exam = (patch: Partial<StudyEvent> = {}) => examOn("B441", "2027-01-18", patch);
+  /** What the small widget and the lock screen name. */
+  const first = (events: StudyEvent[], day: string, minute: number) => {
+    const data = registrationStudy([running("B441")], events);
+    const [item] = nextProps(snapshotOn(day, data), { date: day, minute }, colours).items;
+    return item && [item.label, item.day];
+  };
+
+  it("comes first days before and until it begins, then the registration that closes that day", () => {
+    const events = [GENERAL, exam({ startMinute: 630 })];
+    expect(first(events, "2027-01-15", 600)).toEqual(EXAM);
+    expect(first(events, "2027-01-18", 629)).toEqual(EXAM);
+    expect(first(events, "2027-01-18", 630)).toEqual(REGISTRATION);
+  });
+
+  it("comes first without a time too", () => {
+    expect(first([SHEET, exam()], "2027-01-18", 600)).toEqual(EXAM);
+    expect(first([GENERAL, exam()], "2027-01-18", 600)).toEqual(EXAM);
+  });
+
+  it("comes first although a sheet is due earlier that day, an interim test as well", () => {
+    expect(first([SHEET, exam({ startMinute: 840 })], "2027-01-18", 600)).toEqual(EXAM);
+    const test = exam({ startMinute: 1020, interimTest: true });
+    expect(first([SHEET, test], "2027-01-18", 600)).toEqual(["Zwischentest", "Mo 18.01."]);
+  });
+});

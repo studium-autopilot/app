@@ -38,6 +38,8 @@ const isPeriod = (due: WidgetDue) => due.start !== due.end;
  */
 const dueMinute = (due: WidgetDue) => (isPeriod(due) ? due.endMinute : due.startMinute);
 
+const afterExams = (due: WidgetDue) => Number(due.kind === "deadline");
+
 function isOver(due: WidgetDue, at: BerlinTime): boolean {
   if (due.end !== at.date) return due.end < at.date;
   const minute = dueMinute(due);
@@ -130,8 +132,9 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
 }
 
 /**
- * Open deadlines and exams at `at`, due soonest first, an all-day one before a timed one as on Heute (`compareByTime`); `kinds`
- * narrows to e.g. deadlines only; their texts set to `fit`.
+ * Open deadlines and exams at `at`, due soonest first. On one day an exam or interim test comes before a deadline (Philip, 23.12.:
+ * on exam days the exam comes first), then an all-day one before a timed one as on Heute (`compareByTime`). `kinds` narrows to
+ * e.g. deadlines only; their texts set to `fit`.
  */
 export function dueItems(
   snapshot: WidgetSnapshot,
@@ -142,7 +145,10 @@ export function dueItems(
 ): DueItem[] {
   return snapshot.due
     .filter((due) => kinds.includes(due.kind) && !isOver(due, at))
-    .sort((a, b) => (a.end === b.end ? (dueMinute(a) ?? -1) - (dueMinute(b) ?? -1) : a.end < b.end ? -1 : 1))
+    .sort(
+      (a, b) =>
+        daysBetween(b.end, a.end) || afterExams(a) - afterExams(b) || (dueMinute(a) ?? -1) - (dueMinute(b) ?? -1),
+    )
     .slice(0, limit)
     .map((due) => item(due, at, fit));
 }
