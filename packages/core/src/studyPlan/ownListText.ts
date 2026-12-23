@@ -14,7 +14,7 @@ const DASH = /^[-–—:]\s+/;
 // A contents page's page number behind dot leaders or a wide gap: where the chapter begins, not how long it is.
 const LEADER = /\s*(?:\.{2,}|…+|\s{3,})\s*\d{1,4}\s*$/;
 const AMOUNT =
-  /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
+  /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.?|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
 
 interface Line {
   sub: boolean;
@@ -38,7 +38,7 @@ function readLine(raw: string): Line | null {
   for (let amount = AMOUNT.exec(text); amount; amount = AMOUNT.exec(text)) {
     const value = Number(amount[1]!.replace(",", "."));
     const unit = amount[2]!.toLowerCase();
-    if (/^(s\.|seiten|folien)$/.test(unit)) pages ??= Math.round(value);
+    if (/^(s\.?|seiten|folien)$/.test(unit)) pages ??= Math.round(value);
     else if (/^min/.test(unit)) minutes ??= Math.round(value);
     else minutes ??= Math.round(value * 60);
     text = text.slice(0, amount.index);
