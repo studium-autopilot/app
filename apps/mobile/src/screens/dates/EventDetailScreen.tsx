@@ -1,9 +1,9 @@
-import { lastDay, registrationRow, type StudyEvent } from "@studium-autopilot/core";
+import { examOverview, lastDay, registrationRow, type StudyEvent } from "@studium-autopilot/core";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { useSnapshotSelector } from "../../state/store";
-import { goBack } from "../../runtime/navigation";
+import { shallowEqual, useSnapshotSelector } from "../../state/store";
+import { goBack, openPageLink } from "../../runtime/navigation";
 import {
   Button,
   Card,
@@ -34,14 +34,17 @@ import { deviceWord } from "../settings/deviceWord";
 import { examsModel, listsExam } from "./datesModel";
 import { registrationLine } from "./eventText";
 import { tickDetail } from "./eventTick";
+import { registrationChecklist } from "./registrationChecklist";
 import { useEventActions } from "./useEventActions";
+import { windowLink } from "./windowLink";
 
 /**
  * One date: the title with kind · module under it (as every detail page puts its second line), the day, time · place, pills,
  * description, a note written before (no field any more, Philip, 16.12.), Erledigt, Ausblenden. An exam Prüfungen lists has no
  * page: its link opens its row there (`examPath`), where registration comes from Alma and the row says it. A date for one
  * weekday's groups while the student's group isn't known ("je nach Gruppe") offers "Gruppe wählen": the picker opens over the
- * list, which then keeps that group's date only (the date shown here may be another group's). "Quelle öffnen" stands among the
+ * list, which then keeps that group's date only (the date shown here may be another group's). A registration window's main button
+ * leads to where one registers (`windowLink`): Prüfungen's checklist, or Alma. "Quelle öffnen" stands among the
  * actions; the footnote says where it comes from: the source, the organising group, the source's own words ("Rundmail … vom …").
  * The title is a page's title like every other and the page's one serif: a serif day under it outranked a smaller title (review
  * o4) and competed with a larger one (review 18.11.).
@@ -73,7 +76,10 @@ export function EventDetailScreen() {
 }
 
 function EventDetail({ event }: { event: StudyEvent }) {
-  const study = useSnapshotSelector((s) => s.study);
+  const { study, enrollments } = useSnapshotSelector(
+    (s) => ({ study: s.study, enrollments: s.enrollments }),
+    shallowEqual,
+  );
   const { today } = useNow();
   const kindColour = useKindColour();
   const { tick, setDone, hide: hideEvent, edit, remove, link, pickGroup, source, note } = useEventActions(event);
@@ -88,7 +94,16 @@ function EventDetail({ event }: { event: StudyEvent }) {
   const timePlace = joinParts(timeRange(event.startMinute, event.endMinute), event.place);
   // An exam period is a stretch of the semester, not an exam to tick off.
   const doneable = event.category === "deadline" || (event.category === "exam" && kind !== "examPeriod");
-  const registration = registrationLine(event, today, registrationRow(study, today, event.id));
+  const row = registrationRow(study, today, event.id);
+  const registration = registrationLine(event, today, row);
+  const checklist = useMemo(
+    () =>
+      event.registration?.kind === "exam"
+        ? registrationChecklist(study, examOverview(study, today), today, enrollments)
+        : null,
+    [event, study, today, enrollments],
+  );
+  const register = windowLink(event, row, checklist);
   const hide = () => {
     hideEvent();
     goBack("/termine");
@@ -144,6 +159,25 @@ function EventDetail({ event }: { event: StudyEvent }) {
           </Txt>
         ) : null}
       </Card>
+      {register ? (
+        <View style={styles.actions}>
+          {register.kind === "checklist" ? (
+            <Button
+              label="Zu deinen Prüfungen"
+              icon="pencil.and.list.clipboard"
+              variant="main"
+              onPress={() => openPageLink("/pruefungen")}
+            />
+          ) : (
+            <Button
+              label="In Alma öffnen"
+              icon="safari"
+              variant="main"
+              onPress={() => void Linking.openURL(register.url)}
+            />
+          )}
+        </View>
+      ) : null}
       {note ? (
         <Card>
           <Txt variant="meta" tone="muted">
@@ -179,7 +213,7 @@ function EventDetail({ event }: { event: StudyEvent }) {
         ) : (
           <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
         )}
-        {link ? (
+        {link && !(register?.kind === "alma" && register.url === link) ? (
           <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} />
         ) : null}
       </View>

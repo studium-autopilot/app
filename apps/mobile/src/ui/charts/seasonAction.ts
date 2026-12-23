@@ -27,6 +27,29 @@ export interface SeasonAction {
 /** An exam today or tomorrow outranks a registration that runs on: that day nothing else is done. */
 const EXAM_FIRST_DAYS = 1;
 
+/**
+ * Exams still to register while their window is open, "4 Prüfungen nicht angemeldet · noch 4 Tage": Prüfungen's head and Heute's
+ * line, which sets its two parts (`what`, `left`) on two lines. An estimated or unofficial window says so, since its last day may
+ * be another.
+ */
+export function openRegistrationAction(
+  window: Registration,
+  unregistered: number,
+  today: IsoDate,
+): SeasonAction & { what: string; left: string } {
+  const last = window.closes ?? window.until;
+  const left = last === undefined ? null : daysBetween(today, last);
+  const days = left === null ? null : left === 0 ? "nur noch heute" : `noch ${count(left, "Tag", "Tage")}`;
+  const what = `${count(unregistered, "Prüfung", "Prüfungen")} nicht angemeldet`;
+  const rest = joinParts(days, guessWord(window.event));
+  return {
+    text: joinParts(what, rest),
+    what,
+    left: rest,
+    warn: last !== undefined && endsSoon(last, today),
+  };
+}
+
 export function seasonAction(
   periods: readonly ActionPeriod[],
   next: Exam | null,
@@ -41,13 +64,7 @@ export function seasonAction(
   const last = open?.registration ? (open.registration.closes ?? open.registration.until) : undefined;
   const left = last ? daysBetween(today, last) : null;
   if (exam && examIn !== null && examIn <= EXAM_FIRST_DAYS && left !== 0) return exam;
-  if (open) {
-    const state = left === null ? null : left === 0 ? "nur noch heute" : `noch ${count(left, "Tag", "Tage")}`;
-    return {
-      text: joinParts(`${count(open.unregistered, "Prüfung", "Prüfungen")} nicht angemeldet`, state),
-      warn: last !== undefined && endsSoon(last, today),
-    };
-  }
+  if (open?.registration) return openRegistrationAction(open.registration, open.unregistered, today);
   const opens = (w: Registration) => w.from ?? w.event.start;
   const coming = needed
     .flatMap((p) => (p.registration?.phase === "upcoming" ? [p.registration] : []))

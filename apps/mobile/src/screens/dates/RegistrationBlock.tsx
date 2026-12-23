@@ -1,5 +1,4 @@
 import { type IsoDate, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
-import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import {
@@ -19,20 +18,18 @@ import {
   useTheme,
 } from "../../ui";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
-import type { ChecklistItem, RegistrationChecklist } from "./registrationChecklist";
+import { ALMA_ENROLMENTS, ALMA_START } from "./almaLinks";
+import { itemWindow, type ChecklistItem, type RegistrationChecklist } from "./registrationChecklist";
 import { useAlmaSwitch } from "./useAlmaSwitch";
 import { windowText } from "./windowText";
-
-/** Alma's start page: the app links no deeper (no documented deep link; research 05.12. § 5). */
-const ALMA_START = ALMA_ORIGIN + ALMA_PATHS.start;
-/** Alma's "Belegungen": the exams the student is registered for. */
-const ALMA_ENROLMENTS = ALMA_ORIGIN + ALMA_PATHS.enrollments;
 
 /**
  * The season card's registration part while a window is coming up or open (Philip, 05.12.: "Anmeldungen für Prüfungen prominently
  * on the Prüfungen screen"): the window and how much of it is left, how many of the sitting's modules are registered, a row per
- * module with one tap to say so (the exam page's switch) or, where Alma's page "Belegungen" lists it, "laut Alma", and Alma. No
- * paragraphs on how to register (Philip, 13.12.: no instructions on screens); the button's VoiceOver name says where in Alma.
+ * module with one tap to say so or, where Alma's page "Belegungen" lists it, "laut Alma", and Alma. No paragraphs on how to
+ * register (Philip, 13.12.: no instructions on screens) but one sentence over the circles, which looked like a registration
+ * themselves (Philip, 23.12.); the button's VoiceOver name says where in Alma. Where every exam has a window of its own, the rows
+ * say when, not the head.
  */
 export function RegistrationBlock({
   checklist,
@@ -52,20 +49,33 @@ export function RegistrationBlock({
   const { span, state } = windowText(window, today);
   const done = items.filter((item) => item.on).length;
   const sitting = entry.period.sitting === "resit" ? "Nachholtermin" : "Haupttermin";
-  const open = window.phase === "open";
-  const soon = open && window.until !== undefined && endsSoon(window.until, today);
+  const soon = window.phase === "open" && window.until !== undefined && endsSoon(window.until, today);
+  const general = items.some((item) => !item.ownWindow);
+  const open = items.some((item) => itemWindow(item, checklist).phase === "open");
+  const toTick = items.some(
+    (item) => item.alma?.kind !== "registered" && itemWindow(item, checklist).phase !== "upcoming",
+  );
   return (
     <View style={[styles.block, { borderTopColor: colors.border }]}>
       <View style={[styles.head, { paddingHorizontal: pad }]}>
         <View style={styles.titleLine}>
-          <Txt variant="rowTitle" style={styles.shrink}>{`Anmeldung ${sitting}`}</Txt>
+          <Txt variant="rowTitle" style={styles.shrink}>
+            {general ? `Anmeldung ${sitting}` : "Anmeldung"}
+          </Txt>
           <Txt variant="meta" tone={done === items.length ? "good" : "muted"} tabular>
             {`${done} von ${items.length} angemeldet`}
           </Txt>
         </View>
-        <Txt variant="meta" tone={soon ? "warn" : "text"} tabular>
-          {keepParts(joinParts(span, state))}
-        </Txt>
+        {general ? (
+          <Txt variant="meta" tone={soon ? "warn" : "text"} tabular>
+            {keepParts(joinParts(span, state))}
+          </Txt>
+        ) : null}
+        {toTick ? (
+          <Txt variant="meta" tone="muted">
+            Erst in Alma anmelden, dann hier abhaken.
+          </Txt>
+        ) : null}
       </View>
       <RowGroup bare>
         {items.map((item) => (
@@ -74,8 +84,9 @@ export function RegistrationBlock({
             item={item}
             catalog={catalog}
             today={today}
-            open={open}
+            open={window.phase === "open"}
             soon={soon}
+            tickable={maySay(item, checklist)}
             onOpenExam={onOpenExam}
           />
         ))}
@@ -106,10 +117,13 @@ export function RegistrationBlock({
   );
 }
 
+/** Nobody is registered before the window opens, so there is no circle to say it then; one ticked before can be taken back. */
+const maySay = (item: ChecklistItem, checklist: RegistrationChecklist) =>
+  item.on || itemWindow(item, checklist).phase !== "upcoming";
+
 /**
- * One module: still to register while the window is open (registered, its check says so, filled, and the head counts it; a word
- * as well left "angemeldet ·" wider than a phone's column at large text sizes); its exam's day or "Termin folgt"; the tap to say it.
- * Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
+ * One module: still to register while the window is open, or "von dir eingetragen" once the student said so; its exam's day or
+ * "Termin folgt"; the tap to say it. Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
  * can't undo: what Alma says isn't the student's switch. Another status Alma gives stands in Alma's word.
  */
 function ChecklistRow({
@@ -118,6 +132,7 @@ function ChecklistRow({
   today,
   open,
   soon,
+  tickable,
   onOpenExam,
 }: {
   item: ChecklistItem;
@@ -125,6 +140,8 @@ function ChecklistRow({
   today: IsoDate;
   open: boolean;
   soon: boolean;
+  /** The student may say they registered (`maySay`). */
+  tickable: boolean;
   onOpenExam: (eventId: string) => void;
 }) {
   const colourOf = useModuleColour();
@@ -137,7 +154,7 @@ function ChecklistRow({
     : alma?.kind === "status" && !item.on
       ? [{ label: alma.text, tone: "warn" }]
       : item.on
-        ? []
+        ? [{ label: "von dir eingetragen", tone: "neutral" }]
         : own
           ? own.state
           : open
@@ -156,12 +173,14 @@ function ChecklistRow({
       end={
         read
           ? { kind: "check", checked: true, label: `${code} laut Alma angemeldet` }
-          : {
-              kind: "check",
-              checked: item.on,
-              onToggle: () => toggle(code, item.sitting, !item.on, item.mainExamAhead),
-              label: `${code} in Alma angemeldet`,
-            }
+          : tickable
+            ? {
+                kind: "check",
+                checked: item.on,
+                onToggle: () => toggle(code, item.sitting, !item.on, item.mainExamAhead),
+                label: `${code} in Alma angemeldet`,
+              }
+            : undefined
       }
       onPress={() =>
         exam ? onOpenExam(exam.event.id) : router.push({ pathname: "/studium/[code]", params: { code } })

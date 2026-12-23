@@ -43,7 +43,7 @@ import { ExamRulesCard } from "./ExamRulesCard";
 import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
 import { examPills, examReadiness, examRegistration, sharedPill } from "./examState";
-import { registrationChecklist } from "./registrationChecklist";
+import { itemWindow, openRegistrations, registrationChecklist } from "./registrationChecklist";
 import { DueRows, ToFollowGroup } from "./UndatedModules";
 import { useExamFocus } from "./useExamFocus";
 import { withdrawDay } from "./withdrawal";
@@ -231,16 +231,19 @@ export function ExamsScreen() {
     </View>
   ) : null;
 
-  // What the season asks next: a period's registration counts while an exam of the student's in it still needs it.
+  // What the season asks next: a period's registration counts while an exam of the student's in it still needs it. The checklist's
+  // period counts every module it lists, the ones still without a date too, by the window that closes next.
+  const next = checklist ? openRegistrations(checklist)[0] : undefined;
+  const coming =
+    checklist?.items.filter((item) => !item.on && itemWindow(item, checklist).phase !== "closed").length ?? 0;
   const action = season
     ? seasonAction(
         overview.periods.map((entry) => ({
           period: entry.period,
-          registration: entry.registration,
-          // The checklist's period counts every module it lists, the ones still without a date too.
+          registration: (checklist?.entry === entry && next?.window) || entry.registration,
           unregistered:
             checklist?.entry === entry
-              ? checklist.items.filter((item) => !item.on).length
+              ? (next?.unregistered ?? coming)
               : group(entry.exams, entry.period).rows.filter(
                   (r) => r.exam.open && !r.exam.interimTest && !r.registration.registered,
                 ).length,

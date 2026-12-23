@@ -11,7 +11,6 @@ import { openPage } from "../../runtime/navigation";
 import {
   count,
   dateRange,
-  dateWithDistance,
   distance,
   endsSoon,
   joinParts,
@@ -19,14 +18,13 @@ import {
   shortDate,
   Tile,
   TileGrid,
-  time,
   useLayout,
 } from "../../ui";
 import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { breakName } from "../model/calendarNames";
-import { eventHref, eventTitle, examSittingLabel } from "../model/events";
+import { deadlineWhen, eventHref, eventTitle, examSittingLabel } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
 import { moduleLabel } from "../model/modules";
 
@@ -92,22 +90,10 @@ export function TodayTiles({
     <Tile
       label="Nächste Frist"
       category="deadline"
-      highlight={deadline && endsSoon(deadline.running ? deadline.end : deadline.keyDate, today) ? "warn" : undefined}
+      highlight={deadline && endsSoon(deadline.keyDate, today) ? "warn" : undefined}
       value={deadline ? eventTitle(deadline.event) : "keine"}
       valueSmall
-      sub={
-        deadline
-          ? deadline.running
-            ? joinParts(
-                "läuft",
-                `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`,
-              )
-            : joinParts(
-                dateWithDistance(deadline.keyDate, today),
-                deadline.keyMinute !== undefined && time(deadline.keyMinute),
-              )
-          : "in den nächsten Wochen"
-      }
+      sub={deadline ? deadlineWhen(deadline, today) : "in den nächsten Wochen"}
       onPress={deadline ? () => router.push(eventHref(deadline.event.id)) : undefined}
     />
   );

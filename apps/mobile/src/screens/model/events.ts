@@ -36,8 +36,26 @@ export function examPath(id: string): string {
   return `/pruefungen?pruefung=${encodeURIComponent(id)}`;
 }
 
-/** "Mo 19.10. · in 5 Tagen · 10:00–12:00" */
+/**
+ * A registration window whose one date is its opening and that names no closing day ("ab 18:00 · ILIAS-Kurs S100"): open from
+ * then on, as Anmeldungen lists it ("läuft seit Do 15.10., 18:00"). Its last day is its first, so "Vergangen" called it "vor 32
+ * Tagen" while it ran (17.11.). A talk's registration ends with the talk, also one that opens on the talk's day, so the talk
+ * still ends with its day.
+ */
+export function openEnded(event: StudyEvent): boolean {
+  const window = event.registration;
+  return (
+    window?.from !== undefined &&
+    window.until === undefined &&
+    window.from === lastDay(event) &&
+    event.category !== "event"
+  );
+}
+
+/** "Mo 19.10. · in 5 Tagen · 10:00–12:00"; a window without an end that opened before today "läuft · seit Do 15.10. · 18:00". */
 export function eventWhen(event: StudyEvent, today: IsoDate): string {
+  if (openEnded(event) && event.start < today)
+    return joinParts("läuft", `seit ${shortDate(event.start, today)}`, timeRange(event.startMinute, undefined));
   const end = lastDay(event);
   if (end > event.start) {
     if (event.start <= today && today <= end)
@@ -57,13 +75,22 @@ export function eventDistance(event: StudyEvent, today: IsoDate): string {
 }
 
 /**
- * "läuft · bis Mo 25.10. · 23:59" or "Mi 11.11. · in 2 Tagen · 12:00"; a period over by today (a week card's past days) as
+ * "läuft · bis Mo 25.10. · 23:59" or "Mi 11.11. · in 2 Tagen · 12:00"; a period still to open says that it opens, never its
+ * opening day as if it were due then: "öffnet morgen, 16:00 · bis Mo 15.02."; a period over by today (a week card's past days) as
  * Termine says it, "Mo 01.03. – Di 09.03. · gestern", never "läuft" (re-review 18.11.).
  */
 export function deadlineWhen(deadline: Deadline, today: IsoDate): string {
   const clock = deadline.keyMinute !== undefined ? time(deadline.keyMinute) : null;
   if (deadline.running) return joinParts("läuft", `bis ${shortDate(deadline.end, today)}`, clock);
   if (deadline.end < today && deadline.end > deadline.start) return eventWhen(deadline.event, today);
+  if (deadline.end > deadline.start) {
+    const opens = deadline.event.startMinute;
+    return joinParts(
+      `öffnet ${distance(deadline.start, today)}${opens !== undefined ? `, ${time(opens)}` : ""}`,
+      `bis ${shortDate(deadline.end, today)}`,
+      clock,
+    );
+  }
   return joinParts(dateWithDistance(deadline.start, today), clock);
 }
 

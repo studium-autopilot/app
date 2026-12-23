@@ -1,4 +1,4 @@
-/** Deadlines (category `deadline`): open, running or coming, ordered by the date that matters next. */
+/** Deadlines (category `deadline`): open, running or coming, the one that closes first in front. */
 import type { StudyEvent } from "../../events/types";
 import { addDays, type IsoDate } from "../../time/isoDate";
 import { tickedWindows } from "./enrollmentTicks";
@@ -9,9 +9,12 @@ export interface Deadline {
   event: StudyEvent;
   start: IsoDate;
   end: IsoDate;
-  /** A period that has begun, today included: its end is what matters now. */
+  /** A period that has begun, today included. */
   running: boolean;
-  /** The next date that matters: the end of a running period, otherwise the start. */
+  /**
+   * The day it is due: a period's last day, also before it opens. Ranked by its opening, the Rückmeldung opening on 15.01. stood
+   * before the exam registration closing on 18.01., which costs the semester (UI review 22.12.).
+   */
   keyDate: IsoDate;
   keyMinute?: number;
   estimated: boolean;
@@ -75,13 +78,13 @@ function deadlineAt(event: StudyEvent, asOf: IsoDate, twin: StudyEvent | undefin
   // heute") while Termine said "läuft · bis Fr 13.11." (Philip's iPad, 12.11.). Up to its last day: seen after that, a week's
   // window said it still ran (re-review 18.11.).
   const running = end > event.start && event.start <= asOf && asOf <= end;
-  const keyMinute = running ? event.endMinute : event.startMinute;
+  const keyMinute = end > event.start ? event.endMinute : event.startMinute;
   return {
     event,
     start: event.start,
     end,
     running,
-    keyDate: running ? end : event.start,
+    keyDate: end,
     ...(keyMinute !== undefined ? { keyMinute } : {}),
     estimated: event.estimated,
     ...(event.unofficial ? { unofficial: true as const } : {}),

@@ -45,7 +45,7 @@ function sortRows(rows: AgendaRow[], limit: number | undefined): AgendaRow[] {
   return limit === undefined ? rows : rows.slice(0, limit);
 }
 
-/** Deadlines starting within `days` (running ones by their end) and open exams within `days`, in date order. */
+/** Deadlines starting within `days` (a period by its last day) and open exams within `days`, in date order. */
 export function dueSoon(data: EventData, today: IsoDate, days = 30, limit?: number): AgendaRow[] {
   const horizon = addDays(today, days);
   const rows: AgendaRow[] = deadlines(data, today, days).map((deadline) => ({

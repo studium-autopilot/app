@@ -44,7 +44,16 @@ import { useRefresh } from "../model/useRefresh";
 import { EventRow } from "../shared/EventRow";
 import { VpnNotice } from "../shared/VpnNotice";
 import { CALENDAR_BUTTON_INSET, CalendarHeaderIcon } from "./CalendarHeaderIcon";
-import { calendarEvents, dayLabel, eventsAfter, eventsBefore, eventsOn, monthEntries, newDay } from "./calendarModel";
+import {
+  calendarEvents,
+  dayLabel,
+  eventsAfter,
+  eventsBefore,
+  eventsOn,
+  monthEntries,
+  newDay,
+  openWindows,
+} from "./calendarModel";
 import { dayPhases, isPhase, lectureFreeWord } from "./dayPhases";
 import { TopicSheet } from "./TopicSheet";
 
@@ -58,7 +67,7 @@ const LATER = 8;
 const DAY_ROOM = 200;
 /**
  * Termine: the month across the full width (titled chips on an iPad, kind dots on a phone; the exam periods and the time without
- * lectures as bands under the days), the selected day's events under it, then "Später · N Termine" (the next eight, the rest on
+ * lectures as bands under the days), the selected day's events under it, every window open today by its closing day ("Läuft"), then "Später · N Termine" (the next eight, the rest on
  * a tap) and "Vergangen · N Termine" (the semester's, folded), as Obsidian's page ended; a row opens the event. Topics and
  * groups behind the filter symbol.
  */
@@ -83,9 +92,17 @@ export function CalendarScreen() {
   const entries = useMemo(() => monthEntries(events, study), [events, study]);
   const phases = useMemo(() => dayPhases(events, study.calendar), [events, study.calendar]);
   const ofDay = eventsOn(events, selected);
-  const after = useMemo(() => eventsAfter(events, selected), [events, selected]);
-  const later = allLater ? after : after.slice(0, LATER);
   const semesterStart = semesterDates(study.calendar, semesterOfDate(today)).start;
+  const running = useMemo(
+    () => openWindows(events, today, selected, semesterStart),
+    [events, today, selected, semesterStart],
+  );
+  // With a day before a window's opening selected, the window stands under "Läuft" alone.
+  const after = useMemo(
+    () => eventsAfter(events, selected).filter((event) => !running.includes(event)),
+    [events, selected, running],
+  );
+  const later = allLater ? after : after.slice(0, LATER);
   const past = useMemo(() => eventsBefore(events, today, semesterStart), [events, today, semesterStart]);
   // A phase isn't ticked off: one ticked before it was a phase still reads as running. One submission is one tick (`doneWithTwin`).
   const ticked = useMemo(() => doneWithTwin(events, study.eventStates), [events, study.eventStates]);
@@ -204,6 +221,21 @@ export function CalendarScreen() {
   const lists = (
     <Section sections>
       {day}
+      {running.length ? (
+        <RowGroup label={joinParts("Läuft", count(running.length, "Termin", "Termine"))}>
+          {running.map((event, i) => (
+            <EventRow
+              key={event.id}
+              event={event}
+              today={today}
+              done={done(event)}
+              compact={compact}
+              day={newDay(running, i, true) ? "first" : "same"}
+              ended
+            />
+          ))}
+        </RowGroup>
+      ) : null}
       {after.length ? (
         <RowGroup label={joinParts("Später", count(after.length, "Termin", "Termine"))}>
           {later.map((event, i) => (
