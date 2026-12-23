@@ -19,8 +19,9 @@ export const CAMPUS_PAGES = [
 ] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
 
 /**
- * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away while the app doesn't have the programme yet (core `isOtherProgramme`), from ≡ and as a route
- * (`ProgrammePage`, also on Studium's module pages). Studium stays: it lists the ILIAS courses (`OtherProgrammeStudy`).
+ * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away
+ * while the app doesn't have the programme yet (core `isOtherProgramme`), from ≡ and as a route (`ProgrammePage`, also on
+ * Studium's module pages). Studium stays: it lists the ILIAS courses (`OtherProgrammeStudy`).
  */
 const PROGRAMME_PAGES: ReadonlySet<string> = new Set(["/lernplan", "/pruefungen", "/kontakte"]);
 
@@ -81,8 +82,8 @@ function segment(raw: string): string | null {
 export const RUNNING_WINDOWS = "/termine?ab=laeuft";
 
 /**
- * A link to a page that is gone, rewritten to the place that took it over: Anmeldungen is Termine's "Läuft" (Philip, 23.12.), the
- * others were removed on 11.11.: the Stundenplan is Heute's week;
+ * A link to a page that is gone, rewritten to the place that took it over: Anmeldungen is Termine's "Läuft" (Philip, 23.12.), and
+ * since 11.11. the Stundenplan is Heute's week;
  * Unterlagen's module list is Studium's, a module's folder and its Kursseite are the module's page, a Kursseite of a course
  * without a module is in that course's folder. For links from outside (`+native-intent`) and `-saRoute`; any other path stays as
  * it is, so the folder screen and "Neue Unterlagen" keep their links.

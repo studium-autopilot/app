@@ -198,8 +198,9 @@ export function eventsAfter<T extends StudyEvent>(events: readonly T[], day: Iso
 
 /**
  * "Läuft": every window open today, the next to close first and one without an end last, below them all what asks nothing of the
- * student any more (`settled`: they are in or ticked it), less what the selected day's own list holds. Between its opening and its closing day a window stood in no list, so on 14.01.
- * the exam registration closing on 18.01. was nowhere on the page (UI review 22.12.).
+ * student any more (`settled`: they are in or ticked it), less what the selected day's own list holds. Between its opening and
+ * its closing day a window stood in no list, so on 14.01. the exam registration closing on 18.01. was nowhere on the page (UI
+ * review 22.12.).
  */
 export function openWindows(
   dates: readonly CalendarDate[],
@@ -216,9 +217,9 @@ export function openWindows(
 }
 
 /**
- * The day a row hangs under: "Später" by the day each date begins, "Vergangen" and "Läuft" (`ended`) by the day it ends, as they are ordered,
- * so a period over stands once under its last day (Philip, 16.11.: under its first day "Mi 14.10." stood between "02.11." and
- * "29.10.", and twice).
+ * The day a row hangs under: "Später" by the day each date begins, "Vergangen" and "Läuft" (`ended`) by the day it ends, as
+ * they are ordered, so a period over stands once under its last day (Philip, 16.11.: under its first day "Mi 14.10." stood
+ * between "02.11." and "29.10.", and twice).
  */
 export function rowDay(event: StudyEvent, ended = false): IsoDate {
   return ended ? lastDay(event) : event.start;
