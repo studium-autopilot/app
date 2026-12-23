@@ -15,10 +15,13 @@ export const todayJourneys = [
         "3. FS · WS 2026/27",
         "Abgabe Übungsblatt 4",
         "Mi 18.11. · in 2 Tagen · 12:00",
-        // At the page's end since the next class leads it.
-        "GESAMTNOTE 2,16 Zielnote 2,0 SEMESTERVERLAUF Woche 6 / 16 · noch 82 Tage",
+        "Woche 6 / 16 · noch 82 Tage",
       ),
-      ...aria('tab "Fristen'),
+      // ECTS, grade and strip close the page since the next class leads it.
+      ...aria(
+        'tab "Fristen',
+        'weitere Fristen" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0"',
+      ),
     ],
   },
   {
