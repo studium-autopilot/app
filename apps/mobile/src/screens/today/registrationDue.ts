@@ -1,7 +1,12 @@
 /** The exams still to register that Heute names above its tiles. */
 import { daysBetween, eventStateOf, examOverview, type IsoDate, type StudyData } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { openRegistrations, registrationChecklist, type OpenRegistration } from "../dates/registrationChecklist";
+import {
+  itemWindow,
+  openRegistrations,
+  registrationChecklist,
+  type OpenRegistration,
+} from "../dates/registrationChecklist";
 
 /**
  * How long before a window closes Heute names it. A window is open for up to six weeks, and a student who won't take an exam has
@@ -20,9 +25,10 @@ export function registrationsDue(
 ): OpenRegistration[] {
   const checklist = registrationChecklist(study, examOverview(study, today), today, enrollments);
   if (!checklist) return [];
-  return openRegistrations(checklist).filter(
-    ({ window }) =>
-      !eventStateOf(study.eventStates, window.event.id)?.done &&
-      (window.closes === undefined || daysBetween(today, window.closes) <= REGISTRATION_DAYS),
+  const items = checklist.items.filter(
+    (item) => !eventStateOf(study.eventStates, itemWindow(item, checklist).event.id)?.done,
+  );
+  return openRegistrations({ ...checklist, items }).filter(
+    ({ window }) => window.closes === undefined || daysBetween(today, window.closes) <= REGISTRATION_DAYS,
   );
 }
