@@ -33,6 +33,54 @@ export const learningDocsJourneys = [
     ],
   },
   {
+    // The week's chapters by date, each saying it, one of them due in December; the number is what is still to do.
+    id: "lernplan-week",
+    area: "lernplan",
+    covers: ["lp-week"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/lernplan",
+      ...tap("Diese Woche eingeplant"),
+      ...expect("Diese Woche eingeplant noch 2 Kapitel · 2 Std."),
+      ...aria(
+        'bis So 22.11. · 2 Std. 30 Min. - checkbox "Kapitel abhaken" [checked] - button "S100 3 Optimierung',
+        `bis So 29.11. · 1 Std. 15 Min. - checkbox "Kapitel abhaken" - 'button "B180 IV Bilanz: Darstellung der Vermögenslage bis So 06.12.`,
+      ),
+    ],
+  },
+  {
+    // A semester without any chapter list: the button asks which module, and the example stays while the lines are typed with
+    // commas and hyphens, an empty line and one that is no chapter between them.
+    id: "lernplan-empty",
+    area: "lernplan",
+    covers: ["lp-empty", "kapitel-hint"],
+    args: [
+      "--date",
+      "2027-05-03",
+      "--time",
+      "14:00",
+      ...IPHONE,
+      "--route",
+      "/lernplan",
+      ...expect("noch keine Kapitellisten.", "OHNE LERNPLAN"),
+      ...tap("Lernplan anlegen"),
+      ...expect("Für welches Modul?"),
+      ...tap("E210 Mikro II"),
+      ...expect("Je Zeile: 1 Märkte, 28 S. oder 2 Kosten - 90 Min."),
+      "--type",
+      "1 Haushalte, 28 S.\n\n12\n2 Unternehmen - 90 Min.\n3 Gleichgewicht · 60 Min.",
+      ...expect("Je Zeile: 1 Märkte, 28 S. oder 2 Kosten - 90 Min.", "3 Kapitel · etwa 3 Std."),
+      "--tap-exact",
+      "Anlegen",
+      ...expect("Lernplan angelegt."),
+      "--link",
+      "/lernplan/E210",
+      ...expect("0 von 3 Kapiteln verstanden", "2 Unternehmen", "1 Std. 30 Min."),
+    ],
+  },
+  {
     // Planned before the lecture, S100's later chapters hang on lecture dates that are only estimated.
     id: "lernplan-estimated",
     area: "lernplan",

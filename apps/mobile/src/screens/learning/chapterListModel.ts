@@ -24,6 +24,12 @@ import {
 } from "@studium-autopilot/core";
 import { count, joinParts } from "../../ui/text";
 
+/** Lines the parser reads, with the separators every keyboard has (the "·" of a saved list is not on a phone's first layer). */
+export const EXAMPLE_LINES = ["1 Märkte, 28\u00a0S.", "2 Kosten - 90\u00a0Min."] as const;
+
+/** The example that stays over the field while the student types; the placeholder goes with the first letter (Philip, 23.12.). */
+export const EXAMPLE_HINT = `Je Zeile: ${EXAMPLE_LINES.join(" oder ")}`;
+
 export interface ListChoice {
   /** Over the field ("Liste aus SS 2027"); empty for the module's own list of this semester. */
   label: string;

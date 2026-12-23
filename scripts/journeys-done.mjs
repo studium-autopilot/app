@@ -29,7 +29,7 @@ export const DONE_JOURNEYS = [
     ],
   },
   {
-    // No module left this semester: no plan and no "Ohne Lernplan".
+    // No module left this semester: no plan and no "Ohne Lernplan", and the way to the modules.
     id: "done-lernplan",
     area: "lernplan",
     covers: ["lp-empty"],
@@ -39,9 +39,11 @@ export const DONE_JOURNEYS = [
       ...IPHONE,
       "--route",
       "/lernplan",
-      ...expect("Für deine Module dieses Semesters gibt es noch keine Kapitellisten."),
+      ...expect("In diesem Semester steht für kein Modul eine Prüfung an."),
       "--expect-not",
       "Ohne Lernplan",
+      ...tap("Module ansehen"),
+      ...expect("Regelstudienzeit vorbei"),
     ],
   },
   {

@@ -44,8 +44,8 @@ export function chaptersDue(
 
 /**
  * The picked week's chapters on Lernplan, each once: the overdue ones its "nachholen" stands for (`late`), those due in it, then
- * those its hours work on that fall due later (`later`), so a week with hours always says what they are for. `index` among the
- * chart's weeks.
+ * those its hours work on that fall due later (`later`), so a week with hours always says what they are for. Each part in the
+ * order of its dates. `index` among the chart's weeks.
  */
 export function weekChapters(
   modules: readonly PlanModule[],
@@ -59,12 +59,18 @@ export function weekChapters(
   const due = chaptersDue(modules, week.monday).flatMap(({ module, chapters }) =>
     chapters.map((chapter) => ({ moduleCode: module.moduleCode, chapter })),
   );
-  const worked = week.modules.flatMap((load) => {
-    const module = modules.find((m) => m.moduleCode === load.moduleCode);
-    return load.chapters
-      .filter((i) => (module?.chapters[i]?.due ?? "") > sunday)
-      .map((chapter) => ({ moduleCode: load.moduleCode, chapter }));
-  });
+  const worked = week.modules
+    .flatMap((load) => {
+      const module = modules.find((m) => m.moduleCode === load.moduleCode);
+      return load.chapters.map((chapter) => ({
+        moduleCode: load.moduleCode,
+        chapter,
+        due: module?.chapters[chapter]?.due ?? "",
+      }));
+    })
+    .filter((r) => r.due > sunday)
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .map(({ moduleCode, chapter }) => ({ moduleCode, chapter }));
   const seen = new Set<string>();
   return [
     ...late.map((r) => ({ ...r, later: false })),
@@ -77,6 +83,9 @@ export function weekChapters(
     return true;
   });
 }
+
+/** The week's group under Nachholen, on Lernplan and in Heute's card: what the week works on, whenever it is due. */
+export const PLANNED_THIS_WEEK = "Diese Woche eingeplant";
 
 /** A chapter on Lernplan's rest of the week; `after` the share today's row brings it to, where today covers part of it. */
 export interface RestRow {
@@ -92,7 +101,7 @@ export interface RestRow {
  * the weeks page lists them (`weekChapters`), less what today's rows hold, open or ticked today. A chapter today covers in part
  * keeps its rest here when it is due this week or overdue, with the share today's row brings it to; one due later stands in
  * Heute alone, with its due date there, its rest in the week it is due (review o4 #7: chapter III, due next week, stood in Heute
- * and again under "Noch diese Woche"). `kept`: overdue chapters ticked while the page is open, which keep their place,
+ * and again under the week's). `kept`: overdue chapters ticked while the page is open, which keep their place,
  * checked. Empty before the plan begins and after it ends.
  */
 export function restOfWeek(
@@ -144,27 +153,30 @@ export function restSummary(rows: readonly { chapter: PlanChapter; after?: numbe
 }
 
 /**
- * Per group of the rest of this week, the open chapters today's rows hold whole: overdue ones (Nachholen) and those due by Sunday
- * (Noch diese Woche). `restOfWeek` leaves them to Heute, so the group's rows don't show them, but the headline counts them.
+ * Per group of the rest of this week, the open chapters today's rows hold whole: overdue ones (Nachholen) and the week's others
+ * (Diese Woche eingeplant); one due after Sunday only while its row today is still open. `restOfWeek` leaves them to Heute, so
+ * the group's rows don't show them.
  */
 export function heldToday(
   modules: readonly PlanModule[],
   chart: SemesterChart,
-  picks: readonly TodayPick[],
+  { today, done }: { today: readonly TodayPick[]; done: readonly TodayPick[] },
 ): { late: number; due: number } {
-  const rest = new Set(restOfWeek(modules, chart, picks).map((r) => `${r.moduleCode}:${r.chapter}`));
+  const rest = new Set(restOfWeek(modules, chart, [...today, ...done]).map((r) => `${r.moduleCode}:${r.chapter}`));
+  const openToday = new Set(today.flatMap((pick) => (pick.kind === "chapter" ? [pick.key] : [])));
   const held = { late: 0, due: 0 };
   for (const row of restOfWeek(modules, chart, [])) {
     const chapter = modules.find((m) => m.moduleCode === row.moduleCode)?.chapters[row.chapter];
-    if (!chapter || row.later || chapter.share >= 1 - 1e-6 || rest.has(`${row.moduleCode}:${row.chapter}`)) continue;
+    if (!chapter || chapter.share >= 1 - 1e-6 || rest.has(`${row.moduleCode}:${row.chapter}`)) continue;
+    if (row.later && !openToday.has(chapter.key)) continue;
     held[chapter.flags.overdue ? "late" : "due"] += 1;
   }
   return held;
 }
 
 /**
- * A group's line beside its label: its open chapters and their time after today's rows ("2 Kapitel · 1 Std. 30 Min."); with all
- * its rows ticked "geschafft", unless today's rows still hold some of its chapters (`heldToday`): then how many ("1 Kapitel
+ * A group's line beside its label: its open chapters and their time after today's rows ("2 Kapitel · 1 Std. 30 Min."), "noch" in
+ * front where a ticked row stands among them, so the number never disagrees with the rows; with all its rows ticked "geschafft", unless today's rows still hold some of its chapters (`heldToday`): then how many ("1 Kapitel
  * heute"), so the group never reads done while the headline still counts them.
  */
 export function restLine(
@@ -172,7 +184,10 @@ export function restLine(
   held: number,
 ): { text: string; done: boolean } {
   const sum = restSummary(rows);
-  if (sum.open) return { text: joinParts(count(sum.open, "Kapitel", "Kapitel"), minutes(sum.minutes)), done: false };
+  if (sum.open) {
+    const open = `${sum.open < rows.length ? "noch " : ""}${count(sum.open, "Kapitel", "Kapitel")}`;
+    return { text: joinParts(open, minutes(sum.minutes)), done: false };
+  }
   return held ? { text: `${count(held, "Kapitel", "Kapitel")} heute`, done: false } : { text: "geschafft", done: true };
 }
 
@@ -212,7 +227,8 @@ export interface Standing {
   /**
    * Overdue: the way back into the plan, as the plugin's head said it ("nachholen bis So 15.11.", up to two chapters; else
    * "2 Kapitel mehr je Woche bis So 29.11.", spread over this and the next two weeks, as the weeks' "nachholen" is). Otherwise
-   * what this week still holds ("diese Woche noch 2 Kapitel", "diese Woche geschafft"); null when this week holds nothing.
+   * what is due by Sunday ("noch 2 Kapitel bis So 22.11.", "bis So 22.11. alles geschafft"), by its date: "Diese Woche eingeplant"
+   * under it also holds chapters due later. Null when nothing is due this week.
    */
   lead: string | null;
 }
@@ -237,10 +253,10 @@ export function standing(modules: readonly PlanModule[], chart: SemesterChart, t
       ? weeks === 1
         ? `nachholen bis ${shortDate(sunday, today)}`
         : `${count(Math.ceil(overdue / weeks), "Kapitel", "Kapitel")} mehr je Woche bis ${shortDate(addDays(sunday, 7 * (weeks - 1)), today)}`
-      : !overdue && due.length
+      : sunday && due.length
         ? open
-          ? `diese Woche noch ${count(open, "Kapitel", "Kapitel")}`
-          : "diese Woche geschafft"
+          ? `noch ${count(open, "Kapitel", "Kapitel")} bis ${shortDate(sunday, today)}`
+          : `bis ${shortDate(sunday, today)} alles geschafft`
         : null;
   if (overdue) return { headline: `${count(overdue, "Kapitel", "Kapitel")} überfällig`, lead };
   if (allDone) return { headline: "Alles verstanden", lead };
