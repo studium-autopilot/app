@@ -8,7 +8,7 @@ import type {
 } from "../data/deviceRepo";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { RelayStatus } from "../state/relay";
-import type { DeviceSettings, ModulePart, SyncStatus } from "../state/store";
+import type { DatesView, DeviceSettings, ModulePart, SyncStatus } from "../state/store";
 import type { LoginStatus, RefreshStatus } from "./runtime";
 
 export const pausedUntilOf = (state: LoginState): number =>
@@ -83,6 +83,7 @@ export const deviceSettingsOf = (
   changes: ChangeNotifications,
   menuModulesOpen: boolean,
   modulePart: ModulePart,
+  datesView: DatesView,
   loginCardPutAway: boolean,
   programmeRequest: ProgrammeRequest | null,
   sync: SyncStatus,
@@ -99,6 +100,7 @@ export const deviceSettingsOf = (
   changeNotifications: changes,
   menuModulesOpen,
   modulePart,
+  datesView,
   loginCardPutAway,
   programmeRequest: programmeRequest
     ? {

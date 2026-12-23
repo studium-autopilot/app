@@ -174,10 +174,17 @@ export interface EventPill {
 /** Words that say a title is a registration's already ("Prüfungsanmeldung", "Anmeldefrist …", "Belegfrist", "Bewerbung"). */
 const SAYS_REGISTRATION = /anmeld|beleg|bewerb/i;
 
+/** Set in front of what a registration is for. */
+export const REGISTRATION = "Anmeldung";
+
 /** A registration window's row names what it is for and that it is the registration: "Anmeldung: Vortrag Versicherungen". */
+export function registrationTitle(event: StudyEvent): string {
+  const title = eventTitle(event);
+  return SAYS_REGISTRATION.test(title) ? title : `${REGISTRATION}: ${title}`;
+}
+
 export function agendaTitle(row: AgendaRow): string {
-  const title = eventTitle(agendaEvent(row));
-  return row.kind === "registration" && !SAYS_REGISTRATION.test(title) ? `Anmeldung: ${title}` : title;
+  return row.kind === "registration" ? registrationTitle(row.registration.event) : eventTitle(agendaEvent(row));
 }
 
 export function agendaEvent(row: AgendaRow): StudyEvent {

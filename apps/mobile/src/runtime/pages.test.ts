@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { deepLinkStack, openInMenu, replacedPath } from "./pages";
+import { deepLinkStack, openInMenu, PAGES, replacedPath } from "./pages";
 
 describe("pages routing safety", () => {
+  it("opens an old link to Anmeldungen on Termine at the registrations that run", () => {
+    for (const link of ["/anmeldungen", "studiumautopilot://anmeldungen", "/anmeldungen/?von=widget"])
+      expect(replacedPath(link), link).toBe("/termine?ab=laeuft");
+    expect(deepLinkStack("/anmeldungen")).toEqual(["/termine?ab=laeuft"]);
+    expect(PAGES.map((page) => page.href)).not.toContain("/anmeldungen");
+  });
+
   it("survives broken percent-escapes in module paths without throwing", () => {
     expect(openInMenu("/studium/%E0%A4%A")).toEqual({ page: "/studium", module: null });
     expect(openInMenu("/studium/info/%")).toEqual({ page: "/studium", module: null });

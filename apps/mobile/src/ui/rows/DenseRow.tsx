@@ -79,7 +79,7 @@ export interface DenseRowProps {
   end?: DenseRowEnd;
   /** Under the meta line, in the text's column: a bar, what ILIAS writes under an entry, a search snippet. */
   below?: ReactNode;
-  /** On the right of the text, at its own width: a wide list's bar (Anmeldungen's windows on one time axis). */
+  /** On the right of the text, at its own width: a wide list's button (where to register, on Termine). */
   trailing?: ReactNode;
   /** Reading lists: in a column at least 560 pt wide the meta sits on the right, one line with the title where it fits. */
   inline?: boolean;
@@ -220,17 +220,27 @@ export const DenseRow = memo(function DenseRow({
         {meta ? keepParts(meta, undefined, line.room()) : null}
       </Txt>
     ) : null;
+  const titleLook = {
+    variant: large ? "rowTitle" : "denseTitle",
+    tone: dimmed ? "muted" : selected ? "accentText" : "text",
+  } as const;
   const titleText = (
     <Txt
-      variant={large ? "rowTitle" : "denseTitle"}
-      tone={dimmed ? "muted" : selected ? "accentText" : "text"}
+      {...titleLook}
       numberOfLines={titleLines}
-      strike={strike}
+      strike={strike && !statesWithTitle}
       style={[lead ? leadTitle : null, seen || lightTitle ? styles.seen : null, aside ? styles.grow : null]}
     >
       {statesWithTitle ? (
         <>
-          {typeset(shownTitle)}
+          {/* Only the title is struck: a struck "fällt aus" would say the opposite. */}
+          {strike ? (
+            <Txt {...titleLook} strike>
+              {shownTitle}
+            </Txt>
+          ) : (
+            typeset(shownTitle)
+          )}
           <Txt variant="meta">{"  "}</Txt>
           {words(null)}
         </>

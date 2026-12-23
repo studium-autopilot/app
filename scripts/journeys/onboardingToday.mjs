@@ -2,7 +2,7 @@
 import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
-  // Termine, Prüfungen, Anmeldungen
+  // Termine, Prüfungen
   {
     id: "termine-day",
     area: "termine",
@@ -13,7 +13,7 @@ export const onboardingTodayJourneys = [
       "--route",
       "/termine",
       ...expect("November 2026", "HEUTE · MO 16.11."),
-      ...tap("Mi 18., 2"),
+      ...tap("Mi 18., 1 Termin"),
       ...expect("MI 18.11.", "Abgabe Übungsblatt 4"),
     ],
   },
@@ -48,16 +48,78 @@ export const onboardingTodayJourneys = [
   {
     id: "anmeldungen",
     area: "termine",
-    covers: ["anm-phases", "anm-when"],
+    // An old link to the page Anmeldungen: Termine at "Läuft", the next to close first, what the student has last.
+    covers: ["termine-registrations"],
     args: [
       ...monday("10:00"),
       ...IPHONE,
       "--route",
       "/anmeldungen",
       ...expect(
-        "FÜR DEIN STUDIUM · OFFEN",
-        "Tutorial on Global Strategy läuft seit Mo 02.11. · bis Fr 04.12., 12:00 · in 18 Tagen",
+        "LÄUFT · 3 TERMINE Mo 30.11.",
+        "Anmeldung: Übung zu Jahresabschluss, Gruppe 3 noch 14 Tage · bis 23:59 · seit Mo 09.11.",
+        "Tutorien-Anmeldung S100 Mathe (ILIAS) Gruppe 2 · läuft seit Do 15.10., 18:00",
+        "Prüfungsanmeldung Haupttermin WS 2026/27 öffnet in 21 Tagen · bis Mo 18.01.",
       ),
+      "--tap-exact",
+      "In Alma öffnen",
+      ...expect("# opened: https://alma.uni-tuebingen.de/"),
+      ...tap("Anmeldung: Tutorial on Global Strategy"),
+      ...expect("Erledigt", "Ausblenden"),
+    ],
+  },
+  {
+    // Pflicht at first, with the number it hides; Alles shows them; the choice is still there when the page opens again.
+    id: "termine-switch",
+    area: "termine",
+    covers: ["termine-switch", "termine-topics"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--route",
+      "/termine",
+      ...aria('tab "Pflicht" [selected]'),
+      ...expect("freiwillige Termine ausgeblendet"),
+      "--expect-not",
+      "Fachschaftssitzung",
+      "--role",
+      "tab",
+      "--tap-exact",
+      "Alles",
+      ...expect("Fachschaftssitzung", "Athene Mentoring: Anmeldung für Studentinnen"),
+      "--expect-not",
+      "freiwillige Termine ausgeblendet",
+      ...MENU,
+      "--tap-exact",
+      "Studium",
+      ...MENU,
+      "--tap-exact",
+      "Termine",
+      ...aria('tab "Alles" [selected]'),
+      ...tap("Themen und Gruppen"),
+      ...expect("Karriere", "Quellen"),
+    ],
+  },
+  {
+    // A day's lectures with rooms, a cancelled one marked, a tap to its sheet; then a Sunday, and a day with only optional dates.
+    id: "termine-lectures",
+    area: "termine",
+    covers: ["termine-lectures"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--route",
+      "/termine",
+      ...expect("S100 Mathe 10:00–12:00 · Vorlesung · Kupferbau, Hörsaal 21"),
+      ...tap("Di 17., "),
+      ...expect("fällt aus"),
+      ...tap("fällt aus"),
+      ...expect("Dienstag, 17. November · morgen", "Zum Modul"),
+      "--back",
+      ...tap("So 22., "),
+      ...expect("Keine Termine an diesem Tag."),
+      ...tap("So 15., "),
+      ...expect("Keine Pflichttermine an diesem Tag, 2 freiwillige ausgeblendet."),
     ],
   },
   {

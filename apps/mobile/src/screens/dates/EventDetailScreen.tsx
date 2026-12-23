@@ -36,7 +36,7 @@ import { registrationLine } from "./eventText";
 import { tickDetail } from "./eventTick";
 import { registrationChecklist } from "./registrationChecklist";
 import { useEventActions } from "./useEventActions";
-import { windowLink } from "./windowLink";
+import { WINDOW_LINK_LABEL, windowLink } from "./windowLink";
 
 /**
  * One date: the title with kind · module under it (as every detail page puts its second line), the day, time · place, pills,
@@ -44,7 +44,7 @@ import { windowLink } from "./windowLink";
  * page: its link opens its row there (`examPath`), where registration comes from Alma and the row says it. A date for one
  * weekday's groups while the student's group isn't known ("je nach Gruppe") offers "Gruppe wählen": the picker opens over the
  * list, which then keeps that group's date only (the date shown here may be another group's). A registration window's main button
- * leads to where one registers (`windowLink`): Prüfungen's checklist, or Alma. "Quelle öffnen" stands among the
+ * leads to where one registers (`windowLink`): Prüfungen's checklist, Alma, or the ILIAS course. "Quelle öffnen" stands among the
  * actions; the footnote says where it comes from: the source, the organising group, the source's own words ("Rundmail … vom …").
  * The title is a page's title like every other and the page's one serif: a serif day under it outranked a smaller title (review
  * o4) and competed with a larger one (review 18.11.).
@@ -53,7 +53,7 @@ export function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
-  // Alma's window of a course is no date in the lists, but Anmeldungen and the sheets open it here.
+  // Alma's window of a course is no event of the lists, but Termine's registrations and the sheets open it here.
   const event = study.events.find((e) => e.id === id) ?? study.courseWindows?.find((e) => e.id === id);
   const listed = useMemo(
     () => event?.category === "exam" && listsExam(examsModel(study, today), event.id),
@@ -163,14 +163,14 @@ function EventDetail({ event }: { event: StudyEvent }) {
         <View style={styles.actions}>
           {register.kind === "checklist" ? (
             <Button
-              label="Zu deinen Prüfungen"
+              label={WINDOW_LINK_LABEL.checklist}
               icon="pencil.and.list.clipboard"
               variant="main"
               onPress={() => openPageLink("/pruefungen")}
             />
           ) : (
             <Button
-              label="In Alma öffnen"
+              label={WINDOW_LINK_LABEL[register.kind]}
               icon="safari"
               variant="main"
               onPress={() => void Linking.openURL(register.url)}
@@ -213,7 +213,7 @@ function EventDetail({ event }: { event: StudyEvent }) {
         ) : (
           <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
         )}
-        {link && !(register?.kind === "alma" && register.url === link) ? (
+        {link && !(register && "url" in register && register.url === link) ? (
           <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} />
         ) : null}
       </View>

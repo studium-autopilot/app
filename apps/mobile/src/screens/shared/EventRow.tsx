@@ -11,8 +11,6 @@ import {
   Icon,
   ICON,
   joinParts,
-  keepParts,
-  Row,
   useKindColour,
   useTheme,
 } from "../../ui";
@@ -56,9 +54,7 @@ export interface EventRowProps {
 
 /** Any event as a row: kind symbol in its colour, title, pills, when · module; in a list by day, the day's date block first. */
 export function EventRow({ event, today, done, compact, day, ended, underDay }: EventRowProps) {
-  const theme = useTheme();
   const kindColour = useKindColour();
-  const { fontScale } = useWindowDimensions();
   const kind = eventKindOf(event);
   const colour = kindColour(kind);
   const symbol = done ? "checkmark" : KIND_SYMBOL[kind];
@@ -69,14 +65,52 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
   // VoiceOver hears the date the block or the head shows.
   const label =
     when !== null ? [eventTitle(event), ...eventPills(event).map((pill) => pill.label), meta].join(", ") : undefined;
-  // The day's column keeps one width, so a day's rows line up under its block; it grows with the text as the block does.
-  const dayColumn = day ? (
-    <View style={{ width: grownWidth(DAY_WIDTH, fontScale) }} accessible={false}>
-      {day === "first" ? <DateBlock date={rowDay(event, ended)} color={colour} /> : null}
-    </View>
-  ) : null;
+  const leading = (
+    <RowLead day={day} date={rowDay(event, ended)} colour={colour} symbol={symbol} compact={Boolean(compact)} />
+  );
+  const states = [...(done ? [{ label: "erledigt", tone: "good" as const }] : []), ...eventPills(event)];
+  return (
+    <DenseRow
+      title={eventTitle(event)}
+      titleLines={0}
+      strike={done && !compact}
+      leading={leading}
+      states={states}
+      meta={shownMeta}
+      metaLines={0}
+      // On a wide page the meta line sits on the right, so most events take one line, as in Obsidian's agenda.
+      inline={!compact}
+      roomy={!compact}
+      end={compact ? undefined : { kind: "chevron" }}
+      onPress={open}
+      {...(label ? { accessibilityLabel: label } : {})}
+    />
+  );
+}
+
+/** A date block's width at the default text size (`DateBlock`: at least 52 pt). */
+const DAY_WIDTH = 52;
+/** The kind symbol's disc, on a phone and on a wide page. */
+export const KIND_DISC = { compact: 26, regular: 30 };
+
+/** What leads a row of Termine: in a list by day the day's block (`first`) or its empty place (`same`), then the kind's symbol. */
+export function RowLead({
+  day,
+  date,
+  colour,
+  symbol,
+  compact,
+}: {
+  day: "first" | "same" | undefined;
+  date: IsoDate;
+  colour: string;
+  symbol: SFSymbol;
+  compact: boolean;
+}) {
+  const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const size = compact ? KIND_DISC.compact : KIND_DISC.regular;
   // The round kind symbols stay (the review counted them the app's best iconography).
-  const size = compact ? 26 : 30;
   const round = (
     <View
       style={[
@@ -93,60 +127,17 @@ export function EventRow({ event, today, done, compact, day, ended, underDay }: 
       <Icon name={symbol} size={ICON.symbol} color={colour} />
     </View>
   );
-  const leading = dayColumn ? (
+  if (!day) return round;
+  return (
     <View style={styles.lead}>
-      {dayColumn}
+      {/* The day's column keeps one width, so a day's rows line up under its block; it grows with the text as the block does. */}
+      <View style={{ width: grownWidth(DAY_WIDTH, fontScale) }} accessible={false}>
+        {day === "first" ? <DateBlock date={date} color={colour} /> : null}
+      </View>
       {round}
     </View>
-  ) : (
-    round
-  );
-  if (compact) {
-    const states = [...(done ? [{ label: "erledigt", tone: "good" as const }] : []), ...eventPills(event)];
-    return (
-      <DenseRow
-        title={eventTitle(event)}
-        titleLines={0}
-        leading={leading}
-        states={states}
-        meta={keepParts(shownMeta)}
-        metaLines={0}
-        onPress={open}
-        {...(label ? { accessibilityLabel: label } : {})}
-      />
-    );
-  }
-  // On a wide page the meta line sits on the right, so most events take one line, as in Obsidian's agenda.
-  if (when !== null)
-    return (
-      <Row
-        title={eventTitle(event)}
-        strike={done}
-        leading={leading}
-        pills={eventPills(event)}
-        meta={shownMeta}
-        inline
-        end={{ kind: "chevron" }}
-        onPress={open}
-        {...(label ? { accessibilityLabel: label } : {})}
-      />
-    );
-  return (
-    <Row
-      title={eventTitle(event)}
-      strike={done}
-      symbol={{ name: symbol, color: colour }}
-      pills={eventPills(event)}
-      meta={meta}
-      inline
-      end={{ kind: "chevron" }}
-      onPress={open}
-    />
   );
 }
-
-/** A date block's width at the default text size (`DateBlock`: at least 52 pt). */
-const DAY_WIDTH = 52;
 
 const styles = StyleSheet.create({
   symbol: { alignItems: "center", justifyContent: "center" },
