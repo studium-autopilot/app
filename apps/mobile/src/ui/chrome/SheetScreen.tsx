@@ -38,7 +38,11 @@ export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hi
         <>
           <SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />
           {hint ? (
-            <Txt variant="meta" tone="muted" style={[styles.hint, { paddingHorizontal: Math.max(SPACE.l, side, margin) }]}>
+            <Txt
+              variant="meta"
+              tone="muted"
+              style={[styles.hint, { paddingHorizontal: Math.max(SPACE.l, side, margin) }]}
+            >
               {hint}
             </Txt>
           ) : null}
