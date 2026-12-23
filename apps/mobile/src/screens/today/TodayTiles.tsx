@@ -20,9 +20,11 @@ import {
   TileGrid,
   useLayout,
 } from "../../ui";
-import { cardsTile, learningTile } from "../learning/todayModel";
+import { cardsTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
+import { learnTile, noDeadline, noExam } from "./emptyTiles";
 import { gradeTile } from "./gradeTile";
+import { useMissingData } from "./useDataState";
 import { breakName } from "../model/calendarNames";
 import { deadlineWhen, eventHref, eventTitle, examSittingLabel } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
@@ -55,8 +57,8 @@ export function semesterValue(position: WeekPosition, today: IsoDate): { value: 
 
 /**
  * Heute's tiles; only "Nächste Frist" is tinted, it is what waits for the student. Without `semester` the semester tile stays
- * away: in iPad landscape the semester strip says it. Each tile is as tall as what it says: stretched to the row, the deadline's
- * stood 40 % empty beside the exam's two lines (review o3). For a programme the app doesn't have yet the exam, ECTS and grade
+ * away: in iPad landscape the semester strip says it. The tiles of a row are equally tall (Philip, 23.12.; each as tall as its
+ * text, the row ended in steps). For a programme the app doesn't have yet the exam, ECTS and grade
  * tiles stay away (only its regulations fill them), and Karteikarten counts the cards due in place of Lernen.
  */
 export function TodayTiles({
@@ -82,7 +84,9 @@ export function TodayTiles({
   const exam = tiles.nextExams[0];
   const phase = semesterValue(tiles.week, today);
   const studySemester = tiles.studySemester;
-  const learn = learningTile(plan, learning.due.new + learning.due.review + learning.due.learning);
+  const missing = useMissingData();
+  const none = noDeadline(missing);
+  const learn = learnTile(plan, learning.due.new + learning.due.review + learning.due.learning, missing);
   const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const grid = columns ?? (regular ? 3 : 2);
@@ -91,9 +95,9 @@ export function TodayTiles({
       label="Nächste Frist"
       category="deadline"
       highlight={deadline && endsSoon(deadline.keyDate, today) ? "warn" : undefined}
-      value={deadline ? eventTitle(deadline.event) : "keine"}
+      value={deadline ? eventTitle(deadline.event) : none.value}
       valueSmall
-      sub={deadline ? deadlineWhen(deadline, today) : "in den nächsten Wochen"}
+      sub={deadline ? deadlineWhen(deadline, today) : none.sub}
       onPress={deadline ? () => router.push(eventHref(deadline.event.id)) : undefined}
     />
   );
@@ -110,7 +114,7 @@ export function TodayTiles({
   if (isOtherProgramme(study.profile)) {
     const cards = cardsTile(learning.due.new + learning.due.review + learning.due.learning);
     return (
-      <TileGrid columns={grid} weights={weights} fit>
+      <TileGrid columns={grid} weights={weights}>
         {deadlineTile}
         {semesterTile}
         <Tile
@@ -125,12 +129,12 @@ export function TodayTiles({
     );
   }
   return (
-    <TileGrid columns={grid} weights={weights} fit>
+    <TileGrid columns={grid} weights={weights}>
       {deadlineTile}
       <Tile
         label="Nächste Prüfung"
         category="exam"
-        value={exam ? shortDate(exam.date, today) : "Termin folgt"}
+        value={exam ? shortDate(exam.date, today) : noExam(missing)}
         valueSmall={!exam}
         sub={
           exam

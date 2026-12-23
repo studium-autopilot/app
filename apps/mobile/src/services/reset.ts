@@ -11,6 +11,7 @@ import { dataTables } from "../data/migrations";
 import { loadReference } from "../data/referenceRepo";
 import { loadUserState } from "../data/userRepo";
 import { removeDownloads, TEMP_DIR } from "@studium-autopilot/uni";
+import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { openStorage } from "./documentStorage";
 import { mirrorKeychain } from "./mirror/keychain";
@@ -83,6 +84,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
     watched: false,
     outcome: null,
     lastSuccessAt: null,
+    feedsReadAt: NEVER_READ,
     problem: null,
     closed: null,
   };

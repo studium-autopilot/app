@@ -87,6 +87,8 @@ export interface HeadInput {
   second?: readonly string[];
   /** The line's width in points. */
   width: number;
+  /** What stands at the first line's end and takes room from that line only: the search button. */
+  aside: number;
   /** Font sizes in points as drawn (Dynamic Type included). */
   greetingSize: number;
   dateSize: number;
@@ -117,7 +119,8 @@ export interface Head {
  * date, it shrinks as far as the eye doesn't see, then the name moves under the greeting's words, and a name wider than the
  * line there breaks between its words or after its hyphen; where even the greeting's words leave the date no room (the largest
  * text sizes), the date moves under the greeting. The name always stays: it is the student's own. The estimate decides the plan;
- * the screen lets the greeting wrap where a font runs wider, so nothing is ever cut.
+ * the screen lets the greeting wrap where a font runs wider, so nothing is ever cut. The search button (`aside`) keeps the first
+ * line's end in every plan.
  */
 export function todayHead(input: HeadInput): Head {
   const dates = dateForms(input.date);
@@ -138,7 +141,8 @@ export function todayHead(input: HeadInput): Head {
   /** The sizes the greeting may take, largest first: its own, then half points down to `SHRINK`. */
   const sizes = [full];
   for (let size = Math.ceil(full * 2) / 2 - 0.5; size >= full * SHRINK; size -= 0.5) sizes.push(size);
-  const nextToDate = input.width - GAP - narrowest;
+  const first = input.width - input.aside;
+  const nextToDate = first - GAP - narrowest;
   /**
    * Each greeting line's room: the first beside the date's shortest forms, the rest the whole line, also where the date and the
    * semester reach below the first (from AX1 on an iPhone, by 3.75 to 7.6 pt beside the 42-pt serif's line). Standing beside
@@ -146,10 +150,9 @@ export function todayHead(input: HeadInput): Head {
    * height instead (Philip, 22.11.).
    */
   const beside = (line: number) => (line === 0 ? nextToDate : input.width);
-  const whole = () => input.width;
+  const whole = (line: number) => (line === 0 ? first : input.width);
   /** The room `line` needs at `size`: a word on its own (no space, no hyphen inside) with `WORD_SLACK`. */
   const needs = (line: string, size: number) => displayWidth(line, size) * (/ |-./.test(line) ? 1 : WORD_SLACK);
-  const widest = (lines: readonly string[], size: number) => Math.max(...lines.map((line) => needs(line, size)));
   /**
    * The greeting's forms at `size`, in the order they're tried, each line within its `room`: one line, its name one word so a
    * wrap breaks after the comma ("Guten Tag, Anna Lena"); the name whole under the greeting's words; a name too wide for its
@@ -185,12 +188,7 @@ export function todayHead(input: HeadInput): Head {
   // Beside the date: the largest size at which the first line fits beside its shortest forms, with the longest that fit.
   const next = plan(beside);
   if (next)
-    return head(
-      next.lines,
-      next.size,
-      side(input.width - needs(next.lines[0] ?? words, next.size) - GAP) ?? shortest,
-      1,
-    );
+    return head(next.lines, next.size, side(first - needs(next.lines[0] ?? words, next.size) - GAP) ?? shortest, 1);
   // Under the greeting, which then has the whole line.
   const under = side(input.width) ?? shortest;
   const stacked = plan(whole);
@@ -198,5 +196,6 @@ export function todayHead(input: HeadInput): Head {
   // Only a piece of the name wider than the whole line even shrunk gets here: it shrinks as far as it must rather than break.
   const all = forms(whole, full);
   const last = all[all.length - 1] ?? [words];
-  return head(last, Math.min(full, Math.floor((input.width / widest(last, 1)) * 2) / 2), under, 0);
+  const fitting = Math.min(...last.map((line, i) => whole(i) / needs(line, 1)));
+  return head(last, Math.min(full, Math.floor(fitting * 2) / 2), under, 0);
 }

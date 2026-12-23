@@ -44,11 +44,11 @@ const NOW_GAP = 1.5;
 /**
  * Heute's semester strip (Philip, 11.11.: "so etwas wie die Semesterfortschrittsanzeige im Dashboard"): one cell per calendar
  * week of the semester, drawn as `stripColours` says (the kinds part by brightness, then hue; the weeks behind differ from the
- * ones ahead), this week taller with a ring in the text colour on a gap of card colour. In iPad landscape the header says
- * what the semester tile said, which the strip replaces there: the semester and study semester left, the week or phase right.
- * `compact` (iPhone, under the tiles, as on Obsidian's phone dashboard): "Semesterverlauf" and "Woche 5 / 16 · noch 87 Tage"
- * over the cells, the legend in one line under them; the line goes under "Semesterverlauf" where the two don't fit side by side
- * (`capsHeadBeside`: the accessibility text sizes).
+ * ones ahead), this week taller with a ring in the text colour on a gap of card colour. In iPad landscape the header says what
+ * the semester tile said, which the strip replaces there: the semester and study semester left, the week or phase right.
+ * `compact` (iPhone, at the page's end): "Semesterverlauf" and "Woche 5 / 16 · noch 87 Tage" over the cells, the legend in one
+ * line under them, without the ring, whose week the head names (UI review 22.12.: legends took the first screen's room); the line
+ * goes under "Semesterverlauf" where the two don't fit side by side (`capsHeadBeside`: the accessibility text sizes).
  */
 export function SemesterStripCard({
   weeks,
@@ -111,12 +111,14 @@ export function SemesterStripCard({
           ) : null}
         </Fragment>
       ))}
-      <View style={styles.entry}>
-        <View style={[styles.swatch, styles.ringSwatch, { borderColor: colors.text }]} />
-        <Txt variant="small" tone="muted">
-          {strip.nextWeek ? "nächste Woche" : compact ? "jetzt" : "diese Woche"}
-        </Txt>
-      </View>
+      {compact && !strip.nextWeek ? null : (
+        <View style={styles.entry}>
+          <View style={[styles.swatch, styles.ringSwatch, { borderColor: colors.text }]} />
+          <Txt variant="small" tone="muted">
+            {strip.nextWeek ? "nächste Woche" : "diese Woche"}
+          </Txt>
+        </View>
+      )}
     </View>
   );
   const cells = (

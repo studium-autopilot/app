@@ -16,6 +16,7 @@ const IDLE: Refresh = {
   watched: false,
   outcome: null,
   lastSuccessAt: null,
+  feedsReadAt: { ilias: null, alma: null },
   problem: null,
   closed: null,
 };

@@ -18,6 +18,7 @@ function state(refresh: Partial<Refresh>, stored = true): Pick<ConnectionsSnapsh
       watched: false,
       outcome: "failed",
       lastSuccessAt: null,
+      feedsReadAt: { ilias: null, alma: null },
       problem: "vpn-required",
       closed: "ilias",
       ...refresh,

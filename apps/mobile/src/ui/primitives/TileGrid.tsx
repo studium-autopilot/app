@@ -9,19 +9,16 @@ export function tileColumns(asked: number, largeText: boolean): number {
 }
 
 /**
- * Tiles in rows of `columns`, equal height per row, or with `fit` each as tall as its own content (Heute: a stretched tile beside
- * a taller one stood half empty, review o3); equal width unless `weights` gives each column its share. At accessibility text
+ * Tiles in rows of `columns`, equal height per row; equal width unless `weights` gives each column its share. At accessibility text
  * sizes half as many per row, equal width: "Bewerbun-gsschluss" broke inside the word in a phone's half.
  */
 export function TileGrid({
   columns: asked,
   weights: askedWeights,
-  fit = false,
   children,
 }: {
   columns: number;
   weights?: readonly number[];
-  fit?: boolean;
   children: ReactNode;
 }) {
   const { largeText, regular } = useLayout();
@@ -35,7 +32,7 @@ export function TileGrid({
   return (
     <View style={{ gap }}>
       {rows.map((row, r) => (
-        <View key={r} style={[styles.row, fit ? styles.fit : null, { gap }]}>
+        <View key={r} style={[styles.row, { gap }]}>
           {row.map((tile, c) => (
             <View key={c} style={[styles.cell, weights?.[c] !== undefined ? { flex: weights[c] } : null]}>
               {tile}
@@ -55,6 +52,5 @@ export function TileGrid({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "stretch" },
-  fit: { alignItems: "flex-start" },
   cell: { flex: 1, minWidth: 0 },
 });
