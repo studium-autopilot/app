@@ -74,7 +74,7 @@ export function DateLists({
   const groupOf = (date: CalendarDate) =>
     date.window ? myGroupLabel(timetable.series, semester, date.window.event) : null;
   const settled = (date: CalendarDate) => Boolean(date.window?.registered) || groupOf(date) !== null || done(date);
-  const running = openWindows(events, today, selected, settled);
+  const running = openWindows(events, today, selected, settled, semesterStart);
   const checklist = useMemo(
     () => registrationChecklist(study, examOverview(study, today), today, enrollments),
     [study, today, enrollments],

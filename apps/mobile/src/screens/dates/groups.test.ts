@@ -24,6 +24,10 @@ describe("the student's group on a registration's row", () => {
     expect(myGroupLabel([series("3", { kind: "exercise" })], SEMESTER, window(course))).toBeNull();
     expect(myGroupLabel([series("3", { kind: "exercise" })], SEMESTER, window())).toBe("Gruppe 3");
     expect(myGroupLabel([series("2", { cancelled: true })], SEMESTER, window(course))).toBeNull();
+    // B321 has two courses of one kind.
+    const enrolls = (title: string) => window({ ...course, enrollsIn: { semester: SEMESTER, title } });
+    expect(myGroupLabel([series("2", { title: "Kurs A" })], SEMESTER, enrolls("Kurs A"))).toBe("Gruppe 2");
+    expect(myGroupLabel([series("2", { title: "Kurs A" })], SEMESTER, enrolls("Kurs B"))).toBeNull();
     expect(myGroupLabel([series("2")], SEMESTER, window({ registration: { kind: "exam" } }))).toBeNull();
   });
 });

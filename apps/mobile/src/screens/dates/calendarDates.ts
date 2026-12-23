@@ -14,7 +14,7 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { isOptional, registrationTitle } from "../model/events";
+import { isOptional, openEnded, registrationTitle } from "../model/events";
 import { isPhase } from "./dayPhases";
 
 /**
@@ -105,6 +105,8 @@ export function isRequired(date: CalendarDate): boolean {
 
 /** How many optional dates "Pflicht" keeps out of the page's lists: open ones, coming ones and the semester's past ones. */
 export function hiddenCount(dates: readonly CalendarDate[], semesterStart: IsoDate): number {
-  return dates.filter((date) => !isRequired(date) && (date.window?.phase === "open" || lastDay(date) >= semesterStart))
-    .length;
+  return dates.filter(
+    (date) =>
+      !isRequired(date) && (lastDay(date) >= semesterStart || (date.window?.phase === "open" && !openEnded(date))),
+  ).length;
 }

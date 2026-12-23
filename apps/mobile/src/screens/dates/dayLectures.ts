@@ -1,7 +1,8 @@
 /**
  * The selected day's lectures on Termine (Philip, 23.12.: "A day also shows its lectures"), as rows by time. One that falls out for a
  * break or a free day is none: the day's head names it ("vorlesungsfrei"). While a course's group isn't known yet, its parallel
- * groups at one time are one row, which opens them all, as the week's shared box does.
+ * groups at one time are one row, which opens them all, as the week's shared box does; one that was moved or added keeps a row
+ * of its own, which says so.
  */
 import {
   entriesBetween,
@@ -38,7 +39,8 @@ export function dayLectures(
     if (session.status === "cancelled" && (free || session.cancelledBy === "break")) continue;
     const course = courseOfSeries(missing, series.id);
     const slot = `${session.startMinute}-${session.endMinute}-${session.status === "cancelled"}`;
-    const key = course ? `${course.key}@${slot}` : `${series.id}@${slot}`;
+    const alike = session.status === "normal" || session.status === "cancelled";
+    const key = course && alike ? `${course.key}@${slot}` : `${series.id}@${slot}`;
     const row = rows.get(key);
     if (row) rows.set(key, { ...row, ids: [...row.ids, series.id] });
     else rows.set(key, { series, session, ids: [series.id], unsure: course !== undefined });

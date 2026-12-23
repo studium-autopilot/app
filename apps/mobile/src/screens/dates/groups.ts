@@ -1,5 +1,12 @@
 /** The student's exercise and tutorial groups on the date pages: names, the courses still asking for one, a series' course. */
-import type { CourseGroups, CourseSeries, GroupOffer, MyGroup, StudyEvent } from "@studium-autopilot/core";
+import {
+  titleKey,
+  type CourseGroups,
+  type CourseSeries,
+  type GroupOffer,
+  type MyGroup,
+  type StudyEvent,
+} from "@studium-autopilot/core";
 import type { Tone } from "../../ui/text";
 
 /** "4" → "Gruppe 4"; a name ("Gruppe 4", "Tutorium A") stays. */
@@ -83,7 +90,8 @@ export function courseOfSeries(courses: readonly CourseGroups[], seriesId: strin
 
 /**
  * The student's group a registration of `event` is about (Alma's, ILIAS's or chosen), this semester: of the module, and of the
- * kind of course the window names (Alma's), so an exercise group doesn't answer for the tutorial. Alma lists only the student's
+ * course the window enrolls in (Alma's: its kind and title, as B321 has two), so an exercise group doesn't answer for the
+ * tutorial. Alma lists only the student's
  * own groups, so any Alma series with a group is theirs. One Alma cancelled isn't one they have.
  */
 export function myGroupLabel(series: readonly CourseSeries[], semester: string, event: StudyEvent): string | null {
@@ -93,6 +101,7 @@ export function myGroupLabel(series: readonly CourseSeries[], semester: string, 
       one.moduleCode === event.moduleCode &&
       one.semester === (event.enrollsIn?.semester ?? semester) &&
       (event.course === undefined || one.kind === event.course.kind) &&
+      (event.enrollsIn === undefined || titleKey(one.title) === titleKey(event.enrollsIn.title)) &&
       (one.myGroup !== undefined || one.source === "alma") &&
       one.group !== undefined &&
       !one.cancelled,

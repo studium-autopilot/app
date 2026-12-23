@@ -62,5 +62,18 @@ describe("a day's lectures on Termine", () => {
     expect(words(rows)[0]).toMatchObject({ meta: "10:00–11:30 · Tutorium · 2 Gruppen" });
     expect(words(rows)[0]?.states.map((state) => state.label)).toEqual(["je nach Gruppe"]);
     expect(dayLectures(timetable, [], DAY)).toHaveLength(3);
+
+    // A group moved to the others' time keeps a row of its own, which says from where.
+    const usual = { startMinute: 480, endMinute: 570, room: "Kupferbau, Hörsaal 21" };
+    const moved = {
+      series: groups,
+      sessions: [session("g1", 600), session("g2", 600, { status: "changed", usual }), session("g3", 600)],
+    };
+    const apart = dayLectures(moved, [course], DAY);
+    expect(apart.map((row) => row.ids)).toEqual([["g1", "g3"], ["g2"]]);
+    expect(words(apart)[1]).toMatchObject({
+      meta: "10:00–11:30 statt 08:00–09:30 · Tutorium · Gruppe 2 · Kupferbau, Hörsaal 21",
+      states: [{ label: "Zeit geändert" }, { label: "je nach Gruppe" }],
+    });
   });
 });

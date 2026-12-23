@@ -197,13 +197,18 @@ const byStart = (a: StudyEvent, b: StudyEvent) =>
 const byEnd = (a: StudyEvent, b: StudyEvent) =>
   lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : byStart(a, b);
 
+/** Open windows by when they close: the day, then the minute (none: the day's end), then as `byStart`. */
+const byClosing = (a: StudyEvent, b: StudyEvent) =>
+  lastDay(a) === lastDay(b) ? (a.endMinute ?? 1440) - (b.endMinute ?? 1440) || byStart(a, b) : byEnd(a, b);
+
 /** What comes after the selected day, for the "Später" rows. */
 export function eventsAfter<T extends StudyEvent>(events: readonly T[], day: IsoDate): T[] {
   return events.filter((event) => event.start > day).sort(byStart);
 }
 
 /**
- * "Läuft": every window open today, the next to close first and one without an end last, below them all what asks nothing of the
+ * "Läuft": every window open today, the next to close first and one without an end last (from the semester's start on, `since`:
+ * in April the tutorials of the winter ask nobody to sign up), below them all what asks nothing of the
  * student any more (`settled`: they are in or ticked it), less what the selected day's own list holds. Between its opening and
  * its closing day a window stood in no list, so on 14.01. the exam registration closing on 18.01. was nowhere on the page (UI
  * review 22.12.).
@@ -213,12 +218,14 @@ export function openWindows(
   today: IsoDate,
   day: IsoDate,
   settled: (date: CalendarDate) => boolean,
+  since: IsoDate,
 ): CalendarDate[] {
   const listed = new Set(eventsOn(dates, day));
   return dates
-    .filter((date) => runs(date, today) && !listed.has(date))
+    .filter((date) => runs(date, today) && !listed.has(date) && (!openEnded(date) || since <= date.start))
     .sort(
-      (a, b) => Number(settled(a)) - Number(settled(b)) || Number(openEnded(a)) - Number(openEnded(b)) || byEnd(a, b),
+      (a, b) =>
+        Number(settled(a)) - Number(settled(b)) || Number(openEnded(a)) - Number(openEnded(b)) || byClosing(a, b),
     );
 }
 

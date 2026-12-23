@@ -23,14 +23,14 @@ describe("Termine lists every window open today", () => {
 
   it("under Läuft by its closing day, from the day after its opening to the day before it closes, and in one list only", () => {
     expect(eventsOn(events, TODAY)).toEqual([]);
-    expect(titles(openWindows(events, TODAY, TODAY, open))).toEqual([GENERAL.title]);
+    expect(titles(openWindows(events, TODAY, TODAY, open, SEMESTER))).toEqual([GENERAL.title]);
     expect(whenBesideDay(GENERAL, TODAY, true)).toBe("läuft · bis Mo 18.01.");
-    expect(titles(openWindows(events, "2027-01-20", "2027-01-20", open))).toEqual([REENROLMENT.title]);
+    expect(titles(openWindows(events, "2027-01-20", "2027-01-20", open, SEMESTER))).toEqual([REENROLMENT.title]);
     // The closing day's own list holds it, today's or a tapped one.
     expect(titles(eventsOn(events, "2027-01-18"))).toEqual([GENERAL.title]);
-    expect(openWindows([GENERAL], "2027-01-18", "2027-01-18", open)).toEqual([]);
-    expect(openWindows([GENERAL], TODAY, "2027-01-18", open)).toEqual([]);
-    expect(openWindows([GENERAL], "2027-01-19", "2027-01-19", open)).toEqual([]);
+    expect(openWindows([GENERAL], "2027-01-18", "2027-01-18", open, SEMESTER)).toEqual([]);
+    expect(openWindows([GENERAL], TODAY, "2027-01-18", open, SEMESTER)).toEqual([]);
+    expect(openWindows([GENERAL], "2027-01-19", "2027-01-19", open, SEMESTER)).toEqual([]);
     expect(titles(eventsBefore(events, "2027-01-19", SEMESTER))).toEqual([GENERAL.title]);
   });
 
@@ -42,7 +42,15 @@ describe("Termine lists every window open today", () => {
     const endless = examWindow("ohne-ende", "2026-11-02", undefined, { title: "Anmeldung ohne Ende" });
     const sooner = examWindow("eher", "2026-12-07", "2027-01-16", { title: "Eigene Frist" });
     expect(
-      titles(openWindows(calendarDates(registrationStudy([], [endless, GENERAL, sooner]), TODAY), TODAY, TODAY, open)),
+      titles(
+        openWindows(
+          calendarDates(registrationStudy([], [endless, GENERAL, sooner]), TODAY),
+          TODAY,
+          TODAY,
+          open,
+          SEMESTER,
+        ),
+      ),
     ).toEqual(["Anmeldung: Eigene Frist", GENERAL.title, "Anmeldung ohne Ende"]);
     expect(eventWhen(endless, TODAY)).toBe("läuft · seit Mo 02.11.");
   });
