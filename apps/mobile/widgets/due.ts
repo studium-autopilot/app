@@ -2,16 +2,9 @@
  * The next deadline or exam at a given moment, from the snapshot alone: the widget keeps counting days ("morgen", "in 5 Tagen")
  * and drops a row once it passed, for days without the app running.
  */
-import {
-  addDays,
-  daysBetween,
-  type BerlinTime,
-  type IsoDate,
-  type WidgetDue,
-  type WidgetSnapshot,
-} from "@studium-autopilot/core";
+import { addDays, daysBetween, type BerlinTime, type WidgetDue, type WidgetSnapshot } from "@studium-autopilot/core";
 import { nameForms } from "../src/ui/charts/pure";
-import { distance, joinParts, plural, shortDate, time } from "../src/ui/text";
+import { dayMonth, distance, joinParts, plural, shortDate, time } from "../src/ui/text";
 import { inlineLine, lockLine, setText, type Room } from "./fit";
 import type { DueItem } from "./props";
 
@@ -39,16 +32,15 @@ const SWATCH: Readonly<Record<WidgetDue["kind"], DueItem["swatch"]>> = {
 };
 
 const isPeriod = (due: WidgetDue) => due.start !== due.end;
-const isRunning = (due: WidgetDue, at: BerlinTime) => isPeriod(due) && due.start <= at.date;
-/** The day and time that matter now: a running period's end, else the start. */
-const keyDate = (due: WidgetDue, at: BerlinTime): IsoDate => (isRunning(due, at) ? due.end : due.start);
-const keyMinute = (due: WidgetDue, at: BerlinTime) => (isRunning(due, at) ? due.endMinute : due.startMinute);
-/** When the row passes on its last day: a single date's time (a deadline at 12:00, an exam's start), a period's end time. */
-const passesAt = (due: WidgetDue) => (isPeriod(due) ? due.endMinute : due.startMinute);
+/**
+ * When the row is due on its last day, `due.end`: a single date's time (a deadline at 12:00, an exam's start), a period's end
+ * time. A period counts by its last day also before it opens, as on Heute (core's `Deadline.keyDate`).
+ */
+const dueMinute = (due: WidgetDue) => (isPeriod(due) ? due.endMinute : due.startMinute);
 
 function isOver(due: WidgetDue, at: BerlinTime): boolean {
   if (due.end !== at.date) return due.end < at.date;
-  const minute = passesAt(due);
+  const minute = dueMinute(due);
   return minute !== undefined && minute <= at.minute;
 }
 
@@ -74,13 +66,11 @@ const unique = (forms: readonly (string | undefined)[]) =>
   forms.filter((form, i): form is string => Boolean(form) && forms.indexOf(form) === i);
 
 function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
-  const day = keyDate(due, at);
-  const minute = keyMinute(due, at);
-  const running = isRunning(due, at);
+  const day = due.end;
+  const minute = dueMinute(due);
   const days = daysBetween(at.date, day);
   const notes: string[] = [];
-  if (running) notes.push("läuft");
-  else if (isPeriod(due)) notes.push(`bis ${shortDate(due.end, at.date)}`);
+  if (isPeriod(due)) notes.push(due.start <= at.date ? "läuft" : `ab ${dayMonth(due.start)}`);
   const marks: string[] = [];
   if (due.resit) marks.push("Nachholtermin");
   // From the cohort's chat: the widget can't show ⓘ, so it says the word.
@@ -105,7 +95,7 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
   );
   const soon =
     minute !== undefined && days <= 1 ? `${distance(day, at.date)}, ${time(minute)}` : distance(day, at.date);
-  const countdown = running ? `endet ${soon}` : soon;
+  const countdown = isPeriod(due) ? `endet ${soon}` : soon;
   const stamp = joinParts(
     minute === undefined ? shortDate(day, at.date) : `${shortDate(day, at.date)}, ${time(minute)}`,
     ...marks,
@@ -134,12 +124,15 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
     ...dial(days, minute),
     // Above the clock there is room for about 30 characters: a module code with its kind rather than a long central title, and
     // a title without a code by its first words where it doesn't fit ("Anmeldefrist Steuern… heute"): the countdown stays whole.
-    inline:
-      due.moduleCode === undefined ? inlineLine(due.title ?? coded, countdown, fit.inline) : `${coded} ${countdown}`,
+    // "Frist B110 in 28 Tagen" says of a period too that it is due then; with "endet" it ran past the line.
+    inline: due.moduleCode === undefined ? inlineLine(due.title ?? coded, countdown, fit.inline) : `${coded} ${soon}`,
   };
 }
 
-/** Open deadlines and exams at `at`, soonest first; `kinds` narrows to e.g. deadlines only; their texts set to `fit`. */
+/**
+ * Open deadlines and exams at `at`, due soonest first, an all-day one before a timed one as on Heute (`compareByTime`); `kinds`
+ * narrows to e.g. deadlines only; their texts set to `fit`.
+ */
 export function dueItems(
   snapshot: WidgetSnapshot,
   at: BerlinTime,
@@ -149,17 +142,16 @@ export function dueItems(
 ): DueItem[] {
   return snapshot.due
     .filter((due) => kinds.includes(due.kind) && !isOver(due, at))
-    .map((due) => ({ due, day: keyDate(due, at), minute: keyMinute(due, at) ?? 1440 }))
-    .sort((a, b) => (a.day === b.day ? a.minute - b.minute : a.day < b.day ? -1 : 1))
+    .sort((a, b) => (a.end === b.end ? (dueMinute(a) ?? -1) - (dueMinute(b) ?? -1) : a.end < b.end ? -1 : 1))
     .slice(0, limit)
-    .map(({ due }) => item(due, at, fit));
+    .map((due) => item(due, at, fit));
 }
 
 /** Instants (Berlin wall time) within `days` at which a shown deadline or exam passes, so the widget can move on. */
 export function dueChanges(snapshot: WidgetSnapshot, from: BerlinTime, days: number): BerlinTime[] {
   const horizon = addDays(from.date, days);
   return snapshot.due.flatMap((due) => {
-    const minute = passesAt(due);
+    const minute = dueMinute(due);
     return minute !== undefined && due.end >= from.date && due.end <= horizon ? [{ date: due.end, minute }] : [];
   });
 }
