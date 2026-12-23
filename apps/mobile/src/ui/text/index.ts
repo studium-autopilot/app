@@ -25,6 +25,7 @@ export {
   grade,
   hoursRange,
   inInterval,
+  asOf,
   instant,
   interval,
   joinParts,

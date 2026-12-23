@@ -14,6 +14,7 @@ import { openSearchIndex } from "../data/searchIndex";
 import { createStamper, lastStamp } from "../data/stamp";
 import { loadUserState } from "../data/userRepo";
 import { createCredentials } from "../native/credentials";
+import { feedsReadBefore } from "./feedsRead";
 import { connectorKeychain } from "./connector/keychain";
 import { mirrorKeychain } from "./mirror/keychain";
 import { relayKeychain } from "./relay/keychain";
@@ -105,6 +106,7 @@ export async function openRuntime(
         watched: false,
         outcome: null,
         lastSuccessAt: device.lastSuccessAt,
+        feedsReadAt: device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt),
         problem: device.lastProblem,
         closed: device.lastClosed,
       },

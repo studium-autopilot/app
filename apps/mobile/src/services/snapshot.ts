@@ -245,6 +245,7 @@ export function createSnapshotBuilder(
           rt.device.changeNotifications,
           rt.device.menuModulesOpen,
           rt.device.modulePart,
+          rt.device.loginCardPutAway,
           rt.device.programmeRequest,
           syncStatus(rt.device.sync, rt.deps.sync !== undefined, rt.sync.running.sync),
           relayStatus(
@@ -266,6 +267,7 @@ export function createSnapshotBuilder(
           rt.device.assistantReminder,
           rt.device.demo,
           rt.deps.demoScenarios?.reminder === true,
+          rt.docs.snapshot.modules.some((module) => module.fileCount > 0),
         ),
         rt.device.assistantChanges,
         rt.device.deckArrivals,

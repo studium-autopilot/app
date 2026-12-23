@@ -83,6 +83,7 @@ export const deviceSettingsOf = (
   changes: ChangeNotifications,
   menuModulesOpen: boolean,
   modulePart: ModulePart,
+  loginCardPutAway: boolean,
   programmeRequest: ProgrammeRequest | null,
   sync: SyncStatus,
   relay: RelayStatus,
@@ -98,6 +99,7 @@ export const deviceSettingsOf = (
   changeNotifications: changes,
   menuModulesOpen,
   modulePart,
+  loginCardPutAway,
   programmeRequest: programmeRequest
     ? {
         programme: programmeRequest.programme,

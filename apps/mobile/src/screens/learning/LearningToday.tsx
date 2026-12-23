@@ -22,6 +22,7 @@ import {
   useToast,
   weekdayShort,
 } from "../../ui";
+import { useMissingData } from "../today/useDataState";
 import { useCodeBlock } from "./useCodeBlock";
 import { todayProgress, todayRows, type TodayRow } from "./todayModel";
 import { TodayRest } from "./TodayRest";
@@ -55,6 +56,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
+  const missing = useMissingData();
   const codeBlock = useCodeBlock();
   const { colors } = useTheme();
   const { pad } = useLayout();
@@ -110,7 +112,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
           </View>
         </View>
       ) : null}
-      {plan.minutes > 0 ? (
+      {plan.minutes > 0 && (rows.length > 0 || !missing.central) ? (
         <View style={[styles.progress, { paddingHorizontal: pad }]}>
           <View style={styles.bar}>
             <ProgressBar share={plan.spent / plan.minutes} color={progress.done ? colors.good : colors.accentText} />
@@ -146,7 +148,11 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
         </RowGroup>
       ) : (
         <Txt tone="muted" style={[styles.empty, { paddingHorizontal: pad }]}>
-          {plan.minutes ? "Heute steht im Lernplan nichts an." : "Heute ist keine Lernzeit eingeplant."}
+          {missing.central
+            ? "Der Lernplan ist noch nicht geladen."
+            : plan.minutes
+              ? "Heute steht im Lernplan nichts an."
+              : "Heute ist keine Lernzeit eingeplant."}
         </Txt>
       )}
       {room !== undefined ? (

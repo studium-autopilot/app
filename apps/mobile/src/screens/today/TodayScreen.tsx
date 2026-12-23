@@ -39,21 +39,27 @@ import { WeekCard } from "../shared/WeekCard";
 import { WeekSwitch } from "../shared/WeekSwitch";
 import { AssistantReminder } from "./AssistantReminder";
 import { examTime } from "./examTime";
+import { DataAgeLine } from "./DataAgeLine";
 import { ExamTimeCard } from "./ExamTimeCard";
+import { LoginCard } from "./LoginCard";
 import { RegistrationDueRows } from "./RegistrationDueRows";
 import { SemesterStripCard } from "./SemesterStripCard";
 import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
-import { TodayGlance } from "./TodayGlance";
 import { TodayGreeting } from "./TodayGreeting";
+import { TodayNext } from "./TodayNext";
 import { TodayNotices } from "./TodayNotices";
+import { TodayPhone } from "./TodayPhone";
 import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
 import { landscapeEnds, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
+import { useMissingData } from "./useDataState";
 
-/** The deadline tile carries a title, the others a number: it gets the larger share of the one tile row (five tiles: the
- * semester strip below says what the semester tile would). */
+/** Lower than this a wide window is a phone on its side: the lowest iPad window is twice as tall as the tallest phone is wide. */
+const PHONE_ON_SIDE = 500;
+
+/** Heute (`TodayLandscape` says what stands where, on which device, and why). */
 export function TodayScreen() {
   const { study, timetable, documents, timetableChanges, central } = useSnapshotSelector(
     (s) => ({
@@ -68,8 +74,11 @@ export function TodayScreen() {
   const pull = useRefresh();
   const { today, now } = useNow();
   const { width, wide, regular, margin, pad } = useLayout();
+  const { height, fontScale } = useWindowDimensions();
+  // A phone, upright or on its side (then as wide as a tablet but lower than any): it opens with what comes next.
+  const phone = !regular || height < PHONE_ON_SIDE;
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
-  const boxText = textScale("small", useWindowDimensions().fontScale);
+  const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
   const wideTiles = isOtherProgramme(study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
   const semester = useMemo(
@@ -167,12 +176,17 @@ export function TodayScreen() {
       }
     />
   ) : null;
-  const hasNotices =
-    noticeRows({ groups: changes, ilias: iliasChanges, newDocuments: newCount, today, always: landscape }).length > 0;
-  // Under the lists; beside the week in a strip of their own at the column's foot.
-  const footer = hasNotices ? (
-    <TodayNotices groups={changes} ilias={iliasChanges} newDocuments={newCount} today={today} always={landscape} />
-  ) : null;
+  const notices = {
+    groups: changes,
+    ilias: iliasChanges,
+    newDocuments: newCount,
+    today,
+    always: landscape,
+    missing: useMissingData(),
+  };
+  // On a phone right under what comes next; else under the lists, beside the week in a strip of their own at the column's foot.
+  const changed = noticeRows(notices).length > 0 ? <TodayNotices {...notices} /> : null;
+  const footer = phone ? null : changed;
   const foot = listsFoot({ strip: footer ? stripHeight : 0, clear: ends.inset - ends.week });
 
   return (
@@ -194,7 +208,15 @@ export function TodayScreen() {
           second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
         />
         <RegistrationDueRows today={today} />
+        <DataAgeLine />
+        {phone ? (
+          <>
+            <TodayNext empty={planEmpty} />
+            {changed}
+          </>
+        ) : null}
         <StoreUpdateCard />
+        <LoginCard />
         <VpnNotice />
         <AssistantChangesLine />
         <AssistantReminder />
@@ -274,36 +296,25 @@ export function TodayScreen() {
             <TodayAgenda today={today} footer={footer} release={release} />
           </Section>
         ) : (
-          <Section sections>
-            <Section gap={SPACE.s}>
-              <TodayGlance tiles={tiles} today={today} />
-              <SemesterStripCard
-                weeks={semester}
-                position={tiles.week}
-                studySemester={tiles.studySemester}
-                today={today}
+          <TodayPhone
+            tiles={tiles}
+            semester={semester}
+            today={today}
+            examCard={examCard}
+            replaced={replaced}
+            release={release}
+            week={
+              <WeekCard
+                monday={monday}
+                label={weekLabel}
+                accessory={weekRange}
+                hourHeight={hourAtSize(38, boxText)}
                 compact
+                gridWidth={gridWidth}
+                onShowWeek={showWeek}
               />
-              {above ? examCard : null}
-              {replaced ? (
-                <>
-                  {examCard}
-                  <LearningToday />
-                </>
-              ) : (
-                <WeekCard
-                  monday={monday}
-                  label={weekLabel}
-                  accessory={weekRange}
-                  hourHeight={hourAtSize(38, boxText)}
-                  compact
-                  gridWidth={gridWidth}
-                  onShowWeek={showWeek}
-                />
-              )}
-            </Section>
-            <TodayAgenda today={today} footer={footer} release={release} />
-          </Section>
+            }
+          />
         )}
       </Screen>
     </>

@@ -95,6 +95,12 @@ export interface EnrollmentCheck {
   others?: readonly AlmaOtherEntry[];
 }
 
+/** When each feed was last read with success, for this account; null: never. */
+export interface FeedsReadAt {
+  ilias: number | null;
+  alma: number | null;
+}
+
 export interface ConnectionsSnapshot {
   /** `stored`: in the Keychain, whatever its state; it can be signed out even while rejected or paused. */
   uniLogin: {
@@ -131,7 +137,9 @@ export interface ConnectionsSnapshot {
      * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.
      */
     outcome: RefreshOutcome | "threw" | null;
+    /** Of any scope: the first start's central fetch and Unterlagen's own refresh count too, `feedsReadAt` says what was read. */
     lastSuccessAt: number | null;
+    feedsReadAt: FeedsReadAt;
     problem: RefreshProblem | null;
     /** Set with the problem "vpn-required", else null. */
     closed: ClosedServices | null;

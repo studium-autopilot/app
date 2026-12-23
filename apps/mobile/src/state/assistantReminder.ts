@@ -1,8 +1,9 @@
 /**
- * The card atop Heute that asks a student without a linked assistant to link one (Philip, 05.12.): every 14 days, never on a device
- * that can't link (no App Attest, the Windows app), never while a link exists or "Alle trennen und löschen" waits, and never in the
- * demo App Review and the screenshots see (the web harness's `saReminder` shows it there). Per device,
- * as the link is.
+ * The card atop Heute that asks a student without a linked assistant to link one (Philip, 05.12.): every 14 days, never on a
+ * device that can't link (no App Attest, the Windows app), never before ILIAS's documents are there, which it is about (Philip,
+ * 23.12.: without the Uni-Login it advertised questions to documents that didn't exist), never while a link exists or "Alle
+ * trennen und löschen" waits, and never in the demo App Review and the screenshots see (the web harness's `saReminder` shows it
+ * there). Per device, as the link is.
  */
 
 /** Days between two showings: the student put it away with Später or opened the linking from it. */
@@ -23,8 +24,9 @@ export function reminderOffered(input: {
   deleting: boolean;
   demo: boolean;
   demoShows: boolean;
+  documents: boolean;
 }): boolean {
-  return input.available && !input.linked && !input.deleting && (!input.demo || input.demoShows);
+  return input.available && input.documents && !input.linked && !input.deleting && (!input.demo || input.demoShows);
 }
 
 /** Whether the card shows now: offered, and never put away or put away at least `REMINDER_DAYS` ago. */
