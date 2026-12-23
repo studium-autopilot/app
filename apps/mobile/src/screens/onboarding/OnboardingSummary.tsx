@@ -115,6 +115,9 @@ function entriesOf(
 ): Entry[] {
   switch (step) {
     case "programme": {
+      // Nothing before the pick: a profile without a programme would read as EcoBA (`programmeOf`).
+      if (study.profile.programme === undefined)
+        return [{ key: step, step, symbol: "graduationcap", title: "Studiengang" }];
       const name = isOtherProgramme(study.profile)
         ? draft.missingName.trim() || OTHER_PROGRAMME_LABEL
         : PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.name;

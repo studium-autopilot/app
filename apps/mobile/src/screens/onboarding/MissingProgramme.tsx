@@ -3,7 +3,11 @@ import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { Row, RowGroup, SPACE, Txt } from "../../ui";
 import { ProgrammePicker } from "../settings/ProgrammePicker";
-import { missingProgrammeNote, OTHER_PROGRAMME_LABEL } from "../settings/programmeText";
+import {
+  ALL_PROGRAMMES_SEARCH_PLACEHOLDER,
+  missingProgrammeNote,
+  OTHER_PROGRAMME_LABEL,
+} from "../settings/programmeText";
 import { offersSuggestions } from "../settings/suggestionText";
 
 /** "Mein Studiengang fehlt": picked or not, the programme the student picked from the university's list, and what changes it. */
@@ -25,9 +29,12 @@ export interface MissingChoice {
  */
 export function MissingProgramme({
   choice,
+  query,
   onInApp,
 }: {
   choice: MissingChoice;
+  /** What the search above the programmes holds; the university's list then answers to it instead of a field of its own. */
+  query?: string;
   onInApp: (programme: ProgrammeId) => void;
 }) {
   return (
@@ -40,6 +47,8 @@ export function MissingProgramme({
           <ProgrammePicker
             label="Welcher Studiengang?"
             value={choice.name}
+            placeholder={ALL_PROGRAMMES_SEARCH_PLACEHOLDER}
+            {...(query === undefined ? {} : { query })}
             onPick={(programme) => (programme.inApp ? onInApp(programme.inApp) : choice.onName(programme.name))}
           />
           <Txt variant="meta" tone="muted">

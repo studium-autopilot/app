@@ -1,5 +1,5 @@
 /** Heute's journeys for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
 
 export const todayJourneys = [
   {
@@ -135,6 +135,7 @@ export const todayJourneys = [
       ...IPHONE,
       "--no-demo",
       ...tap("Los geht"),
+      ...ecoba,
       ...next(5),
       ...tap("Später"),
       ...expect(
@@ -166,6 +167,7 @@ export const todayJourneys = [
       "ipad",
       "--no-demo",
       ...tap("Los geht"),
+      ...ecoba,
       ...next(5),
       ...tap("Später"),
       ...expect(

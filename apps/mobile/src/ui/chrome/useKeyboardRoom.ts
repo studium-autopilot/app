@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, TextInput, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { nudgedInset, staleKeyboardRoom } from "./keyboardRoom";
 
+/** The text field that has focus, to measure where it stands; null without one. */
+export const focusedField = () => TextInput.State.currentlyFocusedInput() ?? null;
+
 /**
  * One of the app's React Native fields has focus: the one sign of a keyboard that is up which can't get stuck. React Native's
  * `Keyboard.isVisible()` is cleared only by `keyboardDidHide`, so a keyboard that left without its events (the very case this
@@ -10,7 +13,7 @@ import { nudgedInset, staleKeyboardRoom } from "./keyboardRoom";
  * (not checked on a device). If one does and the sheet is scrolled while it is up, the room under the pad goes, so the sheet's
  * last rows can't be scrolled above it until it leaves; no stale room stays behind (review 20.11.).
  */
-const fieldFocused = () => TextInput.State.currentlyFocusedInput() != null;
+const fieldFocused = () => focusedField() !== null;
 
 /**
  * A keyboard page's own bottom inset (`bottom`, for the scroll view's `contentInset`) and the check its scroll events run

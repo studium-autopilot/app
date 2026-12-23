@@ -22,6 +22,7 @@ import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
+import { firstStartJourneys } from "./journeys/firstStart.mjs";
 
 export const JOURNEYS = [
   ...todayJourneys,
@@ -29,6 +30,7 @@ export const JOURNEYS = [
   ...datesStudyJourneys,
   ...learningDocsJourneys,
   ...mailSettingsJourneys,
+  ...firstStartJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
   ...SCENARIO_JOURNEYS,
@@ -47,10 +49,10 @@ export const SMOKE_JOURNEYS = [
   "kontakte",
   "mensa",
   "einstellungen",
-  "einrichtung-demo-login",
   "nav",
   "widgets-today",
   "ui-gallery",
+  "einrichtung-demo-login",
 ];
 
 /** Areas of the feature table without a journey, and why. */
