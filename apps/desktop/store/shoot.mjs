@@ -207,8 +207,9 @@ async function reportFit(page, name) {
 }
 
 /**
- * A first start as the certification notes describe it: "Los geht’s", "Weiter" on each step with what is preselected, then
- * user name "demo" and a password on the last step, "Verbinden". True when Heute shows the demo's next deadline.
+ * A first start as the certification notes describe it: "Los geht’s", the programme found by its search, "Weiter" on each step
+ * with what is preselected otherwise, then user name "demo" and a password on the last step, "Verbinden". True when Heute shows
+ * the demo's next deadline.
  */
 async function walkDemoLogin(page, shot, out) {
   mkdirSync(out, { recursive: true });
@@ -224,6 +225,8 @@ async function walkDemoLogin(page, shot, out) {
   await page.getByRole("button", { name: "Los geht’s", exact: true }).first().waitFor({ timeout: 60_000 });
   await record("willkommen");
   await click("Los geht’s");
+  await page.getByRole("textbox", { name: "Studiengang suchen", exact: true }).fill("Economics and Business");
+  await click("B.Sc. Economics and Business Administration");
   for (let i = 0; i < 12; i++) {
     await page.waitForTimeout(800);
     const userName = page.getByLabel("Benutzername", { exact: true });

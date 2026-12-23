@@ -61,6 +61,8 @@ export function missingProgrammeNote(sends: boolean): string {
 
 /** The programme picker (`ProgrammePicker`): its field, a programme the app has, and what it says when the list ends or is empty. */
 export const PROGRAMME_SEARCH_PLACEHOLDER = "Studiengang suchen";
+/** The field under "Mein Studiengang fehlt", which searches more than the one above the app's programmes. */
+export const ALL_PROGRAMMES_SEARCH_PLACEHOLDER = "Alle Studiengänge suchen";
 export const IN_APP_META = "Schon in der App";
 
 /** Under the matches the picker leaves out: typing more narrows them. */
@@ -71,6 +73,11 @@ export function programmeMoreText(more: number): string {
 /** A programme picked as missing that the app has: no request, the student picks it in Studiengang. */
 export function inAppText(name: string): string {
   return `${name} ist schon in der App.`;
+}
+
+/** Where the search over the app's programmes finds none; "Mein Studiengang fehlt" stands right under it. */
+export function noProgrammeInAppText(query: string): string {
+  return `Kein Studiengang in der App passt zu „${query.trim()}“.`;
 }
 
 /** Where nothing matches: the list has every programme of the university, so the name isn't one of them as typed. */

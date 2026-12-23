@@ -15,12 +15,22 @@ import {
 } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { RADIUS, Row, RowGroup, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
+import { RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 
-import { poLabel, poMeta, programmeGroups, renamedLine, rowNames, studyStartChoices } from "../settings/profileChoices";
+import {
+  poLabel,
+  poMeta,
+  programmeGroups,
+  renamedLine,
+  rowNames,
+  studyStartChoices,
+  type PickerRow,
+} from "../settings/profileChoices";
+import { programmeHits } from "../settings/programmeHits";
+import { noProgrammeInAppText, PROGRAMME_SEARCH_PLACEHOLDER } from "../settings/programmeText";
 
 import { MissingProgramme, type MissingChoice } from "./MissingProgramme";
 import { studyYears } from "./onboardingSteps";
@@ -33,20 +43,26 @@ import { studyYears } from "./onboardingSteps";
  * one it has picks its family, as a row of the list would. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
  * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
- * mark, and the study start decides the PO as for any other. Also the Studiengang sheet of Einstellungen.
+ * mark, and the study start decides the PO as for any other. Above it all a search field: while something is typed, the
+ * programmes of every degree it finds (`programmeHits`) stand in for the tabs and their list, and "Mein Studiengang fehlt" stays
+ * under them. Also the Studiengang sheet of Einstellungen.
  */
 
 export function ProgrammeStep({
   onPicked,
   missing,
+  unanswered = false,
 }: {
   onPicked: (family: ProgrammeFamily) => void;
   missing: MissingChoice;
+  /** The first start before a pick: no programme carries the mark, though a profile without one counts as EcoBA (`programmeOf`). */
+  unanswered?: boolean;
 }) {
   const study = useSnapshotSelector((s) => s.study);
   const families = programmeFamilies();
   // While "Mein Studiengang fehlt" is picked no programme of the list is.
-  const current = missing.picked ? null : (familyOf(programmeOf(study.profile), families)?.family ?? null);
+  const current =
+    missing.picked || unanswered ? null : (familyOf(programmeOf(study.profile), families)?.family ?? null);
   const groups = programmeGroups(families);
   const [degree, setDegree] = useState<Degree>(
     families.find((f) => f.family === current)?.degree ?? groups[0]?.degree ?? "bachelor",
@@ -54,39 +70,58 @@ export function ProgrammeStep({
   const shown = groups.find((g) => g.degree === degree) ?? groups[0];
   const sections = shown?.sections ?? [];
   const names = rowNames(sections.flatMap((section) => section.rows.map((one) => one.name)));
+  const [query, setQuery] = useState("");
+  const hits = programmeHits(query);
+  // Its tab too, so the pick shows once the search is empty again.
+  const pick = (family: ProgrammeFamily) => {
+    Keyboard.dismiss();
+    setDegree(family.degree);
+    onPicked(family);
+  };
+  const programmeRow = (one: PickerRow, title: string) => {
+    const renamed = renamedLine(one);
+    return (
+      <Row
+        key={`${one.family.family} ${one.name}`}
+        title={title}
+        {...(renamed ? { meta: renamed } : {})}
+        end={{ kind: "pick", picked: current === one.family.family }}
+        onPress={() => pick(one.family)}
+      />
+    );
+  };
   let row = 0;
   return (
     <View style={styles.stack}>
-      <Segmented<Degree>
-        options={groups.map((g) => ({ key: g.degree, label: g.label }))}
-        value={degree}
-        onChange={setDegree}
-      />
-      {sections.map((section) => (
-        <RowGroup key={section.faculty} {...(section.label ? { label: section.label } : {})}>
-          {section.rows.map((one) => {
-            const renamed = renamedLine(one);
-            return (
-              <Row
-                key={`${one.family.family} ${one.name}`}
-                title={names[row++] ?? one.name}
-                {...(renamed ? { meta: renamed } : {})}
-                end={{ kind: "pick", picked: current === one.family.family }}
-                onPress={() => onPicked(one.family)}
-              />
-            );
-          })}
-        </RowGroup>
-      ))}
+      <SearchField value={query} onChange={setQuery} placeholder={PROGRAMME_SEARCH_PLACEHOLDER} />
+      {hits ? null : (
+        <Segmented<Degree>
+          options={groups.map((g) => ({ key: g.degree, label: g.label }))}
+          value={degree}
+          onChange={setDegree}
+        />
+      )}
+      {hits
+        ? null
+        : sections.map((section) => (
+            <RowGroup key={section.faculty} {...(section.label ? { label: section.label } : {})}>
+              {section.rows.map((one) => programmeRow(one, names[row++] ?? one.name))}
+            </RowGroup>
+          ))}
+      {/* With "Mein Studiengang fehlt" picked, its own list has these among the university's, so no programme stands twice. */}
+      {hits?.length && !missing.picked ? <RowGroup>{hits.map((one) => programmeRow(one, one.name))}</RowGroup> : null}
+      {hits?.length === 0 && !missing.picked ? (
+        <Txt variant="meta" tone="muted">
+          {noProgrammeInAppText(query)}
+        </Txt>
+      ) : null}
       <MissingProgramme
         choice={missing}
+        {...(hits ? { query } : {})}
         onInApp={(programme) => {
-          // A programme the app has, found in the university's list: its family, as a pick from the list above. Its tab, so the
-          // pick shows.
+          // A programme the app has, found in the university's list: its family, as a pick from the list above.
           const family = familyOf(programme, families);
-          if (!family) return;
-          setDegree(family.degree);
-          onPicked(family);
+          if (family) pick(family);
         }}
       />
     </View>
