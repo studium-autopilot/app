@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { press, renderUi, testEnv } from "../testing/renderUi";
+import { cleanText, press, renderUi, testEnv, textOf } from "../testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
 vi.mock("react-native-safe-area-context", async () => (await import("../testing/rnMocks")).rnMocks.safeArea);
@@ -16,6 +16,7 @@ import { PageHead } from "./PageHead";
 import { Sheet } from "./Sheet";
 import { SheetBar } from "./SheetBar";
 import { SheetFloatProvider } from "./sheetFloat";
+import { SheetScreen } from "./SheetScreen";
 
 afterEach(() => {
   let active = shownDialog();
@@ -175,5 +176,20 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(androidModal.props.onDismiss).toBeUndefined();
     const sheetContainer = androidModal.children.find((c) => typeof c !== "string" && c.type === "View");
     expect(typeof sheetContainer !== "string" && sheetContainer?.style.paddingTop).toBe(47);
+  });
+
+  it("SheetScreen pins its hint with the bar, over the scrolling text, and leaves the bar alone without one", () => {
+    const pinned = (hint?: string) => {
+      const tree = renderUi(
+        <SheetScreen title="Kapitel" hint={hint} keyboard>
+          <Txt>Inhalt</Txt>
+        </SheetScreen>,
+      );
+      const scroll = tree.findByType("ScrollView");
+      expect(scroll.props.stickyHeaderIndices).toEqual([0]);
+      return cleanText(textOf(scroll.children.find((c) => typeof c !== "string")!));
+    };
+    expect(pinned("Je Zeile: 1 Märkte")).toMatch(/Kapitel.*Je Zeile: 1 Märkte$/);
+    expect(pinned()).toMatch(/^Kapitel\s*Fertig$/);
   });
 });
