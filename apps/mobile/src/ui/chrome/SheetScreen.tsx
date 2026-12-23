@@ -28,7 +28,7 @@ export interface SheetScreenProps {
  */
 export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hint, gap, children }: SheetScreenProps) {
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
-  const { side } = useLayout();
+  const { side, margin } = useLayout();
   const Float = useSheetFloat();
   const screen = (
     <Screen
@@ -38,7 +38,7 @@ export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hi
         <>
           <SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />
           {hint ? (
-            <Txt variant="meta" tone="muted" style={[styles.hint, { paddingHorizontal: Math.max(SPACE.l, side) }]}>
+            <Txt variant="meta" tone="muted" style={[styles.hint, { paddingHorizontal: Math.max(SPACE.l, side, margin) }]}>
               {hint}
             </Txt>
           ) : null}
@@ -57,4 +57,4 @@ export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hi
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 }, hint: { paddingTop: SPACE.m } });
+const styles = StyleSheet.create({ fill: { flex: 1 }, hint: { paddingTop: SPACE.m, paddingBottom: SPACE.xs } });
