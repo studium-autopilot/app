@@ -9,7 +9,7 @@ import { studentFolder } from "../../native/documentFiles";
 import { folderChoice } from "../../native/folderChoice";
 import { eduVpnLink, vpnLoginText } from "../../runtime/eduVpn";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
-import { Button, passwordAutoComplete, SPACE, TextField } from "../../ui";
+import { Button, passwordAutoComplete, SPACE, TextField, Txt } from "../../ui";
 
 type Problem = Exclude<LoginOutcome, "verified" | "demo"> | "no-folder" | "pick-folder";
 
@@ -38,7 +38,15 @@ const LOGIN_PROBLEM_TEXT: Readonly<Record<Problem, string>> = {
   "pick-folder": "Wähl zuerst den Ordner für deine Unterlagen.",
 };
 
-/** The login as parts a screen places itself: the two fields, the way out of a problem, and what "Verbinden" needs. */
+/**
+ * Where the password is kept and where it goes, before the student types it (Philip, 23.12.). True on every platform: sealed by
+ * the Keychain, Android's Keystore or Windows' DPAPI (`native/expoSecrets.ts`, `apps/desktop/src/main/store/secrets.ts`), and
+ * sent only to the university's login and mail servers.
+ */
+export const PASSWORD_PROMISE =
+  "Dein Passwort wird verschlüsselt auf diesem Gerät gespeichert und nur an die Uni Tübingen gesendet.";
+
+/** The login as parts a screen places itself: what happens with the password, the two fields, the way out of a problem, and what "Verbinden" needs. */
 export interface UniLogin {
   fields: ReactNode;
   /** "In ILIAS öffnen" or the eduVPN app after the answer that needs it; null otherwise. */
@@ -85,6 +93,9 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
   return {
     fields: (
       <>
+        <Txt variant="meta" tone="muted">
+          {PASSWORD_PROMISE}
+        </Txt>
         <TextField
           label="Benutzername"
           value={userName}

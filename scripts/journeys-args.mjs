@@ -14,4 +14,13 @@ export const tap = (...labels) => labels.flatMap((label) => ["--tap", label]);
  * word too ("B.A. Soziale Arbeit und Weiterbildung").
  */
 export const next = (times = 1) => Array.from({ length: times }, () => ["--tap-exact", "Weiter"]).flat();
+/** The programme step's answer, found by its search: nothing is preselected, and Weiter waits for it. */
+export const ecoba = [
+  "--field",
+  "Studiengang suchen",
+  "--type",
+  "ecoba",
+  "--tap-exact",
+  "B.Sc. Economics and Business Administration",
+];
 export const MENU = ["--tap", "Seiten und Einstellungen"];

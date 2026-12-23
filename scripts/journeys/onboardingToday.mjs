@@ -1,5 +1,5 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Heute
@@ -166,6 +166,7 @@ export const onboardingTodayJourneys = [
       ...IPHONE,
       "--no-demo",
       ...tap("Los geht"),
+      ...ecoba,
       ...next(5),
       ...tap("Später"),
       ...expect("1. FS · WS 2026/27"),

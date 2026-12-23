@@ -35,7 +35,8 @@ export function programmePickerMatches(
  * brought requests for programmes Tübingen doesn't have). Typing narrows the list; a tap picks one and closes the keyboard. The
  * picked one stays above the field while the student types, so what goes out is always in sight: a search left without a tap
  * changes nothing. A programme the app has says so where it matters (`markInApp`): the caller leads it to the app's own setup.
- * `clear` where the programme may stay out.
+ * `clear` where the programme may stay out. With `query` the caller's own search field above drives the list, and this one has
+ * none.
  */
 export function ProgrammePicker({
   label,
@@ -44,6 +45,8 @@ export function ProgrammePicker({
   clear,
   markInApp = true,
   autoFocus,
+  placeholder = PROGRAMME_SEARCH_PLACEHOLDER,
+  query: given,
 }: {
   label: string;
   /** The picked programme's name, "" for none. */
@@ -52,8 +55,11 @@ export function ProgrammePicker({
   clear?: { label: string; onPress: () => void };
   markInApp?: boolean;
   autoFocus?: boolean;
+  placeholder?: string;
+  query?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [typedHere, setQuery] = useState("");
+  const query = given ?? typedHere;
   const typed = query.trim() !== "";
   const picked = value ? (listedProgramme(value) ?? { name: value, inApp: null }) : null;
   // The picked one shows above, not twice; exclude it before limiting so SHOWN rows render and `more` stays exact.
@@ -79,12 +85,14 @@ export function ProgrammePicker({
       </Txt>
       {picked ? <RowGroup>{[row(picked)]}</RowGroup> : null}
       {picked && clear ? <Button label={clear.label} variant="quiet" small onPress={clear.onPress} /> : null}
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        placeholder={PROGRAMME_SEARCH_PLACEHOLDER}
-        {...(autoFocus ? { autoFocus } : {})}
-      />
+      {given === undefined ? (
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder={placeholder}
+          {...(autoFocus ? { autoFocus } : {})}
+        />
+      ) : null}
       {typed && hits.length ? <RowGroup>{hits.map(row)}</RowGroup> : null}
       {typed && !hits.length ? (
         <Txt variant="meta" tone="muted">

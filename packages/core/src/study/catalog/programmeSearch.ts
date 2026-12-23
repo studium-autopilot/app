@@ -4,14 +4,19 @@
  * ending in "e" also as the stem a compound joins ("Geschichte" finds Geschichtswissenschaft). Case,
  * accents and umlauts don't matter, nor whether they are written out ("Oekologie", "Ökologie"). A degree written with its dot
  * ("M.Sc.", "B.A.") or as "MSc" asks for that degree; "Bachelor" and "Master" for any of theirs. Common short forms (BWL, VWL,
- * Wiwi, EcoBA, PIR) and a name's initials ("IBA", "ML") find their programme.
+ * Wiwi, EcoBA, PIR) and a name's initials ("IBA", "ML") find their programme, and so does its name in the other language
+ * ("Psychology", "Volkswirtschaftslehre": `OTHER_NAMES`).
  */
 import { foldForSearch } from "../../text";
+import { OTHER_NAMES } from "./programmeOtherNames";
 import { UNIVERSITY_PROGRAMMES, type UniversityProgramme } from "./universityProgrammes";
 
-export interface ProgrammeHits {
+/** What the search reads of a programme. */
+type Searched = Pick<UniversityProgramme, "name" | "official">;
+
+export interface ProgrammeHits<T = UniversityProgramme> {
   /** The best matches, best first. */
-  hits: UniversityProgramme[];
+  hits: T[];
   /** Matches left out after `limit`. */
   more: number;
 }
@@ -42,6 +47,9 @@ const SHORT_FORMS: Readonly<Record<string, readonly string[]>> = {
   klipp: ["klinische psychologie und psychotherapie"],
   mppsc: ["public policy and social change"],
   madre: ["demokratie und regieren in europa"],
+  powi: ["politikwissenschaft"],
+  mewi: ["medienwissenschaft"],
+  ufg: ["ur und frühgeschichtliche archäologie"],
   nf: ["nebenfach"],
   nebenfach: ["nf"],
 };
@@ -98,7 +106,10 @@ function initials(name: string): string[] {
 /** Whole words, so a short form's meaning is found as words of the name ("economics", not inside "econometrics"). */
 const asPhrase = (words: readonly string[]) => ` ${words.join(" ")} `;
 
-/** A programme's words: its name's (with the level, short forms and initials it answers to), and those only its full name has. */
+/**
+ * A programme's words: its name's (with the level, short forms and initials it answers to), and those only its full name or its
+ * name in the other language has.
+ */
 interface Words {
   own: readonly string[];
   full: readonly string[];
@@ -119,13 +130,22 @@ function wordsOf(name: string): string[] {
   return [...words];
 }
 
-const INDEX = new WeakMap<UniversityProgramme, Words>();
+/** The words a name's subjects have in the other language. */
+function otherWordsOf(name: string): string[] {
+  const phrase = asPhrase(wordsIn(fold(name)));
+  return Object.entries(OTHER_NAMES)
+    .filter(([key]) => phrase.includes(asPhrase(wordsIn(fold(key)))))
+    .flatMap(([, other]) => wordsIn(fold(other)));
+}
 
-function indexed(programme: UniversityProgramme): Words {
+const INDEX = new WeakMap<Searched, Words>();
+
+function indexed(programme: Searched): Words {
   let words = INDEX.get(programme);
   if (!words) {
     const own = wordsOf(programme.name);
-    words = { own, full: programme.official ? wordsOf(programme.official).filter((word) => !own.includes(word)) : [] };
+    const full = [...(programme.official ? wordsOf(programme.official) : []), ...otherWordsOf(programme.name)];
+    words = { own, full: full.filter((word) => !own.includes(word)) };
     INDEX.set(programme, words);
   }
   return words;
@@ -148,7 +168,7 @@ function wordScore(term: string, words: readonly string[]): number {
   return best;
 }
 
-/** A word only the full name has counts as little as one inside a word: the name the student sees doesn't show it. */
+/** A word only the full name or the other language has counts as little as one inside a word: the name the student sees doesn't show it. */
 const termScore = (term: string, words: Words) =>
   wordScore(term, words.own) || Math.min(1, wordScore(term, words.full));
 
@@ -161,7 +181,7 @@ function tier(name: string): number {
   return /^[BM]\.Ed\. |^Nebenfach |^NF /.test(name) ? 2 : 0;
 }
 
-const byName = (a: UniversityProgramme, b: UniversityProgramme) => {
+const byName = (a: Searched, b: Searched) => {
   const left = foldForSearch(a.name);
   const right = foldForSearch(b.name);
   return a.name.length - b.name.length || (left < right ? -1 : left > right ? 1 : 0);
@@ -171,14 +191,20 @@ const byName = (a: UniversityProgramme, b: UniversityProgramme) => {
  * The programmes the query finds, best first: main programmes before teaching and combined subjects (`tier`), then most words
  * found whole or from their start, then the shorter name.
  */
+export function searchProgrammes(query: string, limit?: number): ProgrammeHits;
+export function searchProgrammes<T extends Searched>(
+  query: string,
+  limit: number,
+  programmes: readonly T[],
+): ProgrammeHits<T>;
 export function searchProgrammes(
   query: string,
   limit = 8,
-  programmes: readonly UniversityProgramme[] = UNIVERSITY_PROGRAMMES,
-): ProgrammeHits {
+  programmes: readonly Searched[] = UNIVERSITY_PROGRAMMES,
+): ProgrammeHits<Searched> {
   const terms = [...new Set(wordsIn(fold(query)))];
   if (!terms.length) return { hits: [], more: 0 };
-  const found: { programme: UniversityProgramme; tier: number; score: number }[] = [];
+  const found: { programme: Searched; tier: number; score: number }[] = [];
   for (const programme of programmes) {
     const words = indexed(programme);
     let score = 0;
