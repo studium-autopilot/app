@@ -91,6 +91,8 @@ describe("nextUp", () => {
       ["math", 0],
       ["tut1", 2],
     ]);
+    const other = nextUp(studyData({ calendar }), timetable, at("2026-11-18", "07:30"), new Map([["math", "S100"]]));
+    expect(other?.lead.map(name)).toEqual(["tut1", "tut2", "math"]);
   });
 
   it("puts an exam first on its day until it is over, also before an earlier class", () => {
