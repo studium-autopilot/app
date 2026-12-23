@@ -29,8 +29,8 @@ export interface DashboardTiles {
   targetGrade: number | null;
 }
 
-/** At first glance, Heute shows the next deadline a student can't skip, never an optional offer (Philip, 09.11.2026). */
-const matters = (deadline: Deadline) =>
+/** At first glance, Heute shows the next deadline a student can't skip, never an optional offer (Philip, 09.11.2026); so do the widgets. */
+export const matters = (deadline: Deadline) =>
   !deadline.event.optional && (deadline.event.topic === undefined || deadline.event.topic === "required");
 
 export function dashboardTiles(data: StudyData, today: IsoDate): DashboardTiles {
