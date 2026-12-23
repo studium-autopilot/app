@@ -23,7 +23,14 @@ describe("feedsRead", () => {
   });
 
   it("takes an older install's times from its newest runs that read each feed", () => {
-    expect(feedsReadBefore([run(9), run(8, ILIAS), run(7, { ...ILIAS, ...ALMA })])).toEqual({ ilias: 8, alma: 7 });
-    expect(feedsReadBefore([run(9)])).toEqual(NEVER_READ);
+    expect(feedsReadBefore([run(9), run(8, ILIAS), run(7, { ...ILIAS, ...ALMA })], 9)).toEqual({ ilias: 8, alma: 7 });
+    expect(feedsReadBefore([run(9)], 9)).toEqual(NEVER_READ);
+  });
+
+  it("goes by the last success where the log is full of runs that read none", () => {
+    const failed = Array.from({ length: 20 }, (_, i) => run(30 - i));
+    expect(feedsReadBefore(failed, 4)).toEqual({ ilias: 4, alma: 4 });
+    expect(feedsReadBefore(failed.slice(1), 4)).toEqual(NEVER_READ);
+    expect(feedsReadBefore([...failed.slice(1), run(5, ILIAS)], 4)).toEqual({ ilias: 5, alma: null });
   });
 });

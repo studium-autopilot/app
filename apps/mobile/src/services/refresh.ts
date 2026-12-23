@@ -17,7 +17,7 @@ import { type SyncProgress, type SyncReport, type Trigger } from "@studium-autop
 import { loadReference } from "../data/referenceRepo";
 import type { FeedLog, RefreshKind, RefreshOutcome, RefreshProblem, RefreshRun } from "../state/connections";
 import { feedsReadNow } from "./feedsRead";
-import { backgroundBudget, backgroundStop, leftFor, logRun, type BackgroundRound } from "./backgroundRounds";
+import { backgroundBudget, backgroundStop, leftFor, logRun, RUNS_KEPT, type BackgroundRound } from "./backgroundRounds";
 import { applyCentral, centralStatus, forgetOtherReader, liveCentralSource } from "./central";
 import { noteTimetableChanges, tellChanges } from "./changes";
 import { demoCentralSourceOf } from "./demoCentral";
@@ -49,8 +49,6 @@ export interface RefreshRequest {
 const FOREGROUND_DOCUMENT_BUDGET_MS = 5 * 60_000;
 const MIN_DOCUMENT_BUDGET_MS = 3_000;
 const VIEW_INTERVAL_MS = 3_000;
-/** Finished refreshes kept for Einstellungen, newest first. */
-const RUNS_KEPT = 20;
 
 async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
   const { clock } = rt.deps;

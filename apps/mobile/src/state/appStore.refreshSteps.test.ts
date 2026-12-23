@@ -163,3 +163,28 @@ describe("a first sync that outlasts the foreground budget", () => {
     expect(phone.downloads).toBeLessThan(all);
   }, 120_000);
 });
+
+describe("when each feed was read", () => {
+  /** Opens the store after `sql` changed what the closed app had kept. */
+  async function reopened(env: TestEnvironment, sql: string, params: SqlParams = []): Promise<AppStoreHandle> {
+    const db = openNodeDb(env.dbPath);
+    await db.run(sql, params);
+    await db.close();
+    const store = open(env, { now: () => T0 + 60 * MINUTE });
+    await store.ready;
+    return store;
+  }
+  const readAt = (store: AppStoreHandle) => store.getSnapshot().connections.refresh.feedsReadAt;
+
+  it("is kept apart from the log, which drops old runs", async () => {
+    const env = await demoInstall();
+    const store = await reopened(env, "DELETE FROM device_value WHERE key = 'refreshRuns'");
+    expect(readAt(store)).toEqual({ ilias: T0, alma: T0 });
+  });
+
+  it("comes from the log in an install from before it was kept", async () => {
+    const env = await demoInstall();
+    const store = await reopened(env, "DELETE FROM device_value WHERE key = 'feedsReadAt'");
+    expect(readAt(store)).toEqual({ ilias: T0, alma: T0 });
+  });
+});
