@@ -26,6 +26,8 @@ vi.mock("@studium-autopilot/core", async (original) => ({
   planExam: () => ({ date: "2027-02-08", estimated: false }),
 }));
 vi.mock("../study/studyModel", () => ({ hasExam: () => true }));
+const data = vi.hoisted(() => ({ missing: false }));
+vi.mock("../today/useDataState", () => ({ useMissingData: () => ({ central: data.missing }) }));
 vi.mock("./deckMenus", () => ({
   chooseFrom: (_: string, options: { label: string; onPress: () => void }[]) => {
     lists.asked.push(options.map((o) => o.label));
@@ -65,6 +67,18 @@ describe("an empty Lernplan", () => {
     expect(page.text()).toContain("In diesem Semester steht für kein Modul eine Prüfung an.");
     press(page.findByLabel("Module ansehen"));
     expect(testEnv.pushed).toEqual(["/studium"]);
+  });
+
+  it("claims nothing before the central data is loaded, and keeps the modules' rows", () => {
+    data.missing = true;
+    try {
+      expect(show([]).text()).toBe("");
+      const text = show(["E210"]).text();
+      expect(text).toContain("Ohne Lernplan");
+      expect(text).not.toContain("noch keine Kapitellisten");
+    } finally {
+      data.missing = false;
+    }
   });
 
   it("has no button once one module has a plan", () => {

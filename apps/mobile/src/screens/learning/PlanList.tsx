@@ -7,6 +7,7 @@ import { openPageLink } from "../../runtime/navigation";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { DenseRow, EmptyState, RowGroup } from "../../ui";
+import { useMissingData } from "../today/useDataState";
 import { hasExam } from "../study/studyModel";
 import { sheetStart, startHint } from "./chapterListModel";
 import { chooseFrom } from "./deckMenus";
@@ -16,7 +17,8 @@ import { useCodeBlock } from "./useCodeBlock";
  * Lernplan after the modules with a plan (`PlanOverview`): **Ohne Lernplan**, a row per module of this semester that has no
  * chapter list, which opens the sheet to make one (No. 16; its meta says what the sheet starts with). While no module has a
  * plan, a sentence and a button lead there first (Philip, 23.12.), asking which module where there are several; without a module
- * that needs one, to Studium, where the semester's modules are set.
+ * that needs one, to Studium, where the semester's modules are set. Before the central data is there neither is known, and
+ * Heute's card above says so (`LearningToday`).
  */
 export function PlanList() {
   const {
@@ -31,6 +33,7 @@ export function PlanList() {
   const actions = useActions();
   const codeBlock = useCodeBlock();
   const { today } = useNow();
+  const missing = useMissingData();
   const semester = semesterOfDate(today);
   // Modules that need a plan: this semester's, with an exam still ahead, counted toward the degree, and no chapter list.
   const without = semesterModules(study, today, timetable).filter((code) => {
@@ -59,7 +62,7 @@ export function PlanList() {
     };
   }, [actions, codes, documents]);
   const enter = (code: string) => router.push({ pathname: "/kapitel", params: { code } });
-  if (!plans.modules.length && !without.length)
+  if (!plans.modules.length && !without.length && !missing.central)
     return (
       <EmptyState
         text="In diesem Semester steht für kein Modul eine Prüfung an."
@@ -90,7 +93,7 @@ export function PlanList() {
       ))}
     </RowGroup>
   ) : null;
-  if (plans.modules.length) return rows;
+  if (plans.modules.length || missing.central) return rows;
   return (
     <>
       <EmptyState
