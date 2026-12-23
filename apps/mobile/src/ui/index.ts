@@ -10,7 +10,7 @@ export * from "./charts";
 // Theme, font, and layout hooks
 export { useAppFonts } from "./tokens/fonts";
 export { useHeldHeight } from "./tokens/useHeldHeight";
-export { useLayout } from "./tokens/useLayout";
+export { PaneWidthProvider, useLayout } from "./tokens/useLayout";
 export { useReduceMotion } from "./tokens/useReduceMotion";
 export { useScreenRest } from "./tokens/useScreenRest";
 export { ColourSetProvider, useTheme } from "./tokens/useTheme";

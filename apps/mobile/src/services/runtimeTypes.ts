@@ -150,6 +150,12 @@ export interface MensaRuntime {
   loads: ReadonlyMap<CanteenId, Promise<RefreshOutcome>>;
 }
 
+/** The number of unread mails, null while not known, and whether this start of the app asked for it (`services/mail.ts`). */
+export interface MailRuntime {
+  unread: number | null;
+  asked: boolean;
+}
+
 /** AI connector link state, sent decks, and assistant plan-change coordination. */
 export interface ConnectorRuntime {
   linked: boolean;
@@ -190,6 +196,7 @@ export interface Runtime {
   readonly docs: DocumentsRuntime;
   readonly uni: UniRuntime;
   readonly mensa: MensaRuntime;
+  readonly mail: MailRuntime;
   readonly connector: ConnectorRuntime;
   readonly mirror: MirrorRuntime;
   readonly sync: SyncRuntime;

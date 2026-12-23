@@ -1,9 +1,9 @@
 /**
- * The Postfach's words: list times, sender lines, sizes, the failures as one sentence each, the address fields of a new mail
- * and the lines of a reply or forward. The mail package returns data; these are the only German sentences about mail.
+ * The Postfach's words: list times, sender lines, sizes, the address fields of a new mail and the lines of a reply or forward
+ * (what goes wrong: `mailFailureText.ts`). The mail package returns data; these are the only German sentences about mail.
  */
 import { addDays, formatClock, toBerlin, type IsoDate } from "@studium-autopilot/core";
-import type { MailAddress, MailFailure, MailFolder } from "@studium-autopilot/uni";
+import type { MailAddress, MailFolder } from "@studium-autopilot/uni";
 import { dayMonth, fileSize, fullDate, joinParts, longDayWithYear } from "../../ui/text";
 
 export const FOLDER_LABEL: Readonly<Record<MailFolder, string>> = {
@@ -52,38 +52,6 @@ export function attachmentMeta(fileName: string, mimeType: string, encodedSize: 
   const extension = /\.([A-Za-z0-9]{1,8})$/.exec(fileName)?.[1]?.toUpperCase();
   const kind = extension ?? (mimeType.split("/")[1] ?? "Datei").toUpperCase();
   return joinParts(kind, fileSize(Math.round((encodedSize * 3) / 4)));
-}
-
-/** One sentence for a mail action that failed; null where a lock card says it instead (no login, a refused login). */
-export function failureText(failure: MailFailure): string | null {
-  switch (failure.kind) {
-    case "login-failed": {
-      const { attempt } = failure;
-      if (attempt.kind === "refused")
-        return attempt.reason === "rejected" ? null : "Der Uni-Login pausiert gerade. Versuch es später noch einmal.";
-      switch (attempt.outcome.kind) {
-        case "rejected":
-        case "missing-credentials":
-          return null;
-        case "unavailable":
-          return "Der Mailserver der Uni ist gerade nicht erreichbar.";
-        default:
-          return "Der Mailserver hat bei der Anmeldung unerwartet geantwortet. Versuch es später noch einmal.";
-      }
-    }
-    case "unavailable":
-      return "Der Mailserver der Uni ist gerade nicht erreichbar.";
-    case "unknown":
-      return "Der Mailserver hat anders geantwortet als erwartet. Versuch es später noch einmal.";
-    case "not-found":
-      return "Diese Mail ist nicht mehr im Postfach.";
-    case "too-large":
-      return `Das ist zu groß für die App (${fileSize(failure.bytes)}).`;
-    case "recipients-refused":
-      return `Diese Adressen nimmt der Mailserver nicht an: ${failure.addresses.join(", ")}. Die Mail ist nicht verschickt.`;
-    case "refused":
-      return `Der Mailserver hat die Mail abgelehnt (${failure.code}). Sie ist nicht verschickt.`;
-  }
 }
 
 /** The field's text for addresses a reply fills in; a name with a comma or bracket is quoted, so the field reads back the same. */

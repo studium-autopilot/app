@@ -1,9 +1,10 @@
 /**
  * What the Postfach shows while the app runs: one list per folder, loaded when the page opens and on pull, kept in memory only
- * (never in the database, a log or a backup). The mail page marks its mail read here, so the list is right when it comes back.
+ * (never in the database, a log or a backup), and the search's hits beside them (`mailSearch.ts`). What the student changes in a
+ * mail (`mailChanges.ts`) changes it in every list here, so a list is right when it comes back.
  * After five minutes without a mail action the connection to the server closes (LOGOUT); the next action opens a new one.
  */
-import type { Mailbox, MailFailure, MailFolder, MailMessage, MailSummary } from "@studium-autopilot/uni";
+import type { Mailbox, MailFailure, MailFolder, MailMessage, MailRef, MailSummary } from "@studium-autopilot/uni";
 import { useSyncExternalStore } from "react";
 import type { RefreshOutcome } from "../../state/connections";
 
@@ -18,12 +19,13 @@ export interface FolderView {
   loadedAt: number | null;
 }
 
-const PAGE = 50;
+/** Mails per page, in the lists and the search. */
+export const PAGE = 50;
 const IDLE_MS = 5 * 60_000;
 /** Opening the page again within a minute shows what is there instead of asking the server. */
 const FRESH_MS = 60_000;
 
-const EMPTY: FolderView = {
+export const EMPTY_VIEW: FolderView = {
   mails: [],
   total: null,
   unseen: null,
@@ -33,15 +35,62 @@ const EMPTY: FolderView = {
   loadedAt: null,
 };
 
-let folders: Readonly<Record<MailFolder, FolderView>> = { inbox: EMPTY, sent: EMPTY, drafts: EMPTY };
+/** The search in the Postfach's field: its words as typed and, from two characters on, what they found in `folder`. */
+export interface SearchState {
+  text: string;
+  folder: MailFolder;
+  /** Null while there is nothing to search for. */
+  hits: FolderView | null;
+  /** The server couldn't search: the hits are of the loaded mails only, by sender, recipient and subject. */
+  loadedOnly: boolean;
+}
+
+const NO_SEARCH: SearchState = { text: "", folder: "inbox", hits: null, loadedOnly: false };
+const NO_FOLDERS: Readonly<Record<MailFolder, FolderView>> = {
+  inbox: EMPTY_VIEW,
+  sent: EMPTY_VIEW,
+  drafts: EMPTY_VIEW,
+};
+
+let folders = NO_FOLDERS;
+let search = NO_SEARCH;
 /** Which mailbox the lists came from; another one (a new login, the demo) starts over. */
 let source: Mailbox | null = null;
 let idle: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
+function publish(): void {
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 function set(folder: MailFolder, patch: Partial<FolderView>): void {
   folders = { ...folders, [folder]: { ...folders[folder], ...patch } };
-  for (const listener of listeners) listener();
+  publish();
+}
+
+export const folderView = (folder: MailFolder): FolderView => folders[folder];
+export const searchState = (): SearchState => search;
+
+export function setSearch(next: SearchState): void {
+  search = next;
+  publish();
+}
+
+export function clearSearch(): void {
+  setSearch(NO_SEARCH);
+}
+
+/** Whether the lists still are this mailbox's: an answer that comes after signing out is dropped. */
+export const isCurrent = (mailbox: Mailbox): boolean => source === mailbox;
+
+/** The lists for this mailbox; another one's go first. */
+export function adopt(mailbox: Mailbox): void {
+  if (source !== mailbox) forget(mailbox);
 }
 
 /** Every mail action goes through here: it restarts the idle timer that closes the connection. */
@@ -52,13 +101,11 @@ export function touch(mailbox: Mailbox): void {
 
 /** One folder's list; it re-renders when that list changes. */
 export function useFolder(folder: MailFolder): FolderView {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => folders[folder],
-  );
+  return useSyncExternalStore(subscribe, () => folders[folder]);
+}
+
+export function useSearch(): SearchState {
+  return useSyncExternalStore(subscribe, () => search);
 }
 
 /** The load each folder runs now, for a pull that comes while it runs. */
@@ -75,7 +122,7 @@ export function loadFolder(
   kind: "first" | "refresh" | "more",
   now: number,
 ): Promise<RefreshOutcome> {
-  if (source !== mailbox) forget(mailbox);
+  adopt(mailbox);
   const view = folders[folder];
   if (view.loading) return running[folder] ?? Promise.resolve("done");
   if (kind === "first" && view.loadedAt !== null && now - view.loadedAt < FRESH_MS && !view.failure)
@@ -112,12 +159,8 @@ async function list(
     return "failed";
   }
   const page = result.value;
-  const mails =
-    kind === "more"
-      ? [...folders[folder].mails, ...page.mails.filter((m) => !folders[folder].mails.some((o) => o.uid === m.uid))]
-      : page.mails;
   set(folder, {
-    mails,
+    mails: kind === "more" ? merged(folders[folder].mails, page.mails) : merged([], page.mails),
     total: page.total,
     unseen: page.unseen,
     older: page.older,
@@ -128,28 +171,102 @@ async function list(
   return "done";
 }
 
-/** The mail page opened a mail: the server marked it read, the list says so too. */
-export function markSeen(folder: MailFolder, uid: number): void {
-  const view = folders[folder];
-  const mail = view.mails.find((m) => m.uid === uid);
-  if (!mail || mail.seen) return;
-  set(folder, {
-    mails: view.mails.map((m) => (m.uid === uid ? { ...m, seen: true } : m)),
-    unseen: view.unseen === null ? null : Math.max(0, view.unseen - 1),
-  });
+/** By arrival: a mail taken back from the trash gets a new, high UID but stands where it stood. */
+export function merged(shown: readonly MailSummary[], more: readonly MailSummary[]): readonly MailSummary[] {
+  const known = new Set(shown.map((mail) => mail.uid));
+  return [...shown, ...more.filter((mail) => !known.has(mail.uid))].sort(
+    (a, b) => b.receivedAt - a.receivedAt || b.uid - a.uid,
+  );
 }
 
-/** A mail went out: Gesendet loads again next time it opens. */
-export function sentChanged(): void {
-  set("sent", { loadedAt: null });
+/** Which lists held a mail, so it comes back to those and no other. */
+export interface Places {
+  /** The mail as the lists had it; null where none did. */
+  mail: MailSummary | null;
+  list: boolean;
+  hits: boolean;
 }
+
+const isMail = (ref: Pick<MailRef, "folder" | "uid">) => (mail: MailSummary) =>
+  mail.uid === ref.uid && mail.folder === ref.folder;
+const count = (value: number | null, by: number) => (value === null ? null : Math.max(0, value + by));
+
+/** Puts `next` in the mail's place in every list that holds it (null takes it out), and counts it; where it was. */
+export function replaceMail(ref: Pick<MailRef, "folder" | "uid">, next: MailSummary | null): Places {
+  const view = folders[ref.folder];
+  const listed = view.mails.find(isMail(ref)) ?? null;
+  const hit = search.hits?.mails.find(isMail(ref)) ?? null;
+  const swap = (mails: readonly MailSummary[]) => mails.flatMap((m) => (isMail(ref)(m) ? (next ? [next] : []) : [m]));
+  const gone = next ? 0 : -1;
+  const was = listed ?? hit;
+  const unread = (was && !was.seen ? -1 : 0) + (was && next && !next.seen ? 1 : 0);
+  if (was)
+    folders = {
+      ...folders,
+      [ref.folder]: {
+        ...view,
+        mails: listed ? swap(view.mails) : view.mails,
+        total: count(view.total, gone),
+        unseen: count(view.unseen, unread),
+      },
+    };
+  if (hit && search.hits)
+    search = {
+      ...search,
+      hits: { ...search.hits, mails: swap(search.hits.mails), total: count(search.hits.total, gone) },
+    };
+  publish();
+  return { mail: was, list: listed !== null, hits: hit !== null };
+}
+
+/** Puts a mail back into the lists it was taken from; one loaded again meanwhile isn't doubled. */
+export function insertMail(mail: MailSummary, places: Places): void {
+  const view = folders[mail.folder];
+  if (!view.mails.some(isMail(mail)))
+    folders = {
+      ...folders,
+      [mail.folder]: {
+        ...view,
+        mails: places.list ? merged(view.mails, [mail]) : view.mails,
+        total: count(view.total, 1),
+        unseen: count(view.unseen, mail.seen ? 0 : 1),
+      },
+    };
+  const { hits } = search;
+  if (places.hits && hits && search.folder === mail.folder && !hits.mails.some(isMail(mail)))
+    search = { ...search, hits: { ...hits, mails: merged(hits.mails, [mail]), total: count(hits.total, 1) } };
+  publish();
+}
+
+/** The folder's list may be wrong (a change nobody confirmed): it loads again the next time it comes into view. */
+export function outdated(folder: MailFolder): void {
+  set(folder, { loadedAt: null });
+}
+
+/** The server no longer has the mail: no list shows it, and its folder loads again. */
+export function mailGone(ref: Pick<MailRef, "folder" | "uid">): void {
+  replaceMail(ref, null);
+  outdated(ref.folder);
+}
+
+/** The mail page opened a mail: the server marked it read, the lists say so too. */
+export function markSeen(ref: Pick<MailRef, "folder" | "uid">): void {
+  const mail = known(ref);
+  if (mail && !mail.seen) replaceMail(ref, { ...mail, seen: true });
+}
+
+const known = (ref: Pick<MailRef, "folder" | "uid">): MailSummary | null =>
+  folders[ref.folder].mails.find(isMail(ref)) ?? search.hits?.mails.find(isMail(ref)) ?? null;
+
+/** A mail went out: Gesendet loads again next time it opens. */
+export const sentChanged = (): void => outdated("sent");
 
 /** The last opened mails, for a reply or forward started from their page; only the newest few stay in memory. */
 const opened: MailMessage[] = [];
 const OPENED_KEEP = 5;
 
 export function rememberOpened(mailbox: Mailbox, message: MailMessage): void {
-  if (source !== mailbox) forget(mailbox);
+  adopt(mailbox);
   const at = opened.findIndex(
     (m) => m.summary.folder === message.summary.folder && m.summary.uid === message.summary.uid,
   );
@@ -167,7 +284,7 @@ export function openedMail(mailbox: Mailbox | null, folder: MailFolder, uid: num
 /** The summary of a mail the list knows, for the mail page's head while the mail loads. */
 export function knownMail(mailbox: Mailbox | null, folder: MailFolder, uid: number): MailSummary | null {
   if (!mailbox || mailbox !== source) return null;
-  return folders[folder].mails.find((m) => m.uid === uid) ?? null;
+  return folders[folder].mails.find((m) => m.uid === uid) ?? search.hits?.mails.find((m) => m.uid === uid) ?? null;
 }
 
 /**
@@ -183,7 +300,8 @@ function forget(mailbox: Mailbox | null): void {
   idle = null;
   running = {};
   source = mailbox;
-  folders = { inbox: EMPTY, sent: EMPTY, drafts: EMPTY };
+  folders = NO_FOLDERS;
+  search = NO_SEARCH;
   opened.length = 0;
-  for (const listener of listeners) listener();
+  publish();
 }

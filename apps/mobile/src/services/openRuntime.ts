@@ -119,6 +119,10 @@ export async function openRuntime(
       loading: new Set(),
       loads: new Map(),
     },
+    mail: {
+      unread: null,
+      asked: false,
+    },
     connector: {
       linked: (await keychain.link()) !== null,
       sentDecks: new Map(),

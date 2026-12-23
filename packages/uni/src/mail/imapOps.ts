@@ -6,7 +6,7 @@
  * Paging: `UID SEARCH` lists the folder's UIDs (all, or those below the `before` cursor); the newest `count` are fetched with
  * ENVELOPE and BODYSTRUCTURE. The inbox is SELECTed (so opening a mail can set \Seen), sent and drafts are EXAMINEd.
  */
-import { MAIL_FOLDERS } from "../config";
+import { MAIL_FOLDERS, MAIL_TRASH } from "../config";
 import { attachmentsOf, chooseBody, findPart, hasAttachments } from "./bodyParts";
 import { MailProtocolError } from "./failure";
 import { codeWord, numberOf, stringOf } from "./imapParse";
@@ -16,12 +16,13 @@ import { readBody } from "./messageBody";
 import { decodeTransfer } from "./transferEncoding";
 import type { MailAddress, MailFolder, MailListPage, MailMessage, MailResult, MailSummary } from "./types";
 
-export type FolderNames = Readonly<Record<MailFolder, string>>;
+/** The folders as the server names them; no trash when it neither marks nor lists one. */
+export type FolderNames = Readonly<Record<MailFolder, string>> & { readonly trash: string | null };
 
 const SUMMARY_ITEMS = "UID FLAGS INTERNALDATE RFC822.SIZE ENVELOPE BODYSTRUCTURE";
 const NOT_FOUND = { kind: "not-found" } as const;
 
-function expectOk(reply: ImapReply, name: string): void {
+export function expectOk(reply: ImapReply, name: string): void {
   if (reply.status !== "OK")
     throw new MailProtocolError(`${name} ${reply.status}${codeWord(reply.code) ? ` ${codeWord(reply.code)}` : ""}`);
 }
@@ -39,7 +40,10 @@ export function uidSet(uids: readonly number[]): string {
   return ranges.join(",");
 }
 
-/** Sent and drafts by SPECIAL-USE (\Sent, \Drafts) when the server marks them, else by the configured names. */
+/**
+ * Sent, drafts and trash by SPECIAL-USE (\Sent, \Drafts, \Trash) when the server marks them, else by the configured names; the
+ * trash only when the server lists that name, so a mail is never moved to a folder that isn't there.
+ */
 export async function resolveFolders(connection: ImapConnection): Promise<FolderNames> {
   const reply = await connection.command('LIST "" "*"', "LIST");
   expectOk(reply, "LIST");
@@ -52,15 +56,17 @@ export async function resolveFolders(connection: ImapConnection): Promise<Folder
     }
     return null;
   };
+  const listed = reply.data.some((data) => data.name === "LIST" && stringOf(data.values[2]) === MAIL_TRASH);
   return {
     inbox: MAIL_FOLDERS.inbox,
     sent: marked("\\sent") ?? MAIL_FOLDERS.sent,
     drafts: marked("\\drafts") ?? MAIL_FOLDERS.drafts,
+    trash: marked("\\trash") ?? (listed ? MAIL_TRASH : null),
   };
 }
 
 /** SELECT or EXAMINE unless the folder is open in a fitting mode; the number of mails, or null when there is no such folder. */
-async function select(connection: ImapConnection, name: string, readOnly: boolean): Promise<number | null> {
+export async function select(connection: ImapConnection, name: string, readOnly: boolean): Promise<number | null> {
   const open = connection.selected;
   if (open && open.name === name && (readOnly || !open.readOnly)) return open.exists;
   connection.selected = null;
@@ -72,19 +78,26 @@ async function select(connection: ImapConnection, name: string, readOnly: boolea
   expectOk(reply, readOnly ? "EXAMINE" : "SELECT");
   const exists = reply.data.find((data) => data.name === "EXISTS")?.number;
   if (exists === undefined || exists === null) throw new MailProtocolError("SELECT without EXISTS");
-  connection.selected = { name, readOnly, exists };
+  const validity = reply.codes.map((code) => /^UIDVALIDITY (\d{1,10})$/i.exec(code)?.[1]).find(Boolean);
+  connection.selected = { name, readOnly, exists, generation: Number(validity ?? 0) };
   return exists;
 }
 
-async function search(connection: ImapConnection, criteria: string): Promise<number[]> {
-  const reply = await connection.command(`UID SEARCH ${criteria}`, "UID SEARCH");
+async function search(connection: ImapConnection, criteria: string | readonly string[]): Promise<number[]> {
+  const [first = "", ...rest] = typeof criteria === "string" ? [criteria] : criteria;
+  const reply = await connection.command([`UID SEARCH ${first}`, ...rest], "UID SEARCH");
   expectOk(reply, "UID SEARCH");
   const found = reply.data.filter((data) => data.name === "SEARCH");
   if (!found.length) throw new MailProtocolError("UID SEARCH without SEARCH");
   return found.flatMap((data) => data.values.map(numberOf).filter((uid): uid is number => uid !== null));
 }
 
-async function fetch(connection: ImapConnection, set: string, items: string, byUid = true): Promise<FetchedMail[]> {
+export async function fetch(
+  connection: ImapConnection,
+  set: string,
+  items: string,
+  byUid = true,
+): Promise<FetchedMail[]> {
   const name = byUid ? "UID FETCH" : "FETCH";
   const reply = await connection.command(`${name} ${set} (${items})`, name);
   expectOk(reply, name);
@@ -93,7 +106,7 @@ async function fetch(connection: ImapConnection, set: string, items: string, byU
     .map((data) => fetchedMail(data.number ?? 0, data.values));
 }
 
-function summaryOf(mail: FetchedMail, folder: MailFolder): MailSummary {
+function summaryOf(connection: ImapConnection, mail: FetchedMail, folder: MailFolder): MailSummary {
   const { uid, flags, internalDate, size, envelope, body } = mail;
   if (uid === null || flags === null || internalDate === null || size === null || envelope === null || body === null) {
     throw new MailProtocolError("FETCH fields");
@@ -101,6 +114,7 @@ function summaryOf(mail: FetchedMail, folder: MailFolder): MailSummary {
   return {
     uid,
     folder,
+    generation: connection.selected?.generation ?? 0,
     from: envelope.from[0] ?? null,
     to: envelope.to,
     subject: envelope.subject,
@@ -121,25 +135,61 @@ export async function listPage(
   options: { before: number | null; count: number; readOnly?: boolean },
 ): Promise<MailResult<MailListPage>> {
   if ((await select(connection, folders[folder], options.readOnly ?? folder !== "inbox")) === null) return NOT_FOUND;
-  const count = Math.max(1, Math.min(200, Math.floor(options.count)));
-  const before = options.before;
+  const { before, count } = options;
   const uids =
     before !== null && before <= 1 ? [] : await search(connection, before !== null ? `UID 1:${before - 1}` : "ALL");
-  const below = uids.filter((uid) => before === null || uid < before).sort((a, b) => a - b);
   const unseen = (await search(connection, "UNSEEN")).length;
+  const page = await summaries(connection, folder, uids, before, count);
+  return { kind: "ok", value: { folder, total: connection.selected?.exists ?? 0, unseen, ...page } };
+}
+
+/** Every mail of the folder the words are in (`searchCriteria`), the newest `count` below `before`. */
+export async function searchPage(
+  connection: ImapConnection,
+  folders: FolderNames,
+  folder: MailFolder,
+  criteria: readonly string[],
+  options: { before: number | null; count: number },
+): Promise<MailResult<MailListPage>> {
+  if ((await select(connection, folders[folder], folder !== "inbox")) === null) return NOT_FOUND;
+  const uids = await search(connection, criteria);
+  const page = await summaries(connection, folder, uids, options.before, options.count);
+  return { kind: "ok", value: { folder, total: uids.length, unseen: null, ...page } };
+}
+
+/** The newest `count` of `uids` below `before`, newest first, and where the next older page begins. */
+async function summaries(
+  connection: ImapConnection,
+  folder: MailFolder,
+  uids: readonly number[],
+  before: number | null,
+  wantedCount: number,
+): Promise<Pick<MailListPage, "mails" | "older">> {
+  const count = Math.max(1, Math.min(200, Math.floor(wantedCount)));
+  const below = uids.filter((uid) => before === null || uid < before).sort((a, b) => a - b);
   const page = below.slice(-count);
-  if (!page.length)
-    return { kind: "ok", value: { folder, total: connection.selected?.exists ?? 0, unseen, mails: [], older: null } };
+  if (!page.length) return { mails: [], older: null };
   const wanted = new Set(page);
   // The server may add unsolicited FETCH responses (flags another client changed, without an envelope): only the page's own count.
   const mails = (await fetch(connection, uidSet(page), SUMMARY_ITEMS))
     .filter((mail) => mail.uid !== null && wanted.has(mail.uid) && mail.envelope !== null)
-    .map((mail) => summaryOf(mail, folder))
+    .map((mail) => summaryOf(connection, mail, folder))
     .sort((a, b) => b.uid - a.uid);
   // Every listed mail gone between SEARCH and FETCH is too unlikely to be real; an empty page would hide the folder's mail.
   if (!mails.length) throw new MailProtocolError("UID FETCH none");
-  const older = below.length > page.length ? (page[0] ?? null) : null;
-  return { kind: "ok", value: { folder, total: connection.selected?.exists ?? 0, unseen, mails, older } };
+  return { mails, older: below.length > page.length ? (page[0] ?? null) : null };
+}
+
+/** The inbox's unread mails as a number: STATUS opens no folder and reads no mail. */
+export async function unreadCount(connection: ImapConnection): Promise<MailResult<number>> {
+  const reply = await connection.command(`STATUS ${quoteMailbox(MAIL_FOLDERS.inbox)} (UNSEEN)`, "STATUS");
+  expectOk(reply, "STATUS");
+  const items = reply.data.find((data) => data.name === "STATUS")?.values[1];
+  const list = Array.isArray(items) ? items : [];
+  const at = list.findIndex((item) => (stringOf(item) ?? "").toUpperCase() === "UNSEEN");
+  const count = at < 0 ? null : numberOf(list[at + 1]);
+  if (count === null) throw new MailProtocolError("STATUS without UNSEEN");
+  return { kind: "ok", value: count };
 }
 
 export async function readMessage(
@@ -155,7 +205,7 @@ export async function readMessage(
     (mail) => mail.uid === uid && mail.envelope !== null,
   );
   if (!fetched) return NOT_FOUND;
-  const summary = summaryOf(fetched, folder);
+  const summary = summaryOf(connection, fetched, folder);
   const { envelope, body: structure } = fetched;
   if (!envelope || !structure) throw new MailProtocolError("FETCH fields");
   const references = [...fetched.sections].find(([key]) => key.startsWith("BODY[HEADER.FIELDS"))?.[1] ?? null;

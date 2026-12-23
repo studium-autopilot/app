@@ -23,7 +23,7 @@ import type { ConnectorActions, ConnectorSnapshot } from "./connector";
 import type { DeckArrival, DeckArrivalActions } from "./deckArrivals";
 import type { DocumentActions, DocumentsSnapshot } from "./documents";
 import type { LearningActions, LearningSnapshot } from "./learning";
-import type { MailActions } from "./mail";
+import type { MailActions, MailSnapshot } from "./mail";
 import type { MensaActions, MensaSnapshot } from "./mensa";
 import type { MirrorActions, MirrorSnapshot } from "./mirror";
 import type { RelayActions } from "./relay";
@@ -45,7 +45,7 @@ export type { AnsweredTrack, OwnEventInput, StudyActions } from "./study";
 export type { AccountActions } from "./connections";
 export type { DocumentActions } from "./documents";
 export type { LearningActions } from "./learning";
-export type { MailActions } from "./mail";
+export type { MailActions, MailSnapshot, UnreadMails } from "./mail";
 
 export interface AppSnapshot {
   /** False while the database opens and migrates; screens show nothing (the splash stays). */
@@ -77,6 +77,8 @@ export interface AppSnapshot {
   /** The literature lists of the central data, for the module page (`literatureOf`). */
   literature: readonly ModuleLiterature[];
   mensa: MensaSnapshot;
+  /** The Postfach's number of unread mails (`services/mail.ts`); its lists stay in the screens' memory. */
+  mail: MailSnapshot;
   /** Einstellungen › KI-Assistenten (`services/connector/`). */
   connector: ConnectorSnapshot;
   /** Einstellungen › Unterlagen und Daten › Eigener Server (`services/mirror/`). */

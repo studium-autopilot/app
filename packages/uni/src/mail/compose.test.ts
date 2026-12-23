@@ -70,6 +70,7 @@ describe("composeMail and replies", () => {
       summary: {
         uid: 1,
         folder: "inbox",
+        generation: 7,
         from: ERIKA,
         to: [MAX, { name: null, address: "kurs@example.org" }],
         subject: "Blatt 3",
