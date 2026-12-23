@@ -22,4 +22,3 @@ export { StyleLegend, StyleSample } from "./StyleLegend";
 export { useScrub } from "./useScrub";
 export { WeekBox } from "./WeekBox";
 export { WeekGridView } from "./WeekGridView";
-export { TimelineHead, WindowBar, WindowLegend, type WindowState } from "./WindowTimeline";

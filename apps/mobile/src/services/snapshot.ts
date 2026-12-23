@@ -245,6 +245,7 @@ export function createSnapshotBuilder(
           rt.device.changeNotifications,
           rt.device.menuModulesOpen,
           rt.device.modulePart,
+          rt.device.datesView,
           rt.device.programmeRequest,
           syncStatus(rt.device.sync, rt.deps.sync !== undefined, rt.sync.running.sync),
           relayStatus(

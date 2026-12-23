@@ -81,6 +81,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       changeNotifications: { timetable: true, ilias: true, documents: true },
       menuModulesOpen: false,
       modulePart: "files",
+      datesView: "required",
       programmeRequest: null,
       sync: { supported: false, on: false, running: false, lastSyncAt: null, problem: null },
       relay: {

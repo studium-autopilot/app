@@ -4,6 +4,9 @@ import type { RelayStatus } from "./relay";
 /** The module page's two parts in one column: "Überblick" and "Unterlagen". */
 export type ModulePart = "overview" | "files";
 
+/** Termine's switch "Pflicht | Alles": only what the student must do or attend, or the optional offers too. */
+export type DatesView = "required" | "all";
+
 export interface DeviceSettings {
   appearance: "system" | "light" | "dark";
   /** Whose colours the app wears, in light and in dark: the Obsidian template's (the default), or its own ("Farben wie das App-Symbol"). */
@@ -15,6 +18,8 @@ export interface DeviceSettings {
   menuModulesOpen: boolean;
   /** The module page's part in one column: the one the student used last, on any module; Unterlagen at first. */
   modulePart: ModulePart;
+  /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
+  datesView: DatesView;
   /**
    * "Mein Studiengang fehlt": the programme the student named, whether the request went out yet, and whether a terminal
    * refusal stopped automatic retries. This device's only.
@@ -70,4 +75,6 @@ export interface SettingsActions {
   setMenuModulesOpen(open: boolean): Promise<void>;
   /** The module page's part chosen in one column; the next module page opens on it. */
   setModulePart(part: ModulePart): Promise<void>;
+  /** Termine's switch; the page opens on it next time. */
+  setDatesView(view: DatesView): Promise<void>;
 }

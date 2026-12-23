@@ -55,6 +55,19 @@ function liveStore(env: TestEnvironment, requests: string[] = []): AppStoreHandl
 }
 
 describe("app store actions", () => {
+  it("opens Termine on Pflicht and keeps the switch where the student left it, across a start", async () => {
+    const env = createTestEnvironment();
+    const first = liveStore(env);
+    await first.ready;
+    expect(first.getSnapshot().settings.datesView).toBe("required");
+    await first.actions.settings.setDatesView("all");
+    await first.close();
+    stores.pop();
+    const next = liveStore(env);
+    await next.ready;
+    expect(next.getSnapshot().settings.datesView).toBe("all");
+  });
+
   it("fetches the central data with real checksums, once per run, and only what changed", async () => {
     const env = createTestEnvironment();
     const requests: string[] = [];

@@ -11,7 +11,7 @@ import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store
 import { useToast } from "../../ui";
 import { fullDate, joinParts } from "../../ui/text";
 import { useNow } from "../model/useNow";
-import { calendarEvents } from "./calendarModel";
+import { calendarEvents } from "./calendarDates";
 import { eventTick } from "./eventTick";
 
 const SOURCE_LABEL = { central: "Zentrale Daten", ilias: "ILIAS-Kalender", own: "Eigener Termin" } as const;

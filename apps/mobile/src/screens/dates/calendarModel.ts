@@ -5,15 +5,13 @@
 import {
   daysBetween,
   doneWithTwin,
-  examFrom,
   lastDay,
-  notStudentsExam,
-  visibleEvents,
   type IsoDate,
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { besideDate, eventTitle, eventWhen, openEnded } from "../model/events";
+import { besideDate, eventTitle, eventWhen, openEnded, REGISTRATION } from "../model/events";
+import { dateKey, type CalendarDate } from "./calendarDates";
 import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
 import {
   count as countOf,
@@ -25,29 +23,20 @@ import {
   weekdayShort,
 } from "../../ui/text";
 
-/**
- * Module teaching lives in the week grid and on the module, not here. Neither does the sign-up window of an ILIAS group the
- * student is in: it says "you are in Gruppe 4", not a date, and Anmeldungen lists it as "angemeldet". As a period it lay across
- * every week of the month and stood in every day's list until April (iPhone, 11.11.). Nor an exam that is not the student's,
- * by Prüfungen' rule (`notStudentsExam`): one ahead of a module passed or recognised (17.11.: Prüfungen left it out, Termine
- * listed it), another cohort's of a module done in an earlier semester (16.11.: Sa 06.02.27 listed "Klausur B110 BWL" of a
- * module passed in WS 2025/26). Each exam event is judged on its own: `allExams` keeps one per module and day and none over
- * several days, so a second one that day and a multi-day one stayed (17.11.).
- */
-export function calendarEvents(study: StudyData, today: IsoDate): StudyEvent[] {
-  const notStudents = (event: StudyEvent) =>
-    event.category === "exam" && notStudentsExam(examFrom(event, study, today), study, today);
-  return visibleEvents(study, today).filter(
-    (event) =>
-      (event.category !== "teaching" || event.moduleCode === undefined) &&
-      !event.registration?.registered &&
-      !notStudents(event),
-  );
-}
-
 /** A deadline or a registration window: what matters is its opening and closing day, not the days between. */
 function isWindow(event: StudyEvent): boolean {
-  return eventKindOf(event) === "deadline" || event.registration !== undefined;
+  return eventKindOf(event) === "deadline";
+}
+
+/** Whether a window runs today: a registration by its phase, any other between its two days. */
+function runs(date: CalendarDate, today: IsoDate): boolean {
+  if (date.window) return date.window.phase === "open";
+  return isWindow(date) && date.start <= today && today <= lastDay(date) && lastDay(date) > date.start;
+}
+
+/** An open registration that closes on `today`: that day's own list holds it. */
+export function closesToday(date: CalendarDate, today: IsoDate): boolean {
+  return date.window?.phase === "open" && date.window.closes === today;
 }
 
 /** Days an event is drawn on: its day, or the first and last day of a period (a window, a week of events). */
@@ -59,16 +48,16 @@ export function daysOf(event: StudyEvent): IsoDate[] {
 /**
  * What the month draws: a period as one bar across its days, every other date as a chip on its day. A deadline's window stays
  * two chips, its opening and its closing day: a window of six weeks as a bar covered the events (Obsidian took the windows out
- * of the month for that, 15.10.), and Anmeldungen draws the windows on their own axis. Done deadlines are left out (one
- * submission from the central data and ILIAS with a tick on either, `doneWithTwin`), and so are the phases, an exam period
- * and a lecture-free entry, which lie under the days as bands (`dayPhases`).
+ * of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
+ * either, `doneWithTwin`) and registrations the student is in, and so are the phases, an exam period and a lecture-free entry,
+ * which lie under the days as bands (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
  */
-export function monthEntries(events: readonly StudyEvent[], study: StudyData): MonthEntry[] {
+export function monthEntries(events: readonly CalendarDate[], study: StudyData): MonthEntry[] {
   const entries: MonthEntry[] = [];
   const done = doneWithTwin(events, study.eventStates);
   for (const event of events) {
     const kind = eventKindOf(event);
-    if (isPhaseKind(kind) || done(event)) continue;
+    if (isPhaseKind(kind) || done(event) || event.window?.registered) continue;
     const label = chipLabel(event);
     const short = chipLabel(event, true);
     const named = { kind, label, ...(short !== label ? { short } : {}) };
@@ -78,7 +67,7 @@ export function monthEntries(events: readonly StudyEvent[], study: StudyData): M
       for (const day of daysOf(event)) {
         const minute = day === event.start ? event.startMinute : event.endMinute;
         entries.push({
-          id: `${event.id}@${day}`,
+          id: `${dateKey(event)}@${day}`,
           ...named,
           first: day,
           last: day,
@@ -92,9 +81,13 @@ export function monthEntries(events: readonly StudyEvent[], study: StudyData): M
 /**
  * What a chip says: the title, with the module's code in front where the title doesn't name it ("S100 Abgabe Übungsblatt 4").
  * The code alone ("12:00 S100") didn't say what was due (iPad, 11.11.). `short`: the title's name without its subtitle
- * (`shortTitle`), for a chip too narrow for the whole title in two lines.
+ * (`shortTitle`), for a chip too narrow for the whole title in two lines; a course's registration names its module last there
+ * ("Anmeldung B180"): a code stays with the word after it (`typeset`), and "B180 Anmeldung" ran out of an upright iPad's cell
+ * at large text.
  */
 export function chipLabel(event: StudyEvent, short = false): string {
+  if (short && event.moduleCode && event.title.startsWith(`${REGISTRATION}: `))
+    return `${REGISTRATION} ${event.moduleCode}`;
   const title = short ? shortTitle(eventTitle(event)) : eventTitle(event);
   return event.moduleCode && !title.includes(event.moduleCode) ? `${event.moduleCode} ${title}` : title;
 }
@@ -154,8 +147,13 @@ function closingBracket(text: string, open: number): number {
   return -1;
 }
 
+/** An event's time on `day`, for the day's order: when it begins, or when a window closes that opened before; -1 without one. */
+export function minuteOn(event: StudyEvent, day: IsoDate): number {
+  return (isWindow(event) && event.start < day ? event.endMinute : event.startMinute) ?? -1;
+}
+
 /** A day's events: what the month draws on it, and a window of up to a week on each of its days. */
-export function eventsOn(events: readonly StudyEvent[], day: IsoDate): StudyEvent[] {
+export function eventsOn<T extends StudyEvent>(events: readonly T[], day: IsoDate): T[] {
   return events
     .filter(
       (event) =>
@@ -163,18 +161,24 @@ export function eventsOn(events: readonly StudyEvent[], day: IsoDate): StudyEven
         day <= lastDay(event) &&
         (!isWindow(event) || daysOf(event).includes(day) || daysBetween(event.start, lastDay(event)) <= 6),
     )
-    .sort((a, b) => (a.startMinute ?? -1) - (b.startMinute ?? -1));
+    .sort((a, b) => minuteOn(a, day) - minuteOn(b, day));
 }
 
 /**
  * VoiceOver's name for a day of the month ("Mi 28., 1 Termin"): what the day's list under the month names (`eventsOn`), which
  * includes a short window's middle days and a ticked deadline the month doesn't draw; the drawn count said 0 for a day that
- * opened a list. Then the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
+ * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
  */
-export function dayLabel(events: readonly StudyEvent[], day: IsoDate, phase: DayPhase | null = null): string {
+export function dayLabel(
+  events: readonly StudyEvent[],
+  day: IsoDate,
+  phase: DayPhase | null = null,
+  lectures = 0,
+): string {
   const parts = [
     `${weekdayShort(day)} ${dayOfMonth(day)}.`,
     countOf(eventsOn(events, day).length, "Termin", "Termine"),
+    lectures ? countOf(lectures, "Lehrveranstaltung", "Lehrveranstaltungen") : null,
     phase && EVENT_KIND_LABEL[phase.kind],
     phase?.estimated && "geschätzt",
   ];
@@ -188,27 +192,27 @@ const byEnd = (a: StudyEvent, b: StudyEvent) =>
   lastDay(a) < lastDay(b) ? -1 : lastDay(a) > lastDay(b) ? 1 : byStart(a, b);
 
 /** What comes after the selected day, for the "Später" rows. */
-export function eventsAfter(events: readonly StudyEvent[], day: IsoDate, limit = Infinity): StudyEvent[] {
-  return events
-    .filter((event) => event.start > day)
-    .sort(byStart)
-    .slice(0, limit);
+export function eventsAfter<T extends StudyEvent>(events: readonly T[], day: IsoDate): T[] {
+  return events.filter((event) => event.start > day).sort(byStart);
 }
 
 /**
- * "Läuft": every window open today, the next to close first and one without an end last (from the semester's start on, `since`),
- * less what the selected day's own list holds. Between its opening and its closing day a window stood in no list, so on 14.01.
+ * "Läuft": every window open today, the next to close first and one without an end last, below them all what asks nothing of the
+ * student any more (`settled`: they are in or ticked it), less what the selected day's own list holds. Between its opening and its closing day a window stood in no list, so on 14.01.
  * the exam registration closing on 18.01. was nowhere on the page (UI review 22.12.).
  */
-export function openWindows(events: readonly StudyEvent[], today: IsoDate, day: IsoDate, since: IsoDate): StudyEvent[] {
-  const listed = new Set(eventsOn(events, day));
-  const runs = (event: StudyEvent) =>
-    openEnded(event)
-      ? since <= event.start && event.start <= today
-      : event.start <= today && today <= lastDay(event) && lastDay(event) > event.start;
-  return events
-    .filter((event) => isWindow(event) && runs(event) && !listed.has(event))
-    .sort((a, b) => Number(openEnded(a)) - Number(openEnded(b)) || byEnd(a, b));
+export function openWindows(
+  dates: readonly CalendarDate[],
+  today: IsoDate,
+  day: IsoDate,
+  settled: (date: CalendarDate) => boolean,
+): CalendarDate[] {
+  const listed = new Set(eventsOn(dates, day));
+  return dates
+    .filter((date) => runs(date, today) && !listed.has(date))
+    .sort(
+      (a, b) => Number(settled(a)) - Number(settled(b)) || Number(openEnded(a)) - Number(openEnded(b)) || byEnd(a, b),
+    );
 }
 
 /**
@@ -229,7 +233,7 @@ export function newDay(events: readonly StudyEvent[], index: number, ended = fal
 
 /**
  * The meta beside a day's date block: the date goes ("morgen · 17:00–18:00"); a period under its first day keeps its last ("bis
- * Do 19.11."), and one over under its last day (`ended`) its whole range, as Anmeldungen writes a closed window ("Fr 23.10. –
+ * Do 19.11."), and one over under its last day (`ended`) its whole range, as a closed registration's row does ("Fr 23.10. –
  * Do 29.10. · vor 18 Tagen": "ab Fr 23.10. · vor 18 Tagen" read as if 23.10. were 18 days ago).
  */
 export function whenBesideDay(event: StudyEvent, today: IsoDate, ended = false): string {
@@ -258,7 +262,7 @@ export function whenUnderDay(event: StudyEvent, day: IsoDate, today: IsoDate): s
  * (`rowDay`), and the distances and the blocks read in order (by start the list read "vor 22, 18, 25 Tagen"). A window that
  * opened without a closing day never ends (`openEnded`), unless it is a talk's.
  */
-export function eventsBefore(events: readonly StudyEvent[], day: IsoDate, since: IsoDate): StudyEvent[] {
+export function eventsBefore<T extends StudyEvent>(events: readonly T[], day: IsoDate, since: IsoDate): T[] {
   return events
     .filter((event) => lastDay(event) < day && lastDay(event) >= since && !openEnded(event))
     .sort((a, b) => byEnd(b, a));

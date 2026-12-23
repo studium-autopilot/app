@@ -6,7 +6,6 @@ export const STUDY_PAGES = [
   { href: "/", label: "Heute", symbol: "sun.max" },
   { href: "/termine", label: "Termine", symbol: "calendar" },
   { href: "/pruefungen", label: "Prüfungen", symbol: "pencil.line" },
-  { href: "/anmeldungen", label: "Anmeldungen", symbol: "signature" },
   { href: "/studium", label: "Studium", symbol: "graduationcap" },
   { href: "/lernplan", label: "Lernplan", symbol: "checklist" },
   { href: "/karteikarten", label: "Karteikarten", symbol: "rectangle.stack" },
@@ -20,11 +19,10 @@ export const CAMPUS_PAGES = [
 ] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
 
 /**
- * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams, registrations and
- * contacts): away while the app doesn't have the programme yet (core `isOtherProgramme`), from ≡ and as a route
+ * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away while the app doesn't have the programme yet (core `isOtherProgramme`), from ≡ and as a route
  * (`ProgrammePage`, also on Studium's module pages). Studium stays: it lists the ILIAS courses (`OtherProgrammeStudy`).
  */
-const PROGRAMME_PAGES: ReadonlySet<string> = new Set(["/lernplan", "/pruefungen", "/anmeldungen", "/kontakte"]);
+const PROGRAMME_PAGES: ReadonlySet<string> = new Set(["/lernplan", "/pruefungen", "/kontakte"]);
 
 /** ≡'s two lists of pages, without the programme's pages where the app doesn't have it (`other`). */
 export function menuPages(other: boolean): { study: readonly StudyPage[]; campus: readonly CampusPage[] } {
@@ -79,8 +77,12 @@ function segment(raw: string): string | null {
   return decoded && decoded !== "." && decoded !== ".." && !/[/\\]/.test(decoded) ? raw : null;
 }
 
+/** Termine at its registrations: today's that close today, else "Läuft" (`useWindowFocus`). */
+export const RUNNING_WINDOWS = "/termine?ab=laeuft";
+
 /**
- * A link to a page that is gone, rewritten to the place that took it over (all removed 11.11.): the Stundenplan is Heute's week;
+ * A link to a page that is gone, rewritten to the place that took it over: Anmeldungen is Termine's "Läuft" (Philip, 23.12.), the
+ * others were removed on 11.11.: the Stundenplan is Heute's week;
  * Unterlagen's module list is Studium's, a module's folder and its Kursseite are the module's page, a Kursseite of a course
  * without a module is in that course's folder. For links from outside (`+native-intent`) and `-saRoute`; any other path stays as
  * it is, so the folder screen and "Neue Unterlagen" keep their links.
@@ -88,6 +90,7 @@ function segment(raw: string): string | null {
 export function replacedPath(path: string): string {
   const route = path.replace(/^[a-z][\w+.-]*:\/\//i, "/").replace(/^\/+/, "/");
   if (/^\/stundenplan(?:[/?#]|$)/.test(route)) return "/";
+  if (/^\/anmeldungen(?:[/?#]|$)/.test(route)) return RUNNING_WINDOWS;
   const module = /^\/unterlagen\/(?:kursseite\?(?:[^#]*&)?folder=)?module(?::|%3A)([^/?&#]+)/i.exec(route);
   if (module?.[1]) return segment(module[1]) ? `/studium/${module[1]}` : "/studium";
   // Only one segment: `folder=../abgleich` opened a sheet outside Unterlagen.

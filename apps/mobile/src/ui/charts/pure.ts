@@ -17,7 +17,6 @@ export { phaseLegend, phasesBetween, type DayPhase } from "./monthPhases";
 export { moreLine, parallelSet } from "./parallelLines";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";
-export { axisBar, timeAxis, type TimeAxis } from "./timeline";
 export { parallelEntries, roomStyleFor } from "./weekBoxes";
 export type { WeekLook } from "./WeekBox";
 export { sessionStyle, styleLegend } from "./weekLegend";

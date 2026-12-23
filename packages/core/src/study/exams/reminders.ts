@@ -28,8 +28,12 @@ type ReminderData = Pick<
 export function isMandatory(event: StudyEvent): boolean {
   if (event.source === "own" || event.source === "ilias" || event.course !== undefined) return true;
   if (event.optional) return false;
-  // An exam whose `thema` is missing (or one the reader doesn't know) still rings: a slip in the data must not silence a Klausur.
-  return event.topic === "required" || (event.topic === undefined && event.category === "exam");
+  // An exam or a deadline whose `thema` is missing (or one the reader doesn't know) still counts: a slip in the data must not
+  // silence a Klausur, nor take a Rückmeldung off Heute and Termine's "Pflicht".
+  return (
+    event.topic === "required" ||
+    (event.topic === undefined && (event.category === "exam" || event.category === "deadline"))
+  );
 }
 
 /**

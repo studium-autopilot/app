@@ -35,6 +35,7 @@ export type { MensaActions, MensaPlanState, MensaSnapshot } from "./mensa";
 export type {
   DeviceSettings,
   DocumentStorageStatus,
+  DatesView,
   ModulePart,
   SettingsActions,
   SyncProblem,
