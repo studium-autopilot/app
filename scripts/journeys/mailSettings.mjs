@@ -93,7 +93,7 @@ export const mailSettingsJourneys = [
       ...next(5),
       ...expect("Mit der Uni verbinden"),
       ...tap("Später"),
-      ...expect("1. FS · WS 2026/27", "Keine Lehrveranstaltungen"),
+      ...expect("1. FS · WS 2026/27", "Stundenplan noch nicht geladen"),
     ],
   },
   {
