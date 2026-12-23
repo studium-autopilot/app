@@ -2,7 +2,7 @@ import { daysBetween, type IsoDate } from "@studium-autopilot/core";
 import type { Allergen, Meal, MealDay, Meat } from "@studium-autopilot/uni";
 import type { MensaPlanState } from "../../state/store";
 import type { RowState } from "../../ui";
-import { count, euro, instant, joinParts, shortDate } from "../../ui/text";
+import { asOf, count, euro, instant, joinParts, shortDate } from "../../ui/text";
 
 const MEAT_WORD: Readonly<Record<Meat, string>> = {
   fish: "Fisch",
@@ -128,7 +128,7 @@ const PROBLEM_TEXT: Readonly<Record<NonNullable<MensaPlanState["problem"]>, stri
 export function mensaStatus(plan: MensaPlanState | undefined, loading: boolean, today: IsoDate): MensaStatus {
   if (loading) return { text: "Lädt …", warn: false };
   if (!plan) return { text: "", warn: false };
-  const at = plan.fetchedAt === null ? null : instant(plan.fetchedAt, today);
-  if (plan.problem) return { text: joinParts(PROBLEM_TEXT[plan.problem], at && `Stand ${at}`), warn: true };
-  return { text: at ? `Aktualisiert ${at}` : "", warn: false };
+  const at = plan.fetchedAt;
+  if (plan.problem) return { text: joinParts(PROBLEM_TEXT[plan.problem], at !== null && asOf(at, today)), warn: true };
+  return { text: at === null ? "" : `Aktualisiert ${instant(at, today)}`, warn: false };
 }

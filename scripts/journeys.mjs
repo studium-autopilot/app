@@ -17,12 +17,14 @@ import { EDGE_JOURNEYS } from "./journeys-edge.mjs";
 import { SCENARIO_JOURNEYS } from "./journeys-scenarios.mjs";
 
 /** Links the page to the stand-in claude.ai through the sheet (every page load is a new install). */
+import { todayJourneys } from "./journeys/today.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 
 export const JOURNEYS = [
+  ...todayJourneys,
   ...onboardingTodayJourneys,
   ...datesStudyJourneys,
   ...learningDocsJourneys,

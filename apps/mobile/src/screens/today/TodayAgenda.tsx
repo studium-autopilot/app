@@ -18,6 +18,7 @@ import {
 import { agendaEvent } from "../model/events";
 import { CompactAgendaRow } from "../shared/CompactAgendaRow";
 import { TodoList } from "./TodoList";
+import { useMissingData } from "./useDataState";
 
 type Tab = "deadlines" | "events" | "todos";
 
@@ -36,7 +37,10 @@ export interface TodayAgendaProps {
    * card lies over it until opened, so it never makes the row taller).
    */
   panel?: boolean;
-  /** Under the lists (not the panel's: beside the week the notices stand at the column's foot, `listsFoot`). */
+  /**
+   * Under the lists: the notices, on an iPhone where the studies stand (not the panel's: beside the week the notices stand at the
+   * column's foot, `listsFoot`). What the lists hold beyond their rows stays under it, at the page's end.
+   */
   footer?: ReactNode;
   /** Where the panel's card ends, short of its column's end: over the notices and above ≡ (`listsFoot`). */
   endInset?: number;
@@ -58,6 +62,7 @@ export interface TodayAgendaProps {
 export function TodayAgenda({ today, panel = false, footer, endInset = 0, release, onExpanded }: TodayAgendaProps) {
   const { study, todos } = useSnapshotSelector((s) => ({ study: s.study, todos: s.todos }), shallowEqual);
   const { pad } = useLayout();
+  const missing = useMissingData();
   const [tab, setTab] = useState<Tab>("deadlines");
   const [expanded, setExpanded] = useState(false);
   useEffect(() => onExpanded?.(expanded), [expanded, onExpanded]);
@@ -140,7 +145,11 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
           "Keine weiteren Fristen",
         ])
       ) : (
-        empty("Keine Fristen in den nächsten 60 Tagen.")
+        empty(
+          missing.dates
+            ? "Fristen sind noch nicht geladen."
+            : `Keine Fristen in den nächsten 60 Tagen.${missing.login ? "" : " Abgaben aus ILIAS kommen mit dem Uni-Login."}`,
+        )
       )
     ) : tab === "events" ? (
       events.length ? (
@@ -149,7 +158,7 @@ export function TodayAgenda({ today, panel = false, footer, endInset = 0, releas
           "Keine weiteren Termine",
         ])
       ) : (
-        empty("Keine Termine in den nächsten vier Wochen.")
+        empty(missing.dates ? "Termine sind noch nicht geladen." : "Keine Termine in den nächsten vier Wochen.")
       )
     ) : (
       <TodoList

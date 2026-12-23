@@ -31,6 +31,7 @@ import {
   withCourseLanguage,
 } from "../../ui";
 import { sessionParams } from "../dates/sessionRoute";
+import { NextCard } from "../shared/NextCard";
 import { sessionFolderOf } from "./leadSession";
 import { runsNow } from "./runsNow";
 import { folderMeta, folderPills, looseTitle, sessionTitle } from "../documents/folderText";
@@ -184,29 +185,13 @@ function WayIn({ folder, today }: { folder: FolderRow; today: IsoDate }) {
 /** Within this many days a deadline or an exam waits for the student: its card is tinted, as Heute's tile for it is. */
 const URGENT_DAYS = 7;
 
-/**
- * The page's one next thing in a card of its own (review 13.11.: three equal rows left it to reading): the lead row
- * (`DenseRow lead`) with a 4 pt edge in its kind's colour; a deadline or an exam within a week tinted in it and framed, as
- * Heute's tile for the next deadline is, its date block then on the card's fill. Dark tints a deadline in a lifted slate
- * (`WARN_FILL`), so it takes a stronger step there: at the soft one it stood 1.2 : 1 from the cards under it, at the chip's
- * with a heavier frame it outshone the header (reviews 13.11.).
- */
-function NextCard({ row, today }: { row: AgendaRow; today: IsoDate }) {
-  const theme = useTheme();
-  const { colors } = theme;
+/** The page's one next thing (`NextCard`): the lead row, and the way into its Unterlagen. */
+function LeadCard({ row, today }: { row: AgendaRow; today: IsoDate }) {
+  const { colors } = useTheme();
   const days = daysBetween(today, row.date.date);
   const urgent = (row.kind === "deadline" || row.kind === "exam") && days >= 0 && days <= URGENT_DAYS;
-  const colour = row.date.color;
-  const fill = theme.tint(colour, theme.scheme === "dark" ? "outlined" : "soft", colors.card);
   return (
-    <View
-      style={[
-        styles.card,
-        urgent
-          ? { backgroundColor: fill, borderColor: colour, borderWidth: 1 }
-          : { backgroundColor: colors.card, borderColor: colors.frame, borderWidth: StyleSheet.hairlineWidth },
-      ]}
-    >
+    <NextCard colour={row.date.color} urgent={urgent}>
       <DenseRow
         lead
         date={urgent ? { ...row.date, fill: colors.card } : row.date}
@@ -217,8 +202,7 @@ function NextCard({ row, today }: { row: AgendaRow; today: IsoDate }) {
         onPress={row.onPress}
       />
       {row.folder ? <WayIn folder={row.folder} today={today} /> : null}
-      <View style={[styles.edge, { backgroundColor: urgent ? colour : theme.edgeColour(colour) }]} />
-    </View>
+    </NextCard>
   );
 }
 
@@ -249,7 +233,7 @@ export function ModuleNext({
   return (
     <View style={{ gap: stack }}>
       <AreaHead>Als Nächstes</AreaHead>
-      {first ? <NextCard row={first} today={today} /> : null}
+      {first ? <LeadCard row={first} today={today} /> : null}
       {rest.length || week ? (
         <RowGroup>
           {rest.map((row) => (
@@ -271,8 +255,6 @@ export function ModuleNext({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: RADIUS.card, overflow: "hidden", marginBottom: SPACE.xs },
-  edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4 },
   wayIn: {
     flexDirection: "row",
     alignItems: "center",

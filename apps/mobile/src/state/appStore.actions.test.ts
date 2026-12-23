@@ -55,6 +55,18 @@ function liveStore(env: TestEnvironment, requests: string[] = []): AppStoreHandl
 }
 
 describe("app store actions", () => {
+  it("keeps Heute's login card away once the student put it away, over a restart", async () => {
+    const env = createTestEnvironment();
+    const store = liveStore(env);
+    expect(store.getSnapshot().settings.loginCardPutAway).toBe(false);
+    await store.actions.settings.putAwayLoginCard();
+    expect(store.getSnapshot().settings.loginCardPutAway).toBe(true);
+    await stores.pop()?.close();
+    const again = liveStore(env);
+    await again.actions.account.refresh();
+    expect(again.getSnapshot().settings.loginCardPutAway).toBe(true);
+  });
+
   it("fetches the central data with real checksums, once per run, and only what changed", async () => {
     const env = createTestEnvironment();
     const requests: string[] = [];

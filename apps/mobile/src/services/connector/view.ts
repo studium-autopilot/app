@@ -27,7 +27,7 @@ export const NO_LINK: ConnectorSnapshot = {
 
 /**
  * `reminderAt`: the device value `assistantReminder`; `demoShows`: the web harness's `saReminder`, which lets the demo show Heute's
- * card (`state/assistantReminder.ts`).
+ * card (`state/assistantReminder.ts`); `documents`: ILIAS's documents are there, which the card is about.
  */
 export function connectorView(
   values: ConnectorValues,
@@ -38,6 +38,7 @@ export function connectorView(
   reminderAt: number | null,
   demo: boolean,
   demoShows: boolean,
+  documents: boolean,
 ): ConnectorSnapshot {
   return {
     available,
@@ -60,7 +61,7 @@ export function connectorView(
       linked && (values.consentVersion ?? 0) >= TEXT_CONSENT_VERSION
         ? { at: values.text.at, documents: values.text.documents, left: values.text.left, problem: values.text.problem }
         : null,
-    reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows })
+    reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows, documents })
       ? { putAwayAt: reminderAt }
       : null,
   };

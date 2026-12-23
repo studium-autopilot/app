@@ -164,6 +164,11 @@ export function instant(ms: number, today: IsoDate): string {
   return `${shortDate(berlin.date, today)}, ${clock}`;
 }
 
+/** "Stand 08:12", "Stand gestern, 22:10": how old what a page shows is. */
+export function asOf(ms: number, today: IsoDate): string {
+  return `Stand ${instant(ms, today)}`;
+}
+
 /** Weekdays of a weekly schedule (1 = Monday): three or more in a row as a range ("Mo–Fr"), else listed ("Di, Fr"). */
 export function weekdayList(days: readonly number[]): string {
   const sorted = [...new Set(days)].sort((a, b) => a - b);

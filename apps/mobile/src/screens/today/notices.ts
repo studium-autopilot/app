@@ -1,13 +1,14 @@
 /**
- * Heute's notices: Änderungen and Neue Unterlagen as rows, each opening its page. Under the lists (iPhone, iPad portrait) a
- * notice shows only while it counts something. Beside the week in iPad landscape both rows always stand in their card at the
- * column's foot (`always`), a zero one muted ("Keine Änderungen", the words of the pages themselves): the card is as tall with
+ * Heute's notices: Änderungen and Neue Unterlagen as rows, each opening its page. On an iPhone under "Als
+ * Nächstes" and in iPad portrait under the lists a notice shows only while it counts something. Beside the week in iPad
+ * landscape both rows always stand in their card at the column's foot (`always`), a zero one muted ("Keine Änderungen", the words of the pages themselves): the card is as tall with
  * two, one or no notices, so the lists' card above it keeps its height whatever the data (without them it ended 45 pt lower,
  * and the row beside ≡ stood empty, review 17.11.).
  */
 import type { IsoDate, SessionChangeGroup } from "@studium-autopilot/core";
 import { count } from "../../ui/text";
 import { changesLine } from "./changeText";
+import type { MissingData } from "./dataState";
 
 export interface NoticeRow {
   kind: "changes" | "documents";
@@ -31,8 +32,10 @@ export function noticeRows(input: {
   newDocuments: number;
   today: IsoDate;
   always: boolean;
+  /** Never loaded yet (`missingData`), or, without the Uni-Login, never to come: a zero row then says so instead of "Keine". */
+  missing: Pick<MissingData, "timetable" | "ilias"> & { login: boolean };
 }): NoticeRow[] {
-  const { groups, ilias, newDocuments, always } = input;
+  const { groups, ilias, newDocuments, always, missing } = input;
   const rows: NoticeRow[] = [];
   if (groups.length || ilias)
     rows.push({
@@ -42,13 +45,14 @@ export function noticeRows(input: {
       timetable: groups.length > 0,
     });
   else if (always) {
+    const unknown = missing.timetable || missing.ilias;
     rows.push({
       kind: "changes",
-      title: "Keine Änderungen",
-      meta: "Stundenplan und ILIAS",
+      title: unknown ? "Änderungen" : "Keine Änderungen",
+      meta: unknown ? "noch nicht geladen" : missing.login ? "Stundenplan und ILIAS" : "im Stundenplan",
       none: true,
       timetable: false,
-      label: "Keine Änderungen im Stundenplan und in ILIAS",
+      ...(unknown || !missing.login ? {} : { label: "Keine Änderungen im Stundenplan und in ILIAS" }),
     });
   }
   if (newDocuments)
@@ -58,6 +62,16 @@ export function noticeRows(input: {
       none: false,
       timetable: false,
     });
-  else if (always) rows.push({ kind: "documents", title: "Keine neuen Unterlagen", none: true, timetable: false });
+  else if (always)
+    rows.push({
+      kind: "documents",
+      ...(missing.ilias
+        ? { title: "Neue Unterlagen", meta: "noch nicht geladen" }
+        : !missing.login
+          ? { title: "Neue Unterlagen", meta: "nur mit Uni-Login" }
+          : { title: "Keine neuen Unterlagen" }),
+      none: true,
+      timetable: false,
+    });
   return rows;
 }

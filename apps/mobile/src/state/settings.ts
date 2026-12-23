@@ -15,6 +15,8 @@ export interface DeviceSettings {
   menuModulesOpen: boolean;
   /** The module page's part in one column: the one the student used last, on any module; Unterlagen at first. */
   modulePart: ModulePart;
+  /** The student put away Heute's card asking for the Uni-Login. */
+  loginCardPutAway: boolean;
   /**
    * "Mein Studiengang fehlt": the programme the student named, whether the request went out yet, and whether a terminal
    * refusal stopped automatic retries. This device's only.
@@ -70,4 +72,6 @@ export interface SettingsActions {
   setMenuModulesOpen(open: boolean): Promise<void>;
   /** The module page's part chosen in one column; the next module page opens on it. */
   setModulePart(part: ModulePart): Promise<void>;
+  /** "Später" on Heute's card asking for the Uni-Login: it doesn't come back on this device. */
+  putAwayLoginCard(): Promise<void>;
 }

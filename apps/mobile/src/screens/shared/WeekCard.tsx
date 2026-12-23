@@ -1,19 +1,27 @@
-import { semesterOfDate, weekGrid, withShortCodes, type GridItem, type IsoDate } from "@studium-autopilot/core";
+import {
+  planWeek,
+  semesterOfDate,
+  weekGrid,
+  withShortCodes,
+  type GridItem,
+  type IsoDate,
+} from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
   Button,
   Card,
-  count,
   COURSE_KIND_LABEL,
   Icon,
   ICON,
   SPACE,
   styleLegend,
   StyleLegend,
+  textScale,
   Txt,
+  useLayout,
   useTheme,
   WeekGridView,
 } from "../../ui";
@@ -22,6 +30,7 @@ import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { QuietWeek } from "./QuietWeek";
 import { weekFill } from "./weekFill";
+import { groupsInHead } from "./weekHead";
 
 /**
  * The hours grow, all alike, until every box names its module (`crowdedScale`; the Thursday box of three sessions in two hours
@@ -49,12 +58,12 @@ export interface WeekCardProps {
 
 /**
  * The week grid in its card, every box naming its module (no legend of the modules, Philip 16.11.); a tap on a box opens the
- * session sheet. Above the grid, while
- * there are any, this semester's courses whose exercise or tutorial group isn't known yet, each opening the group picker: the
- * grid shows every parallel group of those until one is chosen. On an iPhone (`compact`) that is a word in the card's header,
- * "5 Gruppen fehlen", which opens the buttons under the grid (five of them took three rows above it), and the boxes carry the
- * module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed boxes mean
- * (`StyleLegend`) stands in the card's head on an iPad and in the line under it on a phone, in sight with the week.
+ * session sheet. Above the grid, while there are any, this semester's courses whose exercise or tutorial group isn't known yet, each opening the group picker: the
+ * grid shows every parallel group of those until one is chosen. On an iPhone (`compact`) that is a button in the card's header,
+ * "Übungsgruppe wählen (5)" (on a line of its own where the header has no room, `groupsInHead`), which opens the courses right
+ * under it (under the grid they opened off the screen, UI review 22.12.), and the boxes carry the module's short name and room
+ * instead of its code, as Obsidian's week does. What filled, outlined and dashed boxes mean
+ * (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and under the grid on a phone.
  */
 export function WeekCard({
   monday,
@@ -103,7 +112,7 @@ export function WeekCard({
   // on an iPad.
   const courseName = (course: (typeof missing)[number]) =>
     `${weekModuleName(study.catalog, course.moduleCode, !compact)} ${COURSE_KIND_LABEL[course.kind]}`;
-  // On an iPad above the grid; on an iPhone under it, opened from the header, so the week comes first on the first screen.
+  // Above the grid; on an iPhone once opened from the header.
   const missingView =
     missing.length && (!compact || missingOpen) ? (
       <View style={styles.missing}>
@@ -122,9 +131,8 @@ export function WeekCard({
         ))}
       </View>
     ) : null;
-  // On an iPhone the missing groups are a word in the header, which opens their buttons under the grid. Its name starts with
-  // the words shown, so Voice Control finds it by what it reads ("3 Übungsgruppen fehlen" didn't); a lone course follows them.
-  const missingWords = count(missing.length, "Gruppe fehlt", "Gruppen fehlen");
+  // Its name starts with the words shown, so Voice Control finds it by what it reads; a lone course follows them.
+  const missingWords = missing.length > 1 ? `Übungsgruppe wählen (${missing.length})` : "Übungsgruppe wählen";
   const missingChip =
     compact && missing.length ? (
       <Pressable
@@ -152,14 +160,24 @@ export function WeekCard({
         />
       </Pressable>
     ) : null;
-  const switches = missingChip ? (
-    <>
-      {missingChip}
-      {accessory}
-    </>
-  ) : (
-    accessory
-  );
+  const { width, margin, pad } = useLayout();
+  const { fontScale } = useWindowDimensions();
+  const chipInHead = groupsInHead({
+    label,
+    words: missingWords,
+    away: monday !== planWeek(today).monday,
+    room: width - 2 * margin - 2 * pad,
+    scale: (variant) => textScale(variant, fontScale),
+  });
+  const switches =
+    missingChip && chipInHead ? (
+      <>
+        {missingChip}
+        {accessory}
+      </>
+    ) : (
+      accessory
+    );
   // An iPad's head has room beside the label: the legend follows it, as the semester strip's does above.
   const head = compact ? null : (
     <View style={styles.head}>
@@ -177,19 +195,12 @@ export function WeekCard({
       style={[cardHeight !== undefined && !grid.empty ? { minHeight: cardHeight } : null, fill ? styles.fill : null]}
     >
       {head}
-      {compact ? null : missingView}
+      {chipInHead ? null : missingChip}
+      {missingView}
       {grid.empty ? (
-        <QuietWeek
-          key={monday}
-          monday={monday}
-          empty={grid.empty}
-          today={today}
-          onShowWeek={onShowWeek}
-          last={!(compact && missingView)}
-        />
+        <QuietWeek key={monday} monday={monday} empty={grid.empty} today={today} onShowWeek={onShowWeek} />
       ) : (
         <>
-          {compact ? <StyleLegend entries={boxStyles} /> : null}
           <WeekGridView
             grid={grid}
             today={today}
@@ -227,9 +238,9 @@ export function WeekCard({
                 });
             }}
           />
+          {compact ? <StyleLegend entries={boxStyles} /> : null}
         </>
       )}
-      {compact ? missingView : null}
     </Card>
   );
 }

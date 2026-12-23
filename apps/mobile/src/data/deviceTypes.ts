@@ -256,6 +256,8 @@ export interface DeviceValues {
    * of `connector`, so "Alle trennen und löschen" doesn't bring the card back at once.
    */
   assistantReminder: number | null;
+  /** The student put away Heute's card asking for the Uni-Login (`LoginCard`): it stays away on this device. */
+  loginCardPutAway: boolean;
   /**
    * What linked assistants changed in the Lernplan, newest first, for the line with Rückgängig (`services/assistantChanges.ts`):
    * not part of `connector`, so Trennen and a link the server forgot leave it.
@@ -451,6 +453,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   programmeRequest: null,
   connector: NO_CONNECTOR,
   assistantReminder: null,
+  loginCardPutAway: false,
   assistantChanges: [],
   sync: SYNC_DEFAULTS,
   relay: RELAY_DEFAULTS,
