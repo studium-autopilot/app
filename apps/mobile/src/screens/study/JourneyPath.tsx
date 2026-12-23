@@ -1,12 +1,26 @@
 import type { IsoDate, MilestoneKind } from "@studium-autopilot/core";
 import { Fragment, useMemo, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { RADIUS, Txt, useTheme } from "../../ui";
+import { RADIUS, Txt, useLayout, useTheme } from "../../ui";
 import { journeyLayout } from "./journeyGeometry";
-import { Diamond, Goal, Label, Pin, Station, Stroke } from "./JourneyMarks";
+import { JourneyList } from "./JourneyList";
+import { Diamond, Goal, HERE, Label, Pin, Station, Stroke } from "./JourneyMarks";
 import type { JourneyView } from "./journeyModel";
 
 const DOT = 3;
+
+interface JourneyProps {
+  view: JourneyView;
+  today: IsoDate;
+  selected: string | null;
+  onSelect: (semester: string) => void;
+}
+
+/** The Studienreise: the winding path, or the same stacked from top to bottom at the accessibility text sizes. */
+export function Journey(props: JourneyProps) {
+  const { largeText } = useLayout();
+  return largeText ? <JourneyList {...props} /> : <JourneyPath {...props} />;
+}
 
 /**
  * The Studienreise drawn (Obsidian's "Studienverlauf"): the path walked so far solid, the rest dotted; each semester a station
@@ -16,17 +30,7 @@ const DOT = 3;
  * path closes the bubble. VoiceOver reads stations and diamonds in the order of the path. Geometry in `journeyGeometry`, the
  * marks in `JourneyMarks`.
  */
-export function JourneyPath({
-  view,
-  today,
-  selected,
-  onSelect,
-}: {
-  view: JourneyView;
-  today: IsoDate;
-  selected: string | null;
-  onSelect: (semester: string) => void;
-}) {
+function JourneyPath({ view, today, selected, onSelect }: JourneyProps) {
   const theme = useTheme();
   const { colors } = theme;
   const { fontScale } = useWindowDimensions();
@@ -43,7 +47,7 @@ export function JourneyPath({
             goal: view.goal.lines,
             today,
             milestones: view.milestones.map((m) => ({ key: m.kind, date: m.at, behind: m.behind, label: m.label })),
-            pin: view.goal.reached ? null : "Du bist hier",
+            pin: view.goal.reached ? null : HERE,
           })
         : null,
     [width, scale, view, today],

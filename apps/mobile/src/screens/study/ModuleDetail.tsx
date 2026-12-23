@@ -30,7 +30,7 @@ import { hasExam, moduleAgenda } from "./studyModel";
  * A module's page, the one place for a module (Philip, 11.11.: every entry leads here, as each module note was in Obsidian),
  * with only what a student needs week by week on it (Philip, 30.11.: "too much info on page and screen gets absurdly long").
  * 1. Which module and where it stands: the full name under the title (`ModuleScreen`), then one line (`ModuleStanding`: the
- *    exam's distance and day), which grows into the page's statement once the exam is close.
+ *    exam's distance and day), which grows into the page's statement once the exam is close, and the status, tapped to change it.
  * 2. Two parts (Philip, 06.12.). **Überblick**: "Als Nächstes" (`ModuleNext`: the next class in a card of its own that leads
  *    into its Unterlagen, the other dates and this week's row of the course's week plan), the own courses of a module that
  *    stands for them (SQ100), and the row "Modulinfo" (`ModuleInfoRow`: the handbook's facts, the status, the Kursseite, the
@@ -76,6 +76,7 @@ export function ModuleDetail({
   const module = catalogModule(study.catalog, code);
   if (!module) return <Txt tone="muted">Dieses Modul steht nicht im Katalog.</Txt>;
 
+  const hasCoursePage = documents.coursePages.some((page) => page.folderId === moduleFolderId(code));
   const examExpected = hasExam(study.catalog, module);
   const exam = examExpected ? examOf(study, today, code) : null;
   const headline = moduleHeadline(state, exam, examExpected, running);
@@ -119,12 +120,14 @@ export function ModuleDetail({
   return (
     <View style={{ gap }}>
       <ModuleStanding
+        code={code}
         state={state}
         headline={headline}
         exam={exam}
         examExpected={examExpected}
         today={today}
         scale={moduleScale(study.catalog, code)}
+        gradeLacks={state?.status === "passed" && module.graded && state.grade === undefined}
       />
       {/* A hairline across the page closes where the module stands, the first level, before the parts begin. */}
       <View style={[styles.rule, { backgroundColor: colors.border }]} />
@@ -134,6 +137,9 @@ export function ModuleDetail({
         <ModuleParts
           overview={overview}
           files={files}
+          code={code}
+          // The Kursseite, a folder or a link is something to open there, as a file is.
+          empty={!contents || (contents.order.length === 0 && !hasCoursePage)}
           news={contents ? newCount(contents.folder) : 0}
           selecting={selection?.selecting ?? false}
           release={release}

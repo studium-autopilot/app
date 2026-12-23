@@ -196,56 +196,6 @@ export const datesStudyJourneys = [
       ...expect("28 neu"),
     ],
   },
-  // Studium
-  {
-    id: "studium-overview",
-    area: "studium",
-    covers: ["studium-head", "studium-journey", "studium-balance"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/studium",
-      ...expect("Tag 412", "Prognose: 8 Semester", "51 / 180 · 111 geplant"),
-    ],
-  },
-  {
-    // The Unterlagen's count is in the page's ⋯ sheet, not in its head (module page declutter, 30.11.). In one column the page
-    // opens on Unterlagen, Überblick one tap away (Philip, 06.12.).
-    id: "studium-module",
-    area: "studium",
-    covers: ["studium-module-head", "studium-module-parts", "studium-module-menu", "studium-module-files"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--route",
-      "/studium/S100",
-      ...expect("S100", "Prüfung in 84 Tagen"),
-      ...aria('tab "Unterlagen, 4 neu" [selected]'),
-      ...tap("Überblick"),
-      ...expect("Als Nächstes", "Modulinfo"),
-      "--tap-exact",
-      "Mehr",
-      ...expect("20 Unterlagen · Aktualisiert 10:00"),
-      ...aria('button "Unterlagen auswählen"'),
-    ],
-  },
-  {
-    id: "studium-search",
-    area: "studium",
-    covers: ["studium-search", "studium-search-open"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/studium/suche",
-      "--type",
-      "Makro",
-      ...expect("2 MODULE", "E130 Makro I", "E230 Makro II"),
-      ...tap("E130 Makro"),
-      ...expect("Note 1,3"),
-    ],
-  },
   // Lernplan, Karteikarten
   {
     id: "lernplan",

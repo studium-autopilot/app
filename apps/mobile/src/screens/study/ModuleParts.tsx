@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useReducer, useState, type MutableRefObject, type ReactNode } from "react";
+import type { ModuleCode } from "@studium-autopilot/core";
+import { useCallback, useEffect, useReducer, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { View } from "react-native";
 import { type ModulePart, useActions, useSnapshotSelector } from "../../state/store";
 import { partHold, Segmented, useLayout } from "../../ui";
@@ -7,18 +8,24 @@ import { partHold, Segmented, useLayout } from "../../ui";
  * The module page's two parts in one column (a phone, an iPad in portrait, the largest text sizes), under its head: a switch
  * "Überblick | Unterlagen" (Philip, 06.12.), "Unterlagen" with a badge of what is new or changed inside (`news`, nothing at 0).
  * It opens on the part the student used last on any module, on this device (`modulePart`); the first time on the Unterlagen,
- * what a student opens the page for. While files are selected (`selecting`) the Unterlagen show: the selection is of their
+ * what a student opens the page for. A module without any (`empty`: one passed before the app, one still ahead) opens on
+ * Überblick, and the part remembered stays as it was. While files are selected (`selecting`) the Unterlagen show: the selection is of their
  * files. Switching never moves the switch: across a switch the parts keep the height the last
  * one had, until the new one is as tall or the page is scrolled so that the extra lies below the screen (`partHold`, `release`:
  * the page calls it as it scrolls); a folder closed or a search typed shortens the page at once.
  */
 export function ModuleParts({
+  code,
+  empty,
   overview,
   files,
   news,
   selecting,
   release,
 }: {
+  code: ModuleCode;
+  /** Nothing from ILIAS lies under Unterlagen; the student's own files are asked for here. */
+  empty: boolean;
   overview: ReactNode;
   files: ReactNode;
   news: number;
@@ -28,7 +35,25 @@ export function ModuleParts({
   const settings = useSnapshotSelector((s) => s.settings);
   const actions = useActions();
   const { stack } = useLayout();
-  const [part, setPart] = useState<ModulePart>(settings.modulePart);
+  // Decided as the page opens: what the student sees doesn't turn under them as files arrive.
+  const [part, setPart] = useState<ModulePart>(empty ? "overview" : settings.modulePart);
+  const undecided = useRef(empty);
+  // The student's own files lie on the disk, known a moment later: a module with only those isn't empty.
+  useEffect(() => {
+    if (!undecided.current) return;
+    let live = true;
+    void actions.documents.ownFiles(code).then(
+      (files) => {
+        if (!live || !undecided.current) return;
+        undecided.current = false;
+        if (files.length) setPart(settings.modulePart);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [actions, code, settings.modulePart]);
   const [hold, dispatch] = useReducer(partHold, { held: 0, natural: 0 });
   const shown: ModulePart = selecting ? "files" : part;
   const [last, setLast] = useState(shown);
@@ -54,6 +79,7 @@ export function ModuleParts({
         ]}
         value={shown}
         onChange={(next) => {
+          undecided.current = false;
           setPart(next);
           void actions.settings.setModulePart(next);
         }}
