@@ -36,7 +36,7 @@ export const MENSA_RUNNING_MS = 10_000;
 /**
  * About three times a large Mensa's three weeks (Morgenstelle's feed: 78 KB). The app's reader takes 2 MB, but reading that much
  * costs a request far more than Free's 10 ms of CPU, and a request ended for CPU never records the plan or the failure, so the
- * next call would ask the site again (docs/connector.md › CPU).
+ * next call would ask the site again (docs/connector.md).
  */
 export const MENSA_MAX_BYTES = 256 * 1024;
 

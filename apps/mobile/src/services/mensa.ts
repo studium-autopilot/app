@@ -1,5 +1,5 @@
 /**
- * The Mensa page's plans (docs/mensa.md): fetched only while the page is open, never in a refresh, so the app contacts the
+ * The Mensa page's plans: fetched only while the page is open, never in a refresh, so the app contacts the
  * Studierendenwerk only for a student who looks. One canteen per fetch, at most every 30 minutes and anew each day unless the
  * student pulls; a failed fetch keeps the last plan and says why.
  */

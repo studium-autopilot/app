@@ -1,5 +1,5 @@
 /**
- * The transaction a write of the student's synced data runs in (docs/sync.md › Merge). Only `services/rowWrite.ts` makes one: for
+ * The transaction a write of the student's synced data runs in. Only `services/rowWrite.ts` makes one: for
  * a local write (`syncedWrite`, `writeRows`, `writeEvent`), which stamps inside it and asks for a sync when it changed something,
  * and for a sync's merge (`mergeWrite`). Every write of synced data takes one (`putRow`, `deleteRow`, `putSyncedRows`, the
  * profile's fields, a learning event) and so does every stamp of the device's clock (`Stamper.next`, `provisional`, `took`), so a

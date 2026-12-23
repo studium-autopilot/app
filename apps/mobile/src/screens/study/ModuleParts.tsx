@@ -8,7 +8,7 @@ import { partHold, Segmented, useLayout } from "../../ui";
  * "Überblick | Unterlagen" (Philip, 06.12.), "Unterlagen" with a badge of what is new or changed inside (`news`, nothing at 0).
  * It opens on the part the student used last on any module, on this device (`modulePart`); the first time on the Unterlagen,
  * what a student opens the page for. While files are selected (`selecting`) the Unterlagen show: the selection is of their
- * files. Switching never moves the switch (design.md › Segmented control): across a switch the parts keep the height the last
+ * files. Switching never moves the switch: across a switch the parts keep the height the last
  * one had, until the new one is as tall or the page is scrolled so that the extra lies below the screen (`partHold`, `release`:
  * the page calls it as it scrolls); a folder closed or a search typed shortens the page at once.
  */

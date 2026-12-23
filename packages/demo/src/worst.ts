@@ -1,5 +1,5 @@
 /**
- * The worst case (docs/demo.md › Worst case): the demo with the longest and hardest texts real data brings, for the web
+ * The worst case: the demo with the longest and hardest texts real data brings, for the web
  * harness's text-fit sweep (`web-shot.mjs --fit --demo worst`). Only the web harness selects it (`saDemo=worst`); App Review and
  * the screenshots see the normal demo. Everything of the normal demo stays and these come on top:
  * - a first name: three words by default, else long, two words, hyphenated, in Arabic or in Hebrew letters;

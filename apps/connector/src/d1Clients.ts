@@ -1,5 +1,5 @@
 /**
- * Registered clients on D1 (`clients`, their caps on the one-row `totals`; docs/connector.md › Limits › Registrations): a
+ * Registered clients on D1 (`clients`, their caps on the one-row `totals`; docs/connector.md): a
  * registration goes in only while fewer than the cap and the day's cap registered, and the count is taken afresh after each sweep.
  */
 import type { ConnectorStore, RegisteredClient } from "@studium-autopilot/connector";

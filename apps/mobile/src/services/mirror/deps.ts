@@ -1,5 +1,5 @@
 /**
- * What the mirror needs from the platform (`AppStoreDeps.mirror`, docs/mirror.md): HTTP out. The device passes expo/fetch
+ * What the mirror needs from the platform (`AppStoreDeps.mirror`): HTTP out. The device passes expo/fetch
  * (`native/expoDeps.ts`), the web harness and the app tests the stand-in server (`native/webMirror.ts`). Absent: this build has
  * no mirror, and Einstellungen shows none.
  */

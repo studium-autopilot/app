@@ -1,5 +1,5 @@
 /**
- * The app's side of approving a sign-in (docs/connector.md › Approving in the app), authenticated as every link route is.
+ * The app's side of approving a sign-in (docs/connector.md), authenticated as every link route is.
  * `POST /v1/link/approval` with the request token the app was opened with: what asks, as the consent page names it, and whether
  * the link has a place left; nothing is written. `POST /v1/link/approval/answer` with the token and `yes` (and K, as a code
  * request sends it) or `no`: the answer is stored for this link, and the browser that holds the sign-in finishes with it. A request

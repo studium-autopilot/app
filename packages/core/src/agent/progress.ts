@@ -3,7 +3,7 @@
  * A reader that knows no scale reads every grade as a German grade, so values in juristischen Punkten (a Nebenfach
  * Rechtswissenschaft's modules, its Fachnote, on its own also its Gesamtnote and Zielnote) go only to `points` fields, which an
  * older server doesn't read. A degree with such a part has no Gesamtnote (`OverallGrade.mixedScales`), so no Zielnote or outlook
- * either; it carries each part's Fachnote on its own scale instead (docs/connector.md › Snapshot).
+ * either; it carries each part's Fachnote on its own scale instead (docs/connector.md).
  */
 import { chosenTrack } from "../study/catalog/lookup";
 import { PROGRAMMES, programmeOf } from "../study/catalog/registry";

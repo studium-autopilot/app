@@ -1,5 +1,5 @@
 /**
- * A deck an AI assistant sent, taken or discarded (docs/learning.md › Sent decks, K10). Below consent 4 only the student takes it
+ * A deck an AI assistant sent, taken or discarded (K10). Below consent 4 only the student takes it
  * ("Übernehmen"); from 4 on the app takes it on its own and records that for the line atop Karteikarten
  * (`connector/deckArrivals.ts`). Taking makes a new deck with every note under a fresh id (`planImport` with no existing notes), so a stranger's deck can neither update
  * nor remove a note the student has; the deck, its notes and the deck's id as done are one transaction, so a kill keeps all or

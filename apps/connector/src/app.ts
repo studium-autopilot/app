@@ -69,12 +69,12 @@ export interface Env extends RelayEnv, PushEnv {
    */
   ANDROID_KEY_APP?: string;
   /**
-   * `on`: the consent page offers "In der App bestätigen" (docs/connector.md › Approving in the app); anything else, the code alone.
+   * `on`: the consent page offers "In der App bestätigen" (docs/connector.md); anything else, the code alone.
    * A Worker secret, so it turns without a deploy; on only once the App Store and Play carry the build that answers it.
    */
   APPROVE_IN_APP?: string;
   /**
-   * The R2 bucket of the text packs (docs/connector.md › Document text), created with `--jurisdiction eu`; the files an assistant
+   * The R2 bucket of the text packs (docs/connector.md), created with `--jurisdiction eu`; the files an assistant
    * asks for keep their copies there too, under `file/` (› Files). Absent (R2 not enabled on the account), the Worker keeps
    * neither: `PUT /v1/text` answers 503 `text_off`, the file routes `files_off`, and no link gets the text tools or `get_document`.
    */

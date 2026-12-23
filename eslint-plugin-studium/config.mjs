@@ -1,4 +1,4 @@
-// Oxlint override blocks enforcing the mobile component library (`apps/mobile/src/ui/`, docs/components.md):
+// Oxlint override blocks enforcing the mobile component library (`apps/mobile/src/ui/`):
 // design tokens, primitive look ownership, curated public entrypoints, raw RN control bans, and bottom-up layer isolation.
 // Ordered from broad to narrow so later overrides grant the documented exceptions (oxlint applies overrides in order).
 const ACTION_SHEET_IMPORT = {
@@ -49,7 +49,7 @@ const UI_DEMO_IMPORT = {
 export function createMobileUiConfig({ testing, merge }) {
   return [
     {
-      // Design token enforcement across the mobile app (docs/design.md, docs/components.md).
+      // Design token enforcement across the mobile app.
       files: ["apps/mobile/{app,src}/**/*.{ts,tsx}"],
       rules: { "studium/radius-token": "error", "studium/no-raw-colors": "error" },
     },

@@ -16,8 +16,8 @@ import { syncDetail } from "./syncText";
  * Unterlagen und Daten: where the documents live, the two places as a choice with what each gives and costs (the one in use
  * ticked; its line says a move or why iCloud can't take the files), in the Windows app its one folder, on Android the folder the
  * student picked (`FolderSettingRow`); the switch that keeps the student's own data the same on
- * all their devices through iCloud (only in a build that can, docs/sync.md) and under it the one through our server
- * (`useRelayRows`); the copy on the student's own server (docs/mirror.md);
+ * all their devices through iCloud (only in a build that can) and under it the one through our server
+ * (`useRelayRows`); the copy on the student's own server;
  * then how the data stays current: the central data
  * (a tap refreshes everything) and the refreshes the app ran on its own, in the Windows app the last refresh of any kind.
  */

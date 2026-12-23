@@ -1,5 +1,5 @@
 /**
- * The stored password never leaves the main process except inside the login form POST (AGENTS.md rule 10). The renderer reads a
+ * The stored password never leaves the main process except inside the login form POST (AGENTS.md › Promises). The renderer reads a
  * placeholder instead (`secrets.ts`); this guard swaps it for the password, read from the vault right before the request, and
  * only where the login flows of packages/uni put it: the field `j_password` of a POST to the IdP (ILIAS) and the field `fdsa` of
  * a POST to Alma's `/alma/rds`, each with `redirect: "manual"` so a 307/308 can't carry it on. Anything else that holds the

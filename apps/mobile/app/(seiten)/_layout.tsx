@@ -9,7 +9,7 @@ import { SheetCoverProvider, StatusBand, useSheetCount, useTheme } from "../../s
 export const unstable_settings = { initialRouteName: "index" };
 
 /**
- * Every page in one stack, with ≡ over it at the bottom right (`docs/design.md` → Navigation). Pages and details push; no page
+ * Every page in one stack, with ≡ over it at the bottom right. Pages and details push; no page
  * has a native bar (each draws its head, `PageHead`), so the band behind the status bar is drawn once here. Back is the swipe
  * from the left edge, and on a detail page the chevron on its title's line. A sheet is up when this stack lost the focus (the
  * routes above it are all sheets) or a page's own `Sheet` says so; the band then covers the head (`StatusBand`). Left of ≡, what a

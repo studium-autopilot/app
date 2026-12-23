@@ -99,7 +99,7 @@ export interface Link {
   /** The app announced that it applies plan changes; until then the answers carry none. */
   plan: boolean;
 
-  /** The documents' text pack the app put, sealed, and when (docs/connector.md › Document text). */
+  /** The documents' text pack the app put, sealed, and when (docs/connector.md). */
   text: { pack: Uint8Array; at: number } | null;
 }
 

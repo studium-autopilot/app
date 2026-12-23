@@ -1,5 +1,5 @@
 /**
- * A Lernplan change a linked assistant sent, applied on this device, and the way back (docs/learning.md › Changes from an AI
+ * A Lernplan change a linked assistant sent, applied on this device, and the way back (
  * assistant). One transaction reads the ticks and the settings as stored, writes what the change makes of them (`planOutcome.ts`),
  * deletes the decks it names as the student's Löschen does (`deckDeletes.ts`), keeps a record for the line with Rückgängig, and
  * marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it

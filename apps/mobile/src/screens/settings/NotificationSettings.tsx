@@ -21,7 +21,7 @@ export function NotificationSettings() {
   return (
     <RowGroup>
       {notifications === "denied" && desktop ? (
-        // The Windows app sends none yet (docs/desktop.md › Not in the Windows app yet): no setting turns them on.
+        // The Windows app sends none yet (docs/desktop.md): no setting turns them on.
         <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" />
       ) : notifications === "denied" ? (
         // Switched off for the app in iOS or Android (or refused at Android's prompt): only the system's settings turn them on again.

@@ -3,8 +3,7 @@
  * who come from the template and want what they know (Philip, 13.11.: "exact same colors"). Every value here is the template's
  * own: surfaces, text, accent, states and event kinds from `eba-paper-elfenbein.css`, the module colours and the shares of its
  * `color-mix` rules from `eba-core.css`. What the template has no counterpart for is worked out from these and says "derived";
- * a text colour that missed 4.5:1 is moved the least that reaches it and says "adjusted". docs/design.md has the table with
- * each value's source.
+ * a text colour that missed 4.5:1 is moved the least that reaches it and says "adjusted".
  */
 import { mix, withAlpha } from "./colour";
 import type { Category, EventKind, Palette, Scheme } from "./palette";

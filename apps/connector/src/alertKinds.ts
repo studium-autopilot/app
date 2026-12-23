@@ -79,7 +79,7 @@ export const KINDS: Record<string, Kind> = {
     says: () =>
       "The INVITE secret is missing or not 32 bytes of base64url, so no link can be made: POST /v1/link answers 403.",
     todo: `Run ${DEPLOY}: its step 4 sets a missing secret (with ~/.studium-autopilot/connector-invite gone, --rotate-invite).`,
-    docs: `${LIMITS_DOC} › The invite; Deploying › Secrets`,
+    docs: "docs/connector.md › Deploying › Secrets",
   },
   pepper_unset: {
     severity: "alert",
@@ -92,33 +92,33 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: () => "D1 reported no size_after, so the size check fails closed: every new link is refused.",
     todo: `Check Cloudflare's D1 status; \`${HEALTH}\` reads the size as D1's API reports it. Nothing to roll back: linked students are unaffected.`,
-    docs: `${LIMITS_DOC} › D1's 500 MB; Deploying › D1 measurements (size_after)`,
+    docs: "docs/connector.md › D1 measurements",
   },
   connector_full: {
     severity: "alert",
     says: (finding) =>
       `The connector is full: ${fullBy(finding) || "links or bytes at their cap"}. New links are refused; linked students are unaffected.`,
     todo: `If the links aren't real students', the invite has leaked: \`${DEPLOY} --rotate-invite\`, then delete those links by hand. Otherwise D1's room is the limit (What is left).`,
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_today: {
     severity: "alert",
     says: (finding) => `${num(finding, "links")} links were made this UTC day, the cap: no new link until 00:00 UTC.`,
     todo: `If that many students didn't link today, the invite has leaked: \`${DEPLOY} --rotate-invite\`.`,
-    docs: `${LIMITS_DOC} › New links: 300 a UTC day`,
+    docs: LIMITS_DOC,
   },
   failed: {
     severity: "alert",
     says: (finding) =>
       `A request to ${endpointOf(finding)} threw and was answered 503 temporarily_unavailable (the consent page: its error page).`,
     todo: D1_TODO,
-    docs: `${LIMITS_DOC} › D1 rows written a day; Deploying › Alerts`,
+    docs: LIMITS_DOC,
   },
   d1_unavailable: {
     severity: "alert",
     says: () => "The hourly check couldn't read D1's totals.",
     todo: D1_TODO,
-    docs: `${LIMITS_DOC} › D1 rows written a day; Deploying › Alerts`,
+    docs: LIMITS_DOC,
   },
   attest_refused: {
     severity: "alert",
@@ -131,21 +131,21 @@ export const KINDS: Record<string, Kind> = {
     says: () =>
       "APP_ATTEST_APP_ID is set but isn't <team id>.<bundle id>, so App Attest is off: no student can link from the app (POST /v1/link/challenge answers 403 app_attest_off).",
     todo: 'A Worker secret: `npx wrangler secret put APP_ATTEST_APP_ID --env=""` in apps/connector, the 10 capitals and digits of the team id, a dot and the bundle id, no space or line break; or `secret delete` to keep it off.',
-    docs: "docs/connector.md › App Attest › The switch",
+    docs: "docs/connector.md",
   },
   link_open_invalid: {
     severity: "alert",
     says: () =>
       "LINK_OPEN is set but isn't <bits> or <bits>x<parts> (bits 1-30, parts 1-16), so linking without an attestation is off (POST /v1/link/challenge with kind open answers 403 open_off).",
     todo: "A Worker variable: set it as docs/connector.md says, or delete it to keep it off.",
-    docs: "docs/connector.md › Linking without an attestation",
+    docs: "docs/connector.md",
   },
   open_links_today: {
     severity: "alert",
     says: (finding) =>
       `${num(finding, "links")} links were made without an attestation this UTC day, their cap: no such link until 00:00 UTC; attested devices still link.`,
     todo: "If that many Windows, Mac or unattested Android students didn't link today, a script is spending the work: delete LINK_OPEN to switch it off.",
-    docs: "docs/connector.md › Linking without an attestation",
+    docs: "docs/connector.md",
   },
   apns_unset: {
     severity: "alert",
@@ -165,20 +165,20 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: () => "ANDROID_KEY_APP isn't <package>:<sha256>[,<sha256>], so android-key is off.",
     todo: 'A Worker secret: `npx wrangler secret put ANDROID_KEY_APP --env=""` in apps/connector, as the docs say; or `secret delete`.',
-    docs: "docs/connector.md › Android key › The switch",
+    docs: "docs/connector.md",
   },
   attest_status_stale: {
     severity: "alert",
     says: (finding) =>
       `Google's attestation status list ${typeof finding.days === "number" ? `was last checked ${finding.days} days ago` : "was never checked"}; android-key goes off ${num(finding, "off_after_days")} days after the last check.`,
     todo: "Read the status cron's attest_status lines in Workers Logs: failed is Google or the network, refused a list under 100 entries.",
-    docs: "docs/connector.md › Android key › The status list",
+    docs: "docs/connector.md",
   },
   attest_roots_changed: {
     severity: "alert",
     says: () => "Google's attestation roots aren't the pinned keys; chains on a new root are refused until a deploy.",
     todo: "Check Google's key attestation page; a new root goes into GOOGLE_ROOT_KEYS (attest/googleRoots.ts) by a reviewed commit.",
-    docs: "docs/connector.md › Android key › The status list",
+    docs: "docs/connector.md",
   },
   mail_gate_failed: {
     severity: "alert",
@@ -191,26 +191,26 @@ export const KINDS: Record<string, Kind> = {
     severity: "alert",
     says: (finding) => `${num(finding, "links")} links, ${num(finding, "expected")} expected.`,
     todo: `Only Philip and the deploy agent have the invite: \`${DEPLOY} --rotate-invite\`.`,
-    docs: "docs/connector.md › Deploying › Demo only",
+    docs: "docs/connector.md",
   },
   connector_filling: {
     severity: "warning",
     says: (finding) => `D1 holds ${mb(finding.bytes)}; new links stop at ${mb(FULL_BYTES)}.`,
     todo: "Nothing breaks yet. Decide before it fills: delete links that aren't real students', or plan for more room.",
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_filling: {
     severity: "warning",
     says: (finding) => `${num(finding, "links")} links; new links stop at ${num(finding, "full_at")}.`,
     todo: "Nothing breaks yet. If they aren't real students', the invite has leaked.",
-    docs: `${LIMITS_DOC} › D1's 500 MB`,
+    docs: LIMITS_DOC,
   },
   links_today_filling: {
     severity: "warning",
     says: (finding) =>
       `${num(finding, "links")} links made this UTC day; new links stop at ${num(finding, "stop_at")} until 00:00 UTC.`,
     todo: "Nothing breaks yet. If that many students didn't link today, the invite has leaked.",
-    docs: `${LIMITS_DOC} › New links: 300 a UTC day`,
+    docs: LIMITS_DOC,
   },
   links_count_drift: {
     severity: "warning",

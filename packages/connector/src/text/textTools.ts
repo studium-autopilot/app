@@ -1,5 +1,5 @@
 /**
- * `search_documents` and `read_document` (docs/connector.md › Document text): the text of the student's downloaded ILIAS documents,
+ * `search_documents` and `read_document` (docs/connector.md): the text of the student's downloaded ILIAS documents,
  * from the pack the app uploaded. Offered only to a link that stored one (`tools/registry.ts`). A search opens the directory and at
  * most four shards of the word index, a read the directory and at most two parts, so neither inflates more than about 100 KB
  * (CPU, docs). Everything they answer is cleaned as any result (`personal` rows go through `cleanJson`): page text is ILIAS's.

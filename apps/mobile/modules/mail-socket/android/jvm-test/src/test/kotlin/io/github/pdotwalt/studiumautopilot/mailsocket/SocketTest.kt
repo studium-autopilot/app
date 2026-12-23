@@ -3,7 +3,7 @@ package io.github.pdotwalt.studiumautopilot.mailsocket
 import org.junit.jupiter.api.AfterEach
 
 /**
- * What the tests of the AGENTS.md rule 10 › Mail promises share. They run the Android core against local fake servers with
+ * What the tests of the mail promises (AGENTS.md) share. They run the Android core against local fake servers with
  * certificates made for the run (`TestCerts`; the test CA stands in for the system's trust store), the Windows app's
  * `connect.test.ts` cases, case for case: one class per concept, each closing the fake servers it started after every test.
  */

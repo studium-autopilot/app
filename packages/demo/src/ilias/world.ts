@@ -19,7 +19,7 @@ export interface IliasWorld {
   exercises(): { node: Extract<TreeNode, { kind: "object" }>; course: CourseNode }[];
 }
 
-/** `large`: the real-size demo (docs/demo.md › Real size), with S100's sessions of the whole semester and the S110 course. */
+/** `large`: the real-size demo, with S100's sessions of the whole semester and the S110 course. */
 export function iliasWorld(day: DemoDay, revision: DocumentRevision, large = false): IliasWorld {
   const semester = shortSemester(day.winter);
   const courses = [

@@ -18,7 +18,7 @@ export interface Profile {
   documents: string;
   /**
    * Opened mail attachments (`tmp/postfach/…` paths), which other programs open. Not in the app data: the Store package's app
-   * data is redirected into the package (docs/desktop.md › Microsoft Store package), where Explorer and a program started outside
+   * data is redirected into the package (docs/desktop.md), where Explorer and a program started outside
    * it find no file. Windows' temporary folder isn't redirected and, at its default place in the profile, belongs to the
    * signed-in user as the app data does; a `TMP` moved outside the profile loses that (docs/desktop.md › Mail).
    */

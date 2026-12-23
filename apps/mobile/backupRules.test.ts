@@ -1,5 +1,5 @@
 /**
- * Android's backup rules (`plugins/android/withBackupRules.js`, docs/app-data.md › Android's backup): Google's backup, only where
+ * Android's backup rules (`plugins/android/withBackupRules.js`): Google's backup, only where
  * it is end-to-end encrypted, and a device transfer take the database and its log alone, in both syntaxes; expo-secure-store's own
  * rules, which would take every shared preference, stay off.
  */

@@ -35,7 +35,7 @@ export interface AttestationKind<E> {
 
 /**
  * `app-attest` (iPhone, iPad): `APP_ATTEST_APP_ID`, `<team id>.<bundle id>`, production keys only. Not a secret: every IPA names
- * its team; a Worker secret all the same, so a deploy keeps it (docs/connector.md › App Attest › The switch). A lowercase team id,
+ * its team; a Worker secret all the same, so a deploy keeps it (docs/connector.md). A lowercase team id,
  * a stray space or line break from the dashboard is `app_attest_invalid`.
  */
 /** `<team id>.<bundle id>`: the app's App ID, as Apple's attestations and universal links name it. */

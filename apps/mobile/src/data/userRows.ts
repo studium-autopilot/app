@@ -78,7 +78,7 @@ const originOf = (value: unknown): RowOrigin => ORIGINS.find((origin) => origin 
  *
  * Never a version that loses to the one held (core `compareRows`): the other devices would keep that one, and this device would
  * show what none of them does. The student's edit counts from just after a held version that counts from later (another device's
- * clock runs ahead: docs/sync.md › Limits), so it wins on every device; this device's clock stays where it is, since the stamp
+ * clock runs ahead), so it wins on every device; this device's clock stays where it is, since the stamp
  * is unchanged. Housekeeping and an assistant's change that would lose leave the row as it is. Returns whether it wrote.
  */
 export async function putRow(
@@ -124,7 +124,7 @@ export async function putRow(
 
 /**
  * A tombstone: the row stays (with its value), so a sync can tell that it was deleted and when. The deletion is the student's and
- * counts from its stamp (a null `effective_at`), so it wins over an edit made before it on another device (docs/sync.md › Merge);
+ * counts from its stamp (a null `effective_at`), so it wins over an edit made before it on another device;
  * from just after a held version that counts from later, as the student's edit in `putRow`. A row already deleted keeps its
  * tombstone as it is.
  */
@@ -188,7 +188,7 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Every row with its stamp, who wrote the value and when it counts from, tombstones and kinds this app doesn't know included: what
- * sync passes on (docs/sync.md). The writer is passed on as stored, one only a newer app knows too.
+ * sync passes on. The writer is passed on as stored, one only a newer app knows too.
  */
 export async function allRows(db: Db): Promise<SyncRow[]> {
   return (await db.all<StoredRow>(`${SYNC_COLUMNS} ORDER BY kind, key`)).map(syncRowOf);

@@ -1,6 +1,6 @@
 /**
  * What the app uploads for the student's AI assistant: core's `agentSnapshot` over the snapshot the screens show, with the app's
- * own parts shaped here (docs/connector.md › Agent snapshot v1). The plan is today's rows and each module's standing and, once the
+ * own parts shaped here (docs/connector.md). The plan is today's rows and each module's standing and, once the
  * student was told (consent 3), its chapters with their ticks and „Alles verstanden nach“; the cards
  * deck names with counts and, once the student was told, each deck's statistics, the documents titles and short page excerpts:
  * never a card's text, a file's content, a note or a mail. Core removes course passwords from every ILIAS title and excerpt.

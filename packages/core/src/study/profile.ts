@@ -18,6 +18,6 @@ export interface StudyProfile {
   leaveSemesters: readonly SemesterName[];
   /** Zielnote, 1.0–4.0; shown next to the grade, used by no rule. */
   targetGrade?: number;
-  /** The first name the student typed, for Heute's greeting ("Guten Abend, Philip"); syncs with the profile (docs/sync.md). */
+  /** The first name the student typed, for Heute's greeting ("Guten Abend, Philip"); syncs with the profile. */
   firstName?: string;
 }

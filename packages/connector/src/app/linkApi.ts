@@ -86,7 +86,7 @@ async function connections(deps: ServerDeps, linkId: string) {
   }));
 }
 
-/** The link's places for connections: `MAX_GRANTS`, or the link's own cap (docs/connector.md › Pairing). */
+/** The link's places for connections: `MAX_GRANTS`, or the link's own cap (docs/connector.md). */
 const placesOf = (link: LinkRecord) => link.maxGrants ?? MAX_GRANTS;
 
 /**

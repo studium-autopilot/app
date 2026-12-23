@@ -1,5 +1,5 @@
 /**
- * The Postfach's side of the data layer (`docs/mail.md`): which mailbox the screens talk to, and the cache for opened
+ * The Postfach's side of the data layer: which mailbox the screens talk to, and the cache for opened
  * attachments. Mails themselves stay in the screens' memory; nothing here stores, logs or reports their content.
  *
  * - Demo mode: the invented mailbox of `packages/demo`, one per demo session (the web harness's `saMail` scenario, if any).

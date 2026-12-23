@@ -38,7 +38,7 @@ const sealing = {
 };
 
 export function connector(clock: Clock, start: WebConnectorStart = null) {
-  // `places`: the link's places for connections in every listing, as on a link with its own cap (docs/connector.md › Pairing).
+  // `places`: the link's places for connections in every listing, as on a link with its own cap (docs/connector.md).
   const net = { offline: false, gone: false, sealThrows: false, places: null as number | null };
   const seal: SealPlatform = {
     gzip: (bytes) => platform.gzip(bytes),

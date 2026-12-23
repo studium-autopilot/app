@@ -1,7 +1,7 @@
 /**
  * What the connector's HTTP endpoints need from the platform, passed in once: the store, crypto, the clock, the pepper (a Worker
  * secret), the fetcher for client metadata documents, the sources of public data, and the renderer of the consent and error
- * pages. Pages are the Worker's: packages write no German (AGENTS.md rule 4), so the package says which page with which facts.
+ * pages. Pages are the Worker's: packages write no German (AGENTS.md), so the package says which page with which facts.
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { Attester } from "./attest/attester";
@@ -16,8 +16,8 @@ import type { ClientInfo, ConnectorStore } from "./store";
 export type PageView =
   /**
    * The code form, the sign-in sealed into `session`; again after a wrong code. `redirectHost`: where a known web client's access
-   * goes, when that isn't its own host. `approve`: for a known client, the page's "In der App bestätigen" (docs/connector.md ›
-   * Approving in the app): `wait`, the address of the wait for the app's answer, and `open`, the link that opens the app on this
+   * goes, when that isn't its own host. `approve`: for a known client, the page's "In der App bestätigen" (docs/connector.md):
+   * `wait`, the address of the wait for the app's answer, and `open`, the link that opens the app on this
    * device, which a phone follows with the same tap.
    */
   | {
@@ -124,7 +124,7 @@ export interface ServerDeps {
    */
   openLink?: { attester: Attester; perDay: number };
   /**
-   * The consent page offers "In der App bestätigen" (docs/connector.md › Approving in the app). Absent or false, it offers the code
+   * The consent page offers "In der App bestätigen" (docs/connector.md). Absent or false, it offers the code
    * alone and seals no request token, so nothing can be approved: off until the stores carry the build that answers the app's link
    * (`APPROVE_IN_APP`), since an older app opened by it shows an unknown page.
    */

@@ -4,7 +4,7 @@ import { LOOKS, PALETTES } from "./palette";
 import { themeFor } from "./theme";
 
 /**
- * The pairs the screens draw together, in all four looks (docs/design.md › Colours): every text tone ≥ 4.5:1 on every surface,
+ * The pairs the screens draw together, in all four looks: every text tone ≥ 4.5:1 on every surface,
  * the marks a student must see (an on switch, a progress bar's fill, the ring round a chosen segment) ≥ 3:1 on what they lie on.
  */
 const pairs = LOOKS.flatMap((look) => {

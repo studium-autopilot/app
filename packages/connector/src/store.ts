@@ -1,7 +1,7 @@
 /**
  * What the connector keeps, and the interface to the store that keeps it (the Worker implements it on D1, `apps/connector`).
  * Nothing here is readable alone: the snapshot is sealed with the link's key K, K is stored only wrapped under live secrets,
- * and every secret is stored as a hash (docs/connector.md › Crypto). The store is plain rows; the rules live in the callers.
+ * and every secret is stored as a hash (docs/connector.md). The store is plain rows; the rules live in the callers.
  */
 
 import type { FileKind, FileStore } from "./file/fileStore";
@@ -45,7 +45,7 @@ export interface LinkRecord {
    */
   deletes?: boolean;
   /**
-   * The text pack (docs/connector.md › Document text): when the last one was taken, null while none is stored; its bytes; and the
+   * The text pack (docs/connector.md): when the last one was taken, null while none is stored; its bytes; and the
    * uploads on `textDay` (Berlin), for the limits. Absent: none (a store without text).
    */
   textAt?: number | null;
@@ -53,7 +53,7 @@ export interface LinkRecord {
   textDay?: string | null;
   textsToday?: number;
   /**
-   * The link's own cap of grants, set only by hand for the maintainer's own links (docs/connector.md › Pairing); absent or null:
+   * The link's own cap of grants, set only by hand for the maintainer's own links (docs/connector.md); absent or null:
    * `MAX_GRANTS`.
    */
   maxGrants?: number | null;
@@ -341,7 +341,7 @@ export interface ConnectorStore {
    */
   staleLinks?(cutoffs: SweepCutoffs): Promise<string[]>;
   /**
-   * The text packs (docs/connector.md › Document text). A store without it (no R2 binding) keeps no text: `PUT /v1/text` answers
+   * The text packs (docs/connector.md). A store without it (no R2 binding) keeps no text: `PUT /v1/text` answers
    * 503 `text_off` and no link is offered the text tools.
    */
   text?: TextStore;

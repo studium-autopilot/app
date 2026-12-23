@@ -57,7 +57,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   // student's own.
   await removeDocumentFiles(rt);
   // A new device id: this device's folders hold what the emptied database held, read back as another device's, never written over
-  // by a listing that is behind (docs/sync.md › A database in another container).
+  // by a listing that is behind.
   const id = newDeviceId(rt);
   await rt.db.transaction(async (tx) => {
     for (const table of await dataTables(tx)) await tx.run(`DELETE FROM "${table}"`);

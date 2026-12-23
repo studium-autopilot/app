@@ -1,5 +1,5 @@
 /**
- * The connector's keys and secrets (docs/connector.md › Crypto). K, a link's 32-byte key, is made on the device and seals the
+ * The connector's keys and secrets (docs/connector.md). K, a link's 32-byte key, is made on the device and seals the
  * snapshot. The server keeps K only wrapped: under the pairing code and the pepper until the code is redeemed, under the
  * authorization code for its minute, then under each live access and refresh token of a grant. A wrapping key is HKDF-SHA256 of
  * the secret that opens it, with its purpose and owner as the info and the associated data, so a wrapped K can't be moved to

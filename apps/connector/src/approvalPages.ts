@@ -1,5 +1,5 @@
 /**
- * The pages of approving a sign-in in the app (docs/connector.md › Approving in the app). The wait page asks again until the app
+ * The pages of approving a sign-in in the app (docs/connector.md). The wait page asks again until the app
  * answered (by the page script, `pageScript.ts`, or a meta refresh without it): on a computer it shows the QR code a phone's camera
  * opens in the app, on a phone the button that opens the app again should it not have opened (CSS tells them apart by the
  * pointer: a touch screen gets the button, a mouse the code), and the way back to the code form. Few words: the page says what

@@ -1,6 +1,6 @@
 /**
  * What every sign-in page shares (`pages.ts`, `approvalPages.ts`): the frame, the style, the name a page gives the client, and
- * the strict headers. Plain HTML in German (du), with one script allowed by its hash that no page needs (`pageScript.ts`). Colours are the app's (docs/design.md › Colours), the client's
+ * the strict headers. Plain HTML in German (du), with one script allowed by its hash that no page needs (`pageScript.ts`). Colours are the app's, the client's
  * host in the app's serif where installed. Nothing loads, nothing frames a page, and a form may send only to this server and on
  * to the client's own redirect.
  */

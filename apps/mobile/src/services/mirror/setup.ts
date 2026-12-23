@@ -1,5 +1,5 @@
 /**
- * Setting the mirror up and taking it down (docs/mirror.md › The app side): "Verbindung prüfen" writes, reads and deletes a probe
+ * Setting the mirror up and taking it down: "Verbindung prüfen" writes, reads and deletes a probe
  * file; switching on stores the address and user name, the password in the Keychain and the consent, and only after a check that
  * worked; "Auf dem Server löschen" deletes `studium-autopilot/` there and switches off; "Server entfernen" forgets everything.
  */

@@ -36,7 +36,7 @@ export interface DeckRow {
   learningCount: number;
   /** New cards a daily limit holds back today ("noch 10 neue" frees them). */
   heldBack: number;
-  /** On the way to learnt (`docs/learning.md` › Learnt and the check); paused decks keep theirs. */
+  /** On the way to learnt; paused decks keep theirs. */
   stage: DeckStage;
   /** Its cards that are learnt. */
   learntCount: number;

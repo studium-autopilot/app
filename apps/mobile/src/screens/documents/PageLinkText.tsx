@@ -12,7 +12,7 @@ const same = (text: string) => text;
 
 /**
  * A line of a teacher's page as its runs (`lineRuns`): plain text, and links in the accent, underlined as links in running text
- * are (design.md), which open where `linkDestination` says; a run that names one of the course's Unterlagen (`WeekRun.place`)
+ * are, which open where `linkDestination` says; a run that names one of the course's Unterlagen (`WeekRun.place`)
  * opens that file or folder. `shown` sets each run's text for the screen (a table's dates, soft hyphens); `line`, how long a
  * link the line holds whole (`linkName`, a body line's unless given). Goes inside a `Txt`, whose size and colour the runs take.
  */

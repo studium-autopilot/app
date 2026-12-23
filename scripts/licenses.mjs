@@ -107,7 +107,7 @@ const ANDROID_NATIVE = [
   { name: "zlib", version: "", license: "Zlib", text: "madler/zlib/v1.3.1/LICENSE" },
 ];
 
-/** Fonts in apps/mobile/assets/fonts, with the licence next to them. Vollkorn LF is Vollkorn with lining figures (docs/design.md). */
+/** Fonts in apps/mobile/assets/fonts, with the licence next to them. Vollkorn LF is Vollkorn with lining figures. */
 const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "apps/mobile/assets/fonts/OFL.txt" }];
 
 /**

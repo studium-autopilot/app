@@ -1,5 +1,5 @@
 /**
- * The store's syncs through both backends (docs/sync.md › When): iCloud (`deps.sync`) and our relay (`deps.relay`), each with its
+ * The store's syncs through both backends: iCloud (`deps.sync`) and our relay (`deps.relay`), each with its
  * own `syncWork`, marks and timing, under one lock, so a sync through one never runs while the other's does. A backend the app
  * doesn't have runs nothing.
  */

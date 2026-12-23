@@ -15,7 +15,7 @@ const DATABASE_NAME = "studium-autopilot.db";
 const bind = (params: SqlParams): SQLiteBindValue[] => [...params];
 
 /**
- * Android's backup takes the database and its log, at most 25 MB together (docs/app-data.md › Android's backup). SQLite keeps the
+ * Android's backup takes the database and its log, at most 25 MB together. SQLite keeps the
  * log at the size of its largest transaction (20 MB beside a 21 MB database after three heavy years went in at once), so on
  * Android the log is cut to 4 MB at the next commit after a checkpoint, and emptied when the app goes to the background, where a
  * backup finds it.

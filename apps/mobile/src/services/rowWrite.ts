@@ -1,5 +1,5 @@
 /**
- * A write of the student's synced data (docs/sync.md › Merge): one transaction that takes its stamp inside it and reads what the
+ * A write of the student's synced data: one transaction that takes its stamp inside it and reads what the
  * new value builds on from the rows as stored, never from the copies in memory (`rt.user`, `rt.learning`). The database runs
  * transactions one after another, so a sync's merge lands before such a write or after it, never between its read and its write:
  * one that committed while the action waited is in what the write reads, and its stamps are below the write's, since the merge
@@ -48,7 +48,7 @@ export function mergeWrite<T>(rt: Runtime, work: (tx: SyncedTx) => Promise<T>): 
   return rt.db.transaction((tx) => work(tx as SyncedTx));
 }
 
-/** A new learning event of this device with what it changes: its id and time taken inside the transaction (docs/learning.md). */
+/** A new learning event of this device with what it changes: its id and time taken inside the transaction. */
 export interface StampedEvent<B extends EventBody> {
   clock: DeviceClock;
   event: EventHeader & B;

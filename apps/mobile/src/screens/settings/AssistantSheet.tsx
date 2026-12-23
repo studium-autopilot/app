@@ -26,7 +26,7 @@ import { Button, RowGroup, SettingRow, SheetScreen, SPACE, Txt, useLayout } from
 type Step =
   | { kind: "consent" }
   | { kind: "working" }
-  /** Connections that ended before the student saw them: shown and acknowledged before a new code (docs/connector.md › Pairing and code phishing). */
+  /** Connections that ended before the student saw them: shown and acknowledged before a new code (docs/connector.md). */
   | { kind: "ended" }
   | { kind: "full" }
   | { kind: "code"; code: PairingCode; url: string; before: ReadonlySet<string> }

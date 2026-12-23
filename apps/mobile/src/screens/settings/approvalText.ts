@@ -1,5 +1,5 @@
 /**
- * The words of the approval sheet (`ApprovalSheet.tsx`, `/ki-bestaetigen`, docs/connector.md › Approving in the app): who asks,
+ * The words of the approval sheet (`ApprovalSheet.tsx`, `/ki-bestaetigen`, docs/connector.md): who asks,
  * named as the connector's page names it, what Ja gives, the warning against a link someone else sent, and why a request can't
  * be answered, each reason in its own words.
  */

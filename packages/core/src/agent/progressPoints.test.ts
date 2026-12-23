@@ -1,6 +1,6 @@
 /**
  * A value in juristischen Punkten reaches the snapshot only in a `points` field, never as a grade, which a reader that knows no
- * scale takes for a German grade (docs/connector.md › Snapshot): a Nebenfach in Punkten on its own and beside a Hauptfach in
+ * scale takes for a German grade (docs/connector.md): a Nebenfach in Punkten on its own and beside a Hauptfach in
  * German grades, with the invented catalogs of `pointsFixtures`.
  */
 import { describe, expect, it } from "vitest";
@@ -47,7 +47,7 @@ describe("the snapshot of a Nebenfach in Punkten", () => {
     expect(modules.find((m) => m.code === "J1")).toMatchObject({ points: 11 });
     expect(modules.find((m) => m.code === "J1")).not.toHaveProperty("grade");
     const { grade } = agentProgress(data, TODAY);
-    // No Gesamtnote while a Fachnote is in Punkten (docs/study-model.md › Grade scales), so no Zielnote, outlook or cross-scale
+    // No Gesamtnote while a Fachnote is in Punkten, so no Zielnote, outlook or cross-scale
     // groups either; the Fachnoten are cut on their own scales: (54 · 1,7 + 33 · 2,3 + 12 · 1,3) / 99 = 1,85…, (20 · 11 + 40 · 9,25) / 60 = 9,83….
     expect(grade).toEqual({
       current: null,

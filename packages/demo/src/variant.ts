@@ -1,10 +1,9 @@
 /**
  * Which demo a launch asks for (`saDemo`): the normal one, which App Review and the screenshots see, or one of the web harness's
  * scenarios on top of it: the worst case's longest texts (`worst.ts`), the edge case's rarer states (`edge/`) or the real-size
- * course (`large/`, docs/demo.md › Real size). Only the web
- * build's `expoDeps.web.ts` passes a scenario on (docs/demo.md); the device's never does. The finished student (`done/`) is not
- * one of `saDemo`'s values: the web build alone imports it, so its data never reaches the device's bundle (docs/demo.md ›
- * Finished study).
+ * course (`large/`). Only the web
+ * build's `expoDeps.web.ts` passes a scenario on; the device's never does. The finished student (`done/`) is not
+ * one of `saDemo`'s values: the web build alone imports it, so its data never reaches the device's bundle.
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { DemoDay } from "./dates";

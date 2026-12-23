@@ -3,7 +3,7 @@
  * two emulators through a local copy of the production relay (docs/relay.md). No release build or update carries it:
  * `expoDeps.ts` requires this file only behind the debug switch and `Platform.OS`, which Metro folds away, and
  * `scripts/release-bundle.mjs` fails a bundle that holds `MARKER`. The relay's own switch still gates every request: nothing goes
- * before the student agreed to the consent on the device (docs/sync.md › The relay's switch).
+ * before the student agreed to the consent on the device.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { fetch } from "expo/fetch";

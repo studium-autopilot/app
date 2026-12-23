@@ -1,5 +1,5 @@
 /**
- * Enforces docs/design.md › Colours: all colours come from `useTheme()` and `ui/tokens` rather than hard-coded hex or
+ * All colours come from `useTheme()` and `ui/tokens` rather than hard-coded hex or
  * rgb()/rgba()/hsl()/hsla() literals. Exempt palette and colour-arithmetic files in `eslint-plugin-studium/config.mjs`.
  */
 const EMBEDDED_HEX = /(?:^|[\s,(])#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?=$|[\s,);])/;

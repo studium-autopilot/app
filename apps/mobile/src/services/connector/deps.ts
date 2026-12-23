@@ -27,7 +27,7 @@ export interface ConnectorDeps {
 export const canLink = (deps: ConnectorDeps): boolean =>
   deps.proof ? deps.proof.creation().kind === "gate" : deps.attest.supported();
 
-/** The connector's only address (docs/connector.md › HTTPS only). */
+/** The connector's only address (docs/connector.md). */
 export const CONNECTOR_ORIGIN = "https://mcp.studium-autopilot.de";
 
 /** How long the server keeps a link that hears nothing from the app (`UNSEEN_DAYS` in packages/connector). */
@@ -43,7 +43,7 @@ export const CONSENT_VERSION = 6;
 
 /**
  * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only
- * then does the server offer the link's assistants `send_flashcards` (docs/connector.md › The app side).
+ * then does the server offer the link's assistants `send_flashcards` (docs/connector.md).
  */
 export const DECKS_CONSENT_VERSION = 2;
 

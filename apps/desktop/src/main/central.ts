@@ -1,5 +1,5 @@
 /**
- * The central data in the Windows app (docs/central-data.md › Fetch, docs/desktop.md): the one request the renderer may ask for
+ * The central data in the Windows app (docs/desktop.md): the one request the renderer may ask for
  * besides the university and its mail servers, sent by the main process. Only the URLs `fetchCentralData` builds on
  * `CENTRAL_BASE_URL`: the manifest with its minute (`manifest.json?t=<digits>`) or a file the app reads with its version
  * (`<file>.json?v=<8 hex>`). A redirect is followed by hand, and only to such a URL, so the final URL passes the same check. As

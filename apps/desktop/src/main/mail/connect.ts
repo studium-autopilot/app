@@ -1,5 +1,5 @@
 /**
- * The Postfach's two connections, made by the main process only (AGENTS.md rule 10, docs/desktop.md › Mail): IMAP to
+ * The Postfach's two connections, made by the main process only (AGENTS.md, docs/desktop.md › Mail): IMAP to
  * `mailserv.uni-tuebingen.de:993` with TLS from the first byte, SMTP to `smtpserv.uni-tuebingen.de:587`, plain until STARTTLS.
  * Host and port come from packages/uni's `MAIL_SERVERS` and nothing else; the renderer only names the server. The certificate is
  * checked by Node for that host name (`rejectUnauthorized` on, the host as `servername`) against the Mozilla root certificates

@@ -1,5 +1,5 @@
 /**
- * The install check's two halves (docs/desktop.md › Install check), as plain functions for `install-check.mjs` and its tests. The
+ * The install check's two halves (docs/desktop.md), as plain functions for `install-check.mjs` and its tests. The
  * shipped app takes no launch switch (`src/main/launch.ts`), so the check proves the lock on the installed exe, and drives the
  * app's screens on its copy of the release (`dist.mjs`, `artifacts/desktop-check`), after proving that copy is the release but
  * for the one value `SA_BUILD`.

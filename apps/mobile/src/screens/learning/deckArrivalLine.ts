@@ -1,6 +1,6 @@
 /**
  * The words of the line atop Karteikarten for decks an assistant sent that came in on their own (`DeckArrivalsLine`,
- * docs/screens.md › Karteikarten): who sent them, then what came, as one meta line, and the toast after Rückgängig.
+ *): who sent them, then what came, as one meta line, and the toast after Rückgängig.
  */
 import { shownArrivals, type DeckArrival } from "../../state/deckArrivals";
 import { count, joinParts, plural } from "../../ui/text";

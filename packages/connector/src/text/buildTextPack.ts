@@ -1,5 +1,5 @@
 /**
- * The app builds the text pack (docs/connector.md › Document text › The pack): its documents' page text in parts, the word index in
+ * The app builds the text pack (docs/connector.md): its documents' page text in parts, the word index in
  * shards, the directory, all sealed under K, within `MAX_TEXT_PACK_BYTES`. Documents come in the app's order (newest first); what
  * doesn't fit is left out from the end, so the newest stay. Parts are sealed once per document and keep their number whatever is
  * left out after them; only the index and the directory are built again.

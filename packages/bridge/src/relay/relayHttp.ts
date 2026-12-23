@@ -1,5 +1,5 @@
 /**
- * HTTP to our sync relay (docs/relay.md, AGENTS.md rule 10): only `<origin>/v1/sync/<route>` for the relay's own routes, only
+ * HTTP to our sync relay (docs/relay.md, AGENTS.md › Promises): only `<origin>/v1/sync/<route>` for the relay's own routes, only
  * HTTPS with the system's certificate check, without cookies, without following a redirect, and each request under a time limit
  * that covers its answer's body too. A request to anything else is never sent, and an answer from another address, one past its
  * time, one larger than any the relay gives or one whose body ends short of its `Content-Length` counts as none: a body is read

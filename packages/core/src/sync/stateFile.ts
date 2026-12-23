@@ -1,5 +1,5 @@
 /**
- * A device's state file (docs/sync.md › Files): every synced row the device knows, with its stamp, rewritten whole after a
+ * A device's state file: every synced row the device knows, with its stamp, rewritten whole after a
  * change. Any one file is a complete copy for a new device. Another device's file is untrusted input: a row that isn't one is
  * skipped and counted, never guessed at.
  *

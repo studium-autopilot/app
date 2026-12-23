@@ -15,7 +15,7 @@ import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
  * alone once the app's pages have shown: the router's own way went back to the pages and closed an open sheet, a half-written
  * mail with it (A8-2). The first start's link (Obsidian's answers, `useObsidianLink`) goes the router's way, as on iOS: its
  * parameters are read only by the screen the router opens with them, and before the student is set up the root layout opens none.
- * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md › Approving in
+ * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
  * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {

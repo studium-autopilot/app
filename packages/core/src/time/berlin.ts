@@ -42,7 +42,7 @@ export function toBerlin(utcMs: number): BerlinTime {
 
 /**
  * A clock on `date` (Berlin) at the real time of day, running on from there: a simulator screenshot set to the exam season
- * (`-saDate`, docs/demo.md). Everything that hangs on the injected clock, the demo world included, moves with it.
+ * (`-saDate`). Everything that hangs on the injected clock, the demo world included, moves with it.
  */
 export function clockOn(date: IsoDate, base: Clock = systemClock): Clock {
   const start = base.now();

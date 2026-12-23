@@ -1,5 +1,5 @@
 /**
- * The alert mail's words for the sync relay's kinds and the account's shared free limits (docs/relay.md › Alerts), joined into
+ * The alert mail's words for the sync relay's kinds and the account's shared free limits (docs/relay.md), joined into
  * the mail's kinds (`alertText.ts`). As there, a mail is built only from a kind's name, its finding's numbers and names from the
  * fixed lists below (a budget, a shared limit, a GraphQL failure's reason): nothing a request or Cloudflare's answer could carry.
  */
@@ -65,7 +65,7 @@ const reasonsOf = (finding: Finding) =>
     .filter((reason) => BUDGET_NAMES.includes(reason) || SHARED_NAMES.includes(reason))
     .join(", ") || "not named";
 
-const stepTodo = `Nothing is lost: devices keep their changes and send them after 00:00 UTC, when the day's budgets reset and the brake ends. If it comes from the relay's own budget, check the day in \`${HEALTH}\`: a flood of genuine devices is the residual risk (docs/relay.md › What the budget can't stop).`;
+const stepTodo = `Nothing is lost: devices keep their changes and send them after 00:00 UTC, when the day's budgets reset and the brake ends. If it comes from the relay's own budget, check the day in \`${HEALTH}\`: a flood of genuine devices is the residual risk (docs/relay.md).`;
 
 export const RELAY_KINDS: Record<string, RelayKind> = {
   free_half: {

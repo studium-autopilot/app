@@ -18,7 +18,7 @@ const symbolOf = (label: string | null): SFSymbol =>
   label === "iPad" ? "ipad" : label === "Windows-PC" ? "desktopcomputer" : "iphone";
 
 /**
- * `/abgleich` on a device that is set up (docs/sync.md › The relay's switch): "Gerät hinzufügen" with its code card, the devices
+ * `/abgleich` on a device that is set up: "Gerät hinzufügen" with its code card, the devices
  * with their labels and **Entfernen**, then "Alle Geräte trennen und neu verbinden" (only where this device can set up again) and
  * "Vom Server löschen". `label` names this device; `codeAtOnce` shows a code as the sheet opens (Einstellungen' "Gerät
  * hinzufügen", and right after Einrichten).

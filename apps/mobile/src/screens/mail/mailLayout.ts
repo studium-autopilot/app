@@ -1,6 +1,6 @@
 import { TYPE } from "../../ui/tokens";
 
-/** About 85 characters of body text per line (design.md: running text wraps at ~90). */
+/** About 85 characters of body text per line (running text wraps at ~90). */
 const MEASURE_EM = 40;
 /** The narrowest the column beside the text may be: an address on three lines, an attachment's name on two. */
 const SIDE_MIN = 260;

@@ -1,5 +1,5 @@
 /**
- * The student's devices in the relay space, from a member (docs/sync.md › The relay's switch): a code for another device (valid 10
+ * The student's devices in the relay space, from a member: a code for another device (valid 10
  * minutes; "Neuer Code" replaces it), the device list with each device's own label, asked with `If-None-Match` so a code screen
  * that asks every few seconds costs the server two rows each time, and "Entfernen" for any device, this one included. The requests
  * are the keeper's (`keeper.ts`), which sends nothing without a space or while the server paused every request or no longer knows

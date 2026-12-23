@@ -1,5 +1,5 @@
 /**
- * Our sync relay as a `SyncBackend` (docs/sync.md › Backend, docs/relay.md): the same files as through iCloud, each sealed on this
+ * Our sync relay as a `SyncBackend` (docs/relay.md): the same files as through iCloud, each sealed on this
  * device under keys derived from the space key S before it leaves (`@studium-autopilot/relay`: envelope, names hidden behind
  * pathIds), so the server holds nothing it can open. S and the device token T are read from the Keychain (`keychain.ts`) for the
  * work that needs them; T goes only into the requests' `Authorization` header, S into no request at all.

@@ -1,5 +1,5 @@
 /**
- * The ILIAS calendar and the Alma timetable feeds (docs/calendars.md). The links come from the logged-in services once and live
+ * The ILIAS calendar and the Alma timetable feeds. The links come from the logged-in services once and live
  * in the Keychain (they carry tokens); fetching them needs no password. A dead link (a 4xx, or an answer that isn't the feed) is
  * renewed through the login at most once a day per feed (`renewFeedLink`); server trouble, Alma's 403 brake included, never is.
  * Alma answers a dead link with a valid calendar without events, so an empty Alma feed that would replace a stored timetable

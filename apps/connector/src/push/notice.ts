@@ -1,7 +1,7 @@
 /**
  * What the phone's notification says for a file request (docs/connector.md › Files › Push): who asks, as the app names the
  * connection in Einstellungen › KI-Assistenten, and the prompt the student taps to send the file. Never a title, document, course
- * or page (the lock screen, AGENTS.md rule 10); a registered program's host is its own word, so it isn't shown.
+ * or page (the lock screen, AGENTS.md › Promises); a registered program's host is its own word, so it isn't shown.
  */
 import type { FileWake } from "@studium-autopilot/connector";
 

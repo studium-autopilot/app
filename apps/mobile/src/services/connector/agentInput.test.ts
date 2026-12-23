@@ -84,7 +84,7 @@ describe("the snapshot the assistant reads", () => {
   it("chooses the plan's share from a Zielnote in Punkten by its German grade", async () => {
     const store = await demo();
     const snapshot = store.getSnapshot();
-    // An invented points scale whose table makes 14 Punkte a 1,0 (docs/study-model.md › Grade scales).
+    // An invented points scale whose table makes 14 Punkte a 1,0.
     const points: PointsScale = {
       kind: "points",
       max: 18,

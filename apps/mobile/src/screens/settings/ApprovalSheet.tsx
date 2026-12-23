@@ -33,7 +33,7 @@ type Step =
   | { kind: "stop"; problem: Exclude<ApprovalProblem, "unlinked"> };
 
 /**
- * "Anmeldung bestätigen" (`/ki-bestaetigen?anfrage=<token>`, docs/connector.md › Approving in the app): the connector's page
+ * "Anmeldung bestätigen" (`/ki-bestaetigen?anfrage=<token>`, docs/connector.md): the connector's page
  * opened the app for a sign-in begun in a browser. The sheet names who asks as that page did, says what Ja gives and warns against
  * a link someone else sent, then answers Ja or Nein for this device's link. A device without a link reads the consent first and
  * links (`connectAssistant`); connections that ended unseen are shown before the question, as before a code. After Ja the

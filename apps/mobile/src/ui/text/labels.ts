@@ -1,5 +1,5 @@
 /**
- * German words for the enums core and the data layer return (docs/design.md word list, docs/glossary.md). Pure; screens look
+ * German words for the enums core and the data layer return (the word list in scripts/oxlint-vocabulary.mjs). Pure; screens look
  * words up here instead of spelling them inline.
  */
 import {
@@ -145,7 +145,7 @@ type KindFacts = Pick<StudyEvent, "category" | "interimTest" | "start"> &
   Partial<Pick<StudyEvent, "end" | "moduleCode">>;
 
 /**
- * Calendar colour group of an event; deadlines draw in `warn`, interim tests with teaching (design.md), as in Prüfungen. An exam
+ * Calendar colour group of an event; deadlines draw in `warn`, interim tests with teaching, as in Prüfungen. An exam
  * entry over several days that belongs to no module is the exam period, which core's exams leave out too (`allExams`); a
  * module's exam over several days stays an exam.
  */

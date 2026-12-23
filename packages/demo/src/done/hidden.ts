@@ -1,5 +1,5 @@
 /**
- * The registration windows the fixture hides for the finished student (docs/demo.md › Finished study), so Anmeldungen is empty.
+ * The registration windows the fixture hides for the finished student, so Anmeldungen is empty.
  * The app shows every student the windows of passed modules and of no module (`isRelevantEvent`), and those of the ILIAS groups
  * they are in: among these are the tutorial sign-ups of five modules this student passed. Whether a student who is done should
  * see them at all is an open product question; hiding them all is the fixture's choice, not the app's. The central ones are read

@@ -19,7 +19,11 @@
  *
  *   node canary.mjs <credentials file with username= and password= lines> <state dir> [hint file] [keep folder]
  *
- * Bundle first: `npm run canary:bundle -w @studium-autopilot/uni` writes `packages/uni/dist/canary.mjs`.
+ * Bundle first: `pnpm --filter @studium-autopilot/uni run canary:bundle` writes `packages/uni/dist/canary.mjs`.
+ *
+ * Agents may read ILIAS and Alma live without asking (Philip, 09.11.), within what this does: read only, the app's throttles,
+ * never submit, register, consent or change anything, log out at the end, and stop after a rejected password or an unclear
+ * login. The password comes only from oracle's encrypted credential, never printed; kept pages stay private.
  */
 import { createHash } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";

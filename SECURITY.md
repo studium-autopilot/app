@@ -17,11 +17,11 @@ before public disclosure.
 
 ## Security Model & Scope
 
-Core security promises and enforcement are documented in [AGENTS.md](AGENTS.md) (Rule 10) and in the area specs:
+Core security promises and enforcement are documented in [AGENTS.md](AGENTS.md) (Promises to students) and enforced in these places:
 
-- **University access & mail:** host allowlists, request throttling, Keychain / Windows DPAPI secret storage, verified TLS for `mailserv.uni-tuebingen.de:993` and `smtpserv.uni-tuebingen.de:587`, lock-screen redaction ([docs/uni-access.md](docs/uni-access.md), [docs/mail.md](docs/mail.md))
+- **University access & mail:** host allowlists, request throttling, Keychain / Windows DPAPI secret storage, verified TLS for `mailserv.uni-tuebingen.de:993` and `smtpserv.uni-tuebingen.de:587`, lock-screen redaction ([`packages/uni/src/http`](packages/uni/src/http), [`packages/uni/src/mail`](packages/uni/src/mail))
 - **Windows Electron sandbox:** `app://studium/` origin with strict CSP, `contextIsolation`, disabled Electron fuses, release launch-argument lock, narrow IPC preload bridge ([docs/desktop.md](docs/desktop.md))
-- **Optional AI connector & E2E sync relay:** opt-in consent, client-side encryption under device-held keys, Cloudflare Workers + D1/R2 ([docs/connector.md](docs/connector.md), [docs/relay.md](docs/relay.md), [docs/mirror.md](docs/mirror.md))
+- **Optional AI connector & E2E sync relay:** opt-in consent, client-side encryption under device-held keys, Cloudflare Workers + D1/R2 ([docs/connector.md](docs/connector.md), [docs/relay.md](docs/relay.md))
 
 ## Supported Versions
 

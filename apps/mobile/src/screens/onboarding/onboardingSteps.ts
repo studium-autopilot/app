@@ -217,7 +217,7 @@ const SIDE_MAX = 480;
 
 /**
  * A wide iPad's two columns: "Deine Angaben" at about a third, the step in the rest, `gap` apart, filling the page between its
- * margins (design.md › Width: no content capped with empty page beside it).
+ * margins (no content capped with empty page beside it).
  */
 export function sideColumns(width: number, margin: number, gap: number): { side: number; step: number } {
   const side = Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(width * SIDE_SHARE)));

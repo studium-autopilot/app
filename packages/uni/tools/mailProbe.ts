@@ -11,7 +11,7 @@
  *
  *   node mail-probe.mjs <credentials file with username= and password= lines> <state dir>
  *
- * Bundle first: `npm run mail-probe:bundle -w @studium-autopilot/uni` writes `packages/uni/dist/mail-probe.mjs`.
+ * Bundle first: `pnpm --filter @studium-autopilot/uni run mail-probe:bundle` writes `packages/uni/dist/mail-probe.mjs`.
  */
 import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";

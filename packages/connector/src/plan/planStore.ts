@@ -3,7 +3,7 @@
  * under K. A queue of immutable changes, not one merged row: the app applies each once and deletes it, so a change the student
  * undid is never served again. Up to 5 changes and 1,536 sealed bytes wait per link; 50 writes a Berlin day per link; 7 days. A
  * resend of this grant's newest waiting change writes nothing. The store checks each cap again in the statement that writes, so
- * requests at once can't pass them (docs/connector.md › Inbox › plan).
+ * requests at once can't pass them (docs/connector.md).
  */
 import { addDays, berlinToday, berlinToUtc, type Clock } from "@studium-autopilot/core";
 import { MAX_PLAN_ENTRIES, MAX_SEALED_PLAN_BYTES } from "../client/contract";

@@ -8,7 +8,7 @@
  * each vendor publishes its documents under: a look-alike host gets no fetch and no consent page, a public name that resolves to
  * a private address (`127.0.0.1.nip.io`) is never asked, and whatever else a vendor's host serves (shared pages, uploads) is no
  * client document. The URL must still be `https://<name>/<path>` without IP address, port, user info, query or fragment, and
- * the platform's fetcher follows no redirect, reads at most 5 KB and waits at most 3 s (docs/connector.md › Trust boundaries).
+ * the platform's fetcher follows no redirect, reads at most 5 KB and waits at most 3 s (docs/connector.md).
  */
 import { parseUrl } from "@studium-autopilot/uni";
 import type { ClientInfo, ConnectorStore } from "../store";

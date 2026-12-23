@@ -9,7 +9,7 @@
  * For a known client the page also offers to approve the sign-in in the app (`approval.ts`, `approvalWait.ts`); a registered
  * client gets the code form alone.
  *
- * Code phishing defences (docs/connector.md › Pairing): the page names who asks; the code is single use and lives 10 minutes;
+ * Code phishing defences (docs/connector.md): the page names who asks; the code is single use and lives 10 minutes;
  * the cookie binds the sign-in to the browser that opened it; never a lock by address (campus NAT).
  * Scopes are not checked: there is one, `read`, and a client asking for others gets it rather than an error.
  */

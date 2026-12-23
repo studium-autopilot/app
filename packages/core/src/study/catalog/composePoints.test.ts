@@ -1,7 +1,7 @@
 /**
  * A Nebenfach in juristischen Punkten, invented: on its own (its Gesamtnote and Zielnote in Punkten) and beside a Hauptfach in
  * German grades, where its Fachnote is cut on points and the degree forms no Gesamtnote: no ordinance says at which step Punkte
- * become a German grade (docs/study-model.md › Grade scales). Every number below is worked out by hand in the comments.
+ * become a German grade. Every number below is worked out by hand in the comments.
  */
 import { describe, expect, it } from "vitest";
 import type { ModuleState } from "../plan/status";

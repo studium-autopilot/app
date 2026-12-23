@@ -1,9 +1,9 @@
 /**
- * Where the devices' sync files live (docs/sync.md › Backend): one folder per device, which its device writes, and where another
- * device holds events of that folder the backend lacks, that device too (`carry.ts`, docs/sync.md › Carrying; two devices with
- * one id write one folder, docs/sync.md › One id on two devices). The merge (core `sync/`) and the service (`runSync.ts`)
+ * Where the devices' sync files live: one folder per device, which its device writes, and where another
+ * device holds events of that folder the backend lacks, that device too (`carry.ts`; two devices with
+ * one id write one folder). The merge (core `sync/`) and the service (`runSync.ts`)
  * know nothing of what is behind it: iCloud (`native/iCloudSync.ts`), and our relay, which encrypts each file on the device
- * before it leaves (docs/sync.md › Backend). A device may use both; each has its own marks (`SyncKey`).
+ * before it leaves. A device may use both; each has its own marks (`SyncKey`).
  */
 
 export interface SyncFile {
@@ -103,7 +103,7 @@ export interface SyncBackend {
   /**
    * True where each write counts against what the student's plan allows (the relay): a sync that only merged rows this backend's
    * files carry already leaves this device's state file unwritten (the covered state, `covered.ts`), accepting the window
-   * docs/sync.md › Limits names. False (iCloud): the state file is written after every merge that changed it.
+   *): the state file is written after every merge that changed it.
    */
   readonly skipEchoWrites: boolean;
   /**
@@ -133,7 +133,7 @@ export interface SyncBackend {
   onChange(listener: (devices: readonly string[] | null) => void): () => void;
   /**
    * What the backend deletes on its server for this device whatever its switch says, at launch and in the foreground outside demo
-   * mode: the relay's device that an earlier install left in the Keychain (docs/sync.md › Backend). Bounded like every call.
+   * mode: the relay's device that an earlier install left in the Keychain. Bounded like every call.
    * Absent: nothing (iCloud).
    */
   cleanUp?(): Promise<void>;

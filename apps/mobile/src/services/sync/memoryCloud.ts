@@ -3,7 +3,7 @@
  * harness's stand-in for iCloud (`native/webSync.ts`). A file keeps its text and a version that grows with every write; a device
  * can be offline, find its cloud full (its writes then wait on the device and go up once there is room, as iCloud's do), or wait
  * in vain for a file (`DeviceConditions`), and hears every write with the folder it went to, its own uploads too, as iCloud's
- * live query reports them. `sequenced` makes it answer as our relay does (docs/sync.md › Backend): a listing carries a sequence
+ * live query reports them. `sequenced` makes it answer as our relay does: a listing carries a sequence
  * number that every write and removal raises, a listing asked with the current one is `unchanged`, and a write answers the file's
  * new version and that number. `skipEchoWrites` is the backend's (`SyncBackend`): false as iCloud's, true as the relay's.
  */

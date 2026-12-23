@@ -1,5 +1,5 @@
 /**
- * Lernplan changes an AI assistant sent (docs/connector.md › Inbox › Plan), on this device: each one listed from a connection the
+ * Lernplan changes an AI assistant sent (docs/connector.md), on this device: each one listed from a connection the
  * student confirmed is fetched, opened with K and applied on its own (`services/assistantChanges.ts`), oldest first, then deleted
  * on the server. Exactly once, as decks are taken: the change's id is done in memory from the moment its transaction queues
  * (`doneFromNow`) and stored by that transaction, a listing drops a done id only as `common.ts#heard` allows, and a `DELETE` that

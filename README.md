@@ -2,8 +2,8 @@
 
 **The study app for the University of Tübingen.** One university login brings course files from ILIAS, deadlines, exams
 and the timetable, grades and ECTS, flashcards, Mensa menus and university mail into one place — on iPhone, iPad, Mac
-and Windows, with Android built from the same codebase. It bundles **56 examination-regulation catalogs across 50
-programmes in 16 departments** (Bachelor, Master, Lehramt, Nebenfach) and works for every other programme at the
+and Windows, with Android built from the same codebase. It bundles **155 examination-regulation catalogs across 114
+programmes in 29 departments** (Bachelor, Master, Lehramt, Nebenfach) and works for every other programme at the
 university too.
 
 [![App Store: iPhone, iPad, Mac](https://img.shields.io/badge/App_Store-iPhone_·_iPad_·_Mac-2763bd?logo=apple&logoColor=white)](https://apps.apple.com/de/app/studium-autopilot/id6833452900)
@@ -27,8 +27,6 @@ university too.
 - **Optional, only after the student's consent:** link their own AI assistant (Claude, ChatGPT and others) to their
   study over MCP, sync their devices end-to-end encrypted through our relay, or copy documents to a WebDAV server of their
   own.
-
-Some of these features aren't in the Windows app; [docs/desktop.md](docs/desktop.md) lists which.
 
 No account, no ads, and no analytics or tracking in the app. Requests to our servers (update checks, and the connector and
 relay once a student switches them on) run through Cloudflare, which keeps their IP address and derived country for at
@@ -73,8 +71,8 @@ node scripts/web-shot.mjs --build     # the demo app in Chromium, without a phon
 ```
 
 Every change reaches `main` through a pull request: Checks must pass, CodeRabbit reviews it, and it lands as one squashed
-commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md), the design of each area in
-[`docs/`](docs).
+commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md); [`docs/`](docs) holds the
+runbooks for releases and the server.
 
 ## Background
 

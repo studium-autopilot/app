@@ -1,5 +1,5 @@
 /**
- * Symbol sizes by role (docs/design.md › Type, shape, spacing): every `Icon` and symbol `Image` takes its size from here, so the
+ * Symbol sizes by role (shape, spacing): every `Icon` and symbol `Image` takes its size from here, so the
  * same role is drawn at the same size on every screen (a row's chevron, a header action, a symbol in a disc).
  */
 export const ICON = {

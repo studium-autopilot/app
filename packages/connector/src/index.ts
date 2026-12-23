@@ -7,7 +7,7 @@ export { createConnector, type Connector } from "./connector";
 export type { PageError, PageView } from "./deps";
 export { MAX_REQUEST_BYTES, type HttpRequest, type HttpResponse } from "./http";
 export { MAX_SNAPSHOT_BYTES } from "./client/contract";
-/** The text pack's caps and the first range a store reads of it (docs/connector.md › Document text). */
+/** The text pack's caps and the first range a store reads of it (docs/connector.md). */
 export { MAX_TEXT_PACK_BYTES } from "./text/textBlob";
 export { TEXT_HEAD_BYTES, type StoredText } from "./text/readTextPack";
 /** The caps the Worker's hourly check judges D1's state by (`apps/connector/src/alertCheck.ts`). */

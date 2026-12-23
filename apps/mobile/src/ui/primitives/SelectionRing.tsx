@@ -7,7 +7,7 @@ const WIDTH = 1.5;
 /**
  * The ring round a chosen segment or chip (`theme.selectionRing`), in both colour sets.
  * It lies over the control's edge, `over` being the control's own border width, so choosing never changes a control's size or
- * moves its label (design.md: switching never moves the control).
+ * moves its label (switching never moves the control).
  */
 export function SelectionRing({ radius, over = 0 }: { radius: number; over?: number }) {
   const { selectionRing } = useTheme();

@@ -1,5 +1,5 @@
 /**
- * A database restored from a backup keeps its device id (docs/sync.md › First start, demo, signing out): its ratings and the old
+ * A database restored from a backup keeps its device id (demo, signing out): its ratings and the old
  * device's under that id stay apart by their tags, and each device reads its own folder like any other.
  */
 import { copyFileSync } from "node:fs";

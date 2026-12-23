@@ -2,7 +2,7 @@
  * The inbox as a grant's access token opens it (`Access.deck`): K and the grant in its closure, so `send_flashcards` seals under K
  * without the snapshot ever being opened. One deck waits per link; only the grant that sent it may replace it; a resend of the same
  * notes writes nothing; 20 sends a Berlin day per link; 14 days. The store checks each of these again in the statement that
- * writes, so requests at once can't pass them (docs/connector.md › Inbox). A send never opens the waiting deck: it compares the
+ * writes, so requests at once can't pass them (docs/connector.md). A send never opens the waiting deck: it compares the
  * stored digest and names the separately sealed title (`deckCheck.ts`).
  */
 import { addDays, berlinToday, berlinToUtc, type Clock } from "@studium-autopilot/core";

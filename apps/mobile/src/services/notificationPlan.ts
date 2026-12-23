@@ -1,5 +1,5 @@
 /**
- * Which local notifications to schedule (docs/screens.md → Notifications), re-planned on every refresh. Only mandatory dates
+ * Which local notifications to schedule, re-planned on every refresh. Only mandatory dates
  * remind (`remindedDates`); iOS keeps at most 64 pending notifications per app, so the nearest come first and the rest wait for a
  * later refresh:
  * - deadlines: the day before at 18:00, and on the day at 08:00 when the deadline has a time after that. A period (Rückmeldung,

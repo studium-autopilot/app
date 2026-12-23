@@ -1,4 +1,4 @@
-/** The text tools' sentences for agents (docs/connector.md › Document text), in English as the rest of `text.ts`. */
+/** The text tools' sentences for agents (docs/connector.md), in English as the rest of `text.ts`. */
 
 /** Appended to the tier's instructions for a link with a text pack, after the first 512 characters some clients keep. */
 export const TEXT_INSTRUCTIONS =

@@ -63,7 +63,7 @@ export interface Attestation {
 }
 
 /**
- * A proof of a kind other than App Attest over a link's challenge (docs/connector.md › Kinds): the gate's proof as the relay's
+ * A proof of a kind other than App Attest over a link's challenge (docs/connector.md): the gate's proof as the relay's
  * creation gates give it, `kind` included (`android-key`: `{kind, chain}`; `open`: `{kind, work}`).
  */
 export interface KindProof {
@@ -106,7 +106,7 @@ export interface LinkClient {
   planChange(credential: Credential, id: string): Promise<Call<PlanEntryBlob | null>>;
   /** The app applied it (or couldn't open it); a change already gone is done too. */
   deletePlanChange(credential: Credential, id: string): Promise<Call<null>>;
-  /** The text pack (docs/connector.md › Document text) in place of the one stored; the server's time of it. */
+  /** The text pack (docs/connector.md) in place of the one stored; the server's time of it. */
   putText(credential: Credential, pack: Uint8Array): Promise<Call<{ at: number }>>;
   /** The text pack deleted; none stored is done too. */
   deleteText(credential: Credential): Promise<Call<null>>;

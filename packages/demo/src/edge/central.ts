@@ -1,5 +1,5 @@
 /**
- * The edge case's central data (docs/demo.md › Edge case): the snapshot of 10.11.2026 with what it lacks to show the rarer states,
+ * The edge case's central data: the snapshot of 10.11.2026 with what it lacks to show the rarer states,
  * every entry invented and its id prefixed `edge-`:
  * - the manifest's notice (`EDGE_NOTICE`, the app puts it on the manifest it reads);
  * - `termine.json`: a check date (`geprueft`) on the Poetik-Dozentur; one B180 sheet due per tutorial weekday (`fuer`, Di, Mi and

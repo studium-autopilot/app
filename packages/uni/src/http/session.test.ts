@@ -126,6 +126,14 @@ describe("createSession", () => {
 });
 
 describe("createThrottle", () => {
+  it("keeps the load Philip agreed to: a red test here means stop and ask him, not new numbers", () => {
+    expect(THROTTLE.ilias, "at most what PFERD's default does (Philip, 14.12.)").toEqual({
+      parallel: 4,
+      spacingMs: 250,
+    });
+    expect(THROTTLE.alma).toEqual({ parallel: 1, spacingMs: 2000 });
+  });
+
   it("allows at most four ILIAS requests in parallel, >= 250 ms apart", async () => {
     const { clock, sleep } = testClock();
     const throttle = createThrottle(THROTTLE.ilias, { clock, sleep });

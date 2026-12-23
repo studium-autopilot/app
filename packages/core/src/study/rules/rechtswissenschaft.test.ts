@@ -2,7 +2,7 @@
  * The Bachelor-Nebenfach Rechtswissenschaft PO 2020 with invented students: a complete plan per Profil passes, a typical
  * Wahlpflicht mistake fails, the Fachnote in Punkten by BT § 10 worked out by hand (two decimals, cut: AT § 23 (2), § 18 (3) S. 2),
  * and a degree with a Hauptfach in German grades, which forms no Gesamtnote beside the Fachnote in Punkten (AT § 23 (1) S. 2,
- * § 18 (5): docs/study-model.md › Grade scales). No
+ * § 18 (5):). No
  * Orientierungsprüfung (AT § 7, BT § 8).
  */
 import { describe, expect, it } from "vitest";

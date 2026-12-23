@@ -39,7 +39,7 @@ export const groupWeek = () => `<div class="app"><div class="cap">Diese Woche</d
   ${event("Fr", "18.", "Bewerbungsschluss InOne Consult", "globe", "InOne Consult · Website")}
   ${event("Mo", "21.", "Weihnachtskonzert des Collegium musicum", "envelope", "Universität Tübingen · Rundmail")}</div>`;
 
-// The same slides in the Files app, where the app keeps them (docs/documents.md): a folder per module named `<Code> <catalog
+// The same slides in the Files app, where the app keeps them: a folder per module named `<Code> <catalog
 // title>`, then ILIAS's own folders, files named `<Code> <ILIAS title>`. Titles as the demo's B180 course has them, dates as
 // the iPad shot of 22.12.2026 shows them (the demo's dates move with the day).
 const file = (name, date) =>

@@ -5,7 +5,7 @@
  *   overflow  a text sticking out of a clipping parent, or past the window's edge where nothing scrolls;
  *   broken    a word whose letters lie on two lines where the browser had no break of its own: an emergency break
  *             (`overflow-wrap: break-word`, react-native-web's default for every Text). A break the text allows is no failure:
- *             at a space, a soft hyphen (docs/design.md › Line breaks: the app hyphenates words of 12 letters and more so, and
+ *             at a space, a soft hyphen (the app hyphenates words of 12 letters and more so, and
  *             shows the hyphen), a hyphen or dash not held by a word joiner (U+2060), a zero-width space (a host breaking before
  *             its dot), or any other place Chromium's line breaker allows. The probe asks the browser for those places: the word
  *             set alone in a box of no width breaks at each of them. Also no failure: a break where one inline part of a text

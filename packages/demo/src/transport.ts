@@ -38,7 +38,7 @@ import { almaOf, type DemoVariant } from "./variant";
 /**
  * Where the demo device is: in the university network (or on eduVPN; the default), outside it without eduVPN, offline, or on a
  * slow tunnel into it (`slow`: ILIAS and Alma answer each request `SLOW_ANSWER_MS` late, a catch-up as long as one over eduVPN).
- * The app's web harness and screenshot builds choose it (`-saNetwork`); docs/demo.md.
+ * The app's web harness and screenshot builds choose it (`-saNetwork`).
  */
 export type DemoNetwork = "open" | "outside" | "offline" | "slow";
 

@@ -127,7 +127,7 @@ export function NavControls() {
 }
 
 /**
- * A soft shadow around ≡, so it lifts off a card or a week box of its own colour as a sheet does (design.md: what floats has a
+ * A soft shadow around ≡, so it lifts off a card or a week box of its own colour as a sheet does (what floats has a
  * shadow). Drawn by React Native outside the button's circle only, so nothing darkens the glass; a SwiftUI shadow would also
  * have shadowed the ≡ symbol inside it.
  */

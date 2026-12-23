@@ -2,7 +2,7 @@
  * `study_progress`: grades, ECTS and the regulations' checks as the app computed them; the server adds no rule of its own. With
  * `module`, those modules with their exams; without, the student's planned and started modules. A value in juristischen Punkten
  * carries `scale: "punkte"` and the result a note on that scale, and a degree without a Gesamtnote (its parts grade on different
- * scales) one on why: both only where they apply, so other students' results stay as they were (docs/connector.md › Snapshot).
+ * scales) one on why: both only where they apply, so other students' results stay as they were (docs/connector.md).
  */
 import type { AgentModule, AgentProgress, AgentSnapshot, OrientationKind } from "@studium-autopilot/core";
 import { clock } from "../format";

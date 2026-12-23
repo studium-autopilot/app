@@ -1,6 +1,6 @@
 /**
  * Pure TypeScript byte helpers without `TextEncoder` or `Buffer`, so every package runs identically on Hermes, Node and workerd
- * (AGENTS.md conventions 6 & 7).
+ * (AGENTS.md & 7).
  */
 
 /** Concatenates byte slices into one contiguous `Uint8Array`. */

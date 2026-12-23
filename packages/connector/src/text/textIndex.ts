@@ -1,5 +1,5 @@
 /**
- * The text pack's word index (docs/connector.md › Document text › Search): every word of the pages, folded as the app's own search
+ * The text pack's word index (docs/connector.md): every word of the pages, folded as the app's own search
  * folds it (lower case, no diacritics: `foldForSearch`), with the pages it is on, sorted and cut into shards by word. A search
  * opens only the shards its words fall in, so the Worker never inflates a semester's text for one query. A query word matches
  * every word it begins ("lagrange" finds "lagrangefunktion"), which serves German compounds from the front.

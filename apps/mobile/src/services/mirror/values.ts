@@ -1,5 +1,5 @@
 /**
- * The mirror's state on this device (device value `mirror`, docs/mirror.md): the student's switch and consent, the server's
+ * The mirror's state on this device (device value `mirror`): the student's switch and consent, the server's
  * address and user name, and what this device knows the server holds. The password is in the Keychain (`keychain.ts`), never
  * here: these values reach the snapshot's builder and the device's database.
  */

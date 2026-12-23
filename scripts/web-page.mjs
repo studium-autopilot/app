@@ -127,7 +127,7 @@ export const shotRoute = (settings) => (settings.noDemo ? address(settings).path
 export const pageQuery = (settings, scale) =>
   new URLSearchParams({
     ...Object.fromEntries(new URLSearchParams(address(settings).own)),
-    // The finished student is the normal demo with another student (`saStudent`), not one of `saDemo`'s values (docs/demo.md).
+    // The finished student is the normal demo with another student (`saStudent`), not one of `saDemo`'s values.
     saDemo: settings.noDemo ? "0" : settings.demo === "normal" || settings.demo === "done" ? "1" : settings.demo,
     ...(!settings.noDemo && settings.demo === "done" ? { saStudent: "done" } : {}),
     ...(settings.noDemo ? {} : { saRoute: settings.route }),

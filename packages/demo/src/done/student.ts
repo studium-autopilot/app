@@ -1,10 +1,10 @@
 /**
- * The finished student (docs/demo.md › Finished study): Economics, started six semesters before today's, every module of the
+ * The finished student: Economics, started six semesters before today's, every module of the
  * regulations passed in the semester the model plan puts it (30 ECTS each), the thesis last, so 180 of 180 ECTS once the regular
  * study time is over. Nothing left to plan, write or register for: no to-dos, own dates, ticks, decks or group choices, no course
  * booked in Alma (`almaOf`), and every registration window of the central data and the ILIAS group hidden (`hidden.ts`), so
  * Anmeldungen is empty. The key skills are three SQ courses and SQ100 itself stays open, as for a student who enters their
- * courses (docs/demo.md says what Studium's semesters then read). Zielnote 2,0 against a Gesamtnote of 1,81, so the Zielnote
+ * courses. Zielnote 2,0 against a Gesamtnote of 1,81, so the Zielnote
  * reads "Erreicht"; a better one typed in the harness reads "Nicht erreicht". Every grade is invented.
  */
 import {

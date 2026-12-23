@@ -124,7 +124,7 @@ export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anc
 /**
  * A wide iPad (landscape, a 13" upright): "Deine Angaben" in a column of its own at the left, under the app's icon and name, and
  * the step beside it, so the page is filled across instead of a centred column between two empty margins. Both start at the top
- * and scroll as one page (design.md › Width); only the step slides when it changes, the answers beside it stay and grow. The
+ * and scroll as one page; only the step slides when it changes, the answers beside it stay and grow. The
  * welcome stands in the middle of the step's column, the left one still empty, so "Los geht's" leaves the words where they
  * were and the answers fill in beside them; with answers from Obsidian they stand there from the welcome on.
  */

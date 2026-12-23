@@ -1,5 +1,5 @@
 /**
- * The sign-in pages' one script (docs/connector.md › Approving in the app), allowed by its hash in the pages' CSP and the same
+ * The sign-in pages' one script (docs/connector.md), allowed by its hash in the pages' CSP and the same
  * bytes on every page: it reads what it needs from the page's markup and carries nothing of a request. Each page works without
  * it as before; it does two things plain HTML can't.
  *

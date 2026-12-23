@@ -1,5 +1,5 @@
 /**
- * The cost of `get_document`'s answer at the cap as the Worker will run it (docs/connector.md › Files › CPU): check the token and
+ * The cost of `get_document`'s answer at the cap as the Worker will run it (docs/connector.md): check the token and
  * unwrap K, open the text pack's head to find the document, find the copy stored, open its 5 MB chunk by chunk (6.7 MB of base64
  * under AES-GCM), and write the answer as parts, the JSON around the file serialized once and encoded, the chunks as they are.
  * The store serves the copy from memory: R2's own time is I/O, not CPU. Run it alone:

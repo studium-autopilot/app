@@ -34,7 +34,7 @@ export interface StateRow {
   seen_by: string;
 }
 
-/** Sync's kind for an acknowledgment (docs/sync.md); its value is `{ seenAt, seenSha }`. */
+/** Sync's kind for an acknowledgment; its value is `{ seenAt, seenSha }`. */
 export const SEEN_KIND = "documentSeen";
 
 /** An acknowledgment as another device's sync file has it. */

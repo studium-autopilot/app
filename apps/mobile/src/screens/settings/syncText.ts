@@ -4,7 +4,7 @@ import { instant, joinParts } from "../../ui/text";
 import { thisDevice, type DeviceWord } from "./storageText";
 
 /**
- * The second line of "Auf allen deinen Geräten" (Einstellungen › Unterlagen und Daten, docs/sync.md › Switch): why sync can't
+ * The second line of "Auf allen deinen Geräten" (Einstellungen › Unterlagen und Daten): why sync can't
  * run, in `warn`; else when it last ran; switched off, that what iCloud holds stays there, since turning it off deletes nothing.
  */
 export function syncDetail(

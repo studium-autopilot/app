@@ -1,5 +1,5 @@
 /**
- * The edge case's demo student (docs/demo.md › Edge case): the normal one plus an own chapter list for E210, made before the
+ * The edge case's demo student: the normal one plus an own chapter list for E210, made before the
  * central data brought one (active, not kept: Lernplan asks once whether to switch), and a leech in the B180 deck: one card
  * forgotten eight times, the default threshold, rated on a device of its own so the S100 deck's history stays as it is.
  */

@@ -93,7 +93,7 @@ export function OnboardingAction({
 
 /**
  * Where a stacked step stands. On a phone at the bottom, over Weiter, except the Studiengang: its degrees switch lists of 2 to
- * 10 rows, and a list that grew upward would move the switch under the finger (design.md: switching never moves the control);
+ * 10 rows, and a list that grew upward would move the switch under the finger (switching never moves the control);
  * and the part step, a list as long as the subjects that combine, read from the top as the Studiengang's.
  * On an iPad, whose button follows the step, from the top; the welcome in the middle.
  */

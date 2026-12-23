@@ -1,5 +1,5 @@
 /**
- * The finished student (docs/demo.md › Finished study), a scenario of the web harness alone. The package's subpath export
+ * The finished student, a scenario of the web harness alone. The package's subpath export
  * `@studium-autopilot/demo/done` (`package.json` › `exports`), not `src/index.ts`, which the device's bundle holds: only the web
  * build's `expoDeps.web.ts` imports it, outside the Windows app, so neither the iPhone app nor the Windows app can load its data.
  */

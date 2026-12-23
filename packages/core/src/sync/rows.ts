@@ -1,5 +1,5 @@
 /**
- * The student's rows as devices exchange them (docs/sync.md): every row with the stamp of its last write, a deletion as a
+ * The student's rows as devices exchange them: every row with the stamp of its last write, a deletion as a
  * tombstone row. Devices merge row by row: the value that counts from later wins, then the higher stamp, the device id breaking a
  * tie, so every device that has seen the same rows holds the same ones, whatever the order and however often it merged them. A
  * row in the field form (the profile, `fields.ts`) merges field by field instead.
@@ -51,7 +51,7 @@ export const rowId = (row: Pick<SyncRow, "kind" | "key">): string => `${row.kind
  * A total order of two versions of one row, positive when `a` wins: the value that counts from later (`effectiveAt`), then the
  * higher stamp. For the student's writes, deletions included, both are the stamp; an assistant's Lernplan change counts from when
  * it was sent, so it gives way to the student's edit made after that wherever the two meet, as it does on the device that
- * applied it (docs/learning.md › Changes from an AI assistant). One device never stamps two writes with one time, so the last
+ * applied it. One device never stamps two writes with one time, so the last
  * steps only order versions of a damaged or edited file, and they do it the same way on every device.
  */
 export function compareRows(a: SyncRow, b: SyncRow): number {

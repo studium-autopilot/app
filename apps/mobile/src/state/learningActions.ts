@@ -1,5 +1,5 @@
 /**
- * The Lernen area's actions (docs/learning.md): decks, notes and cards with their imports, the learning session, and the study
+ * The Lernen area's actions: decks, notes and cards with their imports, the learning session, and the study
  * plan with its ticks, daily minutes and chapter lists. `createAppStore` spreads them into its actions.
  */
 import * as cards from "../services/cardActions";

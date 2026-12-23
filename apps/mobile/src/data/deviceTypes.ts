@@ -48,12 +48,12 @@ export interface DocumentStorage {
 }
 
 /**
- * The device values that hold each backend's switch and marks (docs/sync.md › Backend): `sync` iCloud's, `relay` our relay's. Each
+ * The device values that hold each backend's switch and marks: `sync` iCloud's, `relay` our relay's. Each
  * backend has its own files, so what was read and written there is marked apart.
  */
 export type SyncKey = "sync" | "relay";
 
-/** Sync between the student's devices through one backend (`services/sync/`, docs/sync.md). Never synced itself. */
+/** Sync between the student's devices through one backend (`services/sync/`). Never synced itself. */
 export interface SyncValues {
   /** iCloud's: Einstellungen › Unterlagen und Daten, on unless the student turned it off. The relay's: off until set up. */
   on: boolean;
@@ -70,13 +70,13 @@ export interface SyncValues {
   wroteState: string | null;
   /**
    * The state file's hash a write began with: a launch cut short after the write but before `wroteState` leaves the file at this
-   * one. An own state file at neither was written by another device with this id (docs/sync.md › One id on two devices).
+   * one. An own state file at neither was written by another device with this id.
    */
   writingState: string | null;
   wroteMonths: Readonly<Record<string, number>>;
   /**
    * The state file's hash that this backend's files already carry though this device didn't write it: its own file as it was,
-   * plus rows a merge read from the file that answers for each (docs/sync.md › Files). That state isn't written again.
+   * plus rows a merge read from the file that answers for each. That state isn't written again.
    */
   coveredState: string | null;
   /**
@@ -85,8 +85,8 @@ export interface SyncValues {
    */
   listed: SyncListing | null;
   /**
-   * The relay's: the consent this device agreed to before it set up or joined a space (`RELAY_CONSENT_VERSION`, docs/sync.md ›
-   * The relay's switch); nothing goes to the relay without it. iCloud's: null, it asks none.
+   * The relay's: the consent this device agreed to before it set up or joined a space (`RELAY_CONSENT_VERSION`);
+   * nothing goes to the relay without it. iCloud's: null, it asks none.
    */
   consent: { version: number; at: number } | null;
   /** The relay's: how many devices its space had when the last full listing or device list said; null: not known (iCloud's). */
@@ -94,8 +94,8 @@ export interface SyncValues {
   /** The relay's: whether its space was of class `open` when the last full listing said; null: not known (iCloud's). */
   open: boolean | null;
   /**
-   * Other devices' month files on this backend that held every event this device holds of their folder and month (docs/sync.md ›
-   * Carrying), by mark (`device/name`): the version then and how many events that was. While a file stays at that version and
+   * Other devices' month files on this backend that held every event this device holds of their folder and month,
+   * by mark (`device/name`): the version then and how many events that was. While a file stays at that version and
    * the events grow past the count, it is written with them without being read again (`licensed`); an entry that isn't licensed
    * (seeded by the update from marks that can't tell a whole read, or a file that held events of another folder too) only drops
    * the file's mark, so it is read once first. Null: the update hasn't seeded them yet.
@@ -177,7 +177,7 @@ export interface DeviceValues {
   deviceId: string;
   /**
    * The id this database holds in a container whose device marker isn't written yet: the id it was made with there, or took
-   * there (docs/sync.md › A database in another container). Null once the marker is written. With it, a container whose marker
+   * there. Null once the marker is written. With it, a container whose marker
    * can't be written gives its database a new id once, not at every launch.
    */
   unmarkedId: string | null;
@@ -203,7 +203,7 @@ export interface DeviceValues {
   demoPublished: boolean;
   /**
    * After publishing, the demo compared its Alma timetable once, so the cancelled and the moved lecture are open changes; until
-   * then every Alma read compares, also one of a later launch when the app was killed in between (docs/demo.md).
+   * then every Alma read compares, also one of a later launch when the app was killed in between.
    */
   demoTimetableCompared: boolean;
   documentStorage: DocumentStorage;
@@ -349,7 +349,7 @@ export interface ConnectorValues {
 }
 
 /**
- * The documents' text on the connector (docs/connector.md › Document text), part of the link from consent 5: the last pack the
+ * The documents' text on the connector (docs/connector.md), part of the link from consent 5: the last pack the
  * server took, by its content hash, and the app's own spacing and daily cap.
  */
 export interface DocumentTextValues {

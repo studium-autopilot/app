@@ -1,7 +1,7 @@
 /**
  * The card atop Heute that asks a student without a linked assistant to link one (Philip, 05.12.): every 14 days, never on a device
  * that can't link (no App Attest, the Windows app), never while a link exists or "Alle trennen und löschen" waits, and never in the
- * demo App Review and the screenshots see (the web harness's `saReminder` shows it there, docs/demo.md › Scenarios). Per device,
+ * demo App Review and the screenshots see (the web harness's `saReminder` shows it there). Per device,
  * as the link is.
  */
 

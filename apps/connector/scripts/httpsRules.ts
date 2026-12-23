@@ -1,6 +1,6 @@
 /**
  * What step 5 of `deploy-phase3.sh` asks the address, and what the answers must be, so that a deploy proves "HTTPS only"
- * (docs/connector.md › HTTPS only) on the live Worker: `address-wait.mjs` waits until `arrival` has said three times in a row
+ * (docs/connector.md) on the live Worker: `address-wait.mjs` waits until `arrival` has said three times in a row
  * that a version serving HTTPS only answers, `https-check.mjs` sends the requests, `judge` reads the answers, and
  * `src/httpsRules.test.ts` holds the production Worker to them. Every value sent is invented and the client unknown, so nothing
  * is fetched, and D1 is neither written nor read. Node strips the types when those scripts import this file.

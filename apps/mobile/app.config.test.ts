@@ -48,7 +48,7 @@ describe("app.config.ts privacy manifest", () => {
   });
 });
 
-// docs/connector.md › Approving in the app: the connector's page links to /approve/<token>, which must open the app, and only that.
+// docs/connector.md: the connector's page links to /approve/<token>, which must open the app, and only that.
 describe("the connector's approval link", () => {
   it("opens the app on iOS through the connector's host (Associated Domains), and on Android as a verified App Link of /approve/ alone", () => {
     expect(config.ios?.associatedDomains).toEqual(["applinks:mcp.studium-autopilot.de"]);

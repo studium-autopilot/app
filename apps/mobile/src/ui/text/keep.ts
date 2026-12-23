@@ -1,6 +1,6 @@
 /**
  * Where a line of the app may break: a meta line only between its parts, a room only after its comma, a word unhyphenated
- * (docs/design.md, "Meta lines"). Non-breaking spaces and invisible word joiners; the text reads and VoiceOver speaks the same.
+ * ("Meta lines"). Non-breaking spaces and invisible word joiners; the text reads and VoiceOver speaks the same.
  */
 import { textWidth, type Face } from "./textWidth";
 import { unbreakable } from "./typeset";

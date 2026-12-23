@@ -5,7 +5,7 @@ import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 
 /**
- * A page's quiet line (docs/design.md): one meta sentence, then its quiet buttons, beside it on an iPad and under it on a phone.
+ * A page's quiet line: one meta sentence, then its quiet buttons, beside it on an iPad and under it on a phone.
  * `VpnNotice`, the assistant's line on Heute and in the Lernplan and the deck line atop Karteikarten use it. `inset`: on a page
  * whose blocks bring no side padding of their own (the Lernplan), the line takes the page's.
  */

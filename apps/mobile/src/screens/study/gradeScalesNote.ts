@@ -1,5 +1,5 @@
 /**
- * Why a degree with a Fachnote in Punkten has no Gesamtnote (`OverallGrade.mixedScales`, docs/study-model.md › Grade scales), and
+ * Why a degree with a Fachnote in Punkten has no Gesamtnote (`OverallGrade.mixedScales`), and
  * where that stands: the frame's grade rule, and what each points part's own ordinance says of the degree
  * (`StudyRules.grade.inDegree`). Pure.
  */

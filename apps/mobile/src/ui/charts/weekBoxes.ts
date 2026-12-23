@@ -324,7 +324,7 @@ function boxContentAt(
 export const BUILDING_COLUMN = 160;
 
 /**
- * How the grid writes its rooms, one form for every box (design.md: a room is written one way everywhere; neighbours read
+ * How the grid writes its rooms, one form for every box (a room is written one way everywhere; neighbours read
  * "Kupferbau, Hörsaal 21", "Kupferbau, HS 22" and "Neue Aula, Hörsaal 9", review 17.11.), chosen by the width of its columns,
  * which the device and its orientation set, never by the week's content: picked by what showed most, the form changed for every
  * room of an iPad Air's week when a group was chosen (review 17.11.). A box with no line for its room in that form leaves it to

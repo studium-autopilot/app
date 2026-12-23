@@ -1,9 +1,9 @@
 /**
- * The Gesamtnote of a degree made of parts, in two steps (docs/study-model.md › Degrees made of parts): each part's Fachnote from
+ * The Gesamtnote of a degree made of parts, in two steps: each part's Fachnote from
  * its own groups by its own weighting, cut to its own decimals, then the parts by the frame's weights, scaled to the parts that
  * have grades, as groups are within a programme. The thesis is a part of its own where the frame weighs it so (Lehramt). A part
  * whose scale isn't the degree's (a Nebenfach in Punkten) forms and cuts its Fachnote on its own scale, and the degree has no
- * Gesamtnote: no ordinance says at which step a Fachnote in Punkten becomes a German grade (docs/study-model.md › Grade scales).
+ * Gesamtnote: no ordinance says at which step a Fachnote in Punkten becomes a German grade.
  */
 import { truncateDecimals } from "../plan/gradeInput";
 import type { GradePart } from "./types";

@@ -194,6 +194,67 @@ describe("lint guardrails (oxlint + jsPlugins)", () => {
     expect(byFile.get("apps/desktop/src/badCrossApp.ts")).toContain("eslint(no-restricted-imports)");
     expect(byFile.get("apps/desktop/src/badCrossApp.test.ts")).toContain("eslint(no-restricted-imports)");
   });
+
+  it("makes the app's counted nouns, ' · ' lines and dates go through ui/text and core/time", () => {
+    const bad = [
+      'export const suffix = (n: number) => `${n} Termin${n === 1 ? "" : "e"}`;',
+      'export const whole = (n: number) => (n === 1 ? "1 Termin" : `${n} Termine`);',
+      'export const negated = (n: number) => (n !== 1 ? `${n} Karten` : "eine Karte");',
+      "export const joined = (a: string, b: string) => `${a} · ${b}`;",
+      'export const list = (xs: string[]) => xs.join(" · ");',
+      'export const day = new Date("2026-01-01");',
+      "export const parsed = (s: string) => Date.parse(s);",
+      'export const words = "Zugangsdaten prüfen";',
+    ].join("\n");
+    const ok = [
+      'export const wording = (n: number) => (n === 1 ? "im Semester" : `im ${n}. Semester`);',
+      'export const fixed = "Mo · Di";',
+      'export const own = "Eigene Dateien";',
+      "export const now = new Date(0);",
+    ].join("\n");
+    const byFile = runOxlintInFixture({
+      "apps/mobile/src/screens/badText.ts": bad,
+      "apps/mobile/src/screens/okText.ts": ok,
+      "apps/mobile/src/ui/text/words.ts": bad.split("\n").slice(0, 5).join("\n"),
+    });
+    const codes = byFile.get("apps/mobile/src/screens/badText.ts") ?? [];
+    expect(codes.filter((c) => c === "sa(no-hand-plural)")).toHaveLength(3);
+    expect(codes.filter((c) => c === "sa(no-hand-joined-parts)")).toHaveLength(2);
+    expect(codes.filter((c) => c === "sa(no-date-string)")).toHaveLength(2);
+    expect(codes.filter((c) => c === "sa(vocabulary)")).toHaveLength(1);
+    expect(byFile.get("apps/mobile/src/screens/okText.ts")).toBeUndefined();
+    expect(byFile.get("apps/mobile/src/ui/text/words.ts")).toBeUndefined();
+  });
+
+  it("keeps storage and the network out of screens, and the Mensa feed out of a refresh", () => {
+    const byFile = runOxlintInFixture({
+      "apps/mobile/src/screens/badScreen.ts": [
+        'import * as SQLite from "expo-sqlite";',
+        'import { readRows } from "../../data/rows";',
+        "export const go = () => fetch(String(SQLite) + String(readRows));",
+      ].join("\n"),
+      "apps/mobile/src/screens/okScreen.ts": 'import type { Row } from "../../data/rows";\nexport type R = Row;',
+      "apps/mobile/src/services/refresh.ts": 'import { loadMensa } from "../state/mensa";\nexport const r = loadMensa;',
+      "apps/mobile/src/screens/learning/badPlan.ts":
+        'import { examOf } from "@studium-autopilot/core";\nexport const e = examOf;',
+      "apps/mobile/src/services/connector/badShare.ts": [
+        'import type { MailListPage } from "@studium-autopilot/uni";',
+        'import { inboxReader } from "../mail";',
+        "export const share = (page: MailListPage) => inboxReader(page);",
+      ].join("\n"),
+      "packages/connector/src/tools/badTool.ts": 'import { mail } from "./mail";\nexport const tools = [mail];',
+    });
+    expect(
+      byFile.get("apps/mobile/src/screens/badScreen.ts")?.filter((c) => c === "sa(screen-boundaries)"),
+    ).toHaveLength(3);
+    expect(byFile.get("apps/mobile/src/screens/okScreen.ts")).toBeUndefined();
+    expect(byFile.get("apps/mobile/src/services/refresh.ts")).toContain("sa(no-mensa-in-refresh)");
+    expect(byFile.get("apps/mobile/src/screens/learning/badPlan.ts")).toContain("sa(plan-exam-only)");
+    expect(
+      byFile.get("apps/mobile/src/services/connector/badShare.ts")?.filter((c) => c === "sa(no-mail-to-assistant)"),
+    ).toHaveLength(2);
+    expect(byFile.get("packages/connector/src/tools/badTool.ts")).toContain("sa(no-mail-to-assistant)");
+  });
 });
 
 describe("check-deps lockfile comparison", () => {

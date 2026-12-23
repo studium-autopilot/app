@@ -1,5 +1,5 @@
 /**
- * Central data (docs/central-data.md → Storing): fetch only what changed since this device applied it, read each updated file
+ * Central data: fetch only what changed since this device applied it, read each updated file
  * through core's reader, then replace it in its own transaction together with its checksum. A file that failed to download, or
  * whose frame the reader rejects, keeps its last state and isn't remembered, so the next run fetches it again. A file missing
  * from a valid manifest keeps its last state too.

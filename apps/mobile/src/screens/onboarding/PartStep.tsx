@@ -11,7 +11,7 @@ import { Row, RowGroup, SPACE } from "../../ui";
 import { partInSlot, partSections } from "../settings/profileChoices";
 
 /**
- * The picker's step per part (docs/study-model.md › Degrees made of parts): after a Hauptfach its Nebenfach, after a Lehramt
+ * The picker's step per part: after a Hauptfach its Nebenfach, after a Lehramt
  * subject the second one. Only the catalogs that may fill the slot beside the first part (`partOptions`: its frame or one the slot
  * accepts, no Fachgebiet twice, neither side's exclusions), one row per subject, the caller picking its PO by the study start as
  * the programme step does. Under them "Mein Fach fehlt", picked while the slot is empty: the degree then runs with the parts it

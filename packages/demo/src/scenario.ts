@@ -1,5 +1,5 @@
 /**
- * The web harness's scenarios on top of a demo (docs/demo.md › Scenarios): states the demo never reaches by itself, each behind a
+ * The web harness's scenarios on top of a demo: states the demo never reaches by itself, each behind a
  * switch of its own, so the normal demo App Review and the screenshots see stays as it is. Only the web build's `expoDeps.web.ts`
  * reads the switches (`saCentral`, `saMensa`, `saMail`, `saReminder`); the device's never does.
  */

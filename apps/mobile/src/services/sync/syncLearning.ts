@@ -1,5 +1,5 @@
 /**
- * Other devices' learning events into this device's log (docs/learning.md › App integration, Sync): events the log doesn't hold
+ * Other devices' learning events into this device's log (Sync): events the log doesn't hold
  * yet are stored with the device whose file brought them, the cards they touch are replayed (an undo's card through its target)
  * and their cached states and review rows overwritten. When another device's options schedule events already applied here
  * differently, every card is replayed instead. Runs in the caller's transaction, after the rows (the options among them) merged.
@@ -27,7 +27,7 @@ import { replayAll } from "../learningLog";
 
 /**
  * One device's events; `source` null for this device's own files, read like any other's: after a restore, and while another
- * device writes this folder under the same id, their events join this device's own (docs/sync.md › One id on two devices).
+ * device writes this folder under the same id, their events join this device's own.
  */
 export interface EventBatch {
   source: string | null;

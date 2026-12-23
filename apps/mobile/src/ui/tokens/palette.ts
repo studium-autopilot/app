@@ -1,5 +1,5 @@
 /**
- * The colours as data (docs/design.md): the app icon's cobalt on cool paper in light, on a slate night in dark, and the clear
+ * The colours as data: the app icon's cobalt on cool paper in light, on a slate night in dark, and the clear
  * colours of categories, event kinds and modules; beside them the Obsidian template's set (`obsidianPalette.ts`), which every
  * device starts with, the cobalt set a switch in Einstellungen away. What is worked out from them (tints, inks, marks) is in `theme.ts`, which hands all of
  * this on; import from there.

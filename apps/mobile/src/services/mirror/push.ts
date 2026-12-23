@@ -1,5 +1,5 @@
 /**
- * One push to the student's server (docs/mirror.md › A push), separate from the document sync: after each refresh, in the
+ * One push to the student's server, separate from the document sync: after each refresh, in the
  * foreground and in the background task with the budget left. Nothing goes unless the student switched it on after the consent.
  * An unchanged tree sends nothing at all. Otherwise: the server's manifest (another device's stops the push; one that isn't the
  * last this device wrote makes it check every blob again), the folders once, HEAD for each blob it doesn't know and PUT for each

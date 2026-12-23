@@ -1,5 +1,5 @@
 /**
- * Adding a device by its join code (docs/relay.md › Routes): a member draws a code, seals what a new device needs under it
+ * Adding a device by its join code (docs/relay.md): a member draws a code, seals what a new device needs under it
  * (`sealJoin`: the space, S, its own slot and sealed label) and leaves that with the server for 10 minutes; the new device types
  * the code, claims the join with a token it drew and opens what the member left. The server sees only the code's lookup, never the
  * code. Both sides then send their own label, sealed for their slot (`sendLabel`), so each can name the other. A device with an

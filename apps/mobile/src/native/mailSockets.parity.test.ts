@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * `mailSockets.ts` runs unchanged on iOS and Android because both halves of `modules/mail-socket` offer the same module: these
  * tests read the TypeScript interface, the Swift module and the Kotlin module and hold them to one API (names, arguments,
  * results), one set of error codes, the same hosts and the same timing. What the code does behind the API: the JUnit tests in
- * `android/jvm-test` and `android/src/androidTest`, and the Mac's check for iOS (docs/mail.md).
+ * `android/jvm-test` and `android/src/androidTest`, and the Mac's check for iOS.
  */
 const MODULE = new URL("../../modules/mail-socket/", import.meta.url);
 const source = (path: string, base: URL = MODULE) => readFileSync(new URL(path, base), "utf8");

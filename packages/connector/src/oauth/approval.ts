@@ -1,5 +1,5 @@
 /**
- * A sign-in the student approves in the app instead of typing a code (docs/connector.md › Approving in the app). `GET /authorize`
+ * A sign-in the student approves in the app instead of typing a code (docs/connector.md). `GET /authorize`
  * makes a random request id and seals it twice under the pepper: into the sign-in (the page's form, bound to the browser by its
  * cookie) and, with the client as the page names it, into the request token the page links to (`/approve/<token>`). The token is
  * all the app gets: it names the request and finishes nothing, since only the browser that holds the sign-in and its cookie can

@@ -1,5 +1,5 @@
 /**
- * One address, HTTPS only (docs/connector.md › HTTPS only). Cloudflare hands a Custom Domain's Worker plain HTTP on port 80 and
+ * One address, HTTPS only (docs/connector.md). Cloudflare hands a Custom Domain's Worker plain HTTP on port 80 and
  * its other HTTP ports (8080, 8880, …) and HTTPS on its other HTTPS ports (8443, 2053, …) too, and the connector builds its
  * issuer and every URL from the address a request came to: each of those was a connector of its own (22.11.2026). So was the
  * domain's fully qualified form with a trailing dot, `mcp.studium-autopilot.de.`, which Cloudflare routes to the Worker as well

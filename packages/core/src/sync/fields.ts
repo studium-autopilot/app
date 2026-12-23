@@ -1,5 +1,5 @@
 /**
- * Rows merged field by field (docs/sync.md › Merge): for a value whose parts the student changes apart, the profile, where a first
+ * Rows merged field by field: for a value whose parts the student changes apart, the profile, where a first
  * start's guesses must give way to what another device holds while an edit of one field stands. The value is a JSON object whose
  * fields sit next to `~`, a map of each field's stamp `[t, device]`: a field stamped there without a value was cleared then, and
  * `~["*"]`, where there, is when every field not named was cleared. A row in the whole-row form (no `~`: an older app's write, an

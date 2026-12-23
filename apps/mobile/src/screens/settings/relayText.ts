@@ -1,5 +1,5 @@
 /**
- * The words of the relay in Einstellungen › Unterlagen und Daten and in its sheet `/abgleich` (docs/sync.md › The relay's switch):
+ * The words of the relay in Einstellungen › Unterlagen und Daten and in its sheet `/abgleich`:
  * the consent, all of it before a button sends anything (what goes, where, who can read it, what never goes, that every device
  * counts, how it ends), the row's second line in every state, a sentence per failed step, and the confirm dialogs. iCloud's row
  * keeps its own words (`syncText.ts`). The privacy policy says the same (`docs/datenschutz.md`).
@@ -12,7 +12,7 @@ import { thisDevice, type DeviceWord } from "./storageText";
 
 /**
  * What each kind of the student's data that goes is called in the consent's first part: every `user_row` kind, the documents'
- * acknowledgments and the learning log (docs/sync.md › What syncs). A kind added to `RowKind` fails the typecheck here until the
+ * acknowledgments and the learning log. A kind added to `RowKind` fails the typecheck here until the
  * consent names it.
  */
 export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "learningEvent", string>> = {
@@ -35,7 +35,7 @@ export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "lear
   documentSeen: "welche Unterlagen du schon gesehen hast",
 };
 
-/** What never goes, as the consent's fourth part names it (docs/sync.md › What syncs, Never). */
+/** What never goes, as the consent's fourth part names it (Never). */
 export const NEVER_WORDS: readonly string[] = [
   "Uni-Login",
   "Mails",

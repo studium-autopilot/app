@@ -1,7 +1,7 @@
 /**
  * The whole server as one function from request to answer, so the Worker only adapts the platform and tests drive every route:
  * the two MCP endpoints, OAuth discovery, authorize (and its wait for the app's answer, and the app's link opened in a browser),
- * token, register and revoke, and the app's API. The rules each route keeps: docs/connector.md › Endpoints and their
+ * token, register and revoke, and the app's API. The rules each route keeps: docs/connector.md
  * authentication. Rows are created only through `/register` and `POST /v1/link` without a secret; those two are limited per
  * address (an IPv6 /64 counts as one), `/mcp` per grant (`limits.ts`), and new links stop at the caps in `linkApi.ts`.
  */

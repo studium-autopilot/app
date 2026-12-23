@@ -3,7 +3,7 @@
  * decks (`planChange.ts`, `deleteDecks`). It opens the snapshot to check what it writes: every id must be one of the snapshot's
  * decks, so the app is never sent an id the assistant made up, and the answer names each deck as the student knows it. Anything
  * it can't check stores nothing. The app deletes them as the student's own Löschen does (a tombstone each; the cards' history
- * stays) and shows them with Rückgängig (docs/connector.md › Inbox › plan).
+ * stays) and shows them with Rückgängig (docs/connector.md).
  */
 import { MAX_DECK_IDS, isAgentDeckId, isStoredModuleCode, truncate, type AgentDeck } from "@studium-autopilot/core";
 import { instant } from "../format";

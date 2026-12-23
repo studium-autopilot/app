@@ -1,5 +1,5 @@
 /**
- * "Prüfung verschoben", "Abgabe verschoben" (docs/screens.md → Notifications): a mandatory date the reminders count to
+ * "Prüfung verschoben", "Abgabe verschoben": a mandatory date the reminders count to
  * (`remindedDates`) that a refresh moved, or an exam whose room the source set or changed. Before, the reminders moved quietly with
  * the date and nothing said so. Each refresh compares the dates with the marks it stored last (`remindedDates` on this device) and
  * rings what moved in one notification; a change found while notifications can't ring waits, as the marks stay.

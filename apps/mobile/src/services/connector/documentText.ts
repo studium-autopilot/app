@@ -1,5 +1,5 @@
 /**
- * The documents' text for the student's assistant (docs/connector.md › Document text), part of the connector from consent 5
+ * The documents' text for the student's assistant (docs/connector.md), part of the connector from consent 5
  * (Philip, 28.11.2026: whoever links an assistant opted in already): the app builds the text pack from its search index (the page
  * text of every downloaded ILIAS PDF the index holds, newest download first, within 3 MB), seals it under the link's K and puts
  * it on the connector, which offers the link's assistants `search_documents` and `read_document`. Only in the foreground (building a
@@ -15,7 +15,7 @@ import type { DocumentTextValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import { clientOf, forgetLink, keychainOf, sameLink, sawText, setConnector } from "./common";
 
-/** The app's own spacing and daily cap; the server's are 10 minutes and 6 (docs/connector.md › Document text › Limits). */
+/** The app's own spacing and daily cap; the server's are 10 minutes and 6 (docs/connector.md). */
 export const TEXT_SPACING_MS = 3_600_000;
 export const TEXT_UPLOADS_A_DAY = 4;
 

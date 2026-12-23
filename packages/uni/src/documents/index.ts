@@ -1,4 +1,4 @@
-/** Document sync: ILIAS files mirrored into `Documents/` in the ILIAS tree, with new and new-version state. Spec: docs/documents.md. */
+/** Document sync: ILIAS files mirrored into `Documents/` in the ILIAS tree, with new and new-version state. */
 export { syncDocuments, type SyncProgress } from "./sync";
 export { downloadDocument, type DownloadDocumentResult } from "./tap";
 export { recoverAfterLaunch, recoverAfterRestore, removeDownloads } from "./localFiles";

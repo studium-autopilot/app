@@ -48,7 +48,7 @@ export interface RelayEnv extends OpenEnv {
 /**
  * What one cron run of the relay's janitor and sweep may use. An invocation's 50 D1 queries are shared with the connector's
  * janitor, its health check and the alert gate; the 21 statements are the janitor's alone, what is left once every other part's
- * most is counted (docs/relay.md › A cron's D1 queries, pinned by `cronQueries.test.ts`).
+ * most is counted (docs/relay.md, pinned by `cronQueries.test.ts`).
  */
 export const RELAY_CRON_BUDGET = { statements: 21, rowsWritten: 1_000, sweepPages: 3 } as const;
 

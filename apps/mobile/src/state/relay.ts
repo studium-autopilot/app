@@ -1,6 +1,6 @@
 /**
  * The relay's part of the store contract (`store.ts`): what Einstellungen › Unterlagen und Daten › "Deine Daten" and the sheet
- * `/abgleich` show of it, and what they can do (`services/relay/`, docs/sync.md › The relay's switch). S, T and a join code never
+ * `/abgleich` show of it, and what they can do (`services/relay/`). S, T and a join code never
  * reach the snapshot: a code goes only to the sheet that asked for it.
  */
 import type { Member } from "@studium-autopilot/relay";

@@ -127,7 +127,7 @@ export function examPills(
   return pills;
 }
 
-/** A pill every row of a group carries says nothing about one row: it belongs in the group's header (design.md, Pill). */
+/** A pill every row of a group carries says nothing about one row: it belongs in the group's header. */
 export function sharedPill(rows: readonly (readonly StatePill[])[]): StatePill | null {
   const [first, ...rest] = rows;
   if (!first || !rest.length) return null;

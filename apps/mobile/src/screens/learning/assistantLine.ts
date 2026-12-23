@@ -1,6 +1,6 @@
 /**
  * The words of the line „Von deinem Assistenten …“ on Heute, in the Lernplan and, when it deleted decks, under Karteikarten
- * (`AssistantChangesLine`, docs/screens.md › Lernplan, Karteikarten): who sent the changes shown, then what they did, as one meta
+ * (`AssistantChangesLine`, Karteikarten): who sent the changes shown, then what they did, as one meta
  * line. Several changes name every sending
  * connection, as the privacy policy promises; the share is „Alles verstanden nach“, as the settings sheet names it.
  */

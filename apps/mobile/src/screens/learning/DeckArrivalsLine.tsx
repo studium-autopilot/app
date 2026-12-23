@@ -5,7 +5,7 @@ import { useNow } from "../model/useNow";
 import { arrivalUndoToast, deckArrivalLine } from "./deckArrivalLine";
 
 /**
- * Decks an assistant sent that came in on their own, atop Karteikarten for 7 days or until OK (docs/screens.md › Karteikarten):
+ * Decks an assistant sent that came in on their own, atop Karteikarten for 7 days or until OK:
  * „Von deinem Assistenten (claude.ai): neuer Stapel „Vokabeln“ · 62 Karten“, then Rückgängig, which removes the deck, and OK, which
  * keeps it. The deck itself is already in the list below, as any other.
  */

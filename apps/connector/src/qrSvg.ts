@@ -1,5 +1,5 @@
 /**
- * A QR code as inline SVG, for the wait page's link (docs/connector.md › Approving in the app): the page loads nothing (CSP
+ * A QR code as inline SVG, for the wait page's link (docs/connector.md): the page loads nothing (CSP
  * `default-src 'none'`), so the code is drawn in its own markup. Dark modules on white with the four-module quiet zone the standard
  * asks for, in every colour scheme, since many cameras read only dark on light. Error correction M, toqr's default.
  */

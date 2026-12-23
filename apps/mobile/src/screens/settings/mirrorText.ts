@@ -1,5 +1,5 @@
 /**
- * The words of Einstellungen › Unterlagen und Daten › Eigener Server and of its sheet (docs/mirror.md › The app side): the
+ * The words of Einstellungen › Unterlagen und Daten › Eigener Server and of its sheet: the
  * consent, all of it before the switch goes on (what goes, where, that it lies readable on the student's server, what never
  * goes, how to stop and delete), the status line, and one sentence per check result. The privacy policy says the same
  * (`docs/datenschutz.md`).
@@ -50,7 +50,7 @@ export const CHECK_TEXT: Readonly<Record<MirrorCheck, string>> = {
   "other-device": "Dort liegt schon die Kopie eines anderen Geräts.",
 };
 
-/** Why the sheet takes nothing in demo mode: nothing leaves the device there (docs/mirror.md). */
+/** Why the sheet takes nothing in demo mode: nothing leaves the device there. */
 export const MIRROR_DEMO_TEXT = "Nicht im Demo-Modus.";
 
 /** The address as a row shows it: host and path, without `https://` and the trailing slash. */

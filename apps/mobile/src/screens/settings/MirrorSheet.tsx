@@ -8,7 +8,7 @@ import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToa
 import { CHECK_TEXT, MIRROR_CONSENT_PARTS, MIRROR_DEMO_TEXT } from "./mirrorText";
 
 /**
- * "Eigener Server" (`/eigener-server`, docs/mirror.md › The app side): the consent, all of it before the button, then the WebDAV
+ * "Eigener Server" (`/eigener-server`): the consent, all of it before the button, then the WebDAV
  * folder's address, user name and password. "Verbindung prüfen" tries them without storing anything; "Zustimmen und einschalten"
  * checks them again and only then stores them and starts copying. Set up already, the same fields change the server ("Sichern"),
  * and "Server entfernen" forgets it on this device.
@@ -25,7 +25,7 @@ export function MirrorSheet() {
   const [result, setResult] = useState<MirrorCheck | null>(null);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/einstellungen/daten"));
   const login = { address: address.trim(), user: user.trim(), password };
-  // Nothing leaves in demo mode (docs/mirror.md): the demo's documents are invented and its student is no one's.
+  // Nothing leaves in demo mode: the demo's documents are invented and its student is no one's.
   const complete = !demo && Boolean(login.address && login.user && login.password);
 
   const run = async (kind: "check" | "save") => {

@@ -1,5 +1,5 @@
 /**
- * The `open` kind (docs/relay.md › Creating a space, docs/connector.md › Linking without an attestation): a proof of work over the
+ * The `open` kind (docs/relay.md › Creating a space, docs/connector.md): a proof of work over the
  * gate's client data (`work.ts`), for a device that has no attestation: Windows, a Mac, the Simulator, an Android without a usable
  * hardware key. It proves no genuine install, so it is never an entry of the Worker's attestation registry, whose kinds both gates
  * take and whose spaces are `attested`: each gate takes it behind its own switch and pool (`SYNC_OPEN` for spaces, `LINK_OPEN` for

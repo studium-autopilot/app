@@ -35,7 +35,7 @@ export interface DeckListProps {
 }
 
 /**
- * One "Lernen" for all decks and "Abfragen" for the learnt cards (`docs/learning.md` › Learnt and the check), with what today
+ * One "Lernen" for all decks and "Abfragen" for the learnt cards, with what today
  * holds under them ("10 neu · 6 fällig · etwa 9 Min.", the plugin's head line; when nothing is left, "Für heute fertig" and when
  * the next cards come) and the learnt and wackelig cards; then the decks as compact rows (module block, the whole name, "6 Karten
  * für heute" and their split as Anki gives it, "pausiert", "gelernt" or "fertig für heute" as a word, "12 von 40 gelernt" when

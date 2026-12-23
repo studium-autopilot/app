@@ -1,5 +1,5 @@
 /**
- * What `dist-store.mjs` checks in the Store package it built, unpacked (docs/desktop.md › Microsoft Store package), as plain
+ * What `dist-store.mjs` checks in the Store package it built, unpacked (docs/desktop.md), as plain
  * functions for it and its tests. Each returns the problems as sentences, none when the package is as `store.mjs` describes it.
  */
 import { createHash } from "node:crypto";

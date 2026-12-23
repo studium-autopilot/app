@@ -1,5 +1,5 @@
 /**
- * The app's own Android backup rules (docs/app-data.md › Android's backup): Google's backup and a device transfer take the
+ * The app's own Android backup rules: Google's backup and a device transfer take the
  * student's database and nothing else, and Google's backup only where it is end-to-end encrypted (Philip, 05.12.: "encrypted
  * only", a phone with a screen lock). Not the search index (rebuilt from the PDFs), not SQLite's `-shm` (rebuilt from the log),
  * no shared preferences (expo-secure-store's sealed values, whose key stays in the device's Keystore, and expo's record of which

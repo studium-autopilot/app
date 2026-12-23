@@ -1,5 +1,5 @@
 /**
- * The Postfach's connections to the university's mail servers (`modules/mail-socket`, `docs/mail.md`): IMAP on
+ * The Postfach's connections to the university's mail servers (`modules/mail-socket`): IMAP on
  * `mailserv.uni-tuebingen.de:993` with TLS from the first byte, SMTP on `smtpserv.uni-tuebingen.de:587` with STARTTLS. The module
  * fixes both hosts itself; JavaScript only says which server. A binary without the module (runtime 2 and older, tests) has no
  * sockets: `nativeMailSockets()` is null and the Postfach says it comes with the next app version.

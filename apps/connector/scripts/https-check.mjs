@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Step 5's proof that the connector serves only HTTPS at its address (docs/connector.md › HTTPS only): the requests of
+ * Step 5's proof that the connector serves only HTTPS at its address (docs/connector.md): the requests of
  * `httpsRules.ts` to each address given, judged by its rules. Prints one JSON object (statuses, Locations, HSTS values; every
  * value sent is invented) and exits 1 when an answer is wrong or none came.
  *

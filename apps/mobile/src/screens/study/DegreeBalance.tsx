@@ -7,7 +7,7 @@ import { orientationSlots } from "./studyModel";
 /**
  * A degree made of parts in the Studienverlauf's balance, under the degree's ECTS: each part's own, its name over a bar as the
  * Gesamtnote's parts stand, and its own Orientierungsprüfung (or Fristmodule, `ORIENTATION_LABEL`) by its own rule and deadline
- * (one part's done never reads as the other's, docs/study-model.md › Degrees made of parts). A slot the app has no catalog for
+ * (one part's done never reads as the other's). A slot the app has no catalog for
  * stands under them, saying so.
  */
 export function DegreeBalance({ study, ects }: { study: StudyData; ects: EctsSummary }) {

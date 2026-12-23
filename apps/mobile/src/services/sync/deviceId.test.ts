@@ -1,6 +1,6 @@
 /**
- * A database in another container takes a new device id at launch, before its first sync (docs/sync.md › A database in another
- * container): a restored one does, a fresh install doesn't, and a container whose marker can't be written renames its database
+ * A database in another container takes a new device id at launch, before its first sync:
+ * a restored one does, a fresh install doesn't, and a container whose marker can't be written renames its database
  * once, also when the id changed in between (a sync's rename, leaving the demo).
  */
 import { copyFileSync } from "node:fs";

@@ -1,5 +1,5 @@
 /**
- * D1 rows written for the files an assistant asks for (docs/connector.md › Limits › D1 rows written a day), as
+ * D1 rows written for the files an assistant asks for (docs/connector.md), as
  * `credentialWrites.test.ts` lists every other authenticated route's: each route and tool call with the rows it writes, and what
  * one credential can add to its D1 day at the files' limits, which with the rest must stay under 8 % of D1 Free's 100,000. The
  * reads of R2 a call takes are the text tools' (the same limiter and budget), counted there.

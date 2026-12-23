@@ -16,7 +16,7 @@ export interface AppFileSystem extends FileSystem {
   /** `file://` URI of a path, for QuickLook and the share sheet. */
   uri(path: string): string;
   /**
-   * The whole file's bytes; an evicted iCloud file downloads first. For the mirror's uploads (docs/mirror.md), which name what
+   * The whole file's bytes; an evicted iCloud file downloads first. For the mirror's uploads, which name what
    * they send by the hash of these very bytes: a file changed while it is read is sent under its new hash, never a wrong one.
    */
   readBytes(path: string): Promise<Uint8Array>;

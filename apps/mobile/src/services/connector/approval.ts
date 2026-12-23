@@ -1,5 +1,5 @@
 /**
- * Approving a sign-in in the app (docs/connector.md › Approving in the app): the connector's page opened the app with a request
+ * Approving a sign-in in the app (docs/connector.md): the connector's page opened the app with a request
  * token (`/ki-bestaetigen`); the app asks the server what the sign-in is for, as the page names it, and answers Ja or Nein for
  * this device's link. Ja sends K as a code request does (`newPairingCode`), in the body over TLS, for the server to wrap at once:
  * the same K the code path gives the server, never anything else of the device. Each refusal comes back as its own reason, which

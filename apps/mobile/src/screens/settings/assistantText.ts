@@ -15,7 +15,7 @@ const DAY_MS = 86_400_000;
 
 /**
  * Every place of the link is taken: its places are the server's (`maxConnections`, 3 for every student, more on a link with its
- * own cap: docs/connector.md › Pairing), and ended connections the app hasn't seen hold one too.
+ * own cap: docs/connector.md), and ended connections the app hasn't seen hold one too.
  */
 export const placesFull = (connections: readonly Connection[], maxConnections: number): boolean =>
   connections.length >= maxConnections;

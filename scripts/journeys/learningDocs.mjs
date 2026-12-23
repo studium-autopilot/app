@@ -132,7 +132,7 @@ export const learningDocsJourneys = [
       ...tap("Neue Mail"),
       ...aria('button "Anhang hinzufügen"'),
       "--files",
-      "scripts/README.md",
+      "README.md",
       ...tap("Anhang hinzufügen"),
       ...aria('button "README.md entfernen"'),
     ],

@@ -147,7 +147,7 @@ export type PartEvent = { kind: "switch" } | { kind: "layout"; height: number } 
 
 /**
  * The height a page's parts keep across a switch between them (the module page's Überblick · Unterlagen): at the switch, the
- * height the part had, so a shorter part can't shorten the page and move the switch on the screen (design.md › Segmented
+ * height the part had, so a shorter part can't shorten the page and move the switch on the screen (Segmented
  * control); otherwise none, so a folder closed, a search typed or a part that stays shorter never leaves an empty band. The hold
  * goes once the part is as tall by itself, or once what it adds lies wholly below the screen (`releasedHeight`).
  */

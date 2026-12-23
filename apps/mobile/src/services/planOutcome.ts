@@ -1,5 +1,5 @@
 /**
- * What a Lernplan change an assistant sent does to the stored ticks and settings (docs/learning.md › Changes from an AI
+ * What a Lernplan change an assistant sent does to the stored ticks and settings (
  * assistant), by the student's own rules (`understoodGroup`, as the chapter sheet): the asked items in core's order (chapters
  * first), each on what the ones before left. Every key an applied item decides is written, also what already held, with the
  * change's `sent` as its time (`Written`), so a change sent before it can't undo it later.
