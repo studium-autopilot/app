@@ -58,12 +58,12 @@ export interface WeekCardProps {
 
 /**
  * The week grid in its card, every box naming its module (no legend of the modules, Philip 16.11.); a tap on a box opens the
- * session sheet. Above the grid, while there are any, this semester's courses whose exercise or tutorial group isn't known yet, each opening the group picker: the
- * grid shows every parallel group of those until one is chosen. On an iPhone (`compact`) that is a button in the card's header,
- * "Übungsgruppe wählen (5)" (on a line of its own where the header has no room, `groupsInHead`), which opens the courses right
- * under it (under the grid they opened off the screen, UI review 22.12.), and the boxes carry the module's short name and room
- * instead of its code, as Obsidian's week does. What filled, outlined and dashed boxes mean
- * (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and under the grid on a phone.
+ * session sheet. Above the grid, while there are any, this semester's courses whose exercise or tutorial group isn't known yet,
+ * each opening the group picker: the grid shows every parallel group of those until one is chosen. On an iPhone (`compact`) that
+ * is a button in the card's header, "Übungsgruppe wählen (5)" (on a line of its own where the header has no room,
+ * `groupsInHead`), which opens the courses right under it (under the grid they opened off the screen, UI review 22.12.), and the
+ * boxes carry the module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed
+ * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and under the grid on a phone.
  */
 export function WeekCard({
   monday,

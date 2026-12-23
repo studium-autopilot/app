@@ -44,11 +44,11 @@ const NOW_GAP = 1.5;
 /**
  * Heute's semester strip (Philip, 11.11.: "so etwas wie die Semesterfortschrittsanzeige im Dashboard"): one cell per calendar
  * week of the semester, drawn as `stripColours` says (the kinds part by brightness, then hue; the weeks behind differ from the
- * ones ahead), this week taller with a ring in the text colour on a gap of card colour. In iPad landscape the header says
- * what the semester tile said, which the strip replaces there: the semester and study semester left, the week or phase right.
+ * ones ahead), this week taller with a ring in the text colour on a gap of card colour. In iPad landscape the header says what
+ * the semester tile said, which the strip replaces there: the semester and study semester left, the week or phase right.
  * `compact` (iPhone, at the page's end): "Semesterverlauf" and "Woche 5 / 16 · noch 87 Tage" over the cells, the legend in one
- * line under them, without the ring, whose week the head names (UI review 22.12.: legends took the first screen's room); the line goes under "Semesterverlauf" where the two don't fit side by side
- * (`capsHeadBeside`: the accessibility text sizes).
+ * line under them, without the ring, whose week the head names (UI review 22.12.: legends took the first screen's room); the line
+ * goes under "Semesterverlauf" where the two don't fit side by side (`capsHeadBeside`: the accessibility text sizes).
  */
 export function SemesterStripCard({
   weeks,

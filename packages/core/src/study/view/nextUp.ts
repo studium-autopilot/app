@@ -1,7 +1,8 @@
 /**
  * Heute's "Als Nächstes": the class or exam a student goes to next, what falls out before it, and the rest of that day. On a day
  * with an exam still to write the exam comes first, whatever class is on (Philip, 23.12.); an interim test stands among the
- * classes by its time, unless its module is passed. A cancelled class is never the next one, and one a break or a day off cancels isn't news.
+ * classes by its time, unless its module is passed. A cancelled class is never the next one, and one a break or a day off cancels
+ * isn't news.
  */
 import type { CourseSeries, Session } from "../../events/types";
 import type { BerlinTime } from "../../time/berlin";

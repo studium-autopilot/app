@@ -15,8 +15,9 @@ import { useOpenExam } from "../dates/useOpenExam";
 import { distance, endsSoon, guessWord, joinParts, orientationLine, shortDate, SPACE } from "../../ui";
 
 /**
- * Heute on an iPhone, what waits for the student under "Als Nächstes" and the changes, at Obsidian's density (Philip, 11.11.: "Bei
- * Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then the next exam and Lernen. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
+ * Heute on an iPhone, what waits for the student under "Als Nächstes" and the changes, at Obsidian's density (Philip, 11.11.:
+ * "Bei Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then the next exam and
+ * Lernen. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
  * where it must: "2 Std. / 35 Min."), words in the dense rows' title at most two lines (each tile opens the whole).
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {

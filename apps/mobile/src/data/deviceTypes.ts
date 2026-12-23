@@ -1,9 +1,9 @@
 /**
- * Values that belong to this device only and never sync: device id, appearance and colour set, the notification switch, demo mode, where the
- * documents live, the university login state (the policy wants it per device, next to the Keychain entries), feed renewal times,
- * refresh status, the last read of Alma's page "Belegungen", the canteen the student looks at with the plans last fetched, and the
- * timetable's open changes with the switches for telling them (`services/changes.ts`), and sync's switch and marks (`sync`).
- * Secrets (password, feed links with their tokens) are not here but in the Keychain (`native/credentials.ts`).
+ * Values that belong to this device only and never sync: device id, appearance and colour set, the notification switch, demo
+ * mode, where the documents live, the university login state (the policy wants it per device, next to the Keychain entries), feed
+ * renewal times, refresh status, the last read of Alma's page "Belegungen", the canteen the student looks at with the plans last
+ * fetched, and the timetable's open changes with the switches for telling them (`services/changes.ts`), and sync's switch and
+ * marks (`sync`). Secrets (password, feed links with their tokens) are not here but in the Keychain (`native/credentials.ts`).
  */
 import type { IsoDate, SessionChange } from "@studium-autopilot/core";
 import {

@@ -22,9 +22,10 @@ export interface QuietWeekProps {
  * The week card's body for a week without sessions, in place of the grid. A lecture-free week said "vorlesungsfrei" in a card as
  * tall as a full week, over the deadlines it held (Philip, 18.11.: "Improve pls"). It says what the week is and what the calendar
  * knows about it (`quietWeekText`), then every deadline, exam, event and registration window of the week, in the lists' rows
- * (`weekAgenda`; not the break's own entry, which the heading names: `repeatsHeading`), or that it holds none (or, before the first data, that it doesn't know: `missingData`); and leads to the
- * next week of the timetable with sessions, where there is one, as a quiet button (‹ › reach it too). The card is as tall as
- * that; what the timetable doesn't have (the next semester before Alma has it) it doesn't promise.
+ * (`weekAgenda`; not the break's own entry, which the heading names: `repeatsHeading`), or that it holds none (or, before the
+ * first data, that it doesn't know: `missingData`); and leads to the next week of the timetable with sessions, where there is
+ * one, as a quiet button (‹ › reach it too). The card is as tall as that; what the timetable doesn't have (the next semester
+ * before Alma has it) it doesn't promise.
  */
 export function QuietWeek({ monday, empty, today, onShowWeek }: QuietWeekProps) {
   const { timetable, study } = useSnapshotSelector((s) => ({ timetable: s.timetable, study: s.study }), shallowEqual);

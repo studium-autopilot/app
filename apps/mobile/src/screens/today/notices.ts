@@ -1,9 +1,9 @@
 /**
- * Heute's notices: Änderungen and Neue Unterlagen as rows, each opening its page. On an iPhone under "Als
- * Nächstes" and in iPad portrait under the lists a notice shows only while it counts something. Beside the week in iPad
- * landscape both rows always stand in their card at the column's foot (`always`), a zero one muted ("Keine Änderungen", the words of the pages themselves): the card is as tall with
- * two, one or no notices, so the lists' card above it keeps its height whatever the data (without them it ended 45 pt lower,
- * and the row beside ≡ stood empty, review 17.11.).
+ * Heute's notices: Änderungen and Neue Unterlagen as rows, each opening its page. On an iPhone under "Als Nächstes" and in iPad
+ * portrait under the lists a notice shows only while it counts something. Beside the week in iPad landscape both rows always
+ * stand in their card at the column's foot (`always`), a zero one muted ("Keine Änderungen", the words of the pages themselves):
+ * the card is as tall with two, one or no notices, so the lists' card above it keeps its height whatever the data (without them
+ * it ended 45 pt lower, and the row beside ≡ stood empty, review 17.11.).
  */
 import type { IsoDate, SessionChangeGroup } from "@studium-autopilot/core";
 import { count } from "../../ui/text";
