@@ -101,12 +101,32 @@ describe("searchProgrammes", () => {
     expect(names("IBA")).toContain("B.Sc. International Business Administration");
     expect(names("pir")).toEqual(["M.A. Peace Research and International Relations"]);
     expect(names("ML")).toContain("M.Sc. Machine Learning");
+    expect(names("powi")).toContain("B.A. Politikwissenschaft");
+    expect(names("MeWi")).toContain("M.A. Medienwissenschaft");
+    expect(names("UFG")).toContain("M.A. Ur- und Frühgeschichtliche Archäologie");
     expect(names("klipp")).toEqual(["M.Sc. Psychologie mit Schwerpunkt Klinische Psychologie und Psychotherapie"]);
   });
 
   it("searches a shortened name's full one too", () => {
     expect(names("interfaith")).toContain("M.A. Theologien interreligiös - Interfaith Studies");
     expect(names("psychometrics")).toEqual(["M.Sc. Quantitative Data Science Methods"]);
+  });
+
+  it("finds a programme by its name in the other language, behind those that carry the word themselves", () => {
+    expect(names("computer science")).toEqual(
+      expect.arrayContaining(["B.Sc. Informatik", "M.Sc. Informatik / Computer Science"]),
+    );
+    expect(names("Psychology")).toEqual(expect.arrayContaining(["B.Sc. Psychologie", "M.Sc. Psychologie"]));
+    expect(names("bachelor physics")[0]).toBe("B.Sc. Physik");
+    expect(names("Betriebswirtschaftslehre")).toContain("B.Sc. International Business Administration");
+    expect(names("Volkswirtschaftslehre")).toContain("B.Sc. Economics and Business Administration");
+    // The faculty's own word, in both numbers, finds its programmes before the Lehramt subject that is named so.
+    for (const query of ["Wirtschaftswissenschaft", "Wirtschaftswissenschaften"]) {
+      expect(names(query)).toContain("B.Sc. Economics and Business Administration");
+      expect(names(query).at(-1)).toMatch(/Lehramt .* Wirtschaftswissenschaft$/);
+    }
+    // The subject as a whole word only: Schulpsychologie is none.
+    expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });
 
   it("says how many matches it left out", () => {

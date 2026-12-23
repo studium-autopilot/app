@@ -89,4 +89,5 @@ export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
 export { useEscape } from "./chrome/useEscape";
+export { focusedField } from "./chrome/useKeyboardRoom";
 export { CENTRED_SCROLL, WebChrome } from "./chrome/WebChrome";

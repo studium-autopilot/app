@@ -34,6 +34,7 @@ export interface OnboardingBodyProps {
   fromObsidian: boolean;
   noObsidian: boolean;
   other: boolean;
+  unanswered: boolean;
   mixedScales: boolean;
   programmeId: ProgrammeId;
   studyStart: SemesterName;
@@ -65,6 +66,7 @@ export function OnboardingBody({
   fromObsidian,
   noObsidian,
   other,
+  unanswered,
   mixedScales,
   programmeId,
   studyStart,
@@ -96,6 +98,7 @@ export function OnboardingBody({
     case "programme":
       return (
         <ProgrammeStep
+          unanswered={unanswered}
           onPicked={(picked) => onPickProgramme(poOfFamily(picked, programmeId, studyStart, today))}
           missing={{
             picked: other,

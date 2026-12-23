@@ -13,9 +13,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sideColumns, stepColumn } from "./onboardingSteps";
+import { scrollForKeyboard } from "./scrollForKeyboard";
 import {
   appIconRadius,
   CENTRED_SCROLL,
+  focusedField,
   Icon,
   SPACE,
   ICON as SYMBOL,
@@ -45,6 +47,8 @@ export interface FrameParts {
   onBack: (() => void) | null;
   /** The progress bar; null on the welcome. */
   progress: ReactNode;
+  /** A step whose field narrows a list: the keyboard brings the field to the top, its hits under it, not the page to its end. */
+  fieldToTop: boolean;
   /** The step's question, in the serif; null on the welcome. */
   title: string | null;
   body: ReactNode;
@@ -60,7 +64,8 @@ export interface FrameParts {
  * A phone and a narrow iPad: one column, "Deine Angaben" above the step. On a phone the step stands at the bottom, its question
  * right above its choices and those right above Weiter, pinned where the thumb is; what was answered sits at the top, and the
  * page between them stays empty. A step taller than the screen scrolls from the top, and the page's band fades it out above
- * Weiter. When the keyboard comes up the page scrolls to its end, where the fields are. On a narrow iPad the column takes about
+ * Weiter. When the keyboard comes up the page scrolls to its end, where the fields are, or a search field to its top
+ * (`fieldToTop`). On a narrow iPad the column takes about
  * two thirds of the width (`stepColumn`), and the button follows the step.
  */
 export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anchor }) {
@@ -69,10 +74,14 @@ export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anc
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const column = regular ? stepColumn(width, margin) : width - 2 * margin;
+  const { fieldToTop } = parts;
   useEffect(() => {
-    const shown = Keyboard.addListener("keyboardDidShow", () => scroll.current?.scrollToEnd({ animated: true }));
+    const shown = Keyboard.addListener("keyboardDidShow", () => {
+      const page = scroll.current;
+      if (page) scrollForKeyboard(page, fieldToTop ? focusedField() : null);
+    });
     return () => shown.remove();
-  }, []);
+  }, [fieldToTop]);
   return (
     <KeyboardAvoidingView
       behavior="padding"

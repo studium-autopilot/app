@@ -64,6 +64,7 @@ const SLIDE_MS = 260;
  * documents land there), Vorname and Zielnote as their step is left, Studienbeginn and Variante when the start completes. The
  * central data is fetched as the screen opens; without it (offline) the interests step stays away and Einstellungen › Quellen
  * und Interessen has the groups.
+ * No programme is preselected (Philip, 23.12.): the step holds the student until they picked one.
  * "Mein Studiengang fehlt" (Philip, 05.12.) stores the programme `other` at once like any pick, then holds the student on the
  * step until they named it; going on asks for it (`askForProgramme`), the Zielnote and the faculty's groups stay away.
  * Opened from Obsidian's "Angaben übernehmen" (`useObsidianLink`), the answers the link carries fill the steps, the welcome lists
@@ -113,8 +114,9 @@ export function OnboardingScreen() {
   const tracks = study.catalog.tracks;
   const other = isOtherProgramme(study.profile);
   const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
-  // Picked, the programme step holds the student until they named the programme (Philip, 05.12.).
-  const missingUnnamed = other && requestableProgramme(missingName) === null;
+  // The programme step holds the student until they picked a programme, or named the one they miss (Philip, 05.12., 23.12.).
+  const unanswered = study.profile.programme === undefined;
+  const programmeOpen = unanswered || (other && requestableProgramme(missingName) === null);
   const programmeId = programmeOf(study.profile);
   const catalogId = study.catalog.id;
   // A Variante belongs to its catalog (PO or composed degree): one picked or brought from Obsidian for another is no answer here.
@@ -219,8 +221,8 @@ export function OnboardingScreen() {
     // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
     const forward = next !== step && furthestOf(step, next) === next;
     const leavingProgramme = crossesProgramme(step, next);
-    // Not past the programme step, by Weiter or a row of "Deine Angaben" from welcome/programme, while "Mein Studiengang fehlt" has no name.
-    if (leavingProgramme && missingUnnamed) return;
+    // Not past the programme step while it is open; `open` leads there first.
+    if (leavingProgramme && programmeOpen) return;
     // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
     if (leavingProgramme && other) void actions.study.askForProgramme(missingName);
     if (step === "about") storeAbout();
@@ -232,7 +234,8 @@ export function OnboardingScreen() {
   };
   /** A row of "Deine Angaben": its step, also one the short path left out, which then stays in it. */
   const open = (next: OnboardingStep) => {
-    if (crossesProgramme(step, next) && missingUnnamed) return;
+    // Answers from Obsidian without a programme list later steps on the welcome: the programme comes first.
+    if (crossesProgramme(step, next) && programmeOpen) return goTo("programme");
     if (!steps.includes(next)) setOpened((before) => [...before, next]);
     goTo(next);
   };
@@ -262,6 +265,7 @@ export function OnboardingScreen() {
       fromObsidian={fromObsidian !== null}
       noObsidian={noObsidian}
       other={other}
+      unanswered={unanswered}
       mixedScales={mixedScales}
       programmeId={programmeId}
       studyStart={studyStart}
@@ -303,7 +307,7 @@ export function OnboardingScreen() {
       folder={folder}
       continueDisabled={
         (step === "about" && grade.kind === "invalid" && !other && !mixedScales) ||
-        (step === "programme" && missingUnnamed)
+        (step === "programme" && programmeOpen)
       }
       onGo={go}
       onFinish={finish}
@@ -324,6 +328,7 @@ export function OnboardingScreen() {
   const parts: FrameParts = {
     onBack: step === "welcome" ? null : () => go(-1),
     progress: count ? <OnboardingProgress index={count.index} count={count.count} /> : null,
+    fieldToTop: step === "programme",
     title: stepTitle(step, deviceWord() === "PC", slot?.role),
     body,
     action,
