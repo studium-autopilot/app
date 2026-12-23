@@ -13,7 +13,7 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { besideDate, eventTitle, eventWhen } from "../model/events";
+import { besideDate, eventTitle, eventWhen, openEnded } from "../model/events";
 import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
 import {
   count as countOf,
@@ -196,7 +196,23 @@ export function eventsAfter(events: readonly StudyEvent[], day: IsoDate, limit =
 }
 
 /**
- * The day a row hangs under: "Später" by the day each date begins, "Vergangen" (`ended`) by the day it ended, as it is ordered,
+ * "Läuft": every window open today, the next to close first and one without an end last (from the semester's start on, `since`),
+ * less what the selected day's own list holds. Between its opening and its closing day a window stood in no list, so on 14.01.
+ * the exam registration closing on 18.01. was nowhere on the page (UI review 22.12.).
+ */
+export function openWindows(events: readonly StudyEvent[], today: IsoDate, day: IsoDate, since: IsoDate): StudyEvent[] {
+  const listed = new Set(eventsOn(events, day));
+  const runs = (event: StudyEvent) =>
+    openEnded(event)
+      ? since <= event.start && event.start <= today
+      : event.start <= today && today <= lastDay(event) && lastDay(event) > event.start;
+  return events
+    .filter((event) => isWindow(event) && runs(event) && !listed.has(event))
+    .sort((a, b) => Number(openEnded(a)) - Number(openEnded(b)) || byEnd(a, b));
+}
+
+/**
+ * The day a row hangs under: "Später" by the day each date begins, "Vergangen" and "Läuft" (`ended`) by the day it ends, as they are ordered,
  * so a period over stands once under its last day (Philip, 16.11.: under its first day "Mi 14.10." stood between "02.11." and
  * "29.10.", and twice).
  */
@@ -246,20 +262,4 @@ export function eventsBefore(events: readonly StudyEvent[], day: IsoDate, since:
   return events
     .filter((event) => lastDay(event) < day && lastDay(event) >= since && !openEnded(event))
     .sort((a, b) => byEnd(b, a));
-}
-
-/**
- * A registration window whose one date is its opening and that names no closing day ("ab 18:00 · ILIAS-Kurs S100"): open from
- * then on, as Anmeldungen lists it ("läuft seit Do 15.10., 18:00"). Its last day is its first, so "Vergangen" called it "vor 32
- * Tagen" while it ran (17.11.). A talk's registration ends with the talk, also one that opens on the talk's day, so the talk
- * still ends with its day.
- */
-function openEnded(event: StudyEvent): boolean {
-  const window = event.registration;
-  return (
-    window?.from !== undefined &&
-    window.until === undefined &&
-    window.from === lastDay(event) &&
-    event.category !== "event"
-  );
 }

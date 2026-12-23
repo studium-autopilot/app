@@ -6,7 +6,6 @@ import {
   type ProgrammeCatalog,
   type Registration,
 } from "@studium-autopilot/core";
-import { ALMA_ORIGIN, ALMA_PATHS } from "@studium-autopilot/uni";
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
@@ -34,14 +33,12 @@ import {
   useLayout,
   useTheme,
 } from "../../ui";
+import { ALMA_START } from "./almaLinks";
 import { type StatePill } from "./examState";
 import { windowText } from "./windowText";
 
 /** Pins count down this close to an exam; further out they show the day. */
 const COUNTDOWN_DAYS = 30;
-
-/** Alma's start page: registering is under "Mein Studium › Studienplaner (mit Modulplan)" there (ZDV's Alma FAQ 10). */
-const ALMA_START = ALMA_ORIGIN + ALMA_PATHS.start;
 
 /**
  * One exam period (Haupttermin or Nachholtermin of a semester): one line with its name, days and distance; its registration

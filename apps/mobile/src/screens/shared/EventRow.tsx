@@ -45,7 +45,7 @@ export interface EventRowProps {
    * place empty, so a day's rows hang under its date; the meta then leaves the date to the block.
    */
   day?: "first" | "same";
-  /** A list by the day each date ended ("Vergangen"): the block shows a period's last day, the meta its whole range (`rowDay`). */
+  /** A list by the day each date ends ("Vergangen", "Läuft"): the block shows a period's last day (`rowDay`). */
   ended?: boolean;
   /**
    * The day the list's head names (Termine's selected day): no block, and the meta leaves the head's words to it

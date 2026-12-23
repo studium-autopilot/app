@@ -40,6 +40,7 @@ import { WeekSwitch } from "../shared/WeekSwitch";
 import { AssistantReminder } from "./AssistantReminder";
 import { examTime } from "./examTime";
 import { ExamTimeCard } from "./ExamTimeCard";
+import { RegistrationDueRows } from "./RegistrationDueRows";
 import { SemesterStripCard } from "./SemesterStripCard";
 import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
@@ -192,6 +193,7 @@ export function TodayScreen() {
           name={study.profile.firstName}
           second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
         />
+        <RegistrationDueRows today={today} />
         <StoreUpdateCard />
         <VpnNotice />
         <AssistantChangesLine />

@@ -1,8 +1,9 @@
 /**
  * Prüfungen' registration checklist (audit 05.12.: "Anmeldung isn't prominent"): while an exam period's registration window is
  * coming up or open, the student's modules of that sitting, each with whether they said they registered in Alma. The exams the
- * period lists (and one before it whose window is the period's), and the modules still waiting for a date: the Haupttermin's
- * "Termin folgt", the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
+ * period lists, one before it whose window is the period's or a chair's own that hasn't closed (B441 closing 12.01., six days
+ * before the general one, was in no count; E364 closes four days after it), and the modules still waiting for a date: the
+ * Haupttermin's "Termin folgt", the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
  * page's (`almaRegistration`), so the same module is offered and changed the same way there and here. Where Alma's page
  * "Belegungen" lists the registration (`almaExamState`), the item is on whatever the switch says.
  */
@@ -20,7 +21,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, type AlmaExamState } from "./almaEnrollments";
+import { almaExamState, examTarget, type AlmaExamState } from "./almaEnrollments";
 import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
 
 export interface ChecklistItem {
@@ -34,7 +35,7 @@ export interface ChecklistItem {
   alma: AlmaExamState | null;
   /** For `withdrawPatch`: the module's Haupttermin exam is still ahead. */
   mainExamAhead: boolean;
-  /** The exam's own window where it isn't the period's (a chair's exam, B321B closing 09.12.). */
+  /** The exam's own window where it isn't the period's (a chair's exam, B441 closing 12.01.). */
   ownWindow: Registration | null;
 }
 
@@ -44,38 +45,82 @@ export interface RegistrationChecklist {
   items: readonly ChecklistItem[];
 }
 
+/** The window an item is registered in: its own, else the period's. */
+export const itemWindow = (item: ChecklistItem, checklist: RegistrationChecklist): Registration =>
+  item.ownWindow ?? checklist.window;
+
+/** Exams still to register that close on one day: "4 Prüfungen nicht angemeldet · noch 4 Tage" (`openRegistrationAction`). */
+export interface OpenRegistration {
+  window: Registration;
+  unregistered: number;
+}
+
+/**
+ * The exams not registered whose window is open, by closing day, the next to close first (one without an end last): one count
+ * over windows that close on different days would name a day too late for some of them. The one count of Prüfungen's head and of
+ * Heute's line.
+ */
+export function openRegistrations(checklist: RegistrationChecklist): OpenRegistration[] {
+  const byDay = new Map<IsoDate, OpenRegistration>();
+  for (const item of checklist.items) {
+    const window = itemWindow(item, checklist);
+    if (item.on || window.phase !== "open") continue;
+    const day = window.closes ?? NO_END;
+    byDay.set(day, { window, unregistered: (byDay.get(day)?.unregistered ?? 0) + 1 });
+  }
+  return [...byDay].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, open]) => open);
+}
+const NO_END: IsoDate = "9999-12-31";
+
+/** What Prüfungen's head names: the open window next to close, else the next to open; each with the exams registered in it alone. */
+export function nextRegistration(checklist: RegistrationChecklist): OpenRegistration | null {
+  const [open] = openRegistrations(checklist);
+  if (open) return open;
+  const opens = (window: Registration) => window.from ?? window.event.start;
+  const coming = checklist.items
+    .filter((item) => !item.on)
+    .map((item) => itemWindow(item, checklist))
+    .filter((window) => window.phase === "upcoming")
+    .sort((a, b) => (opens(a) < opens(b) ? -1 : 1));
+  const [window] = coming;
+  return window ? { window, unregistered: coming.filter((w) => w === window).length } : null;
+}
+
+/**
+ * The first period whose window is coming up or open; once every one has closed, the last, for the exams whose own window hasn't.
+ */
 export function registrationChecklist(
   study: StudyData,
   overview: ExamOverview,
   today: IsoDate,
   enrollments: EnrollmentCheck | null,
 ): RegistrationChecklist | null {
-  for (const entry of overview.periods) {
+  const closed = (entry: OverviewPeriod) => entry.registration?.phase === "closed";
+  const running = overview.periods.filter((entry) => !closed(entry));
+  for (const entry of [...running, ...overview.periods.filter(closed).reverse()]) {
     const window = entry.registration;
-    if (!window || window.phase === "closed") continue;
-    const items = checklistItems(study, overview, entry, window, today).map((item) =>
-      withAlma(item, entry, enrollments, study.catalog),
-    );
+    if (!window) continue;
+    const items = checklistItems(study, overview, entry, window, today)
+      .filter((item) => !closed(entry) || (item.ownWindow !== null && item.ownWindow.phase !== "closed"))
+      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog));
     if (items.length) return { entry, window, items };
   }
   return null;
 }
 
-/** An exam inside the period is matched by its day or the period's days, one before it (its window is the period's) by its day. */
+/** An exam is matched as its row on Prüfungen is (`examTarget`): by its day or its own period's, one outside them by its day. */
 function withAlma(
   item: ChecklistItem,
+  overview: ExamOverview,
   entry: OverviewPeriod,
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
 ): ChecklistItem {
-  const inside = item.exam === null || entry.exams.includes(item.exam);
-  const target = {
-    code: item.code,
-    semester: entry.period.semester,
-    date: item.exam?.date ?? null,
-    period: inside ? entry.period : null,
-  };
-  const alma = almaExamState(target, enrollments, catalog);
+  const { code, exam } = item;
+  const target = exam
+    ? examTarget(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)
+    : { code, semester: entry.period.semester, date: null, period: entry.period };
+  const alma = target && almaExamState(target, enrollments, catalog);
   return { ...item, alma, on: item.on || alma?.kind === "registered" };
 }
 
@@ -88,7 +133,11 @@ function checklistItems(
 ): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   const seen = new Set<ModuleCode>();
-  const before = overview.outsidePeriods.filter((exam) => overview.registrationOf[exam.event.id] === window);
+  const earlier = overview.periods.slice(0, overview.periods.indexOf(entry)).flatMap((p) => p.exams);
+  const before = [...overview.outsidePeriods, ...earlier].filter((exam) => {
+    const its = overview.registrationOf[exam.event.id];
+    return its === window || (its !== undefined && its.phase !== "closed");
+  });
   for (const exam of [...before, ...entry.exams]) {
     const registration = almaRegistration(exam.event, study, today);
     if (!registration || seen.has(registration.code)) continue;

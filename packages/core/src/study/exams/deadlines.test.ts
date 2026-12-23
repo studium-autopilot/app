@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deadline, eventState, profile, state, studyData } from "../testFixtures";
+import { dashboardTiles } from "../view/dashboard";
 import { deadlines, deadlinesBetween } from "./deadlines";
 import { registrationRow, registrations } from "./registrations";
 
@@ -43,6 +44,20 @@ describe("deadlines", () => {
 
     const win = studyData({ events: [deadline("2027-03-01", "Rückmeldung", { end: "2027-03-09", endMinute: 720 })] });
     expect(deadlinesBetween(win, "2026-11-18", "2027-03-08", "2027-03-14", "2027-03-10")[0]?.running).toBe(false);
+  });
+
+  it("names first what closes first: a window opening tomorrow is due on its last day (UI review 22.12.)", () => {
+    const events = [
+      deadline("2027-01-15", "Rückmeldung", { end: "2027-02-15" }),
+      deadline("2026-12-07", "Prüfungsanmeldung", { end: "2027-01-18" }),
+    ];
+    const data = studyData({ events });
+    expect(deadlines(data, "2027-01-14").map((d) => [d.event.title, d.keyDate, d.running])).toEqual([
+      ["Prüfungsanmeldung", "2027-01-18", true],
+      ["Rückmeldung", "2027-02-15", false],
+    ]);
+    expect(dashboardTiles(data, "2027-01-14").nextDeadline?.event.title).toBe("Prüfungsanmeldung");
+    expect(dashboardTiles(data, "2027-01-19").nextDeadline).toMatchObject({ running: true, daysUntil: 27 });
   });
 });
 

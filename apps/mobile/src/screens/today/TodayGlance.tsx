@@ -8,13 +8,12 @@ import { cardsTile, learningTile } from "../learning/todayModel";
 import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
-import { eventHref, eventTitle } from "../model/events";
+import { deadlineWhen, eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
 import {
   type Category,
   CATEGORY_EDGE,
   CategoryEdge,
-  dateWithDistance,
   distance,
   endsSoon,
   guessWord,
@@ -28,7 +27,6 @@ import {
   shortDate,
   SPACE,
   tileColours,
-  time,
   Txt,
   useTheme,
 } from "../../ui";
@@ -51,7 +49,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
   const exam = tiles.nextExams[0];
   const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
-  const soon = deadline ? endsSoon(deadline.running ? deadline.end : deadline.keyDate, today) : false;
+  const soon = deadline ? endsSoon(deadline.keyDate, today) : false;
   const deadlineTile = (
     <MiniTile
       label="Nächste Frist"
@@ -59,19 +57,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
       warn={soon}
       onPress={deadline ? () => router.push(eventHref(deadline.event.id)) : undefined}
       title={deadline ? eventTitle(deadline.event) : "keine"}
-      sub={
-        deadline
-          ? deadline.running
-            ? joinParts(
-                "läuft",
-                `bis ${shortDate(deadline.end, today)}${deadline.keyMinute !== undefined ? `, ${time(deadline.keyMinute)}` : ""}`,
-              )
-            : joinParts(
-                dateWithDistance(deadline.keyDate, today),
-                deadline.keyMinute !== undefined && time(deadline.keyMinute),
-              )
-          : "in den nächsten Wochen"
-      }
+      sub={deadline ? deadlineWhen(deadline, today) : "in den nächsten Wochen"}
     />
   );
   // A programme the app doesn't have yet: no exam, ECTS or grade (only its regulations fill them), the cards in Lernen's place.
