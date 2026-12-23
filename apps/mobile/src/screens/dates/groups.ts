@@ -101,7 +101,7 @@ export function myGroupLabel(series: readonly CourseSeries[], semester: string, 
       one.moduleCode === event.moduleCode &&
       one.semester === (event.enrollsIn?.semester ?? semester) &&
       (event.course === undefined || one.kind === event.course.kind) &&
-      (event.enrollsIn === undefined || titleKey(one.title) === titleKey(event.enrollsIn.title)) &&
+      (event.enrollsIn === undefined || titleKey(one.title).includes(titleKey(event.enrollsIn.title))) &&
       (one.myGroup !== undefined || one.source === "alma") &&
       one.group !== undefined &&
       !one.cancelled,

@@ -28,6 +28,10 @@ describe("the student's group on a registration's row", () => {
     const enrolls = (title: string) => window({ ...course, enrollsIn: { semester: SEMESTER, title } });
     expect(myGroupLabel([series("2", { title: "Kurs A" })], SEMESTER, enrolls("Kurs A"))).toBe("Gruppe 2");
     expect(myGroupLabel([series("2", { title: "Kurs A" })], SEMESTER, enrolls("Kurs B"))).toBeNull();
+    // Alma's own title has the module's code and the group around the course's.
+    expect(myGroupLabel([series("2", { title: "B180 Kurs A (Gruppe 2)" })], SEMESTER, enrolls("Kurs A"))).toBe(
+      "Gruppe 2",
+    );
     expect(myGroupLabel([series("2")], SEMESTER, window({ registration: { kind: "exam" } }))).toBeNull();
   });
 });
