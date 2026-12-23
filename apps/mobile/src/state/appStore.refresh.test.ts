@@ -114,6 +114,22 @@ describe("refresh kinds and the refresh log", () => {
     });
   });
 
+  it("knows when each feed was read, which a refresh of the documents alone doesn't change", async () => {
+    const env = createTestEnvironment();
+    let now = T0;
+    const store = open(env, { now: () => now });
+    const refresh = () => store.getSnapshot().connections.refresh;
+    await store.actions.account.saveUniLogin("demo", "x");
+    await store.actions.account.refresh();
+    now += 60 * MINUTE;
+    await store.actions.account.refresh("documents");
+    expect(refresh()).toMatchObject({ lastSuccessAt: now, feedsReadAt: { ilias: T0, alma: T0 } });
+    await stores.pop()?.close();
+    const again = open(env, { now: () => now });
+    await again.ready;
+    expect(again.getSnapshot().connections.refresh.feedsReadAt).toEqual({ ilias: T0, alma: T0 });
+  });
+
   it("records a background task that iOS ended early", async () => {
     const env = await demoInstall();
     const store = open(env, { now: () => T0 + 120 * MINUTE });

@@ -68,6 +68,18 @@ describe("app store actions", () => {
     expect(next.getSnapshot().settings.datesView).toBe("all");
   });
 
+  it("keeps Heute's login card away once the student put it away, over a restart", async () => {
+    const env = createTestEnvironment();
+    const store = liveStore(env);
+    expect(store.getSnapshot().settings.loginCardPutAway).toBe(false);
+    await store.actions.settings.putAwayLoginCard();
+    expect(store.getSnapshot().settings.loginCardPutAway).toBe(true);
+    await stores.pop()?.close();
+    const again = liveStore(env);
+    await again.actions.account.refresh();
+    expect(again.getSnapshot().settings.loginCardPutAway).toBe(true);
+  });
+
   it("fetches the central data with real checksums, once per run, and only what changed", async () => {
     const env = createTestEnvironment();
     const requests: string[] = [];
@@ -79,6 +91,11 @@ describe("app store actions", () => {
     await Promise.all([store.actions.account.refresh(), store.actions.account.refresh()]);
     expect(requests).toHaveLength(1 + CENTRAL_FILE_NAMES.length);
     expect(store.getSnapshot().connections.central.state).toBe("current");
+    // The first start's success read no feed: a login after it still has ILIAS and Alma to load.
+    expect(store.getSnapshot().connections.refresh).toMatchObject({
+      lastSuccessAt: MONDAY.now(),
+      feedsReadAt: { ilias: null, alma: null },
+    });
     await store.actions.account.refresh();
     expect(requests).toHaveLength(2 + CENTRAL_FILE_NAMES.length);
     expect(env.errors).toEqual([]);

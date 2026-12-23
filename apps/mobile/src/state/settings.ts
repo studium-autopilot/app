@@ -20,6 +20,8 @@ export interface DeviceSettings {
   modulePart: ModulePart;
   /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
   datesView: DatesView;
+  /** The student put away Heute's card asking for the Uni-Login. */
+  loginCardPutAway: boolean;
   /**
    * "Mein Studiengang fehlt": the programme the student named, whether the request went out yet, and whether a terminal
    * refusal stopped automatic retries. This device's only.
@@ -77,4 +79,6 @@ export interface SettingsActions {
   setModulePart(part: ModulePart): Promise<void>;
   /** Termine's switch; the page opens on it next time. */
   setDatesView(view: DatesView): Promise<void>;
+  /** "Später" on Heute's card asking for the Uni-Login: it doesn't come back on this device. */
+  putAwayLoginCard(): Promise<void>;
 }

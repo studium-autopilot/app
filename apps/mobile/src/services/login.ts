@@ -14,6 +14,7 @@ import {
 } from "@studium-autopilot/uni";
 import { EMPTY_TIMETABLE, loadReference, replaceEvents, replaceTimetable } from "../data/referenceRepo";
 import type { LoginOutcome } from "../state/connections";
+import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
@@ -112,11 +113,12 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
     sessionChanges: [],
     enrollments: null,
     lastSuccessAt: null,
+    feedsReadAt: NEVER_READ,
     lastProblem: null,
     lastClosed: null,
     almaReader: 0,
   });
-  rt.uni.refresh = { ...rt.uni.refresh, lastSuccessAt: null, problem: null, closed: null };
+  rt.uni.refresh = { ...rt.uni.refresh, lastSuccessAt: null, feedsReadAt: NEVER_READ, problem: null, closed: null };
   await rt.db.transaction(async (tx) => {
     await replaceEvents(tx, "ilias", []);
     await replaceTimetable(tx, "alma", EMPTY_TIMETABLE);

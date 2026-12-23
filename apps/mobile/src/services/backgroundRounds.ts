@@ -102,6 +102,9 @@ export function foldRound(task: RefreshRun, round: RefreshRun): RefreshRun {
   };
 }
 
+/** Finished refreshes kept for Einstellungen, newest first. */
+export const RUNS_KEPT = 20;
+
 /** The log with `run` on top, `kept` lines at most; a round of the background task goes into its task's line. */
 export function logRun(
   runs: readonly RefreshRun[],

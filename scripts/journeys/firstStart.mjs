@@ -24,7 +24,7 @@ export const firstStartJourneys = [
         "Dein Passwort wird verschlüsselt auf diesem Gerät gespeichert und nur an die Uni Tübingen gesendet.",
       ),
       ...tap("Später"),
-      ...expect("1. FS · WS 2026/27", "Keine Lehrveranstaltungen"),
+      ...expect("1. FS · WS 2026/27", "Stundenplan noch nicht geladen"),
     ],
   },
   {
