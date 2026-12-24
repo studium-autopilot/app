@@ -18,6 +18,7 @@ vi.mock("../../state/store", () => ({
     select({ connections: { uniLogin: {} } }),
 }));
 
+import { LoginTrialContext } from "./loginTrial";
 import { UniLoginForm } from "./UniLoginForm";
 
 describe("UniLoginForm", () => {
@@ -28,5 +29,18 @@ describe("UniLoginForm", () => {
     );
     expect(promise).toBeGreaterThanOrEqual(0);
     expect(promise).toBeLessThan(text.indexOf("Benutzername"));
+  });
+
+  it("is a login for iOS's Passwords, except in the first start's test row", () => {
+    const kinds = (trial: boolean) =>
+      renderUi(
+        <LoginTrialContext.Provider value={trial}>
+          <UniLoginForm onDone={vi.fn()} />
+        </LoginTrialContext.Provider>,
+      )
+        .findAllByType("TextInput")
+        .map((field) => field.props.textContentType);
+    expect(kinds(false)).toEqual(["username", "password"]);
+    expect(kinds(true)).toEqual(["none", "oneTimeCode"]);
   });
 });

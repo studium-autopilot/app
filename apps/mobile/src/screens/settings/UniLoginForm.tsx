@@ -1,6 +1,6 @@
 import { isDemoUsername } from "@studium-autopilot/demo";
 import { ILIAS_ORIGIN } from "@studium-autopilot/uni";
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import type { LoginOutcome } from "../../state/connections";
 import { useActions, useSnapshotSelector } from "../../state/store";
@@ -10,6 +10,7 @@ import { folderChoice } from "../../native/folderChoice";
 import { eduVpnLink, vpnLoginText } from "../../runtime/eduVpn";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, Icon, ICON, passwordAutoComplete, SPACE, TextField, Txt, useTheme } from "../../ui";
+import { LoginTrialContext } from "./loginTrial";
 
 type Problem = Exclude<LoginOutcome, "verified" | "demo"> | "no-folder" | "pick-folder";
 
@@ -69,6 +70,7 @@ interface LoginAtFirstStart {
 export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?: LoginAtFirstStart): UniLogin {
   const actions = useActions();
   const { colors } = useTheme();
+  const trial = useContext(LoginTrialContext);
   const initialUserName = useSnapshotSelector((s) => s.connections.uniLogin.userName ?? "");
   const [userName, setUserName] = useState(initialUserName);
   const [password, setPassword] = useState("");
@@ -116,8 +118,8 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
           onChangeText={setUserName}
           autoCapitalize="none"
           autoCorrect={false}
-          textContentType="username"
-          autoComplete="username"
+          textContentType={trial ? "none" : "username"}
+          autoComplete={trial ? "off" : "username"}
           placeholder="zxabc01"
           returnKeyType="next"
         />
@@ -126,8 +128,9 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
           value={password}
           onChangeText={setPassword}
           secureTextEntry
-          textContentType="password"
-          autoComplete={passwordAutoComplete(Platform.OS)}
+          // A one-time code is the one kind of hidden field iOS neither fills from Passwords nor offers to save.
+          textContentType={trial ? "oneTimeCode" : "password"}
+          autoComplete={trial ? "one-time-code" : passwordAutoComplete(Platform.OS)}
           returnKeyType="go"
           onSubmitEditing={() => void submit()}
           problem={problem ? LOGIN_PROBLEM_TEXT[problem] : null}

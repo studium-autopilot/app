@@ -4,6 +4,7 @@ import { goBack } from "../../runtime/navigation";
 import { createFirstStartTrial } from "../../state/firstStartTrial";
 import { shallowEqual, StoreProvider, useSnapshotSelector } from "../../state/store";
 import { ColourSetProvider, useTheme } from "../../ui";
+import { LoginTrialContext } from "../settings/loginTrial";
 import { takeStart } from "./arrival";
 import { Cover } from "./ArrivalCover";
 import { OnboardingScreen } from "./OnboardingScreen";
@@ -25,7 +26,9 @@ export function FirstStartTrialScreen() {
   return (
     <StoreProvider value={store}>
       <ColourSetProvider value={store.getSnapshot().settings.colourSet}>
-        <FirstStart />
+        <LoginTrialContext.Provider value>
+          <FirstStart />
+        </LoginTrialContext.Provider>
       </ColourSetProvider>
     </StoreProvider>
   );
