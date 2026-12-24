@@ -8,12 +8,13 @@ import {
   type StudyProfile,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { choosesThesisLater, planOf, semesterLine, stretches } from "./planModel";
+import { choosesThesisLater, planOf as planOrNone, semesterLine, stretches } from "./planModel";
 
 const study = (programme: string, parts?: StudyProfile["parts"]) => {
   const profile = { programme, ...(parts ? { parts } : {}) } as StudyProfile;
   return { profile, catalog: catalogOf(profile) };
 };
+const planOf = (...of: Parameters<typeof planOrNone>) => planOrNone(...of) ?? [];
 const ecoba = study("ecoba-po2023");
 const shape = (track: string, now: number | null) =>
   stretches(planOf(ecoba, track), now).map((stretch) => stretch.map((semester) => semester.n));
@@ -38,6 +39,10 @@ describe("the plan on the first start's stage", () => {
   it("has something to draw for every programme of the app", () => {
     const bare = PROGRAMMES.filter(({ id }) => !planOf(study(id), "open").some((s) => s.blocks.length));
     expect(bare.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("has no plan to draw, instead of an empty one, for a Variante the catalog has none for", () => {
+    expect(planOrNone(study("msc-international-business-po2023"), "doubleDegreeWithLanguage")).toBeNull();
   });
 
   it("keeps the line to two lines of a phone for every programme, and counts what they don't hold", () => {

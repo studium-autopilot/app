@@ -91,7 +91,9 @@ export function OnboardingScreen() {
   const [studyStart, setStudyStart] = useState<SemesterName>(defaultStudyStart(today));
   /** The Variante picked in its step, with the PO it was picked for (`heldTrack`). */
   const [picked, setPicked] = useState<AnsweredTrack | null>(null);
-  const [storage, setStorage] = useState<StorageRoot>(settings.documentStorage.active);
+  /** The place for the documents while its pick is being stored; then, and before one, what is stored counts. */
+  const [storing, setStoring] = useState<StorageRoot | null>(null);
+  const { chosen: stored, active } = settings.documentStorage;
   const [place] = useState(() => createStorageChoice((root) => actions.settings.setDocumentStorage(root)));
   const folder = useFolderPick();
   const [firstName, setFirstName] = useState("");
@@ -268,7 +270,8 @@ export function OnboardingScreen() {
       gradeScale={study.catalog.grades}
       gradeProblem={grade.kind === "invalid"}
       missingName={missingName}
-      storage={storage}
+      storage={storing ?? stored ?? active}
+      signingIn={login.connect.busy}
       folder={folder}
       loginFields={login.fields}
       loginRemedy={login.remedy}
@@ -280,8 +283,9 @@ export function OnboardingScreen() {
       onTargetGrade={setTargetGrade}
       onMissingName={setMissingName}
       onStorage={(root) => {
-        setStorage(root);
+        setStoring(root);
         place.pick(root);
+        void place.settled().then(() => setStoring((now) => (now === root ? null : now)));
       }}
     />
   );

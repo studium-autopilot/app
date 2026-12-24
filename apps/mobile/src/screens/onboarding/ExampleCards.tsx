@@ -22,6 +22,8 @@ const HOUR_MOST = 72;
 const LEAST = { week: 212, card: 84 } as const;
 const UPRIGHT_LEAST = { week: 256, card: 84 } as const;
 const WIDE_LEAST = { week: 300, card: 140 } as const;
+/** The line that calls them examples, with its gap. */
+const CAPTION = 30;
 /** Up to this text size a phone's columns hold the example's names. */
 const WEEK_SCALE = 1.15;
 
@@ -110,16 +112,17 @@ export function ExampleCards() {
     </View>
   );
   return (
-    <View style={styles.example}>
+    // Measured round the line too: by the room under it, the line would take the room it needs to show, and flicker.
+    <View
+      style={styles.example}
+      onLayout={(e) => setStage(e.nativeEvent.layout.height - CAPTION * Math.max(1, fontScale))}
+    >
       {stage >= least.card ? (
         <Txt variant="meta" style={{ color: colors.onStageMuted }}>
           So sieht es aus, hier mit Beispielen
         </Txt>
       ) : null}
-      <View
-        style={[styles.example, wide ? styles.middle : null]}
-        onLayout={(e) => setStage(e.nativeEvent.layout.height)}
-      >
+      <View style={[styles.example, wide ? styles.middle : null]}>
         {week ? (
           <StageCard
             label="Woche"

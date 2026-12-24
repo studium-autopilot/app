@@ -112,7 +112,7 @@ export function PlanChart({
                 {waits ? (
                   <View style={[styles.waits, { height: area - 5, backgroundColor: colors.surface2 }]}>
                     {(plan && names) || stretch.length > 1 ? (
-                      <Txt variant="small" tone="muted" center>
+                      <Txt variant="small" tone="muted" center hyphens={false}>
                         {plan ? OPEN_LABEL : empty}
                       </Txt>
                     ) : null}
@@ -129,16 +129,18 @@ export function PlanChart({
                   ))
                 )}
               </Animated.View>
-              {now === first.n ? <View style={[styles.ring, { borderColor: colors.accentText }]} /> : null}
+              {plan && now === first.n ? <View style={[styles.ring, { borderColor: colors.accentText }]} /> : null}
             </View>
           </View>
         );
       })}
       {plan || !names ? null : (
         <View pointerEvents="none" style={styles.over}>
-          <Txt variant="body" tone="muted" center style={[styles.sentence, { backgroundColor: colors.card }]}>
-            {empty}
-          </Txt>
+          <View style={[styles.sentence, { backgroundColor: colors.card }]}>
+            <Txt variant="body" tone="muted" center hyphens={false}>
+              {empty}
+            </Txt>
+          </View>
         </View>
       )}
     </View>

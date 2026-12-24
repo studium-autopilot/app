@@ -29,6 +29,8 @@ import { useScreenReader } from "./useScreenReader";
 /** Long enough to read the two sentences. */
 const HOLD_MS = 2200;
 const LIFT_MS = 520;
+/** What the words and the plan's card take of the height round an iPad's plan. */
+const WORDS = 320;
 /** Under this width, counted at the default text size, "Willkommen," doesn't fit a line at the word mark's size. */
 const NARROW = 360;
 
@@ -145,6 +147,7 @@ export function Cover({ title, connected, onEnd }: { title: string; connected: b
 /** The student's plan as they just made it; nothing for a programme without one. */
 function ArrivalPlan() {
   const { regular } = useLayout();
+  const { height } = useWindowDimensions();
   const roomy = useStageRoom();
   const { today } = useNow();
   const study = useSnapshotSelector((s) => s.study);
@@ -152,10 +155,17 @@ function ArrivalPlan() {
   const programme = PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.name;
   const n = studySemesterNumber(study.profile, today, semesterOfDate(today));
   const plan = planOf(study, study.profile.track ?? "open");
+  if (!plan) return null;
   const line = regular ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>
-      <PlanChart plan={plan} id="arrival" now={n} height={regular ? 420 : 190} names={regular} />
+      <PlanChart
+        plan={plan}
+        id="arrival"
+        now={n}
+        height={regular ? Math.min(420, height - WORDS) : 190}
+        names={regular}
+      />
       {line ? (
         <Txt variant="small" hyphens={false}>
           {line}

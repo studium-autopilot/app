@@ -44,19 +44,22 @@ export function choosesThesisLater(profile: StudyProfile): boolean {
 
 /**
  * The student's model plan as the stage draws it: the chosen Variante's, or what every Variante shares with the rest open. Where
- * the tracks only place the thesis, the plan of the undecided one, whose thesis then names no subject.
+ * the tracks only place the thesis, the plan of the undecided one, whose thesis then names no subject. Null for a Variante the
+ * catalog has no plan for (a double degree spent half abroad).
  */
 export function planOf(
   { catalog, profile }: { catalog: ProgrammeCatalog; profile: StudyProfile },
   choice: TrackChoice,
-): PlanSemester[] {
+): PlanSemester[] | null {
   const chosen = chosenTrack(catalog, choice);
   const track = chosen ?? catalog.undecidedTrack;
   const later = chosen === null && choosesThesisLater(profile);
   const shared = new Set(chosen === null ? sharedStudySemesters(catalog) : []);
   const rules = catalog.rules[track];
   const blocks = rules?.blocks ?? [];
-  return modelPlanColumns(catalog, track, []).map((column) => ({
+  const columns = modelPlanColumns(catalog, track, []);
+  if (columns.length === 0) return null;
+  return columns.map((column) => ({
     n: column.studySemester,
     blocks: column.cells.map((cell, i): PlanBlock => {
       const open = chosen === null && !later && !shared.has(column.studySemester);

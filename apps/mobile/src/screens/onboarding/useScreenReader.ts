@@ -12,8 +12,10 @@ export function useScreenReader(): boolean | null {
     let live = true;
     const answer = (value: boolean) => live && setOn(value);
     AccessibilityInfo.isScreenReaderEnabled().then(answer, () => answer(false));
+    const changed = AccessibilityInfo.addEventListener("screenReaderChanged", setOn);
     return () => {
       live = false;
+      changed.remove();
     };
   }, []);
   return on;

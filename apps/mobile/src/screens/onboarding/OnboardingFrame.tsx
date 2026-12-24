@@ -15,7 +15,7 @@ import type { Flow } from "./flow";
 import { PlanCard } from "./PlanCard";
 import { scrollForKeyboard } from "./scrollForKeyboard";
 import { FolderCard, GreetingCard, InterestsCard, LoginCard } from "./StageCards";
-import { useStageRoom } from "./stageRoom";
+import { stageSize, useStageRoom } from "./stageRoom";
 import { StepBar, useKeyboardUp, Wordmark } from "./StageChrome";
 
 /** A page a student reads and answers, not a list of cards: wider than the app's own page margin. */
@@ -27,8 +27,6 @@ const WIDE_MARGIN = 48;
 const STAGE_SHARE = 0.54;
 /** What stands on the stage after the programme step is always this high, so no question jumps from step to step. */
 const SLOT = { phone: 184, tablet: 320 } as const;
-/** From this height on a phone's greeting stays in sight over the keyboard while the student types their name. */
-const ROOM_FOR_GREETING = 780;
 
 /**
  * The first start's page: every answer changes something the student can see. A slate stage holds real pieces of the app: the
@@ -114,6 +112,8 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
   const typing = useKeyboardUp();
   const scroll = useKeyboardScroll();
   const margin = Math.max(regular ? WIDE_MARGIN : width < NARROW.width ? NARROW.margin : MARGIN, side);
+  const textScale = Math.max(1, fontScale);
+  const size = stageSize(height / textScale, regular, typing);
   const examples = flow.step === "welcome" && !flow.fromObsidian && roomy;
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -137,13 +137,7 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
         )}
         {examples ? <ExampleCards /> : null}
         {roomy && !examples ? (
-          <Pieces
-            flow={flow}
-            regular={regular}
-            typing={typing}
-            tall={height >= ROOM_FOR_GREETING}
-            slot={(regular ? SLOT.tablet : SLOT.phone) * Math.max(1, fontScale)}
-          />
+          <Pieces flow={flow} size={size} slot={(size === "tablet" ? SLOT.tablet : SLOT.phone) * textScale} />
         ) : null}
       </View>
       {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. */}
@@ -162,22 +156,11 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
 }
 
 /** What the stage over the question holds: the plan or the step's piece, on an iPad both side by side. */
-function Pieces({
-  flow,
-  regular,
-  typing,
-  tall,
-  slot,
-}: {
-  flow: Flow;
-  regular: boolean;
-  typing: boolean;
-  tall: boolean;
-  slot: number;
-}) {
+function Pieces({ flow, size, slot }: { flow: Flow; size: ReturnType<typeof stageSize>; slot: number }) {
   const card = stepCard(flow, true);
-  if (typing && !regular) return flow.step === "about" && tall ? <GreetingCard flow={flow} /> : null;
-  if (regular)
+  if (size === "none") return null;
+  if (size === "greeting") return flow.step === "about" ? <GreetingCard flow={flow} /> : null;
+  if (size === "tablet")
     return (
       <View style={[styles.row, styles.pieces, { height: slot }]}>
         <View style={styles.plan}>
@@ -263,8 +246,8 @@ const styles = StyleSheet.create({
   stageWelcome: { flex: 1, overflow: "hidden", gap: SPACE.m },
   wordmark: { paddingTop: SPACE.l, paddingBottom: SPACE.xs },
   pieces: { gap: SPACE.m },
-  plan: { flex: 3 },
-  piece: { flex: 2 },
+  plan: { flex: 1 },
+  piece: { flex: 1 },
   whole: { flex: 1 },
   question: { paddingTop: SPACE.l, paddingBottom: SPACE.xl, gap: SPACE.xxl },
   step: { gap: SPACE.l },

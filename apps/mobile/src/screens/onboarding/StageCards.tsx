@@ -134,7 +134,7 @@ export function FolderCard({ flow, fill = false }: PieceProps & { flow: Flow }) 
   const { today } = useNow();
   const { studyStart, track, folder } = flow.draft;
   const n = studySemesterNumber({ ...study.profile, studyStart, leaveSemesters: [] }, today, semesterOfDate(today));
-  const plan = planOf(study, track);
+  const plan = planOf(study, track) ?? [];
   const named = (column: (typeof plan)[number]) => column.blocks.filter((block) => block.code !== null && !block.open);
   // The semester the student is in; where its modules wait for the Variante, the plan's first.
   const here = plan.find((column) => column.n === (n ?? 1));

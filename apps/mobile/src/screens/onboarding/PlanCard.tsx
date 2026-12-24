@@ -15,6 +15,7 @@ const STRIP = 52;
 
 /** For a programme the app has no catalog for: the one thing it can't show, said once. */
 const NO_PLAN = "Für deinen Studiengang gibt es hier noch keinen Musterstudienplan.";
+const NO_TRACK_PLAN = "Für deine Variante gibt es hier noch keinen Musterstudienplan.";
 
 export type PlanSize =
   /** A phone's programme step. */
@@ -41,7 +42,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
       )
     : null;
   const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
-  const empty = other ? NO_PLAN : "Hier entsteht dein Musterstudienplan.";
+  const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
   if (size === "strip")
     return (
       <StageCard>
@@ -53,7 +54,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
     return (
       <StageCard label={name} style={[styles.middle, styles.fill]}>
         {size === "named" ? <MarkTiles /> : <Marks />}
-        <Txt variant={size === "named" ? "body" : "small"} tone="muted" center>
+        <Txt variant={size === "named" ? "body" : "small"} tone="muted" center hyphens={false}>
           {empty}
         </Txt>
       </StageCard>
@@ -68,7 +69,17 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
       style={styles.fill}
     >
       <View style={styles.chart} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
-        {room ? <PlanChart plan={plan} id={id} now={now} height={room} names={named} empty={empty} /> : null}
+        {room ? (
+          <PlanChart
+            plan={plan}
+            id={id}
+            now={now}
+            height={room}
+            names={named}
+            numbered={plan !== null || unanswered}
+            empty={empty}
+          />
+        ) : null}
       </View>
       {line ? (
         <Txt variant="small" hyphens={false}>

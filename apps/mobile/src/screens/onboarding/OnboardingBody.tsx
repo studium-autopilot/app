@@ -48,6 +48,8 @@ export interface OnboardingBodyProps {
   gradeProblem: boolean;
   missingName: string;
   storage: StorageRoot;
+  /** The sign-in runs: the place for the documents stays as it is. */
+  signingIn: boolean;
   folder: FolderPick | null;
   loginFields: ReactNode;
   loginRemedy: ReactNode;
@@ -80,6 +82,7 @@ export function OnboardingBody({
   gradeProblem,
   missingName,
   storage,
+  signingIn,
   folder,
   loginFields,
   loginRemedy,
@@ -137,7 +140,7 @@ export function OnboardingBody({
         <LoginStep
           fields={loginFields}
           remedy={loginRemedy}
-          storage={<StorageRow value={storage} onChange={onStorage} />}
+          storage={<StorageRow value={storage} locked={signingIn} onChange={onStorage} />}
         />
       );
   }
