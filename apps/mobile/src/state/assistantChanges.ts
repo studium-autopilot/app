@@ -60,19 +60,45 @@ export interface AssistantChange {
 /** How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days. */
 export const ASSISTANT_CHANGE_DAYS = 7;
 /**
- * Records kept at most, newest first; a record that deleted decks stays its 7 days beyond it, since only it can bring them back
- * (the plan inbox's 50 writes a day bound them).
+ * How many Lernplan changes can be undone, newest first, as the consent says. Only a record that moved something in the Lernplan
+ * takes one of these places; every other one (it deleted decks, moved nothing, didn't open) stays its 7 days, bounded by the plan
+ * inbox's 50 writes a day.
  */
 export const MAX_ASSISTANT_CHANGES = 10;
 
 const DAY_MS = 86_400_000;
 
-/** The records still shown: of the last 7 days, newest first, at most 10 besides those that deleted decks. */
-export const shownChanges = (records: readonly AssistantChange[], now: number): AssistantChange[] =>
-  [...records]
+/** Whether a change moved something in the Lernplan: a tick or the share, not only written as it was. */
+export const movedPlan = ({ rows, share }: Pick<AssistantChange, "rows" | "share">): boolean =>
+  rows.some(([, before, after]) => before !== after) || (share !== undefined && share[0] !== share[1]);
+
+/** What is left of a record that moved the Lernplan and deleted decks once its place among the 10 is gone: the decks. */
+const onlyDecks = ({ share: _, ...record }: AssistantChange): AssistantChange => ({
+  ...record,
+  module: null,
+  rows: [],
+  missing: 0,
+  kept: 0,
+  shareKept: false,
+});
+
+/**
+ * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes. A record that did both counts as
+ * a Lernplan change; past the 10 its deleted decks stay for their 7 days without what it did in the Lernplan, so that each
+ * sentence of the consent holds.
+ */
+export function shownChanges(records: readonly AssistantChange[], now: number): AssistantChange[] {
+  let places = MAX_ASSISTANT_CHANGES;
+  return [...records]
     .filter((record) => now - record.appliedAt < ASSISTANT_CHANGE_DAYS * DAY_MS)
     .sort((a, b) => b.appliedAt - a.appliedAt)
-    .filter((record, i) => i < MAX_ASSISTANT_CHANGES || (record.decks?.length ?? 0) > 0);
+    .flatMap((record) => {
+      if (!movedPlan(record)) return [record];
+      places -= 1;
+      if (places >= 0) return [record];
+      return record.decks?.length ? [onlyDecks(record)] : [];
+    });
+}
 
 /** What Rückgängig did: ticks set back, decks brought back, and what the student had changed since, which stays. */
 export interface UndoOutcome {

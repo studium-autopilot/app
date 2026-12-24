@@ -107,7 +107,7 @@ async function take(
         return { ...deck, deckArrivals: null };
       }
       const kept = await loadDeviceValue(tx, "deckArrivals", [] as readonly DeckArrival[]);
-      const deckArrivals = shownArrivals([{ ...arrived, deckId: deck.deck.id }, ...kept], now);
+      const deckArrivals = shownArrivals([{ ...arrived, at: at.at, deckId: deck.deck.id }, ...kept], now);
       await saveDeviceValues(tx, { connector, deckArrivals });
       return { ...deck, deckArrivals };
     });

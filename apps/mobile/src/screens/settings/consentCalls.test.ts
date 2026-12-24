@@ -1,33 +1,62 @@
-/** The app sends the student's data to the server in two calls only, whose fields `consentFields.test.ts` holds the consent to. */
-import { createLinkClient, type LinkClient } from "@studium-autopilot/connector/client";
+/**
+ * What the app hands each call to the server: the student's data goes in two of them only, whose fields `consentFields.test.ts`
+ * holds the consent to. A new call, or one that takes more than it does here (the heartbeat a second argument, a new link another
+ * field), fails the typecheck: what it carries of the student's studies needs its fields there and words in the consent.
+ */
+import type { AppHttp, createLinkClient, Credential, LinkClient } from "@studium-autopilot/connector/client";
 import { expect, it } from "vitest";
 
-/**
- * What each call to the server carries of the student's studies. The others carry the link's credential and key, a proof of the
- * device, or the id of a connection, a deck or a change the server named; the app uploads no file. A call that carries more
- * needs its fields in `consentFields.test.ts` (`SentField`) and words in the consent.
- */
-const CARRIES = {
-  upload: "snapshot",
-  putText: "text",
-  challenge: null,
-  link: null,
-  newCode: null,
-  checked: null,
-  state: null,
-  endConnection: null,
-  acknowledge: null,
-  deleteLink: null,
-  deck: null,
-  deleteDeck: null,
-  planChange: null,
-  deletePlanChange: null,
-  deleteText: null,
-  approval: null,
-  answerApproval: null,
-} as const satisfies Record<keyof LinkClient, "snapshot" | "text" | null>;
+/** Sealed: the snapshot, and the documents' text. */
+interface WithStudentData {
+  upload: [Credential, Uint8Array];
+  putText: [Credential, Uint8Array];
+}
 
-it("says of every call to the server what it carries", () => {
-  const client = createLinkClient("https://connector.test", () => Promise.resolve(null));
-  expect(Object.keys(CARRIES).sort()).toEqual(Object.keys(client).sort());
+/** The link's credential and key, a proof of the device, a sign-in's token, or the id of something the server named. */
+interface WithoutStudentData {
+  challenge: [kind?: string];
+  link: [
+    {
+      key: Uint8Array;
+      secret: string;
+      attestation?: { challenge: string; keyId: string; object: string };
+      proof?: { challenge: string; proof: Record<string, unknown> };
+      invite?: string;
+    },
+  ];
+  newCode: [Credential, key: Uint8Array];
+  checked: [Credential];
+  state: [Credential];
+  endConnection: [Credential, id: string];
+  acknowledge: [Credential, id: string];
+  deleteLink: [Credential];
+  deck: [Credential, id: string];
+  deleteDeck: [Credential, id: string];
+  planChange: [Credential, id: string];
+  deletePlanChange: [Credential, id: string];
+  deleteText: [Credential];
+  approval: [Credential, token: string];
+  answerApproval: [Credential, token: string, key: Uint8Array | null];
+}
+
+/** What every call sends besides: the address, and which of decks, plan changes and deck deletions the app announces. */
+type Client = [origin: string, http: AppHttp, decks?: boolean, plan?: boolean, deletes?: boolean];
+
+type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Known = WithStudentData & WithoutStudentData;
+type Changed =
+  | {
+      [K in keyof LinkClient]: K extends keyof Known
+        ? Same<Parameters<LinkClient[K]>, Known[K]> extends true
+          ? never
+          : K
+        : K;
+    }[keyof LinkClient]
+  | (Same<Parameters<typeof createLinkClient>, Client> extends true ? never : "createLinkClient")
+  | (Same<Credential, { linkId: string; secret: string }> extends true ? never : "Credential");
+/** Compiles only while every call takes what it does above; else the error names the ones that don't. */
+const changed: Record<Changed, never> = {};
+
+it("knows what every call to the server takes", () => {
+  expect(changed).toEqual({});
 });

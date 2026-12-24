@@ -1,7 +1,7 @@
 /**
  * The consent names everything the app sends: each field of the snapshot and of the documents' text is listed under the row and
  * the words that name it. A field the types gain fails the typecheck here until words cover it, one a linked device sends beyond
- * the types fails the test, and so do words that leave their row. `consentCalls.test.ts` holds that nothing else is sent.
+ * the types fails the test, and so do words that leave their row. `consentCalls.test.ts` holds what each call to the server takes.
  */
 import { AGENT_PLAN_ROWS, type AgentSnapshot } from "@studium-autopilot/core";
 import type { TextSource } from "@studium-autopilot/connector/client";

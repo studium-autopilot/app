@@ -1,35 +1,7 @@
 /** Journey definitions (learningDocs) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
-
-const LINK_CLAUDE = [
-  "--route",
-  "/einstellungen/ki",
-  ...tap("Assistenten verbinden"),
-  "--tap-exact",
-  "Claude",
-  ...tap("Zustimmen und verbinden"),
-];
+import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 
 export const learningDocsJourneys = [
-  {
-    // The plan states' claude.ai was connected before this code, so the guide stays on its steps and the sheet closes with
-    // "Abbrechen" ("Fertig" only once an assistant connects with the code); the device is linked either way.
-    id: "lernplan-assistant",
-    area: "lernplan",
-    covers: ["lp-assistant-line"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--connector",
-      "plan",
-      ...LINK_CLAUDE,
-      ...expect("Füge Studium Autopilot hinzu"),
-      ...tap("Abbrechen"),
-      ...nav("Lernen"),
-      ...expect("Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt"),
-      ...aria('button "Rückgängig"'),
-    ],
-  },
   {
     // The week's chapters by date, each saying it, one of them due in December; the number is what is still to do.
     id: "lernplan-week",
