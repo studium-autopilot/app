@@ -92,7 +92,9 @@ describe("TodayNext", () => {
   });
 
   it("names the day of every class that isn't today's, and only of those", () => {
-    expect(shown()).not.toContain("Di 17.11.");
+    // The cancelled class in the card says "heute"; the rest of the day needs no day.
+    expect(shown()).toContain("bis 17:30 · Raum 16");
+    expect(shown()).not.toMatch(/(heute|Di 17\.11\.) · bis 17:30/);
     const back = "2027-01-07";
     given.now = { date: "2026-12-24", minute: 10 * 60 };
     given.snapshot["timetable"] = {
