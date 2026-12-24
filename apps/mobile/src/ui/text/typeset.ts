@@ -66,6 +66,11 @@ export function typeset(text: string): string {
   );
 }
 
+/** `text` with each module code on a line of its own, for a box too narrow for the code and the word bound to it. */
+export function breakAfterCode(text: string): string {
+  return text.replace(CODE_SPACE, "$1$2\n");
+}
+
 /**
  * A text's words as `typeset` sets them, split where a line may always break (a space, a line break, a tab): a module code and
  * the word after it are one ("B220 Marketing"), a long word keeps its soft hyphens.

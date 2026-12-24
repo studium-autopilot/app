@@ -16,10 +16,14 @@ enum Gestures {
 
   /// Taps the controls in turn, e.g. "Mehr" in the bar. A label names a button exactly, else a tab (React Native gives that role
   /// no trait, so it is no button here; its label may go on with what waits, "Lernen, 13 Karten fällig"), else the first button
-  /// whose label contains it (a row reads all its texts, a symbol's name too).
+  /// whose label contains it (a row reads all its texts, a symbol's name too). "swipe-back" among them is the finger's way back.
   static func tap(_ labels: [String]) -> String? {
     app.activate()
     for label in labels {
+      if label == "swipe-back" {
+        swipeBack()
+        continue
+      }
       var control = app.buttons[label].firstMatch
       if !control.waitForExistence(timeout: 5) {
         let named = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ",")
@@ -34,6 +38,15 @@ enum Gestures {
     }
     Thread.sleep(forTimeInterval: 0.5)
     return nil
+  }
+
+  /// Drags from the screen's left edge across it, which leads to the page before.
+  static func swipeBack() {
+    let window = app.windows.firstMatch
+    let edge = window.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+    let across = window.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+    edge.press(forDuration: 0.05, thenDragTo: across, withVelocity: .fast, thenHoldForDuration: 0)
+    Thread.sleep(forTimeInterval: 1.5)
   }
 
   /// Types into the page's search field and presses Return, which closes the keyboard so the shot shows the results. The pages

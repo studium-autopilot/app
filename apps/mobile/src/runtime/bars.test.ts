@@ -52,9 +52,9 @@ describe("a tap on the bar", () => {
 
   it("opens nothing where the page is open already", () => expect(tap("a", "termine", "pruefungen")).toBeNull());
 
-  it("leads from a listed page back to Mehr, and from elsewhere to the one left open there", () => {
+  it("leads from a listed page in its own tab back to Mehr, and from elsewhere to Mehr as it was left", () => {
     expect(tap("a", "mehr", "mensa", "mensa")).toEqual({ tab: "einstellungen", atStart: true });
-    expect(tap("a", "mehr", "heute", "mensa")).toEqual({ tab: "mensa", atStart: false });
+    expect(tap("a", "mehr", "heute", "mensa")).toEqual({ tab: "einstellungen", atStart: false });
   });
 
   it("always shows Heute in C, also from Mensa and after it", () => {

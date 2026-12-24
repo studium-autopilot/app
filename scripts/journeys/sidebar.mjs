@@ -83,6 +83,37 @@ export const sidebarJourneys = [
     ],
   },
   {
+    // A page opened from Mehr stays open once the window is wide, and there Einstellungen opens without it; opened from the
+    // sidebar, it leads to Mehr once the window is narrow.
+    id: "side-listed",
+    area: "navigation",
+    covers: ["nav-tabs"],
+    args: [
+      ...monday("14:00"),
+      ...IPAD,
+      "--resize",
+      "ipad-narrow",
+      ...nav("Mehr"),
+      "--tap-exact",
+      "Mensa",
+      ...aria('heading "Mensa"'),
+      "--resize",
+      "ipad",
+      ...aria('navigation "Seiten"', 'heading "Mensa"'),
+      ...nav("Einstellungen"),
+      ...aria('heading "Einstellungen"'),
+      ...gone('heading "Mensa"'),
+      ...nav("Mensa"),
+      ...aria('heading "Mensa"'),
+      ...gone('button "Zurück"'),
+      "--resize",
+      "ipad-narrow",
+      "--tap-exact",
+      "Zurück",
+      ...aria('heading "Mehr"'),
+    ],
+  },
+  {
     // On its side a phone has the five tabs beside the page, and Mehr is the list with Postfach, not a topic beside it.
     id: "side-phone",
     area: "navigation",

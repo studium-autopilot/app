@@ -7,8 +7,7 @@
  */
 import { addDays, type IsoDate } from "@studium-autopilot/core";
 import type { PhaseKind } from "../text/labels";
-import { chipLines, unbreakablePieces } from "./monthLanes";
-import { textWidth } from "../text/textWidth";
+import { chipLines, linesHold, type LineRoom } from "./chipText";
 
 /** What a day lies in. One per day: an exam period wins over the lecture-free time it overlaps, as on the semester strip. */
 export interface DayPhase {
@@ -58,19 +57,6 @@ export function weekPhases(monday: IsoDate, phaseOn: (day: IsoDate) => DayPhase 
 export const BAND_LINES = 2;
 
 /**
- * The spare a word's estimated width keeps against its room: the advances are SF Pro's, rounded, as Heute's head keeps
- * `WORD_SLACK`. A word the estimate fits with less may still not fit the drawn line.
- */
-const PIECE_SLACK = 1.03;
-
-/** The room a band's name has: `perLine` estimated letters a line, `width` points at `size` points (the label's size). */
-export interface BandRoom {
-  perLine: number;
-  width: number;
-  size: number;
-}
-
-/**
  * A band's name as its days can hold it: whole in up to two lines, each word whole or broken only where it may break, or none.
  * A name cut to its first words named nothing ("Tag" for Tag der Arbeit, "Christi" for Christi Himmelfahrt on an iPad in
  * portrait), and one word too wide for a line broke inside it ("Ostermonta" over "g", review 22.11. and 23.11.). Whether a word
@@ -78,12 +64,8 @@ export interface BandRoom {
  * room of eleven held the count but not the word. A band without a name still says what it is by its drawing and the legend,
  * and the selected day's head or list names it whole.
  */
-export function bandLabel(name: string, room: BandRoom): { label: string; lines: number } | null {
-  const lines = chipLines(name, room.perLine);
-  const fits = unbreakablePieces(name).every(
-    (piece) => textWidth(piece, "regular", room.size) * PIECE_SLACK <= room.width,
-  );
-  return lines <= BAND_LINES && fits ? { label: name, lines } : null;
+export function bandLabel(name: string, room: LineRoom): { label: string; lines: number } | null {
+  return linesHold(name, room, BAND_LINES) ? { label: name, lines: chipLines(name, room) } : null;
 }
 
 /** A legend's band: an exam period drawn solid or dashed, the hatched time without lectures. */

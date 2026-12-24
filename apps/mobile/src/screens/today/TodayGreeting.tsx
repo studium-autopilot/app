@@ -15,7 +15,7 @@ import {
   useLayout,
   useTheme,
 } from "../../ui";
-import { openPageLink, openTabPage } from "../../runtime/navigation";
+import { openPageLink } from "../../runtime/navigation";
 import { todayHead } from "./todayHead";
 
 export interface TodayGreetingProps {
@@ -109,7 +109,7 @@ export function TodayGreeting({ today, minute, name, second, search, more }: Tod
           ) : null}
           {more ? (
             <Pressable
-              onPress={() => openTabPage("einstellungen", true)}
+              onPress={() => openPageLink("/einstellungen")}
               accessibilityRole="button"
               accessibilityLabel="Campus und Einstellungen"
               hitSlop={SPACE.xs}

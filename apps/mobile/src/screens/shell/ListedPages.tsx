@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import { openTabPage } from "../../runtime/navigation";
+import { openPageLink } from "../../runtime/navigation";
 import { pageOfTab } from "../../runtime/pages";
 import { Icon, ICON, NewsBadge, RowGroup, SettingSymbol, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { spokenPage, useNavCounts } from "./navCounts";
@@ -15,12 +15,12 @@ export function ListedPages() {
   return (
     <RowGroup>
       {listed.pages.map((tab) => {
-        const { label, symbol } = pageOfTab(tab);
+        const { href, label, symbol } = pageOfTab(tab);
         const news = counts.pages[tab];
         return (
           <Pressable
             key={tab}
-            onPress={() => openTabPage(tab, true)}
+            onPress={() => openPageLink(href)}
             accessibilityRole="button"
             accessibilityLabel={spokenPage({ tab, label }, counts)}
             style={({ pressed }) => [

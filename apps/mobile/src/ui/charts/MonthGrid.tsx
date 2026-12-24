@@ -3,9 +3,8 @@ import { useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { EventChip, KIND_DOT, KindDot, type ChipKind } from "./EventChip";
 import { dayOfMonth, time, twoDigits, weekdayShort } from "../text/format";
+import { chipLines, chipText, linesHold } from "./chipText";
 import {
-  chipLines,
-  chipText,
   kindsOn,
   laneCount,
   monthWeeks,
@@ -33,12 +32,10 @@ const MIN_LANES = 2;
 const TIMED = 100;
 /** A chip's lines at most (`chipText`). */
 const LABEL_LINES = 2;
-/** What a chip's text loses to the slot's and the chip's padding, its frame or edge, and an event's dot. */
-const CHIP_INSET = 22;
-/** What a band's name loses to the slot's and the band's padding and its edge (`PhaseBand`). */
-const BAND_INSET = 14;
-/** Average letter width of small text (12 pt) at the default size, measured in the iPad's chips (6.0–6.3, 12.11.). */
-const CHAR = 6.1;
+/** What a chip's text and a band's name lose to the slot's padding, their own, and a frame or edge. */
+const INSET = 15;
+/** What an event's text loses besides: its diamond, less the frame it doesn't have. */
+const DOT_INSET = 7;
 /** A phone's week is the number and the dots under it, so six weeks leave the day's list on the first screen. */
 const DOT_GAP = 2;
 const PHONE_PAD = 2;
@@ -90,21 +87,19 @@ export function MonthGrid({
   const top = (labelled ? 6 : PHONE_PAD) + number;
   const lane = Math.ceil(16 * scale) + 4;
   const minHeight = top + MIN_LANES * (lane + LANE_GAP) + 4;
-  const perLine = (span: number, inset = CHIP_INSET) => Math.max(1, Math.floor((cell * span - inset) / (CHAR * scale)));
+  const room = (span: number, kind?: ChipKind) => ({
+    width: cell * span - INSET - (kind === "event" ? DOT_INSET : 0),
+    size: TYPE.small * scale,
+  });
   const chipLabel = (entry: MonthEntry, span: number) => {
     const timed = entry.minute !== undefined && entry.last === entry.first && cell >= TIMED;
-    const fits = (text: string) => chipLines(text, perLine(span)) <= LABEL_LINES;
+    const fits = (text: string) => linesHold(text, room(span, entry.kind), LABEL_LINES);
     return chipText(entry, timed && entry.minute !== undefined ? time(entry.minute) : null, fits);
   };
   const sizes: WeekSizes = { top, line: Math.ceil(16 * scale), chipPad: 4, gap: LANE_GAP, bottom: 4, minHeight };
   // Each week's phases: on an iPad a band row over the dates' lanes, on a phone a rail under the dots.
   const phases = weeks.map((monday) => weekPhases(monday, phaseOn));
-  const bandRoom = (span: number) => ({
-    perLine: perLine(span, BAND_INSET),
-    width: cell * span - BAND_INSET,
-    size: TYPE.small * scale,
-  });
-  const named = (p: PhasePiece) => (p.kind === "phase" ? bandLabel(p.phase.label, bandRoom(p.span)) : null);
+  const named = (p: PhasePiece) => (p.kind === "phase" ? bandLabel(p.phase.label, room(p.span)) : null);
   // The band row is as tall as its longest name, as a lane is as tall as its chips.
   const phaseRow = (pieces: readonly PhasePiece[]) =>
     Math.max(1, ...pieces.map((p) => named(p)?.lines ?? 1)) * sizes.line + sizes.chipPad + LANE_GAP;
@@ -117,7 +112,7 @@ export function MonthGrid({
         sum +
         weekHeight(
           weekLanes(monday, entries, lanes).rows,
-          (p) => chipLines(chipLabel(p.entry, p.span), perLine(p.span)),
+          (p) => chipLines(chipLabel(p.entry, p.span), room(p.span, p.entry.kind)),
           weekSizes,
         )
       );

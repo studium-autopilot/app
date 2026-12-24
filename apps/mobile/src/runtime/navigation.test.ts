@@ -21,6 +21,7 @@ const {
   openPageLink,
   openSearch,
   openTabPage,
+  putOverList,
   stepBack,
   useNamedPages,
   useTabMoves,
@@ -118,6 +119,21 @@ describe("navigation", () => {
     expect([stepBack(), backToList()]).toEqual([true, true]);
     goBack();
     expect(calls).toEqual(Array(3).fill("(einstellungen) einstellungen/index"));
+  });
+
+  it("lays a listed page that a link opened alone over its list, and leaves every other tab as it is", () => {
+    tabs("mensa", { mensa: ["studium/[code]"] });
+    for (const version of ["a", "c", null] as const) {
+      Bar({ version });
+      putOverList();
+    }
+    tabs("termine");
+    Bar({ version: "a" });
+    putOverList();
+    expect(calls).toEqual([
+      "(einstellungen) einstellungen/index > mensa > studium/[code]",
+      "(heute) index > einstellungen/index > mensa > studium/[code]",
+    ]);
   });
 
   it("leaves the way back to the router from a page over a listed one, under a sheet, and beside a sidebar", () => {

@@ -95,7 +95,7 @@ export function Sidebar({ nav }: { nav: PagesNav }) {
     ) : null;
   const page = (tab: Tab) => {
     const { label, symbol, filled } = pageOfTab(tab);
-    const open = place.tab === tab && !place.search && !(tab === "studium" && inStudy);
+    const open = place.page === tab && !place.search && !(tab === "studium" && inStudy);
     return (
       <SideRow
         label={name(label, open)}
