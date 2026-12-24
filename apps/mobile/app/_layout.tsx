@@ -246,6 +246,8 @@ function AppStack() {
           {/* Behind the first start: a link from outside opened them before it, with no student to copy or sync for. */}
           <Stack.Screen name="eigener-server" options={{ ...sheet, title: "Eigener Server" }} />
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
+          {/* Only on the branch trial/tabs. */}
+          <Stack.Screen name="erster-start" options={{ title: "Erster Start (Test)", statusBarStyle: "light" }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
