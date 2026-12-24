@@ -120,6 +120,10 @@ export function AssistantSheet() {
   const before = step.kind === "code" || step.kind === "came" ? step.before : null;
   const line = before ? pairingLine(connector.connections, before) : null;
   const used = line?.connected ?? false;
+  // The connection that came meanwhile was ended here ("Warst du das?" answered "Nein, trennen"): back to the step, with a code.
+  useEffect(() => {
+    if (step.kind === "came" && !used) void attempt(codeForLink);
+  }, [step, used, attempt, codeForLink]);
   useEffect(() => {
     if (step.kind !== "code" || used || !inFront) return;
     const atOnce = wasAway.current;

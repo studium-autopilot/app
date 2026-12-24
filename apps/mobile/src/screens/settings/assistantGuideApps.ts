@@ -39,7 +39,7 @@ export const claudeLink = (url: string): string =>
 const CLAUDE_REFUSED: GuideTrouble = {
   question: "Claude lässt dich nichts hinzufügen?",
   answer:
-    "Mit einem kostenlosen Konto geht nur ein eigener Connector: Entferne erst den alten. In einem Team- oder Enterprise-Konto muss ihn jemand mit Inhaberrolle hinzufügen.",
+    "Mit einem kostenlosen Konto geht nur ein eigener Connector: Entferne erst den alten. In einem Team- oder Enterprise-Konto muss ihn ein Besitzer hinzufügen.",
 };
 
 const CLAUDE_CONNECT_STEP: GuideStep = {

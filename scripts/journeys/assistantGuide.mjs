@@ -91,6 +91,17 @@ export const assistantGuideJourneys = [
     ...tap("Fertig"),
     ...expect("Weiteren Assistenten verbinden"),
   ]),
+  // That connection wasn't the student's: ended, the guide is back at its step instead of an empty page.
+  journey("ki-guide-came-refused", [
+    ...guide("Claude"),
+    ...tap("Abbrechen"),
+    "--wait",
+    "4500",
+    ...tap("Claude weiter verbinden"),
+    ...tap("Nein, trennen"),
+    ...expect("Füge Studium Autopilot hinzu"),
+    ...aria('button "In Claude öffnen"'),
+  ]),
   // The code ran out while the student was in the assistant: the page says so and gives a new one.
   journey("ki-guide-code-expired", [
     ...STAYS,
