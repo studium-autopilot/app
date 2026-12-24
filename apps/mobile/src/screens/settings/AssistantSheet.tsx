@@ -37,11 +37,11 @@ const FIRST = { byHand: false, at: 1, opened: false };
 /**
  * "KI-Assistent verbinden" (`/ki-assistent`), a guide in steps as the first start is: which assistant; the consent, all of it
  * before the button; then that assistant's steps, one thing to do per page (`assistantGuide.ts`), each page scrolled to its
- * top; then the two ways our page offers, with the code. The steps send the student out of the app, so where they stand is kept on
- * the device (`state/assistantSetup.ts`): opened again, the guide goes on there, or says the connection is there already. Meanwhile the connections are asked for every few
- * seconds while the code is up and unused and the app in front (`codeWatch.ts`), so the one the code makes ends the guide here
- * and raises "Warst du das?" (`useConnectionAlerts`). Whatever throws on the way ends in a sentence and "Noch einmal versuchen",
- * never in a spinner.
+ * top; then the two ways our page offers, with the code. Meanwhile the connections are asked for every few seconds while the code is
+ * up and unused and the app in front (`codeWatch.ts`), so the one the code makes ends the guide here and raises "Warst du das?"
+ * (`useConnectionAlerts`). Whatever throws on the way ends in a sentence and "Noch einmal versuchen", never in a spinner.
+ * The steps send the student out of the app, so where they stand is kept on the device (`state/assistantSetup.ts`): opened again,
+ * the guide goes on there, or says the connection is there already.
  * A device already linked skips the consent: after the choice its connections that ended unseen come first, then a fresh code;
  * with every place taken it says so instead. `?lesen=1` shows the consent alone, read-only (Einstellungen › "Was dein Assistent
  * darf").
@@ -90,20 +90,18 @@ export function AssistantSheet() {
 
   /**
    * A fresh code for this device's link, unless ended connections wait to be seen or every place is taken; for a guide gone on with
-   * (`since`: the connections there were when it began), only if its connection didn't come meanwhile.
+   * (`saved`), also after a failed try, only if its connection didn't come meanwhile.
    */
-  const codeForLink = useCallback(
-    async (since?: ReadonlySet<string>) => {
-      setStep({ kind: "working" });
-      const connections = await actions.connector.refreshConnections();
-      if (since && pairingLine(connections, since).connected) return setStep({ kind: "came", before: since });
-      if (connections.some((connection) => connection.ended !== null)) return setStep({ kind: "ended" });
-      if (placesFull(connections, maxConnections)) return setStep({ kind: "full" });
-      const outcome = await actions.connector.newPairingCode();
-      show(outcome, connections);
-    },
-    [actions, show, maxConnections],
-  );
+  const codeForLink = useCallback(async () => {
+    setStep({ kind: "working" });
+    const connections = await actions.connector.refreshConnections();
+    const since = new Set(saved?.before);
+    if (saved && pairingLine(connections, since).connected) return setStep({ kind: "came", before: since });
+    if (connections.some((connection) => connection.ended !== null)) return setStep({ kind: "ended" });
+    if (placesFull(connections, maxConnections)) return setStep({ kind: "full" });
+    const outcome = await actions.connector.newPairingCode();
+    show(outcome, connections);
+  }, [actions, show, maxConnections, saved]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -115,7 +113,7 @@ export function AssistantSheet() {
   useEffect(() => {
     if (!saved || choice === null || started.current) return;
     started.current = true;
-    void attempt(() => codeForLink(new Set(saved.before)));
+    void attempt(codeForLink);
   }, [saved, choice, attempt, codeForLink]);
   // While the code is up and unused, with the app in front: the connections every few seconds, at once when the student comes back,
   // and a redraw when it runs out.
