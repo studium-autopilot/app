@@ -10,7 +10,7 @@ import { folderChoice } from "../../native/folderChoice";
 import { eduVpnLink, vpnLoginText } from "../../runtime/eduVpn";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, Icon, ICON, passwordAutoComplete, SPACE, TextField, Txt, useTheme } from "../../ui";
-import { LoginTrialContext } from "./loginTrial";
+import { dotsFor, LoginTrialContext } from "./loginTrial";
 
 type Problem = Exclude<LoginOutcome, "verified" | "demo"> | "no-folder" | "pick-folder";
 
@@ -126,11 +126,11 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
         <TextField
           label="Passwort"
           value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          // A one-time code is the one kind of hidden field iOS neither fills from Passwords nor offers to save.
-          textContentType={trial ? "oneTimeCode" : "password"}
-          autoComplete={trial ? "one-time-code" : passwordAutoComplete(Platform.OS)}
+          onChangeText={(text) => setPassword(trial ? dotsFor(text) : text)}
+          secureTextEntry={!trial}
+          {...(trial ? { autoCapitalize: "none", autoCorrect: false } : null)}
+          textContentType={trial ? "none" : "password"}
+          autoComplete={trial ? "off" : passwordAutoComplete(Platform.OS)}
           returnKeyType="go"
           onSubmitEditing={() => void submit()}
           problem={problem ? LOGIN_PROBLEM_TEXT[problem] : null}

@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { cleanText, renderUi } from "../../ui/testing/renderUi";
 
@@ -18,7 +19,7 @@ vi.mock("../../state/store", () => ({
     select({ connections: { uniLogin: {} } }),
 }));
 
-import { LoginTrialContext } from "./loginTrial";
+import { dotsFor, LoginTrialContext } from "./loginTrial";
 import { UniLoginForm } from "./UniLoginForm";
 
 describe("UniLoginForm", () => {
@@ -31,16 +32,20 @@ describe("UniLoginForm", () => {
     expect(promise).toBeLessThan(text.indexOf("Benutzername"));
   });
 
-  it("is a login for iOS's Passwords, except in the first start's test row", () => {
-    const kinds = (trial: boolean) =>
-      renderUi(
-        <LoginTrialContext.Provider value={trial}>
-          <UniLoginForm onDone={vi.fn()} />
-        </LoginTrialContext.Provider>,
-      )
+  it("is a login for iOS's Passwords, except in the first start's test row, whose password field is open and keeps only dots", () => {
+    const fields = (form: ReactElement) =>
+      renderUi(form)
         .findAllByType("TextInput")
-        .map((field) => field.props.textContentType);
-    expect(kinds(false)).toEqual(["username", "password"]);
-    expect(kinds(true)).toEqual(["none", "oneTimeCode"]);
+        .map(({ props }) => [props.textContentType, props.secureTextEntry ?? false]);
+    const form = <UniLoginForm onDone={vi.fn()} />;
+    expect(fields(form)).toEqual([
+      ["username", false],
+      ["password", true],
+    ]);
+    expect(fields(<LoginTrialContext.Provider value>{form}</LoginTrialContext.Provider>)).toEqual([
+      ["none", false],
+      ["none", false],
+    ]);
+    expect(dotsFor("geheim")).toBe("••••••");
   });
 });
