@@ -6,6 +6,7 @@ import { createAppStore, type AppStoreDeps, type AppStoreHandle } from "./appSto
 /** Monday 9 November 2026, 10:00 in Berlin. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);
 const MINUTE = 60_000;
+const REAL_LIMIT_MS = 4000;
 
 const stores: AppStoreHandle[] = [];
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -23,15 +24,22 @@ function open(env: TestEnvironment, deps: Partial<AppStoreDeps> = {}, now = T0):
   return store;
 }
 
-/** Lets time pass until `work` is done, a minute at most: what waits longer waits for the system. */
+/**
+ * Lets time pass until `work` is done, a minute at most: what waits longer waits for the system. That minute is over in a moment,
+ * so the database and the files, which take real time, get some of it before this gives up.
+ */
 async function passing<T>(work: Promise<T>): Promise<T> {
   let done = false;
   const end = () => void (done = true);
   work.then(end, end);
-  for (let passed = 0; !done; passed += 100) {
-    if (passed >= MINUTE) throw new Error("still waiting after a minute");
+  const start = performance.now();
+  for (let passed = 0; !done;) {
     await new Promise((resolve) => setImmediate(resolve));
-    if (!done) await vi.advanceTimersByTimeAsync(100);
+    if (done) break;
+    if (passed < MINUTE) {
+      passed += 100;
+      await vi.advanceTimersByTimeAsync(100);
+    } else if (performance.now() - start > REAL_LIMIT_MS) throw new Error("still waiting after a minute");
   }
   return work;
 }
