@@ -1,14 +1,6 @@
 import type { SFSymbol } from "expo-symbols";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { folderChoice } from "../../native/folderChoice";
@@ -21,7 +13,6 @@ import {
   Icon,
   ICON,
   RADIUS,
-  sheetFloat,
   SPACE,
   type TextTone,
   Txt,
@@ -32,11 +23,9 @@ import {
 import { FOLDER_LOST_NOTE } from "../onboarding/folderText";
 import { capsule } from "./capsule";
 import { floatShadow, floatSurface } from "./floatLook";
-import type { NavForm } from "./navForm";
+import { noteAt, type NotePlace } from "./noteAt";
 import { RefreshButton } from "./RefreshButton";
 
-/** At most this wide on an iPad: a line of status, not a bar across the screen. */
-const NOTE_MAX = 340;
 const BAR = 3;
 /** The open bar's moving part, as a share of the track. */
 const SWEEP = 0.3;
@@ -101,24 +90,6 @@ const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; t
   partial: { symbol: "exclamationmark.triangle", tone: "warn" },
   failed: { symbol: "xmark", tone: "bad" },
 };
-
-/** Where the note stands: over the pages, in the wide sidebar's foot, or over a Windows sheet. */
-export type NotePlace =
-  | { kind: "pages"; form: Exclude<NavForm, "wide">; clear: number; safeBottom: number }
-  | { kind: "foot" }
-  | { kind: "sheet" };
-
-/** Over the bar its last row's room (16 pt) holds part of the note, which stands 8 pt off the bar. */
-const OFF_BAR = SPACE.l - SPACE.s;
-
-function noteAt(place: NotePlace, room: { edge: number; width: number; bottom: number }): ViewStyle {
-  const { edge, width, bottom } = room;
-  if (place.kind === "foot") return { marginHorizontal: SPACE.xs, marginBottom: SPACE.s, borderRadius: RADIUS.card };
-  const float = { position: "absolute", width: Math.min(NOTE_MAX, width - 2 * edge) } as const;
-  if (place.kind === "sheet") return { ...float, right: edge, bottom: sheetFloat(bottom, edge).bottom };
-  if (place.form === "bar") return { ...float, right: edge, bottom: place.clear - OFF_BAR };
-  return { ...float, left: edge, bottom: Math.max(edge, place.safeBottom) };
-}
 
 /**
  * The sync note (`syncNote.ts`): right over a phone's bar, at the page's foot beside a narrow sidebar, in a wide one's own foot.
