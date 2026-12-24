@@ -1,5 +1,5 @@
 import type { Connection, PairingCode } from "@studium-autopilot/connector/client";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Linking } from "react-native";
 import type { CodeOutcome } from "../../services/connector/link";
@@ -19,6 +19,7 @@ import { watchCode } from "./codeWatch";
 import { GuideHead } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
 import { Button, RowGroup, SettingRow, SheetScreen, SPACE, useLayout } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 type Step =
   | { kind: "consent" }
@@ -185,7 +186,7 @@ export function AssistantSheet() {
         setRenewing(false);
       }
     });
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const close = () => goBack();
 
   if (readOnly) {
     return (

@@ -1,7 +1,9 @@
 import { isOtherProgramme } from "@studium-autopilot/core";
-import { Redirect } from "expo-router";
-import type { ComponentType } from "react";
+import { useFocusEffect } from "expo-router";
+import { useRoute } from "expo-router/react-navigation";
+import { useCallback, useEffect, type ComponentType } from "react";
 import { useSnapshotSelector } from "../state/store";
+import { leavePage } from "./navigation";
 
 /**
  * A page only the student's programme's regulations fill (`pages.ts` › PROGRAMME_PAGES, and a module's pages). While the app
@@ -11,8 +13,19 @@ import { useSnapshotSelector } from "../state/store";
 export function programmePage<P extends object>(Screen: ComponentType<P>): ComponentType<P> {
   function ProgrammePage(props: P) {
     const other = useSnapshotSelector((s) => isOtherProgramme(s.study.profile));
-    if (other) return <Redirect href="/" />;
-    return <Screen {...props} />;
+    return other ? <ToToday /> : <Screen {...props} />;
   }
   return ProgrammePage;
+}
+
+/**
+ * Leads to Heute whenever the page comes into view: a redirect put a second Heute over the first where the link was on Heute. A
+ * page opened over a tab's own one also leaves its tab, at once: the tab keeps its place, and ≡ led to Heute instead of Studium
+ * for good once the programme was changed with a module open there.
+ */
+function ToToday() {
+  const { key } = useRoute();
+  useEffect(() => leavePage(key, false), [key]);
+  useFocusEffect(useCallback(() => leavePage(key, true), [key]));
+  return null;
 }

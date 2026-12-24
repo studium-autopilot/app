@@ -2,11 +2,14 @@ import { approvalTokenOf } from "@studium-autopilot/connector/client";
 import { Platform } from "react-native";
 import { CONNECTOR_ORIGIN } from "../src/services/connector/deps";
 import { launchUrlArgs } from "../src/runtime/launchUrl";
-import { replacedPath } from "../src/runtime/pages";
+import { overOpenPage } from "../src/runtime/navigation";
+import { inOwnTab, replacedPath } from "../src/runtime/pages";
 import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 
 /**
- * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). A debug
+ * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). On iOS one that
+ * starts the app opens in its page's own tab, over that page; one that reaches the running app opens over the page the student is
+ * on. A debug
  * build's start URL (`launchUrl.ts`) opens Heute: its arguments are read at start, and its route is opened after the first start.
  * On Android every link from outside, a tapped notification's too, is held and pushed by the root layout (`startLink.ts`). One
  * that starts the app opens Heute, and its page once the store is ready (R2-3): opened straight away, the guards sent it to the
@@ -29,7 +32,10 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     holdStartLink(replacedPath(path));
     return initial ? "/" : "";
   }
-  return replacedPath(path);
+  const link = replacedPath(path);
+  const route = routeOfLink(link);
+  const address = initial ? inOwnTab(route) : overOpenPage(route);
+  return address === route ? link : address;
 }
 
 /** The approval sheet's route for the connector's link, or null for any other link; a path alone is read as the connector's. */

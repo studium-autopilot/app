@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -10,6 +9,8 @@ import { displayLineHeight, PRESSED_OPACITY, SPACE, TAP, TYPE, TYPE_COMPACT } fr
 import { unbreakable } from "../text/typeset";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
+import { useOpenedOver } from "./useOpenedOver";
+import { useWayBack } from "./wayBack";
 
 /** A button on the title's line: an SF Symbol with VoiceOver's `label`, or a word ("Auswählen"). */
 export interface PageAction {
@@ -21,8 +22,11 @@ export interface PageAction {
 
 export interface PageHeadProps {
   title: string;
-  /** A detail page (module, folder, deck, event, …): a chevron back at the line's start. A page from ≡ has none. */
-  back?: boolean;
+  /**
+   * A chevron back at the line's start: always on a detail page (module, folder, deck, event, …), by itself on a page of ≡ opened
+   * over another one (`useOpenedOver`), never where `false`.
+   */
+  back?: boolean | undefined;
   /** Where the chevron leads instead of back through the history (a topic of Einstellungen back to its list in place). */
   onBack?: () => void;
   actions?: readonly PageAction[];
@@ -43,8 +47,11 @@ const PHONE_LINE = 32;
  * divides doesn't fit between the chevron and the actions (large text sizes on a phone: "Übungsblätter" beside "Auswählen"
  * broke "Üb|ung|sbl|ätter"), the title takes a line of its own under them, as a sheet's bar does (`SheetBar`).
  */
-export function PageHead({ title, back = false, onBack, actions, below, selectable }: PageHeadProps) {
+export function PageHead({ title, back: backAsked, onBack, actions, below, selectable }: PageHeadProps) {
   const { colors } = useTheme();
+  const over = useOpenedOver();
+  const goBack = useWayBack();
+  const back = backAsked ?? over;
   const { regular } = useLayout();
   const { fontScale } = useWindowDimensions();
   const size = (regular ? TYPE.display : TYPE_COMPACT.title) * Math.min(fontScale, 1.5);
@@ -80,7 +87,7 @@ export function PageHead({ title, back = false, onBack, actions, below, selectab
       <View style={styles.line} onLayout={(event) => setUnder(piece > event.nativeEvent.layout.width - beside)}>
         {back ? (
           <Pressable
-            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")))}
+            onPress={onBack ?? goBack}
             accessibilityRole="button"
             accessibilityLabel="Zurück"
             hitSlop={{ ...slop, left: SPACE.s, right: SPACE.s }}

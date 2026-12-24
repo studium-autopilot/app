@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import type { MirrorCheck } from "../../state/mirror";
@@ -6,6 +5,7 @@ import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { Button, RowGroup, SheetScreen, SPACE, TextField, Txt, useLayout, useToast } from "../../ui";
 import { CHECK_TEXT, MIRROR_CONSENT_PARTS, MIRROR_DEMO_TEXT } from "./mirrorText";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * "Eigener Server" (`/eigener-server`): the consent, all of it before the button, then the WebDAV
@@ -23,7 +23,7 @@ export function MirrorSheet() {
   const [password, setPassword] = useState("");
   const { busy, run: runAction, alive } = useAsyncAction<"check" | "save">();
   const [result, setResult] = useState<MirrorCheck | null>(null);
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/einstellungen/daten"));
+  const close = () => goBack("/einstellungen/daten");
   const login = { address: address.trim(), user: user.trim(), password };
   // Nothing leaves in demo mode: the demo's documents are invented and its student is no one's.
   const complete = !demo && Boolean(login.address && login.user && login.password);

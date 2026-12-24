@@ -80,6 +80,7 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
       onFolder={setFolder}
       chosen={split ? chosen : null}
       split={split}
+      ownRoute={!mailRoute}
       onOpen={(next) => {
         const to = { uid: String(next.uid), ordner: next.folder };
         if (split) router.setParams(to);

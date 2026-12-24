@@ -2,7 +2,6 @@ import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
@@ -58,9 +57,9 @@ export function NavControls() {
     Keyboard.dismiss();
     setState((was) => ({ regular, open: !menuOpenIn(was, regular).open }));
   };
-  const go = (href: string) => {
+  const go = (open: () => void) => {
     close();
-    openPage(href);
+    open();
   };
   useEscape(close, open);
 
@@ -142,7 +141,7 @@ function FloatingPanel({
   insets: { top: number; right: number; bottom: number; left: number };
   bar: { right: number; bottom: number };
   triggerRef: RefObject<ComponentRef<typeof View> | null>;
-  onOpen: (href: string) => void;
+  onOpen: (open: () => void) => void;
   onClose: () => void;
 }) {
   const theme = useTheme();

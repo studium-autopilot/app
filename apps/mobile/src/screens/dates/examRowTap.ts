@@ -36,3 +36,19 @@ export function toggled(open: ReadonlySet<string>, id: string): ReadonlySet<stri
   if (!next.delete(id)) next.add(id);
   return next;
 }
+
+/** The exam row Prüfungen brings into sight; `until` is set once the page scrolled to it for the first time. */
+export interface RowTarget {
+  id: string;
+  until: number | null;
+}
+
+/** How long after that scroll the page still follows the row: the timeline above measures itself late and pushes the row down. */
+const SETTLES_MS = 1_000;
+
+/** The target to scroll to now that row `id` (or the page above it) was laid out, or null when the page stays where it is. */
+export function followRow(target: RowTarget | null, id: string, now: number): RowTarget | null {
+  if (target?.id !== id) return null;
+  const until = target.until ?? now + SETTLES_MS;
+  return now <= until ? { id, until } : null;
+}

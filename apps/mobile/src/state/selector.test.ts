@@ -198,6 +198,8 @@ describe("createSelectorReader", () => {
       step(rt, "documents");
       showProgress(rt, { listed: 3, toList: 0, downloaded: 1, queued: 4 });
       showProgress(rt, { listed: 3, toList: 0, downloaded: 2, queued: 3 });
+      // The count reaches the snapshot a few times a second (`refreshStatus.ts`).
+      await vi.waitFor(() => expect(readRefresh().progress).not.toBeNull());
 
       expect(readRefresh()).not.toBe(beforeRefresh);
       expect(readRefresh().progress).toEqual({ listed: 3, toList: 0, downloaded: 2, queued: 3 });
