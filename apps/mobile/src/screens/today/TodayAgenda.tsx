@@ -42,9 +42,9 @@ export interface TodayAgendaProps {
    * column's foot, `listsFoot`). What the lists hold beyond their rows stays under it, at the page's end.
    */
   footer?: ReactNode;
-  /** Where the panel's card ends, short of its column's end: over the notices and above ≡ (`listsFoot`). */
+  /** Where the panel's card ends, short of its column's end: over the notices (`listsFoot`). */
   endInset?: number;
-  /** The panel opens or closes its whole list (`Screen.endInside`: closed, the page keeps no room of its own for ≡). */
+  /** The panel opens or closes its whole list (`Screen.endInside`: closed, the page keeps no room of its own at its end). */
   onExpanded?: (expanded: boolean) => void;
   /** Under the week: the page calls it as it scrolls (`Screen.onScroll`), and the held lists let go once out of sight. */
   release?: MutableRefObject<((below: number) => void) | null>;

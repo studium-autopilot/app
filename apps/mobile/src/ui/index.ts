@@ -10,6 +10,7 @@ export * from "./charts";
 // Theme, font, and layout hooks
 export { useAppFonts } from "./tokens/fonts";
 export { useHeldHeight } from "./tokens/useHeldHeight";
+export { PageFrameProvider, usePageFrame, type PageFrame } from "./tokens/pageFrame";
 export { PaneWidthProvider, useLayout } from "./tokens/useLayout";
 export { useReduceMotion } from "./tokens/useReduceMotion";
 export { useScreenRest } from "./tokens/useScreenRest";
@@ -17,6 +18,7 @@ export { ColourSetProvider, useTheme } from "./tokens/useTheme";
 export { useLineRoom } from "./text/useLineRoom";
 
 // Primitives
+export { BarWord } from "./primitives/BarWord";
 export { Button, type ButtonProps, type ButtonVariant } from "./primitives/Button";
 export { Card, type CardProps } from "./primitives/Card";
 export { ChoiceChips } from "./primitives/ChoiceChips";
@@ -84,6 +86,7 @@ export type { PullOutcome } from "./chrome/pullPhase";
 export { Screen, Section, type ScreenProps } from "./chrome/Screen";
 export { Sheet } from "./chrome/Sheet";
 export { SheetBar } from "./chrome/SheetBar";
+export { PageTopProvider, TabHeadProvider, type TabHead } from "./chrome/tabHead";
 export { SheetCoverProvider, useSheetCount } from "./chrome/sheetCover";
 export { SheetFloatProvider } from "./chrome/sheetFloat";
 export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";

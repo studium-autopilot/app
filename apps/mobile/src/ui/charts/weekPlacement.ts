@@ -147,7 +147,7 @@ export function crowdedScale(
 }
 
 /**
- * The scale of a grid that fills `room` points (Heute in iPad landscape, the week down to ≡): every hour its share, at least
+ * The scale of a grid that fills `room` points (Heute in iPad landscape, the week down to the page's end): every hour its share, at least
  * `minHour`, and no more for any box: grown for six long titles in one shared box, the week ran 706 pt past its card (review
  * 17.11.). A box that needs more names what fits (`nameHead`; a shared box as many modules as fit and "+n").
  */

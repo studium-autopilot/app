@@ -11,7 +11,7 @@
  * Screenshots: a 1536×864 window (a 1920×1080 screen at 125 %, the commonest Windows laptop) at the display's own scale, so
  * 3072×1728 on a 200 % screen; the Store takes 1366×768 up to 3840×2160. Each screen also runs the web harness's text-fit probe
  * (`scripts/fit-probe.mjs`) and the framing check (`framing.mjs`), and the script fails when a text is cut, sticks out or breaks
- * inside a word, or lies under "Aktualisieren", ≡ or another floating control at every framing the screen allows. The demo's clock is
+ * inside a word, or lies under "Aktualisieren" or another floating control at every framing the screen allows. The demo's clock is
  * Tuesday 17.11.2026 at the real time of day (morning shots greet "Guten Morgen").
  */
 /* global window, document -- inside page.evaluate, which runs in the page */

@@ -51,7 +51,7 @@ export interface WeekGridViewProps {
   onPressGroup?: (items: readonly GridItem[]) => void;
   /**
    * The grid's width until it is measured, so the sessions are drawn from the first frame: unmeasured, the grid drew its days
-   * and hours without a session (the iPad shot under ≡, review o2).
+   * and hours without a session (review o2).
    */
   initialWidth?: number;
 }
@@ -90,7 +90,7 @@ export function WeekGridView({
   const roomStyle = roomStyleFor(columnWidth);
   const needed = (items: readonly GridItem[], boxWidth: number) =>
     boxNeed(items, boxWidth, nameOf, names, twins, roomStyle, grow);
-  // Where the grid fills a height (iPad landscape, the week down to ≡) the hours share it alike and grow no further.
+  // Where the grid fills a height (iPad landscape, the week down to the page's end) the hours share it alike and grow no further.
   const scale =
     fillHeight !== undefined
       ? filledScale(grid, fillHeight, hourHeight)

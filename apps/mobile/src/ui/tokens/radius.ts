@@ -27,8 +27,6 @@ export const RADIUS = {
   appIcon: 22,
   /** Android's action sheet (its top corners) and text prompt, the app's own, as Material 3 rounds a bottom sheet and a dialog. */
   overlay: 28,
-  /** The ≡ list's panel on an iPad, as iPadOS 26 rounds a popover (`SYSTEM_RADIUS.popover`). */
-  menu: 30,
   /** Fully round: pills, dots, lines, circles (React Native rounds no more than half the shorter side). */
   pill: 999,
 } as const;
@@ -42,11 +40,10 @@ export function appIconRadius(size: number): number {
 }
 
 /**
- * The corners of the system's containers the app puts rounded shapes into (iOS/iPadOS 26). Popover: measured on the ≡ menu in
- * Philip's TestFlight screenshot of 18.11. (iPad Pro, iPadOS 26.5). Sheet: an iPhone's sheet follows the display's corner, at
- * least this much on the phones iOS 26 runs on with round corners. Widget: a home-screen widget.
+ * The corners of the system's containers the app puts rounded shapes into (iOS/iPadOS 26). Sheet: an iPhone's sheet
+ * follows the display's corner, at least this much on the phones iOS 26 runs on with round corners. Widget: a home-screen widget.
  */
-export const SYSTEM_RADIUS = { popover: 30, sheet: 38, widget: 22 } as const;
+export const SYSTEM_RADIUS = { sheet: 38, widget: 22 } as const;
 
 /**
  * Concentric corners, as Apple's own UI draws them: a shape `inset` from the edges of a container rounded at `outer` is rounded

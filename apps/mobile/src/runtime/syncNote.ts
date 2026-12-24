@@ -1,6 +1,6 @@
 /**
  * The sync note: a refresh the student asked for (a pull, "Aktualisieren", F5) from its start to its end, in one place at the
- * bottom beside ≡, as Mail says "Lade 12 von 48" in its bar. The pull's spinner only answers the finger and folds (`pullPhase.ts`):
+ * bottom (over the bar, in the sidebar's foot), as Mail says "Lade 12 von 48" in its bar. The pull's spinner only answers the finger and folds (`pullPhase.ts`):
  * a spinner that vanished, a gap and then a note that began without a count read as three different things (Philip, 14.12.).
  * While it runs: "Suche nach Neuem …" with a bar that waits (a sweep) until ILIAS or Alma answered, then fills by how far the whole
  * refresh is and never goes back; once the run has read every folder it knows of, "Lade 3 von 12 …" to the end. When it

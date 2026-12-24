@@ -2,8 +2,8 @@
  * The page's key listeners for the Windows app's keys (`pageKeys.ts`). Only where there is a page: the iOS app has no `window`
  * listeners, and nothing listens there.
  */
-import { router } from "expo-router";
 import { useEffect } from "react";
+import { stepBack } from "./navigation";
 import { isBackKey, type KeyPlace } from "./pageKeys";
 
 /** Inputs that keep no keys of their own: a switch, a checkbox, a button. */
@@ -49,10 +49,6 @@ export function listenKeys(take: (press: KeyboardEvent, place: KeyPlace) => bool
 export function useBackKeys(active: boolean): void {
   useEffect(() => {
     if (!active) return;
-    return listenKeys((press, place) => {
-      if (!isBackKey(press, place) || !router.canGoBack()) return false;
-      router.back();
-      return true;
-    });
+    return listenKeys((press, place) => isBackKey(press, place) && stepBack());
   }, [active]);
 }

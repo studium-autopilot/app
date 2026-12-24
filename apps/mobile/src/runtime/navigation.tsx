@@ -1,7 +1,8 @@
 import { router, useNavigationContainerRef, type Href } from "expo-router";
 import { useEffect } from "react";
-import { EVERY_PAGE, HOME, inOwnTab, inTab, type Tab } from "./pages";
-import { openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
+import { listedOn, markedTab, type BarVersion } from "./bars";
+import { EVERY_PAGE, HOME, inOwnTab, inTab, pageOfTab, type Tab } from "./pages";
+import { atOwnPage, openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
 
 /** The app's navigation, whose tabs the router's own calls can't set to a page exactly (`tabs.ts`). */
 type Container = Pick<ReturnType<typeof useNavigationContainerRef>, "getRootState" | "dispatch">;
@@ -16,9 +17,22 @@ export function useTabMoves(): void {
   }, [ref]);
 }
 
+const rootState = () => container?.getRootState() as NavState | undefined;
+
+/** The version whose five tabs show, or null beside a sidebar, which names every page. */
+let five: BarVersion | null = null;
+
+/** The pages' layout says which pages its bar names. */
+export function useNamedPages(version: BarVersion | null): void {
+  useEffect(() => {
+    five = version;
+    return () => void (five = null);
+  }, [version]);
+}
+
 /** Moves the tabs in one step, so no page shows in between; false while there are none (a sheet the app started with). */
 function move(change: (tabs: NavState) => NavState): boolean {
-  const tabs = openTabs(container?.getRootState() as NavState | undefined);
+  const tabs = openTabs(rootState());
   if (!container || !tabs?.key) return false;
   // The router takes a complete state only, and drops any other without an error in a release build.
   container.dispatch({ type: "RESET", payload: change(tabs), target: tabs.key });
@@ -27,10 +41,14 @@ function move(change: (tabs: NavState) => NavState): boolean {
 
 const tabOf = (href: string): Tab | undefined => EVERY_PAGE.find((page) => page.href === href)?.tab;
 
-/** Opens a page in its own tab at its start: a tile on Heute that names a whole page (ECTS: Studium). */
+/**
+ * Opens a page in its own tab at its start: a tile on Heute that names a whole page (ECTS: Studium). A page the bar doesn't name
+ * (Lernplan where it is in Mehr) opens over the one the tile is on, or no mark would say where the student is.
+ */
 export function openPage(href: string): void {
   const tab = tabOf(href);
-  if (!tab || !move((tabs) => withTabAt(tabs, tab))) router.push(inOwnTab(href) as Href);
+  if (tab && five && listedOn(five, tab)) router.push(href as Href);
+  else if (!tab || !move((tabs) => withTabAt(tabs, tab))) router.push(inOwnTab(href) as Href);
 }
 
 /** A module in Studium's tab, over Studium and nothing else, so back leads there and not to the module before. */
@@ -39,11 +57,41 @@ export function openModule(code: string): void {
   if (!opened) router.push({ pathname: "/studium/[code]", params: { code } });
 }
 
-/** ≡'s pages: another tab opens where the student left it, the open one goes back to its own page. */
-export function openFromMenu(href: string): void {
+/** The app's search, over Studium as Studium's own magnifier opens it. */
+export function openSearch(): void {
+  if (!move((tabs) => withTabAt(tabs, "studium", { name: "studium/suche", params: {} }))) router.push("/studium/suche");
+}
+
+/** A page from the bar or the sidebar, where the student left it; `atStart` at its own page. */
+export function openTabPage(tab: Tab, atStart = false): void {
+  const opened = move((tabs) => (atStart ? withTabAt(tabs, tab) : withTab(tabs, tab)));
+  if (!opened) router.push(inOwnTab(pageOfTab(tab).href) as Href);
+}
+
+/** A link to a page that shares the open tab of the bar (Lernplan's cards) turns to it, as its title does; elsewhere over the open page. */
+export function openBesideOrOver(href: string): void {
   const tab = tabOf(href);
-  const opened = tab && move((tabs) => (openTab(tabs) === tab ? withTabAt(tabs, tab) : withTab(tabs, tab)));
-  if (!opened) router.push(inOwnTab(href) as Href);
+  const tabs = openTabs(rootState());
+  const open = tabs && openTab(tabs);
+  if (tab && open && five && markedTab(five, open).pages.includes(tab)) openTabPage(tab);
+  else router.push(href as Href);
+}
+
+/** From a page the bar doesn't name to the one that lists it (Mensa: Mehr); false where the router has the way back. */
+export function backToList(): boolean {
+  const root = rootState();
+  const tabs = five && atOwnPage(root) ? openTabs(root) : null;
+  const open = tabs && openTab(tabs);
+  const list = five && open ? listedOn(five, open) : null;
+  return list !== null && move((all) => withTabAt(all, list));
+}
+
+/** One step back, as ‹ does it; false where there is nothing before the page. */
+export function stepBack(): boolean {
+  if (backToList()) return true;
+  if (!router.canGoBack()) return false;
+  router.back();
+  return true;
 }
 
 const gone = { keys: new Set<string>(), inView: false };
@@ -83,7 +131,7 @@ export function openPageLink(href: string): void {
  * opened the link in Heute's.
  */
 export function overOpenPage(route: string): string {
-  const tabs = openTabs(container?.getRootState() as NavState | undefined);
+  const tabs = openTabs(rootState());
   const tab = tabs && openTab(tabs);
   return tab ? inTab(tab, route) : route;
 }
@@ -93,6 +141,5 @@ export function overOpenPage(route: string): string {
  * `router.back()` with nothing to go back to did nothing, and the student sat on a sheet with no way out.
  */
 export function goBack(fallback: string = HOME): void {
-  if (router.canGoBack()) router.back();
-  else router.replace(inOwnTab(fallback) as Href, { withAnchor: true });
+  if (!stepBack()) router.replace(inOwnTab(fallback) as Href, { withAnchor: true });
 }

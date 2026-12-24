@@ -40,7 +40,7 @@ function useTopicPress(place: Place) {
 /**
  * A topic as iOS's Settings lists it: its symbol in the round disc its own page's rows have, its name, a state only where it
  * tells something (`topicState`), and a chevron in the iPhone's list. In the sidebar the chosen one stands on `accentSoft` with
- * the selected rows' accent edge and its name in the accent, as ≡ marks the open page. At the accessibility sizes the state goes
+ * the selected rows' accent edge and its name in the accent, as the app's sidebar marks the open page. At the accessibility sizes the state goes
  * under the name.
  */
 function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPress: () => void }) {

@@ -1,6 +1,14 @@
 import type { SFSymbol } from "expo-symbols";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { folderChoice } from "../../native/folderChoice";
@@ -9,10 +17,11 @@ import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { refreshDoneText, refreshProblemText, refreshRunningText } from "../../runtime/refreshLabels";
 import { noteAfter, SYNC_NOTE_MS, withFolderLost, type SyncNote } from "../../runtime/syncNote";
 import {
+  FLOAT_HEIGHT,
   Icon,
   ICON,
-  NAV_FOOTPRINT,
   RADIUS,
+  sheetFloat,
   SPACE,
   type TextTone,
   Txt,
@@ -21,10 +30,10 @@ import {
   useTheme,
 } from "../../ui";
 import { FOLDER_LOST_NOTE } from "../onboarding/folderText";
-import { useNavBar } from "./NavControls";
 import { capsule } from "./capsule";
 import { floatShadow, floatSurface } from "./floatLook";
-import { RefreshButton, useRefreshKeys } from "./RefreshButton";
+import type { NavForm } from "./navForm";
+import { RefreshButton } from "./RefreshButton";
 
 /** At most this wide on an iPad: a line of status, not a bar across the screen. */
 const NOTE_MAX = 340;
@@ -93,14 +102,33 @@ const MARK: Readonly<Record<"done" | "partial" | "failed", { symbol: SFSymbol; t
   failed: { symbol: "xmark", tone: "bad" },
 };
 
+/** Where the note stands: over the pages, in the wide sidebar's foot, or over a Windows sheet. */
+export type NotePlace =
+  | { kind: "pages"; form: Exclude<NavForm, "wide">; clear: number; safeBottom: number }
+  | { kind: "foot" }
+  | { kind: "sheet" };
+
+/** Over the bar its last row's room (16 pt) holds part of the note, which stands 8 pt off the bar. */
+const OFF_BAR = SPACE.l - SPACE.s;
+
+function noteAt(place: NotePlace, room: { edge: number; width: number; bottom: number }): ViewStyle {
+  const { edge, width, bottom } = room;
+  if (place.kind === "foot") return { marginHorizontal: SPACE.xs, marginBottom: SPACE.s, borderRadius: RADIUS.card };
+  const float = { position: "absolute", width: Math.min(NOTE_MAX, width - 2 * edge) } as const;
+  if (place.kind === "sheet") return { ...float, right: edge, bottom: sheetFloat(bottom, edge).bottom };
+  if (place.form === "bar") return { ...float, right: edge, bottom: place.clear - OFF_BAR };
+  return { ...float, left: edge, bottom: Math.max(edge, place.safeBottom) };
+}
+
 /**
- * The sync note (`syncNote.ts`) right beside ≡ on its left, on its line and as tall: a card's surface lifted by ≡'s shadow, the text
- * in `meta`, and while loading a 3 pt bar under it, filled by how far the refresh is or sweeping while nothing answered yet. Fades in
- * and out (with a short rise, not under Reduce Motion). Pages scroll under it as under ≡, whose room at a page's end covers it.
- * In the Windows app "Aktualisieren" stands in its place while there is no note, and F5 and Ctrl+R refresh (`RefreshButton`).
- * There F5 works in a sheet too, which covers the pages: the sheet then shows the note in the same place (`SheetSyncNote`).
+ * The sync note (`syncNote.ts`): right over a phone's bar, at the page's foot beside a narrow sidebar, in a wide one's own foot.
+ * A card's surface lifted by a soft shadow, the text in `meta`, and while loading a 3 pt bar under it, filled by how far the
+ * refresh is or sweeping while nothing answered yet. Fades in and out (with a short rise, not under Reduce Motion). Pages scroll
+ * under it. In the Windows app "Aktualisieren" stands over the bar while there is no note (`RefreshButton`; a sidebar has its
+ * own). There F5 works in a sheet too, which covers the pages: the sheet then shows the note at its foot (`SheetSyncNote`).
  */
-export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
+export function SyncNoteView({ place }: { place: NotePlace }) {
+  const sheet = place.kind === "sheet";
   const { refresh, interactive } = useSnapshotSelector(
     (s) => ({ refresh: s.connections.refresh, interactive: s.connections.uniLogin.interactive }),
     shallowEqual,
@@ -110,12 +138,9 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   const { colors } = theme;
   const { edge } = useLayout();
   const insets = useSafeAreaInsets();
-  const bar = useNavBar();
   const screen = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const desktop = desktopScreens();
-  // Caught once, by the pages' note, which stays mounted under every sheet.
-  useRefreshKeys(desktop && !sheet);
   const shown = useRef(new Animated.Value(0)).current;
   // The last note stays drawn while it fades out.
   const [drawn, setDrawn] = useState<SyncNote | null>(null);
@@ -125,12 +150,16 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
       if (finished && !note) setDrawn(null);
     });
   }, [note, shown]);
-  // Right beside ≡, reaching left at most to the floating controls' edge.
-  const right = bar.right + NAV_FOOTPRINT + SPACE.s;
-  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, running: refresh.running });
-  if (shows === "button") return <RefreshButton right={right} bottom={bar.bottom} />;
-  if (shows === null || !drawn) return null;
-  const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);
+  const at = noteAt(place, { edge, width: screen.width - insets.left - insets.right, bottom: insets.bottom });
+  const beside = place.kind === "foot" || (place.kind === "pages" && place.form === "narrow");
+  const shows = capsule({
+    desktop,
+    place: beside ? "sidebar" : sheet ? "sheet" : "pages",
+    note: drawn !== null,
+    running: refresh.running,
+  });
+  if (shows === "button") return <RefreshButton at={{ ...at, width: "auto" }} />;
+  if (shows !== "note" || !drawn) return null;
   const mark =
     drawn.kind === "done" ? MARK.done : drawn.kind === "problem" ? (drawn.failed ? MARK.failed : MARK.partial) : null;
   const share = drawn.kind === "loading" ? drawn.share : null;
@@ -144,11 +173,9 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
       accessibilityValue={share !== null ? { min: 0, max: 100, now: Math.round(share * 100) } : undefined}
       style={[
         styles.note,
+        at,
         {
-          right,
-          bottom: bar.bottom,
-          width,
-          minHeight: NAV_FOOTPRINT,
+          minHeight: FLOAT_HEIGHT,
           backgroundColor: floatSurface(theme),
           boxShadow: floatShadow(theme),
         },
@@ -166,12 +193,14 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   );
 }
 
+const SHEET: NotePlace = { kind: "sheet" };
+
 /**
- * The Windows app's sync note over a sheet (`SheetFloatProvider`), in the place it has over the pages: F5 in a sheet's field
- * refreshes, and the pages' note lies under the sheet. It stays where it is as the sheet closes, and the pages' takes over.
+ * The Windows app's sync note over a sheet (`SheetFloatProvider`): F5 in a sheet's field refreshes, and the pages' note lies under
+ * the sheet, whose own takes over as the sheet closes.
  */
 export function SheetSyncNote() {
-  return <SyncNoteView sheet />;
+  return <SyncNoteView place={SHEET} />;
 }
 
 /**
@@ -249,13 +278,11 @@ function NoteBar({ share, reduceMotion }: { share: number | null; reduceMotion: 
 
 const styles = StyleSheet.create({
   note: {
-    position: "absolute",
     flexDirection: "row",
     alignItems: "center",
     gap: SPACE.s,
     paddingHorizontal: SPACE.l,
     paddingVertical: SPACE.s,
-    borderRadius: RADIUS.pill,
   },
   body: { flex: 1, gap: 5 },
   track: { height: BAR, borderRadius: RADIUS.pill, overflow: "hidden" },

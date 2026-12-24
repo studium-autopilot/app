@@ -31,7 +31,7 @@ function ModuleName({ code, title }: { code: string; title: string }) {
 }
 
 /**
- * The module's page, pushed from Studium, Prüfungen, the ≡ list, a session or a search. Its title is the code and short name,
+ * The module's page, pushed from Studium, Prüfungen, the sidebar, a session or a search. Its title is the code and short name,
  * its full name under it; on the title's line one ⋯ for what a student does now and then (`useModuleMenu`: selecting files,
  * adding an own one, refreshing, the status, the course in ILIAS and in Alma), "Fertig" while files are selected; pulling
  * refreshes the Unterlagen. Its areas: `ModuleDetail`.

@@ -4,70 +4,110 @@ import { decodeComponent } from "./decode";
 interface Page {
   href: string;
   label: string;
+  /** Under the symbol in the narrow sidebar, where the label doesn't fit. */
+  short?: string;
   symbol: SFSymbol;
+  /** The open page's symbol, filled where Apple has it so. */
+  filled: SFSymbol;
   /** The page's tab, as its route group is named (`(termine)`). */
   tab: string;
   /** The page's own route in that tab's stack. */
   route: string;
 }
 
-/** The pages of the study, in the order of the ≡ menu, first in it. */
-export const STUDY_PAGES = [
-  { href: "/", label: "Heute", symbol: "sun.max", tab: "heute", route: "index" },
-  { href: "/termine", label: "Termine", symbol: "calendar", tab: "termine", route: "termine/index" },
-  { href: "/pruefungen", label: "Prüfungen", symbol: "pencil.line", tab: "pruefungen", route: "pruefungen" },
-  { href: "/studium", label: "Studium", symbol: "graduationcap", tab: "studium", route: "studium/index" },
-  { href: "/lernplan", label: "Lernplan", symbol: "checklist", tab: "lernplan", route: "lernplan/index" },
+/** The pages of the study, in the sidebar's order, first in it. */
+const STUDY_PAGES = [
+  { href: "/", label: "Heute", symbol: "sun.max", filled: "sun.max.fill", tab: "heute", route: "index" },
+  {
+    href: "/termine",
+    label: "Termine",
+    symbol: "calendar",
+    filled: "calendar",
+    tab: "termine",
+    route: "termine/index",
+  },
+  {
+    href: "/pruefungen",
+    label: "Prüfungen",
+    symbol: "pencil.line",
+    filled: "pencil.line",
+    tab: "pruefungen",
+    route: "pruefungen",
+  },
+  {
+    href: "/studium",
+    label: "Studium",
+    symbol: "graduationcap",
+    filled: "graduationcap.fill",
+    tab: "studium",
+    route: "studium/index",
+  },
+  {
+    href: "/lernplan",
+    label: "Lernplan",
+    symbol: "checklist",
+    filled: "checklist",
+    tab: "lernplan",
+    route: "lernplan/index",
+  },
   {
     href: "/karteikarten",
     label: "Karteikarten",
     symbol: "rectangle.stack",
+    filled: "rectangle.stack.fill",
     tab: "karteikarten",
     route: "karteikarten/index",
   },
-  { href: "/postfach", label: "Postfach", symbol: "envelope", tab: "postfach", route: "postfach/index" },
+  {
+    href: "/postfach",
+    label: "Postfach",
+    symbol: "envelope",
+    filled: "envelope.fill",
+    tab: "postfach",
+    route: "postfach/index",
+  },
 ] as const satisfies readonly Page[];
 
-/** Pages around the study, one per line under the study's pages, above the "Module" row. */
+/** Pages around the study, under a line below the study's pages. */
 export const CAMPUS_PAGES = [
-  { href: "/mensa", label: "Mensa", symbol: "fork.knife", tab: "mensa", route: "mensa" },
-  { href: "/kontakte", label: "Kontakte & Orte", symbol: "mappin.and.ellipse", tab: "kontakte", route: "kontakte" },
+  { href: "/mensa", label: "Mensa", symbol: "fork.knife", filled: "fork.knife", tab: "mensa", route: "mensa" },
+  {
+    href: "/kontakte",
+    label: "Kontakte & Orte",
+    short: "Kontakte",
+    symbol: "mappin.and.ellipse",
+    filled: "mappin.and.ellipse",
+    tab: "kontakte",
+    route: "kontakte",
+  },
 ] as const satisfies readonly Page[];
 
-/**
- * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away
- * while the app doesn't have the programme yet (core `isOtherProgramme`), from ≡ and as a route (`ProgrammePage`, also on
- * Studium's module pages). Studium stays: it lists the ILIAS courses (`OtherProgrammeStudy`).
- */
-const PROGRAMME_PAGES: ReadonlySet<string> = new Set(["/lernplan", "/pruefungen", "/kontakte"]);
-
-/** ≡'s two lists of pages, without the programme's pages where the app doesn't have it (`other`). */
-export function menuPages(other: boolean): { study: readonly StudyPage[]; campus: readonly CampusPage[] } {
-  if (!other) return { study: STUDY_PAGES, campus: CAMPUS_PAGES };
-  return {
-    study: STUDY_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)),
-    campus: CAMPUS_PAGES.filter((page) => !PROGRAMME_PAGES.has(page.href)),
-  };
-}
-
-type StudyPage = (typeof STUDY_PAGES)[number];
-type CampusPage = (typeof CAMPUS_PAGES)[number];
-
-/** Every page of the app but Einstellungen, which closes the menu after a divider; each is one tap away. */
+/** Every page of the app but Einstellungen, which stands at the sidebar's foot. */
 export const PAGES = [...STUDY_PAGES, ...CAMPUS_PAGES] as const;
 
-/** Einstellungen, a page like the others since ≡ lists it (Obsidian's "Einstellungen & Hilfe" was a page in its sidebar). */
+/** Einstellungen, a page like the others; on a phone the pages without a tab stand on top of it (`bars.ts`). */
 export const SETTINGS_PAGE = {
   href: "/einstellungen",
   label: "Einstellungen",
   symbol: "gearshape",
+  filled: "gearshape.fill",
   tab: "einstellungen",
   route: "einstellungen/index",
 } as const satisfies Page;
 
-/** Every page ≡ lists, each a tab with a stack of its own (`app/(seiten)/_layout.tsx`). */
+/** Every page, each a tab with a stack of its own (`app/(seiten)/_layout.tsx`). */
 export const EVERY_PAGE = [...PAGES, SETTINGS_PAGE] as const;
 export type Tab = (typeof EVERY_PAGE)[number]["tab"];
+
+/**
+ * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away
+ * while the app doesn't have the programme yet (core `isOtherProgramme`), from the bar and the sidebar and as a route
+ * (`ProgrammePage`, also on Studium's module pages). Studium stays: it lists the ILIAS courses (`OtherProgrammeStudy`).
+ */
+export const PROGRAMME_PAGES: ReadonlySet<Tab> = new Set<Tab>(["lernplan", "pruefungen", "kontakte"]);
+
+/** What the bar and the sidebar draw of a tab's page. */
+export const pageOfTab = (tab: Tab): Page => EVERY_PAGE.find((page) => page.tab === tab) ?? STUDY_PAGES[0];
 
 /** A tab's route: the group its pages lie in, which no address shows. */
 export const tabRoute = (tab: Tab) => `(${tab})` as const;
@@ -102,30 +142,6 @@ export function inTab(tab: Tab, route: string): string {
 
 /** Heute in its own tab, where a screen without a way back leads. */
 export const HOME = "/(heute)";
-
-/** Studium's own pages under it, not modules: the Musterstudienplan (`/studium/musterplan`) and the search (`/studium/suche`). */
-const UNDER_STUDY: ReadonlySet<string> = new Set(["musterplan", "suche"]);
-
-/**
- * What the menu highlights, from the open route's `segments`: the open tab's page, whatever was opened over it, or in Studium the
- * open module instead (the menu highlights its "Module" row while the modules are folded).
- */
-export function openInMenu(
-  segments: readonly string[],
-  path: string,
-): { page: PageHref | null; module: string | null } {
-  const page = EVERY_PAGE.find((p) => segments.includes(tabRoute(p.tab)));
-  const module = page?.tab === "studium" ? moduleOf(path) : null;
-  return { page: module ? null : (page?.href ?? null), module };
-}
-
-/** The module whose page or Modulinfo (`/studium/info/[code]`) a path names, or null. */
-function moduleOf(path: string): string | null {
-  const [first, second, third] = path.split("/").filter(Boolean);
-  if (first !== "studium" || !second || UNDER_STUDY.has(second)) return null;
-  const code = second === "info" ? third : second;
-  return code === undefined ? null : decodeComponent(code);
-}
 
 /** A folder or module named by a link, or null where it would leave its place: empty, `.` or `..`, also escaped. */
 function segment(raw: string): string | null {

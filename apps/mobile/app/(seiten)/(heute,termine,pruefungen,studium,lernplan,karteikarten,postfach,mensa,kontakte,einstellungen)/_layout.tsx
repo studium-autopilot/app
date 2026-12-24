@@ -1,9 +1,10 @@
 import { Stack } from "expo-router";
 import { useNavigationState } from "expo-router/react-navigation";
 import { Platform, View, type ViewStyle } from "react-native";
-import { EVERY_PAGE } from "../../../src/runtime/pages";
+import { EVERY_PAGE, tabRoute } from "../../../src/runtime/pages";
 import { pageStackOptions } from "../../../src/runtime/stackOptions";
-import { useTheme } from "../../../src/ui";
+import { useNavShell, useTabHeadOf } from "../../../src/screens/shell/navShell";
+import { PageTopProvider, TabHeadProvider, useTheme } from "../../../src/ui";
 
 /** Each tab's own page lies at the bottom of its stack, also under a detail a link opened. */
 export const unstable_settings: Record<string, unknown> = {
@@ -17,10 +18,17 @@ export const unstable_settings: Record<string, unknown> = {
  */
 export default function TabStack({ segment }: { segment: string }) {
   const { colors } = useTheme();
+  const tab = EVERY_PAGE.find((page) => tabRoute(page.tab) === segment)?.tab ?? "heute";
+  const head = useTabHeadOf(tab);
+  const { tops } = useNavShell();
   const shown = useNavigationState((tabs) => tabs.routes[tabs.index]?.name === segment);
   return (
     <View style={[{ flex: 1 }, shown ? null : HIDDEN]} aria-hidden={!shown}>
-      <Stack screenOptions={pageStackOptions(colors)} />
+      <TabHeadProvider value={head}>
+        <PageTopProvider value={tops[tab] ?? 0}>
+          <Stack screenOptions={pageStackOptions(colors)} />
+        </PageTopProvider>
+      </TabHeadProvider>
     </View>
   );
 }

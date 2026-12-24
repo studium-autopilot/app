@@ -18,6 +18,7 @@ import { promptModel, sheetModel } from "./dialogModel";
 import { closeDialog, showDialog, shownDialog } from "./dialogQueue";
 import { PageHead } from "./PageHead";
 import { Sheet } from "./Sheet";
+import { TabHeadProvider, type TabHead } from "./tabHead";
 import { SheetBar } from "./SheetBar";
 import { SheetFloatProvider } from "./sheetFloat";
 import { SheetScreen } from "./SheetScreen";
@@ -54,7 +55,7 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(testEnv.backed).toBe(1);
   });
 
-  it("PageHead leads back from a page of ≡ opened over another one, and nowhere from a tab's own page", () => {
+  it("PageHead leads back from a page with a tab of its own opened over another one, and nowhere from a tab's own page", () => {
     const back = (head: ReactElement, page?: string) =>
       renderUi(head, page ? { page } : {})
         .findAllByRole("button")
@@ -63,6 +64,28 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(back(<PageHead title="Prüfungen" />, "pruefungen")).toBe(1);
     // Beside the open mail the list is the same page as its own address: no way back.
     expect(back(<PageHead title="Postfach" back={false} />, "postfach/[uid]")).toBe(0);
+  });
+
+  it("PageHead has both titles of a tab two pages share, on their own pages only, and the way back from a listed page", () => {
+    const turned: string[] = [];
+    const titles = ["Termine", "Prüfungen"].map((label) => ({
+      label,
+      open: label === "Termine",
+      onPress: () => turned.push(label),
+    }));
+    const head = (value: TabHead, props?: { back: boolean }) =>
+      renderUi(
+        <TabHeadProvider value={value}>
+          <PageHead title="Termine" {...props} />
+        </TabHeadProvider>,
+      );
+    const pair = head({ titles, listed: false });
+    expect(pair.findByRole("header")?.props.accessibilityLabel).toBe("Termine");
+    pair.findAllByRole("button").forEach(press);
+    expect(turned).toEqual(["Prüfungen"]);
+    expect(head({ titles, listed: false }, { back: true }).text()).not.toContain("Prüfungen");
+    const listed = head({ titles: null, listed: true });
+    expect(listed.findAllByRole("button").map((node) => node.props.accessibilityLabel)).toEqual(["Zurück"]);
   });
 
   it("Sheet has the window's room, also opened from a page beside a sidebar", () => {
@@ -74,7 +97,7 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     };
     const window = { top: 0, bottom: 21, left: 62, right: 62 };
     renderUi(
-      <PageFrameProvider frame={{ width: 736, insets: { ...window, left: 0, right: 0 }, window }}>
+      <PageFrameProvider frame={{ width: 736, insets: { ...window, left: 0, right: 0 }, clear: 0, window }}>
         <Probe of="page" />
         <Sheet visible title="Filter" onClose={() => {}}>
           <Probe of="sheet" />
