@@ -5,9 +5,10 @@
  * it (`AssistantConsent.tsx`). The text stands here once, so a row and its full words can't drift apart, and
  * `consentText.test.ts` holds the rows to every statement of the consent. A row may be shorter than its text, never sound smaller.
  *
- * It names every part of the snapshot the app sends (`services/connector/agentInput.ts`), and the privacy policy's section says
- * the same (`docs/datenschutz.md`). A student who linked under an older consent is told once what it says now (`consentNotice`);
- * until then the app uploads none of what it didn't name (`agentCards`, `sawPlan`).
+ * It names the parts of the snapshot the app sends (`services/connector/agentInput.ts`); `consentFields.test.ts` holds it to each
+ * field and lists those still without words (`WITHOUT_WORDS`). A student who linked under an older consent is told once what it
+ * says now (`consentNotice`); until then the app uploads none of what was new (`agentCards`, `sawPlan`), except what version 7
+ * names, which was always sent.
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";

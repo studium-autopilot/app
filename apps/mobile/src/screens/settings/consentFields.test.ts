@@ -160,7 +160,6 @@ const NAMED = {
     "Deine To-dos": ["todos.text", "todos.module", "todos.due", "todos.done"],
     "deinen Lernplan": [
       "plan.today.date",
-      "plan.today.minutes",
       "plan.today.picks.kind",
       "plan.today.picks.module",
       "plan.today.picks.title",
@@ -263,12 +262,13 @@ const NAMED = {
 } as const satisfies Record<string, Record<string, readonly SentField[]>>;
 /** The contract's version and the parts a builder couldn't make: nothing about the student. */
 const ABOUT_NOBODY = ["v", "omitted"] as const satisfies readonly SentField[];
-/** Sent, but no words name them yet: the Variante and what follows from it, "Zählt in", "Erledigt" on a date. */
+/** Sent, but no words name them yet: the Variante and what follows from it, "Zählt in", "Erledigt" on a date, the day's "Lernzeit". */
 const WITHOUT_WORDS = [
   "profile.track",
   "modules.inPlan",
   "modules.countsIn",
   "dates.done",
+  "plan.today.minutes",
 ] as const satisfies readonly SentField[];
 
 type Values<T> = T[keyof T];
