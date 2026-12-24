@@ -1,7 +1,7 @@
 /**
  * The consent names everything the app sends: each field of the snapshot and of the documents' text is listed under the row and
  * the words that name it. A field the types gain fails the typecheck here until words cover it, one a linked device sends beyond
- * the types fails the test, and so do words that leave their row.
+ * the types fails the test, and so do words that leave their row. `consentCalls.test.ts` holds that nothing else is sent.
  */
 import { AGENT_PLAN_ROWS, type AgentSnapshot } from "@studium-autopilot/core";
 import type { TextSource } from "@studium-autopilot/connector/client";
@@ -31,12 +31,14 @@ type SentField = FieldsOf<AgentSnapshot> | `text.${FieldsOf<TextSource>}`;
 const NAMED = {
   "Module, Noten, Fortschritt": {
     "Deinen Studiengang": ["profile.programme.id", "profile.programme.name"],
+    "mit der gewählten Variante": ["profile.track", "modules.inPlan"],
     "dein Fachsemester": ["profile.studySemester"],
     "Deine Module mit Status": ["modules.code", "modules.name", "modules.status"],
     Noten: ["modules.grade", "modules.points"],
     ECTS: ["modules.ects"],
     Versuch: ["modules.attempt"],
     "geplantem Semester": ["modules.semester"],
+    "dem Bereich, in dem sie zählen": ["modules.countsIn"],
     "deine Zielnote": [
       "progress.grade.target",
       "progress.grade.outlook",
@@ -146,6 +148,7 @@ const NAMED = {
       "dates.info",
       "dates.link",
     ],
+    "auch was du als erledigt markiert hast": ["dates.done"],
     Prüfungen: ["dates.exam.sitting", "dates.exam.interimTest"],
     Anmeldungen: [
       "dates.registration.opens",
@@ -191,6 +194,7 @@ const NAMED = {
       "plan.modules.chapterList.understood",
       "plan.modules.chapterList.parts.understood",
     ],
+    "deiner Lernzeit für heute": ["plan.today.minutes"],
     "wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der Zeit bis zur Prüfung)": [
       "plan.settings.share",
       "plan.settings.used",
@@ -262,21 +266,12 @@ const NAMED = {
 } as const satisfies Record<string, Record<string, readonly SentField[]>>;
 /** The contract's version and the parts a builder couldn't make: nothing about the student. */
 const ABOUT_NOBODY = ["v", "omitted"] as const satisfies readonly SentField[];
-/** Sent, but no words name them yet: the Variante and what follows from it, "Zählt in", "Erledigt" on a date, the day's "Lernzeit". */
-const WITHOUT_WORDS = [
-  "profile.track",
-  "modules.inPlan",
-  "modules.countsIn",
-  "dates.done",
-  "plan.today.minutes",
-] as const satisfies readonly SentField[];
 
 type Values<T> = T[keyof T];
 type FieldsNamed<T> = T extends readonly (infer Field)[] ? Field : never;
 type Listed =
   | FieldsNamed<Values<{ [Row in keyof typeof NAMED]: Values<(typeof NAMED)[Row]> }>>
-  | (typeof ABOUT_NOBODY)[number]
-  | (typeof WITHOUT_WORDS)[number];
+  | (typeof ABOUT_NOBODY)[number];
 /** Compiles only while every field the app sends is listed; else the error names the ones that aren't. */
 const unlisted: [Exclude<SentField, Listed>] extends [never] ? "none" : Exclude<SentField, Listed> = "none";
 
@@ -307,7 +302,6 @@ describe("the fields the assistant gets", () => {
     const listed = new Set<string>([
       ...Object.values(NAMED).flatMap((words) => Object.values(words).flat()),
       ...ABOUT_NOBODY,
-      ...WITHOUT_WORDS,
     ]);
     const snapshot = (await linked()).store.getSnapshot();
     const sent = new Set(fieldsIn(agentSnapshotOf(snapshot, true, AGENT_PLAN_ROWS, true)));

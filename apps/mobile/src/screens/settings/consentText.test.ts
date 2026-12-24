@@ -88,10 +88,11 @@ describe("the assistant's consent", () => {
       );
   });
 
-  it("tells everyone who linked before it was named of the Zielnote, the attempt and the planned semester", () => {
+  it("tells everyone who linked under an older consent what was always sent and is named only now", () => {
     for (const from of [1, 2, 3, 4, 5, 6])
       expect(consentNotice(from).message, `from ${from}`).toContain(
-        "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast und für welches Semester du es planst.",
+        "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast, für welches Semester du es " +
+          "planst und wo es zählt, deine gewählte Variante, deine Lernzeit für heute und welche Termine du als erledigt markiert hast.",
       );
     expect(consentNotice(6).message).not.toContain("Kartenstapel");
   });

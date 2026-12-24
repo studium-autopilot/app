@@ -5,10 +5,9 @@
  * it (`AssistantConsent.tsx`). The text stands here once, so a row and its full words can't drift apart, and
  * `consentText.test.ts` holds the rows to every statement of the consent. A row may be shorter than its text, never sound smaller.
  *
- * It names the parts of the snapshot the app sends (`services/connector/agentInput.ts`); `consentFields.test.ts` holds it to each
- * field and lists those still without words (`WITHOUT_WORDS`). A student who linked under an older consent is told once what it
- * says now (`consentNotice`); until then the app uploads none of what was new (`agentCards`, `sawPlan`), except what version 7
- * names, which was always sent.
+ * It names everything the app sends (`services/connector/agentInput.ts`, `documentText.ts`); `consentFields.test.ts` holds it to
+ * each field. A student who linked under an older consent is told once what it says now (`consentNotice`); until then the app
+ * uploads none of what was new (`agentCards`, `sawPlan`), except what version 7 names, which was always sent.
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
@@ -24,12 +23,11 @@ const PLAN_LABEL = "Was dein Assistent im Lernplan ändern kann";
 const DELETES_LABEL = "Was dein Assistent löschen kann";
 const NOT_INCLUDED_LABEL = "Was nicht dabei ist";
 /**
- * What of the Lernplan the assistant reads beyond 1.0.0's „deinen Lernplan“: the words version 3 added. The share is named as
- * the Lernplan's settings sheet names it („Alles verstanden nach“), and offers only what the sheet offers.
+ * The share, named as the Lernplan's settings sheet names it („Alles verstanden nach“), offering only what the sheet offers. With
+ * the chapters and ticks it is what version 3 added to 1.0.0's „deinen Lernplan“.
  */
-const PLAN_READS =
-  "mit seinen Kapiteln, deinen Haken und wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der " +
-  "Zeit bis zur Prüfung)";
+const PLAN_SHARE =
+  "wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der Zeit bis zur Prüfung)";
 /**
  * The documents' text (`services/connector/documentText.ts`, version 5): what of the documents goes, beyond 1.0.0's titles. The
  * cap is the pack's (`MAX_TEXT_PACK_BYTES`), named as students know sizes.
@@ -102,7 +100,8 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
         title: "Module, Noten, Fortschritt",
         detail: "Status, ECTS, Zielnote, Versuche, geplante Semester, Studiengang, Fachsemester",
         text: [
-          "Deinen Studiengang und dein Fachsemester. Deine Module mit Status, Noten, ECTS, Versuch und geplantem Semester, deine Zielnote und deinen Fortschritt im Studium.",
+          "Deinen Studiengang mit der gewählten Variante und dein Fachsemester. Deine Module mit Status, Noten, ECTS, Versuch, geplantem " +
+            "Semester und dem Bereich, in dem sie zählen, deine Zielnote und deinen Fortschritt im Studium.",
         ],
       },
       {
@@ -111,14 +110,16 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
         detail: "Fristen, Prüfungen, Anmeldungen und Inoffizielles aus dem Semester-Chat",
         text: [
           "Deinen Stundenplan mit Ausfällen und Raumänderungen, auch was im Semester-Chat steht, als inoffiziell markiert. " +
-            "Termine, Fristen, Prüfungen und Anmeldungen.",
+            "Termine, Fristen, Prüfungen und Anmeldungen, auch was du als erledigt markiert hast.",
         ],
       },
       {
         symbol: "checklist",
         title: "Lernplan und To-dos",
-        detail: "Kapitel, Haken und „Alles verstanden nach“",
-        text: [`Deine To-dos und deinen Lernplan ${PLAN_READS}.`],
+        detail: "Kapitel, Haken, Lernzeit und „Alles verstanden nach“",
+        text: [
+          `Deine To-dos und deinen Lernplan mit seinen Kapiteln, deinen Haken, deiner Lernzeit für heute und ${PLAN_SHARE}.`,
+        ],
       },
       {
         symbol: "rectangle.stack",
@@ -242,8 +243,9 @@ const DELETES_NEW = "Dein Assistent kann jetzt Kartenstapel löschen, mit „Rü
 
 /** The notices' sentences for what version 7 names: always sent, so nothing is new but the words. */
 const ALWAYS_READ =
-  "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast und für welches Semester du es " +
-  "planst. Das war schon so, stand aber nicht in „Was dein Assistent darf“.";
+  "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast, für welches Semester du es planst " +
+  "und wo es zählt, deine gewählte Variante, deine Lernzeit für heute und welche Termine du als erledigt markiert hast. Das war " +
+  "schon so, stand aber nicht in „Was dein Assistent darf“.";
 
 /** The parts a notice repeats in full, under their labels. */
 const NOTICE_PARTS = {
@@ -262,10 +264,10 @@ const NOTICE_PARTS = {
  * statistics.
  */
 export function consentNotice(from: number): { title: string; message: string } {
-  const plan = `Dein Assistent sieht deinen Lernplan jetzt ${PLAN_READS}.`;
+  const plan = `Dein Assistent sieht deinen Lernplan jetzt mit seinen Kapiteln, deinen Haken und ${PLAN_SHARE}.`;
   const parts = (...labels: (keyof typeof NOTICE_PARTS)[]) =>
     labels.map((label) => `${label}: ${NOTICE_PARTS[label]}`).join("\n\n");
-  if (from >= 6) return { title: "Ergänzt: Zielnote, Versuche und geplante Semester", message: ALWAYS_READ };
+  if (from >= 6) return { title: "Ergänzt: Was dein Assistent liest", message: ALWAYS_READ };
   if (from >= 5) {
     return {
       title: "Neu: Kartenstapel löschen",
