@@ -67,9 +67,9 @@ export function todayRows(plan: PlanSnapshot, todos: readonly Todo[], today: Iso
 
 /** Chapters after Heute's rows, in one of the Lernplan's groups of the rest of the week. */
 export interface RestGroup {
-  /** "Nachholen" (overdue), or "Noch diese Woche" (due by Sunday, or worked on this week and due later: `later`). */
+  /** "Nachholen" (overdue), or "Diese Woche eingeplant" (due by Sunday, or worked on this week and due later). */
   key: "late" | "due";
-  rows: { module: PlanModule; chapter: PlanChapter; later: boolean }[];
+  rows: { module: PlanModule; chapter: PlanChapter }[];
   /** Their time, to the quarter hour. */
   minutes: number;
 }
@@ -85,9 +85,7 @@ export function todayRest(plan: PlanSnapshot): RestGroup[] {
   const rows = restOfWeek(plan.modules, plan.chart, [...plan.today, ...plan.done]).flatMap((rest) => {
     const module = plan.modules.find((m) => m.moduleCode === rest.moduleCode);
     const chapter = module?.chapters[rest.chapter];
-    return module && chapter && rest.after === undefined && chapter.share < 1 - 1e-6
-      ? [{ module, chapter, later: rest.later }]
-      : [];
+    return module && chapter && rest.after === undefined && chapter.share < 1 - 1e-6 ? [{ module, chapter }] : [];
   });
   return (["late", "due"] as const).flatMap((key) => {
     const group = rows.filter((row) => row.chapter.flags.overdue === (key === "late"));

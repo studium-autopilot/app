@@ -139,25 +139,9 @@ export function PlanLegend({
   const test = chipColours(theme.look, "uni");
   return (
     <View style={styles.legend}>
-      {done ? (
-        <Entry mark={<View style={[styles.swatch, { backgroundColor: marks.understood }]} />} text="verstanden" />
-      ) : null}
+      {done ? <Entry mark={<StateSwatch state="understood" />} text="verstanden" /> : null}
       <Entry mark={<View style={[styles.swatch, styles.open, { borderColor: marks.open }]} />} text="offen" />
-      {late ? (
-        <Entry
-          mark={
-            <View
-              style={[
-                styles.swatch,
-                marks.overdueOutlined
-                  ? [styles.open, { borderColor: marks.overdue }]
-                  : { backgroundColor: marks.overdue },
-              ]}
-            />
-          }
-          text="nachholen"
-        />
-      ) : null}
+      {late ? <Entry mark={<StateSwatch state="overdue" />} text="nachholen" /> : null}
       {exams ? (
         <Entry
           mark={
@@ -203,6 +187,38 @@ export function PlanLegend({
   );
 }
 
+/**
+ * The module bars' legend in one line: understood, overdue and the plan's mark (`ModuleBars`), drawn as the bars draw them, so
+ * no colour needs a name (in dark, overdue is an outline).
+ */
+export function BarsLegend() {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={styles.legend}
+      accessible
+      accessibilityLabel="Legende: verstanden, überfällig, Strich für den Plan bis heute"
+    >
+      <Entry mark={<StateSwatch state="understood" />} text="verstanden" />
+      <Entry mark={<StateSwatch state="overdue" />} text="überfällig" />
+      <Entry mark={<View style={[styles.target, { backgroundColor: colors.text }]} />} text="Plan bis heute" />
+    </View>
+  );
+}
+
+function StateSwatch({ state }: { state: "understood" | "overdue" }) {
+  const marks = planColours(useTheme().look);
+  const outlined = state === "overdue" && marks.overdueOutlined;
+  return (
+    <View
+      style={[
+        styles.swatch,
+        outlined ? [styles.open, { borderColor: marks.overdue }] : { backgroundColor: marks[state] },
+      ]}
+    />
+  );
+}
+
 function Entry({ mark, text }: { mark: ReactNode; text: string }) {
   return (
     <View style={styles.entry}>
@@ -229,6 +245,8 @@ const styles = StyleSheet.create({
   swatchBox: { minWidth: 12, height: 12, alignItems: "center", justifyContent: "center" },
   swatch: { width: 10, height: 10, borderRadius: RADIUS.mark },
   open: { borderWidth: 1.5 },
+  // The plan's line across the bars, as thick as there.
+  target: { width: 3, height: 12 },
   pauseSwatch: { borderWidth: 1, overflow: "hidden" },
   chipSwatch: { width: 16, height: 10, borderRadius: RADIUS.mark },
 });

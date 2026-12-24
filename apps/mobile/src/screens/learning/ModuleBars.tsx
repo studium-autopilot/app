@@ -7,6 +7,7 @@ import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { ChapterStrip } from "./ChapterStrip";
 import { moduleBar, moduleBarLabel } from "./moduleBarsModel";
+import { BarsLegend } from "./PlanMarks";
 
 /** The strip's cells: tall enough to read as blocks on a phone, the target line reaching past them so it stands out. */
 const HEIGHT = 16;
@@ -29,9 +30,7 @@ export function ModuleBars() {
           <Bar key={module.moduleCode} module={module} />
         ))}
       </View>
-      <Txt variant="small" tone="muted">
-        Grün ist verstanden. Der Strich zeigt, wie weit du laut Plan heute sein solltest.
-      </Txt>
+      <BarsLegend />
     </Card>
   );
 }

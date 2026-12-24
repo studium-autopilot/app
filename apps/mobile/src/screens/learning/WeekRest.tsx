@@ -1,36 +1,24 @@
 import type { ModuleCode } from "@studium-autopilot/core";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import type { PlanChapter, PlanModule } from "../../services/planView";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import {
-  BLOCK,
-  DenseRow,
-  grownWidth,
-  joinParts,
-  keepParts,
-  minutes,
-  RowGroup,
-  shortDate,
-  SPACE,
-  Txt,
-  useLayout,
-} from "../../ui";
+import { DenseRow, joinParts, keepParts, minutes, RowGroup, shortDate, SPACE, Txt, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
 import { ChapterSheet, setChapter } from "./ChapterSheet";
 import { chapterMeta } from "./modulePlanModel";
-import { heldToday, restLine, restOfWeek } from "./planChartModel";
+import { heldToday, PLANNED_THIS_WEEK, restLine, restOfWeek } from "./planChartModel";
 import { useCodeBlock } from "./useCodeBlock";
 
-type Row = { module: PlanModule; chapter: PlanChapter; later: boolean; after?: number };
+type Row = { module: PlanModule; chapter: PlanChapter; after?: number };
 type Part = { key: "late" | "due"; label: string; rows: Row[] };
 
 /**
  * Lernplan under Heute: the rest of this week (`restOfWeek`: what today's rows leave of it) in two
  * groups by why it is due, so the reason stands once in the group's label instead of on every row: **Nachholen**, every overdue
- * chapter in the order they fell due (the plugin's "Von früher"), its count and time in the warning colour; then **Noch diese
- * Woche**, those due by Sunday and those the week works on that fall due later ("bis So 22.11.", as Heute's rows say it). A
- * chapter due this week that today covers in part says what is left ("Rest nach heute 2 Std."); one due later stays in Heute. Rows to
+ * chapter in the order they fell due (the plugin's "Von früher"), its count and time in the warning colour; then **Diese Woche
+ * eingeplant**, those due by Sunday and those the week works on that fall due later, by date, each saying it ("bis So 22.11.", as
+ * Heute's rows do; Philip, 23.12.: "Noch diese Woche" stood over chapters due in December). A chapter due this week that today covers in part says what is left ("Rest nach heute 2 Std."); one due later stays in Heute. Rows to
  * tick, a ticked one keeps its place while the page is open; a tap opens the chapter's sheet; on an iPad the time stands beside
  * the check (`inline`). Open where the modules stand beside them (a wide iPad); elsewhere each group is one row under its own name
  * that opens it in place and, open, heads its rows and folds them again, so the modules follow today's rows on the first screen.
@@ -40,7 +28,6 @@ export function WeekRest() {
   const actions = useActions();
   const { today } = useNow();
   const { wide } = useLayout();
-  const { fontScale } = useWindowDimensions();
   const codeBlock = useCodeBlock();
   const [unfolded, setUnfolded] = useState<ReadonlySet<Part["key"]>>(new Set());
   const [open, setOpen] = useState<{ code: ModuleCode; key: string } | null>(null);
@@ -58,14 +45,14 @@ export function WeekRest() {
   const rows = restOfWeek(plan.modules, plan.chart, picks, kept).flatMap((r): Row[] => {
     const module = plan.modules.find((m) => m.moduleCode === r.moduleCode);
     const chapter = module?.chapters[r.chapter];
-    return module && chapter ? [{ module, chapter, later: r.later, after: r.after }] : [];
+    return module && chapter ? [{ module, chapter, after: r.after }] : [];
   });
   const parts: Part[] = [
     { key: "late" as const, label: "Nachholen", rows: rows.filter((r) => r.chapter.flags.overdue) },
-    { key: "due" as const, label: "Noch diese Woche", rows: rows.filter((r) => !r.chapter.flags.overdue) },
+    { key: "due" as const, label: PLANNED_THIS_WEEK, rows: rows.filter((r) => !r.chapter.flags.overdue) },
   ].filter((part) => part.rows.length);
   if (!parts.length) return null;
-  const held = heldToday(plan.modules, plan.chart, picks);
+  const held = heldToday(plan.modules, plan.chart, plan);
   const line = (part: Part) => restLine(part.rows, held[part.key]);
   const rest = ({ chapter, after }: Row) =>
     after !== undefined && chapter.share < 1 - 1e-6
@@ -79,7 +66,7 @@ export function WeekRest() {
         block={codeBlock(row.module.moduleCode)}
         meta={keepParts(
           joinParts(
-            row.later ? `bis ${shortDate(row.chapter.due, today)}` : null,
+            part.key === "due" ? `bis ${shortDate(row.chapter.due, today)}` : null,
             rest(row) ?? chapterMeta(row.chapter, today),
           ),
         )}
@@ -118,7 +105,6 @@ export function WeekRest() {
       <DenseRow
         key={part.key}
         title={part.label}
-        leading={<View style={{ width: grownWidth(BLOCK, fontScale) }} />}
         states={tone ? [{ label: sum.text, tone }] : undefined}
         meta={tone ? undefined : sum.text}
         end={{ kind: "disclosure", open: isOpen }}

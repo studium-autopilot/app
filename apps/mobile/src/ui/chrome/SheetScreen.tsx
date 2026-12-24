@@ -4,6 +4,9 @@ import { StyleSheet, View } from "react-native";
 import { Screen } from "./Screen";
 import { SheetBar, type SheetAction } from "./SheetBar";
 import { useSheetFloat } from "./sheetFloat";
+import { Txt } from "../primitives/Text";
+import { SPACE } from "../tokens/theme";
+import { useLayout } from "../tokens/useLayout";
 
 export interface SheetScreenProps {
   title: string;
@@ -12,6 +15,8 @@ export interface SheetScreenProps {
   /** A form's main action, on the right of the bar ("Hinzufügen"). */
   action?: SheetAction;
   keyboard?: boolean;
+  /** One line pinned with the bar, so it stays in sight above the keyboard and a long text (how to write a chapter's line). */
+  hint?: string;
   gap?: number;
   children: ReactNode;
 }
@@ -21,14 +26,28 @@ export interface SheetScreenProps {
  * the first field, and a bar above the scroll view didn't show at all, so the bar is the scroll view's sticky first child. What
  * floats over sheets (`useSheetFloat`) lies over the scroll view.
  */
-export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, gap, children }: SheetScreenProps) {
+export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hint, gap, children }: SheetScreenProps) {
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const { side, margin } = useLayout();
   const Float = useSheetFloat();
   const screen = (
     <Screen
       keyboard={keyboard}
       gap={gap}
-      header={<SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />}
+      header={
+        <>
+          <SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />
+          {hint ? (
+            <Txt
+              variant="meta"
+              tone="muted"
+              style={[styles.hint, { paddingHorizontal: Math.max(SPACE.l, side, margin) }]}
+            >
+              {hint}
+            </Txt>
+          ) : null}
+        </>
+      }
     >
       {children}
     </Screen>
@@ -42,4 +61,4 @@ export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, ga
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({ fill: { flex: 1 }, hint: { paddingTop: SPACE.m, paddingBottom: SPACE.xs } });
