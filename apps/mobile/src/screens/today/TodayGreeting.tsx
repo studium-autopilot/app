@@ -31,7 +31,7 @@ export interface TodayGreetingProps {
   more?: boolean;
 }
 
-/** The search button as `PageHead` draws a page's action: 40 pt wide, its padding reaching past the margin. */
+/** The search button as `PageHead` draws a page's action: 40 pt wide, its padding reaching past the margin where it stands last. */
 const SEARCH = 40;
 const SEARCH_OVER = SPACE.xs;
 /** The round button and the gap before it. */
@@ -52,13 +52,14 @@ export function TodayGreeting({ today, minute, name, second, search, more }: Tod
   const { colors } = useTheme();
   const displaySize = regular ? TYPE.display : TYPE_COMPACT.display;
   const titleSize = displaySize * textScale("display", fontScale);
+  const over = search && !more ? SEARCH_OVER : 0;
   const head = todayHead({
     date: today,
     minute,
     name,
     second,
     width: width - 2 * margin,
-    aside: (search ? SEARCH - SEARCH_OVER : 0) + (more ? ROUND_ROOM : 0),
+    aside: (search ? SEARCH - over : 0) + (more ? ROUND_ROOM : 0),
     greetingSize: titleSize,
     dateSize: TYPE.meta * textScale("meta", fontScale),
     secondSize: TYPE.small * textScale("small", fontScale),
@@ -94,7 +95,7 @@ export function TodayGreeting({ today, minute, name, second, search, more }: Tod
             {lines[0]}
           </Txt>
         </View>
-        <View style={[styles.end, search && !more ? { marginRight: -SEARCH_OVER } : null]}>
+        <View style={[styles.end, { marginRight: -over }]}>
           {under ? null : date}
           {search ? (
             <Pressable
