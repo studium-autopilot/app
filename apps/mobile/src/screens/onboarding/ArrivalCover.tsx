@@ -151,7 +151,7 @@ function ArrivalPlan() {
   if (!roomy || isOtherProgramme(study.profile)) return null;
   const programme = PROGRAMMES.find((p) => p.id === programmeOf(study.profile))?.name;
   const n = studySemesterNumber(study.profile, today, semesterOfDate(today));
-  const plan = planOf(study.catalog, study.profile.track ?? "open");
+  const plan = planOf(study, study.profile.track ?? "open");
   const line = regular ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>

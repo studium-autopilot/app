@@ -1,8 +1,12 @@
-import { catalogOf, PROGRAMMES } from "@studium-autopilot/core";
+import { catalogOf, headedDegree, PROGRAMMES, withPart, type StudyProfile } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { planOf, semesterLine, stretches } from "./planModel";
+import { choosesThesisLater, planOf, semesterLine, stretches } from "./planModel";
 
-const ecoba = catalogOf({ programme: "ecoba-po2023" });
+const study = (programme: string, parts?: StudyProfile["parts"]) => {
+  const profile = { programme, ...(parts ? { parts } : {}) } as StudyProfile;
+  return { profile, catalog: catalogOf(profile) };
+};
+const ecoba = study("ecoba-po2023");
 const shape = (track: string, now: number | null) =>
   stretches(planOf(ecoba, track), now).map((stretch) => stretch.map((semester) => semester.n));
 
@@ -16,17 +20,39 @@ describe("the plan on the first start's stage", () => {
     expect(shape("open", 4)).toEqual([[1], [2], [3], [4], [5], [6]]);
   });
 
-  it("names a semester's modules and counts the rest, says so where it is open, and nothing outside the plan", () => {
+  it("names a semester's modules, says so where it is open, and nothing outside the plan", () => {
     const plan = planOf(ecoba, "open");
-    expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse und 2 weitere");
+    expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse, VWL, Jahresabschluss");
     expect(semesterLine(plan, 3)).toBe("3. Semester: je nach Variante");
     expect(semesterLine(plan, 9)).toBeNull();
   });
 
   it("has something to draw for every programme of the app", () => {
-    const bare = PROGRAMMES.filter(
-      ({ id }) => !planOf(catalogOf({ programme: id }), "open").some((s) => s.blocks.length),
-    );
+    const bare = PROGRAMMES.filter(({ id }) => !planOf(study(id), "open").some((s) => s.blocks.length));
     expect(bare.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("keeps the line to two lines of a phone for every programme, and counts what they don't hold", () => {
+    const lines = PROGRAMMES.flatMap(({ id }) => {
+      const one = study(id);
+      return [...one.catalog.tracks.map((track) => track.id), "open"].flatMap((track) => {
+        const plan = planOf(one, track);
+        return plan.map(({ n }) => semesterLine(plan, n) ?? "");
+      });
+    });
+    expect(lines.filter((line) => line.length > 84)).toEqual([]);
+    expect(lines).toContain("1. Semester: Einf. Methodik, Einf. Antike, Einf. Neuzeit und 1 weiteres");
+  });
+
+  it("never says a Lehramt degree waits for a Variante: its thesis is one block, whichever subject it is written in", () => {
+    const lehramt = PROGRAMMES.filter(({ id }) => choosesThesisLater(study(id).profile));
+    expect(lehramt.length).toBeGreaterThan(20);
+    for (const { id } of lehramt)
+      expect(planOf(study(id), "open").flatMap((s) => s.blocks.filter((block) => block.open))).toEqual([]);
+    const head = study("bed-geschichte-po2015").profile;
+    const degree = headedDegree(head);
+    if (!degree) throw new Error("no degree");
+    const both = planOf(study("bed-geschichte-po2015", withPart(degree, "bed-biologie-po2024")), "open");
+    expect(both.at(-1)?.blocks.map((block) => block.name)).toContain("Abschlussarbeit");
   });
 });

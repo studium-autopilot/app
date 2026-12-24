@@ -18,9 +18,9 @@ const GRID_HEAD = 40;
 /** An hour on a wide iPad, and the most it is ever drawn: higher, the app's own week doesn't read well. */
 const HOUR = 58;
 const HOUR_MOST = 72;
-/** The least height the week needs, and what each of the two cards under it takes with its gap. */
-const WEEK_LEAST = 170;
-const CARD = 84;
+/** The least height the week needs, and what each of the two cards under it takes with its gap; a wide iPad's have two lines. */
+const LEAST = { week: 170, card: 84 } as const;
+const WIDE_LEAST = { week: 300, card: 140 } as const;
 /** Up to this text size a phone's columns hold the example's names. */
 const WEEK_SCALE = 1.15;
 
@@ -89,8 +89,9 @@ export function ExampleCards() {
   // On a small phone the words need the room: what doesn't fit whole stays away, the week first.
   const [stage, setStage] = useState(0);
   const { fontScale } = useWindowDimensions();
-  const week = stage >= WEEK_LEAST && fontScale <= WEEK_SCALE;
-  const under = Math.floor((stage - (week ? WEEK_LEAST : 0)) / (CARD * Math.max(1, fontScale)));
+  const least = wide ? WIDE_LEAST : LEAST;
+  const week = stage >= least.week && fontScale <= WEEK_SCALE;
+  const under = Math.floor((stage - (week ? least.week : 0)) / (least.card * Math.max(1, fontScale)));
   const { today } = useNow();
   // The week takes what the two cards under it leave of the stage.
   const [room, setRoom] = useState(0);
@@ -109,7 +110,7 @@ export function ExampleCards() {
   );
   return (
     <View style={styles.example}>
-      {stage >= CARD ? (
+      {stage >= least.card ? (
         <Txt variant="meta" style={{ color: colors.onStageMuted }}>
           So sieht es aus, hier mit Beispielen
         </Txt>
@@ -119,7 +120,10 @@ export function ExampleCards() {
         onLayout={(e) => setStage(e.nativeEvent.layout.height)}
       >
         {week ? (
-          <StageCard label="Woche" style={wide ? { height: HOUR * (end - 8) + GRID_HEAD + 52 } : styles.grow}>
+          <StageCard
+            label="Woche"
+            style={[styles.grow, wide ? { maxHeight: HOUR * (end - 8) + GRID_HEAD + 52 } : null]}
+          >
             <View
               accessible
               accessibilityRole="image"

@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
-import { Animated, Easing, StyleSheet, View } from "react-native";
-import { RADIUS, Txt, useReduceMotion, useTheme } from "../../ui";
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
+import { nameHead, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
 import { OPEN_LABEL, planHeight, semesterLine, stretches, type PlanBlock, type PlanSemester } from "./planModel";
 
 const GAP = 3;
 const DRAW_MS = 900;
 /** Each semester starts after the one before it, all within the one drawing. */
 const STAGGER = 0.09;
+/** A column's padding and its block's edge and padding, left and right. */
+const BLOCK_SIDES = 16;
+/** The height of a line of a module's name, and the most of them a block shows. */
+const NAME_LINE = 16;
+const NAME_LINES = 4;
 /** The semesters' numbers over the columns. */
 const LABEL = 20;
 const EMPTY: readonly PlanSemester[] = [1, 2, 3, 4, 5, 6].map((n) => ({ n, blocks: [] }));
@@ -14,7 +19,8 @@ const EMPTY: readonly PlanSemester[] = [1, 2, 3, 4, 5, 6].map((n) => ({ n, block
 /**
  * A model plan drawn to scale: a column per semester, a block per module as high as its ECTS, in the app's module colours; what
  * the student still chooses is dashed, and semesters that wait for the Variante are one quiet area. Once their semester is
- * known, it alone keeps its colours. A new plan is laid down semester by semester. `plan` null: the area it will fill.
+ * known, it alone keeps its colours. A new plan is laid down semester by semester. `plan` null: the area it will fill, on an iPad
+ * its columns.
  */
 export function PlanChart({
   plan,
@@ -41,6 +47,7 @@ export function PlanChart({
   const { colors } = useTheme();
   const reduce = useReduceMotion();
   const [drawn] = useState(() => new Animated.Value(0));
+  const [width, setWidth] = useState(0);
   useEffect(() => {
     if (reduce) return drawn.setValue(1);
     drawn.setValue(0);
@@ -54,6 +61,7 @@ export function PlanChart({
   const columns = plan ?? EMPTY;
   const area = height - (numbered ? LABEL : 0);
   const unit = area / planHeight(columns);
+  const inside = width / columns.length - GAP - BLOCK_SIDES;
   const inPlan = columns.some((column) => column.n === now);
   const total = columns.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b.ects, 0), 0);
   return (
@@ -71,8 +79,9 @@ export function PlanChart({
           : empty
       }
       style={[styles.chart, { height }]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
     >
-      {(plan ? stretches(plan, now) : [[...EMPTY]]).map((stretch) => {
+      {(plan ? stretches(plan, now) : names ? EMPTY.map((semester) => [semester]) : [[...EMPTY]]).map((stretch) => {
         const [first] = stretch;
         if (!first) return null;
         const from = Math.min((first.n - 1) * STAGGER, 0.6);
@@ -102,7 +111,7 @@ export function PlanChart({
               <Animated.View style={[styles.blocks, { opacity: shown, transform: [{ translateY: rise }] }]}>
                 {waits ? (
                   <View style={[styles.waits, { height: area - 5, backgroundColor: colors.surface2 }]}>
-                    {names || stretch.length > 1 ? (
+                    {(plan && names) || stretch.length > 1 ? (
                       <Txt variant="small" tone="muted" center>
                         {plan ? OPEN_LABEL : empty}
                       </Txt>
@@ -114,7 +123,7 @@ export function PlanChart({
                       key={block.key}
                       block={block}
                       height={Math.max(4, block.ects * unit - GAP)}
-                      names={names}
+                      room={names ? inside : 0}
                       quiet={inPlan && now !== first.n}
                     />
                   ))
@@ -125,6 +134,13 @@ export function PlanChart({
           </View>
         );
       })}
+      {plan || !names ? null : (
+        <View pointerEvents="none" style={styles.over}>
+          <Txt variant="body" tone="muted" center style={[styles.sentence, { backgroundColor: colors.card }]}>
+            {empty}
+          </Txt>
+        </View>
+      )}
     </View>
   );
 }
@@ -132,18 +148,23 @@ export function PlanChart({
 function Block({
   block,
   height,
-  names,
+  room,
   quiet,
 }: {
   block: PlanBlock;
   height: number;
-  names: boolean;
+  /** The width its name has; 0 where the plan names no modules. */
+  room: number;
   /** Not the student's semester: without its colour. */
   quiet: boolean;
 }) {
   const theme = useTheme();
   const colour = theme.moduleColour(block.colour);
+  const { fontScale } = useWindowDimensions();
   const chosen = block.code !== null;
+  // What stands whole: no word broken inside, no line cut by the block's edge. At full size by the estimate, so `fit` has its shrinking left.
+  const most = Math.min(NAME_LINES, Math.floor((height - 4) / (NAME_LINE * fontScale)));
+  const lines = room > 0 && most > 0 ? nameHead(block.name, (room * SHRINK) / fontScale, "regular", most) : [];
   return (
     <View
       style={[
@@ -156,11 +177,11 @@ function Block({
           : { borderColor: theme.colors.borderStrong, borderWidth: 1, borderLeftWidth: 1, borderStyle: "dashed" },
       ]}
     >
-      {names && height >= 34 ? (
-        <Txt variant="small" tone={chosen && !quiet ? "text" : "muted"}>
-          {block.name}
+      {lines.map((line, i) => (
+        <Txt key={i} variant="small" tone={chosen && !quiet ? "text" : "muted"} fit={SHRINK} hyphens={false}>
+          {line}
         </Txt>
-      ) : null}
+      ))}
     </View>
   );
 }
@@ -174,6 +195,8 @@ const styles = StyleSheet.create({
   ring: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderWidth: 1.5, borderRadius: RADIUS.box },
   waits: { borderRadius: RADIUS.box, alignItems: "center", justifyContent: "center", padding: 4 },
   blocks: { gap: GAP },
+  over: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
+  sentence: { borderRadius: RADIUS.box, paddingHorizontal: SPACE.l, paddingVertical: SPACE.m },
   block: {
     borderRadius: RADIUS.box,
     borderLeftWidth: 3,

@@ -68,6 +68,23 @@ export const firstStartJourneys = [
     ],
   },
   {
+    // On an 11" iPad the examples keep to their room: none slides over the line that calls them examples.
+    id: "einrichtung-ipad-11",
+    area: "einrichtung",
+    covers: ["einr-welcome"],
+    args: [
+      ...monday("14:00"),
+      "--viewport",
+      "ipad",
+      "--no-demo",
+      "--resize",
+      "1180x820",
+      "--tap-exact",
+      "So sieht es aus, hier mit Beispielen",
+      ...expect("Neu in ILIAS"),
+    ],
+  },
+  {
     // Every answer is a way back: from the login's page to the study start, whose other answer stands there after.
     id: "einrichtung-way-back",
     area: "einrichtung",

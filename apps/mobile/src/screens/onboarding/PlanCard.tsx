@@ -32,7 +32,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study.catalog, draft.track) : null), [known, study.catalog, draft.track]);
+  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },

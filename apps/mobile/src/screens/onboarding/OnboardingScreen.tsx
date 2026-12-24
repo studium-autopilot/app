@@ -1,5 +1,4 @@
 import {
-  choosesThesisPart,
   familyOf,
   headedDegree,
   isOtherProgramme,
@@ -26,6 +25,7 @@ import { noteStart } from "./arrival";
 import { useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
 import { heldTrack, obsidianFor } from "./heldTrack";
+import { choosesThesisLater } from "./planModel";
 import { OnboardingAction } from "./OnboardingAction";
 import { OnboardingBody } from "./OnboardingBody";
 import { OnboardingFrame } from "./OnboardingFrame";
@@ -140,7 +140,7 @@ export function OnboardingScreen() {
     onHead: pickProgramme,
     onPartner: pickPartnerPo,
   });
-  const thesisLater = degree !== null && choosesThesisPart(degree.frame);
+  const thesisLater = !other && choosesThesisLater(study.profile);
   const steps = onboardingSteps({
     part: slot !== null,
     pos: poPicks.length ? 2 : 1,
