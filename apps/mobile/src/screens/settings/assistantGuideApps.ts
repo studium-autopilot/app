@@ -240,7 +240,7 @@ export const GEMINI: AssistantGuide = {
       title: "Trage die Adresse ein",
       where: "auf gemini.google.com",
       lines: [
-        "Öffne im Browser „gemini.google.com/apps“ und melde dich mit deinem privaten Google-Konto an.",
+        "Öffne im Browser „gemini.google.com/\u200bapps“ und melde dich mit deinem privaten Google-Konto an.",
         "Trage unter „Custom apps“ die Adresse in das Feld „Add a custom app link to get started“ ein.",
       ],
       open: { label: "gemini.google.com/apps öffnen", page: () => "https://gemini.google.com/apps" },
