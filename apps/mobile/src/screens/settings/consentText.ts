@@ -88,7 +88,7 @@ export interface ConsentGroup {
 
 /** Above the rows: the answer in short, so that what the assistant never gets is read before the fold. */
 export const CONSENT_LEAD =
-  "Dein Assistent liest dein Studium und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Kartenstapel löschen. " +
+  "Dein Assistent liest dein Studium und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Kartenstapel anlegen und löschen. " +
   "Uni-Login, Mails und Notizen bekommt er nie.";
 
 export const CONSENT_GROUPS: readonly ConsentGroup[] = [
@@ -136,7 +136,7 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       {
         symbol: "folder",
         title: "Neues aus ILIAS",
-        detail: "Neue Titel und Auszüge aus Kursseiten",
+        detail: "Neue und geänderte Titel, Auszüge aus Kursseiten",
         text: [
           "Aus ILIAS die Titel neuer und geänderter Unterlagen mit dem Ordner ihres Kurses, die Titel anderer neuer Einträge wie " +
             "Foren, Tests oder Übungen und kurze Auszüge geänderter Kursseiten.",
@@ -158,7 +158,7 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       {
         symbol: "checkmark.circle",
         title: "Haken im Lernplan",
-        detail: "Und „Alles verstanden nach“, mit „Rückgängig“",
+        detail: `Und „Alles verstanden nach“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
         text: [CHANGES, PLAN],
       },
       {

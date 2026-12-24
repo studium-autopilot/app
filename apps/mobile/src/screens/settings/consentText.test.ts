@@ -104,7 +104,7 @@ describe("the assistant's consent", () => {
         .join("\n");
     expect(group("Was er liest")).toMatch(/Noten[^]*Semester-Chat[^]*Text deiner PDFs[^]*Seite für Seite/);
     expect(group("Was er ändert, ohne Nachfrage")).toMatch(
-      /Neue Kartenstapel: Kommen dazu[^]*Kartenstapel löschen: Samt Karten/,
+      /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Kartenstapel löschen: Samt Karten/,
     );
     expect(group("Wo deine Daten liegen")).toMatch(/unverschlüsselt[^]*Trainieren[^]*30 Tage[^]*7 Tage/);
   });
