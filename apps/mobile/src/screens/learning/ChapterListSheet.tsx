@@ -7,7 +7,7 @@ import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, count, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { moduleDetailTitle } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { removedTicked, sheetStart, textSummary, withSuggestions } from "./chapterListModel";
+import { EXAMPLE_HINT, removedTicked, sheetStart, textSummary, withSuggestions } from "./chapterListModel";
 import { goBack } from "../../runtime/navigation";
 
 const EXAMPLE = "1 Einführung · 28 S.\n  1.1 Grundbegriffe\n2 Märkte · 90 Min.";
@@ -16,7 +16,7 @@ const EXAMPLE = "1 Einführung · 28 S.\n  1.1 Grundbegriffe\n2 Märkte · 90 Mi
  * "Lernplan anlegen" and "Kapitel bearbeiten" (No. 16): one text field with the module's chapters, a line each, already filled
  * with the module's list (to edit) or the best one found (to make one: its lists of other semesters, then what the device has:
  * a contents page, the ILIAS week table, the slide sets, the sessions; "Andere" goes through them); under it
- * what the list adds up to. Saving asks first when ticked chapters would go, and says what it did with "Rückgängig". One sheet
+ * what the list adds up to. An example of a line stays under the bar (`EXAMPLE_HINT`). Saving asks first when ticked chapters would go, and says what it did with "Rückgängig". One sheet
  * for typing, pasting and taking a suggestion.
  */
 export function ChapterListSheet() {
@@ -82,6 +82,7 @@ export function ChapterListSheet() {
         onPress: save,
         disabled: !code || !summary.chapters || summary.problem !== null,
       }}
+      hint={EXAMPLE_HINT}
       keyboard
       gap={SPACE.m}
     >

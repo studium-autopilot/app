@@ -256,7 +256,7 @@ export const datesStudyJourneys = [
       ...IPHONE,
       "--route",
       "/lernplan",
-      ...expect("Grün ist verstanden.", "1 Kapitel überfällig", "13 Karten für heute"),
+      ...expect("verstanden überfällig Plan bis heute", "1 Kapitel überfällig", "13 Karten für heute"),
       "--role",
       "checkbox",
       ...tap("Abhaken"),

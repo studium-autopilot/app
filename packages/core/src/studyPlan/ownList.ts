@@ -16,6 +16,7 @@ import { isSemesterName, type SemesterName } from "../study/semester/semesterNam
 import { titleKey } from "../text";
 import { isIsoDate, type IsoDate } from "../time/isoDate";
 import { chapterKey, isChapterIdSegment, partKey } from "./keys";
+import { titleAsRead } from "./ownListText";
 
 import type { ChapterList } from "./types";
 
@@ -100,7 +101,7 @@ function continues(
     const group = groups(item.group);
     const title = titleKey(item.title);
     before.forEach((old, b) => {
-      if (old.group === group && titleKey(old.title) === title)
+      if (old.group === group && titleKey(titleAsRead(old.title)) === title)
         pairs.push({ a, b, distance: Math.abs(item.place - old.place) });
     });
   });

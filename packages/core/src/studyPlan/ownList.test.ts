@@ -26,6 +26,64 @@ describe("own chapter lists", () => {
     ]);
   });
 
+  it("reads a unit with or without its dot, in any case or written out, and leaves a title's own number in it", () => {
+    const read = (line: string) => parseChapterText(line).map((c) => [c.number, c.title, c.pages, c.minutes]);
+    for (const pages of ["28 S.", "28 S", "28 s.", "28 s", "28 Seiten", "28 SEITEN"])
+      for (const mark of [", ", " - ", " "])
+        expect(read(`1 Märkte${mark}${pages}`)).toEqual([["1", "Märkte", 28, null]]);
+    for (const time of ["90 Min.", "90 min", "90 MIN", "90 Minuten", "1,5 Std", "1,5 h"])
+      expect(read(`1 Märkte, ${time}`)).toEqual([["1", "Märkte", null, 90]]);
+    expect(read("1 Märkte, 1 Std")).toEqual([["1", "Märkte", null, 60]]);
+    expect(read("1 Märkte, 28 S, 60 min")).toEqual([["1", "Märkte", 28, 60]]);
+    expect(read("2 Kosten")).toEqual([["2", "Kosten", null, null]]);
+    expect(read("Kapitel 28 S-Kurven")).toEqual([["28", "S-Kurven", null, null]]);
+    expect(read("3 Phase 2")).toEqual([["3", "Phase 2", null, null]]);
+    expect(read("4 Inflation of the 1970s")).toEqual([["4", "Inflation of the 1970s", null, null]]);
+    expect(read("5 McKinsey 7S, 28 S")).toEqual([["5", "McKinsey 7S", 28, null]]);
+  });
+
+  it("keeps each tick with its chapter when a list saved with its pages in the titles is edited", () => {
+    const chapter = (id: string, title: string) => ({ id, number: null, title, pages: null, minutes: null, parts: [] });
+    const saved = [
+      {
+        ...chapter("ka", "Märkte, 28 S"),
+        parts: [
+          { id: "pa", number: null, title: "Angebot, 5 S" },
+          { id: "pb", number: null, title: "Nachfrage, 6 S" },
+        ],
+      },
+      chapter("kb", "Kosten, 12 S"),
+      chapter("kc", "Steuern, 30 S"),
+    ];
+    const [markets, supply, demand, ...others] = chapterText(saved).split("\n");
+    const [costs, taxes] = others;
+    const edit = (...lines: (string | undefined)[]) =>
+      draftChapters(saved, parseChapterText(lines.join("\n")), ids()).map((c) => `${c.id} ${c.title}`);
+    expect(edit(costs, taxes)).toEqual(["kb Kosten", "kc Steuern"]);
+    expect(edit(markets, "Neu", costs, taxes)).toEqual(["ka Märkte", "k001 Neu", "kb Kosten", "kc Steuern"]);
+    expect(edit(costs, markets, taxes)).toEqual(["kb Kosten", "ka Märkte", "kc Steuern"]);
+    const swapped = draftChapters(saved, parseChapterText([markets, demand, supply].join("\n")), ids());
+    expect(swapped[0]?.parts.map((p) => `${p.id} ${p.title}`)).toEqual(["pb Nachfrage", "pa Angebot"]);
+  });
+
+  it('keeps a chapter whose only title is its pages, as lists saved from "Kapitel 1 28 S" have it', () => {
+    const chapter = (id: string, number: string, title: string) => ({
+      id,
+      number,
+      title,
+      pages: null,
+      minutes: null,
+      parts: [],
+    });
+    const saved = [chapter("ka", "1", "28 S"), chapter("kb", "2", "3, 30 S"), chapter("kc", "3", "Kosten, 9 S")];
+    expect(draftChapters(saved, parseChapterText(chapterText(saved)), ids())).toEqual([
+      saved[0],
+      saved[1],
+      { ...saved[2], title: "Kosten", pages: 9 },
+    ]);
+    expect(parseChapterText("Kapitel 1 90 min 28 S")).toMatchObject([{ number: "1", title: "90 min 28 S" }]);
+  });
+
   it("preserves chapter ids across renumbering/reordering and never reuses a removed id", () => {
     const first = draftChapters(
       [],

@@ -3,17 +3,22 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
+import { openPageLink } from "../../runtime/navigation";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { DenseRow, EmptyState, RowGroup } from "../../ui";
+import { useMissingData } from "../today/useDataState";
 import { hasExam } from "../study/studyModel";
 import { sheetStart, startHint } from "./chapterListModel";
+import { chooseFrom } from "./deckMenus";
 import { useCodeBlock } from "./useCodeBlock";
 
 /**
  * Lernplan after the modules with a plan (`PlanOverview`): **Ohne Lernplan**, a row per module of this semester that has no
- * chapter list, which opens the sheet to make one (No. 16; its meta says what the sheet starts with). When no module has a list
- * and none needs one, the one sentence that says so.
+ * chapter list, which opens the sheet to make one (No. 16; its meta says what the sheet starts with). While no module has a
+ * plan, a sentence and a button lead there first (Philip, 23.12.), asking which module where there are several; without a module
+ * that needs one, to Studium, where the semester's modules are set. Before the central data is there neither is known, and
+ * Heute's card above says so (`LearningToday`).
  */
 export function PlanList() {
   const {
@@ -28,6 +33,7 @@ export function PlanList() {
   const actions = useActions();
   const codeBlock = useCodeBlock();
   const { today } = useNow();
+  const missing = useMissingData();
   const semester = semesterOfDate(today);
   // Modules that need a plan: this semester's, with an exam still ahead, counted toward the degree, and no chapter list.
   const without = semesterModules(study, today, timetable).filter((code) => {
@@ -55,9 +61,25 @@ export function PlanList() {
       open = false;
     };
   }, [actions, codes, documents]);
-  if (!plans.modules.length && !without.length)
-    return <EmptyState text="Für deine Module dieses Semesters gibt es noch keine Kapitellisten." />;
-  return without.length ? (
+  const enter = (code: string) => router.push({ pathname: "/kapitel", params: { code } });
+  if (!plans.modules.length && !without.length && !missing.central)
+    return (
+      <EmptyState
+        text="In diesem Semester steht für kein Modul eine Prüfung an."
+        action={{ label: "Module ansehen", onPress: () => openPageLink("/studium") }}
+      />
+    );
+  const start = () =>
+    without.length === 1
+      ? enter(without[0]!)
+      : chooseFrom(
+          "Für welches Modul?",
+          without.map((code) => ({
+            label: `${code} ${moduleShort(study.catalog, code)}`,
+            onPress: () => enter(code),
+          })),
+        );
+  const rows = without.length ? (
     <RowGroup label="Ohne Lernplan">
       {without.map((code) => (
         <DenseRow
@@ -66,9 +88,19 @@ export function PlanList() {
           block={codeBlock(code)}
           meta={startHint(sheetStart(code, semester, plans.lists), found.get(code), desktopScreens())}
           end={{ kind: "chevron" }}
-          onPress={() => router.push({ pathname: "/kapitel", params: { code } })}
+          onPress={() => enter(code)}
         />
       ))}
     </RowGroup>
   ) : null;
+  if (plans.modules.length || missing.central) return rows;
+  return (
+    <>
+      <EmptyState
+        text="Für deine Module dieses Semesters gibt es noch keine Kapitellisten."
+        action={{ label: "Lernplan anlegen", onPress: start }}
+      />
+      {rows}
+    </>
+  );
 }
