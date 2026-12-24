@@ -37,9 +37,12 @@ export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;
  * The consent's version (`screens/settings/consentText.ts`): 2 since it says what an assistant can send (decks, 23.11.2026), 3
  * since it says what an assistant can change in the Lernplan (ticks and the share, 24.11.2026). A link agreed to under an older one
  * gets a one-time notice of what is new; raise it with a part such a student must be told of. 4 since the app adds a sent deck on
- * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026).
+ * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026). 6 since
+ * an assistant can delete decks. 7 since it names the Zielnote, a module's attempt and its planned semester, which the snapshot always
+ * carried, so nothing waits for that notice (Philip, 24.12.2026). It stays on the device: the server hears only what the app
+ * announces (`clientOf`), each from its own version below.
  */
-export const CONSENT_VERSION = 6;
+export const CONSENT_VERSION = 7;
 
 /**
  * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only

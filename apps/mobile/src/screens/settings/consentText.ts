@@ -11,7 +11,7 @@
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
-import { ASSISTANT_CHANGE_DAYS } from "../../state/assistantChanges";
+import { ASSISTANT_CHANGE_DAYS, MAX_ASSISTANT_CHANGES } from "../../state/assistantChanges";
 import { DECK_ARRIVAL_DAYS } from "../../state/deckArrivals";
 import { count } from "../../ui/text";
 
@@ -56,7 +56,8 @@ const PLAN =
   "Zeit bis zur Prüfung stellen. Beim Senden liest der Server die Änderung und deinen Lernplan unverschlüsselt, um sie zu prüfen, " +
   `und bewahrt sie dann verschlüsselt auf, bis die App sie abholt, höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App ` +
   "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast, und zeigt dir auf Heute und im Lernplan, was sich " +
-  "geändert hat, mit „Rückgängig“. Was du selbst änderst, nachdem er sie geschickt hat, bleibt. „Trennen“ bei der Verbindung, " +
+  `geändert hat, mit „Rückgängig“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang und nur für die ${MAX_ASSISTANT_CHANGES} neuesten ` +
+  "Änderungen. Was du selbst änderst, nachdem er sie geschickt hat, bleibt. „Trennen“ bei der Verbindung, " +
   "die sie geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter. Sonst ändert er " +
   "an deinem Lernplan nichts.";
 const DELETES =
@@ -98,9 +99,9 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       {
         symbol: "graduationcap",
         title: "Module, Noten, Fortschritt",
-        detail: "Status, ECTS, Studiengang, Fachsemester",
+        detail: "Status, ECTS, Zielnote, Versuche, geplante Semester, Studiengang, Fachsemester",
         text: [
-          "Deinen Studiengang und dein Fachsemester. Deine Module mit Status, Noten und ECTS und deinen Fortschritt im Studium.",
+          "Deinen Studiengang und dein Fachsemester. Deine Module mit Status, Noten, ECTS, Versuch und geplantem Semester, deine Zielnote und deinen Fortschritt im Studium.",
         ],
       },
       {
@@ -238,6 +239,11 @@ const TEXT_NEW = `Dein Assistent liest jetzt auch ${TEXT_READS.replace(/^Den /, 
 /** The notices' lead for what version 6 added: deleting decks. */
 const DELETES_NEW = "Dein Assistent kann jetzt Kartenstapel löschen, mit „Rückgängig“ in der App.";
 
+/** The notices' sentences for what version 7 names: always sent, so nothing is new but the words. */
+const ALWAYS_READ =
+  "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast und für welches Semester du es " +
+  "planst. Das war schon so, stand aber nicht in „Was dein Assistent darf“.";
+
 /** The parts a notice repeats in full, under their labels. */
 const NOTICE_PARTS = {
   [SENDS_LABEL]: SENDS,
@@ -249,7 +255,8 @@ const NOTICE_PARTS = {
 /**
  * The one-time notice of what the consent says now that it didn't when the student linked (`from`, the version they agreed to or
  * were told of): a short lead in the consent's own words for what the assistant reads now and the sentence on
- * what it can change (the lead claims no more), then each part that is new to them. From 5 that is deleting decks; from 4 also
+ * what it can change (the lead claims no more), then each part that is new to them. From 6 only the words are new
+ * (`ALWAYS_READ`), which every older notice says too. From 5 deleting decks is new; from 4 also
  * the documents' text, with what stays out; from 3 also how a deck comes in; from 2 also the Lernplan; from 1 also each deck's
  * statistics.
  */
@@ -257,30 +264,35 @@ export function consentNotice(from: number): { title: string; message: string } 
   const plan = `Dein Assistent sieht deinen Lernplan jetzt ${PLAN_READS}.`;
   const parts = (...labels: (keyof typeof NOTICE_PARTS)[]) =>
     labels.map((label) => `${label}: ${NOTICE_PARTS[label]}`).join("\n\n");
-  if (from >= 5)
-    return { title: "Neu: Kartenstapel löschen", message: `${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL)}` };
+  if (from >= 6) return { title: "Ergänzt: Zielnote, Versuche und geplante Semester", message: ALWAYS_READ };
+  if (from >= 5) {
+    return {
+      title: "Neu: Kartenstapel löschen",
+      message: `${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(DELETES_LABEL)}`,
+    };
+  }
   if (from >= 4) {
     return {
       title: "Neu: Text deiner Unterlagen und Stapel löschen",
-      message: `${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
+      message: `${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
     };
   }
   if (from >= 3) {
     return {
       title: "Neu: Unterlagen und Kartenstapel",
-      message: `${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
+      message: `${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
     };
   }
   if (from >= 2) {
     return {
       title: "Neu: Unterlagen, Lernplan und Kartenstapel",
-      message: `${plan} ${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(PLAN_LABEL, SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
+      message: `${plan} ${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(PLAN_LABEL, SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
     };
   }
   return {
     title: "Neu: Unterlagen, Lernstand, Kartenstapel und Lernplan",
     message:
       `Dein Assistent sieht jetzt auch, wie gut du jeden Stapel kannst. Dazu je Stapel: ${DECK_STATS}.\n\n${plan} Er kann dir ` +
-      `Kartenstapel schicken. ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${parts(SENDS_LABEL, PLAN_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
+      `Kartenstapel schicken. ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(SENDS_LABEL, PLAN_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
   };
 }

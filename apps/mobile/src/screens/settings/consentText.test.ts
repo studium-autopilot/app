@@ -2,46 +2,16 @@ import { describe, expect, it } from "vitest";
 import { CONSENT_GROUPS, consentNotice } from "./consentText";
 
 /**
- * Every statement a student agrees to (`CONSENT_VERSION` 6), under the title of the row that opens it: one that leaves the
- * consent, or moves to a row that doesn't announce it, fails here. A new statement needs a new consent version.
+ * What the consent says besides what the assistant reads (`consentFields.test.ts`), under the title of the row that opens it: a
+ * statement that leaves the consent, or moves to a row that doesn't announce it, fails here. A new one needs a new consent version.
  */
 const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
-  "Module, Noten, Fortschritt": [
-    "Deinen Studiengang und dein Fachsemester",
-    "Deine Module mit Status, Noten und ECTS",
-    "deinen Fortschritt im Studium",
-  ],
-  "Stundenplan und Termine": [
-    "Deinen Stundenplan mit Ausfällen und Raumänderungen",
-    "was im Semester-Chat steht, als inoffiziell markiert",
-    "Termine, Fristen, Prüfungen und Anmeldungen",
-  ],
-  "Lernplan und To-dos": ["Deine To-dos", "deinen Lernplan mit seinen Kapiteln, deinen Haken", "60, 70 oder 80 %"],
-  "Lernstand der Karteikarten": [
-    "Wie viele Karteikarten fällig sind, insgesamt und je Stapel mit seinem Namen",
-    "wie viele Karten neu, im Lernen, jung, gefestigt oder ausgesetzt sind, ob er pausiert ist",
-    "wie oft du in den letzten 7 und 30 Tagen Karten gelernt und wie oft davon gewusst hast",
-    "wie viel du behältst, wie viele Karten dir schwerfallen und wann du zuletzt damit gelernt hast",
-  ],
-  "Text deiner PDFs aus ILIAS": [
-    "Den Text der PDF-Unterlagen aus ILIAS, die die App geladen hat, Seite für Seite",
-    "mit Titel, Modul, Ordner und Änderungsdatum",
-    "die neuesten zuerst, zusammen bis 3 MB",
-  ],
-  "Neues aus ILIAS": [
-    "die Titel neuer und geänderter Unterlagen mit dem Ordner ihres Kurses",
-    "die Titel anderer neuer Einträge wie Foren, Tests oder Übungen",
-    "kurze Auszüge geänderter Kursseiten",
-  ],
-  "Zustand der App": [
-    "wann die App zuletzt aktualisiert hat, ob dabei etwas schiefging",
-    "ob die Anmeldung bei der Uni klappt",
-  ],
   "Haken im Lernplan": [
     "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, löschen nur ganze Kartenstapel.",
     "Kapitel und Unterkapitel als verstanden abhaken oder Haken entfernen",
     "liest der Server die Änderung und deinen Lernplan unverschlüsselt",
     "bis die App sie abholt, höchstens 7 Tage",
+    "mit „Rückgängig“, höchstens 7 Tage lang und nur für die 10 neuesten Änderungen",
     "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast",
     "Was du selbst änderst, nachdem er sie geschickt hat, bleibt",
     "löscht ihre wartenden Änderungen sofort; übernommene bleiben",
@@ -87,12 +57,11 @@ const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const rows = CONSENT_GROUPS.flatMap((group) => group.rows);
-
 describe("the assistant's consent", () => {
   it("opens every statement of the full text under the row that announces it", () => {
-    expect(rows.map((row) => row.title)).toEqual(Object.keys(STATEMENTS));
-    for (const row of rows)
+    const said = CONSENT_GROUPS.filter((group) => group.label !== "Was er liest").flatMap((group) => group.rows);
+    expect(said.map((row) => row.title)).toEqual(Object.keys(STATEMENTS));
+    for (const row of said)
       for (const statement of STATEMENTS[row.title] ?? [])
         expect(row.text.join(" "), `${row.title}: ${statement}`).toContain(statement);
   });
@@ -102,7 +71,9 @@ describe("the assistant's consent", () => {
       CONSENT_GROUPS.find((one) => one.label === label)
         ?.rows.map((row) => `${row.title}: ${row.detail}`)
         .join("\n");
-    expect(group("Was er liest")).toMatch(/Noten[^]*Semester-Chat[^]*Text deiner PDFs[^]*Seite für Seite/);
+    expect(group("Was er liest")).toMatch(
+      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Text deiner PDFs[^]*Seite für Seite/,
+    );
     expect(group("Was er ändert, ohne Nachfrage")).toMatch(
       /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Kartenstapel löschen: Samt Karten/,
     );
@@ -115,5 +86,13 @@ describe("the assistant's consent", () => {
         "Was nicht dabei ist: Dein Uni-Login, deine Mails, deine Notizen, die Dateien deiner Unterlagen selbst mit ihren Bildern, " +
           "Dateien, die du selbst in den Ordner gelegt hast, der Inhalt deiner Karteikarten und deine Matrikelnummer.",
       );
+  });
+
+  it("tells everyone who linked before it was named of the Zielnote, the attempt and the planned semester", () => {
+    for (const from of [1, 2, 3, 4, 5, 6])
+      expect(consentNotice(from).message, `from ${from}`).toContain(
+        "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast und für welches Semester du es planst.",
+      );
+    expect(consentNotice(6).message).not.toContain("Kartenstapel");
   });
 });
