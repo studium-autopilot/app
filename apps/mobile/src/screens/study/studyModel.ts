@@ -4,9 +4,7 @@ import {
   assignment,
   compareSemesters,
   entriesBetween,
-  gradeGroups,
   inPlan,
-  overallGrade,
   isDone,
   lastDay,
   moduleProcedureOf,
@@ -25,7 +23,6 @@ import {
   type ModuleFacts,
   type ModuleState,
   type ModuleStatus,
-  type GradeScale,
   type OrientationRule,
   type ProgrammeCatalog,
   type ProgressSemester,
@@ -71,68 +68,6 @@ export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleIt
         stateOf(study.modules, module.code),
     )
     .map((module) => itemOf(study, timeline, module));
-}
-
-export interface GradePart {
-  /** The blocks of the group as the regulations name them: "Schwerpunktbereiche und Bachelorarbeit". */
-  name: string;
-  weight: number;
-  /** On the part's own scale where it has one (`scale`), else the degree's. */
-  mean: number | null;
-  /** A part on its own scale (a Nebenfach in Punkten); its degree has no Gesamtnote. */
-  scale?: GradeScale;
-  /** The decimals `mean` is shown with: a part's Fachnote keeps its own (a KRPO Nebenfach's two), a group the Gesamtnote's. */
-  decimals: number;
-  /** ECTS graded so far, and the ECTS the group ends with. */
-  graded: number;
-  total: number;
-}
-
-/** The thesis where the frame weighs it on its own, as Einstellungen' row asks for its subject. */
-const THESIS_PART = "Abschlussarbeit";
-
-/**
- * The weighted groups of the Gesamtnote with the names of their blocks, the smaller share first (a plain average: one group). A
- * degree made of parts has its parts instead, in the frame's order: each part's Fachnote by its name, and the thesis where the
- * frame weighs it on its own (Lehramt).
- */
-export function gradeParts(study: StudyData): GradePart[] {
-  const rules = trackRules(study.catalog, study.profile.track);
-  const parts = rules.grade.parts;
-  if (parts) {
-    const groups = gradeGroups(study.catalog, study.modules, study.profile.track, study.courses);
-    const grades = overallGrade(study.catalog, study.modules, study.profile.track, study.courses).parts ?? [];
-    return grades.map((grade, index) => {
-      const scale = grade.part === "thesis" ? undefined : study.catalog.composition?.parts[grade.part]?.scale?.grades;
-      return {
-        name: grade.part === "thesis" ? THESIS_PART : (study.catalog.composition?.parts[grade.part]?.name ?? ""),
-        weight: grade.weight,
-        mean: grade.mean,
-        decimals: parts[index]?.decimals ?? study.catalog.grades.decimals,
-        ...(scale ? { scale } : {}),
-        graded: grade.ects,
-        total: (parts[index]?.groups ?? []).reduce((total, group) => total + (groups[group]?.total ?? 0), 0),
-      };
-    });
-  }
-  const blockName = (id: string) => rules.blocks.find((block) => block.id === id)?.name ?? id;
-  const names = (ids: readonly string[]) => {
-    const all = ids.map(blockName);
-    return all.length > 1 ? `${all.slice(0, -1).join(", ")} und ${all[all.length - 1]}` : (all[0] ?? "");
-  };
-  // A group that ends with no ECTS and has no grade weighs nothing: a Wahlpflicht alternative not chosen (Nebenfach
-  // Rechtswissenschaft's large module, or the small one with Grundlagen des Rechts) would read "0 %, 0 / 0 ECTS benotet".
-  return gradeGroups(study.catalog, study.modules, study.profile.track, study.courses)
-    .filter((group) => group.total > 0 || group.mean !== null)
-    .map((group) => ({
-      name: names(group.blocks),
-      weight: group.weight,
-      mean: group.mean,
-      decimals: study.catalog.grades.decimals,
-      graded: group.ects,
-      total: group.total,
-    }))
-    .sort((a, b) => a.weight - b.weight);
 }
 
 /**
@@ -251,6 +186,11 @@ export function semesterGroups(
   );
   const open = items.filter((i) => i.semester === null);
   return open.length ? [...shown, { key: "none", semester: null, items: open, choosable: [], milestones: [] }] : shown;
+}
+
+/** The semester Studium lists at its top: the running one, else the first of the study time. */
+export function homeSemester(progress: StudyProgress): ProgressSemester | undefined {
+  return progress.semesters.find((s) => s.when === "current") ?? progress.semesters[0];
 }
 
 export function timelineOf(study: StudyData, today: IsoDate): StudyTimeline {

@@ -106,13 +106,16 @@ export function PartsList({
                 pressed ? { backgroundColor: colors.surface2 } : null,
               ]}
             >
-              <View style={styles.line}>
-                <Txt variant="title500" style={styles.flex}>
-                  {block.name}
-                </Txt>
-                <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
-                  {numbers}
-                </Txt>
+              {/* The arrow beside the wrapping line, never in it: it stood alone under "Schlüsselqualifikationen". */}
+              <View style={styles.top}>
+                <View style={[styles.line, styles.flex]}>
+                  <Txt variant="title500" style={styles.flex}>
+                    {block.name}
+                  </Txt>
+                  <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
+                    {numbers}
+                  </Txt>
+                </View>
                 {modules.length ? (
                   <Icon
                     name={expanded ? "chevron.up" : "chevron.down"}
@@ -167,6 +170,7 @@ const styles = StyleSheet.create({
   head: { paddingVertical: SPACE.m, gap: 6, minHeight: 44 },
   partHead: { paddingTop: SPACE.m },
   note: { paddingVertical: SPACE.m },
+  top: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   line: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACE.s },
   flex: { flexGrow: 1, flexShrink: 1 },
 });

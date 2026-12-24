@@ -9,7 +9,8 @@ import {
   type TrackRules,
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { attemptChoices, gradeParts, orientationSlots } from "./studyModel";
+import { gradeParts } from "./gradeParts";
+import { attemptChoices, orientationSlots } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
