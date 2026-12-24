@@ -74,7 +74,7 @@ export function WelcomeStep({
           <>
             <Txt variant="body">Deine Angaben aus Obsidian sind übernommen.</Txt>
             <Txt variant="meta" tone="muted">
-              Karteikarten holst du danach unter Karteikarten › Aus Obsidian übernehmen.
+              Karteikarten holst du danach unter Einstellungen › Unterlagen und Daten.
             </Txt>
           </>
         ) : (

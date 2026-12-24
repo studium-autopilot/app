@@ -20,12 +20,13 @@ export function CardFormSheet() {
   const toast = useToast();
   const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
-  const [shown] = useState(() => (existing?.kind === "cloze" ? plainGaps(existing.front) : (existing?.front ?? "")));
+  const before = existing?.kind === "cloze" ? existing.front : "";
+  const [shown] = useState(() => (before ? plainGaps(before) : (existing?.front ?? "")));
   const [front, setFront] = useState(shown);
   const [back, setBack] = useState(existing?.back ?? "");
   const cloze = kind === "cloze";
   // What is stored; a text left as it was stays as it was.
-  const stored = existing && front === shown ? existing.front : cloze ? numberGaps(front) : front;
+  const stored = existing && front === shown ? existing.front : cloze ? numberGaps(front, before) : front;
   const gaps = cloze ? clozeNumbers(stored) : [];
   const ready = front.trim().length > 0 && (cloze ? gaps.length > 0 : back.trim().length > 0);
   const face = ready ? cardFace({ kind, front: stored.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;

@@ -2,31 +2,45 @@
  * A Lückentext as the card form shows it: "{{Vermögenslage}}" for a gap, without the number Anki's format puts into it. Cards are
  * stored, imported and exported as before ("{{c1::Vermögenslage}}"); only the form leaves the numbers out and puts them back.
  */
-const NUMBERED = /^\{\{c\d{1,3}::/;
 
-/** Every "{{…}}" without a number gets the next free one, one card per gap; what stands in a formula ("$…$") stays. */
-export function numberGaps(text: string): string {
-  let next = Math.max(0, ...[...text.matchAll(/\{\{c(\d{1,3})::/g)].map((gap) => Number(gap[1]))) + 1;
-  let out = "";
-  let from = 0;
-  let inFormula = false;
-  while (from < text.length) {
-    const close = text.startsWith("{{", from) && !inFormula ? text.indexOf("}}", from + 2) : -1;
-    if (close < 0) {
-      if (text[from] === "$") inFormula = !inFormula;
-      out += text[from++];
-      continue;
-    }
-    const gap = text.slice(from, close + 2);
-    const empty = !text.slice(from + 2, close).trim();
-    out += NUMBERED.test(gap) || empty ? gap : `{{c${next++}::${gap.slice(2)}`;
-    from = close + 2;
-  }
-  return out;
+/** A formula, which stays as it is, or a gap. A formula's dollars stand close to it, so "5 $, die {{Menge}}" holds none. */
+const FORMULA_OR_GAP = /\$\$?(?!\s)[^$]*[^\s$]\$\$?|\{\{([^]*?)\}\}/g;
+const NUMBERED_GAP = /\{\{c(\d{1,3})::([^]*?)\}\}/g;
+
+const numberedGaps = (text: string) =>
+  [...text.matchAll(NUMBERED_GAP)].map(([, number, inner = ""]) => ({ number: Number(number), inner }));
+
+/**
+ * Every "{{…}}" without a number gets one, one card per gap. The number is the card's Lernstand, so a gap that `stored` (the card
+ * before the edit) already had keeps its own: found by its words, or by its place where only words changed. Others get new ones.
+ */
+export function numberGaps(text: string, stored = ""): string {
+  const before = numberedGaps(stored);
+  const written = numberedGaps(text).map((gap) => gap.number);
+  const free = new Map(before.filter((gap) => !written.includes(gap.number)).map((gap) => [gap.number, gap.inner]));
+  const take = (number: number | undefined) => (number !== undefined && free.delete(number) ? number : undefined);
+
+  const gaps = [...text.matchAll(FORMULA_OR_GAP)].flatMap(([, inner]) => (inner?.trim() ? [inner] : []));
+  const isNumbered = (inner: string) => /^c\d{1,3}::/.test(inner);
+  const sameWords = gaps.map((inner) =>
+    isNumbered(inner) ? undefined : take([...free].find(([, words]) => words === inner)?.[0]),
+  );
+  const samePlace = gaps.map((inner, i) =>
+    isNumbered(inner) || sameWords[i] || gaps.length !== before.length ? undefined : take(before[i]?.number),
+  );
+
+  let next = Math.max(0, ...written, ...before.map((gap) => gap.number)) + 1;
+  let at = -1;
+  return text.replace(FORMULA_OR_GAP, (whole: string, inner?: string) => {
+    if (!inner?.trim()) return whole;
+    at++;
+    return isNumbered(inner) ? whole : `{{c${sameWords[at] ?? samePlace[at] ?? next++}::${inner}}}`;
+  });
 }
 
-/** The text without its gaps' numbers where `numberGaps` brings the same ones back; else (two gaps on one card, …) as stored. */
+/** The text without its gaps' numbers where `numberGaps` brings the same ones back; as stored where two gaps share a card. */
 export function plainGaps(text: string): string {
-  const plain = text.replace(/\{\{c\d{1,3}::/g, "{{");
-  return numberGaps(plain) === text ? plain : text;
+  const numbers = numberedGaps(text).map((gap) => gap.number);
+  const plain = text.replace(NUMBERED_GAP, "{{$2}}");
+  return new Set(numbers).size === numbers.length && numberGaps(plain, text) === text ? plain : text;
 }

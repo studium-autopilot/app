@@ -22,9 +22,34 @@ describe("a Lückentext in the card form", () => {
 
   it("shows a stored card without numbers only where saving brings the same text back", () => {
     expect(plainGaps("Die {{c1::Bilanz}} zeigt {{c2::viel}}.")).toBe("Die {{Bilanz}} zeigt {{viel}}.");
-    // Two gaps on one card, and numbers out of order: only the numbers say so.
-    for (const text of ["{{c1::a}} und {{c1::b}}", "{{c2::a}} vor {{c1::b}}"]) expect(plainGaps(text)).toBe(text);
-    for (const text of ["{{c1::a}} {{c2::b::Tipp}}", "{{c1::a}} {{b}}", "{{c3::a}}", "$x$ {{c1::$y$}}"])
-      expect(numberGaps(plainGaps(text)) === text || plainGaps(text) === text).toBe(true);
+    expect(plainGaps("{{c2::a}} vor {{c1::b}}")).toBe("{{a}} vor {{b}}");
+    // Two gaps on one card: only the numbers say so.
+    expect(plainGaps("{{c1::a}} und {{c1::b}}")).toBe("{{c1::a}} und {{c1::b}}");
+    for (const text of [
+      "{{c1::a}} {{c2::b::Tipp}}",
+      "{{c1::a}} {{b}}",
+      "{{c3::a}}",
+      "$x$ {{c1::$y$}}",
+      "{{c1::a}} {{c2::a}}",
+    ])
+      expect(numberGaps(plainGaps(text), text) === text || plainGaps(text) === text).toBe(true);
+  });
+
+  it("keeps each gap's number when the card is edited: the Lernstand hangs on it", () => {
+    const stored = "{{c1::Aktiva}} und {{c2::Passiva}}";
+    // A new gap in front, the first one gone, the two swapped, one spelt anew.
+    expect(numberGaps("{{Bilanz}}: {{Aktiva}} und {{Passiva}}", stored)).toBe(
+      "{{c3::Bilanz}}: {{c1::Aktiva}} und {{c2::Passiva}}",
+    );
+    expect(numberGaps("Aktiva und {{Passiva}}", stored)).toBe("Aktiva und {{c2::Passiva}}");
+    expect(numberGaps("{{Passiva}} und {{Aktiva}}", stored)).toBe("{{c2::Passiva}} und {{c1::Aktiva}}");
+    expect(numberGaps("{{Aktivseite}} und {{Passiva}}", stored)).toBe("{{c1::Aktivseite}} und {{c2::Passiva}}");
+    expect(numberGaps("{{Passiva}} und {{Kapital}}", stored)).toBe("{{c2::Passiva}} und {{c3::Kapital}}");
+  });
+
+  it("takes a dollar sign for money, not for a formula", () => {
+    expect(numberGaps("Der {{Preis}} liegt bei 5 $, die {{Menge}} bei 10 $.")).toBe(
+      "Der {{c1::Preis}} liegt bei 5 $, die {{c2::Menge}} bei 10 $.",
+    );
   });
 });
