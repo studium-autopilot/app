@@ -1,57 +1,88 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const platform = vi.hoisted(() => ({ OS: "ios" }));
 const calls: string[] = [];
 const router = vi.hoisted(() => ({
-  canDismiss: (): boolean => true,
-  dismissAll: () => {},
-  push: (_href: string, _options?: object) => {},
+  push: (_href: unknown) => {},
   canGoBack: (): boolean => true,
   back: () => {},
-  replace: (_href: string) => {},
+  replace: (_href: string, _options?: object) => {},
 }));
-vi.mock("react-native", () => ({ Platform: platform }));
-vi.mock("expo-router", () => ({ router }));
+const container = vi.hoisted(() => ({ getRootState: (): unknown => undefined, dispatch: (_action: unknown) => {} }));
+vi.mock("expo-router", () => ({ router, useNavigationContainerRef: () => container }));
+vi.mock("react", () => ({ useEffect: (run: () => void) => run() }));
 
-const { goBack, openPage, openPageLink } = await import("./navigation");
+const { goBack, leavePage, openFromMenu, openModule, openPage, openPageLink, useTabMoves } =
+  await import("./navigation");
+/** The root layout, as far as it hands its container over. */
+function Layout() {
+  useTabMoves();
+  return null;
+}
+Layout();
 
 beforeEach(() => {
   calls.length = 0;
-  router.canDismiss = () => true;
-  router.dismissAll = () => void calls.push("dismissAll");
-  router.push = (href, options) => void calls.push(`push ${href}${options ? ` ${JSON.stringify(options)}` : ""}`);
+  router.push = (href) => void calls.push(`push ${typeof href === "string" ? href : JSON.stringify(href)}`);
   router.canGoBack = () => true;
   router.back = () => void calls.push("back");
-  router.replace = (href) => void calls.push(`replace ${href}`);
+  router.replace = (href, options) => void calls.push(`replace ${href} ${JSON.stringify(options)}`);
 });
 
 describe("navigation", () => {
-  it("falls back to replace when there is no back history", () => {
+  it("goes to the page's own tab when there is no history, a detail over its page", () => {
     goBack("/karteikarten");
     router.canGoBack = () => false;
-    goBack("/karteikarten");
+    goBack("/einstellungen/daten");
     goBack();
-    expect(calls).toEqual(["back", "replace /karteikarten", "replace /"]);
+    expect(calls).toEqual([
+      "back",
+      'replace /(einstellungen)/einstellungen/daten {"withAnchor":true}',
+      'replace /(heute) {"withAnchor":true}',
+    ]);
   });
 
-  it("on Android resets to Heute for menu pages (openPage) but pushes in-page links (openPageLink)", () => {
-    platform.OS = "android";
-    openPage("/termine");
+  it("opens a link in a page's content over that page, in the open tab", () => {
     openPageLink("/kontakte");
-    openPage("/");
-    expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte", "dismissAll"]);
+    expect(calls).toEqual(["push /kontakte"]);
   });
 
-  it("on iOS and web uses dangerouslySingular for both", () => {
-    for (const os of ["ios", "web"]) {
-      platform.OS = os;
-      calls.length = 0;
-      openPage("/termine");
-      openPageLink("/kontakte");
-      expect(calls, os).toEqual([
-        'push /termine {"dangerouslySingular":true}',
-        'push /kontakte {"dangerouslySingular":true}',
-      ]);
-    }
+  it("still opens the page where there are no tabs to move", () => {
+    openPage("/");
+    openFromMenu("/termine");
+    openModule("B180");
+    expect(calls).toEqual([
+      "push /(heute)",
+      "push /(termine)/termine",
+      'push {"pathname":"/studium/[code]","params":{"code":"B180"}}',
+    ]);
+  });
+
+  it("takes the pages that go together off their tabs in one move, and leads to Heute from the one in view", async () => {
+    const page = (key: string) => ({ name: "studium/[code]", key });
+    const tab = (name: string, own: string, ...over: string[]) => ({
+      name: `(${name})`,
+      state: { index: over.length, routes: [{ name: own, key: name }, ...over.map(page)] },
+    });
+    const routes = [
+      tab("heute", "index"),
+      tab("termine", "termine/index", "a"),
+      tab("studium", "studium/index", "b", "c"),
+    ];
+    const moves: { payload: { index: number; routes: { state: { routes: { key: string }[] } }[] } }[] = [];
+    // As the router does within one commit: every read gives the tabs as last drawn, whatever was dispatched since.
+    container.getRootState = () => ({ routes: [{ name: "(seiten)", state: { key: "tabs", index: 1, routes } }] });
+    container.dispatch = (action) => void moves.push(action as (typeof moves)[number]);
+    leavePage("a", false);
+    leavePage("b", false);
+    leavePage("c", false);
+    leavePage("a", true);
+    await Promise.resolve();
+    expect(moves).toHaveLength(1);
+    expect(moves[0]?.payload.index).toBe(0);
+    expect(moves[0]?.payload.routes.map((route) => route.state.routes.map(({ key }) => key))).toEqual([
+      ["heute"],
+      ["termine"],
+      ["studium"],
+    ]);
   });
 });

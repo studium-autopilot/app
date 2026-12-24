@@ -9,6 +9,7 @@ import type { ConnectorProblem, DocumentTextProblem } from "../data/deviceRepo";
 import type { ApprovalAnswered, ApprovalLook } from "../services/connector/approval";
 import type { CodeOutcome } from "../services/connector/link";
 import type { AssistantReminder } from "./assistantReminder";
+import type { AssistantSetup } from "./assistantSetup";
 
 export interface ConnectorSnapshot {
   /** This device can link (App Attest, and a connector in this build); false on the Simulator, a Mac, an old binary. */
@@ -43,6 +44,8 @@ export interface ConnectorSnapshot {
   text: DocumentTextView | null;
   /** Heute's card asking to link an assistant (`state/assistantReminder.ts`); null where it never shows now. */
   reminder: AssistantReminder | null;
+  /** The setup guide as the student left it; `setupToResume` (`state/assistantSetup.ts`) says whether it still counts. */
+  setup: AssistantSetup | null;
 }
 
 export interface DocumentTextView {
@@ -103,4 +106,6 @@ export interface ConnectorActions {
   consentNoticeSeen(): Promise<void>;
   /** Heute's card asking to link an assistant was put away (Später, or the linking opened from it): it comes back in 14 days. */
   putAwayAssistantReminder(): Promise<void>;
+  /** Where the setup guide stands now; null: finished or put away. */
+  keepAssistantSetup(setup: AssistantSetup | null): Promise<void>;
 }

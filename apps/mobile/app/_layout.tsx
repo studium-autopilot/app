@@ -23,7 +23,8 @@ import { store } from "../src/state/current";
 import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
 import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
-import { deepLinkStack } from "../src/runtime/pages";
+import { goBack, openPage, useTabMoves } from "../src/runtime/navigation";
+import { HOME, startAddress } from "../src/runtime/pages";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
 import { rootStackOptions } from "../src/runtime/stackOptions";
 import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
@@ -37,10 +38,14 @@ import {
   useAppFonts,
   useLayout,
   useTheme,
+  WayBackProvider,
   WebChrome,
 } from "../src/ui";
 
 void SplashScreen.preventAutoHideAsync();
+
+/** A chevron's and a sheet's way back; a press hands its event over, which is no page to go to. */
+const goToWhereItBelongs = () => goBack();
 
 /** The splash stays at most this long, even if the store never reports ready (the screen then shows the page colour). */
 const SPLASH_LIMIT_MS = 12_000;
@@ -77,7 +82,9 @@ export default function RootLayout() {
               <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
                 {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
                 <RenderGuard>
-                  <AppStack />
+                  <WayBackProvider value={goToWhereItBelongs}>
+                    <AppStack />
+                  </WayBackProvider>
                 </RenderGuard>
               </SheetFloatProvider>
               {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
@@ -118,6 +125,7 @@ function AppStack() {
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
   useBackKeys(desktopScreens());
+  useTabMoves();
   // Read once: the launch arguments don't change while the app runs.
   const [args] = useState(readLaunchArgs);
   const demoStarted = useRef(false);
@@ -158,12 +166,12 @@ function AppStack() {
     const route = args.route;
     if (!fontsReady || !ready || !onboarded || !route || route === "/" || routed.current) return;
     routed.current = true;
-    // A detail screen opens the way taps do: its page first, then the detail. Pushed straight from launch, a screen's bar was
-    // not laid out yet and the large title sat a bar height too low.
-    const stack = deepLinkStack(route);
-    const ids = stack.map((href, i) => setTimeout(() => router.push(href as never), 50 + i * 650));
-    // The last push has animated in by the time the next one would start.
-    ids.push(setTimeout(() => setRouteOpened(true), 50 + stack.length * 650));
+    const href = startAddress(route);
+    const ids = [
+      setTimeout(() => href !== null && router.push(href as never, { withAnchor: true }), 50),
+      // The page has animated in.
+      setTimeout(() => setRouteOpened(true), 700),
+    ];
     return () => ids.forEach(clearTimeout);
   }, [fontsReady, ready, onboarded, args.route]);
 
@@ -271,11 +279,12 @@ function StartLinkOpener({ storeReady, onboarded }: { storeReady: boolean; onboa
   }, [storeReady, onboarded]);
   useEffect(() => {
     if (!storeReady || startLink === null) return;
-    const pages = takeStartLink({ key: navigatorKey });
-    if (!pages || !onboarded) return;
-    // Spaced as a launch route is, each after the one before has animated in: pushed in the same moment the navigator is ready,
-    // a page under its detail was lost at a cold start, and Back from the detail led to Heute.
-    pages.forEach((href, i) => setTimeout(() => router.push(href as never), 50 + i * 650));
+    const page = takeStartLink({ key: navigatorKey });
+    if (!page || !onboarded) return;
+    setTimeout(
+      () => (page.href === HOME ? openPage("/") : router.push(page.href as never, { withAnchor: page.withAnchor })),
+      50,
+    );
   }, [storeReady, onboarded, startLink, navigatorKey]);
   return null;
 }

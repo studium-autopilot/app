@@ -108,6 +108,7 @@ export function connectorActions(
     undoAssistantChanges: act((r) => undoAssistantChanges(r)),
     dismissAssistantChanges: act((r) => dismissAssistantChanges(r)),
     putAwayAssistantReminder: act((r) => setDevice(r, "assistantReminder", r.deps.clock.now())),
+    keepAssistantSetup: act((r, setup) => setDevice(r, "assistantSetup", setup)),
     undoDeckArrivals: act((r) => undoDeckArrivals(r)),
     dismissDeckArrivals: act((r) => dismissDeckArrivals(r)),
   };

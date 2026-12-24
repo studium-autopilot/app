@@ -1,5 +1,5 @@
 /** Journey definitions (Studium and a module's page) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 export const studyJourneys = [
   {
@@ -84,7 +84,7 @@ export const studyJourneys = [
     ],
   },
   {
-    // Heute's tiles land where their fact is: at Studium's top.
+    // Heute's tiles land where their fact is: at Studium's top, in its own tab, so ≡ leads back to Heute.
     id: "heute-to-studium",
     area: "studium",
     covers: ["studium-balance"],
@@ -93,7 +93,9 @@ export const studyJourneys = [
       ...IPHONE,
       ...tap("Gesamtnote 2,16"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
-      "--back",
+      ...MENU,
+      ...tap("Heute"),
+      ...aria('heading "Als Nächstes"'),
       ...tap("ECTS 51 / 180"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
     ],

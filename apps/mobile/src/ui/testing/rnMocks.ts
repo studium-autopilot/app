@@ -3,7 +3,7 @@
  * Kept separate from `renderUi.tsx` so `vi.mock("react-native", ...)` factories can import this module without pulling in
  * `react-native` transitively.
  */
-import { createElement, Fragment, type ReactNode } from "react";
+import { createContext, createElement, Fragment, useContext, type ReactNode } from "react";
 import type { Scheme } from "../tokens/palette";
 
 export interface UiNode {
@@ -24,6 +24,8 @@ export const testEnv = {
   backed: 0,
   haptics: 0,
   announced: [] as string[],
+  /** The route the page is on (`navigation`); "own" is the tab's own page. */
+  page: "own",
 };
 
 export const capture = {
@@ -83,6 +85,8 @@ export function hostComponent(type: string) {
   };
 }
 
+const Insets = createContext({ top: 47, bottom: 34, left: 0, right: 0 });
+
 /** Shared React Native / Expo mock host modules for `vi.mock` in `src/ui/**\/*.test.tsx`. */
 export const rnMocks = {
   reactNative: {
@@ -134,7 +138,14 @@ export const rnMocks = {
     Alert: { alert: () => undefined, prompt: () => undefined },
   },
   safeArea: {
-    useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }),
+    SafeAreaInsetsContext: Insets,
+    useSafeAreaInsets: () => useContext(Insets),
+  },
+  /** `expo-router/react-navigation`: the page stands in a tab's stack, by default as the tab's own page. */
+  navigation: {
+    useRoute: () => ({ key: testEnv.page, name: testEnv.page }),
+    useNavigationState: <T>(read: (state: object) => T) =>
+      read({ routeNames: ["own"], routes: [{ key: "own", name: "own" }] }),
   },
   expoSymbols: {
     SymbolView: hostComponent("Icon"),

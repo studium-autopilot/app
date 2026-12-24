@@ -1,5 +1,5 @@
 /** Journey definitions (mailSettings) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -77,37 +77,6 @@ export const mailSettingsJourneys = [
       "2500",
       ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"),
       ...aria('button "Neuer Code"'),
-    ],
-  },
-  // Navigation
-  {
-    id: "nav",
-    area: "navigation",
-    covers: ["nav-list", "nav-active"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/mensa",
-      ...MENU,
-      ...aria('button "Mensa" [pressed]'),
-      "--tap-exact",
-      "Einstellungen",
-      ...aria('heading "Einstellungen"'),
-    ],
-  },
-  {
-    id: "nav-modules",
-    area: "navigation",
-    covers: ["nav-modules"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/studium/B180",
-      ...MENU,
-      ...tap("Module"),
-      ...aria('button "Module 6" [expanded]', 'button "B180 Jahresabschluss" [pressed]'),
     ],
   },
   // Widgets

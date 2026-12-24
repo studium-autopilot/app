@@ -9,11 +9,24 @@ import {
   font,
   foregroundStyle,
   frame,
+  monospacedDigit,
   padding,
   shapes,
 } from "@expo/ui/swift-ui/modifiers";
 import type { ReactElement } from "react";
-import { CLEAR_COLOUR, concentric, RADIUS, SPACE, TAP, typeset, useTheme } from "../../ui";
+import {
+  BADGE_PAD,
+  badgeText,
+  CLEAR_COLOUR,
+  concentric,
+  NEWS_DOT,
+  RADIUS,
+  SPACE,
+  TAP,
+  typeset,
+  useNewsColours,
+  useTheme,
+} from "../../ui";
 import { MENU_PADDING } from "./menuHeight";
 import type { MeasureModifiers } from "./useMeasuredRows.ios";
 
@@ -42,8 +55,37 @@ export interface MenuRowProps {
   /** A row that folds others away: VoiceOver says whether they show. */
   expanded?: boolean;
   /** At the row's end, after the label. */
-  trailing?: ReactElement;
+  trailing?: ReactElement | undefined;
   children: ReactElement | ReactElement[];
+}
+
+/** `NewsBadge` in SwiftUI. */
+export function RowBadge({ news }: { news: number }) {
+  const { fill, ink } = useNewsColours();
+  return (
+    <Text
+      modifiers={[
+        font({ textStyle: "footnote", weight: "semibold" }),
+        monospacedDigit(),
+        foregroundStyle(ink),
+        padding({ horizontal: BADGE_PAD, vertical: 1 }),
+        background(fill, shapes.capsule()),
+      ]}
+    >
+      {badgeText(news)}
+    </Text>
+  );
+}
+
+/** `NewsDot` in SwiftUI. */
+export function RowDot() {
+  const { colors } = useTheme();
+  return (
+    <RoundedRectangle
+      cornerRadius={NEWS_DOT / 2}
+      modifiers={[foregroundStyle(colors.info), frame({ width: NEWS_DOT, height: NEWS_DOT })]}
+    />
+  );
 }
 
 /** The semester's module colours, three to a line in the pages' symbol column: the "Module" row's sign for what it folds. */

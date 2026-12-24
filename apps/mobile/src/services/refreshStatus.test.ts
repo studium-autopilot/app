@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { refreshFact } from "../screens/documents/refreshFact";
 import type { ConnectionsSnapshot } from "../state/connections";
 import { refreshRunningText } from "../runtime/refreshLabels";
@@ -22,6 +22,26 @@ const running = (progress: Refresh["progress"]): Refresh => ({
   feedsReadAt: { ilias: null, alma: null },
   problem: null,
   closed: null,
+});
+
+afterEach(() => void vi.useRealTimers());
+
+describe("the downloads' progress", () => {
+  it("reaches the screens a few times, not once per file, and with its last count", () => {
+    vi.useFakeTimers();
+    const shown: (number | undefined)[] = [];
+    const rt = { uni: { refresh: running(null) }, changed: () => undefined } as unknown as Runtime;
+    rt.changed = () => void shown.push(rt.uni.refresh.progress?.downloaded);
+    // A server in memory: every file in the same moment, which React answered with "Maximum update depth exceeded".
+    for (let done = 1; done <= 200; done++)
+      showProgress(rt, { listed: 9, toList: 0, downloaded: done, queued: 200 - done });
+    expect(shown.length).toBeLessThan(3);
+    vi.runAllTimers();
+    expect(shown.at(-1)).toBe(200);
+    showProgress(rt, { listed: 9, toList: 0, downloaded: 201, queued: 0 });
+    vi.runAllTimers();
+    expect(shown.at(-1)).toBe(201);
+  });
 });
 
 describe("the downloads' total", () => {

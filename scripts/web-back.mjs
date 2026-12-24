@@ -4,8 +4,8 @@
  *
  * On iOS the edge swipe pops the top page of the stack, which is what `router.back()` does: it queues `GO_BACK` on expo-router's
  * routing queue, and `router.canGoBack()` asks the navigation container. The browser's Back is not the same on web: expo-router
- * restores the state it saved with the previous browser entry, so after ≡ moved a page to the top of the history (`openPage`,
- * `dangerouslySingular`) it lands where the stack no longer has a page. A link (`studiumautopilot://…`) that reaches the running
+ * restores the state it saved with the previous browser entry, so after ≡ opened another tab it leads back into the tab before,
+ * where the swipe stays in the open tab. A link (`studiumautopilot://…`) that reaches the running
  * app goes through `+native-intent.tsx` and then expo-router's native listener (`fork/useLinking.native.js`), which queues
  * `NAVIGATE_TO_HREF` with the link's path; the same reducer handles it on web. The router is a module of the bundle, out of the
  * page's reach, so this finds the two objects it uses in React's tree: the routing queue's context value and the container's ref.
