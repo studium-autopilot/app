@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AppSnapshot } from "../../state/store";
 import { EVERY_PAGE } from "../../runtime/pages";
-import { navCounts, spokenModule, spokenPage } from "./navCounts";
+import { BARS, type BarVersion } from "../../runtime/bars";
+import { barNews, navCounts, spokenModule, spokenPage } from "./navCounts";
 
 const page = (tab: string) => EVERY_PAGE.find((p) => p.tab === tab)!;
 
@@ -61,5 +62,22 @@ describe("navCounts", () => {
     expect(spokenPage(page("mensa"), counts)).toBe("Mensa");
     expect(spokenModule("B180 Jahresabschluss", 2)).toBe("B180 Jahresabschluss, 2 neue Dateien");
     expect(spokenModule("B180 Jahresabschluss", 0)).toBe("B180 Jahresabschluss");
+  });
+
+  it("puts a number on the tab whose page counts, and a dot on Mehr for a page it lists", () => {
+    const counts = navCounts(snapshot({ due: [13, 0, 0], mail: { kind: "known", count: 3 }, changes: 1 }));
+    const news = (version: BarVersion, other = false) =>
+      BARS[version].tabs.map((bar) => barNews(bar, { version, other, counts }));
+    expect(news("a").map(({ mark }) => mark)).toEqual(["dot", null, null, 13, "dot"]);
+    expect(news("b").map(({ mark }) => mark)).toEqual(["dot", null, null, 3, "dot"]);
+    expect(news("c").map(({ mark }) => mark)).toEqual(["dot", null, null, 13, 3]);
+    expect(news("a").map(({ spoken }) => spoken)).toEqual([
+      "Heute, Neues",
+      "Termine",
+      "Studium",
+      "Lernen, 13 Karten fällig",
+      "Mehr, ungelesene Mails",
+    ]);
+    expect(news("b")[4]?.spoken).toBe("Mehr, Karten fällig");
   });
 });

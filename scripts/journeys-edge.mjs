@@ -3,7 +3,7 @@
  * never shows, one journey per page they are on. The rules of `journeys.mjs` hold; each check here fails without `--demo edge`
  * (the map's lines say how).
  */
-import { aria, expect, IPHONE, MENU, monday, tap } from "./journeys-args.mjs";
+import { aria, expect, IPHONE, monday, tap } from "./journeys-args.mjs";
 
 const EDGE = ["--demo", "edge"];
 
@@ -98,7 +98,8 @@ export const EDGE_JOURNEYS = [
       "--route",
       "/pruefungen",
       ...aria('button "S100 Mathe, Nachholtermin Mi 31.03."'),
-      ...MENU,
+      "--role",
+      "button",
       "--tap-exact",
       "Termine",
       "--tap-exact",

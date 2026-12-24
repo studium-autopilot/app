@@ -14,13 +14,18 @@ enum Gestures {
     return XCUIDevice.shared.orientation == target ? nil : "the device did not turn to \(orientation)"
   }
 
-  /// Taps the controls in turn, e.g. "Seiten" for the ≡ menu. A label names a button exactly, else the first button whose label
-  /// contains it (a row reads all its texts, a symbol's name too).
+  /// Taps the controls in turn, e.g. "Mehr" in the bar. A label names a button exactly, else a tab (React Native gives that role
+  /// no trait, so it is no button here; its label may go on with what waits, "Lernen, 13 Karten fällig"), else the first button
+  /// whose label contains it (a row reads all its texts, a symbol's name too).
   static func tap(_ labels: [String]) -> String? {
     app.activate()
     for label in labels {
       var control = app.buttons[label].firstMatch
       if !control.waitForExistence(timeout: 5) {
+        let named = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ",")
+        control = app.otherElements.matching(named).firstMatch
+      }
+      if !control.exists {
         control = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
       }
       guard control.waitForExistence(timeout: 5) else { return "no button labelled \(label)" }
@@ -48,7 +53,7 @@ enum Gestures {
 
   /// Scrolls like a finger: up, back down, a pull past the top as for refreshing, then to the end of the page. The shot after it
   /// shows whether a screen kept its shape while scrolling (Heute's week card changed height, 09.11.2026) and how a long list
-  /// ends: its last rows clear of the ≡ and gear capsule.
+  /// ends: its last rows clear of the bar.
   static func scroll() -> String? {
     app.activate()
     Thread.sleep(forTimeInterval: 1)
@@ -69,7 +74,7 @@ enum Gestures {
   }
 
   /// Pulls the open sheet up from the middle of the screen toward the status bar and lets go: the shot after it shows where the
-  /// sheet settled (Philip, 11.11.2026: pulled up, the ≡ list turned large and solid white).
+  /// sheet settled.
   static func pullUp() -> String? {
     app.activate()
     Thread.sleep(forTimeInterval: 1)

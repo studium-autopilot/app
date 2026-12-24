@@ -15,7 +15,7 @@
  * - `TextInput`: `onEndEditing`, which react-native-web never calls, runs when the field loses focus (a tap elsewhere, or Return
  *   in a one-line field, which blurs it), before `onBlur`, as iOS runs both when editing ends.
  * - `AccessibilityInfo.sendAccessibilityEvent(node, "focus")`, which react-native-web lacks: the element takes the focus, as
- *   VoiceOver moves to it (≡'s panel on an iPad). `announceForAccessibility(text)`: a hidden live region a screen reader reads
+ *   VoiceOver moves to it. `announceForAccessibility(text)`: a hidden live region a screen reader reads
  *   (`announce.js`); in the harness's debug export the log also gets `announced: <text>`, after a pull `(<s> s after the pull)`.
  * - `RefreshControl`, which react-native-web draws as nothing: while `refreshing` a 60 px band above the page, the page's scroll
  *   view padded by it and a spinner in its tint (clear: none) in its middle, as UIRefreshControl holds it open, so what the page

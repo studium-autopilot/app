@@ -1,5 +1,5 @@
 /** Journey definitions (mailSettings) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, monday, nav, next, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -119,9 +119,8 @@ export const mailSettingsJourneys = [
       ...tap("Los geht"),
       ...ecoba,
       ...next(5),
-      ...tap("Später", "Seiten und Einstellungen"),
-      "--tap-exact",
-      "Einstellungen",
+      ...tap("Später"),
+      ...nav("Mehr"),
       ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"),
       "--scroll",
       "4000",

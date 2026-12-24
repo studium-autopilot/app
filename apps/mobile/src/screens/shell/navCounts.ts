@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { DocumentsSnapshot } from "../../state/documents";
 import { shallowEqual, useSnapshotSelector, type AppSnapshot } from "../../state/store";
 import { count } from "../../ui/text";
+import { BARS, pagesOf, type BarTab, type BarVersion } from "../../runtime/bars";
 import type { Tab } from "../../runtime/pages";
 
 /** What waits on the pages: a number where the page shows the counted things, a mark where they are one step further in. */
@@ -56,6 +57,26 @@ export function spokenPage(page: { tab: Tab; label: string }, counts: NavCounts)
   if (page.tab === "heute" && counts.today) return `${page.label}, Neues`;
   if (!n) return page.label;
   return `${page.label}, ${page.tab === "postfach" ? count(n, "ungelesene Mail", "ungelesene Mails") : `${count(n, "Karte", "Karten")} fällig`}`;
+}
+
+/** What a tab of the bar or an entry of the sidebar shows at its symbol: a number, a dot, or nothing. */
+export type Mark = number | "dot" | null;
+
+export function pageMark(tab: Tab, counts: NavCounts): Mark {
+  return counts.pages[tab] ?? (tab === "heute" && counts.today ? "dot" : null);
+}
+
+/** A tab of the bar: its pages' own mark; Mehr has a dot while something waits on a page it lists. */
+export function barNews(
+  bar: BarTab,
+  { version, other, counts }: { version: BarVersion; other: boolean; counts: NavCounts },
+): { mark: Mark; spoken: string } {
+  const news = pagesOf(bar.pages, other).find((tab) => pageMark(tab, counts) !== null);
+  if (news) return { mark: pageMark(news, counts), spoken: spokenPage({ tab: news, label: bar.label }, counts) };
+  const inside = bar.key === "mehr" ? pagesOf(BARS[version].list.pages, other).filter((tab) => counts.pages[tab]) : [];
+  if (!inside.length) return { mark: null, spoken: bar.label };
+  const words = inside.map((tab) => (tab === "postfach" ? "ungelesene Mails" : "Karten fällig"));
+  return { mark: "dot", spoken: [bar.label, ...words].join(", ") };
 }
 
 /** A module's name with its new files: "B180 Jahresabschluss, 2 neue Dateien". */

@@ -24,7 +24,7 @@ export interface Layout {
   gap: number;
   /** Between cards and groups of one topic: 8 on iPhone (Heute's tiles), 12 on iPad. */
   stack: number;
-  /** Distance of the floating ≡ capsule from the screen's edge: 16 on iPhone, 20 on iPad. */
+  /** Distance of what floats over a page (the sync note) from the screen's edge: 16 on iPhone, 20 on iPad. */
   edge: number;
   /** An accessibility text size (AX1 and up): titles wrap without a limit, compact rows put the state under the title, tiles
    * take twice the width. */
@@ -107,32 +107,23 @@ export function sheetCoverEnd(insetTop: number, regular: boolean): number {
   return regular ? 0 : headTop(insetTop, regular) + 40;
 }
 
-/** The ≡ button inside its 2 pt rim of glass. */
-export const NAV_BUTTON = 46;
-/** ≡ as wide as it stands on the screen, the rim on either side included (its shadow's disc, `ButtonShadow`). */
-export const NAV_FOOTPRINT = NAV_BUTTON + 4;
+/** What floats over a page or a sheet is this tall (the sync note, "Aktualisieren"). */
+export const FLOAT_HEIGHT = 50;
 
-/**
- * Where the ≡ button sits, above the screen's bottom edge: `bottom` its lower edge, `top` its top (with 4 pt of air), `clear`
- * where a page's last row ends so that ≡ covers none of it, 16 pt above the button. `edge`: the layout's distance of floating
- * controls from the edge.
- */
-export function navBar(insetBottom: number, edge: number): { bottom: number; top: number; clear: number } {
+/** Where a note over a Windows sheet stands above the sheet's bottom edge, and where the sheet's last row ends over it (`clear`). */
+export function sheetFloat(insetBottom: number, edge: number): { bottom: number; clear: number } {
   const bottom = Math.max(insetBottom - SPACE.m, edge);
-  const top = bottom + NAV_BUTTON + 4;
-  return { bottom, top, clear: top + SPACE.l };
+  return { bottom, clear: bottom + FLOAT_HEIGHT + SPACE.l };
 }
 
 /**
- * The space under a page's last block: scrolled to the end, its last row stands whole above ≡ (`navBar`'s `clear`), and
- * nothing more. ≡ floats over the content (Philip, 13.11.: "The hamburger menu can just hover above content"), so this is the
- * only room a page keeps for it. The safe area comes on top (UIKit's adjustment, or `Screen`'s own padding on a keyboard page);
- * Heute added more on top of that and ended 122 pt above an iPhone's edge (Philip's photo 12.11. 09:04, a zigzag across the
- * empty end), every other page 98 pt. `inside`: what of that room the page's last blocks keep themselves (`Screen.endInside`);
- * all of it, and the page ends at its last block (Heute's week in iPad landscape, which ends at the bottom margin itself).
+ * The space under a page's last block: scrolled to the end, its last row stands whole over the bar (`clear`, `PageFrame`), and
+ * nothing more; beside a sidebar, where nothing floats, 16 pt. The safe area comes on top (UIKit's adjustment, or `Screen`'s own
+ * padding); Heute added more on top of that and ended 122 pt above an iPhone's edge (Philip's photo 12.11. 09:04, a zigzag
+ * across the empty end). `inside`: what of that room the page's last blocks keep themselves (`Screen.endInside`).
  */
-export function pageEnd(insetBottom: number, edge: number, inside = 0): number {
-  return Math.max(0, Math.max(SPACE.l, navBar(insetBottom, edge).clear - insetBottom) - inside);
+export function pageEnd(insetBottom: number, clear: number, inside = 0): number {
+  return Math.max(0, Math.max(SPACE.l, clear - insetBottom) - inside);
 }
 
 /**

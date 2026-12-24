@@ -9,7 +9,7 @@ export const ICON = {
   chevron: 13,
   /** A symbol inside a disc or block at a row's start, a row's end symbol (safari, map). */
   symbol: 15,
-  /** A bare symbol at a row's start, in a button, a search field, the ≡ list's pages. */
+  /** A bare symbol at a row's start, in a button, a search field, the sidebar. */
   row: 17,
   /** Header actions, back ‹, the ‹ › of a week or month, a learning session's bar. */
   bar: 20,

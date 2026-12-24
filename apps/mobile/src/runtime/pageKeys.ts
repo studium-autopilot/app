@@ -24,7 +24,7 @@ export interface KeyPlace {
   picker: boolean;
   /** A text field holding text: going back would drop what was typed, which no sheet asks about first. */
   typed: boolean;
-  /** An open dialog, menu or panel (an action sheet, a prompt, a picker's menu, ≡'s pages): Esc closes it, not the page. */
+  /** An open dialog, menu or panel (an action sheet, a prompt, a picker's menu): Esc closes it, not the page. */
   dialog: boolean;
 }
 
@@ -41,6 +41,17 @@ export function isBackKey(press: PageKeyPress, place: KeyPlace): boolean {
   if (press.key === "Escape") return !modifiers(press) && !place.picker;
   if (press.key === "ArrowLeft") return press.altKey && !press.ctrlKey && !press.metaKey && !press.shiftKey;
   return false;
+}
+
+/** Ctrl + 1 to 9 for the pages in the sidebar's order, Ctrl + K for the search, Ctrl + B for the narrow or the wide sidebar. */
+export type PageShortcut = { kind: "page"; index: number } | { kind: "search" } | { kind: "sidebar" };
+
+/** The shortcut a press is. Ctrl + 0, plus and minus stay the window's zoom; AltGr (Ctrl + Alt) types characters. */
+export function pageShortcut(press: PageKeyPress, place: KeyPlace): PageShortcut | null {
+  if (!press.ctrlKey || press.altKey || press.shiftKey || press.metaKey || press.repeat || place.dialog) return null;
+  if (/^[1-9]$/.test(press.key)) return { kind: "page", index: Number(press.key) - 1 };
+  const key = press.key.toLowerCase();
+  return key === "k" ? { kind: "search" } : key === "b" ? { kind: "sidebar" } : null;
 }
 
 /** What a key does to the flashcard on screen: show its answer, or press the rating button at `button` (0 the first). */

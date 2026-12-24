@@ -91,7 +91,9 @@
  * Review sees.
  *
  * Steps act on visible elements only, never on the screens hidden underneath, and in the topmost open dialog (an alert, an
- * action sheet, ≡, a menu) before the page; each waits up to 10 s for its target:
+ * action sheet, a menu) before the page; each waits up to 10 s for its target:
+ *   --nav N         the entry N of the bar at the bottom or of the sidebar (`Lernen`, `Prüfungen`), whatever waits there
+ *                   ("Lernen, 13 Karten fällig"). A page the phone's bar doesn't name: --nav Mehr, then --tap-exact its row.
  *   --tap L         the first button, link, tab, checkbox, radio, switch, option or menu item whose name contains L, or element
  *                   whose text does (any case), in page order; in a dialog those roles before its text. --tap-exact L: the
  *                   first of those roles whose whole name is L (case too), else the first element whose whole text is L.
@@ -120,9 +122,9 @@
  *                   is `/einrichtung?v=1`): the intent expo-router's native listener queues (`web-back.mjs`). `+native-intent.tsx`
  *                   is not run; its `replacedPath` is unit-tested.
  *   --back          what the student's back swipe does: `router.back()` (`web-back.mjs`), not the browser's Back, which lands
- *                   elsewhere once ≡ moved a page to the top. It closes a page or a sheet; a --route opens over Heute (or its
- *                   parent page), so only Heute has nothing to go back to: the swipe does nothing there, and the step fails,
- *                   `nothing to go back to: <path> is the first page of the history`. It fails too while ≡, an alert, an action
+ *                   elsewhere once a tab was changed. It closes a page or a sheet. The first page of every tab has nothing to go
+ *                   back to, also as a --route (a page under it opens over it): the swipe does nothing there, and the step
+ *                   fails, `nothing to go back to: <path> is the first page of the history`. It fails too while an alert, an action
  *                   sheet or a menu is open, which the swipe never reaches past: close it with a --tap first.
  * Checks (`web-expect.mjs`) change nothing and don't wait the 0.8 s; each waits up to 10 s for its condition, in step order:
  *   --expect T      the page's visible text (what `.txt` holds: an open dialog's text with the page's, never a screen hidden

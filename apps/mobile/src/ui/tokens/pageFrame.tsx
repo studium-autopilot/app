@@ -1,11 +1,13 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { SafeAreaInsetsContext, type EdgeInsets } from "react-native-safe-area-context";
 
-/** The room a page has where something stands beside it in the window (a sidebar). */
+/** The room a page has beside a sidebar or over the bar at a phone's bottom. */
 export interface PageFrame {
   width: number;
   /** The page's own safe area: beside a sidebar it doesn't reach the window's left edge. */
   insets: EdgeInsets;
+  /** Where a page's last row ends above the window's bottom edge, clear of the bar; 0 where nothing floats over the page. */
+  clear: number;
   /** The window's, for a sheet opened from the page. */
   window: EdgeInsets;
 }

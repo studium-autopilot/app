@@ -131,8 +131,7 @@ export const todayJourneys = [
     covers: ["heute-search"],
     args: [
       ...monday("14:00"),
-      "--viewport",
-      "iphone,ipad",
+      ...IPHONE,
       ...aria('button "Suchen"'),
       "--tap-exact",
       "Suchen",

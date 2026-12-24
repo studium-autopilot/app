@@ -4,7 +4,7 @@
  *
  * On iOS the edge swipe pops the top page of the stack, which is what `router.back()` does: it queues `GO_BACK` on expo-router's
  * routing queue, and `router.canGoBack()` asks the navigation container. The browser's Back is not the same on web: expo-router
- * restores the state it saved with the previous browser entry, so after ≡ opened another tab it leads back into the tab before,
+ * restores the state it saved with the previous browser entry, so after the bar opened another tab it leads back into the tab before,
  * where the swipe stays in the open tab. A link (`studiumautopilot://…`) that reaches the running
  * app goes through `+native-intent.tsx` and then expo-router's native listener (`fork/useLinking.native.js`), which queues
  * `NAVIGATE_TO_HREF` with the link's path; the same reducer handles it on web. The router is a module of the bundle, out of the
@@ -55,13 +55,13 @@ export function routerInPage(link = null) {
 const pathOf = (page) => new URL(page.url()).searchParams.get("saRoute") ?? new URL(page.url()).pathname;
 
 /**
- * The step: goes back, or throws saying why it can't. An open dialog (≡, an alert, an action sheet, a menu: `dialogs`) is no
+ * The step: goes back, or throws saying why it can't. An open dialog (an alert, an action sheet, a menu: `dialogs`) is no
  * page, and the swipe never reaches the page under it; `router.back()` would, so the step refuses instead. A sheet is a page.
  */
 export async function back(page, { dialogs }) {
   if ((await page.locator(dialogs).filter({ visible: true }).count()) > 0) {
     throw new Error(
-      "a dialog is open (≡, an alert, an action sheet or a menu): the back swipe doesn't reach the page under it",
+      "a dialog is open (an alert, an action sheet or a menu): the back swipe doesn't reach the page under it",
     );
   }
   const path = await page.evaluate(() => globalThis.location.pathname);
