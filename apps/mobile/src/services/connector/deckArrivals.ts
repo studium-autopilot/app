@@ -11,7 +11,7 @@
 import { deckNotes } from "@studium-autopilot/connector/client";
 import { cardsOfNote, catalogModule } from "@studium-autopilot/core";
 import { loadDeviceValue, saveDeviceValues } from "../../data/deviceRepo";
-import { storedDecks } from "../../data/learningRepo";
+import { storedDecks, storedNotes } from "../../data/learningRepo";
 import { shownArrivals, type DeckArrival } from "../../state/deckArrivals";
 import { deleteDeckWithNotes } from "../deckDeletes";
 import { writeRows } from "../rowWrite";
@@ -91,7 +91,8 @@ export async function undoDeckArrivals(rt: Runtime): Promise<number> {
     const shown = shownArrivals(all, now);
     const arrived = new Set(shown.map((one) => one.deckId));
     const removed = (await storedDecks(tx)).map((deck) => deck.id).filter((id) => arrived.has(id));
-    for (const id of removed) await deleteDeckWithNotes(tx, at, id);
+    const notes = await storedNotes(tx);
+    for (const id of removed) await deleteDeckWithNotes(tx, at, id, notes);
     const ids = new Set(shown.map((one) => one.id));
     const deckArrivals = all.filter((one) => !ids.has(one.id));
     await saveDeviceValues(tx, { deckArrivals });

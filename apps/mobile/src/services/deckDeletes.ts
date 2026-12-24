@@ -20,9 +20,17 @@ import type { Stamp } from "../data/stamp";
 import type { SyncedTx } from "../data/syncedTx";
 import type { DeletedDeck } from "../state/assistantChanges";
 
-/** The deck and every note it has as stored (one another device added a moment ago too), in the caller's transaction. */
-export async function deleteDeckWithNotes(tx: SyncedTx, at: Stamp, deckId: DeckId): Promise<string[]> {
-  const notes = (await storedNotes(tx)).filter((n) => n.deckId === deckId).map((n) => n.id);
+/**
+ * The deck and every note it has as stored (one another device added a moment ago too), in the caller's transaction. `stored`: every
+ * note as that transaction read it, for a caller that deletes many decks.
+ */
+export async function deleteDeckWithNotes(
+  tx: SyncedTx,
+  at: Stamp,
+  deckId: DeckId,
+  stored?: readonly StoredNote[],
+): Promise<string[]> {
+  const notes = (stored ?? (await storedNotes(tx))).filter((n) => n.deckId === deckId).map((n) => n.id);
   for (const id of notes) await deleteNote(tx, id, at);
   await deleteDeck(tx, deckId, at);
   return notes;

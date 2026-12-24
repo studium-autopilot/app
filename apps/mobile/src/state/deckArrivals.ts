@@ -22,8 +22,8 @@ export interface DeckArrival {
 }
 
 /**
- * How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days,
- * however many decks came. Nothing else bounds the records: the server takes 20 decks a day from a link's assistants
+ * How long a record shows and can be undone, unless OK or Rückgängig ends it first: the consent promises 7 days, however many
+ * decks came. Nothing else bounds the records: the server takes 20 decks a day from a link's assistants
  * (`DECKS_PER_DAY` in packages/connector), so 7 days hold about 160 of a few hundred bytes.
  */
 export const DECK_ARRIVAL_DAYS = 7;
