@@ -18,8 +18,9 @@ const GRID_HEAD = 40;
 /** An hour on a wide iPad, and the most it is ever drawn: higher, the app's own week doesn't read well. */
 const HOUR = 58;
 const HOUR_MOST = 72;
-/** The least height the week needs, and what each of the two cards under it takes with its gap; a wide iPad's have two lines. */
-const LEAST = { week: 170, card: 84 } as const;
+/** The least height the week needs with an hour at its lowest, and what each of the two cards under it takes with its gap; a wide iPad's have two lines. */
+const LEAST = { week: 212, card: 84 } as const;
+const UPRIGHT_LEAST = { week: 256, card: 84 } as const;
 const WIDE_LEAST = { week: 300, card: 140 } as const;
 /** Up to this text size a phone's columns hold the example's names. */
 const WEEK_SCALE = 1.15;
@@ -89,7 +90,7 @@ export function ExampleCards() {
   // On a small phone the words need the room: what doesn't fit whole stays away, the week first.
   const [stage, setStage] = useState(0);
   const { fontScale } = useWindowDimensions();
-  const least = wide ? WIDE_LEAST : LEAST;
+  const least = wide ? WIDE_LEAST : regular ? UPRIGHT_LEAST : LEAST;
   const week = stage >= least.week && fontScale <= WEEK_SCALE;
   const under = Math.floor((stage - (week ? least.week : 0)) / (least.card * Math.max(1, fontScale)));
   const { today } = useNow();

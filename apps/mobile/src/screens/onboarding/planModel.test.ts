@@ -1,4 +1,12 @@
-import { catalogOf, headedDegree, PROGRAMMES, withPart, type StudyProfile } from "@studium-autopilot/core";
+import {
+  catalogOf,
+  headedDegree,
+  partOptions,
+  partSlot,
+  PROGRAMMES,
+  withPart,
+  type StudyProfile,
+} from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { choosesThesisLater, planOf, semesterLine, stretches } from "./planModel";
 
@@ -45,14 +53,19 @@ describe("the plan on the first start's stage", () => {
   });
 
   it("never says a Lehramt degree waits for a Variante: its thesis is one block, whichever subject it is written in", () => {
-    const lehramt = PROGRAMMES.filter(({ id }) => choosesThesisLater(study(id).profile));
-    expect(lehramt.length).toBeGreaterThan(20);
-    for (const { id } of lehramt)
-      expect(planOf(study(id), "open").flatMap((s) => s.blocks.filter((block) => block.open))).toEqual([]);
-    const head = study("bed-geschichte-po2015").profile;
-    const degree = headedDegree(head);
-    if (!degree) throw new Error("no degree");
-    const both = planOf(study("bed-geschichte-po2015", withPart(degree, "bed-biologie-po2024")), "open");
-    expect(both.at(-1)?.blocks.map((block) => block.name)).toContain("Abschlussarbeit");
+    const wrong = PROGRAMMES.filter(({ id }) => choosesThesisLater(study(id).profile)).flatMap(({ id }) => {
+      const degree = headedDegree(study(id).profile);
+      const slot = degree && partSlot(degree.frame);
+      if (!degree || !slot) return [id];
+      return partOptions(degree.frame, slot, [id]).flatMap((second) => {
+        const blocks = planOf(study(id, withPart(degree, second.id)), "open").flatMap((semester) => semester.blocks);
+        const theses = blocks.filter((block) => block.name === "Abschlussarbeit").length;
+        const ects = blocks.reduce((sum, block) => sum + block.ects, 0);
+        const whole =
+          theses === 1 && ects === (id.startsWith("bed") ? 180 : 120) && !blocks.some((block) => block.open);
+        return whole ? [] : [`${id} + ${second.id}: ${theses} theses, ${ects} ECTS`];
+      });
+    });
+    expect(wrong).toEqual([]);
   });
 });

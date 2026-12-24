@@ -7,8 +7,8 @@ const GAP = 3;
 const DRAW_MS = 900;
 /** Each semester starts after the one before it, all within the one drawing. */
 const STAGGER = 0.09;
-/** A column's padding and its block's edge and padding, left and right. */
-const BLOCK_SIDES = 16;
+/** A column's padding and its block's edge and padding, left and right, and four points for what the estimate runs short. */
+const BLOCK_SIDES = 17;
 /** The height of a line of a module's name, and the most of them a block shows. */
 const NAME_LINE = 16;
 const NAME_LINES = 4;
@@ -200,7 +200,8 @@ const styles = StyleSheet.create({
   block: {
     borderRadius: RADIUS.box,
     borderLeftWidth: 3,
-    paddingHorizontal: 4,
+    paddingLeft: 4,
+    paddingRight: 1,
     paddingVertical: 1,
     justifyContent: "flex-start",
     overflow: "hidden",
