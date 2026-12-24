@@ -1,93 +1,71 @@
 import { useState, type ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
-import { Button, Card, CopyButton, Icon, ICON, Row, RowGroup, SPACE, Txt, useLayout, useTheme } from "../../ui";
-import {
-  FIRST_QUESTIONS,
-  GUIDES,
-  OPTIONAL_CHOICES,
-  shotFor,
-  STANDARD_CHOICES,
-  type AssistantChoice,
-} from "./assistantGuide";
+import { copyText } from "../../platform/copyText";
+import { shareText } from "../../platform/shareText";
+import { Button, Card, CopyButton, Icon, ICON, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import { computerMessage, FIRST_QUESTIONS, GUIDES } from "./assistantGuide";
+import type { AssistantChoice, GuideStep } from "./assistantGuideTypes";
+import { needsComputer, placeLine, thisDevice } from "./assistantSteps";
+import { deviceWord } from "./deviceWord";
+import { GuideHelp } from "./GuideHelp";
 import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";
 import { TerminalShot } from "./TerminalShot";
 
 /**
- * The guide's first step: which assistant, so the pictures and steps after it are that one's. Standard assistants sit in the main
- * card; developer/terminal tools and generic MCP clients stay folded under "Weitere Programme (optional)" so students don't think
- * they need a terminal.
- */
-export function AssistantPick({ onPick }: { onPick: (choice: AssistantChoice) => void }) {
-  const [moreOpen, setMoreOpen] = useState(false);
-  return (
-    <>
-      <RowGroup>
-        {STANDARD_CHOICES.map((choice) => (
-          <Row
-            key={choice}
-            title={GUIDES[choice].name}
-            meta={GUIDES[choice].where}
-            end={{ kind: "chevron" }}
-            onPress={() => onPick(choice)}
-          />
-        ))}
-      </RowGroup>
-      <RowGroup>
-        <Row
-          title="Weitere Programme (optional)"
-          meta="Für Entwickler-Tools wie Claude Code, Codex, Antigravity oder andere MCP-Apps"
-          expanded={moreOpen}
-          onPress={() => setMoreOpen((open) => !open)}
-        />
-        {moreOpen
-          ? OPTIONAL_CHOICES.map((choice) => (
-              <Row
-                key={choice}
-                title={GUIDES[choice].name}
-                meta={GUIDES[choice].where}
-                end={{ kind: "chevron" }}
-                onPress={() => onPick(choice)}
-              />
-            ))
-          : null}
-      </RowGroup>
-    </>
-  );
-}
-
-/**
- * A step of the chosen assistant, one thing to do: what to do in sentences (the title over it says it short), a place to open
- * from the phone, the vendor's own guide for when its menus moved, the drawn dialog/menu or terminal with the step's command,
- * the values to copy into the assistant, a second way for the few who need it, and "Weiter".
+ * A step of the chosen assistant, one thing to do: where it happens, what to do there in sentences, the button to the exact page
+ * (its tap copies the address too) or, for a computer, the way over; the screen with the place to tap marked, or the terminal with
+ * the step's command; what the student sees once it worked; the values to copy; "Weiter"; and what can go wrong. Until the page
+ * was opened, opening it is the main button; after that "Weiter" is.
  */
 export function AssistantStep({
   choice,
-  n,
+  step,
   url,
   busy,
+  opened,
+  onOpened,
+  onByHand,
   onNext,
 }: {
   choice: AssistantChoice;
-  n: number;
+  step: GuideStep;
   url: string;
   busy: boolean;
+  opened: boolean;
+  onOpened: () => void;
+  onByHand: () => void;
   onNext: () => void;
 }) {
   const guide = GUIDES[choice];
-  const step = guide.steps[n - 1];
+  const device = deviceWord();
   const { pad, regular, largeText } = useLayout();
-  if (!step) return null;
-  const shot = shotFor(choice, n);
+  const { colors } = useTheme();
+  const [copied, setCopied] = useState(false);
+  const away = needsComputer(guide.place, device);
+  const page = step.open?.page(url) ?? null;
+  // The address first, so it is on the clipboard when the other app comes to the front.
+  const open = async (target: string) => {
+    setCopied(await copyText(url));
+    onOpened();
+    await Linking.openURL(target).catch(() => undefined);
+  };
+  const send = (target: string) => {
+    onOpened();
+    void shareText(computerMessage(choice, target, url));
+  };
   const command = step.command?.(url);
-  const picture = shot ? (
-    <GuideShot shot={shot} url={url} step={n} />
+  const picture = step.shot ? (
+    <GuideShot shot={step.shot} url={url} />
   ) : command ? (
     <TerminalShot command={command} url={url} />
   ) : null;
   const sideBySide = Boolean(picture) && regular && !largeText;
   const words = (
     <View style={[styles.words, sideBySide ? { paddingLeft: pad } : { paddingHorizontal: pad }]}>
+      {step.where ? (
+        <Hint symbol={away ? "laptopcomputer" : "hand.tap"} text={placeLine(guide.place, step.where, device)} />
+      ) : null}
       <View style={styles.lines}>
         {step.lines.map((line) => (
           <Txt key={line} variant="body">
@@ -95,24 +73,36 @@ export function AssistantStep({
           </Txt>
         ))}
       </View>
-      {step.open ? (
-        <Button
-          label={step.open.label}
-          icon="safari"
-          small
-          onPress={() => void Linking.openURL(step.open?.url ?? "")}
-          style={styles.start}
-        />
-      ) : null}
-      {guide.help ? (
-        <Button
-          label={guide.help.label}
-          icon="safari"
-          variant="quiet"
-          small
-          onPress={() => void Linking.openURL(guide.help?.url ?? "")}
-          style={styles.help}
-        />
+      {step.open && page !== null ? (
+        <View style={styles.open}>
+          {away ? (
+            <>
+              <Button
+                label="An meinen Computer schicken"
+                icon="square.and.arrow.up"
+                variant={opened ? "normal" : "main"}
+                onPress={() => send(page)}
+              />
+              <Txt variant="meta" tone="muted">
+                Schickt die Seite, den Namen und die Adresse, zum Beispiel per AirDrop oder Mail an dich selbst.
+              </Txt>
+            </>
+          ) : null}
+          <Button
+            label={away ? `Auf ${thisDevice(device)} öffnen` : step.open.label}
+            icon="safari"
+            variant={away ? "quiet" : opened ? "normal" : "main"}
+            {...(away ? { flush: "leading" as const } : {})}
+            onPress={() => void open(page)}
+          />
+          {copied || !away ? (
+            <View accessibilityLiveRegion="polite">
+              <Txt variant="meta" tone={copied ? "good" : "muted"}>
+                {copied ? "Adresse kopiert." : "Kopiert dabei auch die Adresse von Studium Autopilot."}
+              </Txt>
+            </View>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -137,8 +127,44 @@ export function AssistantStep({
           <Txt variant="body">{step.aside.text}</Txt>
         </Card>
       ) : null}
-      <Button label="Weiter" variant="main" wide busy={busy} disabled={busy} onPress={onNext} />
+      {step.after ? (
+        <View style={[styles.after, { paddingHorizontal: pad }]}>
+          <Icon name="checkmark.circle" size={ICON.row} color={colors.good} />
+          <Txt variant="body" style={styles.fill}>
+            {step.after}
+          </Txt>
+        </View>
+      ) : null}
+      <Button
+        label="Weiter"
+        variant={page !== null && !opened ? "normal" : "main"}
+        wide
+        busy={busy}
+        disabled={busy}
+        onPress={onNext}
+      />
+      <GuideHelp
+        troubles={step.troubles ?? []}
+        help={guide.help}
+        actions={{
+          byHand: { label: "Von Hand hinzufügen", run: onByHand },
+          ...(page !== null ? { send: { label: "Link schicken", run: () => send(page) } } : {}),
+        }}
+      />
     </>
+  );
+}
+
+/** A quiet line with its symbol: where the step happens. */
+function Hint({ symbol, text }: { symbol: "laptopcomputer" | "hand.tap"; text: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.hint}>
+      <Icon name={symbol} size={ICON.symbol} color={colors.muted} />
+      <Txt variant="meta" tone="muted" style={styles.fill}>
+        {text}
+      </Txt>
+    </View>
   );
 }
 
@@ -239,8 +265,10 @@ const SEAL = 64;
 const styles = StyleSheet.create({
   words: { gap: SPACE.s },
   lines: { gap: SPACE.s },
-  start: { alignSelf: "flex-start" },
-  help: { alignSelf: "flex-start", marginLeft: -SPACE.s },
+  hint: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  open: { gap: SPACE.s, paddingTop: SPACE.xs },
+  after: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.s },
+  fill: { flex: 1 },
   copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.s },
   copyText: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 2 },
   beside: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.l },

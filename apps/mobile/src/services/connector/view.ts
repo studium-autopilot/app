@@ -2,6 +2,7 @@
 import { DEFAULT_MAX_CONNECTIONS } from "@studium-autopilot/connector/client";
 import type { ConnectorValues } from "../../data/deviceRepo";
 import { reminderOffered } from "../../state/assistantReminder";
+import type { AssistantSetup } from "../../state/assistantSetup";
 import type { ConnectorSnapshot } from "../../state/connector";
 import { sentDeckRows } from "./deckView";
 import type { HeldDeck } from "./decks";
@@ -23,6 +24,7 @@ export const NO_LINK: ConnectorSnapshot = {
   consentNotice: null,
   text: null,
   reminder: null,
+  setup: null,
 };
 
 /**
@@ -39,6 +41,7 @@ export function connectorView(
   demo: boolean,
   demoShows: boolean,
   documents: boolean,
+  setup: AssistantSetup | null,
 ): ConnectorSnapshot {
   return {
     available,
@@ -64,5 +67,6 @@ export function connectorView(
     reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows, documents })
       ? { putAwayAt: reminderAt }
       : null,
+    setup: linked ? setup : null,
   };
 }

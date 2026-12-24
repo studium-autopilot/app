@@ -23,6 +23,7 @@ import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
+import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
 
@@ -34,6 +35,7 @@ export const JOURNEYS = [
   ...learningDocsJourneys,
   ...postfachJourneys,
   ...mailSettingsJourneys,
+  ...assistantGuideJourneys,
   ...firstStartJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
