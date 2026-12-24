@@ -1,4 +1,5 @@
 import { addDays, type CollectionStats, type HistoryDay, type IsoDate } from "@studium-autopilot/core";
+import type { MaturityKind } from "../../ui/tokens";
 import { cardKinds, count, dayMonth, joinParts, minutes, percent, shortDate } from "../../ui/text";
 
 /** Shade 0 (nothing) to 4 of a heatmap cell, by its share of the busiest day shown. */
@@ -146,8 +147,6 @@ export function todayLine(
         : "nichts in den nächsten 7 Tagen",
   };
 }
-
-export type MaturityKind = "new" | "learning" | "young" | "mature";
 
 /** The deck's cards by how well they sit, from new to learnt (`isLearnt`: stability of 21 days or more); suspended and paused apart. */
 export function maturity(stats: CollectionStats): { kind: MaturityKind; label: string; value: number }[] {

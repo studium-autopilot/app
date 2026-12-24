@@ -98,6 +98,7 @@ export const firstStartJourneys = [
       "--no-demo",
       "--route",
       "/einrichtung?von=obsidian&v=1&beginn=WS%202025%2F26",
+      ...expect("Karteikarten holst du danach unter Einstellungen › Unterlagen und Daten."),
       ...expect("WS 2025/26"),
       ...tap("Studienbeginn"),
       ...expect("Was studierst du?"),

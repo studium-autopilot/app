@@ -5,7 +5,7 @@
  * `color-mix` rules from `eba-core.css`. What the template has no counterpart for is worked out from these and says "derived";
  * a text colour that missed 4.5:1 is moved the least that reaches it and says "adjusted".
  */
-import { mix, withAlpha } from "./colour";
+import { withAlpha } from "./colour";
 import type { Category, EventKind, Palette, Scheme } from "./palette";
 
 /** `--eba-accent` (a main button's fill, a progress bar, light's switch) and `--eba-accent-text` (links, selected labels). */
@@ -22,11 +22,11 @@ const CARD = { light: "#fffdf8", dark: "#221e18" } as const;
 export const OBSIDIAN_AMBER: Readonly<Record<Scheme, string>> = { light: "#a8660b", dark: "#dea64a" };
 
 /**
- * Derived: the fill of a chosen segment or chip, which the template doesn't have. It is the accent's text tone at the share of
- * the template's chosen tab's count badge (24 %) on the card, a cool grey on the ivory as the semester strip's weeks are. It
- * stands only 1.4:1 / 1.6:1 from its track, so a ring in the accent's text tone marks the choice (`theme.selectionRing`).
+ * Derived: the fill of a chosen segment or chip, which the template doesn't have. A pale slate blue, the accent's own hue made
+ * visible: the accent thinned on the ivory was a plain grey, and the chosen tab read as switched off (both reviews, 22.12.). It
+ * stands under 2:1 from its track, so a ring in the accent's text tone marks the choice (`theme.selectionRing`).
  */
-const SELECTION_SHARE = 0.24;
+const SELECTION = { light: "#cdd8e8", dark: "#3a485e" } as const;
 
 /** Ivory paper, white cards, brown-black ink and a slate accent. */
 const LIGHT: Palette = {
@@ -47,7 +47,7 @@ const LIGHT: Palette = {
   // `.eba-tagspalte`: the accent at 6 %.
   todaySoft: withAlpha(ACCENT.light, 0.06),
   onAccent: "#ffffff",
-  selection: mix(ACCENT_TEXT.light, CARD.light, SELECTION_SHARE),
+  selection: SELECTION.light,
   onSelection: "#2a2119",
   good: "#1f7a4d",
   // Obsidian's switch is `--interactive-accent`, which Elfenbein sets to the accent.
@@ -80,7 +80,7 @@ const DARK: Palette = {
   accentSoft: withAlpha(ACCENT_TEXT.dark, 0.12),
   todaySoft: withAlpha(ACCENT.dark, 0.06),
   onAccent: "#ffffff",
-  selection: mix(ACCENT_TEXT.dark, CARD.dark, SELECTION_SHARE),
+  selection: SELECTION.dark,
   onSelection: "#ece4d4",
   good: "#62bf8c",
   // Adjusted: the accent stands 2.2:1 on the card (review 17.11.); a switch's track and a progress bar's fill take its slate

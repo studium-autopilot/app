@@ -95,10 +95,12 @@ export function SessionsRow({
 /** A row that leads to a page of its own: "Alle 14 Sitzungen", "Alle 28 neuen Unterlagen". */
 export function LinkRow({
   title,
+  meta,
   symbol,
   onPress,
 }: {
   title: string;
+  meta?: string;
   symbol: "calendar" | "doc.badge.plus";
   onPress: () => void;
 }) {
@@ -110,6 +112,7 @@ export function LinkRow({
       lightTitle
       leading={<Icon name={symbol} size={ICON.row} color={colors.muted} />}
       title={title}
+      meta={meta}
       end={{ kind: "chevron" }}
       onPress={onPress}
     />

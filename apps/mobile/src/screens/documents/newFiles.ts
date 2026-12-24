@@ -3,6 +3,7 @@
  * folder of the course they lie on the page that lists them all (`newFilesByFolder`).
  */
 import type { FileRow, FolderContents, FolderRow } from "../../state/documents";
+import { count } from "../../ui/text";
 import { inlineFolder } from "./folderLayout";
 import { fileSymbol } from "./folderText";
 
@@ -40,6 +41,18 @@ export function newsFileRows<F extends Pick<FileRow, "extension" | "modifiedOn" 
   const ranked = readingFirst(files);
   const direct = room === null ? ranked : ranked.slice(0, room);
   return { direct, all: direct.length < ranked.length ? Math.max(total, ranked.length) : null };
+}
+
+/** The row that opens all new files of a course: "Alle 28 neuen Unterlagen"; a single one has no "alle". */
+export const allNewTitle = (files: number): string =>
+  files === 1 ? "1 neue Unterlage" : `Alle ${files} neuen Unterlagen`;
+
+/**
+ * Under `allNewTitle` on the module page, what the rest of the badge on "Unterlagen" counts: `news` counts everything new, the
+ * row only files, and "Unterlagen 4" stood over "Alle 2 neuen Unterlagen" without a word (reviews, 22.12.).
+ */
+export function otherNews(news: number, files: number): string | undefined {
+  return news > files ? `dazu ${count(news - files, "andere Neuerung", "andere Neuerungen")} in der Liste` : undefined;
 }
 
 /** What the walk reads of a folder: itself, its folders and its files. */

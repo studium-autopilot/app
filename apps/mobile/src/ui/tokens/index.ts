@@ -24,6 +24,7 @@ export {
   type PartEvent,
   type PartHold,
 } from "./layout";
+export { maturityColours, type MaturityKind } from "./maturityColours";
 export { OBSIDIAN_STRIP } from "./obsidianPalette";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
 export {

@@ -107,7 +107,7 @@ export function softFrame(look: Look, colour: string): string | null {
 
 /**
  * The ring round a chosen segment or chip (`SelectionRing`), in the accent's text tone in both colour sets. A chosen tone alone
- * stands too close to its track: the Obsidian set's grey 1.4:1 / 1.6:1 (review 17.11.), the cobalt set's 1.4–1.9:1 (polish
+ * stands too close to its track: the Obsidian set's under 2:1 (review 17.11.), the cobalt set's 1.4–1.9:1 (polish
  * pass, 13.12.). The ring carries the choice, 3:1 from track, card and the tone inside it.
  */
 export function selectionRing(look: Look): string {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isModuleCode } from "../moduleCode";
 import {
   chapterText,
@@ -40,6 +40,22 @@ describe("own chapter lists", () => {
     expect(read("3 Phase 2")).toEqual([["3", "Phase 2", null, null]]);
     expect(read("4 Inflation of the 1970s")).toEqual([["4", "Inflation of the 1970s", null, null]]);
     expect(read("5 McKinsey 7S, 28 S")).toEqual([["5", "McKinsey 7S", 28, null]]);
+  });
+
+  it("reads each amount of a line once, however many stand in it (20 of them froze typing for 1.6 s)", () => {
+    const line = (n: number) => `1 Märkte${", 5 S, 9 min".repeat(n / 2)}`;
+    const work = (n: number) => {
+      const exec = vi.spyOn(RegExp.prototype, "exec");
+      expect(parseChapterText(line(n))).toMatchObject([{ number: "1", title: "Märkte", pages: 5, minutes: 9 }]);
+      const calls = exec.mock.calls.length;
+      exec.mockRestore();
+      return calls;
+    };
+    expect(work(16)).toBeLessThan(3 * work(8));
+    expect(parseChapterText(line(400))).toMatchObject([{ title: "Märkte", pages: 5, minutes: 9 }]);
+    // The amount nearest the end counts, and "28 S" without another title stays the title.
+    expect(parseChapterText("1 Märkte, 5 S, 90 min, 7 S")).toMatchObject([{ title: "Märkte", pages: 7, minutes: 90 }]);
+    expect(parseChapterText("Kapitel 1 28 S, 90 min, 7 S")).toMatchObject([{ title: "28 S", pages: 7, minutes: 90 }]);
   });
 
   it("keeps each tick with its chapter when a list saved with its pages in the titles is edited", () => {

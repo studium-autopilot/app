@@ -21,7 +21,7 @@ import {
 } from "../../ui";
 import { FileRowView, plainFileTitle } from "./FileRowView";
 import { changesByNeed } from "./folderLayout";
-import { newsFileRows } from "./newFiles";
+import { allNewTitle, newsFileRows } from "./newFiles";
 import { changeSymbol, folderLine, itemMeta } from "./folderText";
 import { useFileActions } from "./useFileActions";
 import { useSeenOnLeave } from "./useSeenOnLeave";
@@ -102,7 +102,7 @@ export function ChangeList({
         lightTitle
         key="files"
         leading={<Icon name="doc.badge.plus" size={ICON.row} color={colors.muted} />}
-        title={`Alle ${count(all, "neue Unterlage", "neuen Unterlagen")}`}
+        title={allNewTitle(all)}
         end={{ kind: "chevron" }}
         onPress={onMore}
       />,

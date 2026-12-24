@@ -175,7 +175,7 @@ export const navigationJourneys = [
       ...aria('button "Heute, Neues" [pressed]', 'button "Karteikarten, 13 Karten fällig"'),
       ...tap("Module"),
       ...row("B180 Jahresabschluss, 1 neue Datei"),
-      ...tap("Alle 1 neue Unterlage", "Alle als gelesen markieren"),
+      ...tap("1 neue Unterlage", "Alle als gelesen markieren"),
       ...MENU,
       ...aria('button "B180 Jahresabschluss"', 'button "S100 Mathe, 2 neue Dateien"'),
     ],

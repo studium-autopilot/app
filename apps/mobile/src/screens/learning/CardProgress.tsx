@@ -1,13 +1,14 @@
-import type { CardStatus, IsoDate } from "@studium-autopilot/core";
+import type { CardStatus, IsoDate, Note } from "@studium-autopilot/core";
 import { Alert, StyleSheet, View } from "react-native";
 import type { NoteCard } from "../../state/learning";
 import { useActions } from "../../state/store";
 import { Button, Card, instant, joinParts, RATING_LABEL, shortDate, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
+import { gapName } from "./gapText";
 
 const STATUS: Readonly<Record<CardStatus, string>> = {
   new: "neu",
-  learning: "in den Lernschritten",
+  learning: "wird gerade gelernt",
   due: "heute fällig",
   scheduled: "geplant",
   suspended: "ausgesetzt",
@@ -24,8 +25,8 @@ function progressWord(card: NoteCard, today: IsoDate): string {
 /** Ratings shown per card, newest first. */
 const RECENT = 6;
 
-function side(card: NoteCard, kind: "basic" | "reversed" | "cloze"): string {
-  if (kind === "cloze") return `Lücke ${card.ord}`;
+function side(card: NoteCard, note: Pick<Note, "kind" | "front">): string {
+  if (note.kind === "cloze") return gapName(note.front, card.ord);
   return card.ord === 1 ? "Rückseite → Vorderseite" : "Vorderseite → Rückseite";
 }
 
@@ -33,7 +34,7 @@ function side(card: NoteCard, kind: "basic" | "reversed" | "cloze"): string {
  * Lernstand in the card sheet, as the plugin's history window showed it: per card its status, next date, how often it was
  * forgotten, the leech mark and its last ratings; Aussetzen or Fortsetzen (which also clears the leech mark) and Zurücksetzen.
  */
-export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind: "basic" | "reversed" | "cloze" }) {
+export function CardProgress({ cards, note }: { cards: readonly NoteCard[]; note: Pick<Note, "kind" | "front"> }) {
   const actions = useActions();
   const { today } = useNow();
   if (!cards.length) return null;
@@ -55,7 +56,7 @@ export function CardProgress({ cards, kind }: { cards: readonly NoteCard[]; kind
       {cards.map((card) => (
         <View key={card.cardId} style={styles.card}>
           <Txt variant="rowTitle">
-            {[cards.length > 1 ? side(card, kind) : null, progressWord(card, today)].filter(Boolean).join(": ")}
+            {[cards.length > 1 ? side(card, note) : null, progressWord(card, today)].filter(Boolean).join(": ")}
           </Txt>
           {card.lapses || card.leech ? (
             <Txt variant="meta" tone={card.leech ? "bad" : "muted"}>

@@ -45,6 +45,11 @@ describe("endState", () => {
     expect(endState({ kind: "select", checked: false, onToggle: toggle })).toEqual({});
   });
 
+  it("says of a row that opens in place whether it is open", () => {
+    expect(endState({ kind: "disclosure", open: true })).toEqual({ expanded: true });
+    expect(endState({ kind: "disclosure", open: false })).toEqual({ expanded: false });
+  });
+
   it("leaves a state that isn't a control, and keeps the row's own selection", () => {
     expect(endState({ kind: "check", checked: true, label: "laut Alma angemeldet" })).toEqual({});
     expect(endState({ kind: "chevron" }, true)).toEqual({ selected: true });
