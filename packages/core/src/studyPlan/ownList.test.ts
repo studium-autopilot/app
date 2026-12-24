@@ -66,6 +66,24 @@ describe("own chapter lists", () => {
     expect(swapped[0]?.parts.map((p) => `${p.id} ${p.title}`)).toEqual(["pb Nachfrage", "pa Angebot"]);
   });
 
+  it('keeps a chapter whose only title is its pages, as lists saved from "Kapitel 1 28 S" have it', () => {
+    const chapter = (id: string, number: string, title: string) => ({
+      id,
+      number,
+      title,
+      pages: null,
+      minutes: null,
+      parts: [],
+    });
+    const saved = [chapter("ka", "1", "28 S"), chapter("kb", "2", "3, 30 S"), chapter("kc", "3", "Kosten, 9 S")];
+    expect(draftChapters(saved, parseChapterText(chapterText(saved)), ids())).toEqual([
+      saved[0],
+      saved[1],
+      { ...saved[2], title: "Kosten", pages: 9 },
+    ]);
+    expect(parseChapterText("Kapitel 1 90 min 28 S")).toMatchObject([{ number: "1", title: "90 min 28 S" }]);
+  });
+
   it("preserves chapter ids across renumbering/reordering and never reuses a removed id", () => {
     const first = draftChapters(
       [],

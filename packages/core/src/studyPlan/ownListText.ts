@@ -25,18 +25,24 @@ interface Line {
   minutes: number | null;
 }
 
+/** A bare number is a page number or a numbering left over, not a chapter. */
+const isTitle = (text: string): boolean => text.trim() !== "" && !/^[\d.:)]+$/.test(text.trim());
+
 /** The amounts at a line's end, in either order, and what stands before them. */
 function takeAmounts(line: string): { rest: string; pages: number | null; minutes: number | null } {
   let text = line;
   let pages: number | null = null;
   let minutes: number | null = null;
   for (let amount = AMOUNT.exec(text); amount; amount = AMOUNT.exec(text)) {
+    const before = text.slice(0, amount.index);
     const value = Number(amount[1]!.replace(",", "."));
     const unit = amount[2]!.toLowerCase();
+    // Lists saved from "Kapitel 1 28 S" hold "28 S" as the title: without another title it stays one, or the chapter is lost.
+    if (unit === "s" && !isTitle(takeAmounts(before).rest)) break;
     if (/^(s\.?|seiten|folien)$/.test(unit)) pages ??= Math.round(value);
     else if (/^min/.test(unit)) minutes ??= Math.round(value);
     else minutes ??= Math.round(value * 60);
-    text = text.slice(0, amount.index);
+    text = before;
   }
   return { rest: text, pages, minutes };
 }
@@ -55,8 +61,7 @@ function readLine(raw: string): Line | null {
   text = text.replace(DASH, "").replace(LEADER, "");
   const { rest, pages, minutes } = takeAmounts(text);
   const title = rest.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim();
-  // A bare number is a page number or a numbering left over, not a chapter.
-  if (!title || /^[\d.:)]+$/.test(title)) return null;
+  if (!isTitle(title)) return null;
   return {
     sub: indent > 0,
     number: found,
