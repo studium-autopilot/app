@@ -46,7 +46,7 @@ import {
 import { buildPoPicks } from "./OnboardingStepViews";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
-import { createStorageChoice } from "./storageChoice";
+import { createStorageChoice, shownPlace } from "./storageChoice";
 import { useObsidianLink } from "./useObsidianLink";
 import { useStepMotion } from "./useStepMotion";
 
@@ -93,7 +93,6 @@ export function OnboardingScreen() {
   const [picked, setPicked] = useState<AnsweredTrack | null>(null);
   /** The place for the documents while its pick is being stored; then, and before one, what is stored counts. */
   const [storing, setStoring] = useState<StorageRoot | null>(null);
-  const { chosen: stored, active } = settings.documentStorage;
   const [place] = useState(() => createStorageChoice((root) => actions.settings.setDocumentStorage(root)));
   const folder = useFolderPick();
   const [firstName, setFirstName] = useState("");
@@ -164,15 +163,18 @@ export function OnboardingScreen() {
   }, [scaleKind, study.catalog.grades]);
   // "Später" tapped twice, or after "Verbinden" already finished: the start completes once.
   const finishing = useRef(false);
+  const [ending, setEnding] = useState(false);
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
+    setEnding(true);
     noteStart(firstName.trim());
     const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
     void actions.study
       .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: catalogId } })
       .finally(() => {
         finishing.current = false;
+        setEnding(false);
       });
   };
   // Held here, not in the step: "Verbinden" is the step's button, pinned where Weiter is.
@@ -270,8 +272,8 @@ export function OnboardingScreen() {
       gradeScale={study.catalog.grades}
       gradeProblem={grade.kind === "invalid"}
       missingName={missingName}
-      storage={storing ?? stored ?? active}
-      signingIn={login.connect.busy}
+      storage={shownPlace(storing, settings.documentStorage)}
+      signingIn={login.connect.busy || ending}
       folder={folder}
       loginFields={login.fields}
       loginRemedy={login.remedy}

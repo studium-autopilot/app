@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createStorageChoice } from "./storageChoice";
+import { createStorageChoice, shownPlace } from "./storageChoice";
 
 describe("the place for the documents, picked on the login's page", () => {
   it("is stored before the sign-in goes on, the last pick last", async () => {
@@ -12,6 +12,12 @@ describe("the place for the documents, picked on the login's page", () => {
     place.pick("device");
     await place.settled();
     expect(stored).toEqual(["icloud", "device"]);
+  });
+
+  it("shows what is stored once it has loaded, and a pick while it is written", () => {
+    expect(shownPlace(null, { chosen: null, active: "device" })).toBe("device");
+    expect(shownPlace(null, { chosen: "icloud", active: "device" })).toBe("icloud");
+    expect(shownPlace("device", { chosen: "icloud", active: "icloud" })).toBe("device");
   });
 
   it("holds nobody back without a pick, nor after a write that failed", async () => {

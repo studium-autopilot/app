@@ -7,6 +7,12 @@ export interface StorageChoice {
   settled(): Promise<void>;
 }
 
+/** The place the row names: a pick while it is being written, else what is stored, also when that loads after the page opened. */
+export const shownPlace = (
+  storing: StorageRoot | null,
+  saved: { chosen: StorageRoot | null; active: StorageRoot },
+): StorageRoot => storing ?? saved.chosen ?? saved.active;
+
 export function createStorageChoice(store: (root: StorageRoot) => Promise<unknown>): StorageChoice {
   let last: Promise<void> = Promise.resolve();
   return {
