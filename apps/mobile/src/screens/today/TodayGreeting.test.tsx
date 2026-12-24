@@ -9,10 +9,10 @@ vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rn
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
-import { TodayGreeting } from "./TodayGreeting";
+import { TodayGreeting, type TodayGreetingProps } from "./TodayGreeting";
 
-const row = (width: number, fontScale: number) => {
-  const tree = renderUi(<TodayGreeting today="2026-11-16" minute={9 * 60} name="Anna" />, {
+const row = (width: number, fontScale: number, props: Partial<TodayGreetingProps> = { search: true }) => {
+  const tree = renderUi(<TodayGreeting today="2026-11-16" minute={9 * 60} name="Anna" {...props} />, {
     width,
     height: 852,
     fontScale,
@@ -36,5 +36,15 @@ describe("TodayGreeting", () => {
     const button = row(393, 1).tree.findByLabel("Suchen");
     (button.props["onPress"] as () => void)();
     expect(testEnv.pushed).toEqual(["/studium/suche"]);
+  });
+
+  it("has the way to Mensa and Einstellungen only where the bar has none, and nothing beside a sidebar", () => {
+    const names = (props: Partial<TodayGreetingProps>) =>
+      row(393, 1, props)
+        .tree.findAllByRole("button")
+        .map((node) => node.props.accessibilityLabel);
+    expect(names({ search: true })).toEqual(["Suchen"]);
+    expect(names({ search: true, more: true })).toEqual(["Suchen", "Campus und Einstellungen"]);
+    expect(names({})).toEqual([]);
   });
 });

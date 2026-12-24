@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AreaHead, pageEnd, Screen, SPACE, useLayout, useScreenRest } from "../../ui";
+import { AreaHead, Screen, useLayout, useScreenRest } from "../../ui";
+import { ListedPages } from "../shell/ListedPages";
+import { useListedPages } from "../shell/navShell";
 import { TopicContent } from "./TopicContent";
 import { TopicList, TopicSidebar } from "./TopicList";
 import { settingsView, sidebarWidth, type Topic } from "./topics";
@@ -9,8 +10,8 @@ import { settingsView, sidebarWidth, type Topic } from "./topics";
 /**
  * Einstellungen as iOS's Settings (Philip, 18.11.: "grouped by topic and easily understandable. Same layout as Apple Settings"):
  * a list of topics, and each topic a page of grouped rows. On an iPad the list stands as a sidebar beside the chosen topic's page;
- * on an iPhone each row opens its page (`/einstellungen/<topic>`), which goes back to the list. A page with the page head, as
- * Obsidian's "Einstellungen & Hilfe" was a page: ≡ lists it with the other pages.
+ * on an iPhone each row opens its page (`/einstellungen/<topic>`), which goes back to the list. With a
+ * phone's five tabs the pages without one stand on top of the list, which then has the bar's name for it ("Mehr").
  */
 export function SettingsScreen() {
   return <Settings topicRoute={false} />;
@@ -24,11 +25,14 @@ export function SettingsTopicScreen() {
 function Settings({ topicRoute }: { topicRoute: boolean }) {
   const { thema } = useLocalSearchParams<{ thema?: string }>();
   const { regular } = useLayout();
-  const view = settingsView(regular, thema, topicRoute);
+  const listed = useListedPages();
+  // With the five tabs always the list, on a phone on its side too: Postfach and Mensa would be missing beside a topic.
+  const view = settingsView(regular && !listed, thema, topicRoute);
   if (view.kind === "split") return <SettingsSplit topic={view.topic} topicRoute={topicRoute} />;
   if (view.kind === "list") {
     return (
-      <Screen head={{ title: "Einstellungen" }}>
+      <Screen head={{ title: listed?.title ?? "Einstellungen" }}>
+        <ListedPages />
         <TopicList />
       </Screen>
     );
@@ -44,24 +48,21 @@ function Settings({ topicRoute }: { topicRoute: boolean }) {
 
 /**
  * The iPad's page: the head, then the sidebar and the chosen topic beside it, its name as the area's head. The sidebar runs down
- * to the bottom margin at rest; the topic keeps ≡'s room under its last row itself, so a page that fits doesn't scroll and a long
- * one (large text) ends clear of ≡. A tap in the sidebar shows another topic in place, without a step in the history.
+ * to the bottom margin at rest. A tap in the sidebar shows another topic in place, without a step in the history.
  */
 function SettingsSplit({ topic, topicRoute }: { topic: Topic; topicRoute: boolean }) {
-  const { gap, width, largeText, edge } = useLayout();
-  const insets = useSafeAreaInsets();
+  const { gap, width, largeText } = useLayout();
   const rest = useScreenRest(true);
-  const room = pageEnd(insets.bottom, edge) - SPACE.l;
   return (
     // A topic's own route shows this same page, only with that topic chosen: nothing to go back to.
-    <Screen head={{ title: "Einstellungen", back: topicRoute ? false : undefined }} endInside={room}>
+    <Screen head={{ title: "Einstellungen", back: topicRoute ? false : undefined }}>
       <View onLayout={rest.measure} style={[styles.split, { gap, minHeight: rest.value ?? undefined }]}>
         <TopicSidebar
           selected={topic.id}
           onSelect={(id) => router.setParams({ thema: id })}
           width={sidebarWidth(width, largeText)}
         />
-        <View style={[styles.pane, { gap, paddingBottom: room }]}>
+        <View style={[styles.pane, { gap }]}>
           <AreaHead>{topic.title}</AreaHead>
           <TopicContent id={topic.id} />
         </View>

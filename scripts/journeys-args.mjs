@@ -23,4 +23,7 @@ export const ecoba = [
   "--tap-exact",
   "B.Sc. Economics and Business Administration",
 ];
-export const MENU = ["--tap", "Seiten und Einstellungen"];
+/** Entries of the phone's bar or of the sidebar, one after the other. */
+export const nav = (...names) => names.flatMap((name) => ["--nav", name]);
+/** A page the phone's bar doesn't name, from the rows on top of Mehr. */
+export const mehr = (row) => [...nav("Mehr"), "--tap-exact", row];

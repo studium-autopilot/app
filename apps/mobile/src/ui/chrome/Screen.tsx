@@ -12,13 +12,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../tokens/colour";
-import { headTop, pageEnd } from "../tokens/layout";
+import { headTop, pageEnd, sheetFloat } from "../tokens/layout";
+import { usePageFrame } from "../tokens/pageFrame";
 import { KeyboardPadding } from "./KeyboardPadding";
 import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl, type PullOutcome } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
 import { useSheetFloat } from "./sheetFloat";
+import { usePageTop } from "./tabHead";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
@@ -64,9 +66,9 @@ export interface ScreenProps {
   /** The page draws a head of its own as its first block (Heute's greeting): it begins where a `head` would. */
   ownHead?: boolean;
   /**
-   * How much of the room for ≡ under the page's last block (`pageEnd`) the page doesn't need, because its last blocks keep ≡'s
-   * room themselves: Heute in iPad landscape, whose lists' card ends above ≡ beside a week that ends at the bottom margin. With
-   * the room again under it, the page that fits the screen scrolled by it (70 pt on the web's 1366×1024, review 17.11.).
+   * How much of the room under the page's last block (`pageEnd`) the page doesn't need, because its last blocks keep it
+   * themselves: Heute in iPad landscape, whose week ends at the page's margin. With the room again under it, the page that fits
+   * the screen scrolled by it (review 17.11.).
    */
   endInside?: number;
   /** The page's scroll view, for a page that scrolls to one of its rows itself (Prüfungen opening the exam a link named). */
@@ -98,7 +100,8 @@ export function Screen({
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
-  const sheetFloat = useSheetFloat();
+  const floats = useSheetFloat() !== null;
+  const frame = usePageFrame();
   const pull = usePull(onRefresh, noted, noteUp, noteTold);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
@@ -119,16 +122,22 @@ export function Screen({
   const bar = useUnderBar(underBar, insets.top);
   // A keyboard page takes back the room a keyboard left once no field of the app has focus (`staleKeyboardRoom`).
   const room = useKeyboardRoom(Boolean(keyboard));
-  // Without UIKit's adjustment the content keeps clear of the home indicator itself.
-  const end = underBar ? insets.bottom : 0;
-  // Sheets without a floating overlay have no ≡ button, so they need only a clean bottom margin (UIKit adds the safe area on iOS; Android adds it here).
-  // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
-  const bottom =
-    header && !sheetFloat
-      ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0)
-      : pageEnd(insets.bottom, edge, endInside);
+  // Without UIKit's adjustment, which only iOS has, the content keeps clear of the home indicator or Android's bar itself.
+  const end = underBar || Platform.OS !== "ios" ? insets.bottom : 0;
+  // Over a page lies at most the bar (`PageFrame`); over a sheet only the Windows app's note (`SheetSyncNote`).
+  const clear = header ? (floats ? sheetFloat(insets.bottom, edge).clear : 0) : (frame?.clear ?? 0);
+  const bottom = pageEnd(insets.bottom, clear, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
+  // The open tab tapped once more. iOS rests a page at minus its inset, which UIKit's adjustment doesn't add to a given offset.
+  const taps = usePageTop();
+  const seen = useRef(taps);
+  const rest = Platform.OS === "ios" && !fixedHead ? -insets.top : 0;
+  useEffect(() => {
+    if (seen.current === taps) return;
+    seen.current = taps;
+    barScroll.current?.scrollTo({ y: rest, animated: true });
+  }, [taps, barScroll, rest]);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;

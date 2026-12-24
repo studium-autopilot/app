@@ -1,7 +1,7 @@
 /**
  * A screenshot's framing, in the page (`shoot.mjs`), beside the text-fit probe: the probe proves each text fits its own box, this
  * proves nothing else hides it. Returns what is wrong, as `{ kind, text, control? | shown?, of? }`:
- *   covered  a text or an icon under a floating control: one that stays put while the page scrolls under it ("Aktualisieren", ≡,
+ *   covered  a text or an icon under a floating control: one that stays put while the page scrolls under it ("Aktualisieren",
  *            any other button or link positioned absolutely or fixed outside every scroll view), which the fit probe can't see;
  *   edge     a line of text cut by the window's edge or a scroll view's: `shown` of its `of` px show, the rest doesn't. A line an
  *            `overflow: hidden` box cuts inside the window is not looked for (Heute's deadline card shows one at 13 of 18 px).

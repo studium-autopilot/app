@@ -11,17 +11,55 @@ const container = vi.hoisted(() => ({ getRootState: (): unknown => undefined, di
 vi.mock("expo-router", () => ({ router, useNavigationContainerRef: () => container }));
 vi.mock("react", () => ({ useEffect: (run: () => void) => run() }));
 
-const { goBack, leavePage, openFromMenu, openModule, openPage, openPageLink, useTabMoves } =
-  await import("./navigation");
+const {
+  backToList,
+  goBack,
+  leavePage,
+  openBesideOrOver,
+  openModule,
+  openPage,
+  openPageLink,
+  openSearch,
+  openTabPage,
+  stepBack,
+  useNamedPages,
+  useTabMoves,
+} = await import("./navigation");
 /** The root layout, as far as it hands its container over. */
 function Layout() {
   useTabMoves();
   return null;
 }
 Layout();
+/** The pages' layout, as far as it says which pages the bar names; null beside a sidebar. */
+function Bar({ version }: { version: Parameters<typeof useNamedPages>[0] }) {
+  useNamedPages(version);
+  return null;
+}
+
+/** The tabs as drawn: each with its own page and what lies over it, `open` in view, under `sheet` if one is up. */
+function tabs(open: string, over: Record<string, string[]> = {}, sheet = false) {
+  const names = ["heute", "termine", "pruefungen", "studium", "lernplan", "karteikarten", "mensa", "einstellungen"];
+  const routes = names.map((name) => {
+    const pages = [{ name: name === "heute" ? "index" : name }, ...(over[name] ?? []).map((page) => ({ name: page }))];
+    return { name: `(${name})`, state: { index: pages.length - 1, routes: pages } };
+  });
+  const seiten = { name: "(seiten)", state: { key: "tabs", index: names.indexOf(open), routes } };
+  container.getRootState = () => ({
+    index: sheet ? 1 : 0,
+    routes: [seiten, ...(sheet ? [{ name: "termin-neu" }] : [])],
+  });
+  container.dispatch = (action) => {
+    const { payload } = action as { payload: { index: number; routes: typeof routes } };
+    const at = payload.routes[payload.index];
+    calls.push(`${at?.name} ${at?.state.routes.map((page) => page.name).join(" > ")}`);
+  };
+}
 
 beforeEach(() => {
   calls.length = 0;
+  Bar({ version: null });
+  container.getRootState = () => undefined;
   router.push = (href) => void calls.push(`push ${typeof href === "string" ? href : JSON.stringify(href)}`);
   router.canGoBack = () => true;
   router.back = () => void calls.push("back");
@@ -48,12 +86,72 @@ describe("navigation", () => {
 
   it("still opens the page where there are no tabs to move", () => {
     openPage("/");
-    openFromMenu("/termine");
+    openTabPage("termine");
     openModule("B180");
     expect(calls).toEqual([
       "push /(heute)",
       "push /(termine)/termine",
       'push {"pathname":"/studium/[code]","params":{"code":"B180"}}',
+    ]);
+  });
+
+  it("opens a tile's page in its own tab where the bar names it, else over Heute", () => {
+    tabs("heute", { studium: ["studium/[code]"] });
+    Bar({ version: "a" });
+    openPage("/studium");
+    openPage("/lernplan");
+    Bar({ version: "b" });
+    openPage("/lernplan");
+    Bar({ version: null });
+    openPage("/lernplan");
+    expect(calls).toEqual([
+      "(studium) studium/index",
+      "(lernplan) lernplan/index",
+      "push /lernplan",
+      "(lernplan) lernplan/index",
+    ]);
+  });
+
+  it("goes back from a page the bar doesn't name to its list, before the router would leave for Heute", () => {
+    tabs("mensa");
+    Bar({ version: "a" });
+    expect([stepBack(), backToList()]).toEqual([true, true]);
+    goBack();
+    expect(calls).toEqual(Array(3).fill("(einstellungen) einstellungen/index"));
+  });
+
+  it("leaves the way back to the router from a page over a listed one, under a sheet, and beside a sidebar", () => {
+    Bar({ version: "a" });
+    tabs("mensa", { mensa: ["studium/[code]"] });
+    stepBack();
+    tabs("mensa", {}, true);
+    stepBack();
+    Bar({ version: null });
+    tabs("mensa");
+    stepBack();
+    expect(calls).toEqual(["back", "back", "back"]);
+    router.canGoBack = () => false;
+    expect(stepBack()).toBe(false);
+  });
+
+  it("turns to the other page of a shared tab, and opens it over the page elsewhere", () => {
+    tabs("lernplan");
+    Bar({ version: "a" });
+    openBesideOrOver("/karteikarten");
+    Bar({ version: null });
+    openBesideOrOver("/karteikarten");
+    expect(calls).toEqual(["(karteikarten) karteikarten", "push /karteikarten"]);
+  });
+
+  it("opens the search and a listed page over nothing but their own page", () => {
+    tabs("heute", { studium: ["studium/[code]", "studium/info/[code]"], mensa: ["studium/[code]"] });
+    openSearch();
+    openTabPage("mensa");
+    openTabPage("mensa", true);
+    expect(calls).toEqual([
+      "(studium) studium/index > studium/suche",
+      "(mensa) mensa > studium/[code]",
+      "(mensa) mensa",
     ]);
   });
 

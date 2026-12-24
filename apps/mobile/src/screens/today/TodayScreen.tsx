@@ -1,4 +1,4 @@
-import { centralLine, MIN_WEEK_CARD, OTHER_TILE_WEIGHTS, TodayLandscape, WIDE_TILE_WEIGHTS } from "./TodayLandscape";
+import { centralLine, MIN_WEEK_CARD, TodayLandscape } from "./TodayLandscape";
 import {
   addDays,
   changeGroups,
@@ -17,23 +17,12 @@ import { useMemo, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import {
-  dateRange,
-  hourAtSize,
-  NAV_BUTTON,
-  Screen,
-  Section,
-  SPACE,
-  textScale,
-  Txt,
-  useLayout,
-  useScreenRest,
-} from "../../ui";
+import { dateRange, hourAtSize, Screen, Section, SPACE, textScale, Txt, useLayout, useScreenRest } from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { AssistantChangesLine } from "../learning/AssistantChangesLine";
 import { LearningToday } from "../learning/LearningToday";
-import { useNavBar } from "../shell/NavControls";
+import { useFiveTabs } from "../shell/navShell";
 import { VpnNotice } from "../shared/VpnNotice";
 import { WeekCard } from "../shared/WeekCard";
 import { WeekSwitch } from "../shared/WeekSwitch";
@@ -52,7 +41,7 @@ import { TodayNotices } from "./TodayNotices";
 import { TodayPhone } from "./TodayPhone";
 import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
-import { landscapeEnds, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
+import { listsFoot, sideBySide, tileWeights, weekEnd, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
 import { useMissingData } from "./useDataState";
 
@@ -80,7 +69,7 @@ export function TodayScreen() {
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
-  const wideTiles = isOtherProgramme(study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
+  const wideTiles = tileWeights(isOtherProgramme(study.profile), width, fontScale);
   const semester = useMemo(
     () => semesterWeeks(study.calendar, tiles.week.semester.name),
     [study.calendar, tiles.week.semester.name],
@@ -121,24 +110,16 @@ export function TodayScreen() {
   const iliasChanges = documents.changes.length;
   const notice = centralLine(central);
   const insets = useSafeAreaInsets();
-  const bar = useNavBar();
+  const five = useFiveTabs();
   const landscape = sideBySide(width);
   const cardHeight = useScreenRest(landscape);
-  // The week reaches the bottom margin, as wide as the sides'; the lists' card beside it ends above ≡, never under it.
-  const ends = landscapeEnds({
-    width,
-    margin,
-    gap: SPACE.m,
-    menuLeft: width - bar.right - NAV_BUTTON,
-    clear: bar.clear,
-    safeBottom: insets.bottom,
-  });
-  // While the lists beside the week are closed they keep ≡'s room themselves, and the page is one screen without scrolling;
-  // opened, they run down the page and its end keeps the room again.
+  // The week and the lists beside it reach the page's bottom margin, as wide as the sides'.
+  const end = weekEnd({ margin, safeBottom: insets.bottom });
+  // While the lists beside the week are closed the page is one screen without scrolling; opened, they run down the page.
   const [listOpen, setListOpen] = useState(false);
-  const weekHeight = cardHeight.value !== null ? cardHeight.value - ends.week : null;
+  const weekHeight = cardHeight.value !== null ? cardHeight.value - end : null;
   const fullWeek = weekHeight !== null && weekHeight >= MIN_WEEK_CARD ? weekHeight : null;
-  // Beside the week the notices stand in a strip at the column's foot, above ≡, and the tabbed card above them keeps one height.
+  // Beside the week the notices stand in a strip at the column's foot, and the tabbed card above them keeps one height.
   const [stripHeight, setStripHeight] = useState(0);
   // In the exam season the exams' card stands where the week begins (above it while lectures run), in a week without sessions
   // the week's own card; Lernplan › Heute gets what it leaves of the column.
@@ -187,7 +168,7 @@ export function TodayScreen() {
   // On a phone right under what comes next; else under the lists, beside the week in a strip of their own at the column's foot.
   const changed = noticeRows(notices).length > 0 ? <TodayNotices {...notices} /> : null;
   const footer = phone ? null : changed;
-  const foot = listsFoot({ strip: footer ? stripHeight : 0, clear: ends.inset - ends.week });
+  const foot = listsFoot(footer ? stripHeight : 0);
 
   return (
     <>
@@ -198,13 +179,15 @@ export function TodayScreen() {
         gap={regular ? SPACE.m : SPACE.s}
         onScrollBeginDrag={cardHeight.freeze}
         onScroll={(below) => release.current?.(below)}
-        endInside={landscape && !listOpen ? ends.page : 0}
+        endInside={landscape && !listOpen ? -end : 0}
       >
         {/* An iPad's semester strip names the semester; an iPhone's has no room for it, so it goes under the date. */}
         <TodayGreeting
           today={today}
           minute={now.minute}
           name={study.profile.firstName}
+          search={five !== null}
+          more={five === "c"}
           second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
         />
         <RegistrationDueRows today={today} />

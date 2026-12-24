@@ -9,6 +9,8 @@ import { displayLineHeight, PRESSED_OPACITY, SPACE, TAP, TYPE, TYPE_COMPACT } fr
 import { unbreakable } from "../text/typeset";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
+import { useTabHead } from "./tabHead";
+import { pairWidth, TitlePair } from "./TitlePair";
 import { useOpenedOver } from "./useOpenedOver";
 import { useWayBack } from "./wayBack";
 
@@ -23,8 +25,8 @@ export interface PageAction {
 export interface PageHeadProps {
   title: string;
   /**
-   * A chevron back at the line's start: always on a detail page (module, folder, deck, event, …), by itself on a page of ≡ opened
-   * over another one (`useOpenedOver`), never where `false`.
+   * A chevron back at the line's start: always on a detail page (module, folder, deck, event, …), by itself on a page opened over
+   * another one (`useOpenedOver`) or that the bar doesn't name (`TabHead`), never where `false`.
    */
   back?: boolean | undefined;
   /** Where the chevron leads instead of back through the history (a topic of Einstellungen back to its list in place). */
@@ -45,13 +47,16 @@ const PHONE_LINE = 32;
  * phone the title is as small as still reads as the page's name (`TYPE_COMPACT.title`, 24 pt) and its line 32 pt high
  * ("Header still has empty wasted space", 11.11.); an iPad keeps the large serif and 44 pt. Where a piece of the title no break
  * divides doesn't fit between the chevron and the actions (large text sizes on a phone: "Übungsblätter" beside "Auswählen"
- * broke "Üb|ung|sbl|ätter"), the title takes a line of its own under them, as a sheet's bar does (`SheetBar`).
+ * broke "Üb|ung|sbl|ätter"), the title takes a line of its own under them, as a sheet's bar does (`SheetBar`). On a phone the
+ * first page of a tab two pages share has both their titles (`TitlePair`).
  */
 export function PageHead({ title, back: backAsked, onBack, actions, below, selectable }: PageHeadProps) {
   const { colors } = useTheme();
   const over = useOpenedOver();
   const goBack = useWayBack();
-  const back = backAsked ?? over;
+  const tab = useTabHead();
+  const back = backAsked ?? (over || tab.listed);
+  const titles = over || backAsked ? null : tab.titles;
   const { regular } = useLayout();
   const { fontScale } = useWindowDimensions();
   const size = (regular ? TYPE.display : TYPE_COMPACT.title) * Math.min(fontScale, 1.5);
@@ -67,7 +72,8 @@ export function PageHead({ title, back: backAsked, onBack, actions, below, selec
   // (The gap before the actions and their negative margin at the line's end cancel out.)
   const beside = (back ? BACK_WIDTH : 0) + (actions ?? []).reduce((sum, action) => sum + actionWidth(action), 0);
   const piece = Math.max(0, ...unbreakable(title).map((text) => displayWidth(text, size)));
-  const [under, setUnder] = useState(false);
+  const [room, setRoom] = useState(Infinity);
+  const under = !titles && piece > room - beside;
   // Touch areas stay 44 pt where the line is lower.
   const slop = {
     top: Math.max(0, (TAP - line) / 2),
@@ -75,7 +81,11 @@ export function PageHead({ title, back: backAsked, onBack, actions, below, selec
     left: SPACE.xs,
     right: SPACE.xs,
   };
-  const titleText = (
+  const titleText = titles ? (
+    <View style={styles.title}>
+      <TitlePair titles={titles} line={line} stacked={pairWidth(titles, size) > room - beside} />
+    </View>
+  ) : (
     <View accessibilityRole="header" style={[styles.title, { minHeight: line, justifyContent: "center" }]}>
       <Txt variant="title" selectable={selectable}>
         {title}
@@ -84,7 +94,7 @@ export function PageHead({ title, back: backAsked, onBack, actions, below, selec
   );
   return (
     <View style={styles.head}>
-      <View style={styles.line} onLayout={(event) => setUnder(piece > event.nativeEvent.layout.width - beside)}>
+      <View style={styles.line} onLayout={(event) => setRoom(event.nativeEvent.layout.width)}>
         {back ? (
           <Pressable
             onPress={onBack ?? goBack}

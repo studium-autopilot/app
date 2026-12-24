@@ -11,7 +11,7 @@ const harnessDesktop =
   typeof window !== "undefined" && new URLSearchParams(window.location.search).get("saDesktop") === "1";
 
 /**
- * Whether the screens take the Windows app's words and controls (where the documents are, the refresh button beside ≡): inside
+ * Whether the screens take the Windows app's words and controls (where the documents are, the refresh button at the bottom): inside
  * it, or in the web harness asked to show them.
  */
 export const desktopScreens = (): boolean => harnessDesktop || insideDesktopApp();

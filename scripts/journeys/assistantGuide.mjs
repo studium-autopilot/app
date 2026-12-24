@@ -1,5 +1,5 @@
 /** Journey definitions (the setup guide "KI-Assistent verbinden") for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
 
 const button = (label) => ["--role", "button", "--tap-exact", label];
 const not = (text) => ["--expect-not", text];
@@ -119,5 +119,19 @@ export const assistantGuideJourneys = [
     ...button("Neuer Code"),
     ...expect("nur einmal gültig"),
     ...not("Abgelaufen"),
+  ]),
+  // Left halfway, the guide goes on from Heute's card at the step it was left at, and closing it leads back to Heute.
+  journey("ki-guide-from-heute", [
+    ...STAYS,
+    "--assistant-reminder",
+    ...guide("Claude"),
+    ...button("Weiter"),
+    ...expect("Melde dich an"),
+    ...tap("Abbrechen"),
+    ...nav("Heute"),
+    ...tap("Weiter verbinden"),
+    ...expect("Melde dich an"),
+    ...tap("Abbrechen"),
+    ...aria('heading "Als Nächstes"', 'button "Weiter verbinden"'),
   ]),
 ];

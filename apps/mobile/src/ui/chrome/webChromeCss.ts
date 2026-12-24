@@ -19,7 +19,7 @@ const RING = 2;
  *   filled with the accent alike; inside the element's edge (it follows the corners and a card's clipping cuts it off nowhere), and
  *   only where the keyboard moved it (`:focus-visible`): the browser's own ring came in the system's accent colour and stood
  *   outside a row, past its card's rounded edge.
- * - No ring round a container the app focuses itself (a sheet's panel, ≡'s list: `tabindex="-1"`), which no key reached.
+ * - No ring round a container the app focuses itself (a sheet's panel: `tabindex="-1"`), which no key reached.
  * - A search field's ring round the field (`role="search"`, `SearchField`), along its rounded edge, not round the square text box
  *   inside it; its clear button keeps a ring of its own.
  */

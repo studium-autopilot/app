@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inOwnTab, inTab, openInMenu, PAGES, replacedPath, startAddress } from "./pages";
+import { inOwnTab, inTab, PAGES, replacedPath, startAddress } from "./pages";
 
 describe("pages routing safety", () => {
   it("opens an old link to Anmeldungen on Termine at the registrations that run", () => {
@@ -7,22 +7,6 @@ describe("pages routing safety", () => {
       expect(replacedPath(link), link).toBe("/termine?ab=laeuft");
     expect(startAddress("/anmeldungen")).toBe("/(termine)/termine?ab=laeuft");
     expect(PAGES.map((page) => page.href)).not.toContain("/anmeldungen");
-  });
-
-  it("survives broken percent-escapes in module paths without throwing", () => {
-    const segments = ["(seiten)", "(studium)", "studium", "[code]"];
-    expect(openInMenu(segments, "/studium/%E0%A4%A")).toEqual({ page: "/studium", module: null });
-    expect(openInMenu(segments, "/studium/info/%")).toEqual({ page: "/studium", module: null });
-  });
-
-  it("marks the tab that is open, whatever lies over its page, and the module only in Studium", () => {
-    const open = (tab: string, path: string) => openInMenu(["(seiten)", `(${tab})`], path);
-    expect(open("heute", "/pruefungen")).toEqual({ page: "/", module: null });
-    expect(open("heute", "/studium/B180")).toEqual({ page: "/", module: null });
-    expect(open("studium", "/studium/B180")).toEqual({ page: null, module: "B180" });
-    expect(open("studium", "/studium/info/B180")).toEqual({ page: null, module: "B180" });
-    expect(open("studium", "/studium/suche")).toEqual({ page: "/studium", module: null });
-    expect(openInMenu(["mail-neu"], "/mail-neu")).toEqual({ page: null, module: null });
   });
 
   it("opens a link that starts the app in its page's own tab, and one without a tab over Heute", () => {

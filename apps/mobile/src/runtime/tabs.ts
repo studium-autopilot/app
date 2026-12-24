@@ -1,7 +1,7 @@
 /**
  * The tabs as data (`app/(seiten)/_layout.tsx`): which one is open, and what they are after a move the router's own calls can't
  * say, one tab's stack set to exactly its own page, or that page and one over it. Pushed instead, a second Studium piled up under
- * every module ≡ opened. Pure, so the moves are tested in Node; `navigation.tsx` dispatches them.
+ * every module the menu opened. Pure, so the moves are tested in Node; `navigation.tsx` dispatches them.
  */
 import { EVERY_PAGE, tabRoute, type Tab } from "./pages";
 
@@ -40,6 +40,32 @@ export function openTabs(root: NavState | undefined): NavState | null {
 export function openTab(tabs: NavState): Tab | null {
   const name = tabs.routes[tabs.index ?? 0]?.name;
   return EVERY_PAGE.find((page) => tabRoute(page.tab) === name)?.tab ?? null;
+}
+
+/** Where the student is, as the bar and the sidebar mark it: the open tab, and in Studium the module or the search over it. */
+export interface OpenPlace {
+  tab: Tab;
+  module: string | null;
+  search: boolean;
+}
+
+export function openPlace(root: NavState | undefined): OpenPlace {
+  const tabs = openTabs(root);
+  const tab = (tabs && openTab(tabs)) ?? "heute";
+  const stack = tabs?.routes[tabs.index ?? 0]?.state;
+  const page = tab === "studium" ? stack?.routes[stack.index ?? stack.routes.length - 1] : undefined;
+  const code = (page?.params as { code?: unknown } | undefined)?.code;
+  // A module's own page and its Modulinfo.
+  const module = /^studium\/(?:info\/)?\[code\]$/.test(page?.name ?? "") && typeof code === "string" ? code : null;
+  return { tab, module, search: page?.name === "studium/suche" };
+}
+
+/** Whether nothing lies over the pages (a sheet), and the open tab shows its own page: the router then has no page to go back to. */
+export function atOwnPage(root: NavState | undefined): boolean {
+  const top = root?.routes[root.index ?? root.routes.length - 1];
+  if (!top) return false;
+  if (top.name !== "(seiten)") return atOwnPage(top.state);
+  return (top.state?.routes[top.state.index ?? 0]?.state?.index ?? 0) === 0;
 }
 
 /** The tabs with `tab` open where the student left it. */

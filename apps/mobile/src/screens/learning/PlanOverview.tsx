@@ -2,6 +2,7 @@ import { mondayOf, type SemesterName } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { PlanModule } from "../../services/planView";
+import { openBesideOrOver } from "../../runtime/navigation";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import {
   Button,
@@ -197,7 +198,7 @@ function Links() {
           states={[{ label: cardsForToday(cards), tone: "accent" }]}
           meta={cardKinds({ new: due.new, learning: due.learning, review: due.review })}
           end={{ kind: "chevron" }}
-          onPress={() => router.push("/karteikarten")}
+          onPress={() => openBesideOrOver("/karteikarten")}
         />
       ) : null}
       {weeks ? (

@@ -3,7 +3,7 @@ import { shallowEqual, useActions, useSnapshotReader, useSnapshotSelector } from
 import { noteTells } from "../../runtime/syncNote";
 
 /**
- * Pull to refresh of ILIAS and Alma on a page: `<Screen {...useRefresh()}>`. The refresh shows in the sync note beside ≡ (`noted`),
+ * Pull to refresh of ILIAS and Alma on a page: `<Screen {...useRefresh()}>`. The refresh shows in the sync note at the bottom (`noted`),
  * so the pull's spinner only answers the finger and folds once the note is up (`noteUp`: a pull that waits for a run to end first,
  * the first start's central data or a round of the background task, keeps it until its own run starts; `pullPhase.ts`). Whether
  * the note told a pull's ending is read from the store as the pull began and ended (`noteTold`, `noteTells`).

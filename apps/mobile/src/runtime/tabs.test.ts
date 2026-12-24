@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
+import { atOwnPage, openPlace, openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
 
 /** The tabs as the router keeps them: Heute with a module over it, Studium left at a module, the others never opened. */
 const tabs = {
@@ -105,5 +105,37 @@ describe("openTabs", () => {
   it("finds none in the first start or before the navigation is there", () => {
     expect(openTabs(root({ name: "einrichtung" }))).toBeNull();
     expect(openTabs(undefined)).toBeNull();
+  });
+});
+
+describe("openPlace", () => {
+  const root = (open: number, over?: string) => ({
+    index: over ? 1 : 0,
+    routes: [{ name: "(seiten)", state: { ...tabs, index: open } }, ...(over ? [{ name: over }] : [])],
+  });
+
+  it("marks the open tab, and the module only in Studium, also on its info and under a sheet", () => {
+    expect(openPlace(root(0))).toEqual({ tab: "heute", module: null, search: false });
+    expect(openPlace(root(1))).toEqual({ tab: "studium", module: "B180", search: false });
+    expect(openPlace(root(1, "mail-neu"))).toEqual({ tab: "studium", module: "B180", search: false });
+    expect(openPlace(undefined)).toEqual({ tab: "heute", module: null, search: false });
+  });
+
+  it("marks the search in Studium, not Studium's plan", () => {
+    const study = (name: string) =>
+      openPlace({
+        routes: [{ name: "(seiten)", state: { ...tabs, ...withTabAt(tabs, "studium", { name, params: {} }) } }],
+      });
+    expect(study("studium/suche")).toEqual({ tab: "studium", module: null, search: true });
+    expect(study("studium/musterplan")).toEqual({ tab: "studium", module: null, search: false });
+  });
+
+  it("knows a tab's own page from one over it and from a sheet", () => {
+    expect(atOwnPage(root(0))).toBe(false);
+    expect(atOwnPage({ routes: [{ name: "(seiten)", state: withTabAt(tabs, "studium") }] })).toBe(true);
+    expect(
+      atOwnPage({ index: 1, routes: [{ name: "(seiten)", state: withTabAt(tabs, "studium") }, { name: "mail-neu" }] }),
+    ).toBe(false);
+    expect(atOwnPage(undefined)).toBe(false);
   });
 });

@@ -120,9 +120,6 @@ const styles = StyleSheet.create({
   stripAfter: { marginTop: SPACE.m },
 });
 
-export const WIDE_TILE_WEIGHTS = [1.6, 1, 1, 1, 1] as const;
-/** The same row for a programme the app doesn't have yet: the deadline and the cards (`TodayTiles`). */
-export const OTHER_TILE_WEIGHTS = [1.6, 1] as const;
 /** Below this the week would be too cramped to reach the bottom of the screen; the page scrolls instead. */
 export const MIN_WEEK_CARD = 460;
 
