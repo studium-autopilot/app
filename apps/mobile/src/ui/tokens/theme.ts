@@ -242,7 +242,7 @@ export const TYPE = {
   /** Tracked capitals of tile and group labels; capitals read about a point larger than lower case. */
   caps: 11,
   display: 34,
-  /** The first start's welcome: the app's name, set as its one large word mark (`WelcomeStep`). */
+  /** The end of the first start: "Willkommen, Lena." (`ArrivalCover`). */
   hero: 56,
   /** The native large title of a page. */
   largeTitle: 34,

@@ -1,14 +1,13 @@
-/** Step primary/secondary action buttons and stacked-step anchor rules for OnboardingScreen. */
+/** The step's main button and the quiet ones with it, for the foot of its column (`OnboardingFrame`). */
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import type { RelayStatus } from "../../state/relay";
 import { Button, SPACE } from "../../ui";
 import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
-import type { Anchor } from "./OnboardingFrame";
 import type { OnboardingStep } from "./onboardingSteps";
 
-/** The step's button on an iPad, where it follows the step instead of spanning the phone: a clear target, not a bar. */
+/** The step's button on an iPad: a clear target, not a bar across the column. */
 const REGULAR_BUTTON = 240;
 
 export interface OnboardingActionProps {
@@ -89,17 +88,6 @@ export function OnboardingAction({
       onPress={() => onGo(1)}
     />
   );
-}
-
-/**
- * Where a stacked step stands. On a phone at the bottom, over Weiter, except the Studiengang: its degrees switch lists of 2 to
- * 10 rows, and a list that grew upward would move the switch under the finger (switching never moves the control);
- * and the part step, a list as long as the subjects that combine, read from the top as the Studiengang's.
- * On an iPad, whose button follows the step, from the top; the welcome in the middle.
- */
-export function anchorOf(step: OnboardingStep, regular: boolean): Anchor {
-  if (regular) return step === "welcome" ? "centre" : "top";
-  return step === "programme" || step === "part" ? "top" : "bottom";
 }
 
 const styles = StyleSheet.create({

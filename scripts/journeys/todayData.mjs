@@ -29,7 +29,7 @@ export const todayDataJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect(
         "Als Nächstes Noch nicht geladen",
@@ -61,7 +61,7 @@ export const todayDataJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect(
         "Änderungen noch nicht geladen",

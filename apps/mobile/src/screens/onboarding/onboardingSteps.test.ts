@@ -15,9 +15,22 @@ describe("onboardingSteps", () => {
       "programme",
       "start",
       "interests",
-      "storage",
       "login",
     ]);
+  });
+
+  it("asks for a folder only on Android, whose documents have no place without one", () => {
+    expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("storage");
+    expect(onboardingSteps({ tracks: 1, groups: 2, folder: true }).slice(-2)).toEqual(["storage", "login"]);
+  });
+});
+
+describe("summarySteps: the ways back", () => {
+  it("lists every step reached but the one on screen, also after going back, and Obsidian's answers before they are reached", () => {
+    const steps = onboardingSteps({ tracks: 3, groups: 2 });
+    expect(summarySteps(steps, "login", "login")).toEqual(["programme", "start", "track", "about", "interests"]);
+    expect(summarySteps(steps, "start", "about")).toEqual(["programme", "track", "about"]);
+    expect(summarySteps(steps, "welcome", "welcome", ["start"])).toEqual(["start"]);
   });
 });
 
@@ -35,7 +48,7 @@ describe("onboardingSteps: the degree's second part", () => {
   it("goes back to the programme when a single programme was picked instead, and lists the answer once reached", () => {
     const degree = onboardingSteps({ part: true, tracks: 1, groups: 2 });
     expect(shownStep(onboardingSteps({ tracks: 1, groups: 2 }), "part")).toBe("programme");
-    expect(summarySteps(degree, "start", "start", false)).toEqual(["programme", "part"]);
+    expect(summarySteps(degree, "start", "start")).toEqual(["programme", "part"]);
   });
 });
 
@@ -56,7 +69,7 @@ describe("onboardingSteps: the Prüfungsordnung", () => {
     const two = onboardingSteps({ pos: 2, tracks: 1, groups: 2 });
     const one = onboardingSteps({ pos: 1, tracks: 1, groups: 2 });
     expect(shownStep(one, "po")).toBe("start");
-    expect(summarySteps(two, "about", "about", false)).toEqual(["programme", "start", "po"]);
+    expect(summarySteps(two, "about", "about")).toEqual(["programme", "start", "po"]);
   });
 });
 

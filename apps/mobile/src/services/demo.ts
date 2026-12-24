@@ -19,6 +19,7 @@ import { insertEvent, putDeck, putNote } from "../data/learningRepo";
 import { loadReference } from "../data/referenceRepo";
 import {
   byStudent,
+  deleteFollowedGroup,
   putEventState,
   putGroupChoice,
   putModuleState,
@@ -42,9 +43,9 @@ import { accessOf, loginStoreOf, resetTransport, setDevice, setDevices, type Run
 
 /**
  * Demo is allowed again while in demo mode, and on an app without a real login, without the student's own data and without
- * anything set up that leaving the demo would end (an assistant's link, the student's server): the first-start answers alone
- * don't count (App Review may tap "Später" first). Entering replaces them with the demo student. The relay's space is no reason:
- * it stays through the demo (`resetDeviceValues`), which sends nothing through it.
+ * anything set up that leaving the demo would end (an assistant's link, the student's server): the first-start answers alone,
+ * the interests with them, don't count (App Review may tap one, or "Später" first). Entering replaces them with the demo student.
+ * The relay's space is no reason: it stays through the demo (`resetDeviceValues`), which sends nothing through it.
  */
 export function mayEnterDemo(rt: Runtime): boolean {
   if (rt.device.demo) return true;
@@ -60,7 +61,6 @@ export function mayEnterDemo(rt: Runtime): boolean {
     user.ownLists.length > 0 ||
     user.planSettings !== null ||
     user.planDay !== null ||
-    user.follows.size > 0 ||
     user.hiddenTopics.size > 0 ||
     user.groupChoices.size > 0 ||
     rt.learning.decks.length > 0 ||
@@ -82,6 +82,8 @@ async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Prom
   const { random } = rt.deps;
   await writeRows(rt, async (tx, at) => {
     await saveProfile(tx, data.profile, true, at);
+    // The interests tapped in the first start go with its other answers.
+    for (const group of rt.user.follows.keys()) await deleteFollowedGroup(tx, group, at);
     for (const state of data.moduleStates) await putModuleState(tx, state, at);
     for (const course of data.courses) await putOwnCourse(tx, course, at);
     for (const [position, todo] of data.todos.entries()) await putTodo(tx, todo, position, at);

@@ -137,6 +137,15 @@ export interface Palette {
   track: string;
   trackBorder: string;
   progress: string;
+  /**
+   * The first start's stage and the head of the guide "KI-Assistent verbinden": a deep field of the accent's hue that carries
+   * pieces of the app as cards. Dark stands under the page's level, so the cards on it stay the brightest thing.
+   */
+  stage: string;
+  onStage: string;
+  onStageMuted: string;
+  /** The steps still to come, on the stage. */
+  stageTrack: string;
 }
 
 /** Cool paper: white cards on a page with a trace of blue, navy ink, the icon's cobalt for everything that can be tapped. */
@@ -166,6 +175,10 @@ const LIGHT: Palette = {
   track: "#ebeff5",
   trackBorder: "#dbe0e9",
   progress: "#1b56ca",
+  stage: "#172a52",
+  onStage: "#ffffff",
+  onStageMuted: "#bccaea",
+  stageTrack: "#3d5385",
 };
 
 /**
@@ -200,6 +213,10 @@ const DARK: Palette = {
   track: "#272c36",
   trackBorder: "#363b45",
   progress: "#95bbff",
+  stage: "#060a14",
+  onStage: "#eceef4",
+  onStageMuted: "#b0b8c6",
+  stageTrack: "#33405c",
 };
 
 export const PALETTES: Readonly<Record<Look, Palette>> = {

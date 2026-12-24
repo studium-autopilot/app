@@ -1,7 +1,7 @@
 import type { Connection, PairingCode } from "@studium-autopilot/connector/client";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Linking } from "react-native";
+import { AppState, Linking, StyleSheet, View } from "react-native";
 import type { CodeOutcome } from "../../services/connector/link";
 import { setupToResume } from "../../state/assistantSetup";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
@@ -11,14 +11,14 @@ import { AssistantCode } from "./AssistantCode";
 import { AssistantConsent } from "./AssistantConsent";
 import { choiceNamed, stepsOf } from "./assistantGuide";
 import type { AssistantChoice } from "./assistantGuideTypes";
-import { AssistantDone, AssistantStep } from "./AssistantGuideViews";
+import { AssistantDone, AssistantStep, stepPicture } from "./AssistantGuideViews";
 import { AssistantPick } from "./AssistantPick";
 import { createRenewalGate, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
 import { failureText, pairingLine, placesFull } from "./assistantText";
 import { watchCode } from "./codeWatch";
-import { GuideHead } from "./GuideHead";
+import { GUIDE_GAP, GUIDE_WIDTH, GuideHead, GuideSeal } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
-import { Button, RowGroup, SettingRow, SheetScreen, SPACE, useLayout } from "../../ui";
+import { Button, RowGroup, SettingRow, SheetScreen, useLayout } from "../../ui";
 import { goBack } from "../../runtime/navigation";
 
 type Step =
@@ -240,67 +240,76 @@ export function AssistantSheet() {
       key={page.kind === "step" ? `step-${byHand}-${page.n}` : page.kind}
       title="KI-Assistent"
       closeLabel={done ? "Fertig" : "Abbrechen"}
-      gap={SPACE.m}
+      gap={GUIDE_GAP}
     >
-      {done ? null : (
-        <GuideHead index={index} count={count} title={titled ? guideTitle(page, steps) : null} onBack={back} />
+      {done && line ? (
+        <GuideHead place={null} title={<GuideSeal names={line.names} />} onBack={null} />
+      ) : (
+        <GuideHead
+          place={{ index, count }}
+          title={titled ? guideTitle(page, steps) : null}
+          onBack={back}
+          picture={step.kind === "code" && shown ? stepPicture(shown, step.url) : null}
+        />
       )}
-      {page.kind === "pick" ? <AssistantPick connections={connector.connections} onPick={pick} /> : null}
-      {page.kind === "consent" ? (
-        <>
-          <AssistantConsent />
-          <Privacy />
-          <Button
-            label="Zustimmen und verbinden"
-            variant="main"
-            wide
-            disabled={!connector.available}
-            onPress={() => void agree()}
+      <View style={styles.column}>
+        {page.kind === "pick" ? <AssistantPick connections={connector.connections} onPick={pick} /> : null}
+        {page.kind === "consent" ? (
+          <>
+            <AssistantConsent />
+            <Privacy />
+            <Button
+              label="Zustimmen und verbinden"
+              variant="main"
+              wide
+              disabled={!connector.available}
+              onPress={() => void agree()}
+            />
+            {connector.available ? null : <Note text={failureText("unsupported", null)} pad={pad} />}
+          </>
+        ) : null}
+        {choice !== null && step.kind === "working" ? (
+          <Button label="Verbinde" variant="main" wide busy disabled onPress={() => undefined} />
+        ) : null}
+        {choice !== null && step.kind === "ended" ? (
+          <EndedUnseen ended={ended} today={today} onSeen={() => void seen()} />
+        ) : null}
+        {choice !== null && step.kind === "full" ? <PlacesFull maxConnections={maxConnections} /> : null}
+        {choice !== null && step.kind === "failed" ? (
+          <>
+            <Note text={step.text} pad={pad} warn />
+            <Button
+              label="Noch einmal versuchen"
+              onPress={() => void (connector.linked ? attempt(codeForLink) : agree())}
+            />
+          </>
+        ) : null}
+        {done && choice !== null ? <AssistantDone choice={choice} onDone={close} /> : null}
+        {!done && choice !== null && step.kind === "code" && shown ? (
+          <AssistantStep
+            choice={choice}
+            step={shown}
+            url={step.url}
+            busy={renewing}
+            opened={opened}
+            onOpened={() => setPlace({ byHand, at, opened: true })}
+            onByHand={() => setPlace({ byHand: true, at: 1, opened: false })}
+            onNext={next}
           />
-          {connector.available ? null : <Note text={failureText("unsupported", null)} pad={pad} />}
-        </>
-      ) : null}
-      {choice !== null && step.kind === "working" ? (
-        <Button label="Verbinde" variant="main" wide busy disabled onPress={() => undefined} />
-      ) : null}
-      {choice !== null && step.kind === "ended" ? (
-        <EndedUnseen ended={ended} today={today} onSeen={() => void seen()} />
-      ) : null}
-      {choice !== null && step.kind === "full" ? <PlacesFull maxConnections={maxConnections} /> : null}
-      {choice !== null && step.kind === "failed" ? (
-        <>
-          <Note text={step.text} pad={pad} warn />
-          <Button
-            label="Noch einmal versuchen"
-            onPress={() => void (connector.linked ? attempt(codeForLink) : agree())}
+        ) : null}
+        {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
+          <AssistantCode
+            choice={choice}
+            code={step.code}
+            now={clock.now()}
+            today={today}
+            connections={connector.connections}
+            before={step.before}
+            renewing={renewing}
+            onRenew={() => void renew()}
           />
-        </>
-      ) : null}
-      {done && choice !== null && line ? <AssistantDone choice={choice} names={line.names} onDone={close} /> : null}
-      {!done && choice !== null && step.kind === "code" && shown ? (
-        <AssistantStep
-          choice={choice}
-          step={shown}
-          url={step.url}
-          busy={renewing}
-          opened={opened}
-          onOpened={() => setPlace({ byHand, at, opened: true })}
-          onByHand={() => setPlace({ byHand: true, at: 1, opened: false })}
-          onNext={next}
-        />
-      ) : null}
-      {!done && choice !== null && step.kind === "code" && page.kind === "code" ? (
-        <AssistantCode
-          choice={choice}
-          code={step.code}
-          now={clock.now()}
-          today={today}
-          connections={connector.connections}
-          before={step.before}
-          renewing={renewing}
-          onRenew={() => void renew()}
-        />
-      ) : null}
+        ) : null}
+      </View>
     </SheetScreen>
   );
 }
@@ -317,3 +326,7 @@ export function Privacy() {
     </RowGroup>
   );
 }
+
+const styles = StyleSheet.create({
+  column: { width: "100%", maxWidth: GUIDE_WIDTH, alignSelf: "center", gap: GUIDE_GAP },
+});

@@ -1,0 +1,98 @@
+import { isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
+import { useMemo, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useSnapshotSelector } from "../../state/store";
+import { count, ects, SPACE, Txt } from "../../ui";
+import { useNow } from "../model/useNow";
+import type { Flow } from "./flow";
+import { programmeName } from "./OnboardingSummary";
+import { PlanChart } from "./PlanChart";
+import { planOf, semesterLine } from "./planModel";
+import { Marks, MarkTiles, StageCard } from "./StageCards";
+
+/** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
+const STRIP = 52;
+
+/** For a programme the app has no catalog for: the one thing it can't show, said once. */
+const NO_PLAN = "Für deinen Studiengang gibt es hier noch keinen Musterstudienplan.";
+const NO_TRACK_PLAN = "Für deine Variante gibt es hier noch keinen Musterstudienplan.";
+
+export type PlanSize =
+  /** A phone's programme step. */
+  | "strip"
+  /** A phone: the semesters by number, the student's own in words under them. */
+  | "card"
+  /** An iPad: each module by its name. */
+  | "named";
+
+/** The programme's model plan, drawn the moment it is picked; the student's own semester ringed once the study start is known. */
+export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
+  const study = useSnapshotSelector((s) => s.study);
+  const { today } = useNow();
+  const [room, setRoom] = useState(0);
+  const { draft, unanswered, started } = flow;
+  const other = !unanswered && isOtherProgramme(study.profile);
+  const known = !unanswered && !other;
+  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  const now = started
+    ? studySemesterNumber(
+        { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },
+        today,
+        semesterOfDate(today),
+      )
+    : null;
+  const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
+  const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
+  if (size === "strip")
+    return (
+      <StageCard>
+        <PlanChart plan={plan} id={id} now={null} height={STRIP} names={false} numbered={false} empty={empty} />
+      </StageCard>
+    );
+  const name = unanswered ? undefined : (programmeName(study.profile, draft.missingName) ?? undefined);
+  if (other)
+    return (
+      <StageCard label={name} style={[styles.middle, styles.fill]}>
+        {size === "named" ? <MarkTiles /> : <Marks />}
+        <Txt variant={size === "named" ? "body" : "small"} tone="muted" center hyphens={false}>
+          {empty}
+        </Txt>
+      </StageCard>
+    );
+  const total = plan?.reduce((sum, s) => sum + s.blocks.reduce((of, block) => of + block.ects, 0), 0) ?? 0;
+  const named = size === "named";
+  const line = plan && !named ? semesterLine(plan, now ?? 1) : null;
+  return (
+    <StageCard
+      label={name}
+      end={plan ? (named ? `${count(plan.length, "Semester", "Semester")}, ${ects(total)}` : ects(total)) : undefined}
+      style={styles.fill}
+    >
+      <View style={styles.chart} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
+        {room ? (
+          <PlanChart
+            plan={plan}
+            id={id}
+            now={now}
+            height={room}
+            names={named}
+            numbered={plan !== null || unanswered}
+            empty={empty}
+          />
+        ) : null}
+      </View>
+      {line ? (
+        <Txt variant="small" hyphens={false}>
+          {line}
+        </Txt>
+      ) : null}
+    </StageCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  middle: { justifyContent: "center", gap: SPACE.m },
+  // Its height is the card's, never the chart's: a chart measured by what it drew could only grow.
+  chart: { flex: 1, minHeight: 0, overflow: "hidden" },
+});

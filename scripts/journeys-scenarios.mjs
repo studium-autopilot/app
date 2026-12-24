@@ -55,7 +55,7 @@ export const SCENARIO_JOURNEYS = [
     ],
   },
   {
-    // The first start with central data: seven steps, the fifth the interests with the groups.
+    // The first start with central data: six steps, the fifth the interests with the groups.
     id: "scenario-interests",
     area: "einrichtung",
     covers: ["einr-interests"],
@@ -66,7 +66,7 @@ export const SCENARIO_JOURNEYS = [
       ...monday("14:00"),
       ...IPHONE,
       ...tap("Los geht"),
-      ...aria('progressbar "Schritt 1 von 7"'),
+      ...aria('progressbar "Schritt 1 von 6"'),
       ...ecoba,
       ...next(4),
       ...aria('heading "Was interessiert dich?" [level=1]', 'checkbox "Fachbereich Wirtschaftswissenschaft" [checked]'),

@@ -12,9 +12,20 @@ const FILL_MS = 320;
  * on a track. The segment of the step just reached fills from its left edge, so Weiter shows what it did; going back empties
  * it the same way. Under Reduce Motion the segments change at once. VoiceOver hears "Schritt 2 von 6".
  */
-export function OnboardingProgress({ index, count }: { index: number; count: number }) {
+export function OnboardingProgress({
+  index,
+  count,
+  onStage = false,
+}: {
+  index: number;
+  count: number;
+  /** On the stage (`Palette.stage`), in its colours. */
+  onStage?: boolean;
+}) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
+  const track = onStage ? colors.stageTrack : colors.border;
+  const filled = onStage ? colors.onStage : colors.accentText;
   const fills = useRef<Animated.Value[]>([]);
   // One value per segment; a step that appears later (the groups once the central data came) adds one, already in place.
   while (fills.current.length < count) fills.current.push(new Animated.Value(fills.current.length < index ? 1 : 0));
@@ -43,8 +54,8 @@ export function OnboardingProgress({ index, count }: { index: number; count: num
       accessibilityLabel={`Schritt ${index} von ${count}`}
     >
       {fills.current.slice(0, count).map((fill, i) => (
-        <View key={i} style={[styles.segment, { backgroundColor: colors.border }]}>
-          <Animated.View style={[styles.fill, { backgroundColor: colors.accentText, transform: [{ scaleX: fill }] }]} />
+        <View key={i} style={[styles.segment, { backgroundColor: track }]}>
+          <Animated.View style={[styles.fill, { backgroundColor: filled, transform: [{ scaleX: fill }] }]} />
         </View>
       ))}
     </View>

@@ -26,7 +26,12 @@ const pairs = LOOKS.flatMap((look) => {
     { what: "selectionRing on surface2", fg: themeFor(look).selectionRing, bg: p.surface2 },
     { what: "selectionRing on card", fg: themeFor(look).selectionRing, bg: p.card },
   ].map(({ what, fg, bg }) => ({ look, what, ratio: contrast(fg, bg), least: 3 }));
-  return [...text, ...marks];
+  const stage = [
+    { look, what: "onStage on stage", ratio: contrast(p.onStage, p.stage), least: 4.5 },
+    { look, what: "onStageMuted on stage", ratio: contrast(p.onStageMuted, p.stage), least: 4.5 },
+    { look, what: "a step done beside one to come", ratio: contrast(p.onStage, p.stageTrack), least: 3 },
+  ];
+  return [...text, ...marks, ...stage];
 });
 
 describe("a chosen segment or chip", () => {
