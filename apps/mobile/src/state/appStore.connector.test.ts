@@ -4,6 +4,7 @@ import { fromBase64url } from "@studium-autopilot/connector/client";
 import { assistantState, placesFull, transferLine } from "../screens/settings/assistantText";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import {
+  closeStore,
   closeStores,
   DEMO_REFRESH_TEST_MS,
   FIRST_REFRESH_MS,
@@ -113,6 +114,19 @@ describe("linking an assistant", () => {
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(store.getSnapshot().connector.linked).toBe(false);
     expect(server.routes()).toEqual(["POST /v1/link/challenge"]);
+  });
+});
+
+describe("the setup guide's place", () => {
+  it("is there again after the app was closed, and gone with the link", async () => {
+    const { store, env, server } = await linked();
+    const setup = { choice: "claude", byHand: false, at: 2, opened: false, before: ["old"], savedAt: NOON };
+    await store.actions.connector.keepAssistantSetup(setup);
+    await closeStore(store);
+    const { store: again } = await open({ env, server });
+    expect(again.getSnapshot().connector.setup).toEqual(setup);
+    await again.actions.connector.disconnectAll();
+    expect(again.getSnapshot().connector.setup).toBeNull();
   });
 });
 

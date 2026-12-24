@@ -23,7 +23,7 @@ export const learningDocsJourneys = [
       "--connector",
       "plan",
       ...LINK_CLAUDE,
-      ...expect("Öffne Claude"),
+      ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
       ...MENU,
       "--tap-exact",

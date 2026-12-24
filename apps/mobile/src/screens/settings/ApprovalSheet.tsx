@@ -6,7 +6,8 @@ import type { ApprovalProblem } from "../../services/connector/approval";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { AssistantConsent } from "./AssistantConsent";
-import { Note, Privacy } from "./AssistantSheet";
+import { Note } from "./AssistantBlocked";
+import { Privacy } from "./AssistantSheet";
 import {
   approvalFull,
   approvalGives,

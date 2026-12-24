@@ -23,6 +23,7 @@ import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
 import type { AssistantChange } from "../state/assistantChanges";
+import type { AssistantSetup } from "../state/assistantSetup";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
 import type { DatesView, MensaPlanState, ModulePart, SyncProblem } from "../state/store";
@@ -260,6 +261,8 @@ export interface DeviceValues {
    * of `connector`, so "Alle trennen und löschen" doesn't bring the card back at once.
    */
   assistantReminder: number | null;
+  /** Where the student stands in "KI-Assistent verbinden" (`state/assistantSetup.ts`); null: nothing begun. */
+  assistantSetup: AssistantSetup | null;
   /** The student put away Heute's card asking for the Uni-Login (`LoginCard`): it stays away on this device. */
   loginCardPutAway: boolean;
   /**
@@ -459,6 +462,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   programmeRequest: null,
   connector: NO_CONNECTOR,
   assistantReminder: null,
+  assistantSetup: null,
   loginCardPutAway: false,
   assistantChanges: [],
   sync: SYNC_DEFAULTS,
