@@ -21,6 +21,7 @@ import { todayJourneys } from "./journeys/today.mjs";
 import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
+import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
@@ -31,6 +32,7 @@ export const JOURNEYS = [
   ...todayDataJourneys,
   ...onboardingTodayJourneys,
   ...datesStudyJourneys,
+  ...studyJourneys,
   ...learningDocsJourneys,
   ...postfachJourneys,
   ...mailSettingsJourneys,
@@ -46,9 +48,9 @@ export const SMOKE_JOURNEYS = [
   "termine-day",
   "pruefungen",
   "unterlagen-tree",
-  "studium-overview",
   "lernplan",
   "karten-session",
+  "studium-overview",
   "postfach",
   "kontakte",
   "mensa",

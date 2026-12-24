@@ -124,7 +124,10 @@ export function ModuleFiles({
       ) : null}
       {/* A module without a course in ILIAS and without own files (a passed one from before the app): the empty state and the way to add one. */}
       {!ilias && !own.files.length && !selection.selecting ? (
-        <EmptyState text="Noch keine Unterlagen." action={{ label: "Datei hinzufügen", onPress: () => void add() }} />
+        <EmptyState
+          text="Keine Unterlagen zu diesem Modul."
+          action={{ label: "Datei hinzufügen", onPress: () => void add() }}
+        />
       ) : null}
       {!folder ? (
         ownRow ? (

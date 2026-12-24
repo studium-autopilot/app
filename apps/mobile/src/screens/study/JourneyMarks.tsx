@@ -1,6 +1,7 @@
 /**
  * The marks the Studienreise is drawn with (`JourneyPath` places them): a straight piece of the walked path, a semester's
- * station, a milestone's diamond, the goal, the pin on today and the labels under stations and the goal.
+ * station, a milestone's diamond, the goal, the pin on today and the labels under stations and the goal. `JourneyList` stacks
+ * the same marks at the accessibility text sizes.
  */
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, ICON, RADIUS, RingGauge, Txt, useTheme } from "../../ui";
@@ -9,6 +10,13 @@ import type { DiamondState, StationView } from "./journeyModel";
 
 const LINE = 3.5;
 const RING = 30;
+/** Today's marker, on the path and in the column. */
+export const HERE = "Du bist hier";
+/**
+ * A label may be this much wider than its estimate, at either side: the estimate (`textWidth`) knows no font, and where the
+ * figures run wider than it thinks the degree's date was cut to "30.09.…". The text is centred, so nothing moves.
+ */
+const LABEL_SLACK = 8;
 
 /** A straight piece of the walked path. */
 export function Stroke({ from, to, colour }: { from: Point; to: Point; colour: string }) {
@@ -44,18 +52,27 @@ export function Station({
   selected: boolean;
   onPress: () => void;
 }) {
-  const theme = useTheme();
-  const { colors } = theme;
-  const tone = station.extra ? colors.warn : colors.accentText;
-  const current = station.when === "current";
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={station.accessibilityLabel}
-      style={[styles.station, { left: at.x - 22, top: at.y - 22 }]}
+      style={[styles.abs, { left: at.x - 22, top: at.y - 22 }]}
     >
+      <StationMark station={station} selected={selected} />
+    </Pressable>
+  );
+}
+
+/** A semester's ring with its number, 44 pt with its selection ring. */
+export function StationMark({ station, selected }: { station: StationView; selected: boolean }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const tone = station.extra ? colors.warn : colors.accentText;
+  const current = station.when === "current";
+  return (
+    <View style={styles.station}>
       {current ? <View style={[styles.halo, { backgroundColor: colors.accentSoft }]} /> : null}
       {selected ? <View style={[styles.chosen, { borderColor: tone }]} /> : null}
       {station.leave ? (
@@ -80,7 +97,7 @@ export function Station({
           </Txt>
         </RingGauge>
       )}
-    </Pressable>
+    </View>
   );
 }
 
@@ -110,15 +127,20 @@ export function Diamond({ state, open = false }: { state: DiamondState; open?: b
 }
 
 export function Goal({ at, reached, late, label }: { at: Point; reached: boolean; late: boolean; label: string }) {
+  return (
+    <View accessible accessibilityLabel={label} style={[styles.abs, { left: at.x - 22, top: at.y - 22 }]}>
+      <GoalMark reached={reached} late={late} />
+    </View>
+  );
+}
+
+/** The degree's mark, 44 pt with its halo. */
+export function GoalMark({ reached, late }: { reached: boolean; late: boolean }) {
   const theme = useTheme();
   const { colors } = theme;
   const tone = late ? colors.warn : reached ? colors.good : colors.accentText;
   return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      style={[styles.goal, { left: at.x - 22, top: at.y - 22, backgroundColor: theme.tint(tone, "chip", colors.card) }]}
-    >
+    <View style={[styles.goal, { backgroundColor: theme.tint(tone, "chip", colors.card) }]}>
       <View style={[styles.goalInner, { borderColor: tone, backgroundColor: reached ? tone : colors.card }]}>
         <Icon name="graduationcap.fill" size={ICON.row} color={reached ? colors.onAccent : tone} />
       </View>
@@ -158,7 +180,7 @@ export function Pin({ at, pill, width }: { at: Point; pill: Box; width: number }
         ]}
       >
         <Txt variant="label" tone="onAccent" numberOfLines={1}>
-          Du bist hier
+          {HERE}
         </Txt>
       </View>
     </>
@@ -183,7 +205,11 @@ export function Label({
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.abs, styles.label, { left: box.left, top: box.top, width: box.width }]}
+      style={[
+        styles.abs,
+        styles.label,
+        { left: box.left - LABEL_SLACK, top: box.top, width: box.width + 2 * LABEL_SLACK },
+      ]}
     >
       <Txt variant="label" tone={tone} fit={0.75}>
         {lines[0]}
@@ -197,7 +223,7 @@ export function Label({
 
 const styles = StyleSheet.create({
   abs: { position: "absolute" },
-  station: { position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  station: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   halo: { position: "absolute", width: 40, height: 40, borderRadius: RADIUS.pill },
   chosen: { position: "absolute", width: 42, height: 42, borderRadius: RADIUS.pill, borderWidth: 1.5 },
   leave: {
@@ -213,7 +239,6 @@ const styles = StyleSheet.create({
   diamond: { width: 11, height: 11, borderWidth: 1.5, transform: [{ rotate: "45deg" }] },
   diamondOpen: { width: 13, height: 13, borderWidth: 2 },
   goal: {
-    position: "absolute",
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,

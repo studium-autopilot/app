@@ -2,9 +2,7 @@
  * What the Studienreise says (Obsidian's verlauf.js `stEcts`, `reiseDaten`): per station its number, the semester's short name
  * and one figure ("0 / 30 ECTS" up to today, "30 geplant" or "offen" later), the shares of its ring; the goal with the degree
  * and the forecast's date; the milestones as diamonds with what they are and when; the line over the path ("Tag 42 von 1096 ·
- * noch 1054 Tage") and the lines under it (next milestone, forecast). Nothing here repeats what the path shows: the forecast
- * line only stands where it adds something. Where the study takes longer, the line over the path says so ("Prognose: 8
- * Semester", the goal moved to its date), so the first screen explains the path's extra stations.
+ * noch 1054 Tage"), the next milestone under it, and the forecast, which the summary at the page's top says (`StudySummary`).
  */
 import {
   daysBetween,
@@ -65,10 +63,16 @@ export interface JourneyView {
   stations: readonly StationView[];
   goal: { lines: readonly [string, string]; reached: boolean; late: boolean; accessibilityLabel: string };
   milestones: readonly MilestoneView[];
-  /** Over the path: "Tag 42" and "von 1096 · noch 1054 Tage" or the forecast where it is late, one sentence before the start and after the end. */
-  head: { day: string | null; rest: string; late: boolean };
+  /** Over the path: "Tag 42" and "von 1096 · noch 1054 Tage", one sentence before the start and after the end. */
+  head: { day: string | null; rest: string };
   next: string | null;
-  forecast: { text: string; late: boolean } | null;
+  forecast: ForecastView | null;
+}
+
+/** How long the study takes: "8 Semester" where that is past the regular study time (`late`); `done` once every ECTS is in. */
+export interface ForecastView {
+  text: string;
+  state: "late" | "onTrack" | "done";
 }
 
 const SHORT_LABEL: Readonly<Partial<Record<MilestoneKind, string>>> = {
@@ -275,9 +279,6 @@ export function journeyView(
     },
   );
 
-  // Short, so it shares the line with the day; the goal on the path carries the date.
-  const lateText =
-    forecast.kind !== "behind" ? null : `Prognose: ${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`;
   const first = journey.stations[0]?.entry.semester;
   const day = timeline.beforeStart || progress.afterEnd ? null : `Tag ${journey.day}`;
   const head =
@@ -285,23 +286,23 @@ export function journeyView(
       ? {
           day,
           rest: `Noch ${count(daysBetween(today, first.start), "Tag", "Tage")} bis zum Studienbeginn`,
-          late: false,
         }
-      : lateText
-        ? { day, rest: lateText, late: true }
-        : progress.afterEnd
-          ? { day, rest: "Regelstudienzeit vorbei", late: false }
-          : {
-              day,
-              rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`),
-              late: false,
-            };
+      : progress.afterEnd
+        ? { day, rest: "Regelstudienzeit vorbei" }
+        : { day, rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`) };
 
   const upcoming = progress.milestones.find(
     (m) => m.kind !== "degree" && !OPTIONAL.has(m.kind) && m.done !== true && m.date >= today,
   );
   const next = upcoming ? `${milestoneName(upcoming.kind, upcoming.part)} ${distance(upcoming.date, today)}` : null;
-  const forecastLine = forecast.kind === "onTrack" ? { text: "Prognose: in der Regelstudienzeit", late: false } : null;
 
-  return { stations, goal, milestones, head, next, forecast: forecastLine };
+  return { stations, goal, milestones, head, next, forecast: forecastView() };
+
+  // The goal on the path carries the date. Nothing where there is nothing to go by yet (`regular`).
+  function forecastView(): ForecastView | null {
+    if (reached) return { text: "alle ECTS erreicht", state: "done" };
+    if (forecast.kind === "onTrack") return { text: "in der Regelstudienzeit", state: "onTrack" };
+    if (forecast.kind !== "behind") return null;
+    return { text: `${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`, state: "late" };
+  }
 }

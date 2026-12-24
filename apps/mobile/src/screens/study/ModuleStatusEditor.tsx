@@ -46,12 +46,15 @@ function GradeField({
   input,
   stored,
   scale,
+  focus,
   onSave,
 }: {
   status: GradedModuleStatus;
   input: "steps" | "decimal";
   stored: number | undefined;
   scale: GradeScale;
+  /** The status was just chosen here: the grade is what comes next, so the keyboard is up for it. */
+  focus: boolean;
   onSave: (grade: number | undefined) => void;
 }) {
   const { pad } = useLayout();
@@ -81,6 +84,7 @@ function GradeField({
           value={text}
           onChangeText={setText}
           onEndEditing={save}
+          autoFocus={focus}
           placeholder={words.example}
           keyboardType="decimal-pad"
           problem={problem}
@@ -115,10 +119,14 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   // A place this track doesn't offer (stored under another track) shows where the module counts now.
   const countsIn = choice?.options.some((o) => o.id === state?.countsIn) ? state?.countsIn : choice?.default;
 
+  const [chosen, setChosen] = useState<ModuleStatus | null>(null);
   const setStatus = (next: ModuleStatus) => {
-    if (next !== status) set({ status: next });
+    if (next === status) return;
+    setChosen(next);
+    set({ status: next });
   };
   const saveGrade = (grade: number | undefined) => {
+    setChosen(null);
     set({ grade });
     if (grade !== undefined)
       toast({
@@ -141,6 +149,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
           input={input}
           stored={state?.grade}
           scale={scale}
+          focus={chosen === status}
           onSave={saveGrade}
         />
       ) : null}
