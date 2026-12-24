@@ -1,10 +1,11 @@
 import { SPACE } from "./theme";
 
 export interface Layout {
+  /** The page's, not the window's. */
   width: number;
   /** Two columns side by side (iPad landscape, large iPads). */
   wide: boolean;
-  /** iPad portrait or larger: more tiles per row. */
+  /** The window is an iPad's in portrait or larger: more tiles per row. */
   regular: boolean;
   /**
    * Page margin: 8 on iPhone (Obsidian's, Philip 11.11.: "Rand links und rechts zu breit"), 20 on iPad, and never less than the
@@ -33,6 +34,12 @@ export interface Layout {
 /** From this width on (iPad portrait and up) more tiles fit per row and the serif sizes are the full ones. */
 export const REGULAR_WIDTH = 700;
 
+/**
+ * From this page width on two columns stand side by side: a 12.9" or 13" iPad in portrait beside the narrow sidebar
+ * (1024 − 76 = 948 pt) keeps the columns it has across the whole window.
+ */
+const WIDE_WIDTH = 940;
+
 /** Between a page that fills the screen and the bottom of the safe area. */
 export const REST_GAP = SPACE.l;
 
@@ -41,14 +48,15 @@ export const REST_GAP = SPACE.l;
  * right edges (`Layout.side`). An iPhone in landscape kept the bare 20 pt and put "Mi 25.11.", "ECTS" and "51" under the Dynamic
  * Island (simulator, 23.11.); the margin reaches the safe area's edge, which already keeps ~15 pt of air past the island
  * (it ends ~47 pt in on an iPhone 18 Pro). The margin on top of the safe area (82 pt) cost Heute's tiles a line ("Abgabe
- * Übungsblatt" over "4") and kept nothing more in sight.
+ * Übungsblatt" over "4") and kept nothing more in sight. `page`: the page's own width where something stands beside it in the
+ * window. `regular` stays the window's, or a sidebar would turn an iPad's page into a phone's.
  */
-export function layoutFor(width: number, fontScale: number, side = 0): Layout {
+export function layoutFor(width: number, fontScale: number, side = 0, page = width): Layout {
   const regular = width >= REGULAR_WIDTH;
   // Body text is 17 pt at the default size, 23 at the largest normal one (1.35) and 28 at AX1 (1.65).
   return {
-    width,
-    wide: width >= 1000,
+    width: page,
+    wide: page >= WIDE_WIDTH,
     regular,
     margin: Math.max(regular ? 20 : 8, side),
     side,
@@ -69,7 +77,7 @@ export function paneLayout(window: Layout, width: number): Layout {
   return {
     ...window,
     width,
-    wide: width >= 1000,
+    wide: width >= WIDE_WIDTH,
     margin: narrow ? SPACE.m : window.margin,
     pad: narrow ? SPACE.m : window.pad,
   };

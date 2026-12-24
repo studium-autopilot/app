@@ -55,6 +55,7 @@ export function MailboxPage({
   onFolder,
   chosen,
   split,
+  ownRoute,
   onOpen,
 }: {
   access: MailAccess | null;
@@ -63,6 +64,8 @@ export function MailboxPage({
   chosen: Chosen;
   /** The mail stands beside the list: its row is marked, and no row points to another page. */
   split: boolean;
+  /** The list's own address; beside a mail opened by the mail's address it is the same page, and the head has no way back. */
+  ownRoute: boolean;
   onOpen: (mail: MailSummary) => void;
 }) {
   const mailbox = access?.kind === "ready" ? access.mailbox : null;
@@ -85,6 +88,7 @@ export function MailboxPage({
   };
   const head = {
     title: "Postfach",
+    back: ownRoute ? undefined : false,
     actions: mailbox ? [{ icon: "square.and.pencil" as const, label: "Neue Mail", onPress: compose }] : [],
     below: mailbox ? (
       <View style={styles.tools}>

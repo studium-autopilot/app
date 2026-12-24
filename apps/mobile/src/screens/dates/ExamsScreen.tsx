@@ -24,6 +24,7 @@ import {
   TONE_TEXT,
   Txt,
   useLayout,
+  useOpenedOver,
   useTheme,
 } from "../../ui";
 import { eventHref } from "../model/events";
@@ -70,6 +71,8 @@ export function ExamsScreen() {
   const model = useMemo(() => examsModel(study, today), [study, today]);
   const { overview, season, procedures } = model;
   const focus = useExamFocus();
+  // Opened from Heute at an exam far down the page: the head with the way back stays in sight.
+  const over = useOpenedOver();
   // A pin or a checklist row opens its exam's row; an exam the page doesn't list as a row keeps its page.
   const openExam = (id: string) => (listsExam(model, id) ? focus.show(id) : router.push(eventHref(id)));
   const checklist = useMemo(
@@ -274,7 +277,7 @@ export function ExamsScreen() {
   ) : null;
 
   return (
-    <Screen {...refresh} head={{ title: "Prüfungen" }} scrollRef={focus.scroll}>
+    <Screen {...refresh} head={{ title: "Prüfungen" }} pinned={over} {...focus.page}>
       {/* As on Termine: while ILIAS or Alma are closed to this network, it says why the page shows their last state. */}
       <VpnNotice />
       {nothing ? <EmptyState text="Keine Prüfungen geplant." /> : null}

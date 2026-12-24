@@ -1,22 +1,38 @@
 import type { SFSymbol } from "expo-symbols";
 import { decodeComponent } from "./decode";
 
+interface Page {
+  href: string;
+  label: string;
+  symbol: SFSymbol;
+  /** The page's tab, as its route group is named (`(termine)`). */
+  tab: string;
+  /** The page's own route in that tab's stack. */
+  route: string;
+}
+
 /** The pages of the study, in the order of the ≡ menu, first in it. */
 export const STUDY_PAGES = [
-  { href: "/", label: "Heute", symbol: "sun.max" },
-  { href: "/termine", label: "Termine", symbol: "calendar" },
-  { href: "/pruefungen", label: "Prüfungen", symbol: "pencil.line" },
-  { href: "/studium", label: "Studium", symbol: "graduationcap" },
-  { href: "/lernplan", label: "Lernplan", symbol: "checklist" },
-  { href: "/karteikarten", label: "Karteikarten", symbol: "rectangle.stack" },
-  { href: "/postfach", label: "Postfach", symbol: "envelope" },
-] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
+  { href: "/", label: "Heute", symbol: "sun.max", tab: "heute", route: "index" },
+  { href: "/termine", label: "Termine", symbol: "calendar", tab: "termine", route: "termine/index" },
+  { href: "/pruefungen", label: "Prüfungen", symbol: "pencil.line", tab: "pruefungen", route: "pruefungen" },
+  { href: "/studium", label: "Studium", symbol: "graduationcap", tab: "studium", route: "studium/index" },
+  { href: "/lernplan", label: "Lernplan", symbol: "checklist", tab: "lernplan", route: "lernplan/index" },
+  {
+    href: "/karteikarten",
+    label: "Karteikarten",
+    symbol: "rectangle.stack",
+    tab: "karteikarten",
+    route: "karteikarten/index",
+  },
+  { href: "/postfach", label: "Postfach", symbol: "envelope", tab: "postfach", route: "postfach/index" },
+] as const satisfies readonly Page[];
 
 /** Pages around the study, one per line under the study's pages, above the "Module" row. */
 export const CAMPUS_PAGES = [
-  { href: "/mensa", label: "Mensa", symbol: "fork.knife" },
-  { href: "/kontakte", label: "Kontakte & Orte", symbol: "mappin.and.ellipse" },
-] as const satisfies readonly { href: string; label: string; symbol: SFSymbol }[];
+  { href: "/mensa", label: "Mensa", symbol: "fork.knife", tab: "mensa", route: "mensa" },
+  { href: "/kontakte", label: "Kontakte & Orte", symbol: "mappin.and.ellipse", tab: "kontakte", route: "kontakte" },
+] as const satisfies readonly Page[];
 
 /**
  * The pages only the student's programme's regulations fill (the study plan by module, the faculty's exams and contacts): away
@@ -45,31 +61,70 @@ export const SETTINGS_PAGE = {
   href: "/einstellungen",
   label: "Einstellungen",
   symbol: "gearshape",
-} as const satisfies { href: string; label: string; symbol: SFSymbol };
+  tab: "einstellungen",
+  route: "einstellungen/index",
+} as const satisfies Page;
 
-export type PageHref = (typeof PAGES)[number]["href"] | typeof SETTINGS_PAGE.href;
+/** Every page ≡ lists, each a tab with a stack of its own (`app/(seiten)/_layout.tsx`). */
+export const EVERY_PAGE = [...PAGES, SETTINGS_PAGE] as const;
+export type Tab = (typeof EVERY_PAGE)[number]["tab"];
+
+/** A tab's route: the group its pages lie in, which no address shows. */
+export const tabRoute = (tab: Tab) => `(${tab})` as const;
+
+export type PageHref = (typeof EVERY_PAGE)[number]["href"];
+
+/** The page an address lies under (`/termine/x` under Termine); undefined for one no tab is named after (a folder, a sheet). */
+const pageOf = (path: string) => {
+  const first = path.split(/[?#]/)[0]?.split("/").filter(Boolean)[0] ?? "";
+  return EVERY_PAGE.find((page) => page.href === `/${first}`);
+};
+
+/**
+ * The address that opens `route` in its page's own tab: the router opens a plain `/termine` in whichever tab is open, over what is
+ * there. A route without a tab of its own stays plain.
+ */
+export function inOwnTab(route: string): string {
+  const page = pageOf(route);
+  if (!page) return route;
+  return page.href === "/" ? `/${tabRoute(page.tab)}${route.slice(1)}` : `/${tabRoute(page.tab)}${route}`;
+}
+
+/** Pages without a tab of their own, which open over whatever page is there. */
+const TABLESS = /^\/(?:aenderungen|unterlagen)(?:[/?#]|$)/;
+
+/** The address that opens `route` over the open page of `tab`; a sheet lies over every tab, and Heute is only ever its own. */
+export function inTab(tab: Tab, route: string): string {
+  const page = pageOf(route);
+  if (page?.href === "/") return inOwnTab(route);
+  return page || TABLESS.test(route) ? `/${tabRoute(tab)}${route}` : route;
+}
+
+/** Heute in its own tab, where a screen without a way back leads. */
+export const HOME = "/(heute)";
 
 /** Studium's own pages under it, not modules: the Musterstudienplan (`/studium/musterplan`) and the search (`/studium/suche`). */
 const UNDER_STUDY: ReadonlySet<string> = new Set(["musterplan", "suche"]);
 
 /**
- * What the menu highlights for the open screen: the page whose path it lies under (an event under Termine), or on a module
- * screen that module instead (the menu highlights its "Module" row while the modules are folded).
+ * What the menu highlights, from the open route's `segments`: the open tab's page, whatever was opened over it, or in Studium the
+ * open module instead (the menu highlights its "Module" row while the modules are folded).
  */
-export function openInMenu(pathname: string): { page: PageHref | null; module: string | null } {
-  const [first = "", second, third] = pathname.split("/").filter(Boolean);
-  // A module's Modulinfo (`/studium/info/[code]`) highlights its module, as its page does.
-  const code =
-    first === "studium"
-      ? second === "info"
-        ? third
-        : second && !UNDER_STUDY.has(second)
-          ? second
-          : undefined
-      : undefined;
-  const module = code === undefined ? null : decodeComponent(code);
-  if (module) return { page: null, module };
-  return { page: [...PAGES, SETTINGS_PAGE].find((p) => p.href === `/${first}`)?.href ?? null, module: null };
+export function openInMenu(
+  segments: readonly string[],
+  path: string,
+): { page: PageHref | null; module: string | null } {
+  const page = EVERY_PAGE.find((p) => segments.includes(tabRoute(p.tab)));
+  const module = page?.tab === "studium" ? moduleOf(path) : null;
+  return { page: module ? null : (page?.href ?? null), module };
+}
+
+/** The module whose page or Modulinfo (`/studium/info/[code]`) a path names, or null. */
+function moduleOf(path: string): string | null {
+  const [first, second, third] = path.split("/").filter(Boolean);
+  if (first !== "studium" || !second || UNDER_STUDY.has(second)) return null;
+  const code = second === "info" ? third : second;
+  return code === undefined ? null : decodeComponent(code);
 }
 
 /** A folder or module named by a link, or null where it would leave its place: empty, `.` or `..`, also escaped. */
@@ -102,13 +157,12 @@ export function replacedPath(path: string): string {
 }
 
 /**
- * A deep link (`-saRoute`) opens the way taps do: a detail screen on top of its page (a topic of Einstellungen on its list), so
- * back leads there. Returns the screens to push after Heute, which is always the first.
+ * Where a link that starts the app opens (`-saRoute`, a link from outside): in its page's own tab. Opened with the router's
+ * `withAnchor`, a detail lies over that page (a topic of Einstellungen over its list), so back leads there. Null for Heute, where
+ * the app is anyway.
  */
-export function deepLinkStack(link: string): string[] {
+export function startAddress(link: string): string | null {
   const route = replacedPath(link);
-  const path = route.split("?")[0] ?? route;
-  const [first, second] = path.split("/").filter(Boolean);
-  if (!first) return [];
-  return second && [...PAGES, SETTINGS_PAGE].some((p) => p.href === `/${first}`) ? [`/${first}`, route] : [route];
+  const address = inOwnTab(route);
+  return pageOf(route)?.href === "/" ? null : address;
 }

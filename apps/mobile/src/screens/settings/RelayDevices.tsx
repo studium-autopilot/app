@@ -1,5 +1,4 @@
 import type { SFSymbol } from "expo-symbols";
-import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, View } from "react-native";
 import type { Member, RelayFailure } from "../../state/relay";
@@ -11,6 +10,7 @@ import { deviceWord } from "./deviceWord";
 import { ADD_DEVICE_DETAIL, memberMeta, RELAY_CONFIRM, RELAY_FAILURE_TEXT } from "./relayText";
 import { watchJoin } from "./relayWatch";
 import { Button, RowGroup, SettingRow, Txt, useToast } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 type Code = { code: string; expiresAt: number; startedAt: number; before: ReadonlySet<string> };
 
@@ -37,7 +37,7 @@ export function RelayDevices({ label, codeAtOnce }: { label: string; codeAtOnce:
   const [, setTick] = useState(0);
   const seq = useRef<number | null>(null);
   const asked = useRef(false);
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/einstellungen/daten"));
+  const close = () => goBack("/einstellungen/daten");
 
   /** The list again; asked with the number held, so an unchanged one is a 304. True when it changed. */
   const load = useCallback(async (): Promise<Member[] | null> => {

@@ -1,6 +1,7 @@
 /**
  * What the running refresh tells the screens while it runs (`refresh` in the snapshot): its step, that it reached ILIAS or Alma,
- * and the documents' downloads. Each change is published at once, not when the run ends.
+ * and the documents' downloads. Each step is published at once, not when the run ends; the downloads' count at most every
+ * `PROGRESS_MS`.
  */
 import type { SyncProgress } from "@studium-autopilot/uni";
 import type { RefreshStep } from "../state/connections";
@@ -29,13 +30,27 @@ export function watch(rt: Runtime): void {
   rt.changed();
 }
 
-/** The sync's progress (the sync note makes its share and its count of it): its first page read or file loaded is the reach. */
+/** How often the downloads' count reaches the screens at most: faster than anyone reads it, slower than React draws a page. */
+const PROGRESS_MS = 50;
+const waiting = new WeakSet<Runtime>();
+
+/**
+ * The sync's progress (the sync note makes its share and its count of it): its first page read or file loaded is the reach.
+ * Published at most every `PROGRESS_MS`, the last count always: a server that answers without a pause between two files (the
+ * demo's, in memory) published each one within one drawing, until React gave up ("Maximum update depth exceeded") and the
+ * documents step ended without its files.
+ */
 export function showProgress(rt: Runtime, p: SyncProgress): void {
   if (p.listed > 0 || p.downloaded > 0) reach(rt);
   const progress = heldProgress(rt.uni.refresh.progress, p, rt.uni.refresh.counted);
   const counted = rt.uni.refresh.counted || (progress.toList === 0 && progress.downloaded + progress.queued > 0);
   rt.uni.refresh = { ...rt.uni.refresh, progress, counted };
-  rt.changed();
+  if (waiting.has(rt)) return;
+  waiting.add(rt);
+  setTimeout(() => {
+    waiting.delete(rt);
+    rt.changed();
+  }, PROGRESS_MS);
 }
 
 /**
