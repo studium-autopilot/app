@@ -22,11 +22,11 @@ import {
   PoStep,
   ProgrammeStep,
   StartStep,
-  StorageStep,
   TrackStep,
   type PoPick,
 } from "./OnboardingStepViews";
 import { PartStep } from "./PartStep";
+import { StorageRow } from "./StorageRow";
 import { WelcomeStep } from "./WelcomeStep";
 
 export interface OnboardingBodyProps {
@@ -131,9 +131,14 @@ export function OnboardingBody({
     case "interests":
       return <InterestsStep />;
     case "storage":
-      // Without a pick the files stay on the device, so that is what the step shows; only a pick is stored.
-      return folder ? <FolderStep folder={folder} /> : <StorageStep value={storage} onChange={onStorage} />;
+      return folder ? <FolderStep folder={folder} /> : null;
     case "login":
-      return <LoginStep fields={loginFields} remedy={loginRemedy} />;
+      return (
+        <LoginStep
+          fields={loginFields}
+          remedy={loginRemedy}
+          storage={<StorageRow value={storage} onChange={onStorage} />}
+        />
+      );
   }
 }

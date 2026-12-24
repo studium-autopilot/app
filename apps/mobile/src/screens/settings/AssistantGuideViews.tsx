@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { copyText } from "../../platform/copyText";
 import { shareText } from "../../platform/shareText";
@@ -12,11 +12,17 @@ import { GuideShot } from "./GuideShot";
 import { addressLine } from "./sourceText";
 import { TerminalShot } from "./TerminalShot";
 
+/** What the step's page shows on its stage (`GuideHead`): the screen with the place to tap marked, or the terminal; null without. */
+export function stepPicture(step: GuideStep, url: string) {
+  if (step.shot) return <GuideShot shot={step.shot} url={url} />;
+  const command = step.command?.(url);
+  return command ? <TerminalShot command={command} url={url} /> : null;
+}
+
 /**
  * A step of the chosen assistant, one thing to do: where it happens, what to do there in sentences, the button to the exact page
- * (its tap copies the address too) or, for a computer, the way over; the screen with the place to tap marked, or the terminal with
- * the step's command; what the student sees once it worked; the values to copy; "Weiter"; and what can go wrong. Until the page
- * was opened, opening it is the main button; after that "Weiter" is.
+ * (its tap copies the address too) or, for a computer, the way over; what the student sees once it worked; the values to copy; "Weiter"; and what can go wrong. Until the page
+ * was opened, opening it is the main button; after that "Weiter" is. Its picture stands on the stage over it (`stepPicture`).
  */
 export function AssistantStep({
   choice,
@@ -39,7 +45,7 @@ export function AssistantStep({
 }) {
   const guide = GUIDES[choice];
   const device = deviceWord();
-  const { pad, regular, largeText } = useLayout();
+  const { pad } = useLayout();
   const { colors } = useTheme();
   const [copied, setCopied] = useState(false);
   const away = needsComputer(guide.place, device);
@@ -54,15 +60,8 @@ export function AssistantStep({
     onOpened();
     void shareText(computerMessage(choice, target, url));
   };
-  const command = step.command?.(url);
-  const picture = step.shot ? (
-    <GuideShot shot={step.shot} url={url} />
-  ) : command ? (
-    <TerminalShot command={command} url={url} />
-  ) : null;
-  const sideBySide = Boolean(picture) && regular && !largeText;
   const words = (
-    <View style={[styles.words, sideBySide ? { paddingLeft: pad } : { paddingHorizontal: pad }]}>
+    <View style={[styles.words, { paddingHorizontal: pad }]}>
       {step.where ? (
         <Hint symbol={away ? "laptopcomputer" : "hand.tap"} text={placeLine(guide.place, step.where, device)} />
       ) : null}
@@ -108,7 +107,7 @@ export function AssistantStep({
   );
   return (
     <>
-      {picture ? <Pictured picture={picture} words={words} /> : words}
+      {words}
       {step.copy ? (
         <Card flush>
           {step.copy.map((item, i) => (
@@ -194,55 +193,13 @@ function CopyRow({ label, text, shown, divider }: { label: string; text: string;
 }
 
 /**
- * A picture with the step's words: under them on an iPhone or at AX1+ text sizes, beside them on an iPad, where a dialog drawn
- * across the whole sheet stood stretched and half empty.
+ * The end of the guide, once the assistant's connection came (who, says the stage: `GuideSeal`): how to switch it on in a chat
+ * and what to ask first. The "Warst du das?" alert (`useConnectionAlerts`) comes over it, as anywhere in the app.
  */
-export function Pictured({ picture, words }: { picture: ReactNode; words: ReactNode }) {
-  const { regular, largeText } = useLayout();
-  if (!regular || largeText) {
-    return (
-      <>
-        {words}
-        {picture}
-      </>
-    );
-  }
-  return (
-    <View style={styles.beside}>
-      <View style={styles.besideWords}>{words}</View>
-      <View style={styles.picture}>{picture}</View>
-    </View>
-  );
-}
-
-/**
- * The end of the guide, once the assistant's connection came: who is connected, how to switch it on in a chat and what to ask
- * first. The "Warst du das?" alert (`useConnectionAlerts`) comes over it, as anywhere in the app.
- */
-export function AssistantDone({
-  choice,
-  names,
-  onDone,
-}: {
-  choice: AssistantChoice;
-  names: string;
-  onDone: () => void;
-}) {
+export function AssistantDone({ choice, onDone }: { choice: AssistantChoice; onDone: () => void }) {
   const { colors } = useTheme();
-  const { pad } = useLayout();
   return (
     <>
-      <View style={[styles.done, { paddingHorizontal: pad }]} accessibilityLiveRegion="polite">
-        <View style={[styles.seal, { backgroundColor: colors.good }]}>
-          <Icon name="checkmark" size={ICON.check} color={colors.card} weight="semibold" />
-        </View>
-        <Txt variant="metric" center>
-          Verbunden
-        </Txt>
-        <Txt variant="body" tone="muted" center>
-          {names}
-        </Txt>
-      </View>
       <Card label="Im Chat">
         <Txt variant="body">{GUIDES[choice].inChat}</Txt>
       </Card>
@@ -260,8 +217,6 @@ export function AssistantDone({
   );
 }
 
-const SEAL = 64;
-
 const styles = StyleSheet.create({
   words: { gap: SPACE.s },
   lines: { gap: SPACE.s },
@@ -271,18 +226,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   copy: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.s },
   copyText: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 2 },
-  beside: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.l },
-  picture: { flex: 7 },
-  besideWords: { flex: 5 },
-  done: { alignItems: "center", gap: SPACE.s, paddingVertical: SPACE.m },
-  seal: {
-    width: SEAL,
-    height: SEAL,
-    borderRadius: SEAL / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: SPACE.s,
-  },
   questions: { gap: SPACE.m },
   question: { borderLeftWidth: 3, paddingLeft: SPACE.m },
 });

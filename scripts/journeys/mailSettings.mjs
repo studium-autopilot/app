@@ -118,7 +118,7 @@ export const mailSettingsJourneys = [
       "empty",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...nav("Mehr"),
       ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"),

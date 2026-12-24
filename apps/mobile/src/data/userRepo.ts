@@ -270,6 +270,11 @@ export async function putFollowedGroup(db: SyncedTx, groupId: string, follows: b
   await putRow(db, "followedGroup", groupId, follows, at);
 }
 
+/** The group follows its default again. */
+export async function deleteFollowedGroup(db: SyncedTx, groupId: string, at: Stamp): Promise<void> {
+  await deleteRow(db, "followedGroup", groupId, at);
+}
+
 export async function putHiddenTopic(db: SyncedTx, topic: EventTopic, hidden: boolean, at: Stamp): Promise<void> {
   await putRow(db, "hiddenTopic", topic, hidden, at);
 }

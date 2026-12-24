@@ -262,6 +262,18 @@ describe("app store actions", () => {
     expect(programme()).toBe("msc-accounting-and-finance-po2023");
   });
 
+  it("enters demo mode after a first start with an interest tapped, which goes with its other answers", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore({ ...env.deps(MONDAY), autoRefresh: false });
+    stores.push(store);
+    await store.actions.study.answerFirstStart({ programme: "ecoba-po2023", firstName: "Lena" });
+    await store.actions.study.followGroup("studium-generale", true);
+    expect(store.getSnapshot().interests.followedGroups).toContain("studium-generale");
+    expect(await store.actions.account.saveUniLogin("demo", "x")).toBe("demo");
+    expect(store.getSnapshot().demo).toBe(true);
+    expect(store.getSnapshot().interests.followedGroups).not.toContain("studium-generale");
+  });
+
   it("refuses demo mode on top of real data, and stores nothing when offline", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));

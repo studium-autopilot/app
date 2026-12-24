@@ -30,6 +30,7 @@ import { navigationJourneys } from "./journeys/navigation.mjs";
 import { sidebarJourneys } from "./journeys/sidebar.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
+import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
 
 export const JOURNEYS = [
   ...todayJourneys,
@@ -45,6 +46,7 @@ export const JOURNEYS = [
   ...navigationJourneys,
   ...sidebarJourneys,
   ...firstStartJourneys,
+  ...programmeSearchJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
   ...SCENARIO_JOURNEYS,

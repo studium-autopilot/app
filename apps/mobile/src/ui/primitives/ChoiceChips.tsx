@@ -96,6 +96,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
   chip: {
     minHeight: 36,
+    // A long label at a large text size takes a second line instead of running out of the page.
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
@@ -104,5 +106,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.m,
     justifyContent: "center",
   },
-  text: { fontWeight: "600" },
+  text: { flexShrink: 1, fontWeight: "600" },
 });

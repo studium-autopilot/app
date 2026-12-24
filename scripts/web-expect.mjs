@@ -60,17 +60,18 @@ export function failure(check, seconds, { length, dialog }) {
 
 /**
  * Reads what a check looks at, in the page: the body's text, every accessible name and each line the app handed to the system
- * as `.txt` writes it (`# opened: <url>`, `# opened document: <name>`, `# shared: <names>`, `# copied: <text>`), or the
- * accessibility snapshot.
+ * as `.txt` writes it (`# opened: <url>`, `# opened document: <name>`, `# shared: <names>`, `# copied: <text>`), with `.txt`'s
+ * first line, how far each container is scrolled (`# scrollTop: 0` on a page at its top); or the accessibility snapshot.
  */
 async function read(page, source) {
   const aria = await page.locator("body").ariaSnapshot();
   if (source === "aria") return [aria];
-  const [text, handed] = await page.evaluate(() => [
+  const [text, handed, offsets] = await page.evaluate(() => [
     globalThis.document.body.innerText,
     globalThis.__saHarnessLog ?? [],
+    [...globalThis.document.querySelectorAll("*")].map((element) => element.scrollTop).filter((top) => top > 0),
   ]);
-  return [text, ...namesOf(aria), ...handed.map((line) => `# ${line}`)];
+  return [text, ...namesOf(aria), `# scrollTop: ${offsets.join(",") || 0}`, ...handed.map((line) => `# ${line}`)];
 }
 
 /** The topmost open dialog's name or first line, for the failure line; null without one. */

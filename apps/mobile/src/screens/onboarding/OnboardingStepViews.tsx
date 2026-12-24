@@ -3,11 +3,10 @@ import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { RADIUS, Row, RowGroup, SPACE, TextField, ToggleChips, Txt, useLayout } from "../../ui";
-import { deviceWord } from "../settings/deviceWord";
 import { trackChoices } from "../settings/profileChoices";
 import { GROUP_KIND_LABEL, groupsByKind } from "../settings/sourceText";
-import { storageChoices, type StorageRoot } from "../settings/storageText";
 import { onboardingGroups } from "./onboardingSteps";
+import { useStageRoom } from "./stageRoom";
 
 /**
  * The programme, stored at once (the catalog and with it the Varianten follow it). The degrees are views of one list; a tab
@@ -37,7 +36,7 @@ export function TrackStep({ value, onChange }: { value: TrackChoice; onChange: (
 }
 
 /**
- * "Über dich": the Vorname for Heute's greeting and the Zielnote, both optional, as Obsidian's Einrichtung asked them. On an
+ * "Über dich": the Vorname for Heute's greeting and the Zielnote, both optional and saying so, as Obsidian's Einrichtung asked them. On an
  * iPad side by side: a name and a grade across a whole column were two bars of 800 pt for a few letters. Without `withGrade` (a
  * programme the app doesn't have yet, which has no Gesamtnote to aim at) the Vorname alone.
  */
@@ -64,10 +63,10 @@ export function AboutStep({
     <View style={regular ? styles.pair : styles.stack}>
       <View style={regular ? styles.half : null}>
         <TextField
-          label="Vorname"
+          label="Vorname (optional)"
           value={name}
           onChangeText={onName}
-          accessibilityLabel="Vorname"
+          accessibilityLabel="Vorname, optional"
           placeholder="z. B. Lena"
           autoCapitalize="words"
           autoComplete="given-name"
@@ -78,10 +77,10 @@ export function AboutStep({
       {withGrade ? (
         <View style={regular ? styles.half : null}>
           <TextField
-            label="Zielnote"
+            label="Zielnote (optional)"
             value={grade}
             onChangeText={onGrade}
-            accessibilityLabel="Zielnote"
+            accessibilityLabel="Zielnote, optional"
             placeholder={hint.example}
             keyboardType="decimal-pad"
             problem={gradeProblem ? hint.problem : null}
@@ -115,41 +114,23 @@ export function InterestsStep() {
   );
 }
 
-/** The places to choose from; where there is one (the Windows app's folder) it only says where the documents go. */
-export function StorageStep({ value, onChange }: { value: StorageRoot; onChange: (root: StorageRoot) => void }) {
-  const choices = storageChoices(deviceWord());
-  return (
-    <RowGroup>
-      {choices.map(({ key, label, meta }) =>
-        choices.length > 1 ? (
-          <Row
-            key={key}
-            title={label}
-            meta={meta}
-            end={{ kind: "pick", picked: value === key }}
-            onPress={() => onChange(key)}
-          />
-        ) : (
-          <Row key={key} symbol={{ name: "folder" }} title={label} meta={meta} />
-        ),
-      )}
-    </RowGroup>
-  );
-}
-
 /**
- * The last step: what the login opens, then user name and password ("demo" enters demo mode) and the way out of a problem;
- * "Verbinden" and "Später" are the step's buttons (`useUniLogin`). The line says why the step asks for a password at all:
- * without it these three stay locked.
+ * The last step: user name and password ("demo" enters demo mode), the way out of a problem and where the documents go;
+ * "Verbinden" and "Später" are the step's buttons (`useUniLogin`). What the login brings stands on the stage (`LoginCard`), and as a line here where
+ * the stage has no room for it.
  */
-export function LoginStep({ fields, remedy }: { fields: ReactNode; remedy: ReactNode }) {
+export function LoginStep({ fields, remedy, storage }: { fields: ReactNode; remedy: ReactNode; storage: ReactNode }) {
+  const shown = useStageRoom();
   return (
     <View style={styles.stack}>
-      <Txt variant="body" tone="muted">
-        Für Unterlagen, Stundenplan und Postfach
-      </Txt>
+      {shown ? null : (
+        <Txt variant="body" tone="muted">
+          Für Unterlagen, Stundenplan und Postfach
+        </Txt>
+      )}
       {fields}
       {remedy}
+      {storage}
     </View>
   );
 }

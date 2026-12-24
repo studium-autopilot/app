@@ -13,8 +13,8 @@ export interface MeasuredField<Content> {
 }
 
 /**
- * The page once the keyboard is up: `field`, a search field, at the top of what is left with its hits under it; without one the
- * page's end, where a step's own fields stand right over the button.
+ * The page once the keyboard is up: `field`, the focused one, at the top of what is left with what belongs to it under it (a search's
+ * hits, the password under the user name); without one the page's end.
  */
 export function scrollForKeyboard<Content>(page: KeyboardPage<Content>, field: MeasuredField<Content> | null): void {
   const content = field && page.getInnerViewRef();

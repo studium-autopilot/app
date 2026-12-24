@@ -1,239 +1,279 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import {
   Animated,
-  Image,
   Keyboard,
   KeyboardAvoidingView,
-  Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
-  type StyleProp,
-  type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { sideColumns, stepColumn } from "./onboardingSteps";
+import { CENTRED_SCROLL, focusedField, SPACE, Txt, useLayout, useTheme, withAlpha } from "../../ui";
+import { ExampleCards } from "./ExampleCards";
+import type { Flow } from "./flow";
+import { PlanCard } from "./PlanCard";
 import { scrollForKeyboard } from "./scrollForKeyboard";
-import {
-  appIconRadius,
-  CENTRED_SCROLL,
-  focusedField,
-  Icon,
-  SPACE,
-  ICON as SYMBOL,
-  TAP,
-  Txt,
-  useLayout,
-  useTheme,
-  withAlpha,
-} from "../../ui";
+import { FolderCard, GreetingCard, InterestsCard, LoginCard } from "./StageCards";
+import { useStageRoom } from "./stageRoom";
+import { StepBar, useKeyboardUp, Wordmark } from "./StageChrome";
 
-import ICON from "../../../assets/icon.png";
-
-/** The back chevron's size (a header action's): its box sits (44 − 20) / 2 pt inside its 44 pt target on each side. */
-const BACK_SIZE = SYMBOL.bar;
-/** The chevron's inset in its target: where its stroke begins, and where a bar across from it ends on the other side. */
-const BACK_INSET = (TAP - BACK_SIZE) / 2;
-/** Between "Deine Angaben" and the step on a wide iPad: a step further apart than a page's sections, so they read as two. */
-const SIDE_GAP = SPACE.xxl;
-/** The app's icon at the head of "Deine Angaben" on a wide iPad. */
-const SIDE_ICON = 32;
-
-/** Where a stacked step stands: from the top, at the bottom over its button (a phone: in the thumb's reach), or in the middle. */
-export type Anchor = "top" | "bottom" | "centre";
-
-export interface FrameParts {
-  /** The way back; null on the welcome. */
-  onBack: (() => void) | null;
-  /** The progress bar; null on the welcome. */
-  progress: ReactNode;
-  /** A step whose field narrows a list: the keyboard brings the field to the top, its hits under it, not the page to its end. */
-  fieldToTop: boolean;
-  /** The step's question, in the serif; null on the welcome. */
-  title: string | null;
-  body: ReactNode;
-  /** The step's button: Weiter or Los geht's, with "Von Obsidian umsteigen" on the welcome (not in the Windows app); on the login Verbinden with Später. */
-  action: ReactNode;
-  /** "Deine Angaben", or null where nothing is answered yet. */
-  summary: ReactNode;
-  /** The step's entrance (`OnboardingScreen`): it slides in from the side it comes from. */
-  motion: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
-}
+/** A page a student reads and answers, not a list of cards: wider than the app's own page margin. */
+const MARGIN = 20;
+/** On the narrowest phones the degrees' four tabs need the width. */
+const NARROW = { width: 360, margin: 12 } as const;
+const WIDE_MARGIN = 48;
+/** The stage's share of a wide iPad: the plan names its modules, the question keeps a phone's width. */
+const STAGE_SHARE = 0.54;
+/** What stands on the stage after the programme step is always this high, so no question jumps from step to step. */
+const SLOT = { phone: 184, tablet: 320 } as const;
+/** From this height on a phone's greeting stays in sight over the keyboard while the student types their name. */
+const ROOM_FOR_GREETING = 780;
 
 /**
- * A phone and a narrow iPad: one column, "Deine Angaben" above the step. On a phone the step stands at the bottom, its question
- * right above its choices and those right above Weiter, pinned where the thumb is; what was answered sits at the top, and the
- * page between them stays empty. A step taller than the screen scrolls from the top, and the page's band fades it out above
- * Weiter. When the keyboard comes up the page scrolls to its end, where the fields are, or a search field to its top
- * (`fieldToTop`). On a narrow iPad the column takes about
- * two thirds of the width (`stepColumn`), and the button follows the step.
+ * The first start's page: every answer changes something the student can see. A slate stage holds real pieces of the app: the
+ * programme's own model plan is laid down the moment it is picked, the study start marks today's semester in it, the first name
+ * stands in Heute's greeting. The question lies under the stage on a phone and an upright iPad, beside it on a wide one, and
+ * under the question "Deine Angaben" leads back to every answer. The step's button keeps one place, at the foot of its column.
+ * Where the stage would take the question's room (a phone on its side, the largest text sizes, the keyboard) it is only the way
+ * back and the progress bar.
  */
-export function StackedFrame({ parts, anchor }: { parts: FrameParts; anchor: Anchor }) {
-  const { colors } = useTheme();
-  const { margin, regular, width } = useLayout();
-  const insets = useSafeAreaInsets();
+export function OnboardingFrame({ flow }: { flow: Flow }) {
+  const { wide } = useLayout();
+  const roomy = useStageRoom();
+  return wide && roomy ? <Beside flow={flow} /> : <Under flow={flow} roomy={roomy} />;
+}
+
+/** The piece of the app the step changes; null for the steps about the studies, which change the plan. */
+function stepCard(flow: Flow, fill: boolean): ReactNode {
+  switch (flow.step) {
+    case "about":
+      return <GreetingCard flow={flow} fill={fill} />;
+    case "interests":
+      return <InterestsCard fill={fill} />;
+    case "storage":
+      return <FolderCard flow={flow} fill={fill} />;
+    case "login":
+      return <LoginCard fill={fill} />;
+    default:
+      return null;
+  }
+}
+
+/** The question and its choices, and under them the way back to the answers before. */
+function Question({ flow, typing }: { flow: Flow; typing: boolean }) {
+  return (
+    <>
+      <Animated.View style={[styles.step, flow.motion]}>
+        {flow.title ? (
+          <View accessibilityRole="header">
+            <Txt variant="display">{flow.title}</Txt>
+          </View>
+        ) : null}
+        {flow.body}
+      </Animated.View>
+      {/* Under the keyboard, and past the fields the page scrolls to. */}
+      {typing ? null : flow.summary}
+    </>
+  );
+}
+
+/** Once the keyboard is up, the field the student types into stands at the top of what is left, what belongs to it under it. */
+function useKeyboardScroll(): RefObject<ComponentRef<typeof ScrollView> | null> {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const column = regular ? stepColumn(width, margin) : width - 2 * margin;
-  const { fieldToTop } = parts;
   useEffect(() => {
     const shown = Keyboard.addListener("keyboardDidShow", () => {
       const page = scroll.current;
-      if (page) scrollForKeyboard(page, fieldToTop ? focusedField() : null);
+      if (page) scrollForKeyboard(page, focusedField());
     });
     return () => shown.remove();
-  }, [fieldToTop]);
-  return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}
-    >
-      {parts.onBack ? (
-        <View style={[styles.bar, regular ? { paddingHorizontal: margin } : null]}>
-          <View style={[styles.column, styles.barLine, { maxWidth: regular ? column : width }]}>
-            <BackButton onPress={parts.onBack} leading={regular} />
-            {parts.progress}
-            {/* On a phone the bar ends as far in from the edge as the chevron's stroke begins. */}
-            {regular ? null : <View style={styles.barEnd} />}
-          </View>
-        </View>
-      ) : null}
-      <Animated.View style={[styles.flex, parts.motion]}>
-        <ScrollView
-          ref={scroll}
-          style={CENTRED_SCROLL}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.content, { paddingHorizontal: margin }]}
-        >
-          <View style={[styles.column, styles.page, { maxWidth: column }]}>
-            {parts.summary}
-            {anchor === "top" ? null : <View style={styles.room} />}
-            <Step parts={parts} />
-            {regular ? <View style={styles.inline}>{parts.action}</View> : null}
-            {anchor === "centre" ? <View style={styles.room} /> : null}
-          </View>
-        </ScrollView>
-      </Animated.View>
-      {regular ? null : (
-        <View style={[styles.foot, { paddingHorizontal: margin, paddingBottom: Math.max(insets.bottom, SPACE.l) }]}>
-          {/* The page's band above the button, as on every page: a long step faded out instead of being cut (review o2). */}
-          <View
-            pointerEvents="none"
-            style={[
-              styles.fade,
-              { backgroundImage: `linear-gradient(to top, ${colors.bg}, ${withAlpha(colors.bg, 0)})` },
-            ]}
-          />
-          {parts.action}
-        </View>
-      )}
-    </KeyboardAvoidingView>
-  );
+  }, []);
+  return scroll;
 }
 
-/**
- * A wide iPad (landscape, a 13" upright): "Deine Angaben" in a column of its own at the left, under the app's icon and name, and
- * the step beside it, so the page is filled across instead of a centred column between two empty margins. Both start at the top
- * and scroll as one page; only the step slides when it changes, the answers beside it stay and grow. The
- * welcome stands in the middle of the step's column, the left one still empty, so "Los geht's" leaves the words where they
- * were and the answers fill in beside them; with answers from Obsidian they stand there from the welcome on.
- */
-export function WideFrame({ parts, welcome }: { parts: FrameParts; welcome: boolean }) {
+/** The foot of the step's column: its button, and a long step faded out above it instead of being cut. */
+function Foot({ flow, margin, bottom }: { flow: Flow; margin: number; bottom: number }) {
   const { colors } = useTheme();
-  const { margin, width } = useLayout();
-  const insets = useSafeAreaInsets();
-  const { side, step } = sideColumns(width, margin, SIDE_GAP);
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      style={[styles.flex, { backgroundColor: colors.bg, paddingTop: insets.top }]}
-    >
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.wide,
-          { paddingHorizontal: margin, paddingBottom: Math.max(insets.bottom, SPACE.xl) },
-        ]}
-      >
-        <View style={[styles.sideColumn, { width: side }]}>
-          {/* The answers from Obsidian on the welcome stand where they stay after it, under the same head. */}
-          {welcome && !parts.summary ? null : (
-            <View style={styles.identity}>
-              <Image
-                source={ICON}
-                style={{ width: SIDE_ICON, height: SIDE_ICON, borderRadius: appIconRadius(SIDE_ICON) }}
-                accessibilityIgnoresInvertColors
-              />
-              <Txt variant="section">Studium Autopilot</Txt>
-            </View>
-          )}
-          {parts.summary}
-        </View>
-        <View style={[{ width: step }, welcome ? styles.centred : null]}>
-          {parts.onBack ? (
-            <View style={styles.barLine}>
-              <BackButton onPress={parts.onBack} leading />
-              {parts.progress}
-            </View>
-          ) : null}
-          <Animated.View style={[styles.stepPage, parts.motion]}>
-            <Step parts={parts} />
-            <View style={styles.inline}>{parts.action}</View>
-          </Animated.View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
-}
-
-/** The question and its choices. */
-function Step({ parts }: { parts: FrameParts }) {
-  return (
-    <View style={styles.step}>
-      {parts.title ? (
-        <View accessibilityRole="header">
-          <Txt variant="display">{parts.title}</Txt>
-        </View>
-      ) : null}
-      {parts.body}
+    <View style={[styles.foot, { paddingHorizontal: margin, paddingBottom: bottom }]}>
+      <View
+        pointerEvents="none"
+        style={[styles.fade, { backgroundImage: `linear-gradient(to top, ${colors.bg}, ${withAlpha(colors.bg, 0)})` }]}
+      />
+      {flow.action}
     </View>
   );
 }
 
-/** The chevron back; `leading`: its stroke on the column's edge, where the title starts, its target reaching into the margin. */
-function BackButton({ onPress, leading }: { onPress: () => void; leading: boolean }) {
+/** A phone and an upright iPad: the stage on top, the question under it. */
+function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
   const { colors } = useTheme();
+  const { regular, side } = useLayout();
+  const { width, height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const typing = useKeyboardUp();
+  const scroll = useKeyboardScroll();
+  const margin = Math.max(regular ? WIDE_MARGIN : width < NARROW.width ? NARROW.margin : MARGIN, side);
+  const examples = flow.step === "welcome" && !flow.fromObsidian && roomy;
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Zurück"
-      hitSlop={4}
-      style={[styles.back, leading ? styles.backLeading : null]}
-    >
-      <Icon name="chevron.backward" size={BACK_SIZE} color={colors.accentText} weight="semibold" />
-    </Pressable>
+    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <View
+        style={[
+          styles.stage,
+          {
+            backgroundColor: colors.stage,
+            paddingTop: insets.top,
+            paddingHorizontal: regular ? margin : Math.max(Math.min(SPACE.l, margin), side),
+          },
+          examples ? styles.stageWelcome : null,
+        ]}
+      >
+        {flow.onBack && flow.count ? (
+          <StepBar onBack={flow.onBack} index={flow.count.index} count={flow.count.count} onStage />
+        ) : (
+          <View style={styles.wordmark}>
+            <Wordmark />
+          </View>
+        )}
+        {examples ? <ExampleCards /> : null}
+        {roomy && !examples ? (
+          <Pieces
+            flow={flow}
+            regular={regular}
+            typing={typing}
+            tall={height >= ROOM_FOR_GREETING}
+            slot={(regular ? SLOT.tablet : SLOT.phone) * Math.max(1, fontScale)}
+          />
+        ) : null}
+      </View>
+      {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. */}
+      <ScrollView
+        key={flow.step}
+        ref={scroll}
+        style={examples ? styles.fit : CENTRED_SCROLL}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.question, { paddingHorizontal: margin }]}
+      >
+        <Question flow={flow} typing={typing} />
+      </ScrollView>
+      <Foot flow={flow} margin={margin} bottom={Math.max(insets.bottom, SPACE.l)} />
+    </KeyboardAvoidingView>
+  );
+}
+
+/** What the stage over the question holds: the plan or the step's piece, on an iPad both side by side. */
+function Pieces({
+  flow,
+  regular,
+  typing,
+  tall,
+  slot,
+}: {
+  flow: Flow;
+  regular: boolean;
+  typing: boolean;
+  tall: boolean;
+  slot: number;
+}) {
+  const card = stepCard(flow, true);
+  if (typing && !regular) return flow.step === "about" && tall ? <GreetingCard flow={flow} /> : null;
+  if (regular)
+    return (
+      <View style={[styles.row, styles.pieces, { height: slot }]}>
+        <View style={styles.plan}>
+          {/* Beside the step's piece the columns are too narrow for names. */}
+          <PlanCard flow={flow} size={card ? "card" : "named"} />
+        </View>
+        {card ? <Animated.View style={[styles.piece, flow.motion]}>{card}</Animated.View> : null}
+      </View>
+    );
+  if (flow.step === "programme") return <PlanCard flow={flow} size="strip" />;
+  return (
+    <View style={{ height: slot }}>
+      {card ? (
+        <Animated.View style={[styles.whole, flow.motion]}>{card}</Animated.View>
+      ) : (
+        <PlanCard flow={flow} size="card" />
+      )}
+    </View>
+  );
+}
+
+/** A wide iPad: the stage takes the left of the screen to its edges, the plan with its modules' names, the step's piece under it. */
+function Beside({ flow }: { flow: Flow }) {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const typing = useKeyboardUp();
+  const scroll = useKeyboardScroll();
+  const welcome = flow.step === "welcome";
+  const card = stepCard(flow, false);
+  return (
+    <View style={[styles.flex, styles.row, { backgroundColor: colors.bg }]}>
+      <View
+        style={[
+          styles.wideStage,
+          {
+            width: Math.round(width * STAGE_SHARE),
+            backgroundColor: colors.stage,
+            paddingTop: insets.top + SPACE.xl,
+            paddingBottom: Math.max(insets.bottom, WIDE_MARGIN),
+          },
+        ]}
+      >
+        <Wordmark />
+        {welcome && !flow.fromObsidian ? (
+          <ExampleCards />
+        ) : (
+          <>
+            <View style={styles.widePlan}>
+              <PlanCard flow={flow} size="named" />
+            </View>
+            {card ? <Animated.View style={flow.motion}>{card}</Animated.View> : null}
+          </>
+        )}
+      </View>
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        {/* The stage's colour runs on under the status bar: its clock and battery are light on the whole width. */}
+        <View style={{ height: insets.top, backgroundColor: colors.stage }} />
+        {flow.count ? (
+          <View style={styles.wideBar}>
+            <StepBar onBack={flow.onBack} index={flow.count.index} count={flow.count.count} onStage={false} />
+          </View>
+        ) : null}
+        <ScrollView
+          key={flow.step}
+          ref={scroll}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.question, styles.wideScroll, welcome ? styles.low : null]}
+        >
+          <Question flow={flow} typing={typing} />
+        </ScrollView>
+        <Foot flow={flow} margin={WIDE_MARGIN} bottom={Math.max(insets.bottom, WIDE_MARGIN)} />
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bar: { height: TAP, alignItems: "center" },
-  barLine: { width: "100%", height: TAP, flexDirection: "row", alignItems: "center", gap: SPACE.xs },
-  barEnd: { width: BACK_INSET },
-  back: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center" },
-  backLeading: { marginLeft: -BACK_INSET },
-  content: { paddingTop: SPACE.s, paddingBottom: SPACE.xl, flexGrow: 1 },
-  column: { width: "100%", alignSelf: "center" },
-  page: { flexGrow: 1, gap: SPACE.xl },
-  stepPage: { gap: SPACE.xl },
-  // The empty page between the answers and the step (and under it, for a step in the middle): none once the step needs the room.
-  room: { flexGrow: 1, marginTop: -SPACE.xl },
+  fit: { flexGrow: 0 },
+  row: { flexDirection: "row" },
+  stage: { paddingBottom: SPACE.l, gap: SPACE.s },
+  stageWelcome: { flex: 1, overflow: "hidden", gap: SPACE.m },
+  wordmark: { paddingTop: SPACE.l, paddingBottom: SPACE.xs },
+  pieces: { gap: SPACE.m },
+  plan: { flex: 3 },
+  piece: { flex: 2 },
+  whole: { flex: 1 },
+  question: { paddingTop: SPACE.l, paddingBottom: SPACE.xl, gap: SPACE.xxl },
   step: { gap: SPACE.l },
-  inline: { alignItems: "flex-start" },
   foot: { paddingTop: SPACE.m },
   fade: { position: "absolute", left: 0, right: 0, bottom: "100%", height: SPACE.xl },
-  wide: { flexGrow: 1, flexDirection: "row", gap: SIDE_GAP, paddingTop: 0 },
-  centred: { justifyContent: "center" },
-  sideColumn: { gap: SPACE.xl },
-  identity: { height: TAP, flexDirection: "row", alignItems: "center", gap: SPACE.m },
+  wideStage: { paddingHorizontal: WIDE_MARGIN, gap: SPACE.xl, overflow: "hidden" },
+  widePlan: { flex: 1, minHeight: 0 },
+  wideBar: { paddingHorizontal: WIDE_MARGIN, paddingTop: SPACE.xl },
+  wideScroll: { flexGrow: 1, paddingHorizontal: WIDE_MARGIN, paddingTop: SPACE.xl },
+  // The welcome's words stand right over their button, which is where every step's is.
+  low: { justifyContent: "flex-end" },
 });

@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
+import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
 import { SheetSyncNote } from "../src/screens/shell/SyncNote";
 import { CrashScreen, RenderGuard } from "../src/screens/shared/CrashScreen";
 import { StartFailure } from "../src/screens/shared/StartFailure";
@@ -247,8 +248,11 @@ function AppStack() {
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
-          {/* Its own bar: progress dots and the way back, one step per screen. */}
-          <Stack.Screen name="einrichtung" options={{ headerShown: false, title: "Willkommen" }} />
+          {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
+          <Stack.Screen
+            name="einrichtung"
+            options={{ headerShown: false, title: "Willkommen", statusBarStyle: "light" }}
+          />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
           <Stack.Protected guard={desktopScreens()} redirectTo="/">
             <Stack.Screen name="verbinden" options={{ ...sheet, title: "Mit deinen Geräten verbinden" }} />
@@ -259,6 +263,7 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
+      <ArrivalCover />
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>

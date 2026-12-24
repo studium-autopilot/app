@@ -61,6 +61,11 @@ const LIGHT: Palette = {
   track: "#efe9dc",
   trackBorder: "#ddd3c1",
   progress: ACCENT.light,
+  // Derived: the accent as a field, its words in the paper's ivory.
+  stage: "#2c3440",
+  onStage: "#faf6ee",
+  onStageMuted: "#c3cad6",
+  stageTrack: "#4b5566",
 };
 
 /** The same paper at night: a warm near-black, cream ink, the slate as a deep fill and its light tone for words. */
@@ -93,6 +98,10 @@ const DARK: Palette = {
   track: "#16130f",
   trackBorder: "#332e26",
   progress: LIFTED_SLATE,
+  stage: "#11151c",
+  onStage: "#ece4d4",
+  onStageMuted: "#b3bac6",
+  stageTrack: "#3d4656",
 };
 
 export const OBSIDIAN_PALETTES: Readonly<Record<Scheme, Palette>> = { light: LIGHT, dark: DARK };

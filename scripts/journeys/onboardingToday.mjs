@@ -131,7 +131,7 @@ export const onboardingTodayJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect("1. FS · WS 2026/27"),
       ...nav("Termine"),

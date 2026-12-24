@@ -6,7 +6,8 @@ import type { ObsidianAnswers } from "./obsidianLink";
  * screens"). A short welcome, then the steps that apply: the degree's second part only after a programme that heads a degree made
  * of parts (the Nebenfach after a Hauptfach, the second Lehramt subject), the Prüfungsordnung only where the study start leaves
  * two, the Variante only for a programme with several, the groups only once
- * the central data brought them (offline the step stays away; Einstellungen › Quellen und Interessen has them later). "Über
+ * the central data brought them (offline the step stays away; Einstellungen › Quellen und Interessen has them later), the folder
+ * for the documents only on Android (elsewhere the place is set and stands as a row on the login's page: `StorageRow`). "Über
  * dich" asks the Vorname for Heute's greeting and the Zielnote, both optional, as Obsidian's Einrichtung did.
  */
 export type OnboardingStep =
@@ -55,6 +56,7 @@ export function onboardingSteps({
   groups,
   leftOut = [],
   outside = false,
+  folder = false,
 }: {
   /** The programme heads a degree made of parts with a slot to choose (`partSlot`). */
   part?: boolean;
@@ -64,6 +66,8 @@ export function onboardingSteps({
   groups: number;
   leftOut?: readonly OnboardingStep[];
   outside?: boolean;
+  /** Android, whose documents need a folder the student picked before anything can be stored (`FolderStep`). */
+  folder?: boolean;
 }): OnboardingStep[] {
   return ORDER.filter(
     (step) =>
@@ -75,7 +79,9 @@ export function onboardingSteps({
             ? tracks > 1
             : step === "interests"
               ? groups > 0 && !outside
-              : true) &&
+              : step === "storage"
+                ? folder
+                : true) &&
       (step === "welcome" || step === "login" || !leftOut.includes(step)),
   );
 }
@@ -158,22 +164,20 @@ const ANSWERS: readonly OnboardingStep[] = [
 
 /**
  * The steps "Deine Angaben" lists: those the student has reached (up to `furthest`, also when they went back), in the sequence's
- * order, and those answered from Obsidian (`taken`), also before they are reached or where the short path leaves them out. Above
- * the step (a phone, a narrow iPad) it leaves out the step on screen, whose choices stand right under it; beside the step
- * (`beside`, a wide iPad) it lists that one too, marked, so the column says where the student is.
+ * order, and those answered from Obsidian (`taken`), also before they are reached or where the short path leaves them out. Not
+ * the step on screen, whose choices stand right over it.
  */
 export function summarySteps(
   steps: readonly OnboardingStep[],
   current: OnboardingStep,
   furthest: OnboardingStep,
-  beside: boolean,
   taken: readonly OnboardingStep[] = [],
 ): OnboardingStep[] {
   const reached = ORDER.indexOf(furthestOf(current, furthest));
   return ORDER.filter(
     (step) =>
       ANSWERS.includes(step) &&
-      (beside || step !== current) &&
+      step !== current &&
       (taken.includes(step) || (steps.includes(step) && ORDER.indexOf(step) <= reached)),
   );
 }
@@ -196,30 +200,4 @@ export function studyYears(
     years.set(year, id.term === "winter" ? { ...row, winter: name } : { ...row, summer: name });
   }
   return [...years.entries()].sort(([a], [b]) => b - a).map(([, row]) => row);
-}
-
-/** The narrowest column a step takes on an iPad. */
-const COLUMN_MIN = 560;
-
-/**
- * An iPad step's column without "Deine Angaben" beside it: about two thirds of the screen, at least 560 pt and never past the
- * margins. A 560 pt column centred in a 1,376 pt landscape screen left half the page empty and the step's dots 450 pt away from
- * it (review o3).
- */
-export function stepColumn(width: number, margin: number): number {
-  return Math.min(width - 2 * margin, Math.max(COLUMN_MIN, Math.round((width * 2) / 3)));
-}
-
-/** "Deine Angaben" beside the step: its share of a wide iPad, and the bounds that keep a row's state beside its title. */
-const SIDE_SHARE = 0.36;
-const SIDE_MIN = 320;
-const SIDE_MAX = 480;
-
-/**
- * A wide iPad's two columns: "Deine Angaben" at about a third, the step in the rest, `gap` apart, filling the page between its
- * margins (no content capped with empty page beside it).
- */
-export function sideColumns(width: number, margin: number, gap: number): { side: number; step: number } {
-  const side = Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(width * SIDE_SHARE)));
-  return { side, step: width - 2 * margin - gap - side };
 }

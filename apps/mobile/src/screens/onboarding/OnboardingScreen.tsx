@@ -14,22 +14,21 @@ import {
   type SemesterName,
 } from "@studium-autopilot/core";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Linking } from "react-native";
+import { Linking } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector, type AnsweredTrack } from "../../state/store";
-import { gradeDraft, useLayout, useReduceMotion } from "../../ui";
+import { gradeDraft, useLayout } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
-import { deviceWord } from "../settings/deviceWord";
 import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
 import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
+import { noteStart } from "./arrival";
 import { useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
 import { heldTrack, obsidianFor } from "./heldTrack";
-import { anchorOf, OnboardingAction } from "./OnboardingAction";
+import { OnboardingAction } from "./OnboardingAction";
 import { OnboardingBody } from "./OnboardingBody";
-import { StackedFrame, WideFrame, type FrameParts } from "./OnboardingFrame";
-import { OnboardingProgress } from "./OnboardingProgress";
+import { OnboardingFrame } from "./OnboardingFrame";
 import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
 import {
   crossesProgramme,
@@ -47,23 +46,20 @@ import {
 import { buildPoPicks } from "./OnboardingStepViews";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
+import { createStorageChoice } from "./storageChoice";
 import { useObsidianLink } from "./useObsidianLink";
-
-/** How far a step slides in from the side it comes from, and how long it takes. */
-const SLIDE = 24;
-const SLIDE_MS = 260;
+import { useStepMotion } from "./useStepMotion";
 
 /**
  * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, the Nebenfach or second subject of a degree made
  * of parts (`PartStep`), Studienbeginn, Variante, Über dich (Vorname and
- * Zielnote, optional), interests, where the documents live, Uni-Login with "Später". The progress bar and the way back at the
- * top; the answers so far as "Deine Angaben" (`OnboardingSummary`), above the step on a phone and beside it on a wide iPad, each
- * row a way back to its step. The step's button at the bottom on a phone, under the step on an iPad (`OnboardingFrame`); on the
- * last step "Verbinden" in that place, "Später" under it on a phone and beside it on an iPad, under it where it doesn't fit.
- * What is stored when: the programme with its parts and each followed group at once, the storage place before the login (so the first
- * documents land there), Vorname and Zielnote as their step is left, Studienbeginn and Variante when the start completes. The
- * central data is fetched as the screen opens; without it (offline) the interests step stays away and Einstellungen › Quellen
- * und Interessen has the groups.
+ * Zielnote, optional), interests, on Android the folder for the documents, Uni-Login with "Später". How it looks is the frame's
+ * (`OnboardingFrame`): the app's own pieces on a stage, the question, the answers so far as "Deine Angaben" under it, each row
+ * a way back to its step, and the step's button at the foot; the end is `ArrivalCover`'s.
+ * What is stored when: the programme with its parts and each followed group at once, the place for the documents as it is picked on
+ * the login's page and before anything is signed in (so the first documents land there), Vorname and Zielnote as their step is
+ * left, Studienbeginn and Variante when the start completes. The central data is fetched as the screen opens; without it
+ * (offline) the interests step stays away and Einstellungen › Quellen und Interessen has the groups.
  * No programme is preselected (Philip, 23.12.): the step holds the student until they picked one.
  * "Mein Studiengang fehlt" (Philip, 05.12.) stores the programme `other` at once like any pick, then holds the student on the
  * step until they named it; going on asks for it (`askForProgramme`), the Zielnote and the faculty's groups stay away.
@@ -89,14 +85,14 @@ export function OnboardingScreen() {
     shallowEqual,
   );
   const { today } = useNow();
-  const { regular, wide } = useLayout();
-  const reduce = useReduceMotion();
+  const { regular } = useLayout();
   const [wanted, setWanted] = useState<OnboardingStep>("welcome");
   const [furthest, setFurthest] = useState<OnboardingStep>("welcome");
   const [studyStart, setStudyStart] = useState<SemesterName>(defaultStudyStart(today));
   /** The Variante picked in its step, with the PO it was picked for (`heldTrack`). */
   const [picked, setPicked] = useState<AnsweredTrack | null>(null);
-  const [storage, setStorage] = useState<StorageRoot | null>(null);
+  const [storage, setStorage] = useState<StorageRoot>(settings.documentStorage.active);
+  const [place] = useState(() => createStorageChoice((root) => actions.settings.setDocumentStorage(root)));
   const folder = useFolderPick();
   const [firstName, setFirstName] = useState("");
   const [targetGrade, setTargetGrade] = useState("");
@@ -104,7 +100,6 @@ export function OnboardingScreen() {
   const [missingName, setMissingName] = useState(
     () => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "",
   );
-  const [motion] = useState(() => new Animated.Value(1));
   const [direction, setDirection] = useState<1 | -1>(1);
   /** The answers from Obsidian, null without a link; the steps of them the student opened again stay in the path. */
   const [fromObsidian, setFromObsidian] = useState<ObsidianAnswers | null>(null);
@@ -153,9 +148,10 @@ export function OnboardingScreen() {
     groups: onboardingGroups(interests.groups, interests.departments).length,
     leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
     outside: !interests.hasDepartmentGroups,
+    folder: folder !== null,
   });
   const step = shownStep(steps, wanted);
-  const count = stepCount(steps, step);
+  const motion = useStepMotion(step, direction);
   const grade = parseDecimalGrade(targetGrade, study.catalog.grades);
   const scaleKind = study.catalog.grades.kind ?? "grade";
   const prevScaleKind = useRef(scaleKind);
@@ -169,6 +165,7 @@ export function OnboardingScreen() {
   const finish = () => {
     if (finishing.current) return;
     finishing.current = true;
+    noteStart(firstName.trim());
     const chosen = track ?? (tracks.length === 1 && tracks[0] ? tracks[0].id : "open");
     void actions.study
       .completeOnboarding({ studyStart, track: chosen === "open" ? "open" : { id: chosen, of: catalogId } })
@@ -177,7 +174,12 @@ export function OnboardingScreen() {
       });
   };
   // Held here, not in the step: "Verbinden" is the step's button, pinned where Weiter is.
-  const login = useUniLogin(() => finish());
+  const login = useUniLogin(() => finish(), {
+    before: async () => {
+      noteStart(firstName.trim());
+      await place.settled();
+    },
+  });
   useObsidianLink((answers) => {
     setFromObsidian(Object.keys(answers).length ? answers : null);
     setOpened([]);
@@ -198,16 +200,6 @@ export function OnboardingScreen() {
   useEffect(() => {
     if (ready && !onboarded) void actions.account.refresh("central");
   }, [actions, ready, onboarded]);
-  // Each step slides in a little from the side it comes from; under Reduce Motion it fades in place.
-  useEffect(() => {
-    motion.setValue(0);
-    Animated.timing(motion, {
-      toValue: 1,
-      duration: SLIDE_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [step, motion]);
 
   /** Vorname and Zielnote, both optional, stored as their step is left either way, as Einstellungen' sheets store them. */
   const storeAbout = () => {
@@ -226,8 +218,6 @@ export function OnboardingScreen() {
     // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
     if (leavingProgramme && other) void actions.study.askForProgramme(missingName);
     if (step === "about") storeAbout();
-    // Before the login, so the first documents already land in the chosen place.
-    if (forward && step === "storage" && storage) void actions.settings.setDocumentStorage(storage);
     setDirection(forward ? 1 : -1);
     setWanted(next);
     setFurthest((reached) => furthestOf(reached, next));
@@ -278,7 +268,7 @@ export function OnboardingScreen() {
       gradeScale={study.catalog.grades}
       gradeProblem={grade.kind === "invalid"}
       missingName={missingName}
-      storage={storage ?? "device"}
+      storage={storage}
       folder={folder}
       loginFields={login.fields}
       loginRemedy={login.remedy}
@@ -289,7 +279,10 @@ export function OnboardingScreen() {
       onFirstName={setFirstName}
       onTargetGrade={setTargetGrade}
       onMissingName={setMissingName}
-      onStorage={setStorage}
+      onStorage={(root) => {
+        setStorage(root);
+        place.pick(root);
+      }}
     />
   );
   // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
@@ -319,35 +312,30 @@ export function OnboardingScreen() {
     track: track ?? "open",
     firstName,
     targetGrade: !other && !mixedScales && grade.kind === "grade" ? grade.value : null,
-    storage: storage ?? "device",
     ...(folder ? { folder: folder.state?.kind === "ready" ? folderPath(folder.state.uri) : "" } : {}),
     missingName,
   };
-  // A wide iPad keeps its two columns from the welcome on, so the step's column stays where the welcome stood.
-  const beside = wide;
-  const parts: FrameParts = {
-    onBack: step === "welcome" ? null : () => go(-1),
-    progress: count ? <OnboardingProgress index={count.index} count={count.count} /> : null,
-    fieldToTop: step === "programme",
-    title: stepTitle(step, deviceWord() === "PC", slot?.role),
-    body,
-    action,
-    summary:
-      step === "welcome" && !taken.length ? null : (
-        <OnboardingSummary
-          steps={summarySteps(steps, step, furthest, beside, taken)}
-          current={beside ? step : null}
-          draft={draft}
-          onOpen={open}
-        />
-      ),
-    motion: {
-      opacity: motion,
-      transform: [
-        { translateX: reduce ? 0 : motion.interpolate({ inputRange: [0, 1], outputRange: [direction * SLIDE, 0] }) },
-      ],
-    },
-  };
-  if (beside) return <WideFrame parts={parts} welcome={step === "welcome"} />;
-  return <StackedFrame parts={parts} anchor={anchorOf(step, regular)} />;
+  const answered = summarySteps(steps, step, furthest, taken);
+  return (
+    <OnboardingFrame
+      flow={{
+        step,
+        count: stepCount(steps, step),
+        unanswered,
+        started: step === "start" || answered.includes("start"),
+        withGrade: !other && !mixedScales,
+        fromObsidian: fromObsidian !== null,
+        draft,
+        title: stepTitle(step, slot?.role),
+        body,
+        action,
+        summary:
+          step === "welcome" && !taken.length ? null : (
+            <OnboardingSummary steps={answered} draft={draft} onOpen={open} />
+          ),
+        onBack: step === "welcome" ? null : () => go(-1),
+        motion,
+      }}
+    />
+  );
 }

@@ -9,7 +9,7 @@ import { studentFolder } from "../../native/documentFiles";
 import { folderChoice } from "../../native/folderChoice";
 import { eduVpnLink, vpnLoginText } from "../../runtime/eduVpn";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
-import { Button, passwordAutoComplete, SPACE, TextField, Txt } from "../../ui";
+import { Button, Icon, ICON, passwordAutoComplete, SPACE, TextField, Txt, useTheme } from "../../ui";
 
 type Problem = Exclude<LoginOutcome, "verified" | "demo"> | "no-folder" | "pick-folder";
 
@@ -56,12 +56,19 @@ export interface UniLogin {
   prefill: (userName: string) => void;
 }
 
+interface LoginAtFirstStart {
+  /** What must be done before the password leaves the device: the place for the documents stored. */
+  before: () => Promise<void>;
+}
+
 /**
  * User name and password of the university, checked against its login before they are kept on this device. The first start
- * pins "Verbinden" as its step's button (`OnboardingScreen`); the sheet shows the form as a whole (`UniLoginForm`).
+ * (`firstStart`) pins "Verbinden" as its step's button (`OnboardingScreen`) and has the promise under the password, where the
+ * doubt arises; the sheet shows the form as a whole (`UniLoginForm`).
  */
-export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
+export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?: LoginAtFirstStart): UniLogin {
   const actions = useActions();
+  const { colors } = useTheme();
   const initialUserName = useSnapshotSelector((s) => s.connections.uniLogin.userName ?? "");
   const [userName, setUserName] = useState(initialUserName);
   const [password, setPassword] = useState("");
@@ -79,9 +86,14 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
     }
     setProblem(null);
     // The password leaves the field however the sign-in ends, a throw too.
-    const done = await run("run", () =>
-      actions.account.saveUniLogin(userName.trim(), password).finally(() => alive() && setPassword("")),
-    ).catch(() => null);
+    const done = await run("run", async () => {
+      try {
+        await firstStart?.before();
+        return await actions.account.saveUniLogin(userName.trim(), password);
+      } finally {
+        if (alive()) setPassword("");
+      }
+    }).catch(() => null);
     if (!alive() || (done && !done.ran)) return;
     const outcome = done ? done.value : "unclear";
     if (outcome === "verified" || outcome === "demo") onDone(outcome);
@@ -93,9 +105,11 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
   return {
     fields: (
       <>
-        <Txt variant="meta" tone="muted">
-          {PASSWORD_PROMISE}
-        </Txt>
+        {firstStart ? null : (
+          <Txt variant="meta" tone="muted">
+            {PASSWORD_PROMISE}
+          </Txt>
+        )}
         <TextField
           label="Benutzername"
           value={userName}
@@ -118,6 +132,14 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void): UniLogin {
           onSubmitEditing={() => void submit()}
           problem={problem ? LOGIN_PROBLEM_TEXT[problem] : null}
         />
+        {firstStart ? (
+          <View style={styles.promise}>
+            <Icon name="lock.fill" size={ICON.symbol} color={colors.accentText} />
+            <Txt variant="meta" style={styles.promiseText}>
+              {PASSWORD_PROMISE}
+            </Txt>
+          </View>
+        ) : null}
       </>
     ),
     remedy:
@@ -152,4 +174,6 @@ export function UniLoginForm({ onDone }: { onDone: (outcome: LoginOutcome) => vo
 
 const styles = StyleSheet.create({
   form: { gap: SPACE.l },
+  promise: { flexDirection: "row", gap: SPACE.s },
+  promiseText: { flex: 1 },
 });

@@ -41,7 +41,7 @@ export const studyJourneys = [
       "european economics",
       "--tap-exact",
       "M.Sc. European Economics",
-      ...Array(5).fill(["--tap-exact", "Weiter"]).flat(),
+      ...Array(4).fill(["--tap-exact", "Weiter"]).flat(),
       ...tap("Später"),
       "--link",
       "/studium",

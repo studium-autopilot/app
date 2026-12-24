@@ -104,6 +104,7 @@ export const rnMocks = {
       View: hostComponent("Animated.View"),
       Value: class {
         constructor(public value: number) {}
+        interpolate = ({ outputRange }: { outputRange: readonly unknown[] }) => outputRange[0];
       },
       timing: () => ({ start: () => undefined }),
     },
