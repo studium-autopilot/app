@@ -20,7 +20,8 @@ const GAP = 12;
 const SHRINK = UNSEEN;
 /**
  * What a line that can't wrap keeps to spare: the serif's estimate runs up to 1 % short of the font for a single word ("Maria",
- * "Siobhán"; measured in Chromium, iOS sets the same font a little differently), and the line would break inside it.
+ * "Siobhán"; measured in Chromium, iOS sets the same font a little differently), and the line would break inside it. The date
+ * beside the greeting too: an iPhone draws it up to 1.5 % wider than estimated, and the greeting would break for it.
  */
 const WORD_SLACK = 1.02;
 const NO_BREAK_SPACE = String.fromCharCode(0xa0);
@@ -125,7 +126,7 @@ export interface Head {
 export function todayHead(input: HeadInput): Head {
   const dates = dateForms(input.date);
   const seconds = input.second?.length ? input.second : null;
-  const dateWidth = (form: string) => textWidth(form, "semibold", input.dateSize);
+  const dateWidth = (form: string) => textWidth(form, "semibold", input.dateSize) * WORD_SLACK;
   const secondWidth = (form: string) => textWidth(form, "regular", input.secondSize);
   /** The date and the line under it in their longest forms within `room`, or null where the shortest don't fit. */
   const side = (room: number) => {

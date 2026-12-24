@@ -2,7 +2,17 @@ import { router, useNavigationContainerRef, type Href } from "expo-router";
 import { useEffect } from "react";
 import { listedOn, markedTab, type BarVersion } from "./bars";
 import { EVERY_PAGE, HOME, inOwnTab, inTab, pageOfTab, type Tab } from "./pages";
-import { atOwnPage, openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
+import {
+  atOwnPage,
+  openTab,
+  openTabs,
+  withoutPages,
+  withPagesOver,
+  withTab,
+  withTabAt,
+  withTabUnlisted,
+  type NavState,
+} from "./tabs";
 
 /** The app's navigation, whose tabs the router's own calls can't set to a page exactly (`tabs.ts`). */
 type Container = Pick<ReturnType<typeof useNavigationContainerRef>, "getRootState" | "dispatch">;
@@ -64,7 +74,8 @@ export function openSearch(): void {
 
 /** A page from the bar or the sidebar, where the student left it; `atStart` at its own page. */
 export function openTabPage(tab: Tab, atStart = false): void {
-  const opened = move((tabs) => (atStart ? withTabAt(tabs, tab) : withTab(tabs, tab)));
+  const left = five ? withTab : withTabUnlisted;
+  const opened = move((tabs) => (atStart ? withTabAt(tabs, tab) : left(tabs, tab)));
   if (!opened) router.push(inOwnTab(pageOfTab(tab).href) as Href);
 }
 
@@ -77,7 +88,24 @@ export function openBesideOrOver(href: string): void {
   else router.push(href as Href);
 }
 
-/** From a page the bar doesn't name to the one that lists it (Mensa: Mehr); false where the router has the way back. */
+/**
+ * A page the bar doesn't name that a link opened in its own tab, laid over its list: from there the iPhone's swipe leads back as
+ * from every page with ‹, which it can't across two tabs.
+ */
+export function putOverList(): void {
+  const tabs = openTabs(rootState());
+  const open = tabs && openTab(tabs);
+  if (!five || !open) return;
+  const lists: Tab[] = [];
+  for (let list = listedOn(five, open); list; list = listedOn(five, list)) lists.unshift(list);
+  const [first, ...rest] = lists;
+  if (first) move((all) => withPagesOver(all, [first, ...rest]));
+}
+
+/**
+ * From a page the bar doesn't name to the one that lists it, where it stands in its own tab because a sidebar opened it before the
+ * window shrank; false where the router has the way back.
+ */
 export function backToList(): boolean {
   const root = rootState();
   const tabs = five && atOwnPage(root) ? openTabs(root) : null;

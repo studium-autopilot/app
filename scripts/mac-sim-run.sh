@@ -16,7 +16,8 @@
 # Routes: comma-separated, each "[<name>=]<expo-router path>[::tap=<labels>][::type=<text>][::scroll][::drag]"; the name (else
 # the path) ends the file name. Each route is a fresh launch with the launch arguments -saRoute <path> (and -saDemo 1 with
 # --demo: a fresh install signs in to the demo university), read only by simulator screenshot builds. --tap presses the button
-# with that accessibility label, else the bar's tab of that name, else the first button whose label contains it ("Mehr|Mensa" taps twice);
+# with that accessibility label, else the bar's tab of that name, else the first button whose label contains it ("Mehr|Mensa" taps twice,
+# "Mehr|Mensa|swipe-back" then swipes from the left edge);
 # --type then types into the page's search field and presses Return. --scroll adds "<name>-gescrollt.png" after scrolling up,
 # down, pulling past the top and to the end; --drag adds "<name>-gezogen.png" after pulling the open sheet up; a route with a
 # tap or typing gets no scroll shot. --turn turns the device after the route opened and back afterwards. --landscape turns

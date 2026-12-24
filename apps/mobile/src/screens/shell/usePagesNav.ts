@@ -5,10 +5,10 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { BAR_TRIAL, BAR_VERSION, markedTab, pagesOf, tapped, type BarTab } from "../../runtime/bars";
-import { openModule, openSearch, openTabPage, useNamedPages } from "../../runtime/navigation";
+import { openModule, openSearch, openTabPage, putOverList, useNamedPages } from "../../runtime/navigation";
 import { PAGES, SETTINGS_PAGE, type Tab } from "../../runtime/pages";
 import { pageShortcut } from "../../runtime/pageKeys";
-import { atOwnPage, openPlace, type NavState } from "../../runtime/tabs";
+import { atOwnPage, openPlace, openStack, type NavState } from "../../runtime/tabs";
 import { listenKeys } from "../../runtime/usePageKeys";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { FLOAT_HEIGHT, SPACE, type PageFrame } from "../../ui";
@@ -49,6 +49,9 @@ export function usePagesNav() {
 
   const root = useRootNavigationState() as NavState | undefined;
   const place = openPlace(root);
+  // Only when another tab opened, never when the window changed: moved, a page is drawn anew and loses its place.
+  const stack = openStack(root);
+  useEffect(putOverList, [stack]);
   const [tops, setTops] = useState<NavShell["tops"]>({});
   /** The open tab once more: back to its own page; there, to the top. */
   const again = () => {
@@ -67,7 +70,12 @@ export function usePagesNav() {
     if (next) openTabPage(next.tab, next.atStart);
     else again();
   };
-  const onPage = (tab: Tab) => (tab === place.tab ? again() : openTabPage(tab));
+  const onPage = (tab: Tab) => {
+    if (tab !== place.page) openTabPage(tab);
+    else if (tab === place.tab) again();
+    // Marked over Einstellungen, where Mehr opened it: at its start in its own tab, not Einstellungen.
+    else openTabPage(tab, true);
+  };
 
   const shell = useMemo<NavShell>(() => ({ form, version, other, tops }), [form, version, other, tops]);
   const pages = pagesOf(

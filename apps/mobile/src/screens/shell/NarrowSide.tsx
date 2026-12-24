@@ -100,7 +100,7 @@ export function NarrowSide({ nav }: { nav: PagesNav }) {
         filled={filled}
         word={short ?? label}
         spoken={spokenPage({ tab, label }, counts)}
-        open={place.tab === tab && !place.search}
+        open={place.page === tab && !place.search}
         mark={pageMark(tab, counts)}
         onPress={() => nav.onPage(tab)}
         height={CELL_HEIGHT}

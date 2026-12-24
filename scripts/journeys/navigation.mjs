@@ -26,6 +26,35 @@ export const navigationJourneys = [
     ],
   },
   {
+    // Every page listed in Mehr lies over it, so the iPhone's swipe (`--back`) leads there as ‹ does; a link's page too, with
+    // what the link opened over it. Mehr keeps the page it was left on, and a tap on the open tab leads to the list.
+    id: "nav-listed-back",
+    area: "navigation",
+    covers: ["nav-list", "nav-links"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/mensa",
+      ...aria('heading "Mensa"'),
+      "--back",
+      ...aria('heading "Mehr"'),
+      ...row("Kontakte & Orte"),
+      ...aria('heading "Kontakte & Orte"', 'button "Zurück"', 'tab "Mehr" [selected]'),
+      "--back",
+      ...aria('heading "Mehr"'),
+      ...row("Postfach"),
+      ...tap("Neue Datei in S100 Mathematik"),
+      ...expect("Übungsblatt 5"),
+      "--back",
+      ...aria('tab "Eingang, 2 neu"'),
+      ...nav("Heute", "Mehr"),
+      ...aria('tab "Eingang, 2 neu"'),
+      ...nav("Mehr"),
+      ...aria('heading "Mehr"'),
+    ],
+  },
+  {
     // Two pages share the tab Lernen; it opens the one used last, and the other is one tap away in its title line.
     id: "nav-halves",
     area: "navigation",

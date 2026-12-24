@@ -87,7 +87,7 @@ export function pagesOf(pages: readonly Tab[], other: boolean): readonly Tab[] {
   return other ? pages.filter((tab) => !PROGRAMME_PAGES.has(tab)) : pages;
 }
 
-/** Where ‹ leads from the first page of a tab the bar doesn't name: to the page that lists it; null for one in the bar. */
+/** The page that lists one the bar doesn't name, over which it opens and where ‹ leads; null for one in the bar. */
 export function listedOn(version: BarVersion, tab: Tab): Tab | null {
   if (BARS[version].tabs.some(({ pages }) => pages.includes(tab))) return null;
   return tab === "einstellungen" ? "heute" : "einstellungen";
@@ -102,7 +102,7 @@ export function markedTab(version: BarVersion, tab: Tab): BarTab {
 
 /**
  * The page a tap on `bar` opens, from the open page's tab and the ones used last by the bar's tabs: one of its own, the first until
- * another was used. Mehr also opens a page it lists again, as the student left it. Null: it is open already.
+ * another was used. Null: it is open already.
  */
 export function tapped(input: {
   version: BarVersion;
@@ -115,8 +115,7 @@ export function tapped(input: {
   const own = pagesOf(bar.pages, other);
   const first = own[0] ?? "heute";
   if (own.includes(open)) return null;
-  // On a page only this tab leads to (Mensa: Mehr): back to the list.
+  // On a page only this tab leads to (Mensa: Mehr), opened from the sidebar before the window shrank: back to the list.
   if (markedTab(version, open).key === bar.key) return { tab: first, atStart: true };
-  const kept = bar.key === "mehr" ? [...own, ...pagesOf(BARS[version].list.pages, other)] : own;
-  return { tab: last && kept.includes(last) ? last : first, atStart: false };
+  return { tab: last && own.includes(last) ? last : first, atStart: false };
 }
