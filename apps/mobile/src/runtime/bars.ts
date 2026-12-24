@@ -11,7 +11,7 @@ export type BarVersion = "a" | "b" | "c";
 /** Philip tries all three and then chooses; the other two and `BAR_TRIAL` go with that. */
 export const BAR_VERSION: BarVersion = "a";
 /** Whether Einstellungen offers the three versions: only ever on in a build of Philip's own. */
-export const BAR_TRIAL: boolean = false;
+export const BAR_TRIAL: boolean = true;
 
 export interface BarTab {
   key: "heute" | "termine" | "studium" | "lernen" | "postfach" | "mehr";

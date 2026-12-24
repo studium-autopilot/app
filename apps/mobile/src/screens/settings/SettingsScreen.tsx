@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { AreaHead, Screen, useLayout, useScreenRest } from "../../ui";
+import { BarTrial } from "../shell/BarTrial";
 import { ListedPages } from "../shell/ListedPages";
 import { useListedPages } from "../shell/navShell";
 import { TopicContent } from "./TopicContent";
@@ -32,6 +33,7 @@ function Settings({ topicRoute }: { topicRoute: boolean }) {
   if (view.kind === "list") {
     return (
       <Screen head={{ title: listed?.title ?? "Einstellungen" }}>
+        <BarTrial />
         <ListedPages />
         <TopicList />
       </Screen>
@@ -56,6 +58,7 @@ function SettingsSplit({ topic, topicRoute }: { topic: Topic; topicRoute: boolea
   return (
     // A topic's own route shows this same page, only with that topic chosen: nothing to go back to.
     <Screen head={{ title: "Einstellungen", back: topicRoute ? false : undefined }}>
+      <BarTrial />
       <View onLayout={rest.measure} style={[styles.split, { gap, minHeight: rest.value ?? undefined }]}>
         <TopicSidebar
           selected={topic.id}

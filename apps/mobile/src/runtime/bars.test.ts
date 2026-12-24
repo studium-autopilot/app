@@ -10,7 +10,7 @@ const bar = (version: BarVersion, key: BarTab["key"]) => {
 };
 
 describe("the bar's versions", () => {
-  it("offers students no choice between them", () => expect(BAR_TRIAL).toBe(false));
+  it("offers the choice between them on this branch only", () => expect(BAR_TRIAL).toBe(true));
 
   it.each(VERSIONS)("%s: every page is in the bar or listed on a page that is, and none twice", (version) => {
     const { tabs, list } = BARS[version];

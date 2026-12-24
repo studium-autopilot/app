@@ -102,6 +102,17 @@ export function putOverList(): void {
   if (first) move((all) => withPagesOver(all, [first, ...rest]));
 }
 
+/** Only on the branch trial/tabs: Einstellungen where `version` has it, and no tab left at a page another version listed. */
+export function openSettingsIn(version: BarVersion): void {
+  if (!five) return;
+  move((tabs) => {
+    const clean = EVERY_PAGE.reduce((all, { tab }) => withTabUnlisted(all, tab), tabs);
+    return listedOn(version, "einstellungen")
+      ? withTabAt(clean, "heute", { name: "einstellungen/index", params: {} })
+      : withTabAt(clean, "einstellungen");
+  });
+}
+
 /**
  * From a page the bar doesn't name to the one that lists it, where it stands in its own tab because a sidebar opened it before the
  * window shrank; false where the router has the way back.
