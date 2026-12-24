@@ -70,7 +70,12 @@ export function usePagesNav() {
     if (next) openTabPage(next.tab, next.atStart);
     else again();
   };
-  const onPage = (tab: Tab) => (tab === place.page ? again() : openTabPage(tab));
+  const onPage = (tab: Tab) => {
+    if (tab !== place.page) openTabPage(tab);
+    else if (tab === place.tab) again();
+    // Marked over Einstellungen, where Mehr opened it: at its start in its own tab, not Einstellungen.
+    else openTabPage(tab, true);
+  };
 
   const shell = useMemo<NavShell>(() => ({ form, version, other, tops }), [form, version, other, tops]);
   const pages = pagesOf(
