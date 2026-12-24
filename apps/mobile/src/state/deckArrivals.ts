@@ -14,6 +14,8 @@ export interface DeckArrival {
   from: { client: string; kind: ClientKind } | null;
   sent: number;
   arrivedAt: number;
+  /** The stamp its rows were written with, so that a later one is the student's change; absent in records from before 24.12.2026. */
+  at?: number;
   /** The deck it became; null when it didn't open with this device's key, so nothing was added. */
   deckId: DeckId | null;
   /** Its title and cards as it arrived; null and 0 for one that didn't open. */
@@ -36,9 +38,27 @@ export const shownArrivals = (records: readonly DeckArrival[], now: number): Dec
     .filter((record) => now - record.arrivedAt < DECK_ARRIVAL_DAYS * DAY_MS)
     .sort((a, b) => b.arrivedAt - a.arrivedAt);
 
+/** What Rückgängig would take that the student has worked with: asked before anything goes. */
+export interface ArrivalsQuestion {
+  /** The records it is about: a deck that arrives while the question is open isn't among them. */
+  ids: readonly string[];
+  /** The decks that would go, all of them; `title` when it is one. */
+  decks: number;
+  title: string | null;
+  /** Those with a rated card, and those the student changed. */
+  learnt: number;
+  changed: number;
+}
+
+/** `ask`: nothing went yet; `removed`: how many decks did. */
+export type ArrivalsUndo = { kind: "ask"; question: ArrivalsQuestion } | { kind: "done"; removed: number };
+
 export interface DeckArrivalActions {
-  /** Rückgängig: every deck the line shows that is still there goes, with its notes; resolves how many went. */
-  undoDeckArrivals(): Promise<number>;
+  /**
+   * Rückgängig: every deck the line shows that is still there goes, with its notes. With one the student learnt with or changed it
+   * asks first; `agreed`, the question answered, takes the decks it was about.
+   */
+  undoDeckArrivals(agreed?: ArrivalsQuestion): Promise<ArrivalsUndo>;
   /** OK: the line goes; the decks stay. */
   dismissDeckArrivals(): Promise<void>;
 }

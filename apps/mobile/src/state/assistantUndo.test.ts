@@ -1,6 +1,6 @@
 /** What the consent promises of Rückgängig: a new deck for 7 days however many come, and the 10 newest Lernplan changes. */
 import { describe, expect, it } from "vitest";
-import { arrivalUndoToast, deckArrivalLine } from "../screens/learning/deckArrivalLine";
+import { arrivalUndoQuestion, arrivalUndoToast, deckArrivalLine } from "../screens/learning/deckArrivalLine";
 import { shownChanges, type AssistantChange } from "./assistantChanges";
 import { DECK_ARRIVAL_DAYS, shownArrivals, type DeckArrival } from "./deckArrivals";
 
@@ -56,6 +56,21 @@ describe("decks that came in on their own", () => {
       undoable: true,
     });
     expect(arrivalUndoToast(30)).toBe("30 Stapel entfernt.");
+  });
+
+  it("are asked about by how many go and what the student put into them", () => {
+    const asked = (decks: number, learnt: number, changed: number) => {
+      const title = decks === 1 ? "Vokabeln" : null;
+      const question = arrivalUndoQuestion({ ids: [], decks, title, learnt, changed });
+      return [question.title, question.message];
+    };
+    const end = " Das lässt sich nicht rückgängig machen.";
+    expect(asked(30, 3, 0)).toEqual(["30 Stapel löschen?", `Mit 3 davon hast du schon gelernt.${end}`]);
+    expect(asked(30, 3, 2)[1]).toBe(`Mit 3 davon hast du schon gelernt, 2 hast du geändert.${end}`);
+    expect(asked(30, 0, 1)[1]).toBe(`1 davon hast du geändert.${end}`);
+    expect(asked(1, 1, 0)).toEqual(["„Vokabeln“ löschen?", `Du hast schon damit gelernt.${end}`]);
+    expect(asked(1, 0, 1)[1]).toBe(`Du hast ihn geändert.${end}`);
+    expect(asked(1, 1, 1)[1]).toBe(`Du hast schon damit gelernt und ihn geändert.${end}`);
   });
 });
 

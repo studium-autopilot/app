@@ -12,8 +12,9 @@ import { deckNotes } from "@studium-autopilot/connector/client";
 import { cardsOfNote, catalogModule } from "@studium-autopilot/core";
 import { loadDeviceValue, saveDeviceValues } from "../../data/deviceRepo";
 import { storedDecks, storedNotes } from "../../data/learningRepo";
-import { shownArrivals, type DeckArrival } from "../../state/deckArrivals";
+import { shownArrivals, type ArrivalsQuestion, type ArrivalsUndo, type DeckArrival } from "../../state/deckArrivals";
 import { deleteDeckWithNotes } from "../deckDeletes";
+import { deckUse, type DeckUse } from "../deckUse";
 import { writeRows } from "../rowWrite";
 import type { Runtime } from "../runtime";
 import { takeSentDeck } from "../sentDecks";
@@ -80,40 +81,55 @@ async function record(rt: Runtime, arrival: DeckArrival): Promise<void> {
   rt.device = { ...rt.device, deckArrivals };
 }
 
+/** The records the line shows now, read before a transaction waits its turn. */
+const shownNow = (rt: Runtime, now: number): ReadonlySet<string> =>
+  new Set(shownArrivals(rt.device.deckArrivals, now).map((one) => one.id));
+
 /**
  * Rückgängig: each deck the line shows that is still there goes, with its notes, and the records go too, in one transaction: a kill
- * keeps all of it or none, and a deck that arrives meanwhile keeps its record. Resolves how many decks went.
+ * keeps all of it or none. Only the decks shown at the tap go: one whose arrival commits before this transaction runs stays, with
+ * its record. When the student learnt with one of the decks or changed it, nothing goes until they `agreed`; then the decks they
+ * were asked about do.
  */
-export async function undoDeckArrivals(rt: Runtime): Promise<number> {
+export async function undoDeckArrivals(rt: Runtime, agreed?: ArrivalsQuestion): Promise<ArrivalsUndo> {
   const now = rt.deps.clock.now();
-  const { removed, deckArrivals } = await writeRows(rt, async (tx, at) => {
+  const asked = agreed ? new Set(agreed.ids) : shownNow(rt, now);
+  const done = await writeRows(rt, async (tx, at) => {
     const all = await records(tx);
-    const shown = shownArrivals(all, now);
-    const arrived = new Set(shown.map((one) => one.deckId));
-    const removed = (await storedDecks(tx)).map((deck) => deck.id).filter((id) => arrived.has(id));
+    const shown = shownArrivals(all, now).filter((one) => asked.has(one.id));
+    const arrived = new Map(shown.flatMap((one) => (one.deckId === null ? [] : [[one.deckId, one.at] as const])));
+    const decks = (await storedDecks(tx)).filter((deck) => arrived.has(deck.id));
     const notes = await storedNotes(tx);
-    for (const id of removed) await deleteDeckWithNotes(tx, at, id, notes);
-    const ids = new Set(shown.map((one) => one.id));
-    const deckArrivals = all.filter((one) => !ids.has(one.id));
+    const ids = shown.map((one) => one.id);
+    if (!agreed) {
+      const use = await deckUse(tx, arrived, notes);
+      const count = (key: keyof DeckUse) => decks.filter((deck) => use.get(deck.id)?.[key]).length;
+      const [learnt, changed] = [count("learnt"), count("changed")];
+      const title = decks.length === 1 ? (decks[0]?.title ?? null) : null;
+      if (learnt || changed)
+        return { kind: "ask" as const, question: { ids, decks: decks.length, title, learnt, changed } };
+    }
+    for (const deck of decks) await deleteDeckWithNotes(tx, at, deck.id, notes);
+    const deckArrivals = all.filter((one) => !ids.includes(one.id));
     await saveDeviceValues(tx, { deckArrivals });
-    return { removed: new Set(removed), deckArrivals };
+    return { kind: "done" as const, removed: new Set(decks.map((deck) => deck.id)), deckArrivals };
   });
+  if (done.kind === "ask") return done;
+  const { removed, deckArrivals } = done;
   rt.learning = {
     ...rt.learning,
     decks: rt.learning.decks.filter((deck) => !removed.has(deck.id)),
     notes: rt.learning.notes.filter((note) => !removed.has(note.deckId)),
   };
   rt.device = { ...rt.device, deckArrivals };
-  return removed.size;
+  return { kind: "done", removed: removed.size };
 }
 
-/** OK: the records shown go; the decks stay. */
+/** OK: the records shown at the tap go; the decks stay. */
 export async function dismissDeckArrivals(rt: Runtime): Promise<void> {
-  const now = rt.deps.clock.now();
+  const ids = shownNow(rt, rt.deps.clock.now());
   const deckArrivals = await rt.db.transaction(async (tx) => {
-    const all = await records(tx);
-    const ids = new Set(shownArrivals(all, now).map((one) => one.id));
-    const left = all.filter((one) => !ids.has(one.id));
+    const left = (await records(tx)).filter((one) => !ids.has(one.id));
     await saveDeviceValues(tx, { deckArrivals: left });
     return left;
   });

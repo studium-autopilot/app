@@ -1,7 +1,7 @@
 /** Decks an assistant sent that came in on their own, many of them: their records in the database, and Rückgängig. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
-import type { DeckArrival } from "./deckArrivals";
+import type { ArrivalsQuestion, ArrivalsUndo, DeckArrival } from "./deckArrivals";
 import { closeStore, closeStores, DEMO_REFRESH_TEST_MS, linked, NOON, open } from "./testing/connectorStore";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
@@ -56,19 +56,131 @@ describe("many decks from an assistant", () => {
       ...records.map((one) => one.id),
     ]);
     expect(deckIds(store)).toHaveLength(own.length + 31);
-    expect(await store.actions.connector.undoDeckArrivals()).toBe(31);
+    expect(await store.actions.connector.undoDeckArrivals()).toEqual({ kind: "done", removed: 31 });
     expect(deckIds(store)).toEqual(own);
     expect(store.getSnapshot().deckArrivals).toEqual([]);
   });
 
-  it("never leaves a deck that comes in during Rückgängig without its own", async () => {
+  it("takes only the decks shown at the tap: one arriving then stays, with its own Rückgängig", async () => {
     const { store, own, records, oneMore, inArrival } = await withArrived(30);
-    let undo: Promise<number> | null = null;
-    inArrival.run = () => void (undo = store.actions.connector.undoDeckArrivals());
+    const undone: Promise<ArrivalsUndo>[] = [];
+    inArrival.run = () => void undone.push(store.actions.connector.undoDeckArrivals());
     await oneMore();
-    const removed = (await undo) ?? 0;
+    expect(await Promise.all(undone)).toEqual([{ kind: "done", removed: records.length }]);
     const left = store.getSnapshot().deckArrivals;
-    expect(deckIds(store).filter((id) => !own.includes(id))).toEqual(left.map((one) => one.deckId));
-    expect(removed + left.length).toBe(records.length + 1);
+    expect(left.map((one) => one.id)).toEqual(["deckWeb000000000000000"]);
+    expect(deckIds(store)).toEqual([...own, left[0]?.deckId]);
+  });
+
+  it("keeps the line for a deck that arrives while the student taps OK", async () => {
+    const { store, own, records, oneMore, inArrival } = await withArrived(2);
+    const done: Promise<void>[] = [];
+    inArrival.run = () => void done.push(store.actions.connector.dismissDeckArrivals());
+    await oneMore();
+    await Promise.all(done);
+    expect([done.length, store.getSnapshot().deckArrivals.map((one) => one.id)]).toEqual([
+      1,
+      ["deckWeb000000000000000"],
+    ]);
+    expect(deckIds(store)).toHaveLength(own.length + records.length + 1);
+  });
+});
+
+/** What the student does with the deck that came: `learnt` or `changed` says how the question names it. */
+const USES: readonly [
+  name: string,
+  kind: "learnt" | "changed",
+  use: (store: Store, deckId: string) => Promise<unknown>,
+][] = [
+  [
+    "rated a card of",
+    "learnt",
+    async (store, deckId) => (await store.actions.learning.startLearning({ deckId })).answer(3, 1_000),
+  ],
+  ["renamed", "changed", (store, deckId) => store.actions.learning.updateDeck(deckId, { title: "Klausur" })],
+  [
+    "edited a card of",
+    "changed",
+    (store, deckId) =>
+      store.actions.learning.updateNote(firstNote(store, deckId), { kind: "basic", front: "Neu", back: "Anders" }),
+  ],
+  [
+    "added a card to",
+    "changed",
+    (store, deckId) => store.actions.learning.addNote(deckId, { kind: "basic", front: "Eigene", back: "Karte" }),
+  ],
+  ["deleted a card of", "changed", (store, deckId) => store.actions.learning.deleteNote(firstNote(store, deckId))],
+  [
+    "suspended a card of",
+    "changed",
+    (store, deckId) => store.actions.learning.setCard(firstNote(store, deckId), "suspend"),
+  ],
+];
+const firstNote = (store: Store, deckId: string) => store.getSnapshot().learning.notes(deckId)[0]?.id as string;
+
+/** The stand-in's deck, come in on its own; `old`: its record as versions before the stamp was kept wrote it. */
+async function arrivedDeck(old = false) {
+  const opened = await linked("deck");
+  await opened.store.actions.connector.refreshConnections();
+  expect(opened.store.getSnapshot().deckArrivals).toHaveLength(1);
+  const [record] = opened.store.getSnapshot().deckArrivals;
+  opened.advance(HOUR);
+  if (!old) return { ...opened, deckId: record?.deckId as string };
+  await closeStore(opened.store);
+  const db = openNodeDb(opened.env.dbPath);
+  await db.run("UPDATE device_value SET value = json_remove(value, '$[0].at') WHERE key = 'deckArrivals'");
+  await db.close();
+  const again = await open({ env: opened.env, server: opened.server });
+  expect(again.store.getSnapshot().deckArrivals[0]).not.toHaveProperty("at");
+  return { ...again, deckId: record?.deckId as string };
+}
+
+describe("Rückgängig for a deck the student has worked with", () => {
+  for (const old of [false, true]) {
+    const which = old ? "stored by an earlier version" : "come in now";
+    it(`takes an untouched deck ${which} without a question`, async () => {
+      const { store, deckId } = await arrivedDeck(old);
+      expect(await store.actions.connector.undoDeckArrivals()).toEqual({ kind: "done", removed: 1 });
+      expect(deckIds(store)).not.toContain(deckId);
+    });
+
+    for (const [name, kind, use] of USES)
+      it(`asks first when the student ${name} a deck ${which}`, async () => {
+        const { store, deckId } = await arrivedDeck(old);
+        await use(store, deckId);
+        const before = store.getSnapshot();
+        const outcome = await store.actions.connector.undoDeckArrivals();
+        expect(outcome).toMatchObject({
+          kind: "ask",
+          question: { decks: 1, learnt: kind === "learnt" ? 1 : 0, changed: kind === "changed" ? 1 : 0 },
+        });
+        // Abbrechen: nothing went, and the line still offers it.
+        expect(deckIds(store)).toContain(deckId);
+        expect(store.getSnapshot().deckArrivals).toEqual(before.deckArrivals);
+        const { question } = outcome as { question: ArrivalsQuestion };
+        expect(await store.actions.connector.undoDeckArrivals(question)).toEqual({ kind: "done", removed: 1 });
+        expect(deckIds(store)).not.toContain(deckId);
+        expect(store.getSnapshot().deckArrivals).toEqual([]);
+      });
+  }
+
+  it("takes back only the decks it asked about, not one that came while the question was open", async () => {
+    const { store, own, records, oneMore } = await withArrived(3);
+    await store.actions.learning.addNote(records[0]?.deckId as string, {
+      kind: "basic",
+      front: "Eigene",
+      back: "Karte",
+    });
+    const outcome = await store.actions.connector.undoDeckArrivals();
+    expect(outcome).toEqual({
+      kind: "ask",
+      question: { ids: records.map((one) => one.id), decks: 3, title: null, learnt: 0, changed: 1 },
+    });
+    await oneMore();
+    const { question } = outcome as { question: ArrivalsQuestion };
+    expect(await store.actions.connector.undoDeckArrivals(question)).toEqual({ kind: "done", removed: 3 });
+    const left = store.getSnapshot().deckArrivals;
+    expect(left.map((one) => one.id)).toEqual(["deckWeb000000000000000"]);
+    expect(deckIds(store)).toEqual([...own, left[0]?.deckId]);
   });
 });
