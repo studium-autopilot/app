@@ -146,8 +146,11 @@ export interface ConnectionsSnapshot {
   };
   /** `notice`: the manifest's `hinweis` ("ILIAS sieht anders aus, ein Fix kommt"), plain text, never on the lock screen. */
   central: { state: "current" | "stale" | "failed" | "paused"; checkedAt: number | null; notice: string | null };
-  /** "off": the student's switch; else what iOS answered. "undetermined" (iOS hasn't asked yet) shows the switch off, a tap asks. */
-  notifications: "on" | "off" | "undetermined" | "denied";
+  /**
+   * "off": the student's switch; else what iOS answered. "undetermined" (iOS hasn't asked yet) shows the switch off, a tap asks;
+   * "unknown" (iOS hasn't answered since the launch) claims neither.
+   */
+  notifications: "on" | "off" | "undetermined" | "denied" | "unknown";
   /** The last 20 finished refreshes, newest first. */
   refreshRuns: readonly RefreshRun[];
 }

@@ -24,8 +24,23 @@ export const assistantGuideJourneys = [
   // Claude's link opens its dialog filled in and copies the address; left at the next step, the guide goes on there.
   journey("ki-guide-claude", [
     ...STAYS,
-    ...guide("Claude"),
-    ...expect("Auf diesem iPhone, in Claude"),
+    // No number before the choice, as each assistant's guide has its own length; the same total on every page after it.
+    "--route",
+    "/einstellungen/ki",
+    ...tap("Assistenten verbinden"),
+    "--expect-aria-not",
+    "progressbar",
+    "--tap-exact",
+    "Claude",
+    ...expect("2 von 5"),
+    ...button("Zurück"),
+    "--expect-aria-not",
+    "progressbar",
+    "--tap-exact",
+    "Claude",
+    ...expect("2 von 5"),
+    ...tap("Zustimmen und verbinden"),
+    ...expect("Auf diesem iPhone, in Claude", "3 von 5"),
     ...button("In Claude öffnen"),
     ...expect(
       "opened: https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Studium%20Autopilot&connectorUrl=https%3A%2F%2Fmcp.studium-autopilot.de%2Fmcp",

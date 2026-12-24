@@ -15,6 +15,10 @@ export function createExpoNotifier(): Notifier {
   let replacing: Promise<void> = Promise.resolve();
   return {
     async permission() {
+      // `getPermissionsAsync` blocks the one queue all of Expo's modules share until iOS answers, and on the first launch after the
+      // phone started iOS can take minutes: every Keychain read behind it would wait too. This call asks the same part of iOS and
+      // blocks nothing, so the other goes out only once iOS answers at all.
+      await Notifications.getAllScheduledNotificationsAsync();
       return statusOf((await Notifications.getPermissionsAsync()).status);
     },
     async request() {

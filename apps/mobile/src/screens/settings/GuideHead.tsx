@@ -11,9 +11,10 @@ export const GUIDE_GAP = SPACE.m;
 /**
  * The head of a page of the setup guide, on the first start's stage: the way back, how far along the guide is with "3 von 8"
  * beside it in words, the page's title in the serif, and what the step is about: the screen with the place to tap or the
- * terminal (`picture`), under the title on an iPhone and at the largest text sizes, beside it on an iPad. A page without a
- * picture has a stage as high as its title, so no part of it stands empty. VoiceOver hears the bar's "Schritt 3 von 8" once; the
- * words beside it are for the eye. Without `place` (the end) there is nothing to go back to.
+ * terminal (`picture`), under the title on an iPhone and at the largest text sizes, beside it on an iPad, where it takes the
+ * stage's whole height, or "Weiter" would lie under the sheet's edge. A page without a picture has a stage as high as its title,
+ * so no part of it stands empty. VoiceOver hears the bar's "Schritt 3 von 8" once; the words beside it are for the eye. Without
+ * `place` (the choice, the end) there is nothing to go back to and no number to promise.
  */
 export function GuideHead({
   place,
@@ -39,6 +40,18 @@ export function GuideHead({
     ) : (
       title
     );
+  const line = place ? (
+    <View style={styles.line}>
+      <View style={styles.bar}>
+        <StepBar onBack={onBack} index={place.index} count={place.count} onStage />
+      </View>
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Txt variant="meta" tabular hyphens={false} style={{ color: colors.onStageMuted }}>
+          {`${place.index} von ${place.count}`}
+        </Txt>
+      </View>
+    </View>
+  ) : null;
   return (
     <View
       style={[
@@ -47,30 +60,24 @@ export function GuideHead({
           backgroundColor: colors.stage,
           marginTop: -GUIDE_GAP,
           marginHorizontal: -margin,
+          // A title that leads the stage stands as far from its top as from its bottom.
+          paddingTop: place === null && typeof title === "string" ? SPACE.l : SPACE.xs,
           paddingHorizontal: Math.max(margin, side) + (regular ? 0 : pad),
         },
       ]}
     >
       <View style={styles.column}>
-        {place ? (
-          <View style={styles.line}>
-            <View style={styles.bar}>
-              <StepBar onBack={onBack} index={place.index} count={place.count} onStage />
-            </View>
-            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-              <Txt variant="meta" tabular hyphens={false} style={{ color: colors.onStageMuted }}>
-                {`${place.index} von ${place.count}`}
-              </Txt>
-            </View>
-          </View>
-        ) : null}
         {beside ? (
           <View style={styles.beside}>
-            <View style={styles.title}>{heading}</View>
+            <View style={styles.left}>
+              {line}
+              <View style={styles.title}>{heading}</View>
+            </View>
             <View style={styles.picture}>{picture}</View>
           </View>
         ) : (
           <>
+            {line}
             {heading}
             {picture}
           </>
@@ -103,13 +110,14 @@ export function GuideSeal({ names }: { names: string }) {
 const SEAL = 56;
 
 const styles = StyleSheet.create({
-  stage: { paddingTop: SPACE.xs, paddingBottom: SPACE.l },
+  stage: { paddingBottom: SPACE.l },
   column: { width: "100%", maxWidth: GUIDE_WIDTH, alignSelf: "center", gap: SPACE.m },
   line: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: TAP },
   bar: { flex: 1 },
-  beside: { flexDirection: "row", alignItems: "center", gap: SPACE.xl, paddingBottom: SPACE.s },
-  title: { flex: 5 },
-  picture: { flex: 7 },
+  beside: { flexDirection: "row", gap: SPACE.xl },
+  left: { flex: 5 },
+  title: { flex: 1, justifyContent: "center" },
+  picture: { flex: 7, paddingTop: SPACE.s },
   done: { flexDirection: "row", alignItems: "center", gap: SPACE.l, paddingVertical: SPACE.l },
   fill: { flex: 1 },
   seal: { width: SEAL, height: SEAL, borderRadius: SEAL / 2, alignItems: "center", justifyContent: "center" },

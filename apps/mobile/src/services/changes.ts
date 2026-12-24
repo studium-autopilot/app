@@ -18,6 +18,8 @@ import {
   type Timetable,
 } from "@studium-autopilot/core";
 import type { ChangeEntry, DocumentsSnapshot } from "../state/documents";
+import { withAnswer } from "./notificationAnswer";
+import { show } from "./notifications";
 import { ILIAS_CHANGES_TARGET, TIMETABLE_CHANGES_TARGET } from "./notificationTarget";
 import { iliasChangesText, timetableChangesText, type IliasChangeCount } from "./notificationText";
 import { setDevice, type Runtime } from "./runtime";
@@ -97,7 +99,17 @@ export function iliasChangeCounts(
  * start; `ringsInIlias`). A change that rings is told for all its days (`changeGroups`), so a room change for the rest of the
  * term rings once, not again each week a further day comes within reach.
  */
-export async function tellChanges(rt: Runtime, timetable: Timetable, since: number): Promise<void> {
+export async function tellChanges(rt: Runtime, timetable: () => Timetable, since: number): Promise<void> {
+  if (rings(rt, untold(rt, timetable(), since)))
+    await withAnswer(rt, "changes", (permission) => settleChanges(rt, timetable(), since, permission === "granted"));
+  else await settleChanges(rt, timetable(), since, false);
+}
+
+const rings = (rt: Runtime, { groups, ilias }: ReturnType<typeof untold>) =>
+  rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
+
+/** The open changes of the student's timetable, and what of them and of ILIAS's is to ring behind each one's switch. */
+function untold(rt: Runtime, timetable: Timetable, since: number) {
   const now = toBerlin(rt.deps.clock.now());
   const open = openTimetableChanges(rt.device.sessionChanges, timetable, now.date);
   const until = addDays(now.date, NOTIFY_DAYS - 1);
@@ -107,18 +119,23 @@ export async function tellChanges(rt: Runtime, timetable: Timetable, since: numb
     ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c))))
     : [];
   const ilias = iliasOn ? rt.docs.snapshot.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
+  return { today: now.date, open, due, groups, ilias };
+}
+
+async function settleChanges(rt: Runtime, timetable: Timetable, since: number, granted: boolean): Promise<void> {
+  const news = untold(rt, timetable, since);
+  const { today, open, due, groups, ilias } = news;
   let told = new Set<string>();
-  const allowed = rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
-  if (allowed && (await rt.deps.notifier.permission()) === "granted") {
+  if (granted && rings(rt, news)) {
     if (groups.length) {
-      await rt.deps.notifier.present({
-        ...timetableChangesText(changeGroups(open.filter(due)), now.date),
+      await show(rt, {
+        ...timetableChangesText(changeGroups(open.filter(due)), today),
         target: TIMETABLE_CHANGES_TARGET,
       });
       told = new Set(groups.flatMap((group) => group.ids));
     }
     if (ilias.length)
-      await rt.deps.notifier.present({
+      await show(rt, {
         ...iliasChangesText(iliasChangeCounts(ilias, rt.docs.snapshot.modules)),
         target: ILIAS_CHANGES_TARGET,
       });

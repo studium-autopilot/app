@@ -15,7 +15,8 @@ export function NotificationSettings() {
     shallowEqual,
   );
   const actions = useActions();
-  const off = notifications !== "on";
+  // While the system hasn't answered, neither on nor off is true, so the others don't grey either.
+  const off = notifications !== "on" && notifications !== "unknown";
   const desktop = desktopScreens();
   const system = desktop ? "windows" : Platform.OS === "android" ? "android" : "ios";
   return (
@@ -32,6 +33,13 @@ export function NotificationSettings() {
           state="Aus"
           tone="warn"
           onPress={() => void Linking.openSettings()}
+        />
+      ) : notifications === "unknown" ? (
+        <SettingRow
+          symbol="bell"
+          title="Mitteilungen erlauben"
+          detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
+          state="Wird geprüft"
         />
       ) : (
         <SettingRow

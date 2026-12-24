@@ -13,13 +13,14 @@ export function largeTitleStyle(colors: Palette, regular: boolean) {
 
 /**
  * Every screen of the root stack, its sheets and the full-screen Lernsitzung included. `statusBarStyle` is the status bar
- * itself: react-native-screens asks the top screen, and one without it reads the device's appearance (`statusBarStyle`).
+ * itself: react-native-screens asks the top screen, and one without it reads the device's appearance (`statusBarStyle`). `stage`:
+ * the arrival's dark cover stands over the screens, which is no screen the system could ask.
  */
-export function rootStackOptions(theme: Theme, regular: boolean): NativeStackNavigationOptions {
+export function rootStackOptions(theme: Theme, regular: boolean, stage: boolean): NativeStackNavigationOptions {
   const { colors } = theme;
   return {
     headerShown: false,
-    statusBarStyle: statusBarStyle(theme.scheme),
+    statusBarStyle: stage ? "light" : statusBarStyle(theme.scheme),
     contentStyle: { backgroundColor: colors.bg },
     headerTintColor: colors.accentText,
     headerTitleStyle: { color: colors.text },
