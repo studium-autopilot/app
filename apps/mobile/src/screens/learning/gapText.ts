@@ -44,3 +44,9 @@ export function plainGaps(text: string): string {
   const plain = text.replace(NUMBERED_GAP, "{{$2}}");
   return new Set(numbers).size === numbers.length && numberGaps(plain, text) === text ? plain : text;
 }
+
+/** What the Lernstand calls a gap: its words, since the form shows no numbers and an edited card's needn't follow the text. */
+export function gapName(text: string, number: number): string {
+  const words = numberedGaps(text).flatMap((gap) => (gap.number === number ? [gap.inner.split("::")[0]] : []));
+  return words.length ? `Lücke „${words.join(", ")}“` : `Lücke ${number}`;
+}

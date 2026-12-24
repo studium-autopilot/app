@@ -1,6 +1,6 @@
 import { cardFace, clozeNumbers } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { numberGaps, plainGaps } from "./gapText";
+import { gapName, numberGaps, plainGaps } from "./gapText";
 
 describe("a Lückentext in the card form", () => {
   it("numbers each gap for the store, one card per gap", () => {
@@ -45,6 +45,15 @@ describe("a Lückentext in the card form", () => {
     expect(numberGaps("{{Passiva}} und {{Aktiva}}", stored)).toBe("{{c2::Passiva}} und {{c1::Aktiva}}");
     expect(numberGaps("{{Aktivseite}} und {{Passiva}}", stored)).toBe("{{c1::Aktivseite}} und {{c2::Passiva}}");
     expect(numberGaps("{{Passiva}} und {{Kapital}}", stored)).toBe("{{c2::Passiva}} und {{c3::Kapital}}");
+  });
+
+  it("names a gap by its words, not by a number the form doesn't show", () => {
+    const edited = "{{c3::Bilanz}}: {{c1::Aktiva}} und {{c2::Passiva::Tipp}}, {{c1::Vermögen}}";
+    expect([1, 2, 3].map((n) => gapName(edited, n))).toEqual([
+      "Lücke „Aktiva, Vermögen“",
+      "Lücke „Passiva“",
+      "Lücke „Bilanz“",
+    ]);
   });
 
   it("takes a dollar sign for money, not for a formula", () => {

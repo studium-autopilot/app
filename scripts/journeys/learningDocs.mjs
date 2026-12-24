@@ -151,6 +151,11 @@ export const learningDocsJourneys = [
       ...tap("Inventur ist die Bestandsaufnahme zum Stichtag."),
       ...expect("Setz {{ und }} um jedes Wort, das fehlen soll."),
       ...aria("Inventur ist die {{Bestandsaufnahme}} zum Stichtag."),
+      // A card of two gaps: the Lernstand names each by its word.
+      "--link",
+      "/karteikarten/demo-deck-b180",
+      ...tap("Die Bilanz zeigt die Vermögenslage"),
+      ...expect("Lücke „Vermögenslage“: neu", "Lücke „Ertragslage“: neu"),
     ],
   },
   // Kontakte, Mensa

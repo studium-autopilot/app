@@ -106,7 +106,7 @@ export function CardFormSheet() {
           <CardFaceView face={face} revealed size="small" />
         </Card>
       ) : null}
-      {existing ? <CardProgress cards={learning.noteCards(existing.id)} kind={existing.kind} /> : null}
+      {existing ? <CardProgress cards={learning.noteCards(existing.id)} note={existing} /> : null}
       {existing ? (
         <View style={styles.buttons}>
           <Button label="Löschen" variant="quiet" destructive icon="trash" onPress={() => void remove()} />
