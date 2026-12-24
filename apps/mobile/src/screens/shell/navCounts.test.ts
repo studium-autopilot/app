@@ -46,7 +46,8 @@ describe("navCounts", () => {
     for (const mail of [{ kind: "unknown" }, { kind: "known", count: 0 }] as const) {
       const counts = navCounts(snapshot({ mail }));
       expect(spokenPage(page("postfach"), counts)).toBe("Postfach");
-      expect(counts).toMatchObject({ pages: {}, today: false });
+      expect(counts.pages).toEqual({});
+      expect(counts.today).toBe(false);
     }
     expect(spokenPage(page("postfach"), navCounts(snapshot({ mail: { kind: "known", count: 1 } })))).toBe(
       "Postfach, 1 ungelesene Mail",
