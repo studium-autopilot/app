@@ -7,7 +7,7 @@ import { useNow } from "../model/useNow";
 
 const STATUS: Readonly<Record<CardStatus, string>> = {
   new: "neu",
-  learning: "in den Lernschritten",
+  learning: "wird gerade gelernt",
   due: "heute fällig",
   scheduled: "geplant",
   suspended: "ausgesetzt",

@@ -2,7 +2,19 @@ import { addDays, fromDayNumber, learningDay, weekday, type DeckId } from "@stud
 import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { Card, count, DayBars, DayHeatmap, RADIUS, SegmentBar, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import {
+  Card,
+  count,
+  DayBars,
+  DayHeatmap,
+  maturityColours,
+  RADIUS,
+  SegmentBar,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+} from "../../ui";
 import { useNow } from "../model/useNow";
 import {
   asideText,
@@ -15,26 +27,8 @@ import {
   historySummary,
   maturity,
   statFigures,
-  type MaturityKind,
   type StatFigure,
 } from "./cardStatsModel";
-
-/**
- * Cards by maturity, told apart by brightness and edge, not by shade alone (21's check, 12.11.: neu, lernen and jung stood
- * 1.4–1.7:1 apart): new an outline, learning the middle mark inside a strong edge, young the middle mark, mature the strong one.
- * Marks stand 3:1 from the card and from each other (`theme.marks`).
- */
-export function useMaturityMarks(colour: string): Readonly<Record<MaturityKind, { fill: string; edge?: string }>> {
-  const theme = useTheme();
-  const middle = theme.mark(colour, "middle");
-  const strong = theme.mark(colour, "strong");
-  return {
-    new: { fill: theme.colors.card, edge: middle },
-    learning: { fill: middle, edge: strong },
-    young: { fill: middle },
-    mature: { fill: strong },
-  };
-}
 
 /**
  * Statistics of one deck or all of them (`deckId` null), in the learning category's colour on every Karteikarten page (the deck's
@@ -43,14 +37,14 @@ export function useMaturityMarks(colour: string): Readonly<Record<MaturityKind, 
  * with cards (of 31); the weeks of ratings that fit as a heatmap, its line naming those weeks. On a wide iPad the figures stand
  * in one row across the card, two over each chart, with the maturity bar right under them, then Fällig over two weeks or more
  * beside the heatmap, its bars as tall as the heatmap's grid (review o4: beside the heatmap the figures floated over a void,
- * and Fällig ran low and flat across the card). Its bars are the colour's middle mark, the maturity bar's "jung": at that size
- * the colour itself was the heaviest thing on the page in light and the brightest in dark. A tap on a chart says the picked
+ * and Fällig ran low and flat across the card). Its bars are the colour's middle mark: at that size
+ * the app set's colour itself was the heaviest thing on the page in light and the brightest in dark. A tap on a chart says the picked
  * day. Figures and charts with nothing in them stay away (a new deck shows its maturity bar only).
  */
 export function CardStats({ deckId, label, color }: { deckId: DeckId | null; label: string; color: string }) {
   const learning = useSnapshotSelector((s) => s.learning);
   const theme = useTheme();
-  const marks = useMaturityMarks(color);
+  const marks = maturityColours(theme.look, color);
   const { ms } = useNow();
   const { fontScale } = useWindowDimensions();
   const { wide, largeText } = useLayout();

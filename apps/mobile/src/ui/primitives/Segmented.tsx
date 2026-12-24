@@ -5,7 +5,7 @@ import { SelectionRing } from "./SelectionRing";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "../text/textWidth";
 import { enclosing } from "../tokens/radius";
-import { RADIUS, TYPE } from "../tokens/theme";
+import { RADIUS, TAP, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 
 export interface SegmentOption<K extends string> {
@@ -22,8 +22,8 @@ export interface SegmentOption<K extends string> {
 
 /**
  * 2–4 options without sub-texts; the chosen one on the `selection` tone, not the accent's fill: a control that shows a state
- * leaves the cobalt to the screen's main action. The Obsidian set rings it too (`SelectionRing`): its tone alone stood 1.4:1
- * from the track. The others are written in `muted`, so the chosen label is the strongest in the row. Segments are as wide as
+ * leaves the cobalt to the screen's main action. A ring marks it in both colour sets (`SelectionRing`): the tone alone stands
+ * too close to the track. A segment is a whole tap target high (`TAP`). The others are written in `muted`, so the chosen label is the strongest in the row. Segments are as wide as
  * their label, the rest shared evenly. Where the labels don't fit side by side at their size (large text sizes on a phone:
  * "Frage · Antwort", "Beidseitig", "Lückentext"), the segments stand one under the other, each across the track.
  */
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: "auto",
-    minHeight: 36,
+    minHeight: TAP,
     borderRadius: SEGMENT_RADIUS,
     flexDirection: "row",
     gap: BADGE_GAP,

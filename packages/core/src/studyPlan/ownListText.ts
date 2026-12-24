@@ -28,23 +28,29 @@ interface Line {
 /** A bare number is a page number or a numbering left over, not a chapter. */
 const isTitle = (text: string): boolean => text.trim() !== "" && !/^[\d.:)]+$/.test(text.trim());
 
-/** The amounts at a line's end, in either order, and what stands before them. */
+/**
+ * The amounts at a line's end, in either order, and what stands before them. Cut off from the end, then judged from the first one
+ * on, each amount once: whether "28 S" is one depends on what the line reads before it.
+ */
 function takeAmounts(line: string): { rest: string; pages: number | null; minutes: number | null } {
-  let text = line;
+  const cuts: { text: string; value: number; unit: string }[] = [];
+  let before = line;
+  for (let amount = AMOUNT.exec(before); amount; amount = AMOUNT.exec(before)) {
+    cuts.push({ text: before, value: Number(amount[1]!.replace(",", ".")), unit: amount[2]!.toLowerCase() });
+    before = before.slice(0, amount.index);
+  }
+  let rest = before;
   let pages: number | null = null;
   let minutes: number | null = null;
-  for (let amount = AMOUNT.exec(text); amount; amount = AMOUNT.exec(text)) {
-    const before = text.slice(0, amount.index);
-    const value = Number(amount[1]!.replace(",", "."));
-    const unit = amount[2]!.toLowerCase();
-    // Lists saved from "Kapitel 1 28 S" hold "28 S" as the title: without another title it stays one, or the chapter is lost.
-    if (unit === "s" && !isTitle(takeAmounts(before).rest)) break;
-    if (/^(s\.?|seiten|folien)$/.test(unit)) pages ??= Math.round(value);
-    else if (/^min/.test(unit)) minutes ??= Math.round(value);
-    else minutes ??= Math.round(value * 60);
-    text = before;
+  for (const { text, value, unit } of cuts.reverse()) {
+    if (unit === "s" && !isTitle(rest)) {
+      // Lists saved from "Kapitel 1 28 S" hold "28 S" as the title: without another title it stays one, or the chapter is lost.
+      rest = text;
+      pages = minutes = null;
+    } else if (/^(s\.?|seiten|folien)$/.test(unit)) pages = Math.round(value);
+    else minutes = Math.round(/^min/.test(unit) ? value : value * 60);
   }
-  return { rest: text, pages, minutes };
+  return { rest, pages, minutes };
 }
 
 /** A stored title as its line reads today: a list saved while "28 S" still counted as title has "Märkte, 28 S" for "Märkte". */

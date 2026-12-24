@@ -6,10 +6,13 @@ import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, Segmented, SheetScreen, SPACE, TextField, useToast } from "../../ui";
 import { CardFaceView } from "./CardFaceView";
 import { CardProgress } from "./CardProgress";
+import { numberGaps, plainGaps } from "./gapText";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
-/** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps; a preview of the first card; when editing, its Lernstand. */
+const GAP_HINT = "Setz {{ und }} um jedes Wort, das fehlen soll.";
+
+/** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps (`gapText.ts`); a preview of the first card; when editing, its Lernstand. */
 export function CardFormSheet() {
   const { deck: deckId, note: noteId } = useLocalSearchParams<{ deck: string; note?: string }>();
   const learning = useSnapshotSelector((s) => s.learning);
@@ -17,19 +20,20 @@ export function CardFormSheet() {
   const toast = useToast();
   const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
-  const [front, setFront] = useState(existing?.front ?? "");
+  const [shown] = useState(() => (existing?.kind === "cloze" ? plainGaps(existing.front) : (existing?.front ?? "")));
+  const [front, setFront] = useState(shown);
   const [back, setBack] = useState(existing?.back ?? "");
   const cloze = kind === "cloze";
-  const gaps = cloze ? clozeNumbers(front) : [];
-  const problem =
-    cloze && front.trim() && !gaps.length ? "Ein Lückentext braucht mindestens eine Lücke wie {{c1::Antwort}}." : null;
+  // What is stored; a text left as it was stays as it was.
+  const stored = existing && front === shown ? existing.front : cloze ? numberGaps(front) : front;
+  const gaps = cloze ? clozeNumbers(stored) : [];
   const ready = front.trim().length > 0 && (cloze ? gaps.length > 0 : back.trim().length > 0);
-  const face = ready ? cardFace({ kind, front: front.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
+  const face = ready ? cardFace({ kind, front: stored.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
 
   const { busy, run, alive } = useAsyncAction<"save" | "remove">();
   const save = async () => {
     if (!ready || !deckId || busy) return;
-    const input = { kind, front: front.trim(), back: back.trim() };
+    const input = { kind, front: stored.trim(), back: back.trim() };
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", () =>
       existing ? actions.learning.updateNote(existing.id, input) : actions.learning.addNote(deckId, input),
@@ -83,8 +87,9 @@ export function CardFormSheet() {
         onChangeText={setFront}
         multiline
         lines={3}
-        placeholder={cloze ? "Die Bilanz zeigt die {{c1::Vermögenslage}}." : "Frage"}
-        problem={problem}
+        placeholder={cloze ? "Die Bilanz zeigt die {{Vermögenslage}}." : "Frage"}
+        problem={cloze && front.trim() && !gaps.length ? GAP_HINT : null}
+        hint={cloze ? GAP_HINT : undefined}
         autoFocus={!existing}
       />
       <TextField

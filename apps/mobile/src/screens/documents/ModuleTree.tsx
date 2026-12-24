@@ -14,10 +14,12 @@ import {
   flattenTree,
   freshFolder,
   hiddenNew,
+  newCount,
   seenChanges,
   type TreeInput,
   type TreeRow,
 } from "./treeModel";
+import { allNewTitle, otherNews } from "./newFiles";
 import { openFolder } from "./openFolder";
 import { useRareRows } from "./RareRows";
 import { SelectionBar } from "./SelectionBar";
@@ -207,7 +209,8 @@ export function ModuleTree({
           true,
           true,
           <LinkRow
-            title={`Alle ${count(row.count, "neue Unterlage", "neuen Unterlagen")}`}
+            title={allNewTitle(row.count)}
+            meta={otherNews(newCount(contents.folder), row.count)}
             symbol="doc.badge.plus"
             onPress={() => router.push({ pathname: "/unterlagen/neu", params: { ordner: id } })}
           />,

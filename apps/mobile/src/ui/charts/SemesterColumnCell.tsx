@@ -1,10 +1,10 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { cellText } from "./cellText";
 import { lookStyle } from "./CellLegend";
 import { COLUMN_GAP } from "./pure";
 
-import { Txt } from "../primitives/Text";
+import { textScale, Txt } from "../primitives/Text";
 import { LINE_GAP, RADIUS, SPACE } from "../tokens/theme";
-import { typeset } from "../text/typeset";
 import { useTheme } from "../tokens/useTheme";
 
 import type { ColumnCell, ColumnMarker, MarkerState } from "./SemesterColumns";
@@ -35,6 +35,7 @@ export function Cell({
   cell,
   unit,
   roomy,
+  room,
   compact,
   names,
   corner,
@@ -42,11 +43,15 @@ export function Cell({
   cell: ColumnCell;
   unit: number;
   roomy: boolean;
+  /** The width of the cell's text. */
+  room: number;
   compact: boolean;
   names: boolean;
   corner: number;
 }) {
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const set = (text: string) => cellText(text, room / textScale("small", fontScale));
   const tall = cell.ects * unit >= 40;
   const look = lookStyle(theme, cell.look);
   const quiet = cell.look === "open" || cell.look === "suggested" || cell.look === "extra";
@@ -78,8 +83,7 @@ export function Cell({
     >
       <View style={styles.cellLine}>
         <Txt variant={cell.look === "open" ? "small" : "label"} tone={quiet ? "muted" : "text"} style={styles.label}>
-          {/* Set by hand: with the detail nested, Txt gets no plain string to hyphenate ("Schwerpun|ktbereiche" in a phone's cell). */}
-          {typeset(cell.label)}
+          {set(cell.label)}
           {roomy && cell.detail && !full ? (
             <Txt variant="small" tone="muted">
               {` ${cell.detail}`}
@@ -94,12 +98,12 @@ export function Cell({
       </View>
       {(tall || names) && !roomy && cell.detail ? (
         <Txt variant="small" tone="muted">
-          {cell.detail}
+          {set(cell.detail)}
         </Txt>
       ) : null}
       {full ? (
         <Txt variant="small" tone="muted">
-          {full}
+          {set(full)}
         </Txt>
       ) : null}
     </View>

@@ -79,6 +79,20 @@ export const mailSettingsJourneys = [
       ...aria('button "Neuer Code"'),
     ],
   },
+  {
+    // Taking the cards over from Obsidian stands with the app's data, not among the ways to a new deck.
+    id: "daten-obsidian",
+    area: "einstellungen",
+    covers: ["einst-data"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/einstellungen/daten",
+      ...tap("Aus Obsidian übernehmen"),
+      ...aria('heading "Aus Obsidian übernehmen"'),
+    ],
+  },
   // Navigation
   {
     id: "nav",

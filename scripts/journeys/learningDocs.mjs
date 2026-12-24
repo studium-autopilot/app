@@ -122,6 +122,37 @@ export const learningDocsJourneys = [
       ...expect("14 Karten", "Was ist ein Buchungssatz?"),
     ],
   },
+  {
+    // The form asks for {{Wort}}, the card holds Anki's {{c1::Wort}}, and the form shows it plain again.
+    id: "karte-gap",
+    area: "lernplan",
+    covers: ["karte-form"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/karteikarten",
+      ...tap("Stapel hinzufügen"),
+      ...expect("Neuer Stapel", "Karten importieren"),
+      "--expect-not",
+      "Obsidian",
+      ...tap("Abbrechen"),
+      "--link",
+      "/karte?deck=demo-deck-b180",
+      ...tap("Lückentext"),
+      "--field",
+      "Text",
+      "--type",
+      "Inventur ist die {{Bestandsaufnahme}} zum Stichtag.",
+      ...tap("Hinzufügen"),
+      "--link",
+      "/karteikarten/demo-deck-b180",
+      ...expect("13 Karten"),
+      ...tap("Inventur ist die Bestandsaufnahme zum Stichtag."),
+      ...expect("Setz {{ und }} um jedes Wort, das fehlen soll."),
+      ...aria("Inventur ist die {{Bestandsaufnahme}} zum Stichtag."),
+    ],
+  },
   // Postfach
   {
     id: "postfach",
@@ -200,6 +231,24 @@ export const learningDocsJourneys = [
       ...expect("jetzt bis 12:00", "heute ab 20:15"),
       ...tap("Studienfachberatung"),
       ...expect("Di, Mi 10:00–12:00"),
+      ...aria('button "Studienfachberatung, Studienplan und Fragen zum Studium, Angaben schließen" [expanded]'),
+    ],
+  },
+  {
+    // The iPad keeps the phone's order: the offices, the links, the places.
+    id: "kontakte-ipad",
+    area: "kontakte",
+    covers: ["kontakte-order"],
+    args: [
+      ...monday("10:30"),
+      "--viewport",
+      "ipad",
+      "--route",
+      "/kontakte",
+      ...aria(
+        '- heading "Kontakte & Orte" [level=1] - text: Ansprechpersonen',
+        '- text: Portale - link "Alma, Prüfungsanmeldung, Noten, Bescheinigungen"',
+      ),
     ],
   },
   {

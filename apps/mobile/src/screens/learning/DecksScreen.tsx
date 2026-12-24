@@ -17,7 +17,7 @@ const open = (deckId: string, draft = false) =>
 
 /**
  * Karteikarten: the decks with one "Lernen" for all, a tap opens a deck (on the iPad too: one column, Philip 11.11.). "+" adds a
- * deck or takes the decks and their history over from Obsidian; the slider symbol opens the Lernoptionen. Without decks the page
+ * deck, empty or with cards from a file or text; the slider symbol opens the Lernoptionen. Without decks the page
  * offers a deck per module of this semester and the imports (`DecksEmpty`), and the bar stays empty: its two symbols only
  * repeated that. A deck an assistant sent and the app added on its own (consent 4) is named first, by the line with Rückgängig
  * (`DeckArrivalsLine`); below consent 4 it comes first as a row that opens it (`/ki-stapel`), and nothing of it is in the app
@@ -42,10 +42,7 @@ export function DecksScreen() {
   const add = () =>
     chooseFrom(undefined, [
       { label: "Neuer Stapel", onPress: () => create("open") },
-      {
-        label: "Aus Obsidian übernehmen",
-        onPress: () => router.push({ pathname: "/import", params: { obsidian: "1" } }),
-      },
+      { label: "Karten importieren", onPress: () => create("import") },
     ]);
   const empty = !learning.decks.length;
   return (

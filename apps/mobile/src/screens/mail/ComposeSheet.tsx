@@ -226,7 +226,14 @@ function ComposeForm({ access }: { access: MailAccess }) {
             <TextField label="Blindkopie" value={bcc} onChangeText={setBcc} {...recipientField("bcc")} />
           </>
         ) : (
-          <Button label="Kopie und Blindkopie" variant="quiet" small flush="leading" onPress={() => setCopies(true)} />
+          <Button
+            label="Kopie und Blindkopie"
+            icon="plus"
+            variant="quiet"
+            small
+            flush="leading"
+            onPress={() => setCopies(true)}
+          />
         )}
         <TextField label="Betreff" value={subject} onChangeText={setSubject} />
         <TextField

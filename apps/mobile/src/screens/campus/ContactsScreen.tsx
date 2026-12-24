@@ -54,9 +54,9 @@ const POSTFACH: LinkTile = {
 
 /**
  * Kontakte & Orte (feature list no. 22; Obsidian's "Kontakte & Links"): the portals and the Fachbereich's pages as tiles, and
- * the offices with their hours for the student's degree, "Termin buchen", mail, phone and website: on an iPad the tiles first
- * and the offices as cards in columns, on a phone the offices first, a row each saying when it is open today and opening in
- * place, then the links as rows; last the buildings, each opening the platform's maps. The data is bundled (`core/campus`), with the
+ * the offices with their hours for the student's degree, "Termin buchen", mail, phone and website. One order on every device (Philip,
+ * 23.12.): the offices first, on an iPad as cards in columns, on a phone a row each saying when it is open today and opening in
+ * place; then the links, as tiles or rows; last the buildings, each opening the platform's maps. The data is bundled (`core/campus`), with the
  * day it was checked on the university's pages.
  */
 export function ContactsScreen() {
@@ -71,37 +71,27 @@ export function ContactsScreen() {
   portals.splice(portals.findIndex((tile) => tile.id === "ilias") + 1, 0, POSTFACH);
   const pages = directory.links.map(webTile);
   const columns = useLinkColumns([portals, pages]);
-  const tiles = (
-    <Section>
-      <LinkTiles label="Portale" tiles={portals} columns={columns} />
-      <LinkTiles label="Studium & Beratung" tiles={pages} columns={columns} />
-    </Section>
-  );
-  // On an iPad the tiles come first, as Obsidian's, and the cards follow on the same screen. On a phone the twenty links take
-  // two screens, so the offices come first: seven rows with today's hours, a third of the screen.
   return (
     <Screen head={{ title: "Kontakte & Orte" }}>
       {regular ? (
-        <>
-          {tiles}
-          <RowGroup label="Ansprechpersonen" bare>
-            <Columns columns={wide ? 3 : 2} heights={directory.contacts.map(contactLines)} measured>
-              {directory.contacts.map((contact) => (
-                <ContactCard key={contact.id} contact={contact} now={now} />
-              ))}
-            </Columns>
-          </RowGroup>
-        </>
-      ) : (
-        <>
-          <RowGroup label="Ansprechpersonen">
+        <RowGroup label="Ansprechpersonen" bare>
+          <Columns columns={wide ? 3 : 2} heights={directory.contacts.map(contactLines)} measured>
             {directory.contacts.map((contact) => (
-              <ContactRow key={contact.id} contact={contact} now={now} />
+              <ContactCard key={contact.id} contact={contact} now={now} />
             ))}
-          </RowGroup>
-          {tiles}
-        </>
+          </Columns>
+        </RowGroup>
+      ) : (
+        <RowGroup label="Ansprechpersonen">
+          {directory.contacts.map((contact) => (
+            <ContactRow key={contact.id} contact={contact} now={now} />
+          ))}
+        </RowGroup>
       )}
+      <Section>
+        <LinkTiles label="Portale" tiles={portals} columns={columns} />
+        <LinkTiles label="Studium & Beratung" tiles={pages} columns={columns} />
+      </Section>
       <RowGroup label="Orte">
         {directory.places.map((place) => (
           <DenseRow
