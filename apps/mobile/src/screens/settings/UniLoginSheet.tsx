@@ -1,15 +1,15 @@
-import { router } from "expo-router";
 import { useSnapshotSelector } from "../../state/store";
 import { LOGIN_STATE_WORD } from "../../runtime/refreshLabels";
 import { RowGroup, SettingRow, SheetScreen, useToast } from "../../ui";
 import { SignOutButton } from "./SignOutButton";
 import { UniLoginForm } from "./UniLoginForm";
+import { goBack } from "../../runtime/navigation";
 
 /** The Uni-Login sheet: who is connected with "Abmelden", or the form (with "Abmelden" while a stored login has a problem). */
 export function UniLoginSheet() {
   const login = useSnapshotSelector((s) => s.connections.uniLogin);
   const toast = useToast();
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const close = () => goBack();
   const signOut = <SignOutButton onDone={close} />;
   return (
     <SheetScreen title="Uni-Login" closeLabel={login.state === "verified" ? "Fertig" : "Abbrechen"} keyboard>

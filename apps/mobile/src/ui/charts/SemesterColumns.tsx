@@ -60,6 +60,8 @@ const ONE_LINE_HEAD = 140;
 /** A phone fits six semesters at this width: code only, the milestones named under the grid. */
 const COMPACT_WIDTH = 46;
 const SCROLL_WIDTH = 116;
+/** What a cell's text doesn't get of its column: the column's and the cell's padding and borders. */
+const CELL_CHROME = 2 * (COLUMN_GAP + COLUMN_GAP + 2 + 1);
 /** Every space inside the grid (between columns, cells, a cell's parts); a page that sets columns side by side in parts keeps them equally wide with it. */
 const GAP = COLUMN_GAP;
 export { COLUMN_GAP };
@@ -243,6 +245,7 @@ function Column({
             cell={cell}
             unit={unit}
             roomy={width >= 140}
+            room={width - CELL_CHROME}
             compact={compact}
             names={names}
             corner={corner}

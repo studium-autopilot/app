@@ -23,16 +23,19 @@ import { GradeCard } from "./GradeCard";
 import { OtherProgrammeStudy } from "./OtherProgrammeStudy";
 import { OwnCourses } from "./OwnCourses";
 import { PartsList } from "./PartsList";
-import type { MilestoneName } from "./journeyModel";
+import { journeyView, type MilestoneName } from "./journeyModel";
+import { ModuleRow } from "./ModuleRow";
+import { SemesterModules } from "./SemesterModules";
+import { StudySummary } from "./StudySummary";
 import { StudyTimeline } from "./StudyTimeline";
 import { officialSources } from "./officialSources";
-import { moduleItems } from "./studyModel";
+import { homeSemester, moduleItems, semesterGroups } from "./studyModel";
 
 /**
- * Studium opens with the Studienverlauf (the Studienreise: semesters as stations on a winding path, today, milestones and the
- * degree; the balance of ECTS and Orientierungsprüfung, the next milestone and the forecast; the semester columns and the
- * Musterstudienplan one tap away; the tapped semester's modules), then the Gesamtnote on its scale with the Zielnote, the Teile of the
- * regulations as bars that open their modules, the areas (Schwerpunkte), courses of blocks without a module of their own and
+ * Studium answers "How am I doing?" first (`StudySummary`: Gesamtnote, ECTS, Orientierungsprüfung, forecast; Philip, 23.12.),
+ * then lists the running semester's modules and those without a semester, then the Studienverlauf (`StudyTimeline`: semesters
+ * as stations on a winding path, today, milestones and the degree; the semester columns and the Musterstudienplan one tap away;
+ * the modules of another semester tapped), what makes up the grade with the Zielnote, the Teile of the regulations as bars that open their modules, the areas (Schwerpunkte), courses of blocks without a module of their own and
  * "Weitere Kurse und Gruppen in ILIAS" for those no module of the list stands for, at the end the programme's official documents
  * (Prüfungsordnung, Modulhandbuch, Studienpläne; Safari). A page for planning (Philip, 05.12.): no row says what is new in ILIAS
  * (`moduleRowParts`, `FolderEntryRow`'s `news`); Heute, Unterlagen and each module's page do. The magnifier in
@@ -98,17 +101,42 @@ function ProgrammeStudy() {
     },
     [study.catalog, study.profile.track],
   );
+  const view = useMemo(
+    () => journeyView(study, progress, today, milestoneName),
+    [study, progress, today, milestoneName],
+  );
+  const groups = useMemo(() => semesterGroups(study, progress, items), [study, progress, items]);
+  const home = homeSemester(progress);
+  const unplaced = groups.find((group) => group.semester === null);
   // One column on every device (Philip, 11.11.: no split on the iPad): a module opens its page.
   const open = (code: string) => router.push({ pathname: "/studium/[code]", params: { code } });
 
   const overview = (
     <>
+      <StudySummary study={study} progress={progress} plannedEcts={planned} forecast={view.forecast} />
+      {home ? (
+        <SemesterModules
+          study={study}
+          semester={home}
+          group={groups.find((group) => group.semester === home)}
+          today={today}
+          onOpen={open}
+        />
+      ) : null}
+      {unplaced ? (
+        <RowGroup label="Ohne Semester">
+          {unplaced.items.map((item) => (
+            <ModuleRow key={item.module.code} item={item} onPress={() => open(item.module.code)} />
+          ))}
+        </RowGroup>
+      ) : null}
       <StudyTimeline
         study={study}
         progress={progress}
+        view={view}
+        home={home}
+        groups={groups}
         today={today}
-        plannedEcts={planned}
-        items={items}
         milestoneName={milestoneName}
         onOpen={open}
       />

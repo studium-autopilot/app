@@ -45,7 +45,7 @@ const NAME_LINE = 16;
  * The exam season on one time axis (the plugin's "Klausurzeit"), its lanes in time order (`seasonLanes`): each exam period's
  * registration windows (amber bars), tied by a hairline to its band, its exam days as dots on the band, and what lies outside the
  * periods where it falls. Lanes share a line where their names and marks leave room (`packLanes`), so the card stays short. Today
- * is one line from the top to the months' line, "heute" under it where it hides the fewest month names, which never move
+ * is one line from the top to the months' line, "heute" under it, beside the month names or below them, which never move or go
  * (`axisLabels`); the marks stand on it. The legend names what is drawn, each in the shape it has. Names and labels are placed by
  * a spacer that gives way at the card's end (`AtLeft`) and measured, so a name ends inside the card and the lines are packed
  * from the names' drawn widths, not a guess; until then each lane has a line of its own.

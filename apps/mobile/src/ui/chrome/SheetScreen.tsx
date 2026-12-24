@@ -1,9 +1,9 @@
-import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Screen } from "./Screen";
 import { SheetBar, type SheetAction } from "./SheetBar";
 import { useSheetFloat } from "./sheetFloat";
+import { useWayBack } from "./wayBack";
 import { Txt } from "../primitives/Text";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
@@ -27,16 +27,16 @@ export interface SheetScreenProps {
  * floats over sheets (`useSheetFloat`) lies over the scroll view.
  */
 export function SheetScreen({ title, closeLabel = "Fertig", action, keyboard, hint, gap, children }: SheetScreenProps) {
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const { side, margin } = useLayout();
   const Float = useSheetFloat();
+  const goBack = useWayBack();
   const screen = (
     <Screen
       keyboard={keyboard}
       gap={gap}
       header={
         <>
-          <SheetBar title={title} closeLabel={closeLabel} onClose={close} action={action} />
+          <SheetBar title={title} closeLabel={closeLabel} onClose={goBack} action={action} />
           {hint ? (
             <Txt
               variant="meta"

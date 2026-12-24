@@ -28,7 +28,7 @@ import {
   typedGrade,
 } from "../../ui";
 import { PART_MISSING, PART_SLOT_LABEL } from "../settings/profileChoices";
-import { gradeParts, type GradePart } from "./studyModel";
+import { gradeParts, gradeProvisional, type GradePart } from "./gradeParts";
 import { NO_GESAMTNOTE, noGesamtnoteBasis } from "./gradeScalesNote";
 import { outlookText } from "./targetText";
 
@@ -108,8 +108,8 @@ function MissingParts({ missing }: { missing: readonly PartRole[] }) {
 }
 
 /**
- * Gesamtnote: the grade in the display serif, then on the scale from the best grade to the pass limit, with its weighted parts, the Zielnote and the mean
- * the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
+ * Noten, what makes up the Gesamtnote the summary says (`StudySummary`): the scale from the best grade to the pass limit with the
+ * grade, its weighted parts, the Zielnote and the mean the open modules still need; under it each part with its mean and how much of it is graded, which is how far the open
  * modules can still move the grade. Then the Zielnote row (→ Deine Angaben). Shown once there is a grade or a Zielnote. A degree
  * made of parts lists its parts' Fachnoten with their shares (`gradeParts`), a slot the app has no catalog for under them; its
  * Gesamtnote stays provisional until every part is there, and what the Zielnote needs is said for the parts in the app alone
@@ -132,7 +132,7 @@ export function GradeCard({ study }: { study: StudyData }) {
   if (apart) {
     const basis = noGesamtnoteBasis(catalog);
     return (
-      <Card label="Gesamtnote">
+      <Card label="Noten">
         <View style={styles.note} accessible accessibilityLabel={basis ? `${NO_GESAMTNOTE} ${basis}` : NO_GESAMTNOTE}>
           <Txt variant="body" tone="text">
             {NO_GESAMTNOTE}
@@ -158,7 +158,7 @@ export function GradeCard({ study }: { study: StudyData }) {
   const needed = outlook.kind === "needs" ? outlook.average : null;
   const said = outlookText(outlook, scale, missing);
   const weighted = parts.length > 1;
-  const provisional = (weighted && parts.some((part) => part.mean === null)) || missing.length > 0;
+  const provisional = gradeProvisional(parts, catalog);
   const zielnote = (
     <RowGroup>
       {target !== undefined ? (
@@ -195,17 +195,7 @@ export function GradeCard({ study }: { study: StudyData }) {
   ];
   return (
     <View style={styles.stack}>
-      <Card label="Gesamtnote">
-        <View style={styles.value}>
-          <Txt variant="metric" tabular>
-            {overall.grade !== null ? average(overall.grade) : "–"}
-          </Txt>
-          {provisional ? (
-            <Txt variant="meta" tone="muted">
-              vorläufig
-            </Txt>
-          ) : null}
-        </View>
+      <Card label="Noten">
         <GradeScale
           best={bestGrade(scale)}
           worst={passLimit(scale)}
@@ -237,7 +227,6 @@ export function GradeCard({ study }: { study: StudyData }) {
 
 const styles = StyleSheet.create({
   stack: { gap: SPACE.m },
-  value: { flexDirection: "row", alignItems: "baseline", gap: SPACE.s },
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.l, rowGap: SPACE.xs },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendMark: { width: 16, height: 22, alignItems: "center", justifyContent: "center" },

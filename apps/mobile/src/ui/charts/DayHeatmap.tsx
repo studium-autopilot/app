@@ -113,23 +113,6 @@ export function DayHeatmap({ title, values, weekday, color, level, dayOf, descri
           </View>
         </View>
       ) : null}
-      {width > 0 ? (
-        <View
-          style={[styles.key, { marginLeft: labels }]}
-          accessible
-          accessibilityLabel="Farbe: wenig bis viel gelernt"
-        >
-          <Txt variant="small" tone="muted">
-            wenig
-          </Txt>
-          {[1, 2, 3, 4].map((shade) => (
-            <View key={shade} style={[styles.keyCell, { backgroundColor: mix(color, colors.card, SHADES[shade]!) }]} />
-          ))}
-          <Txt variant="small" tone="muted">
-            viel
-          </Txt>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -141,8 +124,6 @@ const styles = StyleSheet.create({
   body: { flexDirection: "row" },
   rowLabel: { justifyContent: "center", overflow: "visible" },
   weekday: { fontSize: TYPE.caps, lineHeight: 14 },
-  key: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginTop: 2 },
-  keyCell: { width: 10, height: 10, borderRadius: RADIUS.mark },
   grid: { flexDirection: "row", gap: GAP },
   column: { gap: GAP },
   ring: { borderWidth: 2 },

@@ -32,17 +32,6 @@ export function moduleHeadline(
   return { kind: "none" };
 }
 
-/**
- * Whether the header's line ends in the module's status as a word. Not "läuft": a page with this week's classes says that, and
- * right over "läuft bis 09:45" it read as the exam running, in a colour that looked like a link (module page declutter, round
- * 3). Nor "geplant" after "Geplant für SS 2027". Every other status says what a student did or has to do ("angemeldet",
- * "nicht bestanden", "offen"). The status itself is Modulinfo's and the ⋯ menu's.
- */
-export function statusInHeader(status: ModuleState["status"], headline: ModuleHeadline): boolean {
-  if (status === "running") return false;
-  return !(status === "planned" && headline.kind === "planned");
-}
-
 /** From this many days before it an exam leads its module's page again. */
 const EXAM_NEAR_DAYS = 21;
 

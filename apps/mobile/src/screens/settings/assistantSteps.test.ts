@@ -1,83 +1,172 @@
 import { describe, expect, it } from "vitest";
-import { ASSISTANT_CHOICES, GUIDES, OPTIONAL_CHOICES, SERVER_NAME, shotFor, STANDARD_CHOICES } from "./assistantGuide";
-import { shotStepNumbers } from "./assistantShots";
-import { createRenewalGate, guidePosition, guideTitle, terminalCommandLine } from "./assistantSteps";
+import {
+  ASSISTANT_CHOICES,
+  choiceNamed,
+  codeTroubles,
+  computerMessage,
+  GUIDES,
+  OPTIONAL_CHOICES,
+  STANDARD_CHOICES,
+  stepsOf,
+} from "./assistantGuide";
+import { claudeLink } from "./assistantGuideApps";
+import { SERVER_NAME } from "./assistantGuideTools";
+import type { GuideStep } from "./assistantGuideTypes";
+import type { Shot } from "./assistantShots";
+import {
+  createRenewalGate,
+  guidePosition,
+  guideTitle,
+  needsComputer,
+  placeLine,
+  terminalCommandLine,
+} from "./assistantSteps";
 import { addressLine } from "./sourceText";
 
 const URL = "https://mcp.example/mcp";
 
+/** Every way through the guide: each assistant's own and, where it has one, the way by hand. */
+const WAYS = ASSISTANT_CHOICES.flatMap((choice) =>
+  [false, true]
+    .filter((byHand) => !byHand || GUIDES[choice].byHand)
+    .map((byHand) => ({ name: byHand ? `${choice} by hand` : choice, choice, steps: stepsOf(choice, byHand) })),
+);
+
 describe("guidePosition", () => {
   it("counts the choice, the consent while the device has no link, one page per step and the code", () => {
-    expect(guidePosition({ kind: "pick" }, true, "claude")).toEqual({ index: 1, count: 8 });
-    expect(guidePosition({ kind: "consent" }, true, "claude")).toEqual({ index: 2, count: 8 });
-    expect(guidePosition({ kind: "step", n: 1 }, true, "claude")).toEqual({ index: 3, count: 8 });
-    expect(guidePosition({ kind: "code" }, true, "claude")).toEqual({ index: 8, count: 8 });
-    expect(guidePosition({ kind: "step", n: 2 }, false, "claudeCode")).toEqual({ index: 3, count: 5 });
-    expect(guidePosition({ kind: "code" }, false, "claudeCode")).toEqual({ index: 5, count: 5 });
+    const claude = stepsOf("claude", false);
+    expect(guidePosition({ kind: "pick" }, true, claude)).toEqual({ index: 1, count: 5 });
+    expect(guidePosition({ kind: "consent" }, true, claude)).toEqual({ index: 2, count: 5 });
+    expect(guidePosition({ kind: "step", n: 1 }, true, claude)).toEqual({ index: 3, count: 5 });
+    expect(guidePosition({ kind: "code" }, true, claude)).toEqual({ index: 5, count: 5 });
+    expect(guidePosition({ kind: "step", n: 2 }, false, stepsOf("claudeCode", false))).toEqual({ index: 3, count: 5 });
+    expect(guidePosition({ kind: "code" }, false, stepsOf("claude", true))).toEqual({ index: 5, count: 5 });
   });
 
   it("before the choice counts the longest guide, so the count only shrinks once one is picked", () => {
     const longest = Math.max(...ASSISTANT_CHOICES.map((choice) => GUIDES[choice].steps.length));
     expect(guidePosition({ kind: "pick" }, true, null)).toEqual({ index: 1, count: longest + 3 });
-    for (const choice of ASSISTANT_CHOICES)
-      expect(guidePosition({ kind: "pick" }, true, choice).count).toBeLessThanOrEqual(longest + 3);
   });
 });
 
 describe("guideTitle", () => {
   it("says on each page what the student does there", () => {
-    expect(guideTitle({ kind: "pick" }, null)).toBe("Welchen Assistenten nutzt du?");
-    expect(guideTitle({ kind: "step", n: 1 }, "claude")).toBe("Öffne Claude");
-    expect(guideTitle({ kind: "step", n: 1 }, "gemini")).toBe("Öffne Gemini");
-    expect(guideTitle({ kind: "step", n: 1 }, "codex")).toBe("Öffne das Terminal");
-    expect(guideTitle({ kind: "step", n: 1 }, "geminiCli")).toBe("Öffne das Terminal");
-    expect(guideTitle({ kind: "code" }, "chatgpt")).toBe("Bestätige die Verbindung");
+    expect(guideTitle({ kind: "pick" }, [])).toBe("Welchen Assistenten nutzt du?");
+    expect(guideTitle({ kind: "step", n: 1 }, stepsOf("claude", false))).toBe("Füge Studium Autopilot hinzu");
+    expect(guideTitle({ kind: "step", n: 1 }, stepsOf("claude", true))).toBe("Öffne die Connectoren");
+    expect(guideTitle({ kind: "step", n: 1 }, stepsOf("codex", false))).toBe("Öffne das Terminal");
+    expect(guideTitle({ kind: "code" }, stepsOf("chatgpt", false))).toBe("Bestätige die Verbindung");
   });
 });
 
+describe("where a step happens", () => {
+  it("sends the student to a computer only for an assistant that needs one, and never from the computer itself", () => {
+    expect(placeLine(GUIDES.claude.place, "in Claude", "iPhone")).toBe("Auf diesem iPhone, in Claude");
+    expect(placeLine(GUIDES.claude.place, "in Claude", "Android")).toBe("Auf diesem Gerät, in Claude");
+    expect(placeLine(GUIDES.chatgpt.place, "auf chatgpt.com", "iPad")).toBe("Am Computer, auf chatgpt.com");
+    expect(placeLine(GUIDES.chatgpt.place, "auf chatgpt.com", "PC")).toBe("Auf diesem PC, auf chatgpt.com");
+    expect(STANDARD_CHOICES.filter((choice) => needsComputer(GUIDES[choice].place, "iPhone"))).toEqual([
+      "chatgpt",
+      "gemini",
+    ]);
+  });
+
+  it("says at the choice what a plan or country can't do", () => {
+    // help.openai.com/de-de/articles/12584461 and support.google.com/gemini/answer/17209137, 24.12.2026.
+    expect(GUIDES.chatgpt.needs).toContain("Business, Enterprise oder Edu");
+    expect(GUIDES.gemini.needs).toContain("USA");
+  });
+});
+
+describe("the exact page a setup starts on", () => {
+  const opened = (step: GuideStep | undefined) => step?.open?.page(URL);
+
+  it("fills Claude's dialog in with its documented install link", () => {
+    expect(claudeLink("https://mcp.studium-autopilot.de/mcp")).toBe(
+      "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Studium%20Autopilot&connectorUrl=https%3A%2F%2Fmcp.studium-autopilot.de%2Fmcp",
+    );
+    expect(opened(GUIDES.claude.steps[0])).toBe(claudeLink(URL));
+  });
+
+  it("is the page with the form, never the assistant's start page", () => {
+    expect(opened(GUIDES.claude.byHand?.[0])).toBe("https://claude.ai/customize/connectors");
+    expect(opened(GUIDES.chatgpt.steps[0])).toBe("https://chatgpt.com/plugins");
+    expect(opened(GUIDES.gemini.steps[0])).toBe("https://gemini.google.com/apps");
+  });
+
+  it("goes to a computer with the name and the address, unless the link carries them", () => {
+    expect(computerMessage("claude", claudeLink(URL), URL)).toBe(
+      `Studium Autopilot mit Claude verbinden: Öffne am Computer ${claudeLink(URL)}`,
+    );
+    expect(computerMessage("chatgpt", "https://chatgpt.com/plugins", URL).split("\n")).toEqual([
+      "Studium Autopilot mit ChatGPT verbinden: Öffne am Computer",
+      "https://chatgpt.com/plugins",
+      "Name: Studium Autopilot",
+      `Adresse: ${URL}`,
+    ]);
+  });
+});
+
+/** The places a picture marks: fields to fill count as one, as does the box with the button it unlocks. */
+function marks(shot: Shot): string[] {
+  if (shot.kind === "menu")
+    return [...(shot.popover ?? []), ...shot.rows].filter((item) => item.marked).map((item) => item.label ?? "");
+  return [
+    ...(shot.fields.some((field) => field.marked) ? ["fields"] : []),
+    ...(shot.button.marked || shot.check?.marked ? ["button"] : []),
+  ];
+}
+
 describe("GUIDES", () => {
-  it.each(ASSISTANT_CHOICES)(
-    "%s: every step says what to do in sentences, and the address reaches the assistant",
-    (choice) => {
-      const guide = GUIDES[choice];
-      for (const step of guide.steps) {
+  it.each(WAYS)(
+    "$name: every step says what to do in sentences, and the address reaches the assistant",
+    ({ steps }) => {
+      for (const step of steps) {
         expect(step.title.length).toBeGreaterThan(0);
         expect(step.lines.length).toBeGreaterThan(0);
-        for (const line of step.lines) expect(line).toMatch(/\.$/);
+        for (const line of [...step.lines, ...(step.after ? [step.after] : [])]) expect(line).toMatch(/\.$/);
       }
-      const copied = guide.steps.some((step) => step.copy?.some((item) => typeof item.value !== "string"));
-      const typed = guide.steps.some((step) => step.command?.(URL).includes(URL));
-      expect(copied || typed).toBe(true);
+      const linked = steps.some((step) => step.open?.page(URL).includes(encodeURIComponent(URL)));
+      const copied = steps.some((step) => step.copy?.some((item) => typeof item.value !== "string"));
+      const typed = steps.some((step) => step.command?.(URL).includes(URL));
+      expect(linked || copied || typed).toBe(true);
     },
   );
 
-  it.each(ASSISTANT_CHOICES)("%s: every shot marks only steps there are, and form shots carry the URL", (choice) => {
-    const guide = GUIDES[choice];
-    const marked = shotStepNumbers(choice);
-    for (const n of marked) {
-      expect(n).toBeGreaterThanOrEqual(1);
-      expect(n).toBeLessThanOrEqual(guide.steps.length);
-      const shot = shotFor(choice, n);
-      expect(shot).not.toBeNull();
-      if (shot?.kind === "form") {
-        expect(shot.fields.some((field) => typeof field.value !== "string")).toBe(true);
+  it.each(WAYS.filter(({ choice }) => STANDARD_CHOICES.includes(choice)))(
+    "$name: every step says where it happens, shows the screen with one place marked, and has an answer when it goes wrong",
+    ({ steps }) => {
+      for (const step of steps) {
+        expect(step.where).toBeTruthy();
+        expect(step.shot && marks(step.shot)).toHaveLength(1);
+        expect(step.troubles?.length).toBeGreaterThan(0);
+        for (const { question, answer } of step.troubles ?? []) {
+          expect(question).toMatch(/\?$/);
+          expect(answer).toMatch(/\.$/);
+        }
       }
-    }
-    expect(shotFor(choice, 0)).toBeNull();
+      expect(steps.at(-1)?.after).toContain("eine Seite von Studium Autopilot");
+    },
+  );
+
+  it("offers the way by hand only where there is one, and an answer for a code that ran out", () => {
+    for (const { choice, steps } of WAYS)
+      for (const step of steps)
+        for (const trouble of step.troubles ?? [])
+          if (trouble.action === "byHand") expect(GUIDES[choice].byHand).toBeDefined();
+    expect(GUIDES.claude.steps[0]?.troubles?.[0]).toMatchObject({
+      question: "Klappt der Link nicht?",
+      action: "byHand",
+    });
+    expect(stepsOf("chatgpt", true)).toBe(GUIDES.chatgpt.steps);
+    for (const choice of ASSISTANT_CHOICES)
+      expect(codeTroubles(choice).map((trouble) => trouble.question)).toContain("Der Code ist abgelaufen?");
   });
 
-  it("provides menu and form screenshots for every UI step of Claude, ChatGPT and Gemini", () => {
-    expect(shotFor("claude", 2)?.kind).toBe("menu");
-    expect(shotFor("claude", 3)?.kind).toBe("menu");
-    expect(shotFor("claude", 4)?.kind).toBe("form");
-    expect(shotFor("claude", 5)?.kind).toBe("form");
-    expect(shotFor("chatgpt", 2)?.kind).toBe("menu");
-    expect(shotFor("chatgpt", 3)?.kind).toBe("menu");
-    expect(shotFor("chatgpt", 4)?.kind).toBe("form");
-    expect(shotFor("chatgpt", 5)?.kind).toBe("form");
-    expect(shotFor("gemini", 2)?.kind).toBe("menu");
-    expect(shotFor("gemini", 3)?.kind).toBe("form");
-    expect(shotFor("gemini", 4)?.kind).toBe("form");
+  it("knows a stored assistant by its name and ignores one it doesn't have", () => {
+    expect(choiceNamed("claude")).toBe("claude");
+    expect(choiceNamed("copilot")).toBeNull();
+    expect(choiceNamed("")).toBeNull();
   });
 
   it("marks only known CIMD clients as approvable in the app", () => {
@@ -89,12 +178,10 @@ describe("GUIDES", () => {
     }
   });
 
-  it("says at the choice that Gemini's custom apps are US-only, and never sends a student without them to a terminal tool", () => {
-    // support.google.com/gemini/answer/17209137: 18+, in the US, English, personal account, History on; added only on the web.
-    expect(GUIDES.gemini.where).toContain("USA");
-    const lines = GUIDES.gemini.steps.flatMap((step) => step.lines).join(" ");
-    expect(lines).toContain("Claude oder ChatGPT");
-    expect(lines).not.toMatch(/CLI|Terminal/);
+  it("sends a student without Gemini's custom apps to another assistant, never to a terminal tool", () => {
+    const answers = GUIDES.gemini.steps.flatMap((step) => step.troubles ?? []).map((trouble) => trouble.answer);
+    expect(answers.join(" ")).toContain("Claude oder ChatGPT");
+    expect(answers.join(" ")).not.toMatch(/CLI|Terminal/);
   });
 
   it("keeps standard assistants separate from optional developer/terminal tools", () => {
@@ -104,14 +191,15 @@ describe("GUIDES", () => {
   });
 
   it("links only to the vendors' own help and pages over HTTPS", () => {
-    for (const choice of ASSISTANT_CHOICES) {
-      const { help, steps } = GUIDES[choice];
+    for (const { choice, steps } of WAYS) {
+      const { help } = GUIDES[choice];
       if (help)
         expect(help.url).toMatch(
           /^https:\/\/(support\.claude\.com|help\.openai\.com|code\.claude\.com|learn\.chatgpt\.com|support\.google\.com|geminicli\.com|antigravity\.google)\//,
         );
       for (const step of steps)
-        if (step.open) expect(step.open.url).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)$/);
+        if (step.open)
+          expect(step.open.page(URL)).toMatch(/^https:\/\/(claude\.ai|chatgpt\.com|gemini\.google\.com)\//);
     }
   });
 

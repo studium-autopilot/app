@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examRowTap, examRowView, toggled, withOpen } from "./examRowTap";
+import { examRowTap, examRowView, toggled, withOpen, followRow } from "./examRowTap";
 
 describe("a tap on an exam row", () => {
   it("keeps an open row's details after Abhaken turns it into one written without a result: the tap closes it", () => {
@@ -63,5 +63,20 @@ describe("Prüfungen's open rows", () => {
     const open = new Set(["central:b180", "central:b290"]);
     expect([...toggled(open, "central:b180")]).toEqual(["central:b290"]);
     expect([...toggled(open, "ilias:zwischentest")]).toEqual(["central:b180", "central:b290", "ilias:zwischentest"]);
+  });
+});
+
+describe("followRow", () => {
+  it("follows the row a link named while the page above it settles, then leaves the page alone", () => {
+    const first = followRow({ id: "e1", until: null }, "e1", 500);
+    expect(first).toEqual({ id: "e1", until: 1_500 });
+    // The timeline above grew: the page scrolls again, for as long as it was given at first.
+    expect(followRow(first, "e1", 700)).toEqual(first);
+    expect(followRow(first, "e1", 1_600)).toBeNull();
+  });
+
+  it("scrolls to no other row, and to none once the student moved the page", () => {
+    expect(followRow({ id: "e1", until: null }, "e2", 500)).toBeNull();
+    expect(followRow(null, "e1", 500)).toBeNull();
   });
 });

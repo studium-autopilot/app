@@ -10,13 +10,15 @@ export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   label?: string;
   /** A problem with the value, shown under the field in `warn`. */
   problem?: string | null;
+  /** What the field takes, under it in `muted`; a problem stands in its place. */
+  hint?: string;
   lines?: number;
 }
 
 const FOCUS_DELAY_MS = 450;
 
 /** A labelled text input at the body size (≥ 16 pt so iOS doesn't zoom), the border in `borderStrong`. */
-export function TextField({ label, problem, lines, multiline, autoFocus, ...rest }: TextFieldProps) {
+export function TextField({ label, problem, hint, lines, multiline, autoFocus, ...rest }: TextFieldProps) {
   const { colors, scheme } = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   // Focus once the sheet has slid in: focusing during the animation scrolls the label under the sheet's header.
@@ -56,6 +58,10 @@ export function TextField({ label, problem, lines, multiline, autoFocus, ...rest
       {problem ? (
         <Txt variant="meta" tone="warn">
           {problem}
+        </Txt>
+      ) : hint ? (
+        <Txt variant="meta" tone="muted">
+          {hint}
         </Txt>
       ) : null}
     </View>

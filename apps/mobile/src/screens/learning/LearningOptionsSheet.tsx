@@ -39,10 +39,12 @@ const days = (n: number) => INTERVAL_CHOICES.find(([d]) => d === n)?.[1] ?? coun
 /** Steps as text ("1m 10m"); saved when the field is left, or a sentence on what isn't a time. */
 function StepsField({
   label,
+  hint,
   steps,
   onSave,
 }: {
   label: string;
+  hint?: string;
   steps: readonly number[];
   onSave: (steps: number[]) => void;
 }) {
@@ -50,7 +52,7 @@ function StepsField({
   const [problem, setProblem] = useState<string | null>(null);
   const save = () => {
     const parsed = parseSteps(text);
-    if (!parsed) return setProblem("Schreib die Schritte so: 1m 10m 1h 1d (höchstens zehn).");
+    if (!parsed) return setProblem("Schreib die Abstände so: 1m 10m 1h 1d (höchstens zehn).");
     setProblem(null);
     setText(formatSteps(parsed));
     onSave(parsed);
@@ -62,6 +64,7 @@ function StepsField({
       onChangeText={setText}
       onEndEditing={save}
       problem={problem}
+      hint={hint}
       autoCapitalize="none"
       autoCorrect={false}
       returnKeyType="done"
@@ -124,13 +127,14 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
       <View style={styles.steps}>
         <StepsField
           key={`learning|${formatSteps(o.learningSteps)}`}
-          label="Lernschritte (neue Karten)"
+          label="Abstände bei neuen Karten"
           steps={o.learningSteps}
           onSave={(learningSteps) => set({ learningSteps })}
         />
         <StepsField
           key={`relearning|${formatSteps(o.relearningSteps)}`}
-          label="Schritte nach „Nochmal“"
+          label="Abstände nach „Nochmal“"
+          hint="m = Minuten, h = Stunden, d = Tage"
           steps={o.relearningSteps}
           onSave={(relearningSteps) => set({ relearningSteps })}
         />
@@ -146,23 +150,25 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
           onChange={(newOrder) => set({ newOrder })}
         />
         <SwitchRow
-          title="Geschwister zurückstellen"
+          title="Zusammengehörige Karten trennen"
           detail={
-            o.burySiblings ? "Von einer Notiz höchstens eine Karte am Tag" : "Alle Karten einer Notiz am selben Tag"
+            o.burySiblings
+              ? "Beide Seiten einer Karte und die Lücken eines Texts kommen an verschiedenen Tagen"
+              : "Beide Seiten einer Karte und die Lücken eines Texts kommen auch am selben Tag"
           }
           value={o.burySiblings}
           onChange={(burySiblings) => set({ burySiblings })}
         />
       </RowGroup>
-      <RowGroup label="Gedächtnis (FSRS)">
+      <RowGroup label="Gedächtnis">
         <MenuRow
-          title="Gewünschte Behaltensrate"
+          title="So viel willst du behalten"
           value={String(o.desiredRetention)}
           options={choices(RETENTION_CHOICES, o.desiredRetention, percent)}
           onChange={(k) => set({ desiredRetention: Number(k) })}
         />
         <MenuRow
-          title="Höchstes Intervall"
+          title="Längster Abstand"
           value={String(o.maximumInterval)}
           options={choices(
             INTERVAL_CHOICES.map(([d]) => d),

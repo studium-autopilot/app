@@ -31,7 +31,7 @@ function AppearanceSettings() {
         <SettingRow
           symbol="paintpalette"
           title="Farben wie das App-Symbol"
-          detail="Kobaltblau statt Obsidians Elfenbein"
+          detail="Kobaltblau statt Elfenbein"
           active={settings.colourSet === "app"}
           toggle={{
             value: settings.colourSet === "app",

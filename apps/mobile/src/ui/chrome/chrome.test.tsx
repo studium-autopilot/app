@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanText, press, renderUi, testEnv, textOf } from "../testing/renderUi";
 
@@ -6,8 +7,11 @@ vi.mock("react-native-safe-area-context", async () => (await import("../testing/
 vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks.expoSymbols);
 vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
+vi.mock("expo-router/react-navigation", async () => (await import("../testing/rnMocks")).rnMocks.navigation);
 
+import { PageFrameProvider } from "../tokens/pageFrame";
 import { DISABLED_OPACITY } from "../tokens/theme";
+import { useLayout } from "../tokens/useLayout";
 import { Txt } from "../primitives/Text";
 import { DialogHost } from "./DialogHost";
 import { promptModel, sheetModel } from "./dialogModel";
@@ -48,6 +52,37 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     const defaultBack = renderUi(<PageHead title="Detail" back />);
     press(defaultBack.findByLabel("Zurück"));
     expect(testEnv.backed).toBe(1);
+  });
+
+  it("PageHead leads back from a page of ≡ opened over another one, and nowhere from a tab's own page", () => {
+    const back = (head: ReactElement, page?: string) =>
+      renderUi(head, page ? { page } : {})
+        .findAllByRole("button")
+        .filter((node) => node.props.accessibilityLabel === "Zurück").length;
+    expect(back(<PageHead title="Prüfungen" />)).toBe(0);
+    expect(back(<PageHead title="Prüfungen" />, "pruefungen")).toBe(1);
+    // Beside the open mail the list is the same page as its own address: no way back.
+    expect(back(<PageHead title="Postfach" back={false} />, "postfach/[uid]")).toBe(0);
+  });
+
+  it("Sheet has the window's room, also opened from a page beside a sidebar", () => {
+    const seen: string[] = [];
+    const Probe = ({ of }: { of: string }) => {
+      const { width, side } = useLayout();
+      seen.push(`${of} ${width} ${side}`);
+      return null;
+    };
+    const window = { top: 0, bottom: 21, left: 62, right: 62 };
+    renderUi(
+      <PageFrameProvider frame={{ width: 736, insets: { ...window, left: 0, right: 0 }, window }}>
+        <Probe of="page" />
+        <Sheet visible title="Filter" onClose={() => {}}>
+          <Probe of="sheet" />
+        </Sheet>
+      </PageFrameProvider>,
+      { width: 874, height: 402 },
+    );
+    expect(seen).toEqual(["page 736 0", "sheet 874 62"]);
   });
 
   it("SheetBar handles close-only and form action bars including disabled actions", () => {

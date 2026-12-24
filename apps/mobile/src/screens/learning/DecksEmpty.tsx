@@ -1,5 +1,4 @@
 import { catalogModule, semesterModules } from "@studium-autopilot/core";
-import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
@@ -11,8 +10,8 @@ import { useCodeBlock } from "./useCodeBlock";
 /**
  * Karteikarten before the first deck, the first thing every new student sees here: a row per module of this semester that makes
  * its deck with one tap (named after the module, linked to it) and opens it (left without a card, it goes again), then "Anderer Stapel" for a deck of the student's
- * own naming; then the two ways to bring cards along (another app's export into a new deck, or the Obsidian vault with its
- * learning progress), each saying where from. The rows say what to do, so no sentence explains it (Philip's iPad photo 12.11.:
+ * own naming; then the way to bring cards along, another app's export into a new deck. Decks from the Obsidian template come in
+ * through Einstellungen › Unterlagen und Daten (Philip, 23.12.: not one of two main ways for everyone). The rows say what to do, so no sentence explains it (Philip's iPad photo 12.11.:
  * one sentence, a button and two rows left two thirds of the page blank).
  */
 export function DecksEmpty({
@@ -70,13 +69,6 @@ export function DecksEmpty({
           block={{ symbol: "square.and.arrow.down", color: categories.learning }}
           end={{ kind: "chevron" }}
           onPress={onImport}
-        />
-        <DenseRow
-          title="Aus Obsidian übernehmen"
-          meta="Stapel und Lernstand aus Studium Autopilot EcoBA"
-          block={{ symbol: "arrow.right.doc.on.clipboard", color: categories.learning }}
-          end={{ kind: "chevron" }}
-          onPress={() => router.push({ pathname: "/import", params: { obsidian: "1" } })}
         />
       </RowGroup>
     </View>

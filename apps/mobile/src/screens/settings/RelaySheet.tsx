@@ -1,5 +1,5 @@
 import { readJoinCode } from "@studium-autopilot/relay";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { StyleSheet, View } from "react-native";
@@ -18,6 +18,7 @@ import {
   relayDetail,
   relayLabel,
 } from "./relayText";
+import { goBack } from "../../runtime/navigation";
 
 /**
  * "Über unseren Server abgleichen" (`/abgleich`). Not set up (or this device removed, its key
@@ -41,7 +42,7 @@ export function RelaySheet() {
   const [typed, setTyped] = useState("");
   const { busy, run, alive } = useAsyncAction<"create" | "join">();
   const [problem, setProblem] = useState<string | null>(null);
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/einstellungen/daten"));
+  const close = () => goBack("/einstellungen/daten");
   const complete = readJoinCode(typed).kind === "ok";
   const pc = desktopScreens();
 

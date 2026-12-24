@@ -21,8 +21,11 @@ import { todayJourneys } from "./journeys/today.mjs";
 import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
+import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
+import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
+import { navigationJourneys } from "./journeys/navigation.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
 
@@ -31,9 +34,12 @@ export const JOURNEYS = [
   ...todayDataJourneys,
   ...onboardingTodayJourneys,
   ...datesStudyJourneys,
-  ...learningDocsJourneys,
+  ...studyJourneys,
   ...postfachJourneys,
+  ...learningDocsJourneys,
   ...mailSettingsJourneys,
+  ...assistantGuideJourneys,
+  ...navigationJourneys,
   ...firstStartJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
@@ -46,16 +52,16 @@ export const SMOKE_JOURNEYS = [
   "termine-day",
   "pruefungen",
   "unterlagen-tree",
-  "studium-overview",
   "lernplan",
   "karten-session",
+  "studium-overview",
   "postfach",
   "kontakte",
   "mensa",
   "einstellungen",
-  "nav",
   "widgets-today",
   "ui-gallery",
+  "nav",
   "einrichtung-demo-login",
 ];
 

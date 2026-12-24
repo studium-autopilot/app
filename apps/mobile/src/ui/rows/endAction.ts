@@ -34,17 +34,23 @@ export function endAction(
 type StateEnd =
   | { kind: "check" | "select"; checked: boolean; label?: string; onToggle?: () => void }
   | { kind: "pick"; picked: boolean }
+  | { kind: "disclosure"; open: boolean }
   | { kind: string };
 
 /**
  * What a pressable row's state says of its end: a choice made ("Auswählen", the checkmark of one of several, a list's unlabelled
- * check) is selected; a labelled check that toggles (a chapter, a to-do) is checked or not, beside its action.
+ * check) is selected; a labelled check that toggles (a chapter, a to-do) is checked or not, beside its action; a row that opens in
+ * place is expanded or not.
  */
-export function endState(end: StateEnd | null | undefined, selected = false): { selected?: true; checked?: boolean } {
-  const state: { selected?: true; checked?: boolean } = {};
+export function endState(
+  end: StateEnd | null | undefined,
+  selected = false,
+): { selected?: true; checked?: boolean; expanded?: boolean } {
+  const state: { selected?: true; checked?: boolean; expanded?: boolean } = {};
   if (selected) state.selected = true;
   if (!end) return state;
   if ("picked" in end && end.picked) state.selected = true;
+  if ("open" in end) state.expanded = end.open;
   if ("checked" in end) {
     if (end.kind === "select" && end.checked) state.selected = true;
     if (end.kind === "check" && !end.label && end.checked) state.selected = true;

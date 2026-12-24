@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast } from "./colour";
+import { contrast, toOkLab } from "./colour";
 import { LOOKS, PALETTES } from "./palette";
 import { themeFor } from "./theme";
 
@@ -27,6 +27,16 @@ const pairs = LOOKS.flatMap((look) => {
     { what: "selectionRing on card", fg: themeFor(look).selectionRing, bg: p.card },
   ].map(({ what, fg, bg }) => ({ look, what, ratio: contrast(fg, bg), least: 3 }));
   return [...text, ...marks];
+});
+
+describe("a chosen segment or chip", () => {
+  it.each(LOOKS)("%s: blue, not grey (it read as switched off), its label 4.5:1", (look) => {
+    const { selection, onSelection } = PALETTES[look];
+    const { a, b } = toOkLab(selection);
+    expect(Math.hypot(a, b)).toBeGreaterThan(0.02);
+    expect(b).toBeLessThan(0);
+    expect(contrast(onSelection, selection)).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("the colours the screens draw together", () => {

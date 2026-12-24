@@ -1,11 +1,12 @@
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { BADGE_PAD, NewsBadge } from "./NewsBadge";
 import { SelectionRing } from "./SelectionRing";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "../text/textWidth";
 import { enclosing } from "../tokens/radius";
-import { RADIUS, TYPE } from "../tokens/theme";
+import { RADIUS, TAP, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 
 export interface SegmentOption<K extends string> {
@@ -22,8 +23,8 @@ export interface SegmentOption<K extends string> {
 
 /**
  * 2–4 options without sub-texts; the chosen one on the `selection` tone, not the accent's fill: a control that shows a state
- * leaves the cobalt to the screen's main action. The Obsidian set rings it too (`SelectionRing`): its tone alone stood 1.4:1
- * from the track. The others are written in `muted`, so the chosen label is the strongest in the row. Segments are as wide as
+ * leaves the cobalt to the screen's main action. A ring marks it in both colour sets (`SelectionRing`): the tone alone stands
+ * too close to the track. A segment is a whole tap target high (`TAP`). The others are written in `muted`, so the chosen label is the strongest in the row. Segments are as wide as
  * their label, the rest shared evenly. Where the labels don't fit side by side at their size (large text sizes on a phone:
  * "Frage · Antwort", "Beidseitig", "Lückentext"), the segments stand one under the other, each across the track.
  */
@@ -97,22 +98,8 @@ export function Segmented<K extends string>({
   );
 }
 
-/** "4" on the `info` tint after a segment's label, its words in `info` as "neu" is written everywhere. */
-function NewsBadge({ news }: { news: number }) {
-  const theme = useTheme();
-  const fill = theme.tint(theme.colors.info, "soft", theme.colors.card);
-  return (
-    <View style={[styles.badge, { backgroundColor: fill }]} accessible={false}>
-      <Txt variant="meta" tabular style={[styles.label, { color: theme.ink(theme.colors.info, fill) }]}>
-        {String(news)}
-      </Txt>
-    </View>
-  );
-}
-
 const SEGMENT_RADIUS = RADIUS.day;
-/** The badge's padding at its sides, and its distance from the label. */
-const BADGE_PAD = 6;
+/** The badge's distance from the label. */
 const BADGE_GAP = 6;
 /** How far a segment lies in from the track's outer edge: its padding and its hairline frame. */
 const TRACK_PAD = 2;
@@ -134,7 +121,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: "auto",
-    minHeight: 36,
+    minHeight: TAP,
     borderRadius: SEGMENT_RADIUS,
     flexDirection: "row",
     gap: BADGE_GAP,
@@ -142,8 +129,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: SEGMENT_PAD,
   },
-  // A pill: half its height round, at any text size (`RADIUS.pill`).
-  badge: { borderRadius: RADIUS.pill, paddingHorizontal: BADGE_PAD, minWidth: 20, alignItems: "center" },
   stackedSegment: { flexGrow: 0 },
   label: { fontWeight: "600" },
 });

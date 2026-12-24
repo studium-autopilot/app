@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { CardStats, useMaturityMarks } from "./CardStats";
+import { CardStats } from "./CardStats";
 import { maturity, sessionMinutes, todayLine } from "./cardStatsModel";
 import { CHECK_LABEL, checkLine, stageText } from "./checkText";
 import { learn, openCheckMenu } from "./deckMenus";
@@ -16,6 +16,7 @@ import {
   DenseRow,
   joinParts,
   keepParts,
+  maturityColours,
   partRuns,
   RowGroup,
   SegmentBar,
@@ -44,9 +45,9 @@ export interface DeckListProps {
  */
 export function DeckList({ onOpen }: DeckListProps) {
   const learning = useSnapshotSelector((s) => s.learning);
-  const { categories } = useTheme();
+  const { categories, look } = useTheme();
   const codeBlock = useCodeBlock();
-  const marks = useMaturityMarks(categories.learning);
+  const marks = maturityColours(look, categories.learning);
   const { regular } = useLayout();
   const due = learning.due;
   const today = due.new + due.review + due.learning;

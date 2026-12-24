@@ -41,11 +41,12 @@ export function TargetGradeSheet() {
       <TextField
         value={target}
         onChangeText={setTarget}
-        accessibilityLabel="Zielnote"
+        label="Zielnote"
         placeholder={hint.example}
         keyboardType="decimal-pad"
         autoFocus
         problem={parsed.kind === "invalid" ? hint.problem : null}
+        hint={`${hint.problem} Leer lassen, um sie zu entfernen.`}
       />
     </SheetScreen>
   );

@@ -1,10 +1,4 @@
-import {
-  examOf,
-  type IsoDate,
-  type ProgressSemester,
-  type StudyData,
-  type StudyProgress,
-} from "@studium-autopilot/core";
+import type { IsoDate, ProgressSemester, StudyData, StudyProgress } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -12,14 +6,11 @@ import {
   Card,
   CellLegend,
   type CellLook,
-  decimal,
   DenseRow,
-  ects,
   Icon,
   ICON,
   joinParts,
   PRESSED_OPACITY,
-  RADIUS,
   RowGroup,
   SemesterColumns,
   SPACE,
@@ -28,12 +19,12 @@ import {
 } from "../../ui";
 import { RuleList } from "../model/RuleList";
 import { JourneyKey } from "./JourneyKey";
-import { JourneyPath } from "./JourneyPath";
-import { forecastMilestones, journeyView, milestoneLine, type MilestoneName } from "./journeyModel";
-import { ModuleRow } from "./ModuleRow";
+import { Journey } from "./JourneyPath";
+import { forecastMilestones, milestoneLine, type JourneyView, type MilestoneName } from "./journeyModel";
+import { SemesterModules } from "./SemesterModules";
 import { planColumns, planLooks } from "./semesterPlan";
 import { studyRuleGroups } from "./studyRules";
-import { hasExam, semesterGroups, type ModuleItem } from "./studyModel";
+import type { SemesterGroup } from "./studyModel";
 
 const LOOK_LABEL: Readonly<Record<CellLook, string>> = {
   done: "bestanden",
@@ -45,48 +36,36 @@ const LOOK_LABEL: Readonly<Record<CellLook, string>> = {
   extra: "zählt nicht",
 };
 
-function semesterLabel(semester: ProgressSemester): string {
-  const { entry } = semester;
-  const name = joinParts(
-    entry.studySemester ? `${entry.studySemester}. FS` : entry.leave && "Urlaubssemester",
-    entry.semester.name,
-  );
-  if (!semester.plannedEcts) return name;
-  return joinParts(
-    name,
-    semester.when === "future"
-      ? ects(semester.plannedEcts)
-      : `${decimal(semester.earnedEcts)} / ${ects(semester.plannedEcts)}`,
-  );
-}
-
-/** ECTS done and planned on one bar and the Orientierungsprüfung in slots, a line each, as in Obsidian's balance. */
-import { Balance, Toggle } from "./StudyTimelineBalance";
-
+/**
+ * The Studienverlauf: the day of the study time over the Studienreise (`JourneyPath`: the semesters as stations on a winding
+ * path, today, the milestones, the degree as the goal; longer where the forecast needs it), then the next milestone. The
+ * semesters as columns (`SemesterColumns`) and the rules and deadlines with their sources (`studyRuleGroups`) open in the card,
+ * the Musterstudienplan from its head. Under the card the modules of a semester the student tapped; the home semester's stand
+ * over the card already (`StudyScreen`), so a tap on its station only takes the other's away. Then the milestones of the
+ * semester shown.
+ */
 export function StudyTimeline({
   study,
   progress,
+  view,
+  home,
+  groups,
   today,
-  plannedEcts,
-  items,
   milestoneName,
   onOpen,
 }: {
   study: StudyData;
   progress: StudyProgress;
+  view: JourneyView;
+  /** The semester whose modules stand over the Studienverlauf. */
+  home: ProgressSemester | undefined;
+  groups: readonly SemesterGroup[];
   today: IsoDate;
-  plannedEcts: number;
-  items: readonly ModuleItem[];
   milestoneName: MilestoneName;
   onOpen: (code: string) => void;
 }) {
   const { colors } = useTheme();
-  const view = useMemo(
-    () => journeyView(study, progress, today, milestoneName),
-    [study, progress, today, milestoneName],
-  );
   const columns = useMemo(() => planColumns(study, progress, milestoneName), [study, progress, milestoneName]);
-  const groups = useMemo(() => semesterGroups(study, progress, items), [study, progress, items]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [grid, setGrid] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -95,15 +74,10 @@ export function StudyTimeline({
   const ahead = progress.semesters.some((s) => s.entry.semester.name === chosen)
     ? undefined
     : progress.journey.stations.find((s) => s.entry.semester.name === chosen);
-  const semester = ahead
-    ? undefined
-    : (progress.semesters.find((s) => s.entry.semester.name === chosen) ??
-      progress.semesters.find((s) => s.when === "current") ??
-      progress.semesters[0]);
+  const semester = ahead ? undefined : (progress.semesters.find((s) => s.entry.semester.name === chosen) ?? home);
   const group = groups.find((g) => g.key === semester?.entry.semester.name);
   // A forecast's station lists what its diamonds mark there too (the last study semester for all exams).
   const milestones = ahead ? forecastMilestones(progress, ahead.entry.semester.name) : (group?.milestones ?? []);
-  const unplaced = groups.find((g) => g.semester === null);
   const tappable = columns.map((column) => ({
     ...column,
     cells: column.cells.map((cell) => ({
@@ -111,24 +85,6 @@ export function StudyTimeline({
       onPress: cell.code ? () => onOpen(cell.code as string) : undefined,
     })),
   }));
-  // The running semester's modules say their coming exam, as Obsidian's Lupe did.
-  const examOfRow = (item: ModuleItem) => {
-    const exam =
-      semester?.when === "current" && hasExam(study.catalog, item.module)
-        ? examOf(study, today, item.module.code)
-        : null;
-    return exam?.open ? { exam, today } : null;
-  };
-  const moduleRows = (list: readonly ModuleItem[], choosable = false, inSemester = true) =>
-    list.map((item) => (
-      <ModuleRow
-        key={item.module.code}
-        item={item}
-        choosable={choosable}
-        exam={choosable || !inSemester ? null : examOfRow(item)}
-        onPress={() => onOpen(item.module.code)}
-      />
-    ));
   const modelPlan = (
     <Pressable
       onPress={() => router.push("/studium/musterplan")}
@@ -146,31 +102,22 @@ export function StudyTimeline({
 
   return (
     <>
-      {/* The day and the forecast name the card, as its label line would; the Musterstudienplan at the line's end. */}
+      {/* The day names the card, as its label line would; the Musterstudienplan at the line's end. */}
       <Card>
         <View style={styles.head}>
           {view.head.day ? <Txt variant="metric">{view.head.day}</Txt> : null}
-          <Txt variant="meta" tone={view.head.late ? "warn" : "muted"} tabular>
+          <Txt variant="meta" tone="muted" tabular>
             {view.head.rest}
           </Txt>
           {modelPlan}
         </View>
-        <JourneyPath view={view} today={today} selected={shownKey} onSelect={setChosen} />
+        <Journey view={view} today={today} selected={shownKey} onSelect={setChosen} />
         <JourneyKey states={view.milestones.map((m) => m.state)} extra={view.stations.some((s) => s.extra)} />
-        <Balance study={study} progress={progress} plannedEcts={plannedEcts} />
         {view.next ? (
           <View style={styles.note}>
             <View style={[styles.mark, { borderColor: colors.accentText }]} />
             <Txt variant="meta" tone="text" style={styles.flex}>
               {view.next}
-            </Txt>
-          </View>
-        ) : null}
-        {view.forecast ? (
-          <View style={styles.note}>
-            <View style={[styles.spot, { backgroundColor: view.forecast.late ? colors.warn : colors.accentText }]} />
-            <Txt variant="meta" tone={view.forecast.late ? "warn" : "text"} style={styles.flex}>
-              {view.forecast.text}
             </Txt>
           </View>
         ) : null}
@@ -193,14 +140,15 @@ export function StudyTimeline({
           </View>
         ) : null}
       </Card>
-      {semester ? (
-        <RowGroup label={semesterLabel(semester)}>
-          {moduleRows(group?.items ?? [])}
-          {moduleRows(group?.choosable ?? [], true)}
-          {!group || group.items.length + group.choosable.length === 0 ? (
-            <DenseRow title="Nichts geplant" dimmed />
-          ) : null}
-        </RowGroup>
+      {semester && semester !== home ? (
+        <SemesterModules
+          key={semester.entry.semester.name}
+          study={study}
+          semester={semester}
+          group={group}
+          today={today}
+          onOpen={onOpen}
+        />
       ) : null}
       {ahead ? (
         <RowGroup
@@ -214,7 +162,7 @@ export function StudyTimeline({
       ) : null}
       {/* The semester's milestones under their own label, not as a row among its modules (review s1, 19). */}
       {milestones.length ? (
-        <RowGroup label="Meilensteine">
+        <RowGroup label={joinParts("Meilensteine", semester && semester === home ? home.entry.semester.name : null)}>
           {milestones.map((milestone, index) => (
             <DenseRow
               key={`${milestone.kind}-${milestone.part ?? ""}-${milestone.date}-${index}`}
@@ -234,28 +182,43 @@ export function StudyTimeline({
           ))}
         </RowGroup>
       ) : null}
-      {unplaced ? <RowGroup label="Ohne Semester">{moduleRows(unplaced.items, false, false)}</RowGroup> : null}
     </>
   );
 }
 
+/** A toggle is 32 pt high; with this it is a 44 pt target. */
+const TOGGLE_SLOP = { top: 6, bottom: 6, left: 6, right: 6 };
+
 /** A link that opens a part of the card under the toggles' line. */
+function Toggle({ label, open, onPress }: { label: string; open: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      hitSlop={TOGGLE_SLOP}
+      accessibilityState={{ expanded: open }}
+      style={({ pressed }) => [styles.toggle, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
+    >
+      <Txt variant="meta" tone="accentText">
+        {label}
+      </Txt>
+      <Icon
+        name={open ? "chevron.up" : "chevron.down"}
+        size={ICON.chevron}
+        color={colors.accentText}
+        weight="semibold"
+      />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   link: { flexDirection: "row", alignItems: "center", gap: 3 },
   mark12: { width: 12, alignItems: "center" },
   head: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACE.s },
-  measure: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    columnGap: SPACE.s,
-    rowGap: SPACE.xs,
-    minHeight: 20,
-  },
-  bar: { flexGrow: 1, flexBasis: 72 },
   note: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   mark: { width: 9, height: 9, borderWidth: 1.5, marginHorizontal: 1, transform: [{ rotate: "45deg" }] },
-  spot: { width: 9, height: 9, borderRadius: RADIUS.pill, marginHorizontal: 1 },
   flex: { flexGrow: 1, flexShrink: 1 },
   end: { marginLeft: "auto" },
   toggles: {

@@ -1,5 +1,5 @@
 /** Journey definitions (mailSettings) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, monday, next, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -132,35 +132,18 @@ export const mailSettingsJourneys = [
       ...aria('button "Neuer Code"'),
     ],
   },
-  // Navigation
   {
-    id: "nav",
-    area: "navigation",
-    covers: ["nav-list", "nav-active"],
+    // Taking the cards over from Obsidian stands with the app's data, not among the ways to a new deck.
+    id: "daten-obsidian",
+    area: "einstellungen",
+    covers: ["einst-data"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
       "--route",
-      "/mensa",
-      ...MENU,
-      ...aria('button "Mensa" [pressed]'),
-      "--tap-exact",
-      "Einstellungen",
-      ...aria('heading "Einstellungen"'),
-    ],
-  },
-  {
-    id: "nav-modules",
-    area: "navigation",
-    covers: ["nav-modules"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/studium/B180",
-      ...MENU,
-      ...tap("Module"),
-      ...aria('button "Module 6" [expanded]', 'button "B180 Jahresabschluss" [pressed]'),
+      "/einstellungen/daten",
+      ...tap("Aus Obsidian übernehmen"),
+      ...aria('heading "Aus Obsidian übernehmen"'),
     ],
   },
   // Widgets
