@@ -12,13 +12,14 @@ import {
   presentationDragIndicator,
 } from "@expo/ui/swift-ui/modifiers";
 import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
-import { usePathname } from "expo-router";
+import { usePathname, useSegments } from "expo-router";
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
+import { openFromMenu, openModule } from "../../runtime/navigation";
 import type { PAGES } from "../../runtime/pages";
-import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
+import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES, type Tab } from "../../runtime/pages";
 import { ICON, NAV_FOOTPRINT, RADIUS, SPACE, SYSTEM_RADIUS, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
@@ -36,7 +37,8 @@ import {
 } from "./menuHeight";
 import { MenuPanel } from "./MenuPanel.ios";
 import { menuPlacement } from "./menuPlacement";
-import { MENU_LEAD, MenuRow, ModuleSwatches } from "./PageMenuRow.ios";
+import { spokenModule, spokenPage, useNavCounts } from "./navCounts";
+import { MENU_LEAD, MenuRow, ModuleSwatches, RowBadge, RowDot } from "./PageMenuRow.ios";
 import { UNFOLD_MS } from "./panelHeight";
 import type { MeasuredRows } from "./useMeasuredRows.ios";
 
@@ -60,7 +62,8 @@ export function PageMenu({
   window,
   reduceMotion = false,
 }: {
-  onOpen: (href: string) => void;
+  /** Closes the list, then opens the page. */
+  onOpen: (open: () => void) => void;
   measured: MeasuredRows;
   bar: { right: number; bottom: number };
   onClose?: () => void;
@@ -76,8 +79,11 @@ export function PageMenu({
   const unfolded = settings.menuModulesOpen;
   const { today } = useNow();
   const colourOf = useModuleColour();
-  const open = openInMenu(usePathname());
+  const open = openInMenu(useSegments(), usePathname());
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
+  const counts = useNavCounts();
+  // Folded away, the modules' new files are one step further in.
+  const folded = !unfolded && modules.some((code) => counts.modules.has(code));
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pages = menuPages(isOtherProgramme(study.profile));
@@ -119,16 +125,23 @@ export function PageMenu({
   // shrinks by (`usePanelHeight`), so those rows stay where they stand while its top moves. The sheet keeps its own way.
   const unfolding =
     window && !reduceMotion ? [animation(Animation.easeOut({ duration: UNFOLD_MS / 1000 }), unfolded)] : [];
+  /** What waits on a page at its row's end. */
+  const mark = (tab: Tab) => {
+    const n = counts.pages[tab];
+    if (n) return <RowBadge news={n} />;
+    return tab === "heute" && counts.today ? <RowDot /> : undefined;
+  };
   const pageRow = (page: (typeof PAGES)[number] | typeof SETTINGS_PAGE) => (
     <MenuRow
       key={page.href}
-      label={page.label}
+      label={spokenPage(page, counts)}
       text={rowLabel(page.label, pageRoom(listWidth), screen.fontScale)}
       active={open.page === page.href}
-      onPress={() => onOpen(page.href)}
+      onPress={() => onOpen(() => openFromMenu(page.href))}
       container={container}
       measure={drawn.measure(page.href)}
       measureText={drawn.measureText(page.href)}
+      trailing={mark(page.tab)}
     >
       <Image
         systemName={page.symbol}
@@ -148,7 +161,7 @@ export function PageMenu({
             modifiers={[padding({ horizontal: SPACE.m, vertical: SPACE.s }), ...drawn.measure("divider:modules")]}
           />
           <MenuRow
-            label={`Module ${modules.length}`}
+            label={`Module ${modules.length}${folded ? ", neue Dateien" : ""}`}
             text="Module"
             active={!unfolded && open.module !== null}
             onPress={() => void actions.settings.setMenuModulesOpen(!unfolded)}
@@ -158,6 +171,7 @@ export function PageMenu({
             expanded={unfolded}
             trailing={
               <HStack spacing={SPACE.s}>
+                {folded ? <RowDot /> : null}
                 <Text modifiers={[font({ textStyle: "body" }), monospacedDigit(), foregroundStyle(colors.muted)]}>
                   {String(modules.length)}
                 </Text>
@@ -176,13 +190,14 @@ export function PageMenu({
             ? modules.map((code, index) => (
                 <MenuRow
                   key={code}
-                  label={`${code} ${names[index] ?? ""}`.trim()}
+                  label={spokenModule(`${code} ${names[index] ?? ""}`.trim(), counts.modules.get(code) ?? 0)}
                   text={rowLabel(names[index] ?? code, moduleRoom(listWidth, codes), screen.fontScale)}
                   active={open.module === code}
-                  onPress={() => onOpen(`/studium/${encodeURIComponent(code)}`)}
+                  onPress={() => onOpen(() => openModule(code))}
                   container={container}
                   measure={drawn.measure(code)}
                   measureText={drawn.measureText(code)}
+                  trailing={counts.modules.has(code) ? <RowBadge news={counts.modules.get(code) ?? 0} /> : undefined}
                 >
                   <RoundedRectangle
                     cornerRadius={RADIUS.cell}

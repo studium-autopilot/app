@@ -6,6 +6,7 @@ import { SheetBar } from "./SheetBar";
 import { dismissedByHand } from "./sheetDismiss";
 import { useSheetCover } from "./sheetCover";
 import { useSheetFloat } from "./sheetFloat";
+import { WindowFrame } from "../tokens/pageFrame";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
@@ -21,8 +22,16 @@ export interface SheetProps {
   children: ReactNode;
 }
 
-/** A small native page sheet for filters and steps that aren't a route of their own. */
-export function Sheet({ visible, title, onClose, closeLabel = "Fertig", onDismissed, children }: SheetProps) {
+/** A small native page sheet for filters and steps that aren't a route of their own. It lies over the window, not in the page. */
+export function Sheet(props: SheetProps) {
+  return (
+    <WindowFrame>
+      <WindowSheet {...props} />
+    </WindowFrame>
+  );
+}
+
+function WindowSheet({ visible, title, onClose, closeLabel = "Fertig", onDismissed, children }: SheetProps) {
   const { colors } = useTheme();
   // The page's margin, as `Screen` and `SheetScreen` have it: at least the safe area's side, which a sheet on an iPhone in
   // landscape spans.

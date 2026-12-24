@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { openTab, openTabs, withTab, withTabAt, type NavState } from "./tabs";
+
+/** The tabs as the router keeps them: Heute with a module over it, Studium left at a module, the others never opened. */
+const tabs = {
+  key: "tabs",
+  index: 0,
+  routes: [
+    {
+      name: "(heute)",
+      key: "h",
+      state: {
+        key: "hs",
+        index: 1,
+        routes: [
+          { name: "index", key: "h0" },
+          { name: "studium/[code]", key: "h1" },
+        ],
+      },
+    },
+    {
+      name: "(studium)",
+      key: "s",
+      state: {
+        key: "ss",
+        index: 2,
+        routes: [
+          { name: "studium/index", key: "s0" },
+          { name: "studium/[code]", key: "s1", params: { code: "B180" } },
+          { name: "studium/info/[code]", key: "s2", params: { code: "B180" } },
+        ],
+      },
+    },
+  ],
+} satisfies NavState;
+const stack = (state: NavState, name: string) => state.routes.find((route) => route.name === name)?.state;
+const B210 = { name: "studium/[code]", params: { code: "B210" } };
+
+describe("withTab", () => {
+  it("opens another tab where the student left it", () => {
+    const next = withTab(tabs, "studium");
+    expect(openTab(next)).toBe("studium");
+    expect(stack(next, "(studium)")).toBe(tabs.routes[1]?.state);
+    expect(stack(next, "(heute)")).toBe(tabs.routes[0]?.state);
+  });
+
+  it("opens one that never was, which the router then fills with its own page", () => {
+    const next = withTab(tabs, "mensa");
+    expect(openTab(next)).toBe("mensa");
+    expect(next.routes.at(-1)).toEqual({ name: "(mensa)" });
+  });
+});
+
+describe("withTabAt", () => {
+  it("goes back to the tab's own page, the same one, so it keeps its scroll position", () => {
+    expect(stack(withTabAt(tabs, "studium"), "(studium)")).toMatchObject({ index: 0, routes: [{ key: "s0" }] });
+  });
+
+  it("puts a module right over Studium, never over the module or the Studium before", () => {
+    const next = withTabAt(withTabAt(tabs, "studium", B210), "studium", B210);
+    const { index, routes } = stack(next, "(studium)") ?? { index: -1, routes: [] };
+    expect(index).toBe(1);
+    expect(routes.map((route) => route.name)).toEqual(["studium/index", "studium/[code]"]);
+    expect(routes[1]).toMatchObject({ params: { code: "B210" } });
+  });
+
+  it("keeps the module's page that is open already", () => {
+    const next = withTabAt(tabs, "studium", { ...B210, params: { code: "B180" } });
+    expect(stack(next, "(studium)")?.routes[1]?.key).toBe("s1");
+  });
+
+  it("opens a module over Studium in a tab that never was open", () => {
+    const next = withTabAt({ ...tabs, routes: tabs.routes.slice(0, 1) }, "studium", B210);
+    expect(stack(next, "(studium)")).toEqual({ index: 1, routes: [{ name: "studium/index" }, B210] });
+  });
+});
+
+describe("openTabs", () => {
+  const root = (...routes: NavState["routes"]): NavState => ({ routes: [{ name: "__root", state: { routes } }] });
+
+  it("finds the tabs under a sheet, and the ones a link brought above it", () => {
+    const pages = { name: "(seiten)", state: tabs };
+    const above = { ...tabs, key: "above" };
+    expect(openTabs(root(pages, { name: "mail-neu" }))?.key).toBe("tabs");
+    expect(openTabs(root(pages, { name: "mail-neu" }, { name: "(seiten)", state: above }))?.key).toBe("above");
+  });
+
+  it("finds none in the first start or before the navigation is there", () => {
+    expect(openTabs(root({ name: "einrichtung" }))).toBeNull();
+    expect(openTabs(undefined)).toBeNull();
+  });
+});

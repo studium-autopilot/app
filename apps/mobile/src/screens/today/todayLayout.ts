@@ -1,8 +1,8 @@
 import { REST_GAP, SPACE } from "../../ui/tokens";
 
-/** iPad landscape (1180–1376 pt): the week and the lists side by side. Portrait (1032 pt) stacks them: side by side, the week's
- * columns would shrink to about 127 pt and the lists to 290 pt. */
-export const SIDE_BY_SIDE_WIDTH = 1150;
+/** iPad landscape (a page 1104 pt wide beside the narrow sidebar on an 11" iPad, up to 1376): the week and the lists side by side.
+ * Portrait (1032 pt) stacks them: side by side, the week's columns would shrink to about 127 pt and the lists to 290 pt. */
+export const SIDE_BY_SIDE_WIDTH = 1100;
 
 /** Whether Heute puts the lists next to the week, as Obsidian's dashboard does on the iPad (Philip, 11.11. 19:25). */
 export function sideBySide(width: number): boolean {

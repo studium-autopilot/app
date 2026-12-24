@@ -49,6 +49,8 @@ export interface ScreenProps {
   header?: ReactNode;
   /** The student starts scrolling (Heute freezes its measured height then). */
   onScrollBeginDrag?: () => void;
+  /** The content grew or shrank (Prüfungen keeps the exam a link named in its place while the page settles). */
+  onContentSizeChange?: () => void;
   /** While the page scrolls: how far its end lies below the screen's bottom edge (Heute's held lists let go once out of sight). */
   onScroll?: (below: number) => void;
   /** A page's head (title, back, actions) at the top of the page; the pages have no native bar. */
@@ -85,6 +87,7 @@ export function Screen({
   keyboard,
   header,
   onScrollBeginDrag,
+  onContentSizeChange,
   onScroll,
   head,
   ownHead,
@@ -156,6 +159,7 @@ export function Screen({
             }
           : undefined
       }
+      onContentSizeChange={onContentSizeChange}
       scrollEventThrottle={onScroll || keyboard ? 100 : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={keyboard ? "interactive" : "on-drag"}

@@ -1,57 +1,50 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const platform = vi.hoisted(() => ({ OS: "ios" }));
 const calls: string[] = [];
 const router = vi.hoisted(() => ({
-  canDismiss: (): boolean => true,
-  dismissAll: () => {},
-  push: (_href: string, _options?: object) => {},
+  push: (_href: unknown) => {},
   canGoBack: (): boolean => true,
   back: () => {},
-  replace: (_href: string) => {},
+  replace: (_href: string, _options?: object) => {},
 }));
-vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-router", () => ({ router }));
 
-const { goBack, openPage, openPageLink } = await import("./navigation");
+const { goBack, openFromMenu, openModule, openPage, openPageLink } = await import("./navigation");
 
 beforeEach(() => {
   calls.length = 0;
-  router.canDismiss = () => true;
-  router.dismissAll = () => void calls.push("dismissAll");
-  router.push = (href, options) => void calls.push(`push ${href}${options ? ` ${JSON.stringify(options)}` : ""}`);
+  router.push = (href) => void calls.push(`push ${typeof href === "string" ? href : JSON.stringify(href)}`);
   router.canGoBack = () => true;
   router.back = () => void calls.push("back");
-  router.replace = (href) => void calls.push(`replace ${href}`);
+  router.replace = (href, options) => void calls.push(`replace ${href} ${JSON.stringify(options)}`);
 });
 
 describe("navigation", () => {
-  it("falls back to replace when there is no back history", () => {
+  it("goes to the page's own tab when there is no history, a detail over its page", () => {
     goBack("/karteikarten");
     router.canGoBack = () => false;
-    goBack("/karteikarten");
+    goBack("/einstellungen/daten");
     goBack();
-    expect(calls).toEqual(["back", "replace /karteikarten", "replace /"]);
+    expect(calls).toEqual([
+      "back",
+      'replace /(einstellungen)/einstellungen/daten {"withAnchor":true}',
+      'replace /(heute) {"withAnchor":true}',
+    ]);
   });
 
-  it("on Android resets to Heute for menu pages (openPage) but pushes in-page links (openPageLink)", () => {
-    platform.OS = "android";
-    openPage("/termine");
+  it("opens a link in a page's content over that page, in the open tab", () => {
     openPageLink("/kontakte");
-    openPage("/");
-    expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte", "dismissAll"]);
+    expect(calls).toEqual(["push /kontakte"]);
   });
 
-  it("on iOS and web uses dangerouslySingular for both", () => {
-    for (const os of ["ios", "web"]) {
-      platform.OS = os;
-      calls.length = 0;
-      openPage("/termine");
-      openPageLink("/kontakte");
-      expect(calls, os).toEqual([
-        'push /termine {"dangerouslySingular":true}',
-        'push /kontakte {"dangerouslySingular":true}',
-      ]);
-    }
+  it("still opens the page where there are no tabs to move", () => {
+    openPage("/");
+    openFromMenu("/termine");
+    openModule("B180");
+    expect(calls).toEqual([
+      "push /(heute)",
+      "push /(termine)/termine",
+      'push {"pathname":"/studium/[code]","params":{"code":"B180"}}',
+    ]);
   });
 });

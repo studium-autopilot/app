@@ -1,0 +1,75 @@
+/**
+ * The tabs as data (`app/(seiten)/_layout.tsx`): which one is open, and what they are after a move the router's own calls can't
+ * say, one tab's stack set to exactly its own page, or that page and one over it. Pushed instead, a second Studium piled up under
+ * every module ≡ opened. Pure, so the moves are tested in Node; `navigation.tsx` dispatches them.
+ */
+import { EVERY_PAGE, tabRoute, type Tab } from "./pages";
+
+/** A navigator's state as far as a move reads it. */
+export interface NavState {
+  key?: string;
+  index?: number;
+  routes: readonly NavRoute[];
+}
+interface NavRoute {
+  name: string;
+  key?: string;
+  params?: object;
+  state?: NavState;
+}
+
+/** A page over a tab's own one, by its route in the tab's stack (`studium/[code]`). */
+export interface StackPage {
+  name: string;
+  params: Readonly<Record<string, string>>;
+}
+
+/**
+ * The tabs the student sees, or null before they are there. A link over an open sheet brings tabs of its own above it
+ * (`startLink.ts`), so the last ones count.
+ */
+export function openTabs(root: NavState | undefined): NavState | null {
+  for (const route of [...(root?.routes ?? [])].reverse()) {
+    const found = route.name === "(seiten)" ? (route.state ?? null) : openTabs(route.state);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The tab that is open. */
+export function openTab(tabs: NavState): Tab | null {
+  const name = tabs.routes[tabs.index ?? 0]?.name;
+  return EVERY_PAGE.find((page) => tabRoute(page.tab) === name)?.tab ?? null;
+}
+
+/** The tabs with `tab` open where the student left it. */
+export function withTab<S extends NavState>(tabs: S, tab: Tab): S {
+  return moved(tabs, tab, (route) => route);
+}
+
+/** The tabs with `tab` open at its own page, or at `over` right above it. What stays keeps its key, and so its scroll position. */
+export function withTabAt<S extends NavState>(tabs: S, tab: Tab, over?: StackPage): S {
+  return moved(tabs, tab, (route) => {
+    const own = EVERY_PAGE.find((page) => page.tab === tab)?.route ?? "index";
+    const stack = route.state;
+    const first = stack?.routes[0]?.name === own ? stack.routes[0] : { name: own };
+    const second = stack?.routes[1];
+    const above = !over ? [] : [second && samePage(second, over) ? second : over];
+    return { ...route, state: { ...stack, index: above.length, routes: [first, ...above] } };
+  });
+}
+
+function moved<S extends NavState>(tabs: S, tab: Tab, change: (route: NavRoute) => NavRoute): S {
+  const name = tabRoute(tab);
+  const at = tabs.routes.findIndex((route) => route.name === name);
+  const index = at === -1 ? tabs.routes.length : at;
+  const routes = [...tabs.routes];
+  routes[index] = change(tabs.routes[index] ?? { name });
+  // The history is the router's to work out again: Android's back goes from the new tab to Heute.
+  return { ...tabs, index, routes, history: undefined };
+}
+
+function samePage(route: NavRoute, page: StackPage): boolean {
+  const params = (route.params ?? {}) as Record<string, unknown>;
+  return route.name === page.name && Object.entries(page.params).every(([key, value]) => params[key] === value);
+}

@@ -6,7 +6,7 @@
  * it once the store and the root navigator are ready (`app/_layout.tsx`). One at a time: a newer one replaces one not opened yet.
  */
 import { useSyncExternalStore } from "react";
-import { deepLinkStack } from "./pages";
+import { HOME, inOwnTab, startAddress } from "./pages";
 
 /** A held link: its route, and whether it reached the app while the student saw its pages (else it started the app). */
 interface HeldLink {
@@ -42,17 +42,21 @@ export interface RootNavigator {
 }
 
 /**
- * The pages to push for the held link, once, and only when the root navigator has its state: before, `router.push` throws
+ * The page to push for the held link, once, and only when the root navigator has its state: before, `router.push` throws
  * ("unavailable before the first render"), the start's page was lost and the app stayed white (A8-1). Until then it stays held,
  * and the next call after the navigator has its state takes it; after that, null until another is held. A link that started the
- * app, or came before its pages showed, opens as a launch route does, a detail over its page (Back leads to the page); one that
- * came while the student saw the app's pages opens only its own page, so Back returns to where the student was (A8-2).
+ * app, or came before its pages showed, opens as a launch route does, in its page's own tab and over that page (`withAnchor`, Back
+ * leads to the page); one that came while the student saw the app's pages opens over the open page, so Back returns to where the
+ * student was (A8-2).
  */
-export function takeStartLink(navigator: RootNavigator | undefined): string[] | null {
+export function takeStartLink(navigator: RootNavigator | undefined): { href: string; withAnchor: boolean } | null {
   if (!navigator?.key || held === null) return null;
   const { route, running } = held;
   held = null;
-  return running ? [route] : deepLinkStack(route);
+  // Heute is its own tab's only: a plain "/" would lie over the open page.
+  if (running) return { href: inOwnTab(route) === HOME ? HOME : route, withAnchor: false };
+  const href = startAddress(route);
+  return href === null ? null : { href, withAnchor: true };
 }
 
 const subscribe = (listener: () => void) => {

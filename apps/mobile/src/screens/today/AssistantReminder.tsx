@@ -4,7 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { reminderDue } from "../../state/assistantReminder";
 import { setupToResume } from "../../state/assistantSetup";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { Button, Card, Icon, ICON, SPACE, textScale, Txt, useTheme, useToast } from "../../ui";
+import { Button, Card, Icon, ICON, SPACE, textScale, Txt, useLayout, useTheme, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { choiceNamed, GUIDES } from "../settings/assistantGuide";
 
@@ -16,7 +16,7 @@ const MORE: readonly { symbol: SFSymbol; text: string }[] = [
 ];
 
 /**
- * The window's width in points at the default text size from which the lead, the list and the buttons stand side by side: below
+ * The page's width in points at the default text size from which the lead, the list and the buttons stand side by side: below
  * it (an iPad's portrait at large text, Split View) each column broke words (`web-shot.mjs --fit`).
  */
 const SIDE_BY_SIDE = 1000;
@@ -25,7 +25,7 @@ const SIDE_BY_SIDE = 1000;
  * Atop Heute, every 14 days while this device could link an assistant and hasn't (`state/assistantReminder.ts`; Philip, 05.12.):
  * what a linked assistant does, led by what students gain most, the text of their ILIAS documents in the documents' colour, then
  * the rest with `muted` symbols. "Assistenten verbinden" opens the consent as Einstellungen' row does; it and Später put the card away for
- * 14 days. On a wide iPad window the lead, the list and the buttons stand side by side (`SIDE_BY_SIDE`), else under each
+ * 14 days. On a wide iPad page the lead, the list and the buttons stand side by side (`SIDE_BY_SIDE`), else under each
  * other; the two buttons stay on one line in both.
  */
 export function AssistantReminder() {
@@ -33,7 +33,8 @@ export function AssistantReminder() {
   const actions = useActions();
   const toast = useToast();
   const { ms } = useNow();
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const { width } = useLayout();
   const regular = width / textScale("body", fontScale) >= SIDE_BY_SIDE;
   const { categories } = useTheme();
   const begun = choiceNamed(setupToResume(connector, ms)?.choice ?? "");

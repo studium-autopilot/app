@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { openPage } from "../../runtime/navigation";
 import { listenKeys } from "../../runtime/usePageKeys";
 import { ICON, NAV_BUTTON, navBar, RADIUS, useLayout, useReduceMotion, useTheme } from "../../ui";
 import { floatShadow } from "./floatLook";
@@ -68,9 +67,9 @@ export function NavControls() {
     : background({ type: "material", material: "regular" }, shapes.capsule());
   const show = (shown: boolean) => setState({ regular, open: shown });
   const close = () => show(false);
-  const go = (href: string) => {
+  const go = (open: () => void) => {
     close();
-    openPage(href);
+    open();
   };
   // A field's keyboard goes as the list comes: the panel stands above ≡, where an open keyboard would cover it, and choosing a
   // page leaves the field anyway.

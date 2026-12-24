@@ -1,5 +1,5 @@
 import { isApprovalToken, type ApprovalRequest, type Connection } from "@studium-autopilot/connector/client";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import type { ApprovalProblem } from "../../services/connector/approval";
@@ -22,6 +22,7 @@ import {
 import { connectionDetail, connectionName, failureText, pairingLine } from "./assistantText";
 import { watchCode } from "./codeWatch";
 import { Button, Card, Icon, ICON, RowGroup, SettingRow, SheetScreen, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import { goBack } from "../../runtime/navigation";
 
 type Step =
   | { kind: "working" }
@@ -139,7 +140,7 @@ export function ApprovalSheet() {
         );
       setStep(yes ? { kind: "approved", request: step.request, before: step.before } : { kind: "declined" });
     });
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const close = () => goBack();
   const answered = step.kind === "approved" || step.kind === "declined";
 
   return (

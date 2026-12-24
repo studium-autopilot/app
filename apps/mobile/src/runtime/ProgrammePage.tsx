@@ -1,7 +1,8 @@
 import { isOtherProgramme } from "@studium-autopilot/core";
-import { Redirect } from "expo-router";
-import type { ComponentType } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, type ComponentType } from "react";
 import { useSnapshotSelector } from "../state/store";
+import { openPage } from "./navigation";
 
 /**
  * A page only the student's programme's regulations fill (`pages.ts` › PROGRAMME_PAGES, and a module's pages). While the app
@@ -11,8 +12,13 @@ import { useSnapshotSelector } from "../state/store";
 export function programmePage<P extends object>(Screen: ComponentType<P>): ComponentType<P> {
   function ProgrammePage(props: P) {
     const other = useSnapshotSelector((s) => isOtherProgramme(s.study.profile));
-    if (other) return <Redirect href="/" />;
-    return <Screen {...props} />;
+    return other ? <ToToday /> : <Screen {...props} />;
   }
   return ProgrammePage;
+}
+
+/** Leads to Heute whenever the page comes into view: a redirect put a second Heute over the first where the link was on Heute. */
+function ToToday() {
+  useFocusEffect(useCallback(() => openPage("/"), []));
+  return null;
 }
