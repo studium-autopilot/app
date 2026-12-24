@@ -22,11 +22,16 @@ export function numberGaps(text: string, stored = ""): string {
 
   const gaps = [...text.matchAll(FORMULA_OR_GAP)].flatMap(([, inner]) => (inner?.trim() ? [inner] : []));
   const isNumbered = (inner: string) => /^c\d{1,3}::/.test(inner);
-  const sameWords = gaps.map((inner) =>
-    isNumbered(inner) ? undefined : take([...free].find(([, words]) => words === inner)?.[0]),
+  // Unchanged ones first where no gap came or went: of two gaps with the same word the edit may have changed either.
+  const sameCount = gaps.length === before.length;
+  const unchanged = gaps.map((inner, i) =>
+    sameCount && before[i]?.inner === inner ? take(before[i]?.number) : undefined,
+  );
+  const sameWords = gaps.map((inner, i) =>
+    isNumbered(inner) || unchanged[i] ? undefined : take([...free].find(([, words]) => words === inner)?.[0]),
   );
   const samePlace = gaps.map((inner, i) =>
-    isNumbered(inner) || sameWords[i] || gaps.length !== before.length ? undefined : take(before[i]?.number),
+    isNumbered(inner) || unchanged[i] || sameWords[i] || !sameCount ? undefined : take(before[i]?.number),
   );
 
   let next = Math.max(0, ...written, ...before.map((gap) => gap.number)) + 1;
@@ -34,7 +39,7 @@ export function numberGaps(text: string, stored = ""): string {
   return text.replace(FORMULA_OR_GAP, (whole: string, inner?: string) => {
     if (!inner?.trim()) return whole;
     at++;
-    return isNumbered(inner) ? whole : `{{c${sameWords[at] ?? samePlace[at] ?? next++}::${inner}}}`;
+    return isNumbered(inner) ? whole : `{{c${unchanged[at] ?? sameWords[at] ?? samePlace[at] ?? next++}::${inner}}}`;
   });
 }
 

@@ -99,8 +99,8 @@ function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
         }}
         multiline
         lines={8}
-        placeholder={"Frage :: Antwort\nBegriff ::: Erklärung\nDie {{c1::Lücke}} im Satz."}
-        hint="Je Zeile eine Karte, zwischen Frage und Antwort steht ::. Mit ::: fragt die App auch andersherum. Im Lückentext steht {{c1:: vor dem fehlenden Wort und }} dahinter."
+        placeholder={"Frage :: Antwort\nBegriff ::: Erklärung\n\nDie {{c1::Lücke}} im Satz."}
+        hint="Je Zeile eine Karte, zwischen Frage und Antwort steht ::. Mit ::: fragt die App auch andersherum. Ein Lückentext steht zwischen Leerzeilen, mit {{c1:: vor dem fehlenden Wort und }} dahinter."
         autoCapitalize="none"
         autoCorrect={false}
       />

@@ -47,6 +47,13 @@ describe("a Lückentext in the card form", () => {
     expect(numberGaps("{{Passiva}} und {{Kapital}}", stored)).toBe("{{c2::Passiva}} und {{c3::Kapital}}");
   });
 
+  it("keeps the numbers of two gaps with the same word when one of them is edited", () => {
+    const stored = "{{c1::a}} {{c2::a}}";
+    expect(numberGaps("{{b}} {{a}}", stored)).toBe("{{c1::b}} {{c2::a}}");
+    expect(numberGaps("{{a}} {{b}}", stored)).toBe("{{c1::a}} {{c2::b}}");
+    expect(numberGaps("{{b}} {{a}} {{a}}", stored)).toBe("{{c3::b}} {{c1::a}} {{c2::a}}");
+  });
+
   it("names a gap by its words, not by a number the form doesn't show", () => {
     const edited = "{{c3::Bilanz}}: {{c1::Aktiva}} und {{c2::Passiva::Tipp}}, {{c1::Vermögen}}";
     expect([1, 2, 3].map((n) => gapName(edited, n))).toEqual([
