@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import { openNodeDb } from "../data/testing/nodeDb";
@@ -12,6 +12,7 @@ import {
   USER,
 } from "../../../../packages/uni/src/mail/testing";
 import { createAppStore, type AppStoreHandle } from "./appStore";
+import { until } from "./testing/until";
 
 const START = Date.UTC(2026, 10, 9, 9, 0);
 let now = START;
@@ -60,13 +61,13 @@ const fresh = { pausedUntil: null, interactive: null };
 describe("the unread mails at the app's start", () => {
   it("knows the number after one login per start that reads no mail, and follows the Postfach from then on", async () => {
     const { store, sockets, unread, lines, settle } = await started();
-    await vi.waitFor(() => expect(unread()).toEqual({ kind: "known", count: 3 }));
+    await until(() => expect(unread()).toEqual({ kind: "known", count: 3 }));
     // Later in the same run of the app, when another login would be free to go.
     now += 10 * 60_000;
     await store.foreground();
     await settle();
     expect(sockets.opened("imap")).toBe(1);
-    expect(lines()).toEqual(["AUTHENTICATE PLAIN", 'STATUS "INBOX"', "LOGOUT"]);
+    await until(() => expect(lines()).toEqual(["AUTHENTICATE PLAIN", 'STATUS "INBOX"', "LOGOUT"]));
     await store.actions.mail.noteUnread(2);
     expect(unread()).toEqual({ kind: "known", count: 2 });
     await store.actions.account.removeUniLogin();
@@ -111,7 +112,7 @@ describe("the unread mails at the app's start", () => {
       expect(sockets.connections).toEqual([]);
       here = stays;
       answer();
-      if (stays) await vi.waitFor(() => expect(unread()).toEqual({ kind: "known", count: 3 }));
+      if (stays) await until(() => expect(unread()).toEqual({ kind: "known", count: 3 }));
       await settle();
       expect(sockets.opened("imap")).toBe(stays ? 1 : 0);
     }
@@ -120,8 +121,11 @@ describe("the unread mails at the app's start", () => {
   it("never holds up the refresh, with a mail server that doesn't answer", async () => {
     const university = createDemoTransport({ clock: MONDAY, writeFile: async () => undefined });
     const asDemo = (body: string | null) => body?.replace(`=${USER}`, "=demo") ?? null;
-    let asked = false;
-    const { store } = await started({
+    // The order, not the time: which refresh had ended when the app turned to the mail server.
+    const lastRun = () => stores.at(-1)?.getSnapshot().connections.refreshRuns[0];
+    let turnedToMail = (_run: ReturnType<typeof lastRun>) => {};
+    const runBeforeMail = new Promise<ReturnType<typeof lastRun>>((resolve) => (turnedToMail = resolve));
+    await started({
       deps: {
         autoRefresh: true,
         transport: {
@@ -129,18 +133,15 @@ describe("the unread mails at the app's start", () => {
           download: (request) => university.download({ ...request, body: asDemo(request.body) }),
           clearCookies: (hosts) => university.clearCookies(hosts),
         },
-        mailSockets: { open: () => ((asked = true), new Promise(() => {})) },
+        mailSockets: { open: () => (turnedToMail(lastRun()), new Promise(() => {})) },
       },
     });
-    // The documents' login takes its turn after the feeds'.
-    const finished = () => store.getSnapshot().connections.refreshRuns[0];
-    await vi.waitFor(() => expect(finished()).toMatchObject({ kind: "auto", startedAt: now }), 4_000);
-    await vi.waitFor(() => expect(asked).toBe(true));
+    expect(await runBeforeMail).toMatchObject({ kind: "auto", startedAt: now });
   });
 
   it("sends a wrong password once and then locks the login, as every other service does", async () => {
     const { store, sockets, unread, settle } = await started({ password: "falsch" });
-    await vi.waitFor(() => expect(store.getSnapshot().connections.uniLogin.state).toBe("rejected"));
+    await until(() => expect(store.getSnapshot().connections.uniLogin.state).toBe("rejected"));
     await store.foreground();
     await settle();
     expect(sockets.opened("imap")).toBe(1);
