@@ -147,7 +147,7 @@ describe("what a refresh tells while the system is silent", () => {
     ]);
   });
 
-  it("keeps a cancelled session that is found while the notification of another goes out", async () => {
+  it("leaves untold what is found or changes again while the notification goes out", async () => {
     const { phone, rt, after } = silentPhone();
     phone.answer("granted");
     const slot = { startMinute: 600, endMinute: 720, cancelled: false };
@@ -158,10 +158,11 @@ describe("what a refresh tells while the system is silent", () => {
       }) as SessionChange;
     const timetable = { sessions: [{ seriesId: "s", date: "2026-11-30" }], series: [] } as unknown as Timetable;
     rt.docs.snapshot = { ...rt.docs.snapshot, changes: [] };
-    rt.device = { ...rt.device, sessionChanges: [cancelled("2026-11-10")] };
+    rt.device = { ...rt.device, sessionChanges: [cancelled("2026-11-10"), cancelled("2026-11-11")] };
     const { present } = phone.notifier;
     phone.notifier.present = async (n) => {
-      rt.device = { ...rt.device, sessionChanges: [...rt.device.sessionChanges, cancelled("2026-11-17")] };
+      const [first] = rt.device.sessionChanges;
+      rt.device = { ...rt.device, sessionChanges: [first!, cancelled("2026-11-11"), cancelled("2026-11-17")] };
       await present(n);
     };
     await after(
@@ -171,6 +172,7 @@ describe("what a refresh tells while the system is silent", () => {
     expect(titles(phone)).toEqual(["Fällt aus"]);
     expect(rt.device.sessionChanges.map(({ date, told }) => ({ date, told }))).toEqual([
       { date: "2026-11-10", told: true },
+      { date: "2026-11-11", told: false },
       { date: "2026-11-17", told: false },
     ]);
   });

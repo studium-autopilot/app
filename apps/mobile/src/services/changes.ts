@@ -150,12 +150,12 @@ async function settleChanges(rt: Runtime, timetable: Timetable, since: number, g
     }
   }
   // Applied to the list as it is now: while this waited, the student may have left Änderungen (marking changes seen), and another
-  // refresh may have added changes, which it settles itself.
+  // refresh may have added or replaced changes, which it settles itself.
   const shown = new Set(open.map((change) => change.id));
   const stored = rt.device.sessionChanges;
   const next = stored
     .filter((change) => shown.has(change.id) || !before.has(change.id))
-    .map((change) => (told.has(change.id) ? { ...change, told: true } : change));
+    .map((change) => (told.has(change.id) && open.includes(change) ? { ...change, told: true } : change));
   if (next.length !== stored.length || next.some((change, i) => change !== stored[i]))
     await setDevice(rt, "sessionChanges", next);
 }
