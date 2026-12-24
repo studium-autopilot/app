@@ -21,19 +21,20 @@ export interface DeckArrival {
   cards: number;
 }
 
-/** How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days. */
+/**
+ * How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days,
+ * however many decks came. Nothing else bounds the records: the server takes 20 decks a day from a link's assistants
+ * (`DECKS_PER_DAY` in packages/connector), so 7 days hold about 160 of a few hundred bytes.
+ */
 export const DECK_ARRIVAL_DAYS = 7;
-/** Records kept at most, newest first. */
-export const MAX_DECK_ARRIVALS = 10;
 
 const DAY_MS = 86_400_000;
 
-/** The records still shown: of the last 7 days, newest first, at most 10. */
+/** The records still shown: of the last 7 days, newest first. */
 export const shownArrivals = (records: readonly DeckArrival[], now: number): DeckArrival[] =>
   [...records]
     .filter((record) => now - record.arrivedAt < DECK_ARRIVAL_DAYS * DAY_MS)
-    .sort((a, b) => b.arrivedAt - a.arrivedAt)
-    .slice(0, MAX_DECK_ARRIVALS);
+    .sort((a, b) => b.arrivedAt - a.arrivedAt);
 
 export interface DeckArrivalActions {
   /** Rückgängig: every deck the line shows that is still there goes, with its notes; resolves how many went. */

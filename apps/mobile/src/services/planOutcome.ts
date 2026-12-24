@@ -25,7 +25,7 @@ import {
   type PlanSettings,
 } from "@studium-autopilot/core";
 import type { TickRow, TickWrite, Written } from "../data/userRepo";
-import type { AssistantChange, ChangedTick } from "../state/assistantChanges";
+import { movedPlan, type AssistantChange, type ChangedTick } from "../state/assistantChanges";
 
 const SHARES: readonly AgentShare[] = [60, 70, 80];
 export const shareOf = (settings: PlanSettings): AgentShare | null =>
@@ -183,8 +183,7 @@ export function planOutcome(
 
 /** Whether a record changes the plan, and the record where it says anything. */
 function said(record: AssistantChange): Pick<PlanOutcome, "changed" | "record"> {
-  const { rows, share } = record;
-  const changed = rows.some(([, from, to]) => from !== to) || (share !== undefined && share[0] !== share[1]);
+  const changed = movedPlan(record);
   return { changed, record: changed || record.missing > 0 || record.kept > 0 || record.shareKept ? record : null };
 }
 
