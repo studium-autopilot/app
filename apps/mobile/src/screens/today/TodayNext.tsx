@@ -18,6 +18,7 @@ import {
   distance,
   joinParts,
   RowGroup,
+  shortDate,
   time,
   Txt,
   useKindColour,
@@ -78,8 +79,8 @@ export function TodayNext({ empty }: { empty: EmptyWeek | null }) {
       ? openExam(item.exam.event.id)
       : router.push({ pathname: "/sitzung", params: sessionParams(item.session) });
 
-  /** `dated`: in the card, over a class of another day maybe, the row says which day it means. */
-  const row = (item: NextItem, dated = false) => {
+  /** A row says which day it means (`dated`) unless all of the list is of today, as its reader takes it to be. */
+  const row = (item: NextItem, dated: boolean) => {
     const words = nextWords(item, study.catalog, regular, today, minute);
     const off = item.kind === "class" && item.session.status === "cancelled";
     const start = item.kind === "exam" ? item.exam.startMinute : item.session.startMinute;
@@ -90,7 +91,7 @@ export function TodayNext({ empty }: { empty: EmptyWeek | null }) {
         title={words.title}
         strike={off}
         states={words.states}
-        meta={dated && item.kind === "class" ? joinParts(distance(item.session.date, today), words.row) : words.row}
+        meta={dated ? joinParts(dayWord(dateOf(item), today), words.row) : words.row}
         block={start === undefined ? { symbol: "calendar", color: colour } : { code: time(start), color: colour }}
         below={chatLine(words.chat)}
         end={{ kind: "chevron" }}
@@ -142,10 +143,16 @@ export function TodayNext({ empty }: { empty: EmptyWeek | null }) {
           );
         })}
       </NextCard>
-      {next.rest.length ? <RowGroup>{next.rest.map((item) => row(item))}</RowGroup> : null}
+      {next.rest.length ? <RowGroup>{next.rest.map((item) => row(item, next.date !== today))}</RowGroup> : null}
     </View>
   );
 }
+
+const dateOf = (item: NextItem) => (item.kind === "exam" ? item.exam.date : item.session.date);
+
+/** "heute", "morgen", then the day itself: "in 14 Tagen" sends its reader counting, "Do 07.01." doesn't. */
+const dayWord = (date: IsoDate, today: IsoDate) =>
+  daysBetween(today, date) <= 1 ? distance(date, today) : shortDate(date, today);
 
 const chatLine = (chat: string | null) =>
   chat ? (
