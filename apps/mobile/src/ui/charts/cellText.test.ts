@@ -21,4 +21,9 @@ describe("a name in the plan's narrow cell", () => {
     expect([first, second]).toEqual(["Profilbildungs-", "bereich BWL"]);
     expect(textWidth(first)).toBeLessThanOrEqual(100);
   });
+
+  it("sets the short end of a name on a line of its own where it doesn't fit beside its word", () => {
+    expect(drawn("Microeconomics II", textWidth("Microeconomics II"))).toBe("Microeconomics\nII");
+    expect(drawn("Microeconomics II", 200)).toBe("Microeconomics\u00a0II");
+  });
 });

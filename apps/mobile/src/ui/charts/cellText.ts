@@ -13,10 +13,11 @@ const SPARE = 0.95;
  */
 export function cellText(text: string, width: number): string {
   const room = width * SPARE;
-  return wholeWords(
-    text
-      .split(" ")
-      .map((word) => (textWidth(word) <= room ? word : boxLines(word, room, "regular").join("\n")))
-      .join(" "),
-  );
+  const fits = (words: string) => textWidth(words) <= room;
+  const set = text
+    .split(" ")
+    .map((word) => (fits(word) ? word : boxLines(word, room, "regular").join("\n")))
+    .join(" ");
+  // `Txt` binds a short last word to the one before ("Makroökonomik I"); where the two are wider than the cell, that broke "I|I".
+  return wholeWords(set.replace(/(\S+) (\S{1,3})$/, (pair, word, end) => (fits(pair) ? pair : `${word}\n${end}`)));
 }
