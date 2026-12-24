@@ -17,6 +17,7 @@ export const STEP_KINDS = [
   "tap",
   "tap-exact",
   "long-press",
+  "nav",
   "type",
   "key",
   "scroll",
@@ -73,6 +74,17 @@ const pressable =
     if (role) return [named];
     const text = scope.getByText(value, { exact });
     return inDialog || exact ? [named, text] : [named.or(text)];
+  };
+
+/**
+ * What --nav presses: an entry of the phone's bar or of the sidebar (both are the element named "Seiten"), whose name is the
+ * page's or the tab's and may go on with what waits there ("Lernen, 13 Karten fällig").
+ */
+const navEntry =
+  ({ value }) =>
+  (scope) => {
+    const name = JSON.stringify(value).slice(1, -1);
+    return [scope.locator(`[aria-label="Seiten"] :is([aria-label="${name}"], [aria-label^="${name},"])`)];
   };
 
 /**
@@ -148,6 +160,8 @@ export async function runSteps(
         timeout: STEP_TIMEOUT,
         info: (line) => info(`  ${label}: ${describe({ kind, value, ...step })}: ${line}`),
       });
+    } else if (kind === "nav") {
+      await press(page, await find(page, navEntry({ value })), { timeout: STEP_TIMEOUT, info });
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.

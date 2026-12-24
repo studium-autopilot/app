@@ -1,5 +1,5 @@
 /** Journey definitions (learningDocs) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -25,9 +25,7 @@ export const learningDocsJourneys = [
       ...LINK_CLAUDE,
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
-      ...MENU,
-      "--tap-exact",
-      "Lernplan",
+      ...nav("Lernen"),
       ...expect("Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt"),
       ...aria('button "Rückgängig"'),
     ],
