@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openTab, openTabs, withoutPage, withTab, withTabAt, type NavState } from "./tabs";
+import { openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
 
 /** The tabs as the router keeps them: Heute with a module over it, Studium left at a module, the others never opened. */
 const tabs = {
@@ -75,17 +75,20 @@ describe("withTabAt", () => {
   });
 });
 
-describe("withoutPage", () => {
-  it("takes a page and what was opened from it off a tab in the background, which then opens at its own page", () => {
-    const next = withoutPage(tabs, "s1");
+describe("withoutPages", () => {
+  it("takes pages and what was opened from them off every tab, which then opens at its own page", () => {
+    const next = withoutPages(tabs, new Set(["s1", "s2", "h1"]));
     expect(openTab(next)).toBe("heute");
     expect(stack(next, "(studium)")).toEqual({ key: "ss", index: 0, routes: [{ name: "studium/index", key: "s0" }] });
-    expect(stack(withTab(next, "studium"), "(studium)")?.routes).toHaveLength(1);
+    expect(stack(next, "(heute)")?.routes).toEqual([{ name: "index", key: "h0" }]);
   });
 
-  it("leaves a tab's own page and every other tab as they are", () => {
-    expect(withoutPage(tabs, "s0")).toEqual(tabs);
-    expect(stack(withoutPage(tabs, "s1"), "(heute)")).toBe(tabs.routes[0]?.state);
+  it("leaves a tab's own page and every other page as they are", () => {
+    expect(withoutPages(tabs, new Set(["s0"]))).toEqual(tabs);
+    expect(stack(withoutPages(tabs, new Set(["s2"])), "(studium)")?.routes.map((page) => page.key)).toEqual([
+      "s0",
+      "s1",
+    ]);
   });
 });
 

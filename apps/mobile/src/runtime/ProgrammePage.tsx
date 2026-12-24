@@ -3,7 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useRoute } from "expo-router/react-navigation";
 import { useCallback, useEffect, type ComponentType } from "react";
 import { useSnapshotSelector } from "../state/store";
-import { dropPage, openPage } from "./navigation";
+import { leavePage } from "./navigation";
 
 /**
  * A page only the student's programme's regulations fill (`pages.ts` › PROGRAMME_PAGES, and a module's pages). While the app
@@ -25,7 +25,7 @@ export function programmePage<P extends object>(Screen: ComponentType<P>): Compo
  */
 function ToToday() {
   const { key } = useRoute();
-  useEffect(() => dropPage(key), [key]);
-  useFocusEffect(useCallback(() => openPage("/"), []));
+  useEffect(() => leavePage(key, false), [key]);
+  useFocusEffect(useCallback(() => leavePage(key, true), [key]));
   return null;
 }

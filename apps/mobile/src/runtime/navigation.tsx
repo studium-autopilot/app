@@ -1,7 +1,7 @@
 import { router, useNavigationContainerRef, type Href } from "expo-router";
 import { useEffect } from "react";
 import { EVERY_PAGE, HOME, inOwnTab, inTab, type Tab } from "./pages";
-import { openTab, openTabs, withoutPage, withTab, withTabAt, type NavState } from "./tabs";
+import { openTab, openTabs, withoutPages, withTab, withTabAt, type NavState } from "./tabs";
 
 /** The app's navigation, whose tabs the router's own calls can't set to a page exactly (`tabs.ts`). */
 type Container = Pick<ReturnType<typeof useNavigationContainerRef>, "getRootState" | "dispatch">;
@@ -46,9 +46,28 @@ export function openFromMenu(href: string): void {
   if (!opened) router.push(inOwnTab(href) as Href);
 }
 
-/** Takes a page off its tab, open or not, so the tab isn't left at a page that can't be shown any more. */
-export function dropPage(key: string): void {
-  move((tabs) => withoutPage(tabs, key));
+const gone = { keys: new Set<string>(), inView: false };
+
+/**
+ * Takes a page that can't be shown any more off its tab, so the tab isn't left at it; the one in view leads to Heute. Pages that
+ * go together (a module and its info, in two tabs) go in one move: each move starts from the tabs as last drawn, so the second
+ * of two brought back what the first took off.
+ */
+export function leavePage(key: string, inView: boolean): void {
+  if (!gone.keys.size) queueMicrotask(leaveTogether);
+  gone.keys.add(key);
+  gone.inView ||= inView;
+}
+
+function leaveTogether(): void {
+  const { inView } = gone;
+  const keys = new Set(gone.keys);
+  gone.keys.clear();
+  gone.inView = false;
+  move((tabs) => {
+    const left = withoutPages(tabs, keys);
+    return inView ? withTabAt(left, "heute") : left;
+  });
 }
 
 /**

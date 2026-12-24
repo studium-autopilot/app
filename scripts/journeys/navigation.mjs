@@ -131,7 +131,8 @@ export const navigationJourneys = [
     ],
   },
   {
-    // The programme changed to one the app doesn't have while Studium was left at a module: that page is gone, Studium is not.
+    // The programme changed to one the app doesn't have while Studium was left at a module's info and Termine at a module: those
+    // pages are gone, their tabs are not.
     id: "nav-programme-gone",
     area: "navigation",
     covers: ["nav-tabs"],
@@ -140,6 +141,12 @@ export const navigationJourneys = [
       ...IPHONE,
       "--route",
       "/studium/B180",
+      ...tap("Überblick", "Modulinfo"),
+      ...aria('heading "Modulinfo"'),
+      ...MENU,
+      ...row("Termine"),
+      ...tap("S100 Mathe", "Zum Modul"),
+      ...aria('heading "S100 Mathe"'),
       ...MENU,
       ...row("Einstellungen"),
       ...tap("Deine Angaben", "Studiengang", "Mein Studiengang fehlt"),
@@ -149,6 +156,9 @@ export const navigationJourneys = [
       ...MENU,
       ...row("Studium"),
       ...aria('heading "Studium"'),
+      ...MENU,
+      ...row("Termine"),
+      ...aria('heading "Termine"'),
     ],
   },
   {

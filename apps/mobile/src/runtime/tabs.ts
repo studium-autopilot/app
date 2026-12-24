@@ -59,13 +59,14 @@ export function withTabAt<S extends NavState>(tabs: S, tab: Tab, over?: StackPag
   });
 }
 
-/** The tabs without the page `key` and what was opened from it, in whichever tab it stands; a tab's own page stays. */
-export function withoutPage<S extends NavState>(tabs: S, key: string): S {
+/** The tabs without the pages `keys` and what was opened from them, in whichever tab they stand; a tab's own page stays. */
+export function withoutPages<S extends NavState>(tabs: S, keys: ReadonlySet<string>): S {
   const routes = tabs.routes.map((route) => {
-    const at = route.state?.routes.findIndex((page) => page.key === key) ?? -1;
-    return at < 1
+    const stack = route.state;
+    const at = stack?.routes.findIndex((page, i) => i > 0 && page.key !== undefined && keys.has(page.key)) ?? -1;
+    return !stack || at < 1
       ? route
-      : { ...route, state: { ...route.state, index: at - 1, routes: route.state!.routes.slice(0, at) } };
+      : { ...route, state: { ...stack, index: at - 1, routes: stack.routes.slice(0, at) } };
   });
   return { ...tabs, routes };
 }
