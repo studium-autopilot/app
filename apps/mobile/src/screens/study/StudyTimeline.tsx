@@ -141,7 +141,14 @@ export function StudyTimeline({
         ) : null}
       </Card>
       {semester && semester !== home ? (
-        <SemesterModules study={study} semester={semester} group={group} today={today} onOpen={onOpen} />
+        <SemesterModules
+          key={semester.entry.semester.name}
+          study={study}
+          semester={semester}
+          group={group}
+          today={today}
+          onOpen={onOpen}
+        />
       ) : null}
       {ahead ? (
         <RowGroup
