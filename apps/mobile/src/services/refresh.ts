@@ -318,9 +318,9 @@ export async function runRefresh(
       problem,
       closed: shut,
     };
-    await replanNotifications(rt, study()).catch(() => undefined);
-    await tellDateChanges(rt, study()).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
-    await tellChanges(rt, timetable(), startedAt).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
+    await replanNotifications(rt, study).catch(() => undefined);
+    await tellDateChanges(rt, study).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
+    await tellChanges(rt, timetable, startedAt).catch((error: unknown) => rt.deps.onError?.(error, "notifications"));
     rt.changed();
   }
   return outcome;

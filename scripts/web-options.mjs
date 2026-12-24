@@ -165,7 +165,7 @@ export function pageSettings(options, flags) {
   if (options.runtime !== null && !/^[1-9]\d*$/.test(options.runtime))
     return { error: `--runtime takes an iOS runtime number: ${options.runtime}` };
   const error =
-    oneOf("notifications", options.notifications, ["granted", "denied"]) ??
+    oneOf("notifications", options.notifications, ["granted", "denied", "silent"]) ??
     oneOf("network", options.network, NETWORKS) ??
     oneOf("connector", options.connector, CONNECTOR_STARTS) ??
     oneOf("sync", options.sync, SYNC_STARTS) ??

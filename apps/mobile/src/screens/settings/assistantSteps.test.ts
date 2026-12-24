@@ -17,6 +17,7 @@ import {
   createRenewalGate,
   guidePosition,
   guideTitle,
+  type GuidePage,
   needsComputer,
   placeLine,
   terminalCommandLine,
@@ -35,7 +36,6 @@ const WAYS = ASSISTANT_CHOICES.flatMap((choice) =>
 describe("guidePosition", () => {
   it("counts the choice, the consent while the device has no link, one page per step and the code", () => {
     const claude = stepsOf("claude", false);
-    expect(guidePosition({ kind: "pick" }, true, claude)).toEqual({ index: 1, count: 5 });
     expect(guidePosition({ kind: "consent" }, true, claude)).toEqual({ index: 2, count: 5 });
     expect(guidePosition({ kind: "step", n: 1 }, true, claude)).toEqual({ index: 3, count: 5 });
     expect(guidePosition({ kind: "code" }, true, claude)).toEqual({ index: 5, count: 5 });
@@ -43,9 +43,19 @@ describe("guidePosition", () => {
     expect(guidePosition({ kind: "code" }, false, stepsOf("claude", true))).toEqual({ index: 5, count: 5 });
   });
 
-  it("before the choice counts the longest guide, so the count only shrinks once one is picked", () => {
-    const longest = Math.max(...ASSISTANT_CHOICES.map((choice) => GUIDES[choice].steps.length));
-    expect(guidePosition({ kind: "pick" }, true, null)).toEqual({ index: 1, count: longest + 3 });
+  it("never names a total that changes: none at the choice, one and the same on every page after it", () => {
+    for (const needsConsent of [true, false])
+      for (const { name, steps } of WAYS) {
+        const pages: GuidePage[] = [
+          ...(needsConsent ? [{ kind: "consent" } as const] : []),
+          ...steps.map((_, i) => ({ kind: "step", n: i + 1 }) as const),
+          { kind: "code" },
+        ];
+        const places = pages.map((page) => guidePosition(page, needsConsent, steps));
+        expect(places, name).toEqual(pages.map((_, i) => ({ index: i + 2, count: pages.length + 1 })));
+        // Coming back to it, with an assistant still chosen, too.
+        expect(guidePosition({ kind: "pick" }, needsConsent, steps), name).toBeNull();
+      }
   });
 });
 

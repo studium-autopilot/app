@@ -4,7 +4,6 @@
  * choice straight to the steps. The states between (linking, connections that ended unseen, every place taken, a failure) stand
  * where the step the student is at would.
  */
-import { ASSISTANT_CHOICES, stepsOf } from "./assistantGuide";
 import type { GuideStep } from "./assistantGuideTypes";
 import { addressLine } from "./sourceText";
 import type { DeviceWord } from "./storageText";
@@ -13,20 +12,19 @@ import type { DeviceWord } from "./storageText";
 export type GuidePage = { kind: "pick" } | { kind: "consent" } | { kind: "step"; n: number } | { kind: "code" };
 
 /**
- * "3 von 8": the page's place among the guide's pages, counted from 1. `steps` are the chosen way's; before the choice (null) the
- * most any has, so the count only shrinks once one is picked.
+ * "3 von 8": the page's place among the guide's pages, counted from 1, the choice included. `steps` are the chosen way's. The
+ * choice itself says no number (null), also when the student comes back to it: how many pages follow depends on what they pick.
  */
 export function guidePosition(
   page: GuidePage,
   needsConsent: boolean,
-  steps: readonly GuideStep[] | null,
-): { index: number; count: number } {
+  steps: readonly GuideStep[],
+): { index: number; count: number } | null {
   const before = needsConsent ? 2 : 1;
-  const longest = Math.max(...ASSISTANT_CHOICES.map((choice) => stepsOf(choice, false).length));
-  const count = before + (steps?.length ?? longest) + 1;
+  const count = before + steps.length + 1;
   switch (page.kind) {
     case "pick":
-      return { index: 1, count };
+      return null;
     case "consent":
       return { index: 2, count };
     case "step":

@@ -19,7 +19,7 @@ import { connectorKeychain } from "./connector/keychain";
 import { mirrorKeychain } from "./mirror/keychain";
 import { relayKeychain } from "./relay/keychain";
 import { EMPTY_DOCUMENTS } from "./documents";
-import { notificationState } from "./notifications";
+import { openAnswers } from "./notificationAnswer";
 import { randomId } from "./randomId";
 import type { AppStoreDeps, Runtime } from "./runtime";
 
@@ -77,7 +77,9 @@ export async function openRuntime(
     user,
     reference: await loadReference(db),
     learning,
-    notifications: device.notificationsOn ? notificationState(await deps.notifier.permission()) : "off",
+    // Asked only once the first screen stands (`createAppStore`): iOS may leave the question open for minutes.
+    notifications: device.notificationsOn ? "unknown" : "off",
+    answers: openAnswers(),
     docs: {
       store: await openDocumentStore(db, stamper),
       search: await openSearchIndex(await deps.openSearchDb()),

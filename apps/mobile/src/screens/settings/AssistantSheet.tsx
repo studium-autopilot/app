@@ -232,7 +232,6 @@ export function AssistantSheet() {
     go(at + 1);
   };
   const titled = page.kind === "pick" || page.kind === "consent" || step.kind === "code";
-  const { index, count } = guidePosition(page, needsConsent, choice === null ? null : steps);
   const shown = steps[at - 1];
   return (
     // A page of its own per step: the next one starts at its top, not where the student scrolled to reach "Weiter".
@@ -246,7 +245,7 @@ export function AssistantSheet() {
         <GuideHead place={null} title={<GuideSeal names={line.names} />} onBack={null} />
       ) : (
         <GuideHead
-          place={{ index, count }}
+          place={guidePosition(page, needsConsent, steps)}
           title={titled ? guideTitle(page, steps) : null}
           onBack={back}
           picture={step.kind === "code" && shown ? stepPicture(shown, step.url) : null}

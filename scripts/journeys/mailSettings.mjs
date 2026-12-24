@@ -12,6 +12,27 @@ const LINK_CLAUDE = [
 
 export const mailSettingsJourneys = [
   {
+    // A phone that never says whether notifications are allowed (iOS on the first launch after it started): the app opens, its
+    // refresh ends, and Einstellungen claims neither on nor off.
+    id: "einst-silent-notifications",
+    area: "einstellungen",
+    covers: ["einst-mitteilungen"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--notifications",
+      "silent",
+      "--route",
+      "/einstellungen",
+      "--expect-aria",
+      '- button "Mitteilungen"',
+      ...tap("Mitteilungen"),
+      ...expect("Wird geprüft"),
+      "--expect-aria-not",
+      'switch "Mitteilungen erlauben"',
+    ],
+  },
+  {
     // The stand-in's claude.ai connects 4 s after the code, which replaces the guide: the journey checks what lasts, the alert
     // and the connection, not the guide's lines (a busy page shows them for less than a step's 0.8 s).
     id: "ki-connect",

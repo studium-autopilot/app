@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "../primitives/Icon";
+import { SafariEnd } from "../primitives/SafariEnd";
 import { ICON } from "../tokens/iconSize";
 
 import { SYMBOL_DISC } from "./Row";
@@ -33,7 +34,7 @@ export function EndView({ end }: { end: DenseRowEnd }) {
         />
       );
     case "safari":
-      return <Icon name="safari" size={ICON.symbol} color={colors.faint} />;
+      return <SafariEnd />;
     case "maps":
       return <Icon name="map" size={ICON.symbol} color={colors.faint} />;
     case "check":

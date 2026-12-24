@@ -5,10 +5,11 @@ import {
   semesterOfDate,
   studySemesterNumber,
 } from "@studium-autopilot/core";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
+  AppState,
   Easing,
   Pressable,
   ScrollView,
@@ -16,10 +17,11 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { endArrival, raiseArrival, useArrival } from "../../runtime/arrival";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { Button, SPACE, Txt, useLayout, useReduceMotion, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
-import { takeStart, type Start } from "./arrival";
+import { afterFrames, holdInFront } from "./coverHold";
 import { PlanChart } from "./PlanChart";
 import { planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
@@ -48,23 +50,16 @@ export function ArrivalCover() {
     }),
     shallowEqual,
   );
-  const [start, setStart] = useState<Start | null>(null);
+  const start = useArrival();
   const wasWaiting = useRef(false);
   useLayoutEffect(() => {
-    if (setUp && wasWaiting.current) setStart(takeStart());
+    if (setUp && wasWaiting.current) raiseArrival();
     wasWaiting.current = waiting;
   }, [setUp, waiting]);
-  const end = useCallback(() => setStart(null), []);
   if (start === null) return null;
-  return <Cover title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."} connected={connected} onEnd={end} />;
-}
-
-/** Runs `then` when two frames in a row have been drawn; returns how to call it off. */
-function afterFrames(then: () => void): () => void {
-  let id = requestAnimationFrame(() => {
-    id = requestAnimationFrame(then);
-  });
-  return () => cancelAnimationFrame(id);
+  return (
+    <Cover title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."} connected={connected} onEnd={endArrival} />
+  );
 }
 
 export function Cover({ title, connected, onEnd }: { title: string; connected: boolean; onEnd: () => void }) {
@@ -84,14 +79,7 @@ export function Cover({ title, connected, onEnd }: { title: string; connected: b
   // only once frames come again, or the cover would lift off an empty page.
   useEffect(() => {
     if (read !== false || left) return;
-    let hold: ReturnType<typeof setTimeout> | undefined;
-    const stop = afterFrames(() => {
-      hold = setTimeout(() => setLeft(true), HOLD_MS);
-    });
-    return () => {
-      stop();
-      clearTimeout(hold);
-    };
+    return holdInFront(AppState, HOLD_MS, () => setLeft(true));
   }, [read, left]);
   useEffect(() => {
     if (!left) return;

@@ -2,8 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { systemClock } from "@studium-autopilot/core";
+import { addDays, berlinToday, systemClock } from "@studium-autopilot/core";
 import { createCredentials } from "../native/credentials";
+import { arrivalOver, openTrialStart } from "../runtime/arrival";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { until } from "./testing/until";
@@ -67,6 +68,7 @@ describe("the first start's test row", () => {
     const outside = () => ({
       files: contents(),
       notifications: JSON.stringify(real.notifications),
+      questions: real.notifications.requests(),
       login: app.getSnapshot().connections.uniLogin,
       name: app.getSnapshot().study.profile.firstName,
     });
@@ -99,6 +101,27 @@ describe("the first start's test row", () => {
       { name: ":memory:", options: { useNewConnection: true }, directory: undefined },
       { name: ":memory:", options: { useNewConnection: true }, directory: undefined },
     ]);
+    await app.close();
+  }, 120_000);
+
+  it("lets the app's own question about notifications wait until the row is left", async () => {
+    const real = createTestEnvironment();
+    const app = createAppStore({ ...real.deps(systemClock), questionMayCome: arrivalOver });
+    await app.ready;
+    const leave = openTrialStart();
+    await app.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    await app.actions.study.addOwnEvent({
+      title: "Klausur",
+      category: "exam",
+      start: addDays(berlinToday(systemClock), 30),
+    });
+    await app.actions.account.refresh();
+    trial = createFirstStartTrial();
+    await trial.actions.study.completeOnboarding({ studyStart: "WS 2026/27", track: "open" });
+    expect(app.getSnapshot().connections.notifications).toBe("undetermined");
+    expect(real.notifications.requests()).toBe(0);
+    leave();
+    await until(() => expect(real.notifications.requests()).toBe(1));
     await app.close();
   }, 120_000);
 

@@ -102,6 +102,7 @@ export function topicState(id: TopicId, input: TopicStateInput): { text: string;
       };
     }
     case "mitteilungen":
+      if (input.notifications === "unknown") return null;
       // Turned off in iOS's settings is a problem the student can fix there; the Windows app has none to turn on.
       return input.notifications === "on"
         ? { text: "An", tone: "muted" }

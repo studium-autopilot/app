@@ -3,6 +3,7 @@ import type { FolderReport, SyncReport } from "@studium-autopilot/uni";
 import { DEVICE_DEFAULTS } from "../data/deviceRepo";
 import type { NotificationPermission } from "../native/notifier";
 import { recordingNotifier } from "../native/testing/recordingNotifier";
+import { openAnswers } from "./notificationAnswer";
 import { newDocumentsText } from "./notificationText";
 import { notifyNewDocuments } from "./notifications";
 import type { Runtime } from "./runtime";
@@ -68,7 +69,9 @@ describe("notifyNewDocuments", () => {
     const notifications = recordingNotifier(permission);
     const changeNotifications = { ...DEVICE_DEFAULTS.changeNotifications, documents };
     const rt = {
-      deps: { notifier: notifications.notifier },
+      deps: { notifier: notifications.notifier, clock: { now: () => 0 } },
+      answers: openAnswers(),
+      changed: () => undefined,
       device: { ...DEVICE_DEFAULTS, notificationsOn, changeNotifications },
     } as unknown as Runtime;
     return { rt, notifications };
