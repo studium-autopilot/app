@@ -60,6 +60,21 @@ export function layoutFor(width: number, fontScale: number, side = 0): Layout {
   };
 }
 
+/**
+ * The layout of a page in a pane `width` points wide beside another: the window's sizes and type, so the two heads stand on one
+ * line, with the pane's own width and, where it is narrow, margins that leave the room to the text.
+ */
+export function paneLayout(window: Layout, width: number): Layout {
+  const narrow = width < REGULAR_WIDTH;
+  return {
+    ...window,
+    width,
+    wide: width >= 1000,
+    margin: narrow ? SPACE.m : window.margin,
+    pad: narrow ? SPACE.m : window.pad,
+  };
+}
+
 /** The status bar's band ends in this fade, right where a page's head begins. */
 export const BAND_FADE = 10;
 

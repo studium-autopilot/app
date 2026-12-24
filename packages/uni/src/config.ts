@@ -68,6 +68,9 @@ export const MAIL_FOLDERS: Readonly<Record<MailFolder, string>> = {
   drafts: "Mail/drafts",
 };
 
+/** The trash where the server marks none with \Trash; used only when the server lists it. */
+export const MAIL_TRASH = "Mail/trash";
+
 /** The right-hand side of the Message-IDs the app writes. */
 export const MAIL_MESSAGE_ID_DOMAIN = "uni-tuebingen.de";
 

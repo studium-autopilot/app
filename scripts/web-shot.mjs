@@ -12,7 +12,8 @@
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
- *                             [--central paused|stale|bundled] [--mensa down|broken|partial] [--mail slow|no-copy|fails|empty|edge]
+ *                             [--central paused|stale|bundled] [--mensa down|broken|partial]
+ *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
@@ -73,8 +74,10 @@
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
  * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
  * that isn't the feed (`broken`) or a plan with two unreadable entries (`partial`). --mail (`saMail`) the demo Postfach sends in
- * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`), has no mail
- * (`empty`), or one more without a sender and with a mailto link (`edge`, uid 109). --assistant-reminder (`saReminder`) shows Heute's
+ * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`, `wrong-recipient`,
+ * `too-large`), has no mail (`empty`), one (`one`), 500 (`many`), or one more without a sender and with a mailto link (`edge`, uid
+ * 109); or searching, changing and sending find no network (`offline`), or deleting loses the connection (`lost`), finds the mail
+ * gone (`gone`) or no trash (`no-trash`). --assistant-reminder (`saReminder`) shows Heute's
  * card asking to link an assistant, which the demo otherwise never shows. --runtime N (`saRuntime`) makes the page an iOS binary
  * of runtime N, so Heute shows the App Store card of a frozen one (4 or 5; never with --desktop). --text-scale F stands in for a Dynamic Type size, F being its factor for body
  * text (1.35 the largest normal size, 3.12 the largest accessibility size, AX5): the app reads it as `fontScale` and every text

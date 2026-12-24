@@ -1,6 +1,7 @@
 /** Widget updates, storage settling, sync merge reaction, and foreground hooks for the app store. */
 import { berlinToday, widgetSnapshot, type StudyData } from "@studium-autopilot/core";
 import { settleStorage } from "../services/documentStorage";
+import { countUnread } from "../services/mail";
 import { replanNotifications } from "../services/notifications";
 import type { AppStoreDeps, Runtime } from "../services/runtime";
 import type { SnapshotBuilder } from "../services/snapshot";
@@ -55,6 +56,8 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     void d.checkIn(r);
     void d.syncForeground(r);
     await d.autoRefresh();
+    // After the refresh: a mail server that doesn't answer would hold up its logins, which take turns.
+    void countUnread(r);
     if (r.device.documentStorage.chosen !== null) await settleFiles(r);
     void pushInForeground(r);
   }

@@ -44,10 +44,16 @@ export interface MailAddress {
   address: string;
 }
 
-export interface MailSummary {
+/** One mail and no other: a UID means the same mail only while its folder's UIDVALIDITY stays (RFC 3501 §2.3.1.1). */
+export interface MailRef {
+  folder: MailFolder;
   /** IMAP UID, stable within the folder. */
   uid: number;
-  folder: MailFolder;
+  /** The folder's UIDVALIDITY when the mail was read. A change is only made while it is still the same. */
+  generation: number;
+}
+
+export interface MailSummary extends MailRef {
   from: MailAddress | null;
   to: readonly MailAddress[];
   /** Decoded; "" when the mail has none. */
@@ -149,15 +155,19 @@ export type MailFailure =
   | { kind: "login-failed"; attempt: LoginAttempt }
   /** Network, timeout, or the server is unavailable ("* BYE", SMTP 421/4xx); nothing about the mailbox is known. */
   | { kind: "unavailable"; error: UniErrorKind | null }
+  /** The connection ended after the server got a move or a whole mail and before it answered: it may have been done or not. */
+  | { kind: "interrupted" }
   /** An answer this client doesn't know; `signature` is value-free (command and status words only). */
   | { kind: "unknown"; signature: string }
   /** The mail or part is gone (expunged meanwhile), or the server has no such folder. */
   | { kind: "not-found" }
+  /** The server names no trash, or can't move a mail there without risk to others; nothing was changed. */
+  | { kind: "no-trash" }
   /** Larger than the limit (attachment download, or an outgoing mail over the server's SIZE). */
   | { kind: "too-large"; bytes: number }
   /** SMTP refused these recipients (5xx on RCPT); nothing was sent. */
   | { kind: "recipients-refused"; addresses: readonly string[] }
-  /** SMTP refused the mail itself (5xx on MAIL FROM or after DATA); `code` is the reply code, e.g. "554 5.7.1". */
+  /** SMTP refused the sender (5xx on MAIL FROM, or on RCPT where the code names the sender) or the mail itself (after DATA); `code` is the reply code, e.g. "554 5.7.1". */
   | { kind: "refused"; code: string };
 
 export type MailResult<T> = { kind: "ok"; value: T } | MailFailure;
@@ -167,6 +177,15 @@ export interface MailSendResult {
   savedToSent: boolean;
 }
 
+/** A mail in the trash, for taking it back: where it came from and where it lies now. */
+export interface MailUndo {
+  from: MailFolder;
+  uid: number;
+  generation: number;
+}
+
+export type MailFlag = "seen" | "flagged";
+
 /**
  * The student's mailbox. One IMAP connection, opened on the first call and kept until `close`; commands run one at a time
  * through the mail throttle. Calls may come concurrently; they queue.
@@ -174,6 +193,23 @@ export interface MailSendResult {
 export interface Mailbox {
   /** Newest first, `count` mails older than UID `before` (or the newest). */
   list(folder: MailFolder, options: { before?: number | null; count: number }): Promise<MailResult<MailListPage>>;
+  /**
+   * The server's search through the whole folder: mails that hold every word of `text` in the sender, the recipients, the
+   * subject or the text. A page as `list` gives it, `total` being all the hits and `unseen` null.
+   */
+  search(
+    folder: MailFolder,
+    text: string,
+    options: { before?: number | null; count: number },
+  ): Promise<MailResult<MailListPage>>;
+  /** Unread mails in the inbox and nothing else (STATUS). A login it needs counts as a background one and ends soon after. */
+  unread(): Promise<MailResult<number>>;
+  /** Moves the mail to the server's trash, never erasing it; null when the server doesn't say where it lies there. */
+  remove(mail: MailRef): Promise<MailResult<MailUndo | null>>;
+  /** Moves a removed mail back; its new place, or null when the server doesn't say. */
+  takeBack(undo: MailUndo): Promise<MailResult<MailRef | null>>;
+  /** Sets or clears a flag of the mail. */
+  mark(mail: MailRef, flag: MailFlag, on: boolean): Promise<MailResult<null>>;
   /** Headers, readable body and attachment list; marks the mail as read in the inbox, as a mail program does. */
   open(folder: MailFolder, uid: number): Promise<MailResult<MailMessage>>;
   /** The decoded bytes of one attachment, at most `MAIL_LIMITS.attachmentMaxBytes`. */

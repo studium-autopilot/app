@@ -116,4 +116,22 @@ describe("SMTP send safety", () => {
     expect(written.filter((line) => /MAIL|RCPT|RSET/.test(line))).toEqual([]);
     expect(bytesToByteString(dotStuff(utf8Encode(".a\r\n.\r\n")))).toBe("..a\r\n..\r\n.\r\n");
   });
+
+  it("tells a refused sender and a mail that may have arrived from a refused recipient and an outage", async () => {
+    const sender = fakeMailbox({
+      smtp: {
+        intercept: (line) => (line.startsWith("RCPT") ? "553 5.7.1 Sender address rejected: not owned\r\n" : null),
+      },
+    });
+    expect(await sender.mailbox.send(outgoing())).toEqual({ kind: "refused", code: "553 5.7.1" });
+
+    const lost = fakeMailbox({
+      smtp: {
+        intercept: (line) =>
+          line === "DATA" ? { reply: "354 go\r\n", collect: { until: "\r\n.\r\n" }, onBytes: () => "" } : null,
+      },
+    });
+    expect(await lost.mailbox.send(outgoing())).toEqual({ kind: "interrupted" });
+    expect(lost.folders["Mail/sent"]).toEqual([]);
+  });
 });

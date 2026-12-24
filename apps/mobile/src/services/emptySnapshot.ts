@@ -109,6 +109,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
     },
     literature: [],
     mensa: { canteen: DEFAULT_CANTEEN, plans: {}, loading: new Set() },
+    mail: { unread: { kind: "unknown" } },
     connector: NO_LINK,
     mirror: NO_MIRROR_VIEW,
     assistantChanges: [],

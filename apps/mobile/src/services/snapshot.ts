@@ -23,6 +23,7 @@ import type { MensaValues } from "../data/deviceRepo";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { ConnectorSnapshot } from "../state/connector";
 import type { LearningSnapshot } from "../state/learning";
+import type { MailSnapshot } from "../state/mail";
 import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot } from "../state/store";
 import { openTimetableChanges } from "./changes";
 import { emptySnapshot } from "./emptySnapshot";
@@ -134,6 +135,9 @@ export function createSnapshotBuilder(
     plans: values.plans,
     loading,
   }));
+  const mail = memo((unread: number | null): MailSnapshot => ({
+    unread: unread === null ? { kind: "unknown" } : { kind: "known", count: unread },
+  }));
   const connector = memo(connectorView);
   const mirror = memo(mirrorView);
   const assemble = memo(
@@ -154,6 +158,7 @@ export function createSnapshotBuilder(
       interested: InterestsSnapshot,
       literature: readonly ModuleLiterature[],
       canteens: MensaSnapshot,
+      mailbox: MailSnapshot,
       linked: ConnectorSnapshot,
       assistantChanges: AppSnapshot["assistantChanges"],
       deckArrivals: AppSnapshot["deckArrivals"],
@@ -178,6 +183,7 @@ export function createSnapshotBuilder(
       interests: interested,
       literature,
       mensa: canteens,
+      mail: mailbox,
       connector: linked,
       mirror: mirrored,
       assistantChanges,
@@ -259,6 +265,7 @@ export function createSnapshotBuilder(
         interestsOf(rt),
         rt.reference.literature,
         mensa(rt.device.mensa, rt.mensa.loading),
+        mail(rt.mail.unread),
         connector(
           rt.device.connector,
           rt.connector.linked,
