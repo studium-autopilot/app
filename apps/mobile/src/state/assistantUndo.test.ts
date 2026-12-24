@@ -64,7 +64,7 @@ describe("decks that came in on their own", () => {
       const question = arrivalUndoQuestion({ ids: [], decks, title, learnt, changed });
       return [question.title, question.message];
     };
-    const end = " Das lässt sich nicht rückgängig machen.";
+    const end = " Das Löschen lässt sich nicht rückgängig machen.";
     expect(asked(30, 3, 0)).toEqual(["30 Stapel löschen?", `Mit 3 davon hast du schon gelernt.${end}`]);
     expect(asked(30, 3, 2)[1]).toBe(`Mit 3 davon hast du schon gelernt, 2 hast du geändert.${end}`);
     expect(asked(30, 0, 1)[1]).toBe(`1 davon hast du geändert.${end}`);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert } from "react-native";
-import type { ArrivalsQuestion } from "../../state/deckArrivals";
+import { shownArrivals } from "../../state/deckArrivals";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, keepParts, NoticeLine, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -22,16 +22,17 @@ export function DeckArrivalsLine() {
   const [busy, setBusy] = useState(false);
   const line = deckArrivalLine(deckArrivals, ms, new Set(learning.decks.map((row) => row.deck.id)));
   if (!line) return null;
-  const undo = (agreed?: ArrivalsQuestion) => {
+  const shown = shownArrivals(deckArrivals, ms).map((record) => record.id);
+  const undo = (ids: readonly string[], agreed = false) => {
     setBusy(true);
     void actions.connector
-      .undoDeckArrivals(agreed)
+      .undoDeckArrivals(ids, agreed)
       .then((outcome) => {
         if (outcome.kind === "done") return toast({ text: arrivalUndoToast(outcome.removed) });
         const { title, message } = arrivalUndoQuestion(outcome.question);
         Alert.alert(title, message, [
           { text: "Abbrechen", style: "cancel" },
-          { text: "Stapel löschen", style: "destructive", onPress: () => undo(outcome.question) },
+          { text: "Stapel löschen", style: "destructive", onPress: () => undo(outcome.question.ids, true) },
         ]);
       })
       .finally(() => setBusy(false));
@@ -45,7 +46,7 @@ export function DeckArrivalsLine() {
           variant="quiet"
           small
           busy={busy}
-          onPress={() => undo()}
+          onPress={() => undo(shown)}
         />
       ) : null}
       <Button
@@ -53,7 +54,7 @@ export function DeckArrivalsLine() {
         variant="quiet"
         small
         disabled={busy}
-        onPress={() => void actions.connector.dismissDeckArrivals()}
+        onPress={() => void actions.connector.dismissDeckArrivals(shown)}
       />
     </NoticeLine>
   );

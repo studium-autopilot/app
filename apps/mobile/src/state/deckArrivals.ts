@@ -55,10 +55,10 @@ export type ArrivalsUndo = { kind: "ask"; question: ArrivalsQuestion } | { kind:
 
 export interface DeckArrivalActions {
   /**
-   * Rückgängig: every deck the line shows that is still there goes, with its notes. With one the student learnt with or changed it
-   * asks first; `agreed`, the question answered, takes the decks it was about.
+   * Rückgängig: every deck of `shown`, the ids of the records the line shows, that is still there goes, with its notes. With one the
+   * student learnt with or changed it asks first, unless they `agreed` to the question about these.
    */
-  undoDeckArrivals(agreed?: ArrivalsQuestion): Promise<ArrivalsUndo>;
-  /** OK: the line goes; the decks stay. */
-  dismissDeckArrivals(): Promise<void>;
+  undoDeckArrivals(shown: readonly string[], agreed?: boolean): Promise<ArrivalsUndo>;
+  /** OK: the records the line shows go; the decks stay. */
+  dismissDeckArrivals(shown: readonly string[]): Promise<void>;
 }

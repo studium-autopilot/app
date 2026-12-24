@@ -12,7 +12,7 @@ import { deckNotes } from "@studium-autopilot/connector/client";
 import { cardsOfNote, catalogModule } from "@studium-autopilot/core";
 import { loadDeviceValue, saveDeviceValues } from "../../data/deviceRepo";
 import { storedDecks, storedNotes } from "../../data/learningRepo";
-import { shownArrivals, type ArrivalsQuestion, type ArrivalsUndo, type DeckArrival } from "../../state/deckArrivals";
+import { shownArrivals, type ArrivalsUndo, type DeckArrival } from "../../state/deckArrivals";
 import { deleteDeckWithNotes } from "../deckDeletes";
 import { deckUse, type DeckUse } from "../deckUse";
 import { writeRows } from "../rowWrite";
@@ -81,22 +81,16 @@ async function record(rt: Runtime, arrival: DeckArrival): Promise<void> {
   rt.device = { ...rt.device, deckArrivals };
 }
 
-/** The records the line shows now, read before a transaction waits its turn. */
-const shownNow = (rt: Runtime, now: number): ReadonlySet<string> =>
-  new Set(shownArrivals(rt.device.deckArrivals, now).map((one) => one.id));
-
 /**
- * Rückgängig: each deck the line shows that is still there goes, with its notes, and the records go too, in one transaction: a kill
- * keeps all of it or none. Only the decks shown at the tap go: one whose arrival commits before this transaction runs stays, with
- * its record. When the student learnt with one of the decks or changed it, nothing goes until they `agreed`; then the decks they
- * were asked about do.
+ * Rückgängig: each deck of `asked`, the records the line showed at the tap, that is still there goes, with its notes, and the
+ * records go too, in one transaction: a kill keeps all of it or none. The ids come from the screen: `rt.device` runs ahead of it
+ * while a deck arrives, and a deck nobody saw stays, with its record. When the student learnt with one of the decks or changed it,
+ * nothing goes until they `agreed`.
  */
-export async function undoDeckArrivals(rt: Runtime, agreed?: ArrivalsQuestion): Promise<ArrivalsUndo> {
-  const now = rt.deps.clock.now();
-  const asked = agreed ? new Set(agreed.ids) : shownNow(rt, now);
+export async function undoDeckArrivals(rt: Runtime, asked: readonly string[], agreed = false): Promise<ArrivalsUndo> {
   const done = await writeRows(rt, async (tx, at) => {
     const all = await records(tx);
-    const shown = shownArrivals(all, now).filter((one) => asked.has(one.id));
+    const shown = all.filter((one) => asked.includes(one.id));
     const arrived = new Map(shown.flatMap((one) => (one.deckId === null ? [] : [[one.deckId, one.at] as const])));
     const decks = (await storedDecks(tx)).filter((deck) => arrived.has(deck.id));
     const notes = await storedNotes(tx);
@@ -125,11 +119,10 @@ export async function undoDeckArrivals(rt: Runtime, agreed?: ArrivalsQuestion): 
   return { kind: "done", removed: removed.size };
 }
 
-/** OK: the records shown at the tap go; the decks stay. */
-export async function dismissDeckArrivals(rt: Runtime): Promise<void> {
-  const ids = shownNow(rt, rt.deps.clock.now());
+/** OK: the records the line showed at the tap (`asked`) go; the decks stay. */
+export async function dismissDeckArrivals(rt: Runtime, asked: readonly string[]): Promise<void> {
   const deckArrivals = await rt.db.transaction(async (tx) => {
-    const left = (await records(tx)).filter((one) => !ids.has(one.id));
+    const left = (await records(tx)).filter((one) => !asked.includes(one.id));
     await saveDeviceValues(tx, { deckArrivals: left });
     return left;
   });

@@ -53,7 +53,7 @@ function usedText({ decks, learnt, changed }: ArrivalsQuestion): string {
 /** The question before decks go that the student learnt with or changed. */
 export const arrivalUndoQuestion = (question: ArrivalsQuestion): { title: string; message: string } => ({
   title: `${question.title === null ? count(question.decks, "Stapel", "Stapel") : `„${question.title}“`} löschen?`,
-  message: `${usedText(question)} Das lässt sich nicht rückgängig machen.`,
+  message: `${usedText(question)} Das Löschen lässt sich nicht rückgängig machen.`,
 });
 
 /** The toast after Rückgängig: how many decks went; none when the student had deleted them already. */

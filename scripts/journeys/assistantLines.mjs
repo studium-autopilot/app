@@ -58,7 +58,7 @@ export const assistantLineJourneys = [
       ...tap("Schließen", "Zurück"),
       ...tap("Rückgängig"),
       ...aria('alertdialog "„Optimierung unter Nebenbedingungen“ löschen?"'),
-      ...expect("Du hast schon damit gelernt. Das lässt sich nicht rückgängig machen."),
+      ...expect("Du hast schon damit gelernt. Das Löschen lässt sich nicht rückgängig machen."),
       ...tap("Abbrechen"),
       ...expect("neuer Stapel „Optimierung unter Nebenbedingungen“ · 8 Karten"),
       ...tap("Rückgängig", "Stapel löschen"),
