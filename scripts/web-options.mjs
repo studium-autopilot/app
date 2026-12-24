@@ -85,7 +85,21 @@ const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"]
 /** The scenarios on top of the demo; `bundled` alone is for a page without the demo. */
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
 const MENSA_STARTS = ["down", "broken", "partial"];
-const MAIL_STARTS = ["slow", "no-copy", "fails", "empty", "edge"];
+const MAIL_STARTS = [
+  "slow",
+  "no-copy",
+  "fails",
+  "wrong-recipient",
+  "too-large",
+  "empty",
+  "one",
+  "many",
+  "edge",
+  "offline",
+  "lost",
+  "gone",
+  "no-trash",
+];
 const DEMO_CHOICES = [
   "normal",
   "worst",

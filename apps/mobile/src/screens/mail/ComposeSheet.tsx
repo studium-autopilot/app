@@ -16,7 +16,8 @@ import { useActions } from "../../state/store";
 import { pickFiles } from "../../platform/pickFiles";
 import { Button, fileSize, Row, RowGroup, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { openedMail, sentChanged, touch } from "./mailSession";
-import { addressField, attachmentMeta, failureText, forwarded, quoted, replyIntro } from "./mailText";
+import { attachmentLostText, sendFailureText } from "./mailFailureText";
+import { addressField, attachmentMeta, forwarded, quoted, replyIntro } from "./mailText";
 import { useMailAccess } from "./useMailAccess";
 import type { MailAccess } from "../../services/mail";
 
@@ -35,7 +36,8 @@ const sizeOf = (draft: Draft) =>
 
 /**
  * Neue Mail, Antworten, Allen antworten, Weiterleiten: Von, An, Kopie, Blindkopie, Betreff, the text and attachments from
- * Files. A reply quotes the original under the cursor, a forward carries its text and attachments. "Senden" sends through the
+ * Files. A reply quotes the original under the cursor, a forward carries its text and attachments. "Senden" waits for a
+ * recipient (Philip, 23.12.); what is typed as one and isn't an address says so once the field is left. It sends through the
  * uni's mail server and puts a copy into Gesendet; the sheet stays open with what was typed when that fails.
  */
 export function ComposeSheet() {
@@ -53,6 +55,7 @@ export function ComposeSheet() {
 
 const modeOf = (modus: string | undefined): Mode =>
   (["antworten", "allen", "weiterleiten"] as const).find((m) => m === modus) ?? "neu";
+const notAddresses = (typed: readonly string[]) => `Das ist keine Mail-Adresse: ${typed.join(", ")}.`;
 const titleOf = (mode: Mode) => (mode === "neu" ? "Neue Mail" : mode === "weiterleiten" ? "Weiterleiten" : "Antworten");
 
 function ComposeForm({ access }: { access: MailAccess }) {
@@ -104,6 +107,16 @@ function ComposeForm({ access }: { access: MailAccess }) {
   }, [mode, ownAddress]);
   const recipients = { to: parseAddressList(to), cc: parseAddressList(cc), bcc: parseAddressList(bcc) };
   const invalid = [...recipients.to.invalid, ...recipients.cc.invalid, ...recipients.bcc.invalid];
+  const hasRecipient = [recipients.to, recipients.cc, recipients.bcc].some((field) => field.addresses.length > 0);
+  /** The recipient fields the student has left once: only those say what isn't an address, not while it is being typed. */
+  const [left, setLeft] = useState<ReadonlySet<"to" | "cc" | "bcc">>(new Set());
+  const recipientField = (field: "to" | "cc" | "bcc") => ({
+    problem: left.has(field) && recipients[field].invalid.length ? notAddresses(recipients[field].invalid) : null,
+    onBlur: () => setLeft((fields) => new Set([...fields, field])),
+    autoCapitalize: "none" as const,
+    autoCorrect: false,
+    keyboardType: "email-address" as const,
+  });
   const total = attachments.reduce((sum, a) => sum + sizeOf(a), 0);
 
   const add = async () => {
@@ -122,9 +135,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
     if (!mailbox) return;
     const sender = own[0];
     if (own.length !== 1 || !sender) return setProblem("Trag bei Von deine Uni-Adresse ein.");
-    if (!recipients.to.addresses.length && !recipients.cc.addresses.length && !recipients.bcc.addresses.length)
-      return setProblem("Trag bei An mindestens eine Adresse ein.");
-    if (invalid.length) return setProblem(`Das ist keine Mail-Adresse: ${invalid.join(", ")}.`);
+    if (invalid.length) return setProblem(notAddresses(invalid));
     if (total > ATTACHMENTS_MAX_BYTES)
       return setProblem(
         `Die Anhänge sind zusammen zu groß (${fileSize(total)}, höchstens ${fileSize(ATTACHMENTS_MAX_BYTES)}).`,
@@ -141,7 +152,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
         }
         if (!original) continue;
         const bytes = await mailbox.attachment(original.summary.folder, original.summary.uid, draft.part);
-        if (bytes.kind !== "ok") return setProblem(failureText(bytes) ?? "Die Uni hat deinen Uni-Login abgelehnt.");
+        if (bytes.kind !== "ok") return setProblem(attachmentLostText(draft.fileName));
         files.push({ fileName: draft.fileName, mimeType: draft.mimeType, bytes: bytes.value });
       }
       const result = await mailbox.send({
@@ -156,7 +167,7 @@ function ComposeForm({ access }: { access: MailAccess }) {
           : { inReplyTo: null, references: [] }),
         attachments: files,
       });
-      if (result.kind !== "ok") return setProblem(failureText(result) ?? "Die Uni hat deinen Uni-Login abgelehnt.");
+      if (result.kind !== "ok") return setProblem(sendFailureText(result));
       await actions.mail.setMailFrom(addressField([sender]));
       sentChanged();
       toast({ text: result.value.savedToSent ? "Gesendet." : "Gesendet. Die Kopie unter Gesendet fehlt." });
@@ -184,7 +195,11 @@ function ComposeForm({ access }: { access: MailAccess }) {
       closeLabel="Abbrechen"
       keyboard
       gap={SPACE.l}
-      action={{ label: sending ? "Sendet …" : "Senden", onPress: () => void send(), disabled: sending || !mailbox }}
+      action={{
+        label: sending ? "Sendet …" : "Senden",
+        onPress: () => void send(),
+        disabled: sending || !mailbox || !hasRecipient,
+      }}
     >
       {problem ? <Txt tone="warn">{problem}</Txt> : null}
       <View style={styles.fields}>
@@ -203,28 +218,12 @@ function ComposeForm({ access }: { access: MailAccess }) {
           value={to}
           onChangeText={setTo}
           autoFocus={mode === "neu" && !params.an}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
+          {...recipientField("to")}
         />
         {copies ? (
           <>
-            <TextField
-              label="Kopie"
-              value={cc}
-              onChangeText={setCc}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-            />
-            <TextField
-              label="Blindkopie"
-              value={bcc}
-              onChangeText={setBcc}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-            />
+            <TextField label="Kopie" value={cc} onChangeText={setCc} {...recipientField("cc")} />
+            <TextField label="Blindkopie" value={bcc} onChangeText={setBcc} {...recipientField("bcc")} />
           </>
         ) : (
           <Button label="Kopie und Blindkopie" variant="quiet" small flush="leading" onPress={() => setCopies(true)} />

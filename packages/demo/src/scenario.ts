@@ -16,10 +16,27 @@ export const MENSA_SCENARIOS = ["down", "broken", "partial"] as const;
 export type MensaScenario = (typeof MENSA_SCENARIOS)[number];
 
 /**
- * The demo Postfach: sending takes 3 s (`slow`), sends without the copy under Gesendet (`no-copy`) or is refused (`fails`); no
- * mails at all (`empty`); or the normal mails and one more with a mailto link and no sender (`edge`).
+ * The demo Postfach: sending takes 3 s (`slow`), sends without the copy under Gesendet (`no-copy`) or is refused (`fails`, for its
+ * recipient `wrong-recipient`, for its size `too-large`); no mails at all (`empty`), one (`one`) or 500 (`many`); the normal mails
+ * and one more with a mailto link and no sender (`edge`). Lists and mails load but searching, changing and sending find no
+ * network (`offline`); deleting loses the connection after the server moved the mail (`lost`), finds that another device deleted
+ * it first (`gone`) or finds no trash (`no-trash`).
  */
-export const MAIL_SCENARIOS = ["slow", "no-copy", "fails", "empty", "edge"] as const;
+export const MAIL_SCENARIOS = [
+  "slow",
+  "no-copy",
+  "fails",
+  "wrong-recipient",
+  "too-large",
+  "empty",
+  "one",
+  "many",
+  "edge",
+  "offline",
+  "lost",
+  "gone",
+  "no-trash",
+] as const;
 export type MailScenario = (typeof MAIL_SCENARIOS)[number];
 
 export interface DemoScenarios {

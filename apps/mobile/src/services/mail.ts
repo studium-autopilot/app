@@ -5,13 +5,16 @@
  * - Demo mode: the invented mailbox of `packages/demo`, one per demo session (the web harness's `saMail` scenario, if any).
  * - Otherwise IMAP and SMTP through the native socket module (`native/mailSockets.ts`) with the stored Uni-Login, through the
  *   mail login policy (`packages/uni`): only credentials ILIAS accepted are stored, a rejection locks every service.
+ * - The number of unread mails (Philip, 23.12.: "Yes, only the number"): asked for once per start, in the foreground, after
+ *   the start's refresh (or none was due), in its turn among the logins. So the start never waits for it, and a password the
+ *   university rejects goes out once, not to two services.
  * - Attachments open from `tmp/postfach/<random>/<name>` (Caches, never in a backup): the mail page deletes its files when it
  *   closes, the app at every launch and on signing out. A student who wants to keep one shares it ("In Dateien sichern").
  */
 import { createDemoMailbox } from "@studium-autopilot/demo";
 import { createImapMailbox, safeFileName, type Mailbox, type MailResult } from "@studium-autopilot/uni";
 import { randomId } from "./randomId";
-import { loginStoreOf, sleepFor, type Runtime } from "./runtime";
+import { inLoginTurn, loginStoreOf, sleepFor, type Runtime } from "./runtime";
 
 export type MailAccess =
   | { kind: "ready"; mailbox: Mailbox }
@@ -36,6 +39,7 @@ export function mailAccess(rt: Runtime): MailAccess {
   const current = open.get(rt);
   if (current?.key === key) return { kind: "ready", mailbox: current.mailbox };
   void current?.mailbox.close();
+  forgetUnread(rt);
   const mailbox = demo
     ? createDemoMailbox({
         clock: rt.deps.clock,
@@ -53,6 +57,38 @@ export function mailAccess(rt: Runtime): MailAccess {
       });
   open.set(rt, { key, mailbox });
   return { kind: "ready", mailbox };
+}
+
+/** Another login's number is no longer this one's; the next start or login asks again. */
+function forgetUnread(rt: Runtime): void {
+  rt.mail.unread = null;
+  rt.mail.asked = false;
+}
+
+/** Asks the mail server for the number of unread mails, once per start; every failure leaves it "not known". Never throws. */
+export async function countUnread(rt: Runtime): Promise<void> {
+  if (rt.mail.asked || rt.mail.unread !== null || !rt.user.onboarded || !rt.deps.inForeground()) return;
+  const access = mailAccess(rt);
+  if (access.kind !== "ready") return;
+  rt.mail.asked = true;
+  try {
+    const { mailbox } = access;
+    const result = await inLoginTurn(rt, () => mailbox.unread());
+    // Signed out meanwhile, or the Postfach was opened and knows better.
+    if (open.get(rt)?.mailbox !== mailbox) return;
+    if (result.kind === "ok") rt.mail.unread ??= result.value;
+    // A rejection locked the login: the lock cards must say so.
+    rt.changed();
+  } catch (error) {
+    rt.deps.onError?.(error, "mail");
+  }
+}
+
+/** The Postfach's list knows the number now. */
+export function noteUnread(rt: Runtime, count: number): void {
+  if (rt.mail.unread === count || !open.has(rt)) return;
+  rt.mail.unread = count;
+  rt.changed();
 }
 
 function closed(rt: Runtime, access: MailAccess): MailAccess {
@@ -77,6 +113,11 @@ export function emittingOnLogin(mailbox: Mailbox, changed: () => void): Mailbox 
     });
   const wrapper: Mailbox = {
     list: (folder, options) => after(mailbox.list(folder, options)),
+    search: (folder, text, options) => after(mailbox.search(folder, text, options)),
+    unread: () => after(mailbox.unread()),
+    remove: (mail) => after(mailbox.remove(mail)),
+    takeBack: (undo) => after(mailbox.takeBack(undo)),
+    mark: (mail, flag, on) => after(mailbox.mark(mail, flag, on)),
     open: (folder, uid) => after(mailbox.open(folder, uid)),
     attachment: (folder, uid, part) => after(mailbox.attachment(folder, uid, part)),
     senderAddresses: () => after(mailbox.senderAddresses()),
@@ -91,6 +132,7 @@ export function emittingOnLogin(mailbox: Mailbox, changed: () => void): Mailbox 
 export async function closeMailbox(rt: Runtime): Promise<void> {
   const current = open.get(rt);
   open.delete(rt);
+  forgetUnread(rt);
   await current?.mailbox.close().catch(() => undefined);
 }
 

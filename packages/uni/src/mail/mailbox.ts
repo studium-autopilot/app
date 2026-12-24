@@ -11,6 +11,10 @@
  * - A connection idle for longer than `MAIL_LIMITS.idleCheckMs` is checked with NOOP first, and replaced when it is gone
  *   (iOS drops sockets in the background), so the first call after a pause doesn't fail on a dead socket.
  * - A send always counts as a tap (`trigger: "user"`): it is one.
+ * - The number of unread mails is asked for at the app's start, by nobody's tap: its login counts as a background one, so it
+ *   never goes out in the pause after an unclear answer, and when it fails the student's own first tap is as free as before. The
+ *   connection it opened ends after `MAIL_LIMITS.connectSpacingMs` unless something else used it. Not sooner: the next
+ *   connection has to wait that long, so a student who opens the Postfach right after the start needs this one.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { MAIL_FOLDERS, MAIL_LIMITS, THROTTLE } from "../config";
@@ -21,6 +25,7 @@ import type { Credentials, LoginOutcome } from "../login/types";
 import { isValidAddress } from "./addresses";
 import { composeMail } from "./compose";
 import { failureOf } from "./failure";
+import { markMail, removeMail, takeBack } from "./imapChanges";
 import { openImap, type ImapConnection } from "./imapConnection";
 import {
   appendToSent,
@@ -29,8 +34,11 @@ import {
   readMessage,
   recentSenders,
   resolveFolders,
+  searchPage,
+  unreadCount,
   type FolderNames,
 } from "./imapOps";
+import { searchCriteria } from "./imapSearch";
 import { openSmtp, type SmtpSession } from "./smtp";
 import { submitMail } from "./smtpSubmit";
 import type { Mailbox, MailFailure, MailResult, MailServer, MailSockets, OutgoingMail } from "./types";
@@ -58,6 +66,8 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
   let connection: ImapConnection | null = null;
   let folders: FolderNames | null = null;
   let imapFailed: LoginAttempt | null = null;
+  /** The open connection was made for the unread count and nothing else used it yet. */
+  let onlyCounted = false;
   const lastConnect: Record<MailServer, number | null> = { imap: null, smtp: null };
   let queue: Promise<unknown> = Promise.resolve();
 
@@ -92,7 +102,7 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     return loginFailure(attempt);
   }
 
-  async function imap(): Promise<Ready<ImapConnection>> {
+  async function imap(counting = false): Promise<Ready<ImapConnection>> {
     if (imapFailed) return { kind: "login-failed", attempt: imapFailed };
     if (connection && !connection.closed && deps.clock.now() - connection.lastUsedAt > MAIL_LIMITS.idleCheckMs) {
       const alive = await connection.command("NOOP", "NOOP").then(
@@ -106,31 +116,46 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     const last = lastConnect.imap;
     if (last !== null && deps.clock.now() - last < MAIL_LIMITS.connectSpacingMs)
       return { kind: "unavailable", error: null };
-    const ready = await login("imap", deps.trigger, async () => {
+    let passwordSent = false;
+    const ready = await login("imap", counting ? "background" : deps.trigger, async () => {
       const opened = await openImap({
         sockets: deps.sockets,
         credentials: deps.credentials,
         clock: deps.clock,
         throttle,
       });
+      passwordSent =
+        opened.outcome.kind === "rejected" || ("passwordSent" in opened.outcome && opened.outcome.passwordSent);
       return { value: opened.connection, outcome: opened.outcome };
     });
-    if (ready.kind === "ok") connection = ready.value;
-    if (ready.kind === "login-failed") imapFailed = ready.attempt;
+    if (ready.kind === "ok") {
+      connection = ready.value;
+      onlyCounted = counting;
+    } else if (counting) {
+      // No password went out (offline, refused by the policy): the student's own first tap needn't wait out the spacing.
+      if (!passwordSent) lastConnect.imap = last;
+    } else if (ready.kind === "login-failed") imapFailed = ready.attempt;
     return ready;
   }
 
-  /** Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. */
+  /**
+   * Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. `counting`: for
+   * the unread count (see above).
+   */
   function withImap<T>(
     needFolders: boolean,
     work: (connection: ImapConnection, names: FolderNames) => Promise<MailResult<T>>,
+    counting = false,
   ): Promise<MailResult<T>> {
     return serial(async () => {
-      const ready = await imap();
+      const ready = await imap(counting);
+      if (!counting) onlyCounted = false;
       if (ready.kind !== "ok") return ready;
       try {
         // The inbox needs no LIST; its name is fixed by IMAP.
-        const names = needFolders ? (folders ??= await resolveFolders(ready.value)) : (folders ?? MAIL_FOLDERS);
+        const names = needFolders
+          ? (folders ??= await resolveFolders(ready.value))
+          : (folders ?? { ...MAIL_FOLDERS, trash: null });
         return await work(ready.value, names);
       } catch (error) {
         return failureOf(error);
@@ -173,6 +198,7 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     if (sent.kind !== "ok") return sent;
 
     const ready = await imap();
+    onlyCounted = false;
     if (ready.kind !== "ok") return { kind: "ok", value: { savedToSent: false } };
     try {
       folders ??= await resolveFolders(ready.value);
@@ -184,7 +210,34 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     }
   }
 
+  /** The count's own connection ends unless something else used it meanwhile. */
+  const endCount = async (): Promise<void> => {
+    await deps.sleep(MAIL_LIMITS.connectSpacingMs);
+    await serial(async () => {
+      if (!onlyCounted) return;
+      const open = connection;
+      connection = null;
+      onlyCounted = false;
+      await open?.logout();
+    });
+  };
+
   return {
+    unread: async () => {
+      const count = await withImap(false, unreadCount, true);
+      if (onlyCounted) void endCount();
+      return count;
+    },
+    search: async (folder, text, options) => {
+      const criteria = searchCriteria(text);
+      if (!criteria) return { kind: "ok", value: { folder, total: 0, unseen: null, mails: [], older: null } };
+      return withImap(folder !== "inbox", (open, names) =>
+        searchPage(open, names, folder, criteria, { before: options.before ?? null, count: options.count }),
+      );
+    },
+    remove: (mail) => withImap(true, (open, names) => removeMail(open, names, mail)),
+    takeBack: (undo) => withImap(true, (open, names) => takeBack(open, names, undo)),
+    mark: (mail, flag, on) => withImap(mail.folder !== "inbox", (open, names) => markMail(open, names, mail, flag, on)),
     list: (folder, options) =>
       withImap(folder !== "inbox", (open, names) =>
         listPage(open, names, folder, { before: options.before ?? null, count: options.count }),

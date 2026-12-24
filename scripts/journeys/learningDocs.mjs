@@ -87,7 +87,9 @@ export const learningDocsJourneys = [
       ...expect("Prüfungsamt"),
       ...tap("Prüfungsamt"),
       ...expect("Prüfungsanmeldung: Fristen und Hinweise für dieses Semester"),
-      ...aria('button "Weiterleiten"'),
+      ...aria('button "Antworten"', 'button "Löschen"'),
+      ...tap("Mehr"),
+      ...expect("Weiterleiten"),
     ],
   },
   {

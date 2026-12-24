@@ -1,10 +1,11 @@
 /**
- * Test support: a small IMAP server (folders of prepared mails, AUTHENTICATE PLAIN, LIST, SELECT/EXAMINE, UID SEARCH,
- * FETCH, STORE, APPEND) and a small SMTP submission server (EHLO, STARTTLS, AUTH PLAIN, MAIL, RCPT, DATA) behind
+ * Test support: a small IMAP server (folders of prepared mails, AUTHENTICATE PLAIN, LIST, STATUS, SELECT/EXAMINE, UID SEARCH
+ * with words and literals, FETCH, STORE, MOVE, COPY, UID EXPUNGE, APPEND) and a small SMTP submission server (EHLO, STARTTLS, AUTH PLAIN, MAIL, RCPT, DATA) behind
  * `scriptedMailSockets`. `intercept` answers a line before the server does (a BYE, an unknown answer). Not part of the
  * package API.
  */
 import { base64Decode, bytesToByteString } from "./bytes";
+import { matchesSearch } from "./fakeSearch";
 import type { Answer, ScriptedConnection, ScriptedServer } from "./testing";
 
 export interface FakeMail {
@@ -29,9 +30,17 @@ export interface FakeImapOptions {
   /** Answers a line (tag included) before the server; null lets the server answer. */
   intercept?: (line: string, tag: string) => string | Answer | null;
   capabilities?: string;
+  /** What the server can do after the login (default Cyrus' MOVE and UIDPLUS); it refuses the commands it doesn't name. */
+  loggedInCapabilities?: string;
+  /** Name them in the login's answer (default), or only when asked with CAPABILITY. */
+  tellCapabilities?: boolean;
+  /** UIDVALIDITY per folder, default 7; a folder made anew gets another one. */
+  generations?: Record<string, number>;
 }
 
 export const IMAP_CAPABILITIES = "IMAP4rev1 LITERAL+ ID ENABLE AUTH=PLAIN AUTH=LOGIN SASL-IR";
+
+export const LOGGED_IN_CAPABILITIES = "IMAP4rev1 LITERAL+ IDLE MOVE UIDPLUS";
 
 const literal = (text: string): string => `{${text.length}}\r\n${text}`;
 
@@ -40,6 +49,32 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
   return () => {
     let selected: { name: string; readOnly: boolean } | null = null;
     let authenticated = false;
+    /** A search command up to its next literal, whose bytes are put in as a quoted string. */
+    let partial = "";
+    const loggedIn = options.loggedInCapabilities ?? LOGGED_IN_CAPABILITIES;
+    const can = (word: string) => loggedIn.split(" ").includes(word);
+    const generation = (name: string) => options.generations?.[name] ?? 7;
+    const nextUid = (folder: FakeMail[]) => Math.max(0, ...folder.map((mail) => mail.uid)) + 1;
+    /** Highest UID a folder ever gave: a UID is never used twice, also after its mail left. */
+    const used = new Map<string, number>();
+    /** Copies one mail of the selected folder; its COPYUID code, "" when it isn't there, null without the target. */
+    const copy = (uid: number, target: string): string | null => {
+      const folder = options.folders[target];
+      if (!folder) return null;
+      const mail = mails().find((entry) => entry.uid === uid);
+      if (!mail) return "";
+      const at = Math.max(nextUid(folder), (used.get(target) ?? 0) + 1);
+      used.set(target, at);
+      folder.push({ ...mail, flags: [...mail.flags], uid: at });
+      return can("UIDPLUS") ? `[COPYUID ${generation(target)} ${uid} ${at}] ` : "";
+    };
+    const erase = (uid: number): string => {
+      const at = mails().findIndex((entry) => entry.uid === uid);
+      if (at < 0) return "";
+      used.set(selected?.name ?? "", Math.max(used.get(selected?.name ?? "") ?? 0, uid));
+      mails().splice(at, 1);
+      return `* ${at + 1} EXPUNGE\r\n`;
+    };
     const mails = () => (selected ? (options.folders[selected.name] ?? []) : []);
     const fetchItems = (mail: FakeMail, sequence: number, items: string): string => {
       const out = [`UID ${mail.uid}`];
@@ -70,7 +105,21 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
       });
     return {
       greeting: `* OK [CAPABILITY ${options.capabilities ?? IMAP_CAPABILITIES}] fake server ready\r\n`,
-      line(line) {
+      line(received) {
+        const wanted = /\{(\d+)\}$/.exec(received);
+        if (wanted && (partial || / UID SEARCH /i.test(received))) {
+          partial += received.slice(0, wanted.index);
+          return {
+            reply: "+ go ahead\r\n",
+            collect: { bytes: Number(wanted[1]) },
+            onBytes: (bytes) => {
+              partial += `"${bytes.replace(/["\\]/g, "\\$&")}"`;
+              return "";
+            },
+          };
+        }
+        const line = partial + received;
+        partial = "";
         const [tag = "", ...rest] = line.split(" ");
         const command = rest.join(" ");
         const intercepted = options.intercept?.(line, tag);
@@ -81,13 +130,13 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
           const [, user, password] = bytesToByteString(base64Decode(auth[1] ?? "")).split("\u0000");
           authenticated = user === options.username && password === options.password;
           return authenticated
-            ? ok("[CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS] Success")
+            ? ok(options.tellCapabilities === false ? "Success" : `[CAPABILITY ${loggedIn}] Success`)
             : `${tag} NO authentication failure\r\n`;
         }
         if (/^LOGOUT$/i.test(command)) return { reply: `* BYE logging out\r\n${ok()}`, close: true };
         if (/^(NOOP|CAPABILITY)$/i.test(command))
           return command === "CAPABILITY"
-            ? `* CAPABILITY ${options.capabilities ?? IMAP_CAPABILITIES}\r\n${ok()}`
+            ? `* CAPABILITY ${authenticated ? loggedIn : (options.capabilities ?? IMAP_CAPABILITIES)}\r\n${ok()}`
             : ok();
         if (!authenticated) return `${tag} BAD not authenticated\r\n`;
         if (/^LIST /i.test(command)) {
@@ -104,17 +153,19 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
             return `${tag} NO [NONEXISTENT] no such mailbox\r\n`;
           }
           selected = { name, readOnly: (select[1] ?? "").toUpperCase() === "EXAMINE" };
-          return `* ${mails().length} EXISTS\r\n* OK [UIDVALIDITY 7] ok\r\n${ok(selected.readOnly ? "[READ-ONLY] done" : "[READ-WRITE] done")}`;
+          return `* ${mails().length} EXISTS\r\n* OK [UIDVALIDITY ${generation(name)}] ok\r\n${ok(selected.readOnly ? "[READ-ONLY] done" : "[READ-WRITE] done")}`;
+        }
+        const status = /^STATUS "([^"]+)" \(UNSEEN\)$/i.exec(command);
+        if (status) {
+          const folder = options.folders[status[1] ?? ""];
+          if (!folder) return `${tag} NO [NONEXISTENT] no such mailbox\r\n`;
+          const unseen = folder.filter((mail) => !mail.flags.includes("\\Seen")).length;
+          return `* STATUS "${status[1]}" (UNSEEN ${unseen})\r\n${ok()}`;
         }
         const search = /^UID SEARCH (.+)$/i.exec(command);
         if (search) {
-          const criteria = search[1] ?? "";
           const uids = mails()
-            .filter((mail) =>
-              criteria === "UNSEEN"
-                ? !mail.flags.includes("\\Seen")
-                : criteria === "ALL" || inSet(mail.uid, criteria.replace(/^UID /, "")),
-            )
+            .filter((mail) => matchesSearch(mail, search[1] ?? "", inSet))
             .map((mail) => mail.uid);
           return `* SEARCH${uids.map((uid) => ` ${uid}`).join("")}\r\n${ok()}`;
         }
@@ -127,12 +178,30 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
             .map(({ mail, sequence }) => fetchItems(mail, sequence, fetch[3] ?? ""));
           return lines.join("") + ok();
         }
-        const store = /^UID STORE (\d+) \+FLAGS\.SILENT \(\\Seen\)$/i.exec(command);
+        const store = /^UID STORE (\d+) ([+-])FLAGS\.SILENT \((\\\w+)\)$/i.exec(command);
         if (store) {
           if (selected?.readOnly) return `${tag} NO read-only\r\n`;
+          const flag = store[3] ?? "";
           const mail = mails().find((entry) => entry.uid === Number(store[1]));
-          if (mail && !mail.flags.includes("\\Seen")) mail.flags.push("\\Seen");
+          if (mail) mail.flags = [...mail.flags.filter((set) => set !== flag), ...(store[2] === "+" ? [flag] : [])];
           return ok();
+        }
+        const transfer = /^UID (MOVE|COPY) (\d+) "([^"]+)"$/i.exec(command);
+        if (transfer) {
+          const moves = (transfer[1] ?? "").toUpperCase() === "MOVE";
+          if (moves && !can("MOVE")) return `${tag} BAD unknown command\r\n`;
+          if (moves && selected?.readOnly) return `${tag} NO read-only\r\n`;
+          const uid = Number(transfer[2]);
+          const code = copy(uid, transfer[3] ?? "");
+          if (code === null) return `${tag} NO [TRYCREATE] no such mailbox\r\n`;
+          // As RFC 6851 has it: a MOVE's COPYUID comes untagged, before the EXPUNGE.
+          return moves ? `${code ? `* OK ${code}moved\r\n` : ""}${erase(uid)}${ok()}` : ok(`${code}done`);
+        }
+        const expunge = /^UID EXPUNGE (\d+)$/i.exec(command);
+        if (expunge && can("UIDPLUS")) {
+          if (selected?.readOnly) return `${tag} NO read-only\r\n`;
+          const mail = mails().find((entry) => entry.uid === Number(expunge[1]));
+          return (mail?.flags.includes("\\Deleted") ? erase(mail.uid) : "") + ok();
         }
         const append = /^APPEND "([^"]+)" \(([^)]*)\) \{(\d+)\}$/i.exec(command);
         if (append) {
@@ -142,7 +211,7 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
             reply: "+ go ahead\r\n",
             collect: { bytes: Number(append[3]) + 2 },
             onBytes: (bytes) => {
-              const uid = Math.max(0, ...folder.map((mail) => mail.uid)) + 1;
+              const uid = nextUid(folder);
               folder.push({
                 uid,
                 flags: (append[2] ?? "").split(" ").filter(Boolean),
