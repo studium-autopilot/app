@@ -13,7 +13,12 @@ vi.mock("react", () => ({ useEffect: (run: () => void) => run() }));
 
 const { goBack, leavePage, openFromMenu, openModule, openPage, openPageLink, useTabMoves } =
   await import("./navigation");
-useTabMoves();
+/** The root layout, as far as it hands its container over. */
+function Layout() {
+  useTabMoves();
+  return null;
+}
+Layout();
 
 beforeEach(() => {
   calls.length = 0;
