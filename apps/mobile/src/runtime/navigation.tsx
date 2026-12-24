@@ -1,7 +1,7 @@
 import { router, useNavigationContainerRef, type Href } from "expo-router";
 import { useEffect } from "react";
 import { EVERY_PAGE, HOME, inOwnTab, inTab, type Tab } from "./pages";
-import { openTab, openTabs, withTab, withTabAt, type NavState } from "./tabs";
+import { openTab, openTabs, withoutPage, withTab, withTabAt, type NavState } from "./tabs";
 
 /** The app's navigation, whose tabs the router's own calls can't set to a page exactly (`tabs.ts`). */
 type Container = Pick<ReturnType<typeof useNavigationContainerRef>, "getRootState" | "dispatch">;
@@ -44,6 +44,11 @@ export function openFromMenu(href: string): void {
   const tab = tabOf(href);
   const opened = tab && move((tabs) => (openTab(tabs) === tab ? withTabAt(tabs, tab) : withTab(tabs, tab)));
   if (!opened) router.push(inOwnTab(href) as Href);
+}
+
+/** Takes a page off its tab, open or not, so the tab isn't left at a page that can't be shown any more. */
+export function dropPage(key: string): void {
+  move((tabs) => withoutPage(tabs, key));
 }
 
 /**

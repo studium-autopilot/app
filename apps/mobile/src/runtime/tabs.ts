@@ -59,6 +59,17 @@ export function withTabAt<S extends NavState>(tabs: S, tab: Tab, over?: StackPag
   });
 }
 
+/** The tabs without the page `key` and what was opened from it, in whichever tab it stands; a tab's own page stays. */
+export function withoutPage<S extends NavState>(tabs: S, key: string): S {
+  const routes = tabs.routes.map((route) => {
+    const at = route.state?.routes.findIndex((page) => page.key === key) ?? -1;
+    return at < 1
+      ? route
+      : { ...route, state: { ...route.state, index: at - 1, routes: route.state!.routes.slice(0, at) } };
+  });
+  return { ...tabs, routes };
+}
+
 function moved<S extends NavState>(tabs: S, tab: Tab, change: (route: NavRoute) => NavRoute): S {
   const name = tabRoute(tab);
   const at = tabs.routes.findIndex((route) => route.name === name);

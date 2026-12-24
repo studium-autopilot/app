@@ -131,6 +131,27 @@ export const navigationJourneys = [
     ],
   },
   {
+    // The programme changed to one the app doesn't have while Studium was left at a module: that page is gone, Studium is not.
+    id: "nav-programme-gone",
+    area: "navigation",
+    covers: ["nav-tabs"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/studium/B180",
+      ...MENU,
+      ...row("Einstellungen"),
+      ...tap("Deine Angaben", "Studiengang", "Mein Studiengang fehlt"),
+      "--type",
+      "Pharma",
+      ...tap("Pharmazie", "Senden"),
+      ...MENU,
+      ...row("Studium"),
+      ...aria('heading "Studium"'),
+    ],
+  },
+  {
     // What waits stands at its row, said in words; a module's new files leave ≡ once they are marked read.
     id: "nav-counts",
     area: "navigation",
