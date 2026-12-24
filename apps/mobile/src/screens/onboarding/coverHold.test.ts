@@ -23,7 +23,7 @@ function app(currentState = "active") {
   };
 }
 
-it("counts the arrival's time only while the app is in front, and anew after something of the system's stood over it", () => {
+it("counts the arrival's time only while the app is in front, and anew after the front was taken from it", () => {
   const phone = app();
   const lift = vi.fn();
   holdInFront(phone, 2200, lift);

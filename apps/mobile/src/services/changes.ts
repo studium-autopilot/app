@@ -19,7 +19,6 @@ import {
 } from "@studium-autopilot/core";
 import type { ChangeEntry, DocumentsSnapshot } from "../state/documents";
 import { withAnswer } from "./notificationAnswer";
-import { show } from "./notifications";
 import { ILIAS_CHANGES_TARGET, TIMETABLE_CHANGES_TARGET } from "./notificationTarget";
 import { iliasChangesText, timetableChangesText, type IliasChangeCount } from "./notificationText";
 import { setDevice, type Runtime } from "./runtime";
@@ -118,7 +117,11 @@ function untold(rt: Runtime, timetable: Timetable, since: number) {
   const groups = sessionsOn
     ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c))))
     : [];
-  const ilias = iliasOn ? rt.docs.snapshot.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
+  const ilias = iliasOn
+    ? rt.docs.snapshot.changes.filter(
+        (change) => change.at >= since && change.at > rt.answers.iliasToldUntil && ringsInIlias(change),
+      )
+    : [];
   return { today: now.date, open, due, groups, ilias };
 }
 
@@ -128,17 +131,19 @@ async function settleChanges(rt: Runtime, timetable: Timetable, since: number, g
   let told = new Set<string>();
   if (granted && rings(rt, news)) {
     if (groups.length) {
-      await show(rt, {
+      await rt.deps.notifier.present({
         ...timetableChangesText(changeGroups(open.filter(due)), today),
         target: TIMETABLE_CHANGES_TARGET,
       });
       told = new Set(groups.flatMap((group) => group.ids));
     }
-    if (ilias.length)
-      await show(rt, {
+    if (ilias.length) {
+      await rt.deps.notifier.present({
         ...iliasChangesText(iliasChangeCounts(ilias, rt.docs.snapshot.modules)),
         target: ILIAS_CHANGES_TARGET,
       });
+      rt.answers.iliasToldUntil = Math.max(...ilias.map((change) => change.at));
+    }
   }
   // Applied to the list as it is now: the student may have left Änderungen (marking changes seen) while this waited.
   const shown = new Set(open.map((change) => change.id));

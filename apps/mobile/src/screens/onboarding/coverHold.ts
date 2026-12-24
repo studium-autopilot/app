@@ -12,9 +12,9 @@ type AppInfo = {
 };
 
 /**
- * Runs `then` once the page has stood for `ms` with the app in front, counted from the first frame that shows it. Something of
- * the system's over the app ("Passwort sichern?", a call) takes the front from it; the time then starts anew on the return, as
- * nobody read the page behind it. Returns how to call it off.
+ * Runs `then` once the page has stood for `ms` with the app in front, counted from the first frame that shows it. Something
+ * that takes the front from the app (a call, the app switcher) starts the time anew on the return, as nobody read the page behind
+ * it. iOS doesn't report its "Passwort sichern?" so: behind that sheet the time runs on. Returns how to call it off.
  */
 export function holdInFront(app: AppInfo, ms: number, then: () => void): () => void {
   let stop: (() => void) | null = null;

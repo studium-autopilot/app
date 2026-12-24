@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, useWindowDimensions, type LayoutChangeEvent, type ScrollView, type View } from "react-native";
-import { focusedField } from "../../ui";
+import { focusedField, textScale } from "../../ui";
 import { afterFrames } from "./coverHold";
 import { restForTyping } from "./restForTyping";
 
@@ -31,7 +31,7 @@ export function useTypingPage() {
       const settle = (end: number) =>
         field.measureLayout(content, (_x, top, _width, height) => {
           const step = { view: size.current.view, content: size.current.content - given.current, heading: end };
-          const next = restForTyping(step, { top, bottom: top + height }, Math.max(1, fontScale));
+          const next = restForTyping(step, { top, bottom: top + height }, textScale("label", fontScale));
           if (next.room > given.current) waiting.current = next.y;
           else page.scrollTo({ y: next.y, animated: true });
           give(next.room);

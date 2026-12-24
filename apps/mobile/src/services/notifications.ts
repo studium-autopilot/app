@@ -5,28 +5,19 @@
  */
 import { berlinToday, CENTRAL_READER_VERSION, type StudyData } from "@studium-autopilot/core";
 import type { SyncReport } from "@studium-autopilot/uni";
-import type { NotificationContent, NotificationPermission, ScheduledNotification } from "../native/notifier";
-import { within } from "../state/within";
+import type { NotificationPermission } from "../native/notifier";
 import { dateChanges } from "./dateChanges";
-import { answered, askSystem, withAnswer } from "./notificationAnswer";
+import { answered, askSystem, runWork, withAnswer } from "./notificationAnswer";
 import { planNotifications, remindedDates } from "./notificationPlan";
 import { dateChangesTarget, NEW_DOCUMENTS_TARGET, reminderTarget } from "./notificationTarget";
 import { dateChangesText, newDocumentsText, notificationText } from "./notificationText";
 import { setDevice, type Runtime } from "./runtime";
 
-/** How long a refresh waits until the system has taken the reminders or a notification; what is under way goes on. */
-const HAND_OVER_MS = 5_000;
-
-const remind = (rt: Runtime, list: readonly ScheduledNotification[]) =>
-  within(rt.deps.notifier.replaceScheduled(list), HAND_OVER_MS);
-export const show = (rt: Runtime, notification: NotificationContent) =>
-  within(rt.deps.notifier.present(notification), HAND_OVER_MS);
-
 /** Plans the reminders anew from `study`, as it is once the system has said whether the app may send them. */
 export async function replanNotifications(rt: Runtime, study: () => StudyData): Promise<void> {
   if (!rt.device.notificationsOn) {
     rt.notifications = "off";
-    await remind(rt, []);
+    await runWork(rt, "plan", () => rt.deps.notifier.replaceScheduled([]));
     return;
   }
   // The switch has just gone on: no answer is known until the system gives one.
@@ -38,13 +29,12 @@ async function plan(rt: Runtime, study: () => StudyData, permission: Notificatio
   // An answer that came late finds a student who switched them off meanwhile: that switch has cleared them.
   if (!rt.device.notificationsOn) return;
   // Back at the first start (signed out of the demo) nothing is left to remind of.
-  if (!rt.user.onboarded) return remind(rt, []);
+  if (!rt.user.onboarded) return rt.deps.notifier.replaceScheduled([]);
   const planned = planNotifications(study(), berlinToday(rt.deps.clock), rt.deps.clock.now());
   // Demo mode (App Review, screenshots) never asks on its own; the switch in Einstellungen still does.
   if (permission === "undetermined" && planned.length > 0 && !rt.device.demo) askStudent(rt, study);
   if (permission !== "granted") return;
-  await remind(
-    rt,
+  await rt.deps.notifier.replaceScheduled(
     planned.map((p) => ({ id: p.id, at: p.at, ...notificationText(p), target: reminderTarget(p.event.id) })),
   );
 }
@@ -67,7 +57,7 @@ async function question(rt: Runtime, study: () => StudyData): Promise<void> {
   const permission = await rt.deps.notifier.request();
   answered(rt, permission);
   // Left unanswered it is no reason to ask again now: the next refresh does.
-  if (permission !== "undetermined") await plan(rt, study, permission);
+  if (permission !== "undetermined") await runWork(rt, "plan", () => plan(rt, study, permission));
 }
 
 /** "Mitteilungen erlauben" in Einstellungen: turned on, the system asks if it never has, and the switch waits for the answer. */
@@ -84,8 +74,8 @@ export async function notifyNewDocuments(rt: Runtime, report: SyncReport): Promi
   if (!folders.length) return;
   // Each refresh has its own news, so none stands for another's.
   await withAnswer(rt, `documents ${rt.deps.clock.now()}`, async (permission) => {
-    if (permission === "granted" && rt.device.notificationsOn)
-      await show(rt, { ...newDocumentsText(folders), target: NEW_DOCUMENTS_TARGET });
+    if (permission === "granted" && rt.device.notificationsOn && rt.device.changeNotifications.documents)
+      await rt.deps.notifier.present({ ...newDocumentsText(folders), target: NEW_DOCUMENTS_TARGET });
   });
 }
 
@@ -102,7 +92,8 @@ export async function tellDateChanges(rt: Runtime, study: () => StudyData): Prom
     const stored = rt.device.remindedDates;
     const before = stored?.reader === CENTRAL_READER_VERSION ? stored.marks : null;
     const { changes, marks } = dateChanges(before, remindedDates(study(), today), today);
-    if (changes.length) await show(rt, { ...dateChangesText(changes, today), target: dateChangesTarget(changes) });
+    if (changes.length)
+      await rt.deps.notifier.present({ ...dateChangesText(changes, today), target: dateChangesTarget(changes) });
     await setDevice(rt, "remindedDates", { reader: CENTRAL_READER_VERSION, marks });
   });
 }
