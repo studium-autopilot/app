@@ -21,7 +21,7 @@ import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
 import { ModuleInfoRow } from "./ModuleInfoRow";
 import { ModuleNext } from "./ModuleNext";
-import { ModuleParts } from "./ModuleParts";
+import { ModuleParts, nothingFromIlias } from "./ModuleParts";
 import { ModuleStanding } from "./ModuleStanding";
 import { OwnCourses } from "./OwnCourses";
 import { hasExam, moduleAgenda } from "./studyModel";
@@ -138,8 +138,7 @@ export function ModuleDetail({
           overview={overview}
           files={files}
           code={code}
-          // The Kursseite, a folder or a link is something to open there, as a file is.
-          empty={!contents || (contents.order.length === 0 && !hasCoursePage)}
+          empty={nothingFromIlias(contents, hasCoursePage)}
           news={contents ? newCount(contents.folder) : 0}
           selecting={selection?.selecting ?? false}
           release={release}

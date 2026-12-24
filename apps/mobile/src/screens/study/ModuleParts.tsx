@@ -5,6 +5,17 @@ import { type ModulePart, useActions, useSnapshotSelector } from "../../state/st
 import { partHold, Segmented, useLayout } from "../../ui";
 
 /**
+ * Nothing from ILIAS lies under a module's Unterlagen. The Kursseite, a folder or a link is something to open there, as a file
+ * is; a course still being listed for the first time isn't empty, its content is only unknown.
+ */
+export function nothingFromIlias(
+  contents: { order: readonly unknown[]; folder: { pending: boolean } } | null | undefined,
+  hasCoursePage: boolean,
+): boolean {
+  return !contents || (contents.order.length === 0 && !hasCoursePage && !contents.folder.pending);
+}
+
+/**
  * The module page's two parts in one column (a phone, an iPad in portrait, the largest text sizes), under its head: a switch
  * "Überblick | Unterlagen" (Philip, 06.12.), "Unterlagen" with a badge of what is new or changed inside (`news`, nothing at 0).
  * It opens on the part the student used last on any module, on this device (`modulePart`); the first time on the Unterlagen,

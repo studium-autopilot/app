@@ -16,7 +16,7 @@ vi.mock("../../state/store", () => ({
   useActions: () => ({ settings: { setModulePart }, documents: { ownFiles: async () => [] } }),
 }));
 
-import { ModuleParts } from "./ModuleParts";
+import { ModuleParts, nothingFromIlias } from "./ModuleParts";
 
 const parts = (empty: boolean) =>
   renderUi(<ModuleParts code="B110" empty={empty} overview="Modulinfo" files="Ordner" news={0} selecting={false} />);
@@ -34,6 +34,12 @@ describe("ModuleParts", () => {
     expect(parts(false).text()).toContain("Ordner");
     modulePart = "overview";
     expect(parts(false).text()).toContain("Modulinfo");
+  });
+
+  it("takes a course still being listed for the first time as unknown, not as empty", () => {
+    expect(nothingFromIlias({ order: [], folder: { pending: true } }, false)).toBe(false);
+    expect(nothingFromIlias({ order: [], folder: { pending: false } }, false)).toBe(true);
+    expect(nothingFromIlias(null, false)).toBe(true);
   });
 
   it("remembers the part the student picks", () => {
