@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barClear, barHeight, barScale, mayChoose, navForm } from "./navForm";
+import { barBottom, barClear, barHeight, barScale, mayChoose, navForm } from "./navForm";
 
 const at = (width: number, height: number, fontScale = 1) => ({ width, height, fontScale });
 
@@ -35,6 +35,11 @@ describe("the bar", () => {
   it("grows with the text to 1.3 times, less on the narrowest phone, and never shrinks", () => {
     expect([barScale(393, 0.8), barScale(393, 3), barScale(320, 3)]).toEqual([1, 1.3, 1.2]);
     expect([barHeight(1), barHeight(1.3)]).toEqual([58, 68]);
+  });
+
+  it("stands clear of the swipe handle on every device, and over Android's three buttons", () => {
+    expect([34, 20, 24].map(barBottom)).toEqual([22, 18, 18]);
+    expect(barBottom(48)).toBeGreaterThan(48);
   });
 
   it("ends a page's last row 16 pt over it", () => {

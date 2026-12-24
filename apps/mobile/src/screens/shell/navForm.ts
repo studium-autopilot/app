@@ -44,7 +44,14 @@ export function navForm(window: NavWindow, choice: SideChoice): NavForm {
 /** The bar's words grow less than the page's text: five stand beside each other. */
 export const barScale = (width: number, fontScale: number) => Math.min(Math.max(fontScale, 1), width < 360 ? 1.2 : 1.3);
 export const barHeight = (scale: number) => (scale > 1.1 ? 68 : 58);
-/** Between the bar and the window's edge: into the home indicator's room, as the system's own bar stands. */
-export const barBottom = (insetBottom: number) => Math.max(insetBottom - 12, 12);
+/** The home indicator's room on an iPhone (34), an iPad (20) and Android's swipe handle (24); deeper stand Android's three buttons. */
+const SWIPE_ROOM = 34;
+/** The handle's upper edge above the window's (Android 14, iPad 12) and a gap. */
+const OVER_HANDLE = 18;
+/** Between the bar and the window's edge: into the swipe handle's room but clear of it, as the system's own bar stands. */
+export function barBottom(insetBottom: number): number {
+  if (insetBottom > SWIPE_ROOM) return insetBottom + 8;
+  return insetBottom > 0 ? Math.max(insetBottom - 12, OVER_HANDLE) : 12;
+}
 /** Where a page's last row ends above the window's bottom edge: 16 pt over the bar. */
 export const barClear = (insetBottom: number, scale: number) => barBottom(insetBottom) + barHeight(scale) + 16;
