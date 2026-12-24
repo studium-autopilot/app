@@ -38,13 +38,32 @@ describe("own chapter lists", () => {
     expect(read("2 Kosten")).toEqual([["2", "Kosten", null, null]]);
     expect(read("Kapitel 28 S-Kurven")).toEqual([["28", "S-Kurven", null, null]]);
     expect(read("3 Phase 2")).toEqual([["3", "Phase 2", null, null]]);
+    expect(read("4 Inflation of the 1970s")).toEqual([["4", "Inflation of the 1970s", null, null]]);
+    expect(read("5 McKinsey 7S, 28 S")).toEqual([["5", "McKinsey 7S", 28, null]]);
   });
 
-  it("keeps the id, so the tick, of a chapter once saved with its pages in the title", () => {
-    const saved = [{ id: "k001", number: "1", title: "Märkte, 28 S", pages: null, minutes: null, parts: [] }];
-    expect(draftChapters(saved, parseChapterText(chapterText(saved)), ids())).toEqual([
-      { ...saved[0], title: "Märkte", pages: 28 },
-    ]);
+  it("keeps each tick with its chapter when a list saved with its pages in the titles is edited", () => {
+    const chapter = (id: string, title: string) => ({ id, number: null, title, pages: null, minutes: null, parts: [] });
+    const saved = [
+      {
+        ...chapter("ka", "Märkte, 28 S"),
+        parts: [
+          { id: "pa", number: null, title: "Angebot, 5 S" },
+          { id: "pb", number: null, title: "Nachfrage, 6 S" },
+        ],
+      },
+      chapter("kb", "Kosten, 12 S"),
+      chapter("kc", "Steuern, 30 S"),
+    ];
+    const [markets, supply, demand, ...others] = chapterText(saved).split("\n");
+    const [costs, taxes] = others;
+    const edit = (...lines: (string | undefined)[]) =>
+      draftChapters(saved, parseChapterText(lines.join("\n")), ids()).map((c) => `${c.id} ${c.title}`);
+    expect(edit(costs, taxes)).toEqual(["kb Kosten", "kc Steuern"]);
+    expect(edit(markets, "Neu", costs, taxes)).toEqual(["ka Märkte", "k001 Neu", "kb Kosten", "kc Steuern"]);
+    expect(edit(costs, markets, taxes)).toEqual(["kb Kosten", "ka Märkte", "kc Steuern"]);
+    const swapped = draftChapters(saved, parseChapterText([markets, demand, supply].join("\n")), ids());
+    expect(swapped[0]?.parts.map((p) => `${p.id} ${p.title}`)).toEqual(["pb Nachfrage", "pa Angebot"]);
   });
 
   it("preserves chapter ids across renumbering/reordering and never reuses a removed id", () => {

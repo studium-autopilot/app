@@ -13,8 +13,9 @@ const LABELLED = /^(?:(\d{1,3}(?:\.\d{1,3})*)|([IVXLC]{1,6})|([A-Z]))[.:)]?\s+/;
 const DASH = /^[-–—:]\s+/;
 // A contents page's page number behind dot leaders or a wide gap: where the chapter begins, not how long it is.
 const LEADER = /\s*(?:\.{2,}|…+|\s{3,})\s*\d{1,4}\s*$/;
+// "S" without its dot only after a space: "the 1970s" and "McKinsey 7S" are titles.
 const AMOUNT =
-  /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.?|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
+  /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.|(?<=\s)s|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
 
 interface Line {
   sub: boolean;
@@ -24,15 +25,9 @@ interface Line {
   minutes: number | null;
 }
 
-function readLine(raw: string): Line | null {
-  const indent = /^[\t \u00a0]+/.exec(raw)?.[0].length ?? 0;
-  let text = raw.trim().replace(BULLET, "");
-  const labelled = LABEL.test(text);
-  text = text.replace(LABEL, "");
-  const number = (labelled ? LABELLED : NUMBER).exec(text);
-  const found = number ? (number[1] ?? number[2] ?? number[3] ?? null) : null;
-  if (number) text = text.slice(number[0].length);
-  text = text.replace(DASH, "").replace(LEADER, "");
+/** The amounts at a line's end, in either order, and what stands before them. */
+function takeAmounts(line: string): { rest: string; pages: number | null; minutes: number | null } {
+  let text = line;
   let pages: number | null = null;
   let minutes: number | null = null;
   for (let amount = AMOUNT.exec(text); amount; amount = AMOUNT.exec(text)) {
@@ -43,7 +38,23 @@ function readLine(raw: string): Line | null {
     else minutes ??= Math.round(value * 60);
     text = text.slice(0, amount.index);
   }
-  const title = text.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim();
+  return { rest: text, pages, minutes };
+}
+
+/** A stored title as its line reads today: a list saved while "28 S" still counted as title has "Märkte, 28 S" for "Märkte". */
+export const titleAsRead = (title: string): string => takeAmounts(title).rest;
+
+function readLine(raw: string): Line | null {
+  const indent = /^[\t \u00a0]+/.exec(raw)?.[0].length ?? 0;
+  let text = raw.trim().replace(BULLET, "");
+  const labelled = LABEL.test(text);
+  text = text.replace(LABEL, "");
+  const number = (labelled ? LABELLED : NUMBER).exec(text);
+  const found = number ? (number[1] ?? number[2] ?? number[3] ?? null) : null;
+  if (number) text = text.slice(number[0].length);
+  text = text.replace(DASH, "").replace(LEADER, "");
+  const { rest, pages, minutes } = takeAmounts(text);
+  const title = rest.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim();
   // A bare number is a page number or a numbering left over, not a chapter.
   if (!title || /^[\d.:)]+$/.test(title)) return null;
   return {
