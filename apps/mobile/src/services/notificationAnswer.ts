@@ -25,8 +25,8 @@ export interface OpenAnswers {
   kept: Map<string, Work>;
   /** The last work of each kind under way: the next one starts after it, on what it stored. */
   running: Map<string, Promise<void>>;
-  /** Until when ILIAS's changes are told, on the app's clock: late work tells what a later refresh found too. */
-  iliasToldUntil: number;
+  /** ILIAS's changes told since the launch: late work and the next refresh can both find one. */
+  iliasTold: Set<string>;
   silent: boolean;
   /** The app's own question to the student, from the moment it is due until it is answered and planned for. */
   asking: Promise<void> | null;
@@ -36,7 +36,7 @@ export const openAnswers = (): OpenAnswers => ({
   waiting: new Set(),
   kept: new Map(),
   running: new Map(),
-  iliasToldUntil: 0,
+  iliasTold: new Set(),
   silent: false,
   asking: null,
 });

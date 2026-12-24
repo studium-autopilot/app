@@ -107,6 +107,9 @@ export async function tellChanges(rt: Runtime, timetable: () => Timetable, since
 const rings = (rt: Runtime, { groups, ilias }: ReturnType<typeof untold>) =>
   rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
 
+/** The same object's next change comes at another time and rings again. */
+const toldKey = (change: ChangeEntry) => `${change.id} ${change.at}`;
+
 /** The open changes of the student's timetable, and what of them and of ILIAS's is to ring behind each one's switch. */
 function untold(rt: Runtime, timetable: Timetable, since: number) {
   const now = toBerlin(rt.deps.clock.now());
@@ -119,13 +122,14 @@ function untold(rt: Runtime, timetable: Timetable, since: number) {
     : [];
   const ilias = iliasOn
     ? rt.docs.snapshot.changes.filter(
-        (change) => change.at >= since && change.at > rt.answers.iliasToldUntil && ringsInIlias(change),
+        (change) => change.at >= since && !rt.answers.iliasTold.has(toldKey(change)) && ringsInIlias(change),
       )
     : [];
   return { today: now.date, open, due, groups, ilias };
 }
 
 async function settleChanges(rt: Runtime, timetable: Timetable, since: number, granted: boolean): Promise<void> {
+  const before = new Set(rt.device.sessionChanges.map((change) => change.id));
   const news = untold(rt, timetable, since);
   const { today, open, due, groups, ilias } = news;
   let told = new Set<string>();
@@ -142,14 +146,15 @@ async function settleChanges(rt: Runtime, timetable: Timetable, since: number, g
         ...iliasChangesText(iliasChangeCounts(ilias, rt.docs.snapshot.modules)),
         target: ILIAS_CHANGES_TARGET,
       });
-      rt.answers.iliasToldUntil = Math.max(...ilias.map((change) => change.at));
+      for (const change of ilias) rt.answers.iliasTold.add(toldKey(change));
     }
   }
-  // Applied to the list as it is now: the student may have left Änderungen (marking changes seen) while this waited.
+  // Applied to the list as it is now: while this waited, the student may have left Änderungen (marking changes seen), and another
+  // refresh may have added changes, which it settles itself.
   const shown = new Set(open.map((change) => change.id));
   const stored = rt.device.sessionChanges;
   const next = stored
-    .filter((change) => shown.has(change.id))
+    .filter((change) => shown.has(change.id) || !before.has(change.id))
     .map((change) => (told.has(change.id) ? { ...change, told: true } : change));
   if (next.length !== stored.length || next.some((change, i) => change !== stored[i]))
     await setDevice(rt, "sessionChanges", next);

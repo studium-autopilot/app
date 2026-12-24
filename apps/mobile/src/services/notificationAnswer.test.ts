@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { CENTRAL_READER_VERSION, type Timetable } from "@studium-autopilot/core";
+import { CENTRAL_READER_VERSION, type SessionChange, type Timetable } from "@studium-autopilot/core";
 import type { SyncReport } from "@studium-autopilot/uni";
 import { DEVICE_DEFAULTS } from "../data/deviceRepo";
 import { recordingNotifier } from "../native/testing/recordingNotifier";
@@ -17,7 +17,8 @@ const examOn = (start: string) =>
     event({ id: `central:${start}`, source: "central", title: "Klausur", category: "exam", start, moduleCode: "S100" }),
   ]);
 
-const coursePage = (at: number) => ({ kind: "page", at, moduleId: "module:B110", entry: null }) as ChangeEntry;
+const coursePage = (at: number) =>
+  ({ id: `page:${at}`, kind: "page", at, moduleId: "module:B110", entry: null }) as ChangeEntry;
 
 /** What the notifications of a refresh read, on a phone that allows them but doesn't answer yet. */
 function silentPhone() {
@@ -113,6 +114,65 @@ describe("what a refresh tells while the system is silent", () => {
     await vi.advanceTimersByTimeAsync(50);
     await after(1000, tell(NOW - 900));
     expect(titles(phone).sort()).toEqual(["Prüfung verschoben", "Änderung in ILIAS"]);
+  });
+
+  it("tells an older change after a later refresh told its own", async () => {
+    const { phone, rt, after } = silentPhone();
+    const report = { folders: [{ moduleCode: "B110", newDocuments: 2, newVersions: 0 }] } as unknown as SyncReport;
+    await after(ANSWER_WAIT_MS, notifyNewDocuments(rt, report));
+    await after(
+      ANSWER_WAIT_MS,
+      tellChanges(rt, () => none, NOW - 1000),
+    );
+    // The new documents go out first and take their time; meanwhile a refresh finds a change of its own.
+    const { present } = phone.notifier;
+    phone.notifier.present = async (n) => {
+      if (n.title === "Neue Unterlagen") await new Promise((resolve) => setTimeout(resolve, 100));
+      await present(n);
+    };
+    phone.answer("granted");
+    await vi.advanceTimersByTimeAsync(50);
+    const later = { ...coursePage(NOW - 250), moduleId: "module:B120" };
+    rt.docs.snapshot = { ...rt.docs.snapshot, changes: [coursePage(NOW - 750), later] };
+    await after(
+      0,
+      tellChanges(rt, () => none, NOW - 500),
+    );
+    await vi.advanceTimersByTimeAsync(100);
+    const { modules } = rt.docs.snapshot;
+    expect(phone.presented).toMatchObject([
+      iliasChangesText(iliasChangeCounts([later], modules)),
+      { title: "Neue Unterlagen" },
+      iliasChangesText(iliasChangeCounts([coursePage(NOW - 750)], modules)),
+    ]);
+  });
+
+  it("keeps a cancelled session that is found while the notification of another goes out", async () => {
+    const { phone, rt, after } = silentPhone();
+    phone.answer("granted");
+    const slot = { startMinute: 600, endMinute: 720, cancelled: false };
+    const cancelled = (date: string) =>
+      ({
+        ...{ id: `s|${date}|600`, seriesId: "s", date, courseKind: "lecture", at: NOW, told: false },
+        ...{ kind: "cancelled", before: slot, after: { ...slot, cancelled: true, gone: true } },
+      }) as SessionChange;
+    const timetable = { sessions: [{ seriesId: "s", date: "2026-11-30" }], series: [] } as unknown as Timetable;
+    rt.docs.snapshot = { ...rt.docs.snapshot, changes: [] };
+    rt.device = { ...rt.device, sessionChanges: [cancelled("2026-11-10")] };
+    const { present } = phone.notifier;
+    phone.notifier.present = async (n) => {
+      rt.device = { ...rt.device, sessionChanges: [...rt.device.sessionChanges, cancelled("2026-11-17")] };
+      await present(n);
+    };
+    await after(
+      0,
+      tellChanges(rt, () => timetable, NOW),
+    );
+    expect(titles(phone)).toEqual(["Fällt aus"]);
+    expect(rt.device.sessionChanges.map(({ date, told }) => ({ date, told }))).toEqual([
+      { date: "2026-11-10", told: true },
+      { date: "2026-11-17", told: false },
+    ]);
   });
 
   it("ends the refresh when a notification hangs, and tells the move again if it never went out", async () => {
