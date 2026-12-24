@@ -18,10 +18,18 @@ export function recordingNotifier(permission: NotificationPermission = "granted"
   const presented: Omit<NotificationContent, "target">[] = [];
   const presentedTargets: NotificationTarget[] = [];
   let requests = 0;
+  let silent = false;
+  let unanswered: (() => void)[] = [];
+  let studentAnswers: ((answer: NotificationPermission) => void) | null = null;
+  let studentAway = false;
   const notifier: Notifier = {
-    permission: async () => current,
+    permission: async () => {
+      if (silent) await new Promise<void>((resolve) => unanswered.push(resolve));
+      return current;
+    },
     request: async () => {
       requests++;
+      if (studentAway) current = await new Promise<NotificationPermission>((resolve) => (studentAnswers = resolve));
       if (current === "undetermined") current = "granted";
       return current;
     },
@@ -34,5 +42,24 @@ export function recordingNotifier(permission: NotificationPermission = "granted"
       presentedTargets.push(target);
     },
   };
-  return { notifier, scheduled, targets, presented, presentedTargets, requests: () => requests };
+  return {
+    notifier,
+    scheduled,
+    targets,
+    presented,
+    presentedTargets,
+    requests: () => requests,
+    /** From now on the system doesn't answer whether the app may, until `answer`. */
+    fallSilent: () => void (silent = true),
+    /** The system answers, also those who asked while it was silent. */
+    answer(permission: NotificationPermission) {
+      current = permission;
+      silent = false;
+      for (const go of unanswered) go();
+      unanswered = [];
+    },
+    /** The system's question stays on the screen until `tap`. */
+    leaveQuestionOpen: () => void (studentAway = true),
+    tap: (permission: NotificationPermission) => studentAnswers?.(permission),
+  };
 }

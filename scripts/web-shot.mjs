@@ -5,7 +5,7 @@
  *   node scripts/web-shot.mjs --build [--export-limit S]   web export into artifacts/web/export, then shoot (20–130 s, a cold
  *                                                     Metro cache and a busy PC the upper end)
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
- *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied] [--network outside|offline|slow]
+ *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network outside|offline|slow]
  *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|text-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
@@ -42,7 +42,7 @@
  * (else today) with Playwright's clock, which runs on from there and is the app's clock too. --no-demo opens the first start
  * (`saDemo=0`) instead of the demo; a --route then is the page's own address with its query, as a link the app starts from
  * (`--no-demo --route "/einrichtung?von=obsidian&v=1"`), since the app opens `saRoute` only once set up. --notifications granted
- * runs with notifications allowed (default denied). --desktop shows the screens as the Windows app does (`saDesktop=1`,
+ * runs with notifications allowed (default denied), silent as on a phone that never answers whether they are. --desktop shows the screens as the Windows app does (`saDesktop=1`,
  * docs/desktop.md); the data stays the demo's.
  * The AI connector is a stand-in in the page (apps/mobile/src/native/
  * webConnector.ts): the page links through Einstellungen › KI-Assistenten, and claude.ai connects 4 s after a code. --connector

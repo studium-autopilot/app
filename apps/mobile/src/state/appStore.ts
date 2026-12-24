@@ -20,6 +20,7 @@ import { openStorage, settleStorage } from "../services/documentStorage";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
 import { chooseCanteen, loadMensa } from "../services/mensa";
+import { askSystem } from "../services/notificationAnswer";
 import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
 
@@ -104,15 +105,21 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   const chapterLists = (r: Runtime): readonly ChapterList[] => r.reference.chapterLists;
   /** Until the launch is done the snapshot stays not ready, so the first start doesn't show while the first sync merges. */
   let opened = false;
+  const publish = () => void (opened && emit());
   const syncs = syncWorks(deps, {
-    emit: () => opened && emit(),
+    emit: publish,
     report: (error) => deps.onError?.(error, "sync"),
     merged: (r, merged) => afterMerge(r, merged),
   });
 
+  /** The system's question about notifications stands over the app's screens, never over the splash. */
+  const questionMayCome = () => ready.then(() => deps.questionMayCome?.());
+  /** Einstellungen shows the system's answer once it is there; no screen waits for it. */
+  const learnAnswer = async (r: Runtime) => void (r.notifications === "unknown" && (await askSystem(r)));
+
   async function init(): Promise<void> {
     // Every synced write (a stamp of the device's clock) asks for a sync a few seconds later.
-    rt = await openRuntime(deps, published, emit, () => {
+    rt = await openRuntime({ ...deps, questionMayCome }, published, publish, () => {
       if (rt) syncs.schedule(rt);
     });
     await openStorage(rt);
@@ -125,6 +132,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     if (!rt.user.onboarded) await within(syncs.run(rt), FIRST_SYNC_WAIT_MS);
     opened = true;
     emit();
+    unawaited(learnAnswer(rt), "notifications");
     syncs.listen(rt);
     // A background launch runs only the task's refresh: an auto refresh started here would win the single flight, and the
     // task would join a refresh with the foreground's budget and without notifications for new documents.
@@ -281,7 +289,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         syncs,
         refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
         datesChanged: async (r) => {
-          await replanNotifications(r, builder.study(r)).catch((error: unknown) =>
+          await replanNotifications(r, () => builder.study(r)).catch((error: unknown) =>
             deps.onError?.(error, "notifications"),
           );
           writeWidgets(r);
@@ -317,7 +325,6 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       writeWidgets,
       settleFiles,
       syncs: syncs.icloud,
-      notifier: deps.notifier,
       study: (r) => builder.study(r),
     }),
     learning: learningActions(act, runtime),
@@ -337,6 +344,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     async foreground() {
       const r = await runtime();
       emit();
+      unawaited(learnAnswer(r), "notifications");
       await onForeground(r);
     },
     async background() {

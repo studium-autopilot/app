@@ -5,10 +5,11 @@
  */
 import { createExpoDeps } from "../native/expoDeps";
 import { showNotificationsInForeground } from "../native/expoNotifier";
+import { arrivalOver } from "../runtime/arrival";
 import { defineBackgroundRefresh } from "../services/backgroundTask";
 import { createAppStore } from "./appStore";
 
-export const store = createAppStore(createExpoDeps());
+export const store = createAppStore({ ...createExpoDeps(), questionMayCome: arrivalOver });
 // A database that can't be opened shows on the screens (`failed`); `ready` rejecting must not be an unhandled rejection too.
 void store.ready.catch(() => undefined);
 

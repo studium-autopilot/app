@@ -5,7 +5,7 @@
  * first start meets a closed university network (`outside`) or none (`offline`). No widgets, mail sockets, iCloud Drive or PDF
  * page text; sync goes to a stand-in for iCloud in memory with `saSync` (web-shot `--sync`, `webSync.ts`). Notifications are
  * denied unless the page's query has `saNotifications=granted` (web-shot `--notifications granted`); then the system allows
- * them and planning them does nothing. The AI connector is a stand-in in memory (`webConnector.ts`, `saConnector`), sealing
+ * them and planning them does nothing. With `silent` it never answers whether it does. The AI connector is a stand-in in memory (`webConnector.ts`, `saConnector`), sealing
  * with expo-crypto's web half (WebCrypto). The student's own server is a stand-in in memory too (`webMirror.ts`, `saMirror`), which
  * demo mode may push to. `saDemo=worst` (web-shot `--demo worst`) makes the demo the worst case, `saDemo=edge` (`--demo edge`)
  * the edge case and `saDemo=large` (`--demo large`) the real-size one (`AppStoreDeps.demoVariant`); the device's
@@ -64,7 +64,9 @@ export function createExpoDeps(): AppStoreDeps {
   const clock = day ? clockOn(day) : systemClock;
   const utf8 = new TextDecoder();
   const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-  const permission: NotificationPermission = query.get("saNotifications") === "granted" ? "granted" : "denied";
+  const allowed = query.get("saNotifications");
+  const permission: Promise<NotificationPermission> =
+    allowed === "silent" ? new Promise(() => undefined) : Promise.resolve(allowed === "granted" ? "granted" : "denied");
   const start = query.get("saConnector");
   const connectorStart = start !== null && WEB_CONNECTOR_STARTS.includes(start) ? (start as WebConnectorStart) : null;
   const syncStart = query.get("saSync");
@@ -114,8 +116,8 @@ export function createExpoDeps(): AppStoreDeps {
     utf8: (bytes) => utf8.decode(bytes),
     files: createWebFiles(sha256),
     notifier: {
-      permission: async () => permission,
-      request: async () => permission,
+      permission: () => permission,
+      request: () => permission,
       replaceScheduled: async () => undefined,
       present: async () => undefined,
     },
