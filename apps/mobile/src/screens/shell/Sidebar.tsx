@@ -116,7 +116,7 @@ export function Sidebar({ nav }: { nav: PagesNav }) {
       <SideRow
         key={code}
         label={
-          <Txt variant="meta" weight={open ? "semibold" : "regular"} tone={open ? "accentText" : "text"}>
+          <Txt variant="meta" tone={open ? "accentText" : "text"}>
             {`${code} ${short}`.trim()}
           </Txt>
         }
