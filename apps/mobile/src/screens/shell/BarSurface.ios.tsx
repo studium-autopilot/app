@@ -12,7 +12,8 @@ export function BarSurface() {
     : background({ type: "material", material: "regular" }, shapes.capsule());
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
-      <Host colorScheme={theme.scheme} style={StyleSheet.absoluteFill}>
+      {/* The bar reaches into the home indicator's room, which SwiftUI would leave free: the glass ended 12 pt above its edge. */}
+      <Host colorScheme={theme.scheme} style={StyleSheet.absoluteFill} ignoreSafeArea="all">
         <VStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), glass]}>
           <Spacer />
         </VStack>
