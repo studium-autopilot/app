@@ -40,6 +40,22 @@ export function useNamedPages(version: BarVersion | null): void {
   }, [version]);
 }
 
+/**
+ * Only on the branch trial/heute: while a page shows invented data ("Beispieltage (Test)"), its links lead nowhere, since the
+ * pages behind them show the student's own. Returns what lets them go again; back (`goBack`) works all the while.
+ */
+export function holdLinks(): () => void {
+  const { push, navigate, replace } = router;
+  const was = container;
+  const nowhere = () => undefined;
+  Object.assign(router, { push: nowhere, navigate: nowhere, replace: nowhere });
+  container = null;
+  return () => {
+    Object.assign(router, { push, navigate, replace });
+    container = was;
+  };
+}
+
 /** Moves the tabs in one step, so no page shows in between; false while there are none (a sheet the app started with). */
 function move(change: (tabs: NavState) => NavState): boolean {
   const tabs = openTabs(rootState());

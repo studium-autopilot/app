@@ -68,6 +68,20 @@ describe("app store actions", () => {
     expect(next.getSnapshot().settings.datesView).toBe("all");
   });
 
+  it("keeps the design of Heute the student tries, over a restart, as this device's own value", async () => {
+    const env = createTestEnvironment();
+    const first = liveStore(env);
+    await first.ready;
+    expect(first.getSnapshot().settings.todayLook).toBeNull();
+    await first.actions.settings.setTodayLook("zifferblatt");
+    expect(first.getSnapshot().settings.todayLook).toBe("zifferblatt");
+    await first.close();
+    stores.pop();
+    const again = liveStore(env);
+    await again.ready;
+    expect(again.getSnapshot().settings.todayLook).toBe("zifferblatt");
+  });
+
   it("keeps Heute's login card away once the student put it away, over a restart", async () => {
     const env = createTestEnvironment();
     const store = liveStore(env);

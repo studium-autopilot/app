@@ -132,6 +132,6 @@ export const assistantGuideJourneys = [
     ...tap("Weiter verbinden"),
     ...expect("Melde dich an"),
     ...tap("Abbrechen"),
-    ...aria('heading "Als Nächstes"', 'button "Weiter verbinden"'),
+    ...aria('heading "Guten ', 'button "Weiter verbinden"'),
   ]),
 ];

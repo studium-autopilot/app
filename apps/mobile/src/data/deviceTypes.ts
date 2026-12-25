@@ -20,6 +20,7 @@ import {
   type LoginState,
 } from "@studium-autopilot/uni";
 import type { BarVersion } from "../runtime/bars";
+import type { TodayLook } from "../runtime/todayLooks";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
@@ -250,6 +251,8 @@ export interface DeviceValues {
   sidebar: "wide" | "narrow" | null;
   /** The bar's version the student tries (`runtime/bars.ts`, `BAR_TRIAL`); null: the app's. */
   barVersion: BarVersion | null;
+  /** Heute's design on a phone the student tries (`runtime/todayLooks.ts`, `LOOK_TRIAL`); null: the app's. */
+  todayLook: TodayLook | null;
   /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
   modulePart: ModulePart;
   /** Termine's switch "Pflicht | Alles". */
@@ -464,6 +467,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   sidebarModules: true,
   sidebar: null,
   barVersion: null,
+  todayLook: null,
   modulePart: "files",
   datesView: "required",
   programmeRequest: null,

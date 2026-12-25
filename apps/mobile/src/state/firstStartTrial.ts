@@ -5,7 +5,7 @@
  * demo's, which takes any login. Nothing here imports the app's own store or a module that stores or sends
  * (`firstStartTrial.test.ts` holds that).
  */
-import { systemClock } from "@studium-autopilot/core";
+import { systemClock, type Clock } from "@studium-autopilot/core";
 import { createDemoTransport, DEMO_USERNAME } from "@studium-autopilot/demo";
 import type { Transport } from "@studium-autopilot/uni";
 import { openMemoryDb } from "../data/memoryDb";
@@ -44,17 +44,17 @@ function anyLogin(demo: Transport): Transport {
   };
 }
 
-export function firstStartTrialDeps(): AppStoreDeps {
+export function firstStartTrialDeps(clock: Clock = systemClock): AppStoreDeps {
   const files = createWebFiles(sha256);
   const utf8 = new TextDecoder();
   return {
-    clock: systemClock,
+    clock,
     openDb: openMemoryDb,
     openSearchDb: openMemoryDb,
     secrets: noSecrets(),
     transport: anyLogin(
       createDemoTransport({
-        clock: systemClock,
+        clock,
         writeFile: (destination, bytes) => files.writeBytes(destination, bytes),
       }),
     ),

@@ -94,7 +94,7 @@ export const studyJourneys = [
       ...tap("Gesamtnote 2,16"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
       ...nav("Heute"),
-      ...aria('heading "Als Nächstes"'),
+      ...aria('heading "Guten Tag"'),
       ...tap("ECTS 51 / 180"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
     ],

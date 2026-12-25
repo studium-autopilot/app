@@ -16,17 +16,15 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LOOK_TRIAL, TODAY_LOOK } from "../../runtime/todayLooks";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { dateRange, hourAtSize, Screen, Section, SPACE, textScale, Txt, useLayout, useScreenRest } from "../../ui";
+import { dateRange, hourAtSize, Screen, Section, SPACE, textScale, useLayout, useScreenRest } from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
-import { AssistantChangesLine } from "../learning/AssistantChangesLine";
 import { LearningToday } from "../learning/LearningToday";
 import { useFiveTabs } from "../shell/navShell";
-import { VpnNotice } from "../shared/VpnNotice";
 import { WeekCard } from "../shared/WeekCard";
 import { WeekSwitch } from "../shared/WeekSwitch";
-import { AssistantReminder } from "./AssistantReminder";
 import { examTime } from "./examTime";
 import { DataAgeLine } from "./DataAgeLine";
 import { ExamTimeCard } from "./ExamTimeCard";
@@ -39,7 +37,9 @@ import { TodayGreeting } from "./TodayGreeting";
 import { TodayNext } from "./TodayNext";
 import { TodayNotices } from "./TodayNotices";
 import { TodayPhone } from "./TodayPhone";
+import { TodayQuiet } from "./TodayQuiet";
 import { TodayTiles } from "./TodayTiles";
+import { LookPhone } from "./looks/LookPhone";
 import { noticeRows } from "./notices";
 import { listsFoot, sideBySide, tileWeights, weekEnd, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
@@ -66,6 +66,7 @@ export function TodayScreen() {
   const { height, fontScale } = useWindowDimensions();
   // A phone, upright or on its side (then as wide as a tablet but lower than any): it opens with what comes next.
   const phone = !regular || height < PHONE_ON_SIDE;
+  const chosen = useSnapshotSelector((s) => s.settings.todayLook) ?? TODAY_LOOK;
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
@@ -170,6 +171,53 @@ export function TodayScreen() {
   const footer = phone ? null : changed;
   const foot = listsFoot(footer ? stripHeight : 0);
 
+  const second = regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name);
+  // An iPad's semester strip names the semester; an iPhone's has no room for it, so it goes under the date.
+  const greeting = (
+    <TodayGreeting
+      today={today}
+      minute={now.minute}
+      name={study.profile.firstName}
+      search={five !== null}
+      more={five === "c"}
+      second={second}
+    />
+  );
+  const quiet = <TodayQuiet central={notice} />;
+  const phoneWeek = (
+    <WeekCard
+      monday={monday}
+      label={weekLabel}
+      accessory={weekRange}
+      hourHeight={hourAtSize(38, boxText)}
+      compact
+      gridWidth={gridWidth}
+      onShowWeek={showWeek}
+    />
+  );
+  if (LOOK_TRIAL && !regular)
+    return (
+      <LookPhone
+        look={chosen}
+        pull={pull}
+        greeting={greeting}
+        name={study.profile.firstName}
+        semesterForms={second ?? []}
+        notices={
+          <>
+            <StoreUpdateCard />
+            {quiet}
+          </>
+        }
+        tiles={tiles}
+        semester={semester}
+        today={today}
+        examCard={examCard}
+        replaced={replaced}
+        release={release}
+        week={phoneWeek}
+      />
+    );
   return (
     <>
       <Screen
@@ -181,15 +229,7 @@ export function TodayScreen() {
         onScroll={(below) => release.current?.(below)}
         endInside={landscape && !listOpen ? -end : 0}
       >
-        {/* An iPad's semester strip names the semester; an iPhone's has no room for it, so it goes under the date. */}
-        <TodayGreeting
-          today={today}
-          minute={now.minute}
-          name={study.profile.firstName}
-          search={five !== null}
-          more={five === "c"}
-          second={regular ? undefined : semesterForms(tiles.studySemester, tiles.week.semester.name)}
-        />
+        {greeting}
         <RegistrationDueRows today={today} />
         <DataAgeLine />
         {phone ? (
@@ -200,14 +240,7 @@ export function TodayScreen() {
         ) : null}
         <StoreUpdateCard />
         <LoginCard />
-        <VpnNotice />
-        <AssistantChangesLine />
-        <AssistantReminder />
-        {notice ? (
-          <Txt variant="meta" tone="muted">
-            {notice}
-          </Txt>
-        ) : null}
+        {quiet}
         {landscape ? (
           <TodayLandscape
             tiles={tiles}
@@ -286,17 +319,7 @@ export function TodayScreen() {
             examCard={examCard}
             replaced={replaced}
             release={release}
-            week={
-              <WeekCard
-                monday={monday}
-                label={weekLabel}
-                accessory={weekRange}
-                hourHeight={hourAtSize(38, boxText)}
-                compact
-                gridWidth={gridWidth}
-                onShowWeek={showWeek}
-              />
-            }
+            week={phoneWeek}
           />
         )}
       </Screen>

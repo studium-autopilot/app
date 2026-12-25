@@ -84,6 +84,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       sidebarModules: true,
       sidebar: null,
       barVersion: null,
+      todayLook: null,
       modulePart: "files",
       datesView: "required",
       loginCardPutAway: false,

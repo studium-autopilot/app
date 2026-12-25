@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { AreaHead, Screen, useLayout, useScreenRest } from "../../ui";
 import { BarTrial } from "../shell/BarTrial";
 import { FirstStartTrialRow } from "../shell/FirstStartTrialRow";
+import { LookTrial } from "../shell/LookTrial";
 import { ListedPages } from "../shell/ListedPages";
 import { useListedPages } from "../shell/navShell";
 import { TopicContent } from "./TopicContent";
@@ -35,6 +36,7 @@ function Settings({ topicRoute }: { topicRoute: boolean }) {
     return (
       <Screen head={{ title: listed?.title ?? "Einstellungen" }}>
         <BarTrial />
+        <LookTrial />
         <FirstStartTrialRow />
         <ListedPages />
         <TopicList />
@@ -61,6 +63,7 @@ function SettingsSplit({ topic, topicRoute }: { topic: Topic; topicRoute: boolea
     // A topic's own route shows this same page, only with that topic chosen: nothing to go back to.
     <Screen head={{ title: "Einstellungen", back: topicRoute ? false : undefined }}>
       <BarTrial />
+      <LookTrial />
       <FirstStartTrialRow />
       <View onLayout={rest.measure} style={[styles.split, { gap, minHeight: rest.value ?? undefined }]}>
         <TopicSidebar

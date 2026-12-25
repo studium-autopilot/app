@@ -38,6 +38,7 @@ import {
   ToastProvider,
   useAppFonts,
   useLayout,
+  useBandColour,
   useTheme,
   WayBackProvider,
   WebChrome,
@@ -119,6 +120,8 @@ function AppStack() {
   );
   const actions = useActions();
   const theme = useTheme();
+  // A page's own dark colour under the clock (Heute's Plakat).
+  const band = useBandColour() !== null;
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
@@ -222,7 +225,7 @@ function AppStack() {
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
         <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
-          <Stack.Screen name="(seiten)" />
+          <Stack.Screen name="(seiten)" options={band ? { statusBarStyle: "light" } : {}} />
           <Stack.Screen name="termin-neu" options={{ ...sheet, title: "Neuer Termin" }} />
           <Stack.Screen name="mail-neu" options={{ ...sheet, title: "Neue Mail" }} />
           <Stack.Screen name="sitzung" options={{ ...sheet, title: "Lehrveranstaltung" }} />
@@ -248,6 +251,10 @@ function AppStack() {
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
           {/* Only on the branch trial/tabs. */}
           <Stack.Screen name="erster-start" options={{ title: "Erster Start (Test)", statusBarStyle: "light" }} />
+          <Stack.Screen
+            name="beispieltage"
+            options={{ title: "Beispieltage (Test)", ...(band ? { statusBarStyle: "light" } : {}) }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}

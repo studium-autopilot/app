@@ -143,7 +143,7 @@ export const navigationJourneys = [
       ...tap("Nächste Prüfung"),
       ...aria('heading "Prüfungen"', 'button "Zurück"'),
       ...row("Zurück"),
-      ...aria('heading "Als Nächstes"'),
+      ...aria('heading "Guten Tag"'),
       ...nav("Termine"),
       ...row("Prüfungen"),
       ...aria('heading "Prüfungen"'),

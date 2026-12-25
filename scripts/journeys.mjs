@@ -18,6 +18,7 @@ import { SCENARIO_JOURNEYS } from "./journeys-scenarios.mjs";
 
 /** Links the page to the stand-in claude.ai through the sheet (every page load is a new install). */
 import { todayJourneys } from "./journeys/today.mjs";
+import { todayLookJourneys } from "./journeys/todayLooks.mjs";
 import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
@@ -33,6 +34,7 @@ import { firstStartJourneys } from "./journeys/firstStart.mjs";
 import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
 
 export const JOURNEYS = [
+  ...todayLookJourneys,
   ...todayJourneys,
   ...todayDataJourneys,
   ...onboardingTodayJourneys,

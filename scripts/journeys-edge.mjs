@@ -21,7 +21,7 @@ export const EDGE_JOURNEYS = [
       ...expect(
         "ILIAS zeigt Kurstermine seit dem Update anders an: Einzelne Termine können fehlen, ein Fix kommt.",
         "7 Änderungen",
-        "5 im Stundenplan · 2 in ILIAS",
+        "Mikro II Raum und Zeit geändert",
         "S100 Mathe: Abgabe Übungsblatt 4",
       ),
       ...aria('button "Mi 18.11. Abgabe Übungsblatt 4 in 2 Tagen · 12:00 · Mathe"'),

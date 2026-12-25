@@ -1,5 +1,6 @@
 /** Device-local settings snapshot and action contracts (`store.ts`, `state/settingsActions.ts`). */
 import type { BarVersion } from "../runtime/bars";
+import type { TodayLook } from "../runtime/todayLooks";
 import type { RelayStatus } from "./relay";
 
 /** The module page's two parts in one column: "Überblick" and "Unterlagen". */
@@ -21,6 +22,8 @@ export interface DeviceSettings {
   sidebar: "wide" | "narrow" | null;
   /** The bar's version the student tries (`BAR_TRIAL`); null: the app's. */
   barVersion: BarVersion | null;
+  /** Heute's design on a phone the student tries (`LOOK_TRIAL`); null: the app's. */
+  todayLook: TodayLook | null;
   /** The module page's part in one column: the one the student used last, on any module; Unterlagen at first. */
   modulePart: ModulePart;
   /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
@@ -84,6 +87,7 @@ export interface SettingsActions {
   setSidebar(sidebar: "wide" | "narrow"): Promise<void>;
   /** Which of the bar's versions this device tries (`bars.ts` › BAR_TRIAL). */
   setBarVersion(version: BarVersion): Promise<void>;
+  setTodayLook(look: TodayLook): Promise<void>;
   /** The module page's part chosen in one column; the next module page opens on it. */
   setModulePart(part: ModulePart): Promise<void>;
   /** Termine's switch; the page opens on it next time. */

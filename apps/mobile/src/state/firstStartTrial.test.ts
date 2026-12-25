@@ -1,32 +1,20 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { systemClock } from "@studium-autopilot/core";
 import { createCredentials } from "../native/credentials";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
+import { bundleGraph } from "./testing/bundleGraph";
 import { until } from "./testing/until";
 
 const opened = vi.hoisted(() => [] as { name: string; options: unknown; directory: unknown }[]);
-vi.mock("expo-sqlite", async () => {
-  const { DatabaseSync } = await import("node:sqlite");
-  return {
-    openDatabaseAsync: async (name: string, options: unknown, directory: unknown) => {
-      opened.push({ name, options, directory });
-      const database = new DatabaseSync(name);
-      return {
-        execAsync: async (sql: string) => database.exec(sql),
-        runAsync: async (sql: string, params: never[]) => ({
-          changes: Number(database.prepare(sql).run(...params).changes),
-        }),
-        getAllAsync: async (sql: string, params: never[]) => database.prepare(sql).all(...params),
-        getFirstAsync: async (sql: string, params: never[]) => database.prepare(sql).get(...params) ?? null,
-        closeAsync: async () => database.close(),
-      };
-    },
-  };
-});
+vi.mock("expo-sqlite", async () =>
+  (await import("./testing/memorySqlite")).memorySqlite((name, options, directory) =>
+    opened.push({ name, options, directory }),
+  ),
+);
 const { createFirstStartTrial, firstStartTrialDeps } = await import("./firstStartTrial");
 
 const mobile = fileURLToPath(new URL("../..", import.meta.url));
@@ -141,7 +129,7 @@ describe("the first start's test row", () => {
   });
 
   it("imports nothing that stores, sends or notifies, from its route down", () => {
-    const { files, packages, named } = graph(join(mobile, "app/erster-start.tsx"));
+    const { files, packages, named } = bundleGraph(mobile, "app/erster-start.tsx");
     const own = files.filter((file) => /^src\/(native|platform|data|state\/current|debug)/.test(file));
     expect(own.sort()).toMatchInlineSnapshot(`
       [
@@ -193,48 +181,3 @@ describe("the first start's test row", () => {
     `);
   });
 });
-
-/** Every module the bundler takes in from `entry` on iOS, type-only imports left out, and the packages they name. */
-function graph(entry: string) {
-  const files = new Set<string>();
-  const packages = new Set<string>();
-  const uses: { from: string; to: string; names: string }[] = [];
-  const isFile = (path: string) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
-  const visit = (file: string) => {
-    if (files.has(file)) return;
-    files.add(file);
-    if (!/\.tsx?$/.test(file)) return;
-    const text = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    const from =
-      /(?:^|\n)\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\sfrom\s+)?"([^"]+)"|\b(?:require|import)\(\s*"([^"]+)"/g;
-    for (const [whole, a, b] of text.matchAll(from)) {
-      const name = a ?? b ?? "";
-      const named = /\{([^}]*)\}/.exec(whole)?.[1];
-      // `import { type A, type B }` brings nothing in.
-      if (
-        named?.trim() &&
-        !/^\s*(import|export)\s+\w/.test(whole) &&
-        named.split(",").every((n) => /^\s*(type\s|$)/.test(n))
-      )
-        continue;
-      if (!name.startsWith(".")) {
-        packages.add(name);
-        continue;
-      }
-      const base = join(dirname(file), name);
-      const found = [".ios.tsx", ".ios.ts", ".tsx", ".ts", "/index.ts", "/index.tsx", ""]
-        .map((end) => base + end)
-        .find(isFile);
-      if (!found) throw new Error(`${relative(mobile, file)}: ${name} not found`);
-      uses.push({ from: file, to: found, names: named?.trim() ?? "*" });
-      visit(found);
-    }
-  };
-  visit(entry);
-  const short = (file: string) => relative(mobile, file).replaceAll("\\", "/");
-  return {
-    files: [...files].map(short),
-    packages: [...packages],
-    named: (file: string) => uses.filter((u) => short(u.to) === file).map((u) => `${short(u.from)}: ${u.names}`),
-  };
-}
