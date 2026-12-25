@@ -11,7 +11,11 @@ export interface IconProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** SF Symbol in the line style; colour from the theme (muted by default). */
+/**
+ * SF Symbol in the line style; colour from the theme (muted by default). A screen reader never hears it: iOS names every symbol
+ * after its picture ("iTunes U" for a graduation cap) and a row said that before its own words. What only a symbol shows, the row
+ * or button around it says in its label.
+ */
 export function Icon({ name, size = ICON.row, color, weight = "regular", style }: IconProps) {
   const { colors } = useTheme();
   return (
@@ -21,6 +25,8 @@ export function Icon({ name, size = ICON.row, color, weight = "regular", style }
       tintColor={color ?? colors.muted}
       weight={weight}
       style={[{ width: size, height: size }, style]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
     />
   );
 }

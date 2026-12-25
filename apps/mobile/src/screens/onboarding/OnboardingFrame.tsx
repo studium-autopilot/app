@@ -1,22 +1,14 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
-import {
-  Animated,
-  Keyboard,
-  KeyboardAvoidingView,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import type { ComponentRef, ReactNode, RefObject } from "react";
+import { Animated, KeyboardAvoidingView, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CENTRED_SCROLL, focusedField, SPACE, Txt, useLayout, useTheme, withAlpha } from "../../ui";
+import { CENTRED_SCROLL, SPACE, Txt, useLayout, useTheme, withAlpha } from "../../ui";
 import { ExampleCards } from "./ExampleCards";
 import type { Flow } from "./flow";
 import { PlanCard } from "./PlanCard";
-import { scrollForKeyboard } from "./scrollForKeyboard";
 import { FolderCard, GreetingCard, InterestsCard, LoginCard } from "./StageCards";
 import { stageSize, useStageRoom } from "./stageRoom";
 import { StepBar, useKeyboardUp, Wordmark } from "./StageChrome";
+import { useTypingPage } from "./useTypingPage";
 
 /** A page a student reads and answers, not a list of cards: wider than the app's own page margin. */
 const MARGIN = 20;
@@ -59,12 +51,20 @@ function stepCard(flow: Flow, fill: boolean): ReactNode {
 }
 
 /** The question and its choices, and under them the way back to the answers before. */
-function Question({ flow, typing }: { flow: Flow; typing: boolean }) {
+function Question({
+  flow,
+  typing,
+  heading,
+}: {
+  flow: Flow;
+  typing: boolean;
+  heading: RefObject<ComponentRef<typeof View> | null>;
+}) {
   return (
     <>
       <Animated.View style={[styles.step, flow.motion]}>
         {flow.title ? (
-          <View accessibilityRole="header">
+          <View ref={heading} collapsable={false} accessibilityRole="header">
             <Txt variant="display">{flow.title}</Txt>
           </View>
         ) : null}
@@ -74,19 +74,6 @@ function Question({ flow, typing }: { flow: Flow; typing: boolean }) {
       {typing ? null : flow.summary}
     </>
   );
-}
-
-/** Once the keyboard is up, the field the student types into stands at the top of what is left, what belongs to it under it. */
-function useKeyboardScroll(): RefObject<ComponentRef<typeof ScrollView> | null> {
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useEffect(() => {
-    const shown = Keyboard.addListener("keyboardDidShow", () => {
-      const page = scroll.current;
-      if (page) scrollForKeyboard(page, focusedField());
-    });
-    return () => shown.remove();
-  }, []);
-  return scroll;
 }
 
 /** The foot of the step's column: its button, and a long step faded out above it instead of being cut. */
@@ -110,7 +97,7 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
   const { width, height, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const typing = useKeyboardUp();
-  const scroll = useKeyboardScroll();
+  const { page, heading, room } = useTypingPage();
   const margin = Math.max(regular ? WIDE_MARGIN : width < NARROW.width ? NARROW.margin : MARGIN, side);
   const textScale = Math.max(1, fontScale);
   const size = stageSize(height / textScale, regular, typing);
@@ -143,12 +130,12 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
       {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. */}
       <ScrollView
         key={flow.step}
-        ref={scroll}
+        {...page}
         style={examples ? styles.fit : CENTRED_SCROLL}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.question, { paddingHorizontal: margin }]}
+        contentContainerStyle={[styles.question, { paddingHorizontal: margin, paddingBottom: SPACE.xl + room }]}
       >
-        <Question flow={flow} typing={typing} />
+        <Question flow={flow} typing={typing} heading={heading} />
       </ScrollView>
       <Foot flow={flow} margin={margin} bottom={Math.max(insets.bottom, SPACE.l)} />
     </KeyboardAvoidingView>
@@ -188,7 +175,7 @@ function Beside({ flow }: { flow: Flow }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const typing = useKeyboardUp();
-  const scroll = useKeyboardScroll();
+  const { page, heading, room } = useTypingPage();
   const welcome = flow.step === "welcome";
   const card = stepCard(flow, false);
   return (
@@ -226,11 +213,16 @@ function Beside({ flow }: { flow: Flow }) {
         ) : null}
         <ScrollView
           key={flow.step}
-          ref={scroll}
+          {...page}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.question, styles.wideScroll, welcome ? styles.low : null]}
+          contentContainerStyle={[
+            styles.question,
+            styles.wideScroll,
+            { paddingBottom: SPACE.xl + room },
+            welcome ? styles.low : null,
+          ]}
         >
-          <Question flow={flow} typing={typing} />
+          <Question flow={flow} typing={typing} heading={heading} />
         </ScrollView>
         <Foot flow={flow} margin={WIDE_MARGIN} bottom={Math.max(insets.bottom, WIDE_MARGIN)} />
       </KeyboardAvoidingView>
@@ -249,7 +241,7 @@ const styles = StyleSheet.create({
   plan: { flex: 1 },
   piece: { flex: 1 },
   whole: { flex: 1 },
-  question: { paddingTop: SPACE.l, paddingBottom: SPACE.xl, gap: SPACE.xxl },
+  question: { paddingTop: SPACE.l, gap: SPACE.xxl },
   step: { gap: SPACE.l },
   foot: { paddingTop: SPACE.m },
   fade: { position: "absolute", left: 0, right: 0, bottom: "100%", height: SPACE.xl },

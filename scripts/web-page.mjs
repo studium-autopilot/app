@@ -132,7 +132,7 @@ export const pageQuery = (settings, scale) =>
     ...(!settings.noDemo && settings.demo === "done" ? { saStudent: "done" } : {}),
     ...(settings.noDemo ? {} : { saRoute: settings.route }),
     ...(settings.date ? { saDate: settings.date } : {}),
-    ...(settings.notifications === "granted" ? { saNotifications: "granted" } : {}),
+    ...(settings.notifications !== "denied" ? { saNotifications: settings.notifications } : {}),
     ...(settings.network !== null ? { saNetwork: settings.network } : {}),
     ...(settings.connector !== null ? { saConnector: settings.connector } : {}),
     ...(settings.sync !== null ? { saSync: settings.sync } : {}),

@@ -18,6 +18,7 @@ import {
   type Timetable,
 } from "@studium-autopilot/core";
 import type { ChangeEntry, DocumentsSnapshot } from "../state/documents";
+import { withAnswer } from "./notificationAnswer";
 import { ILIAS_CHANGES_TARGET, TIMETABLE_CHANGES_TARGET } from "./notificationTarget";
 import { iliasChangesText, timetableChangesText, type IliasChangeCount } from "./notificationText";
 import { setDevice, type Runtime } from "./runtime";
@@ -97,7 +98,20 @@ export function iliasChangeCounts(
  * start; `ringsInIlias`). A change that rings is told for all its days (`changeGroups`), so a room change for the rest of the
  * term rings once, not again each week a further day comes within reach.
  */
-export async function tellChanges(rt: Runtime, timetable: Timetable, since: number): Promise<void> {
+export async function tellChanges(rt: Runtime, timetable: () => Timetable, since: number): Promise<void> {
+  if (rings(rt, untold(rt, timetable(), since)))
+    await withAnswer(rt, "changes", (permission) => settleChanges(rt, timetable(), since, permission === "granted"));
+  else await settleChanges(rt, timetable(), since, false);
+}
+
+const rings = (rt: Runtime, { groups, ilias }: ReturnType<typeof untold>) =>
+  rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
+
+/** The same object's next change comes at another time and rings again. */
+const toldKey = (change: ChangeEntry) => `${change.id} ${change.at}`;
+
+/** The open changes of the student's timetable, and what of them and of ILIAS's is to ring behind each one's switch. */
+function untold(rt: Runtime, timetable: Timetable, since: number) {
   const now = toBerlin(rt.deps.clock.now());
   const open = openTimetableChanges(rt.device.sessionChanges, timetable, now.date);
   const until = addDays(now.date, NOTIFY_DAYS - 1);
@@ -106,29 +120,42 @@ export async function tellChanges(rt: Runtime, timetable: Timetable, since: numb
   const groups = sessionsOn
     ? changeGroups(open).filter((group) => group.ids.some((id) => open.some((c) => c.id === id && due(c))))
     : [];
-  const ilias = iliasOn ? rt.docs.snapshot.changes.filter((change) => change.at >= since && ringsInIlias(change)) : [];
+  const ilias = iliasOn
+    ? rt.docs.snapshot.changes.filter(
+        (change) => change.at >= since && !rt.answers.iliasTold.has(toldKey(change)) && ringsInIlias(change),
+      )
+    : [];
+  return { today: now.date, open, due, groups, ilias };
+}
+
+async function settleChanges(rt: Runtime, timetable: Timetable, since: number, granted: boolean): Promise<void> {
+  const before = new Set(rt.device.sessionChanges.map((change) => change.id));
+  const news = untold(rt, timetable, since);
+  const { today, open, due, groups, ilias } = news;
   let told = new Set<string>();
-  const allowed = rt.user.onboarded && rt.device.notificationsOn && (groups.length > 0 || ilias.length > 0);
-  if (allowed && (await rt.deps.notifier.permission()) === "granted") {
+  if (granted && rings(rt, news)) {
     if (groups.length) {
       await rt.deps.notifier.present({
-        ...timetableChangesText(changeGroups(open.filter(due)), now.date),
+        ...timetableChangesText(changeGroups(open.filter(due)), today),
         target: TIMETABLE_CHANGES_TARGET,
       });
       told = new Set(groups.flatMap((group) => group.ids));
     }
-    if (ilias.length)
+    if (ilias.length) {
       await rt.deps.notifier.present({
         ...iliasChangesText(iliasChangeCounts(ilias, rt.docs.snapshot.modules)),
         target: ILIAS_CHANGES_TARGET,
       });
+      for (const change of ilias) rt.answers.iliasTold.add(toldKey(change));
+    }
   }
-  // Applied to the list as it is now: the student may have left Änderungen (marking changes seen) while this waited.
+  // Applied to the list as it is now: while this waited, the student may have left Änderungen (marking changes seen), and another
+  // refresh may have added or replaced changes, which it settles itself.
   const shown = new Set(open.map((change) => change.id));
   const stored = rt.device.sessionChanges;
   const next = stored
-    .filter((change) => shown.has(change.id))
-    .map((change) => (told.has(change.id) ? { ...change, told: true } : change));
+    .filter((change) => shown.has(change.id) || !before.has(change.id))
+    .map((change) => (told.has(change.id) && open.includes(change) ? { ...change, told: true } : change));
   if (next.length !== stored.length || next.some((change, i) => change !== stored[i]))
     await setDevice(rt, "sessionChanges", next);
 }

@@ -21,7 +21,7 @@ import { useNow } from "../model/useNow";
 import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
 import type { StorageRoot } from "../settings/storageText";
 import { useUniLogin } from "../settings/UniLoginForm";
-import { noteStart } from "./arrival";
+import { noteStart } from "../../runtime/arrival";
 import { useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
 import { heldTrack, obsidianFor } from "./heldTrack";

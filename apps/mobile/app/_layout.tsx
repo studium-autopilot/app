@@ -22,6 +22,7 @@ import { StartFailure } from "../src/screens/shared/StartFailure";
 import { registerBackgroundRefresh } from "../src/services/backgroundTask";
 import { store } from "../src/state/current";
 import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
+import { useArrival } from "../src/runtime/arrival";
 import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
 import { goBack, openPage, useTabMoves } from "../src/runtime/navigation";
@@ -125,6 +126,7 @@ function AppStack() {
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
+  const arrival = useArrival() !== null;
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
@@ -221,7 +223,7 @@ function AppStack() {
       {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
           controller (asked when no screen is) and a full-screen `Modal` use it. A `Sheet` is a page sheet: the page under it decides. */}
       <StatusBar style={statusBarStyle(theme.scheme)} />
-      <Stack screenOptions={rootStackOptions(theme, regular)}>
+      <Stack screenOptions={rootStackOptions(theme, regular, arrival)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
         <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
