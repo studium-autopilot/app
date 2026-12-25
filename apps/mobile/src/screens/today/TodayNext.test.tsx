@@ -91,6 +91,26 @@ describe("TodayNext", () => {
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
+  it("names the day of every class that isn't today's, and only of those", () => {
+    // The cancelled class in the card says "heute"; the rest of the day needs no day.
+    expect(shown()).toContain("bis 17:30 · Raum 16");
+    expect(shown()).not.toMatch(/(heute|Di 17\.11\.) · bis 17:30/);
+    const back = "2027-01-07";
+    given.now = { date: "2026-12-24", minute: 10 * 60 };
+    given.snapshot["timetable"] = {
+      series: [course("math", "S100"), course("law", "B180"), course("micro", "E210")],
+      sessions: [
+        lesson("law", back, 8, { status: "cancelled", cancelledBy: "source" }),
+        lesson("math", back, 12),
+        lesson("micro", back, 16),
+      ],
+    };
+    expect(shown()).toContain("Do 07.01. · bis 17:30 · Raum 16");
+    expect(shown()).toMatch(/Do 07\.01\. · .*Mathe/s);
+    given.now = { date: "2027-01-06", minute: 10 * 60 };
+    expect(shown()).toContain("morgen · bis 17:30 · Raum 16");
+  });
+
   it("says that it doesn't know before the first data, and what the week says once it knows", () => {
     given.snapshot["timetable"] = { series: [], sessions: [] };
     expect(shown()).toContain("Keine Lehrveranstaltungen");
