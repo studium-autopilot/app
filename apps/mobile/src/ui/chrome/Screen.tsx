@@ -53,8 +53,11 @@ export interface ScreenProps {
   onScrollBeginDrag?: () => void;
   /** The content grew or shrank (Prüfungen keeps the exam a link named in its place while the page settles). */
   onContentSizeChange?: () => void;
-  /** While the page scrolls: how far its end lies below the screen's bottom edge (Heute's held lists let go once out of sight). */
-  onScroll?: (below: number) => void;
+  /**
+   * While the page scrolls: how far its end lies below the screen's bottom edge (Heute's held lists let go once out of sight),
+   * and how far it is from its top.
+   */
+  onScroll?: (below: number, from: number) => void;
   /** A page's head (title, back, actions) at the top of the page; the pages have no native bar. */
   head?: PageHeadProps;
   /**
@@ -164,7 +167,7 @@ export function Screen({
               const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               // Measured to the page's end (the home indicator's room, `end`, is padding) and the screen's edge: the room the
               // keyboard adds under the page while it is up is neither (Heute's held lists would let go while a to-do is typed).
-              onScroll(contentSize.height - end - contentOffset.y - layoutMeasurement.height);
+              onScroll(contentSize.height - end - contentOffset.y - layoutMeasurement.height, contentOffset.y - rest);
             }
           : undefined
       }

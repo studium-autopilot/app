@@ -272,3 +272,12 @@ export const WARN_MARK = "#f08c00";
 
 /** What dims the page under Android's own action sheet and prompt, as Material's scrim does, in light and dark alike. */
 export const SCRIM = "rgba(0, 0, 0, 0.32)";
+
+/**
+ * On a field of a page's own deep colour (Heute's Plakat: a module's colour at its darkest), the same in both schemes: words in
+ * `ink`, a plate of `paper` with `print` on it, a change or a deadline in `amber`. A field is dark enough for them
+ * (`contrast.test.ts`).
+ */
+export const ON_FIELD = { ink: "#fffdf8", paper: "#fffdf8", print: "#2a2119", amber: "#f0c06a" } as const;
+/** The luminance a colour is taken down to as a field (`atLuminance`), by scheme. */
+export const FIELD_LUMINANCE: Readonly<Record<Scheme, number>> = { light: 0.084, dark: 0.045 };

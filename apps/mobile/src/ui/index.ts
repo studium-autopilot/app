@@ -90,6 +90,7 @@ export { PageTopProvider, TabHeadProvider, type TabHead } from "./chrome/tabHead
 export { SheetCoverProvider, useSheetCount } from "./chrome/sheetCover";
 export { SheetFloatProvider } from "./chrome/sheetFloat";
 export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
+export { setBandColour, useBandColour } from "./chrome/bandColour";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
 export { useEscape } from "./chrome/useEscape";

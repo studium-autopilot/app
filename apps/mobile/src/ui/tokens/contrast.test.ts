@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contrast, toOkLab } from "./colour";
-import { LOOKS, PALETTES } from "./palette";
+import { atLuminance, contrast, toOkLab } from "./colour";
+import { FIELD_LUMINANCE, LOOKS, MODULE_COLOURS, ON_FIELD, PALETTES, schemeOf } from "./palette";
 import { themeFor } from "./theme";
 
 /**
@@ -41,6 +41,17 @@ describe("a chosen segment or chip", () => {
     expect(Math.hypot(a, b)).toBeGreaterThan(0.02);
     expect(b).toBeLessThan(0);
     expect(contrast(onSelection, selection)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("a page's own field in a module's colour", () => {
+  it.each(LOOKS)("%s: words and an amber change on it 4.5:1, print on a plate too", (look) => {
+    for (const colour of MODULE_COLOURS[look]) {
+      const field = atLuminance(colour, FIELD_LUMINANCE[schemeOf(look)]);
+      expect(contrast(ON_FIELD.ink, field)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ON_FIELD.amber, field)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(field, ON_FIELD.paper)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

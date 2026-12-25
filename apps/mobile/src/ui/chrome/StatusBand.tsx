@@ -5,6 +5,7 @@ import { withAlpha } from "../tokens/colour";
 import { BAND_FADE, headTop, sheetCoverEnd } from "../tokens/layout";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
+import { useBandColour } from "./bandColour";
 
 /**
  * The pages have no native bar, so they scroll under the status bar: this band in the page colour keeps the clock readable and
@@ -12,10 +13,11 @@ import { useTheme } from "../tokens/useTheme";
  * head begins (`headTop`), so at rest the head lies clear of it.
  *
  * `covered`: a sheet is up; on a phone the band then fades over the head too (`sheetCoverEnd`), as a native bar's empty row
- * would show above a sheet.
+ * would show above a sheet. A page whose own colour reaches the top edge gives the band that colour (`setBandColour`).
  */
 export function StatusBand({ covered }: { covered: boolean }) {
   const { colors } = useTheme();
+  const own = useBandColour();
   const { regular } = useLayout();
   const insets = useSafeAreaInsets();
   const end = headTop(insets.top, regular);
@@ -27,7 +29,7 @@ export function StatusBand({ covered }: { covered: boolean }) {
   }, [shown, cover]);
   return (
     <>
-      <View pointerEvents="none" style={[styles.band, { height: end, backgroundImage: fade(colors.bg, end) }]} />
+      <View pointerEvents="none" style={[styles.band, { height: end, backgroundImage: fade(own ?? colors.bg, end) }]} />
       <Animated.View
         pointerEvents="none"
         style={[styles.band, { height: coverEnd, opacity: cover, backgroundImage: fade(colors.bg, coverEnd) }]}
