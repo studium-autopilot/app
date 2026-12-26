@@ -1,6 +1,14 @@
 import type { Degree } from "@studium-autopilot/core";
 import { useState } from "react";
-import { LayoutAnimation, StyleSheet, View, type Animated, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Keyboard,
+  LayoutAnimation,
+  StyleSheet,
+  View,
+  type Animated,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useActions, useSnapshotSelector } from "../../../state/store";
 import { Icon, ICON, SPACE, targetHint, Txt, useReduceMotion, useTheme } from "../../../ui";
 import { deviceWord } from "../../settings/deviceWord";
@@ -160,6 +168,7 @@ function ProgrammeSheetPage({ start }: { start: FirstStart }) {
   const { toTop } = usePageMoves();
   const [open, setOpen] = useFold<Degree | "missing">(start.other && !start.missingName ? "missing" : null);
   const list = useProgrammeChoices(start, () => {
+    Keyboard.dismiss();
     setOpen(null);
     toTop();
   });
