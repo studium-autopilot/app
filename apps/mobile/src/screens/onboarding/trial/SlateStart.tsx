@@ -24,7 +24,7 @@ import { onboardingGroups, studyYears } from "../onboardingSteps";
 import { stepTitle } from "../stepTitle";
 import { useScreenReader } from "../useScreenReader";
 import { pagesOf, type FirstStart, type Pages } from "./firstStart";
-import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
+import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, PROMISE, USER_FIELD } from "./pageParts";
 import { PageShell, Wordmark } from "./PageShell";
 import { partGroups, useProgrammeChoices, useStudySemester } from "./programmes";
 import { Caption, Slab, SlabField, SlabGrid, SlabGroups, SlabValue } from "./SlabParts";
@@ -44,7 +44,7 @@ const PAGES: Pages = [
 ];
 const COLUMN = 720;
 /** Long enough to see the slab turn to paper, short enough not to wait for. */
-const GO_ON_MS = 280;
+const GO_ON_MS = 420;
 
 /**
  * Design „Umschlag": the first start is the cover of the app, one slate field from edge to edge, and every question is a hand of
@@ -69,26 +69,29 @@ export function SlateStart({
     if (next) start.goTo(next);
   };
   const reader = useScreenReader();
-  // A pick is stored and may change which pages follow: the page goes on from what the store then says.
-  const latest = useRef({ first, held: start.held, move });
-  latest.current = { first, held: start.held, move };
+  // A pick is stored and may change which pages follow: the page goes on once it shows the answer, from what the store then says.
+  const answers = [start.programmeId, start.partnerId, start.studyStart, start.track, start.missingName].join(" ");
+  const latest = useRef({ first, held: start.held, answers, move });
+  latest.current = { first, held: start.held, answers, move };
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const goOn = () => {
+  const goOn = (same = false) => {
     if (reader !== false) return;
-    const from = first;
-    let tries = 12;
+    const { first: from, answers: before } = latest.current;
+    let tries = same ? 0 : 12;
     const step = () => {
       const now = latest.current;
       if (now.first !== from) return;
-      if (!now.held) return now.move(1);
-      if (tries-- > 0) timer.current = setTimeout(step, 80);
+      if ((now.held || now.answers === before) && tries-- > 0) timer.current = setTimeout(step, 60);
+      else if (!now.held)
+        timer.current = setTimeout(() => latest.current.first === from && latest.current.move(1), GO_ON_MS);
     };
     clearTimeout(timer.current);
-    timer.current = setTimeout(step, GO_ON_MS);
+    timer.current = setTimeout(step, 0);
   };
   return (
     <PageShell
+      crisp
       pageKey={first}
       most={COLUMN}
       onBack={at > 0 ? () => move(-1) : null}
@@ -100,8 +103,13 @@ export function SlateStart({
           : (stepTitle(first, start.role) ?? "Über dich")
       }
       lift={first === "programme"}
+      below={first === "login" ? PROMISE : 0}
       motion={motion}
-      action={nextOf(start, first, () => move(1))}
+      action={
+        first === "programme" && start.held && !start.other && reader === false
+          ? null
+          : nextOf(start, first, () => move(1))
+      }
     >
       {first === "welcome" ? (
         <WelcomeSlate start={start} />
@@ -130,18 +138,19 @@ export function SlateStart({
 const FOUR_NAMES = 350;
 
 /** Day heads over the week and what the question, the row and the button take of the screen. */
-const WEEK = { head: 40, rest: 400, hours: 6 } as const;
+const WEEK = { head: 40, rest: 400, hours: 6, few: 4, low: 700 } as const;
 
 function WelcomeSlate({ start }: { start: FirstStart }) {
   const { today } = useNow();
   const { regular } = useLayout();
   const { height, fontScale } = useWindowDimensions();
-  const hour = Math.min(regular ? 60 : 52, Math.max(28, (height - WEEK.rest * Math.max(1, fontScale)) / WEEK.hours));
+  const hours = height < WEEK.low ? WEEK.few : WEEK.hours;
+  const hour = Math.min(regular ? 60 : 52, Math.max(28, (height - WEEK.rest * Math.max(1, fontScale)) / hours));
   return (
     <View style={styles.part}>
       <View style={styles.week} accessible accessibilityRole="image" accessibilityLabel="Beispiel: ein Stundenplan">
         <WeekGridView
-          grid={exampleWeek(today, MORNING, 8 + WEEK.hours)}
+          grid={exampleWeek(today, MORNING, 8 + hours)}
           today={today}
           nameOf={(item) => item.title}
           hourHeight={hour}
@@ -157,7 +166,7 @@ function WelcomeSlate({ start }: { start: FirstStart }) {
   );
 }
 
-function ProgrammeSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
+function ProgrammeSlate({ start, goOn }: { start: FirstStart; goOn: (same?: boolean) => void }) {
   const { toTop } = usePageMoves();
   const list = useProgrammeChoices(start, () => {
     Keyboard.dismiss();
@@ -245,7 +254,7 @@ function ProgrammeSlate({ start, goOn }: { start: FirstStart; goOn: () => void }
   );
 }
 
-function StartSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
+function StartSlate({ start, goOn }: { start: FirstStart; goOn: (same?: boolean) => void }) {
   const { studyStart, today } = start;
   const semester = useStudySemester(studyStart);
   const cells = studyYears(studyStartChoices(today)).flatMap((year) => [year.winter, year.summer]);
@@ -263,7 +272,7 @@ function StartSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
                 picked: name === studyStart,
                 onPress: () => {
                   start.changeStart(name);
-                  goOn();
+                  goOn(name === studyStart);
                 },
               }}
             />
@@ -281,7 +290,7 @@ function StartSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
   );
 }
 
-function PoSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
+function PoSlate({ start, goOn }: { start: FirstStart; goOn: (same?: boolean) => void }) {
   return (
     <View style={styles.part}>
       {start.poPicks.map((pick) => {
@@ -302,7 +311,7 @@ function PoSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
                       picked: pick.value === programme.id,
                       onPress: () => {
                         pick.onChange(programme.id);
-                        if (start.poPicks.length === 1) goOn();
+                        if (start.poPicks.length === 1) goOn(pick.value === programme.id);
                       },
                     }}
                   />
@@ -321,7 +330,7 @@ function PoSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
   );
 }
 
-function TrackSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
+function TrackSlate({ start, goOn }: { start: FirstStart; goOn: (same?: boolean) => void }) {
   const catalog = useSnapshotSelector((s) => s.study.catalog);
   return (
     <SlabGrid>
@@ -334,7 +343,7 @@ function TrackSlate({ start, goOn }: { start: FirstStart; goOn: () => void }) {
             picked: key === start.track,
             onPress: () => {
               start.pickTrack(key);
-              goOn();
+              goOn(key === start.track);
             },
           }}
         />

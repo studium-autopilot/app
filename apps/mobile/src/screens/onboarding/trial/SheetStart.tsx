@@ -19,7 +19,7 @@ import { storageChoices } from "../../settings/storageText";
 import { PASSWORD_PROMISE } from "../../settings/UniLoginForm";
 import { onboardingGroups, studyYears } from "../onboardingSteps";
 import { pagesOf, partValue, studyAnswers, type FirstStart, type Pages } from "./firstStart";
-import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
+import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, PROMISE, USER_FIELD } from "./pageParts";
 import { PageShell, Wordmark } from "./PageShell";
 import { partGroups, useProgrammeChoices, useStudySemester } from "./programmes";
 import { Line, SheetChoice, SheetGroups, WriteLine } from "./SheetParts";
@@ -78,6 +78,7 @@ export function SheetStart({
       skip={first === "login" ? { label: "Später", onPress: start.finish, disabled: start.busy } : null}
       title={titleOf(first ?? "welcome")}
       lift={first === "programme"}
+      below={first === "login" ? PROMISE : 0}
       motion={motion}
       action={nextOf(start, first ?? "welcome", () => move(1))}
     >
@@ -139,7 +140,9 @@ function useFold<T>(first: T | null) {
   return [
     open,
     (next: T | null) => {
-      if (!reduce) LayoutAnimation.configureNext(LayoutAnimation.create(220, "easeInEaseOut", "opacity"));
+      // From one open line straight to the next nothing moves: the two lists would run through each other.
+      if (!reduce && (open === null || next === null))
+        LayoutAnimation.configureNext(LayoutAnimation.create(220, "easeInEaseOut", "opacity"));
       setOpen(next);
     },
   ] as const;
@@ -167,7 +170,8 @@ function WelcomeSheet({ start }: { start: FirstStart }) {
 function ProgrammeSheetPage({ start }: { start: FirstStart }) {
   const { toTop } = usePageMoves();
   const [open, setOpen] = useFold<Degree | "missing">(start.other && !start.missingName ? "missing" : null);
-  const list = useProgrammeChoices(start, () => {
+  const list = useProgrammeChoices(start, (clear) => {
+    clear();
     Keyboard.dismiss();
     setOpen(null);
     toTop();
@@ -410,9 +414,7 @@ function AboutSheet({ start }: { start: FirstStart }) {
       </View>
       {start.steps.includes("interests") ? (
         <View>
-          <Txt variant="body" tone="muted">
-            Von wem möchtest du Termine sehen?
-          </Txt>
+          <Txt variant="section">Von wem möchtest du Termine sehen?</Txt>
           {kinds.map(({ kind, groups }) => {
             const on = groups.filter((group) => interests.followedGroups.has(group.id)).map((group) => group.name);
             return (

@@ -140,11 +140,25 @@ export function SheetChoice({
       ]}
     >
       <View style={styles.tick}>
-        <Icon
-          name={picked ? "checkmark.circle.fill" : "circle"}
-          size={ICON.bar}
-          color={picked ? colors.accentText : colors.borderStrong}
-        />
+        {many ? (
+          // Square where several may be chosen, round where one is.
+          <View
+            style={[
+              styles.box,
+              picked
+                ? { backgroundColor: colors.accentText, borderColor: colors.accentText }
+                : { borderColor: colors.borderStrong },
+            ]}
+          >
+            {picked ? <Icon name="checkmark" size={ICON.symbol} color={colors.bg} weight="semibold" /> : null}
+          </View>
+        ) : (
+          <Icon
+            name={picked ? "checkmark.circle.fill" : "circle"}
+            size={ICON.bar}
+            color={picked ? colors.accentText : colors.borderStrong}
+          />
+        )}
       </View>
       <View style={styles.grow}>
         <Txt variant={picked ? "rowTitle" : "body"} tabular={half}>
@@ -249,6 +263,14 @@ const styles = StyleSheet.create({
   choice: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: 46, paddingVertical: SPACE.s },
   half: { width: "50%" },
   tick: { width: 20, alignItems: "center" },
+  box: {
+    width: 18,
+    height: 18,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   write: { paddingTop: SPACE.m, paddingBottom: SPACE.xs, gap: 0 },
   search: { flexDirection: "row", alignItems: "center", gap: SPACE.m, minHeight: 40 },
   input: { flex: 1, minHeight: 40, paddingVertical: SPACE.xs, paddingHorizontal: 0 },

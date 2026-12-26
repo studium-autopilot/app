@@ -27,7 +27,7 @@ import {
   useTheme,
   withAlpha,
 } from "../../../ui";
-import { PageMovesContext, useFollow } from "./useFollow";
+import { FOOT_FADE, PageMovesContext, useFollow } from "./useFollow";
 
 /** The page's side margins: a phone's, the narrowest phone's, an iPad's. */
 export const PAGE = { margin: 20, narrow: 16, regular: 48 } as const;
@@ -88,6 +88,8 @@ export function PageShell({
   skip,
   title,
   lift = false,
+  below = 0,
+  crisp = false,
   motion,
   action,
   children,
@@ -102,65 +104,79 @@ export function PageShell({
   title: string;
   /** What is typed here finds things under it: the field goes to the page's top. */
   lift?: boolean;
+  /** Height under a field that stays in sight with it while the student types. */
+  below?: number;
+  /** Shorter fades: bright controls look smeared in a long one. */
+  crisp?: boolean;
   motion: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
-  action: PageAction;
+  /** None where a tap on an answer already leads on. */
+  action: PageAction | null;
   children: ReactNode;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { side, top } = usePageColumn(most);
-  const { page, heading, moves } = useFollow(lift);
+  const { page, heading, moves } = useFollow(lift, below);
   const fade = (to: "top" | "bottom") => ({
     backgroundImage: `linear-gradient(to ${to}, ${colors.bg}, ${withAlpha(colors.bg, 0)})`,
   });
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <View style={{ paddingTop: insets.top + SPACE.xs, paddingHorizontal: side }}>
-        <View style={styles.bar}>
-          {onBack ? (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel="Zurück"
-              hitSlop={6}
-              style={styles.back}
-            >
-              <Icon name="chevron.backward" size={ICON.bar} color={colors.accentText} weight="semibold" />
-            </Pressable>
-          ) : null}
-          {progress}
-          {skip ? (
-            <View style={styles.skip}>
-              <Button label={skip.label} variant="quiet" disabled={skip.disabled ?? false} onPress={skip.onPress} />
-            </View>
-          ) : null}
-        </View>
-      </View>
-      {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. */}
-      <View style={styles.flex}>
-        <ScrollView
-          key={pageKey}
-          {...page}
-          style={styles.flex}
-          alwaysBounceVertical={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: side, paddingTop: top, paddingBottom: SPACE.xxl }}
-        >
-          <PageMovesContext.Provider value={moves}>
-            <Animated.View style={[styles.step, motion]}>
-              <View ref={heading} collapsable={false} accessibilityRole="header">
-                <Question>{title}</Question>
+      <View pointerEvents="box-none" style={styles.head}>
+        <View style={{ backgroundColor: colors.bg, paddingTop: insets.top + SPACE.xs, paddingHorizontal: side }}>
+          <View style={styles.bar}>
+            {onBack ? (
+              <Pressable
+                onPress={onBack}
+                accessibilityRole="button"
+                accessibilityLabel="Zurück"
+                hitSlop={6}
+                style={styles.back}
+              >
+                <Icon name="chevron.backward" size={ICON.bar} color={colors.accentText} weight="semibold" />
+              </Pressable>
+            ) : null}
+            {progress}
+            {skip ? (
+              <View style={styles.skip}>
+                <Button label={skip.label} variant="quiet" disabled={skip.disabled ?? false} onPress={skip.onPress} />
               </View>
-              {children}
-            </Animated.View>
-          </PageMovesContext.Provider>
-        </ScrollView>
-        {/* Inside the page's own box: iOS draws none of a gradient that hangs out of its parent. */}
-        <View pointerEvents="none" style={[styles.fadeTop, fade("bottom")]} />
-        <View pointerEvents="none" style={[styles.fadeBottom, fade("top")]} />
+            ) : null}
+          </View>
+        </View>
+        <View pointerEvents="none" style={[styles.headFade, crisp ? styles.crispHead : null, fade("bottom")]} />
       </View>
-      <View style={{ paddingHorizontal: side, paddingTop: SPACE.s, paddingBottom: Math.max(insets.bottom, SPACE.l) }}>
-        <Button variant="main" wide style={styles.button} {...action} />
+      {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. It draws
+          past its own edges, under head and foot: while the keyboard rises, no line is cut off above the moving button. */}
+      <ScrollView
+        key={pageKey}
+        {...page}
+        style={styles.scroll}
+        alwaysBounceVertical={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: side, paddingTop: top, paddingBottom: SPACE.xxl }}
+      >
+        <PageMovesContext.Provider value={moves}>
+          <Animated.View style={[styles.step, motion]}>
+            <View ref={heading} collapsable={false} accessibilityRole="header">
+              <Question>{title}</Question>
+            </View>
+            {children}
+          </Animated.View>
+        </PageMovesContext.Provider>
+      </ScrollView>
+      <View pointerEvents="box-none" style={styles.foot}>
+        <View pointerEvents="none" style={[styles.footFade, crisp ? styles.crispFoot : null, fade("top")]} />
+        <View
+          style={{
+            backgroundColor: colors.bg,
+            paddingHorizontal: side,
+            paddingTop: action ? SPACE.s : 0,
+            paddingBottom: Math.max(insets.bottom, SPACE.l),
+          }}
+        >
+          {action ? <Button variant="main" wide style={styles.button} {...action} /> : null}
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -172,8 +188,14 @@ const styles = StyleSheet.create({
   back: { width: TAP, height: TAP, justifyContent: "center" },
   // The margin here, not the button's own `flush`: that makes this box narrower than the word, which then broke in two on iOS.
   skip: { marginLeft: "auto", marginRight: -SPACE.s },
-  fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: SPACE.l },
-  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: SPACE.xl },
+  scroll: { flex: 1, overflow: "visible" },
+  // Each fade lies inside its own block, which reaches over the page: iOS drew none that hung out of its parent.
+  head: { zIndex: 1, marginBottom: -SPACE.l },
+  headFade: { height: SPACE.l },
+  foot: { zIndex: 1, marginTop: -FOOT_FADE },
+  footFade: { height: FOOT_FADE },
+  crispHead: { height: SPACE.s, marginBottom: SPACE.s },
+  crispFoot: { height: SPACE.s, marginTop: FOOT_FADE - SPACE.s },
   step: { gap: SPACE.xl },
   button: { minHeight: 52, borderRadius: RADIUS.card },
   wordmark: { flexDirection: "row", alignItems: "center", gap: SPACE.m },

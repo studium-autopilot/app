@@ -3,22 +3,25 @@ import { Keyboard, useWindowDimensions, type LayoutChangeEvent, type ScrollView,
 import { focusedField, SPACE, textScale } from "../../../ui";
 import { afterFrames } from "../coverHold";
 
+/** The page's last points fade out under its foot. */
+export const FOOT_FADE = SPACE.xl;
+
 /** A label over its field at the default text size, with its gap. */
 const LABEL = 26;
 
 /**
  * Where the page rests while the student types into a field from `top` to `bottom`: at its top while the field is in sight there,
- * else with the field as low as it can stand, and the title whole or away. `lift`: the field goes to the top, what it finds under it.
+ * else with the field as low as it can stand (`below`: with what must be read under it), and the title whole or away. `lift`: the field goes to the top, what it finds under it.
  */
 export function followTo(
   page: { view: number; content: number; heading: number },
   field: { top: number; bottom: number },
-  { label, lift }: { label: number; lift: boolean },
+  { label, lift, below }: { label: number; lift: boolean; below: number },
 ): number {
   const reach = Math.max(0, page.content - page.view);
   if (lift) return Math.min(reach, Math.max(0, field.top - SPACE.xl));
-  if (field.bottom + SPACE.l <= page.view) return 0;
-  const low = field.bottom + SPACE.l - page.view;
+  const low = field.bottom + FOOT_FADE + SPACE.l + below - page.view;
+  if (low <= 0) return 0;
   return Math.min(reach, field.top - label - SPACE.s, Math.max(low, page.heading));
 }
 
@@ -31,7 +34,7 @@ export const PageMovesContext = createContext<PageMoves>({ toTop: () => undefine
 export const usePageMoves = () => useContext(PageMovesContext);
 
 /** Moves the step's page so the field being typed in stays in sight over the keyboard. */
-export function useFollow(lift: boolean) {
+export function useFollow(lift: boolean, below: number) {
   const { fontScale } = useWindowDimensions();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const heading = useRef<ComponentRef<typeof View>>(null);
@@ -52,6 +55,7 @@ export function useFollow(lift: boolean) {
             {
               label: LABEL * textScale("label", fontScale),
               lift,
+              below: below * textScale("label", fontScale),
             },
           ),
           animated: true,
@@ -83,7 +87,13 @@ export function useFollow(lift: boolean) {
     } satisfies PageMoves,
     page: {
       ref: scroll,
-      onLayout: (event: LayoutChangeEvent) => void (size.current.view = event.nativeEvent.layout.height),
+      // The keyboard also grows while it is up, by its row for passwords.
+      onLayout: (event: LayoutChangeEvent) => {
+        const { height } = event.nativeEvent.layout;
+        const changed = height !== size.current.view;
+        size.current.view = height;
+        if (changed && up.current) afterFrames(() => run.current());
+      },
       onContentSizeChange: (_width: number, height: number) => void (size.current.content = height),
     },
   };

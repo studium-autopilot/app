@@ -53,6 +53,9 @@ export function FolderWords({ start }: { start: FirstStart }) {
 /** The field's line or frame shows the focus: on the web the browser's ring round the bare text stays away (`webChromeCss`). */
 export const OWN_FOCUS = Platform.OS === "web" ? ({ dataSet: { ownFocus: "1" } } as object) : null;
 
+/** The sentence on where the password goes, under its field: it stays in sight while the password is typed. */
+export const PROMISE = 52;
+
 export const USER_FIELD = {
   label: "Benutzername",
   autoCapitalize: "none",

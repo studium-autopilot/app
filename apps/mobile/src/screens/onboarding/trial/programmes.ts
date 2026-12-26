@@ -49,15 +49,14 @@ export interface ChoiceGroup {
 }
 
 /** The programme page's lists: the degrees with their programmes, what the search finds, and the one the app doesn't have. */
-export function useProgrammeChoices(start: FirstStart, onPicked: () => void) {
+export function useProgrammeChoices(start: FirstStart, onPicked: (clear: () => void) => void) {
   const profile = useSnapshotSelector((s) => s.study.profile);
   const [query, setQuery] = useState("");
   const families = programmeFamilies();
   const current = start.other || start.unanswered ? null : (familyOf(programmeOf(profile), families)?.family ?? null);
   const pick = (family: ProgrammeFamily) => {
-    setQuery("");
     start.pickProgramme(family);
-    onPicked();
+    onPicked(() => setQuery(""));
   };
   const choice = (row: PickerRow, title: string): Choice => {
     const meta = renamedLine(row);
@@ -94,10 +93,9 @@ export function useProgrammeChoices(start: FirstStart, onPicked: () => void) {
       picked: programme.name === start.missingName,
       onPress: () => {
         const family = programme.inApp ? familyOf(programme.inApp, families) : undefined;
-        setQuery("");
         if (family) start.pickProgramme(family);
         else start.setMissingName(programme.name);
-        onPicked();
+        onPicked(() => setQuery(""));
       },
     })) ?? [];
   const found = start.other ? missing : hits;

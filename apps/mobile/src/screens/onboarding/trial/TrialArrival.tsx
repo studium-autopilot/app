@@ -27,12 +27,12 @@ import { SlateTheme } from "./SlateTheme";
 
 const HOLD_MS = 2400;
 const LEAVE_MS = 760;
-const LINE_MS = 340;
-const STAGGER_MS = 110;
+const LIFT_MS = 560;
 
 /**
- * The end of the first start, on the page it was: the student's name where every question stood, and what they made. Then the words
- * go, the page takes Heute's colour, and Heute is there: no edge moves across the screen, so it fits whatever Heute looks like.
+ * The end of the first start, on the page it was: the student's name where every question stood, and what they made. The sheet is
+ * the paper Heute is written on, so its words go and Heute's come. The slate cover lifts off the page underneath; under Reduce
+ * Motion both fade.
  */
 export function TrialArrival({
   design,
@@ -47,6 +47,9 @@ export function TrialArrival({
 }) {
   const { colors } = useTheme();
   const read = useScreenReader();
+  const reduce = useReduceMotion();
+  const { height } = useWindowDimensions();
+  const lifts = design !== "blatt" && !reduce;
   const [leave] = useState(() => new Animated.Value(0));
   const [left, setLeft] = useState(false);
   const next = connected
@@ -63,7 +66,7 @@ export function TrialArrival({
     if (!left) return;
     const move = Animated.timing(leave, {
       toValue: 1,
-      duration: LEAVE_MS,
+      duration: lifts ? LIFT_MS : LEAVE_MS,
       easing: Easing.inOut(Easing.quad),
       useNativeDriver: true,
     });
@@ -72,7 +75,7 @@ export function TrialArrival({
       stop();
       move.stop();
     };
-  }, [left, leave, onEnd]);
+  }, [left, leave, lifts, onEnd]);
   const fade = (from: number, to: number, outputRange: [number, number]) =>
     leave.interpolate({ inputRange: [from, to], outputRange, extrapolate: "clamp" });
   const page = (
@@ -81,10 +84,14 @@ export function TrialArrival({
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[StyleSheet.absoluteFill, styles.cover, { opacity: fade(0.55, 1, [1, 0]) }]}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.cover,
+        lifts ? { transform: [{ translateY: fade(0, 1, [0, -height]) }] } : { opacity: fade(0.55, 1, [1, 0]) },
+      ]}
     >
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} />
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade(0, 0.5, [1, 0]) }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, lifts ? null : { opacity: fade(0, 0.5, [1, 0]) }]}>
         {design === "blatt" ? page : <SlateTheme>{page}</SlateTheme>}
       </Animated.View>
       {/* A tap means "on with it", and never lands on a page the student can't see. */}
@@ -126,7 +133,7 @@ function Page({
   );
 }
 
-/** The student's sheet, filled in: its lines set down one after the other. */
+/** The student's sheet, filled in. */
 function FilledSheet() {
   const { today } = useNow();
   const study = useSnapshotSelector((s) => s.study);
@@ -137,28 +144,11 @@ function FilledSheet() {
   ];
   return (
     <View>
-      {lines.map(({ step, label, value }, i) => (
-        <SetDown key={step} after={i * STAGGER_MS}>
-          <Line label={label} value={value} />
-        </SetDown>
+      {lines.map(({ step, label, value }) => (
+        <Line key={step} label={label} value={value} />
       ))}
     </View>
   );
-}
-
-function SetDown({ after, children }: { after: number; children: React.ReactNode }) {
-  const reduce = useReduceMotion();
-  const [shown] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    Animated.timing(shown, {
-      toValue: 1,
-      delay: reduce ? 0 : after + 200,
-      duration: LINE_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [shown, after, reduce]);
-  return <Animated.View style={{ opacity: shown }}>{children}</Animated.View>;
 }
 
 /** The programme's model plan in the app's module colours, on the slate; nothing for a programme without one. */
@@ -184,7 +174,8 @@ function LaidPlan() {
       />
       {line ? (
         <Txt variant="body" hyphens={false}>
-          {line}
+          {/* "Mikro II" stays on one line. */}
+          {line.replace(/ (?=(?:[IVX]+|\d+)(?:,|$| und))/g, "\u00a0")}
         </Txt>
       ) : null}
     </View>
