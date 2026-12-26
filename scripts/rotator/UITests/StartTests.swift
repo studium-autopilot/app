@@ -89,7 +89,8 @@ final class StartTests: XCTestCase {
     app.launchArguments = ["-saDesign", design]
     app.launch()
     let short = environment["SA_SHORT"] == "1"
-    let programme = "B.Sc. Economics and Business Administration"
+    // Only so far: soft hyphens stand in the longer words.
+    let programme = "B.Sc. Economics and Business"
     let search = app.textFields["Studiengang suchen"]
     XCTAssertNotNil(control("Los geht", timeout: 60))
     FileManager.default.createFile(atPath: "\(out)/started", contents: nil)
