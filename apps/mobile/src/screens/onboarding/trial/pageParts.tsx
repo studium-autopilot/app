@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useRef, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Platform, View, type TextInput, type TextInputProps } from "react-native";
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { Button, passwordAutoComplete, SPACE, Txt } from "../../../ui";
@@ -59,6 +59,8 @@ export function FolderWords({ start }: { start: FirstStart }) {
 export function useWritten({ value = "", onChangeText }: Pick<TextInputProps, "value" | "onChangeText">) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const typed = useRef(value);
+  // The same for good: a new one would be written into the field like a value.
+  const [first] = useState(value);
   useEffect(() => {
     if (value !== "" || typed.current === "") return;
     typed.current = "";
@@ -70,7 +72,7 @@ export function useWritten({ value = "", onChangeText }: Pick<TextInputProps, "v
       typed.current = text;
       onChangeText?.(text);
     },
-    ...(Platform.OS === "web" ? { value } : { value: undefined, defaultValue: typed.current }),
+    ...(Platform.OS === "web" ? { value } : { value: undefined, defaultValue: first }),
   };
 }
 
