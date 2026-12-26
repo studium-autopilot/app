@@ -17,7 +17,7 @@ import { createRenewalGate, guidePosition, guideTitle, type GuidePage } from "./
 import { failureText, pairingLine, placesFull } from "./assistantText";
 import { watchCode } from "./codeWatch";
 import { startDesign } from "../onboarding/startDesign";
-import { SlateTheme } from "../onboarding/trial/TrialStart";
+import { SlateTheme } from "../onboarding/trial/SlateTheme";
 import { GUIDE_GAP, GUIDE_WIDTH, GuideHead, GuideSeal } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
 import { Button, RowGroup, SettingRow, SheetScreen, useLayout } from "../../ui";

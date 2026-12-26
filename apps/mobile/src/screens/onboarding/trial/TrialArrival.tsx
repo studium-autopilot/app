@@ -23,7 +23,7 @@ import { useScreenReader } from "../useScreenReader";
 import { studyAnswers } from "./firstStart";
 import { Question, usePageColumn, Wordmark } from "./PageShell";
 import { Line } from "./SheetParts";
-import { SlateTheme } from "./TrialStart";
+import { SlateTheme } from "./SlateTheme";
 
 const HOLD_MS = 2400;
 const LEAVE_MS = 760;
