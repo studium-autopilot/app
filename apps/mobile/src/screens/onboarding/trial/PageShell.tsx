@@ -35,6 +35,8 @@ const NARROW = 360;
 /** The question's size: one step over a page's title, on every page of the first start. */
 export const QUESTION = { phone: 34, regular: 46 } as const;
 const MARK = 28;
+/** How far the foot's ground goes on below it: iOS's keyboard is see-through, and the page would show behind its keys. */
+const FLOOR = 600;
 
 export interface PageAction {
   label: string;
@@ -121,7 +123,7 @@ export function PageShell({
     backgroundImage: `linear-gradient(to ${to}, ${colors.bg}, ${withAlpha(colors.bg, 0)})`,
   });
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.page, { backgroundColor: colors.bg }]}>
       <View pointerEvents="box-none" style={styles.head}>
         <View style={{ backgroundColor: colors.bg, paddingTop: insets.top + SPACE.xs, paddingHorizontal: side }}>
           <View style={styles.bar}>
@@ -166,13 +168,14 @@ export function PageShell({
         </PageMovesContext.Provider>
       </ScrollView>
       <View pointerEvents="box-none" style={styles.foot}>
-        <View pointerEvents="none" style={[styles.footFade, crisp ? styles.crispFoot : null, fade("top")]} />
+        <View pointerEvents="none" style={[styles.footFade, crisp && action ? styles.crispFoot : null, fade("top")]} />
         <View
           style={{
             backgroundColor: colors.bg,
             paddingHorizontal: side,
             paddingTop: action ? SPACE.s : 0,
-            paddingBottom: Math.max(insets.bottom, SPACE.l),
+            paddingBottom: Math.max(insets.bottom, SPACE.l) + FLOOR,
+            marginBottom: -FLOOR,
           }}
         >
           {action ? <Button variant="main" wide style={styles.button} {...action} /> : null}
@@ -184,6 +187,7 @@ export function PageShell({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  page: { flex: 1, overflow: "hidden" },
   bar: { flexDirection: "row", alignItems: "center", minHeight: TAP, gap: SPACE.s },
   back: { width: TAP, height: TAP, justifyContent: "center" },
   // The margin here, not the button's own `flush`: that makes this box narrower than the word, which then broke in two on iOS.
@@ -195,7 +199,7 @@ const styles = StyleSheet.create({
   foot: { zIndex: 1, marginTop: -FOOT_FADE },
   footFade: { height: FOOT_FADE },
   crispHead: { height: SPACE.s, marginBottom: SPACE.s },
-  crispFoot: { height: SPACE.s, marginTop: FOOT_FADE - SPACE.s },
+  crispFoot: { height: 14, marginTop: FOOT_FADE - 14 },
   step: { gap: SPACE.xl },
   button: { minHeight: 52, borderRadius: RADIUS.card },
   wordmark: { flexDirection: "row", alignItems: "center", gap: SPACE.m },
