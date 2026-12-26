@@ -74,14 +74,16 @@ final class StartTests: XCTestCase {
   /// Drags the list and shoots it on the way, then leads back to its top.
   func scroll(_ name: String, back: Bool = true) {
     swipe(0.75, 0.6, .slow)
-    still("\(name)-1", after: 0.2)
+    still("\(name)-1", after: 0.5)
     swipe(0.8, 0.3)
     still("\(name)-2", after: 0.6)
     swipe(0.8, 0.2, .fast)
     still("\(name)-3", after: 1)
     guard back else { return }
-    for _ in 0..<3 { swipe(0.3, 0.95, .fast) }
-    Thread.sleep(forTimeInterval: 0.6)
+    // A tap on the clock leads a page back to its top.
+    app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.02)).tap()
+    Thread.sleep(forTimeInterval: 1)
+    for _ in 0..<3 where !app.textFields["Studiengang suchen"].isHittable { swipe(0.3, 0.95, .fast) }
   }
 
   func testStart() throws {

@@ -32,6 +32,7 @@ import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/star
 import { rootStackOptions } from "../src/runtime/stackOptions";
 import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
 import { useBackKeys } from "../src/runtime/usePageKeys";
+import { TouchDots } from "../src/runtime/TouchDots";
 import {
   ColourSetProvider,
   CopyProvider,
@@ -218,61 +219,63 @@ function AppStack() {
 
   return (
     <ThemeProvider value={navTheme}>
-      {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
+      <TouchDots>
+        {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
           controller (asked when no screen is) and a full-screen `Modal` use it. A `Sheet` is a page sheet: the page under it decides. */}
-      <StatusBar style={statusBarStyle(theme.scheme)} />
-      <Stack screenOptions={rootStackOptions(theme, regular, arrival && startDesign() !== "blatt")}>
-        {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
+        <StatusBar style={statusBarStyle(theme.scheme)} />
+        <Stack screenOptions={rootStackOptions(theme, regular, arrival && startDesign() !== "blatt")}>
+          {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
-        <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
-          <Stack.Screen name="(seiten)" />
-          <Stack.Screen name="termin-neu" options={{ ...sheet, title: "Neuer Termin" }} />
-          <Stack.Screen name="mail-neu" options={{ ...sheet, title: "Neue Mail" }} />
-          <Stack.Screen name="sitzung" options={{ ...sheet, title: "Lehrveranstaltung" }} />
-          <Stack.Screen name="gruppe" options={{ ...sheet, title: "Deine Gruppe" }} />
-          <Stack.Screen name="karte" options={{ ...sheet, title: "Neue Karte" }} />
-          <Stack.Screen name="import" options={{ ...sheet, title: "Importieren" }} />
-          <Stack.Screen name="ki-stapel" options={{ ...sheet, title: "Kartenstapel" }} />
-          <Stack.Screen name="kapitel" options={{ ...sheet, title: "Kapitel" }} />
-          <Stack.Screen name="modulstatus" options={{ ...sheet, title: "Status" }} />
-          <Stack.Screen name="lernsitzung" options={{ presentation: "fullScreenModal", headerShown: false }} />
-          <Stack.Screen name="studiengang" options={{ ...sheet, title: "Studiengang" }} />
-          <Stack.Screen name="teilfach" options={{ ...sheet, title: "Nebenfach" }} />
-          <Stack.Screen name="urlaubssemester" options={{ ...sheet, title: "Urlaubssemester" }} />
-          <Stack.Screen name="zielnote" options={{ ...sheet, title: "Zielnote" }} />
-          <Stack.Screen name="vorname" options={{ ...sheet, title: "Vorname" }} />
-          <Stack.Screen name="quellen" options={{ ...sheet, title: "Quellen und Interessen" }} />
-          <Stack.Screen name="aktualisierungen" options={{ ...sheet, title: "Aktualisierungen" }} />
-          <Stack.Screen name="lizenzen" options={{ ...sheet, title: "Lizenzen" }} />
-          <Stack.Screen name="ki-assistent" options={{ ...sheet, title: "KI-Assistent verbinden" }} />
-          <Stack.Screen name="ki-bestaetigen" options={{ ...sheet, title: "Anmeldung bestätigen" }} />
-          {/* Behind the first start: a link from outside opened them before it, with no student to copy or sync for. */}
-          <Stack.Screen name="eigener-server" options={{ ...sheet, title: "Eigener Server" }} />
-          <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!onboarded} redirectTo="/">
-          {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
-          <Stack.Screen
-            name="einrichtung"
-            options={{
-              headerShown: false,
-              title: "Willkommen",
-              statusBarStyle: startDesign() === "blatt" ? statusBarStyle(theme.scheme) : "light",
-            }}
-          />
-          {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
-          <Stack.Protected guard={desktopScreens()} redirectTo="/">
-            <Stack.Screen name="verbinden" options={{ ...sheet, title: "Mit deinen Geräten verbinden" }} />
+          <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
+            <Stack.Screen name="(seiten)" />
+            <Stack.Screen name="termin-neu" options={{ ...sheet, title: "Neuer Termin" }} />
+            <Stack.Screen name="mail-neu" options={{ ...sheet, title: "Neue Mail" }} />
+            <Stack.Screen name="sitzung" options={{ ...sheet, title: "Lehrveranstaltung" }} />
+            <Stack.Screen name="gruppe" options={{ ...sheet, title: "Deine Gruppe" }} />
+            <Stack.Screen name="karte" options={{ ...sheet, title: "Neue Karte" }} />
+            <Stack.Screen name="import" options={{ ...sheet, title: "Importieren" }} />
+            <Stack.Screen name="ki-stapel" options={{ ...sheet, title: "Kartenstapel" }} />
+            <Stack.Screen name="kapitel" options={{ ...sheet, title: "Kapitel" }} />
+            <Stack.Screen name="modulstatus" options={{ ...sheet, title: "Status" }} />
+            <Stack.Screen name="lernsitzung" options={{ presentation: "fullScreenModal", headerShown: false }} />
+            <Stack.Screen name="studiengang" options={{ ...sheet, title: "Studiengang" }} />
+            <Stack.Screen name="teilfach" options={{ ...sheet, title: "Nebenfach" }} />
+            <Stack.Screen name="urlaubssemester" options={{ ...sheet, title: "Urlaubssemester" }} />
+            <Stack.Screen name="zielnote" options={{ ...sheet, title: "Zielnote" }} />
+            <Stack.Screen name="vorname" options={{ ...sheet, title: "Vorname" }} />
+            <Stack.Screen name="quellen" options={{ ...sheet, title: "Quellen und Interessen" }} />
+            <Stack.Screen name="aktualisierungen" options={{ ...sheet, title: "Aktualisierungen" }} />
+            <Stack.Screen name="lizenzen" options={{ ...sheet, title: "Lizenzen" }} />
+            <Stack.Screen name="ki-assistent" options={{ ...sheet, title: "KI-Assistent verbinden" }} />
+            <Stack.Screen name="ki-bestaetigen" options={{ ...sheet, title: "Anmeldung bestätigen" }} />
+            {/* Behind the first start: a link from outside opened them before it, with no student to copy or sync for. */}
+            <Stack.Screen name="eigener-server" options={{ ...sheet, title: "Eigener Server" }} />
+            <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
           </Stack.Protected>
-        </Stack.Protected>
-        <Stack.Screen name="uni-login" options={{ ...sheet, title: "Uni-Login" }} />
-        {/* Outside both groups, so a sheet of either may open it. */}
-        <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
-      </Stack>
-      <StartLinkOpener storeReady={ready} onboarded={onboarded} />
-      <ArrivalCover />
-      {failed ? <StartFailure kind={failed} /> : null}
-      {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
+          <Stack.Protected guard={!onboarded} redirectTo="/">
+            {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
+            <Stack.Screen
+              name="einrichtung"
+              options={{
+                headerShown: false,
+                title: "Willkommen",
+                statusBarStyle: startDesign() === "blatt" ? statusBarStyle(theme.scheme) : "light",
+              }}
+            />
+            {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
+            <Stack.Protected guard={desktopScreens()} redirectTo="/">
+              <Stack.Screen name="verbinden" options={{ ...sheet, title: "Mit deinen Geräten verbinden" }} />
+            </Stack.Protected>
+          </Stack.Protected>
+          <Stack.Screen name="uni-login" options={{ ...sheet, title: "Uni-Login" }} />
+          {/* Outside both groups, so a sheet of either may open it. */}
+          <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
+        </Stack>
+        <StartLinkOpener storeReady={ready} onboarded={onboarded} />
+        <ArrivalCover />
+        {failed ? <StartFailure kind={failed} /> : null}
+        {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
+      </TouchDots>
     </ThemeProvider>
   );
 }
