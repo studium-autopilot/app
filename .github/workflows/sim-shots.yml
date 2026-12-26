@@ -52,6 +52,10 @@ on:
         description: Sign in to the demo university
         type: boolean
         default: true
+      record:
+        description: "Only on trial/onboarding: record the first start instead, e.g. 'blatt:light umschlag:dark:short'"
+        type: string
+        default: ""
       more:
         description: "Extra mac-sim-run.sh options: --first-name, --set, --tap, --type, --turn, --wait, --connector, --scroll, --drag, --fresh"
         type: string
@@ -198,7 +202,19 @@ jobs:
           path: ~/Library/Caches/CocoaPods
           key: ${{ steps.pods.outputs.cache-primary-key }}
 
+      - name: Record
+        if: inputs.record != ''
+        timeout-minutes: 30
+        env:
+          APP: ${{ steps.build.outputs.app }}
+          RUNS: ${{ inputs.record }}
+        run: |
+          command -v xcodegen > /dev/null || brew install xcodegen
+          read -r -a runs <<< "$RUNS"
+          bash scripts/trial-record.sh "$APP" "$DEVICE" "$RUNNER_TEMP/shots" "${runs[@]}"
+
       - name: Shots
+        if: inputs.record == ''
         timeout-minutes: 20
         env:
           APP: ${{ steps.build.outputs.app }}
