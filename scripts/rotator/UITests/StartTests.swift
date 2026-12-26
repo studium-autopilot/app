@@ -103,7 +103,14 @@ final class StartTests: XCTestCase {
       still("programme-open")
     }
     scroll("programme-scroll")
-    write("econom", into: search)
+    // Today's field loses letters typed while the long list goes: there the first one waits for it.
+    if design == "today" {
+      write("e", into: search)
+      Thread.sleep(forTimeInterval: 0.6)
+      search.typeText("conom")
+    } else {
+      write("econom", into: search)
+    }
     still("programme-keyboard", after: 0.8)
     if short && design == "umschlag" { still("programme-search") }
     // Under the keyboard the row may lie hidden: the keyboard goes first, as a student would swipe it away or type on.
