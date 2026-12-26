@@ -16,7 +16,7 @@ export function followTo(
   { label, lift }: { label: number; lift: boolean },
 ): number {
   const reach = Math.max(0, page.content - page.view);
-  if (lift) return Math.min(reach, Math.max(0, field.top - SPACE.m));
+  if (lift) return Math.min(reach, Math.max(0, field.top - SPACE.xl));
   if (field.bottom + SPACE.l <= page.view) return 0;
   const low = field.bottom + SPACE.l - page.view;
   return Math.min(reach, field.top - label - SPACE.s, Math.max(low, page.heading));
