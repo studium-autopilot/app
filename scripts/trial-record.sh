@@ -38,7 +38,7 @@ for run in "$@"; do
   recorder=$!
   for _ in $(seq 1 100); do grep -q "Recording started" "$dir/record.log" && break; sleep 0.1; done
   python3 -c 'import time; print(time.time())' > "$dir/began.txt"
-  TEST_RUNNER_SA_DESIGN=$design TEST_RUNNER_SA_OUT=$dir TEST_RUNNER_SA_SHORT=$([ "$short" = short ] && echo 1 || echo 0) \
+  TEST_RUNNER_SA_FAST=$([ "$look" = dark ] && echo 1 || echo 0) TEST_RUNNER_SA_DESIGN=$design TEST_RUNNER_SA_OUT=$dir TEST_RUNNER_SA_SHORT=$([ "$short" = short ] && echo 1 || echo 0) \
     xcodebuild test-without-building -xctestrun "$xctestrun" -destination "id=$udid" \
     -only-testing:RotatorUITests/StartTests/testStart > "$dir/test.log" 2>&1 || { failed=1; grep -E "error|XCTAssert" "$dir/test.log" | head -5; }
   kill -INT "$recorder" 2> /dev/null

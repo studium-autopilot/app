@@ -103,13 +103,22 @@ final class StartTests: XCTestCase {
       still("programme-open")
     }
     scroll("programme-scroll")
-    // Today's field loses letters typed while the long list goes: there the first one waits for it.
-    if design == "today" {
-      write("e", into: search)
-      Thread.sleep(forTimeInterval: 0.6)
-      search.typeText("conom")
-    } else {
+    // Typed at once letters went missing while the long list left: the dark walks measure that, the light ones wait for the first.
+    if environment["SA_FAST"] == "1" {
       write("econom", into: search)
+      Thread.sleep(forTimeInterval: 0.6)
+      let got = search.value as? String ?? ""
+      try? got.write(toFile: "\(out)/typed-fast.txt", atomically: true, encoding: .utf8)
+      if got != "econom" {
+        tap("Suche leeren")
+        search.typeText("e")
+        Thread.sleep(forTimeInterval: 0.6)
+        search.typeText("conom")
+      }
+    } else {
+      write("e", into: search)
+      Thread.sleep(forTimeInterval: 0.3)
+      search.typeText("conom")
     }
     still("programme-keyboard", after: 0.8)
     if short && design == "umschlag" { still("programme-search") }
