@@ -115,7 +115,7 @@ export function PageShell({
   });
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <View style={[styles.over, { paddingTop: insets.top + SPACE.xs, paddingHorizontal: side }]}>
+      <View style={{ paddingTop: insets.top + SPACE.xs, paddingHorizontal: side }}>
         <View style={styles.bar}>
           {onBack ? (
             <Pressable
@@ -141,33 +141,31 @@ export function PageShell({
             </View>
           ) : null}
         </View>
-        <View pointerEvents="none" style={[styles.fadeTop, fade("bottom")]} />
       </View>
       {/* A page of its own per step: the next one starts at its top, not where the student scrolled to their programme. */}
-      <ScrollView
-        key={pageKey}
-        {...page}
-        style={styles.flex}
-        alwaysBounceVertical={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: side, paddingTop: top, paddingBottom: SPACE.xxl }}
-      >
-        <PageMovesContext.Provider value={moves}>
-          <Animated.View style={[styles.step, motion]}>
-            <View ref={heading} collapsable={false} accessibilityRole="header">
-              <Question>{title}</Question>
-            </View>
-            {children}
-          </Animated.View>
-        </PageMovesContext.Provider>
-      </ScrollView>
-      <View
-        style={[
-          styles.over,
-          { paddingHorizontal: side, paddingTop: SPACE.s, paddingBottom: Math.max(insets.bottom, SPACE.l) },
-        ]}
-      >
+      <View style={styles.flex}>
+        <ScrollView
+          key={pageKey}
+          {...page}
+          style={styles.flex}
+          alwaysBounceVertical={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: side, paddingTop: top, paddingBottom: SPACE.xxl }}
+        >
+          <PageMovesContext.Provider value={moves}>
+            <Animated.View style={[styles.step, motion]}>
+              <View ref={heading} collapsable={false} accessibilityRole="header">
+                <Question>{title}</Question>
+              </View>
+              {children}
+            </Animated.View>
+          </PageMovesContext.Provider>
+        </ScrollView>
+        {/* Inside the page's own box: iOS draws none of a gradient that hangs out of its parent. */}
+        <View pointerEvents="none" style={[styles.fadeTop, fade("bottom")]} />
         <View pointerEvents="none" style={[styles.fadeBottom, fade("top")]} />
+      </View>
+      <View style={{ paddingHorizontal: side, paddingTop: SPACE.s, paddingBottom: Math.max(insets.bottom, SPACE.l) }}>
         <Button variant="main" wide style={styles.button} {...action} />
       </View>
     </KeyboardAvoidingView>
@@ -176,13 +174,11 @@ export function PageShell({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  // Over the page: their fades lie on it.
-  over: { zIndex: 1 },
   bar: { flexDirection: "row", alignItems: "center", minHeight: TAP, gap: SPACE.s },
   back: { width: TAP, height: TAP, justifyContent: "center" },
   skip: { marginLeft: "auto" },
-  fadeTop: { position: "absolute", left: 0, right: 0, top: "100%", height: SPACE.l },
-  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: "100%", height: SPACE.xl },
+  fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: SPACE.l },
+  fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: SPACE.xl },
   step: { gap: SPACE.xl },
   button: { minHeight: 52, borderRadius: RADIUS.card },
   wordmark: { flexDirection: "row", alignItems: "center", gap: SPACE.m },

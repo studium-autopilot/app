@@ -130,7 +130,7 @@ export function SlateStart({
 const FOUR_NAMES = 350;
 
 /** Day heads over the week and what the question, the row and the button take of the screen. */
-const WEEK = { head: 40, rest: 430, hours: 6 } as const;
+const WEEK = { head: 40, rest: 400, hours: 6 } as const;
 
 function WelcomeSlate({ start }: { start: FirstStart }) {
   const { today } = useNow();
