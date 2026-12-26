@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { Icon, ICON, RADIUS, SPACE, TYPE, Txt, useLayout, useTheme } from "../../../ui";
 import type { Choice, ChoiceGroup } from "./programmes";
-import { OWN_FOCUS, useWritten } from "./pageParts";
+import { OWN_FOCUS } from "./pageParts";
 import { usePageMoves } from "./useFollow";
 
 /**
@@ -157,7 +157,6 @@ export function SlabField({
   const { colors, scheme } = useTheme();
   const { follow } = usePageMoves();
   const [on, setOn] = useState(false);
-  const written = useWritten(input);
   return (
     <View style={styles.grid}>
       <View
@@ -176,7 +175,6 @@ export function SlabField({
           )}
           <TextInput
             {...input}
-            {...written}
             {...OWN_FOCUS}
             accessibilityLabel={input.accessibilityLabel ?? label}
             keyboardAppearance={scheme}

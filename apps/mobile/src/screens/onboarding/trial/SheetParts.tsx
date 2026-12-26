@@ -13,7 +13,7 @@ import {
   type TextTone,
 } from "../../../ui";
 import type { Choice, ChoiceGroup } from "./programmes";
-import { OWN_FOCUS, useWritten } from "./pageParts";
+import { OWN_FOCUS } from "./pageParts";
 import { usePageMoves } from "./useFollow";
 
 /** An answer's size: the student's own words are the largest thing after the question. */
@@ -189,7 +189,6 @@ export function WriteLine({
   const { colors, scheme } = useTheme();
   const { follow } = usePageMoves();
   const [on, setOn] = useState(false);
-  const written = useWritten(input);
   const size = useAnswerSize();
   // The system's own bullets: the serif draws none.
   const font = input.secureTextEntry ? null : { fontFamily: DISPLAY_FONT };
@@ -205,7 +204,6 @@ export function WriteLine({
           {search ? <Icon name="magnifyingglass" size={ICON.bar} color={colors.muted} /> : null}
           <TextInput
             {...input}
-            {...written}
             {...OWN_FOCUS}
             accessibilityLabel={input.accessibilityLabel ?? label}
             keyboardAppearance={scheme}

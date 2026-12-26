@@ -1,6 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Platform, View, type TextInput, type TextInputProps } from "react-native";
+import { Platform, View, type TextInputProps } from "react-native";
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { Button, passwordAutoComplete, SPACE, Txt } from "../../../ui";
 import { folderRow, NOT_LOCAL_TEXT } from "../folderText";
@@ -49,31 +48,6 @@ export function FolderWords({ start }: { start: FirstStart }) {
       ) : null}
     </View>
   );
-}
-
-/**
- * The native field holds what is typed, and the page only listens: driven by the page's state instead, the search lost letters
- * while a long list was being exchanged under it (seen on the simulator, 26.12.: "eom" for "econom"). Emptied from the page, the
- * field empties too.
- */
-export function useWritten({ value = "", onChangeText }: Pick<TextInputProps, "value" | "onChangeText">) {
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  const typed = useRef(value);
-  // The same for good: a new one would be written into the field like a value.
-  const [first] = useState(value);
-  useEffect(() => {
-    if (value !== "" || typed.current === "") return;
-    typed.current = "";
-    ref.current?.clear();
-  }, [value]);
-  return {
-    ref,
-    onChangeText: (text: string) => {
-      typed.current = text;
-      onChangeText?.(text);
-    },
-    ...(Platform.OS === "web" ? { value } : { value: undefined, defaultValue: first }),
-  };
 }
 
 /** The field's line or frame shows the focus: on the web the browser's ring round the bare text stays away (`webChromeCss`). */
