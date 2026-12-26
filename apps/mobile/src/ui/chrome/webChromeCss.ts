@@ -29,6 +29,7 @@ export function webChromeCss({ thumb, focus, gap }: ChromeColours): string {
     `:focus { outline: none; }`,
     `:focus-visible { outline: ${RING}px solid ${focus}; outline-offset: -${RING}px; box-shadow: inset 0 0 0 ${2 * RING}px ${gap}; }`,
     `[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }`,
+    `[data-own-focus]:focus-visible { outline: none; box-shadow: none; }`,
     `[role="search"] input:focus-visible { outline: none; box-shadow: none; }`,
     `[role="search"]:has(input:focus-visible) { outline: ${RING}px solid ${focus}; outline-offset: -${RING}px; box-shadow: inset 0 0 0 ${2 * RING}px ${gap}; }`,
   ].join("\n");

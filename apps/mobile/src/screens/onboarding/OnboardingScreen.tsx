@@ -1,6 +1,7 @@
 import {
   familyOf,
   headedDegree,
+  OTHER_PROGRAMME,
   isOtherProgramme,
   parseDecimalGrade,
   partSlot,
@@ -49,6 +50,8 @@ import { stepTitle } from "./stepTitle";
 import { createStorageChoice, shownPlace } from "./storageChoice";
 import { useObsidianLink } from "./useObsidianLink";
 import { useStepMotion } from "./useStepMotion";
+import { startDesign } from "./startDesign";
+import { TrialStart } from "./trial/TrialStart";
 
 /**
  * First start, one decision per screen (`onboardingSteps`): welcome, Studiengang, the Nebenfach or second subject of a degree made
@@ -253,6 +256,11 @@ export function OnboardingScreen() {
     if (next) goTo(next);
   };
 
+  const pickStorage = (root: StorageRoot) => {
+    setStoring(root);
+    place.pick(root);
+    void place.settled().then(() => setStoring((now) => (now === root ? null : now)));
+  };
   const body = (
     <OnboardingBody
       step={step}
@@ -284,11 +292,7 @@ export function OnboardingScreen() {
       onFirstName={setFirstName}
       onTargetGrade={setTargetGrade}
       onMissingName={setMissingName}
-      onStorage={(root) => {
-        setStoring(root);
-        place.pick(root);
-        void place.settled().then(() => setStoring((now) => (now === root ? null : now)));
-      }}
+      onStorage={pickStorage}
     />
   );
   // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
@@ -322,6 +326,57 @@ export function OnboardingScreen() {
     missingName,
   };
   const answered = summarySteps(steps, step, furthest, taken);
+  if (startDesign() !== "today")
+    return (
+      <TrialStart
+        design={startDesign()}
+        motion={motion}
+        start={{
+          step,
+          steps,
+          today,
+          unanswered,
+          other,
+          programmeId,
+          degree,
+          role: slot?.role,
+          partnerId,
+          studyStart,
+          poPicks,
+          track: track ?? "open",
+          withGrade: !other && !mixedScales,
+          grade,
+          gradeScale: study.catalog.grades,
+          firstName,
+          targetGrade,
+          missingName,
+          storage: shownPlace(storing, settings.documentStorage),
+          busy: login.connect.busy || ending,
+          folder,
+          login,
+          relay: settings.relay,
+          fromObsidian: fromObsidian !== null,
+          noObsidian,
+          taken,
+          held:
+            (step === "about" && grade.kind === "invalid" && !other && !mixedScales) ||
+            (step === "programme" && programmeOpen),
+          pickProgramme: (family) => pickProgramme(poOfFamily(family, programmeId, studyStart, today)),
+          pickOther: () => pickProgramme(OTHER_PROGRAMME),
+          setMissingName,
+          pickPart,
+          changeStart,
+          pickTrack: (id) => setPicked({ id, of: catalogId }),
+          setFirstName,
+          setTargetGrade,
+          pickStorage,
+          goTo,
+          open,
+          finish,
+          pull,
+        }}
+      />
+    );
   return (
     <OnboardingFrame
       flow={{

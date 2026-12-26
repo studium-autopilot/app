@@ -26,6 +26,8 @@ import { PlanChart } from "./PlanChart";
 import { planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
 import { useStageRoom } from "./stageRoom";
+import { startDesign } from "./startDesign";
+import { TrialArrival } from "./trial/TrialArrival";
 import { useScreenReader } from "./useScreenReader";
 
 /** Long enough to read the two sentences. */
@@ -57,9 +59,10 @@ export function ArrivalCover() {
     wasWaiting.current = waiting;
   }, [setUp, waiting]);
   if (start === null) return null;
-  return (
-    <Cover title={start.name ? `Willkommen, ${start.name}.` : "Willkommen."} connected={connected} onEnd={endArrival} />
-  );
+  const title = start.name ? `Willkommen, ${start.name}.` : "Willkommen.";
+  if (startDesign() !== "today")
+    return <TrialArrival design={startDesign()} title={title} connected={connected} onEnd={endArrival} />;
+  return <Cover title={title} connected={connected} onEnd={endArrival} />;
 }
 
 export function Cover({ title, connected, onEnd }: { title: string; connected: boolean; onEnd: () => void }) {

@@ -14,7 +14,7 @@ export { PageFrameProvider, usePageFrame, type PageFrame } from "./tokens/pageFr
 export { PaneWidthProvider, useLayout } from "./tokens/useLayout";
 export { useReduceMotion } from "./tokens/useReduceMotion";
 export { useScreenRest } from "./tokens/useScreenRest";
-export { ColourSetProvider, useTheme } from "./tokens/useTheme";
+export { ColourSetProvider, PageThemeProvider, useTheme } from "./tokens/useTheme";
 export { useLineRoom } from "./text/useLineRoom";
 
 // Primitives

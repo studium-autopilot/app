@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, ICON, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 import { StepBar } from "../onboarding/StageChrome";
+import { startDesign } from "../onboarding/startDesign";
+import { TrialGuideHead } from "../onboarding/trial/TrialGuideHead";
 
 /** The guide is read as a column: this wide at most, on the stage and under it, so both keep one left edge. */
 export const GUIDE_WIDTH = 760;
@@ -27,6 +29,20 @@ export function GuideHead({
   onBack: (() => void) | null;
   picture?: ReactNode;
 }) {
+  if (startDesign() !== "today")
+    return (
+      <TrialGuideHead
+        slate={startDesign() === "umschlag"}
+        place={place}
+        title={title}
+        onBack={onBack}
+        picture={picture}
+      />
+    );
+  return <StageHead place={place} title={title} onBack={onBack} picture={picture} />;
+}
+
+function StageHead({ place, title, onBack, picture }: Parameters<typeof GuideHead>[0]) {
   const { colors } = useTheme();
   const { margin, side, pad, regular, largeText } = useLayout();
   const beside = regular && !largeText && Boolean(picture);

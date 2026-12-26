@@ -16,6 +16,8 @@ import { AssistantPick } from "./AssistantPick";
 import { createRenewalGate, guidePosition, guideTitle, type GuidePage } from "./assistantSteps";
 import { failureText, pairingLine, placesFull } from "./assistantText";
 import { watchCode } from "./codeWatch";
+import { startDesign } from "../onboarding/startDesign";
+import { SlateTheme } from "../onboarding/trial/TrialStart";
 import { GUIDE_GAP, GUIDE_WIDTH, GuideHead, GuideSeal } from "./GuideHead";
 import { PRIVACY_POLICY_URL } from "./AboutSettings";
 import { Button, RowGroup, SettingRow, SheetScreen, useLayout } from "../../ui";
@@ -48,6 +50,16 @@ const FIRST = { byHand: false, at: 1, opened: false };
  * darf").
  */
 export function AssistantSheet() {
+  return startDesign() === "umschlag" ? (
+    <SlateTheme>
+      <Guide />
+    </SlateTheme>
+  ) : (
+    <Guide />
+  );
+}
+
+function Guide() {
   const { lesen } = useLocalSearchParams<{ lesen?: string }>();
   const { connector, clock } = useSnapshotSelector((s) => ({ connector: s.connector, clock: s.clock }), shallowEqual);
   const actions = useActions();

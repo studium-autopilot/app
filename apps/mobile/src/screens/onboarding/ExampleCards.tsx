@@ -30,7 +30,7 @@ const WEEK_SCALE = 1.15;
 type Example = readonly [column: number, from: number, name: string, colour: number, kind: CourseKind, room: string];
 
 /** A first year in the sciences; short names, so none breaks in a phone's column. Invented. */
-const MORNING: readonly Example[] = [
+export const MORNING: readonly Example[] = [
   [0, 8, "Biologie", 1, "lecture", "HS 21"],
   [0, 12, "Chemie", 2, "lecture", "HS 9"],
   [1, 10, "Physik", 3, "lecture", "HS 25"],
@@ -44,7 +44,7 @@ const AFTERNOON: readonly Example[] = [
   [3, 14, "Physik", 3, "exercise", "Raum 3"],
 ];
 
-function exampleWeek(today: IsoDate, items: readonly Example[], end: number): WeekGrid {
+export function exampleWeek(today: IsoDate, items: readonly Example[], end: number): WeekGrid {
   const { monday } = planWeek(today);
   const days = [0, 1, 2, 3, 4].map((n) => addDays(monday, n));
   return {

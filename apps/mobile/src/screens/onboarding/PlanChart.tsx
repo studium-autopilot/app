@@ -30,6 +30,7 @@ export function PlanChart({
   names,
   numbered = true,
   empty = "",
+  vivid = false,
 }: {
   plan: readonly PlanSemester[] | null;
   /** Another id is another plan, and drawn anew. */
@@ -43,6 +44,8 @@ export function PlanChart({
   numbered?: boolean;
   /** What the area says while there is no plan. */
   empty?: string;
+  /** Every semester keeps its colours, not only the student's own. */
+  vivid?: boolean;
 }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -124,7 +127,7 @@ export function PlanChart({
                       block={block}
                       height={Math.max(4, block.ects * unit - GAP)}
                       room={names ? inside : 0}
-                      quiet={inPlan && now !== first.n}
+                      quiet={!vivid && inPlan && now !== first.n}
                     />
                   ))
                 )}

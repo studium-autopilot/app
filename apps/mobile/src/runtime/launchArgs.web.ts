@@ -15,10 +15,12 @@ export function readLaunchArgs(): LaunchArgs {
   const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const route = query.get("saRoute");
   const date = query.get("saDate");
+  const design = query.get("saDesign");
   return {
     demo: demoVariantOf(query.get("saDemo")) !== null,
     route: route?.startsWith("/") ? route : null,
     date: isIsoDate(date) ? date : null,
     network: launchNetwork(query.get("saNetwork")),
+    ...(design ? { design } : {}),
   };
 }

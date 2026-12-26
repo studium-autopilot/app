@@ -4,6 +4,10 @@ import { DEFAULT_COLOUR_SET, lookOf, themeFor, type ColourSet, type Theme } from
 
 const ColourSetContext = createContext<ColourSet>(DEFAULT_COLOUR_SET);
 
+/** A page with colours of its own (the first start's slate page): every `useTheme` below it takes this theme. */
+const PageThemeContext = createContext<Theme | null>(null);
+export const PageThemeProvider = PageThemeContext.Provider;
+
 /** The student's colour set for every `useTheme` below it; the root layout fills it from the device setting. */
 export const ColourSetProvider = ColourSetContext.Provider;
 
@@ -14,5 +18,7 @@ export const ColourSetProvider = ColourSetContext.Provider;
 export function useTheme(): Theme {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   const colourSet = useContext(ColourSetContext);
-  return useMemo(() => themeFor(lookOf(scheme, colourSet)), [scheme, colourSet]);
+  const page = useContext(PageThemeContext);
+  const own = useMemo(() => themeFor(lookOf(scheme, colourSet)), [scheme, colourSet]);
+  return page ?? own;
 }
