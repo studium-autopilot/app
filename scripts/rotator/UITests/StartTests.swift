@@ -43,11 +43,23 @@ final class StartTests: XCTestCase {
       }
       return
     }
+    mark(one)
     one.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+  }
+
+  /// Notes when and where a finger lands, so the cut video can show it.
+  func mark(_ one: XCUIElement) {
+    let at = one.frame, whole = app.windows.firstMatch.frame
+    let line = "\(Date().timeIntervalSince1970) \(at.midX / whole.width) \(at.midY / whole.height)\n"
+    guard let file = FileHandle(forWritingAtPath: "\(out)/taps.txt") else { return }
+    file.seekToEndOfFile()
+    file.write(Data(line.utf8))
+    try? file.close()
   }
 
   func write(_ text: String, into field: XCUIElement) {
     guard field.waitForExistence(timeout: 6) else { return XCTFail("no field for \(text)") }
+    mark(field)
     field.tap()
     Thread.sleep(forTimeInterval: 0.9)
     field.typeText(text)
@@ -81,6 +93,7 @@ final class StartTests: XCTestCase {
     let search = app.textFields["Studiengang suchen"]
     XCTAssertNotNil(control("Los geht", timeout: 60))
     FileManager.default.createFile(atPath: "\(out)/started", contents: nil)
+    FileManager.default.createFile(atPath: "\(out)/taps.txt", contents: nil)
     still("welcome", after: 1.5)
     tap("Los geht")
     still("programme", after: 1)
