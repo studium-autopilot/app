@@ -131,13 +131,7 @@ export function PageShell({
           {progress}
           {skip ? (
             <View style={styles.skip}>
-              <Button
-                label={skip.label}
-                variant="quiet"
-                flush="trailing"
-                disabled={skip.disabled ?? false}
-                onPress={skip.onPress}
-              />
+              <Button label={skip.label} variant="quiet" disabled={skip.disabled ?? false} onPress={skip.onPress} />
             </View>
           ) : null}
         </View>
@@ -176,7 +170,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bar: { flexDirection: "row", alignItems: "center", minHeight: TAP, gap: SPACE.s },
   back: { width: TAP, height: TAP, justifyContent: "center" },
-  skip: { marginLeft: "auto", flexShrink: 0 },
+  // The margin here, not the button's own `flush`: that makes this box narrower than the word, which then broke in two on iOS.
+  skip: { marginLeft: "auto", marginRight: -SPACE.s },
   fadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: SPACE.l },
   fadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: SPACE.xl },
   step: { gap: SPACE.xl },
