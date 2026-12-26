@@ -3,7 +3,7 @@ import { Platform, View, type TextInputProps } from "react-native";
 import { desktopScreens } from "../../../native/desktopPlatform";
 import { Button, passwordAutoComplete, SPACE, Txt } from "../../../ui";
 import { folderRow, NOT_LOCAL_TEXT } from "../folderText";
-import { welcomeOffersJoin, welcomeOffersObsidian } from "../joinText";
+import { welcomeOffersJoin } from "../joinText";
 import type { OnboardingStep } from "../onboardingSteps";
 import type { FirstStart } from "./firstStart";
 import type { PageAction } from "./PageShell";
@@ -15,21 +15,6 @@ export function nextOf(start: FirstStart, page: OnboardingStep, onNext: () => vo
   if (page === "storage" && folder && folder.state?.kind !== "ready")
     return { label: "Ordner wählen", onPress: () => void folder.pick(), disabled: folder.state === null };
   return { label: page === "welcome" ? "Los geht’s" : "Weiter", onPress: onNext, disabled: start.held };
-}
-
-/** The welcome's way over from Obsidian, and what it says where Obsidian isn't there. */
-export function ObsidianWay({ start }: { start: FirstStart }) {
-  if (!welcomeOffersObsidian(desktopScreens())) return null;
-  return (
-    <View>
-      <Button label="Von Obsidian umsteigen" variant="quiet" flush="leading" onPress={start.pull} />
-      {start.noObsidian ? (
-        <Txt variant="meta" tone="muted">
-          Obsidian ist auf diesem Gerät nicht installiert. Richte die App hier ein.
-        </Txt>
-      ) : null}
-    </View>
-  );
 }
 
 /** The Windows app's way to join the student's other devices. */

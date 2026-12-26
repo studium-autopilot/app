@@ -56,7 +56,6 @@ export function Line({
   note,
   open = false,
   onPress,
-  leads = false,
   mark = null,
   children,
 }: {
@@ -68,8 +67,6 @@ export function Line({
   note?: string | null;
   open?: boolean;
   onPress?: () => void;
-  /** The line leads to another page instead of unfolding. */
-  leads?: boolean;
   /** A picture of what the line says, at its end. */
   mark?: ReactNode;
   children?: ReactNode;
@@ -92,12 +89,7 @@ export function Line({
       </View>
       {mark}
       {onPress ? (
-        <Icon
-          name={leads ? "chevron.right" : open ? "chevron.up" : "chevron.down"}
-          size={ICON.symbol}
-          color={colors.muted}
-          weight="semibold"
-        />
+        <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.symbol} color={colors.muted} weight="semibold" />
       ) : null}
     </View>
   );
@@ -107,7 +99,7 @@ export function Line({
         <Pressable
           onPress={onPress}
           accessibilityRole="button"
-          accessibilityState={leads ? {} : { expanded: open }}
+          accessibilityState={{ expanded: open }}
           style={({ pressed }) => (pressed ? { backgroundColor: colors.surface2 } : null)}
         >
           {content}

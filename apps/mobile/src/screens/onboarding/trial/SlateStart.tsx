@@ -23,8 +23,8 @@ import { OnboardingProgress } from "../OnboardingProgress";
 import { onboardingGroups, studyYears } from "../onboardingSteps";
 import { stepTitle } from "../stepTitle";
 import { useScreenReader } from "../useScreenReader";
-import { gradeValue, pagesOf, studyAnswers, type FirstStart, type Pages } from "./firstStart";
-import { FolderWords, JoinWay, nextOf, ObsidianWay, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
+import { pagesOf, type FirstStart, type Pages } from "./firstStart";
+import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
 import { PageShell, Wordmark } from "./PageShell";
 import { partGroups, useProgrammeChoices, useStudySemester } from "./programmes";
 import { Caption, Slab, SlabField, SlabGrid, SlabGroups, SlabValue } from "./SlabParts";
@@ -136,37 +136,7 @@ function WelcomeSlate({ start }: { start: FirstStart }) {
   const { today } = useNow();
   const { regular } = useLayout();
   const { height, fontScale } = useWindowDimensions();
-  const study = useSnapshotSelector((s) => s.study);
   const hour = Math.min(regular ? 60 : 52, Math.max(28, (height - WEEK.rest * Math.max(1, fontScale)) / WEEK.hours));
-  if (start.fromObsidian) {
-    const grade = gradeValue(start);
-    const answers = studyAnswers(study, {
-      start: start.studyStart,
-      track: start.track,
-      missingName: start.missingName,
-    });
-    return (
-      <View style={styles.part}>
-        <Txt variant="body" tone="muted">
-          Deine Angaben aus Obsidian sind übernommen. Karteikarten holst du danach unter Einstellungen › Unterlagen und
-          Daten.
-        </Txt>
-        <SlabGrid>
-          {[
-            ...answers.filter((answer) => start.taken.includes(answer.step)),
-            ...(start.taken.includes("about") && start.firstName
-              ? [{ step: "about" as const, label: "Vorname", value: start.firstName }]
-              : []),
-            ...(start.taken.includes("about") && grade
-              ? [{ step: "about" as const, label: "Zielnote", value: grade }]
-              : []),
-          ].map(({ step, label, value }) => (
-            <SlabValue key={label} label={label} value={value} leads onPress={() => start.open(step)} />
-          ))}
-        </SlabGrid>
-      </View>
-    );
-  }
   return (
     <View style={styles.part}>
       <View style={styles.week} accessible accessibilityRole="image" accessibilityLabel="Beispiel: ein Stundenplan">
@@ -182,10 +152,7 @@ function WelcomeSlate({ start }: { start: FirstStart }) {
           Beispiel
         </Txt>
       </View>
-      <View>
-        <ObsidianWay start={start} />
-        <JoinWay start={start} />
-      </View>
+      <JoinWay start={start} />
     </View>
   );
 }

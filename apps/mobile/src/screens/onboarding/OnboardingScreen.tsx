@@ -355,9 +355,6 @@ export function OnboardingScreen() {
           folder,
           login,
           relay: settings.relay,
-          fromObsidian: fromObsidian !== null,
-          noObsidian,
-          taken,
           held:
             (step === "about" && grade.kind === "invalid" && !other && !mixedScales) ||
             (step === "programme" && programmeOpen),
@@ -371,9 +368,7 @@ export function OnboardingScreen() {
           setTargetGrade,
           pickStorage,
           goTo,
-          open,
           finish,
-          pull,
         }}
       />
     );

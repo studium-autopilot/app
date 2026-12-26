@@ -13,7 +13,7 @@ import {
 } from "@studium-autopilot/core";
 import type { RelayStatus } from "../../../state/relay";
 import type { AppSnapshot } from "../../../state/store";
-import { trackLabel, typedGrade } from "../../../ui";
+import { trackLabel } from "../../../ui";
 import type { UniLogin } from "../../settings/UniLoginForm";
 import { PART_MISSING, PART_SLOT_LABEL } from "../../settings/profileChoices";
 import { OTHER_PROGRAMME_LABEL } from "../../settings/programmeText";
@@ -48,10 +48,6 @@ export interface FirstStart {
   folder: FolderPick | null;
   login: UniLogin;
   relay: RelayStatus;
-  fromObsidian: boolean;
-  noObsidian: boolean;
-  /** What Obsidian's link answered. */
-  taken: readonly OnboardingStep[];
   /** The page's button waits for an answer. */
   held: boolean;
   pickProgramme: (family: ProgrammeFamily) => void;
@@ -64,10 +60,7 @@ export interface FirstStart {
   setTargetGrade: (grade: string) => void;
   pickStorage: (root: StorageRoot) => void;
   goTo: (step: OnboardingStep) => void;
-  /** Also a step the short path from Obsidian left out. */
-  open: (step: OnboardingStep) => void;
   finish: () => void;
-  pull: () => void;
 }
 
 /** Steps on one page: the page is named after its first step. */
@@ -78,7 +71,7 @@ export function pagesOf(pages: Pages, steps: readonly OnboardingStep[]): Onboard
   return pages.map((page) => page.filter((step) => steps.includes(step))).filter((page) => page.length > 0);
 }
 
-/** One answer as the welcome after Obsidian and the arrival list it. */
+/** One answer as the arrival lists it. */
 export interface Answer {
   step: OnboardingStep;
   label: string;
@@ -114,6 +107,3 @@ export function partValue({ role, partnerId }: Pick<FirstStart, "role" | "partne
       partnerId === undefined ? PART_MISSING : (PROGRAMMES.find((p) => p.id === partnerId)?.part?.name ?? PART_MISSING),
   };
 }
-
-export const gradeValue = (start: FirstStart): string | null =>
-  start.withGrade && start.grade.kind === "grade" ? typedGrade(start.grade.value, start.gradeScale) : null;

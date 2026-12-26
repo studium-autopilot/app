@@ -10,8 +10,8 @@ import { GROUP_KIND_LABEL, groupsByKind } from "../../settings/sourceText";
 import { storageChoices } from "../../settings/storageText";
 import { PASSWORD_PROMISE } from "../../settings/UniLoginForm";
 import { onboardingGroups, studyYears } from "../onboardingSteps";
-import { gradeValue, pagesOf, partValue, studyAnswers, type FirstStart, type Pages } from "./firstStart";
-import { FolderWords, JoinWay, nextOf, ObsidianWay, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
+import { pagesOf, partValue, studyAnswers, type FirstStart, type Pages } from "./firstStart";
+import { FolderWords, JoinWay, nextOf, PASSWORD_FIELD, USER_FIELD } from "./pageParts";
 import { PageShell, Wordmark } from "./PageShell";
 import { partGroups, useProgrammeChoices, useStudySemester } from "./programmes";
 import { Line, SheetChoice, SheetGroups, WriteLine } from "./SheetParts";
@@ -139,42 +139,6 @@ function useFold<T>(first: T | null) {
 
 function WelcomeSheet({ start }: { start: FirstStart }) {
   const { categories } = useTheme();
-  const study = useSnapshotSelector((s) => s.study);
-  if (start.fromObsidian) {
-    const answers = studyAnswers(study, {
-      start: start.studyStart,
-      track: start.track,
-      missingName: start.missingName,
-    });
-    const grade = gradeValue(start);
-    return (
-      <View style={styles.part}>
-        <Txt variant="body" tone="muted">
-          Deine Angaben aus Obsidian sind übernommen. Karteikarten holst du danach unter Einstellungen › Unterlagen und
-          Daten.
-        </Txt>
-        <View>
-          {answers
-            .filter((answer) => start.taken.includes(answer.step))
-            .map((answer) => (
-              <Line
-                key={answer.step}
-                label={answer.label}
-                value={answer.value}
-                leads
-                onPress={() => start.open(answer.step)}
-              />
-            ))}
-          {start.taken.includes("about") && start.firstName ? (
-            <Line label="Vorname" value={start.firstName} leads onPress={() => start.open("about")} />
-          ) : null}
-          {start.taken.includes("about") && grade ? (
-            <Line label="Zielnote" value={grade} leads onPress={() => start.open("about")} />
-          ) : null}
-        </View>
-      </View>
-    );
-  }
   return (
     <View style={styles.part}>
       <View>
@@ -187,10 +151,7 @@ function WelcomeSheet({ start }: { start: FirstStart }) {
           />
         ))}
       </View>
-      <View>
-        <ObsidianWay start={start} />
-        <JoinWay start={start} />
-      </View>
+      <JoinWay start={start} />
     </View>
   );
 }

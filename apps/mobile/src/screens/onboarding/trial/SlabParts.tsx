@@ -114,14 +114,11 @@ export function SlabValue({
   label,
   value,
   open = false,
-  leads = false,
   onPress,
 }: {
   label: string;
   value: string;
   open?: boolean;
-  /** It leads to another page instead of opening. */
-  leads?: boolean;
   onPress?: () => void;
 }) {
   const { colors } = useTheme();
@@ -130,7 +127,7 @@ export function SlabValue({
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={leads ? {} : { expanded: open }}
+      accessibilityState={{ expanded: open }}
       style={({ pressed }) => [
         styles.slab,
         styles.field,
@@ -144,12 +141,7 @@ export function SlabValue({
         <Txt variant="body">{value}</Txt>
       </View>
       {onPress ? (
-        <Icon
-          name={leads ? "chevron.right" : open ? "chevron.up" : "chevron.down"}
-          size={ICON.symbol}
-          color={colors.muted}
-          weight="semibold"
-        />
+        <Icon name={open ? "chevron.up" : "chevron.down"} size={ICON.symbol} color={colors.muted} weight="semibold" />
       ) : null}
     </Pressable>
   );
