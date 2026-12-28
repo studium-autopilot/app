@@ -26,12 +26,13 @@ import type { Db } from "./db";
 import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
-import { moduleStateOf, ownEventOf } from "./rowShapes";
+import { moduleStateOf, ownEventOf, todoOf } from "./rowShapes";
 import {
   deleteRow,
   isRecord,
   liveRows,
   liveRowsByKind,
+  placeInList,
   putRow,
   type RowEntry,
   type RowKind,
@@ -203,18 +204,7 @@ export async function loadUserState(db: Db): Promise<UserState> {
     groupChoices: new Map(
       (choices ?? []).flatMap((row) => (typeof row.value === "string" ? [[row.key, row.value] as const] : [])),
     ),
-    todos: byPosition(
-      records(todos ?? []).map((t) => ({
-        item: {
-          id: String(t.id),
-          text: String(t.text),
-          ...optional("moduleCode", t.moduleCode as string | null),
-          ...optional("due", t.due as string | null),
-          done: t.done === true,
-        } satisfies Todo,
-        position: Number(t.position ?? 0),
-      })),
-    ),
+    todos: byPosition((todos ?? []).flatMap((row) => todoOf(row.value) ?? [])),
     ticks: (ticks ?? []).flatMap(tickRow),
     ownLists: (lists ?? []).flatMap((row) => {
       const list = normalizeOwnList(row.value);
@@ -287,8 +277,9 @@ export async function deleteGroupChoice(db: SyncedTx, courseKey: string, at: Sta
   await deleteRow(db, "groupChoice", courseKey, at);
 }
 
-export async function putTodo(db: SyncedTx, todo: Todo, position: number, at: Stamp): Promise<void> {
-  await putRow(db, "todo", todo.id, { ...todo, position }, at);
+/** A to-do as it is now: one in the list keeps its place, a new one goes last (`placeInList`). */
+export async function putTodo(db: SyncedTx, todo: Todo, at: Stamp): Promise<void> {
+  await putRow(db, "todo", todo.id, { ...todo, position: await placeInList(db, "todo", todo.id) }, at);
 }
 
 export async function deleteTodo(db: SyncedTx, id: string, at: Stamp): Promise<void> {

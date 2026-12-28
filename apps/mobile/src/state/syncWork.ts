@@ -6,6 +6,7 @@
  * after it. Without a backend (a binary without the iCloud module) nothing runs.
  */
 import type { SyncKey } from "../data/deviceRepo";
+import type { SyncProblem } from "./store";
 import { runSync, setSync, syncing, type Merged } from "../services/sync/runSync";
 import type { SyncBackend } from "../services/sync/backend";
 import type { Runtime } from "../services/runtime";
@@ -45,6 +46,15 @@ export const RELAY_TIMING: SyncTiming = {
   foregroundEveryMs: 60_000,
   readsWithinMs: 45_000,
 };
+
+/**
+ * A sync that didn't get through (offline, a file that didn't come, a refused write) is tried again after these waits, the last one
+ * over and over, until one does: the student's change must not wait for their next edit or launch. A backend its server paused
+ * answers from memory without a request, so a try costs nothing.
+ */
+export const RETRY_MS: readonly number[] = [5_000, 15_000, 60_000, 5 * 60_000, 15 * 60_000];
+/** Problems only the student ends (this device removed, its key gone, a newer app needed): trying again changes nothing. */
+const STUDENTS: ReadonlySet<SyncProblem> = new Set<SyncProblem>(["removed", "no-key", "newer-app"]);
 
 /**
  * Whether coming to the foreground syncs, `last` the time of the last one it did (null: none yet): every time where the timing says
@@ -104,7 +114,7 @@ export interface SyncWork {
   background(r: Runtime, startedAt: number): Promise<void>;
   /** Syncs after `delay` (the timing's `writeDelayMs`); a later call moves it, within the timing's `maxWriteWaitMs`. */
   schedule(r: Runtime, delay?: number): void;
-  /** A scheduled sync waits (a write not yet sent). */
+  /** A scheduled sync waits (a write not yet sent), or one that didn't get through waits to be tried again. */
   waiting(): boolean;
   /**
    * Coming to the foreground (at launch too): syncs, unless it did within the timing's `foregroundEveryMs`, and as often, outside
@@ -147,6 +157,28 @@ export function syncWork(
   let lastForeground: number | null = null;
   let unlisten: (() => void) | null = null;
   let closed = false;
+  /** The wait after a sync that didn't get through, and how many in a row didn't. */
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let failures = 0;
+
+  const clearRetry = () => {
+    if (retry) clearTimeout(retry);
+    retry = null;
+  };
+  const settle = (r: Runtime, through: boolean) => {
+    clearRetry();
+    const { problem } = r.device[key];
+    if (through || closed || !syncing(r, key) || (problem !== null && STUDENTS.has(problem))) {
+      failures = 0;
+      return;
+    }
+    const wait = RETRY_MS[Math.min(failures, RETRY_MS.length - 1)] ?? 0;
+    failures++;
+    retry = setTimeout(() => {
+      retry = null;
+      void work.run(r);
+    }, wait);
+  };
 
   const clear = () => {
     if (timer) clearTimeout(timer);
@@ -177,14 +209,17 @@ export function syncWork(
       if (!syncing(r, key)) return;
       r.sync.running = { ...r.sync.running, [key]: true };
       hooks.emit();
+      let through = false;
       try {
         const outcome = await runSync(r, sync, readsEnd(r), key);
+        through = outcome.kind === "skipped" || (outcome.kind === "synced" && outcome.complete);
         if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents))
           await hooks.merged(r, outcome.merged);
       } catch (error) {
         hooks.report(error);
       } finally {
         r.sync.running = { ...r.sync.running, [key]: false };
+        settle(r, through);
         hooks.emit();
       }
     });
@@ -232,15 +267,19 @@ export function syncWork(
         Math.max(0, due - now),
       );
     },
-    waiting: () => timer !== null,
+    waiting: () => timer !== null || retry !== null,
     async foreground(r) {
       const now = r.deps.clock.now();
       if (!foregroundDue(timing, now, lastForeground)) return;
       lastForeground = now;
+      // The student is back: the waits between tries start over.
+      failures = 0;
       await Promise.all([cleanUp(r), work.run(r)]);
+      // One that didn't get through isn't the foreground's sync: the next return tries again at once.
+      if (retry !== null) lastForeground = null;
     },
     async flush(r) {
-      if (!timer) return;
+      if (!work.waiting()) return;
       clear();
       await work.run(r);
     },
@@ -255,7 +294,10 @@ export function syncWork(
     async setOn(r, on) {
       await setSync(r, key, { on, problem: null });
       if (on) await work.run(r);
-      else clear();
+      else {
+        clear();
+        clearRetry();
+      }
     },
     idle: async () => {
       await running;
@@ -263,6 +305,7 @@ export function syncWork(
     },
     exclusive(step) {
       clear();
+      clearRetry();
       // Taken at once, so a sync asked for after the step runs after it; the clean-ups take no lock and are waited for inside.
       return lock.hold(async () => {
         await cleaning;
@@ -272,6 +315,7 @@ export function syncWork(
     close() {
       closed = true;
       clear();
+      clearRetry();
       unlisten?.();
       unlisten = null;
     },

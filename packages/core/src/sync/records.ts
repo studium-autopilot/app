@@ -1,0 +1,218 @@
+/**
+ * Rows of things with parts a student changes apart (a to-do's text and its tick, a module's grade and its planned semester),
+ * merged field by field: an edit of one part on the phone and of another on the PC both stay.
+ *
+ * A row says two things, and each merges on its own: whether the thing is there (the row's own version, a deletion a tombstone:
+ * `compareRows`), and each field's version. A field's stamp sits in the value under `~f`, `[time, device]`; `*` there is when every
+ * field not named was cleared. A row without `~f` was written whole: each field it has counts from the row, every other one was
+ * cleared then. A whole tombstone (an app before this form deleted it) says nothing of when its fields were written, so they give
+ * way to any other version. Both parts are maxima of total orders, so the merge is commutative, associative and idempotent.
+ *
+ * Not the profile's form (`fields.ts`, `~`): apps up to 1.0.8 merge a tombstone in that form back into a live row without fields.
+ * They don't know `~f`, so they keep such a row as it is, whole, and the later version wins there as it always did.
+ */
+import { compareRows, effectiveAt, type SyncRow } from "./rowOrder";
+
+export const RECORD_STAMPS = "~f";
+const REST = "*";
+
+/**
+ * The kinds merged so, each with its groups: fields that are one choice (a grade belongs to its status, a start to its end), so a
+ * merge keeps all of one write's or none.
+ */
+const GROUPS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  module: [["status", "grade"]],
+  keySkillCourse: [["passed", "grade"]],
+  eventState: [],
+  ownEvent: [["start", "end", "startMinute", "endMinute"]],
+  todo: [],
+  deck: [],
+  note: [
+    ["kind", "front"],
+    ["deckId", "position"],
+  ],
+};
+
+/**
+ * The things both devices can begin (an event, a module of the catalogue: their keys aren't random), with what they are before the
+ * student changes anything. A first write fills these in without the student having chosen them, so they give way to any choice.
+ */
+const UNTOUCHED: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  eventState: { done: false, hidden: false },
+  module: { status: "open" },
+};
+
+/** Whether rows of this kind merge field by field. */
+export const isRecordKind = (kind: string): boolean => Object.hasOwn(GROUPS, kind);
+
+/** One field's version; `value` is its JSON text, absent where it was cleared. */
+interface Version {
+  t: number;
+  device: string;
+  value?: string;
+}
+
+interface Fields {
+  rest: Version;
+  named: Map<string, Version>;
+}
+
+const NEVER: Version = { t: 0, device: "" };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function parse(text: string): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(text);
+    return isRecord(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function stampOf(value: unknown): Version | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [t, device] = value as unknown[];
+  return Number.isSafeInteger(t) && (t as number) >= 0 && typeof device === "string"
+    ? { t: t as number, device }
+    : null;
+}
+
+/** A total order of a field's versions: the later stamp, the device breaking a tie; the rest orders damaged files alike everywhere. */
+function compare(a: Version, b: Version): number {
+  if (a.t !== b.t) return a.t - b.t;
+  if (a.device !== b.device) return a.device < b.device ? -1 : 1;
+  if (a.value === b.value) return 0;
+  // A value over a clearing: the write that set a field cleared the ones it didn't name with the same stamp.
+  if (a.value === undefined || b.value === undefined) return a.value === undefined ? -1 : 1;
+  return a.value < b.value ? -1 : 1;
+}
+
+const later = (a: Version, b: Version): Version => (compare(a, b) >= 0 ? a : b);
+
+function fieldsOf(row: SyncRow): Fields {
+  const value = parse(row.value);
+  const stamps = value[RECORD_STAMPS];
+  const whole: Version = row.deleted ? NEVER : { t: effectiveAt(row), device: row.device };
+  const named = new Map<string, Version>();
+  const known = isRecord(stamps) ? stamps : null;
+  if (known)
+    for (const [field, stamp] of Object.entries(known)) {
+      const version = stampOf(stamp);
+      if (field !== REST && version) named.set(field, version);
+    }
+  for (const [field, one] of Object.entries(value)) {
+    if (field === RECORD_STAMPS) continue;
+    const stamp = known ? (stampOf(known[field]) ?? whole) : whole;
+    named.set(field, { t: stamp.t, device: stamp.device, value: JSON.stringify(one) });
+  }
+  return { rest: known ? (stampOf(known[REST]) ?? NEVER) : { ...whole }, named };
+}
+
+const versionIn = (fields: Fields, field: string): Version =>
+  later(fields.named.get(field) ?? fields.rest, fields.rest);
+
+function join(a: Fields, b: Fields): Fields {
+  const named = new Map<string, Version>();
+  for (const field of new Set([...a.named.keys(), ...b.named.keys()]))
+    named.set(field, later(versionIn(a, field), versionIn(b, field)));
+  return { rest: later(a.rest, b.rest), named };
+}
+
+/** The fields as the value of a row whose version is `row`'s: one text for one state, the short whole form where it says it all. */
+function valueOf(fields: Fields, row: SyncRow): string {
+  const whole: Version = row.deleted ? NEVER : { t: effectiveAt(row), device: row.device };
+  const same = (a: Version, b: Version) => a.t === b.t && a.device === b.device;
+  const value: Record<string, unknown> = {};
+  const stamps: Record<string, [number, string]> = { [REST]: [fields.rest.t, fields.rest.device] };
+  let short = same(fields.rest, whole);
+  for (const field of [...fields.named.keys()].sort()) {
+    const version = versionIn(fields, field);
+    if (version.value === undefined && same(version, fields.rest)) continue;
+    if (version.value !== undefined) value[field] = JSON.parse(version.value);
+    stamps[field] = [version.t, version.device];
+    short &&= version.value !== undefined && same(version, whole);
+  }
+  return JSON.stringify(short ? value : { ...value, [RECORD_STAMPS]: stamps });
+}
+
+function rowWith(version: SyncRow, fields: Fields): SyncRow {
+  return { ...version, value: valueOf(fields, version) };
+}
+
+/** Two versions of one row as one: there or deleted as the winner says, each field in its latest version. */
+export function mergeRecords(a: SyncRow, b: SyncRow): SyncRow {
+  return rowWith(compareRows(a, b) >= 0 ? a : b, join(fieldsOf(a), fieldsOf(b)));
+}
+
+/** The stamp of a write over `held`: from just after what it replaces, where a device whose clock runs ahead wrote that. */
+function rowVersion(held: SyncRow | null, kind: string, key: string, at: { t: number; device: string }): SyncRow {
+  const from = held ? Math.max(at.t, effectiveAt(held) + 1) : at.t;
+  return {
+    kind,
+    key,
+    value: "{}",
+    t: at.t,
+    device: at.device,
+    deleted: false,
+    ...(from !== at.t ? { effectiveAt: from } : {}),
+  };
+}
+
+/**
+ * The student's edit that leaves the thing with `value`: only the fields that differ from the version held take this write's stamp
+ * (with the rest of their group), so what another device changed meanwhile stays. Null when nothing differs. A thing that was
+ * deleted, or is new, is written whole; of one another device can begin too (`UNTOUCHED`) only what the student chose is stamped.
+ */
+export function editRecord(
+  held: SyncRow | null,
+  kind: string,
+  key: string,
+  value: Readonly<Record<string, unknown>>,
+  at: { t: number; device: string },
+): SyncRow | null {
+  const next = new Map(
+    Object.entries(value).flatMap(([field, one]) =>
+      one === undefined || field === RECORD_STAMPS ? [] : [[field, JSON.stringify(one)] as const],
+    ),
+  );
+  const before: Fields = held ? fieldsOf(held) : { rest: NEVER, named: new Map() };
+  const all = new Set([...before.named.keys(), ...next.keys()]);
+  const changed = new Set(
+    [...all].filter((field) => !held || held.deleted || versionIn(before, field).value !== next.get(field)),
+  );
+  if (held && !held.deleted && changed.size === 0) return null;
+  for (const group of GROUPS[kind] ?? [])
+    if (group.some((field) => changed.has(field))) for (const field of group) changed.add(field);
+  const row = rowVersion(held, kind, key, at);
+  if (!held) {
+    const whole: Version = { t: at.t, device: at.device };
+    const untouched = UNTOUCHED[kind];
+    const filled = (field: string) =>
+      untouched !== undefined &&
+      Object.hasOwn(untouched, field) &&
+      next.get(field) === JSON.stringify(untouched[field]);
+    const chosen = new Set([...next.keys()].filter((field) => !filled(field)));
+    for (const group of GROUPS[kind] ?? [])
+      if (group.some((field) => chosen.has(field))) for (const field of group) chosen.add(field);
+    const named = new Map<string, Version>(
+      [...next].map(([field, text]) => [field, { ...(chosen.has(field) ? whole : NEVER), value: text }]),
+    );
+    for (const field of untouched ? chosen : []) if (!named.has(field)) named.set(field, whole);
+    return rowWith(row, { rest: untouched ? NEVER : whole, named });
+  }
+  // One time for the whole write, after every version it replaces.
+  const t = Math.max(at.t, ...[...changed].map((field) => versionIn(before, field).t + 1));
+  const named = new Map([...before.named.keys()].map((field) => [field, versionIn(before, field)]));
+  for (const field of changed) {
+    const text = next.get(field);
+    named.set(field, { t, device: at.device, ...(text !== undefined ? { value: text } : {}) });
+  }
+  return rowWith(row, { rest: before.rest, named });
+}
+
+/** The student's deletion: a tombstone that keeps the fields with their stamps, so "Rückgängig" on any device brings back the latest. */
+export function deleteRecord(held: SyncRow, at: { t: number; device: string }): SyncRow {
+  return rowWith({ ...rowVersion(held, held.kind, held.key, at), deleted: true }, fieldsOf(held));
+}

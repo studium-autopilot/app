@@ -34,7 +34,11 @@ export interface Merged {
   renamed: boolean;
 }
 
-export type SyncOutcome = { kind: "skipped" } | { kind: "unavailable" } | { kind: "synced"; merged: Merged };
+/** `complete`: everything there was to read and write was; false: the rest waits for the next sync, which should come soon. */
+export type SyncOutcome =
+  | { kind: "skipped" }
+  | { kind: "unavailable" }
+  | { kind: "synced"; merged: Merged; complete: boolean };
 
 export { syncing } from "./syncFiles";
 
@@ -142,7 +146,8 @@ export async function runSync(
       notWhole: notWholeAfter(stored.notWhole, incoming.months, me),
       ...(seen ? seen.values : {}),
     });
-    return { kind: "synced", merged };
+    // Its files under the new id are still to be written.
+    return { kind: "synced", merged, complete: false };
   }
   for (const path of lost) delete incoming.read[path];
   const own = {
@@ -182,7 +187,7 @@ export async function runSync(
         ? refused
         : (incoming.refused ?? (full ? "full" : incoming.newer ? "newer-app" : null)),
   });
-  return { kind: "synced", merged };
+  return { kind: "synced", merged, complete };
 }
 
 const ownVersions = (writes: readonly OwnWrite[]): Record<string, string> =>

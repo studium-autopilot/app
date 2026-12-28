@@ -23,7 +23,7 @@ import { parseJson, type Db } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 import { noteOf } from "./rowShapes";
-import { deleteRow, isRecord, liveRows, putRow } from "./userRows";
+import { deleteRow, isRecord, liveRows, placeInList, putRow } from "./userRows";
 
 export interface StoredNote extends Note {
   sourceKey: string | null;
@@ -174,8 +174,9 @@ const reviewOfRow = (r: ReviewRow): ReviewEntry => ({
   durationMs: r.duration_ms,
 });
 
+/** A deck as it is now: one in the list keeps its place, a new or restored one takes `position` where it is free (`placeInList`). */
 export async function putDeck(db: SyncedTx, deck: Deck, position: number, at: Stamp): Promise<void> {
-  await putRow(db, "deck", deck.id, { ...deck, position }, at);
+  await putRow(db, "deck", deck.id, { ...deck, position: await placeInList(db, "deck", deck.id, position) }, at);
 }
 
 export async function putNote(db: SyncedTx, note: StoredNote, at: Stamp): Promise<void> {
