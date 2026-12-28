@@ -43,7 +43,8 @@ what they can't: fix the code, never disable a rule or weaken a test to get gree
 - Every agent requests CodeRabbit's review of every PR it opens (Philip, 28.12.); it doesn't start by itself here. Once the PR
   is ready, tick "Trigger review" in CodeRabbit's comment on the PR: set that box to `[x]` in the comment's body through
   `gh api -X PATCH`, and never tick "Autofix". Then answer every finding: fix it, or reply why not. Before that the PR isn't
-  ready to merge.
+  ready to merge. The free plan gives about one review an hour for all PRs together: "Review limit reached" names the wait;
+  after it, comment `@coderabbitai review` once.
 - App Store Connect, TestFlight, Google Play, the Microsoft Store and every release need Philip's OK.
 - Never merge, rebase onto or push a commit from before `3b85b575` (the private archive).
 - `docs/datenschutz.md` is generated from Philip's private drafts: never edit it by hand or copy it to the website.
