@@ -24,7 +24,7 @@ export const CARD_TOOL_TEXT = {
     description:
       "Adds, rewrites or deletes cards (Karteikarten ergänzen, ändern, löschen) in one deck the student has, or renames it. Only when the " +
       "student asks. In cards, a line that ends with a note's id (Frage :: Antwort ^k1a2b3c) rewrites that note, which keeps its " +
-      "learning progress; a line without one adds a card. Same format as send_flashcards. The app applies it on its next sync, " +
+      "learning progress unless its kind or gap numbers change; a line without one adds a card. Same format as send_flashcards. The app applies it on its next sync, " +
       "shown with undo.",
   },
   send_flashcards: {

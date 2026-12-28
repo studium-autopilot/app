@@ -27,7 +27,8 @@ import {
 } from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
-import { applyCards, undoCards, type CardsOutcome } from "./cardChanges";
+import { applyCards, type CardsOutcome } from "./cardChanges";
+import { undoCards } from "./cardUndo";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
 import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
@@ -163,12 +164,13 @@ function withCards(
   now: number,
   cards: CardsOutcome | null,
 ): AssistantChange | null {
-  if (!cards || (!cards.record && !cards.gone && !cards.kept)) return record;
+  if (!cards || (!cards.record && !cards.gone && !cards.kept && !cards.deck)) return record;
   return {
     ...(record ?? emptyRecord(received, now)),
     ...(cards.record ? { cards: cards.record } : {}),
     ...(cards.gone ? { cardsGone: cards.gone } : {}),
     ...(cards.kept ? { cardsKept: cards.kept } : {}),
+    ...(cards.deck === "gone" ? { decksGone: 1 } : cards.deck === "kept" ? { decksKept: 1 } : {}),
   };
 }
 
@@ -239,10 +241,10 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       tx,
       at,
       shown.flatMap((record) => record.cards ?? []),
-      [...restored.decks, ...restored.notes].map((row) => row.id),
+      restored.notes,
     );
     const learning =
-      restored.decks.length || cards.undone ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
+      restored.decks || cards.undone ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
     const ids = new Set(shown.map((record) => record.id));
     const assistantChanges = all.filter((record) => !ids.has(record.id));
     await saveDeviceValues(tx, { assistantChanges });
@@ -254,7 +256,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       kept: keptCount,
       shareKept,
       at,
-      decks: restored.decks.length,
+      decks: restored.decks,
       cards,
       learning,
     };
@@ -276,6 +278,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     kept: done.kept,
     shareKept: done.shareKept && !done.settings,
     ...(done.cards.kept ? { cardsKept: done.cards.kept } : {}),
+    ...(done.cards.decksKept ? { decksKept: done.cards.decksKept } : {}),
   };
 }
 

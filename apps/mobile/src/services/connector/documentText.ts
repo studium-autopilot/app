@@ -14,7 +14,7 @@ import { mirrorCandidates, type MirrorCandidate } from "@studium-autopilot/uni";
 import type { DocumentTextValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import { clientOf, forgetLink, keychainOf, sameLink, sawText, setConnector } from "./common";
-import { afterPack, hex, packDue, type PackLimits } from "./packs";
+import { afterPack, hex, mayPack, type PackLimits } from "./packs";
 
 /** The app's own spacing and daily cap; the server's are 10 minutes and 12 (docs/connector.md). */
 export const TEXT_LIMITS: PackLimits = { every: 30 * 60_000, perDay: 8 };
@@ -87,7 +87,7 @@ async function sendText(rt: Runtime): Promise<void> {
   const { text } = rt.device.connector;
   const now = rt.deps.clock.now();
   const today = berlinToday(rt.deps.clock);
-  if (!live() || !packDue(text, hash, now, today, TEXT_LIMITS)) return;
+  if (!live() || text.hash === hash || !mayPack(text, now, today, TEXT_LIMITS)) return;
   const link = await keychainOf(rt).link();
   if (!live()) return;
   if (!link) return forgetLink(rt);

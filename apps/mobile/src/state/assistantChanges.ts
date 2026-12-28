@@ -7,6 +7,15 @@
 import type { ClientKind } from "@studium-autopilot/connector/client";
 import type { AgentShare, ModuleCode } from "@studium-autopilot/core";
 import type { StoredNote } from "../data/learningRepo";
+import type { Stamp } from "../data/stamp";
+
+/**
+ * The stamp (time and device) of the assistant's change that had written a row before this one did. Absent, the student had:
+ * Rückgängig then puts their version back, and an older change's stops there.
+ */
+export interface Before {
+  wrote?: Stamp;
+}
 
 /** A deck a change deleted, as its record keeps it: for the line and for Rückgängig (`services/deckDeletes.ts`). */
 export interface DeletedDeck {
@@ -21,6 +30,8 @@ export interface DeletedDeck {
    */
   at?: number;
   by?: string;
+  /** Of its notes, those an assistant's change had written last (`Before`). */
+  wrote?: Readonly<Record<string, Stamp>>;
 }
 
 /** What a change did in one deck, as its record keeps it: for the line and for Rückgängig (`services/cardChanges.ts`). */
@@ -32,9 +43,9 @@ export interface ChangedCards {
   /** The notes it added. */
   added: readonly string[];
   /** The notes it rewrote, as they were before. */
-  rewritten: readonly StoredNote[];
+  rewritten: readonly (Before & { note: StoredNote })[];
   /** The notes it deleted; their tombstones keep them. */
-  removed: readonly string[];
+  removed: readonly (Before & { id: string })[];
   /** The deck's name and module before, when it changed one. */
   deckBefore?: { title: string; moduleCode: ModuleCode | null };
   /** The stamp of every row it wrote (time and device): what has another by then, the student or a later change wrote. */
@@ -71,9 +82,9 @@ export interface AssistantChange {
   broken: boolean;
   /** The decks it deleted, with their notes; absent when it deleted none. */
   decks?: readonly DeletedDeck[];
-  /** Decks it named that were gone already (the student or another change deleted them since the assistant read them). */
+  /** Decks it named, or whose cards it named, that were gone already (deleted since the assistant read them). */
   decksGone?: number;
-  /** Decks it named that the student changed (the deck or a card of it) after it was sent: the student's stay. */
+  /** Decks it named, to delete or to rename, that the student changed (deleting: a card of it too) after it was sent: theirs stay. */
   decksKept?: number;
   /** What it did to the cards of a deck; such a change does nothing else. */
   cards?: ChangedCards;
@@ -140,8 +151,9 @@ export interface UndoOutcome {
   kept: number;
   /** „Alles verstanden nach“ the student changed since, which stays. */
   shareKept: boolean;
-  /** Cards the student changed or learnt since, which stay; absent for none. */
+  /** Cards the student changed or learnt since, and decks they renamed or moved, which stay; absent for none. */
   cardsKept?: number;
+  decksKept?: number;
 }
 
 export interface AssistantChangeActions {

@@ -32,7 +32,7 @@ const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
     "bis die App sie abholt, höchstens 7 Tage",
     "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast",
     "mit „Rückgängig“, höchstens 7 Tage lang und nur für die 20 neuesten Änderungen an Karten",
-    "Eine umgeschriebene Karte behält ihren Lernstand",
+    "Eine umgeschriebene Karte behält ihren Lernstand, außer ihre Art oder ihre Lücken ändern sich, dann beginnt sie neu",
     "Was du selbst änderst, nachdem er die Änderung geschickt hat, bleibt",
     "eine neue Karte, mit der du schon gelernt hast, bleibt auch bei „Rückgängig“",
     "löscht ihre wartenden Änderungen sofort; übernommene bleiben",

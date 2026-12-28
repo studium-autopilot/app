@@ -26,8 +26,8 @@ export interface BuiltCardPack {
 export interface CardPackOptions {
   /** When the app built it (ms). */
   built: number;
-  /** Every deck, the one to keep longest first. */
-  keep: readonly DeckId[];
+  /** Every deck, the one to keep longest first; asked only when not all fit. */
+  keep: () => readonly DeckId[];
   maxBytes?: number;
 }
 
@@ -80,7 +80,7 @@ export async function buildCardPack(
   let left: ReadonlySet<DeckId> = new Set();
   let pack = await seal(left);
   if (pack.total > maxBytes) {
-    left = decksOver(pack.built, pack.sizes, options.keep, maxBytes - TEXT_HEADER_BYTES - pack.directory.length);
+    left = decksOver(pack.built, pack.sizes, options.keep(), maxBytes - TEXT_HEADER_BYTES - pack.directory.length);
     pack = await seal(left);
   }
   if (pack.total > maxBytes || pack.directory.length > MAX_SEALED_DIRECTORY_BYTES) return null;

@@ -12,7 +12,7 @@ import { buildCardPack } from "@studium-autopilot/connector/client";
 import type { CardPackValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import { clientOf, forgetLink, keychainOf, sameLink, sawCards, setConnector } from "./common";
-import { afterPack, hex, packDue, type PackLimits } from "./packs";
+import { afterPack, hex, mayPack, type PackLimits } from "./packs";
 
 /** The app's own spacing and daily cap; the server's are 2 minutes and 24 (docs/connector.md). */
 export const CARD_PACK_LIMITS: PackLimits = { every: 3 * 60_000, perDay: 20 };
@@ -27,9 +27,14 @@ const cardsOf = (rt: Runtime): Cards => {
   return { decks, notes, states, reviews, dayStartHour: currentOptions(options).dayStartHour };
 };
 
-/** Whatever changes the pack changes it: the decks, every note and card, and each rating (the log only grows). */
-const contentOf = ({ decks, notes, states, reviews, dayStartHour }: Cards) =>
-  JSON.stringify([dayStartHour, decks, notes, [...states], reviews.length, reviews.at(-1)]);
+/**
+ * Whatever changes the pack changes it: the decks, every note and card, and each rating (the log only grows). The states by card,
+ * since the database gives them in another order than the learning before a restart left them in.
+ */
+const contentOf = ({ decks, notes, states, reviews, dayStartHour }: Cards) => {
+  const byCard = [...states].sort(([a], [b]) => (a < b ? -1 : 1));
+  return JSON.stringify([dayStartHour, decks, notes, byCard, reviews.length, reviews.at(-1)]);
+};
 
 /** Every deck, the one to keep longest first: not paused, then the one learnt with last, then the student's order. */
 export function keepOrder({ decks, notes, reviews }: Pick<Cards, "decks" | "notes" | "reviews">): DeckId[] {
@@ -72,17 +77,21 @@ async function sendCards(rt: Runtime): Promise<void> {
   if (!deps || !client || !rt.connector.linked || !sawCards(rt)) return;
   // The snapshot first: a new link's is on its way, and every tool of the assistant's reads it.
   if (rt.device.connector.uploadAt === null) return;
+  const now = rt.deps.clock.now();
+  const today = berlinToday(rt.deps.clock);
+  if (!mayPack(rt.device.connector.cards, now, today, CARD_PACK_LIMITS)) return;
   // After every await: "Alle trennen und löschen" meanwhile must not be written over with what this link heard.
   const live = sameLink(rt);
   const cards = cardsOf(rt);
   const hash = hex(await deps.sha256(deps.seal.utf8Encode(contentOf(cards))));
-  const now = rt.deps.clock.now();
-  const today = berlinToday(rt.deps.clock);
-  if (!live() || !packDue(rt.device.connector.cards, hash, now, today, CARD_PACK_LIMITS)) return;
+  if (!live() || rt.device.connector.cards.hash === hash) return;
   const link = await keychainOf(rt).link();
   if (!live()) return;
   if (!link) return forgetLink(rt);
-  const built = await buildCardPack(deps.seal, link.key, link.linkId, cards, { built: now, keep: keepOrder(cards) });
+  const built = await buildCardPack(deps.seal, link.key, link.linkId, cards, {
+    built: now,
+    keep: () => keepOrder(cards),
+  });
   if (!live()) return;
   if (built === null) return setCards(rt, { problem: "too-large" });
   const answer = await client.putCards(link, built.bytes);

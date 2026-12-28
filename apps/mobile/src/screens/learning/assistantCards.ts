@@ -25,27 +25,24 @@ export function cardParts(records: readonly AssistantChange[]): (string | null)[
 
 /** „3 Karten neu, 2 geändert, 1 gelöscht in „Mathe““; null when no card changed. */
 function changedLine(changes: readonly ChangedCards[]): string | null {
-  const added = new Set(changes.flatMap((change) => change.added));
-  const removed = new Set(changes.flatMap((change) => change.removed));
-  const rewritten = new Set(changes.flatMap((change) => change.rewritten.map((note) => note.id)));
+  const ids = (of: (change: ChangedCards) => readonly string[]) =>
+    new Map(changes.flatMap((change) => of(change).map((id) => [id, change.deckId] as const)));
+  const added = ids((change) => change.added);
+  const removed = ids((change) => change.removed.map((note) => note.id));
+  const rewritten = ids((change) => change.rewritten.map(({ note }) => note.id));
   // A card counts as what is left of it: a new one written again is new, one deleted later is deleted, a new one deleted is nothing.
-  const kinds: [number, string][] = [
-    [[...added].filter((id) => !removed.has(id)).length, "neu"],
-    [[...rewritten].filter((id) => !added.has(id) && !removed.has(id)).length, "geändert"],
-    [[...removed].filter((id) => !added.has(id)).length, "gelöscht"],
+  const kinds: [[id: string, deck: string][], string][] = [
+    [[...added].filter(([id]) => !removed.has(id)), "neu"],
+    [[...rewritten].filter(([id]) => !added.has(id) && !removed.has(id)), "geändert"],
+    [[...removed].filter(([id]) => !added.has(id)), "gelöscht"],
   ];
-  const said = kinds.filter(([n]) => n > 0);
+  const said = kinds.filter(([cards]) => cards.length > 0);
   if (!said.length) return null;
-  const what = said.map(([n, did], i) => `${i ? n : count(n, "Karte", "Karten")} ${did}`).join(", ");
-  const decks = new Map(
-    changes
-      .filter((change) => change.added.length || change.rewritten.length || change.removed.length)
-      .map((change) => [change.deckId, change]),
-  );
-  const [only] = decks.values();
-  return decks.size === 1 && only
-    ? `${what} in „${nameNow(changes, only.deckId)}“`
-    : `${what} in ${count(decks.size, "Stapel", "Stapeln")}`;
+  const what = said.map(([{ length: n }, did], i) => `${i ? n : count(n, "Karte", "Karten")} ${did}`).join(", ");
+  const decks = [...new Set(said.flatMap(([cards]) => cards.map(([, deck]) => deck)))];
+  return decks.length === 1
+    ? `${what} in „${nameNow(changes, decks[0] as string)}“`
+    : `${what} in ${count(decks.length, "Stapel", "Stapeln")}`;
 }
 
 /** A deck's name after the newest change to it. */

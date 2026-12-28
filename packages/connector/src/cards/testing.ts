@@ -98,7 +98,7 @@ export async function cardPackBytes(
   options: { maxBytes?: number; linkId?: string; key?: Uint8Array } = {},
 ): Promise<Uint8Array> {
   const { linkId = TEST_LINK, key = TEST_KEY, ...rest } = options;
-  const keep = cards.decks.map((one) => one.id);
+  const keep = () => cards.decks.map((one) => one.id);
   const built = await buildCardPack(nodePlatform(), key, linkId, cards, { built: MONDAY_MS - 60_000, keep, ...rest });
   if (!built) throw new Error("no pack");
   return built.bytes;

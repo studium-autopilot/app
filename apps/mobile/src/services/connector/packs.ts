@@ -14,9 +14,8 @@ export interface PackLimits {
 
 export const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
-/** Whether a pack is due: changed since the last the server took, and within the app's spacing, its cap and the server's wait. */
-export function packDue(values: PackValues, hash: string, now: number, today: string, limits: PackLimits): boolean {
-  if (values.hash === hash) return false;
+/** Whether a pack may go now: within the app's spacing, its cap and the server's wait. Asked first, before anything is hashed. */
+export function mayPack(values: PackValues, now: number, today: string, limits: PackLimits): boolean {
   if (values.waitUntil !== null && now < values.waitUntil) return false;
   if (values.sentAt !== null && now - values.sentAt < limits.every) return false;
   return !(values.day === today && values.uploads >= limits.perDay);

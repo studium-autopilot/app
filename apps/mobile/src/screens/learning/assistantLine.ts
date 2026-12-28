@@ -88,8 +88,8 @@ export const touchedCards = (records: readonly AssistantChange[], now: number): 
   );
 
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
-export function undoToast({ undone, kept, shareKept, cardsKept = 0 }: UndoOutcome): string {
-  const items = kept + (shareKept ? 1 : 0) + cardsKept;
+export function undoToast({ undone, kept, shareKept, cardsKept = 0, decksKept = 0 }: UndoOutcome): string {
+  const items = kept + (shareKept ? 1 : 0) + cardsKept + decksKept;
   // A new card stays also when the student only learnt it.
   const did = cardsKept ? "geändert oder gelernt" : "geändert";
   if (!undone)
@@ -100,8 +100,9 @@ export function undoToast({ undone, kept, shareKept, cardsKept = 0 }: UndoOutcom
   const which = [
     kept ? count(kept, "Kapitel", "Kapitel") : null,
     cardsKept ? count(cardsKept, "Karte", "Karten") : null,
+    decksKept ? count(decksKept, "Stapel", "Stapel") : null,
     shareKept ? "„Alles verstanden nach“" : null,
   ].filter((part): part is string => part !== null);
-  const stays = items > 1 ? "die bleiben" : cardsKept ? "die bleibt" : "das bleibt";
+  const stays = items > 1 ? "die bleiben" : cardsKept ? "die bleibt" : decksKept ? "der bleibt" : "das bleibt";
   return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.`;
 }

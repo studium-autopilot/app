@@ -23,7 +23,7 @@ import { parseJson, type Db } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 import { noteOf } from "./rowShapes";
-import { deleteRow, isRecord, liveRows, putRow, type Write } from "./userRows";
+import { deleteRow, isRecord, liveRows, putRow, rowVersions, type RowVersion, type Write } from "./userRows";
 
 export interface StoredNote extends Note {
   sourceKey: string | null;
@@ -186,9 +186,22 @@ export async function deleteDeck(db: SyncedTx, id: string, at: Stamp): Promise<v
   await deleteRow(db, "deck", id, at);
 }
 
-/** A tombstone: the note's cards leave the plan, their history stays in the log and returns with the same id. */
-export async function deleteNote(db: SyncedTx, id: string, at: Stamp): Promise<void> {
-  await deleteRow(db, "note", id, at);
+/** A tombstone: the note's cards leave the plan, their history stays in the log and returns with the same id. `write` as in `deleteRow`. */
+export async function deleteNote(db: SyncedTx, id: string, at: Stamp, write?: Write): Promise<void> {
+  await deleteRow(db, "note", id, at, write);
+}
+
+/** Who wrote each note of a deck last (`RowVersion`), by note. */
+export const noteVersions = (db: Db, deckId: string): Promise<Map<string, RowVersion>> =>
+  rowVersions(db, "note", "json_extract(value, '$.deckId') = ?", [deckId]);
+
+export const deckVersion = async (db: Db, id: string): Promise<RowVersion | undefined> =>
+  (await rowVersions(db, "deck", "key = ?", [id])).get(id);
+
+/** The notes with a rating of any of their cards, whose ids are the note's own or it with a side's or a gap's suffix. */
+export async function ratedNotes(db: Db): Promise<Set<string>> {
+  const rows = await db.all<{ card_id: string }>("SELECT DISTINCT card_id FROM review_log");
+  return new Set(rows.map((row) => row.card_id.split("-")[0] as string));
 }
 
 /** A deleted deck as its tombstone keeps it, with its place in the list, for "Rückgängig"; null when the deck isn't deleted. */

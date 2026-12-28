@@ -45,8 +45,8 @@ export const CARD_READS =
   "Den Text aller deiner Karten mit Kapitel und Kartenart, damit er sie lesen, darin suchen und sie verbessern kann. Zu jeder Karte, " +
   "wie gut sie sitzt: ob sie neu, im Lernen, fällig, ausgesetzt oder zurückgestellt ist, ob sie dir schwerfällt, wann sie zuerst und " +
   "zuletzt dran war und wann sie wieder dran ist, wie oft du sie gelernt und wie oft vergessen hast, deine letzte Antwort und die " +
-  "Werte, aus denen die App den nächsten Termin berechnet. Zusammen bis 1 MB, komprimiert etwa 20.000 Karten; darüber bleiben ganze Stapel weg, " +
-  "zuerst pausierte und solche, mit denen du lange nicht gelernt hast.";
+  "Werte, aus denen die App den nächsten Termin berechnet. Zusammen bis 1 MB, komprimiert mehrere tausend Karten; darüber bleiben ganze Stapel weg, " +
+  "eher pausierte und solche, mit denen du lange nicht gelernt hast, oder ein sehr großer.";
 
 export const SENDS =
   "Kartenstapel für Karteikarten. Beim Senden liest der Server einen Stapel unverschlüsselt, um ihn zu prüfen, und bewahrt ihn dann " +
@@ -70,8 +70,8 @@ export const EDITS =
   `auf, bis die App sie abholt, höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App übernimmt sie von selbst, aber nur von ` +
   "Verbindungen, die du bestätigt hast, und zeigt dir unter Karteikarten, auf Heute und im Lernplan, was sich geändert hat, mit " +
   `„Rückgängig“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang und nur für die ${MAX_CARD_CHANGES} neuesten Änderungen ` +
-  "an Karten. Eine umgeschriebene Karte behält ihren Lernstand. Was du selbst änderst, nachdem er die Änderung geschickt hat, " +
-  "bleibt, und eine neue Karte, mit der du schon gelernt hast, bleibt auch bei „Rückgängig“. „Trennen“ bei der Verbindung, die sie " +
+  "an Karten. Eine umgeschriebene Karte behält ihren Lernstand, außer ihre Art oder ihre Lücken ändern sich, dann beginnt sie neu. " +
+  "Was du selbst änderst, nachdem er die Änderung geschickt hat, bleibt, und eine neue Karte, mit der du schon gelernt hast, bleibt auch bei „Rückgängig“. „Trennen“ bei der Verbindung, die sie " +
   "geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter.";
 export const DELETES =
   "Ganze Kartenstapel mit ihren Karten; dafür sieht er zu jedem Stapel eine Kennung. Beim Senden liest der Server, welche Stapel " +

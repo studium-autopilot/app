@@ -17,6 +17,7 @@ interface DeckRowStamp {
   deck: string;
   kind: string;
   updated_at: number;
+  origin: string;
 }
 
 /**
@@ -33,7 +34,7 @@ export async function deckUse(
   const rated = await ids("SELECT DISTINCT card_id FROM review_log");
   const suspended = await ids("SELECT card_id FROM card_state WHERE suspended = 1");
   const rows = await tx.all<DeckRowStamp>(
-    `SELECT kind, updated_at, CASE kind WHEN 'deck' THEN key ELSE json_extract(value, '$.deckId') END AS deck
+    `SELECT kind, updated_at, origin, CASE kind WHEN 'deck' THEN key ELSE json_extract(value, '$.deckId') END AS deck
        FROM user_row WHERE kind IN ('deck', 'note')`,
   );
   const stamps = new Map(arrived);
@@ -43,7 +44,8 @@ export async function deckUse(
   const use = new Map([...arrived.keys()].map((id): [DeckId, DeckUse] => [id, { learnt: false, changed: false }]));
   for (const row of rows) {
     const one = use.get(row.deck);
-    if (one && row.updated_at !== stamps.get(row.deck)) one.changed = true;
+    // What an assistant changed in the deck since isn't the student's to lose.
+    if (one && row.origin !== "assistant" && row.updated_at !== stamps.get(row.deck)) one.changed = true;
   }
   for (const note of notes) {
     const one = use.get(note.deckId);

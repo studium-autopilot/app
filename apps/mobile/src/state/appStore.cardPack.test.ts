@@ -6,7 +6,17 @@ import { TEXT_HEAD_BYTES } from "../../../../packages/connector/src/text/readTex
 import { WEB_DELETED_DECK } from "../native/webConnectorPlan";
 import { cardPackLine } from "../screens/settings/assistantText";
 import { keepOrder } from "../services/connector/cardPack";
-import { atConsent, closeStores, DEMO_REFRESH_TEST_MS, linked, MINUTE, NOON, platform } from "./testing/connectorStore";
+import {
+  atConsent,
+  closeStore,
+  closeStores,
+  DEMO_REFRESH_TEST_MS,
+  linked,
+  MINUTE,
+  NOON,
+  open,
+  platform,
+} from "./testing/connectorStore";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
 afterEach(closeStores);
@@ -81,6 +91,22 @@ describe("the flashcards for the assistant", () => {
     link.advance(2 * MINUTE);
     await link.store.background();
     await sent(link, 3);
+  });
+
+  it("don't go again after a restart with the same cards, whatever order the database gives their states in", async () => {
+    const link = await linked();
+    await sent(link, 1);
+    await answered(link);
+    const session = await link.store.actions.learning.startLearning({ deckId: WEB_DELETED_DECK });
+    await session.answer(3, 2_000);
+    link.advance(10 * MINUTE);
+    await link.store.background();
+    await sent(link, 2);
+    await closeStore(link.store);
+    const again = await open({ env: link.env, server: link.server });
+    again.advance(60 * MINUTE);
+    await again.store.background();
+    expect(puts(again)).toHaveLength(2);
   });
 
   it("wait for the notice of consent 8 on a link agreed to before it, then go", async () => {
