@@ -351,6 +351,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       const r = await runtime();
       // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
       await syncs.flush(r);
+      // Unless the student is back already. The Windows window counts as in front while it is open, minimised too.
+      if (!deps.inForeground()) syncs.rest();
       if (!r.user.onboarded) return;
       writeWidgets(r);
       // What was ticked or entered since the last refresh reaches the assistant (`contactPlan.ts` decides whether it goes now).

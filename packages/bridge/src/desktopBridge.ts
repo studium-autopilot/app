@@ -28,7 +28,7 @@ import type {
   RelayOutcome,
   RemoveOutcome,
 } from "./relay/keeper";
-import type { SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "./syncBackend";
+import type { LiveState, SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "./syncBackend";
 
 type SqlParams = readonly (string | number | null | Uint8Array)[];
 type FolderEntry = { name: string; directory: boolean };
@@ -181,6 +181,10 @@ export interface DesktopRelay {
   leave(): Promise<void>;
   deletionsWaiting(): Promise<boolean>;
   deleteSpace(): Promise<RelayOutcome>;
+  /** Opens or closes the live line (`SyncBackend.live`), which the main process holds, as its credential. */
+  live(on: boolean): Promise<void>;
+  /** Hears the live line's state. Returns the unsubscribe. */
+  onLive(listener: (state: LiveState) => void): () => void;
   /** Returns the unsubscribe. */
   onSyncRequest(listener: () => void): () => void;
   /** `flush` sends what waits; the main process closes the window when it ends, or after 5 s. Returns the unsubscribe. */

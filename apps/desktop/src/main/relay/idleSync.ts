@@ -1,6 +1,6 @@
 /**
- * The Windows app's sync when the student comes back (design §4, N10): the relay sends no word of other devices' changes and
- * Windows gets no poll, so a window that stayed open while the student worked on the phone asks the page for a sync when input
+ * The Windows app's sync when the student comes back (design §4, N10). The relay's live line says at once when another device
+ * changed something; this is for when it can't (the PC slept, a network without WebSockets): the page is asked for a sync when input
  * returns after at least 5 minutes idle, or the PC wakes or is unlocked, at most once in 5 minutes; and when the window gets the
  * focus, at most once in 5 minutes too: a student who switches windows all day would otherwise pass the device's 400 requests a
  * day (docs/relay.md › Limits) with a sync each minute. The check is a local timer on `powerMonitor`'s idle time: it

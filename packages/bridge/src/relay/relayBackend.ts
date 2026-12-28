@@ -10,6 +10,7 @@
  * - A refusal is obeyed for its scope until its `retry-after` (the package's `refusalOf`, kept by `answers.ts`), also across launches (`relay.standing`): nothing is
  *   sent while every request is paused, no upload while uploads are, and nothing after the server said it no longer knows this
  *   device. Whether the space is full comes from the last upload's answer, without a request.
+ * - While the app is in front one WebSocket says when another device changed the files (`live.ts`), so its change is here in seconds.
  */
 import type { Clock } from "@studium-autopilot/core";
 import {
@@ -31,10 +32,11 @@ import {
 } from "@studium-autopilot/relay";
 import type { SecretStore } from "../secretStore";
 import type { RelayHttp, RelayHttpAnswer, RelayHttpRequest } from "./relayHttp";
-import type { SyncBackend, SyncList, SyncRead, SyncWrite } from "../syncBackend";
+import type { LiveState, SyncBackend, SyncList, SyncRead, SyncWrite } from "../syncBackend";
 import { obeyRefusal } from "./answers";
 import { relayKeychain, type RelayStanding } from "./keychain";
 import { listingOf } from "./listing";
+import { liveChannel, type LiveDial } from "./live";
 import { openRead } from "./opening";
 
 /** The relay's only address: the connector's host, below `/v1/sync/` (docs/relay.md). */
@@ -57,6 +59,8 @@ export interface RelayBackendDeps {
   /** The Keychain: `relay.space`, `relay.standing`, `relay.delete`. */
   secrets: SecretStore;
   clock: Clock;
+  /** Opens the live channel (`relayLiveDial`); absent: a platform without WebSockets, which looks for changes now and then. */
+  dial?: LiveDial;
 }
 
 type Held = { space: SpaceSecret; standing: RelayStanding };
@@ -67,6 +71,15 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
   let derived: { space: string; key: Uint8Array; keys: SpaceKeys } | null = null;
   /** The last upload's answer said there is no room (design §3: `full()` without a request). */
   let lastPutFull = false;
+  /** The `list_seq` this device's last listing or own upload left it at: the same one over the live line brings nothing. */
+  let lastSeq: number | null = null;
+  let line: LiveState = { connected: false, others: 0, left: null };
+  const heardChange = new Set<(devices: readonly string[] | null) => void>();
+  const heardLive = new Set<(state: LiveState) => void>();
+  const setLive = (patch: Partial<LiveState>) => {
+    line = { ...line, ...patch };
+    for (const heard of heardLive) heard(line);
+  };
 
   const held = async (): Promise<Held | null> => {
     const space = await keychain.space();
@@ -74,6 +87,7 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
     if (space?.space !== derived?.space) {
       derived = null;
       lastPutFull = false;
+      lastSeq = null;
     }
     return space ? { space, standing: await keychain.standing(space) } : null;
   };
@@ -109,6 +123,19 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
     return pausedAll(state.standing) ? { kind: "unavailable", reason: "paused" } : null;
   };
 
+  const channel = deps.dial
+    ? liveChannel({
+        dial: deps.dial,
+        async credential() {
+          const now = await held();
+          return now && notNow(now) === null ? now.space : null;
+        },
+        seq: () => lastSeq,
+        changed: () => heardChange.forEach((heard) => heard(null)),
+        state: (live) => setLive(live),
+      })
+    : null;
+
   return {
     skipEchoWrites: true,
     newsFirst: true,
@@ -134,13 +161,15 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
         // A 304 answers only the number this device asked with; anything else (no number asked, another ETag) isn't a listing.
         // Cloudflare's edge may weaken an ETag (`W/"7"`), as the server's own check allows.
         const etag = answer.header("etag")?.trim().replace(/^W\//, "") ?? null;
-        return since !== null && (etag === null || etag === `"${since}"`)
-          ? { kind: "unchanged" }
-          : { kind: "unavailable" };
+        if (since === null || (etag !== null && etag !== `"${since}"`)) return { kind: "unavailable" };
+        lastSeq = since;
+        return { kind: "unchanged" };
       }
       if (answer.status === 200) {
         const listing = await listingOf(deps.platform, keys, space.space, answer.body);
-        return listing ? { kind: "listing", ...listing } : { kind: "unavailable" };
+        if (!listing) return { kind: "unavailable" };
+        lastSeq = listing.seq;
+        return { kind: "listing", ...listing };
       }
       const refusal = await obey(space, standing, answer);
       if (refusal.kind === "removed") return { kind: "unavailable", reason: "removed" };
@@ -207,8 +236,12 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       if (!answer) return { kind: "failed" };
       if (answer.status === 200) {
         const stored = storedOf(answer.body);
-        if (stored) lastPutFull = false;
-        return stored ? { kind: "ok", version: String(stored.version), seq: stored.listSeq } : { kind: "failed" };
+        if (!stored) return { kind: "failed" };
+        lastPutFull = false;
+        // Another device's change between the two stays unheard of here, so its number still brings a sync.
+        if (lastSeq !== null && stored.listSeq === lastSeq + 1) lastSeq = stored.listSeq;
+        if (stored.left !== line.left) setLive({ left: stored.left });
+        return { kind: "ok", version: String(stored.version), seq: stored.listSeq };
       }
       const refusal = await obey(space, standing, answer);
       if (refusal.kind === "full") lastPutFull = true;
@@ -217,8 +250,23 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       return refusal.kind === "full" ? { kind: "full" } : { kind: "failed" };
     },
     full: async () => lastPutFull,
-    // The relay sends no word of other devices' changes (no push in v1): the app syncs at launch, foreground and after its writes.
-    onChange: () => () => undefined,
+    onChange(listener) {
+      heardChange.add(listener);
+      return () => void heardChange.delete(listener);
+    },
+    ...(channel
+      ? {
+          live(on: boolean) {
+            channel.set(on);
+            // A page that loaded again (the Windows app) asks for what already is: it hears how the line stands.
+            setLive({});
+          },
+          onLive(listener: (state: LiveState) => void) {
+            heardLive.add(listener);
+            return () => void heardLive.delete(listener);
+          },
+        }
+      : {}),
     async cleanUp() {
       const state = await held();
       if (state && pausedAll(state.standing)) return;
@@ -244,13 +292,21 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
   };
 }
 
-/** A PUT's answer, `{version, list_seq}`; null for anything else. */
-function storedOf(body: Uint8Array): { version: number; listSeq: number } | null {
+/** A PUT's answer, `{version, list_seq, left}`; null for anything else. `left` null: a server that doesn't say. */
+function storedOf(body: Uint8Array): { version: number; listSeq: number; left: number | null } | null {
   try {
-    const value = JSON.parse(new TextDecoder().decode(body)) as { version?: unknown; list_seq?: unknown };
-    const { version, list_seq: listSeq } = value;
+    const value = JSON.parse(new TextDecoder().decode(body)) as {
+      version?: unknown;
+      list_seq?: unknown;
+      left?: unknown;
+    };
+    const { version, list_seq: listSeq, left } = value;
     return Number.isSafeInteger(version) && Number.isSafeInteger(listSeq)
-      ? { version: version as number, listSeq: listSeq as number }
+      ? {
+          version: version as number,
+          listSeq: listSeq as number,
+          left: Number.isSafeInteger(left) ? (left as number) : null,
+        }
       : null;
   } catch {
     return null;

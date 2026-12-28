@@ -45,7 +45,8 @@ export function capSuite(name: string, start: StartWorld): void {
     it("enforces the PUTs a device has per Berlin day and resets the next day", async () => {
       const member = await space();
       await join(member);
-      for (let i = 0; i < LIMITS.devicePuts; i++) expect((await put(member, newPathId(), sealedBytes(1))).status).toBe(200);
+      for (let i = 0; i < LIMITS.devicePuts; i++)
+        expect((await put(member, newPathId(), sealedBytes(1))).status).toBe(200);
       const refused = await put(member, newPathId(), sealedBytes(1));
       expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
       expect(await answer(refused)).toEqual({ status: 429, error: "device_puts", max: LIMITS.devicePuts });
