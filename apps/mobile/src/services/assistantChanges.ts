@@ -90,7 +90,7 @@ export async function applyPlanChange(
         ? outcome.settings
         : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
-    const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], received.sent);
+    const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], assistant);
     const { cards: change, newDeck } = received.change ?? {};
     const { random } = rt.deps;
     const knows = (code: string) => catalogModule(rt.catalog, code) !== undefined;
@@ -108,7 +108,9 @@ export async function applyPlanChange(
     const changed = written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null;
     const record = withCards(withDecks(written.record, received, now, decks), received, now, cards);
     const kept = await records(tx);
-    const assistantChanges = record ? shownChanges([record, ...kept], now) : kept;
+    // Never before the newest kept, on a clock set back since: Rückgängig goes from the newest to the oldest.
+    const appliedAt = Math.max(now, kept[0]?.appliedAt ?? 0);
+    const assistantChanges = record ? shownChanges([{ ...record, appliedAt }, ...kept], now) : kept;
     const connector = mark({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
     const deckArrivals = added?.deckArrivals;
     await saveDeviceValues(tx, { connector, assistantChanges, ...(deckArrivals ? { deckArrivals } : {}) });

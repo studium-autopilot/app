@@ -12,7 +12,10 @@ const asExpressions = (text: string) =>
     .replace(/\[([^\]\n]+)\]\(\s*<?([^)\s>]*)>?[^)\n]*\)/g, (_, label: string, url: string) =>
       shown(url) ? `${label} (${shown(url)})` : label,
     )
-    .replace(/<!--[\s\S]*?-->|<\/?[A-Za-z][^>\n]*>/g, " ");
+    .replace(
+      /<!--[\s\S]*?-->|<\/?[a-z][^>\n]*>|<\/?[a-z][a-z0-9-]*\s*\/?>|<\/?(?=[a-z][^<>]*\s[a-z-]{2,}=)[^<>]*>/gi,
+      " ",
+    );
 const scanned = (text: string) => tags(links(wikiImages(images(text)), shown));
 
 /** A fixed sequence, so a failure repeats. */
@@ -23,7 +26,9 @@ function numbers(seed: number) {
 
 describe("markup taken out of text for an agent", () => {
   it("equals the expressions on any mix of their pieces", () => {
-    const pieces = "![ ![[ [ [[ ] ]] ]( ( ) < </ <!-- --> > | a B https://a.de/b \n \t".split(" ").concat(" ", "\n");
+    const pieces = "![ ![[ [ [[ ] ]] ]( ( ) < </ <!-- --> > | a B src=1 https://a.de/b \n \t"
+      .split(" ")
+      .concat(" ", "\n");
     const next = numbers(7);
     let changed = 0;
     for (let i = 0; i < 20_000; i++) {
@@ -35,15 +40,24 @@ describe("markup taken out of text for an agent", () => {
     expect(changed).toBeGreaterThan(2_000);
   });
 
+  it("takes a tag that goes on past its line, and leaves a comparison that does", () => {
+    expect(cleanAgentText("a<script\n>steal()</script\n> b")).toBe("a steal() b");
+    expect(cleanAgentText("a <img\n src='x' onerror='y'\n> b")).toBe("a b");
+    const slide = "Für n <b\nund c > d gilt x <max\nund y > 3";
+    expect(cleanAgentText(slide)).toBe(slide);
+  });
+
   it("takes a card of nothing but openings, or a table of contents of dots, in a moment", () => {
     // 4,000 characters of the first took 7 seconds before; the bound is wide, so a busy computer passes too.
-    const texts = ["[a](", "[[a](", "![", "![[", "<!--", "<a", "[", "…", ".", " \t"].map(
-      (piece) => `<${piece.repeat(32_000 / piece.length)}/x`,
-    );
+    const pieces = ["[a](", "[[a](", "![", "![[", "<!--", "<a", "[", "…", ".", " \t", "a", "a.", "a-", "[1:", "<ab\n"];
+    const texts = pieces.flatMap((piece) => {
+      const long = piece.repeat(32_000 / piece.length);
+      return [`<${long}/x`, `${long}!://`, long];
+    });
     for (const text of texts) {
       const from = performance.now();
       cleanAgentText(text);
-      expect(performance.now() - from, text.slice(0, 8)).toBeLessThan(1_500);
+      expect(performance.now() - from, text.slice(0, 8)).toBeLessThan(500);
     }
   });
 });

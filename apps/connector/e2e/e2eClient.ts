@@ -63,10 +63,13 @@ export async function signIn(url: URL, code: string): Promise<URL> {
   return new URL(answer.headers.get("location") ?? "");
 }
 
-/** The app's calls on the link: its credential, JSON when there is a body, and any announcement headers. */
+/**
+ * The app's calls on the link: its credential, JSON when there is a body, and what it announces, on every call as the app does:
+ * one without the headers takes the announcement back.
+ */
 export const appCaller =
-  (state: State) =>
-  (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
+  (state: State, headers: Record<string, string> = {}) =>
+  (method: string, path: string, body?: unknown) =>
     fetch(`${BASE}${path}`, {
       method,
       headers: {

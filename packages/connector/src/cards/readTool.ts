@@ -19,7 +19,7 @@ import {
   type DeckId,
 } from "@studium-autopilot/core";
 import { instant } from "../format";
-import { cleanAgentText, cleanJson } from "../sanitize";
+import { agentName, cleanAgentText, cleanJson } from "../sanitize";
 import { FIELD_TEXT } from "../text";
 import { moduleFilter } from "../tools/modules";
 import { fitList, MAX_RESULT_BYTES, size, toolError, type Json, type ToolOutcome } from "../tools/result";
@@ -69,7 +69,7 @@ const deckRow = (deck: AgentCardsDeck) =>
 
 /** Every deck by its id and name, for an error that names them. */
 export const listedDecks = ({ index }: OpenCardPack) =>
-  [...index.decks, ...index.leftOut].map((deck) => ({ id: deck.id, name: cleanAgentText(deck.title) }));
+  [...index.decks, ...index.leftOut].map((deck) => ({ id: deck.id, name: agentName(deck.title) }));
 
 /** Where a call goes on: the segment and the note in it, and the pack both belong to. */
 interface Cursor {
@@ -132,7 +132,7 @@ function noteRow(rows: readonly Row[], deck: DeckId | undefined): Json {
   return compact({
     note: first.card.note,
     deck,
-    chapter: first.card.chapter === null ? undefined : cleanAgentText(first.card.chapter),
+    chapter: first.card.chapter === null ? undefined : sideText(first.card.chapter),
     kind: kind === "basic" ? undefined : kind,
     front: shown.front,
     back: shown.back || undefined,
@@ -266,10 +266,11 @@ async function scan(
   const rows: Json[] = [];
   let bytes = FRAME_BYTES;
   let withCards = 0;
-  for (let at = 0; at < candidates.length; at += together) {
-    if (at >= OPENED_PER_CALL || withCards >= WITH_CARDS_PER_CALL)
-      return { rows, next: { segment: candidates[at] as number, note: 0 } };
-    const numbers = candidates.slice(at, at + together);
+  for (let at = 0; at < candidates.length;) {
+    const left = Math.min(OPENED_PER_CALL - at, WITH_CARDS_PER_CALL - withCards);
+    if (left <= 0) return { rows, next: { segment: candidates[at] as number, note: 0 } };
+    const numbers = candidates.slice(at, at + Math.min(together, left));
+    at += numbers.length;
     const opened = await pack.segments(numbers, words);
     if (opened === null) return null;
     withCards += opened.filter((cards) => cards.length > 0).length;

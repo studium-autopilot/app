@@ -9,7 +9,6 @@ import {
   cleanLine,
   MAX_NOTE_IDS,
   readCardEdits,
-  truncate,
   type AgentCardsDeck,
   type EditedNote,
 } from "@studium-autopilot/core";
@@ -18,7 +17,7 @@ import { withChapters } from "../inbox/deckPayload";
 import { lineReports, textRefusal, titleOf } from "../inbox/deckText";
 import { PLAN_WRITES_PER_DAY } from "../plan/planStore";
 import { PLAN_ERRORS } from "../plan/planText";
-import { cleanAgentText, cleanJson } from "../sanitize";
+import { agentName, cleanJson } from "../sanitize";
 import type { PlanWrite } from "../store";
 import { ERRORS } from "../text";
 import { toolError, type Json, type ToolOutcome } from "../tools/result";
@@ -33,7 +32,6 @@ import { listedDecks } from "./readTool";
 const SEGMENTS_CHECKED = 6;
 /** Opened together, each run one of R2's reads. */
 const TOGETHER = 3;
-const NAME_CHARS = 120;
 
 const invalid = (text: { message: string; hint: string }): ToolOutcome => ({
   ok: false,
@@ -143,7 +141,7 @@ export const updateFlashcards: ToolDefinition = {
     const rewritten = notes.flatMap((note) => (note.id === null ? [] : [note.id]));
     const both = rewritten.find((note) => remove.includes(note));
     if (both !== undefined) return invalid(CARD_ERRORS.inBoth(both));
-    const name = truncate(cleanAgentText(known.title), NAME_CHARS);
+    const name = agentName(known.title);
     const named = [...rewritten, ...remove];
     if (named.length && !deck) return { ok: false, error: toolError("not_available", CARD_ERRORS.leftOut(name)) };
     const checked = deck && named.length ? await strangers(pack, deck, named) : { unknown: [], unchecked: 0 };

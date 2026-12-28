@@ -31,7 +31,7 @@ link here. The design is in the code and its tests.
 ```
 pnpm --filter @studium-autopilot/connector-worker run migrate:local
 pnpm --filter @studium-autopilot/connector-worker run dev               # http://127.0.0.1:8787
-E2E_STEP=pair E2E_STATE=<file> pnpm --filter @studium-autopilot/connector-worker run e2e   # then deck, plan, revoke
+E2E_STEP=pair E2E_STATE=<file> pnpm --filter @studium-autopilot/connector-worker run e2e   # then deck, plan, cards, revoke
 ```
 Delete `apps/connector/.wrangler` afterwards. Node lacks workerd's hang and binding checks, hence `workerdSmoke.test.ts`.
 
@@ -44,7 +44,7 @@ Delete `apps/connector/.wrangler` afterwards. Node lacks workerd's hang and bind
   - **Full teardown (deletes Worker + D1):** `rollback-phase3.sh --yes` (detaches the custom domain first via `cf-detach.mjs`, so no orphan DNS record remains; **never** for a code rollback).
 - **Cleanup if killed mid-run:** kill stray `wrangler tail`/`dev`/`workerd`, `DELETE /v1/link` with the temp folder's `e2e-state.json`, remove the temp folder and `.wrangler`. Keep `%LOCALAPPDATA%/studium-autopilot/connector-e2e-links.txt` so step 6 can find leftover e2e links without touching real ones.
 - **Step 7 (D1 measurements & health):** the write-count comparison (`d1 insights`) is advisory; a `size_after` that disagrees with `d1 info`, or is missing, stops the deploy so Philip can review before sharing the invite.
-- **Post-deploy checks (read-only):** Workers Logs hold no request URLs, headers or bodies (invocation logs stay off); `/.well-known/*` if app IDs changed; a single custom domain with TLS certificate; the `ready` alert mail arrives within 1 hour; run `E2E_STEP=pair,deck,plan,revoke` by hand if inbox code changed.
+- **Post-deploy checks (read-only):** Workers Logs hold no request URLs, headers or bodies (invocation logs stay off); `/.well-known/*` if app IDs changed; a single custom domain with TLS certificate; the `ready` alert mail arrives within 1 hour; run `E2E_STEP=pair,deck,plan,cards,revoke` by hand if inbox code changed.
 
 ### Alerts (`ALERT_MAIL` → `ALERT_TO`)
 Mails carry only kinds, counts, timestamps and known enum names, never tokens, codes, IPs or student text; `ALERT_TO` is never logged. A missing Monday `weekly` mail signals a broken channel. Relay findings join the cron check with a 30 s cap, so a hung relay never blocks connector alerts.

@@ -344,6 +344,9 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
       if (!(await removeFilesOf(deps, link.id)) || !(await removePacksOf(deps.store, [link.id])))
         return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
       await deps.store.deleteLink(link.id);
+      // Again: a pack whose upload ended between the two found its link still there. One that ends after now finds it gone
+      // (`packApi.ts`). What R2 doesn't delete here, the nightly sweep does.
+      await removePacksOf(deps.store, [link.id]);
       return emptyResponse(204);
   }
 }
