@@ -2,7 +2,7 @@
  * `PUT /v1/sync/files/<pathId>`: a whole sealed file, replaced by claim → R2 → confirm (`claim.ts`, `settle.ts`). The request
  * names its length (`Content-Length`, a length sealing makes, at most 4 MB) and the file's sealed name (`x-relay-name`); the body
  * is never read here, the bucket streams it to R2 at exactly that length and aborts it at the claim's deadline. The answer is the
- * file's new version and the space's `list_seq`, so the device marks its own file read and takes the ETag only when it is one
+ * file's new version, how many uploads the device has left today (`left`: it hurries only while there are plenty) and the space's `list_seq`, so the device marks its own file read and takes the ETag only when it is one
  * above the one it held (design §4). The body goes to its version's own key, so a reader of the version before keeps its bytes
  * until the confirm; the version it replaced is deleted after it. A refused claim never touches R2; a failed upload is released
  * under `waitUntil`, so a client that left can't stop it.
@@ -17,6 +17,7 @@ import { claimFile } from "./claim";
 import type { RelayDeps, RequestContext } from "./deps";
 import { json, refusal, type RelayRequest, type RelayResponse } from "./http";
 import { LIMITS } from "./limits";
+import { ring } from "./live";
 import { confirmClaim, dropIfUnowned, dropReplaced, releaseClaim } from "./settle";
 import { objectKey } from "./storage";
 
@@ -62,9 +63,10 @@ export async function putRoute(
     );
     return refusal(409, "claim_lost");
   }
-  const { listSeq, replaced } = confirmed;
+  const { listSeq, replaced, devices } = confirmed;
+  if (devices > 1) ring(deps, context, (live) => live.changed(space, slot, listSeq));
   if (replaced !== null && replaced !== claim.version) {
     context.waitUntil(dropReplaced(deps, space, pathId, replaced).catch(() => deps.log({ relay: "drop_failed" })));
   }
-  return json(200, { version: claim.version, list_seq: listSeq });
+  return json(200, { version: claim.version, list_seq: listSeq, left: claim.left });
 }

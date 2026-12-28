@@ -88,8 +88,9 @@ export function httpsGate(request: Request): Gate {
   };
 }
 
-/** `response` with HSTS added. */
+/** `response` with HSTS added; a WebSocket's 101 as it is: a copy would lose the socket. */
 export function withHsts(response: Response): Response {
+  if (response.status === 101) return response;
   const secured = new Response(response.body, response);
   secured.headers.set("strict-transport-security", HSTS);
   return secured;

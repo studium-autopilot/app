@@ -16,7 +16,7 @@ const PENDING = "EXISTS (SELECT 1 FROM relay_file WHERE space = ?1 AND path = ?2
 const BOOKED = "(SELECT booked FROM relay_file WHERE space = ?1 AND path = ?2)";
 
 const CONFIRM_SPACE = `UPDATE relay_space SET list_seq = list_seq + 1, bytes = bytes + ?4 - ${BOOKED} WHERE id = ?1 AND ${PENDING})
-  RETURNING list_seq, (SELECT version FROM relay_file WHERE space = ?1 AND path = ?2) AS replaced`;
+  RETURNING list_seq, devices, (SELECT version FROM relay_file WHERE space = ?1 AND path = ?2) AS replaced`;
 const CONFIRM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ?4 - ${BOOKED} WHERE id = 1 AND ${PENDING} AND booked <> ?4)`;
 const CONFIRM_FILE = `UPDATE relay_file SET version = pending_seq, size = pending_size, booked = pending_size, name = ?5,
     pending_seq = NULL, pending_size = NULL, pending_until = NULL
@@ -26,6 +26,8 @@ const CONFIRM_FILE = `UPDATE relay_file SET version = pending_seq, size = pendin
 export interface Confirmed {
   listSeq: number;
   replaced: number | null;
+  /** How many devices the space has: with one, nobody else is to hear of it. */
+  devices: number;
 }
 
 /** The space's new `list_seq` and the version replaced, or null when the claim was no longer there to confirm. */
@@ -41,9 +43,13 @@ export async function confirmClaim(
   const [spaceRow] = await deps.db.batch(
     [CONFIRM_SPACE, CONFIRM_TOTALS, CONFIRM_FILE].map((sql) => bound(deps.db, sql, values)),
   );
-  const row = spaceRow?.results?.[0] as { list_seq?: number; replaced?: number | null } | undefined;
+  const row = spaceRow?.results?.[0] as { list_seq?: number; devices?: number; replaced?: number | null } | undefined;
   if (row?.list_seq === undefined) return null;
-  return { listSeq: row.list_seq, replaced: typeof row.replaced === "number" ? row.replaced : null };
+  return {
+    listSeq: row.list_seq,
+    devices: row.devices ?? 1,
+    replaced: typeof row.replaced === "number" ? row.replaced : null,
+  };
 }
 
 /** Deletes the object of the version a confirm replaced: no row names it any more. */

@@ -15,8 +15,12 @@ export const LIMITS = {
   relayBytes: BUDGETS.bytes,
   files: 400,
   devices: 8,
-  devicePuts: 40,
-  spacePuts: 100,
+  /**
+   * Uploads a day. A heavy day alone is about 10; the rest is for two devices open side by side, where a change goes at once. The
+   * relay's own day (`BUDGETS`) binds long before many devices use theirs up.
+   */
+  devicePuts: 100,
+  spacePuts: 240,
   joinsPerDay: 20,
   /** A join blob, decoded: S wrapped under the code with the member's slot and sealed label. */
   joinBlobBytes: 512,

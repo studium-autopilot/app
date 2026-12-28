@@ -21,6 +21,8 @@ import {
 } from "../../server";
 import { SYNC_PREFIX } from "../../protocol";
 import { DEFAULT_BUDGET, worldBucket, type RelayIsolate, type World, type WorldOptions } from "../suites/world";
+import { LIVE_ROUTE } from "../../live";
+import { fakeLive, type FakeLive, type FakeLiveEnd } from "./fakeLive";
 import { memoryBucket, type MemoryBucket } from "./memoryBucket";
 import { sqlDb } from "./sqlDb";
 
@@ -40,6 +42,9 @@ export interface FakeRelay extends World {
   db: RelayDb;
   bucket: MemoryBucket;
   logs: Record<string, unknown>[];
+  live: FakeLive;
+  /** Opens the live channel as a device does; its end of the socket, or the status that refused it. */
+  connectLive(authorization: string): Promise<{ status: number; end: FakeLiveEnd | null }>;
 }
 
 /** A `Request` as the relay reads it: a file PUT's body as its stream, unread; any other body as text. */
@@ -79,7 +84,7 @@ export function isolateOver(relay: Relay, pending: Promise<unknown>[]): RelayIso
 }
 
 export async function fakeRelay(
-  options: WorldOptions & { start?: number; gates?: SpaceGate[]; attest?: boolean } = {},
+  options: WorldOptions & { noLive?: boolean; start?: number; gates?: SpaceGate[]; attest?: boolean } = {},
 ): Promise<FakeRelay> {
   let now = options.start ?? FAKE_START;
   const clock = { now: () => now };
@@ -88,7 +93,9 @@ export async function fakeRelay(
   const logs: Record<string, unknown>[] = [];
   const pending: Promise<unknown>[] = [];
   const alerts: World["alerts"] = [];
+  const live = fakeLive();
   const deps: RelayDeps = {
+    ...(options.noLive ? {} : { live }),
     db,
     bucket: worldBucket(bucket, options),
     platform,
@@ -142,5 +149,18 @@ export async function fakeRelay(
     db,
     bucket,
     logs,
+    live,
+    async connectLive(authorization) {
+      const headers = new Headers({ authorization, upgrade: "websocket", origin: FAKE_ORIGIN });
+      const request: RelayRequest = {
+        method: "GET",
+        path: `${SYNC_PREFIX}${LIVE_ROUTE}`,
+        header: (name) => headers.get(name),
+        text: "",
+        body: null,
+      };
+      const answer = await relay.fetch(request, { waitUntil: (promise) => void pending.push(promise) });
+      return { status: answer.status, end: (answer.upgraded as FakeLiveEnd | undefined) ?? null };
+    },
   };
 }

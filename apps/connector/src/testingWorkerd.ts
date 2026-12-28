@@ -141,7 +141,9 @@ export async function startProduction(
         scriptPath,
         // As wrangler dev sets it: a module named with "../" (relative to the working folder) stops workerd from starting.
         modulesRoot: dirname(scriptPath),
-        bindings: { ...(bound.bindings as Record<string, unknown> | undefined), ...SECRETS, ...vars },
+        // The live channel's hubs, which the top level names with the relay too; Miniflare knows no jurisdictions.
+        durableObjects: { LIVE: { className: "SyncSpace", useSQLite: true } },
+        bindings: { ...(bound.bindings as Record<string, unknown> | undefined), ...SECRETS, LIVE_IN: "local", ...vars },
         // The relay's bucket and database, which wrangler.toml's top level names only once the relay is live.
         r2Buckets: ["TEXT", "SYNC"],
         d1Databases: { ...(bound.d1Databases as Record<string, unknown> | undefined), RELAY: "relay-test" },

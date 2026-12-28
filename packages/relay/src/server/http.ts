@@ -19,6 +19,8 @@ export interface RelayResponse {
   headers: Readonly<Record<string, string>>;
   /** Text, nothing, or a stored object's body as the platform streams it. */
   body: string | null | { stream: unknown; length: number };
+  /** The platform's own 101 answer with its socket (the live channel), passed on as it is. */
+  upgraded?: unknown;
 }
 
 const NO_STORE = { "cache-control": "no-store" } as const;

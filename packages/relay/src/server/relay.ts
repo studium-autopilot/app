@@ -16,6 +16,8 @@ import { refusal, type RelayRequest, type RelayResponse } from "./http";
 import { JOINS, runJanitor, type Budget, type JanitorReport } from "./janitor";
 import { budgetCounts, createLedger, type BrakeRow, type DayTotals, type Ledger } from "./ledger";
 import { claimJoinRoute, clearExpiredJoins, labelRoute, openJoinRoute, removeDeviceRoute } from "./members";
+import { LIVE_ROUTE } from "../live";
+import { liveRoute } from "./live";
 import { metered } from "./meter";
 import { authProbes } from "./probes";
 import { putRoute } from "./put";
@@ -35,7 +37,7 @@ const ROUTES: Record<string, Record<string, [string, Handler]>> = {
   challenge: { POST: ["challenge", (deps, request) => challengeRoute(deps, request)] },
   space: {
     POST: ["space", (deps, request) => createRoute(deps, request)],
-    DELETE: ["space_delete", (deps, request) => deleteSpaceRoute(deps, request)],
+    DELETE: ["space_delete", (deps, request, context) => deleteSpaceRoute(deps, request, context)],
   },
   join: { POST: ["join", (deps, request) => openJoinRoute(deps, request)] },
   "join/claim": { POST: ["join_claim", (deps, request) => claimJoinRoute(deps, request)] },
@@ -45,7 +47,10 @@ const ROUTES: Record<string, Record<string, [string, Handler]>> = {
     GET: ["get", (deps, request, _context, part) => getRoute(deps, request, part)],
     PUT: ["put", (deps, request, context, part) => putRoute(deps, request, part, context)],
   },
-  "devices/:": { DELETE: ["device_delete", (deps, request, _context, part) => removeDeviceRoute(deps, request, part)] },
+  [LIVE_ROUTE]: { GET: ["live", (deps, request) => liveRoute(deps, request)] },
+  "devices/:": {
+    DELETE: ["device_delete", (deps, request, context, part) => removeDeviceRoute(deps, request, part, context)],
+  },
 };
 
 /** Every route as `<METHOD> <path>`, `:` for a path's last part: the workerd smoke test calls each. */
@@ -104,8 +109,10 @@ export function createRelay(deps: RelayDeps): Relay {
 
   async function answer(standing: Standing, request: RelayRequest, context: RequestContext): Promise<Answered> {
     if (standing.step === 3) return without("off", offRefusal(deps, standing));
-    // A browser's request is refused before anything is read, as on the connector's `/v1/*`: no device sends an Origin.
-    if (request.header("origin") !== null) return without("origin", refusal(403, "forbidden"));
+    // A browser's request is refused before anything is read, as on the connector's `/v1/*`: no device sends an Origin, except with
+    // a WebSocket, where React Native always sets one; a browser's can't carry the credential that one needs.
+    if (request.header("origin") !== null && request.path !== `${SYNC_PREFIX}${LIVE_ROUTE}`)
+      return without("origin", refusal(403, "forbidden"));
     const route = routeOf(request.path);
     if (route === null) return without("unknown", refusal(404, "not_found"));
     const handler = route.methods[request.method];

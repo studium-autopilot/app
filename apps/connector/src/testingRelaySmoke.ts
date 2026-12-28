@@ -62,6 +62,7 @@ export async function smokeRelay(fetch: Fetch, origin: string, invite: string): 
     problems.push("GET 4 MB: not the bytes or version the PUT stored");
   const listed = await expectStatus("list", await listFiles(counting, origin, second), 200);
   await expectStatus("list 304", await listFiles(counting, origin, second, listed.headers.get("etag") ?? ""), 304);
+  problems.push(...(await smokeLive(counting, origin, first, second)));
   const third: Member = await joinSpace(counting, origin, first);
   await expectStatus(
     "remove",
@@ -88,6 +89,48 @@ export async function smokeRelay(fetch: Fetch, origin: string, invite: string): 
     404,
   );
   return { called, problems };
+}
+
+/** What of a WebSocket in workerd's hands the smoke uses. */
+interface LiveEnd {
+  accept(): void;
+  send(text: string): void;
+  close(): void;
+  addEventListener(type: "message" | "close", listener: (event: { data?: unknown; code?: number }) => void): void;
+}
+
+/** Two devices on the live channel, in a real Durable Object: one's upload reaches the other, and a sign of life is answered. */
+async function smokeLive(fetch: Fetch, origin: string, first: Member, second: Member): Promise<string[]> {
+  const problems: string[] = [];
+  const listen = async (member: Member) => {
+    const response = await fetch(`${origin}/v1/sync/live`, {
+      headers: { authorization: member.authorization, upgrade: "websocket", origin },
+    });
+    const socket = (response as unknown as { webSocket: LiveEnd | null }).webSocket;
+    if (response.status !== 101 || !socket) problems.push(`live: HTTP ${response.status}`);
+    const heard: string[] = [];
+    socket?.addEventListener("message", (event) => void heard.push(String(event.data)));
+    socket?.accept();
+    return { socket, heard };
+  };
+  const hears = async (what: string, heard: readonly string[], text: string) => {
+    for (const end = Date.now() + 5_000; Date.now() < end; await new Promise((resume) => setTimeout(resume, 20)))
+      if (heard.some((one) => one.includes(text))) return;
+    problems.push(`live: ${what} never came, only ${JSON.stringify(heard)}`);
+  };
+  const [phone, pc] = [await listen(first), await listen(second)];
+  await hears("the other device", phone.heard, '"others":1');
+  const put = await putFile(fetch, origin, first, newPathId(), sealedBytes(1), 29 + 4096);
+  const { list_seq } = (await put.json()) as { list_seq: number };
+  await hears("the upload", pc.heard, `"seq":${list_seq}`);
+  if (phone.heard.some((one) => one.includes(`"seq":${list_seq}`)))
+    problems.push("live: a device heard its own upload");
+  pc.socket?.send("ping");
+  await hears("the answer to a sign of life", pc.heard, "pong");
+  pc.socket?.close();
+  await hears("the other device's leaving", phone.heard.slice(-1).length ? phone.heard : [], '"others":0}');
+  phone.socket?.close();
+  return problems;
 }
 
 /**

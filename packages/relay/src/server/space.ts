@@ -10,10 +10,11 @@ import { spaceClientData } from "../creation";
 import { authenticate } from "./auth";
 import { issueChallenge, markUsed, readChallenge, UNUSED } from "./challenge";
 import { BUDGETS } from "./budgets";
-import { nextUtcMidnight, secondsUntil, today, utcDay, type RelayDeps } from "./deps";
+import { nextUtcMidnight, secondsUntil, today, utcDay, type RelayDeps, type RequestContext } from "./deps";
 import { empty, json, objectBody, refusal, type RelayRequest, type RelayResponse } from "./http";
 import { isToken, newId, tokenHash } from "./ids";
 import { OPEN } from "./limits";
+import { ring } from "./live";
 import { bound, objectKey, rowsOf, type RelayValue } from "./storage";
 
 const DELETE_BATCH = 1_000;
@@ -151,9 +152,15 @@ export async function removeSpace(
   return true;
 }
 
-export async function deleteSpaceRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
+export async function deleteSpaceRoute(
+  deps: RelayDeps,
+  request: RelayRequest,
+  context: RequestContext,
+): Promise<RelayResponse> {
   const auth = await authenticate(deps, request, { touch: false });
   if (auth.kind === "refused") return auth.response;
-  await removeSpace(deps, auth.device.space);
+  const { space } = auth.device;
+  await removeSpace(deps, space);
+  ring(deps, context, (live) => live.removed(space, null));
   return empty(204);
 }
