@@ -4,7 +4,7 @@
  * pathIds), so the server holds nothing it can open. S and the device token T are read from the Keychain (`keychain.ts`) for the
  * work that needs them; T goes only into the requests' `Authorization` header, S into no request at all.
  * - Every request has a time limit (`relayHttp.ts`): a listing that runs out is `unavailable` (`offline`), a read `pending`, a
- *   write `failed`, so a hung relay never holds an iCloud sync back behind the one lock (`state/syncWork.ts`).
+ *   write `failed`, so a hung relay never holds an iCloud sync back behind the one lock (`state/syncLock.ts`).
  * - A listing asks with `If-None-Match` and the number of the listing the device holds; a 304 is `unchanged`. A listing is always
  *   complete: it shows every file whose name opens as of its `list_seq`, read in one batch on the server.
  * - A refusal is obeyed for its scope until its `retry-after` (the package's `refusalOf`, kept by `answers.ts`), also across launches (`relay.standing`): nothing is

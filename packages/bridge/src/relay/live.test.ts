@@ -72,6 +72,18 @@ describe("the device's live channel", () => {
     expect(lines.length).toBeLessThan(22);
   });
 
+  it("doesn't wear out the day's requests on a network that lets a line open and then kills it", async () => {
+    const { channel, lines, wait } = channelOver();
+    channel.set(true);
+    await wait(0);
+    for (let second = 0; second < 24 * 3600; second += 30) {
+      lines.at(-1)!.handlers.message('{"seq":5,"others":0}');
+      lines.at(-1)!.handlers.closed(1006);
+      await wait(30_000);
+    }
+    expect(lines.length).toBeLessThan(60);
+  });
+
   it("closes at once when the app leaves the front, hears nothing more, and syncs when this device was removed", async () => {
     const { channel, lines, heard, wait } = channelOver();
     channel.set(true);
@@ -79,10 +91,15 @@ describe("the device's live channel", () => {
     lines[0]!.handlers.closed(LIVE_REMOVED);
     expect(heard.changed).toBe(1);
     await wait(1_000);
+    // Said in words where the platform reports the close only later, or never.
+    lines[1]!.handlers.message(`{"end":${LIVE_REMOVED}}`);
+    lines[1]!.handlers.closed(LIVE_REMOVED);
+    expect([heard.changed, lines[1]!.closed]).toEqual([2, true]);
+    await wait(3_000);
     channel.set(false);
-    lines[1]!.handlers.message('{"seq":99}');
+    lines[2]!.handlers.message('{"seq":99}');
     await wait(10 * 60_000);
-    expect([lines[1]!.closed, lines.length, heard.changed]).toEqual([true, 2, 1]);
+    expect([lines[2]!.closed, lines.length, heard.changed]).toEqual([true, 3, 2]);
   });
 
   it("goes only to the relay's own address over TLS, the credential in the header alone", () => {

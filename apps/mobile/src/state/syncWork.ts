@@ -15,6 +15,7 @@ import {
   HURRIED_WITHIN_MS,
   hurriedTiming,
   LOOK_MS,
+  lookDelay,
   RETRY_MS,
   STUDENTS_PROBLEMS,
   syncDue,
@@ -79,9 +80,10 @@ export function syncWork(
   { key, timing, lock }: SyncWorkOptions,
 ): SyncWork {
   let running: Promise<void> | null = null;
-  let again = false;
+  /** What runs once more after the sync running; "read": only what the others changed. */
+  let again: "read" | "full" | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  /** When the scheduled sync was first asked for; null: none waits. */
+  /** When the write that waits was first asked for, until a sync that writes starts; null: none waits. */
   let since: number | null = null;
   let lastForeground: number | null = null;
   let unlisten: (() => void) | null = null;
@@ -93,12 +95,16 @@ export function syncWork(
   let live: LiveState = { connected: false, others: 0, left: null };
   let hurried: number[] = [];
   let look: ReturnType<typeof setTimeout> | null = null;
-  let looks = 0;
+  let looks: number[] = [];
+  /** Set for another device's change. */
+  let ring: ReturnType<typeof setTimeout> | null = null;
+  /** The relay's setup step runs: the line stays closed, whatever is heard meanwhile (`exclusive`). */
+  let stepping = false;
 
   /** The live line stands while the app is in front with the switch on; without it, the next look is set. */
   const watch = (r: Runtime | null = watched) => {
     watched = r;
-    const on = r !== null && front && !closed && syncing(r, key);
+    const on = r !== null && front && !closed && !stepping && syncing(r, key);
     backend?.live?.(on);
     if (look) clearTimeout(look);
     look = null;
@@ -106,12 +112,13 @@ export function syncWork(
     look = setTimeout(
       () => {
         look = null;
-        looks++;
+        const now = r.deps.clock.now();
+        looks = [...looks.filter((at) => now - at < LOOK_MS.within), now];
         // One that waits to be tried again looks as well.
-        if (retry === null) void work.run(r);
+        if (retry === null) void take(r);
         else watch();
       },
-      looks < LOOK_MS.oftenFor ? LOOK_MS.often : LOOK_MS.seldom,
+      lookDelay(looks, r.deps.clock.now()),
     );
   };
   const heard = (next: LiveState) => {
@@ -151,6 +158,11 @@ export function syncWork(
     since = null;
   };
 
+  const clearRing = () => {
+    if (ring) clearTimeout(ring);
+    ring = null;
+  };
+
   /** The time the background task's sync's reads end by; null: none. */
   let until: number | null = null;
   /** When this sync's reads end: the background task's time, or the timing's own from the sync's start, whichever comes first. */
@@ -169,14 +181,20 @@ export function syncWork(
     return cleaning;
   };
 
-  async function once(r: Runtime, sync: SyncBackend): Promise<void> {
+  async function once(r: Runtime, sync: SyncBackend, write: boolean): Promise<void> {
     await lock.hold(async () => {
       if (!syncing(r, key)) return;
+      // What waits goes with this one, a hurried upload if another device is open; a change from now on is asked for anew.
+      if (write && since !== null) {
+        const now = r.deps.clock.now();
+        if (live.others > 0) hurried = [...hurried.filter((at) => now - at < HURRIED_WITHIN_MS), now];
+        clear();
+      }
       r.sync.running = { ...r.sync.running, [key]: true };
       hooks.emit();
       let through = false;
       try {
-        const outcome = await runSync(r, sync, readsEnd(r), key);
+        const outcome = await runSync(r, sync, readsEnd(r), key, { write });
         through = outcome.kind === "skipped" || (outcome.kind === "synced" && outcome.complete);
         if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents))
           await hooks.merged(r, outcome.merged);
@@ -191,24 +209,30 @@ export function syncWork(
     });
   }
 
-  const work: SyncWork = {
-    run(r) {
-      if (!backend || closed) return Promise.resolve();
-      if (running) {
-        again = true;
-        return running;
-      }
-      const sync = backend;
-      running = (async () => {
-        do {
-          again = false;
-          await once(r, sync);
-        } while (again && !closed);
-      })().finally(() => {
-        running = null;
-      });
+  function start(r: Runtime, how: "read" | "full"): Promise<void> {
+    if (!backend || closed) return Promise.resolve();
+    if (running) {
+      if (again !== "full") again = how;
       return running;
-    },
+    }
+    const sync = backend;
+    running = (async () => {
+      let next: typeof again = how;
+      while (next !== null && !closed) {
+        again = null;
+        await once(r, sync, next === "full");
+        next = again;
+      }
+    })().finally(() => {
+      running = null;
+    });
+    return running;
+  }
+  /** Takes in what the others changed; this device's own writes that wait stay for when they are due (`changesOnlyRead`). */
+  const take = (r: Runtime) => start(r, timing.changesOnlyRead && since !== null ? "read" : "full");
+
+  const work: SyncWork = {
+    run: (r) => start(r, "full"),
     async background(r, startedAt) {
       until = startedAt + BACKGROUND_SYNC_MS;
       try {
@@ -221,28 +245,21 @@ export function syncWork(
       if (!backend || closed || !syncing(r, key)) return;
       const now = r.deps.clock.now();
       const own = hurriedTiming(timing, live, hurried, now);
-      const delay = given ?? own.writeDelayMs;
-      const due = syncDue(own, now, since, delay);
+      const due = syncDue(own, now, since, given ?? own.writeDelayMs);
       const first = since ?? now;
       clear();
       since = first;
       timer = setTimeout(
         () => {
           timer = null;
-          since = null;
-          if (given === undefined && own !== timing) {
-            const at = r.deps.clock.now();
-            hurried = [...hurried.filter((one) => at - one < HURRIED_WITHIN_MS), at];
-          }
           void work.run(r);
         },
         Math.max(0, due - now),
       );
     },
-    waiting: () => timer !== null || retry !== null,
+    waiting: () => since !== null || retry !== null,
     async foreground(r) {
       front = true;
-      looks = 0;
       watch(r);
       const now = r.deps.clock.now();
       if (!foregroundDue(timing, now, lastForeground)) return;
@@ -254,9 +271,7 @@ export function syncWork(
       if (retry !== null) lastForeground = null;
     },
     async flush(r) {
-      if (!work.waiting()) return;
-      clear();
-      await work.run(r);
+      if (work.waiting()) await work.run(r);
     },
     rest() {
       front = false;
@@ -268,7 +283,12 @@ export function syncWork(
       unlisten ??=
         backend?.onChange((devices) => {
           if (devices !== null && devices.every((device) => device === r.device.deviceId)) return;
-          work.schedule(r, timing.changeDelayMs);
+          if (closed || !syncing(r, key)) return;
+          clearRing();
+          ring = setTimeout(() => {
+            ring = null;
+            void take(r);
+          }, timing.changeDelayMs);
         }) ?? null;
     },
     async setOn(r, on) {
@@ -276,6 +296,7 @@ export function syncWork(
       if (on) await work.run(r);
       else {
         clear();
+        clearRing();
         clearRetry();
         watch(r);
       }
@@ -286,15 +307,18 @@ export function syncWork(
     },
     exclusive(step) {
       clear();
+      clearRing();
       clearRetry();
       // Taken at once, so a sync asked for after the step runs after it; the clean-ups take no lock and are waited for inside.
       return lock.hold(async () => {
         await cleaning;
         // The step may change the space or leave it: the line belongs to the one before.
-        backend?.live?.(false);
+        stepping = true;
+        watch();
         try {
           return await step();
         } finally {
+          stepping = false;
           watch();
         }
       });
@@ -302,6 +326,7 @@ export function syncWork(
     close() {
       closed = true;
       clear();
+      clearRing();
       clearRetry();
       watch();
       unlive?.();

@@ -105,7 +105,7 @@ export interface LiveState {
 
 /**
  * Every call must end within a bounded time, answering `unavailable`, `failed` or `pending` when the cloud doesn't: syncs through
- * all backends run one after another (`SyncLock` in `state/syncWork.ts`), so one call that hangs would hold the other backend's
+ * all backends run one after another (`SyncLock` in `state/syncLock.ts`), so one call that hangs would hold the other backend's
  * syncs back too. iCloud's reads wait at most their `timeoutMs` and its listing falls back after 15 s; its writes and its
  * availability work on the device's own container. The relay puts a time limit on each of its requests (`services/relay/`).
  */

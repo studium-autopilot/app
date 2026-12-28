@@ -7,9 +7,9 @@
  * Only the relay's route reaches it (`relayLive`), after it checked the device's credential: the paths below are not on the internet.
  */
 import {
+  LIVE_GONE_MS,
   LIVE_PING,
   LIVE_PONG,
-  LIVE_REPLACED,
   liveHub,
   type LiveHub,
   type LiveSocket,
@@ -28,11 +28,20 @@ interface State {
   acceptWebSocket(socket: Socket): void;
   getWebSockets(): Socket[];
   setWebSocketAutoResponse(pair: unknown): void;
+  /** When the platform last answered the socket's sign of life; null: never yet. */
+  getWebSocketAutoResponseTimestamp(socket: Socket): Date | null;
 }
 declare const WebSocketPair: new () => { 0: Socket; 1: Socket };
 declare const WebSocketRequestResponsePair: new (request: string, response: string) => unknown;
 
 const OPEN = 1;
+
+/** What a socket carries through the object's sleep: its device's slot, and when it opened. */
+interface Attached {
+  slot: string;
+  at: number;
+}
+const attachedTo = (socket: Socket) => socket.deserializeAttachment() as Attached;
 
 export class SyncSpace {
   private readonly hub: LiveHub;
@@ -44,7 +53,7 @@ export class SyncSpace {
 
   private socketOf(socket: Socket): LiveSocket {
     return {
-      slot: String(socket.deserializeAttachment()),
+      slot: attachedTo(socket).slot,
       send: (text) => socket.send(text),
       close: (code, reason) => socket.close(code, reason),
     };
@@ -52,6 +61,16 @@ export class SyncSpace {
 
   private open(): LiveSocket[] {
     return this.state.getWebSockets().flatMap((one) => (one.readyState === OPEN ? [this.socketOf(one)] : []));
+  }
+
+  /** Closes the sockets of devices that are gone without a word (`LIVE_GONE_MS`); whether there were any. */
+  private sweep(now: number): boolean {
+    const gone = this.state.getWebSockets().filter((one) => {
+      const answered = this.state.getWebSocketAutoResponseTimestamp(one)?.getTime() ?? 0;
+      return one.readyState === OPEN && now - Math.max(attachedTo(one).at, answered) > LIVE_GONE_MS;
+    });
+    for (const one of gone) one.close(1001, "gone");
+    return gone.length > 0;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -62,13 +81,15 @@ export class SyncSpace {
       case "/connect": {
         const { 0: device, 1: own } = new WebSocketPair();
         // Before it is accepted, so it is never among the open ones without its slot; the older ones of its device go first.
-        own.serializeAttachment(slot ?? "");
-        this.replace(slot ?? "");
+        own.serializeAttachment({ slot: slot ?? "", at: Date.now() } satisfies Attached);
+        this.sweep(Date.now());
+        this.hub.replaced(slot ?? "");
         this.state.acceptWebSocket(own);
         this.hub.joined(this.socketOf(own), seq);
         return new Response(null, { status: 101, webSocket: device } as ResponseInit);
       }
       case "/changed":
+        if (this.sweep(Date.now())) this.hub.left();
         this.hub.changed(slot ?? "", seq);
         return new Response(null, { status: 204 });
       case "/removed":
@@ -77,11 +98,6 @@ export class SyncSpace {
       default:
         return new Response(null, { status: 404 });
     }
-  }
-
-  /** The device's older sockets: `joined` can't tell the new one from them, since each reading of the sockets makes new values. */
-  private replace(slot: string): void {
-    for (const one of this.open()) if (one.slot === slot) one.close(LIVE_REPLACED, "replaced");
   }
 
   /** A device sends nothing but its sign of life, which never gets here. */

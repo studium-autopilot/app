@@ -1,0 +1,117 @@
+/** The scheduler alone, over a backend whose live line and answers the test decides (the whole path: `appStore.live.test.ts`). */
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { addTodo } from "../services/studyActions";
+import type { LiveState, SyncBackend } from "../services/sync/backend";
+import { memoryCloud } from "../services/sync/memoryCloud";
+import { setSync } from "../services/sync/runSync";
+import { closeRuntime, raceDevice } from "../services/sync/testing/hookedRuntime";
+import { syncLock } from "./syncLock";
+import { RELAY_TIMING, UPLOADS_KEPT } from "./syncTiming";
+import { syncWork } from "./syncWork";
+import { testClock } from "./testing/syncDevices";
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+afterEach(() => void vi.useRealTimers());
+
+async function scheduler() {
+  const clock = testClock(Date.UTC(2026, 10, 16, 8));
+  const { rt } = await raceDevice(5, clock);
+  await setSync(rt, "relay", { on: true });
+  const cloud = memoryCloud("a", { sequenced: true, skipEchoWrites: true });
+  const inner = cloud.backend();
+  const seen = { line: [] as boolean[], lists: 0, writes: 0, uploads: true };
+  const says = { change: () => undefined as void, live: (_: LiveState) => undefined as void };
+  const backend: SyncBackend = {
+    ...inner,
+    list: (since) => (seen.lists++, inner.list(since)),
+    write: async (...args) => (seen.writes++, seen.uploads ? inner.write(...args) : { kind: "failed" }),
+    onChange: (listener) => ((says.change = () => listener(null)), () => undefined),
+    live(on) {
+      if (seen.line.at(-1) === on) return;
+      seen.line.push(on);
+      // As the channel does: closing says at once that nobody is heard any more.
+      if (!on) says.live({ connected: false, others: 0, left: null });
+    },
+    onLive: (listener) => ((says.live = listener), () => undefined),
+  };
+  const work = syncWork(
+    backend,
+    { emit: () => undefined, report: (error) => expect.fail(String(error)), merged: async () => undefined },
+    { key: "relay", timing: RELAY_TIMING, lock: syncLock() },
+  );
+  const pass = async (ms: number) => {
+    for (let left = ms; left > 0; left -= 1_000) {
+      clock.advance(Math.min(1_000, left));
+      await vi.advanceTimersByTimeAsync(Math.min(1_000, left));
+      await work.idle();
+    }
+  };
+  const edit = async (text: string) => {
+    await addTodo(rt, { text });
+    work.schedule(rt);
+  };
+  const end = async () => {
+    work.close();
+    await work.idle();
+    await closeRuntime(rt);
+  };
+  work.listen(rt);
+  await work.foreground(rt);
+  return { rt, cloud, work, seen, says, pass, edit, end };
+}
+
+it("keeps the line closed through a setup step, and opens a new one after it", async () => {
+  const { work, seen, says, end } = await scheduler();
+  says.live({ connected: true, others: 0, left: 90 });
+  let during: boolean | undefined;
+  await work.exclusive(async () => void (during = seen.line.at(-1)));
+  expect([during, seen.line]).toEqual([false, [true, false, true]]);
+  await end();
+});
+
+it("another device's changes don't send this one's before they are due, and with the reserve left not in a hurry", async () => {
+  const { seen, says, pass, edit, end } = await scheduler();
+  says.live({ connected: true, others: 1, left: UPLOADS_KEPT - 1 });
+  seen.writes = 0;
+  await edit("wartet");
+  const before = seen.lists;
+  for (let i = 0; i < 5; i++) {
+    says.change();
+    await pass(10_000);
+  }
+  expect([seen.writes, seen.lists - before]).toEqual([0, 5]);
+  await pass(15_000);
+  expect(seen.writes).toBeGreaterThan(0);
+  await end();
+});
+
+it("without a line looks often only at first, however often the student comes back", async () => {
+  const { rt, work, seen, pass, end } = await scheduler();
+  const before = seen.lists;
+  for (let i = 0; i < 6; i++) {
+    await pass(9 * 60_000);
+    work.rest();
+    await work.foreground(rt);
+  }
+  // Ten looks at first, then one each ten minutes at most, and the six returns.
+  expect(seen.lists - before).toBeLessThanOrEqual(10 + 5 + 6);
+  await end();
+});
+
+it("tries a failed upload again although a newer app's file can't be read", async () => {
+  const { rt, cloud, work, seen, pass, edit, end } = await scheduler();
+  cloud.put("newer", "state.json", JSON.stringify({ v: 99, rows: [] }));
+  await work.run(rt);
+  // Unreadable alone, it is no reason to try again.
+  expect([rt.device.relay.problem, work.waiting()]).toEqual(["newer-app", false]);
+  seen.uploads = false;
+  await edit("eins");
+  await work.run(rt);
+  expect([rt.device.relay.problem, work.waiting()]).toEqual(["newer-app", true]);
+  seen.uploads = true;
+  const before = seen.writes;
+  await pass(6_000);
+  expect(seen.writes).toBeGreaterThan(before);
+  expect(work.waiting()).toBe(false);
+  await end();
+});

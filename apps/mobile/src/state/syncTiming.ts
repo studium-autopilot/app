@@ -13,6 +13,11 @@ export interface SyncTiming {
   maxWriteWaitMs: number | null;
   /** After another device's change: how long until this one looks, for changes that come one after the other. */
   changeDelayMs: number;
+  /**
+   * Another device's change brings only a read while writes of this one wait: they go when they are due. Where each upload counts,
+   * a device that works beside another would else send its own with every word from it.
+   */
+  changesOnlyRead: boolean;
   /** Coming to the foreground syncs at most this often; 0: every time. */
   foregroundEveryMs: number;
   /**
@@ -28,6 +33,7 @@ export const ICLOUD_TIMING: SyncTiming = {
   writeDelayMs: 3_000,
   maxWriteWaitMs: null,
   changeDelayMs: 1_000,
+  changesOnlyRead: false,
   foregroundEveryMs: 0,
   readsWithinMs: null,
 };
@@ -41,18 +47,23 @@ export const RELAY_TIMING: SyncTiming = {
   writeDelayMs: 60_000,
   maxWriteWaitMs: 15 * 60_000,
   changeDelayMs: 200,
+  changesOnlyRead: true,
   foregroundEveryMs: 60_000,
   readsWithinMs: 45_000,
 };
 
 /**
  * A sync that didn't get through (offline, a file that didn't come, a refused write) is tried again after these waits, the last one
- * over and over, until one does: the student's change must not wait for their next edit or launch. A backend its server paused
- * answers from memory without a request, so a try costs nothing.
+ * over and over, until one does: the student's change must not wait for their next edit or launch. While its server
+ * paused every request a try costs nothing (the backend answers from memory); while only uploads are paused, or the space is full,
+ * it costs the listing and what changed, which the longer waits keep few.
  */
 export const RETRY_MS: readonly number[] = [5_000, 15_000, 60_000, 5 * 60_000, 15 * 60_000];
-/** Problems only the student ends (this device removed, its key gone, a newer app needed): trying again changes nothing. */
-export const STUDENTS_PROBLEMS: ReadonlySet<SyncProblem> = new Set<SyncProblem>(["removed", "no-key", "newer-app"]);
+/**
+ * Problems only the student ends (this device removed, its key gone): trying again changes nothing. A newer app's file isn't one:
+ * a sync that only couldn't read it got through, and one whose upload failed beside it is tried again.
+ */
+export const STUDENTS_PROBLEMS: ReadonlySet<SyncProblem> = new Set<SyncProblem>(["removed", "no-key"]);
 
 /**
  * The waits while another device is open, by how many hurried uploads the last hour had: single changes go at once, and an hour of
@@ -83,9 +94,15 @@ export function hurriedTiming(
 
 /**
  * Without the live line (a network that blocks WebSockets, a server without it) an app in front looks for changes itself: often at
- * first, then seldom, so a PC left open all day stays far inside its requests of the day.
+ * first, then seldom, however often the student leaves and comes back, so a PC left open all day stays inside its requests.
  */
-export const LOOK_MS = { often: 60_000, seldom: 5 * 60_000, oftenFor: 10 } as const;
+export const LOOK_MS = { often: 60_000, seldom: 10 * 60_000, oftenFor: 10, within: 3 * 60 * 60_000 } as const;
+
+/** How long until the next look, `looks` the times of those so far. */
+export const lookDelay = (looks: readonly number[], now: number): number =>
+  looks.filter((at) => at <= now && now - at < LOOK_MS.within).length < LOOK_MS.oftenFor
+    ? LOOK_MS.often
+    : LOOK_MS.seldom;
 
 /**
  * Whether coming to the foreground syncs, `last` the time of the last one it did (null: none yet): every time where the timing says

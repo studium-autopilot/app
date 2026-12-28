@@ -7,8 +7,10 @@
  * - The device token goes only into the upgrade request's `Authorization` header, read from the secret store right before it, and
  *   only to the relay's own address (`relayLiveDial`).
  * - A line is taken for dead when a sign of life isn't answered: a phone that changed networks hears of no close.
- * - A line that breaks is made again after the waits of `RECONNECT_MS`; one the server refuses the same way, so a server without
- *   the channel is asked every few minutes and the sync looks for changes itself meanwhile (`SyncWork`).
+ * - A line that breaks is made again after the waits of `RECONNECT_MS`, which start over only once a line stood long enough to
+ *   answer a sign of life: each connection counts against the device's day of requests, and a network that lets one open and then
+ *   kills it would else use that day up in minutes. One the server refuses waits the same way; the sync looks for changes itself
+ *   meanwhile (`SyncWork`).
  */
 import {
   authorizationOf,
@@ -22,7 +24,16 @@ import {
 } from "@studium-autopilot/relay";
 import type { LiveState } from "../syncBackend";
 
-export const RECONNECT_MS: readonly number[] = [1_000, 3_000, 10_000, 30_000, 2 * 60_000, 5 * 60_000];
+export const RECONNECT_MS: readonly number[] = [
+  1_000,
+  3_000,
+  10_000,
+  30_000,
+  2 * 60_000,
+  5 * 60_000,
+  15 * 60_000,
+  30 * 60_000,
+];
 /** How often a sign of life goes, and how long its answer may take. */
 export const PING_EVERY_MS = 45_000;
 export const PONG_WITHIN_MS = 10_000;
@@ -150,34 +161,36 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
     };
     const opening = setTimeout(() => live() && again(), OPEN_WITHIN_MS);
     timers.push(opening);
+    const ended = (code: number) => {
+      if (!live()) return;
+      // Taken out of the space: the next sync hears it from the server and says so.
+      if (code === LIVE_REMOVED) deps.changed();
+      again();
+    };
     line = deps.dial(authorizationOf(credential), {
       opened: () => undefined,
       message(text) {
         if (!live()) return;
         if (text === LIVE_PONG) {
           if (pong) clearTimeout(pong);
+          failures = 0;
           timers = [];
           later(ping, PING_EVERY_MS);
           return;
         }
         const message = liveMessageOf(text);
         if (!message) return;
+        if (message.end !== undefined) return ended(message.end);
         // The first message is the server's word that the line stands.
         if (timers.includes(opening)) {
           clearTimeout(opening);
           timers = [];
-          failures = 0;
           later(ping, PING_EVERY_MS);
         }
         if (message.others !== undefined) deps.state({ connected: true, others: message.others });
         if (message.seq !== undefined && message.seq !== deps.seq()) deps.changed();
       },
-      closed(code) {
-        if (!live()) return;
-        // Taken out of the space: the next sync hears it from the server and says so.
-        if (code === LIVE_REMOVED) deps.changed();
-        again();
-      },
+      closed: ended,
     });
   }
 

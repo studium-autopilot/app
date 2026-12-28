@@ -115,4 +115,39 @@ describe("records merged field by field", () => {
     for (const row of [edit, deleteRecord(edit, { t: 300, device: "dA" })]) expect(row.value).not.toContain('"~"');
     expect(compareRows(edit, base)).toBeGreaterThan(0);
   });
+
+  it("are taken over whole by released apps, which keep the later version and of one version the larger text", () => {
+    const released = (...rows: SyncRow[]) => rows.reduce((a, b) => (compareRows(a, b) >= 0 ? a : b));
+    const values = {
+      status: "passed",
+      grade: 1.7,
+      plannedSemester: "SS 2026",
+      countsIn: "x",
+      attempt: 2,
+      additional: true,
+    };
+    const fields = Object.keys(values) as (keyof typeof values)[];
+    const at = (t: number, device: string) => ({ t, device });
+    const base = whole({ status: "open" }, 100, "dA");
+    const edit = (field: keyof typeof values, t: number, device: string) =>
+      editRecord(base, "module", "B110", { status: "open", [field]: values[field] }, at(t, device))!;
+    for (const one of fields)
+      for (const other of fields.filter((field) => field !== one)) {
+        const [phone, pc] = [edit(one, 200, "dA"), edit(other, 300, "dB")];
+        const merged = merge(phone, pc);
+        for (const rows of [
+          [phone, pc, merged],
+          [merged, pc, phone],
+          [pc, merged],
+        ] as const)
+          expect(released(...rows)).toEqual(merged);
+        // A third device's edit merged in on one device only, before all have met.
+        const tablet = edit(
+          fields.find((field) => field !== one && field !== other)!,
+          250,
+          "dC",
+        );
+        expect(released(merge(pc, tablet), merge(phone, pc, tablet), merged)).toEqual(merge(phone, pc, tablet));
+      }
+  });
 });

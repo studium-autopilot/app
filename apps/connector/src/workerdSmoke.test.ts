@@ -34,7 +34,7 @@ import { DAILY_CRON, STATUS_CRON } from "./app";
 import { GRAPHQL } from "./analytics";
 import { base64url, CLAUDE, CLAUDE_CALLBACK, demoSnapshot, platform } from "./testing";
 import { FCM_SEND, GOOGLE_TOKEN, type Outside } from "./testingOutside";
-import { LARGEST_FILE_BYTES, smokeOpen, smokeRelay } from "./testingRelaySmoke";
+import { LARGEST_FILE_BYTES, smokeLineEnds, smokeOpen, smokeRelay } from "./testingRelaySmoke";
 import { alarms, entryOf, SECRETS, type Production } from "./testingWorkerd";
 
 import {
@@ -303,10 +303,11 @@ describe("production Worker in workerd", () => {
 
   it("serves all sync relay routes with 4 MB R2 stream, open gate PoW, and daily/hourly crons", async () => {
     expect(LARGEST_FILE_BYTES).toBeGreaterThan(3_990_000);
-    const smoke = await smokeRelay((input, init) => worker.fetch(input, init), ORIGIN, SECRETS.INVITE);
+    const smoke = await smokeRelay(worker.fetch, ORIGIN, SECRETS.INVITE);
     expect(smoke.problems).toEqual([]);
     expect(relayRoutes().filter((r) => !smoke.called.includes(r))).toEqual([]);
-    expect(await smokeOpen((input, init) => worker.fetch(input, init), ORIGIN)).toEqual([]);
+    expect(await smokeOpen(worker.fetch, ORIGIN)).toEqual([]);
+    expect(await smokeLineEnds(worker.fetch, ORIGIN, SECRETS.INVITE, await worker.address())).toEqual([]);
 
     const others = worker.crons.filter((c) => c !== STATUS_CRON);
     for (const cron of others) expect(await worker.scheduled(cron), cron).toBe("ok");

@@ -26,6 +26,8 @@ export const SECRETS = { PEPPER: base64url(PEPPER), INVITE, ALERT_TO: "connector
 export interface Production {
   /** An HTTP request into workerd; the Worker sees `url` as it is, the production host included. No redirect is followed. */
   fetch(url: string, init?: RequestInit): Promise<Response>;
+  /** Where workerd listens on this machine, for a client that needs a connection of its own (a WebSocket). */
+  address(): Promise<URL>;
   /** Runs the scheduled handler for `cron`, as Cloudflare does at that time, and its work under `waitUntil`: workerd's outcome. */
   scheduled(cron: string): Promise<string>;
   /** `wrangler.toml`'s crons. */
@@ -179,6 +181,7 @@ export async function startProduction(
     crons,
     logs,
     database: (binding) => started.getD1Database(binding),
+    address: () => started.ready,
     async dispose() {
       await started.dispose();
       rmSync(home, { recursive: true, force: true, maxRetries: 5 });

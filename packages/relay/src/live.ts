@@ -7,7 +7,15 @@ export const LIVE_ROUTE = "live";
 /** The device's sign of life and its answer, which the server gives without waking the space's hub. */
 export const LIVE_PING = "ping";
 export const LIVE_PONG = "pong";
-/** The hub closed the socket: this device opened a newer one, or was taken out of the space. */
+/**
+ * A device whose sign of life (every 45 s, packages/bridge `live.ts`) hasn't come for this long counts as gone: a phone that lost
+ * its network closes nothing, and while it counted as open the student's other devices would hurry their uploads for nobody.
+ */
+export const LIVE_GONE_MS = 150_000;
+/**
+ * The hub ends the line: this device opened a newer one, or was taken out of the space. Said in a last message (`LiveMessage.end`)
+ * and as the close's code: Node reports a close only once the connection under it is gone, which can take long.
+ */
 export const LIVE_REPLACED = 4000;
 export const LIVE_REMOVED = 4001;
 
@@ -16,6 +24,8 @@ export interface LiveMessage {
   seq?: number;
   /** How many other devices of the space are open. */
   others?: number;
+  /** The hub closes this line now, and why (`LIVE_REPLACED`, `LIVE_REMOVED`). */
+  end?: number;
 }
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
@@ -29,7 +39,11 @@ export function liveMessageOf(text: string): LiveMessage | null {
     return null;
   }
   if (typeof value !== "object" || value === null) return null;
-  const { seq, others } = value as Record<string, unknown>;
-  const message = { ...(count(seq) ? { seq } : {}), ...(count(others) ? { others } : {}) };
+  const { seq, others, end } = value as Record<string, unknown>;
+  const message = {
+    ...(count(seq) ? { seq } : {}),
+    ...(count(others) ? { others } : {}),
+    ...(count(end) ? { end } : {}),
+  };
   return Object.keys(message).length > 0 ? message : null;
 }

@@ -4,7 +4,7 @@
  * fake. It keeps nothing: what it says comes from the request that rang it, and a hub that was evicted knows its devices again from
  * their sockets. Without one (`RelayDeps.live` absent) the route answers 404 `no_live` and the devices look now and then.
  */
-import { LIVE_REMOVED, type LiveMessage } from "../live";
+import { LIVE_REMOVED, LIVE_REPLACED, type LiveMessage } from "../live";
 import { authenticate } from "./auth";
 import type { RelayDeps } from "./deps";
 import { refusal, type RelayRequest, type RelayResponse } from "./http";
@@ -28,12 +28,14 @@ export interface LiveSocket {
 
 export interface LiveHub {
   /**
-   * `socket` is open (and among `sockets`, the older ones of its device closed by the platform, `LIVE_REPLACED`): it hears `seq`,
-   * and the others hear of it.
+   * `socket` is open (and among `sockets`, the older ones of its device ended before: `replaced`): it hears `seq`, and the others
+   * hear of it.
    */
   joined(socket: LiveSocket, seq: number): void;
   changed(slot: string, seq: number): void;
   removed(slot: string | null): void;
+  /** The device in `slot` opens a new line: its older ones end. */
+  replaced(slot: string): void;
   /** A socket closed (and is no longer among `sockets`). */
   left(): void;
 }
@@ -51,6 +53,7 @@ export function liveHub(sockets: () => readonly LiveSocket[]): LiveHub {
   };
   const othersOf = (slot: string) => new Set(sockets().flatMap((one) => (one.slot === slot ? [] : [one.slot]))).size;
   const close = (socket: LiveSocket, code: number, reason: string) => {
+    say(socket, { end: code });
     try {
       socket.close(code, reason);
     } catch {
@@ -70,6 +73,9 @@ export function liveHub(sockets: () => readonly LiveSocket[]): LiveHub {
     removed(slot) {
       for (const one of sockets()) if (slot === null || one.slot === slot) close(one, LIVE_REMOVED, "removed");
     },
+    replaced(slot) {
+      for (const one of sockets()) if (one.slot === slot) close(one, LIVE_REPLACED, "replaced");
+    },
     left() {
       for (const one of sockets()) say(one, { others: othersOf(one.slot) });
     },
@@ -78,11 +84,12 @@ export function liveHub(sockets: () => readonly LiveSocket[]): LiveHub {
 
 /** `GET /v1/sync/live`: the device's socket. It counts as one of the device's requests, however long it stays open. */
 export async function liveRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
-  if (!deps.live) return refusal(404, "no_live");
   if ((request.header("upgrade") ?? "").toLowerCase() !== "websocket")
     return refusal(426, "upgrade_required", {}, { upgrade: "websocket" });
   const auth = await authenticate(deps, request, { listSeq: true });
   if (auth.kind === "refused") return auth.response;
+  // After the credential: a refusal before it would count as a stranger's, and those have a cap for all devices together.
+  if (!deps.live) return refusal(404, "no_live");
   const { space, slot, listSeq } = auth.device;
   return { status: 101, headers: {}, body: null, upgraded: await deps.live.connect(space, slot, listSeq) };
 }

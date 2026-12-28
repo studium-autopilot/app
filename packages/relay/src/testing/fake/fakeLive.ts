@@ -2,7 +2,7 @@
  * The fake's live channel: the hub's own rules (`server/live.ts`) over sockets in memory. A device's end hears what the hub says a
  * microtask later, as over a network, and a test can cut the line (`drop`), which tells neither end why.
  */
-import { LIVE_PING, LIVE_PONG, LIVE_REPLACED } from "../../live";
+import { LIVE_PING, LIVE_PONG } from "../../live";
 import { liveHub, type LiveHub, type LiveSocket, type RelayLive } from "../../server/live";
 
 /** The device's end of a socket. */
@@ -62,7 +62,7 @@ export function fakeLive(): FakeLive {
         send: deliver,
         close: (code: number) => gone(code),
       };
-      for (const one of [...sockets]) if (one.slot === slot) one.close(LIVE_REPLACED, "replaced");
+      hub.replaced(slot);
       sockets.add(socket);
       hub.joined(socket, seq);
       return end;

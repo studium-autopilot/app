@@ -20,7 +20,7 @@ export { metered, type Usage } from "./meter";
 export { readExactly } from "./exactBody";
 export { LIMITS } from "./limits";
 export { liveHub, type LiveHub, type LiveSocket, type RelayLive } from "./live";
-export { LIVE_PING, LIVE_PONG, LIVE_REMOVED, LIVE_REPLACED } from "../live";
+export { LIVE_GONE_MS, LIVE_PING, LIVE_PONG, LIVE_REMOVED, LIVE_REPLACED } from "../live";
 export type { JanitorReport } from "./janitor";
 export type { SweepReport } from "./sweep";
 export type { SpaceGate } from "./gate/gate";

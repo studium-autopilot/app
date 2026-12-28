@@ -23,6 +23,7 @@
  * nothing is served, never `studium-autopilot.de` or its other names. No `preload`.
  */
 export const HSTS = "max-age=31536000; includeSubDomains";
+const TLS: ReadonlySet<string> = new Set(["https", "wss"]);
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 export type Gate = { kind: "serve"; hsts: boolean } | { kind: "answered"; response: Response };
@@ -30,14 +31,15 @@ export type Gate = { kind: "serve"; hsts: boolean } | { kind: "answered"; respon
 /**
  * Whether the visitor came over TLS: the URL's scheme, and where Cloudflare's headers are there, they must agree. Cloudflare
  * sets `X-Forwarded-Proto` to the visitor's protocol, overwriting a client's own, and `CF-Visitor` to `{"scheme":…}`. A header
- * can only make a request count as plain, never a plain one as HTTPS.
+ * can only make a request count as plain, never a plain one as HTTPS. A WebSocket's upgrade (the relay's live line) may name its
+ * protocol `wss`, which is TLS as well.
  */
 function overTls(request: Request, url: URL): boolean {
   if (url.protocol !== "https:") return false;
   const forwarded = request.headers.get("x-forwarded-proto");
-  if (forwarded !== null && forwarded.trim().toLowerCase() !== "https") return false;
+  if (forwarded !== null && !TLS.has(forwarded.trim().toLowerCase())) return false;
   const visitor = request.headers.get("cf-visitor");
-  return visitor === null || visitorScheme(visitor) === "https";
+  return visitor === null || TLS.has(visitorScheme(visitor) ?? "");
 }
 
 function visitorScheme(header: string): string | null {

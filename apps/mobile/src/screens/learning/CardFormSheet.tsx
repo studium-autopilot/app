@@ -8,8 +8,11 @@ import { CardFaceView } from "./CardFaceView";
 import { CardProgress } from "./CardProgress";
 import { numberGaps, plainGaps } from "./gapText";
 import { goBack } from "../../runtime/navigation";
+import { onlyEdited } from "../../runtime/formEdit";
+import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
+const noteInput = ({ kind, front, back }: NoteInput): NoteInput => ({ kind, front, back });
 const GAP_HINT = "Setz {{ und }} um jedes Wort, das fehlen soll.";
 
 /** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps (`gapText.ts`); a preview of the first card; when editing, its Lernstand. */
@@ -19,6 +22,7 @@ export function CardFormSheet() {
   const actions = useActions();
   const toast = useToast();
   const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;
+  const [opened] = useState(existing);
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
   const before = existing?.kind === "cloze" ? existing.front : "";
   const [shown] = useState(() => (before ? plainGaps(before) : (existing?.front ?? "")));
@@ -35,7 +39,10 @@ export function CardFormSheet() {
   const { busy, run, alive } = useAsyncAction<"save" | "remove">();
   const save = async () => {
     if (!ready || !deckId || busy) return;
-    const input = { kind, front: stored.trim(), back: back.trim() };
+    const typed = { kind, front: stored.trim(), back: back.trim() };
+    // Another device may have changed the card since the form opened: what the student left alone stays as it is now.
+    const input =
+      opened && existing ? onlyEdited(typed, noteInput(opened), noteInput(existing), [["kind", "front"]]) : typed;
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", () =>
       existing ? actions.learning.updateNote(existing.id, input) : actions.learning.addNote(deckId, input),

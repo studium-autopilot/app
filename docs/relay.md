@@ -9,9 +9,9 @@ link here. The design is in the code and its tests.
 - **Device fallback (`client/create.ts`):** falls back once to the next gate when one is unsupported, off or refused its proof, never on Apple, network or full errors. The UI names distinct causes; only App Attest failures mention Apple.
 
 ## The live line (`packages/relay/src/live.ts`)
-- One WebSocket per device while its app is in front (`GET /v1/sync/live`), ending in a Durable Object per space (`SyncSpace`). It says that another device changed the files (`list_seq`), how many others are open, and that this device was removed or replaced. It never carries a file, a name, a device id or a key: what it says is only a reason to sync, so a lost message costs time, never data.
+- One WebSocket per device while its app is in front (`GET /v1/sync/live`), ending in a Durable Object per space (`SyncSpace`). It says that another device changed the files (`list_seq`), how many others are open, and why it ends a line (this device was removed, or opened a newer one). It never carries a file, a name, a device id or a key: what it says is only a reason to sync, so a lost message costs time, never data.
 - **Uploads hurry only while another device is open** (`apps/mobile/src/state/syncTiming.ts`): seconds for single changes, batches for an hour of learning. Alone, a device keeps the thrifty waits and hands over what waits when another opens or its own app closes.
-- **Without the line** (blocked WebSockets, the binding missing, the account's Durable Object limit used up) everything still syncs: devices look for changes every minute at first, then every five.
+- **Without the line** (blocked WebSockets, the binding missing, the account's Durable Object limit used up) everything still syncs: devices look for changes every minute at first, then every ten.
 - The object hibernates and stores nothing, so an open app costs one request per connection and one per upload it hears of. React Native sends an `Origin` on every WebSocket, so this one route takes requests with one; the device token still decides.
 
 ## Limits, Budgets and the Brake

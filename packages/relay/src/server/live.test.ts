@@ -73,6 +73,15 @@ describe("the live channel", () => {
     expect(onPhone.closed).toEqual([LIVE_REMOVED]);
   });
 
+  it("ends the lines of a space the janitor deletes", async () => {
+    const relay = await fakeRelay();
+    const lone = await listen(relay, await inviteSpace(relay.fetch, relay.origin, relay.invite));
+    relay.advance(8 * 86_400_000);
+    await relay.cron(true, { statements: 45, rowsWritten: 1_000 });
+    await Promise.resolve();
+    expect(lone.closed).toEqual([LIVE_REMOVED]);
+  });
+
   it("answers 404 where the server has none, 426 without the upgrade, and a PUT says how many are left today", async () => {
     const without = await fakeRelay({ noLive: true });
     const lone = await inviteSpace(without.fetch, without.origin, without.invite);

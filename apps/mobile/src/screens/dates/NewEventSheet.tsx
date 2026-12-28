@@ -16,15 +16,12 @@ import {
   useToast,
 } from "../../ui";
 import { useNow } from "../model/useNow";
+import { DEFAULT_LENGTH, DEFAULT_START, draftOf, inputOf, isRanged, NO_MODULE, WHEN } from "./eventDraft";
+import { onlyEdited } from "../../runtime/formEdit";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
 type Category = OwnEventInput["category"];
-const NO_MODULE = "–";
-
-/** First suggestion when the student switches the time on. */
-const DEFAULT_START = 10 * 60;
-const DEFAULT_LENGTH = 90;
 
 /**
  * Neuer Termin (and editing an own one with `?id=`): title, kind, module, day, optional time (one time for a deadline, from/to
@@ -37,24 +34,20 @@ export function NewEventSheet() {
   const toast = useToast();
   const { today } = useNow();
   const existing = id ? study.events.find((e) => e.id === id && e.source === "own") : undefined;
-  const [title, setTitle] = useState(existing?.title ?? "");
-  const [category, setCategory] = useState<Category>(
-    existing && existing.category !== "deadline" && existing.category !== "exam"
-      ? "event"
-      : ((existing?.category as Category | undefined) ?? "deadline"),
-  );
-  const [moduleCode, setModuleCode] = useState<string>(existing?.moduleCode ?? NO_MODULE);
-  const [date, setDate] = useState<IsoDate>(existing?.start ?? today);
-  const [from, setFrom] = useState<number | null>(existing?.startMinute ?? null);
-  const [to, setTo] = useState<number | null>(
-    existing?.endMinute ?? (existing?.startMinute !== undefined ? existing.startMinute + DEFAULT_LENGTH : null),
-  );
-  const [place, setPlace] = useState(existing?.place ?? "");
-  const [note, setNote] = useState(existing ? (eventStateOf(study.eventStates, existing.id)?.note ?? "") : "");
+  const noteOf = existing ? eventStateOf(study.eventStates, existing.id)?.note : undefined;
+  const [opened] = useState(() => draftOf(existing, noteOf, today));
+  const [title, setTitle] = useState(opened.title);
+  const [category, setCategory] = useState<Category>(opened.category);
+  const [moduleCode, setModuleCode] = useState<string>(opened.moduleCode);
+  const [date, setDate] = useState<IsoDate>(opened.date);
+  const [from, setFrom] = useState<number | null>(opened.from);
+  const [to, setTo] = useState<number | null>(opened.to);
+  const [place, setPlace] = useState(opened.place);
+  const [note, setNote] = useState(opened.note);
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
 
   const timed = from !== null;
-  const ranged = timed && category !== "deadline";
+  const ranged = timed && isRanged({ from, category });
   const timeProblem = ranged && to !== null && to <= from ? "Das Ende liegt vor dem Anfang." : null;
   const ready = title.trim().length > 0 && !timeProblem;
   const setTimed = (on: boolean) => {
@@ -66,19 +59,12 @@ export function NewEventSheet() {
   const save = async () => {
     // Once: a second tap before the first answered added the event twice.
     if (!ready || busy) return;
-    const input: OwnEventInput = {
-      title: title.trim(),
-      category,
-      start: date,
-      ...(moduleCode !== NO_MODULE ? { moduleCode } : {}),
-      ...(from !== null ? { startMinute: from } : {}),
-      ...(ranged && to !== null ? { endMinute: to } : {}),
-      ...(place.trim() ? { place: place.trim() } : {}),
-      note: note.trim(),
-    };
+    const typed = inputOf({ title, category, moduleCode, date, from, to, place, note });
     const done = await run("run", async () => {
-      if (existing) await actions.study.updateOwnEvent(existing.id, input);
-      else await actions.study.addOwnEvent(input);
+      if (!existing) return void (await actions.study.addOwnEvent(typed));
+      // The event as it is now: another device may have changed it since the form opened.
+      const now = inputOf(draftOf(existing, noteOf, today));
+      await actions.study.updateOwnEvent(existing.id, onlyEdited(typed, inputOf(opened), now, [WHEN]));
     });
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Termin geändert." : "Termin angelegt." });
@@ -124,7 +110,9 @@ export function NewEventSheet() {
         <DateRow label="Datum" value={date} onChange={setDate} />
         <SwitchRow title="Uhrzeit" value={timed} onChange={setTimed} />
         {timed ? <TimeRow label={ranged ? "Von" : "Um"} minute={from} onChange={setFrom} /> : null}
-        {ranged ? <TimeRow label="Bis" minute={to ?? from + DEFAULT_LENGTH} onChange={setTo} /> : null}
+        {ranged ? (
+          <TimeRow label="Bis" minute={to ?? (from ?? DEFAULT_START) + DEFAULT_LENGTH} onChange={setTo} />
+        ) : null}
       </RowGroup>
       {timeProblem ? (
         <Txt variant="meta" tone="warn">

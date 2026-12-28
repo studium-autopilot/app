@@ -4,7 +4,8 @@
  * back byte for byte. Each call is noted as `<METHOD> <route>`; the smoke compares them with the server's route list, so a route
  * added without a call here fails it.
  */
-import { LIMITS } from "@studium-autopilot/relay/server";
+import { liveMessageOf } from "@studium-autopilot/relay";
+import { LIMITS, LIVE_REMOVED, LIVE_REPLACED } from "@studium-autopilot/relay/server";
 import { linkClientData, solveWork, type WorkTerms } from "@studium-autopilot/connector/client";
 import {
   challengeOf,
@@ -127,9 +128,53 @@ async function smokeLive(fetch: Fetch, origin: string, first: Member, second: Me
     problems.push("live: a device heard its own upload");
   pc.socket?.send("ping");
   await hears("the answer to a sign of life", pc.heard, "pong");
+  // Only what comes from here on: the phone's first message said nobody else is open, too.
+  phone.heard.length = 0;
   pc.socket?.close();
-  await hears("the other device's leaving", phone.heard.slice(-1).length ? phone.heard : [], '"others":0}');
+  await hears("the other device's leaving", phone.heard, '"others":0}');
   phone.socket?.close();
+  return problems;
+}
+
+/** Node's own WebSocket, as the Windows app opens the line with. */
+type LineSocket = new (url: string, options: { headers: Record<string, string> }) => WebSocket;
+
+/**
+ * How the server ends a line, over a connection of its own to `address`: a device that opens a second one loses the first, and one
+ * taken out of the space loses its line, each told why.
+ */
+export async function smokeLineEnds(fetch: Fetch, origin: string, invite: string, address: URL): Promise<string[]> {
+  const first = await inviteSpace(fetch, origin, invite);
+  const second = await joinSpace(fetch, origin, first);
+  const problems: string[] = [];
+  /** An open line, and the code it ends with (0: not within 5 s). */
+  const open = async () => {
+    const socket = new (WebSocket as unknown as LineSocket)(`ws://${address.host}/v1/sync/live`, {
+      headers: { authorization: second.authorization },
+    });
+    let end: (code: number) => void = () => undefined;
+    const ended = new Promise<number>((resolve) => (end = resolve));
+    socket.addEventListener("close", (event) => end(event.code));
+    const spoke = new Promise<null>((resolve) =>
+      socket.addEventListener("message", (event) => {
+        const said = liveMessageOf(String(event.data));
+        if (said?.end !== undefined) end(said.end);
+        else resolve(null);
+      }),
+    );
+    if ((await Promise.race([ended, spoke])) !== null) problems.push("line ends: a line never opened");
+    return () => Promise.race([ended, new Promise<number>((resolve) => setTimeout(() => resolve(0), 5_000))]);
+  };
+  const before = await open();
+  const now = await open();
+  const replaced = await before();
+  if (replaced !== LIVE_REPLACED) problems.push(`line ends: replaced by the same device with ${replaced}`);
+  await fetch(`${origin}/v1/sync/devices/${second.slot}`, {
+    method: "DELETE",
+    headers: { authorization: first.authorization },
+  });
+  const removed = await now();
+  if (removed !== LIVE_REMOVED) problems.push(`line ends: removed with ${removed}`);
   return problems;
 }
 

@@ -9,12 +9,19 @@
  * way to any other version. Both parts are maxima of total orders, so the merge is commutative, associative and idempotent.
  *
  * Not the profile's form (`fields.ts`, `~`): apps up to 1.0.8 merge a tombstone in that form back into a live row without fields.
- * They don't know `~f`, so they keep such a row as it is, whole, and the later version wins there as it always did.
+ * They don't know `~f`, so they keep such a row as it is, whole, and the later version wins there. Of two versions written at the
+ * same time by the same device they take the larger text, and a merged row has its winner's time and device: so such a value starts
+ * with `!`, a number that grows with every field merged into it (`rankOf`), and they too end with the row that has them all.
  */
 import { compareRows, effectiveAt, type SyncRow } from "./rowOrder";
 
 export const RECORD_STAMPS = "~f";
 const REST = "*";
+/** Sorts before every field's name, so it is the first thing two texts differ in. */
+export const RECORD_RANK = "!";
+/** More fields than any kind has; each counts with its stamp, one that isn't named with the rest's. */
+const RANKED_FIELDS = 64;
+const RANK_DIGITS = 16;
 
 /**
  * The kinds merged so, each with its groups: fields that are one choice (a grade belongs to its status, a start to its end), so a
@@ -103,7 +110,7 @@ function fieldsOf(row: SyncRow): Fields {
       if (field !== REST && version) named.set(field, version);
     }
   for (const [field, one] of Object.entries(value)) {
-    if (field === RECORD_STAMPS) continue;
+    if (field === RECORD_STAMPS || field === RECORD_RANK) continue;
     const stamp = known ? (stampOf(known[field]) ?? whole) : whole;
     named.set(field, { t: stamp.t, device: stamp.device, value: JSON.stringify(one) });
   }
@@ -120,6 +127,13 @@ function join(a: Fields, b: Fields): Fields {
   return { rest: later(a.rest, b.rest), named };
 }
 
+/** Larger for the fields that hold more: never smaller after a merge, and the same only for the same stamps' times. */
+function rankOf(fields: Fields): string {
+  let sum = Math.max(0, RANKED_FIELDS - fields.named.size) * fields.rest.t;
+  for (const field of fields.named.keys()) sum += versionIn(fields, field).t;
+  return String(sum).padStart(RANK_DIGITS, "0");
+}
+
 /** The fields as the value of a row whose version is `row`'s: one text for one state, the short whole form where it says it all. */
 function valueOf(fields: Fields, row: SyncRow): string {
   const whole: Version = row.deleted ? NEVER : { t: effectiveAt(row), device: row.device };
@@ -134,7 +148,7 @@ function valueOf(fields: Fields, row: SyncRow): string {
     stamps[field] = [version.t, version.device];
     short &&= version.value !== undefined && same(version, whole);
   }
-  return JSON.stringify(short ? value : { ...value, [RECORD_STAMPS]: stamps });
+  return JSON.stringify(short ? value : { [RECORD_RANK]: rankOf(fields), ...value, [RECORD_STAMPS]: stamps });
 }
 
 function rowWith(version: SyncRow, fields: Fields): SyncRow {
@@ -174,7 +188,9 @@ export function editRecord(
 ): SyncRow | null {
   const next = new Map(
     Object.entries(value).flatMap(([field, one]) =>
-      one === undefined || field === RECORD_STAMPS ? [] : [[field, JSON.stringify(one)] as const],
+      one === undefined || field === RECORD_STAMPS || field === RECORD_RANK
+        ? []
+        : [[field, JSON.stringify(one)] as const],
     ),
   );
   const before: Fields = held ? fieldsOf(held) : { rest: NEVER, named: new Map() };
