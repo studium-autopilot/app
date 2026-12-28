@@ -42,13 +42,15 @@ function parseMarked(text: string): RichLine[] {
     if (parts.length || always) lines.push({ kind: "line", parts });
     parts = [];
   };
-  const addText = (value: string) => {
+  /** `asTyped`: no emphasis in it (a formula that can't be read). */
+  const addText = (value: string, asTyped = false) => {
     value.split("\n").forEach((line, i) => {
       if (i > 0) endLine(true);
       for (const piece of line.split(/([\uE000-\uE002])/)) {
         if (piece === GAP_OPEN) gap = "answer";
         else if (piece === GAP_HIDDEN) gap = "hidden";
         else if (piece === GAP_CLOSE) gap = null;
+        else if (piece && asTyped) parts.push({ kind: "text", text: piece, ...PLAIN, gap });
         else if (piece) parts.push(...emphasis(piece, gap));
       }
     });
@@ -56,8 +58,13 @@ function parseMarked(text: string): RichLine[] {
   let last = 0;
   for (const span of formulaSpans(text)) {
     const formula = parseFormula(span.source);
-    if (!formula) continue;
     const before = text.slice(last, span.start);
+    if (!formula) {
+      addText(before);
+      addText(text.slice(span.start, span.end), true);
+      last = span.end;
+      continue;
+    }
     if (span.display) {
       addText(before.replace(/[ \t]*\n?[ \t]*$/, ""));
       endLine(false);
@@ -77,24 +84,37 @@ function parseMarked(text: string): RichLine[] {
   return lines;
 }
 
-/** `**bold**`, `*italic*`, `` `code` `` and `\$`; each marker must touch its words on the inside. */
-const EMPHASIS =
-  /\\\$|`([^`\n]+)`|\*\*(?=\S)([^\n]*?[^\s*])\*\*|(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu;
+/** `\$`, `` `code` ``, the start of `**bold**`, and `*italic*`; each marker must touch its words on the inside. */
+const EMPHASIS = /\\\$|`([^`\n]+)`|(\*\*)(?=\S)|(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu;
+const BOLD_END = /[^\s*]\*\*/g;
 
 function emphasis(text: string, gap: GapPart, marks: TextStyleMarks = PLAIN): RichPart[] {
   const out: RichPart[] = [];
   const add = (value: string, own: Partial<TextStyleMarks> = {}) => {
     if (value) out.push({ kind: "text", text: value, ...marks, gap, ...own });
   };
+  const marker = new RegExp(EMPHASIS);
+  // No bold end after one start means none after a later one either: looked for once, not once per start.
+  let boldEnds = true;
   let last = 0;
-  for (const match of text.matchAll(EMPHASIS)) {
-    add(text.slice(last, match.index));
-    last = match.index + match[0].length;
+  for (let match = marker.exec(text); match; match = marker.exec(text)) {
     const [whole, code, bold, italic] = match;
+    let end = match.index + whole.length;
+    if (bold) {
+      BOLD_END.lastIndex = end;
+      const close = boldEnds ? BOLD_END.exec(text) : null;
+      if (!close) {
+        boldEnds = false;
+        continue;
+      }
+      end = BOLD_END.lastIndex;
+    }
+    add(text.slice(last, match.index));
     if (whole === "\\$") add("$");
     else if (code !== undefined) add(code, { code: true });
-    else if (bold !== undefined) out.push(...emphasis(bold, gap, { ...marks, bold: true }));
+    else if (bold) out.push(...emphasis(text.slice(match.index + 2, end - 2), gap, { ...marks, bold: true }));
     else if (italic !== undefined) add(italic, { italic: true });
+    last = marker.lastIndex = end;
   }
   add(text.slice(last));
   return out;

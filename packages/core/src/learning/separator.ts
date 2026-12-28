@@ -14,7 +14,9 @@ export type SeparatorMatch =
   | { kind: "spaceless" }
   | { kind: "none" };
 
-const mask = (line: string) => maskFormulas(maskClozes(line).replace(/`[^`]*`/g, (m) => "x".repeat(m.length)));
+/** Code keeps its backticks: a formula right after it still opens (`` `code`$f$ ``). */
+const mask = (line: string) =>
+  maskFormulas(maskClozes(line).replace(/`([^`]*)`/g, (_, code: string) => `\`${"x".repeat(code.length)}\``));
 
 export function findSeparator(line: string): SeparatorMatch {
   const masked = mask(line);

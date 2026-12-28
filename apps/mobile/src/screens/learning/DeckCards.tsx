@@ -31,7 +31,8 @@ export function DeckCards({ deckId }: { deckId: string }) {
   const more = found.length - FIRST_ROWS;
   return (
     <Section sections>
-      {notes.length >= SEARCH_FROM ? (
+      {/* While something is searched the field stays, also when a sync takes cards away: it is the way back to all of them. */}
+      {notes.length >= SEARCH_FROM || query ? (
         <SearchField value={query} onChange={setQuery} placeholder="In diesem Stapel suchen" />
       ) : null}
       {!found.length && wanted.trim() ? <EmptyState text={`Keine Karte mit „${wanted.trim()}“.`} /> : null}

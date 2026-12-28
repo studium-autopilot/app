@@ -140,6 +140,40 @@ export function rowBoxes(rows: Formula[][], style: FormulaStyle): { boxes: Box[]
   return { boxes, gap: ROW_GAP * style.size };
 }
 
+/** Between two columns, in em: an equation's sides stand close to their sign. */
+export const columnGap = (align: Extract<FormulaNode, { kind: "table" }>["align"]) => (align === "equation" ? 0.28 : 1);
+
+/** Its columns, each as wide as its widest cell, as `FormulaView` sets them. */
+function tableWidth({ rows, align }: Extract<FormulaNode, { kind: "table" }>, style: FormulaStyle): number {
+  const columns = Math.max(...rows.map((row) => row.length));
+  let width = (columns - 1) * columnGap(align) * style.size;
+  for (let i = 0; i < columns; i++) width += Math.max(...rows.map((row) => rowBox(row[i] ?? [], style).width));
+  return width;
+}
+
+export const indexStyle = (style: FormulaStyle): FormulaStyle => ({
+  size: scriptStyle(style).size * 0.85,
+  display: false,
+});
+
+/** A root's box with the tops of its parts: a tall index (`\\sqrt[\\frac{a}{b}]{x}`) stands higher than the root and moves it down. */
+export function rootPlace(node: Extract<FormulaNode, { kind: "root" }>, style: FormulaStyle) {
+  const { size } = style;
+  const body = rowBox(node.body, style);
+  const own = heightOf(body) + ROOT.over * size + rule(size);
+  const index = node.index ? rowBox(node.index, indexStyle(style)) : null;
+  const indexTop = index ? own - 0.62 * size - heightOf(index) : 0;
+  const rootTop = Math.max(0, -indexTop);
+  return {
+    up: own - body.down + rootTop,
+    down: body.down,
+    width: body.width + ROOT.width * size + (index ? Math.max(0.3 * size, index.width - 0.24 * size) : 0),
+    height: own,
+    rootTop,
+    indexTop: Math.max(0, indexTop),
+  };
+}
+
 export function nodeBox(node: FormulaNode, style: FormulaStyle): Box {
   const { size } = style;
   switch (node.kind) {
@@ -165,9 +199,8 @@ export function nodeBox(node: FormulaNode, style: FormulaStyle): Box {
       };
     }
     case "root": {
-      const body = rowBox(node.body, style);
-      const width = body.width + ROOT.width * size + (node.index ? 0.3 * size : 0);
-      return { up: body.up + ROOT.over * size + rule(size), down: body.down, width };
+      const { up, down, width } = rootPlace(node, style);
+      return { up, down, width };
     }
     case "script":
       return scriptBox(node, style);
@@ -185,7 +218,7 @@ export function nodeBox(node: FormulaNode, style: FormulaStyle): Box {
     case "table": {
       const { boxes, gap } = rowBoxes(node.rows, style);
       const height = boxes.reduce((sum, box) => sum + heightOf(box), gap * (boxes.length - 1));
-      return onAxis(height, Math.max(...boxes.map((box) => box.width)), size);
+      return onAxis(height, tableWidth(node, style), size);
     }
   }
 }

@@ -48,7 +48,7 @@ export {
   type OptionsVersion,
 } from "./options";
 export { parseCardText, type ParseWarningCode } from "./parseText";
-export { parseTsv, type TsvWarningCode } from "./parseTsv";
+export { isSeparated, parseTsv, type TsvWarningCode } from "./parseTsv";
 export {
   answerPractice,
   practiceSelection,

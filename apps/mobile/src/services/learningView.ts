@@ -245,6 +245,7 @@ export function createLearningView(clock: Clock): LearningView {
         noteCards,
         check,
         nextDay,
+        laterToday: all.learningLater.filter((id) => (states.get(id)?.dueAt ?? 0) < all.ends).length,
       };
     },
   );
@@ -257,6 +258,7 @@ export function createLearningView(clock: Clock): LearningView {
       stats: counted.stats,
       check: counted.check,
       nextDay: counted.nextDay,
+      laterToday: counted.laterToday,
       options,
     }),
   );

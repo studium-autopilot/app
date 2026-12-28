@@ -2,7 +2,7 @@
  * Where formulas stand in a text: `$…$` and `\(…\)` in a line, `$$…$$` and `\[…\]` on their own (Anki's older `[$]…[/$]`,
  * `[$$]…[/$$]` and `[latex]…[/latex]` too). A dollar is often just a dollar on an economics card ("Preis in $ :: 5 $"), so `$…$` is
  * a formula only when the dollars stand close to what they hold, the opening one doesn't follow a letter or digit ("5$/Stück") and
- * the closing one isn't followed by a digit. `\$` is always a dollar. One pass: every dollar is looked at once.
+ * the closing one isn't followed by a digit. `\$` is always a dollar, and what stands in `` `code` `` is no formula. One pass: every dollar is looked at once.
  */
 
 export interface FormulaSpan {
@@ -28,6 +28,7 @@ const isWordChar = (char: string) => /[\p{L}\p{N}]/u.test(char);
 
 export function formulaSpans(text: string): FormulaSpan[] {
   const out: FormulaSpan[] = [];
+  const code = /`[^`\n]+`/y;
   if (!text.includes("$") && !text.includes("\\") && !text.includes("[latex]")) return out;
   // A closing delimiter that isn't after one opening isn't after a later one either: looked for once, not once per opening.
   const missing = new Set<string>();
@@ -36,6 +37,11 @@ export function formulaSpans(text: string): FormulaSpan[] {
     const char = text[i];
     if (char === "\\" && (text[i + 1] === "$" || text[i + 1] === "\\")) {
       i += 2;
+      continue;
+    }
+    if (char === "`") {
+      code.lastIndex = i;
+      i += code.exec(text)?.[0].length ?? 1;
       continue;
     }
     if (char !== "$" && char !== "\\" && char !== "[") {

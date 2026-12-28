@@ -66,6 +66,19 @@ describe("a formula's boxes", () => {
     expect(heights[1]).toBeCloseTo(heights[0]!);
   });
 
+  it("make room for a root's index taller than the root", () => {
+    const plain = rowBox(formula("\\sqrt{x}"), style);
+    const tall = rowBox(formula("\\sqrt[\\frac{a}{\\frac{b}{c}}]{x}"), style);
+    expect(heightOf(rowBox(formula("\\sqrt[3]{x}"), style)) - heightOf(plain)).toBeLessThan(1);
+    expect(tall.up).toBeGreaterThan(plain.up);
+    expect(tall.down).toBeCloseTo(plain.down);
+  });
+
+  it("count a table's columns by their widest cell, whichever row it is in", () => {
+    const wide = (source: string) => rowBox(formula(`\\begin{matrix} ${source} \\end{matrix}`), style).width;
+    expect(wide("aaaa & b \\\\ a & bbbb")).toBeCloseTo(wide("aaaa & bbbb"));
+  });
+
   it("centre on one line whatever their height", () => {
     for (const source of ["x", "\\frac{a}{b}", "x_{i}", "\\sum_{i}^{n}"]) {
       const items = formula(source);
@@ -112,5 +125,16 @@ describe("RichText", () => {
       renderUi(<RichText lines={parseRichText(text)} />, { width: 320 }).findAllByType("ScrollView").length;
     expect(scrolls("$a = b$")).toBe(0);
     expect(scrolls(`$\\frac{${"a + ".repeat(30)}b}{c}$`)).toBe(1);
+    // The formula alone fits, the word it is tied to doesn't fit beside it.
+    const tied = "\\frac{aaaaaaaaaaaaaaaaaaaa}{c}";
+    expect(scrolls(`$${tied}$`)).toBe(0);
+    expect(scrolls(`$${tied}$-${"Verteilungsfunktion".repeat(2)}`)).toBe(1);
+  });
+
+  it("lets every word beside a formula be selected", () => {
+    const tree = renderUi(<RichText selectable lines={parseRichText("Es gilt $x$ immer")} />);
+    const words = tree.findAllByType("Text").filter((t) => /gilt|immer/.test(t.children.join("")));
+    expect(words.length).toBeGreaterThan(0);
+    expect(words.every((t) => t.props.selectable)).toBe(true);
   });
 });

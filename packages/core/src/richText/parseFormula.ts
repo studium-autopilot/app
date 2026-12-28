@@ -110,7 +110,7 @@ function parseScripts(c: Cursor, base: Formula): FormulaNode {
       above = [...(above ?? []), symbol("′")];
     } else if (char === "^" || char === "_") {
       c.at++;
-      const value = parseArgument(c);
+      const value = parseArgument(c, true);
       if (char === "^") above = [...(above ?? []), ...value];
       else if (below) fail();
       else below = value;
@@ -119,13 +119,24 @@ function parseScripts(c: Cursor, base: Formula): FormulaNode {
   return { kind: "script", base, above, below, limits: takesLimits(base[0]) };
 }
 
-/** `{…}`, one command or one character. */
-function parseArgument(c: Cursor): Formula {
+/**
+ * `{…}`, one command or one character: `\frac12` is a half. A script takes the whole number (`x^10`), which is what a card that
+ * leaves out the braces means.
+ */
+function parseArgument(c: Cursor, wholeNumber = false): Formula {
   skipSpace(c);
-  if (c.at >= c.text.length) fail();
-  if (c.text[c.at] === "{") return parseBraces(c);
+  const char = c.text.charAt(c.at);
+  if (!char) fail();
+  if (char === "{") return parseBraces(c);
+  if (/\d/.test(char) && !wholeNumber) {
+    c.at++;
+    return [symbol(char)];
+  }
+  if (++c.depth > MAX_DEPTH) fail();
   const node = parseAtom(c);
-  return node ? [node] : parseArgument(c);
+  const value = node ? [node] : parseArgument(c, wholeNumber);
+  c.depth--;
+  return value;
 }
 
 function parseBraces(c: Cursor): Formula {

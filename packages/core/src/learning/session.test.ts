@@ -199,6 +199,8 @@ describe("study session and practice", () => {
     expect(goodPath(OPTIONS)).toEqual([2, 7]);
     expect(goodPath({ ...OPTIONS, desiredRetention: 0.97 })).toEqual([1, 2, 4]);
     expect(goodPath({ ...OPTIONS, learningSteps: [] })).toEqual([2, 7]);
+    // Learning steps of days are waits too; those of minutes are not.
+    expect(goodPath({ ...OPTIONS, learningSteps: [1440, 7 * 1440] })[0]).toBe(7);
     // Every choice of the options sheet ends.
     for (const desiredRetention of [0.7, 0.99])
       expect(goodPath({ ...OPTIONS, desiredRetention }).length).toBeLessThan(12);

@@ -89,8 +89,9 @@ describe("cards of a deck", () => {
     await learning.updateNote(note!.id, { kind: "basic", front: note!.front, back: note!.back, chapter: "Lage" });
     const session = await learning.startLearning({ deckId });
     await session.answer(4, 1000);
-    await learning.updateNote(note!.id, { kind: "basic", front: "Mittel", back: note!.back });
-    await learning.moveNote(note!.id, other);
+    expect(await learning.updateNote(note!.id, { kind: "basic", front: "Mittel", back: note!.back }, other)).toBe(
+      "saved",
+    );
     const now = store.getSnapshot().learning;
     expect(now.notes(deckId)).toHaveLength(1);
     expect(now.notes(other).map((n) => [n.front, n.chapter, n.position])).toEqual([
@@ -98,8 +99,25 @@ describe("cards of a deck", () => {
       ["Mittel", "Lage", 1],
     ]);
     expect(now.noteCards(note!.id)[0]?.reviews).toHaveLength(1);
-    await learning.moveNote(note!.id, "deck-gone");
-    expect(store.getSnapshot().learning.notes(other)).toHaveLength(2);
+    // An edit that says nothing of the deck leaves the card where it is now.
+    await learning.updateNote(note!.id, { kind: "basic", front: "Mittelwert", back: note!.back });
+    expect(
+      store
+        .getSnapshot()
+        .learning.notes(other)
+        .map((n) => n.front),
+    ).toEqual(["a", "Mittelwert"]);
+  });
+
+  it("saves nothing of an edit whose chosen deck is gone, and keeps the card's place in its own deck", async () => {
+    const { store, deckId } = await twoCards();
+    const { learning } = store.actions;
+    const before = store.getSnapshot().learning.notes(deckId);
+    const edit = { kind: "basic", front: "Mittel", back: "neu" } as const;
+    expect(await learning.updateNote(before[0]!.id, edit, "deck-gone")).toBe("noDeck");
+    expect(store.getSnapshot().learning.notes(deckId)).toEqual(before);
+    expect(await learning.updateNote(before[0]!.id, edit, deckId)).toBe("saved");
+    expect(store.getSnapshot().learning.notes(deckId)[0]).toMatchObject({ front: "Mittel", position: 0 });
   });
 
   it("imports a German CSV, and leaves card text with semicolons to the card form", async () => {
@@ -108,5 +126,8 @@ describe("cards of a deck", () => {
     expect(await preview("Preis;Geld\nMenge;Stück")).toMatchObject({ added: 2, warnings: [] });
     expect(await preview("Soll; Haben :: zwei Seiten;\nBilanz :: Stand;")).toMatchObject({ added: 2, warnings: [] });
     expect((await preview("Ein Satz ohne Karte")).added).toBe(0);
+    // Excel quotes a field with a line break: its second line has no semicolon of its own.
+    expect(await preview('Preis;"Geld\nfür ein Gut"\nMenge;Stück')).toMatchObject({ added: 2, warnings: [] });
+    expect((await preview('"nur; ein Feld"\nund ein Satz')).added).toBe(0);
   });
 });

@@ -29,7 +29,7 @@ export function studyScopeOf(scope: LearningScope): StudyScope {
 export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope): Engine {
   const options = () => currentOptions(rt.learning.options);
   let cards = index;
-  const round = (): CardId[] =>
+  const nextRound = (): CardId[] =>
     checkRound({
       cards: cards.cards,
       scope: studyScopeOf(scope),
@@ -39,18 +39,42 @@ export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope)
       desiredRetention: options().desiredRetention,
       weights: options().weights,
     });
-  let queue = round();
-  let answers: readonly { cardId: CardId; eventId: string; forgotten: boolean; durationMs: number }[] = [];
+  let queue = nextRound();
+  /** `round`: the queue the answer was given in, which undoing it brings back (after "Noch 20 abfragen" another one is running). */
+  let answers: readonly {
+    cardId: CardId;
+    eventId: string;
+    forgotten: boolean;
+    durationMs: number;
+    round: readonly CardId[];
+  }[] = [];
+  /** Cards deleted, suspended, buried or rated on another device meanwhile leave the round. */
+  const askable = (ids: readonly CardId[]): CardId[] => {
+    const { dayStartHour } = options();
+    const today = learningDay(rt.deps.clock.now(), dayStartHour);
+    return ids.filter((id) => {
+      const state = rt.learning.states.get(id);
+      return (
+        cards.card.has(id) &&
+        !!state &&
+        isLearnt(state) &&
+        !state.suspended &&
+        state.buriedDay !== today &&
+        learningDay(state.lastReviewAt, dayStartHour) !== today
+      );
+    });
+  };
   return {
     mode: "check",
     next: () => (queue[0] === undefined ? null : { cardId: queue[0], queue: "due" }),
     async answer({ cardId }, rating, durationMs) {
       const forgotten = rating === 1;
+      const round = queue;
       const rated = await rateCard(rt, cardId, forgotten ? 1 : 3, durationMs);
       queue = queue.filter((id) => id !== cardId);
       answers = [
         ...answers,
-        { cardId, eventId: rated.eventId, forgotten, durationMs: Math.min(durationMs, MAX_ANSWER_MS) },
+        { cardId, eventId: rated.eventId, forgotten, durationMs: Math.min(durationMs, MAX_ANSWER_MS), round },
       ];
     },
     async undo() {
@@ -58,25 +82,12 @@ export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope)
       if (!last) return;
       await undoRating(rt, last.eventId, last.cardId);
       answers = answers.slice(0, -1);
-      queue = [last.cardId, ...queue];
+      queue = askable(last.round);
     },
     counts: () => ({ done: answers.length, remaining: queue.length, canUndo: answers.length > 0 }),
     refresh(changed) {
       cards = changed;
-      // A card edited away, suspended, buried or rated on another device meanwhile leaves the round.
-      const { dayStartHour } = options();
-      const today = learningDay(rt.deps.clock.now(), dayStartHour);
-      queue = queue.filter((id) => {
-        const state = rt.learning.states.get(id);
-        return (
-          cards.card.has(id) &&
-          !!state &&
-          isLearnt(state) &&
-          !state.suspended &&
-          state.buriedDay !== today &&
-          learningDay(state.lastReviewAt, dayStartHour) !== today
-        );
-      });
+      queue = askable(queue);
     },
     waiting: () => null,
     goal: () => null,
@@ -87,11 +98,11 @@ export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope)
       return () => ({ queue, answers } = held);
     },
     more() {
-      const count = queue.length ? 0 : round().length;
+      const count = queue.length ? 0 : nextRound().length;
       return count ? { kind: "check", count } : null;
     },
     async goOn() {
-      queue = round();
+      queue = nextRound();
     },
     summary: () => ({
       answers: answers.length,

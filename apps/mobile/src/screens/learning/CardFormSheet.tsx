@@ -46,8 +46,8 @@ export function CardFormSheet() {
 
   const others = useMemo(
     () =>
-      new Set((deckId ? learning.notes(deckId) : []).filter((n) => n.id !== noteId).map((n) => questionKey(n.front))),
-    [learning, deckId, noteId],
+      new Set((target ? learning.notes(target) : []).filter((n) => n.id !== noteId).map((n) => questionKey(n.front))),
+    [learning, target, noteId],
   );
   const twice = front.trim() !== "" && others.has(questionKey(stored)) ? "Diese Frage gibt es im Stapel schon." : null;
 
@@ -59,11 +59,18 @@ export function CardFormSheet() {
     const input = opened && existing ? editedCard(typed, noteInput(opened), noteInput(existing)) : typed;
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", async () => {
-      if (!existing) return actions.learning.addNote(deckId, input);
-      await actions.learning.updateNote(existing.id, input);
-      if (target !== deckId) await actions.learning.moveNote(existing.id, target);
+      // Only a deck the student changed: a move made on another device while the form was open stays.
+      if (existing) return actions.learning.updateNote(existing.id, input, target === deckId ? undefined : target);
+      await actions.learning.addNote(deckId, input);
+      return "saved" as const;
     });
     if (!done.ran || !alive()) return;
+    // The other device deleted the deck chosen here meanwhile: nothing was saved, the text stays for another deck.
+    if (done.value === "noDeck") {
+      setTarget(deckId);
+      toast({ text: "Den gewählten Stapel gibt es nicht mehr. Wähl einen anderen." });
+      return;
+    }
     toast({ text: existing ? "Karte gesichert." : "Karte hinzugefügt." });
     if (existing) goBack("/karteikarten");
     else {

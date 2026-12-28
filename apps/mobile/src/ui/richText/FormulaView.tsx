@@ -4,6 +4,9 @@ import { RADIUS } from "../tokens/radius";
 import { SPACE } from "../tokens/theme";
 import {
   AXIS_SHIFT,
+  columnGap,
+  indexStyle,
+  rootPlace,
   FRACTION_GAP,
   FRACTION_SIDE,
   fractionStyle,
@@ -185,23 +188,20 @@ function Operator({ text, style, colours }: { text: string } & Drawn) {
 
 function Root({ node, style, colours }: { node: Extract<FormulaNode, { kind: "root" }> } & Drawn) {
   const { size } = style;
-  const height = heightOf(nodeBox(node, style));
-  const index = { style: { size: scriptStyle(style).size * 0.85, display: false }, colours };
+  const { height, rootTop, indexTop } = rootPlace(node, style);
   return (
     <View style={styles.row}>
       {node.index ? (
-        <View
-          style={{
-            marginTop: Math.max(0, height - size * 0.62 - heightOf(rowBox(node.index, index.style))),
-            marginRight: -size * 0.24,
-          }}
-        >
-          <FormulaRow items={node.index} {...index} />
+        <View style={{ marginTop: indexTop, marginRight: -size * 0.24 }}>
+          <FormulaRow items={node.index} style={indexStyle(style)} colours={colours} />
         </View>
       ) : null}
-      <RootSign height={height} size={size} color={colours.text} />
+      <View style={{ marginTop: rootTop }}>
+        <RootSign height={height} size={size} color={colours.text} />
+      </View>
       <View
         style={{
+          marginTop: rootTop,
           borderTopWidth: rule(size),
           borderColor: colours.text,
           paddingTop: ROOT.over * size,
@@ -262,7 +262,7 @@ function Table({ node, style, colours }: { node: Extract<FormulaNode, { kind: "t
   const columns = Math.max(...node.rows.map((row) => row.length));
   const equation = node.align === "equation";
   return (
-    <View style={[styles.row, { columnGap: equation ? 0.28 * size : size }]}>
+    <View style={[styles.row, { columnGap: columnGap(node.align) * size }]}>
       {Array.from({ length: columns }, (_, column) => (
         <View
           key={column}

@@ -4,21 +4,26 @@ import { StyleSheet, View } from "react-native";
 import { RichText, SPACE, useTheme } from "../../ui";
 
 const hidden = (hint: string | null) => `[${hint ?? "…"}]`;
+const hiddenSaid = (hint: string | null) => (hint ? `[${hint}]` : "Lücke");
 
 /** What a face shows: the question, and once revealed the answer under it; a cloze shows its one text, the gap closed or open. */
-function faceLines(face: CardFace, revealed: boolean): { question: RichLine[]; answer: RichLine[] | null } {
+function faceLines(
+  face: CardFace,
+  revealed: boolean,
+  hide = hidden,
+): { question: RichLine[]; answer: RichLine[] | null } {
   if (face.kind === "text")
     return { question: parseRichText(face.prompt), answer: revealed ? parseRichText(face.answer) : null };
   return {
-    question: parseClozeText(face.text, face.active, revealed ? null : hidden),
+    question: parseClozeText(face.text, face.active, revealed ? null : hide),
     answer: revealed && face.extra ? parseRichText(face.extra) : null,
   };
 }
 
 /** The face in words, for a screen reader: "Frage … Antwort: …"; a closed gap is "Lücke". */
 export function faceText(face: CardFace, revealed: boolean): string {
-  const { question, answer } = faceLines(face, revealed);
-  const words = plainLines(question).replace(/\[…\]/g, "Lücke");
+  const { question, answer } = faceLines(face, revealed, hiddenSaid);
+  const words = plainLines(question);
   return answer ? `${words}. ${face.kind === "text" ? "Antwort" : "Zusatz"}: ${plainLines(answer)}` : words;
 }
 

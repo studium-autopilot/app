@@ -63,6 +63,12 @@ describe("a Lückentext in the card form", () => {
     ]);
   });
 
+  it("never gives a new gap the number of a gap inside another one", () => {
+    const stored = "{{c1::x{{a}} und {{c2::b}}}} {{c1::again}}";
+    expect(clozeNumbers(stored)).toContain(2);
+    expect(numberGaps(`${plainGaps(stored)} {{z}}`, stored)).toContain("{{c3::z}}");
+  });
+
   it("takes a dollar sign for money, not for a formula", () => {
     expect(numberGaps("Der {{Preis}} liegt bei 5 $, die {{Menge}} bei 10 $.")).toBe(
       "Der {{c1::Preis}} liegt bei 5 $, die {{c2::Menge}} bei 10 $.",

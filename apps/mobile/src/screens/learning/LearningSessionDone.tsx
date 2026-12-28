@@ -54,7 +54,7 @@ export function LearningSessionDone({
     now,
     today,
     goalReached,
-    elsewhere: due.new + due.review + due.learning,
+    elsewhere: due.new + due.review + due.learning + learning.laterToday,
     next: learning.nextDay(),
   });
   return (

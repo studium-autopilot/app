@@ -73,6 +73,9 @@ describe("card text parser and cloze", () => {
     expect(summary("Abbildung $f :: A$ :: eine Funktion")).toEqual([
       ["basic", "Abbildung $f :: A$", "eine Funktion", null, null],
     ]);
+    expect(summary("`code`$f :: A$ :: eine Funktion")).toEqual([
+      ["basic", "`code`$f :: A$", "eine Funktion", null, null],
+    ]);
   });
 
   it("keeps nested braces of a formula inside its gap", () => {

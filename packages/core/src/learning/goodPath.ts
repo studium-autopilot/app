@@ -4,7 +4,7 @@
  * than the one the cards take.
  */
 import { newCardState } from "./cardState";
-import { learningDayStart } from "./day";
+import { learningDay, learningDayStart } from "./day";
 import type { SchedulingOptions } from "./options";
 import { rateCard } from "./scheduler";
 import { isLearnt, reviewGapDays } from "./stage";
@@ -22,9 +22,12 @@ export function goodPath(options: SchedulingOptions): number[] {
   for (let i = 0; i < MOST_RATINGS; i++) {
     state = rateCard(state, 3, { cardId: "path", options: plain, now });
     if (isLearnt(state)) break;
-    const gap = reviewGapDays(state);
-    if (gap !== null) gaps.push(gap);
-    now = gap === null ? state.dueAt : now + gap * 24 * MS_PER_HOUR;
+    const review = reviewGapDays(state);
+    const next = review === null ? state.dueAt : now + review * 24 * MS_PER_HOUR;
+    // A learning step of days ("1m 7d") is a wait like any other; one of minutes is the same day.
+    const gap = review ?? learningDay(next, options.dayStartHour) - learningDay(now, options.dayStartHour);
+    if (gap > 0) gaps.push(gap);
+    now = next;
   }
   return gaps;
 }

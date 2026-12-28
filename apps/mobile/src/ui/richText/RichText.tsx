@@ -1,4 +1,4 @@
-import { plainLines, type Formula, type RichLine, type RichPart } from "@studium-autopilot/core";
+import { plainLines, type RichLine, type RichPart } from "@studium-autopilot/core";
 import { useMemo, type ReactNode } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Txt, textSize, type TextVariant } from "../primitives/Text";
@@ -61,7 +61,7 @@ export function RichText({
             style={[styles.line, center ? styles.centre : null]}
           >
             {block.units.map((unit, j) => (
-              <Unit key={j} unit={unit} {...{ variant, tone, style, colours, mark, size, room }} />
+              <Unit key={j} unit={unit} {...{ variant, tone, style, colours, mark, size, room, selectable }} />
             ))}
           </View>
         );
@@ -136,6 +136,7 @@ function Unit({
   mark,
   size,
   room,
+  selectable,
 }: {
   unit: RichUnit;
   variant: TextVariant;
@@ -145,6 +146,7 @@ function Unit({
   mark: string;
   size: number;
   room: number;
+  selectable: boolean | undefined;
 }) {
   const row = (
     <View
@@ -155,7 +157,7 @@ function Unit({
     >
       {unit.parts.map((part, i) =>
         part.kind === "text" ? (
-          <Txt key={i} variant={variant} tone={tone}>
+          <Txt key={i} variant={variant} tone={tone} selectable={selectable}>
             {runs([part], variant, tone, mark)}
           </Txt>
         ) : (
@@ -176,7 +178,8 @@ function Unit({
       )}
     </View>
   );
-  const wide = unit.parts.some((part) => part.kind === "formula" && widthOf(part.formula, style) > room);
+  // Nothing breaks inside a unit, so all of it has to fit, text and formulas together.
+  const wide = unit.parts.some((part) => part.kind === "formula") && unitWidth(unit, size, style) > room;
   return wide ? (
     <ScrollView horizontal style={styles.scroll}>
       {row}
@@ -186,7 +189,12 @@ function Unit({
   );
 }
 
-const widthOf = (formula: Formula, style: FormulaStyle) => rowBox(formula, style).width;
+/** An estimate, as the formulas' own widths are. */
+const unitWidth = (unit: RichUnit, size: number, style: FormulaStyle) =>
+  unit.parts.reduce(
+    (sum, part) => sum + (part.kind === "text" ? part.text.length * size * 0.5 : rowBox(part.formula, style).width),
+    0,
+  );
 
 const styles = StyleSheet.create({
   stack: { gap: SPACE.xs },

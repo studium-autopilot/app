@@ -31,8 +31,12 @@ function script(from: string, to: string): ReadonlyMap<string, string> {
 
 export function plainFormula(items: Formula): string {
   let out = "";
+  let last: FormulaNode | undefined;
   for (const node of items) {
-    const text = plainNode(node);
+    let text = plainNode(node);
+    // "1/2 x", not "1/2x", which reads as a fraction over 2x; "x 1/2" likewise.
+    if ((isBar(last) || isBar(node)) && /[\p{L}\p{N}]$/u.test(out) && /^[\p{L}\p{N}]/u.test(text)) text = ` ${text}`;
+    last = node;
     const spaced = node.kind === "symbol" && (node.role === "rel" || node.role === "bin");
     if (spaced) out = `${out.trimEnd()} ${text} `;
     else if (node.kind === "symbol" && node.role === "punct") out += `${text} `;
@@ -43,13 +47,38 @@ export function plainFormula(items: Formula): string {
   return out.replace(/ {2,}/g, " ").trim();
 }
 
+const isBar = (node: FormulaNode | undefined) => node?.kind === "fraction" && node.bar;
+
 const isOperator = (node: FormulaNode): boolean =>
   node.kind === "symbol"
     ? node.role === "op"
     : node.kind === "script" && node.base.length === 1 && node.base[0] !== undefined && isOperator(node.base[0]);
 
-/** In brackets unless it reads as one thing: "(a + b)/2" but "x/2". */
-function wrapped(items: Formula): string {
+/** One thing where the bar or the root over it is gone: a number, a letter with its scripts, a bracket. */
+function isOne(items: Formula): boolean {
+  const [node] = items;
+  if (items.length !== 1 || !node) return items.length === 0;
+  if (node.kind === "group" || node.kind === "gap") return isOne(node.items);
+  if (node.kind === "script") return isOne(node.base);
+  return node.kind === "symbol" || node.kind === "words" || node.kind === "fence" || node.kind === "accent";
+}
+
+/** Already in one pair of brackets, typed as characters: "(a + b)", not "(a)(b)". */
+function isBracketed(items: Formula): boolean {
+  let depth = 0;
+  return items.every((node, i) => {
+    if (node.kind === "symbol" && /^[([{]$/.test(node.text)) depth++;
+    else if (node.kind === "symbol" && /^[)\]}]$/.test(node.text)) depth--;
+    return depth > 0 || (depth === 0 && i > 0 && i === items.length - 1);
+  });
+}
+
+/** In brackets unless it reads as one thing: "1/(2x)" and "√(ab)", but "1/x". */
+const wrapped = (items: Formula) =>
+  isOne(items) || isBracketed(items) ? plainFormula(items) : `(${plainFormula(items)})`;
+
+/** What stands over a bar needs brackets only where it has parts of its own: "2x/3", "(a + b)/2". */
+function numerator(items: Formula): string {
   const text = plainFormula(items);
   return /[\s/]/.test(text) ? `(${text})` : text;
 }
@@ -68,7 +97,7 @@ const MARKS = {
   vec: "\u20D7",
   dot: "\u0307",
   ddot: "\u0308",
-  underline: "",
+  underline: "\u0332",
 };
 
 function plainNode(node: FormulaNode): string {
@@ -83,7 +112,7 @@ function plainNode(node: FormulaNode): string {
       return plainFormula(node.items);
     case "fraction":
       return node.bar
-        ? `${wrapped(node.top)}/${wrapped(node.bottom)}`
+        ? `${numerator(node.top)}/${wrapped(node.bottom)}`
         : `${plainFormula(node.top)} ∣ ${plainFormula(node.bottom)}`;
     case "root":
       return `${node.index ? scripted(node.index, RAISED, "") : ""}√${wrapped(node.body)}`;
@@ -96,7 +125,8 @@ function plainNode(node: FormulaNode): string {
     }
     case "accent": {
       const text = plainFormula(node.body);
-      return [...text].length === 1 ? text + MARKS[node.mark] : text;
+      // Over several characters the mark stands on their bracket: "(A ∪ B)̄" is not "A ∪ B".
+      return ([...text].length === 1 ? text : `(${text})`) + MARKS[node.mark];
     }
     case "fence":
       return `${node.open}${plainFormula(node.body)}${node.close}`;

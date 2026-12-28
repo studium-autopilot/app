@@ -3,11 +3,16 @@
  * stored, imported and exported as before ("{{c1::Vermögenslage}}"); only the form leaves the numbers out and puts them back.
  */
 
+import { clozeNumbers } from "@studium-autopilot/core";
+
 /** A gap's inside: braces in pairs, three deep, so a formula's own ("{{$e^{x_{1}}$}}") don't end it; else up to the first "}}". */
 const INSIDE = "((?:[^{}]|\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\})*|[^]*?)";
 /** A formula, which stays as it is, or a gap. A formula's dollars stand close to it, so "5 $, die {{Menge}}" holds none. */
 const FORMULA_OR_GAP = new RegExp(`\\$\\$?(?!\\s)[^$]*[^\\s$]\\$\\$?|\\{\\{${INSIDE}\\}\\}`, "g");
 const NUMBERED_GAP = new RegExp(`\\{\\{c(\\d{1,3})::${INSIDE}\\}\\}`, "g");
+
+/** Every number in use, as the cards count them: also one inside another gap, which `numberedGaps` reads as that gap's text. */
+const usedNumbers = (text: string) => clozeNumbers(text);
 
 const numberedGaps = (text: string) =>
   [...text.matchAll(NUMBERED_GAP)].map(([, number, inner = ""]) => ({ number: Number(number), inner }));
@@ -36,7 +41,7 @@ export function numberGaps(text: string, stored = ""): string {
     isNumbered(inner) || unchanged[i] || sameWords[i] || !sameCount ? undefined : take(before[i]?.number),
   );
 
-  let next = Math.max(0, ...written, ...before.map((gap) => gap.number)) + 1;
+  let next = Math.max(0, ...usedNumbers(text), ...usedNumbers(stored), ...before.map((gap) => gap.number)) + 1;
   let at = -1;
   return text.replace(FORMULA_OR_GAP, (whole: string, inner?: string) => {
     if (!inner?.trim()) return whole;

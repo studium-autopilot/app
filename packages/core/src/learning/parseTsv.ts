@@ -105,10 +105,11 @@ function readRows(text: string, separator: string, firstLine: number): { fields:
 }
 
 const ENTITIES: Readonly<Record<string, string>> = Object.fromEntries(
-  `amp:& lt:< gt:> quot:" apos:' auml:ä ouml:ö uuml:ü Auml:Ä Ouml:Ö Uuml:Ü szlig:ß euro:€ sect:§ deg:° eacute:é egrave:è agrave:à
+  `amp:& lt:< gt:> quot:" apos:' auml:ä ouml:ö uuml:ü Auml:Ä Ouml:Ö Uuml:Ü szlig:ß euro:€ sect:§ deg:° eacute:é egrave:è agrave:à ecirc:ê ccedil:ç Eacute:É Egrave:È Agrave:À Ccedil:Ç
    ndash:– mdash:— hellip:… bdquo:„ ldquo:“ rdquo:” laquo:« raquo:» middot:· bull:• times:× divide:÷ plusmn:± minus:− le:≤ ge:≥ ne:≠
    asymp:≈ rarr:→ larr:← rArr:⇒ hArr:⇔ infin:∞ sum:∑ radic:√ part:∂ isin:∈ sup2:² sup3:³ frac12:½ alpha:α beta:β gamma:γ delta:δ
-   Delta:Δ epsilon:ε lambda:λ mu:μ pi:π rho:ρ sigma:σ Sigma:Σ tau:τ phi:φ chi:χ omega:ω`
+   epsilon:ε zeta:ζ eta:η theta:θ iota:ι kappa:κ lambda:λ mu:μ nu:ν xi:ξ pi:π rho:ρ sigma:σ sigmaf:ς tau:τ upsilon:υ phi:φ chi:χ
+   psi:ψ omega:ω Gamma:Γ Delta:Δ Theta:Θ Lambda:Λ Xi:Ξ Pi:Π Sigma:Σ Phi:Φ Psi:Ψ Omega:Ω`
     .split(/\s+/)
     .map((pair) => [pair.slice(0, pair.indexOf(":")), pair.slice(pair.indexOf(":") + 1)]),
 );
@@ -120,13 +121,14 @@ function htmlToText(html: string): { text: string; media: boolean } {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(?:div|p|li|tr|h[1-6])>/gi, "\n")
     .replace(/<[^>]*>/g, "")
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e: string) => {
       if (e[0] === "#") {
         const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
         return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
       }
-      if (e.toLowerCase() === "nbsp") return " ";
-      return ENTITIES[e] ?? ENTITIES[e.toLowerCase()] ?? m;
+      // Names differ by case (&Gamma; and &gamma;); only the oldest ones are also seen in capitals. An unknown one stays as typed.
+      const name = /^(?:amp|lt|gt|quot|apos|nbsp)$/i.test(e) ? e.toLowerCase() : e;
+      return name === "nbsp" ? " " : (ENTITIES[name] ?? m);
     });
   return { text, media };
 }
@@ -140,6 +142,12 @@ function kindOf(notetype: string | undefined, front: string): NoteKind {
 /** The last part of a sub-deck's name, or null for a deck without one. */
 const subDeck = (name: string | undefined) =>
   name?.includes("::") ? cleanText(name.split("::").pop() ?? "") || null : null;
+
+/** Whether every row of `text` has a `separator` outside quotes, so that it can be a list of cards and not prose. */
+export function isSeparated(text: string, separator: string): boolean {
+  const rows = readRows(text.replace(/\r\n?/g, "\n").trim(), separator, 1);
+  return rows.every((row) => row.fields.length > 1 || !row.fields[0]?.trim());
+}
 
 export function parseTsv(input: string, separator = "\t"): TsvResult {
   const normalized = input

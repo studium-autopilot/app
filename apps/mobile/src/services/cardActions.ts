@@ -5,6 +5,7 @@
  * is one transaction stamped inside it (`writeRows`), the decks and notes it builds on read there as stored.
  */
 import {
+  isSeparated,
   currentOptions,
   learningDay,
   moreNew,
@@ -157,10 +158,19 @@ export async function addNote(rt: Runtime, deckId: DeckId, input: NoteInput): Pr
   rt.learning = { ...rt.learning, notes: [...rt.learning.notes, note] };
 }
 
-export async function updateNote(rt: Runtime, noteId: string, input: NoteInput): Promise<void> {
-  const note = await writeRows(rt, async (tx, at) => {
-    const current = (await storedNotes(tx)).find((n) => n.id === noteId);
-    if (!current) return null;
+/** The edit and, with another `deckId`, the move there, in one write; the id stays, and with it the history of the note's cards. */
+export async function updateNote(
+  rt: Runtime,
+  noteId: string,
+  input: NoteInput,
+  deckId?: DeckId,
+): Promise<"saved" | "noDeck"> {
+  const written = await writeRows(rt, async (tx, at) => {
+    const notes = await storedNotes(tx);
+    const current = notes.find((n) => n.id === noteId);
+    if (!current) return "saved";
+    const moves = deckId !== undefined && deckId !== current.deckId;
+    if (moves && !(await storedDecks(tx)).some((d) => d.id === deckId)) return "noDeck";
     // Same id: the note's cards keep their history; a card the edit removes keeps its log for when it returns.
     const changed: StoredNote = {
       ...current,
@@ -168,24 +178,14 @@ export async function updateNote(rt: Runtime, noteId: string, input: NoteInput):
       front: input.front,
       back: input.back,
       chapter: input.chapter === undefined ? current.chapter : chapterOf(input.chapter),
+      ...(moves ? { deckId, position: nextPosition(notes, deckId) } : {}),
     };
     await putNote(tx, changed, at);
     return changed;
   });
-  if (note) rt.learning = { ...rt.learning, notes: rt.learning.notes.map((n) => (n.id === noteId ? note : n)) };
-}
-
-/** Deck and place change in one write; the id stays, and with it the history of the note's cards. */
-export async function moveNote(rt: Runtime, noteId: string, deckId: DeckId): Promise<void> {
-  const note = await writeRows(rt, async (tx, at) => {
-    const notes = await storedNotes(tx);
-    const current = notes.find((n) => n.id === noteId);
-    if (!current || current.deckId === deckId || !(await storedDecks(tx)).some((d) => d.id === deckId)) return null;
-    const moved: StoredNote = { ...current, deckId, position: nextPosition(notes, deckId) };
-    await putNote(tx, moved, at);
-    return moved;
-  });
-  if (note) rt.learning = { ...rt.learning, notes: rt.learning.notes.map((n) => (n.id === noteId ? note : n)) };
+  if (typeof written === "string") return written;
+  rt.learning = { ...rt.learning, notes: rt.learning.notes.map((n) => (n.id === noteId ? written : n)) };
+  return "saved";
 }
 
 export async function removeNote(rt: Runtime, noteId: string): Promise<void> {
@@ -225,8 +225,8 @@ function parseImport(text: string): { notes: ImportNote[]; warnings: { line: num
     return { notes: parsed.notes, warnings: parsed.warnings.map((w) => ({ line: w.line, reason: w.code })) };
   }
   const parsed = parseCardText(text);
-  // No card in the card form, and a semicolon in every line: a German CSV, as Excel saves it.
-  if (!parsed.notes.length && lines(text).every((line) => line.includes(";"))) {
+  // No card in the card form, and a semicolon in every row: a German CSV, as Excel saves it.
+  if (!parsed.notes.length && isSeparated(text, ";")) {
     const list = parseTsv(text, ";");
     if (list.notes.length)
       return { notes: list.notes, warnings: list.warnings.map((w) => ({ line: w.line, reason: w.code })) };

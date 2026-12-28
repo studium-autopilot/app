@@ -89,6 +89,8 @@ export interface LearningSnapshot {
   stats(deckId: DeckId | null): CollectionStats;
   /** The learnt cards a check can ask: of every deck (null), a module's decks (`limitKey`) or one deck. */
   check(scope: { limitKey: string } | { deckId: DeckId } | null): CheckOverview;
+  /** Cards in a learning step that falls due later today, too late to be counted in `due` now. */
+  laterToday: number;
   /** The next day within a week that brings cards, new ones within the daily limits among them; null when none does. */
   nextDay(): { date: IsoDate; count: number } | null;
   /** The options today's plan uses (the newest version). */
@@ -180,9 +182,11 @@ export interface LearningActions {
   moreNewCards(deckId?: DeckId): Promise<number>;
   setLearningOptions(patch: Partial<EditableOptions>): Promise<void>;
   addNote(deckId: DeckId, input: NoteInput): Promise<void>;
-  updateNote(noteId: string, input: NoteInput): Promise<void>;
-  /** Into another deck, as its last card; it keeps its learning progress. */
-  moveNote(noteId: string, deckId: DeckId): Promise<void>;
+  /**
+   * The edit and, with `deckId`, the move into that deck as its last card, in one write; the card keeps its learning progress.
+   * "noDeck": that deck is gone (another device deleted it), and nothing was written.
+   */
+  updateNote(noteId: string, input: NoteInput, deckId?: DeckId): Promise<"saved" | "noDeck">;
   deleteNote(noteId: string): Promise<void>;
   restoreNote(noteId: string): Promise<void>;
   previewImport(deckId: DeckId, text: string): Promise<ImportPreview>;

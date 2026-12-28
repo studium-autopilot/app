@@ -172,6 +172,53 @@ describe("learning session", () => {
     expect(status(await open())).toBe("new");
   });
 
+  it("practises one module's cards only", async () => {
+    const { store } = await twoCards();
+    const other = await store.actions.learning.addDeck({ title: "Mathe", moduleCode: "B110" });
+    await store.actions.learning.addNote(other, { kind: "basic", front: "a", back: "b" });
+    const key = store.getSnapshot().learning.decks.find((row) => row.deck.id === other)!.deck.moduleCode!;
+    const session = await store.actions.learning.startLearning({ limitKey: key, practice: true });
+    expect(session.getSnapshot()).toMatchObject({ remaining: 1, card: { deckId: other } });
+  });
+
+  it("counts a learning step that comes back later today", async () => {
+    const { store } = await twoCards();
+    await store.actions.learning.setLearningOptions({ learningSteps: [60], newPerModule: 1 });
+    const session = await store.actions.learning.startLearning({});
+    expect(store.getSnapshot().learning.laterToday).toBe(0);
+    await session.answer(1, 1000);
+    expect(store.getSnapshot().learning).toMatchObject({ laterToday: 1, due: { learning: 0 } });
+  });
+
+  it("brings back the round a check answer was given in, also after going on with the next one", async () => {
+    const { store, deckId, advance } = await twoCards();
+    const { learning } = store.actions;
+    const text = Array.from({ length: 23 }, (_, i) => `Frage ${i} :: Antwort ${i}`).join("\n\n");
+    await (await learning.previewImport(deckId, text)).apply();
+    await learning.setLearningOptions({ newPerModule: 100 });
+    // Always "Einfach" until every card is learnt.
+    for (let day = 0; day < 40; day++) {
+      const lesson = await learning.startLearning({});
+      while (lesson.getSnapshot().card) await lesson.answer(4, 1000);
+      lesson.close();
+      advance(24 * 3_600_000);
+    }
+    const session = await learning.startLearning({ check: true });
+    const size = session.getSnapshot().remaining;
+    expect(size).toBe(20);
+    let last = "";
+    while (session.getSnapshot().card) {
+      last = session.getSnapshot().card!.cardId;
+      await session.answer(3, 1000);
+    }
+    await session.goOn();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 5, done: size });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 1, done: size - 1, card: { cardId: last } });
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 2, done: size - 2 });
+  });
+
   it("sums up a finished session and goes on with new cards the daily limit held back", async () => {
     const { store } = await twoCards();
     await store.actions.learning.setLearningOptions({ newPerModule: 1 });

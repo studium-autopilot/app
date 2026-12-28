@@ -36,9 +36,17 @@ describe("where formulas stand", () => {
       expect(spans(text), text).toEqual([]);
   });
 
+  it("leaves a dollar inside code alone, and reads a formula right after it", () => {
+    expect(spans("`$x$` und $y$")).toEqual(["y"]);
+    expect(spans("`$` kostet, $n$")).toEqual(["n"]);
+    expect(spans("ein ` allein, $n$")).toEqual(["n"]);
+    expect(parseRichText("`a $x$ b`")).toMatchObject([{ parts: [{ text: "a $x$ b", code: true }] }]);
+  });
+
   it("takes linear time on text full of openings", () => {
     const started = Date.now();
-    for (const piece of ["$a ", "\\(a ", "\\[", "[latex]", "$$", "{{c1:: $x"]) parseRichText(piece.repeat(20_000));
+    for (const piece of ["$a ", "\\(a ", "\\[", "[latex]", "$$", "{{c1:: $x", "**a ", "`a ", "*a "])
+      parseRichText(piece.repeat(20_000));
     expect(Date.now() - started).toBeLessThan(2_000);
   });
 });
@@ -55,6 +63,30 @@ describe("formulas", () => {
     expect(plain("\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}")).toBe("(1, 2; 3, 4)");
     expect(plain("a \\not= b")).toBe("a ≠ b");
     expect(plain("12\\,\\%")).toBe("12%");
+  });
+
+  it("takes one digit where braces are left out, and a script the whole number", () => {
+    expect(plain("\\frac12")).toBe("1/2");
+    expect(plain("\\frac123")).toBe("1/2 3");
+    expect(plain("\\sqrt2x")).toBe("√2x");
+    expect(plain("x^10")).toBe("x¹⁰");
+  });
+
+  it("brackets what a bar or a root held together", () => {
+    expect(plain("\\frac{1}{2x}")).toBe("1/(2x)");
+    expect(plain("\\frac{2x}{3}")).toBe("2x/3");
+    expect(plain("\\frac{1}{2}x")).toBe("1/2 x");
+    expect(plain("\\sqrt{ab}")).toBe("√(ab)");
+    expect(plain("\\frac{a}{b_1}")).toBe("a/b₁");
+    expect(plain("\\frac{1}{(a+b)}")).toBe("1/(a + b)");
+    expect(plain("\\frac{1}{(a)(b)}")).toBe("1/((a)(b))");
+    expect(plain("\\frac{1}{12}")).toBe("1/12");
+  });
+
+  it("keeps a mark over several characters", () => {
+    expect(plain("\\overline{A\\cup B}")).toBe("(A ∪ B)\u0304");
+    expect(plain("\\vec{AB}")).toBe("(AB)\u20d7");
+    expect(plain("\\overline{A\\cup B}")).not.toBe(plain("A\\cup B"));
   });
 
   it("tells a sign from a difference", () => {
@@ -99,6 +131,8 @@ describe("formulas", () => {
     expect(parseFormula("{".repeat(3000) + "}".repeat(500))).toBeNull();
     expect(parseFormula(`${"{".repeat(1500)}x${"}".repeat(1500)}`)).toBeNull();
     expect(parseFormula("\\frac".repeat(700))).toBeNull();
+    expect(parseFormula(`${"\\sqrt".repeat(700)}x`)).toBeNull();
+    expect(parseFormula(`${"\\sqrt".repeat(5)}x`)).not.toBeNull();
     expect(parseFormula("x".repeat(5000))).toBeNull();
   });
 });
@@ -140,6 +174,22 @@ describe("card text", () => {
   it("sets a display formula on its own line and leaves an unreadable one as typed", () => {
     expect(parseRichText("Es gilt\n$$a = b$$\nimmer").map((line) => line.kind)).toEqual(["line", "display", "line"]);
     expect(plainRichText("Es gilt $\\frac{1}{$ hier")).toBe("Es gilt $\\frac{1}{$ hier");
+    expect(plainRichText("**Satz** $\\frac{**a**}{$ hier")).toBe("Satz $\\frac{**a**}{$ hier");
+  });
+
+  it("reads bold with italics and stars in it, line by line", () => {
+    expect(parseRichText("**a *b* c** d")).toMatchObject([
+      {
+        parts: [
+          { text: "a ", bold: true },
+          { text: "b", bold: true, italic: true },
+          { text: " c", bold: true },
+          { text: " d" },
+        ],
+      },
+    ]);
+    expect(plainRichText("**offen\n**fett**")).toBe("**offen\nfett");
+    expect(plainRichText("2 ** 3 und **x**")).toBe("2 ** 3 und x");
   });
 });
 
