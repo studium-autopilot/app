@@ -25,6 +25,6 @@ node scripts/web-shot.mjs --build
 1. Create a topic branch from `origin/main` (one topic per PR).
 2. Keep files focused (one concept per file, at most 300 non-blank/comment lines) and add colocated `*.test.ts` tests with invented/anonymised fixtures.
 3. Ensure `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, and `pnpm run format:check` all pass cleanly.
-4. Open a pull request against `main` describing what changed and how it was proven. Checks and automated CodeRabbit review run on every PR; changes land as one squashed commit.
+4. Open a pull request against `main` describing what changed and how it was proven. Checks run on every PR. CodeRabbit's review is requested, not automatic: tick "Trigger review" in its comment, or a maintainer does. Changes land as one squashed commit.
 
 For security issues, please see [SECURITY.md](SECURITY.md) instead of opening a public issue.
