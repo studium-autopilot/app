@@ -1,4 +1,4 @@
-/** Storage abuse guards: 64 KB snapshot cap, 3,000-link & 400 MB connector_full caps, fail-closed missing size, and IPv6 /64 bucketing. */
+/** Storage abuse guards: 64 KB snapshot cap, 2,000-link & 400 MB connector_full caps, fail-closed missing size, and IPv6 /64 bucketing. */
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { d1Store, type D1Database, type D1Statement } from "./d1Store";
@@ -69,9 +69,9 @@ describe("storage caps and abuse limits", () => {
     expect((await appCall(server, link, "PUT", "/v1/snapshot", { bytes: sealedLooking(65_536) })).status).toBe(200);
   });
 
-  it("stops new links at 3,000 links, 400 MB, or missing size_after while letting existing links upload", async () => {
+  it("stops new links at 2,000 links, 400 MB, or missing size_after while letting existing links upload", async () => {
     const link = await linkDevice(server);
-    await db.prepare("UPDATE totals SET links = 3000").run();
+    await db.prepare("UPDATE totals SET links = 2000").run();
     expect((await newLink(server)).status).toBe(503);
     expect((await upload(server, link)).status).toBe(200);
     await server.connector.sweep();

@@ -112,11 +112,11 @@ export const OPEN_TOOL_TEXT = {
 } as const;
 
 export const FIELD_TEXT = {
-  overviewDays: "Days from today, 1–14. Default 7.",
+  overviewDays: "Days from today, 1–21. Default 7.",
   from: "First day: YYYY-MM-DD, today or tomorrow. Default today.",
-  timetableDays: "Days, 1–28. Default 7.",
-  datesDays: "Days, 1–180. Default 30.",
-  documentDays: "Days back, 1–60. Default 14.",
+  timetableDays: "Days, 1–70. Default 7.",
+  datesDays: "Days, 1–230. Default 30.",
+  documentDays: "Days back, 1–180. Default 14.",
   module: "Module code or part of its name (B110, Statistik); several comma-separated.",
   moduleRequired: "Module code or part of its name (B110, Statistik); several comma-separated. Required.",
   changesOnly: "Only changes from today on, unofficial ones too.",
@@ -163,6 +163,12 @@ export const TITLES = {
 export const DECK_LINES: Readonly<Record<LostLineCode | KeptLineCode, string>> = {
   ignoredText: "no card: text without :: (or a line before the first :: of its block)",
   emptySide: "no card: nothing on one side of ::",
+  duplicateId: "the same note id (^k…) as on a line above: name each note once",
+  rewriteLosesMarker:
+    "the front would lose its number or bullet, as a list item does. If that belongs to the card, write four lines: the front as it " +
+    "is, a line with only ? (?? both ways), the back, the ^id; else leave it out",
+  rewriteSplitsTwice:
+    "unclear which :: ends the front. Put one that belongs to the card's text in backticks with the words around it",
   unclosedFence: "no card: a code fence that never closes; everything after it is skipped",
   codeBlock: "no card: cards inside a code block aren't read",
   frontMatter: "no card: a front matter block (---) isn't read",

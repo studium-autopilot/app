@@ -1,5 +1,6 @@
 /** Neuer Termin's fields (`NewEventSheet.tsx`): what the form shows of an own event, and the input it saves of what it shows. */
 import type { IsoDate, StudyEvent } from "@studium-autopilot/core";
+import { onlyEdited } from "../../runtime/formEdit";
 import type { OwnEventInput } from "../../state/store";
 
 export const NO_MODULE = "–";
@@ -51,4 +52,16 @@ export function inputOf(draft: EventDraft): OwnEventInput {
 }
 
 /** The fields that are one choice: a day with its times. */
-export const WHEN: readonly (keyof OwnEventInput)[] = ["start", "startMinute", "endMinute"];
+const WHEN: readonly (keyof OwnEventInput)[] = ["start", "startMinute", "endMinute"];
+
+/**
+ * What "Termin bearbeiten" saves: what the student changed since the form `opened`, and the rest as it is `now`, which another
+ * device may have changed. The times follow the category they end up with (`isRanged`): only something with a from has a to.
+ */
+export function editedInput(typed: EventDraft, opened: EventDraft, now: EventDraft): OwnEventInput {
+  const { endMinute, ...input } = onlyEdited(inputOf(typed), inputOf(opened), inputOf(now), [WHEN]);
+  const { startMinute, category } = input;
+  return startMinute !== undefined && isRanged({ from: startMinute, category })
+    ? { ...input, endMinute: endMinute ?? startMinute + DEFAULT_LENGTH }
+    : input;
+}

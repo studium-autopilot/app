@@ -157,13 +157,22 @@ export async function smokeLineEnds(fetch: Fetch, origin: string, invite: string
     socket.addEventListener("close", (event) => end(event.code));
     const spoke = new Promise<null>((resolve) =>
       socket.addEventListener("message", (event) => {
-        const said = liveMessageOf(String(event.data));
-        if (said?.end !== undefined) end(said.end);
+        const word = liveMessageOf(String(event.data));
+        const code = word.kind === "message" ? word.message.end : undefined;
+        if (code !== undefined) end(code);
         else resolve(null);
       }),
     );
     if ((await Promise.race([ended, spoke])) !== null) problems.push("line ends: a line never opened");
-    return () => Promise.race([ended, new Promise<number>((resolve) => setTimeout(() => resolve(0), 5_000))]);
+    return async () => {
+      const code = await Promise.race([ended, new Promise<number>((resolve) => setTimeout(() => resolve(0), 5_000))]);
+      // The word alone isn't the end: the server closes the socket too. Node says so in its state; its `close` event waits for the
+      // connection under it, which workerd here leaves open.
+      for (let i = 0; i < 100 && socket.readyState === WebSocket.OPEN; i++)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      if (socket.readyState === WebSocket.OPEN) problems.push(`line ends: told ${code}, but the socket stays open`);
+      return code;
+    };
   };
   const before = await open();
   const now = await open();

@@ -1,26 +1,26 @@
 /**
  * `search_documents` and `read_document` (docs/connector.md): the text of the student's downloaded ILIAS documents,
  * from the pack the app uploaded. Offered only to a link that stored one (`tools/registry.ts`). A search opens the directory and at
- * most four shards of the word index, a read the directory and at most two parts, so neither inflates more than about 100 KB
+ * most six shards of the word index, a read the directory and at most three parts, so neither inflates more than about 150 KB
  * (CPU, docs). Everything they answer is cleaned as any result (`personal` rows go through `cleanJson`): page text is ILIAS's.
  */
 import type { ModuleCode } from "@studium-autopilot/core";
 import { instant } from "../format";
 import { cleanJson } from "../sanitize";
-import { resolveAmong, resolveModules, type Known, type ModuleFilter } from "../tools/modules";
+import { moduleFilter } from "../tools/modules";
 import { fitList, MAX_RESULT_BYTES, size, toolError, type Json } from "../tools/result";
 import { A, B, I, O, output, S } from "../tools/rows";
-import type { TextContext, ToolDefinition } from "../tools/types";
+import type { ToolDefinition } from "../tools/types";
 import { FIELD_TEXT } from "../text";
 import type { OpenTextPack } from "./readTextPack";
 import type { DirectoryDocument } from "./textDirectory";
 import { TEXT_ERRORS, TEXT_FIELD_TEXT, TEXT_NEXT, TEXT_TOOL_TEXT } from "./toolText";
 
 /** A search names at most this many documents, each with at most this many pages. */
-const MAX_HITS = 20;
-const PAGES_PER_HIT = 10;
+const MAX_HITS = 30;
+const PAGES_PER_HIT = 20;
 /** Page text per answer before the byte cap: escaping in JSON adds a little, and the rest of the answer some more. */
-const READ_CHARS = 18_000;
+const READ_CHARS = 32_000;
 
 /** When the pack was built on the device and stored here. */
 const asOf = (pack: OpenTextPack) => ({
@@ -40,24 +40,6 @@ const documentRow = (document: DirectoryDocument) => ({
   ...(document.changed !== null ? { changed: document.changed } : {}),
 });
 
-/**
- * `module` among the pack's own codes first (no snapshot opened); a name or a code the pack doesn't have is looked up in the
- * snapshot's catalog, as every other tool does.
- */
-async function moduleFilter(words: readonly string[], pack: OpenTextPack, context: TextContext): Promise<ModuleFilter> {
-  if (!words.length) return { ok: true, codes: null };
-  const codes = [
-    ...new Set(
-      pack.directory.documents.flatMap((document) => (document.module !== null ? [document.module as ModuleCode] : [])),
-    ),
-  ];
-  const own: Known[] = codes.map((code) => ({ code, name: code, own: true }));
-  const quick = resolveAmong(words, own);
-  if (quick.ok) return quick;
-  const load = await context.snapshot();
-  return load.kind === "ok" ? resolveModules(words, load.record.snapshot) : quick;
-}
-
 const inModules = (codes: ReadonlySet<ModuleCode> | null) => (document: DirectoryDocument) =>
   codes === null || (document.module !== null && codes.has(document.module as ModuleCode));
 
@@ -76,7 +58,8 @@ export const searchDocuments: ToolDefinition = {
   ),
   async run(args, context) {
     const { pack } = context;
-    const filter = await moduleFilter(args.modules("module"), pack, context);
+    const codes = pack.directory.documents.flatMap(({ module }) => (module === null ? [] : [module]));
+    const filter = await moduleFilter(args.modules("module"), codes, context.snapshot);
     if (!filter.ok) return filter;
     const keep = inModules(filter.codes);
     const query = args.text("query");

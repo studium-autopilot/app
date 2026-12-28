@@ -30,7 +30,7 @@ function listen(channel: string, run: () => void): () => void {
 /** As `listen`, for the one message that carries a value: the live line's state. */
 function listenLive(run: (state: LiveState) => void): () => void {
   const listener = (_event: unknown, state: LiveState) =>
-    run({ connected: state.connected, others: state.others, left: state.left });
+    run({ connected: state.connected, others: state.others, left: state.left, leftOn: state.leftOn });
   ipcRenderer.on(CHANNELS.relayLiveState, listener);
   return () => void ipcRenderer.removeListener(CHANNELS.relayLiveState, listener);
 }

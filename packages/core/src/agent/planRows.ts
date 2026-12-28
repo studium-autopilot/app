@@ -20,6 +20,7 @@ import {
   type AgentPlanChapter,
   type AgentPlanPart,
   type AgentPlanSettings,
+  type AgentReach,
   type AgentShare,
 } from "./types";
 
@@ -103,24 +104,42 @@ export function agentPlanSettings(sharePercent: number | null, targetGrade: numb
   return { share, used: Math.round(chooseShare(sharePercent, targetGrade).share * 100) as AgentShare };
 }
 
-/** The ladder's rungs, most rows first; the last carries none (`AGENT_PLAN_ROWS` in `types.ts`). */
-export const AGENT_PLAN_ROW_LADDER: readonly number[] = [AGENT_PLAN_ROWS, 400, 200, 100, 50, 0];
+/** What a snapshot is built with: its chapter rows' budget (null: a link without the plan's rows) and how far its days reach. */
+export interface AgentRung {
+  rows: number | null;
+  reach: AgentReach;
+}
+
+/** The ladder's rungs, the most first (`AGENT_PLAN_ROWS` in `types.ts`); far days go before the last 200 chapter rows do. */
+export const AGENT_LADDER: readonly AgentRung[] = [
+  { rows: AGENT_PLAN_ROWS, reach: "wide" },
+  { rows: 400, reach: "wide" },
+  { rows: 200, reach: "wide" },
+  { rows: 200, reach: "narrow" },
+  { rows: 100, reach: "narrow" },
+  { rows: 50, reach: "narrow" },
+  { rows: 0, reach: "narrow" },
+];
+/** For a link whose snapshot carries no chapter rows. */
+export const AGENT_LADDER_WITHOUT_ROWS: readonly AgentRung[] = [
+  { rows: null, reach: "wide" },
+  { rows: null, reach: "narrow" },
+];
 
 /**
- * Climbs down the size ladder: builds with each rung's row budget (`build`, which passes it to `agentChapterRows`) and seals
- * (`seal`), most rows first, and takes the first rung whose sealed bytes are at most `AGENT_PLAN_SEALED_BYTES`, so the largest
- * that fits. The last rung, without rows, is taken whatever it seals to: there is nothing more to leave out. No other rung is
- * promised to fit. Returns what was built and sealed, and the rung's budget.
+ * Climbs down a ladder: builds with each rung (`build`, which passes the rows to `agentChapterRows` and the reach to
+ * `agentSnapshot`) and seals (`seal`), and takes the first whose sealed bytes are at most `AGENT_PLAN_SEALED_BYTES`. The last rung
+ * is taken whatever it seals to: there is nothing more to leave out. No other rung is promised to fit.
  */
-export async function fitChapterRows<T>(
-  build: (rows: number) => T,
+export async function fitSnapshot<T>(
+  build: (rung: AgentRung) => T,
   seal: (built: T) => Promise<Uint8Array>,
-): Promise<{ built: T; sealed: Uint8Array; rows: number }> {
-  for (const [index, rows] of AGENT_PLAN_ROW_LADDER.entries()) {
-    const built = build(rows);
+  ladder: readonly AgentRung[],
+): Promise<{ built: T; sealed: Uint8Array; rung: AgentRung }> {
+  for (const [index, rung] of ladder.entries()) {
+    const built = build(rung);
     const sealed = await seal(built);
-    if (sealed.length <= AGENT_PLAN_SEALED_BYTES || index === AGENT_PLAN_ROW_LADDER.length - 1)
-      return { built, sealed, rows };
+    if (sealed.length <= AGENT_PLAN_SEALED_BYTES || index === ladder.length - 1) return { built, sealed, rung };
   }
   throw new Error("The ladder has rungs");
 }

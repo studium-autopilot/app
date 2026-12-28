@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CONSENT_GROUPS, consentNotice } from "./consentText";
+import { consentNotice } from "./consentNotice";
+import { CONSENT_GROUPS } from "./consentText";
 
 /**
  * What the consent says besides what the assistant reads (`consentFields.test.ts`), under the title of the row that opens it: a
@@ -7,7 +8,7 @@ import { CONSENT_GROUPS, consentNotice } from "./consentText";
  */
 const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
   "Haken im Lernplan": [
-    "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, löschen nur ganze Kartenstapel.",
+    "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten.",
     "Kapitel und Unterkapitel als verstanden abhaken oder Haken entfernen",
     "liest der Server die Änderung und deinen Lernplan unverschlüsselt",
     "bis die App sie abholt, höchstens 7 Tage",
@@ -21,9 +22,20 @@ const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
     "liest der Server einen Stapel unverschlüsselt",
     "bis die App ihn abholt, höchstens 14 Tage",
     "legt ihn von selbst als neuen Stapel an, aber nur von Verbindungen, die du bestätigt hast",
-    "an deinen anderen Karten ändert er nichts",
+    "deine anderen Stapel ändern sich dadurch nicht",
     "7 Tage lang, welcher Stapel neu ist, mit „Rückgängig“",
     "löscht einen Stapel, der noch wartet, sofort; angelegte bleiben",
+  ],
+  "Karten ändern und löschen": [
+    "Karten in deinen Stapeln hinzufügen, umschreiben und löschen und einen Stapel umbenennen oder einem anderen Modul zuordnen",
+    "liest der Server die Änderung und deine Karten unverschlüsselt",
+    "bis die App sie abholt, höchstens 7 Tage",
+    "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast",
+    "mit „Rückgängig“, höchstens 7 Tage lang und nur für die 20 neuesten Änderungen an Karten",
+    "Eine umgeschriebene Karte behält ihren Lernstand, außer ihre Art oder ihre Lücken ändern sich, dann beginnt sie neu",
+    "Was du selbst änderst, nachdem er die Änderung geschickt hat, bleibt",
+    "eine neue Karte, mit der du schon gelernt hast, bleibt auch bei „Rückgängig“",
+    "löscht ihre wartenden Änderungen sofort; übernommene bleiben",
   ],
   "Kartenstapel löschen": [
     "Ganze Kartenstapel mit ihren Karten; dafür sieht er zu jedem Stapel eine Kennung",
@@ -35,10 +47,9 @@ const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
     "löscht, was noch wartet, sofort",
   ],
   "Uni-Login, Mails, Notizen": ["Uni-Login", "Mails", "Notizen", "Matrikelnummer"],
-  "Dateien und Karteninhalte": [
+  "Deine Dateien": [
     "Dateien deiner Unterlagen selbst mit ihren Bildern",
     "Dateien, die du selbst in den Ordner gelegt hast",
-    "der Inhalt deiner Karteikarten",
   ],
   "Auf unserem Server": [
     "verschlüsselt an den Server von Studium Autopilot bei Cloudflare, gespeichert in der EU",
@@ -72,19 +83,19 @@ describe("the assistant's consent", () => {
         ?.rows.map((row) => `${row.title}: ${row.detail}`)
         .join("\n");
     expect(group("Was er liest")).toMatch(
-      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Text deiner PDFs[^]*Seite für Seite/,
+      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Karteikarten mit Text[^]*Jede Karte[^]*Text deiner PDFs[^]*Seite für Seite/,
     );
     expect(group("Was er ändert, ohne Nachfrage")).toMatch(
-      /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Kartenstapel löschen: Samt Karten/,
+      /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Karten ändern und löschen: [^\n]*höchstens 7 Tage[^]*Kartenstapel löschen: Samt Karten/,
     );
     expect(group("Wo deine Daten liegen")).toMatch(/unverschlüsselt[^]*Trainieren[^]*30 Tage[^]*7 Tage/);
   });
 
   it("tells a student who linked under an older consent what stays out in one sentence", () => {
-    for (const from of [1, 2, 3, 4])
+    for (const from of [1, 2, 3, 4, 5, 6, 7])
       expect(consentNotice(from).message).toContain(
         "Was nicht dabei ist: Dein Uni-Login, deine Mails, deine Notizen, die Dateien deiner Unterlagen selbst mit ihren Bildern, " +
-          "Dateien, die du selbst in den Ordner gelegt hast, der Inhalt deiner Karteikarten und deine Matrikelnummer.",
+          "Dateien, die du selbst in den Ordner gelegt hast und deine Matrikelnummer.",
       );
   });
 
@@ -94,6 +105,16 @@ describe("the assistant's consent", () => {
         "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast, für welches Semester du es " +
           "planst und wo es zählt, deine gewählte Variante, deine Lernzeit für heute und welche Termine du als erledigt markiert hast.",
       );
-    expect(consentNotice(6).message).not.toContain("Kartenstapel");
+    expect(consentNotice(7).message).not.toContain("Zielnote");
+  });
+
+  it("tells everyone who linked before the assistant got the cards what it reads of them and may do to them", () => {
+    for (const from of [1, 2, 3, 4, 5, 6, 7]) {
+      const { title, message } = consentNotice(from);
+      expect(title, `from ${from}`).toContain("Kart");
+      expect(message, `from ${from}`).toContain("Den Text aller deiner Karten mit Kapitel und Kartenart");
+      expect(message, `from ${from}`).toContain("Karten in deinen Stapeln hinzufügen, umschreiben und löschen");
+      expect(message, `from ${from}`).toContain("Ändern kann er nur Haken");
+    }
   });
 });

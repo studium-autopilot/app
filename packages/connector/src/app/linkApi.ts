@@ -8,7 +8,7 @@
  * that also says `ended`: its tombstone stays until the app acknowledges it. They also name the deck an AI client sent, once the
  * student acknowledged that client (`deckApi.ts`), when the link's app announced it shows decks (`DECKS_HEADER`; 1.0.0 never
  * does, and its answers stay as they were, without `decks`), and likewise the Lernplan changes waiting (`planApi.ts`, `plan`) when it
- * announced it applies them (`PLAN_HEADER`). The text pack has routes of its own (`textApi.ts`), so have the files an assistant
+ * announced it applies them (`PLAN_HEADER`). The text and card packs have routes of their own (`packApi.ts`), so have the files an assistant
  * asks for (`fileApi.ts`), and so has a sign-in the app approves instead of a code (`approvalApi.ts`). Times are ms; the app
  * writes the sentences.
  */
@@ -16,7 +16,7 @@ import { berlinToday } from "@studium-autopilot/core";
 import { CHALLENGE_MS, issueChallenge } from "../attest/challenge";
 import { OPEN_KIND } from "../attest/work";
 import { readKey } from "../bytes";
-import { DECK_DELETES_HEADER, DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
+import { CARDS_HEADER, DECK_DELETES_HEADER, DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
 import type { ServerDeps } from "../deps";
 import {
   emptyResponse,
@@ -40,7 +40,7 @@ import { fileRoute, followFiles, isFileRoute, removeFilesOf } from "./fileApi";
 import { attesterFor, linkGate } from "./linkGate";
 import { UNSEEN_DAYS } from "./janitor";
 import { planEntriesFor, planRoute } from "./planApi";
-import { removeTextOf, textRoute } from "./textApi";
+import { isPackRoute, packRoute, removePacksOf } from "./packApi";
 
 const MIN_SNAPSHOT_BYTES = 1 + 12 + 1 + 16;
 const SNAPSHOT_VERSIONS: readonly number[] = [1];
@@ -98,7 +98,7 @@ async function listing(deps: ServerDeps, link: LinkRecord) {
     connections: await connections(deps, link.id),
     max_connections: placesOf(link),
     ...(link.decks ? { decks: await decksOf(deps, link.id) } : {}),
-    ...(link.plan ? { plan: await planEntriesFor(deps, link.id) } : {}),
+    ...(link.plan ? { plan: await planEntriesFor(deps, link) } : {}),
   };
 }
 
@@ -111,6 +111,18 @@ const announcesPlan = (deps: ServerDeps, request: HttpRequest, decks: boolean) =
   decks && deps.store.plans !== undefined && request.header(PLAN_HEADER) === "1";
 /** Beside the plan, the app announced that it also deletes the decks a change names (`delete_flashcards`). */
 const announcesDeletes = (plan: boolean, request: HttpRequest) => plan && request.header(DECK_DELETES_HEADER) === "1";
+
+/** Beside both, the app announced that it uploads its cards and takes card changes; only a store that keeps the packs hears it. */
+const announcesCards = (deps: ServerDeps, deletes: boolean, request: HttpRequest) =>
+  deletes && deps.store.cards !== undefined && request.header(CARDS_HEADER) === "1";
+
+/** What of the plan inbox the app announced, all of it from one request. */
+function announcement(deps: ServerDeps, request: HttpRequest) {
+  const decks = announcesDecks(request);
+  const plan = announcesPlan(deps, request, decks);
+  const deletes = announcesDeletes(plan, request);
+  return { decks, plan, deletes, cards: announcesCards(deps, deletes, request) };
+}
 
 /** A 429 while the link may not have another code yet, else null. */
 function codeLimit(link: LinkRecord, now: number, day: string): HttpResponse | null {
@@ -183,16 +195,7 @@ async function createLink(deps: ServerDeps, request: HttpRequest): Promise<HttpR
   const open = gate.kind === OPEN_KIND && deps.openLink ? { openPerDay: deps.openLink.perDay } : {};
   const caps = { max: MAX_LINKS, day: Math.floor(now / DAY_MS), perDay: LINKS_PER_DAY, ...open };
   const challengeUntil = gate.id === null ? {} : { challengeUntil: now + CHALLENGE_MS };
-  const plan = announcesPlan(deps, request, announcesDecks(request));
-  const link = {
-    id,
-    credentialHash,
-    now,
-    decks: announcesDecks(request),
-    plan,
-    deletes: announcesDeletes(plan, request),
-    ...challengeUntil,
-  };
+  const link = { id, credentialHash, now, ...announcement(deps, request), ...challengeUntil };
   const created = await deps.store.createLink(link, caps);
   if (created === "used") return fail(409, "challenge_used");
   if (created === "full") {
@@ -291,11 +294,11 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
     "POST /v1/snapshot/checked",
     "GET /v1/link",
     "DELETE /v1/link",
-    "PUT /v1/text",
-    "DELETE /v1/text",
   ];
+  const packMethod = isPackRoute(request.method, path);
   const fileMethod = isFileRoute(request.method, path);
-  if (!known.includes(route) && !grantRoute && !deckMethod && !planMethod && !fileMethod) return fail(404, "not_found");
+  if (!known.includes(route) && !grantRoute && !deckMethod && !planMethod && !fileMethod && !packMethod)
+    return fail(404, "not_found");
   const found = await linkOf(deps, request);
   if (!found.ok) return found.response;
   let { link } = found;
@@ -303,17 +306,18 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
   // when that changes (an update, the consent's notice OK'd, or a build without decks installed over one with them). A deck or a
   // change waiting meanwhile stays, unlisted, until an app that shows it calls again or it runs out.
   if (route !== "DELETE /v1/link") {
-    const decks = announcesDecks(request);
-    const plan = announcesPlan(deps, request, decks);
-    const deletes = announcesDeletes(plan, request);
+    const said = announcement(deps, request);
+    const { decks, plan, deletes, cards } = said;
     if (link.decks !== decks) await deps.store.announceDecks(link.id, decks);
-    if (deps.store.announcePlan && ((link.plan ?? false) !== plan || (link.deletes ?? false) !== deletes))
-      await deps.store.announcePlan(link.id, plan, deletes);
-    link = await followFiles(deps, request, { ...link, decks, plan, deletes });
+    const differs =
+      (link.plan ?? false) !== plan || (link.deletes ?? false) !== deletes || (link.cards ?? false) !== cards;
+    if (deps.store.announcePlan && differs) await deps.store.announcePlan(link.id, plan, deletes, cards);
+    link = await followFiles(deps, request, { ...link, ...said });
   }
   if (deckPath) return deckRoute(deps, request.method, deckPath[1] ?? "", link.id);
   if (planPath) return planRoute(deps, request.method, planPath[1] ?? "", link);
   if (fileMethod) return fileRoute(deps, request, path, link);
+  if (packMethod) return packRoute(deps, request, path, link);
   if (grantPath) {
     const id = grantPath[1] ?? "";
     const done =
@@ -335,12 +339,9 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
       return checked(deps, link);
     case "GET /v1/link":
       return describe(deps, link);
-    case "PUT /v1/text":
-    case "DELETE /v1/text":
-      return textRoute(deps, request, link);
     default:
-      // The files' copies and the text pack first: an object that couldn't be deleted keeps its link, and the app asks again.
-      if (!(await removeFilesOf(deps, link.id)) || !(await removeTextOf(deps, link.id)))
+      // The files' copies and the packs first: an object that couldn't be deleted keeps its link, and the app asks again.
+      if (!(await removeFilesOf(deps, link.id)) || !(await removePacksOf(deps.store, [link.id])))
         return fail(503, "temporarily_unavailable", { retry_after: 60 }, { "retry-after": "60" });
       await deps.store.deleteLink(link.id);
       return emptyResponse(204);

@@ -12,6 +12,7 @@ export {
   type Deck,
   type DeckId,
   type Note,
+  type NoteId,
   type NoteKind,
 } from "./cards";
 export { createClock, stampEvent, type DeviceClock } from "./clock";
@@ -69,8 +70,12 @@ export {
   type DeckStage,
 } from "./stage";
 export {
+  CARD_TEXT_CAPS,
+  readCardEdits,
   readSentDeck,
   SENT_DECK_CAPS,
+  type CardTextCaps,
+  type EditedNote,
   type KeptLineCode,
   type LostLineCode,
   type ReportedLine,

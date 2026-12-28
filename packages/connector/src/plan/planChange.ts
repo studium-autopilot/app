@@ -5,10 +5,12 @@
  * (`chapterKey(module, semester, id)`). The share is one of the three the app's sheet offers ("Alles verstanden nach" 60, 70 or
  * 80 %); "from the target grade" is the student's own choice, never an assistant's. A change from `delete_flashcards` names decks
  * to delete instead: the snapshot's deck ids, checked against it when sent, which only an app that announced it deletes them
- * (`DECK_DELETES_HEADER`) is sent. The app reads it strictly (`readPlanChange`): it comes over the network, and the server that sealed
+ * (`DECK_DELETES_HEADER`) is sent. A new deck (`newDeck`) or changes to one deck's cards (`cards`) travel this way too, each as a
+ * change of its own, only to an app that announced it takes them (`CARDS_HEADER`). The app reads it strictly (`readPlanChange`): it comes over the network, and the server that sealed
  * it is not the student's.
  */
 import {
+  CARD_TEXT_CAPS,
   isAgentChapterId,
   isAgentDeckId,
   isSemesterName,
@@ -19,6 +21,8 @@ import {
   type ModuleCode,
   type SemesterName,
 } from "@studium-autopilot/core";
+import { readCardsChange, type CardsChange } from "../cards/cardsChange";
+import { readDeckPayload, type DeckPayload } from "../inbox/deckPayload";
 
 /** How long a change waits for the app before the server stops serving it; the app's consent names it. */
 export const PLAN_CHANGE_DAYS = 7;
@@ -38,6 +42,10 @@ export interface PlanChange {
   share?: AgentShare;
   /** Deck ids to delete, each once, in the order sent; absent when none. */
   deleteDecks?: string[];
+  /** A deck to add, alone in its change. */
+  newDeck?: DeckPayload;
+  /** Changes to one deck's cards, alone in their change. */
+  cards?: CardsChange;
 }
 
 const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapterId): string[] | null => {
@@ -55,6 +63,7 @@ const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapte
 export function readPlanChange(value: unknown): PlanChange | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
+  if (raw.newDeck !== undefined || raw.cards !== undefined) return readCardsAlone(raw);
   const known = ["v", "module", "semester", "understood", "notUnderstood", "share", "deleteDecks"];
   if (raw.v !== 1 || Object.keys(raw).some((key) => !known.includes(key))) return null;
   const understood = idsOf(raw.understood);
@@ -78,4 +87,15 @@ export function readPlanChange(value: unknown): PlanChange | null {
     ...(share !== undefined ? { share: share as AgentShare } : {}),
     ...(decks.length ? { deleteDecks: decks } : {}),
   };
+}
+
+/** A change that is one new deck or changes one deck's cards, and nothing else. */
+function readCardsAlone(raw: Record<string, unknown>): PlanChange | null {
+  if (raw.v !== 1 || Object.keys(raw).length !== 2) return null;
+  if (raw.newDeck !== undefined) {
+    const newDeck = readDeckPayload(raw.newDeck, CARD_TEXT_CAPS);
+    return newDeck === null ? null : { v: 1, newDeck };
+  }
+  const cards = readCardsChange(raw.cards);
+  return cards === null ? null : { v: 1, cards };
 }

@@ -8,7 +8,7 @@ import { CardFaceView } from "./CardFaceView";
 import { CardProgress } from "./CardProgress";
 import { numberGaps, plainGaps } from "./gapText";
 import { goBack } from "../../runtime/navigation";
-import { onlyEdited } from "../../runtime/formEdit";
+import { editedCard } from "./cardInput";
 import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -41,8 +41,7 @@ export function CardFormSheet() {
     if (!ready || !deckId || busy) return;
     const typed = { kind, front: stored.trim(), back: back.trim() };
     // Another device may have changed the card since the form opened: what the student left alone stays as it is now.
-    const input =
-      opened && existing ? onlyEdited(typed, noteInput(opened), noteInput(existing), [["kind", "front"]]) : typed;
+    const input = opened && existing ? editedCard(typed, noteInput(opened), noteInput(existing)) : typed;
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", () =>
       existing ? actions.learning.updateNote(existing.id, input) : actions.learning.addNote(deckId, input),

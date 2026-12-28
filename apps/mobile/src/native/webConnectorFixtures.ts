@@ -14,7 +14,7 @@
  * (`sealDeck`). As the server, it lists a deck only to an app that announces decks on that call (`DECKS_HEADER`), which the app does from the moment
  * it links. A Lernplan change waits the same way in the `plan` states (`webConnectorPlan.ts`). Sealing comes from the caller: the
  * page passes expo-crypto's (`sealing.ts`), tests Node's. The documents' text pack is kept as put (`text-off`: a server without
- * text storage, 503 `text_off`). Linking refused, each as the server refuses it (docs/connector.md › App Attest, › Limits):
+ * text storage, 503 `text_off`), and so is the card pack (`cards-off`). Linking refused, each as the server refuses it (docs/connector.md › App Attest, › Limits):
  * `link-off` (App Attest off, 403 `app_attest_off`), `link-refused` (403 `device_not_verified`), `link-expired` (403
  * `challenge_expired`), `link-used` (409 `challenge_used`), `link-full` (503 `connector_full`), `link-today` (503 `links_today`),
  * `link-open-today` (503 `open_links_today`); `apple`: App Attest doesn't answer on this device. A device that links through
@@ -22,10 +22,10 @@
  * attestation and refuses the work the server asks. A sign-in to approve in the app is answered by `webConnectorApproval.ts`.
  */
 
-import { OPEN_KIND, PLAN_HEADER, type Connection, type DeckPayload } from "@studium-autopilot/connector/client";
+import { OPEN_KIND, PLAN_HEADER, type Connection } from "@studium-autopilot/connector/client";
 import type { CreationProof } from "@studium-autopilot/relay";
 
-import { type WebPlanStart } from "./webConnectorPlan";
+import { WEB_PLAN_STARTS, type WebPlanStart } from "./webConnectorPlan";
 
 export type WebConnectorStart =
   | "connected"
@@ -38,6 +38,7 @@ export type WebConnectorStart =
   | "deck-new"
   | "deck-broken"
   | "text-off"
+  | "cards-off"
   | WebLinkRefusal
   | "apple"
   | "key-fails"
@@ -45,33 +46,6 @@ export type WebConnectorStart =
   | WebPlanStart
   | null;
 
-/** Invented: a deck on a first-semester topic of the demo's S100, with a cloze, a reversed card, two chapters and a line kept with a remark. */
-export const WEB_DECK: DeckPayload = {
-  v: 1,
-  title: "Optimierung unter Nebenbedingungen",
-  module: "S100",
-  chapters: ["Lagrange", "Kuhn-Tucker"],
-  notes: [
-    ["basic", "Lagrange-Funktion für max f(x, y) unter g(x, y) = c", "L = f(x, y) − λ · (g(x, y) − c)", 0],
-    [
-      "basic",
-      "Was misst der Lagrange-Multiplikator λ?",
-      "Wie stark der optimale Wert steigt, wenn die Nebenbedingung um eine Einheit gelockert wird.",
-      0,
-    ],
-    ["reversed", "Stationärer Punkt", "Ein Punkt, an dem alle partiellen Ableitungen null sind", 0],
-    ["cloze", "Im Optimum gilt {{c1::∇f = λ · ∇g}}.", "", 0],
-    [
-      "basic",
-      "Bedingung zweiter Ordnung bei zwei Variablen",
-      "Die geränderte Hesse-Matrix entscheidet über Maximum oder Minimum.",
-      0,
-    ],
-    ["basic", "Komplementärer Schlupf", "λ · (g(x) − c) = 0: Entweder bindet die Nebenbedingung, oder λ ist null.", 1],
-    ["cloze", "Bei g(x) ≤ c ist im Maximum {{c1::λ ≥ 0}}.", "", 1],
-  ],
-  lines: [[14, "mergedLine"]],
-};
 export const WEB_DECK_ID = "deckWeb000000000000000";
 
 /** As the server: plan changes are announced with `1` (deletions in them by a header of their own, which the stand-in ignores). */
@@ -81,7 +55,7 @@ export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 export const WEB_LINK = "webLink000000000000000";
 /** Every student's places for connections, as the server lists them (`MAX_GRANTS`). */
-export const MAX_CONNECTIONS = 3;
+export const MAX_CONNECTIONS = 6;
 
 export interface Link {
   id: string;
@@ -101,6 +75,8 @@ export interface Link {
 
   /** The documents' text pack the app put, sealed, and when (docs/connector.md). */
   text: { pack: Uint8Array; at: number } | null;
+  /** The card pack, likewise. */
+  cards: { pack: Uint8Array; at: number } | null;
 }
 
 export const json = (status: number, body: unknown, retryAfter: number | null = null) => ({
@@ -132,24 +108,18 @@ export const linkRefusal = (start: WebConnectorStart) =>
 
 /** The states `saConnector` (web) and `-saConnector` (simulator screenshot builds, `expoDeps.ts`) may name. */
 export const WEB_CONNECTOR_STARTS: readonly string[] = [
-  ...[
-    "connected",
-    "ended",
-    "unsupported",
-    "offline",
-    "end-fails",
-    "seal-fails",
-    "deck",
-    "deck-new",
-    "deck-broken",
-    "plan",
-    "plan-new",
-    "plan-broken",
-    "plan-missing",
-    "plan-decks",
-    "plan-decks-new",
-    "text-off",
-  ],
+  "connected",
+  "ended",
+  "unsupported",
+  "offline",
+  "end-fails",
+  "seal-fails",
+  "deck",
+  "deck-new",
+  "deck-broken",
+  ...WEB_PLAN_STARTS,
+  "text-off",
+  "cards-off",
   ...WEB_LINK_REFUSALS,
   "apple",
   "key-fails",

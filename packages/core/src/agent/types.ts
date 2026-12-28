@@ -352,6 +352,10 @@ export interface AgentCards {
   due: { new: number; review: number; learning: number };
   /** Every deck in the student's order. */
   decks: readonly AgentDeck[];
+  /** Learning days in a row with ratings (`CollectionStats.streak`). With `forecast` or not at all: absent before consent 8. */
+  streak?: number;
+  /** Cards due on each of the next `AGENT_FORECAST_DAYS` learning days, today with the overdue ones first; paused decks left out. */
+  forecast?: readonly number[];
 }
 
 /** New and changed ILIAS items, titles only. */
@@ -381,10 +385,10 @@ export interface AgentSnapshot {
   profile: AgentProfile;
   status: AgentStatus;
   modules: readonly AgentModule[];
-  /** Today − `LESSON_DAYS_BEFORE` to today + `LESSON_DAYS_AFTER`, cancelled ones included. */
+  /** Those of `known.lessons`, cancelled ones included. */
   lessons: readonly AgentLesson[];
   changes: readonly AgentChange[];
-  /** Today − `DATE_DAYS_BEFORE` to today + `DATE_DAYS_AFTER`. */
+  /** Those of `known.dates`. */
   dates: readonly AgentDate[];
   progress: AgentProgress;
   todos: readonly AgentTodo[];
@@ -398,12 +402,32 @@ export interface AgentSnapshot {
    * device, has none of them; the app always builds all three.
    */
   omitted?: readonly AgentAppPart[];
+  /** The days its lessons and dates cover, first and last counted in. Absent from older apps, which cover `AGENT_REACH.narrow`. */
+  known?: { lessons: AgentDays; dates: AgentDays };
 }
 
-export const LESSON_DAYS_BEFORE = 7;
-export const LESSON_DAYS_AFTER = 27;
-export const DATE_DAYS_BEFORE = 14;
-export const DATE_DAYS_AFTER = 120;
+export interface AgentDays {
+  from: IsoDate;
+  to: IsoDate;
+}
+
+/** Days a snapshot spans around the one it was built on. */
+export interface AgentSpan {
+  before: number;
+  after: number;
+}
+/**
+ * How far a snapshot's lessons and dates reach. Wide: the lessons of the next nine weeks, the dates past the end of the next
+ * semester's exams. Narrow: what every app before `AgentSnapshot.known` sent, and the one that takes over where the wide one
+ * wouldn't fit the server's 64 KB (`fitSnapshot`).
+ */
+export const AGENT_REACH = {
+  wide: { lessons: { before: 14, after: 62 }, dates: { before: 30, after: 200 } },
+  narrow: { lessons: { before: 7, after: 27 }, dates: { before: 14, after: 120 } },
+} as const satisfies Record<string, { lessons: AgentSpan; dates: AgentSpan }>;
+export type AgentReach = keyof typeof AGENT_REACH;
+/** The days of the cards' forecast (`AgentCards.forecast`). */
+export const AGENT_FORECAST_DAYS = 14;
 /** Central dates carry long texts; agents get the start. */
 export const AGENT_INFO_CHARS = 300;
 export const AGENT_EXCERPT_CHARS = 500;
@@ -414,9 +438,9 @@ export const AGENT_PLAN_MODULE_ROWS = 200;
 /**
  * The chapter rows' size ladder. A snapshot carries at most `AGENT_PLAN_ROWS` rows (the reader's cap; modules past the budget
  * carry chapters only, then none, `chaptersLeftOut`), but how many fit the server's 64 KB depends on how well the rest of the
- * snapshot and the titles gzip, which only sealing tells. So the app climbs down the rungs of `AGENT_PLAN_ROW_LADDER` (800, 400,
- * 200, 100, 50, 0; `fitChapterRows`): it builds with each rung's budget and seals, and takes the largest rung that seals to at
- * most `AGENT_PLAN_SEALED_BYTES`. The last rung, 0, is taken whatever it seals to. No rung but that last is promised to fit:
+ * snapshot and the titles gzip, which only sealing tells. So the app climbs down the rungs of `AGENT_LADDER` (800, 400, 200 rows,
+ * then with the narrow reach 200, 100, 50, 0; `fitSnapshot`): it builds with each rung's budget and seals, and takes the first
+ * rung that seals to at most `AGENT_PLAN_SEALED_BYTES`. The last rung, 0, is taken whatever it seals to. No rung but that last is promised to fit:
  * the measurements in the connector's `snapshotSize.test.ts` say which rung a student with a few decks and the central lists
  * gets (800) and which the worst cases get.
  * At 0 no module carries chapter rows: one with chapters says `chaptersLeftOut`, one whose list has no chapters carries an

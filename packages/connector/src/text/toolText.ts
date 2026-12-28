@@ -23,7 +23,7 @@ export const TEXT_TOOL_TEXT = {
 } as const;
 
 export const TEXT_FIELD_TEXT = {
-  query: "Words to find, up to 4 (German or English as in the documents). Leave out to list the documents.",
+  query: "Words to find, up to 6 (German or English as in the documents). Leave out to list the documents.",
   document: "The document id from search_documents. Required.",
   fromPage: "First page, from 1. Default 1.",
 } as const;

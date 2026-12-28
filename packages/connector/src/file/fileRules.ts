@@ -11,7 +11,7 @@
 export const FILES_PER_DAY = 17;
 /**
  * Requests everyone's links may hold at once (each goes after `COPY_MS`): what bounds their rows in D1. At their largest they take
- * about 1.3 MB, what is left below the 400 MB check beside 3,000 links at their caps (`registrationStorage.test.ts`).
+ * about 1.3 MB, what is left below the 400 MB check beside 2,000 links at their caps (`registrationStorage.test.ts`).
  */
 export const MAX_WAITING = 1_000;
 /** Uploads a UTC day, everyone's together: 31 days at the cap are 93,000 of R2's free million writes a month. */

@@ -18,7 +18,10 @@ async function listen(relay: FakeRelay, member: Member) {
   const closed: number[] = [];
   const socket = end as FakeLiveEnd;
   if (socket) {
-    socket.onmessage = (text) => void heard.push(liveMessageOf(text) ?? text);
+    socket.onmessage = (text) => {
+      const word = liveMessageOf(text);
+      heard.push(word.kind === "message" ? word.message : text);
+    };
     socket.onclose = (code) => void closed.push(code);
   }
   await relay.settled();

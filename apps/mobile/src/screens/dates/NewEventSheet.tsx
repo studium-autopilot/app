@@ -16,8 +16,7 @@ import {
   useToast,
 } from "../../ui";
 import { useNow } from "../model/useNow";
-import { DEFAULT_LENGTH, DEFAULT_START, draftOf, inputOf, isRanged, NO_MODULE, WHEN } from "./eventDraft";
-import { onlyEdited } from "../../runtime/formEdit";
+import { DEFAULT_LENGTH, DEFAULT_START, draftOf, editedInput, inputOf, isRanged, NO_MODULE } from "./eventDraft";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -59,12 +58,12 @@ export function NewEventSheet() {
   const save = async () => {
     // Once: a second tap before the first answered added the event twice.
     if (!ready || busy) return;
-    const typed = inputOf({ title, category, moduleCode, date, from, to, place, note });
+    const typed = { title, category, moduleCode, date, from, to, place, note };
     const done = await run("run", async () => {
-      if (!existing) return void (await actions.study.addOwnEvent(typed));
+      if (!existing) return void (await actions.study.addOwnEvent(inputOf(typed)));
       // The event as it is now: another device may have changed it since the form opened.
-      const now = inputOf(draftOf(existing, noteOf, today));
-      await actions.study.updateOwnEvent(existing.id, onlyEdited(typed, inputOf(opened), now, [WHEN]));
+      const now = draftOf(existing, noteOf, today);
+      await actions.study.updateOwnEvent(existing.id, editedInput(typed, opened, now));
     });
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Termin geändert." : "Termin angelegt." });

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openSnapshot } from "@studium-autopilot/connector";
 import { DECK_DELETES_HEADER, fromBase64url, PLAN_HEADER } from "@studium-autopilot/connector/client";
 import { WEB_DELETED_DECK } from "../native/webConnectorPlan";
-import { assistantLine, deletedDecks } from "../screens/learning/assistantLine";
-import { consentNotice } from "../screens/settings/consentText";
+import { assistantLine, touchedCards } from "../screens/learning/assistantLine";
+import { consentNotice } from "../screens/settings/consentNotice";
 import type { AssistantChange } from "./assistantChanges";
 import { shownChanges } from "./assistantChanges";
 import { openNodeDb } from "../data/testing/nodeDb";
@@ -75,7 +75,7 @@ describe("decks an assistant deletes", () => {
       meta: "Stapel „Mathematische Methoden – Grundlagen“ gelöscht",
       undoable: true,
     });
-    expect(deletedDecks(records, clock.now())).toBe(true);
+    expect(touchedCards(records, clock.now())).toBe(true);
 
     expect(await store.actions.connector.undoAssistantChanges()).toEqual({ undone: 1, kept: 0, shareKept: false });
     expect(deckIds(store)).toContain(WEB_DELETED_DECK);
@@ -178,7 +178,7 @@ describe("decks an assistant deletes", () => {
   });
 
   it("names deck deletion in the consent 5 notice", () => {
-    expect(consentNotice(5).title).toBe("Neu: Kartenstapel löschen");
+    expect(consentNotice(5).title).toBe("Neu: Karten und Kartenstapel");
     expect(consentNotice(5).message).toContain("Was dein Assistent löschen kann:");
   });
 

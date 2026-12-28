@@ -73,7 +73,8 @@ export function ownEventOf(row: unknown): StudyEvent | null {
     start: row.start,
     ...kept("startMinute", row.startMinute, number),
     ...kept("end", row.end, isIsoDate),
-    ...kept("endMinute", row.endMinute, number),
+    // One device made it a deadline, another moved it with its times: a deadline has one time.
+    ...(row.category === "deadline" ? {} : kept("endMinute", row.endMinute, number)),
     ...kept("moduleCode", row.moduleCode, filled),
     ...kept("place", row.place, filled),
     ...kept("info", row.info, filled),
@@ -118,8 +119,3 @@ export function noteOf(row: unknown): StoredNote | null {
 }
 
 export const canteenIdOf = (row: unknown): string | null => (filled(row) ? row : null);
-
-/** The changes seen (`UserState.seenChanges`), kept as an object. */
-export function seenChangesOf(row: unknown): ReadonlyMap<string, string> {
-  return new Map(isRecord(row) ? Object.entries(row).filter((entry): entry is [string, string] => text(entry[1])) : []);
-}

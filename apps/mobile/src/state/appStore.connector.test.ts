@@ -73,7 +73,7 @@ describe("linking an assistant", () => {
 
   it("takes the link's places from the server: a link with its own cap is full only at its own number, and keeps it", async () => {
     const { store, server, advance } = await linked();
-    expect(store.getSnapshot().connector.maxConnections).toBe(3);
+    expect(store.getSnapshot().connector.maxConnections).toBe(6);
     server.net.places = 5;
     advance(5_000);
     const connections = await store.actions.connector.refreshConnections();
@@ -81,10 +81,10 @@ describe("linking an assistant", () => {
     expect(maxConnections).toBe(5);
     expect(connections).toHaveLength(1);
     const times = (n: number) => Array.from({ length: n }, () => connections).flat();
-    expect([placesFull(times(3), maxConnections), placesFull(times(5), maxConnections)]).toEqual([false, true]);
+    expect([placesFull(times(4), maxConnections), placesFull(times(5), maxConnections)]).toEqual([false, true]);
     server.net.places = null;
     await store.actions.connector.refreshConnections();
-    expect(store.getSnapshot().connector.maxConnections).toBe(3);
+    expect(store.getSnapshot().connector.maxConnections).toBe(6);
   });
 
   it("asks for a fresh code for a further assistant without linking again", async () => {

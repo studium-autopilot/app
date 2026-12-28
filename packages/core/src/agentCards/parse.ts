@@ -1,11 +1,13 @@
 /**
  * Reads agent cards v1 as the server keeps them: the index, and a segment expanded into one entry per card with its text and
  * stats. A value of another version or shape says so with the path of the first problem, never half a result. Card ids and
- * texts come from the same `cardsOfNote` and `cardFace` the app uses, so they are the ids and sides the student sees.
+ * come from the same `cardsOfNote` the app uses, and the sides are `cardFace`'s, so they are what the student sees.
  */
-import { cardFace, cardsOfNote, type NoteKind } from "../learning/cards";
-import { decodeCard } from "./stateTuple";
+import { cardsOfNote, type NoteKind } from "../learning/cards";
+import { utf8Length } from "../text";
+import { decodeCard, MAX_DAY } from "./stateTuple";
 import {
+  AGENT_CARDS_SEGMENT_BYTES,
   AGENT_CARDS_VERSION,
   type AgentCard,
   type AgentCardsDeck,
@@ -47,8 +49,11 @@ function badDeckField(deck: Fields, counts: readonly string[]): string | null {
 
 const DECK_COUNTS = ["notes", "cards", "new", "lapsed", "leech", "suspended", "first", "segments"];
 
-export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsIndex> {
-  const value = readJson(json);
+export const parseAgentCardsIndex = (json: string): AgentCardsRead<AgentCardsIndex> =>
+  readAgentCardsIndex(readJson(json));
+
+/** The index already out of its JSON: the card pack's directory carries it beside its own fields. */
+export function readAgentCardsIndex(value: unknown): AgentCardsRead<AgentCardsIndex> {
   if (!isObject(value)) return fail();
   if (value.v !== AGENT_CARDS_VERSION) return fail("v");
   const hour = value.dayStartHour;
@@ -64,6 +69,8 @@ export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsInd
     if (!Array.isArray(s) || s.length !== 7 || !s.every(isCount) || (s[0] as number) >= rawDecks.length)
       return fail("segments", i);
     const [deck, notes, cards, fresh, lapsed, leech, due] = s as number[];
+    // Past the last day an `IsoDate` can name, a date made of it would throw.
+    if (due! > MAX_DAY) return fail("segments", i, 6);
     segments.push({
       deck: deck!,
       notes: notes!,
@@ -120,16 +127,36 @@ export function parseAgentCardsIndex(json: string): AgentCardsRead<AgentCardsInd
   return { ok: true, value: { v: AGENT_CARDS_VERSION, dayStartHour: hour, decks, segments, leftOut } };
 }
 
-function cardText(note: { kind: NoteKind; front: string; back: string }, ord: number): AgentCardText {
-  const face = cardFace(note, ord);
-  if (face.kind === "cloze") return { kind: "cloze", text: note.front, gap: ord, extra: note.back };
-  if (note.kind === "basic") return { kind: "basic", front: face.prompt, back: face.answer };
-  return ord === 1
-    ? { kind: "reversed", front: face.prompt, back: face.answer, side: "reverse" }
-    : { kind: "reversed", front: face.prompt, back: face.answer };
+/** The sides as `cardFace` shows them, without cutting a cloze into its gaps: a note of 200 gaps would be cut 200 times for nothing. */
+function cardText({ kind, front, back }: { kind: NoteKind; front: string; back: string }, ord: number): AgentCardText {
+  if (kind === "cloze") return { kind, text: front, gap: ord, extra: back };
+  if (kind === "basic") return { kind, front, back };
+  return ord === 1 ? { kind, front: back, back: front, side: "reverse" } : { kind, front, back };
 }
 
+/** How a note's tuple begins, up to its id. JSON escapes the quotes inside a text, so no card's text can look like it. */
+const NOTE_START = '["k';
+const isDigit = (code: number) => code >= 48 && code <= 57;
+
+/**
+ * The ids of a segment's notes without reading its cards: for a check whether notes are the deck's. Walked with `indexOf`, since a
+ * regular expression over the whole segment took longer than parsing it. Null when it isn't a segment of that deck.
+ */
+export function noteIdsInSegment(json: string, deck: string): string[] | null {
+  if (json.length > AGENT_CARDS_SEGMENT_BYTES) return null;
+  if (!json.startsWith(`{"v":${AGENT_CARDS_VERSION},"deck":${JSON.stringify(deck)},"chapters":[`)) return null;
+  const ids: string[] = [];
+  for (let at = json.indexOf(NOTE_START); at !== -1; at = json.indexOf(NOTE_START, at + 1)) {
+    const end = json.indexOf('"', at + 2);
+    // The rank follows a note's id; the segment's chapters, the only other list of texts, have a text or the end there.
+    if (json[end + 1] === "," && isDigit(json.charCodeAt(end + 2))) ids.push(json.slice(at + 2, end));
+  }
+  return ids;
+}
+
+/** A segment past `AGENT_CARDS_SEGMENT_BYTES` isn't one the app cuts, so it is refused before anything of it is parsed. */
 export function parseAgentCardsSegment(json: string): AgentCardsRead<AgentCardsSegment> {
+  if (json.length > AGENT_CARDS_SEGMENT_BYTES || utf8Length(json) > AGENT_CARDS_SEGMENT_BYTES) return fail();
   const value = readJson(json);
   if (!isObject(value)) return fail();
   if (value.v !== AGENT_CARDS_VERSION) return fail("v");

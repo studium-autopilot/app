@@ -5,6 +5,8 @@
  * itself (the app has AES but no HKDF), with `studium-autopilot text v1\n<link id>\n<pack id>\n<piece>` as associated data, so a
  * piece can't be moved to another link, another pack or another place in its own pack, and no snapshot, deck or plan change opens
  * as one. The server reads only the pieces a tool needs (a range of the object) and opens them with K unwrapped from the token.
+ * The card pack (`cards/cardPack.ts`) is an object of its own in the same layout: its pieces have names of their own, so neither
+ * pack's piece opens as the other's.
  */
 import { base64url } from "../bytes";
 import type { Platform } from "../crypto";
@@ -19,7 +21,7 @@ const IV_BYTES = 12;
 const TAG_BYTES = 16;
 export const PIECE_OVERHEAD = IV_BYTES + TAG_BYTES;
 
-/** The whole pack: 3,000 links at the cap fit R2's free 10 GB (docs/connector.md). */
+/** The whole pack: 2,000 links at the cap, with a card pack each, fit R2's free 10 GB (docs/connector.md). */
 export const MAX_TEXT_PACK_BYTES = 3_000_000;
 /** The directory, sealed: about 1,000 documents. */
 export const MAX_SEALED_DIRECTORY_BYTES = 65_536;
@@ -31,7 +33,7 @@ export const MAX_SEALED_SHARD_BYTES = 12_288;
 export const MAX_PIECE_PLAIN_BYTES = 512 * 1024;
 
 /** The place of a piece in the pack, named in its associated data. */
-export type PieceName = "directory" | `part:${number}` | `shard:${number}`;
+export type PieceName = "directory" | `part:${number}` | `shard:${number}` | "cards" | `cards:${number}`;
 
 function associatedData(
   platform: Pick<Platform, "utf8Encode">,
@@ -43,16 +45,26 @@ function associatedData(
 }
 
 /** One piece's JSON, gzipped and sealed. */
-export async function sealPiece(
+export const sealPiece = (
   platform: SealPlatform,
   key: Uint8Array,
   linkId: string,
   packId: Uint8Array,
   piece: PieceName,
   value: unknown,
+): Promise<Uint8Array> => sealPieceText(platform, key, linkId, packId, piece, JSON.stringify(value));
+
+/** A piece whose JSON is text already. */
+export async function sealPieceText(
+  platform: SealPlatform,
+  key: Uint8Array,
+  linkId: string,
+  packId: Uint8Array,
+  piece: PieceName,
+  json: string,
 ): Promise<Uint8Array> {
   const iv = platform.crypto.randomBytes(IV_BYTES);
-  const packed = await platform.gzip(platform.utf8Encode(JSON.stringify(value)));
+  const packed = await platform.gzip(platform.utf8Encode(json));
   const sealed = await platform.crypto.aesGcmEncrypt(key, iv, packed, associatedData(platform, linkId, packId, piece));
   const blob = new Uint8Array(IV_BYTES + sealed.length);
   blob.set(iv);
@@ -60,21 +72,29 @@ export async function sealPiece(
   return blob;
 }
 
-export type PieceOpen =
-  | { kind: "ok"; value: unknown }
-  | { kind: "undecryptable" }
-  | { kind: "too-large" }
-  | { kind: "invalid" };
+type PieceFailure = { kind: "undecryptable" } | { kind: "too-large" } | { kind: "invalid" };
+export type PieceOpen = { kind: "ok"; value: unknown } | PieceFailure;
 
 /** A piece opened and parsed; what it holds is checked by its reader. */
-export async function openPiece(
+export async function openPiece(...args: Parameters<typeof openPieceText>): Promise<PieceOpen> {
+  const opened = await openPieceText(...args);
+  if (opened.kind !== "ok") return opened;
+  try {
+    return { kind: "ok", value: JSON.parse(opened.json) };
+  } catch {
+    return { kind: "invalid" };
+  }
+}
+
+/** A piece opened, its JSON left as text, for a reader that checks its size before it parses. */
+export async function openPieceText(
   platform: OpenPlatform,
   key: Uint8Array,
   linkId: string,
   packId: Uint8Array,
   piece: PieceName,
   blob: Uint8Array,
-): Promise<PieceOpen> {
+): Promise<{ kind: "ok"; json: string } | PieceFailure> {
   if (blob.length <= PIECE_OVERHEAD) return { kind: "undecryptable" };
   const plain = await platform.crypto.aesGcmDecrypt(
     key,
@@ -86,7 +106,7 @@ export async function openPiece(
   try {
     const packed = await platform.gunzip(plain, MAX_PIECE_PLAIN_BYTES);
     if (packed === null) return { kind: "too-large" };
-    return { kind: "ok", value: JSON.parse(platform.utf8Decode(packed)) };
+    return { kind: "ok", json: platform.utf8Decode(packed) };
   } catch {
     return { kind: "invalid" };
   }

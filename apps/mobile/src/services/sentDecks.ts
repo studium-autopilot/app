@@ -6,9 +6,19 @@
  * none and the deck is never taken twice. "Verwerfen" only marks it done. Either way the server deletes it next (`finishDeck`).
  */
 import { deckNotes, type DeckPayload } from "@studium-autopilot/connector/client";
-import { newNoteId, planImport, type Deck, type DeckId, type ModuleCode } from "@studium-autopilot/core";
+import {
+  cardsOfNote,
+  catalogModule,
+  newNoteId,
+  planImport,
+  type Deck,
+  type DeckId,
+  type ModuleCode,
+} from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
 import { allNoteIds, putDeck, putNote, storedDecks, type StoredNote } from "../data/learningRepo";
+import type { Stamp } from "../data/stamp";
+import type { SyncedTx } from "../data/syncedTx";
 import { shownArrivals, type DeckArrival } from "../state/deckArrivals";
 import { doneFromNow, setConnector } from "./connector/common";
 import { finishDeck, offeredDecks } from "./connector/decks";
@@ -42,6 +52,44 @@ export async function takeSentDeck(
   } finally {
     rt.connector.decksTaking = new Set([...rt.connector.decksTaking].filter((taking) => taking !== id));
   }
+}
+
+/** The deck's module when the student's catalog has it, else none. */
+export const deckModule = (rt: Runtime, sent: DeckPayload): ModuleCode | null =>
+  sent.module !== null && catalogModule(rt.catalog, sent.module) ? sent.module : null;
+
+/** Its cards, counted as the deck's row and the sheet count them (`deckView.ts`). */
+export const deckCards = (sent: DeckPayload): number =>
+  deckNotes(sent).reduce((sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length, 0);
+
+/**
+ * The sent deck stored as a new deck at the end of the list, in the caller's transaction, with its record for the line atop
+ * Karteikarten when it `arrived` on its own (`deckArrivals`, for the caller to store with its own device values).
+ */
+export async function addSentDeck(
+  tx: SyncedTx,
+  at: Stamp,
+  {
+    random,
+    sent,
+    moduleCode,
+    arrived,
+    now,
+  }: {
+    random: () => number;
+    sent: DeckPayload;
+    moduleCode: ModuleCode | null;
+    arrived: Omit<DeckArrival, "deckId"> | undefined;
+    now: number;
+  },
+): Promise<{ deck: Deck; notes: StoredNote[]; deckArrivals: readonly DeckArrival[] | null }> {
+  const decks = await storedDecks(tx);
+  const made = newDeck(random, sent, moduleCode, decks, await allNoteIds(tx));
+  await putDeck(tx, made.deck, decks.length, at);
+  for (const note of made.notes) await putNote(tx, note, at);
+  if (!arrived) return { ...made, deckArrivals: null };
+  const kept = await loadDeviceValue(tx, "deckArrivals", [] as readonly DeckArrival[]);
+  return { ...made, deckArrivals: shownArrivals([{ ...arrived, at: at.at, deckId: made.deck.id }, ...kept], now) };
 }
 
 /** The sent deck as a new deck of the student's: its id and its notes' ids new among `decks` and `taken` as the caller read them. */
@@ -94,22 +142,13 @@ async function take(
   doneFromNow(rt, id);
   const { random } = rt.deps;
   const now = rt.deps.clock.now();
-  let made: ReturnType<typeof newDeck> & { deckArrivals: readonly DeckArrival[] | null };
+  let made: Awaited<ReturnType<typeof addSentDeck>>;
   try {
     made = await writeRows(rt, async (tx, at) => {
-      const decks = await storedDecks(tx);
-      const deck = newDeck(random, sent, moduleCode, decks, await allNoteIds(tx));
-      await putDeck(tx, deck.deck, decks.length, at);
-      for (const note of deck.notes) await putNote(tx, note, at);
+      const added = await addSentDeck(tx, at, { random, sent, moduleCode, arrived, now });
       const connector = done({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
-      if (!arrived) {
-        await saveDeviceValues(tx, { connector });
-        return { ...deck, deckArrivals: null };
-      }
-      const kept = await loadDeviceValue(tx, "deckArrivals", [] as readonly DeckArrival[]);
-      const deckArrivals = shownArrivals([{ ...arrived, at: at.at, deckId: deck.deck.id }, ...kept], now);
-      await saveDeviceValues(tx, { connector, deckArrivals });
-      return { ...deck, deckArrivals };
+      await saveDeviceValues(tx, { connector, ...(added.deckArrivals ? { deckArrivals: added.deckArrivals } : {}) });
+      return added;
     });
   } catch (error) {
     // Rolled back: offered again, written after any write that queued meanwhile. Should the app die before this release write

@@ -9,9 +9,10 @@ import {
   deleteRecord,
   editRecord,
   isRecordKind,
+  type RecordWrite,
   type SyncRow,
 } from "@studium-autopilot/core";
-import { parseJson, type Db } from "./db";
+import { parseJson, type Db, type SqlParams } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 
@@ -63,6 +64,15 @@ export const byStudent = (stamp: Stamp): Write => ({ origin: "student", at: stam
 /** Housekeeping or an assistant's change, as `written` says. */
 export const weighed = (written: Written): Write => ({ ...written, edit: false });
 
+/** The same for a thing whose parts merge apart (core `records.ts`). */
+const recordWrite = (stamp: Stamp, write: Write): RecordWrite => ({
+  t: stamp.at,
+  device: stamp.by,
+  from: write.at,
+  origin: write.origin,
+  weighed: !write.edit,
+});
+
 export interface RowEntry {
   key: string;
   value: unknown;
@@ -101,7 +111,7 @@ export async function putRow(
 ): Promise<boolean> {
   const held = await syncRow(db, kind, key);
   if (isRecordKind(kind) && isRecord(value)) {
-    const edited = editRecord(held, kind, key, value, { t: stamp.at, device: stamp.by });
+    const edited = editRecord(held, kind, key, value, recordWrite(stamp, write));
     if (edited) await putSyncedRows(db, [edited]);
     return edited !== null;
   }
@@ -141,19 +151,64 @@ export async function putRow(
  * A tombstone: the row stays (with its value), so a sync can tell that it was deleted and when. The deletion is the student's and
  * counts from its stamp (a null `effective_at`), so it wins over an edit made before it on another device;
  * from just after a held version that counts from later, as the student's edit in `putRow`. A row already deleted keeps its
- * tombstone as it is.
+ * tombstone as it is. `write`: an assistant's deletion (`weighed`) counts from when it was sent and leaves a version that counts
+ * from later, here and, once the devices merge, wherever the student edited the row after that.
  */
-export async function deleteRow(db: SyncedTx, kind: RowKind, key: string, stamp: Stamp): Promise<void> {
+export async function deleteRow(
+  db: SyncedTx,
+  kind: RowKind,
+  key: string,
+  stamp: Stamp,
+  write: Write = byStudent(stamp),
+): Promise<void> {
   if (isRecordKind(kind)) {
     const held = await syncRow(db, kind, key);
-    if (held && !held.deleted) await putSyncedRows(db, [deleteRecord(held, { t: stamp.at, device: stamp.by })]);
+    const deleted = held && !held.deleted ? deleteRecord(held, recordWrite(stamp, write)) : null;
+    if (deleted) await putSyncedRows(db, [deleted]);
     return;
   }
   await db.run(
-    `UPDATE user_row SET deleted = 1, updated_at = ?, updated_by = ?, origin = 'student',
-       effective_at = CASE WHEN COALESCE(effective_at, updated_at) >= ? THEN COALESCE(effective_at, updated_at) + 1 ELSE NULL END
-     WHERE kind = ? AND key = ? AND deleted = 0`,
-    [stamp.at, stamp.by, stamp.at, kind, key],
+    `UPDATE user_row SET deleted = 1, updated_at = ?, updated_by = ?, origin = ?,
+       effective_at = CASE WHEN COALESCE(effective_at, updated_at) >= ? THEN COALESCE(effective_at, updated_at) + 1 ELSE ? END
+     WHERE kind = ? AND key = ? AND deleted = 0 AND (? OR COALESCE(effective_at, updated_at) <= ?)`,
+    [
+      stamp.at,
+      stamp.by,
+      write.origin,
+      write.at,
+      write.at === stamp.at ? null : write.at,
+      kind,
+      key,
+      write.edit ? 1 : 0,
+      write.at,
+    ],
+  );
+}
+
+/** Who wrote a row last, the stamp of that write, and when it counts from. */
+export interface RowVersion {
+  stamp: Stamp;
+  origin: RowOrigin;
+  from: number;
+}
+
+/** The versions of the live rows of `kind` that `where` picks, by key. */
+export async function rowVersions(
+  db: Db,
+  kind: RowKind,
+  where: string,
+  params: SqlParams,
+): Promise<Map<string, RowVersion>> {
+  const rows = await db.all<Omit<StoredRow, "kind" | "value" | "deleted">>(
+    `SELECT key, updated_at, updated_by, origin, COALESCE(effective_at, updated_at) AS effective_at
+       FROM user_row WHERE kind = ? AND deleted = 0 AND ${where}`,
+    [kind, ...params],
+  );
+  return new Map(
+    rows.map((row) => [
+      row.key,
+      { stamp: { at: row.updated_at, by: row.updated_by }, origin: originOf(row.origin), from: row.effective_at },
+    ]),
   );
 }
 

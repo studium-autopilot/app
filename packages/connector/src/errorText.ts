@@ -13,8 +13,10 @@ export type ErrorCode =
   | "unknown_chapter"
   /** `update_study_plan`: the changes waiting for the app are at their caps. */
   | "changes_waiting"
-  /** `delete_flashcards`: an id that isn't one of the snapshot's decks; nothing is stored. */
-  | "unknown_deck";
+  /** The tools that name decks: an id that isn't one of the uploaded decks; nothing is stored. */
+  | "unknown_deck"
+  /** `update_flashcards`: an id that isn't a note of the deck; nothing is stored. */
+  | "unknown_note";
 
 export const ERRORS = {
   unknownArguments: (names: readonly string[], accepted: readonly string[]) => ({

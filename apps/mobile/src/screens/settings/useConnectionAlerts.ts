@@ -5,7 +5,7 @@ import { useToast } from "../../ui";
 import { useNow } from "../model/useNow";
 import { connectionAlert } from "./assistantText";
 import { connectionAlertQueue } from "./connectionAlertQueue";
-import { consentNotice } from "./consentText";
+import { consentNotice } from "./consentNotice";
 
 /**
  * "Neue Verbindung: claude.ai – warst du das?" wherever the app is, for each connection the server lists as new (docs/connector.md

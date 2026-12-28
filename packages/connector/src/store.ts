@@ -5,7 +5,7 @@
  */
 
 import type { FileKind, FileStore } from "./file/fileStore";
-import type { InboxStore, PlanInboxStore, TextStore } from "./storeContent";
+import type { InboxStore, PackStore, PlanInboxStore, TextStore } from "./storeContent";
 
 /** A student's device link: who may upload (the hash of its credential), the sealed snapshot and its times (ms). */
 export interface LinkRecord {
@@ -45,6 +45,11 @@ export interface LinkRecord {
    */
   deletes?: boolean;
   /**
+   * The app announced that it uploads its cards and that new decks and card changes may be among the changes it applies
+   * (`CARDS_HEADER`), once its student saw the consent that says so. Never without `deletes`; it follows the app's last call.
+   */
+  cards?: boolean;
+  /**
    * The text pack (docs/connector.md): when the last one was taken, null while none is stored; its bytes; and the
    * uploads on `textDay` (Berlin), for the limits. Absent: none (a store without text).
    */
@@ -52,6 +57,11 @@ export interface LinkRecord {
   textBytes?: number | null;
   textDay?: string | null;
   textsToday?: number;
+  /** The card pack, likewise. */
+  cardsAt?: number | null;
+  cardsBytes?: number | null;
+  cardsDay?: string | null;
+  cardsToday?: number;
   /**
    * The link's own cap of grants, set only by hand for the maintainer's own links (docs/connector.md); absent or null:
    * `MAX_GRANTS`.
@@ -134,6 +144,12 @@ export interface WriteLimits {
   perDay: number;
 }
 
+/** A cap every link shares: at most `max` on UTC day `day` (days since 1970). */
+export interface SharedDay {
+  day: number;
+  max: number;
+}
+
 /** A pairing code waiting to be typed: K wrapped under the pepper and the code. */
 export interface PairingRecord {
   linkId: string;
@@ -207,13 +223,13 @@ export interface SweepCutoffs {
   unpairedSince: number;
   /** Registered clients without a grant, registered before. */
   unusedClientsSince: number;
-  /** Links kept this run although they ran out: their text pack couldn't be deleted (they go with the next run). */
+  /** Links kept this run although they ran out: their text or card pack couldn't be deleted (they go with the next run). */
   keep?: readonly string[];
   /**
-   * Links whose text pack this run deleted: a link seen again since, which the sweep keeps, names no pack any more unless it
+   * Links whose packs this run deleted: a link seen again since, which the sweep keeps, names no pack any more unless it
    * uploaded one after `now`.
    */
-  textsRemoved?: readonly string[];
+  packsRemoved?: readonly string[];
 }
 
 export interface SweepCounts {
@@ -225,6 +241,8 @@ export interface SweepCounts {
   decks: number;
   /** Lernplan changes that waited 7 days unapplied. */
   planChanges: number;
+  /** Packs deleted because no link has their id any more, null when R2 failed; absent in a store without packs. */
+  strayPacks?: number | null;
 }
 
 /**
@@ -259,6 +277,7 @@ export interface ConnectorStore {
       decks: boolean;
       plan?: boolean;
       deletes?: boolean;
+      cards?: boolean;
       challengeUntil?: number;
     },
     caps: { max: number; day: number; perDay: number; openPerDay?: number },
@@ -270,8 +289,11 @@ export interface ConnectorStore {
   checked(linkId: string, now: number, every: number): Promise<void>;
   /** Sets the link's `decks` to `on`; writes only where it differs (checked as it writes). */
   announceDecks(linkId: string, on: boolean): Promise<void>;
-  /** Sets the link's `plan` and `deletes` (only with `plan`), likewise; absent in a store without the plan inbox. */
-  announcePlan?(linkId: string, on: boolean, deletes: boolean): Promise<void>;
+  /**
+   * Sets the link's `plan`, `deletes` (only with `plan`) and `cards` (only with both), likewise; absent in a store without the plan
+   * inbox.
+   */
+  announcePlan?(linkId: string, on: boolean, deletes: boolean, cards: boolean): Promise<void>;
   /** The link, its grants and its pending codes. */
   deleteLink(linkId: string): Promise<void>;
 
@@ -329,25 +351,32 @@ export interface ConnectorStore {
   registeredClient(id: string): Promise<RegisteredClient | null>;
 
   /** Everything but the decks and plan changes, which `inbox.deleteExpired` and `plans.deleteExpired` sweep. */
-  sweep(cutoffs: SweepCutoffs): Promise<Omit<SweepCounts, "decks" | "planChanges">>;
+  sweep(cutoffs: SweepCutoffs): Promise<Omit<SweepCounts, "decks" | "planChanges" | "strayPacks">>;
   /** Deletes pairing and authorization codes that ran out before `now`, and registered clients without a grant made before `unusedClientsSince`. */
   deleteExpired(cutoffs: Pick<SweepCutoffs, "now" | "unusedClientsSince">): Promise<HourlyCounts>;
 
   /** The decks AI clients sent, one per link (`apps/connector/src/d1Inbox.ts`). */
   inbox: InboxStore;
   /**
-   * The links with a text pack the daily sweep with `cutoffs` will delete: those not seen since, and those without a grant that
-   * outlives the sweep whose last code is older. Their text packs go first (`app/janitor.ts`). Absent in a store without text.
+   * The links with a text or card pack the daily sweep with `cutoffs` will delete: those not seen since, and those without a grant that
+   * outlives the sweep whose last code is older. Their packs go first (`app/janitor.ts`). Absent in a store without text.
    */
   staleLinks?(cutoffs: SweepCutoffs): Promise<string[]>;
+  /**
+   * Deletes the packs in R2 whose link is gone: how many, null when R2 failed. A link's packs go before its row, but a Worker rolled
+   * back to before a kind of pack doesn't know to delete it. Absent in a store without text.
+   */
+  removeStrayPacks?(): Promise<number | null>;
   /**
    * The text packs (docs/connector.md). A store without it (no R2 binding) keeps no text: `PUT /v1/text` answers
    * 503 `text_off` and no link is offered the text tools.
    */
   text?: TextStore;
+  /** The card packs, on the same bucket; a store without it answers `PUT /v1/cards` with 503 `cards_off`. */
+  cards?: PackStore;
 
   /**
-   * The Lernplan changes AI clients sent, up to five per link. A store without it (the Worker's before its migration) has no plan
+   * The changes AI clients sent, within the link's `QueueCaps`. A store without it (the Worker's before its migration) has no plan
    * inbox: no link is offered `update_study_plan`, and the app's listings name no changes.
    */
   plans?: PlanInboxStore;

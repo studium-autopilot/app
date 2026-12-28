@@ -26,7 +26,8 @@ import type { Db } from "./db";
 import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
-import { canteenIdOf, moduleStateOf, ownEventOf, seenChangesOf, todoOf } from "./rowShapes";
+import { canteenIdOf, moduleStateOf, ownEventOf, todoOf } from "./rowShapes";
+import { seenChangesOf } from "./seenChanges";
 import {
   deleteRow,
   isRecord,
@@ -90,7 +91,7 @@ export interface UserState {
   /** The canteen picked last on any of the student's devices, by its id; null: never picked. */
   canteen: string | null;
   /** The timetable's changes seen on any device: the change's id → how the session was then (`services/changes.ts`). */
-  seenChanges: ReadonlyMap<string, string>;
+  seenChanges: ReadonlySet<string>;
 }
 
 export { EMPTY_PROFILE } from "./profileRow";
@@ -318,7 +319,7 @@ export async function deleteOwnList(
 /** Returns whether it wrote (`putRow`). */
 export function putUserSetting(
   db: SyncedTx,
-  key: "studyPlan" | "planDay" | "canteen" | "seenChanges",
+  key: "studyPlan" | "planDay" | "canteen",
   value: unknown,
   at: Stamp,
   write: Write,
