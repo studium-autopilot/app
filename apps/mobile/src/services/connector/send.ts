@@ -25,6 +25,7 @@ import {
   problemOf,
   releaseSpaced,
   sameLink,
+  sawCards,
   sawDeckDeletes,
   sawDecks,
   sawPlan,
@@ -111,7 +112,8 @@ async function send(rt: Runtime, snapshot: AppSnapshot, first: boolean): Promise
   if (!link) return forgetLink(rt);
   // A link at consent 3 sends the plan's chapter rows: the content hash covers all of them, the upload as many as seal small enough.
   const ladder = sawPlan(rt) ? AGENT_LADDER : AGENT_LADDER_WITHOUT_ROWS;
-  const build = (rung: AgentRung) => agentSnapshotOf(snapshot, sawDecks(rt), rung, sawDeckDeletes(rt));
+  const cards = { stats: sawDecks(rt), ids: sawDeckDeletes(rt), ahead: sawCards(rt) };
+  const build = (rung: AgentRung) => agentSnapshotOf(snapshot, cards, rung);
   const agent = build(ladder[0] as AgentRung);
   const hash = hex(await deps.sha256(deps.seal.utf8Encode(hashedContent(agent))));
   if (!live()) return;

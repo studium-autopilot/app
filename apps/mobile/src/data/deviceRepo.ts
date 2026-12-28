@@ -4,6 +4,7 @@ import { parseJson, type Db } from "./db";
 import { SCHEMA_FLOOR_KEY } from "./migrations";
 import {
   DEVICE_DEFAULTS,
+  NO_CARD_PACK,
   NO_CONNECTOR,
   NO_DOCUMENT_TEXT,
   RELAY_DEFAULTS,
@@ -35,6 +36,7 @@ export async function loadDeviceValues(db: Db, newDeviceId: () => string): Promi
     consentVersion: connector.consentedAt ? 1 : null,
     ...connector,
     text: { ...NO_DOCUMENT_TEXT, ...connector.text },
+    cards: { ...NO_CARD_PACK, ...connector.cards },
   };
   values.sync = { ...SYNC_DEFAULTS, ...(values.sync as Partial<SyncValues>) };
   values.relay = { ...RELAY_DEFAULTS, ...(values.relay as Partial<SyncValues>) };

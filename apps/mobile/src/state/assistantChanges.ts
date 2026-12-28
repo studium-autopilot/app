@@ -1,11 +1,12 @@
 /**
- * What a linked assistant changed in the Lernplan and which decks it deleted, as the line on Heute, in the Lernplan and under
- * Karteikarten shows it („Von deinem Assistenten …“, `services/assistantChanges.ts`), and what the student can do about it:
+ * What a linked assistant changed in the Lernplan and in the student's cards, and which decks it deleted, as the line on Heute, in
+ * the Lernplan and under Karteikarten shows it („Von deinem Assistenten …“, `services/assistantChanges.ts`), and what the student can do about it:
  * Rückgängig and OK. A record is a device value of its own,
  * so it outlives Trennen and a link the server forgot: the changes are the student's data by then.
  */
 import type { ClientKind } from "@studium-autopilot/connector/client";
 import type { AgentShare, ModuleCode } from "@studium-autopilot/core";
+import type { StoredNote } from "../data/learningRepo";
 
 /** A deck a change deleted, as its record keeps it: for the line and for Rückgängig (`services/deckDeletes.ts`). */
 export interface DeletedDeck {
@@ -20,6 +21,25 @@ export interface DeletedDeck {
    */
   at?: number;
   by?: string;
+}
+
+/** What a change did in one deck, as its record keeps it: for the line and for Rückgängig (`services/cardChanges.ts`). */
+export interface ChangedCards {
+  deckId: string;
+  /** The deck's name and module after it, for the line. */
+  title: string;
+  moduleCode: ModuleCode | null;
+  /** The notes it added. */
+  added: readonly string[];
+  /** The notes it rewrote, as they were before. */
+  rewritten: readonly StoredNote[];
+  /** The notes it deleted; their tombstones keep them. */
+  removed: readonly string[];
+  /** The deck's name and module before, when it changed one. */
+  deckBefore?: { title: string; moduleCode: ModuleCode | null };
+  /** The stamp of every row it wrote (time and device): what has another by then, the student or a later change wrote. */
+  at: number;
+  by: string;
 }
 
 /** A tick as the change found it and left it: the key, then 1 for ticked and 0 for not (no row reads as not). */
@@ -55,6 +75,11 @@ export interface AssistantChange {
   decksGone?: number;
   /** Decks it named that the student changed (the deck or a card of it) after it was sent: the student's stay. */
   decksKept?: number;
+  /** What it did to the cards of a deck; such a change does nothing else. */
+  cards?: ChangedCards;
+  /** Cards it named that the deck no longer had, and those the student changed after it was sent, which stay. */
+  cardsGone?: number;
+  cardsKept?: number;
 }
 
 /** How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days. */
@@ -65,6 +90,11 @@ export const ASSISTANT_CHANGE_DAYS = 7;
  * inbox's 50 writes a day.
  */
 export const MAX_ASSISTANT_CHANGES = 10;
+/**
+ * How many changes of cards can be undone, newest first, as the consent says: each keeps the rewritten cards' text as it was (at
+ * most 32,000 bytes of it), so their number is bounded too.
+ */
+export const MAX_CARD_CHANGES = 20;
 
 const DAY_MS = 86_400_000;
 
@@ -83,16 +113,18 @@ const onlyDecks = ({ share: _, ...record }: AssistantChange): AssistantChange =>
 });
 
 /**
- * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes. A record that did both counts as
- * a Lernplan change; past the 10 its deleted decks stay for their 7 days without what it did in the Lernplan, so that each
+ * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes and the 20 newest of cards. A
+ * record that moved the Lernplan and deleted decks counts as a Lernplan change; past the 10 its deleted decks stay for their 7 days without what it did in the Lernplan, so that each
  * sentence of the consent holds.
  */
 export function shownChanges(records: readonly AssistantChange[], now: number): AssistantChange[] {
   let places = MAX_ASSISTANT_CHANGES;
+  let cardPlaces = MAX_CARD_CHANGES;
   return [...records]
     .filter((record) => now - record.appliedAt < ASSISTANT_CHANGE_DAYS * DAY_MS)
     .sort((a, b) => b.appliedAt - a.appliedAt)
     .flatMap((record) => {
+      if (record.cards) return (cardPlaces -= 1) >= 0 ? [record] : [];
       if (!movedPlan(record)) return [record];
       places -= 1;
       if (places >= 0) return [record];
@@ -102,12 +134,14 @@ export function shownChanges(records: readonly AssistantChange[], now: number): 
 
 /** What Rückgängig did: ticks set back, decks brought back, and what the student had changed since, which stays. */
 export interface UndoOutcome {
-  /** Ticks, the share and decks set back. */
+  /** Ticks, the share, decks and cards set back. */
   undone: number;
   /** Chapters the student changed since, which stay. */
   kept: number;
   /** „Alles verstanden nach“ the student changed since, which stays. */
   shareKept: boolean;
+  /** Cards the student changed or learnt since, which stay; absent for none. */
+  cardsKept?: number;
 }
 
 export interface AssistantChangeActions {
@@ -115,7 +149,7 @@ export interface AssistantChangeActions {
   checkPlanChanges(): Promise<void>;
   /**
    * Rückgängig: every change the line shows, newest first, only where a tick or the share still holds the assistant's value; a
-   * deleted deck comes back with its cards.
+   * deleted deck comes back with its cards, and changed cards as they were.
    */
   undoAssistantChanges(): Promise<UndoOutcome>;
   /** OK: the line goes; the changes stay. */

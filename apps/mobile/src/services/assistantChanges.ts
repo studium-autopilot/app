@@ -1,12 +1,18 @@
 /**
- * A Lernplan change a linked assistant sent, applied on this device, and the way back (
- * assistant). One transaction reads the ticks and the settings as stored, writes what the change makes of them (`planOutcome.ts`),
- * deletes the decks it names as the student's Löschen does (`deckDeletes.ts`), keeps a record for the line with Rückgängig, and
- * marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it
+ * A change a linked assistant sent, applied on this device, and the way back. One transaction reads the ticks and the settings as
+ * stored, writes what the change makes of them (`planOutcome.ts`), deletes the decks it names as the student's Löschen does
+ * (`deckDeletes.ts`), changes the cards it names (`cardChanges.ts`) or adds its new deck (`sentDecks.ts`), keeps a record for the
+ * line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it
  * writes counts from when it was sent (`Written`). Heute's record (`planDay`) is never touched: an assistant's tick is not
  * "learnt today".
  */
-import { DEFAULT_PLAN_SETTINGS, normalizePlanSettings, planLists, type PlanSettings } from "@studium-autopilot/core";
+import {
+  catalogModule,
+  DEFAULT_PLAN_SETTINGS,
+  normalizePlanSettings,
+  planLists,
+  type PlanSettings,
+} from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
 import {
   byStudent,
@@ -21,11 +27,13 @@ import {
 } from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { applyCards, undoCards, type CardsOutcome } from "./cardChanges";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
 import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
 import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
+import { addSentDeck, deckCards, deckModule } from "./sentDecks";
 
 export type { ReceivedChange } from "./planOutcome";
 
@@ -45,7 +53,7 @@ async function storedState(tx: Runtime["db"]): Promise<StoredPlan> {
 /**
  * Applies `received` and stores its done mark (`done`, set in memory before by the caller) onto the connector's value as stored,
  * in one transaction: a write of the value that queued meanwhile isn't undone. `done` as a value gives only its marks (`planDone`,
- * `appliedAt`, `appliedSent`). Returns whether anything of the student's plan changed.
+ * `appliedAt`, `appliedSent`). Returns whether anything of the student's plan or cards changed.
  */
 export async function applyPlanChange(
   rt: Runtime,
@@ -82,13 +90,32 @@ export async function applyPlanChange(
         : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
     const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], received.sent);
-    const changed = written.changed || decks.deleted.length > 0;
-    const record = withDecks(written.record, received, now, decks);
+    const { cards: change, newDeck } = received.change ?? {};
+    const { random } = rt.deps;
+    const knows = (code: string) => catalogModule(rt.catalog, code) !== undefined;
+    const cards = change ? await applyCards(tx, at, change, { assistant, random, knows }) : null;
+    const { id, from, sent } = received;
+    const added = newDeck
+      ? await addSentDeck(tx, at, {
+          random,
+          sent: newDeck,
+          moduleCode: deckModule(rt, newDeck),
+          arrived: { id, from, sent, arrivedAt: now, title: newDeck.title, cards: deckCards(newDeck) },
+          now,
+        })
+      : null;
+    const changed = written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null;
+    const record = withCards(withDecks(written.record, received, now, decks), received, now, cards);
     const kept = await records(tx);
     const assistantChanges = record ? shownChanges([record, ...kept], now) : kept;
     const connector = mark({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
-    await saveDeviceValues(tx, { connector, assistantChanges });
-    return { changed, ticks, settings, assistantChanges, at, assistant, deleted: decks.deleted };
+    const deckArrivals = added?.deckArrivals;
+    await saveDeviceValues(tx, { connector, assistantChanges, ...(deckArrivals ? { deckArrivals } : {}) });
+    const learning =
+      decks.deleted.length || cards?.record || added
+        ? { decks: await storedDecks(tx), notes: await storedNotes(tx) }
+        : null;
+    return { changed, ticks, settings, assistantChanges, deckArrivals, at, assistant, learning };
   });
   keepTicks(
     rt,
@@ -100,23 +127,54 @@ export async function applyPlanChange(
     })),
   );
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
-  if (written.deleted.length) {
-    const gone = new Set(written.deleted.map((deck) => deck.id));
-    rt.learning = {
-      ...rt.learning,
-      decks: rt.learning.decks.filter((d) => !gone.has(d.id)),
-      notes: rt.learning.notes.filter((n) => !gone.has(n.deckId)),
-    };
-    // An open session plans again without the deleted cards, as after an import.
-    for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
-  }
-  rt.device = { ...rt.device, assistantChanges: written.assistantChanges };
+  if (written.learning) showLearning(rt, written.learning);
+  rt.device = {
+    ...rt.device,
+    assistantChanges: written.assistantChanges,
+    ...(written.deckArrivals ? { deckArrivals: written.deckArrivals } : {}),
+  };
   return written.changed;
+}
+
+/** The decks and notes as the transaction left them; an open session plans again with them, as after an import. */
+function showLearning(rt: Runtime, stored: Pick<Runtime["learning"], "decks" | "notes">): void {
+  rt.learning = { ...rt.learning, ...stored };
+  for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
+}
+
+/** A record for a change that did nothing in the Lernplan (as a share-only change has no module). */
+const emptyRecord = (received: ReceivedChange, now: number): AssistantChange => ({
+  id: received.id,
+  from: received.from,
+  sent: received.sent,
+  appliedAt: now,
+  module: null,
+  rows: [],
+  missing: 0,
+  kept: 0,
+  shareKept: false,
+  broken: false,
+});
+
+/** The record with what a change did to the cards of a deck, and those it left. */
+function withCards(
+  record: AssistantChange | null,
+  received: ReceivedChange,
+  now: number,
+  cards: CardsOutcome | null,
+): AssistantChange | null {
+  if (!cards || (!cards.record && !cards.gone && !cards.kept)) return record;
+  return {
+    ...(record ?? emptyRecord(received, now)),
+    ...(cards.record ? { cards: cards.record } : {}),
+    ...(cards.gone ? { cardsGone: cards.gone } : {}),
+    ...(cards.kept ? { cardsKept: cards.kept } : {}),
+  };
 }
 
 /**
  * The record with the decks a change deleted and those it found gone; a change that did nothing else gets a record of its own
- * for them (as a share-only change has no module).
+ * for them.
  */
 function withDecks(
   record: AssistantChange | null,
@@ -125,20 +183,8 @@ function withDecks(
   decks: Awaited<ReturnType<typeof deleteNamedDecks>>,
 ): AssistantChange | null {
   if (!decks.deleted.length && !decks.gone && !decks.kept) return record;
-  const base: AssistantChange = record ?? {
-    id: received.id,
-    from: received.from,
-    sent: received.sent,
-    appliedAt: now,
-    module: null,
-    rows: [],
-    missing: 0,
-    kept: 0,
-    shareKept: false,
-    broken: false,
-  };
   return {
-    ...base,
+    ...(record ?? emptyRecord(received, now)),
     ...(decks.deleted.length ? { decks: decks.deleted } : {}),
     ...(decks.gone ? { decksGone: decks.gone } : {}),
     ...(decks.kept ? { decksKept: decks.kept } : {}),
@@ -148,7 +194,8 @@ function withDecks(
 /**
  * Rückgängig: every record shown, newest first, sets back what the line showed where it still holds the change's value. What
  * the student changed since stays and is named; what a newer change wrote stays without a word; a row a change wrote as it was
- * (before = after) keeps its writer and time. A deck a change deleted comes back with its notes, unless it is back already.
+ * (before = after) keeps its writer and time. A deck a change deleted comes back with its notes, unless it is back already, and
+ * changed cards as they were (`undoCards`).
  * What it writes is the student's, counting from now: a change sent before the undo that still waits doesn't overrule it. The
  * records go, as with OK.
  */
@@ -188,7 +235,14 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       at,
       shown.flatMap((record) => record.decks ?? []),
     );
-    const learning = restored.decks.length ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
+    const cards = await undoCards(
+      tx,
+      at,
+      shown.flatMap((record) => record.cards ?? []),
+      [...restored.decks, ...restored.notes].map((row) => row.id),
+    );
+    const learning =
+      restored.decks.length || cards.undone ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
     const ids = new Set(shown.map((record) => record.id));
     const assistantChanges = all.filter((record) => !ids.has(record.id));
     await saveDeviceValues(tx, { assistantChanges });
@@ -201,6 +255,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       shareKept,
       at,
       decks: restored.decks.length,
+      cards,
       learning,
     };
   });
@@ -214,15 +269,13 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     })),
   );
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
-  if (done.learning) {
-    rt.learning = { ...rt.learning, ...done.learning };
-    for (const session of rt.sync.learningSessions) void session.refresh().catch(() => undefined);
-  }
+  if (done.learning) showLearning(rt, done.learning);
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
   return {
-    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks,
+    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks + done.cards.undone,
     kept: done.kept,
     shareKept: done.shareKept && !done.settings,
+    ...(done.cards.kept ? { cardsKept: done.cards.kept } : {}),
   };
 }
 

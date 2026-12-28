@@ -23,7 +23,7 @@ import { parseJson, type Db } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 import { noteOf } from "./rowShapes";
-import { deleteRow, isRecord, liveRows, putRow } from "./userRows";
+import { deleteRow, isRecord, liveRows, putRow, type Write } from "./userRows";
 
 export interface StoredNote extends Note {
   sourceKey: string | null;
@@ -174,13 +174,12 @@ const reviewOfRow = (r: ReviewRow): ReviewEntry => ({
   durationMs: r.duration_ms,
 });
 
-export async function putDeck(db: SyncedTx, deck: Deck, position: number, at: Stamp): Promise<void> {
-  await putRow(db, "deck", deck.id, { ...deck, position }, at);
-}
+/** `write`: who wrote it and from when it counts, the student now unless said otherwise; resolves whether it was stored (`putRow`). */
+export const putDeck = (db: SyncedTx, deck: Deck, position: number, at: Stamp, write?: Write): Promise<boolean> =>
+  putRow(db, "deck", deck.id, { ...deck, position }, at, write);
 
-export async function putNote(db: SyncedTx, note: StoredNote, at: Stamp): Promise<void> {
-  await putRow(db, "note", note.id, note, at);
-}
+export const putNote = (db: SyncedTx, note: StoredNote, at: Stamp, write?: Write): Promise<boolean> =>
+  putRow(db, "note", note.id, note, at, write);
 
 /** A tombstone: the deck leaves the list; its notes are deleted with it (`deleteNote`). */
 export async function deleteDeck(db: SyncedTx, id: string, at: Stamp): Promise<void> {

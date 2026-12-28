@@ -4,7 +4,7 @@
  * text of every downloaded ILIAS PDF the index holds, newest download first, within 3 MB), seals it under the link's K and puts
  * it on the connector, which offers the link's assistants `search_documents` and `read_document`. Only in the foreground (building a
  * semester's pack takes seconds and the upload megabytes): after the search index took a refresh's downloads, and at the check-in,
- * when the documents changed since the last pack the server took, at most every hour and four times a Berlin day. It goes with the
+ * when the documents changed since the last pack the server took, at most every half hour and eight times a Berlin day. It goes with the
  * link (Alle trennen und löschen, the server's 30 days). One run at a time; a failure is the Daten line's and never fails a refresh
  * or the snapshot's upload.
  */
@@ -14,12 +14,10 @@ import { mirrorCandidates, type MirrorCandidate } from "@studium-autopilot/uni";
 import type { DocumentTextValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import { clientOf, forgetLink, keychainOf, sameLink, sawText, setConnector } from "./common";
+import { afterPack, hex, packDue, type PackLimits } from "./packs";
 
-/** The app's own spacing and daily cap; the server's are 10 minutes and 6 (docs/connector.md). */
-export const TEXT_SPACING_MS = 3_600_000;
-export const TEXT_UPLOADS_A_DAY = 4;
-
-const hex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+/** The app's own spacing and daily cap; the server's are 10 minutes and 12 (docs/connector.md). */
+export const TEXT_LIMITS: PackLimits = { every: 30 * 60_000, perDay: 8 };
 
 const setText = (rt: Runtime, patch: Partial<DocumentTextValues>) =>
   setConnector(rt, { text: { ...rt.device.connector.text, ...patch } });
@@ -51,14 +49,6 @@ async function indexedDocuments(
     ]),
   );
   return { documents, hash: hex(await sha256(new TextEncoder().encode(content))) };
-}
-
-/** Whether a pack is due: changed since the last the server took, and within the app's spacing, its cap and the server's wait. */
-export function textDue(text: DocumentTextValues, hash: string, now: number, today: string): boolean {
-  if (text.hash === hash) return false;
-  if (text.waitUntil !== null && now < text.waitUntil) return false;
-  if (text.sentAt !== null && now - text.sentAt < TEXT_SPACING_MS) return false;
-  return !(text.day === today && text.uploads >= TEXT_UPLOADS_A_DAY);
 }
 
 const running = new WeakMap<Runtime, Promise<void>>();
@@ -97,7 +87,7 @@ async function sendText(rt: Runtime): Promise<void> {
   const { text } = rt.device.connector;
   const now = rt.deps.clock.now();
   const today = berlinToday(rt.deps.clock);
-  if (!live() || !textDue(text, hash, now, today)) return;
+  if (!live() || !packDue(text, hash, now, today, TEXT_LIMITS)) return;
   const link = await keychainOf(rt).link();
   if (!live()) return;
   if (!link) return forgetLink(rt);
@@ -121,25 +111,8 @@ async function sendText(rt: Runtime): Promise<void> {
   if (built === null) return setText(rt, { problem: "too-large" });
   const answer = await client.putText(link, built.bytes);
   if (!live()) return;
-  const counted = { day: today, uploads: (text.day === today ? text.uploads : 0) + 1 };
-  if (answer.kind === "ok") {
-    return setText(rt, {
-      ...counted,
-      hash,
-      sentAt: now,
-      at: answer.value.at,
-      documents: built.documents,
-      left: built.left,
-      bytes: built.bytes.length,
-      waitUntil: null,
-      problem: null,
-    });
-  }
-  if (answer.kind === "gone") return forgetLink(rt);
-  if (answer.kind === "limited") return setText(rt, { waitUntil: now + answer.retryAfter * 1000 });
-  if (answer.kind === "offline") return setText(rt, { problem: "offline" });
-  // A server without text storage yet: asked again in a day, not at every refresh.
-  if (answer.status === 503 && answer.error === "text_off")
-    return setText(rt, { problem: "off", waitUntil: now + 86_400_000 });
-  return setText(rt, { ...counted, problem: answer.status === 413 ? "too-large" : "server" });
+  const patch = afterPack(text, answer, { hash, now, today, off: "text_off" });
+  if (patch === "gone") return forgetLink(rt);
+  const { documents: sent, left, bytes } = built;
+  return setText(rt, answer.kind === "ok" ? { ...patch, documents: sent, left, bytes: bytes.length } : patch);
 }

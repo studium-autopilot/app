@@ -1,12 +1,12 @@
 /**
- * The words of the line „Von deinem Assistenten …“ on Heute, in the Lernplan and, when it deleted decks, under Karteikarten
- * (`AssistantChangesLine`, Karteikarten): who sent the changes shown, then what they did, as one meta
- * line. Several changes name every sending
+ * The words of the line „Von deinem Assistenten …“ on Heute, in the Lernplan and, when it changed cards or deleted decks, under
+ * Karteikarten (`AssistantChangesLine`): who sent the changes shown, then what they did, as one meta line (cards: `cardParts`). Several changes name every sending
  * connection, as the privacy policy promises; the share is „Alles verstanden nach“, as the settings sheet names it.
  */
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../../state/assistantChanges";
 import { count, joinParts, plural } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
+import { cardParts } from "./assistantCards";
 
 export interface AssistantLine {
   /** „Von deinem Assistenten (claude.ai)“, „Von claude.ai und chatgpt.com“, or the sentence for a change that didn't open. */
@@ -17,7 +17,7 @@ export interface AssistantLine {
   undoable: boolean;
 }
 
-const names = (list: readonly string[]) =>
+export const names = (list: readonly string[]) =>
   list.length < 2 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} und ${list.at(-1)}`;
 
 /**
@@ -59,6 +59,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
+    ...cardParts(opened),
     decks.length === 1
       ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht`
       : decks.length
@@ -73,24 +74,34 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     opened.some((record) => record.shareKept) ? "„Alles verstanden nach“ hattest du selbst geändert" : null,
     broken ? `${count(broken, "Änderung", "Änderungen")} ${plural(broken, "ließ", "ließen")} sich nicht öffnen` : null,
   );
-  return { title, meta, undoable: rows.length > 0 || opened.some(moved) || decks.length > 0 };
+  return {
+    title,
+    meta,
+    undoable: rows.length > 0 || opened.some(moved) || decks.length > 0 || opened.some((record) => record.cards),
+  };
 }
 
-/** Whether the records shown at `now` deleted a deck: then the line shows under Karteikarten too. */
-export const deletedDecks = (records: readonly AssistantChange[], now: number): boolean =>
-  shownChanges(records, now).some((record) => (record.decks?.length ?? 0) > 0);
+/** Whether the records shown at `now` changed cards or deleted a deck: then the line shows under Karteikarten too. */
+export const touchedCards = (records: readonly AssistantChange[], now: number): boolean =>
+  shownChanges(records, now).some(
+    (record) => (record.decks?.length ?? 0) > 0 || record.cards || record.cardsGone || record.cardsKept,
+  );
 
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
-export function undoToast({ undone, kept, shareKept }: UndoOutcome): string {
-  const items = kept + (shareKept ? 1 : 0);
+export function undoToast({ undone, kept, shareKept, cardsKept = 0 }: UndoOutcome): string {
+  const items = kept + (shareKept ? 1 : 0) + cardsKept;
+  // A new card stays also when the student only learnt it.
+  const did = cardsKept ? "geändert oder gelernt" : "geändert";
   if (!undone)
     return items
-      ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst geändert.`
+      ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst ${did}.`
       : "Nichts rückgängig gemacht.";
-  const chapters = kept ? count(kept, "Kapitel", "Kapitel") : null;
-  const share = shareKept ? "„Alles verstanden nach“" : null;
-  if (!chapters && !share) return "Rückgängig gemacht.";
-  const which = [chapters, share].filter((part): part is string => part !== null).join(" und ");
-  const stays = chapters && share ? "die bleiben" : plural(kept || 1, "das bleibt", "die bleiben");
-  return `Rückgängig gemacht. ${which} hast du seitdem selbst geändert, ${stays}.`;
+  if (!items) return "Rückgängig gemacht.";
+  const which = [
+    kept ? count(kept, "Kapitel", "Kapitel") : null,
+    cardsKept ? count(cardsKept, "Karte", "Karten") : null,
+    shareKept ? "„Alles verstanden nach“" : null,
+  ].filter((part): part is string => part !== null);
+  const stays = items > 1 ? "die bleiben" : cardsKept ? "die bleibt" : "das bleibt";
+  return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.`;
 }

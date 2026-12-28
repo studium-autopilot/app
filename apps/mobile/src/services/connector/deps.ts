@@ -40,9 +40,10 @@ export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;
  * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026). 6 since
  * an assistant can delete decks. 7 since it names what the snapshot always carried without words (the Zielnote, a module's attempt,
  * planned semester and area, the Variante, today's study time, dates ticked off), so nothing waits for that notice (Philip,
- * 24.12.2026). It stays on the device: the server hears only what the app announces (`clientOf`), each from its own version below.
+ * 24.12.2026). 8 since an assistant reads the cards themselves and can add, rewrite and delete single ones (Philip, 28.12.2026).
+ * It stays on the device: the server hears only what the app announces (`clientOf`), each from its own version below.
  */
-export const CONSENT_VERSION = 7;
+export const CONSENT_VERSION = 8;
 
 /**
  * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only
@@ -74,3 +75,11 @@ export const TEXT_CONSENT_VERSION = 5;
  * delete decks (`DECK_DELETES_HEADER`), so the server offers `delete_flashcards`.
  */
 export const DECK_DELETE_CONSENT_VERSION = 6;
+
+/**
+ * The consent's version since it says that an assistant reads every card with how well it sits, and can add, rewrite and delete
+ * single cards, which the app applies on its own from a confirmed connection, with Rückgängig: from it on the app uploads the cards
+ * (`services/connector/cardPack.ts`), the snapshot carries the streak and the days ahead, and the app announces both
+ * (`CARDS_HEADER`), so the server offers `flashcards` and `update_flashcards`.
+ */
+export const CARDS_CONSENT_VERSION = 8;

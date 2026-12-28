@@ -8,8 +8,6 @@
  * from the moment its transaction queues (`decksDone`). One pass at a time (`Runtime.decksArriving`). Below consent 4 a deck waits
  * for Übernehmen as before. Nothing about a deck goes to a notification or the lock screen.
  */
-import { deckNotes } from "@studium-autopilot/connector/client";
-import { cardsOfNote, catalogModule } from "@studium-autopilot/core";
 import { loadDeviceValue, saveDeviceValues } from "../../data/deviceRepo";
 import { storedDecks, storedNotes } from "../../data/learningRepo";
 import { shownArrivals, type ArrivalsUndo, type DeckArrival } from "../../state/deckArrivals";
@@ -17,7 +15,7 @@ import { deleteDeckWithNotes } from "../deckDeletes";
 import { deckUse, type DeckUse } from "../deckUse";
 import { writeRows } from "../rowWrite";
 import type { Runtime } from "../runtime";
-import { takeSentDeck } from "../sentDecks";
+import { deckCards, deckModule, takeSentDeck } from "../sentDecks";
 import { sawArrivingDecks } from "./common";
 import { fetchDeck, finishDeck, offeredDecks, settleDecks } from "./decks";
 
@@ -61,13 +59,8 @@ async function arriveWaiting(rt: Runtime): Promise<boolean> {
       continue;
     }
     const { deck } = held;
-    const moduleCode = deck.module !== null && catalogModule(rt.catalog, deck.module) ? deck.module : null;
-    // Counted as the deck's row and the sheet count them (`deckView.ts`).
-    const cards = deckNotes(deck).reduce(
-      (sum, note) => sum + cardsOfNote({ id: "", kind: note.kind, front: note.front }).length,
-      0,
-    );
-    added = (await takeSentDeck(rt, entry.id, moduleCode, { ...base, title: deck.title, cards })) !== null || added;
+    const arrival = { ...base, title: deck.title, cards: deckCards(deck) };
+    added = (await takeSentDeck(rt, entry.id, deckModule(rt, deck), arrival)) !== null || added;
   }
   return added;
 }

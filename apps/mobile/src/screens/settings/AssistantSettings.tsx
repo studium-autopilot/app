@@ -11,6 +11,7 @@ import {
   connectionDetail,
   connectionName,
   deletionDay,
+  cardPackLine,
   documentTextLine,
   failureText,
   placesFull,
@@ -136,6 +137,7 @@ export function AssistantSettings() {
   }
   const transfer = transferLine(connector, ms, today);
   const text = connector.text ? documentTextLine(connector.text, today) : null;
+  const cards = connector.cards ? cardPackLine(connector.cards, today) : null;
   return (
     <>
       <RowGroup label="Verbindungen">
@@ -166,6 +168,15 @@ export function AssistantSettings() {
             title={text.title}
             detail={text.detail}
             tone={text.warn ? "warn" : "muted"}
+            chevron={false}
+          />
+        ) : null}
+        {cards ? (
+          <SettingRow
+            symbol="rectangle.stack"
+            title={cards.title}
+            detail={cards.detail}
+            tone={cards.warn ? "warn" : "muted"}
             chevron={false}
           />
         ) : null}

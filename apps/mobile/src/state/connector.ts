@@ -5,7 +5,7 @@
  */
 import type { Connection, DeckNote } from "@studium-autopilot/connector/client";
 import type { DeckId, KeptLineCode, ModuleCode } from "@studium-autopilot/core";
-import type { ConnectorProblem, DocumentTextProblem } from "../data/deviceRepo";
+import type { ConnectorProblem, PackProblem } from "../data/deviceRepo";
 import type { ApprovalAnswered, ApprovalLook } from "../services/connector/approval";
 import type { CodeOutcome } from "../services/connector/link";
 import type { AssistantReminder } from "./assistantReminder";
@@ -42,6 +42,8 @@ export interface ConnectorSnapshot {
    * next from going. Null while not linked or before the student saw consent 5 (the app sends none then).
    */
   text: DocumentTextView | null;
+  /** The flashcards on the server, likewise; null before the student saw consent 8. */
+  cards: CardPackView | null;
   /** Heute's card asking to link an assistant (`state/assistantReminder.ts`); null where it never shows now. */
   reminder: AssistantReminder | null;
   /** The setup guide as the student left it; `setupToResume` (`state/assistantSetup.ts`) says whether it still counts. */
@@ -54,7 +56,15 @@ export interface DocumentTextView {
   documents: number;
   /** Left out of it for the cap (the oldest). */
   left: number;
-  problem: DocumentTextProblem | null;
+  problem: PackProblem | null;
+}
+
+export interface CardPackView {
+  at: number | null;
+  /** Decks in it with their cards, and left out of it for the cap. */
+  decks: number;
+  left: number;
+  problem: PackProblem | null;
 }
 
 export interface SentDeckRow {

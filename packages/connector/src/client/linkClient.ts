@@ -144,9 +144,10 @@ function errorOf(body: string): string {
 /**
  * How a call reads 401 and 404: a link call as the link gone; a connection, deck or plan call (Trennen, acknowledge, a deck, a plan
  * change) a 404 as the connection, deck or change already gone, which is what the student asked for (the app reads the link's state next, which says if the link
- * is gone too).
+ * is gone too). `cards`: a 404 is refused, since a server from before the card pack (or rolled back to then) knows no such route:
+ * read as the link gone, it would cost every student theirs. Whether the link is gone the next contact says.
  */
-type Scope = "open" | "link" | "connection";
+type Scope = "open" | "link" | "connection" | "cards";
 
 /**
  * `origin`: `https://mcp.studium-autopilot.de`, without a trailing slash. `decks`: every call announces that the app shows decks an
@@ -206,19 +207,19 @@ export function createLinkClient(
   const typed = <T>(made: Promise<Call<T | null>>) => made as Promise<Call<T>>;
   /** What the app sealed, in place of what the server stored of its kind. */
   const putSealed =
-    <T>(path: string, read: (value: unknown) => T | null) =>
+    <T>(path: string, read: (value: unknown) => T | null, scope: Scope = "link") =>
     (credential: Credential, body: Uint8Array) =>
       typed(
         call(
           { method: "PUT", path, headers: { "content-type": "application/octet-stream", ...bearer(credential) }, body },
           read,
-          "link",
+          scope,
         ),
       );
   const deletePack =
-    (path: string) =>
+    (path: string, scope: Scope = "link") =>
     (credential: Credential): Promise<Call<null>> =>
-      call({ method: "DELETE", path, headers: bearer(credential) }, null, "link");
+      call({ method: "DELETE", path, headers: bearer(credential) }, null, scope);
 
   return {
     challenge: (kind) =>
@@ -318,8 +319,8 @@ export function createLinkClient(
       ),
     putText: putSealed(TEXT_PATH, packStoredOf),
     deleteText: deletePack(TEXT_PATH),
-    putCards: putSealed(CARDS_PATH, packStoredOf),
-    deleteCards: deletePack(CARDS_PATH),
+    putCards: putSealed(CARDS_PATH, packStoredOf, "cards"),
+    deleteCards: deletePack(CARDS_PATH, "cards"),
     approval: (credential, token) =>
       typed(
         call(

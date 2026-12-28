@@ -6,51 +6,55 @@
  * `consentText.test.ts` holds the rows to every statement of the consent. A row may be shorter than its text, never sound smaller.
  *
  * It names everything the app sends (`services/connector/agentInput.ts`, `documentText.ts`); `consentFields.test.ts` holds it to
- * each field. A student who linked under an older consent is told once what it says now (`consentNotice`); until then the app
- * uploads none of what was new (`agentCards`, `sawPlan`), except what version 7 names, which was always sent.
+ * each field. A student who linked under an older consent is told once what it says now (`consentNotice.ts`); until then the app
+ * uploads none of what was new (`agentCards`, `sawPlan`, `sawCards`), except what version 7 names, which was always sent.
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
-import { ASSISTANT_CHANGE_DAYS, MAX_ASSISTANT_CHANGES } from "../../state/assistantChanges";
+import { AGENT_FORECAST_DAYS } from "@studium-autopilot/core";
+import { ASSISTANT_CHANGE_DAYS, MAX_ASSISTANT_CHANGES, MAX_CARD_CHANGES } from "../../state/assistantChanges";
 import { DECK_ARRIVAL_DAYS } from "../../state/deckArrivals";
 import { count } from "../../ui/text";
 
-/** The part a student who linked before decks could be sent hasn't seen (`CONSENT_VERSION` 2), reworded when decks began to come in on their own (4). */
-const SENDS_LABEL = "Was dein Assistent dir schicken kann";
-/** The part a student who linked before the assistant could change the Lernplan hasn't seen (`CONSENT_VERSION` 3). */
-const PLAN_LABEL = "Was dein Assistent im Lernplan ändern kann";
-/** The part a student who linked before the assistant could delete decks hasn't seen (`CONSENT_VERSION` 6). */
-const DELETES_LABEL = "Was dein Assistent löschen kann";
-const NOT_INCLUDED_LABEL = "Was nicht dabei ist";
 /**
  * The share, named as the Lernplan's settings sheet names it („Alles verstanden nach“), offering only what the sheet offers. With
  * the chapters and ticks it is what version 3 added to 1.0.0's „deinen Lernplan“.
  */
-const PLAN_SHARE =
+export const PLAN_SHARE =
   "wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der Zeit bis zur Prüfung)";
 /**
  * The documents' text (`services/connector/documentText.ts`, version 5): what of the documents goes, beyond 1.0.0's titles. The
  * cap is the pack's (`MAX_TEXT_PACK_BYTES`), named as students know sizes.
  */
-const TEXT_READS =
+export const TEXT_READS =
   "Den Text der PDF-Unterlagen aus ILIAS, die die App geladen hat, Seite für Seite mit Titel, Modul, Ordner und Änderungsdatum, " +
   "damit er darin suchen und Seiten lesen kann: die neuesten zuerst, zusammen bis 3 MB, darüber bleiben die ältesten weg.";
 /** All an assistant can change, ahead of the parts that say how. Each notice says it too, and its lead claims no more. */
-const CHANGES =
-  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, löschen nur ganze Kartenstapel.";
+export const CHANGES =
+  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten.";
 /** How well the student knows a deck: the words of what it reads that 1.0.0's consent didn't have (version 2). */
-const DECK_STATS =
+export const DECK_STATS =
   "wie viele Karten neu, im Lernen, jung, gefestigt oder ausgesetzt sind, ob er pausiert ist, wie oft du in den letzten 7 und 30 " +
   "Tagen Karten gelernt und wie oft davon gewusst hast, wie viel du behältst, wie viele Karten dir schwerfallen und wann du zuletzt " +
   "damit gelernt hast";
 
-const SENDS =
+/** What the snapshot says of the cards as a whole besides what is due (version 8). */
+export const CARD_DAYS = `wie viele Tage in Folge du gelernt hast und wie viele Karten an jedem der nächsten ${AGENT_FORECAST_DAYS} Tage fällig werden`;
+/** The cards themselves (`services/connector/cardPack.ts`, version 8); the cap is the pack's (`MAX_CARD_PACK_BYTES`). */
+export const CARD_READS =
+  "Den Text aller deiner Karten mit Kapitel und Kartenart, damit er sie lesen, darin suchen und sie verbessern kann. Zu jeder Karte, " +
+  "wie gut sie sitzt: ob sie neu, im Lernen, fällig, ausgesetzt oder zurückgestellt ist, ob sie dir schwerfällt, wann sie zuerst und " +
+  "zuletzt dran war und wann sie wieder dran ist, wie oft du sie gelernt und wie oft vergessen hast, deine letzte Antwort und die " +
+  "Werte, aus denen die App den nächsten Termin berechnet. Zusammen bis 1 MB, komprimiert etwa 20.000 Karten; darüber bleiben ganze Stapel weg, " +
+  "zuerst pausierte und solche, mit denen du lange nicht gelernt hast.";
+
+export const SENDS =
   "Kartenstapel für Karteikarten. Beim Senden liest der Server einen Stapel unverschlüsselt, um ihn zu prüfen, und bewahrt ihn dann " +
   `verschlüsselt auf, bis die App ihn abholt, höchstens ${count(DECK_DAYS, "Tag", "Tage")}. Die App legt ihn von selbst als neuen Stapel an, ` +
-  "aber nur von Verbindungen, die du bestätigt hast; an deinen anderen Karten ändert er nichts. Unter Karteikarten zeigt sie dir " +
+  "aber nur von Verbindungen, die du bestätigt hast; deine anderen Stapel ändern sich dadurch nicht. Unter Karteikarten zeigt sie dir " +
   `${count(DECK_ARRIVAL_DAYS, "Tag", "Tage")} lang, welcher Stapel neu ist, mit „Rückgängig“, das ihn wieder löscht. „Trennen“ bei der Verbindung, ` +
   "die ihn geschickt hat, löscht einen Stapel, der noch wartet, sofort; angelegte bleiben.";
-const PLAN =
+export const PLAN =
   "Kapitel und Unterkapitel als verstanden abhaken oder Haken entfernen und „Alles verstanden nach“ auf 60, 70 oder 80 % der " +
   "Zeit bis zur Prüfung stellen. Beim Senden liest der Server die Änderung und deinen Lernplan unverschlüsselt, um sie zu prüfen, " +
   `und bewahrt sie dann verschlüsselt auf, bis die App sie abholt, höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App ` +
@@ -59,18 +63,27 @@ const PLAN =
   "Änderungen. Was du selbst änderst, nachdem er sie geschickt hat, bleibt. „Trennen“ bei der Verbindung, " +
   "die sie geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter. Sonst ändert er " +
   "an deinem Lernplan nichts.";
-const DELETES =
+/** Changes to single cards and to a deck's name and module (version 8, `services/cardChanges.ts`). */
+export const EDITS =
+  "Karten in deinen Stapeln hinzufügen, umschreiben und löschen und einen Stapel umbenennen oder einem anderen Modul zuordnen. " +
+  "Beim Senden liest der Server die Änderung und deine Karten unverschlüsselt, um sie zu prüfen, und bewahrt sie dann verschlüsselt " +
+  `auf, bis die App sie abholt, höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App übernimmt sie von selbst, aber nur von ` +
+  "Verbindungen, die du bestätigt hast, und zeigt dir unter Karteikarten, auf Heute und im Lernplan, was sich geändert hat, mit " +
+  `„Rückgängig“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang und nur für die ${MAX_CARD_CHANGES} neuesten Änderungen ` +
+  "an Karten. Eine umgeschriebene Karte behält ihren Lernstand. Was du selbst änderst, nachdem er die Änderung geschickt hat, " +
+  "bleibt, und eine neue Karte, mit der du schon gelernt hast, bleibt auch bei „Rückgängig“. „Trennen“ bei der Verbindung, die sie " +
+  "geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter.";
+export const DELETES =
   "Ganze Kartenstapel mit ihren Karten; dafür sieht er zu jedem Stapel eine Kennung. Beim Senden liest der Server, welche Stapel " +
   "weg sollen, und deine Stapel unverschlüsselt, um es zu prüfen, und bewahrt es dann verschlüsselt auf, bis die App es abholt, " +
   `höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App löscht die Stapel von selbst, aber nur von Verbindungen, die du ` +
   `bestätigt hast, und zeigt dir ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang unter Karteikarten, auf Heute und im Lernplan, ` +
   "welche Stapel weg sind, mit „Rückgängig“, das sie mit ihren Karten zurückholt. Dein Lernstand bleibt dabei erhalten. „Trennen“ " +
   "bei der Verbindung, die es geschickt hat, löscht, was noch wartet, sofort.";
-/** What stays on the device, in the two parts its rows name; the notices say it in one sentence (`NOT_INCLUDED`). */
-const NO_ACCOUNT = "Dein Uni-Login, deine Mails, deine Notizen";
-const NO_FILES = "Dateien deiner Unterlagen selbst mit ihren Bildern, Dateien, die du selbst in den Ordner gelegt hast";
-const NO_CARDS = "der Inhalt deiner Karteikarten";
-const NOT_INCLUDED = `${NO_ACCOUNT}, die ${NO_FILES}, ${NO_CARDS} und deine Matrikelnummer.`;
+/** What stays on the device, in the two parts its rows name; the notices say it in one sentence. */
+export const NO_ACCOUNT = "Dein Uni-Login, deine Mails, deine Notizen";
+export const NO_FILES =
+  "Dateien deiner Unterlagen selbst mit ihren Bildern, Dateien, die du selbst in den Ordner gelegt hast";
 
 export interface ConsentRow {
   symbol: SFSymbol;
@@ -88,7 +101,8 @@ export interface ConsentGroup {
 
 /** Above the rows: the answer in short, so that what the assistant never gets is read before the fold. */
 export const CONSENT_LEAD =
-  "Dein Assistent liest dein Studium und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Kartenstapel anlegen und löschen. " +
+  "Dein Assistent liest dein Studium, deine Karteikarten und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Karten und " +
+  "Stapel anlegen, ändern und löschen. " +
   "Uni-Login, Mails und Notizen bekommt er nie.";
 
 export const CONSENT_GROUPS: readonly ConsentGroup[] = [
@@ -123,10 +137,11 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       },
       {
         symbol: "rectangle.stack",
-        title: "Lernstand der Karteikarten",
-        detail: "Stapel, Fälliges, wie oft und wie gut du lernst",
+        title: "Karteikarten mit Text und Lernstand",
+        detail: "Jede Karte, was fällig ist, wie oft und wie gut du lernst",
         text: [
-          "Wie viele Karteikarten fällig sind, insgesamt und je Stapel mit seinem Namen. " +
+          CARD_READS,
+          `Wie viele Karteikarten fällig sind, insgesamt und je Stapel mit seinem Namen, ${CARD_DAYS}. ` +
             `Je Stapel auch, wie gut du ihn kannst: ${DECK_STATS}.`,
         ],
       },
@@ -171,6 +186,12 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
         text: [SENDS],
       },
       {
+        symbol: "pencil",
+        title: "Karten ändern und löschen",
+        detail: `Auch Stapel umbenennen, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
+        text: [EDITS],
+      },
+      {
         symbol: "trash",
         title: "Kartenstapel löschen",
         detail: `Samt Karten, ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
@@ -189,9 +210,9 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
       },
       {
         symbol: "doc",
-        title: "Dateien und Karteninhalte",
-        detail: "Auch keine Bilder und keine eigenen Dateien",
-        text: [`Die ${NO_FILES} und ${NO_CARDS}.`],
+        title: "Deine Dateien",
+        detail: "Auch keine Bilder daraus und keine eigenen Dateien",
+        text: [`Die ${NO_FILES}.`],
       },
     ],
   },
@@ -230,72 +251,3 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
     ],
   },
 ];
-
-/** The notices' lead for what version 4 changed about decks. */
-const ARRIVING =
-  "Ein Kartenstapel, den dein Assistent schickt, kommt jetzt von selbst als neuer Stapel dazu, ohne „Übernehmen“.";
-
-/** The notices' sentence for what version 5 added: the documents' text, in the reading part's words. */
-const TEXT_NEW = `Dein Assistent liest jetzt auch ${TEXT_READS.replace(/^Den /, "den ")}`;
-
-/** The notices' lead for what version 6 added: deleting decks. */
-const DELETES_NEW = "Dein Assistent kann jetzt Kartenstapel löschen, mit „Rückgängig“ in der App.";
-
-/** The notices' sentences for what version 7 names: always sent, so nothing is new but the words. */
-const ALWAYS_READ =
-  "Dein Assistent bekommt auch deine Zielnote, den wievielten Versuch du bei einem Modul hast, für welches Semester du es planst " +
-  "und wo es zählt, deine gewählte Variante, deine Lernzeit für heute und welche Termine du als erledigt markiert hast. Das war " +
-  "schon so, stand aber nicht in „Was dein Assistent darf“.";
-
-/** The parts a notice repeats in full, under their labels. */
-const NOTICE_PARTS = {
-  [SENDS_LABEL]: SENDS,
-  [PLAN_LABEL]: PLAN,
-  [DELETES_LABEL]: DELETES,
-  [NOT_INCLUDED_LABEL]: NOT_INCLUDED,
-} as const;
-
-/**
- * The one-time notice of what the consent says now that it didn't when the student linked (`from`, the version they agreed to or
- * were told of): a short lead in the consent's own words for what the assistant reads now and the sentence on
- * what it can change (the lead claims no more), then each part that is new to them. From 6 only the words are new
- * (`ALWAYS_READ`), which every older notice says too. From 5 deleting decks is new; from 4 also
- * the documents' text, with what stays out; from 3 also how a deck comes in; from 2 also the Lernplan; from 1 also each deck's
- * statistics.
- */
-export function consentNotice(from: number): { title: string; message: string } {
-  const plan = `Dein Assistent sieht deinen Lernplan jetzt mit seinen Kapiteln, deinen Haken und ${PLAN_SHARE}.`;
-  const parts = (...labels: (keyof typeof NOTICE_PARTS)[]) =>
-    labels.map((label) => `${label}: ${NOTICE_PARTS[label]}`).join("\n\n");
-  if (from >= 6) return { title: "Ergänzt: Was dein Assistent liest", message: ALWAYS_READ };
-  if (from >= 5) {
-    return {
-      title: "Neu: Kartenstapel löschen",
-      message: `${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(DELETES_LABEL)}`,
-    };
-  }
-  if (from >= 4) {
-    return {
-      title: "Neu: Text deiner Unterlagen und Stapel löschen",
-      message: `${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
-    };
-  }
-  if (from >= 3) {
-    return {
-      title: "Neu: Unterlagen und Kartenstapel",
-      message: `${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
-    };
-  }
-  if (from >= 2) {
-    return {
-      title: "Neu: Unterlagen, Lernplan und Kartenstapel",
-      message: `${plan} ${ARRIVING} ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(PLAN_LABEL, SENDS_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
-    };
-  }
-  return {
-    title: "Neu: Unterlagen, Lernstand, Kartenstapel und Lernplan",
-    message:
-      `Dein Assistent sieht jetzt auch, wie gut du jeden Stapel kannst. Dazu je Stapel: ${DECK_STATS}.\n\n${plan} Er kann dir ` +
-      `Kartenstapel schicken. ${TEXT_NEW} ${DELETES_NEW} ${CHANGES}\n\n${ALWAYS_READ}\n\n${parts(SENDS_LABEL, PLAN_LABEL, DELETES_LABEL, NOT_INCLUDED_LABEL)}`,
-  };
-}

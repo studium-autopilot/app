@@ -13,20 +13,21 @@ import { asking, esc, html, ownPage, respond } from "./pageFrame";
  * (`apps/mobile/src/screens/settings/consentText.ts`), and its test holds this page to each of its phrases. Not that the client may
  * send a deck: the page shows before the code names a link, and only a link whose app announced decks, after its student saw the
  * consent say so, lets a client send one (docs/connector.md); for any other link the sentence would be false. What it may
- * change in the Lernplan is said with that same condition, so it stays true for every link, 1.0.0's included, and so is the
- * documents' text, which a link sends only from consent 5 (docs/connector.md).
+ * change is said with that same condition, so it stays true for every link, 1.0.0's included, and so are the documents' text, which
+ * a link sends only from consent 5, and the cards' own text, from consent 8 (docs/connector.md).
  */
 const READS =
   "Es liest: Studiengang und Fachsemester, Module mit Status, Noten und ECTS, Fortschritt im Studium, Stundenplan mit Ausfällen und " +
   "Raumänderungen, Termine, Fristen, Prüfungen und Anmeldungen, auch Inoffizielles aus dem Semester-Chat, To-dos, Lernplan mit " +
   "Kapiteln, Haken und „Alles verstanden nach“, wie viele Karteikarten fällig sind, je Stapel mit Namen, Karten nach Lernstand, " +
   "ob pausiert, " +
-  "Gelerntes und Gewusstes der letzten 7 und 30 Tage, wie viel du behältst, schwierige Karten und wann zuletzt gelernt. Aus ILIAS: " +
+  "Gelerntes und Gewusstes der letzten 7 und 30 Tage, wie viel du behältst, schwierige Karten und wann zuletzt gelernt, und, sobald " +
+  "die App dir das gesagt hat, den Text deiner Karten und wie gut jede sitzt. Aus ILIAS: " +
   "Titel neuer und geänderter Unterlagen mit ihrem Kursordner, Titel anderer neuer Einträge wie Foren oder Tests und kurze Auszüge " +
   "geänderter Kursseiten, und, sobald die App dir das gesagt hat, den Text der geladenen PDF-Unterlagen (die neuesten, bis 3 MB). " +
   "Dazu, wann die App zuletzt aktualisiert hat, ob dabei etwas schiefging und ob die Uni-Anmeldung klappt. " +
-  "Ändern kann es nur Haken und „Alles verstanden nach“ in deinem Lernplan, und erst, wenn die App dir das gesagt hat; die App " +
-  "zeigt dir jede Änderung mit „Rückgängig“.";
+  "Ändern kann es nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten, und erst, wenn " +
+  "die App dir das gesagt hat; die App zeigt dir jede Änderung mit „Rückgängig“.";
 
 /**
  * What the page says first: the reading list in one line and the one thing that can change. Students skipped the list as a wall
@@ -34,7 +35,8 @@ const READS =
  */
 const SUMMARY =
   "Es sieht dein Studium, wie die App es kennt: Module und Noten, Stundenplan, Termine und Fristen, To-dos, Lernplan, Karteikarten " +
-  "und Neues aus ILIAS. Ändern kann es höchstens Haken in deinem Lernplan; die App zeigt jede Änderung mit „Rückgängig“.";
+  "und Neues aus ILIAS. Ändern kann es höchstens Haken in deinem Lernplan und deine Karteikarten; die App zeigt jede " +
+  "Änderung mit „Rückgängig“.";
 
 const ERRORS: Readonly<Record<Exclude<PageError, "full">, string>> = {
   "unknown-client": "Diese Anwendung hat sich nicht ausgewiesen. Starte das Verbinden im Assistenten neu.",

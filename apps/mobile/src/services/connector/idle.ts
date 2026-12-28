@@ -4,10 +4,17 @@
  */
 import type { Runtime } from "../runtime";
 import { cancelSpaced } from "./common";
+import { runningCards } from "./cardPack";
 import { runningText } from "./documentText";
 import { runningSend } from "./send";
 
 export async function connectorIdle(rt: Runtime): Promise<void> {
   cancelSpaced(rt);
-  await Promise.allSettled([runningSend(rt), runningText(rt), rt.connector.planApplying, rt.connector.decksArriving]);
+  await Promise.allSettled([
+    runningSend(rt),
+    runningText(rt),
+    runningCards(rt),
+    rt.connector.planApplying,
+    rt.connector.decksArriving,
+  ]);
 }

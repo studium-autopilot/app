@@ -37,14 +37,24 @@ export async function deleteDeckWithNotes(
 }
 
 /**
- * Whether the student wrote the deck or a note of it after `sent` (here or on a device whose rows merged since): then a deletion
+ * Whether the student wrote the deck or a note of it, or the one note, after `sent` (here or on a device whose rows merged since): then a deletion
  * sent before doesn't take it, as a later edit of theirs wins over an assistant's tick (`planOutcome.ts`).
  */
-async function editedSince(tx: SyncedTx, deckId: DeckId, sent: number): Promise<boolean> {
+export async function editedSince(
+  tx: SyncedTx,
+  what: { deck: DeckId } | { note: string },
+  sent: number,
+): Promise<boolean> {
+  const [where, keys] =
+    "deck" in what
+      ? [
+          "(kind = 'deck' AND key = ?) OR (kind = 'note' AND json_extract(value, '$.deckId') = ?)",
+          [what.deck, what.deck],
+        ]
+      : ["kind = 'note' AND key = ?", [what.note]];
   const row = await tx.get<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM user_row WHERE origin = 'student' AND COALESCE(effective_at, updated_at) > ?
-       AND ((kind = 'deck' AND key = ?) OR (kind = 'note' AND json_extract(value, '$.deckId') = ?))`,
-    [sent, deckId, deckId],
+    `SELECT COUNT(*) AS n FROM user_row WHERE origin = 'student' AND COALESCE(effective_at, updated_at) > ? AND (${where})`,
+    [sent, ...keys],
   );
   return (row?.n ?? 0) > 0;
 }
@@ -65,7 +75,7 @@ export async function deleteNamedDecks(
   for (const id of ids) {
     const deck = live.get(id);
     if (!deck) continue;
-    if (await editedSince(tx, id, sent)) {
+    if (await editedSince(tx, { deck: id }, sent)) {
       kept += 1;
       continue;
     }
@@ -75,11 +85,11 @@ export async function deleteNamedDecks(
 }
 
 /** Whether the row's tombstone is still the one `deletion` wrote (its stamp, time and device); true for a record without one. */
-async function sameTombstone(
+export async function sameTombstone(
   tx: SyncedTx,
   kind: "deck" | "note",
   key: string,
-  deletion: DeletedDeck,
+  deletion: Pick<DeletedDeck, "at" | "by">,
 ): Promise<boolean> {
   if (deletion.at === undefined) return true;
   const row = await tx.get<{ updated_at: number; updated_by: string }>(

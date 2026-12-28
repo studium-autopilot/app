@@ -5,33 +5,52 @@
  * new, sent it, so it is listed only once "Neue Verbindung" is answered "Ja" (and „Nein, trennen“ deletes it); `plan-broken`: it is
  * sealed under another key, so it doesn't open; `plan-missing`: it names chapter 3 and a chapter 9 the list doesn't have;
  * `plan-decks`: it deletes the demo's S100 deck, sent as the link was made (the demo's decks come in just before, and a deck the
- * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that. As the server, it lists a
+ * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that; `plan-cards`: it renames
+ * that deck, writes a card into it, rewrites one and deletes one; `plan-new-deck`: it sends the deck of the `deck` states the way an
+ * app that takes card changes gets one. As the server, it lists a
  * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
  * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
 import {
   base64url,
   sealPlanChange,
+  type CardsChange,
   type Connection,
   type PlanChange,
   type PlanEntry,
 } from "@studium-autopilot/connector/client";
 import { berlinToday, semesterOfDate, type Clock } from "@studium-autopilot/core";
 import type { ConnectorDeps } from "../services/connector/deps";
+import { WEB_DECK } from "./webConnectorDeck";
 
-export type WebPlanStart = "plan" | "plan-new" | "plan-broken" | "plan-missing" | "plan-decks" | "plan-decks-new";
-export const WEB_PLAN_STARTS: readonly WebPlanStart[] = [
+export const WEB_PLAN_STARTS = [
   "plan",
   "plan-new",
   "plan-broken",
   "plan-missing",
   "plan-decks",
   "plan-decks-new",
-];
+  "plan-cards",
+  "plan-new-deck",
+] as const;
+export type WebPlanStart = (typeof WEB_PLAN_STARTS)[number];
+/** The states whose change must be newer than the demo's decks, which come in just before the link is made. */
+const FRESH: readonly WebPlanStart[] = ["plan-decks", "plan-decks-new", "plan-cards"];
 /** The states whose change a new connection sent. */
 export const WEB_PLAN_NEW: readonly WebPlanStart[] = ["plan-new", "plan-decks-new"];
 /** The demo's S100 deck (`packages/demo`), which `plan-decks` deletes. */
 export const WEB_DELETED_DECK = "demo-deck-s100";
+/** What `plan-cards` does to that deck: its notes' ids are fixed (`packages/demo/src/student/decks.ts`). */
+export const WEB_CARDS: CardsChange = {
+  deck: WEB_DELETED_DECK,
+  title: "Mathe für die Klausur",
+  chapters: ["Optimierung"],
+  notes: [
+    [null, "basic", "Wann ist ein stationärer Punkt ein Sattelpunkt?", "Wenn die Hesse-Matrix dort indefinit ist.", 0],
+    ["kds1006", "basic", "Ableitung von ln(x) für x > 0", "1/x", null],
+  ],
+  remove: ["kds1003"],
+};
 export const WEB_PLAN_ID = "planWeb000000000000000";
 
 const HOUR = 3_600_000;
@@ -42,6 +61,8 @@ export function webPlanChange(start: WebPlanStart, clock: Clock): PlanChange {
   const semester = semesterOfDate(berlinToday(clock));
   if (start === "plan-missing") return { v: 1, module: "S100", semester, understood: ["3", "9"] };
   if (start === "plan-decks" || start === "plan-decks-new") return { v: 1, deleteDecks: [WEB_DELETED_DECK] };
+  if (start === "plan-new-deck") return { v: 1, newDeck: WEB_DECK };
+  if (start === "plan-cards") return { v: 1, cards: WEB_CARDS };
   return { v: 1, module: "S100", semester, understood: ["3", "4", "5"], share: 60 };
 }
 
@@ -72,11 +93,10 @@ export function webPlanInbox(start: WebPlanStart | null, clock: Clock, seal: Con
   return {
     /** A link made: the change waits from the state's sender. */
     linked() {
-      const fresh = start === "plan-decks" || start === "plan-decks-new";
       if (start)
         waiting = {
           connection: WEB_PLAN_NEW.includes(start) ? "grant-chatgpt.com" : "grant-claude.ai",
-          sent: clock.now() - (fresh ? 0 : 2 * HOUR),
+          sent: clock.now() - (FRESH.includes(start) ? 0 : 2 * HOUR),
           sealed: null,
         };
     },
