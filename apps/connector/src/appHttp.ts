@@ -6,6 +6,7 @@
  * (`https.ts`). Without a 32-byte `PEPPER` secret it serves nothing (503): pairing codes would be guessable offline.
  */
 import {
+  MAX_CARD_PACK_BYTES,
   MAX_REQUEST_BYTES,
   MAX_SEALED_FILE_BYTES,
   MAX_SNAPSHOT_BYTES,
@@ -44,18 +45,16 @@ export const toResponse = (answer: HttpResponse) =>
     headers: answer.headers,
   });
 
-/** The uploads whose body is handed on unread: the text pack and a file a device sends, each with its cap. */
-export const passedCap = (method: string, path: string): number | null =>
-  method !== "PUT"
-    ? null
-    : path === "/v1/text"
-      ? MAX_TEXT_PACK_BYTES
-      : /^\/v1\/files\/[A-Za-z0-9_-]{22}$/.test(path)
-        ? MAX_SEALED_FILE_BYTES
-        : null;
+/** The uploads whose body is handed on unread: the text pack, the card pack and a file a device sends, each with its cap. */
+export function passedCap(method: string, path: string): number | null {
+  if (method !== "PUT") return null;
+  if (path === "/v1/text") return MAX_TEXT_PACK_BYTES;
+  if (path === "/v1/cards") return MAX_CARD_PACK_BYTES;
+  return /^\/v1\/files\/[A-Za-z0-9_-]{22}$/.test(path) ? MAX_SEALED_FILE_BYTES : null;
+}
 
 /**
- * The text pack's or a file's body, never read here: handed on as the stream it is when it declares a length within the cap (the
+ * A pack's or a file's body, never read here: handed on as the stream it is when it declares a length within the cap (the
  * store writes it to R2 as it arrives), else left unread and refused by the connector by its declared length.
  */
 export function passedRequest(request: Request, max: number): HttpRequest {

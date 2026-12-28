@@ -14,7 +14,7 @@
  * (`sealDeck`). As the server, it lists a deck only to an app that announces decks on that call (`DECKS_HEADER`), which the app does from the moment
  * it links. A Lernplan change waits the same way in the `plan` states (`webConnectorPlan.ts`). Sealing comes from the caller: the
  * page passes expo-crypto's (`sealing.ts`), tests Node's. The documents' text pack is kept as put (`text-off`: a server without
- * text storage, 503 `text_off`). Linking refused, each as the server refuses it (docs/connector.md › App Attest, › Limits):
+ * text storage, 503 `text_off`), and so is the card pack (`cards-off`). Linking refused, each as the server refuses it (docs/connector.md › App Attest, › Limits):
  * `link-off` (App Attest off, 403 `app_attest_off`), `link-refused` (403 `device_not_verified`), `link-expired` (403
  * `challenge_expired`), `link-used` (409 `challenge_used`), `link-full` (503 `connector_full`), `link-today` (503 `links_today`),
  * `link-open-today` (503 `open_links_today`); `apple`: App Attest doesn't answer on this device. A device that links through
@@ -34,6 +34,7 @@ import {
 import type { ConnectorDeps } from "../services/connector/deps";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
 import { webApprovals } from "./webConnectorApproval";
+import { WEB_DECK } from "./webConnectorDeck";
 import { WEB_PLAN_STARTS, webPlanInbox } from "./webConnectorPlan";
 
 import {
@@ -41,7 +42,6 @@ import {
   GATED,
   HOUR,
   MAX_CONNECTIONS,
-  WEB_DECK,
   WEB_DECK_ID,
   WEB_LINK,
   code,
@@ -52,13 +52,8 @@ import {
   type Link,
   type WebConnectorStart,
 } from "./webConnectorFixtures";
-export {
-  WEB_CONNECTOR_STARTS,
-  WEB_DECK,
-  WEB_DECK_ID,
-  WEB_LINK_REFUSALS,
-  type WebConnectorStart,
-} from "./webConnectorFixtures";
+export { WEB_DECK } from "./webConnectorDeck";
+export { WEB_CONNECTOR_STARTS, WEB_DECK_ID, WEB_LINK_REFUSALS, type WebConnectorStart } from "./webConnectorFixtures";
 
 export function webConnector(
   clock: Clock,
@@ -133,7 +128,7 @@ export function webConnector(
     deck.sealed ??= await sealDeck(sealing.seal, key, held.id, WEB_DECK_ID, WEB_DECK);
     return deck.sealed;
   };
-  // As the server answers: the places (every student's 3), and `decks` only for a link whose app announced them.
+  // As the server answers: the places (every student's 6), and `decks` only for a link whose app announced them.
   const listing = () => ({
     connections: listed(),
     max_connections: MAX_CONNECTIONS,
@@ -184,6 +179,7 @@ export function webConnector(
         decks: headers[DECKS_HEADER] === "1",
         plan: planAnnounced(headers),
         text: null,
+        cards: null,
       };
       inbox.linked();
       return json(201, {
@@ -255,6 +251,14 @@ export function webConnector(
       case "DELETE /v1/text":
         if (start === "text-off") return json(503, { error: "text_off" });
         link.text = null;
+        return { status: 204, body: "", retryAfter: null };
+      case "PUT /v1/cards":
+        if (start === "cards-off") return json(503, { error: "cards_off" });
+        link.cards = { pack: body instanceof Uint8Array ? body : new Uint8Array(), at: now() };
+        return json(200, { at: now() });
+      case "DELETE /v1/cards":
+        if (start === "cards-off") return json(503, { error: "cards_off" });
+        link.cards = null;
         return { status: 204, body: "", retryAfter: null };
       case "DELETE /v1/link":
         link = null;

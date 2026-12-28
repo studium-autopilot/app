@@ -98,3 +98,21 @@ describe("the 10 newest Lernplan changes", () => {
     expect(shownChanges(shownChanges([both, ...newer(10)], NOW), NOW)).toHaveLength(11);
   });
 });
+
+describe("the 20 newest changes of cards", () => {
+  const cards = {
+    deckId: "d",
+    title: "Mathe",
+    moduleCode: null,
+    added: ["k"],
+    rewritten: [],
+    removed: [],
+    at: 1,
+    by: "x",
+  };
+  it("count apart from the Lernplan's 10", () => {
+    const changed = Array.from({ length: 22 }, (_, i) => change(i, 0, 0, { cards }));
+    const plan = Array.from({ length: 11 }, (_, i) => change(30 + i, 1));
+    expect(ids(shownChanges([...changed, ...plan], NOW))).toEqual(ids([...changed.slice(0, 20), ...plan.slice(0, 10)]));
+  });
+});

@@ -39,6 +39,8 @@ const ENDPOINTS = [
   "/revoke",
   "/v1/link",
   "/v1/snapshot",
+  "/v1/text",
+  "/v1/cards",
   "/v1/files",
 ];
 /** Per client address, for the routes that create rows: a student links one phone and registers a few clients. */

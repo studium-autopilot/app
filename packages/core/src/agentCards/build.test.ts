@@ -5,7 +5,7 @@ import { learningDayStart } from "../learning/day";
 import type { CardId } from "../learning/events";
 import { toDayNumber } from "../time/isoDate";
 import { buildAgentCards, type AgentCardsInput } from "./build";
-import { parseAgentCardsIndex, parseAgentCardsSegment } from "./parse";
+import { noteIdsInSegment, parseAgentCardsIndex, parseAgentCardsSegment } from "./parse";
 
 const HOUR = 3_600_000;
 const DAY_MS = 24 * HOUR;
@@ -96,6 +96,19 @@ describe("buildAgentCards → parse", () => {
     expect(cards.find((c) => c.id === "k1a-c1")?.stats).toMatchObject({ suspended: true });
   });
 
+  it("lists a segment's note ids without reading its cards, and never one a card's text imitates", () => {
+    const input = sample();
+    const trap = '["kfalsch",0,0,"x"] [';
+    const notes = input.notes.map((note) => ({ ...note, front: `${trap}${note.front}`, chapter: "[" }));
+    const built = buildAgentCards({ ...input, notes });
+    for (const { deck, json } of built.segments) {
+      const read = parseAgentCardsSegment(json);
+      if (!read.ok) throw new Error("segment");
+      expect(noteIdsInSegment(json, deck)).toEqual([...new Set(read.value.cards.map((card) => card.note))]);
+      expect(noteIdsInSegment(json, "d-other")).toBeNull();
+    }
+  });
+
   it("rejects malformed index or segment JSON", () => {
     expect(parseAgentCardsIndex("{}").ok).toBe(false);
     expect(
@@ -103,5 +116,13 @@ describe("buildAgentCards → parse", () => {
         JSON.stringify({ v: 1, deck: "d", chapters: [], notes: [["k1", 0, 0, "a", "b", 0, [[-1]]]] }),
       ).ok,
     ).toBe(false);
+  });
+
+  it("refuses a due day no date can name, and a segment past the cap before it parses anything", () => {
+    const index = JSON.parse(buildAgentCards(sample()).index) as { segments: number[][] };
+    index.segments[0]![6] = Number.MAX_SAFE_INTEGER;
+    expect(parseAgentCardsIndex(JSON.stringify(index))).toEqual({ ok: false, path: ["segments", 0, 6] });
+    const long = { v: 1, deck: "d", chapters: [], notes: [["k1a2b3c", 0, 0, "ä".repeat(16_400), "b"]] };
+    expect(parseAgentCardsSegment(JSON.stringify(long))).toEqual({ ok: false, path: [] });
   });
 });

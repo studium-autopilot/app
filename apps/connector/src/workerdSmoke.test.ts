@@ -15,6 +15,8 @@ import type {
 import type { FetchLike } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { sealSnapshot } from "@studium-autopilot/connector";
 import {
+  CARDS_HEADER,
+  DECK_DELETES_HEADER,
   DECKS_HEADER,
   FILES_HEADER,
   fileRequestsOf,
@@ -27,6 +29,7 @@ import { systemClock } from "@studium-autopilot/core";
 import { relayRoutes } from "@studium-autopilot/relay/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ARRIVAL_PATH, arrival } from "../scripts/httpsRules";
+import { cardPackBytes } from "../../../packages/connector/src/cards/testing";
 import { testFile } from "../../../packages/connector/src/file/testing";
 import { withPlanRows } from "../../../packages/connector/src/plan/testing";
 import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
@@ -153,10 +156,10 @@ describe("production Worker in workerd", () => {
     await client.close();
   }, 60_000);
 
-  it("links, uploads snapshot + text pack, pairs via OAuth, serves every /mcp tool, plan and text delete", async () => {
+  it("links, uploads snapshot + text and card packs, pairs via OAuth, serves every /mcp tool, plan and text delete", async () => {
     const key = new Uint8Array(randomBytes(32));
     const secret = randomBytes(32).toString("base64url");
-    const headers = { [DECKS_HEADER]: "1", [PLAN_HEADER]: "1" };
+    const headers = { [DECKS_HEADER]: "1", [PLAN_HEADER]: "1", [DECK_DELETES_HEADER]: "1", [CARDS_HEADER]: "1" };
     const linked = await worker.fetch(`${ORIGIN}/v1/link`, {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
@@ -165,26 +168,20 @@ describe("production Worker in workerd", () => {
     expect(linked.status).toBe(201);
     const link = (await linked.json()) as { link_id: string; code: string; connector_url: string };
     const authHeaders = { authorization: `Bearer ${link.link_id}.${secret}`, ...headers };
-    const sealed = await sealSnapshot(platform, key, link.link_id, withPlanRows(await demoSnapshot(systemClock.now())));
-    expect(
+    const rows = withPlanRows(await demoSnapshot(systemClock.now()));
+    const cards = { due: { new: 0, review: 0, learning: 0 }, decks: [{ id: "deck-mathe", name: "Mathe", due: 0 }] };
+    const sealed = await sealSnapshot(platform, key, link.link_id, { ...rows, cards });
+    const store = async (path: string, body: Uint8Array) =>
       (
-        await worker.fetch(`${ORIGIN}/v1/snapshot`, {
+        await worker.fetch(`${ORIGIN}${path}`, {
           method: "PUT",
           headers: { ...authHeaders, "content-type": "application/octet-stream" },
-          body: new Uint8Array(sealed),
+          body: new Uint8Array(body),
         })
-      ).status,
-    ).toBe(200);
-    const pack = await packBytes(TEXT_SOURCES, link.link_id, key);
-    expect(
-      (
-        await worker.fetch(`${ORIGIN}/v1/text`, {
-          method: "PUT",
-          headers: { ...authHeaders, "content-type": "application/octet-stream" },
-          body: new Uint8Array(pack),
-        })
-      ).status,
-    ).toBe(200);
+      ).status;
+    expect(await store("/v1/snapshot", sealed)).toBe(200);
+    expect(await store("/v1/text", await packBytes(TEXT_SOURCES, link.link_id, key))).toBe(200);
+    expect(await store("/v1/cards", await cardPackBytes(undefined, { linkId: link.link_id, key }))).toBe(200);
     const fileHeaders = { ...authHeaders, [FILES_HEADER]: "1" };
     const register = async (target: PushTarget) => {
       const push = base64url(await sealPushTarget(platform, key, link.link_id, target));
@@ -299,6 +296,7 @@ describe("production Worker in workerd", () => {
     expect((await app("DELETE", "/v1/files/device")).status).toBe(204);
     await files.close();
     expect((await app("DELETE", "/v1/text")).status).toBe(204);
+    expect((await app("DELETE", "/v1/cards")).status).toBe(204);
   }, 60_000);
 
   it("serves all sync relay routes with 4 MB R2 stream, open gate PoW, and daily/hourly crons", async () => {

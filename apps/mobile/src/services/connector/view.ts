@@ -6,7 +6,13 @@ import type { AssistantSetup } from "../../state/assistantSetup";
 import type { ConnectorSnapshot } from "../../state/connector";
 import { sentDeckRows } from "./deckView";
 import type { HeldDeck } from "./decks";
-import { ARRIVING_DECKS_CONSENT_VERSION, CONNECTOR_ORIGIN, CONSENT_VERSION, TEXT_CONSENT_VERSION } from "./deps";
+import {
+  ARRIVING_DECKS_CONSENT_VERSION,
+  CARDS_CONSENT_VERSION,
+  CONNECTOR_ORIGIN,
+  CONSENT_VERSION,
+  TEXT_CONSENT_VERSION,
+} from "./deps";
 
 /** Before the runtime is ready. */
 export const NO_LINK: ConnectorSnapshot = {
@@ -23,6 +29,7 @@ export const NO_LINK: ConnectorSnapshot = {
   decks: [],
   consentNotice: null,
   text: null,
+  cards: null,
   reminder: null,
   setup: null,
 };
@@ -63,6 +70,15 @@ export function connectorView(
     text:
       linked && (values.consentVersion ?? 0) >= TEXT_CONSENT_VERSION
         ? { at: values.text.at, documents: values.text.documents, left: values.text.left, problem: values.text.problem }
+        : null,
+    cards:
+      linked && (values.consentVersion ?? 0) >= CARDS_CONSENT_VERSION
+        ? {
+            at: values.cards.at,
+            decks: values.cards.decks,
+            left: values.cards.left,
+            problem: values.cards.problem,
+          }
         : null,
     reminder: reminderOffered({ available, linked, deleting: values.deleting, demo, demoShows, documents })
       ? { putAwayAt: reminderAt }

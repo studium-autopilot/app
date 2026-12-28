@@ -2,8 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { OPEN_TOOLS } from "../open/tools";
 import { DECK_INSTRUCTIONS, INSTRUCTIONS, OPEN_INSTRUCTIONS } from "../text";
-import { advertisedTools, PLAN_TOOLS, READING_TOOLS, TOOLS } from "./registry";
+import { CARD_INSTRUCTIONS } from "../cards/cardText";
+import { advertisedTools, CARD_TOOLS, PLAN_TOOLS, READING_TOOLS, TOOLS } from "./registry";
 
+/** What every client keeps of the instructions; what a tier adds comes after it. */
 const MAX_INSTRUCTIONS_CHARS = 512;
 const NAME = /^[a-z][a-z0-9_]{2,30}$/;
 const FORBIDDEN = new Set(["$ref", "anyOf", "oneOf", "allOf", "default"]);
@@ -17,6 +19,13 @@ function schemas(value: unknown, path: string): { path: string; node: Record<str
 
 const READING = ["overview", "timetable", "dates", "study_progress", "study_plan", "documents", "todos", "mensa"];
 const SURFACES = [
+  {
+    endpoint: "/mcp",
+    cap: 15_000,
+    list: CARD_TOOLS,
+    instructions: DECK_INSTRUCTIONS,
+    names: [...READING, "send_flashcards", "update_study_plan", "delete_flashcards", "flashcards", "update_flashcards"],
+  },
   {
     endpoint: "/mcp",
     cap: 10_500,
@@ -60,11 +69,11 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
         }
       }
       const sends = tool.name === "send_flashcards";
-      const plans = tool.name === "update_study_plan";
+      const changes = ["update_study_plan", "delete_flashcards", "update_flashcards"].includes(tool.name as string);
       expect(tool.annotations).toEqual({
         title: tool.title,
-        readOnlyHint: !sends && !plans,
-        destructiveHint: plans,
+        readOnlyHint: !sends && !changes,
+        destructiveHint: changes,
         idempotentHint: !sends,
         openWorldHint: tool.name === "mensa",
       });
@@ -76,4 +85,8 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
         : [],
     );
   });
+});
+
+it("keeps the card tier's own sentences short, after the instructions every client keeps", () => {
+  expect(DECK_INSTRUCTIONS.length + CARD_INSTRUCTIONS.length).toBeLessThanOrEqual(MAX_INSTRUCTIONS_CHARS + 200);
 });

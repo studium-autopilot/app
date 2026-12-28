@@ -47,7 +47,7 @@ describe("pairing code and browser session security", () => {
     expect((await submitCode(server, (await consent()).session, third)).body).toContain("Der Code stimmt nicht");
   });
 
-  it("caps at 3 grants, binds sign-in to the browser cookie with strict CSP, and marks new connections until acknowledged", async () => {
+  it("caps at 6 grants, binds sign-in to the browser cookie with strict CSP, and marks new connections until acknowledged", async () => {
     const link = await linkDevice(server);
     const { session, response } = await consent();
     expect(response.headers["x-frame-options"]).toBe("DENY");
@@ -57,16 +57,16 @@ describe("pairing code and browser session security", () => {
       "gehört zu einem anderen Browser",
     );
 
-    for (let i = 0; i < 3; i++) await connect(server, i === 0 ? link.code : await newCode(server, link));
-    const fourth = await newCode(server, link);
-    expect((await submitCode(server, (await consent()).session, fourth)).status).toBe(400);
+    for (let i = 0; i < 6; i++) await connect(server, i === 0 ? link.code : await newCode(server, link));
+    const seventh = await newCode(server, link);
+    expect((await submitCode(server, (await consent()).session, seventh)).status).toBe(400);
 
     const listed = json(await upload(server, link)).connections as { id: string; new?: boolean }[];
-    expect(listed).toHaveLength(3);
+    expect(listed).toHaveLength(6);
     expect(listed[0]?.new).toBe(true);
     expect((await appCall(server, link, "POST", `/v1/link/grant/${listed[0]!.id}/acknowledge`)).status).toBe(204);
     expect((await appCall(server, link, "DELETE", `/v1/link/grant/${listed[1]!.id}`)).status).toBe(204);
-    expect(redirectParams(await submitCode(server, (await consent()).session, fourth)).code).toEqual(
+    expect(redirectParams(await submitCode(server, (await consent()).session, seventh)).code).toEqual(
       expect.any(String),
     );
   });

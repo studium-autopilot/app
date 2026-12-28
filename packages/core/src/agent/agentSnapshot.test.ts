@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { clockAt, deadline, event, eventState, exam, series, session, state, studyData } from "../study/testFixtures";
-import { agentSnapshot, type AgentSnapshotInput } from "./build";
+import { agentKnown, agentSnapshot, type AgentSnapshotInput } from "./build";
 import { parseAgentSnapshot } from "./parse";
+import { AGENT_LADDER, fitSnapshot } from "./planRows";
 import type { AgentDocuments, AgentSnapshot } from "./types";
 
 const PASSWORD_TITLE = "Statistik (Passwort: Igel42)";
@@ -102,6 +103,36 @@ describe("agent snapshot", () => {
     const { plan: _p, cards: _c, documents: _d, ...core } = input();
     const partial = agentSnapshot(core, clockAt("2026-11-17", "14:02"));
     expect(partial.omitted).toEqual(["plan", "cards", "documents"]);
+  });
+
+  it("says which days its lessons and dates cover, and reads an older app's snapshot as the narrow ones", () => {
+    const clock = clockAt("2026-11-17", "14:02");
+    expect(snapshot.known).toEqual({
+      lessons: { from: "2026-11-03", to: "2027-01-18" },
+      dates: { from: "2026-10-18", to: "2027-06-05" },
+    });
+    const narrow = agentSnapshot(input(), clock, "narrow");
+    const { known: _known, ...older } = narrow;
+    expect(agentKnown(older)).toEqual(narrow.known);
+    expect(narrow.known?.lessons).toEqual({ from: "2026-11-10", to: "2026-12-14" });
+    expect(parseAgentSnapshot({ ...narrow, known: { lessons: { from: "bald" } } })).toMatchObject({
+      kind: "invalid",
+      path: "known.lessons.from",
+    });
+  });
+
+  it("goes down the ladder to the first rung that fits: far days before the last chapter rows, the last whatever it takes", async () => {
+    const tried: string[] = [];
+    const sizes: Record<string, number> = { "200 narrow": 40_000 };
+    const fit = (limit: Record<string, number>) =>
+      fitSnapshot(
+        (rung) => `${rung.rows} ${rung.reach}`,
+        async (built) => (tried.push(built), new Uint8Array(limit[built] ?? 70_000)),
+        AGENT_LADDER,
+      );
+    expect((await fit(sizes)).rung).toEqual({ rows: 200, reach: "narrow" });
+    expect(tried).toEqual(["800 wide", "400 wide", "200 wide", "200 narrow"]);
+    expect((await fit({})).built).toBe("0 narrow");
   });
 
   it("names the parts of a degree the Gesamtnote leaves out, once each, and nothing for a whole programme", () => {

@@ -4,12 +4,13 @@
  * comes back with the same ids. Rückgängig puts back what the tombstones keep: the deck at its place in the list and the notes
  * the deletion took, where nothing brought them back since.
  */
-import type { Deck, DeckId } from "@studium-autopilot/core";
+import type { DeckId } from "@studium-autopilot/core";
 import {
   deleteDeck,
   deletedDeck,
   deletedNote,
   deleteNote,
+  noteVersions,
   putDeck,
   putNote,
   storedDecks,
@@ -69,17 +70,22 @@ export async function deleteNamedDecks(
       kept += 1;
       continue;
     }
-    deleted.push({ id, title: deck.title, notes: await deleteDeckWithNotes(tx, at, id), at: at.at, by: at.by });
+    const wrote = [...(await noteVersions(tx, id))].flatMap(([note, { origin, stamp }]) =>
+      origin === "assistant" ? [[note, stamp] as const] : [],
+    );
+    const notes = await deleteDeckWithNotes(tx, at, id);
+    const versions = wrote.length ? { wrote: Object.fromEntries(wrote) } : {};
+    deleted.push({ id, title: deck.title, notes, at: at.at, by: at.by, ...versions });
   }
   return { deleted, gone: ids.length - deleted.length - kept, kept };
 }
 
 /** Whether the row's tombstone is still the one `deletion` wrote (its stamp, time and device); true for a record without one. */
-async function sameTombstone(
+export async function sameTombstone(
   tx: SyncedTx,
   kind: "deck" | "note",
   key: string,
-  deletion: DeletedDeck,
+  deletion: Pick<DeletedDeck, "at" | "by">,
 ): Promise<boolean> {
   if (deletion.at === undefined) return true;
   const row = await tx.get<{ updated_at: number; updated_by: string }>(
@@ -94,28 +100,31 @@ async function sameTombstone(
   );
 }
 
+/** The notes a Rückgängig put back, each with the stamp of the assistant's change that had written it; undefined: the student had. */
+export type PutBack = ReadonlyMap<string, Stamp | undefined>;
+
 /**
  * Rückgängig for `decks`: each deck still deleted by that deletion (its tombstone's stamp) comes back at its place, with the notes
  * still deleted by it and still its own. A deck or card someone brought back meanwhile, or deleted again since (the student's own
- * Löschen, here or synced), stays as it is. Resolves the decks and notes put back.
+ * Löschen, here or synced), stays as it is. Resolves how many decks came back, and the notes that did (`PutBack`).
  */
 export async function restoreDecks(
   tx: SyncedTx,
   at: Stamp,
   decks: readonly DeletedDeck[],
-): Promise<{ decks: Deck[]; notes: StoredNote[] }> {
-  const restored: Deck[] = [];
-  const notes: StoredNote[] = [];
+): Promise<{ decks: number; notes: PutBack }> {
+  let restored = 0;
+  const notes = new Map<string, Stamp | undefined>();
   for (const one of decks) {
     const held = await deletedDeck(tx, one.id);
     if (!held || !(await sameTombstone(tx, "deck", one.id, one))) continue;
     await putDeck(tx, held.deck, held.position, at);
-    restored.push(held.deck);
+    restored += 1;
     for (const id of one.notes) {
       const note = await deletedNote(tx, id);
       if (!note || note.deckId !== one.id || !(await sameTombstone(tx, "note", id, one))) continue;
       await putNote(tx, note, at);
-      notes.push(note);
+      notes.set(id, one.wrote?.[id]);
     }
   }
   return { decks: restored, notes };

@@ -12,6 +12,8 @@ export {
   type LinkClient,
 } from "./linkClient";
 export {
+  CARD_QUEUE,
+  CARDS_HEADER,
   DECK_DELETES_HEADER,
   DECKS_HEADER,
   DEFAULT_MAX_CONNECTIONS,
@@ -37,6 +39,9 @@ export { openPlanChange, sealPlanChange } from "../plan/changeBlob";
 export { PLAN_CHANGE_DAYS, type PlanChange } from "../plan/planChange";
 export { buildTextPack, type TextSource } from "../text/buildTextPack";
 export { MAX_TEXT_PACK_BYTES } from "../text/textBlob";
+export { buildCardPack } from "../cards/buildCardPack";
+export { MAX_CARD_PACK_BYTES } from "../cards/cardPackCaps";
+export type { CardsChange, ChangedNote } from "../cards/cardsChange";
 export {
   CHUNK_FILE_BYTES,
   FILE_TYPES,

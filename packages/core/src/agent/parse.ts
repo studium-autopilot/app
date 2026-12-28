@@ -175,6 +175,8 @@ const deckStats = shape({
 
 const cards = shape({
   due: shape({ new: number, review: number, learning: number }),
+  streak: optional(number),
+  forecast: optional(list(number)),
   // `paused` and `stats` came with deck statistics: an app before them sends neither; `id` with deck deletion.
   decks: list(
     shape({
@@ -207,6 +209,7 @@ const documents = shape({
   coursePages: list(shape({ course: text, module: optional(text), excerpt: text, date, link: optional(text) })),
 });
 
+const days = shape({ from: date, to: date });
 const snapshot = shape({
   builtAt: instant,
   today: date,
@@ -243,6 +246,7 @@ const snapshot = shape({
   cards: nullable(cards),
   documents: nullable(documents),
   omitted: optional(list(oneOf("plan", "cards", "documents"))),
+  known: optional(shape({ lessons: days, dates: days })),
 });
 
 export type AgentSnapshotRead =

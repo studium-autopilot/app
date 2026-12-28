@@ -5,12 +5,14 @@
  * and every secret is stored as a hash (docs/connector.md). The store is plain rows; the rules live in the callers.
  */
 import type { AgentSnapshot } from "@studium-autopilot/core";
+import type { OpenCardPack } from "./cards/readCardPack";
+import type { QueueCaps } from "./client/contract";
 import type { FileAccess } from "./file/fileAccess";
 
 import type { DeckPayload } from "./inbox/deckPayload";
 import type { PlanChange } from "./plan/planChange";
 import type { OpenTextPack, StoredText } from "./text/readTextPack";
-import type { WriteLimits } from "./store";
+import type { SharedDay, WriteLimits } from "./store";
 
 /** A student's device link: who may upload (the hash of its credential), the sealed snapshot and its times (ms). */
 
@@ -83,10 +85,12 @@ export interface PlanRecord {
   expiresAt: number;
   /** `sealPlanChange`'s blob. */
   sealed: Uint8Array;
+  /** It carries cards or a new deck, so only an app that takes them is shown it (`QueueCaps.cards`). */
+  cards?: boolean;
 }
 
 /** A change as the app's listings name it: no blob. */
-export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId">;
+export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId" | "cards">;
 
 /** What a write needs to decide; null when the link is gone. Changes that ran out by `now` count nowhere. */
 export interface PlanInboxState {
@@ -118,8 +122,12 @@ export interface PlanInboxStore {
     change: PlanRecord,
     rules: { now: number; day: string; perDay: number; maxEntries: number; maxBytes: number },
   ): Promise<boolean>;
-  /** The link's changes the app may see, oldest first: from grants the student acknowledged and that haven't ended, not run out. */
-  listed(linkId: string, now: number): Promise<PlanStoreEntry[]>;
+  /**
+   * The link's changes the app may see, oldest first: from grants the student acknowledged and that haven't ended, not run out, and
+   * within what its app reads (`caps`: that many, none larger, none with cards unless it takes them). One past them stays, unlisted,
+   * for an app that takes it or until it runs out: an app installed over a newer one would read it as broken and delete it.
+   */
+  listed(linkId: string, now: number, caps: Omit<QueueCaps, "bytes">): Promise<PlanStoreEntry[]>;
   /** That change, if `listed` would name it. */
   served(id: string, linkId: string, now: number): Promise<PlanRecord | null>;
   /** The app applied it; false when the link has no such change. */
@@ -135,24 +143,34 @@ export interface PassedBody {
   stream: unknown;
 }
 
-/**
- * The text packs: the link row's columns (D1) and the objects (R2), one per link under its id. The rows decide; the objects
- * hold what the app sealed, which the server can't read without K.
- */
-export interface TextStore {
-  /**
-   * Counts an upload of `bytes` for the link and marks it stored at `now`, checked by the statement that writes: the last
-   * `limits.every` ms ago or more and fewer than `limits.perDay` on `limits.day`. False when the link is gone or a limit refuses.
-   */
-  claim(linkId: string, bytes: number, now: number, limits: WriteLimits): Promise<boolean>;
-  /** Writes the object; false when the platform refused it (a body shorter or longer than its length, a storage failure). */
-  put(linkId: string, body: PassedBody): Promise<boolean>;
+/** A pack's object as the tools read it. */
+export interface PackObjects {
   /** The link's object, of the size the row names; null when there is none. */
   get(linkId: string, bytes: number): Promise<StoredText | null>;
+}
+
+/**
+ * The text packs, or the card packs: the link row's columns (D1) and the objects (R2), one per link under its id. The rows decide;
+ * the objects hold what the app sealed, which the server can't read without K.
+ */
+export interface PackStore extends PackObjects {
+  /**
+   * Counts an upload of `bytes` for the link and marks it stored at `now`, checked by the statement that writes: the last
+   * `limits.every` ms ago or more, fewer than `limits.perDay` on `limits.day`, and fewer than `all.max` packs of every link and
+   * kind on `all.day`. False when the link is gone or a limit refuses; then it counts nowhere, so a link that asks over and over
+   * takes nothing from the others.
+   */
+  claim(linkId: string, bytes: number, now: number, limits: WriteLimits, all: SharedDay): Promise<boolean>;
+  /** Writes the object; false when the platform refused it (a body shorter or longer than its length, a storage failure). */
+  put(linkId: string, body: PassedBody): Promise<boolean>;
   /** Marks the link as holding no pack (the row's columns; the day's count stays). */
   clear(linkId: string): Promise<void>;
   /** Deletes the objects of these links (none there is fine); false when the platform failed, then any of them may remain. */
   remove(linkIds: readonly string[]): Promise<boolean>;
+}
+
+/** The text packs' store, which also counts what everyone's reads of packs together ask of R2. */
+export interface TextStore extends PackStore {
   /**
    * Counts `reads` of R2's reads on UTC day `day` (days since 1970), for every link together, checked by the statement that writes:
    * false when they would pass `max` (`text/readBudget.ts`).
@@ -168,6 +186,9 @@ export type TextLoad =
   | { kind: "limited"; retryAfter: number }
   /** R2's reads of the day are spent, everyone's together (`text/readBudget.ts`). */
   | { kind: "spent"; retryAfter: number };
+
+/** What a card tool gets: as `TextLoad`, for the card pack. */
+export type CardsLoad = { kind: "ok"; pack: OpenCardPack } | Exclude<TextLoad, { kind: "ok" }>;
 
 /** What a snapshot load gives the tools: the snapshot and when it arrived and was last confirmed (ms). */
 export interface SnapshotRecord {
@@ -199,6 +220,11 @@ export interface Access {
   deletes?: true;
   /** The link's text pack, for a link that stored one on a store that keeps text; each call counts towards the link's day. */
   text?: () => Promise<TextLoad>;
+  /**
+   * The link's card pack, for a link whose app uploads its cards and applies card changes: so `flashcards` and `update_flashcards`
+   * are offered, and `deck` queues new decks as plan changes (`inbox/queuedDecks.ts`). It is `none` until the first upload.
+   */
+  cards?: () => Promise<CardsLoad>;
   /** A file from the link's device, for a link whose app answers file requests and that has a text pack (`file/fileAccess.ts`). */
   file?: FileAccess;
 }
@@ -213,10 +239,12 @@ export type DeckSend =
   | { kind: "waiting"; own: { title: string; sentAt: number } | null }
   /** The day's sends are spent: until Berlin midnight. */
   | { kind: "limited"; retryAfter: number }
+  /** The queue the deck travels in is full (`CARD_QUEUE`): the app hasn't picked up earlier ones. */
+  | { kind: "full"; waiting: number }
   /** Other sends or the app changed the link's deck as this one wrote, twice: nothing written, a moment later it may go in. */
   | { kind: "busy" }
   /** Sealed, it would pass the store's cap. */
-  | { kind: "tooLarge"; bytes: number }
+  | { kind: "tooLarge"; bytes: number; max: number }
   /** The grant or the link ended while the request ran. */
   | { kind: "ended" };
 
@@ -236,7 +264,7 @@ export type PlanWrite =
   /** Other writes or the app changed the link's changes as this one wrote, twice. */
   | { kind: "busy" }
   /** Sealed, it would pass the cap of one change. */
-  | { kind: "tooLarge"; bytes: number }
+  | { kind: "tooLarge"; bytes: number; max: number }
   /** The grant or the link ended while the request ran. */
   | { kind: "ended" };
 

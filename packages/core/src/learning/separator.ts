@@ -45,7 +45,7 @@ const TRAILING_ID = /(?:^|\s)\^(k[0-9a-z]{6})\s*$/;
 export function splitNoteId(line: string): { text: string; id: string | null } {
   const match = TRAILING_ID.exec(line);
   if (!match) return { text: line, id: null };
-  return { text: line.slice(0, match.index).replace(/\s+$/, ""), id: match[1] ?? null };
+  return { text: line.slice(0, match.index).trimEnd(), id: match[1] ?? null };
 }
 
 export function isHeading(line: string): string | null {

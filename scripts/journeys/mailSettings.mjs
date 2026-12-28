@@ -69,7 +69,7 @@ export const mailSettingsJourneys = [
       ),
       "--expect-not",
       "wie viele Karten dir schwerfallen",
-      ...tap("Lernstand der Karteikarten"),
+      ...tap("Karteikarten mit Text und Lernstand"),
       ...expect("wie viele Karten dir schwerfallen"),
       "--expect-not",
       "etwa Anthropic oder OpenAI",

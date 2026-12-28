@@ -6,13 +6,16 @@
  * stay as they were.
  */
 import {
+  addDays,
   isAgentDeckId,
+  type AgentCards,
   type AgentDeck,
   type AgentPlan,
   type AgentPlanChapter,
   type AgentPlanModule,
   type AgentPlanPart,
   type AgentPlanSettings,
+  type IsoDate,
   type ModuleCode,
 } from "@studium-autopilot/core";
 import { PLAN_FIELD_TEXT, PLAN_NEXT, PLAN_TOOL_TEXT } from "../plan/planText";
@@ -46,6 +49,13 @@ function deckRow(deck: AgentDeck): Json {
     last_learned: stats?.lastDay,
   });
 }
+
+/** The streak and the days ahead, of all decks together, so only without a module filter; days without a card due are left out. */
+const aheadRow = ({ streak, forecast }: AgentCards, today: IsoDate): Json =>
+  compact({
+    streak_days: streak,
+    due_next_days: forecast?.flatMap((count, i) => (count ? [{ date: addDays(today, i), cards: count }] : [])),
+  });
 
 const moduleOf = (deck: AgentDeck) => deck.module ?? "";
 
@@ -167,7 +177,9 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
       modules: modules?.map((module) => moduleRow(module, lists)),
       settings: extras && plan?.settings ? settingsRow(plan.settings) : undefined,
       changes_waiting: extras?.waiting,
-      cards: cards ? { due: cards.due, decks } : undefined,
+      cards: cards
+        ? { due: cards.due, ...(filter.codes === null ? aheadRow(cards, snapshot.today) : {}), decks }
+        : undefined,
     });
   const decks = cards?.decks.filter((deck) => matches(filter.codes, deck.module)) ?? [];
   const fitted = (lists: readonly ModuleCode[]) => withDecks((rows) => body(rows, new Set(lists)), record, now, decks);

@@ -4,13 +4,14 @@
  * outlives its 10 minutes by more than an hour. Registered clients without a grant go then too, an hour after they registered:
  * anyone may register, and the sign-in a registration is for takes minutes. Daily, besides those: a grant goes after 30 days
  * without a refresh or 90 days in all; a link goes 30 days after the app last uploaded or checked in, or a day after its last
- * pairing code when no AI client ever connected (or all were disconnected), its text pack first; a deck an AI client sent goes 14 days after it was sent
- * if the app never took it, a Lernplan change 7 days after if the app never applied it. Deleting on "Trennen" happens at once, in the API; this catches what nobody ended.
+ * pairing code when no AI client ever connected (or all were disconnected), its text and card pack first; a deck an AI client sent goes 14 days after it was sent
+ * if the app never took it, a Lernplan change 7 days after if the app never applied it; and a pack whose link is gone. Deleting on "Trennen" happens at once, in the API; this catches what nobody ended.
  * Every hour too, a file request goes an hour after it was asked, its copy first, and a copy no request names any more goes
  * (R2 failed to delete it with its row; docs/connector.md › Files).
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { ConnectorStore, HourlyCounts, SweepCounts, SweepCutoffs } from "../store";
+import { removePacksOf } from "./packApi";
 
 const DAY_MS = 86_400_000;
 export const UNSEEN_DAYS = 30;
@@ -25,14 +26,14 @@ export async function sweepExpired(store: ConnectorStore, clock: Clock): Promise
 }
 
 /** R2 deletes at most this many keys in one call. */
-const TEXT_BATCH = 1_000;
+const PACK_BATCH = 1_000;
 
 /**
- * The text packs of the links this sweep deletes, before their rows, so no object outlives its link; the links of a batch whose
+ * The packs of the links this sweep deletes, before their rows, so no object outlives its link; the links of a batch whose
  * delete failed stay until the next run (`keep`). A link seen between this and the sweep stays too, and its row must then name no
  * pack (`removed`).
  */
-async function removeStaleTexts(
+async function removeStalePacks(
   store: ConnectorStore,
   cutoffs: SweepCutoffs,
 ): Promise<{ keep: string[]; removed: string[] }> {
@@ -40,9 +41,9 @@ async function removeStaleTexts(
   const stale = await store.staleLinks(cutoffs);
   const keep: string[] = [];
   const removed: string[] = [];
-  for (let at = 0; at < stale.length; at += TEXT_BATCH) {
-    const batch = stale.slice(at, at + TEXT_BATCH);
-    ((await store.text.remove(batch)) ? removed : keep).push(...batch);
+  for (let at = 0; at < stale.length; at += PACK_BATCH) {
+    const batch = stale.slice(at, at + PACK_BATCH);
+    ((await removePacksOf(store, batch)) ? removed : keep).push(...batch);
   }
   return { keep, removed };
 }
@@ -55,15 +56,16 @@ export async function sweep(store: ConnectorStore, clock: Clock): Promise<SweepC
     unpairedSince: now - UNPAIRED_DAYS * DAY_MS,
     unusedClientsSince: now - UNUSED_CLIENT_MS,
   };
-  const { keep, removed } = await removeStaleTexts(store, cutoffs);
+  const { keep, removed } = await removeStalePacks(store, cutoffs);
   const counts = await store.sweep({
     ...cutoffs,
     ...(keep.length ? { keep } : {}),
-    ...(removed.length ? { textsRemoved: removed } : {}),
+    ...(removed.length ? { packsRemoved: removed } : {}),
   });
   return {
     ...counts,
     decks: await store.inbox.deleteExpired(now),
     planChanges: (await store.plans?.deleteExpired(now)) ?? 0,
+    ...(store.removeStrayPacks ? { strayPacks: await store.removeStrayPacks() } : {}),
   };
 }

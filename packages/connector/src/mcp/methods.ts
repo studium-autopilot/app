@@ -5,9 +5,10 @@
  * for this access: a tool it doesn't offer is unknown, whether or not another access has it.
  */
 import type { Clock } from "@studium-autopilot/core";
+import { CARD_ERRORS } from "../cards/cardText";
 import type { MensaSource } from "../mensa";
 import type { CentralSource } from "../open/central";
-import type { Access } from "../store";
+import type { Access, CardsLoad, TextLoad } from "../store";
 import { ERRORS, SERVER_NAME, SERVER_TITLE, type ErrorCode } from "../text";
 import { TEXT_ERRORS } from "../text/toolText";
 import { readArguments } from "../tools/params";
@@ -36,6 +37,17 @@ export type MethodAnswer =
 const serverInfo = (version: string) => ({ name: SERVER_NAME, title: SERVER_TITLE, version });
 
 const toolNamed = (tools: readonly ToolDefinition[], name: string) => tools.find((tool) => tool.name === name);
+
+/** Why a pack can't be read now, in the words of its tools; `none`: the app hasn't stored one. */
+function packRefusal(
+  load: Exclude<TextLoad | CardsLoad, { kind: "ok" }>,
+  words: { none: Words; unreadable: Words; limited: Words; spent: Words },
+): ToolOutcome {
+  if (load.kind === "none" || load.kind === "unreadable")
+    return { ok: false, error: toolError("not_available", words[load.kind]) };
+  return { ok: false, error: toolError("rate_limited", words[load.kind], { retry_after: load.retryAfter }) };
+}
+type Words = { message: string; hint: string };
 
 async function runTool(
   deps: MethodDeps,
@@ -70,12 +82,7 @@ async function runTool(
   if (tool.texts) {
     if (!access.text) return { ok: false, error: toolError("internal", ERRORS.internal) };
     const text = await access.text();
-    if (text.kind === "none") return { ok: false, error: toolError("not_available", TEXT_ERRORS.noText) };
-    if (text.kind === "unreadable") return { ok: false, error: toolError("not_available", TEXT_ERRORS.unreadable) };
-    if (text.kind === "limited")
-      return { ok: false, error: toolError("rate_limited", TEXT_ERRORS.limited, { retry_after: text.retryAfter }) };
-    if (text.kind === "spent")
-      return { ok: false, error: toolError("rate_limited", TEXT_ERRORS.spent, { retry_after: text.retryAfter }) };
+    if (text.kind !== "ok") return packRefusal(text, { ...TEXT_ERRORS, none: TEXT_ERRORS.noText });
     const texts = { ...context, pack: text.pack, snapshot: () => access.snapshot() };
     // `get_document` finds the document in the pack's directory, then asks the link's device for its file (`file/fileTool.ts`).
     if (tool.files)
@@ -83,6 +90,13 @@ async function runTool(
         ? tool.run(read.args, { ...texts, file: access.file })
         : { ok: false, error: toolError("internal", ERRORS.internal) };
     return tool.run(read.args, texts);
+  }
+  // A card tool opens the link's card pack, and may write to the queue its new decks go into too (`cards/`).
+  if (tool.cards) {
+    if (!access.cards || !access.plan) return { ok: false, error: toolError("internal", ERRORS.internal) };
+    const cards = await access.cards();
+    if (cards.kind !== "ok") return packRefusal(cards, CARD_ERRORS);
+    return tool.run(read.args, { ...context, pack: cards.pack, plan: access.plan, snapshot: () => access.snapshot() });
   }
   const load = await access.snapshot();
   if (load.kind === "none") return { ok: false, error: toolError("no_data_yet", ERRORS.noDataYet) };

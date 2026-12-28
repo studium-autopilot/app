@@ -1,5 +1,6 @@
 /**
- * The plan inbox on D1 (`migrations/0004_plan_inbox.sql`): up to five sealed Lernplan changes per link. Every rule of a write is
+ * The plan inbox on D1 (`migrations/0004_plan_inbox.sql`): the sealed changes assistants sent a link, within its app's caps
+ * (`QueueCaps`). Every rule of a write is
  * checked by the statement that writes it, as the deck inbox's are (`d1Inbox.ts`): the grant is live and the link's, the day's
  * writes are below the cap, and with this change the link's changes that haven't run out stay within the count and the sealed
  * bytes. D1 runs a batch as one transaction, so of many writes at once only those the caps leave room for go in. The count of the
@@ -9,7 +10,6 @@
  * acknowledged that hasn't ended; a tombstone's changes stay unseen and go with it.
  */
 import type { PlanInboxStore, PlanRecord, PlanStoreEntry } from "@studium-autopilot/connector";
-import { MAX_PLAN_ENTRIES } from "@studium-autopilot/connector/client";
 import { fromBase64, toBase64 } from "./base64";
 import type { D1Database } from "./d1Store";
 
@@ -67,8 +67,8 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
         db.prepare("DELETE FROM plan_inbox WHERE link_id = ? AND expires_at <= ?").bind(change.linkId, rules.now),
         db
           .prepare(
-            `INSERT INTO plan_inbox (link_id, id, grant_id, sent_at, expires_at, change, sealed_bytes)
-             SELECT l.id, ?, g.id, ?, ?, ?, ? FROM grants g JOIN links l ON l.id = g.link_id
+            `INSERT INTO plan_inbox (link_id, id, grant_id, sent_at, expires_at, change, sealed_bytes, cards)
+             SELECT l.id, ?, g.id, ?, ?, ?, ?, ? FROM grants g JOIN links l ON l.id = g.link_id
              WHERE g.id = ? AND l.id = ? AND g.ended_at IS NULL
                AND (l.plan_day IS NULL OR l.plan_day < ? OR (l.plan_day = ? AND l.plan_changes_today < ?))
                AND (SELECT COUNT(*) FROM plan_inbox WHERE link_id = l.id AND expires_at > ?) < ?
@@ -80,6 +80,7 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
             change.expiresAt,
             toBase64(change.sealed),
             change.sealed.length,
+            change.cards ? 1 : 0,
             change.grantId,
             change.linkId,
             rules.day,
@@ -100,12 +101,14 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
       ]);
       return inserted?.meta.changes === 1;
     },
-    // At most five wait, so at most five are served; the limit keeps a listing the app reads whatever happened to the table
-    // (`planEntriesOf` reads more than five as unreadable).
-    async listed(linkId, now) {
+    // What the app's reader takes, whatever waits: more entries, or a larger one, it reads as a broken answer, and one with cards
+    // an app before them would delete unapplied.
+    async listed(linkId, now, caps) {
       const { results } = await db
-        .prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} ${OLDEST_FIRST} LIMIT ?`)
-        .bind(linkId, now, MAX_PLAN_ENTRIES)
+        .prepare(
+          `SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} AND p.sealed_bytes <= ? AND p.cards <= ? ${OLDEST_FIRST} LIMIT ?`,
+        )
+        .bind(linkId, now, caps.each, caps.cards ? 1 : 0, caps.entries)
         .all<Row>();
       return results.map(entryFrom);
     },

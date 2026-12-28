@@ -6,43 +6,29 @@
  * nothing is queued that the app would refuse. The tool never opens the snapshot: what it answers is the agent's own text and
  * counts (docs/connector.md).
  */
-import {
-  cleanLine,
-  readSentDeck,
-  SENT_DECK_CAPS,
-  toBerlin,
-  truncate,
-  type KeptLineCode,
-  type LostLineCode,
-  type ReportedLine,
-} from "@studium-autopilot/core";
+import { CARD_TEXT_CAPS, readSentDeck, SENT_DECK_CAPS, toBerlin, type CardTextCaps } from "@studium-autopilot/core";
+import { CARD_FIELD_TEXT, CARD_TOOL_TEXT } from "../cards/cardText";
 import { instant } from "../format";
+import { PLAN_WRITES_PER_DAY } from "../plan/planStore";
+import { PLAN_ERRORS } from "../plan/planText";
 import { cleanJson } from "../sanitize";
-import { DECK_LINES, ERRORS, FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
+import type { DeckSend } from "../store";
+import { ERRORS, FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
+import type { Params } from "../tools/params";
 import { toolError, type LineReport, type ToolOutcome } from "../tools/result";
 import { A, O, output, S } from "../tools/rows";
 import type { ToolDefinition } from "../tools/types";
-import type { DeckSend } from "../store";
-import { deckPayload, MAX_DECK_TITLE, readDeckPayload } from "./deckPayload";
-import { MAX_SEALED_DECK_BYTES } from "./deckBlob";
+import { deckPayload, readDeckPayload } from "./deckPayload";
 import { DECKS_PER_DAY } from "./deckStore";
+import { lineReports, textRefusal, titleOf } from "./deckText";
 
-/** Lines an answer names at most, each with an excerpt of this many characters. */
-const MAX_LINES = 20;
-const EXCERPT = 80;
-export const MAX_CARD_TEXT_BYTES = 16_000;
-export const MAX_CARD_TEXT_LINES = 400;
-
-function reports(text: string, lines: readonly ReportedLine<LostLineCode | KeptLineCode>[]): LineReport[] {
-  const sent = text.split(/\r\n?|\n/);
-  return lines.slice(0, MAX_LINES).map(({ line, code }) => ({
-    line,
-    problem: DECK_LINES[code],
-    text: truncate(cleanLine(sent[line - 1] ?? ""), EXCERPT),
-  }));
+/** What a link's app takes of new decks: how long a text, and whether several wait side by side (`queuedDecks.ts`). */
+interface Way {
+  caps: CardTextCaps;
+  queued: boolean;
 }
 
-function answer(sent: DeckSend, deck: Record<string, unknown>, lines: LineReport[]): ToolOutcome {
+function answer(sent: DeckSend, deck: Record<string, unknown>, lines: LineReport[], queued: boolean): ToolOutcome {
   switch (sent.kind) {
     case "queued":
     case "replaced":
@@ -65,96 +51,80 @@ function answer(sent: DeckSend, deck: Record<string, unknown>, lines: LineReport
           sent.own === null ? ERRORS.deckWaitingOther : ERRORS.deckWaitingOwn(sent.own.title, instant(sent.own.sentAt)),
         ),
       };
-    case "limited":
-      return {
-        ok: false,
-        error: toolError("rate_limited", ERRORS.decksToday(DECKS_PER_DAY, sent.retryAfter), {
-          retry_after: sent.retryAfter,
-        }),
-      };
+    case "full":
+      return { ok: false, error: toolError("changes_waiting", PLAN_ERRORS.changesWaiting(sent.waiting)) };
+    case "limited": {
+      const text = queued
+        ? PLAN_ERRORS.plansToday(PLAN_WRITES_PER_DAY, sent.retryAfter)
+        : ERRORS.decksToday(DECKS_PER_DAY, sent.retryAfter);
+      return { ok: false, error: toolError("rate_limited", text, { retry_after: sent.retryAfter }) };
+    }
     case "busy":
       return { ok: false, error: toolError("rate_limited", ERRORS.deckBusy, { retry_after: 1 }) };
     case "tooLarge":
-      return {
-        ok: false,
-        error: toolError("invalid_argument", ERRORS.deckTooLarge(sent.bytes, MAX_SEALED_DECK_BYTES)),
-      };
+      return { ok: false, error: toolError("invalid_argument", ERRORS.deckTooLarge(sent.bytes, sent.max)) };
     case "ended":
       return { ok: false, error: toolError("not_available", ERRORS.connectionEnded) };
   }
 }
 
-export const sendFlashcards: ToolDefinition = {
-  name: "send_flashcards",
-  ...TOOL_TEXT.send_flashcards,
-  personal: true,
-  sends: true,
-  // It adds a new deck (or, in an older app, a proposal the student takes or discards); a second call may queue another.
-  hints: { readOnly: false, destructive: false, idempotent: false },
-  params: {
-    title: { kind: "text", description: FIELD_TEXT.deckTitle },
-    cards: {
-      kind: "text",
-      maxBytes: MAX_CARD_TEXT_BYTES,
-      maxLines: MAX_CARD_TEXT_LINES,
-      description: FIELD_TEXT.deckCards,
+const cardsParam = (caps: CardTextCaps, description: string) =>
+  ({ kind: "text", maxBytes: caps.bytes, maxLines: caps.lines, description }) as const;
+
+function sendTool(text: { title: string; description: string }, params: Params, { caps, queued }: Way): ToolDefinition {
+  return {
+    name: "send_flashcards",
+    ...text,
+    personal: true,
+    sends: true,
+    // It adds a new deck (or, in an older app, a proposal the student takes or discards); a second call may queue another.
+    hints: { readOnly: false, destructive: false, idempotent: false },
+    params,
+    outputSchema: output({ status: S, deck: O, lines: A, expires: S, next: S }, ["status", "deck"]),
+    async run(args, { inbox }) {
+      const named = titleOf(args.text("title"));
+      if (!named.ok) return named;
+      const { title } = named;
+      if (title === "") return { ok: false, error: toolError("invalid_argument", ERRORS.required("title")) };
+      const cards = args.text("cards");
+      const read = readSentDeck(cards, caps);
+      if (read.kind !== "deck") return textRefusal(read, cards);
+      const module = args.moduleCode("module");
+      // What the app will read: the parser's cleaning (NFC) can make a field longer than the text the caps were checked on.
+      const payload = readDeckPayload(deckPayload(title, module, read.notes, read.kept), caps);
+      if (payload === null)
+        return { ok: false, error: toolError("invalid_argument", ERRORS.deckUnreadable(caps.bytes)) };
+      const deck = {
+        title,
+        ...(module !== null ? { module } : {}),
+        notes: read.notes.length,
+        cards: read.cards,
+        chapters: payload.chapters.length,
+      };
+      const sent = await inbox.send(payload, !queued && args.flag("replace"));
+      return answer(sent, deck, lineReports(cards, read.kept), queued);
     },
+  };
+}
+
+export const sendFlashcards = sendTool(
+  TOOL_TEXT.send_flashcards,
+  {
+    title: { kind: "text", description: FIELD_TEXT.deckTitle },
+    cards: cardsParam(SENT_DECK_CAPS, FIELD_TEXT.deckCards),
     module: { kind: "moduleCode", description: FIELD_TEXT.deckModule },
     replace: { kind: "boolean", description: FIELD_TEXT.deckReplace },
   },
-  outputSchema: output({ status: S, deck: O, lines: A, expires: S, next: S }, ["status", "deck"]),
-  async run(args, { inbox }) {
-    const title = cleanLine(args.text("title"));
-    if (title === "") return { ok: false, error: toolError("invalid_argument", ERRORS.required("title")) };
-    const length = [...title].length;
-    if (length > MAX_DECK_TITLE)
-      return {
-        ok: false,
-        error: toolError(
-          "invalid_argument",
-          ERRORS.tooLong("title", `${MAX_DECK_TITLE} characters`, `${length} characters`),
-        ),
-      };
-    const text = args.text("cards");
-    const read = readSentDeck(text);
-    switch (read.kind) {
-      case "overCap":
-        return {
-          ok: false,
-          error: toolError(
-            "invalid_argument",
-            read.cap === "cards"
-              ? ERRORS.tooManyCards(read.actual, read.max)
-              : ERRORS.tooLong("cards", `${read.max} ${read.cap}`, `${read.actual} ${read.cap}`),
-          ),
-        };
-      case "linesLost":
-        return {
-          ok: false,
-          error: toolError("invalid_argument", ERRORS.linesLost(read.lost.length), { lines: reports(text, read.lost) }),
-        };
-      case "empty":
-        return { ok: false, error: toolError("invalid_argument", ERRORS.noCards) };
-    }
-    const module = args.moduleCode("module");
-    // What the app will read: the parser's cleaning (NFC) can make a field longer than the text the caps were checked on.
-    const payload = readDeckPayload(deckPayload(title, module, read.notes, read.kept));
-    if (payload === null)
-      return { ok: false, error: toolError("invalid_argument", ERRORS.deckUnreadable(SENT_DECK_CAPS.bytes)) };
-    const deck = {
-      title,
-      ...(module !== null ? { module } : {}),
-      notes: read.notes.length,
-      cards: read.cards,
-      chapters: payload.chapters.length,
-    };
-    return answer(
-      await inbox.send(payload, args.flag("replace")),
-      deck,
-      reports(
-        text,
-        [...read.kept].sort((a, b) => a.line - b.line),
-      ),
-    );
+  { caps: SENT_DECK_CAPS, queued: false },
+);
+
+/** For a link whose app takes new decks among its changes: longer ones, and several at once, so nothing is replaced. */
+export const sendFlashcardsQueued = sendTool(
+  CARD_TOOL_TEXT.send_flashcards,
+  {
+    title: { kind: "text", description: FIELD_TEXT.deckTitle },
+    cards: cardsParam(CARD_TEXT_CAPS, CARD_FIELD_TEXT.sentCards),
+    module: { kind: "moduleCode", description: FIELD_TEXT.deckModule },
   },
-};
+  { caps: CARD_TEXT_CAPS, queued: true },
+);

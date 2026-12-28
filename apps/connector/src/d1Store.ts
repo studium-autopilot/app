@@ -17,8 +17,8 @@ import { d1Janitor } from "./d1Janitor";
 import { countOnDay, dayBinds } from "./dayCount";
 import { d1Inbox } from "./d1Inbox";
 import { d1PlanInbox } from "./d1PlanInbox";
-import { d1Text } from "./d1Text";
-import type { R2BucketLike } from "./r2Text";
+import { d1Packs, d1Text, removeStrayPacks } from "./d1Packs";
+import type { R2BucketLike } from "./r2Packs";
 
 import { count, linkFrom, pairingFrom, planLevel, text, type D1Database, type Row } from "./d1StoreRows";
 export type { D1Database, D1Statement } from "./d1StoreRows";
@@ -44,7 +44,15 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     inbox: d1Inbox(db),
     plans: d1PlanInbox(db),
     // The janitor asks for the links whose packs go first only where there are packs.
-    ...(texts ? { text: d1Text(db, texts), staleLinks, files: d1Files(db, texts) } : {}),
+    ...(texts
+      ? {
+          text: d1Text(db, texts),
+          cards: d1Packs(db, texts, "cards"),
+          staleLinks,
+          removeStrayPacks: () => removeStrayPacks(db, texts),
+          files: d1Files(db, texts),
+        }
+      : {}),
     deleteExpired,
     sweep,
     async usage() {
@@ -59,7 +67,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     // A link through `open` also counts, and stops at, its own day's cap on the same row (`openPerDay`; 0 for any other link). An
     // attested one's challenge is marked used (`d1Challenges.ts`). The count needs the link and no mark: the mark goes in after it,
     // so of requests racing with one body only the one whose link went in counts, the others' batches finding the mark it wrote.
-    async createLink({ id, credentialHash, now, decks, plan, deletes, challengeUntil }, caps) {
+    async createLink({ id, credentialHash, now, decks, plan, deletes, cards, challengeUntil }, caps) {
       const open = caps.openPerDay === undefined ? 0 : 1;
       const [inserted] = await db.batch([
         db
@@ -75,7 +83,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
             now,
             now,
             decks ? 1 : 0,
-            planLevel(plan ?? false, deletes ?? false),
+            planLevel(plan ?? false, deletes ?? false, cards ?? false),
             caps.max,
             caps.day,
             caps.perDay,
@@ -141,8 +149,8 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     async announceDecks(linkId, on) {
       await run("UPDATE links SET decks = ? WHERE id = ? AND decks != ?", on ? 1 : 0, linkId, on ? 1 : 0);
     },
-    async announcePlan(linkId, on, deletes) {
-      const level = planLevel(on, deletes);
+    async announcePlan(linkId, on, deletes, cards) {
+      const level = planLevel(on, deletes, cards);
       await run("UPDATE links SET plan = ? WHERE id = ? AND plan != ?", level, linkId, level);
     },
     async deleteLink(linkId) {

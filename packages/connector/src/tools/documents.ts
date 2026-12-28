@@ -15,7 +15,7 @@ export const documents: ToolDefinition = {
   personal: true,
   params: {
     module: { kind: "module", description: FIELD_TEXT.module },
-    days: { kind: "integer", min: 1, max: 60, fallback: 14, description: FIELD_TEXT.documentDays },
+    days: { kind: "integer", min: 1, max: 180, fallback: 14, description: FIELD_TEXT.documentDays },
   },
   outputSchema: output({ as_of: O, since: S, files: A, items: A, course_pages: A, clamped: B, truncated: B, next: S }, [
     "as_of",

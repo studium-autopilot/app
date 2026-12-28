@@ -8,18 +8,21 @@
 import type { Clock } from "@studium-autopilot/core";
 import type { Platform } from "../crypto";
 import { createLimiter, type Limiter } from "../limits";
-import type { LinkRecord, TextLoad, TextStore } from "../store";
+import type { CardsLoad, LinkRecord, TextLoad, TextStore } from "../store";
 import { readsAgainIn, type ReadBudget } from "./readBudget";
 import { openTextPack } from "./readTextPack";
 
-/** Text tool calls per link in 24 hours: a student's day of questions many times over, at most about 1,200 of R2's reads. */
-export const TEXT_CALLS_PER_DAY = 200;
+/**
+ * Calls per link in 24 hours that read a pack, the documents' and the cards' together: an agent that works through a semester's
+ * scripts, at most about 4,200 of R2's reads.
+ */
+export const TEXT_CALLS_PER_DAY = 600;
 const DAY_MS = 86_400_000;
 
 /** The isolate's count of text calls per link. */
 export const textCallLimiter = (): Limiter => createLimiter([{ windowMs: DAY_MS, max: TEXT_CALLS_PER_DAY }]);
 
-export interface TextLoaderDeps {
+export interface PackReadDeps {
   text: TextStore;
   platform: Platform;
   clock: Clock;
@@ -29,13 +32,25 @@ export interface TextLoaderDeps {
   reads: ReadBudget;
 }
 
-export function textLoader(deps: TextLoaderDeps): () => Promise<TextLoad> {
-  const { text, platform, clock, key, link, calls, reads } = deps;
+/** Counts one call that reads a pack; why it may not, or null. */
+export async function takePackRead({
+  text,
+  clock,
+  link,
+  calls,
+  reads,
+}: PackReadDeps): Promise<Extract<TextLoad & CardsLoad, { kind: "limited" | "spent" }> | null> {
+  const now = clock.now();
+  const taken = calls.take(link.id, now);
+  if (!taken.ok) return { kind: "limited", retryAfter: taken.retryAfter };
+  return (await reads.take(text, now)) ? null : { kind: "spent", retryAfter: readsAgainIn(now) };
+}
+
+export function textLoader(deps: PackReadDeps): () => Promise<TextLoad> {
+  const { text, platform, key, link } = deps;
   return async () => {
-    const now = clock.now();
-    const taken = calls.take(link.id, now);
-    if (!taken.ok) return { kind: "limited", retryAfter: taken.retryAfter };
-    if (!(await reads.take(text, now))) return { kind: "spent", retryAfter: readsAgainIn(now) };
+    const refused = await takePackRead(deps);
+    if (refused !== null) return refused;
     const stored = await text.get(link.id, link.textBytes ?? 0);
     if (stored === null) return { kind: "none" };
     const pack = await openTextPack(platform, key, link.id, stored);

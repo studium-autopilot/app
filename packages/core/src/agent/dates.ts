@@ -12,8 +12,8 @@ import { examsInChosenSitting } from "../study/exams/exams";
 import { registrations, type Registration } from "../study/exams/registrations";
 import { compareByTime, eventStateOf, lastDay, visibleEvents } from "../study/exams/relevance";
 import { truncate } from "../text";
-import { addDays, type IsoDate } from "../time/isoDate";
-import { AGENT_INFO_CHARS, DATE_DAYS_AFTER, DATE_DAYS_BEFORE, type AgentDate, type AgentDateKind } from "./types";
+import type { IsoDate } from "../time/isoDate";
+import { AGENT_INFO_CHARS, type AgentDate, type AgentDateKind, type AgentDays } from "./types";
 
 /** ILIAS titles can carry a course's join password; central and own titles are checked or the student's. */
 export const agentTitle = (event: Pick<StudyEvent, "source" | "title">) =>
@@ -113,9 +113,7 @@ export function otherKind(event: StudyEvent): AgentDateKind | null {
   return "event";
 }
 
-export function agentDates(data: StudyData, today: IsoDate): AgentDate[] {
-  const from = addDays(today, -DATE_DAYS_BEFORE);
-  const to = addDays(today, DATE_DAYS_AFTER);
+export function agentDates(data: StudyData, today: IsoDate, { from, to }: AgentDays): AgentDate[] {
   const inWindow = (start: IsoDate, end: IsoDate) => end >= from && start <= to;
   const rows: AgentDate[] = [];
   for (const event of visibleEvents(data, today)) {

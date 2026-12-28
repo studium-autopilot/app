@@ -18,8 +18,10 @@ import { createMcpHandler, type LogEntry } from "./mcp/server";
 import { createMensaSource, type MensaSource } from "./mensa";
 import { centralFromFiles } from "./open/central";
 import { deckSender } from "./inbox/deckStore";
+import { queuedDecks } from "./inbox/queuedDecks";
 import type { FileAccess } from "./file/fileAccess";
 import type {
+  CardsLoad,
   DeckCheck,
   DeckRecord,
   DeckSender,
@@ -209,7 +211,9 @@ export const testDeckSender = (clock: Clock, inbox: InboxStore = memoryInbox().s
 /**
  * The handler over `load` (the demo student by default) with the bearer token "test", whose deck sender is `deck` (an inbox in
  * memory by default; null: none, as the dev token) and whose plan inbox is `plan` (none by default, as a link whose app doesn't
- * apply Lernplan changes) and whose text pack is `text` (none by default) and whose file access is `file` (none by default); `logs` collects what it logs. `mensa` replaces the demo's Studierendenwerk.
+ * apply Lernplan changes). `text`, `cards` and `file`: its text pack, card pack and file access (none by default); with cards the
+ * plan inbox takes new decks too, as `access.ts` wires it. `logs` collects what it logs. `mensa` replaces the demo's
+ * Studierendenwerk.
  */
 export async function testHandler(
   options: {
@@ -220,12 +224,15 @@ export async function testHandler(
     plan?: PlanWriter;
     deletes?: true;
     text?: () => Promise<TextLoad>;
+    cards?: () => Promise<CardsLoad>;
     file?: FileAccess;
   } = {},
 ) {
+  const { load: _load, clock: _clock, deck: _deck, mensa: _mensa, ...given } = options;
   const clock = options.clock ?? fixedClock();
   const load = options.load ?? { kind: "ok", record: recordOf(await demoSnapshotAt(clock.now())) };
-  const deck = options.deck === undefined ? testDeckSender(clock) : options.deck;
+  const queued = options.cards && options.plan && queuedDecks(options.plan);
+  const deck = queued ?? (options.deck === undefined ? testDeckSender(clock) : options.deck);
   const logs: LogEntry[] = [];
   const mensaSession = createSession({
     service: "mensa",
@@ -242,10 +249,7 @@ export async function testHandler(
               grantId: TEST_GRANT,
               snapshot: async () => load,
               ...(deck ? { deck } : {}),
-              ...(options.plan ? { plan: options.plan } : {}),
-              ...(options.deletes ? { deletes: options.deletes } : {}),
-              ...(options.text ? { text: options.text } : {}),
-              ...(options.file ? { file: options.file } : {}),
+              ...given,
             }
           : null,
     },

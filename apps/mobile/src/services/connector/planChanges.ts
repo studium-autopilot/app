@@ -1,5 +1,5 @@
 /**
- * Lernplan changes an AI assistant sent (docs/connector.md), on this device: each one listed from a connection the
+ * Lernplan changes an AI assistant sent, new decks and card changes among them (docs/connector.md), on this device: each one listed from a connection the
  * student confirmed is fetched, opened with K and applied on its own (`services/assistantChanges.ts`), oldest first, then deleted
  * on the server. Exactly once, as decks are taken: the change's id is done in memory from the moment its transaction queues
  * (`doneFromNow`) and stored by that transaction, a listing drops a done id only as `common.ts#heard` allows, and a `DELETE` that
@@ -20,6 +20,7 @@ import {
   doneFromNow,
   forgetLink,
   keychainOf,
+  sawCards,
   sawDeckDeletes,
   sawPlan,
   setConnector,
@@ -66,6 +67,11 @@ export async function checkPlanChanges(rt: Runtime): Promise<boolean> {
   return applyPlanChanges(rt);
 }
 
+/** A deletion or cards only from the consent that names them: below it, the server's gate notwithstanding, the change reads as unopened. */
+const consented = (rt: Runtime, change: PlanChange): boolean =>
+  (change.deleteDecks === undefined || sawDeckDeletes(rt)) &&
+  ((change.newDeck === undefined && change.cards === undefined) || sawCards(rt));
+
 async function applyWaiting(rt: Runtime): Promise<boolean> {
   if (!rt.connector.linked || !sawPlan(rt)) return false;
   await settlePlan(rt);
@@ -111,9 +117,7 @@ async function applyOne(rt: Runtime, entry: PlanEntry): Promise<Step> {
   try {
     const opened =
       blob?.id === entry.id ? await openPlanChange(open, link.key, link.linkId, entry.id, blob.sealed) : null;
-    // A deletion only from the consent that names it: below it, the server's gate notwithstanding, it reads as unopened.
-    if (opened?.kind === "ok" && (opened.change.deleteDecks === undefined || sawDeckDeletes(rt)))
-      change = opened.change;
+    if (opened?.kind === "ok" && consented(rt, opened.change)) change = opened.change;
   } catch (error) {
     rt.deps.onError?.(error, "connector");
   }

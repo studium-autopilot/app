@@ -40,7 +40,7 @@ export const overview: ToolDefinition = {
   ...TOOL_TEXT.overview,
   personal: true,
   alwaysLoad: true,
-  params: { days: { kind: "integer", min: 1, max: 14, fallback: 7, description: FIELD_TEXT.overviewDays } },
+  params: { days: { kind: "integer", min: 1, max: 21, fallback: 7, description: FIELD_TEXT.overviewDays } },
   outputSchema: output(
     {
       as_of: O,

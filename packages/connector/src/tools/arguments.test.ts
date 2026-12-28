@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { callTool, errorOf, testHandler, type ToolCall } from "../testing";
+import { callTool, demoSnapshotAt, errorOf, recordOf, testHandler, type ToolCall } from "../testing";
 
 let call: (name: string, args?: unknown) => Promise<ToolCall>;
 beforeAll(async () => {
@@ -27,7 +27,7 @@ describe("arguments", () => {
   it("clamps a number past its range and says so", async () => {
     const result = value(await call("overview", { days: 999 }));
     expect(result.clamped).toBe(true);
-    expect(result.days).toHaveLength(14);
+    expect(result.days).toHaveLength(21);
     expect(value(await call("timetable", { days: 0 })).clamped).toBe(true);
     expect(value(await call("overview", { days: 3 })).clamped).toBeUndefined();
   });
@@ -81,7 +81,7 @@ describe("arguments", () => {
     expect(errorOf(await call("timetable", { changes_only: "maybe" })).message).toBe(
       "changes_only must be true or false.",
     );
-    expect(errorOf(await call("overview", { days: 2.5 })).message).toBe("days must be a whole number from 1 to 14.");
+    expect(errorOf(await call("overview", { days: 2.5 })).message).toBe("days must be a whole number from 1 to 21.");
     expect(errorOf(await call("dates", { kind: "klausur" })).hint).toBe(
       "Use one of: all, deadline, exam, registration, event.",
     );
@@ -91,6 +91,15 @@ describe("arguments", () => {
   it("takes today and tomorrow for dates", async () => {
     expect(value(await call("timetable", { from: "tomorrow", days: 1 })).from).toBe("2026-11-17");
     expect(value(await call("mensa", { date: "today" })).date).toBe("2026-11-16");
+  });
+
+  it("says which days the upload covers when a range goes past them, by what the snapshot itself says", async () => {
+    expect(value(await call("timetable", { days: 60 })).note).toBeUndefined();
+    expect(value(await call("timetable", { days: 70 })).note).toContain("2026-11-02 to 2027-01-17");
+    const { known: _known, ...older } = await demoSnapshotAt();
+    const { handle } = await testHandler({ load: { kind: "ok", record: recordOf(older) } });
+    const note = value(await callTool(handle, "timetable", { days: 60 })).note;
+    expect(note).toContain("2026-11-09 to 2026-12-13");
   });
 
   it("answers an unknown tool with the list of tools", async () => {
