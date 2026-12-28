@@ -43,7 +43,7 @@ import { accessOf, loginStoreOf, resetTransport, setDevice, setDevices, type Run
 
 /**
  * Demo is allowed again while in demo mode, and on an app without a real login, without the student's own data and without
- * anything set up that leaving the demo would end (an assistant's link, the student's server): the first-start answers alone,
+ * anything set up that leaving the demo would end (an assistant's link, the student's server, Notion): the first-start answers alone,
  * the interests with them, don't count (App Review may tap one, or "Später" first). Entering replaces them with the demo student.
  * The relay's space is no reason: it stays through the demo (`resetDeviceValues`), which sends nothing through it.
  */
@@ -65,7 +65,7 @@ export function mayEnterDemo(rt: Runtime): boolean {
     user.groupChoices.size > 0 ||
     rt.learning.decks.length > 0 ||
     rt.learning.notes.length > 0;
-  const setUp = rt.connector.linked || rt.device.mirror.consentedAt !== null;
+  const setUp = rt.connector.linked || rt.device.mirror.consentedAt !== null || rt.device.notion.consentedAt !== null;
   return !rt.uni.login.stored && !ownData && !setUp;
 }
 

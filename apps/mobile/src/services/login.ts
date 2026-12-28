@@ -18,6 +18,7 @@ import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
+import { stopNotion } from "./notion/sync";
 import { removeDocumentFiles } from "./reset";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
@@ -106,6 +107,7 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
  */
 async function forgetAccountData(rt: Runtime): Promise<void> {
   await stopMirrorPush(rt);
+  await stopNotion(rt);
   await closeMailbox(rt);
   await clearAttachments(rt).catch(() => undefined);
   await setDevices(rt, {

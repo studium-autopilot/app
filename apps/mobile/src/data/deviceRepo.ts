@@ -1,5 +1,6 @@
 /** Persistence of per-device settings and status values in SQLite. */
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
+import { NO_NOTION, type NotionValues } from "../services/notion/values";
 import { parseJson, type Db } from "./db";
 import { SCHEMA_FLOOR_KEY } from "./migrations";
 import {
@@ -41,6 +42,7 @@ export async function loadDeviceValues(db: Db, newDeviceId: () => string): Promi
   values.sync = { ...SYNC_DEFAULTS, ...(values.sync as Partial<SyncValues>) };
   values.relay = { ...RELAY_DEFAULTS, ...(values.relay as Partial<SyncValues>) };
   values.mirror = { ...NO_MIRROR, ...(values.mirror as Partial<MirrorValues>) };
+  values.notion = { ...NO_NOTION, ...(values.notion as Partial<NotionValues>) };
   let deviceId = parseJson<string | null>(stored.get("deviceId") ?? null, null);
   if (!deviceId) {
     deviceId = newDeviceId();

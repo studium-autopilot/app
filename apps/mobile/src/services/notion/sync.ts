@@ -1,0 +1,136 @@
+/**
+ * The app's side of a sync with Notion (`packages/notion`): when one may run, the access and its renewal, and what the settings
+ * show of it. One at a time; one asked for meanwhile runs right after, so a tick made during a sync isn't left for the next
+ * refresh. It never fails anything else: what goes wrong is reported and stays the link's problem.
+ */
+import { REFRESH_PATH, readAccess, syncNotion, type NotionHttp } from "@studium-autopilot/notion";
+import { notionBroker, notionHttp } from "../../native/notionHttp";
+import type { AppSnapshot } from "../../state/store";
+import { setDevice, setDevices, sleepFor, type Runtime } from "../runtime";
+import { applyIncoming } from "./incoming";
+import { notionKeychain } from "./keychain";
+import { notionRows } from "./rows";
+import type { NotionValues } from "./values";
+import { NOTION_WORDS } from "./words";
+
+/** The first sync writes a semester, a few hundred rows at three a second; what is left goes at the next one. */
+export const FOREGROUND_SYNC_MS = 10 * 60_000;
+
+export interface NotionWork {
+  snapshotOf(rt: Runtime): AppSnapshot;
+  /** Dates changed: reminders and widgets follow. */
+  datesChanged(rt: Runtime): Promise<void>;
+}
+
+/** Ended from outside: switched off, disconnected, signed out, the demo. */
+class Ended extends Error {}
+
+/** Demo mode never writes its invented student into a real Notion; signed out, the ILIAS dates are gone and would go there too. */
+export const mayUseNotion = (rt: Runtime): boolean =>
+  rt.deps.notion !== undefined && rt.uni.login.stored && (!rt.device.demo || rt.deps.notion.standIn === true);
+
+const save = (rt: Runtime, values: Partial<NotionValues>) =>
+  setDevice(rt, "notion", { ...rt.device.notion, ...values });
+
+/** Notion's API with the stored access; a refused one is renewed once, and both halves of the new one are stored before use. */
+function apiOf(rt: Runtime, ended: AbortSignal): NotionHttp {
+  const { fetch, origin } = rt.deps.notion as NonNullable<Runtime["deps"]["notion"]>;
+  const keychain = notionKeychain(rt.deps.secrets);
+  const http = notionHttp(fetch, async () => (await keychain.access())?.accessToken ?? null, ended);
+  let renewed = false;
+  return async (request) => {
+    const answer = await http(request);
+    if (answer?.status !== 401 || renewed) return answer;
+    const refreshToken = (await keychain.access())?.refreshToken;
+    if (!refreshToken) return answer;
+    const fresh = await notionBroker(origin, fetch)(REFRESH_PATH, { refreshToken });
+    // Our server or Notion can't be asked now: no reason to send the student through the sign-in again.
+    if (fresh === null || fresh.status >= 500) return null;
+    const access = fresh.status === 200 ? readAccess(fresh.body) : null;
+    if (access === null) return answer;
+    // Disconnected meanwhile: the new access must not come back into the Keychain.
+    if (ended.aborted) return null;
+    // Notion may leave the refresh token out where it still holds.
+    await keychain.saveAccess({ ...access, refreshToken: access.refreshToken ?? refreshToken });
+    renewed = true;
+    return http(request);
+  };
+}
+
+export function runNotion(rt: Runtime, work: NotionWork, deadline: number): Promise<void> {
+  const { notion } = rt;
+  if (!rt.device.notion.on || !mayUseNotion(rt)) return Promise.resolve();
+  if (notion.running) {
+    notion.again = true;
+    return notion.running;
+  }
+  const abort = new AbortController();
+  const run: Promise<void> = (async () => {
+    do {
+      notion.again = false;
+      await once(rt, work, deadline, abort.signal);
+    } while (notion.again && !abort.signal.aborted && rt.deps.clock.now() < deadline);
+  })()
+    .catch(async (error: unknown) => {
+      if (error instanceof Ended) return;
+      rt.deps.onError?.(error, "notion");
+      if (!abort.signal.aborted) await save(rt, { problem: "app" }).catch(() => undefined);
+    })
+    .finally(() => {
+      if (notion.running !== run) return;
+      Object.assign(notion, { running: null, abort: null, progress: null, again: false });
+      rt.changed();
+    });
+  Object.assign(notion, { running: run, abort });
+  rt.changed();
+  return run;
+}
+
+/** Ends a running sync and waits for it; what it wrote stays, and the next one goes on from there. */
+export async function stopNotion(rt: Runtime): Promise<void> {
+  rt.notion.abort?.abort();
+  await rt.notion.running;
+}
+
+async function once(rt: Runtime, work: NotionWork, deadline: number, ended: AbortSignal): Promise<void> {
+  const live = () => {
+    if (ended.aborted) throw new Ended();
+  };
+  let shown = 0;
+  const end = await syncNotion(
+    {
+      http: apiOf(rt, ended),
+      sleep: sleepFor(rt),
+      now: () => rt.deps.clock.now(),
+      deadline,
+      live,
+      words: NOTION_WORDS,
+      rows: () => notionRows(work.snapshotOf(rt)),
+      async apply(changes) {
+        live();
+        await applyIncoming(rt, changes);
+        if (changes.some((change) => change.kind === "tick")) await work.datesChanged(rt);
+        rt.changed();
+      },
+      async keep(state) {
+        live();
+        await setDevice(rt, "notionRows", state);
+      },
+      progress(done, total) {
+        rt.notion.progress = { done, total };
+        // The line counts in steps: a new snapshot for each row would redraw every screen three times a second.
+        if (done - shown < 10 && done < total) return;
+        shown = done;
+        rt.changed();
+      },
+      refused: (code) => rt.deps.onError?.(new Error(`notion refused a row: ${code ?? "no code"}`), "notion"),
+    },
+    rt.device.notionRows,
+  );
+  live();
+  const now = rt.deps.clock.now();
+  if (end.kind === "done")
+    return setDevices(rt, { notion: { ...rt.device.notion, syncedAt: now, problem: null }, notionRows: end.state });
+  // Out of time, or Notion is busy: nothing the student could do, the next sync goes on.
+  await save(rt, { problem: end.reason === "later" ? null : end.reason });
+}

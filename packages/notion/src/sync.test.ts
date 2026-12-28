@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+import { mergeTask } from "./sync";
+import { day, deadline, device, lecture, synced, task, textOf, title, WORDS, writes } from "./testing/device";
+import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
+
+describe("the first sync", () => {
+  it("makes one private page with the calendar, the tasks and the modules, linked to each other", async () => {
+    const { notion, phone } = await synced();
+    expect([...notion.pages.values()].filter((page) => page.parent.type === "workspace")).toHaveLength(1);
+    expect(notion.rows("Calendar")).toHaveLength(3);
+    const [maths] = notion.rows("Modules");
+    expect(notion.row("Tasks", "Task a").properties.Module).toMatchObject({ relation: [{ id: maths?.id }] });
+    expect(notion.rows("Calendar")[0]?.properties.Date).toMatchObject({
+      date: { start: "2026-11-12T10:15:00.000+01:00", end: "2026-11-12T11:45:00.000+01:00" },
+    });
+    expect(phone.state.structure?.ready).toBe(true);
+  });
+
+  it("opens the calendar on the month and leaves no view with Notion's own name or the app's key in it", async () => {
+    const { notion } = await synced();
+    const of = (name: string) =>
+      notion.views.filter(
+        (view) => view.database === [...notion.sources.values()].find((s) => s.title === name)?.database,
+      );
+    expect(of("Calendar").map((view) => view.body.name)).toEqual(["Month", "Week", "Next", "All"]);
+    expect(of("Tasks").map((view) => view.body.name)).toEqual(["Open", "All"]);
+    expect(of("Modules").map((view) => view.body.name)).toEqual(["Modules"]);
+    for (const { body, database } of notion.views) {
+      const key = [...notion.sources.values()].find((s) => s.database === database)?.properties.Key?.id;
+      const properties = (body.configuration as { properties: { property_id: string; visible: boolean }[] }).properties;
+      expect(properties.find((p) => p.property_id === key)).toMatchObject({ visible: false });
+    }
+  });
+
+  it("goes on where it was cut off, without a second page or row", async () => {
+    const notion = createFakeNotion();
+    const phone = device(notion);
+    for (let limit = 6; (await phone.sync(limit)).kind !== "done"; limit += 3) expect(limit).toBeLessThan(200);
+    expect([...notion.pages.values()].filter((page) => page.parent.type === "workspace")).toHaveLength(1);
+    expect(notion.sources.size).toBe(3);
+    expect(notion.rows("Calendar")).toHaveLength(3);
+    expect(notion.views).toHaveLength(7);
+  });
+
+  it("leaves to-dos out that were done before", async () => {
+    const { notion } = await synced({ tasks: [task("a"), task("old", { done: true })] });
+    expect(notion.rows("Tasks").map((page) => textOf(page, "Task"))).toEqual(["Task a"]);
+  });
+});
+
+describe("a later sync", () => {
+  it("writes nothing when nothing changed, over more than one page of rows too", async () => {
+    const notion = createFakeNotion(2);
+    const phone = device(notion);
+    await phone.sync();
+    const before = writes(notion);
+    await phone.sync();
+    expect(writes(notion)).toBe(before);
+  });
+
+  it("writes only what changed in the app and keeps the student's own title", async () => {
+    const { notion, phone } = await synced();
+    notion.edit(notion.rows("Calendar")[0] as FakePage, { Name: title("Lecture 5: Elasticity") });
+    phone.set({
+      entries: phone.app.entries.map((row) =>
+        row.when.date === "2026-11-12" ? { ...row, place: "Room 9", hint: "Room 9 instead of Room 1" } : row,
+      ),
+    });
+    const before = writes(notion);
+    await phone.sync();
+    expect(writes(notion)).toBe(before + 1);
+    const page = notion.row("Calendar", "Lecture 5: Elasticity");
+    expect([textOf(page, "Place"), textOf(page, "Hint")]).toEqual(["Room 9", "Room 9 instead of Room 1"]);
+  });
+
+  it("goes on after the student renamed a property, and without one they deleted", async () => {
+    const { notion, phone } = await synced();
+    notion.rename("Calendar", "Place", "Room");
+    notion.dropProperty("Calendar", "Hint");
+    notion.dropProperty("Tasks", "Due");
+    phone.set({ entries: phone.app.entries.map((row) => ({ ...row, place: "Room 2", hint: "Moved" })) });
+    expect((await phone.sync()).kind).toBe("done");
+    expect(notion.rows("Calendar").map((page) => textOf(page, "Room"))).toEqual(["Room 2", "Room 2", "Room 2"]);
+    expect(phone.changes).toEqual([]);
+  });
+
+  it("does not let one row Notion refuses hold up the others", async () => {
+    const notion = createFakeNotion();
+    notion.refuse = "Sheet";
+    const phone = device(notion);
+    expect((await phone.sync()).kind).toBe("done");
+    expect(phone.refused).toEqual(["validation_error"]);
+    expect(notion.rows("Calendar")).toHaveLength(2);
+    notion.refuse = null;
+    await phone.sync();
+    expect(notion.rows("Calendar")).toHaveLength(3);
+  });
+});
+
+describe("what leaves the app", () => {
+  it("throws an empty page away, but keeps one with notes and says so on it", async () => {
+    const { notion, phone } = await synced({
+      entries: [lecture("2026-11-04"), lecture("2026-11-12"), lecture("2026-11-19"), deadline()],
+    });
+    const noted = notion
+      .rows("Calendar")
+      .find((p) => JSON.stringify(p.properties.Date).includes("2026-11-19")) as FakePage;
+    noted.blocks.push({ type: "paragraph" });
+    phone.set({ entries: [], tasks: [] });
+    await phone.sync();
+    // The past lecture stays as it is, the noted one stays with its hint.
+    expect(notion.rows("Calendar").map((page) => textOf(page, "Hint"))).toEqual([WORDS.removed, ""]);
+    expect(notion.rows("Tasks")).toHaveLength(0);
+  });
+});
+
+describe("another device, or this one connected again", () => {
+  it("takes the page over: no second page or row, titles and ticks of the student's stay", async () => {
+    const { notion } = await synced();
+    notion.edit(notion.rows("Calendar")[0] as FakePage, { Name: title("My lecture") });
+    notion.edit(notion.row("Calendar", "Sheet 3"), { Done: { checkbox: true } });
+    const pages = notion.pages.size;
+    const tablet = device(notion);
+    const before = writes(notion);
+    expect((await tablet.sync()).kind).toBe("done");
+    expect(notion.pages.size).toBe(pages);
+    expect(notion.sources.size).toBe(3);
+    expect(notion.row("Calendar", "My lecture")).toBeDefined();
+    expect(tablet.app.entries.find((row) => row.id === "own:sheet")?.done).toBe(true);
+    // The modules are written once more; no row of the calendar or the tasks is.
+    expect(writes(notion)).toBe(before + 1);
+  });
+});
+
+describe("when Notion doesn't answer as wished", () => {
+  it("waits as long as Notion says and goes on", async () => {
+    const { notion, phone } = await synced();
+    notion.state = "limited";
+    expect((await phone.sync()).kind).toBe("done");
+    expect(phone.slept).toBe(2000);
+  });
+
+  it.each([
+    ["offline", "unreachable"],
+    ["login", "login"],
+  ] as const)("says why it stopped: %s", async (state, reason) => {
+    const { notion, phone } = await synced();
+    notion.state = state;
+    expect(await phone.sync()).toMatchObject({ kind: "stopped", reason });
+  });
+
+  it("stops at a workspace that takes no more pages", async () => {
+    const { notion, phone } = await synced();
+    notion.state = "blocked";
+    phone.set({ tasks: [...phone.app.tasks, task("b")] });
+    expect(await phone.sync()).toMatchObject({ kind: "stopped", reason: "blocked" });
+  });
+
+  it("never makes a new page by itself when the student deleted it", async () => {
+    const { notion, phone } = await synced();
+    const page = notion.pages.get(phone.state.structure?.page.id ?? "") as FakePage;
+    page.in_trash = true;
+    const count = notion.pages.size;
+    expect(await phone.sync()).toMatchObject({ kind: "stopped", reason: "gone" });
+    expect(notion.pages.size).toBe(count);
+    expect(phone.app.tasks).toHaveLength(1);
+  });
+});
+
+describe("a task changed on both sides", () => {
+  it("keeps both sides' changes to one task, field by field", () => {
+    const before = task("a", { due: day("2026-11-12") });
+    expect(mergeTask(before, { ...before, done: true }, task("a", { title: "New" }))).toEqual({
+      id: "a",
+      title: "New",
+      done: true,
+    });
+  });
+});

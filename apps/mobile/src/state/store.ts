@@ -2,7 +2,7 @@
  * The boundary between the data layer (`src/data`, `src/services`, `src/native`) and the screens (`app/`, `src/ui`,
  * `src/screens`). Screens read selected slices of one immutable snapshot (`useSnapshotSelector`) and call domain-grouped
  * actions (`useActions().study`, `.documents`, `.learning`, `.account`, `.mail`, `.mensa`, `.settings`, `.connector`,
- * `.mirror`, `.relay`); they compute view models themselves with `@studium-autopilot/core` and format them in German.
+ * `.mirror`, `.notion`, `.relay`); they compute view models themselves with `@studium-autopilot/core` and format them in German.
  */
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type {
@@ -26,6 +26,7 @@ import type { LearningActions, LearningSnapshot } from "./learning";
 import type { MailActions, MailSnapshot } from "./mail";
 import type { MensaActions, MensaSnapshot } from "./mensa";
 import type { MirrorActions, MirrorSnapshot } from "./mirror";
+import type { NotionActions, NotionSnapshot } from "./notion";
 import type { RelayActions } from "./relay";
 import { useSelectedSnapshot, type Equality } from "./selector";
 import type { DeviceSettings, SettingsActions } from "./settings";
@@ -83,6 +84,8 @@ export interface AppSnapshot {
   connector: ConnectorSnapshot;
   /** Einstellungen › Unterlagen und Daten › Eigener Server (`services/mirror/`). */
   mirror: MirrorSnapshot;
+  /** Einstellungen › Notion (`services/notion/`). */
+  notion: NotionSnapshot;
   /** What linked assistants changed in the Lernplan, newest first (`state/assistantChanges.ts`). */
   assistantChanges: readonly AssistantChange[];
   /** Decks linked assistants sent that the app added on its own (`state/deckArrivals.ts`). */
@@ -112,6 +115,7 @@ export interface AppActions {
   readonly settings: SettingsActions;
   readonly connector: ConnectorActions & AssistantChangeActions & DeckArrivalActions;
   readonly mirror: MirrorActions;
+  readonly notion: NotionActions;
   readonly relay: RelayActions;
 }
 

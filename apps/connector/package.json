@@ -15,6 +15,7 @@
     "@studium-autopilot/connector": "workspace:*",
     "@studium-autopilot/core": "workspace:*",
     "@studium-autopilot/demo": "workspace:*",
+    "@studium-autopilot/notion": "workspace:*",
     "@studium-autopilot/relay": "workspace:*",
     "@studium-autopilot/uni": "workspace:*",
     "toqr": "0.1.1"

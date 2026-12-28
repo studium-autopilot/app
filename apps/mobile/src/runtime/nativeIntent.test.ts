@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as NativeIntent from "../../app/+native-intent";
 import type * as Navigation from "./navigation";
+import type * as NotionReturn from "./notionReturn";
 import type * as StartLink from "./startLink";
 
 const platform = vi.hoisted(() => ({ OS: "android" }));
@@ -18,6 +19,7 @@ vi.mock("react", async (real) => ({ ...(await real<object>()), useEffect: (run: 
 let redirectSystemPath: typeof NativeIntent.redirectSystemPath;
 let takeStartLink: typeof StartLink.takeStartLink;
 let startLinkShown: typeof StartLink.startLinkShown;
+let notionReturn: typeof NotionReturn;
 let useTabMoves: typeof Navigation.useTabMoves;
 const READY = { key: "stack-root" };
 
@@ -27,6 +29,7 @@ beforeEach(async () => {
   ({ redirectSystemPath } = await import("../../app/+native-intent"));
   ({ takeStartLink, startLinkShown } = await import("./startLink"));
   ({ useTabMoves } = await import("./navigation"));
+  notionReturn = await import("./notionReturn");
 });
 
 describe("external links and connector approval routing", () => {
@@ -93,5 +96,37 @@ describe("external links and connector approval routing", () => {
     const setup = "studiumautopilot://einrichtung?von=obsidian&v=1";
     expect(redirectSystemPath({ path: setup, initial: true })).toBe(setup);
     expect(takeStartLink(READY)).toBeNull();
+  });
+});
+
+describe("the way back from Notion's sign-in", () => {
+  const ticket = "Ab3_-".repeat(20);
+  const challenge = "Cd4-_".repeat(9).slice(0, 43);
+  const link = `studiumautopilot://notion?ticket=${ticket}&c=${challenge}`;
+  const answer = { kind: "ticket", ticket, challenge };
+
+  it.each(["ios", "android"])("hands the open page its answer and moves nothing on %s", (os) => {
+    platform.OS = os;
+    const closed = notionReturn.notionPageOpen();
+    expect(redirectSystemPath({ path: link, initial: false })).toBe("");
+    expect(takeStartLink(READY)).toBeNull();
+    expect(notionReturn.takeNotionReturn()).toEqual(answer);
+    expect(notionReturn.takeNotionReturn()).toBeNull();
+    closed();
+  });
+
+  it.each(["ios", "android"])("opens the page where the app was ended meanwhile on %s", (os) => {
+    platform.OS = os;
+    expect(redirectSystemPath({ path: link, initial: true })).toBe("/");
+    expect(takeStartLink(READY)?.href).toContain("/einstellungen/notion");
+    expect(notionReturn.takeNotionReturn()).toEqual(answer);
+  });
+
+  it("knows a refusal, and takes no link without a whole answer", () => {
+    platform.OS = "ios";
+    redirectSystemPath({ path: "studiumautopilot://notion?denied=1", initial: false });
+    expect(notionReturn.takeNotionReturn()).toEqual({ kind: "denied" });
+    redirectSystemPath({ path: `studiumautopilot://notion?ticket=${ticket}`, initial: false });
+    expect(notionReturn.takeNotionReturn()).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import { enterDemo, leaveDemo, mayEnterDemo } from "../services/demo";
 import { connectUniLogin, disconnectUniLogin } from "../services/login";
 import { clearAttachments, closeMailbox } from "../services/mail";
 import { stopMirrorPush } from "../services/mirror/push";
+import { stopNotion } from "../services/notion/sync";
 import type { Runtime } from "../services/runtime";
 import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
@@ -29,6 +30,7 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   // A sync never writes the demo's invented data, nor merges into it.
   await work.syncs.idle();
   await stopMirrorPush(r);
+  await stopNotion(r);
   await work.settled();
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }

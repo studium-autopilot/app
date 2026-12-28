@@ -11,6 +11,7 @@ export const TOPICS = [
   { id: "mitteilungen", title: "Mitteilungen", symbol: "bell" },
   { id: "uni-login", title: "Uni-Login", symbol: "key" },
   { id: "ki", title: "KI-Assistenten", symbol: "bubble.left.and.text.bubble.right" },
+  { id: "notion", title: "Notion", symbol: "square.and.pencil" },
   { id: "daten", title: "Unterlagen und Daten", symbol: "folder" },
   { id: "darstellung", title: "Darstellung", symbol: "circle.lefthalf.filled" },
   { id: "ueber", title: "Über die App", symbol: "info.circle" },
@@ -31,7 +32,7 @@ export const FIRST_TOPIC: TopicId = "angaben";
  */
 export const TOPIC_GROUPS: readonly { label: string; topics: readonly TopicId[] }[] = [
   { label: "Studium", topics: ["quellen", "mitteilungen"] },
-  { label: "Verbindungen", topics: ["uni-login", "ki", "daten"] },
+  { label: "Verbindungen", topics: ["uni-login", "ki", "notion", "daten"] },
   { label: "App", topics: ["darstellung", "ueber"] },
 ];
 
@@ -84,6 +85,8 @@ export interface TopicStateInput {
   followedGroups: number;
   /** KI-Assistenten's state (`assistantState`). */
   assistant?: { text: string; tone: SettingTone };
+  /** Notion's state (`notionTopicState`). */
+  notion?: { text: string; tone: SettingTone } | null;
   /** The Windows app's screens (`desktopScreens`), whose Mitteilungen are always off: nothing the student could set. */
   desktop?: boolean;
 }
@@ -111,6 +114,8 @@ export function topicState(id: TopicId, input: TopicStateInput): { text: string;
       return { text: input.followedGroups ? count(input.followedGroups, "Gruppe", "Gruppen") : "Keine", tone: "muted" };
     case "ki":
       return input.assistant ?? null;
+    case "notion":
+      return input.notion ?? null;
     case "daten":
       // Only the central data's failure: a problem the old page showed at once, on its Zentrale Daten row.
       return input.central === "failed" ? { text: "Fehler", tone: "warn" } : null;

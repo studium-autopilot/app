@@ -10,7 +10,7 @@
 import { clockOn, systemClock } from "@studium-autopilot/core";
 import Constants from "expo-constants";
 import { fetch } from "expo/fetch";
-import { AppState, Platform } from "react-native";
+import { AppState, Linking, Platform } from "react-native";
 import { openExpoDb, openSearchDb } from "../data/expoDb";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
 import type * as EmulatorRelay from "../debug/emulatorRelay";
@@ -89,6 +89,11 @@ export function createExpoDeps(): AppStoreDeps {
     // expo/fetch holds the body in memory (its `File` body too): files go up to 50 MB.
     mirror: {
       fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
+    },
+    notion: {
+      origin: CONNECTOR_ORIGIN,
+      fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers } }),
+      open: async (url) => void (await Linking.openURL(url)),
     },
     ...(iCloudSync ? { sync: iCloudSync } : {}),
     // Android debug builds only, for the acceptance run's two emulators (`debug/emulatorRelay.ts`); no build wires the relay yet.

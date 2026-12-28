@@ -1,0 +1,60 @@
+/** Notion's property values from the sync's plain ones, and back. */
+import type { IsoDate } from "@studium-autopilot/core";
+import { isJson, type Json } from "./client";
+import type { When } from "./model";
+
+/** Notion's limit for one text; a longer title is cut, never refused. */
+const MAX_TEXT = 2000;
+const MAX_URL = 2000;
+
+const text = (content: string) =>
+  content === "" ? [] : [{ type: "text", text: { content: content.slice(0, MAX_TEXT) } }];
+const clock = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}:00`;
+
+/** Notion takes hours with a time zone's name, so summer time is its business; a day alone takes none. */
+function dateValue(when: When | null): Json {
+  if (when === null) return { date: null };
+  const { date, endDate, start, end } = when;
+  // 24:00 ("bis Mitternacht") is no hour Notion knows; the day's last minute is.
+  const at = (day: IsoDate, minute: number) => `${day}T${clock(Math.min(minute, 23 * 60 + 59))}`;
+  if (start === undefined)
+    return { date: { start: date, ...(endDate !== undefined && endDate > date ? { end: endDate } : {}) } };
+  const last = endDate ?? date;
+  const ends = end !== undefined && (last > date || end > start);
+  return {
+    date: { start: at(date, start), ...(ends ? { end: at(last, end) } : {}), time_zone: "Europe/Berlin" },
+  };
+}
+
+export const value = {
+  title: (content: string): Json => ({ title: text(content) }),
+  text: (content: string | undefined): Json => ({ rich_text: text(content ?? "") }),
+  date: dateValue,
+  select: (name: string | undefined): Json => ({ select: name === undefined ? null : { name } }),
+  checkbox: (checked: boolean): Json => ({ checkbox: checked }),
+  number: (n: number): Json => ({ number: n }),
+  url: (url: string | undefined): Json => ({
+    url: url !== undefined && /^https?:\/\//.test(url) && url.length <= MAX_URL ? url : null,
+  }),
+  relation: (page: string | undefined): Json => ({ relation: page === undefined ? [] : [{ id: page }] }),
+};
+
+const plain = (list: unknown): string =>
+  Array.isArray(list)
+    ? list.map((part) => (isJson(part) && typeof part.plain_text === "string" ? part.plain_text : "")).join("")
+    : "";
+
+/** What a page's property holds, read from Notion's answer; undefined where it isn't there. */
+export const read = {
+  text: (property: Json | undefined): string => plain(property?.title ?? property?.rich_text).trim(),
+  checkbox: (property: Json | undefined): boolean => property?.checkbox === true,
+  day: (property: Json | undefined): IsoDate | undefined => {
+    const start = isJson(property?.date) ? property.date.start : undefined;
+    return typeof start === "string" && /^\d{4}-\d{2}-\d{2}/.test(start) ? (start.slice(0, 10) as IsoDate) : undefined;
+  },
+  relation: (property: Json | undefined): string | undefined => {
+    const first: unknown = Array.isArray(property?.relation) ? property.relation[0] : undefined;
+    return isJson(first) && typeof first.id === "string" ? first.id : undefined;
+  },
+};

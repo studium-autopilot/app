@@ -30,6 +30,8 @@ import { emptySnapshot } from "./emptySnapshot";
 import { createLearningView } from "./learningView";
 import { memo } from "./memo";
 import { mirrorView } from "./mirror/view";
+import { mayUseNotion } from "./notion/sync";
+import { notionView } from "./notion/view";
 import { buildPlans, type PlanSnapshot } from "./planView";
 import { canLink, CONNECTOR_ORIGIN } from "./connector/deps";
 import { connectorView } from "./connector/view";
@@ -140,6 +142,7 @@ export function createSnapshotBuilder(
   }));
   const connector = memo(connectorView);
   const mirror = memo(mirrorView);
+  const notion = memo(notionView);
   const assemble = memo(
     (
       onboarded: boolean,
@@ -163,6 +166,7 @@ export function createSnapshotBuilder(
       assistantChanges: AppSnapshot["assistantChanges"],
       deckArrivals: AppSnapshot["deckArrivals"],
       mirrored: AppSnapshot["mirror"],
+      inNotion: AppSnapshot["notion"],
     ): AppSnapshot => ({
       ready: true,
       failed: null,
@@ -186,6 +190,7 @@ export function createSnapshotBuilder(
       mail: mailbox,
       connector: linked,
       mirror: mirrored,
+      notion: inNotion,
       assistantChanges,
       deckArrivals,
     }),
@@ -287,6 +292,14 @@ export function createSnapshotBuilder(
           rt.deps.mirror !== undefined,
           rt.mirror.pushing !== null,
           rt.device.demo && !rt.deps.mirror?.standIn,
+        ),
+        notion(
+          rt.device.notion,
+          rt.device.notionRows,
+          rt.deps.notion !== undefined,
+          rt.notion.running !== null,
+          rt.notion.progress,
+          !mayUseNotion(rt),
         ),
       );
     },
