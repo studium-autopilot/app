@@ -62,8 +62,8 @@ describe("the flashcards for the assistant", () => {
     const cards = (await read.segments(read.index.segments.map((_, i) => i)))?.flat() ?? [];
     expect(cards.find((card) => card.id === "kds1006")?.text).toEqual({
       kind: "basic",
-      front: "Ableitung von ln(x)",
-      back: "1/x",
+      front: "Ableitung von $\\ln(x)$",
+      back: "$\\frac{1}{x}$",
     });
     expect(new TextDecoder().decode(pack)).not.toContain("Ableitung");
     expect(cardPackLine(await answered(link), "2026-11-11")).toEqual({
