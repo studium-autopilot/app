@@ -30,20 +30,23 @@ export interface LiveMessage {
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-/** The message in `text`; null when it is none (a newer server's word is skipped, not guessed at). */
-export function liveMessageOf(text: string): LiveMessage | null {
+/** `unknown`: nothing this app knows (a newer server's word), to be skipped, not guessed at. */
+export type LiveWord = { kind: "message"; message: LiveMessage } | { kind: "unknown" };
+
+/** What the server said in `text`. */
+export function liveMessageOf(text: string): LiveWord {
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    return null;
+    return { kind: "unknown" };
   }
-  if (typeof value !== "object" || value === null) return null;
+  if (typeof value !== "object" || value === null) return { kind: "unknown" };
   const { seq, others, end } = value as Record<string, unknown>;
   const message = {
     ...(count(seq) ? { seq } : {}),
     ...(count(others) ? { others } : {}),
     ...(count(end) ? { end } : {}),
   };
-  return Object.keys(message).length > 0 ? message : null;
+  return Object.keys(message).length > 0 ? { kind: "message", message } : { kind: "unknown" };
 }

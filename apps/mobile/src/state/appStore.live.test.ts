@@ -107,8 +107,10 @@ describe("two devices open side by side", () => {
     }
     expect(phone.sent().filter((method) => method === "PUT").length).toBeLessThanOrEqual(50);
     expect(phone.store.getSnapshot().settings.relay.problem).toBeNull();
-    await phone.store.sync();
-    await pc.store.sync();
+    // The last of it comes by itself, once the longest wait for a batch is over.
+    await pass(world, 5 * 60_000 + 10_000);
+    const { eventStates } = pc.store.getSnapshot().study;
+    expect(eventStates.find((state) => state.eventId === "ev")?.note).toBe("Karte 179");
     expect(pc.store.getSnapshot().learning.decks.map((one) => one.deck.title)).toEqual(["Makro"]);
   }, 120_000);
 });

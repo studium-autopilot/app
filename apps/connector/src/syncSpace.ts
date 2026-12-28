@@ -94,6 +94,8 @@ export class SyncSpace {
         return new Response(null, { status: 204 });
       case "/removed":
         this.hub.removed(slot);
+        // At once: the close's own event can take long, and until then the others would hurry their uploads for nobody.
+        this.hub.left();
         return new Response(null, { status: 204 });
       default:
         return new Response(null, { status: 404 });
@@ -126,6 +128,21 @@ export interface SpaceHubs {
   jurisdiction?(name: "eu"): SpaceHubs;
 }
 
+/** A hub that hasn't answered within this counts as failed: the janitor's next deletion and the sweep wait behind it. */
+export const HUB_MS = 2_000;
+
+async function inTime(answer: Promise<unknown>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error("the space's hub didn't answer")), HUB_MS);
+  });
+  try {
+    await Promise.race([answer, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The relay's live channel over the spaces' hubs, each in the EU as the relay's database and bucket are. */
 export function relayLive(hubs: SpaceHubs, inEu: boolean): RelayLive {
   const namespace = inEu && hubs.jurisdiction ? hubs.jurisdiction("eu") : hubs;
@@ -134,7 +151,7 @@ export function relayLive(hubs: SpaceHubs, inEu: boolean): RelayLive {
   return {
     connect: (space, slot, seq) =>
       ask(space, "connect", { slot, seq: String(seq) }, { headers: { upgrade: "websocket" } }),
-    changed: async (space, slot, seq) => void (await ask(space, "changed", { slot, seq: String(seq) })),
-    removed: async (space, slot) => void (await ask(space, "removed", slot === null ? {} : { slot })),
+    changed: (space, slot, seq) => inTime(ask(space, "changed", { slot, seq: String(seq) })),
+    removed: (space, slot) => inTime(ask(space, "removed", slot === null ? {} : { slot })),
   };
 }

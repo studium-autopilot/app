@@ -5,6 +5,7 @@
  * know nothing of what is behind it: iCloud (`native/iCloudSync.ts`), and our relay, which encrypts each file on the device
  * before it leaves. A device may use both; each has its own marks (`SyncKey`).
  */
+import type { IsoDate } from "@studium-autopilot/core";
 
 export interface SyncFile {
   device: string;
@@ -101,6 +102,8 @@ export interface LiveState {
   others: number;
   /** How many uploads this device may still make today, as the last one's answer said; null: not known yet. */
   left: number | null;
+  /** The Berlin day `left` is of: the next one has its own. */
+  leftOn: IsoDate | null;
 }
 
 /**

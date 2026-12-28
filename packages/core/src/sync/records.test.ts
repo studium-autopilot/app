@@ -116,7 +116,7 @@ describe("records merged field by field", () => {
     const base = whole({ status: "open", zNewer: 1 }, 100, "dA");
     const edit = (t: number) =>
       editRecord(base, "module", "B110", { status: "passed", zNewer: 1 }, { t, device: "dB" })!;
-    const gone = deleteRecord(base, { t: 200, device: "dA" });
+    const gone = deleteRecord(base, { t: 200, device: "dA" })!;
     expect(merge(gone, edit(150)).deleted).toBe(true);
     const back = merge(edit(250), gone);
     expect([back.deleted, valueOf(back).status, valueOf(back).zNewer]).toEqual([false, "passed", 1]);
@@ -127,7 +127,7 @@ describe("records merged field by field", () => {
     const ahead = whole({ status: "open" }, 9000, "dB");
     const edit = editRecord(ahead, "module", "B110", { status: "passed" }, { t: 500, device: "dA" })!;
     expect([valueOf(merge(ahead, edit)).status, edit.t]).toEqual(["passed", 500]);
-    expect(merge(deleteRecord(ahead, { t: 500, device: "dA" }), ahead).deleted).toBe(true);
+    expect(merge(deleteRecord(ahead, { t: 500, device: "dA" })!, ahead).deleted).toBe(true);
     expect(editRecord(ahead, "module", "B110", { status: "open" }, { t: 10_000, device: "dA" })).toBeNull();
   });
 
@@ -140,7 +140,7 @@ describe("records merged field by field", () => {
       { status: "open", plannedSemester: "SS 2026" },
       { t: 200, device: "dB" },
     )!;
-    for (const row of [edit, deleteRecord(edit, { t: 300, device: "dA" })]) expect(row.value).not.toContain('"~"');
+    for (const row of [edit, deleteRecord(edit, { t: 300, device: "dA" })!]) expect(row.value).not.toContain('"~"');
     expect(compareRows(edit, base)).toBeGreaterThan(0);
   });
 
@@ -177,5 +177,29 @@ describe("records merged field by field", () => {
         );
         expect(released(merge(pc, tablet), merge(phone, pc, tablet), merged)).toEqual(merge(phone, pc, tablet));
       }
+    // Two devices set one field at the same moment: the device decides, and the row that knows both still ranks higher.
+    const planned = (semester: string, device: string) =>
+      editRecord(base, "module", "B110", { status: "open", plannedSemester: semester }, at(200, device))!;
+    const [phone, pc, tablet] = [planned("WS 2026", "dA"), planned("SS 2026", "dB"), edit("attempt", 300, "dC")];
+    const all = merge(phone, pc, tablet);
+    expect(valueOf(all).plannedSemester).toBe("SS 2026");
+    for (const partial of [merge(phone, tablet), merge(pc, tablet), merge(phone, pc)])
+      expect([released(partial, all), released(all, partial)]).toEqual([all, all]);
+  });
+
+  it("keep a card's question and answer together, also where one device made it another kind of card", () => {
+    const made = editRecord(
+      null,
+      "note",
+      "n1",
+      { kind: "basic", front: "Frage", back: "Antwort" },
+      { t: 100, device: "dA" },
+    )!;
+    const gap = { kind: "cloze", front: "{{c1::Wort}}", back: "" };
+    const cloze = editRecord(made, "note", "n1", gap, { t: 200, device: "dA" })!;
+    const asked = { kind: "basic", front: "Bessere Frage", back: "Antwort" };
+    const basic = editRecord(made, "note", "n1", asked, { t: 300, device: "dB" })!;
+    expect(valueOf(merge(cloze, basic))).toMatchObject(asked);
+    expect(valueOf(merge(basic, cloze))).toMatchObject(asked);
   });
 });

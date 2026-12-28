@@ -22,6 +22,9 @@ export const RECORD_RANK = "!";
 /** More fields than any kind has; each counts with its stamp, one that isn't named with the rest's. */
 const RANKED_FIELDS = 64;
 const RANK_DIGITS = 16;
+/** Of a device's id (random base-36 text), what its number is made of: enough to tell a student's devices apart. */
+const RANKED_CHARS = 6;
+const DEVICE_DIGITS = 10;
 
 /**
  * The kinds merged so, each with its groups: fields that are one choice (a grade belongs to its status, a start to its end), so a
@@ -128,11 +131,27 @@ function join(a: Fields, b: Fields): Fields {
   return { rest: later(a.rest, b.rest), named };
 }
 
-/** Larger for the fields that hold more: never smaller after a merge, and the same only for the same stamps' times. */
+/** A device's id as a number in the order `compare` breaks a tie by. */
+function deviceNumber(device: string): number {
+  let number = 0;
+  for (let i = 0; i < RANKED_CHARS; i++) number = number * 128 + Math.min(127, device.charCodeAt(i) || 0);
+  return number;
+}
+
+/**
+ * Larger for the fields that hold more, never smaller after a merge: the sum of the fields' times, then of their devices' numbers.
+ * A merge only moves a field forward, so where the times add up to the same, a field that moved did so by its device.
+ */
 function rankOf(fields: Fields): string {
-  let sum = Math.max(0, RANKED_FIELDS - fields.named.size) * fields.rest.t;
-  for (const field of fields.named.keys()) sum += versionIn(fields, field).t;
-  return String(sum).padStart(RANK_DIGITS, "0");
+  const others = Math.max(0, RANKED_FIELDS - fields.named.size);
+  let times = others * fields.rest.t;
+  let devices = others * deviceNumber(fields.rest.device);
+  for (const field of fields.named.keys()) {
+    const { t, device } = versionIn(fields, field);
+    times += t;
+    devices += deviceNumber(device);
+  }
+  return String(times).padStart(RANK_DIGITS, "0") + devices.toString(36).padStart(DEVICE_DIGITS, "0");
 }
 
 /** The fields as the value of a row whose version is `row`'s: one text for one state, the short whole form where it says it all. */

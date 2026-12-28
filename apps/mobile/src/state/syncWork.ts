@@ -60,7 +60,7 @@ export interface SyncWork {
   /** Resolves once no sync and no clean-up runs. */
   idle(): Promise<void>;
   /**
-   * `step` while no sync of any backend runs (the one `SyncLock`), this backend's scheduled sync cleared and its clean-ups done:
+   * `step` while no sync of any backend runs (the one `SyncLock`), this backend's scheduled sync put off until after it and its clean-ups done:
    * the relay's setup steps, which change the space and the marks a sync writes. A sync asked for meanwhile runs after it.
    */
   exclusive<T>(step: () => Promise<T>): Promise<T>;
@@ -92,7 +92,7 @@ export function syncWork(
   let front = false;
   /** The runtime as last seen, for what the live line brings. */
   let watched: Runtime | null = null;
-  let live: LiveState = { connected: false, others: 0, left: null };
+  let live: LiveState = { connected: false, others: 0, left: null, leftOn: null };
   let hurried: number[] = [];
   let look: ReturnType<typeof setTimeout> | null = null;
   let looks: number[] = [];
@@ -108,7 +108,7 @@ export function syncWork(
     backend?.live?.(on);
     if (look) clearTimeout(look);
     look = null;
-    if (!on || !backend?.live || live.connected) return;
+    if (!on || !timing.looks || live.connected) return;
     look = setTimeout(
       () => {
         look = null;
@@ -132,13 +132,16 @@ export function syncWork(
   /** The wait after a sync that didn't get through, and how many in a row didn't. */
   let retry: ReturnType<typeof setTimeout> | null = null;
   let failures = 0;
+  /** The last sync that was to write didn't get through. */
+  let unsent = false;
 
   const clearRetry = () => {
     if (retry) clearTimeout(retry);
     retry = null;
   };
-  const settle = (r: Runtime, through: boolean) => {
+  const settle = (r: Runtime, through: boolean, write: boolean) => {
     clearRetry();
+    if (write) unsent = !through;
     const { problem } = r.device[key];
     if (through || closed || !syncing(r, key) || (problem !== null && STUDENTS_PROBLEMS.has(problem))) {
       failures = 0;
@@ -148,7 +151,8 @@ export function syncWork(
     failures++;
     retry = setTimeout(() => {
       retry = null;
-      void work.run(r);
+      // One that only read tries only that again: what was written here since waits for when it is due.
+      void (unsent ? work.run(r) : take(r));
     }, wait);
   };
 
@@ -202,7 +206,7 @@ export function syncWork(
         hooks.report(error);
       } finally {
         r.sync.running = { ...r.sync.running, [key]: false };
-        settle(r, through);
+        settle(r, through, write);
         watch(r);
         hooks.emit();
       }
@@ -306,6 +310,7 @@ export function syncWork(
       await cleaning;
     },
     exclusive(step) {
+      const waits = work.waiting();
       clear();
       clearRing();
       clearRetry();
@@ -320,6 +325,8 @@ export function syncWork(
         } finally {
           stepping = false;
           watch();
+          // What waited before the step still does where the space stands; a step that made another one syncs at once anyway.
+          if (waits && watched) work.schedule(watched);
         }
       });
     },

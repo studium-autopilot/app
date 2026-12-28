@@ -2,6 +2,7 @@
  * How long each of a backend's syncs waits: after a change here, after another device's change, coming to the foreground, after one
  * that didn't get through, and while the live line is missing. `syncWork.ts` runs them.
  */
+import { toBerlin } from "@studium-autopilot/core";
 import type { SyncProblem } from "./store";
 import type { LiveState } from "../services/sync/backend";
 
@@ -26,6 +27,11 @@ export interface SyncTiming {
    * such end (iCloud's reads wait for downloads, each at most 20 s, and only the background task ends them).
    */
   readsWithinMs: number | null;
+  /**
+   * Looks for other devices' changes now and then while no live line stands (`LOOK_MS`), also where the platform has none to open;
+   * iCloud says itself when a file changed.
+   */
+  looks: boolean;
 }
 
 /** iCloud: writes cost nothing, so a sync follows a few seconds after the last change. */
@@ -36,6 +42,7 @@ export const ICLOUD_TIMING: SyncTiming = {
   changesOnlyRead: false,
   foregroundEveryMs: 0,
   readsWithinMs: null,
+  looks: false,
 };
 /**
  * Our relay: every write counts against the free plan (R0's measurements), so while no other device of the student's is open it
@@ -50,6 +57,7 @@ export const RELAY_TIMING: SyncTiming = {
   changesOnlyRead: true,
   foregroundEveryMs: 60_000,
   readsWithinMs: 45_000,
+  looks: true,
 };
 
 /**
@@ -86,7 +94,8 @@ export function hurriedTiming(
   hurried: readonly number[],
   now: number,
 ): SyncTiming {
-  if (live.others === 0 || (live.left !== null && live.left < UPLOADS_KEPT)) return timing;
+  const left = live.leftOn === toBerlin(now).date ? live.left : null;
+  if (live.others === 0 || (left !== null && left < UPLOADS_KEPT)) return timing;
   const recent = hurried.filter((at) => at <= now && now - at < HURRIED_WITHIN_MS).length;
   const { writeDelayMs, maxWriteWaitMs } = HURRIED.find(({ upTo }) => recent < upTo) ?? timing;
   return { ...timing, writeDelayMs, maxWriteWaitMs };

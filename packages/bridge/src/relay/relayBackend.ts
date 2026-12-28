@@ -12,7 +12,7 @@
  *   device. Whether the space is full comes from the last upload's answer, without a request.
  * - While the app is in front one WebSocket says when another device changed the files (`live.ts`), so its change is here in seconds.
  */
-import type { Clock } from "@studium-autopilot/core";
+import { berlinToday, type Clock } from "@studium-autopilot/core";
 import {
   authorizationOf,
   deriveSpaceKeys,
@@ -73,7 +73,7 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
   let lastPutFull = false;
   /** The `list_seq` this device's last listing or own upload left it at: the same one over the live line brings nothing. */
   let lastSeq: number | null = null;
-  let line: LiveState = { connected: false, others: 0, left: null };
+  let line: LiveState = { connected: false, others: 0, left: null, leftOn: null };
   const heardChange = new Set<(devices: readonly string[] | null) => void>();
   const heardLive = new Set<(state: LiveState) => void>();
   const setLive = (patch: Partial<LiveState>) => {
@@ -88,6 +88,7 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       derived = null;
       lastPutFull = false;
       lastSeq = null;
+      line = { ...line, left: null, leftOn: null };
     }
     return space ? { space, standing: await keychain.standing(space) } : null;
   };
@@ -240,7 +241,8 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
         lastPutFull = false;
         // Another device's change between the two stays unheard of here, so its number still brings a sync.
         if (lastSeq !== null && stored.listSeq === lastSeq + 1) lastSeq = stored.listSeq;
-        if (stored.left !== line.left) setLive({ left: stored.left });
+        const leftOn = berlinToday(deps.clock);
+        if (stored.left !== line.left || leftOn !== line.leftOn) setLive({ left: stored.left, leftOn });
         return { kind: "ok", version: String(stored.version), seq: stored.listSeq };
       }
       const refusal = await obey(space, standing, answer);

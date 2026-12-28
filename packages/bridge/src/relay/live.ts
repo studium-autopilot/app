@@ -178,8 +178,9 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
           later(ping, PING_EVERY_MS);
           return;
         }
-        const message = liveMessageOf(text);
-        if (!message) return;
+        const word = liveMessageOf(text);
+        if (word.kind === "unknown") return;
+        const { message } = word;
         if (message.end !== undefined) return ended(message.end);
         // The first message is the server's word that the line stands.
         if (timers.includes(opening)) {
