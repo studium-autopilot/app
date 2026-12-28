@@ -12,7 +12,8 @@ import { faceText } from "./CardFaceView";
 import { noteMeta, noteTitle } from "./cardText";
 import { historyDayText, sessionMinutes, todayLine } from "./cardStatsModel";
 import { firstCards, hasSearch, matchingNotes } from "./deckSearch";
-import { overTotal, pathText } from "./optionsText";
+import { deckExamText } from "./deckExamText";
+import { memoryText, overTotal, pathText } from "./optionsText";
 import { doneHead, doneLines, moreLabel, type DoneContext } from "./sessionText";
 
 const plain = (text: string) => text.replace(/[\u00a0\u2060]/g, (c) => (c === "\u00a0" ? " " : ""));
@@ -126,5 +127,30 @@ describe("what a session and the statistics say", () => {
     expect(pathText([1, 2, 4])).toBe("Immer „Gut“: nach 1, 2 und 4 Tagen wieder, dann gelernt");
     expect(overTotal(50, 20)).toBe("Höchstens 20, so viele sind es insgesamt");
     expect(overTotal(20, 20)).toBeUndefined();
+  });
+
+  it("draws a conclusion about the student's memory only from enough answers", () => {
+    const own = "Die Abstände passen sich von selbst an dein Gedächtnis an";
+    const text = (answers: number, pace: "sooner" | "usual" | "later") => plain(memoryText({ answers, pace }));
+    expect(text(0, "usual")).toBe(`${own}, sobald du Karten an einem zweiten Tag wiederholst.`);
+    expect(text(1, "sooner")).toBe(`${own}. Bisher zählt dafür 1 Wiederholung.`);
+    expect(text(340, "sooner")).toBe(
+      `${own}. Nach 340 Wiederholungen: neue Karten kommen bei dir etwas früher wieder.`,
+    );
+  });
+
+  it("says when the exam is, and what it changes for the cards", () => {
+    const today = "2026-12-28";
+    const ahead = { over: false, date: "2027-02-08", estimated: false, newPerDay: null, tooMany: false } as const;
+    const text = (exam: Parameters<typeof deckExamText>[0]) => plain(deckExamText(exam, 20, today));
+    expect(text(ahead)).toBe("Prüfung am Mo 08.02., in 42 Tagen.");
+    expect(text({ ...ahead, estimated: true })).toBe("Prüfung voraussichtlich ab Mo 08.02., in 42 Tagen.");
+    expect(text({ ...ahead, date: today })).toBe("Prüfung heute.");
+    expect(text({ ...ahead, newPerDay: 27 })).toBe(
+      "Prüfung am Mo 08.02., in 42 Tagen. Damit du vorher alle Karten siehst, kommen 27 neue am Tag statt 20.",
+    );
+    expect(text({ ...ahead, newPerDay: 40, tooMany: true })).toContain("trotzdem siehst du nicht mehr alle");
+    expect(text({ over: true, date: "2026-12-21" })).toBe("Die Prüfung am Mo 21.12. ist vorbei.");
+    expect(text({ over: true, date: null })).toBe("Das Modul ist abgeschlossen.");
   });
 });

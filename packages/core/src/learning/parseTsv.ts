@@ -3,11 +3,12 @@
  * field back; a list with semicolons (Excel's German CSV) with `separator`. Anki's header lines (`#separator:`, `#html:`, `#guid
  * column:`, `#notetype column:`, `#deck column:`, `#tags column:`) are honoured, a sub-deck ("Statistik::Kapitel 2") becomes the
  * chapter; quoted fields may hold tabs, line breaks and doubled quotes. The Anki guid becomes the note's source key, so importing
- * the same export again updates notes instead of duplicating them.
+ * the same export again updates notes instead of duplicating them. The app's own file (`deckFile`) has the same form, its guid being
+ * the note's id and its note type the note's kind.
  */
 import { cleanText } from "../text";
 import { hasCloze } from "./cloze";
-import type { NoteKind } from "./cards";
+import { NOTE_ID, type NoteKind } from "./cards";
 import type { ParsedNote } from "./parseText";
 
 export type TsvWarningCode = "missingBack" | "mediaDropped" | "emptyRow";
@@ -134,6 +135,7 @@ function htmlToText(html: string): { text: string; media: boolean } {
 }
 
 function kindOf(notetype: string | undefined, front: string): NoteKind {
+  if (notetype === "basic" || notetype === "reversed" || notetype === "cloze") return notetype;
   if (notetype && /cloze|lückentext/i.test(notetype)) return "cloze";
   if (notetype && /revers|umgekehrt/i.test(notetype)) return "reversed";
   return hasCloze(front) ? "cloze" : "basic";
@@ -196,11 +198,11 @@ export function parseTsv(input: string, separator = "\t"): TsvResult {
       kind,
       front,
       back,
-      id: null,
+      id: NOTE_ID.test(guid) ? guid : null,
       chapter: subDeck(deckColumn === undefined ? undefined : row.fields[deckColumn]),
       line: row.line,
       lastLine: row.line,
-      sourceKey: guid ? `anki:${guid}` : null,
+      sourceKey: guid && !NOTE_ID.test(guid) ? `anki:${guid}` : null,
     });
   }
   return out;

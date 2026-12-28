@@ -16,6 +16,7 @@ import {
 import type { LearningScope } from "../state/learning";
 import { rateCard, undoRating } from "./learningLog";
 import type { Engine } from "./learningSession";
+import type { CardFacts } from "./cardFacts";
 import type { CardIndex } from "./learningView";
 import type { Runtime } from "./runtime";
 
@@ -26,14 +27,15 @@ export function studyScopeOf(scope: LearningScope): StudyScope {
   return { kind: "all" };
 }
 
-export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope): Engine {
+export function checkEngine(rt: Runtime, facts: () => CardFacts, index: CardIndex, scope: LearningScope): Engine {
   const options = () => currentOptions(rt.learning.options);
   let cards = index;
   const nextRound = (): CardId[] =>
     checkRound({
       cards: cards.cards,
       scope: studyScopeOf(scope),
-      states: rt.learning.states,
+      states: facts().states,
+      exams: facts().examDays,
       now: rt.deps.clock.now(),
       dayStartHour: options().dayStartHour,
       desiredRetention: options().desiredRetention,
@@ -51,9 +53,10 @@ export function checkEngine(rt: Runtime, index: CardIndex, scope: LearningScope)
   /** Cards deleted, suspended, buried or rated on another device meanwhile leave the round. */
   const askable = (ids: readonly CardId[]): CardId[] => {
     const { dayStartHour } = options();
+    const { states } = facts();
     const today = learningDay(rt.deps.clock.now(), dayStartHour);
     return ids.filter((id) => {
-      const state = rt.learning.states.get(id);
+      const state = states.get(id);
       return (
         cards.card.has(id) &&
         !!state &&

@@ -27,6 +27,7 @@ const EMPTY_LEARNING: LearningSnapshot = {
   noteCards: () => [],
   nextDay: () => null,
   laterToday: 0,
+  memory: { answers: 0, pace: "usual", weights: DEFAULT_LEARNING_OPTIONS.weights },
   stats: () => collectionStats([], new Map(), [], 0, DEFAULT_LEARNING_OPTIONS.dayStartHour),
   check: () => ({ learnt: 0, open: 0, shaky: 0 }),
   options: DEFAULT_LEARNING_OPTIONS,

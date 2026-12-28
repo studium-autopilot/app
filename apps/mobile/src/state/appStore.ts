@@ -321,7 +321,12 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       syncs: syncs.icloud,
       study: (r) => builder.study(r),
     }),
-    learning: learningActions(act, runtime, (r) => builder.snapshot(r)),
+    learning: learningActions(
+      act,
+      runtime,
+      (r) => builder.snapshot(r),
+      (r) => builder.cards(r),
+    ),
     connector: connectorActions(act, (r) => builder.snapshot(r)),
     mirror: mirrorActions(act),
     relay: relayActions(act, syncs.relay),

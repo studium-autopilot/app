@@ -29,7 +29,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     try {
       d.deps.widgets(
         widgetSnapshot(after.study, after.timetable, d.deps.clock),
-        widgetLearning(r, after, berlinToday(d.deps.clock), d.deps.clock.now()),
+        widgetLearning(r, after, d.builder.cards(r), berlinToday(d.deps.clock), d.deps.clock.now()),
         r.device.colourSet,
       );
     } catch (error) {

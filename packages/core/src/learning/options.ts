@@ -1,7 +1,8 @@
 /**
  * Learning options as in Anki's deck options: daily limits (per module and across all modules), learning and relearning steps,
  * desired retention, maximum interval, leech threshold, when a day begins, sibling burying and the order of new cards; plus a
- * daily goal, which Anki doesn't have. One set for all decks; the FSRS weights and fuzz are fixed.
+ * daily goal and keeping up with exams, which Anki doesn't have. One set for all decks; the FSRS weights and fuzz are fixed (what
+ * a student's own answers say about their memory lies on top, `memoryFit.ts`).
  *
  * A change applies from then on, as in Anki: the stored row keeps every version with the time it took effect, and a replay
  * schedules each event with the version of its time, so cached states never move when a student changes an option. Only the
@@ -39,6 +40,8 @@ export interface DayPlanOptions {
   newOrder: NewOrder;
   /** Cards finished a day after which a session offers to stop (0: no goal); it never holds a card back. */
   dailyGoal: number;
+  /** New cards keep up with the module's exam, above the limits if need be (`examPrep.ts`). */
+  examPace: boolean;
 }
 
 export type LearningOptions = SchedulingOptions & DayPlanOptions;
@@ -62,6 +65,7 @@ export const DEFAULT_LEARNING_OPTIONS: Readonly<LearningOptions> = Object.freeze
   burySiblings: true,
   newOrder: "deck",
   dailyGoal: 50,
+  examPace: true,
 });
 
 /** Whole-number options and their bounds. */
@@ -104,6 +108,7 @@ export function normalizeLearningOptions(raw: unknown): LearningOptions {
   if (isSteps(value.learningSteps)) out.learningSteps = value.learningSteps;
   if (isSteps(value.relearningSteps)) out.relearningSteps = value.relearningSteps;
   if (typeof value.burySiblings === "boolean") out.burySiblings = value.burySiblings;
+  if (typeof value.examPace === "boolean") out.examPace = value.examPace;
   if (value.newOrder === "deck" || value.newOrder === "random") out.newOrder = value.newOrder;
   return out;
 }

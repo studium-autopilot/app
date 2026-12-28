@@ -8,6 +8,7 @@ import { addDays, learningDay, learningDayStart, type IsoDate } from "@studium-a
 import { asksForStand } from "../screens/learning/planSetupModel";
 import type { PlanTotals } from "../screens/learning/todayModel";
 import type { AppSnapshot } from "../state/store";
+import type { CardFacts } from "./cardFacts";
 import { cardIndex, planFor } from "./learningView";
 import { buildPlans } from "./planView";
 import type { Runtime } from "./runtime";
@@ -42,7 +43,13 @@ export function learningToday(snapshot: AppSnapshot, today: IsoDate, now: number
   };
 }
 
-export function widgetLearning(rt: Runtime, snapshot: AppSnapshot, today: IsoDate, now: number): WidgetLearning {
+export function widgetLearning(
+  rt: Runtime,
+  snapshot: AppSnapshot,
+  facts: CardFacts,
+  today: IsoDate,
+  now: number,
+): WidgetLearning {
   const first = learningToday(snapshot, today, now);
   const options = snapshot.learning.options;
   const index = cardIndex(rt.learning.decks, rt.learning.notes);
@@ -70,7 +77,7 @@ export function widgetLearning(rt: Runtime, snapshot: AppSnapshot, today: IsoDat
     });
     const from = learningDayStart(day + offset, options.dayStartHour);
     // "More new cards today" belongs to its day: `planFor` drops it for later ones.
-    const due = planFor(index, rt.learning.states, [], rt.learning.extraNew, { kind: "all" }, from, options);
+    const due = planFor(index, facts, [], rt.learning.extraNew, { kind: "all" }, from, options);
     cards.push({ from, count: due.new.length + due.due.length + due.learningNow.length });
   }
   return { plan, cards };

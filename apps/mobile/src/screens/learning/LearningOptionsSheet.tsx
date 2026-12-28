@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { overTotal, pathText } from "./optionsText";
+import { memoryText, overTotal, pathText } from "./optionsText";
 import { Button, count, MenuRow, percent, RowGroup, Sheet, SPACE, SwitchRow, TextField, Txt } from "../../ui";
 
 const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
@@ -65,16 +65,17 @@ function StepsField({
 }
 
 /**
- * Lernoptionen, as in Anki's deck options, for all decks: daily limits per module and in total, the daily goal (where a session
- * offers to stop; not in Anki), learning and relearning steps, the order of new cards, sibling burying, desired retention,
- * when a card counts as difficult and when a day begins. A change applies from now on. Anki's maximum interval isn't here: until a
- * card is learnt it comes at least weekly, then only in a check, so no choice of it changed anything. Under the target stands what
- * it means for a card (`goodPath`).
+ * Lernoptionen, for all decks: what a student may want to set stands first (new cards a day, the daily goal, keeping up with the
+ * exam, how much to remember, and under it what that means for a card, `goodPath`, and that the app fits the gaps to them by
+ * itself). Anki's other deck options (review limits, learning steps, order, siblings, when a card counts as difficult, when a day
+ * begins) wait behind "Mehr Optionen": they work well as they are. A change applies from now on. Anki's maximum interval isn't
+ * here: until a card is learnt it comes at least weekly, then only in a check, so no choice of it changed anything.
  */
 export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const o = learning.options;
+  const [expert, setExpert] = useState(false);
   const set = (patch: Partial<EditableOptions>) => void actions.learning.setLearningOptions(patch);
   const { fuzz: _fuzz, weights: _weights, ...defaults } = DEFAULT_LEARNING_OPTIONS;
   const restore = () =>
@@ -103,84 +104,105 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
           onChange={(k) => set({ newTotal: Number(k) })}
         />
         <MenuRow
-          title="Wiederholungen je Modul"
-          detail={overTotal(o.reviewsPerModule, o.reviewsTotal)}
-          value={String(o.reviewsPerModule)}
-          options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)}
-          onChange={(k) => set({ reviewsPerModule: Number(k) })}
-        />
-        <MenuRow
-          title="Wiederholungen insgesamt"
-          value={String(o.reviewsTotal)}
-          options={choices(REVIEW_CHOICES, o.reviewsTotal, limit)}
-          onChange={(k) => set({ reviewsTotal: Number(k) })}
-        />
-        <MenuRow
           title="Tagesziel"
           value={String(o.dailyGoal)}
           options={choices(GOAL_CHOICES, o.dailyGoal, (n) => (n ? count(n, "Karte", "Karten") : "keins"))}
           onChange={(k) => set({ dailyGoal: Number(k) })}
         />
-      </RowGroup>
-      {/* Each field is keyed by its own steps, so a stored change (Standard wiederherstellen) refills it, while saving one
-          leaves the other, perhaps being typed in, as it is. */}
-      <View style={styles.steps}>
-        <StepsField
-          key={`learning|${formatSteps(o.learningSteps)}`}
-          label="Abstände bei neuen Karten"
-          steps={o.learningSteps}
-          onSave={(learningSteps) => set({ learningSteps })}
-        />
-        <StepsField
-          key={`relearning|${formatSteps(o.relearningSteps)}`}
-          label="Abstände nach „Nochmal“"
-          hint="m = Minuten, h = Stunden, d = Tage"
-          steps={o.relearningSteps}
-          onSave={(relearningSteps) => set({ relearningSteps })}
-        />
-      </View>
-      <RowGroup label="Neue Karten">
-        <MenuRow<NewOrder>
-          title="Reihenfolge"
-          value={o.newOrder}
-          options={[
-            { key: "deck", label: "wie im Stapel" },
-            { key: "random", label: "zufällig" },
-          ]}
-          onChange={(newOrder) => set({ newOrder })}
-        />
         <SwitchRow
-          title="Zusammengehörige Karten trennen"
+          title="Vor der Prüfung alles einmal sehen"
           detail={
-            o.burySiblings
-              ? "Beide Seiten einer Karte und die Lücken eines Texts kommen an verschiedenen Tagen"
-              : "Beide Seiten einer Karte und die Lücken eines Texts kommen auch am selben Tag"
+            o.examPace
+              ? "Reicht das Limit bis zur Prüfung nicht, kommen mehr neue Karten. Den Termin kennt die App."
+              : "Neue Karten kommen nach dem Limit, auch wenn bis zur Prüfung welche übrig bleiben."
           }
-          value={o.burySiblings}
-          onChange={(burySiblings) => set({ burySiblings })}
+          value={o.examPace}
+          onChange={(examPace) => set({ examPace })}
         />
       </RowGroup>
       <RowGroup label="Gedächtnis">
         <MenuRow
           title="So viel willst du behalten"
-          detail={pathText(goodPath(o))}
+          detail={pathText(goodPath({ ...o, weights: learning.memory.weights }))}
           value={String(o.desiredRetention)}
           options={choices(RETENTION_CHOICES, o.desiredRetention, percent)}
           onChange={(k) => set({ desiredRetention: Number(k) })}
         />
-        <MenuRow
-          title="Schwierig ab"
-          value={String(o.leechThreshold)}
-          options={choices(LEECH_CHOICES, o.leechThreshold, (n) => (n ? `${n}× vergessen` : "nie"))}
-          onChange={(k) => set({ leechThreshold: Number(k) })}
-        />
-        <MenuRow
-          title="Neuer Tag beginnt um"
-          value={String(o.dayStartHour)}
-          options={choices(HOURS, o.dayStartHour, (h) => `${h} Uhr`)}
-          onChange={(k) => set({ dayStartHour: Number(k) })}
-        />
       </RowGroup>
+      <Txt variant="meta" tone="muted">
+        {memoryText(learning.memory)}
+      </Txt>
+      {expert ? (
+        <>
+          <RowGroup label="Wiederholungen">
+            <MenuRow
+              title="Wiederholungen je Modul"
+              detail={overTotal(o.reviewsPerModule, o.reviewsTotal)}
+              value={String(o.reviewsPerModule)}
+              options={choices(REVIEW_CHOICES, o.reviewsPerModule, limit)}
+              onChange={(k) => set({ reviewsPerModule: Number(k) })}
+            />
+            <MenuRow
+              title="Wiederholungen insgesamt"
+              value={String(o.reviewsTotal)}
+              options={choices(REVIEW_CHOICES, o.reviewsTotal, limit)}
+              onChange={(k) => set({ reviewsTotal: Number(k) })}
+            />
+            <MenuRow
+              title="Schwierig ab"
+              value={String(o.leechThreshold)}
+              options={choices(LEECH_CHOICES, o.leechThreshold, (n) => (n ? `${n}× vergessen` : "nie"))}
+              onChange={(k) => set({ leechThreshold: Number(k) })}
+            />
+            <MenuRow
+              title="Neuer Tag beginnt um"
+              value={String(o.dayStartHour)}
+              options={choices(HOURS, o.dayStartHour, (h) => `${h} Uhr`)}
+              onChange={(k) => set({ dayStartHour: Number(k) })}
+            />
+          </RowGroup>
+          {/* Each field is keyed by its own steps, so a stored change (Standard wiederherstellen) refills it, while saving one
+          leaves the other, perhaps being typed in, as it is. */}
+          <View style={styles.steps}>
+            <StepsField
+              key={`learning|${formatSteps(o.learningSteps)}`}
+              label="Abstände bei neuen Karten"
+              steps={o.learningSteps}
+              onSave={(learningSteps) => set({ learningSteps })}
+            />
+            <StepsField
+              key={`relearning|${formatSteps(o.relearningSteps)}`}
+              label="Abstände nach „Nochmal“"
+              hint="m = Minuten, h = Stunden, d = Tage"
+              steps={o.relearningSteps}
+              onSave={(relearningSteps) => set({ relearningSteps })}
+            />
+          </View>
+          <RowGroup label="Neue Karten">
+            <MenuRow<NewOrder>
+              title="Reihenfolge"
+              value={o.newOrder}
+              options={[
+                { key: "deck", label: "wie im Stapel" },
+                { key: "random", label: "zufällig" },
+              ]}
+              onChange={(newOrder) => set({ newOrder })}
+            />
+            <SwitchRow
+              title="Zusammengehörige Karten trennen"
+              detail={
+                o.burySiblings
+                  ? "Beide Seiten einer Karte und die Lücken eines Texts kommen an verschiedenen Tagen"
+                  : "Beide Seiten einer Karte und die Lücken eines Texts kommen auch am selben Tag"
+              }
+              value={o.burySiblings}
+              onChange={(burySiblings) => set({ burySiblings })}
+            />
+          </RowGroup>
+        </>
+      ) : (
+        <Button label="Mehr Optionen" icon="slider.horizontal.3" onPress={() => setExpert(true)} />
+      )}
       <Button label="Standard wiederherstellen" variant="quiet" onPress={restore} />
     </Sheet>
   );

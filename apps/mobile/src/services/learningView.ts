@@ -15,9 +15,12 @@ import {
   isLearnt,
   learningDay,
   learningDayStart,
+  fittedWeights,
   limitKey,
+  MOST_NEW_A_DAY,
   NO_EXTRA,
   reviewDay,
+  type CardExam,
   type CardId,
   type CheckOverview,
   type CardState,
@@ -26,13 +29,15 @@ import {
   type Deck,
   type DeckId,
   type LearningOptions,
+  type MemoryFit,
   type OptionsVersion,
   type PlanCard,
   type ReviewEntry,
   type StudyScope,
 } from "@studium-autopilot/core";
 import type { ExtraNewRow, StoredNote } from "../data/learningRepo";
-import type { DeckRow, LearningSnapshot, NoteCard } from "../state/learning";
+import type { DeckExam, DeckRow, LearningSnapshot, NoteCard } from "../state/learning";
+import type { CardFacts } from "./cardFacts";
 import { memo } from "./memo";
 
 export interface CardIndex {
@@ -72,7 +77,7 @@ export function cardIndex(decks: readonly Deck[], notes: readonly StoredNote[]):
 
 export function planFor(
   index: CardIndex,
-  states: ReadonlyMap<CardId, CardState>,
+  facts: Pick<CardFacts, "states" | "examDays">,
   reviews: readonly ReviewEntry[],
   extra: ExtraNewRow,
   scope: StudyScope,
@@ -83,7 +88,8 @@ export function planFor(
   return dayPlan({
     cards: index.cards,
     scope,
-    states,
+    states: facts.states,
+    exams: facts.examDays,
     reviews: reviews.filter((r) => r.day === day),
     options,
     now,
@@ -94,7 +100,7 @@ export function planFor(
 export interface LearningInput {
   decks: readonly Deck[];
   notes: readonly StoredNote[];
-  states: ReadonlyMap<CardId, CardState>;
+  facts: CardFacts;
   reviews: readonly ReviewEntry[];
   extraNew: ExtraNewRow;
   options: readonly OptionsVersion[];
@@ -103,6 +109,22 @@ export interface LearningInput {
 export interface LearningView {
   index(decks: readonly Deck[], notes: readonly StoredNote[]): CardIndex;
   snapshot(input: LearningInput): LearningSnapshot;
+}
+
+/** What the deck page says of the module's exam. `newPerDay` only while the limits alone wouldn't bring every new card in time. */
+function deckExam(exam: CardExam | undefined, pace: number | undefined, o: LearningOptions): DeckExam | null {
+  if (!exam) return null;
+  if (exam.over) return exam;
+  const more = pace !== undefined && o.newPerModule > 0 && pace > o.newPerModule;
+  return { ...exam, newPerDay: more ? Math.min(pace, MOST_NEW_A_DAY) : null, tooMany: more && pace > MOST_NEW_A_DAY };
+}
+
+/** The factor's logarithm from which the options say that cards come sooner or later than usual. */
+const TELLING = 0.2;
+
+function memoryOfStudent(fit: MemoryFit): LearningSnapshot["memory"] {
+  const pace = fit.student <= -TELLING ? "sooner" : fit.student >= TELLING ? "later" : "usual";
+  return { answers: fit.answers, pace, weights: fittedWeights(fit, null) };
 }
 
 /** The memo key of the counts beside the data: learning steps come due by the clock alone, so the counts follow within a minute. */
@@ -133,13 +155,14 @@ export function createLearningView(clock: Clock): LearningView {
       minute: number,
       cards: CardIndex,
       decks: readonly Deck[],
-      states: ReadonlyMap<CardId, CardState>,
+      facts: CardFacts,
       reviews: readonly ReviewEntry[],
       extra: ExtraNewRow,
       day: number,
       options: LearningOptions,
     ) => {
       const now = Math.max(clock.now(), minute * MINUTE_MS);
+      const { states } = facts;
       // Today's reviews once, not once per deck; the cards grouped by deck in one pass.
       const today = reviews.filter((r) => r.day === day);
       const perDeck = new Map<DeckId, (CardState | undefined)[]>();
@@ -149,7 +172,7 @@ export function createLearningView(clock: Clock): LearningView {
         else perDeck.set(card.deckId, [states.get(card.id)]);
       }
       const rows: DeckRow[] = decks.map((deck) => {
-        const plan = planFor(cards, states, today, extra, { kind: "deck", deckId: deck.id }, now, options);
+        const plan = planFor(cards, facts, today, extra, { kind: "deck", deckId: deck.id }, now, options);
         const own = perDeck.get(deck.id) ?? [];
         return {
           deck,
@@ -160,9 +183,10 @@ export function createLearningView(clock: Clock): LearningView {
           dueCount: plan.due.length,
           learningCount: plan.learningNow.length,
           heldBack: plan.heldBack.length,
+          exam: deckExam(facts.exams.get(limitKey(deck)), plan.pace.get(limitKey(deck)), options),
         };
       });
-      const all = planFor(cards, states, today, extra, { kind: "all" }, now, options);
+      const all = planFor(cards, facts, today, extra, { kind: "all" }, now, options);
       const statsCache = new Map<string, CollectionStats>();
       const stats = (deckId: DeckId | null): CollectionStats => {
         const key = deckId ?? "";
@@ -215,6 +239,7 @@ export function createLearningView(clock: Clock): LearningView {
             dayStartHour: options.dayStartHour,
             desiredRetention: options.desiredRetention,
             weights: options.weights,
+            exams: facts.examDays,
           });
           checkCache.set(key, value);
         }
@@ -224,7 +249,7 @@ export function createLearningView(clock: Clock): LearningView {
       const nextDay = lazy(() => {
         for (let offset = 1; offset <= NEXT_DAYS; offset++) {
           const from = learningDayStart(day + offset, options.dayStartHour);
-          const plan = planFor(cards, states, [], extra, { kind: "all" }, from, options);
+          const plan = planFor(cards, facts, [], extra, { kind: "all" }, from, options);
           const steps = [...plan.learningNow, ...plan.learningLater].filter(
             (id) => (states.get(id)?.dueAt ?? 0) < plan.ends,
           );
@@ -250,7 +275,12 @@ export function createLearningView(clock: Clock): LearningView {
     },
   );
   const snapshot = memo(
-    (cards: CardIndex, counted: ReturnType<typeof counts>, options: LearningOptions): LearningSnapshot => ({
+    (
+      cards: CardIndex,
+      counted: ReturnType<typeof counts>,
+      options: LearningOptions,
+      fit: MemoryFit,
+    ): LearningSnapshot => ({
       decks: counted.rows,
       due: counted.due,
       notes: (deckId) => cards.notesByDeck.get(deckId) ?? [],
@@ -260,6 +290,7 @@ export function createLearningView(clock: Clock): LearningView {
       nextDay: counted.nextDay,
       laterToday: counted.laterToday,
       options,
+      memory: memoryOfStudent(fit),
     }),
   );
 
@@ -274,13 +305,13 @@ export function createLearningView(clock: Clock): LearningView {
         Math.floor(now / MINUTE_MS),
         cards,
         input.decks,
-        input.states,
+        input.facts,
         input.reviews,
         input.extraNew,
         day,
         options,
       );
-      return snapshot(cards, counted, options);
+      return snapshot(cards, counted, options, input.facts.fit);
     },
   };
 }

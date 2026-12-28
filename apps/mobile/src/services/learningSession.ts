@@ -19,11 +19,9 @@ import {
   currentOptions,
   doneTodayIn,
   goalCheckpoint,
-  newCardState,
   nextCard,
   passGoal,
   practiceSelection,
-  previewRatings,
   refreshSession,
   sessionCounts,
   sessionSummary,
@@ -46,6 +44,7 @@ import type {
   SessionMode,
 } from "../state/learning";
 import { freeNewCards, MORE_NEW } from "./cardActions";
+import type { CardFacts } from "./cardFacts";
 import { checkEngine, studyScopeOf } from "./learningCheck";
 import { cardAction, rateCard, undoRating } from "./learningLog";
 import { cardIndex, planFor, type CardIndex } from "./learningView";
@@ -82,21 +81,21 @@ export interface Engine {
   mode: SessionMode;
 }
 
-function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): Engine {
+function scheduledEngine(rt: Runtime, facts: () => CardFacts, index: CardIndex, scope: LearningScope): Engine {
   const now = () => rt.deps.clock.now();
   const studyScope = studyScopeOf(scope);
   let latest = index;
   const plan = (cards: CardIndex) =>
     planFor(
       cards,
-      rt.learning.states,
+      facts(),
       rt.learning.reviews,
       rt.learning.extraNew,
       studyScope,
       now(),
       currentOptions(rt.learning.options),
     );
-  let session: StudySession = startSession(plan(index), rt.learning.states);
+  let session: StudySession = startSession(plan(index), facts().states);
   return {
     mode: "learn",
     forgotten: () => 0,
@@ -105,6 +104,7 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
       return next.kind === "card" ? { cardId: next.cardId, queue: next.queue } : null;
     },
     async answer({ cardId, queue }, rating, durationMs) {
+      const before = facts().states.get(cardId);
       const rated = await rateCard(rt, cardId, rating, durationMs);
       session = answerCard(session, {
         cardId,
@@ -112,8 +112,8 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
         eventId: rated.eventId,
         rating,
         durationMs,
-        before: rated.before,
-        after: rated.after,
+        before,
+        after: facts().states.get(cardId) ?? rated.after,
       });
     },
     async undo() {
@@ -125,7 +125,7 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
     counts: () => ({ ...sessionCounts(session), canUndo: session.answers.length > 0 }),
     refresh(cards, shown) {
       latest = cards;
-      session = refreshSession(session, plan(cards), rt.learning.states, shown, now()).session;
+      session = refreshSession(session, plan(cards), facts().states, shown, now()).session;
     },
     waiting() {
       const next = nextCard(session, now());
@@ -148,8 +148,8 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
       return count ? { kind: "new", count } : null;
     },
     async goOn() {
-      await freeNewCards(rt, studyScope);
-      session = refreshSession(session, plan(latest), rt.learning.states, null, now()).session;
+      await freeNewCards(rt, facts(), studyScope);
+      session = refreshSession(session, plan(latest), facts().states, null, now()).session;
     },
     summary: () => sessionSummary(session),
   };
@@ -204,13 +204,14 @@ function practiceEngine(rt: Runtime, index: CardIndex, scope: LearningScope): En
   };
 }
 
-export function createLearningSession(rt: Runtime, scope: LearningScope): LearningSession {
+/** `facts`: the cards as every screen sees them now (`cardFacts.ts`). */
+export function createLearningSession(rt: Runtime, scope: LearningScope, facts: () => CardFacts): LearningSession {
   let index = cardIndex(rt.learning.decks, rt.learning.notes);
   const engine = scope.check
-    ? checkEngine(rt, index, scope)
+    ? checkEngine(rt, facts, index, scope)
     : scope.practice
       ? practiceEngine(rt, index, scope)
-      : scheduledEngine(rt, index, scope);
+      : scheduledEngine(rt, facts, index, scope);
   const listeners = new Set<() => void>();
   let queue: Promise<void> = Promise.resolve();
   let shownAt = rt.deps.clock.now();
@@ -245,14 +246,7 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
               chapter: entry.note.chapter,
             }
           : null,
-      preview:
-        current && engine.mode === "learn"
-          ? previewRatings(rt.learning.states.get(current.cardId) ?? newCardState(), {
-              cardId: current.cardId,
-              options: currentOptions(rt.learning.options),
-              now: rt.deps.clock.now(),
-            })
-          : null,
+      preview: current && engine.mode === "learn" ? facts().preview(current.cardId, rt.deps.clock.now()) : null,
       ...counts,
       canUndo: history.length > 0,
       waiting,

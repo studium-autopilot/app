@@ -5,7 +5,8 @@
  * alternating between modules (first of each, then the second …); due cards come by due day, then in a per-day random order that
  * is the same on every device. Learnt cards are never due here (only a check asks them, `check.ts`), and a review card that isn't
  * learnt yet is due at most `LEARNING_GAP_DAYS` after its last rating (`reviewDay`, `stage.ts`). With `burySiblings`, at most one
- * card of a note comes per day. Paused decks, suspended and buried cards stay out. Leeches are only marked, never held back. The plan also says when the learning day ends, how many cards are
+ * card of a note comes per day. Before a module's exam (`exams`) as many new cards come as it takes to see them all in time, more
+ * than the limits if need be (`examPrep.ts`); a limit of 0 stays 0. Paused decks, suspended and buried cards stay out. Leeches are only marked, never held back. The plan also says when the learning day ends, how many cards are
  * done today and the student's daily goal, which the session counts against.
  */
 import { seededUnit } from "../hash";
@@ -13,6 +14,7 @@ import { isLearningPhase, type CardState } from "./cardState";
 import type { DeckId, NoteId } from "./cards";
 import { learningDay, learningDayStart } from "./day";
 import type { CardId } from "./events";
+import { MOST_NEW_A_DAY, newPerDay } from "./examPrep";
 import type { DayPlanOptions } from "./options";
 import type { ReviewEntry } from "./replay";
 import { reviewDay } from "./stage";
@@ -52,6 +54,8 @@ export interface DayPlanInput {
   options: DayPlanOptions & { dayStartHour: number };
   now: number;
   extraNew?: ExtraNew;
+  /** The learning day of the next exam per `limitKey`, where new cards are to keep up with it. */
+  exams?: ReadonlyMap<string, number>;
 }
 
 export interface DayPlan {
@@ -71,6 +75,8 @@ export interface DayPlan {
   heldBack: { id: CardId; limitKey: string }[];
   /** Due cards held back by a review limit. */
   dueHeldBack: number;
+  /** New cards a day it takes until the exam per `limitKey` (`newPerDay`), today's included; without an upper bound. */
+  pace: ReadonlyMap<string, number>;
 }
 
 const inScope = (card: PlanCard, scope: StudyScope) =>
@@ -131,6 +137,7 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     new: [],
     heldBack: [],
     dueHeldBack: 0,
+    pace: paceOf(input, day, newToday),
   };
 
   let reviewsLeft = Math.max(0, o.reviewsTotal - reviewsAll);
@@ -150,13 +157,19 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     plan.due.push(id);
   }
 
-  let newLeft = Math.max(0, o.newTotal + extra.total - newAll);
+  // What an exam needs a day, today's included, and what of it is still to come today.
+  const needed = (key: string) => Math.min(MOST_NEW_A_DAY, plan.pace.get(key) ?? 0);
+  const allNeeded = [...plan.pace.keys()].reduce((n, key) => n + needed(key), 0);
+  const limitOf = (own: number, forExam: number) => (own > 0 ? Math.max(own, forExam) : 0);
+  let newLeft = Math.max(0, limitOf(o.newTotal, allNeeded) + extra.total - newAll);
   const newLeftFor = new Map<string, number>();
-  for (const card of interleave(fresh, o.newOrder === "random")) {
+  const order = interleave(fresh, o.newOrder === "random");
+  for (const card of neededFirst(order, (key) => needed(key) - (newToday.get(key) ?? 0))) {
     if (!free(card)) continue;
     const key = card.limitKey;
     const left =
-      newLeftFor.get(key) ?? Math.max(0, o.newPerModule + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
+      newLeftFor.get(key) ??
+      Math.max(0, limitOf(o.newPerModule, needed(key)) + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
     taken.add(card.noteId);
     if (left <= 0 || newLeft <= 0) {
       plan.heldBack.push({ id: card.id, limitKey: key });
@@ -167,6 +180,37 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     plan.new.push(card.id);
   }
   return plan;
+}
+
+/** The new cards of the whole collection, by module, over the days to its exam; what came today counts as not seen yet. */
+function paceOf(input: DayPlanInput, day: number, newToday: ReadonlyMap<string, number>): Map<string, number> {
+  const pace = new Map<string, number>();
+  if (!input.exams?.size) return pace;
+  const left = new Map<string, number>();
+  for (const card of input.cards) {
+    const state = input.states.get(card.id);
+    if (!card.paused && !state?.suspended && (!state || state.phase === "new")) bump(left, card.limitKey);
+  }
+  for (const [key, exam] of input.exams) {
+    const perDay = newPerDay((left.get(key) ?? 0) + (newToday.get(key) ?? 0), exam - day);
+    if (left.get(key) && perDay) pace.set(key, perDay);
+  }
+  return pace;
+}
+
+/** The cards an exam still needs today before the others, else in the same order. */
+function neededFirst(cards: readonly PlanCard[], neededFor: (key: string) => number): PlanCard[] {
+  const taken = new Map<string, number>();
+  const first: PlanCard[] = [];
+  const rest: PlanCard[] = [];
+  for (const card of cards) {
+    const n = taken.get(card.limitKey) ?? 0;
+    if (n < neededFor(card.limitKey)) {
+      taken.set(card.limitKey, n + 1);
+      first.push(card);
+    } else rest.push(card);
+  }
+  return [...first, ...rest];
 }
 
 /** A card that comes back today: in a learning step due before the day ends, not suspended or buried. */
