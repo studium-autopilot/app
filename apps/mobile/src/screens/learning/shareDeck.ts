@@ -12,7 +12,7 @@ export function openShareMenu({ deck }: DeckRow, notes: readonly Note[], toast: 
     if (!shared) toast({ text: "Die Datei ließ sich nicht weitergeben. Versuch es noch einmal." });
   };
   chooseFrom("Karten weitergeben, ohne deinen Lernstand", [
-    { label: "Datei für diese App", onPress: () => void share(deck.title, deckFile(deck.title, notes)) },
+    { label: "Datei für diese App", onPress: () => void share(deck.title, deckFile(notes)) },
     { label: "Datei für Anki", onPress: () => void share(`${deck.title} (Anki)`, ankiFile(deck.title, notes)) },
     {
       label: "Für Quizlet kopieren",

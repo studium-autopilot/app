@@ -150,6 +150,9 @@ describe("what a session and the statistics say", () => {
       "Prüfung am Mo 08.02., in 42 Tagen. Damit du vorher alle Karten siehst, kommen 27 neue am Tag statt 20.",
     );
     expect(text({ ...ahead, newPerDay: 40, tooMany: true })).toContain("trotzdem siehst du nicht mehr alle");
+    expect(plain(deckExamText({ ...ahead, tooMany: true }, 75, today))).toBe(
+      "Prüfung am Mo 08.02., in 42 Tagen. Auch mit 75 neuen Karten am Tag siehst du bis dahin nicht mehr alle.",
+    );
     expect(text({ over: true, date: "2026-12-21" })).toBe("Die Prüfung am Mo 21.12. ist vorbei.");
     expect(text({ over: true, date: null })).toBe("Das Modul ist abgeschlossen.");
   });

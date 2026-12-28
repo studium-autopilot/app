@@ -22,10 +22,11 @@ const file = (header: readonly string[], rows: readonly string[]) => `${[...head
 const deckPath = (title: string, chapter: string | null) =>
   [title, ...(chapter ? [chapter] : [])].map((name) => name.replace(/:{2,}/g, ":")).join("::");
 
-export function deckFile(title: string, notes: readonly ExportNote[]): string {
+export function deckFile(notes: readonly ExportNote[]): string {
+  const columns = ["#guid column:1", "#notetype column:2", "#chapter column:3"];
   return file(
-    ["#separator:tab", "#html:false", "#guid column:1", "#notetype column:2", "#deck column:3"],
-    notes.map((note) => row([note.id, note.kind, deckPath(title, note.chapter), note.front, note.back])),
+    ["#separator:tab", "#html:false", "#app:Studium Autopilot", ...columns],
+    notes.map((note) => row([note.id, note.kind, note.chapter ?? "", note.front, note.back])),
   );
 }
 

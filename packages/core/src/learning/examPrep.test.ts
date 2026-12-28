@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { newCardState, type CardState } from "./cardState";
 import { checkOverview, checkRound } from "./check";
 import { learningDay, learningDayStart } from "./day";
-import { dayPlan, type PlanCard } from "./dayPlan";
+import { dayPlan, moreNew, NO_EXTRA, type PlanCard } from "./dayPlan";
 import { beforeExam, MOST_NEW_A_DAY, newPerDay } from "./examPrep";
 import { DEFAULT_LEARNING_OPTIONS, type LearningOptions } from "./options";
 import { reviewDay } from "./stage";
@@ -76,29 +76,70 @@ describe("new cards before an exam", () => {
     expect(plan(cards("S100", 300), [["S100", 20]], { newTotal: 0 }).new).toHaveLength(0);
   });
 
-  it("count today's: learning some leaves the day's number as it was", () => {
-    const all = cards("S100", 300);
-    const states = new Map(all.slice(0, 12).map((c) => [c.id, review(3, TODAY, 3)]));
-    const reviews = [...states.keys()].map((cardId) => ({
-      eventId: cardId,
-      cardId,
-      t: NOW,
-      day: TODAY,
-      rating: 4 as const,
-      phaseBefore: "new" as const,
-      intervalBefore: 0,
-      intervalAfter: 3,
-      durationMs: 0,
-    }));
-    const p = dayPlan({
+  /** A plan once the cards `done` were learnt for the first time today. */
+  const after = (all: PlanCard[], done: readonly string[], exams: [string, number][], extraNew = NO_EXTRA) =>
+    dayPlan({
       cards: all,
       scope: { kind: "all" },
-      states,
-      reviews,
+      states: new Map(done.map((id) => [id, review(3, TODAY, 3)])),
+      reviews: done.map((cardId) => ({
+        eventId: cardId,
+        cardId,
+        t: NOW,
+        day: TODAY,
+        rating: 4 as const,
+        phaseBefore: "new" as const,
+        intervalBefore: 0,
+        intervalAfter: 3,
+        durationMs: 0,
+      })),
       options: DEFAULT_LEARNING_OPTIONS,
       now: NOW,
-      exams: new Map([["S100", TODAY + 20]]),
+      exams: new Map(exams.map(([key, days]) => [key, TODAY + days])),
+      extraNew,
     });
+
+  it("still get their whole number once another module is finished for its exam", () => {
+    const all = [...cards("A", 10), ...cards("B", 30, 10)];
+    const exams: [string, number][] = [
+      ["A", 1],
+      ["B", 1],
+    ];
+    expect(plan(all, exams).new).toHaveLength(40);
+    const done = all.slice(0, 10).map((c) => c.id);
+    expect(after(all, done, exams).new).toHaveLength(30);
+  });
+
+  it("aren't displaced by siblings that have to wait for another day", () => {
+    const gaps = cards("B", 40).map((card, i) => ({ ...card, noteId: `n${Math.floor(i / 4)}` }));
+    const singles = cards("B", 40, 40).map((card) => ({ ...card, id: `s${card.id}`, noteId: `s${card.id}` }));
+    const p = plan([...gaps, ...singles, ...cards("S100", 100, 80)], [["B", 14]]);
+    const need = p.pace.get("B")!;
+    expect(need).toBeGreaterThan(10);
+    expect(p.new.slice(0, need).every((id) => !id.startsWith("S100"))).toBe(true);
+    expect(p.new.filter((id) => !id.startsWith("S100")).length).toBeGreaterThanOrEqual(need);
+  });
+
+  it('leave "Noch 10 neue" its ten, also past the limit, and once', () => {
+    const all = cards("B", 300);
+    const exams: [string, number][] = [["B", 20]];
+    const today = plan(all, exams);
+    expect(today.new).toHaveLength(30);
+    const { extra, freed } = moreNew(today);
+    expect(freed).toBe(10);
+    expect(after(all, [], exams, extra).new).toHaveLength(40);
+    const ids = all.map((c) => c.id);
+    expect(after(all, ids.slice(0, 30), exams, extra).new).toHaveLength(10);
+    expect(after(all, ids.slice(0, 40), exams, extra).new).toHaveLength(0);
+  });
+
+  it("count today's: learning some leaves the day's number as it was", () => {
+    const all = cards("S100", 300);
+    const p = after(
+      all,
+      all.slice(0, 12).map((c) => c.id),
+      [["S100", 20]],
+    );
     expect(p.pace.get("S100")).toBe(30);
     expect(p.new).toHaveLength(18);
   });

@@ -45,7 +45,7 @@ function semester(strength: number, days: number, fitted: boolean, seed = 7) {
     const day = START + d;
     if (fitted && d % 7 === 0) fit = fitMemory(reviews, (id) => id.split("-")[0], day);
     const seen = (card: (typeof cards)[number]): CardState =>
-      fittedState(card.state, memoryOf(reviews.get(card.id) ?? [], fittedWeights(fit, card.module)), 4);
+      fittedState(card.state, memoryOf(reviews.get(card.id) ?? [], fittedWeights(fit, card.module)), OPTIONS);
     const due = cards.filter((c) => c.state.phase === "review" && seen(c).dueDay <= day);
     for (const card of [...due, ...cards.slice(d * 10, d * 10 + 10)]) {
       let t = learningDayStart(day, 4) + 6 * HOUR;
@@ -136,13 +136,30 @@ describe("fitMemory", () => {
 });
 
 describe("fittedState", () => {
+  it("keeps to the student's longest interval", () => {
+    const state: CardState = {
+      ...newCardState(),
+      phase: "review",
+      stability: 1,
+      difficulty: 5,
+      intervalDays: 1,
+      dueDay: 101,
+    };
+    const longer = { stability: 3, difficulty: 5 };
+    expect(fittedState(state, longer, { ...OPTIONS, maximumInterval: 1 })).toMatchObject({
+      intervalDays: 1,
+      dueDay: 101,
+    });
+    expect(fittedState(state, longer, OPTIONS)).toMatchObject({ intervalDays: 3, dueDay: 103 });
+  });
+
   const { reviews } = semester(1, 10, false);
 
   it("equals the log's own stability with the default weights, so nothing moves without answers", () => {
     for (const own of reviews.values()) {
       const memory = memoryOf(own, DEFAULTS)!;
       const state: CardState = { ...newCardState(), phase: "review", ...memory, intervalDays: 5, dueDay: START + 5 };
-      expect(fittedState(state, memory, 4)).toBe(state);
+      expect(fittedState(state, memory, OPTIONS)).toBe(state);
     }
   });
 
@@ -155,13 +172,16 @@ describe("fittedState", () => {
       intervalDays: 10,
       dueDay: 110,
     };
-    expect(fittedState(state, { stability: 5, difficulty: 5 }, 4)).toMatchObject({
+    expect(fittedState(state, { stability: 5, difficulty: 5 }, OPTIONS)).toMatchObject({
       stability: 5,
       intervalDays: 5,
       dueDay: 105,
     });
-    expect(fittedState(state, { stability: 0.1, difficulty: 5 }, 4)).toMatchObject({ intervalDays: 1, dueDay: 101 });
+    expect(fittedState(state, { stability: 0.1, difficulty: 5 }, OPTIONS)).toMatchObject({
+      intervalDays: 1,
+      dueDay: 101,
+    });
     const step: CardState = { ...state, phase: "relearning" };
-    expect(fittedState(step, { stability: 5, difficulty: 5 }, 4)).toBe(step);
+    expect(fittedState(step, { stability: 5, difficulty: 5 }, OPTIONS)).toBe(step);
   });
 });

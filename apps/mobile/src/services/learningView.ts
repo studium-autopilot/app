@@ -111,12 +111,20 @@ export interface LearningView {
   snapshot(input: LearningInput): LearningSnapshot;
 }
 
-/** What the deck page says of the module's exam. `newPerDay` only while the limits alone wouldn't bring every new card in time. */
-function deckExam(exam: CardExam | undefined, pace: number | undefined, o: LearningOptions): DeckExam | null {
+/**
+ * What the deck page says of the module's exam. `newPerDay` only while the limits alone wouldn't bring every new card in time, and
+ * `tooMany` where even the most a day doesn't; neither where the student wants no new cards.
+ */
+function deckExam(exam: CardExam | undefined, pace = 0, o: LearningOptions): DeckExam | null {
   if (!exam) return null;
   if (exam.over) return exam;
-  const more = pace !== undefined && o.newPerModule > 0 && pace > o.newPerModule;
-  return { ...exam, newPerDay: more ? Math.min(pace, MOST_NEW_A_DAY) : null, tooMany: more && pace > MOST_NEW_A_DAY };
+  const limit = Math.min(o.newPerModule, o.newTotal);
+  const most = Math.min(pace, MOST_NEW_A_DAY);
+  return {
+    ...exam,
+    newPerDay: limit > 0 && most > limit ? most : null,
+    tooMany: limit > 0 && pace > Math.max(limit, MOST_NEW_A_DAY),
+  };
 }
 
 /** The factor's logarithm from which the options say that cards come sooner or later than usual. */
@@ -239,7 +247,7 @@ export function createLearningView(clock: Clock): LearningView {
             dayStartHour: options.dayStartHour,
             desiredRetention: options.desiredRetention,
             weights: options.weights,
-            exams: facts.examDays,
+            exams: facts.checkDays,
           });
           checkCache.set(key, value);
         }
@@ -249,7 +257,7 @@ export function createLearningView(clock: Clock): LearningView {
       const nextDay = lazy(() => {
         for (let offset = 1; offset <= NEXT_DAYS; offset++) {
           const from = learningDayStart(day + offset, options.dayStartHour);
-          const plan = planFor(cards, facts, [], extra, { kind: "all" }, from, options);
+          const plan = planFor(cards, facts.on(day + offset), [], extra, { kind: "all" }, from, options);
           const steps = [...plan.learningNow, ...plan.learningLater].filter(
             (id) => (states.get(id)?.dueAt ?? 0) < plan.ends,
           );

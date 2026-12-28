@@ -41,6 +41,10 @@ export interface CardFacts {
   exams: ReadonlyMap<string, CardExam>;
   /** The learning day of each exam ahead, while new cards are to keep up with it (`examPace`). */
   examDays: ReadonlyMap<string, number>;
+  /** Of each exam ahead whose date is known, not estimated: what a check looks ahead to, whatever new cards do. */
+  checkDays: ReadonlyMap<string, number>;
+  /** As they stand on a later learning day with nothing learnt until then: an exam before it moves no card any more. */
+  on(day: number): Pick<CardFacts, "states" | "examDays">;
   fit: MemoryFit;
   /** The state each rating would give the card now, as `states` would then show it. */
   preview(cardId: CardId, now: number): RatingPreview;
@@ -57,6 +61,12 @@ export interface CardFactsInput {
   modules: readonly ModuleCode[];
   today: IsoDate;
   now: number;
+}
+
+/** A card's state as shown, and `own` without the exam that may have moved it. */
+interface Shown {
+  view: CardState;
+  own: CardState;
 }
 
 function byCard(reviews: readonly ReviewEntry[]): Map<CardId, ReviewEntry[]> {
@@ -86,13 +96,18 @@ export function examsOf(
   return exams;
 }
 
-const daysOf = (exams: ReadonlyMap<string, CardExam>): Map<string, number> =>
-  new Map([...exams].flatMap(([key, exam]) => (exam.over ? [] : [[key, toDayNumber(exam.date)]])));
+const daysOf = (exams: ReadonlyMap<string, CardExam>, known: boolean): Map<string, number> =>
+  new Map(
+    [...exams].flatMap(([key, exam]) =>
+      exam.over || (known && exam.estimated) ? [] : [[key, toDayNumber(exam.date)]],
+    ),
+  );
 const NO_DAYS: ReadonlyMap<string, number> = new Map();
 
 export function createCardFacts(): (input: CardFactsInput) => CardFacts {
   const exams = memo(examsOf);
   const days = memo(daysOf);
+  const knownDays = memo(daysOf);
   const grouped = memo(byCard);
   let fitted: { key: string; index: CardIndex; fit: MemoryFit } | null = null;
 
@@ -114,30 +129,40 @@ export function createCardFacts(): (input: CardFactsInput) => CardFacts {
       options: LearningOptions,
       fit: MemoryFit,
       ahead: ReadonlyMap<string, CardExam>,
-      seen: WeakMap<CardState, CardState>,
+      seen: WeakMap<CardState, Shown>,
     ): CardFacts => {
-      const examDays = days(ahead);
+      const examDays = days(ahead, false);
+      // An estimated day is good enough to spread new cards, not to move a repeat.
+      const checkDays = knownDays(ahead, true);
       const hour = options.dayStartHour;
       /** `state` after `ratings`, as this student remembers it and with the exam in view. */
-      const shown = (cardId: CardId, state: CardState, ratings: () => readonly ReviewEntry[]): CardState => {
-        if (state.phase !== "review") return state;
+      const shown = (cardId: CardId, state: CardState, ratings: () => readonly ReviewEntry[]): Shown => {
+        if (state.phase !== "review") return { view: state, own: state };
         const key = keyOf(index).get(cardId);
         const weights = fittedWeights(fit, key ?? null);
-        const own = weights === options.weights ? state : fittedState(state, memoryOf(ratings(), weights), hour);
-        const exam = key === undefined ? undefined : ahead.get(key);
-        // An estimated day is good enough to spread new cards, not to move a repeat.
-        return exam && !exam.over && !exam.estimated ? beforeExam(own, cardId, toDayNumber(exam.date), hour) : own;
+        const own = weights === options.weights ? state : fittedState(state, memoryOf(ratings(), weights), options);
+        const examDay = key === undefined ? undefined : checkDays.get(key);
+        return { view: examDay === undefined ? own : beforeExam(own, cardId, examDay, hour), own };
       };
       const states = new Map<CardId, CardState>();
+      /** The cards an exam moved, as they would be without it. */
+      const moved = new Map<CardId, CardState>();
       for (const [cardId, state] of raw) {
-        let view = seen.get(state);
-        if (!view) seen.set(state, (view = shown(cardId, state, () => grouped(reviews).get(cardId) ?? [])));
-        states.set(cardId, view);
+        let one = seen.get(state);
+        if (!one) seen.set(state, (one = shown(cardId, state, () => grouped(reviews).get(cardId) ?? [])));
+        states.set(cardId, one.view);
+        if (one.view !== one.own) moved.set(cardId, one.own);
       }
+      const pacing = options.examPace ? examDays : NO_DAYS;
       return {
         states,
         exams: ahead,
-        examDays: options.examPace ? examDays : NO_DAYS,
+        examDays: pacing,
+        checkDays,
+        on(day) {
+          const back = [...moved].filter(([id]) => (checkDays.get(keyOf(index).get(id) ?? "") ?? day) < day);
+          return { states: back.length ? new Map([...states, ...back]) : states, examDays: pacing };
+        },
         fit,
         preview(cardId, now) {
           const before = raw.get(cardId) ?? newCardState();
@@ -157,7 +182,7 @@ export function createCardFacts(): (input: CardFactsInput) => CardFacts {
                 intervalAfter: 0,
                 durationMs: 0,
               },
-            ]);
+            ]).view;
           return [rated(1), rated(2), rated(3), rated(4)];
         },
       };
@@ -166,7 +191,7 @@ export function createCardFacts(): (input: CardFactsInput) => CardFacts {
   // Views hold as long as what they were made from: the fit, the exams, the cards' modules and the options.
   const views = memo(
     (_fit: MemoryFit, _exams: ReadonlyMap<string, CardExam>, _index: CardIndex, _options: LearningOptions) =>
-      new WeakMap<CardState, CardState>(),
+      new WeakMap<CardState, Shown>(),
   );
 
   return ({ index, decks, states, reviews, options, study, modules, today, now }) => {

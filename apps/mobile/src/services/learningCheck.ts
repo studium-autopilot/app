@@ -35,7 +35,7 @@ export function checkEngine(rt: Runtime, facts: () => CardFacts, index: CardInde
       cards: cards.cards,
       scope: studyScopeOf(scope),
       states: facts().states,
-      exams: facts().examDays,
+      exams: facts().checkDays,
       now: rt.deps.clock.now(),
       dayStartHour: options().dayStartHour,
       desiredRetention: options().desiredRetention,

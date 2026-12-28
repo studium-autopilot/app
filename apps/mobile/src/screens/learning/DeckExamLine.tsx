@@ -10,7 +10,7 @@ import { deckExamText } from "./deckExamText";
  * never done by the app, since some learn on for a resit or for the next module.
  */
 export function DeckExamLine({ row }: { row: DeckRow }) {
-  const perDay = useSnapshotSelector((s) => s.learning.options.newPerModule);
+  const perDay = useSnapshotSelector(({ learning: { options: o } }) => Math.min(o.newPerModule, o.newTotal));
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();

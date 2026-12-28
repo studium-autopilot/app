@@ -3,8 +3,8 @@
  * field back; a list with semicolons (Excel's German CSV) with `separator`. Anki's header lines (`#separator:`, `#html:`, `#guid
  * column:`, `#notetype column:`, `#deck column:`, `#tags column:`) are honoured, a sub-deck ("Statistik::Kapitel 2") becomes the
  * chapter; quoted fields may hold tabs, line breaks and doubled quotes. The Anki guid becomes the note's source key, so importing
- * the same export again updates notes instead of duplicating them. The app's own file (`deckFile`) has the same form, its guid being
- * the note's id and its note type the note's kind.
+ * the same export again updates notes instead of duplicating them. The app's own file (`deckFile`, `#app:`) has the same form: its guid
+ * is the note's id, its note type the note's kind, a column names the chapter, and its text is taken exactly as it stands.
  */
 import { cleanText } from "../text";
 import { hasCloze } from "./cloze";
@@ -14,7 +14,7 @@ import type { ParsedNote } from "./parseText";
 export type TsvWarningCode = "missingBack" | "mediaDropped" | "emptyRow";
 
 export interface TsvResult {
-  notes: (ParsedNote & { sourceKey: string | null })[];
+  notes: (ParsedNote & { sourceKey: string | null; chapterStated?: boolean })[];
   warnings: { code: TsvWarningCode; line: number }[];
 }
 
@@ -27,15 +27,19 @@ const SEPARATORS: Readonly<Record<string, string>> = {
   colon: ":",
 };
 
+type MetaColumn = "guid" | "notetype" | "deck" | "tags" | "chapter";
+
 interface Header {
   separator: string;
   html: boolean;
-  meta: Map<"guid" | "notetype" | "deck" | "tags", number>;
+  /** Written by this app. */
+  app: boolean;
+  meta: Map<MetaColumn, number>;
   lines: number;
 }
 
 function readHeader(lines: readonly string[], separator: string): Header {
-  const header: Header = { separator, html: false, meta: new Map(), lines: 0 };
+  const header: Header = { separator, html: false, app: false, meta: new Map(), lines: 0 };
   for (const line of lines) {
     const match = /^#([a-z ]+):(.*)$/i.exec(line.trim());
     if (!match) break;
@@ -44,10 +48,10 @@ function readHeader(lines: readonly string[], separator: string): Header {
     const value = (match[2] ?? "").trim();
     if (key === "separator") header.separator = SEPARATORS[value.toLowerCase()] ?? (value.length === 1 ? value : "\t");
     else if (key === "html") header.html = value.toLowerCase() === "true";
+    else if (key === "app") header.app = true;
     else {
-      const column = /^(guid|notetype|deck|tags) column$/.exec(key);
-      if (column && /^\d+$/.test(value))
-        header.meta.set(column[1] as "guid" | "notetype" | "deck" | "tags", Number(value) - 1);
+      const column = /^(guid|notetype|deck|tags|chapter) column$/.exec(key);
+      if (column && /^\d+$/.test(value)) header.meta.set(column[1] as MetaColumn, Number(value) - 1);
     }
   }
   return header;
@@ -177,6 +181,7 @@ export function parseTsv(input: string, separator = "\t"): TsvResult {
     const content = row.fields.filter((_f, i) => !metaColumns.has(i));
     let media = false;
     const clean = (value: string | undefined) => {
+      if (header.app) return value ?? "";
       if (!header.html) return cleanText(value ?? "");
       const converted = htmlToText(value ?? "");
       media = media || converted.media;
@@ -187,22 +192,25 @@ export function parseTsv(input: string, separator = "\t"): TsvResult {
     const notetypeColumn = header.meta.get("notetype");
     const kind = kindOf(notetypeColumn === undefined ? undefined : row.fields[notetypeColumn], front);
     if (media) out.warnings.push({ code: "mediaDropped", line: row.line });
-    if (!front || (kind !== "cloze" && !back)) {
+    if (!front.trim() || (kind !== "cloze" && !back.trim())) {
       out.warnings.push({ code: "missingBack", line: row.line });
       continue;
     }
     const deckColumn = header.meta.get("deck");
     const guidColumn = header.meta.get("guid");
     const guid = guidColumn === undefined ? "" : (row.fields[guidColumn] ?? "").trim();
+    const chapterColumn = header.meta.get("chapter");
     out.notes.push({
       kind,
       front,
       back,
       id: NOTE_ID.test(guid) ? guid : null,
-      chapter: subDeck(deckColumn === undefined ? undefined : row.fields[deckColumn]),
+      ...(chapterColumn === undefined
+        ? { chapter: subDeck(deckColumn === undefined ? undefined : row.fields[deckColumn]) }
+        : { chapter: row.fields[chapterColumn]?.trim() || null, chapterStated: true }),
       line: row.line,
       lastLine: row.line,
-      sourceKey: guid && !NOTE_ID.test(guid) ? `anki:${guid}` : null,
+      sourceKey: guid ? `anki:${guid}` : null,
     });
   }
   return out;

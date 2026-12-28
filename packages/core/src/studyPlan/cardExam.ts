@@ -29,11 +29,16 @@ export function cardExam(
   const state = stateOf(study.modules, moduleCode);
   const semester = semesterOfDate(today);
   const exam = examOf(study, today, moduleCode);
-  const recent = exam !== null && exam.date < today && exam.date >= addDays(today, -OVER_DAYS);
-  if (state && isDone(state.status)) return recent || !exam ? { over: true, date: exam?.date ?? null } : null;
+  const recent = exam !== null && exam.date <= today && exam.date >= addDays(today, -OVER_DAYS);
+  if (state && isDone(state.status))
+    return recent || !exam ? { over: true, date: exam?.estimated ? null : (exam?.date ?? null) } : null;
   if (state?.plannedSemester !== undefined && compareSemesters(state.plannedSemester, semester) > 0) return null;
   if (exam?.open) return { over: false, date: exam.date, estimated: exam.estimated };
-  if (recent && state?.status !== "failed") return { over: true, date: exam.date };
+  // An estimated day that passed is no exam written, unless the student ticked it: nothing is known then, neither that it is over
+  // nor when it is. One ticked before its day is behind the student too, on a day the app doesn't know.
+  const written = exam !== null && (exam.done || !exam.estimated);
+  if (recent && written && state?.status !== "failed") return { over: true, date: exam.date };
+  if (exam?.done && exam.date > today) return null;
   const period = thisSemester.has(moduleCode) ? planExam(study, semester, moduleCode, today) : null;
   return period && { over: false, ...period };
 }

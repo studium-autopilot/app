@@ -77,7 +77,7 @@ export function widgetLearning(
     });
     const from = learningDayStart(day + offset, options.dayStartHour);
     // "More new cards today" belongs to its day: `planFor` drops it for later ones.
-    const due = planFor(index, facts, [], rt.learning.extraNew, { kind: "all" }, from, options);
+    const due = planFor(index, facts.on(day + offset), [], rt.learning.extraNew, { kind: "all" }, from, options);
     cards.push({ from, count: due.new.length + due.due.length + due.learningNow.length });
   }
   return { plan, cards };

@@ -77,6 +77,8 @@ export interface DayPlan {
   dueHeldBack: number;
   /** New cards a day it takes until the exam per `limitKey` (`newPerDay`), today's included; without an upper bound. */
   pace: ReadonlyMap<string, number>;
+  /** New cards of today, done and planned, past the total limit because exams need them: `moreNew` adds to these. */
+  overTotal: number;
 }
 
 const inScope = (card: PlanCard, scope: StudyScope) =>
@@ -138,6 +140,7 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     heldBack: [],
     dueHeldBack: 0,
     pace: paceOf(input, day, newToday),
+    overTotal: 0,
   };
 
   let reviewsLeft = Math.max(0, o.reviewsTotal - reviewsAll);
@@ -157,28 +160,41 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     plan.due.push(id);
   }
 
-  // What an exam needs a day, today's included, and what of it is still to come today.
-  const needed = (key: string) => Math.min(MOST_NEW_A_DAY, plan.pace.get(key) ?? 0);
-  const allNeeded = [...plan.pace.keys()].reduce((n, key) => n + needed(key), 0);
-  const limitOf = (own: number, forExam: number) => (own > 0 ? Math.max(own, forExam) : 0);
-  let newLeft = Math.max(0, limitOf(o.newTotal, allNeeded) + extra.total - newAll);
-  const newLeftFor = new Map<string, number>();
-  const order = interleave(fresh, o.newOrder === "random");
-  for (const card of neededFirst(order, (key) => needed(key) - (newToday.get(key) ?? 0))) {
-    if (!free(card)) continue;
-    const key = card.limitKey;
-    const left =
-      newLeftFor.get(key) ??
-      Math.max(0, limitOf(o.newPerModule, needed(key)) + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
+  // What an exam still needs today comes whatever the total limit has left, and before the rest; the limits hold for that.
+  const wanted = o.newTotal > 0 && o.newPerModule > 0;
+  const needed = (key: string) => (wanted ? Math.min(MOST_NEW_A_DAY, plan.pace.get(key) ?? 0) : 0);
+  const leftFor = new Map<string, number>();
+  const left = (key: string) =>
+    leftFor.get(key) ??
+    Math.max(0, Math.max(o.newPerModule, needed(key)) + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
+  let totalLeft = o.newTotal + extra.total - newAll;
+  const take = (card: PlanCard) => {
     taken.add(card.noteId);
-    if (left <= 0 || newLeft <= 0) {
-      plan.heldBack.push({ id: card.id, limitKey: key });
-      continue;
-    }
-    newLeftFor.set(key, left - 1);
-    newLeft--;
+    leftFor.set(card.limitKey, left(card.limitKey) - 1);
+    totalLeft--;
     plan.new.push(card.id);
+  };
+  const order = interleave(fresh, o.newOrder === "random");
+  const first = new Set<CardId>();
+  const firstFor = new Map<string, number>();
+  for (const card of order) {
+    const key = card.limitKey;
+    const open = needed(key) - (newToday.get(key) ?? 0) - (firstFor.get(key) ?? 0);
+    // Counted once it may come: a sibling that has to wait takes no place from the module's other cards.
+    if (open <= 0 || !free(card)) continue;
+    bump(firstFor, key);
+    first.add(card.id);
+    take(card);
   }
+  for (const card of order) {
+    if (first.has(card.id) || !free(card)) continue;
+    if (left(card.limitKey) > 0 && totalLeft > 0) take(card);
+    else {
+      taken.add(card.noteId);
+      plan.heldBack.push({ id: card.id, limitKey: card.limitKey });
+    }
+  }
+  plan.overTotal = Math.max(0, -totalLeft);
   return plan;
 }
 
@@ -196,21 +212,6 @@ function paceOf(input: DayPlanInput, day: number, newToday: ReadonlyMap<string, 
     if (left.get(key) && perDay) pace.set(key, perDay);
   }
   return pace;
-}
-
-/** The cards an exam still needs today before the others, else in the same order. */
-function neededFirst(cards: readonly PlanCard[], neededFor: (key: string) => number): PlanCard[] {
-  const taken = new Map<string, number>();
-  const first: PlanCard[] = [];
-  const rest: PlanCard[] = [];
-  for (const card of cards) {
-    const n = taken.get(card.limitKey) ?? 0;
-    if (n < neededFor(card.limitKey)) {
-      taken.set(card.limitKey, n + 1);
-      first.push(card);
-    } else rest.push(card);
-  }
-  return [...first, ...rest];
 }
 
 /** A card that comes back today: in a learning step due before the day ends, not suspended or buried. */
@@ -257,7 +258,7 @@ export const MORE_NEW_DEFAULT = 10;
 
 /**
  * "N more new cards today": frees exactly the next `count` held-back cards (Infinity frees all), as many per module as come
- * from there and as many in total, added to what is already extra today.
+ * from there and as many in total, added to what is already extra today and to what exams took past the limit.
  */
 export function moreNew(
   plan: DayPlan,
@@ -267,5 +268,8 @@ export function moreNew(
   const next = plan.heldBack.slice(0, count);
   const perKey: Record<string, number> = { ...extra.perKey };
   for (const card of next) perKey[card.limitKey] = (perKey[card.limitKey] ?? 0) + 1;
-  return { extra: { perKey, total: extra.total + next.length }, freed: next.length };
+  return {
+    extra: { perKey, total: extra.total + (next.length ? plan.overTotal + next.length : 0) },
+    freed: next.length,
+  };
 }

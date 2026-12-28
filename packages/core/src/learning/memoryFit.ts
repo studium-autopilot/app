@@ -17,6 +17,7 @@ import type { CardState } from "./cardState";
 import { learningDayStart } from "./day";
 import type { CardId } from "./events";
 import { FSRS6_DEFAULT_WEIGHTS, forgettingCurve, nextMemoryState, type MemoryState } from "./fsrs";
+import type { SchedulingOptions } from "./options";
 import type { ReviewEntry } from "./replay";
 
 export interface MemoryFit {
@@ -144,11 +145,19 @@ export function fitMemory(
   return { student, modules, answers };
 }
 
-/** A review card as this student remembers it: `memory`'s stability, the interval in proportion. Other states stay as they are. */
-export function fittedState(state: CardState, memory: MemoryState | null, dayStartHour: number): CardState {
+/**
+ * A review card as this student remembers it: `memory`'s stability, the interval in proportion, at most `maximumInterval`. Other
+ * states stay as they are.
+ */
+export function fittedState(
+  state: CardState,
+  memory: MemoryState | null,
+  { dayStartHour, maximumInterval }: Pick<SchedulingOptions, "dayStartHour" | "maximumInterval">,
+): CardState {
   if (state.phase !== "review" || !memory || !(state.stability > 0) || memory.stability === state.stability)
     return state;
-  const intervalDays = Math.max(1, Math.round((state.intervalDays * memory.stability) / state.stability));
+  const scaled = Math.round((state.intervalDays * memory.stability) / state.stability);
+  const intervalDays = Math.max(1, Math.min(scaled, maximumInterval));
   const dueDay = state.dueDay - state.intervalDays + intervalDays;
   return { ...state, ...memory, intervalDays, dueDay, dueAt: learningDayStart(dueDay, dayStartHour) };
 }
