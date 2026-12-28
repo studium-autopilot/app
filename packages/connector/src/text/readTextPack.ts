@@ -7,15 +7,7 @@ import { foldForSearch } from "@studium-autopilot/core";
 import type { Platform } from "../crypto";
 import { MAX_SEALED_DIRECTORY_BYTES, openPiece, readHeader, TEXT_HEADER_BYTES, type PieceName } from "./textBlob";
 import { readDirectory, type DirectoryDocument, type Place, type TextDirectory } from "./textDirectory";
-import {
-  matchTerm,
-  MAX_QUERY_TERMS,
-  MAX_SHARDS_OPENED,
-  planTerm,
-  shardLines,
-  wordsOf,
-  type TermPlan,
-} from "./textIndex";
+import { matchTerm, MAX_QUERY_TERMS, MAX_SHARDS_OPENED, planTerm, wordsOf, type TermPlan } from "./textIndex";
 
 /** The pack as a store holds it: its size, its first bytes, and later ranges of the same version (null once it changed). */
 export interface StoredText {
@@ -63,11 +55,11 @@ export interface OpenTextPack {
   directory: TextDirectory;
   uploaded: number;
   search(query: string, module: string | null): Promise<SearchFound | { kind: "unreadable" }>;
-  /** Pages from `from` until about `maxChars` of text, opening at most two parts. */
+  /** Pages from `from` until about `maxChars` of text, opening at most `MAX_PARTS_READ` parts. */
   pages(document: DirectoryDocument, from: number, maxChars: number): Promise<PagesRead | { kind: "unreadable" }>;
 }
 
-const MAX_PARTS_READ = 2;
+const MAX_PARTS_READ = 3;
 
 /** A file's extension, which has a letter: every PDF's path ends in `.pdf`, which says nothing ("Blatt 26.07.2024" keeps its year). */
 const EXTENSION = /\.(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,10}$/;
@@ -160,7 +152,7 @@ export async function openTextPack(
       plans.forEach((plan, bit) => {
         const { pages } = matchTerm(
           plan,
-          plan.shards.flatMap((shard) => shardLines(entries.get(shard))),
+          plan.shards.map((shard) => entries.get(shard)),
         );
         let inTitles = false;
         titleWords.forEach((words, index) => {

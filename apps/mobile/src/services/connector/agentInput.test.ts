@@ -105,8 +105,13 @@ describe("the snapshot the assistant reads", () => {
       },
     });
     // 14 Punkte are a 1,0, which plans with 60 %; taken as a German grade, 14 is none, and the plan falls back to 70 %.
-    expect(agentSnapshotOf(withTarget(points), true, 40).plan?.settings).toEqual({ share: null, used: 60 });
-    expect(agentSnapshotOf(withTarget(snapshot.study.catalog.grades), true, 40).plan?.settings).toEqual({
+    expect(agentSnapshotOf(withTarget(points), true, { rows: 40, reach: "wide" }).plan?.settings).toEqual({
+      share: null,
+      used: 60,
+    });
+    expect(
+      agentSnapshotOf(withTarget(snapshot.study.catalog.grades), true, { rows: 40, reach: "wide" }).plan?.settings,
+    ).toEqual({
       share: null,
       used: 70,
     });

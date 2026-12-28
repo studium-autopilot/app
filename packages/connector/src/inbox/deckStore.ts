@@ -52,7 +52,7 @@ export function deckSender(deps: DeckSenderDeps): DeckSender {
     async send(payload, replace) {
       const { json, packed } = await packDeck(platform, payload);
       if (DECK_OVERHEAD + packed.length > MAX_SEALED_DECK_BYTES)
-        return { kind: "tooLarge", bytes: DECK_OVERHEAD + packed.length };
+        return { kind: "tooLarge", bytes: DECK_OVERHEAD + packed.length, max: MAX_SEALED_DECK_BYTES };
       const digest = await deckDigest(platform, key, json);
       // A refused write means another send or the app changed the link's deck since the read (or the grant ended): read again and
       // decide on that, so the answer is what holds then, not a guess.

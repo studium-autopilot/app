@@ -1,5 +1,5 @@
 /** `dates`: deadlines, exams, registration windows and events touching a range, done ones only on request. */
-import { addDays, berlinToday, DATE_DAYS_AFTER, daysBetween } from "@studium-autopilot/core";
+import { addDays, agentKnown, berlinToday, daysBetween } from "@studium-autopilot/core";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, resolveModules } from "./modules";
 import { fitGroups } from "./result";
@@ -15,7 +15,7 @@ export const dates: ToolDefinition = {
   params: {
     kind: { kind: "choice", values: KINDS, fallback: "all", description: FIELD_TEXT.kind },
     from: { kind: "day", description: FIELD_TEXT.from },
-    days: { kind: "integer", min: 1, max: 180, fallback: 30, description: FIELD_TEXT.datesDays },
+    days: { kind: "integer", min: 1, max: 230, fallback: 30, description: FIELD_TEXT.datesDays },
     module: { kind: "module", description: FIELD_TEXT.module },
     include_done: { kind: "boolean", description: FIELD_TEXT.includeDone },
   },
@@ -32,7 +32,7 @@ export const dates: ToolDefinition = {
     const withDone = args.flag("include_done");
     const from = args.day("from") ?? berlinToday(clock);
     const to = addDays(from, args.integer("days") - 1);
-    const knownUntil = addDays(snapshot.today, DATE_DAYS_AFTER);
+    const knownUntil = agentKnown(snapshot).dates.to;
     const rows = snapshot.dates.filter((row) => {
       const { first, last } = span(row);
       return (

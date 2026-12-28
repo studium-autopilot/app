@@ -35,10 +35,19 @@ export const PLAN_HEADER = "studium-autopilot-plan";
 export const DECK_DELETES_HEADER = "studium-autopilot-deck-deletes";
 
 /**
- * Plan changes that wait for one link at most, and the sealed bytes they may take together, which is also the most one may take
- * (docs/connector.md). 1,536 keeps D1's 400 MB check with the pages a link's changes leave half empty as they come
- * and go (Limits); a call of every row of a module at the row cap, with the app's own ids, seals to about 1,220.
+ * The header with which the app announces, beside the two above, that it uploads its flashcards' text and stats and applies new
+ * decks and card changes that travel as plan changes, up to `CARD_QUEUE` of them (`1`), once its student saw the consent that says
+ * so (consent 8). Only then does the server list `flashcards` and `update_flashcards`, take the card pack, and queue more than
+ * `PLAN_QUEUE`: an app before it reads a longer list, or a change it doesn't know, as a broken answer.
  */
+export const CARDS_HEADER = "studium-autopilot-cards";
+
+/**
+ * The card pack's place (docs/connector.md): `PUT` with the pack as the body (at most `MAX_CARD_PACK_BYTES`, its `content-length`
+ * given), `DELETE` to take it away. 503 `cards_off` where the server keeps none.
+ */
+export const CARDS_PATH = "/v1/cards";
+
 /**
  * The text pack's place (docs/connector.md): `PUT` with the pack as the body (at most `MAX_TEXT_PACK_BYTES`, its
  * `content-length` given), `DELETE` to take it away. 503 `text_off` where the server keeps no text.
@@ -83,14 +92,38 @@ export function fileRequestsOf(body: unknown): ListedFileRequest[] | null {
   return read.every((entry) => entry !== null) ? (read as ListedFileRequest[]) : null;
 }
 
-/** An upload of the text pack taken: the server's time of it. */
-export function textStoredOf(body: unknown): { at: number } | null {
+/** An upload of the text or card pack taken: the server's time of it. */
+export function packStoredOf(body: unknown): { at: number } | null {
   const at = typeof body === "object" && body !== null ? (body as { at?: unknown }).at : undefined;
   return typeof at === "number" && Number.isFinite(at) ? { at } : null;
 }
 
 export const MAX_PLAN_ENTRIES = 5;
 export const MAX_SEALED_PLAN_BYTES = 1_536;
+/** One change with cards, sealed: 32,000 bytes of vocabulary seal to about 12 KB. */
+export const MAX_SEALED_CHANGE_BYTES = 16_384;
+
+/** What of an assistant's changes may wait for one link: how many, the sealed bytes of each, and of all together. */
+export interface QueueCaps {
+  entries: number;
+  each: number;
+  bytes: number;
+}
+
+/**
+ * An app that applies Lernplan changes only (docs/connector.md). 1,536 bytes hold a call of every row of a module at the row cap,
+ * which with the app's own ids seals to about 1,220.
+ */
+export const PLAN_QUEUE: QueueCaps = {
+  entries: MAX_PLAN_ENTRIES,
+  each: MAX_SEALED_PLAN_BYTES,
+  bytes: MAX_SEALED_PLAN_BYTES,
+};
+
+/** An app that takes cards this way too (`CARDS_HEADER`): several decks and changes wait while the phone is in a pocket. */
+export const CARD_QUEUE: QueueCaps = { entries: 10, each: MAX_SEALED_CHANGE_BYTES, bytes: 49_152 };
+
+export const queueFor = (cards: boolean): QueueCaps => (cards ? CARD_QUEUE : PLAN_QUEUE);
 
 /** The text whose SHA-256 the app attests its new key over: the challenge and the upload secret it is about to send. */
 export const linkClientData = (challenge: string, uploadSecret: string): string =>
@@ -226,12 +259,12 @@ export function decksOf(value: unknown): SentDeckEntry[] | null {
 }
 
 /**
- * The plan changes of an answer, oldest first, at most `MAX_PLAN_ENTRIES`; absent (a server before the plan inbox, or a link that
+ * The plan changes of an answer, oldest first, at most `CARD_QUEUE.entries`; absent (a server before the plan inbox, or a link that
  * didn't announce it) is none, anything else not what it sends null.
  */
 export function planEntriesOf(value: unknown): PlanEntry[] | null {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.length > MAX_PLAN_ENTRIES) return null;
+  if (!Array.isArray(value) || value.length > CARD_QUEUE.entries) return null;
   const list = value.map(deckEntryOf);
   return list.every((item): item is PlanEntry => item !== null) ? list : null;
 }
@@ -239,7 +272,7 @@ export function planEntriesOf(value: unknown): PlanEntry[] | null {
 export function planEntryOf(body: unknown): PlanEntryBlob | null {
   const entry = deckEntryOf(body);
   const sealed = isObject(body) && typeof body.sealed === "string" ? fromBase64url(body.sealed) : null;
-  return entry && sealed && sealed.length <= MAX_SEALED_PLAN_BYTES ? { ...entry, sealed } : null;
+  return entry && sealed && sealed.length <= MAX_SEALED_CHANGE_BYTES ? { ...entry, sealed } : null;
 }
 
 export function sentDeckOf(body: unknown): SentDeckBlob | null {

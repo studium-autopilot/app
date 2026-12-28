@@ -1,5 +1,6 @@
 /**
- * The plan inbox on D1 (`migrations/0004_plan_inbox.sql`): up to five sealed Lernplan changes per link. Every rule of a write is
+ * The plan inbox on D1 (`migrations/0004_plan_inbox.sql`): the sealed changes assistants sent a link, within its app's caps
+ * (`QueueCaps`). Every rule of a write is
  * checked by the statement that writes it, as the deck inbox's are (`d1Inbox.ts`): the grant is live and the link's, the day's
  * writes are below the cap, and with this change the link's changes that haven't run out stay within the count and the sealed
  * bytes. D1 runs a batch as one transaction, so of many writes at once only those the caps leave room for go in. The count of the
@@ -9,7 +10,6 @@
  * acknowledged that hasn't ended; a tombstone's changes stay unseen and go with it.
  */
 import type { PlanInboxStore, PlanRecord, PlanStoreEntry } from "@studium-autopilot/connector";
-import { MAX_PLAN_ENTRIES } from "@studium-autopilot/connector/client";
 import { fromBase64, toBase64 } from "./base64";
 import type { D1Database } from "./d1Store";
 
@@ -100,12 +100,13 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
       ]);
       return inserted?.meta.changes === 1;
     },
-    // At most five wait, so at most five are served; the limit keeps a listing the app reads whatever happened to the table
-    // (`planEntriesOf` reads more than five as unreadable).
-    async listed(linkId, now) {
+    // What the app's reader takes, whatever waits: more entries, or a larger one, it reads as a broken answer.
+    async listed(linkId, now, caps) {
       const { results } = await db
-        .prepare(`SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} ${OLDEST_FIRST} LIMIT ?`)
-        .bind(linkId, now, MAX_PLAN_ENTRIES)
+        .prepare(
+          `SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} AND p.sealed_bytes <= ? ${OLDEST_FIRST} LIMIT ?`,
+        )
+        .bind(linkId, now, caps.each, caps.entries)
         .all<Row>();
       return results.map(entryFrom);
     },

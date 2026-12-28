@@ -52,14 +52,19 @@ export const linkFrom = (row: Row, prefix = ""): LinkRecord => ({
   uploadsToday: count(row[`${prefix}uploads_today`]),
   lastUploadAt: maybe(row[`${prefix}last_upload_at`]),
   decks: row[`${prefix}decks`] === 1,
-  plan: row[`${prefix}plan`] === 1 || row[`${prefix}plan`] === 2,
-  // 2: the app also deletes the decks a change names (`DECK_DELETES_HEADER`); one column, so no migration. A Worker before it
-  // reads 2 as no plan until the app's next call, which writes 1 back: a rollback loses only deletions, for a moment the plan.
-  deletes: row[`${prefix}plan`] === 2,
+  // One column for what the plan inbox may carry (`planLevel`), so no migration for a new level. A Worker before a level reads it as
+  // no plan until the app's next call, which writes the one it knows: a rollback loses the new kind, for a moment the plan.
+  plan: planOf(row[`${prefix}plan`]) >= 1,
+  deletes: planOf(row[`${prefix}plan`]) >= 2,
+  cards: planOf(row[`${prefix}plan`]) === 3,
   textAt: maybe(row[`${prefix}text_at`]),
   textBytes: maybe(row[`${prefix}text_bytes`]),
   textDay: (row[`${prefix}text_day`] as string | null | undefined) ?? null,
   textsToday: (row[`${prefix}texts_today`] as number | undefined) ?? 0,
+  cardsAt: maybe(row[`${prefix}cards_at`]),
+  cardsBytes: maybe(row[`${prefix}cards_bytes`]),
+  cardsDay: (row[`${prefix}cards_day`] as string | null | undefined) ?? null,
+  cardsToday: (row[`${prefix}cards_today`] as number | undefined) ?? 0,
   maxGrants: maybe(row[`${prefix}max_grants`]),
   fileKind: (row[`${prefix}file_kind`] as FileKind | null | undefined) ?? null,
   filePush: typeof row[`${prefix}file_push`] === "string" ? fromBase64(text(row[`${prefix}file_push`])) : null,
@@ -97,8 +102,17 @@ export const grantFrom = (row: Row): GrantRecord => ({
   tokens: JSON.parse(text(row.tokens)) as GrantTokens,
 });
 
-/** The `plan` column: 0 none, 1 the app applies Lernplan changes, 2 those may also delete decks (`LinkRecord.deletes`). */
-export const planLevel = (plan: boolean, deletes: boolean): number => (plan ? (deletes ? 2 : 1) : 0);
+/**
+ * The `plan` column: 0 none, 1 the app applies Lernplan changes, 2 those may also delete decks (`LinkRecord.deletes`), 3 also add
+ * decks and change cards (`LinkRecord.cards`).
+ */
+export function planLevel(plan: boolean, deletes: boolean, cards: boolean): number {
+  if (!plan) return 0;
+  if (!deletes) return 1;
+  return cards ? 3 : 2;
+}
+/** A stored level this Worker knows; a newer one's reads as none. */
+const planOf = (value: unknown): number => (typeof value === "number" && value <= 3 ? value : 0);
 
 export const LINK_COLUMNS = [
   "id",
@@ -120,6 +134,10 @@ export const LINK_COLUMNS = [
   "text_bytes",
   "text_day",
   "texts_today",
+  "cards_at",
+  "cards_bytes",
+  "cards_day",
+  "cards_today",
   "max_grants",
   "file_kind",
   "file_push",

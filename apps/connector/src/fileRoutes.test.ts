@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FILES_HEADER, MAX_FILE_BYTES } from "@studium-autopilot/connector/client";
 import { TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
 import type { D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { appCall, base64url, dumpOf, json, linkDevice, request, testDatabase, testServer } from "./testing";
 import {
   copiesOf,

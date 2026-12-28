@@ -14,7 +14,7 @@ import {
 } from "@studium-autopilot/connector/client";
 import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
 import { d1Store, type D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import {
   connect,
   demoSnapshot,

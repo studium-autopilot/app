@@ -4,7 +4,7 @@ import { toBase64 } from "./base64";
 import type { D1Database } from "./d1Store";
 import { deleteCounted, NAMED, STRAY_PAGES, type Row } from "./d1FilesRows";
 import { FILE_KEY_SQL, fileKey, listCopies, removeCopies } from "./r2Files";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 
 type FileDeviceMethods = Pick<
   FileStore,

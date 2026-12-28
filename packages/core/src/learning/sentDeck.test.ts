@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSentDeck, SENT_DECK_CAPS, type SentDeckResult } from "./sentDeck";
+import { CARD_TEXT_CAPS, readCardEdits, readSentDeck, SENT_DECK_CAPS, type SentDeckResult } from "./sentDeck";
 
 const deck = (result: SentDeckResult) => {
   if (result.kind !== "deck") throw new Error(`expected deck, got ${JSON.stringify(result)}`);
@@ -51,5 +51,26 @@ describe("readSentDeck", () => {
     expect(lost(readSentDeck("gehen :: to go\nDie {{c1::Katze}}\nschläft."))).toEqual(["mixedBlock@1"]);
     expect(lost(readSentDeck("Haus\n??\nhouse\nBaum :: tree"))).toEqual(["mixedBlock@4"]);
     expect(lost(readSentDeck("Was heißt Haus?\n?\nhouse\nDie {{c1::Katze}} schläft."))).toEqual(["mixedBlock@4"]);
+  });
+});
+
+describe("readCardEdits", () => {
+  it("keeps the notes' ids, takes the larger caps, and loses no copy of an id silently", () => {
+    const r = readCardEdits("# K1\ngehen ::: to go ^k1a2b3c\nneu :: new\n\nWas ist das?\n?\nEine Antwort. ^k9z8y7x");
+    expect(r.kind === "deck" && r.notes.map((n) => [n.id, n.kind, n.chapter])).toEqual([
+      ["k1a2b3c", "reversed", "K1"],
+      [null, "basic", "K1"],
+      ["k9z8y7x", "basic", "K1"],
+    ]);
+    const twice = readCardEdits("a :: b ^k1a2b3c\nc :: d ^k1a2b3c");
+    expect(twice).toMatchObject({ kind: "linesLost", lost: [{ code: "duplicateId", line: 2 }] });
+    const gaps = readCardEdits("Die {{c1::Katze}} schläft. ^k1a2b3c\nBaum :: tree ^k1a2b3d");
+    expect(gaps.kind === "deck" && gaps.notes.map((n) => n.id)).toEqual(["k1a2b3c", "k1a2b3d"]);
+    const long = lines(CARD_TEXT_CAPS.lines, (i) => `W${i} :: w${i}`);
+    expect([readSentDeck(long).kind, readSentDeck(long, CARD_TEXT_CAPS).kind, readCardEdits(long).kind]).toEqual([
+      "overCap",
+      "deck",
+      "deck",
+    ]);
   });
 });

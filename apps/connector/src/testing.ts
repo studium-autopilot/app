@@ -38,8 +38,9 @@ import usedChallengesMigration from "../migrations/0009_used_challenges.sql?raw"
 import linkMaxGrantsMigration from "../migrations/0010_link_max_grants.sql?raw";
 import approvalsMigration from "../migrations/0011_approvals.sql?raw";
 import filesMigration from "../migrations/0012_files.sql?raw";
+import cardsMigration from "../migrations/0013_cards.sql?raw";
 import { d1Store, type D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { renderPage } from "./pages";
 import { bridgedD1, D1_EXECUTOR } from "./testingD1";
 
@@ -87,6 +88,7 @@ export async function testDatabase(): Promise<{ db: D1Database; texts: R2BucketL
     linkMaxGrantsMigration,
     approvalsMigration,
     filesMigration,
+    cardsMigration,
   ].join(";\n");
   const statements = migrations
     .replace(/--.*$/gm, "")

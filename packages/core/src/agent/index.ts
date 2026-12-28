@@ -1,6 +1,6 @@
 /** The agent snapshot (AgentSnapshot v1): the contract the app uploads for the student's AI connector, its builder and reader. */
 export * from "./types";
-export { agentSnapshot, type AgentSnapshotInput } from "./build";
+export { agentKnown, agentSnapshot, type AgentSnapshotInput } from "./build";
 export { agentDeckStats } from "./cards";
 export {
   isAgentChapterId,
@@ -10,13 +10,23 @@ export {
   type ChapterIdResolution,
   type ChapterIdsRead,
 } from "./chapterIds";
-export { isAgentDeckId, MAX_DECK_IDS, parseDeckIds, type DeckIdsRead } from "./deckIds";
 export {
-  AGENT_PLAN_ROW_LADDER,
+  isAgentDeckId,
+  isAgentNoteId,
+  MAX_DECK_IDS,
+  MAX_NOTE_IDS,
+  parseDeckIds,
+  parseNoteIds,
+  type DeckIdsRead,
+} from "./deckIds";
+export {
+  AGENT_LADDER,
+  AGENT_LADDER_WITHOUT_ROWS,
   agentChapterRows,
   agentPlanSettings,
-  fitChapterRows,
+  fitSnapshot,
   type AgentChapterRows,
+  type AgentRung,
   type PlanRowsModule,
 } from "./planRows";
 export { centralDates, centralLessons } from "./central";

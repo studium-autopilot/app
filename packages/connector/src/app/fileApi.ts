@@ -2,7 +2,7 @@
  * The file requests' routes (docs/connector.md › Files), for the link the credential named: `PUT /v1/files/device` registers how
  * the app is woken (APNs, FCM, or not at all on Windows) with its push address sealed under K, `DELETE` ends it; `GET /v1/files`
  * lists the requests waiting; `PUT /v1/files/<id>` stores a file the app sealed for one, its body handed on unread as the text
- * pack's is (`textApi.ts`); `POST /v1/files/<id>/unavailable` says why it can't. An upload is claimed first by one statement that
+ * pack's is (`packApi.ts`); `POST /v1/files/<id>/unavailable` says why it can't. An upload is claimed first by one statement that
  * checks everyone's day and storage, then streamed into R2, then marked stored; one that fails or whose request went meanwhile
  * deletes its object again, and a failed one answers the request `failed`, so another try takes a call's wake. The server checks
  * lengths only; whether a file opens is up to the tool, under K. Where the Worker keeps no files (no R2 binding), every route

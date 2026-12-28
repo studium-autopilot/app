@@ -1,6 +1,6 @@
 /**
  * The janitor's statements on D1 (`app/janitor.ts` decides when they run): hourly, the codes, approvals and registered clients that ran out;
- * daily, besides those, the grants and links nobody ended, after the links' text packs (`staleLinks`). Each is one batch, so of
+ * daily, besides those, the grants and links nobody ended, after the links' packs (`staleLinks`). Each is one batch, so of
  * the counts it keeps in `totals` none drifts from its table.
  */
 import type { ConnectorStore, SweepCutoffs } from "@studium-autopilot/connector";
@@ -12,11 +12,11 @@ import type { D1Database } from "./d1Store";
 export const ENDED_TOKENS = JSON.stringify({ access: [], refresh: [], redeemed: null, issued: [] });
 
 /**
- * The links with a text pack the daily sweep deletes (`sweep` below, the same conditions): not seen since `unseenSince`, or paired
+ * The links with a text or card pack the daily sweep deletes (`sweep` below, the same conditions): not seen since `unseenSince`, or paired
  * before `unpairedSince` without a grant that outlives the sweep (an acknowledged grant that ran out goes in it; one never
  * acknowledged stays as a tombstone, and keeps its link). A link without a pack has no object to delete first.
  */
-const STALE_LINKS = `SELECT id FROM links WHERE text_at IS NOT NULL AND (seen_at <= ?1 OR (paired_at <= ?2 AND id NOT IN (
+const STALE_LINKS = `SELECT id FROM links WHERE (text_at IS NOT NULL OR cards_at IS NOT NULL) AND (seen_at <= ?1 OR (paired_at <= ?2 AND id NOT IN (
   SELECT link_id FROM grants WHERE NOT (refresh_expires_at <= ?3 AND acknowledged_at IS NOT NULL))))`;
 
 export function d1Janitor(
@@ -44,16 +44,22 @@ export function d1Janitor(
     },
     async sweep(cutoffs) {
       // Deleting a link deletes its grants and pending rows with it (foreign keys, on in D1). A grant that ran out before the app
-      // acknowledged it becomes a tombstone (`endGrant`), and the link stays with it. A link whose text pack couldn't be deleted
+      // acknowledged it becomes a tombstone (`endGrant`), and the link stays with it. A link whose pack couldn't be deleted
       // stays for the next run (`keep`).
       const keep = JSON.stringify(cutoffs.keep ?? []);
-      // First: a link whose pack the janitor deleted but which was seen since, so it stays, names none (unless it uploaded anew).
-      const [, pending, approvals, ended, grants, unseen, unpaired, clients] = await db.batch([
+      // First: a link whose packs the janitor deleted but which was seen since, so it stays, names none (unless it uploaded anew).
+      const removed = JSON.stringify(cutoffs.packsRemoved ?? []);
+      const [, , pending, approvals, ended, grants, unseen, unpaired, clients] = await db.batch([
         db
           .prepare(
             "UPDATE links SET text_at = NULL, text_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND text_at <= ?",
           )
-          .bind(JSON.stringify(cutoffs.textsRemoved ?? []), cutoffs.now),
+          .bind(removed, cutoffs.now),
+        db
+          .prepare(
+            "UPDATE links SET cards_at = NULL, cards_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND cards_at <= ?",
+          )
+          .bind(removed, cutoffs.now),
         db.prepare("DELETE FROM pending WHERE expires_at <= ?").bind(cutoffs.now),
         expiredApprovals(db, cutoffs.now),
         db

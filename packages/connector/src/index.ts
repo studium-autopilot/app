@@ -9,6 +9,7 @@ export { MAX_REQUEST_BYTES, type HttpRequest, type HttpResponse } from "./http";
 export { MAX_SNAPSHOT_BYTES } from "./client/contract";
 /** The text pack's caps and the first range a store reads of it (docs/connector.md). */
 export { MAX_TEXT_PACK_BYTES } from "./text/textBlob";
+export { MAX_CARD_PACK_BYTES } from "./cards/cardPackCaps";
 export { TEXT_HEAD_BYTES, type StoredText } from "./text/readTextPack";
 /** The caps the Worker's hourly check judges D1's state by (`apps/connector/src/alertCheck.ts`). */
 export { FULL_BYTES, LINKS_PER_DAY, MAX_LINKS, OPEN_LINKS_PER_DAY } from "./app/capacity";
@@ -30,6 +31,7 @@ export type {
   GrantTokens,
   InboxStore,
   LinkRecord,
+  PackStore,
   PairingRecord,
   PassedBody,
   PlanInboxStore,

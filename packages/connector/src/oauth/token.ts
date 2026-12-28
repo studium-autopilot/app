@@ -17,10 +17,10 @@ import { issueTokens, LIFETIMES, matchRefresh } from "./grantTokens";
 import { formOf, sameResource, serverOf, single, type Params } from "./params";
 
 /**
- * Grants per link: one student's Claude, ChatGPT and Claude Code. A link may have its own cap, set by hand (`LinkRecord.maxGrants`,
+ * Grants per link: one student's Claude, ChatGPT and Claude Code, each perhaps on two computers. A link may have its own cap, set by hand (`LinkRecord.maxGrants`,
  * docs/connector.md).
  */
-export const MAX_GRANTS = 3;
+export const MAX_GRANTS = 6;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 /** Tries when another refresh of the same grant wrote first. */
 const RETRIES = 3;

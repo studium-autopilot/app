@@ -14,7 +14,7 @@ import { fromBase64, toBase64 } from "./base64";
 import { roomOnDay } from "./dayCount";
 import type { D1Database } from "./d1Store";
 import { fileKey, removeCopies } from "./r2Files";
-import { putBody, type R2BucketLike } from "./r2Text";
+import { putBody, type R2BucketLike } from "./r2Packs";
 
 import { DUE, LINK_COUNT, NAMED, deleteCounted, laterOrSame, requestFrom, type Row } from "./d1FilesRows";
 

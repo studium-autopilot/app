@@ -6,13 +6,18 @@
  * only such a link's tokens are offered `send_flashcards` (`tools/registry.ts`). Likewise the plan inbox, where `update_study_plan`
  * seals a Lernplan change under K, only for a link whose app announced it applies them, and only from a store that keeps them;
  * `delete_flashcards` writes there too, only for such a link whose app also announced it deletes decks.
+ * A link whose app also uploads its cards (`CARDS_HEADER`) gets the card tools over its card pack, a longer queue, and its new decks
+ * in that queue too (`inbox/queuedDecks.ts`), on a store that keeps the packs.
  * The text pack likewise, only for a link that stored one on a store that keeps text (`text/textAccess.ts`). And a file from the
  * student's device, only for such a link whose app answers file requests, on a server that waits for them (`file/fileAccess.ts`).
  */
 import type { Clock } from "@studium-autopilot/core";
+import { cardLoader } from "./cards/cardAccess";
+import { queueFor } from "./client/contract";
 import type { Platform } from "./crypto";
 import { fileFetcher, type FileWaking } from "./file/fileAccess";
 import { deckSender } from "./inbox/deckStore";
+import { queuedDecks } from "./inbox/queuedDecks";
 import { hashSecret, tokenOwner, unwrapKey } from "./keys";
 import { planWriter } from "./plan/planStore";
 import { openSnapshot } from "./snapshotBlob";
@@ -54,17 +59,20 @@ export function grantAuthenticator(deps: {
       if (!slot) return null;
       const key = await unwrapKey(platform, platform.utf8Encode(token), "access", grant.id, slot.key);
       if (key === null) return null;
+      const cards = plans && link.deletes && link.cards && store.text ? store.cards : undefined;
+      const own = { platform, clock, key, linkId: link.id, grantId: grant.id };
+      const plan = plans ? planWriter({ ...own, plans, caps: queueFor(cards !== undefined) }) : undefined;
+      const packs = store.text
+        ? { text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }
+        : undefined;
       return {
         grantId: grant.id,
         snapshot: () => load(platform, key, link),
-        ...(link.decks
-          ? { deck: deckSender({ inbox: store.inbox, platform, clock, key, linkId: link.id, grantId: grant.id }) }
-          : {}),
-        ...(plans ? { plan: planWriter({ plans, platform, clock, key, linkId: link.id, grantId: grant.id }) } : {}),
+        ...(link.decks ? { deck: cards && plan ? queuedDecks(plan) : deckSender({ ...own, inbox: store.inbox }) } : {}),
+        ...(plan ? { plan } : {}),
         ...(plans && link.deletes ? { deletes: true as const } : {}),
-        ...(store.text && (link.textAt ?? null) !== null
-          ? { text: textLoader({ text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }) }
-          : {}),
+        ...(cards && packs ? { cards: cardLoader({ ...packs, cards }) } : {}),
+        ...(packs && (link.textAt ?? null) !== null ? { text: textLoader(packs) } : {}),
         ...(store.files && deps.files && (link.fileKind ?? null) !== null
           ? {
               file: fileFetcher({

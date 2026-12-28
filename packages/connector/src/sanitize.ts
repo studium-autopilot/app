@@ -48,6 +48,13 @@ const IDEOGRAPHIC_STOP = /\u3002/g;
 /** A full stop as a URL parser may read one, after NFKC too: most words have none and skip the host search. */
 const ANY_STOP = /[.\u2024-\u2026\u3002\ufe52\uff0e\uff61]/;
 const IPV4_PART = /^(?:0x[0-9a-f]*|[0-9]+)$/i;
+/**
+ * A line some word of which could hold a path: with a character that starts one, or that NFKC or percent-decoding turns into one
+ * (the test derives the list from Unicode). Most lines of a page have none, and reading each of their words as a URL parser does
+ * cost more than all the other rules together.
+ */
+const LINE_WITH_PATH =
+  /^.*[/?#\\%\u2047-\u2049\u2100\u2101\u2105\u2106\ufe16\ufe56\ufe5f\ufe68\ufe6a\uff03\uff05\uff0f\uff1f\uff3c].*$/gm;
 /** A percent-encoded byte, which a URL parser decodes in a host. */
 const PERCENT = /%[0-9a-f]{2}/i;
 const PERCENT_RUN = /(?:%[0-9a-f]{2})+/gi;
@@ -176,7 +183,7 @@ export function cleanAgentText(text: string): string {
     const trail = /[.,;:!?]+$/.exec(found)?.[0] ?? "";
     return reduced(found.slice(0, found.length - trail.length)) + trail;
   });
-  out = out.replace(WORD, pathless);
+  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, pathless));
   return out
     .replace(/[ \t]+$/gm, "")
     .replace(/[ \t]{2,}/g, " ")

@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_STORED, UPLOADS_PER_DAY } from "@studium-autopilot/connector";
 import { MAX_WAITING } from "../../../packages/connector/src/file/fileRules";
 import type { D1Database, D1Statement } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { FILES_HEADER } from "@studium-autopilot/connector/client";
 import { appCall, testDatabase } from "./testing";
 import { metered } from "./testingAttacks";

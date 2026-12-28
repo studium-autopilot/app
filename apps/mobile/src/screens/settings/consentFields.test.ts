@@ -265,7 +265,14 @@ const NAMED = {
   },
 } as const satisfies Record<string, Record<string, readonly SentField[]>>;
 /** The contract's version and the parts a builder couldn't make: nothing about the student. */
-const ABOUT_NOBODY = ["v", "omitted"] as const satisfies readonly SentField[];
+const ABOUT_NOBODY = [
+  "v",
+  "omitted",
+  "known.lessons.from",
+  "known.lessons.to",
+  "known.dates.from",
+  "known.dates.to",
+] as const satisfies readonly SentField[];
 
 type Values<T> = T[keyof T];
 type FieldsNamed<T> = T extends readonly (infer Field)[] ? Field : never;
@@ -304,7 +311,7 @@ describe("the fields the assistant gets", () => {
       ...ABOUT_NOBODY,
     ]);
     const snapshot = (await linked()).store.getSnapshot();
-    const sent = new Set(fieldsIn(agentSnapshotOf(snapshot, true, AGENT_PLAN_ROWS, true)));
+    const sent = new Set(fieldsIn(agentSnapshotOf(snapshot, true, { rows: AGENT_PLAN_ROWS, reach: "wide" }, true)));
     expect([...sent].filter((field) => !listed.has(field))).toEqual([]);
     expect([...sent]).toEqual(expect.arrayContaining(["modules.semester", "progress.grade.target", "cards.decks.id"]));
   });

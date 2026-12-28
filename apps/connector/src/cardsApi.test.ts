@@ -1,0 +1,157 @@
+/** Rule 10: the card pack on D1 + R2: only from an app that announced it, sealed under K, one count of R2's writes, gone with its link. */
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { CARD_QUEUE, CARDS_HEADER, DECK_DELETES_HEADER, openPlanChange } from "@studium-autopilot/connector/client";
+import { cardPackBytes } from "../../../packages/connector/src/cards/testing";
+import { d1Store, type D1Database } from "./d1Store";
+import { packKey, type R2BucketLike } from "./r2Packs";
+import {
+  appCall,
+  dumpOf,
+  inflatedIn,
+  json,
+  mcpCall,
+  platform,
+  request,
+  testDatabase,
+  testServer,
+  toolCall,
+  type TestLink,
+  type TestServer,
+  type TestStudent,
+} from "./testing";
+import { planShown, planStudent, tick, writePlan } from "./testingPlan";
+
+const DAY_MS = 86_400_000;
+let db: D1Database;
+let texts: R2BucketLike;
+let dispose: () => Promise<void>;
+beforeAll(async () => ({ db, texts, dispose } = await testDatabase()));
+afterAll(() => dispose());
+let server: TestServer;
+beforeEach(() => {
+  server = testServer(db, undefined, { store: d1Store(db, texts) });
+});
+
+/** `who` with an app at consent 8: it announces the cards on every call. */
+const withCards = (who: TestStudent): TestStudent => ({
+  ...who,
+  link: { ...who.link, app: { ...who.link.app, [DECK_DELETES_HEADER]: "1", [CARDS_HEADER]: "1" } },
+});
+const put = async (link: TestLink, on = server) =>
+  appCall(on, link, "PUT", "/v1/cards", { passed: await cardPackBytes(undefined, { linkId: link.id, key: link.key }) });
+const tools = async (who: TestStudent) =>
+  (
+    json(await mcpCall(server, who.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).result as {
+      tools: { name: string }[];
+    }
+  ).tools.map((tool) => tool.name);
+const call = async (who: TestStudent, name: string, args: Record<string, unknown>) => {
+  const result = json(await toolCall(server, who.access, name, args)).result as {
+    content: { text: string }[];
+    structuredContent?: Record<string, unknown>;
+  };
+  return result.structuredContent ?? (JSON.parse(result.content[0]!.text) as Record<string, unknown>);
+};
+const object = async (link: TestLink) => {
+  const found = await texts.get(packKey("cards", link.id));
+  return found?.arrayBuffer ? Buffer.from(await found.arrayBuffer()) : null;
+};
+
+describe("card pack API", () => {
+  it("takes the pack only from an app that announces cards, at its limits, and serves the card tools from it", async () => {
+    const before = await planStudent(server);
+    expect((await put(before.link)).status).toBe(403);
+    expect(await tools(before)).not.toContain("flashcards");
+
+    const who = withCards(before);
+    const bad = (length?: string) =>
+      server.connector.fetch(
+        request({
+          method: "PUT",
+          path: "/v1/cards",
+          headers: {
+            authorization: `Bearer ${who.link.credential}`,
+            ...who.link.app,
+            ...(length ? { "content-length": length } : {}),
+          },
+        }),
+      );
+    expect([(await bad()).status, (await bad("1000001")).status]).toEqual([411, 413]);
+    expect(await tools(who)).toEqual(expect.arrayContaining(["flashcards", "update_flashcards"]));
+    expect(await call(who, "flashcards", {})).toMatchObject({ error: { code: "not_available" } });
+    expect((await put(who.link)).status).toBe(200);
+    expect((await put(who.link)).status).toBe(429);
+    server.advance(2 * 60_000);
+    expect((await put(who.link)).status).toBe(200);
+    expect(await call(who, "flashcards", { query: "schattenpreis" })).toMatchObject({ cards: [{ note: "k00000b" }] });
+
+    const sealed = (await object(who.link)) as Buffer;
+    const forms = [await dumpOf(db, ["links"]), sealed.toString("latin1"), ...inflatedIn(sealed)].join("\n");
+    for (const word of ["Schattenpreis", "Lagrangefunktion", "la casa", "Mathe Kapitel"])
+      expect(forms).not.toContain(word);
+
+    expect((await appCall(server, who.link, "DELETE", "/v1/cards")).status).toBe(204);
+    expect(await object(who.link)).toBeNull();
+    expect(await call(who, "flashcards", {})).toMatchObject({ error: { code: "not_available" } });
+  });
+
+  it("queues more and larger changes for such an app, and never shows them to an older build put over it", async () => {
+    const old = await planStudent(server);
+    const who = withCards(old);
+    await put(who.link);
+    const long = Array.from({ length: 600 }, (_, i) => `Wort ${i} :: word number ${i}`).join("\n");
+    expect(await call(who, "send_flashcards", { title: "Vokabeln", cards: long })).toMatchObject({ status: "queued" });
+    const changed = await call(who, "update_flashcards", {
+      deck: "deck-mathe",
+      cards: "neu :: new",
+      delete: "k00000c",
+    });
+    expect(changed).toMatchObject({ status: "queued", added: 1, deleted: 1, waiting: 2 });
+    for (let i = 0; i < CARD_QUEUE.entries - 2; i++) expect((await writePlan(server, who, tick(i))).error).toBeNull();
+    expect((await writePlan(server, who, tick(20))).error?.code).toBe("changes_waiting");
+
+    const shown = (await planShown(server, who.link)) ?? [];
+    expect(shown).toHaveLength(CARD_QUEUE.entries);
+    const id = shown[1]!.id;
+    const sealed = String(json(await appCall(server, who.link, "GET", `/v1/plan/${id}`)).sealed);
+    const opened = await openPlanChange(
+      platform,
+      who.link.key,
+      who.link.id,
+      id,
+      new Uint8Array(Buffer.from(sealed, "base64url")),
+    );
+    expect(opened).toMatchObject({ kind: "ok", change: { cards: { deck: "deck-mathe", remove: ["k00000c"] } } });
+
+    const listed = (await planShown(server, old.link)) ?? [];
+    expect(listed.length).toBeLessThanOrEqual(5);
+    expect(await tools(old)).not.toContain("update_flashcards");
+  });
+
+  it("counts everyone's pack uploads of a day together, and deletes the object before the link's row", async () => {
+    const counts = d1Store(db, texts).text!;
+    const took = await Promise.all(Array.from({ length: 6 }, () => counts.reserveWrite(20_000, 4)));
+    expect(took.filter(Boolean)).toHaveLength(4);
+    expect(await counts.reserveWrite(20_001, 4)).toBe(true);
+
+    const failing = testServer(db, undefined, {
+      store: d1Store(db, {
+        put: (k, v) => texts.put(k, v),
+        get: (k, o) => texts.get(k, o),
+        list: (o) => texts.list(o),
+        delete: async () => {
+          throw new Error("R2 unavailable");
+        },
+      }),
+    });
+    const { link } = withCards(await planStudent(failing));
+    expect((await put(link, failing)).status).toBe(200);
+    expect((await appCall(failing, link, "DELETE", "/v1/link")).status).toBe(503);
+    expect(await object(link)).not.toBeNull();
+    failing.advance(31 * DAY_MS);
+    const later = testServer(db, failing.now(), { store: d1Store(db, texts) });
+    await later.connector.sweep();
+    expect(await object(link)).toBeNull();
+    expect(await db.prepare("SELECT id FROM links WHERE id = ?").bind(link.id).first()).toBeNull();
+  });
+});

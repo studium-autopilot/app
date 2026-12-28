@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CLAIM_MS, FILES_PER_DAY, LOOKS, WAIT_MS, WAITS_MS } from "../../../packages/connector/src/file/fileRules";
 
 import type { D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { testDatabase } from "./testing";
 import { metered } from "./testingAttacks";
 import {

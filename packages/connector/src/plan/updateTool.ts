@@ -6,7 +6,6 @@
  * (`readPlanChange`) before it is sealed, so nothing is queued that the app would refuse (docs/connector.md).
  */
 import { MAX_CHAPTER_IDS, type AgentShare, type AgentSnapshot } from "@studium-autopilot/core";
-import { MAX_SEALED_PLAN_BYTES } from "../client/contract";
 import { instant } from "../format";
 import type { PlanWrite, SnapshotRecord } from "../store";
 import { ERRORS } from "../text";
@@ -115,7 +114,7 @@ function answer(
     case "busy":
       return { ok: false, error: toolError("rate_limited", PLAN_ERRORS.planBusy, { retry_after: 1 }) };
     case "tooLarge":
-      return invalid(PLAN_ERRORS.planTooLarge(written.bytes, MAX_SEALED_PLAN_BYTES));
+      return invalid(PLAN_ERRORS.planTooLarge(written.bytes, written.max));
     case "ended":
       return { ok: false, error: toolError("not_available", ERRORS.connectionEnded) };
   }

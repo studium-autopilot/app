@@ -74,8 +74,8 @@ export function indexEntries(
 }
 
 /**
- * A shard as sealed: one line per word, `word<TAB>document:page,page;document:page`, so a search splits the text into lines and
- * parses the postings of the words it matches only.
+ * A shard as sealed: one line per word, sorted, `word<TAB>document:page,page;document:page`, so a search finds the lines that match
+ * (`matchTerm`) and parses only their postings.
  */
 export function shardText(run: readonly ShardEntry[]): string {
   return run
@@ -106,8 +106,8 @@ export function shardRuns(entries: readonly ShardEntry[], target = SHARD_PLAIN_T
 }
 
 /** At most this many words of a query are looked up, and at most this many shards opened for them. */
-export const MAX_QUERY_TERMS = 4;
-export const MAX_SHARDS_OPENED = 4;
+export const MAX_QUERY_TERMS = 6;
+export const MAX_SHARDS_OPENED = 6;
 /** A word that begins more than this many shards' words is matched whole only. */
 const MAX_SHARDS_PER_PREFIX = 2;
 
@@ -146,34 +146,63 @@ export function planTerm(shards: readonly DirectoryShard[], term: string): TermP
     : { term, prefix: true, shards: needed };
 }
 
-/** A shard's lines as sealed; anything but text is no lines. */
-export function shardLines(value: unknown): string[] {
-  return typeof value === "string" ? value.split("\n") : [];
+const COLON = 58;
+const COMMA = 44;
+const SEMICOLON = 59;
+/** Digits of a document's or page's number at most. */
+const MAX_DIGITS = 6;
+
+/**
+ * Adds a line's postings (`<document>:<page>,<page>;…` from `at` to `end`) to `pages`, read character by character: a wide search
+ * has thousands. From the first character that doesn't belong there on, the rest of the line is skipped.
+ */
+function addPostings(shard: string, at: number, end: number, pages: Map<number, Set<number>>): void {
+  let set: Set<number> | null = null;
+  let number = 0;
+  let digits = 0;
+  for (let i = at; i <= end; i++) {
+    const code = i < end ? shard.charCodeAt(i) : SEMICOLON;
+    if (code >= 48 && code <= 57 && digits < MAX_DIGITS) {
+      number = number * 10 + code - 48;
+      digits++;
+      continue;
+    }
+    if (digits === 0) return;
+    if (code === COLON && set === null) {
+      set = pages.get(number) ?? new Set<number>();
+      pages.set(number, set);
+    } else if ((code === COMMA || code === SEMICOLON) && set !== null) {
+      set.add(number);
+      if (code === SEMICOLON) set = null;
+    } else return;
+    number = 0;
+    digits = 0;
+  }
 }
 
-const NUMBER = /^\d{1,6}$/;
-
-/** The pages a term is on, per document index, from the lines of its shards; and the words it matched. A malformed line is skipped. */
+/**
+ * The pages a term is on, per document index, from its shards as sealed (anything but text has none); and the words it matched.
+ * A shard's lines are sorted by word, so the matches stand together: found by one search, not by looking at each line.
+ */
 export function matchTerm(
-  plan: TermPlan,
-  lines: readonly string[],
+  { term, prefix }: TermPlan,
+  shards: readonly unknown[],
   maxWords = 64,
 ): { pages: Map<number, Set<number>>; words: string[] } {
   const pages = new Map<number, Set<number>>();
   const words: string[] = [];
-  for (const line of lines) {
-    const tab = line.indexOf("\t");
-    if (tab < 0) continue;
-    const word = line.slice(0, tab);
-    if (plan.prefix ? !word.startsWith(plan.term) : word !== plan.term) continue;
-    if (words.length >= maxWords) break;
-    words.push(word);
-    for (const posting of line.slice(tab + 1).split(";")) {
-      const [document, list] = posting.split(":");
-      if (document === undefined || list === undefined || !NUMBER.test(document)) continue;
-      const set = pages.get(Number(document)) ?? new Set<number>();
-      for (const page of list.split(",")) if (NUMBER.test(page)) set.add(Number(page));
-      pages.set(Number(document), set);
+  for (const shard of shards) {
+    if (typeof shard !== "string") continue;
+    let at = shard.startsWith(term) ? 0 : shard.indexOf(`\n${term}`) + 1;
+    while (shard.startsWith(term, at) && words.length < maxWords) {
+      const newline = shard.indexOf("\n", at);
+      const end = newline < 0 ? shard.length : newline;
+      const tab = shard.indexOf("\t", at);
+      if (tab >= 0 && tab < end && (prefix || tab === at + term.length)) {
+        words.push(shard.slice(at, tab));
+        addPostings(shard, tab + 1, end, pages);
+      }
+      at = end + 1;
     }
   }
   return { pages, words };

@@ -3,7 +3,7 @@
  * asked again after its hour, or claimed again after an upload died, gets an object of its own, so whatever deletes one copy can
  * never take another's. The rows that decide live in D1 (`d1Files.ts`).
  */
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 
 const PREFIX = "file/";
 /** R2 deletes at most this many keys in one call, and lists at most this many in one page. */

@@ -14,6 +14,7 @@ import {
   type ModuleCode,
   type PlanRowsModule,
 } from "@studium-autopilot/core";
+import { PLAN_QUEUE } from "../client/contract";
 import type { Platform } from "../crypto";
 import type { PlanInboxStore, PlanRecord } from "../store";
 import { nodePlatform, TEST_APP_PARTS, TEST_GRANT, TEST_KEY, TEST_LINK, withAppParts } from "../testing";
@@ -60,7 +61,11 @@ export function memoryPlanInbox() {
       days.set(change.linkId, { day: rules.day, sent: sentOn(change.linkId, rules.day) + 1 });
       return true;
     },
-    listed: async (linkId, now) => waiting(linkId, now).map(entry),
+    listed: async (linkId, now, caps) =>
+      waiting(linkId, now)
+        .filter((one) => one.sealed.length <= caps.each)
+        .slice(0, caps.entries)
+        .map(entry),
     served: async (id, linkId, now) => waiting(linkId, now).find((one) => one.id === id) ?? null,
     async remove(id, linkId) {
       const at = entries.findIndex((one) => one.id === id && one.linkId === linkId);
@@ -81,7 +86,8 @@ export const testPlanWriter = (
   plans: PlanInboxStore = memoryPlanInbox().store,
   grantId = TEST_GRANT,
   platform = nodePlatform(),
-) => planWriter({ plans, platform, clock, key: TEST_KEY, linkId: TEST_LINK, grantId });
+  caps = PLAN_QUEUE,
+) => planWriter({ plans, platform, clock, key: TEST_KEY, linkId: TEST_LINK, grantId, caps });
 
 /**
  * Node's platform with its random bytes drawn from a fixed sequence (a Lehmer generator), so ids, IVs and sealed bytes repeat

@@ -1,8 +1,8 @@
 /**
- * The text packs' objects in R2 (docs/connector.md): `text/<link id>`, written as the app's body streams in, read
+ * The packs' objects in R2 (docs/connector.md): `text/<link id>` and `cards/<link id>`, written as the app's body streams in, read
  * in ranges. The first read takes the head (header and directory); every later one of the same call asks for that same version
  * (`onlyIf: etagMatches`), so a pack replaced meanwhile reads as none, never as a mix of two packs. The rows that decide live in
- * D1 (`d1Text.ts`).
+ * D1 (`d1Packs.ts`).
  */
 import { TEXT_HEAD_BYTES, type PassedBody, type StoredText } from "@studium-autopilot/connector";
 
@@ -43,7 +43,9 @@ export const TEXT_BODY_MS = 20_000;
 /** R2 takes at most this many keys in one delete. */
 const DELETE_BATCH = 1_000;
 
-export const textKey = (linkId: string) => `text/${linkId}`;
+/** Which of a link's two packs: the first part of its object's key. */
+export type PackName = "text" | "cards";
+export const packKey = (name: PackName, linkId: string) => `${name}/${linkId}`;
 
 async function bodyOf(object: R2ObjectLike | null): Promise<Uint8Array | null> {
   if (object === null || typeof object.arrayBuffer !== "function") return null;
@@ -66,7 +68,7 @@ function valueOf(body: PassedBody): { value: unknown; piped: Promise<void> } {
 
 /**
  * Writes `body` under `key` as it streams in; false when R2 took another length than declared (the object then goes again) or
- * failed. The text packs' and the files' (`d1Files.ts`) uploads alike.
+ * failed. The packs' and the files' (`d1Files.ts`) uploads alike.
  */
 export async function putBody(bucket: R2BucketLike, key: string, body: PassedBody): Promise<boolean> {
   try {
@@ -81,11 +83,12 @@ export async function putBody(bucket: R2BucketLike, key: string, body: PassedBod
   }
 }
 
-export function r2TextObjects(bucket: R2BucketLike) {
+export function r2PackObjects(bucket: R2BucketLike, name: PackName) {
+  const keyOf = (linkId: string) => packKey(name, linkId);
   return {
-    put: (linkId: string, body: PassedBody): Promise<boolean> => putBody(bucket, textKey(linkId), body),
+    put: (linkId: string, body: PassedBody): Promise<boolean> => putBody(bucket, keyOf(linkId), body),
     async get(linkId: string, bytes: number): Promise<StoredText | null> {
-      const key = textKey(linkId);
+      const key = keyOf(linkId);
       let first: R2ObjectLike | null;
       try {
         first = await bucket.get(key, { range: { offset: 0, length: Math.max(1, Math.min(bytes, TEXT_HEAD_BYTES)) } });
@@ -114,7 +117,7 @@ export function r2TextObjects(bucket: R2BucketLike) {
     async remove(linkIds: readonly string[]): Promise<boolean> {
       try {
         for (let at = 0; at < linkIds.length; at += DELETE_BATCH)
-          await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(textKey));
+          await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(keyOf));
         return true;
       } catch {
         return false;

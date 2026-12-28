@@ -4,7 +4,13 @@
  * on the way (building or sealing the snapshot, the Keychain, the database) is the `app` problem, which the Daten row and the
  * topic show at once (`assistantText.ts`): nothing reaches the assistant then, and nothing else would say so.
  */
-import { AGENT_PLAN_ROWS, berlinToday, fitChapterRows } from "@studium-autopilot/core";
+import {
+  AGENT_LADDER,
+  AGENT_LADDER_WITHOUT_ROWS,
+  berlinToday,
+  fitSnapshot,
+  type AgentRung,
+} from "@studium-autopilot/core";
 import { MAX_SNAPSHOT_BYTES, sealSnapshot } from "@studium-autopilot/connector/client";
 import type { AppSnapshot } from "../../state/store";
 import { sleepFor, type Runtime } from "../runtime";
@@ -104,9 +110,9 @@ async function send(rt: Runtime, snapshot: AppSnapshot, first: boolean): Promise
   if (!live()) return;
   if (!link) return forgetLink(rt);
   // A link at consent 3 sends the plan's chapter rows: the content hash covers all of them, the upload as many as seal small enough.
-  const plan = sawPlan(rt);
-  const build = (rows: number | null) => agentSnapshotOf(snapshot, sawDecks(rt), rows, sawDeckDeletes(rt));
-  const agent = build(plan ? AGENT_PLAN_ROWS : null);
+  const ladder = sawPlan(rt) ? AGENT_LADDER : AGENT_LADDER_WITHOUT_ROWS;
+  const build = (rung: AgentRung) => agentSnapshotOf(snapshot, sawDecks(rt), rung, sawDeckDeletes(rt));
+  const agent = build(ladder[0] as AgentRung);
   const hash = hex(await deps.sha256(deps.seal.utf8Encode(hashedContent(agent))));
   if (!live()) return;
   const now = rt.deps.clock.now();
@@ -125,7 +131,7 @@ async function send(rt: Runtime, snapshot: AppSnapshot, first: boolean): Promise
     return setConnector(rt, { problem: problemOf(answer) });
   }
   const seal = (built: typeof agent) => sealSnapshot(deps.seal, link.key, link.linkId, built);
-  const sealed = plan ? (await fitChapterRows(build, seal)).sealed : await seal(agent);
+  const { sealed } = await fitSnapshot(build, seal, ladder);
   if (!live()) return;
   if (sealed.length > MAX_SNAPSHOT_BYTES) return setConnector(rt, { problem: "too-large" });
   const sent = listingSent(rt);

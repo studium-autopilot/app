@@ -15,6 +15,7 @@ import {
   type AgentDocuments,
   type AgentPlan,
   type AgentPlanModule,
+  type AgentRung,
   type AgentSnapshot,
   type ChapterKey,
   type IsoDate,
@@ -48,7 +49,7 @@ const chapterTitle = (chapter: { number: string; title: string }) =>
 /** A share 0–1; anything else (NaN, a rounding past 1) is clamped, so one odd value can't make the whole snapshot unreadable. */
 const unit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
-/** What consent 3 adds to the plan: the chapter rows within `rows` (a rung of the size ladder, `fitChapterRows`), and the target grade. */
+/** What consent 3 adds to the plan: the chapter rows within `rows` (a rung of the size ladder, `fitSnapshot`), and the target grade. */
 export interface PlanRows {
   rows: number;
   targetGrade: number | null;
@@ -222,13 +223,13 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
 }
 
 /**
- * The whole snapshot from what the screens show now; `deckStats` and `deckIds` as `agentCards` takes them, `rows` (the chapter
- * rows' budget, a link at consent 3) as `agentPlan` does.
+ * The whole snapshot from what the screens show now; `deckStats` and `deckIds` as `agentCards` takes them, the rung's rows (the
+ * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`.
  */
 export function agentSnapshotOf(
   snapshot: AppSnapshot,
   deckStats: boolean,
-  rows: number | null = null,
+  { rows, reach }: AgentRung = { rows: null, reach: "wide" },
   deckIds = false,
 ): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
@@ -257,5 +258,6 @@ export function agentSnapshotOf(
       documents: agentDocuments(snapshot.documents, login.stored, today),
     },
     snapshot.clock,
+    reach,
   );
 }

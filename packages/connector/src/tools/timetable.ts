@@ -1,9 +1,9 @@
 /**
- * `timetable`: lessons in a range with their changes, or only the changes from today on. The snapshot holds a week back and four
- * weeks ahead; a range beyond that says so instead of looking empty. The changes are the official ones; with `changes_only`, the
+ * `timetable`: lessons in a range with their changes, or only the changes from today on. The snapshot holds the days it names
+ * (`agentKnown`); a range beyond them says so instead of looking empty. The changes are the official ones; with `changes_only`, the
  * lessons fellow students report otherwise come beside them as `unofficial`, never mixed in.
  */
-import { addDays, berlinToday, daysBetween, LESSON_DAYS_AFTER, LESSON_DAYS_BEFORE } from "@studium-autopilot/core";
+import { addDays, agentKnown, berlinToday, daysBetween } from "@studium-autopilot/core";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, moduleNames, resolveModules } from "./modules";
 import { fitGroups } from "./result";
@@ -16,7 +16,7 @@ export const timetable: ToolDefinition = {
   personal: true,
   params: {
     from: { kind: "day", description: FIELD_TEXT.from },
-    days: { kind: "integer", min: 1, max: 28, fallback: 7, description: FIELD_TEXT.timetableDays },
+    days: { kind: "integer", min: 1, max: 70, fallback: 7, description: FIELD_TEXT.timetableDays },
     module: { kind: "module", description: FIELD_TEXT.module },
     changes_only: { kind: "boolean", description: FIELD_TEXT.changesOnly },
   },
@@ -43,10 +43,7 @@ export const timetable: ToolDefinition = {
     }
     const from = args.day("from") ?? today;
     const to = addDays(from, args.integer("days") - 1);
-    const known = {
-      from: addDays(snapshot.today, -LESSON_DAYS_BEFORE),
-      to: addDays(snapshot.today, LESSON_DAYS_AFTER),
-    };
+    const known = agentKnown(snapshot).lessons;
     const lessons = snapshot.lessons
       .filter((lesson) => lesson.date >= from && lesson.date <= to && matches(filter.codes, lesson.module))
       .map((lesson) => lessonRow(lesson, names));

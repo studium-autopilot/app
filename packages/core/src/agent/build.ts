@@ -18,18 +18,19 @@ import { agentDates } from "./dates";
 import { agentModules, agentProfile, agentProgress } from "./progress";
 import {
   AGENT_EXCERPT_CHARS,
+  AGENT_REACH,
   AGENT_SNAPSHOT_VERSION,
   DONE_TODO_DAYS,
-  LESSON_DAYS_AFTER,
-  LESSON_DAYS_BEFORE,
   type AgentAppPart,
   type AgentCards,
   type AgentChange,
   type AgentDocuments,
   type AgentLesson,
   type AgentPlan,
+  type AgentReach,
   type AgentSlot,
   type AgentSnapshot,
+  type AgentSpan,
   type AgentStatus,
   type AgentTodo,
   type AgentUnofficial,
@@ -163,11 +164,26 @@ function cleanDocuments(documents: AgentDocuments): AgentDocuments {
   };
 }
 
-export function agentSnapshot(input: AgentSnapshotInput, clock: Clock): AgentSnapshot {
+/** The days a snapshot's lessons and dates cover; an app before `known` covers the narrow reach. */
+export function agentKnown({
+  known,
+  today,
+}: Pick<AgentSnapshot, "known" | "today">): NonNullable<AgentSnapshot["known"]> {
+  return known ?? knownDays(today, "narrow");
+}
+
+function knownDays(today: IsoDate, reach: AgentReach): NonNullable<AgentSnapshot["known"]> {
+  const days = ({ before, after }: AgentSpan) => ({ from: addDays(today, -before), to: addDays(today, after) });
+  return { lessons: days(AGENT_REACH[reach].lessons), dates: days(AGENT_REACH[reach].dates) };
+}
+
+/** `reach`: how far its lessons and dates go (`fitSnapshot` narrows a snapshot too large for the server). */
+export function agentSnapshot(input: AgentSnapshotInput, clock: Clock, reach: AgentReach = "wide"): AgentSnapshot {
   const builtAt = clock.now();
   const today = toBerlin(builtAt).date;
   const { study, timetable } = input;
   const omitted = APP_PARTS.filter((part) => input[part] === undefined);
+  const known = knownDays(today, reach);
   return {
     v: AGENT_SNAPSHOT_VERSION,
     builtAt,
@@ -175,16 +191,15 @@ export function agentSnapshot(input: AgentSnapshotInput, clock: Clock): AgentSna
     profile: agentProfile(study, today),
     status: input.status,
     modules: agentModules(study),
-    lessons: entriesBetween(timetable, addDays(today, -LESSON_DAYS_BEFORE), addDays(today, LESSON_DAYS_AFTER)).map(
-      agentLesson,
-    ),
+    lessons: entriesBetween(timetable, known.lessons.from, known.lessons.to).map(agentLesson),
     changes: agentChanges(input.changes, timetable, today),
-    dates: agentDates(study, today),
+    dates: agentDates(study, today, known.dates),
     progress: agentProgress(study, today),
     todos: agentTodos(input.todos, today),
     plan: input.plan ?? null,
     cards: input.cards ?? null,
     documents: input.documents ? cleanDocuments(input.documents) : null,
     ...(omitted.length ? { omitted } : {}),
+    known,
   };
 }
