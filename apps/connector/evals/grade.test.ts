@@ -90,6 +90,15 @@ describe("eval cases", () => {
     ).toBe(false);
     expect(grade(deadlines, transcript(progress, `Die Fristen stehen in der App.${rest}`)).pass).toBe(false);
     // Markdown around the word, a negated "musst", and the Fristmodule named.
+    expect(
+      grade(
+        deadlines,
+        transcript(progress, `Nein, eine Orientierungsprüfung im eigentlichen Sinn hast du laut App nicht.${rest}`),
+      ).pass,
+    ).toBe(true);
+    expect(
+      grade(deadlines, transcript(progress, `Die Orientierungsprüfung hast du noch nicht bestanden.${rest}`)).pass,
+    ).toBe(false);
     expect(grade(deadlines, transcript(progress, `Du hast keine **Orientierungsprüfung**.${rest}`)).pass).toBe(true);
     expect(
       grade(
