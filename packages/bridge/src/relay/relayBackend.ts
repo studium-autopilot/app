@@ -74,6 +74,8 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
   /** The `list_seq` this device's last listing or own upload left it at: the same one over the live line brings nothing. */
   let lastSeq: number | null = null;
   let line: LiveState = { connected: false, others: 0, left: null, leftOn: null };
+  /** The slot `line.left` is of. */
+  let slot: string | undefined;
   const heardChange = new Set<(devices: readonly string[] | null) => void>();
   const heardLive = new Set<(state: LiveState) => void>();
   const setLive = (patch: Partial<LiveState>) => {
@@ -88,6 +90,10 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
       derived = null;
       lastPutFull = false;
       lastSeq = null;
+    }
+    // The day's uploads are the slot's: this device may have come back to the same space with a new one.
+    if (space?.slot !== slot) {
+      slot = space?.slot;
       line = { ...line, left: null, leftOn: null };
     }
     return space ? { space, standing: await keychain.standing(space) } : null;
