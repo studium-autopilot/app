@@ -33,6 +33,7 @@ link here. The design is in the code and its tests.
 5. Set Worker secrets `CF_ANALYTICS_TOKEN` (read-only Account Analytics: Read) and `CF_ACCOUNT_ID`; verify the first hourly check's numbers against the Cloudflare dashboard.
 6. Add the live line's Durable Object to the top level, as `env.dev` has it but without `LIVE_IN` (then the objects live in the EU): `[[durable_objects.bindings]]` (`name = "LIVE"`, `class_name = "SyncSpace"`) and its `[[migrations]]` (`new_sqlite_classes = ["SyncSpace"]`). A Durable Object migration can't be rolled back with the Worker's version, so it goes in its own deploy, before the switch.
 7. Commit `SYNC_RELAY = "on"` under `[vars]` and deploy via `deploy-phase3.sh`.
+   - **Before an app that uses the relay ships**, the published privacy policy has to describe the sync for every platform it reaches (it says per platform what the app connects to), with the live line: while an app is open, the server knows which of a space's devices are connected.
 8. With Philip's OK after step 7, enable `open` gates: `wrangler secret put SYNC_OPEN --env=""` (`15x8`) and `LINK_OPEN` as needed (`wrangler secret delete` switches off).
 
 **Disabling / tearing down:** removing `SYNC_RELAY = "on"` and deploying makes `/v1/sync/*` return 404 while keeping data (don't leave it off for more than a few hours: janitor deletions pause). Full teardown: remove the switch and both bindings, deploy, then delete the R2 objects and bucket and the D1 database.

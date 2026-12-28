@@ -38,13 +38,30 @@ binding = "TEXT"
 bucket_name = "studium-autopilot-texts"
 jurisdiction = "eu"
 
-# The sync relay (docs/relay.md) has no binding here until it goes live, with Philip's OK: then its D1 database (`RELAY`) and
-# bucket (`SYNC`) are made with `--jurisdiction eu` first, and their blocks come in with the real id (docs/relay.md › Going live).
-# Before that, the next deploy would make wrangler (which provisions by default) create a bucket a block names that doesn't
-# exist, or a D1 database named without an id, outside the EU; with a placeholder id it would bind a database that doesn't
-# exist. Without them, and with the switch `SYNC_RELAY` unset, `/v1/sync/*` answers 404 as any unknown path and the crons leave
-# the relay alone (`relaySwitch.test.ts`). `deploy-phase3.sh` refuses a top level whose deploy would create any resource
-# (`scripts/resourceRules.ts`).
+# The sync relay (docs/relay.md): its D1 database and bucket, both made with `--jurisdiction eu` before their blocks came in, or
+# wrangler (which provisions by default) would have made them outside the EU, and the hubs of its live line, one Durable Object a
+# space (`src/syncSpace.ts`), which run in the EU because `LIVE_IN` is unset. Its switch is the variable `SYNC_RELAY`: unless it is
+# `on`, `/v1/sync/*` answers 404 as any unknown path and the crons leave the relay alone (`relaySwitch.test.ts`).
+# `deploy-phase3.sh` refuses a top level whose deploy would create any resource (`scripts/resourceRules.ts`).
+[[d1_databases]]
+binding = "RELAY"
+database_name = "studium-autopilot-relay"
+database_id = "5d3181ac-3a95-4626-bbf5-07bef94debcf"
+migrations_dir = "migrations/relay"
+
+[[r2_buckets]]
+binding = "SYNC"
+bucket_name = "studium-autopilot-sync"
+jurisdiction = "eu"
+
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "SyncSpace"
+
+# A Durable Object migration can't be rolled back with the Worker's version: never edit one that was deployed, add the next.
+[[migrations]]
+tag = "live-1"
+new_sqlite_classes = ["SyncSpace"]
 
 # The janitor (docs/connector.md › Deletion): daily at 03:17 UTC (`DAILY_CRON` in src/app.ts), and expired codes hourly.
 # The relay's janitor and sweep run after it in the same invocations while its switch is on (`relayMount.ts`). The third is
@@ -101,8 +118,8 @@ migrations_dir = "migrations/relay"
 binding = "SYNC"
 bucket_name = "studium-autopilot-sync-dev"
 
-# Local only: the live channel's hubs (`src/syncSpace.ts`), one Durable Object a space. Production gets the same block with the
-# relay (docs/relay.md › Going live), without `LIVE_IN`, so its hubs run in the EU.
+# Local only: the live channel's hubs (`src/syncSpace.ts`), one Durable Object a space. Production has the
+# same block without `LIVE_IN`, so its hubs run in the EU.
 [[env.dev.durable_objects.bindings]]
 name = "LIVE"
 class_name = "SyncSpace"
