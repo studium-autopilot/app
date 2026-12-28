@@ -84,8 +84,9 @@ export async function rateCard(rt: Runtime, cardId: CardId, rating: Rating, dura
   return { eventId, before, after: state };
 }
 
-export async function cardAction(rt: Runtime, cardId: CardId, kind: CardAction): Promise<void> {
-  await logCardEvent(rt, { kind, cardId }, cardId);
+/** Suspends, resumes, resets or buries a card. Resolves with the event's id, for `undoRating`, which takes these back too. */
+export async function cardAction(rt: Runtime, cardId: CardId, kind: CardAction): Promise<string> {
+  return (await logCardEvent(rt, { kind, cardId }, cardId)).eventId;
 }
 
 /**
@@ -99,7 +100,7 @@ export async function replayAll(db: Db): Promise<void> {
   for (const review of reviews) await insertReview(db, review);
 }
 
-/** Takes back one rating; the card's state is recomputed from its whole history without it. */
+/** Takes back one rating or action; the card's state is recomputed from its whole history without it. */
 export async function undoRating(rt: Runtime, eventId: string, cardId: CardId): Promise<CardState> {
   return (await logCardEvent(rt, { kind: "undo", target: eventId }, cardId)).state;
 }

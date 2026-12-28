@@ -19,7 +19,25 @@ interface Gap {
 const isDigit = (code: number) => code >= 48 && code <= 57;
 
 /**
- * Every gap in order: `{{c`, one to three digits and `::` open it, the next `}}` closes it, and its first `::` splits the answer
+ * Where a gap's text ends: the first `}}` outside the braces it opened itself, so a formula with nested braces
+ * (`{{c1::$e^{x_{1}}$}}`) stays whole. Braces that don't pair up before the next gap opens count as text: then the first `}}` ends
+ * it.
+ */
+function gapEnd(text: string, body: number, first: number): number {
+  const next = text.indexOf("{{c", body);
+  const limit = next < 0 ? text.length : next;
+  let depth = 0;
+  for (let i = body; i < limit; i++) {
+    const char = text[i];
+    if (char === "{") depth++;
+    else if (char === "}" && depth > 0) depth--;
+    else if (char === "}" && text[i + 1] === "}") return i;
+  }
+  return first;
+}
+
+/**
+ * Every gap in order: `{{c`, one to three digits and `::` open it, `gapEnd` closes it, and its first `::` splits the answer
  * from a hint. One pass over the text: the regex this replaces backtracked cubically on gaps that never close, so a few kilobytes
  * of `{{c1:: x` froze the import preview.
  */
@@ -37,9 +55,10 @@ function gaps(text: string): Gap[] {
       continue;
     }
     const body = digits + 2;
-    const close = text.indexOf("}}", body);
+    const first = text.indexOf("}}", body);
     // No `}}` after this opening means none after any later one either.
-    if (close < 0) return out;
+    if (first < 0) return out;
+    const close = gapEnd(text, body, first);
     const inner = text.slice(body, close);
     const split = inner.indexOf("::");
     out.push({

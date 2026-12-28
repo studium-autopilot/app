@@ -24,7 +24,8 @@ import {
   useLayout,
   useTheme,
 } from "../../ui";
-import { CardFaceView } from "./CardFaceView";
+import { CardFaceView, faceText } from "./CardFaceView";
+import { useNow } from "../model/useNow";
 import { chooseFrom } from "./deckMenus";
 import { sessionProgress } from "./sessionText";
 import { goBack } from "../../runtime/navigation";
@@ -55,7 +56,9 @@ export function LearningSessionScreen() {
   const { regular, margin, pad } = useLayout();
   const insets = useSafeAreaInsets();
   const [session, setSession] = useState<LearningSession | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  // The showing whose answer is open (`LearningSessionSnapshot.showing`): a new one starts closed with its first frame, also when
+  // the same card comes straight back, where neither its id nor the count of done cards changes.
+  const [open, setOpen] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -80,14 +83,14 @@ export function LearningSessionScreen() {
   }, [actions, deck, module, practice, check, only, chapter]);
 
   const snapshot = useSyncExternalStore(session?.subscribe ?? noop, session?.getSnapshot ?? (() => EMPTY));
-  const cardId = snapshot.card?.cardId;
-  useEffect(() => setRevealed(false), [cardId, snapshot.done]);
-  // Which card's answer shows, for the keys (below), which compare it with the session's card as each key comes: a digit pressed
-  // as the next card arrives finds another card, whose answer isn't shown, and rates nothing.
-  const answerShown = useRef<{ card: string; done: number } | null>(null);
+  const { showing } = snapshot;
+  const revealed = open === showing;
+  // The same for the keys (below), which compare it with the session's showing as each key comes: a digit pressed as the next card
+  // arrives finds another showing, whose answer isn't open, and rates nothing.
+  const answerShown = useRef<number | null>(null);
   const reveal = () => {
-    answerShown.current = cardId ? { card: cardId, done: snapshot.done } : null;
-    setRevealed(true);
+    answerShown.current = showing;
+    setOpen(showing);
   };
   // Back from the card sheet: the card may have changed.
   useFocusEffect(useCallback(() => void session?.refresh(), [session]));
@@ -110,7 +113,7 @@ export function LearningSessionScreen() {
   }, []);
   const rate = (rating: Rating) => {
     // Only the card whose answer this screen shows: the session may have moved on since the buttons were drawn.
-    if (!session || answering.current || !cardId || session.getSnapshot().card?.cardId !== cardId) return;
+    if (!session || answering.current || session.getSnapshot().showing !== showing) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     answer(session, rating);
   };
@@ -129,7 +132,8 @@ export function LearningSessionScreen() {
     ]);
   };
   const total = snapshot.done + snapshot.remaining;
-  const now = clock.now();
+  // Once a minute, so "Nächste Karte in 8 Min." counts down while it waits.
+  const { ms: now } = useNow();
   const goalReached = !!snapshot.goal && snapshot.goal.today >= snapshot.goal.goal;
   const buttons =
     snapshot.mode === "practice"
@@ -146,14 +150,13 @@ export function LearningSessionScreen() {
       const order = ratings.split(",").map(Number) as Rating[];
       return listenKeys((press, place) => {
         const live = session.getSnapshot();
-        const shown = answerShown.current;
-        const revealedNow = shown !== null && shown.card === live.card?.cardId && shown.done === live.done;
+        const revealedNow = answerShown.current === live.showing;
         const key = reviewKey(press, place, { revealed: revealedNow, buttons: order.length });
         if (!key) return false;
         const rating = key.kind === "rate" ? order[key.button] : undefined;
         if (key.kind === "reveal" && live.card) {
-          answerShown.current = { card: live.card.cardId, done: live.done };
-          setRevealed(true);
+          answerShown.current = live.showing;
+          setOpen(live.showing);
         } else if (rating !== undefined && !answering.current) {
           answerShown.current = null;
           answer(session, rating);
@@ -189,9 +192,10 @@ export function LearningSessionScreen() {
             {sessionProgress(snapshot.mode, snapshot.done, total)}
           </Txt>
           {snapshot.card ? (
-            // The deck's whole name, on a second line if need be: never cut.
+            // The deck's whole name and the card's chapter, on more lines if need be: never cut. A question often only makes sense
+            // under its heading.
             <Txt variant="small" tone="muted" center>
-              {joinParts(snapshot.card.moduleCode, snapshot.card.deckTitle)}
+              {joinParts(snapshot.card.moduleCode, snapshot.card.deckTitle, snapshot.card.chapter)}
             </Txt>
           ) : null}
         </View>
@@ -221,9 +225,13 @@ export function LearningSessionScreen() {
             onPress={reveal}
             disabled={revealed}
             accessibilityRole="button"
-            accessibilityLabel={revealed ? "Karte" : "Antwort zeigen"}
+            // One element for a screen reader, so it says the card itself; what a tap does is the hint.
+            accessibilityLabel={faceText(snapshot.card.face, revealed)}
+            accessibilityHint={revealed ? undefined : "Zeigt die Antwort"}
+            accessibilityLiveRegion="polite"
           >
-            <ScrollView contentContainerStyle={styles.cardScroll}>
+            {/* Keyed by the showing: a long card scrolled down left the next one scrolled too. */}
+            <ScrollView key={showing} contentContainerStyle={styles.cardScroll}>
               <View
                 style={[
                   styles.card,
@@ -288,7 +296,9 @@ export function LearningSessionScreen() {
           snapshot={snapshot}
           now={now}
           goalReached={goalReached}
+          scope={deck ? "deck" : module ? "module" : "all"}
           onKeepGoing={() => void session.keepGoing()}
+          onGoOn={() => void session.goOn()}
           onClose={() => goBack("/karteikarten")}
         />
       )}

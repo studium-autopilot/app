@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { newCardState, type CardState } from "./cardState";
+import { checkOverview, checkRound } from "./check";
 import { createClock, stampEvent } from "./clock";
 import { dayPlan, type PlanCard } from "./dayPlan";
 import { DEFAULT_LEARNING_OPTIONS } from "./options";
 import { answerPractice, practiceSelection, startPractice, undoPractice, type PracticeCard } from "./practice";
 import { replay } from "./replay";
+import { goodPath } from "./goodPath";
 import { rateCard } from "./scheduler";
 import {
   answerCard,
@@ -13,6 +15,7 @@ import {
   passGoal,
   refreshSession,
   sessionCounts,
+  sessionSummary,
   startSession,
   undoLastAnswer,
   type StudySession,
@@ -133,5 +136,71 @@ describe("study session and practice", () => {
     const p1 = answerPractice(p, x, false);
     expect(p1.queue).toEqual([y, z, x]);
     expect(undoPractice(p1)).toEqual(p);
+  });
+
+  it("shows another waiting card before the one just answered, and that one again when it is alone", () => {
+    const states = new Map<string, CardState>();
+    const start = (n: number) =>
+      startSession(
+        dayPlan({
+          cards: cards.slice(0, n),
+          scope: { kind: "all" },
+          states: new Map(),
+          reviews: [],
+          options: OPTIONS,
+          now: NOW,
+        }),
+        new Map(),
+      );
+    // Gut sends the first card ten minutes ahead, Nochmal the second only one: it would be up again at once.
+    let s = answer(start(2), states, NOW, 3).session;
+    const second = answer(s, states, NOW + 1000, 1);
+    s = second.session;
+    const after = nextCard(s, NOW + 2000);
+    expect(after.kind === "card" && after.cardId).not.toBe(second.next.cardId);
+    // Due by the clock, it comes first again.
+    expect(nextCard(s, NOW + 70_000)).toMatchObject({ cardId: second.next.cardId });
+    const alone = answer(start(1), new Map(), NOW, 1).session;
+    expect(nextCard(alone, NOW + 1000)).toMatchObject({ kind: "card", cardId: cards[0]!.id });
+  });
+
+  it("sums a session up: answers, known ones, time and the cards that became learnt", () => {
+    const states = new Map<string, CardState>();
+    let s = startSession(
+      dayPlan({ cards: cards.slice(0, 1), scope: { kind: "all" }, states, reviews: [], options: OPTIONS, now: NOW }),
+      states,
+    );
+    s = answer(s, states, NOW, 1).session;
+    s = answer(s, states, NOW + 60_000, 4).session;
+    expect(sessionSummary(s)).toEqual({ answers: 2, correct: 1, timeMs: 120_000, learnt: 0 });
+    const last = s.answers[1]!;
+    const learnt = { ...last.after, phase: "review" as const, stability: 30 };
+    const learned: StudySession = { ...s, answers: [s.answers[0]!, { ...last, after: learnt }] };
+    expect(sessionSummary(learned).learnt).toBe(1);
+    // Known before it was asked: nothing new.
+    expect(sessionSummary({ ...learned, answers: [{ ...last, before: learnt, after: learnt }] }).learnt).toBe(0);
+  });
+
+  it("asks one side of a note per check round, and calls shaky what falls below the student's own target", () => {
+    const today = NOW - 40 * DAY;
+    const state = rateCard(newCardState(), 4, { cardId: "k1", options: { ...OPTIONS, fuzz: false }, now: today });
+    const learnt: CardState = { ...state, stability: 40 };
+    const both = [card("k1"), { ...card("k1-r"), noteId: "k1" }, card("k2")];
+    const states = new Map(both.map((c) => [c.id, learnt]));
+    const input = { cards: both, scope: { kind: "all" } as const, states, now: NOW, dayStartHour: 4 };
+    const round = checkRound({ ...input, desiredRetention: 0.9 });
+    expect(round).toHaveLength(2);
+    expect(round).toContain("k2");
+    expect(checkOverview({ ...input, desiredRetention: 0.95 })).toEqual({ learnt: 3, open: 3, shaky: 3 });
+    expect(checkOverview({ ...input, desiredRetention: 0.8 }).shaky).toBe(0);
+  });
+
+  it("tells the days an always known card takes to learnt, shorter apart for a higher target", () => {
+    expect(goodPath(OPTIONS)).toEqual([2, 7]);
+    expect(goodPath({ ...OPTIONS, desiredRetention: 0.97 })).toEqual([1, 2, 4]);
+    expect(goodPath({ ...OPTIONS, learningSteps: [] })).toEqual([2, 7]);
+    // Every choice of the options sheet ends.
+    for (const desiredRetention of [0.7, 0.99])
+      expect(goodPath({ ...OPTIONS, desiredRetention }).length).toBeLessThan(12);
   });
 });

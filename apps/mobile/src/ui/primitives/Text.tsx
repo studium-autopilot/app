@@ -105,6 +105,12 @@ export function textScale(variant: TextVariant, fontScale: number): number {
   return Math.min(fontScale, MAX_SCALE[variant] ?? 2);
 }
 
+/** The letters of a `variant` in points as `Txt` draws them, for what is drawn beside text at its size (`richText/`). */
+export function textSize(variant: TextVariant, fontScale: number, compact: boolean): number {
+  const style = (compact && COMPACT[variant]) || VARIANTS[variant];
+  return (style.fontSize ?? TYPE.body) * textScale(variant, fontScale);
+}
+
 /** The line a `variant` takes at the window's `fontScale` (React Native grows the line height with the text); not a phone's serif sizes. */
 export function textLine(variant: TextVariant, fontScale: number): number {
   return (VARIANTS[variant].lineHeight ?? 0) * textScale(variant, fontScale);

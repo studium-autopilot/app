@@ -1,9 +1,11 @@
 /**
  * Line-level rules of the card text format: the `::` / `:::` separator, list markers and note ids.
  *
- * A separator is two colons (`:::` = with a reverse card) with a space or the line edge on at least one side, outside cloze
- * gaps, inline code and `$…$` formulas. `std::vector` or `fe80::1` is text; four or more colons are text too.
+ * A separator is two colons (`:::` = with a reverse card) with a space or the line edge on at least one side, outside cloze gaps,
+ * inline code and formulas (`richText/spans.ts`; two dollar prices, "Preis in $ :: 5 $", are none). `std::vector` or `fe80::1` is
+ * text; four or more colons are text too.
  */
+import { maskFormulas } from "../richText/spans";
 import { maskClozes } from "./cloze";
 
 export type SeparatorMatch =
@@ -12,10 +14,7 @@ export type SeparatorMatch =
   | { kind: "spaceless" }
   | { kind: "none" };
 
-const mask = (line: string) =>
-  maskClozes(line)
-    .replace(/`[^`]*`/g, (m) => "x".repeat(m.length))
-    .replace(/\$[^$]*\$/g, (m) => "x".repeat(m.length));
+const mask = (line: string) => maskFormulas(maskClozes(line).replace(/`[^`]*`/g, (m) => "x".repeat(m.length)));
 
 export function findSeparator(line: string): SeparatorMatch {
   const masked = mask(line);

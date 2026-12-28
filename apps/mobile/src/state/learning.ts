@@ -23,6 +23,7 @@ import type {
   Rating,
   RatingPreview,
   ReviewEntry,
+  SessionSummary,
   SemesterName,
   TodayPick,
 } from "@studium-autopilot/core";
@@ -88,6 +89,8 @@ export interface LearningSnapshot {
   stats(deckId: DeckId | null): CollectionStats;
   /** The learnt cards a check can ask: of every deck (null), a module's decks (`limitKey`) or one deck. */
   check(scope: { limitKey: string } | { deckId: DeckId } | null): CheckOverview;
+  /** The next day within a week that brings cards, new ones within the daily limits among them; null when none does. */
+  nextDay(): { date: IsoDate; count: number } | null;
   /** The options today's plan uses (the newest version). */
   options: LearningOptions;
 }
@@ -96,6 +99,14 @@ export interface NoteInput {
   kind: NoteKind;
   front: string;
   back: string;
+  /** The heading it stands under in its deck; left out, an edited card keeps its own and a new one has none. */
+  chapter?: string | null;
+}
+
+/** What a finished session can go on with: new cards a daily limit held back, or another round of learnt ones. */
+export interface MoreCards {
+  kind: "new" | "check";
+  count: number;
 }
 
 export interface ImportPreview {
@@ -109,6 +120,8 @@ export interface ImportPreview {
 }
 
 export interface LearningSessionSnapshot {
+  /** Counts up each time a card is put on screen: the same card straight again is a new showing, its answer hidden. */
+  showing: number;
   /** Null when nothing is left today. */
   card: {
     cardId: string;
@@ -117,6 +130,7 @@ export interface LearningSessionSnapshot {
     face: CardFace;
     deckTitle: string;
     moduleCode: ModuleCode | null;
+    chapter: string | null;
   } | null;
   /** Next state per rating 1–4, for the interval under each button. */
   preview: RatingPreview | null;
@@ -134,6 +148,9 @@ export interface LearningSessionSnapshot {
   mode: SessionMode;
   /** In a check, the cards answered Vergessen: they are back in Lernen. */
   forgotten: number;
+  /** Offered once no card is left. */
+  more: MoreCards | null;
+  summary: SessionSummary;
 }
 
 export type SessionMode = "learn" | "practice" | "check";
@@ -145,7 +162,9 @@ export interface LearningSession {
   undo(): Promise<void>;
   /** Goes on past the daily goal's checkpoint; it isn't offered again in this session. */
   keepGoing(): Promise<void>;
-  /** Suspends or buries the card on screen and goes on with the next one. */
+  /** Goes on with what `more` offers. */
+  goOn(): Promise<void>;
+  /** Suspends or buries the card on screen and goes on with the next one; `undo` takes it back. */
   setCard(action: "suspend" | "bury"): Promise<void>;
   /** Plans again after the student edited a note in the card sheet, or when a learning step has come due. */
   refresh(): Promise<void>;
@@ -162,6 +181,8 @@ export interface LearningActions {
   setLearningOptions(patch: Partial<EditableOptions>): Promise<void>;
   addNote(deckId: DeckId, input: NoteInput): Promise<void>;
   updateNote(noteId: string, input: NoteInput): Promise<void>;
+  /** Into another deck, as its last card; it keeps its learning progress. */
+  moveNote(noteId: string, deckId: DeckId): Promise<void>;
   deleteNote(noteId: string): Promise<void>;
   restoreNote(noteId: string): Promise<void>;
   previewImport(deckId: DeckId, text: string): Promise<ImportPreview>;

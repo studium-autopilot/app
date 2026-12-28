@@ -1,7 +1,8 @@
 /**
  * Two flashcard decks in the plain-text card form (`Q :: A`, `Q ::: A` with the reverse card, `?` over several lines, cloze
- * `{{c1::…}}`), on first-semester topics of S100 and B180: 22 notes, 26 cards. The app imports them with `parseCardText`; the
- * note ids are fixed, so the invented learning history of the S100 deck lands on the same cards on every install.
+ * `{{c1::…}}`, formulas as LaTeX between dollars), on first-semester topics of S100 and B180: 22 notes, 26 cards. The app imports
+ * them with `parseCardText`; the note ids are fixed, so the invented learning history of the S100 deck lands on the same cards on
+ * every install.
  */
 import {
   applyCardEvent,
@@ -26,24 +27,24 @@ const S100 = `# Lineare Algebra
 
 Wann ist eine quadratische Matrix invertierbar? :: Genau dann, wenn ihre Determinante ungleich null ist. ^kds1001
 Rang einer Matrix :: Die größte Zahl linear unabhängiger Zeilen (gleich der Zahl linear unabhängiger Spalten). ^kds1002
-Determinante der Matrix ((a, b), (c, d)) :: ad – bc ^kds1003
+Determinante der Matrix $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ :: $ad - bc$ ^kds1003
 
-Ein lineares Gleichungssystem Ax = b mit quadratischem A ist genau dann eindeutig lösbar, wenn {{c1::det(A) ≠ 0}} gilt. ^kds1004
+Ein lineares Gleichungssystem $Ax = b$ mit quadratischem $A$ ist genau dann eindeutig lösbar, wenn {{c1::$\\det(A) \\neq 0$}} gilt. ^kds1004
 
 # Univariate Funktionen
 
-Streng konkave Funktion ::: f''(x) < 0 auf dem ganzen Definitionsbereich ^kds1005
-Ableitung von ln(x) :: 1/x ^kds1006
-Elastizität von f an der Stelle x :: f'(x) · x / f(x) ^kds1007
+Streng konkave Funktion ::: $f''(x) < 0$ auf dem ganzen Definitionsbereich ^kds1005
+Ableitung von $\\ln(x)$ :: $\\frac{1}{x}$ ^kds1006
+Elastizität von $f$ an der Stelle $x$ :: $\\varepsilon_f(x) = f'(x) \\cdot \\frac{x}{f(x)}$ ^kds1007
 
 Kettenregel
 ?
-(f(g(x)))' = f'(g(x)) · g'(x) ^kds1008
+$\\bigl(f(g(x))\\bigr)' = f'(g(x)) \\cdot g'(x)$ ^kds1008
 
 # Optimierung
 
-Notwendige Bedingung für ein inneres lokales Extremum :: f'(x*) = 0 ^kds1009
-Hinreichende Bedingung für ein lokales Maximum :: f'(x*) = 0 und f''(x*) < 0 ^kds1010
+Notwendige Bedingung für ein inneres lokales Extremum :: $f'(x^*) = 0$ ^kds1009
+Hinreichende Bedingung für ein lokales Maximum :: $f'(x^*) = 0$ und $f''(x^*) < 0$ ^kds1010
 
 Im Optimum der Lagrange-Methode ist der Gradient der Zielfunktion ein {{c1::Vielfaches}} des Gradienten der {{c2::Nebenbedingung}}. ^kds1011
 

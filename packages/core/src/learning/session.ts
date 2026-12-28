@@ -12,6 +12,7 @@ import { isLearningPhase, type CardState } from "./cardState";
 import { LEARN_AHEAD_MS, type DayPlan } from "./dayPlan";
 import { MAX_ANSWER_MS, type CardId, type EventId } from "./events";
 import type { Rating } from "./fsrs";
+import { isLearnt } from "./stage";
 
 export type QueueKind = "new" | "due" | "learning";
 
@@ -77,9 +78,9 @@ export function startSession(plan: DayPlan, states: ReadonlyMap<CardId, CardStat
   };
 }
 
-const firstLearning = (s: StudySession) =>
+const firstLearning = (s: StudySession, except?: CardId) =>
   s.learning.reduce<{ id: CardId; dueAt: number } | null>(
-    (best, c) => (!best || c.dueAt < best.dueAt ? c : best),
+    (best, c) => (c.id !== except && (!best || c.dueAt < best.dueAt) ? c : best),
     null,
   );
 
@@ -96,7 +97,13 @@ export function nextCard(s: StudySession, now: number): NextCard {
       ? { kind: "card", cardId: nextNew as CardId, queue: "new" }
       : { kind: "card", cardId: nextDue as CardId, queue: "due" };
   }
-  if (first && first.dueAt <= now + LEARN_AHEAD_MS) return { kind: "card", cardId: first.id, queue: "learning" };
+  if (first && first.dueAt <= now + LEARN_AHEAD_MS) {
+    // Ahead of time, another waiting card goes before the one just answered: seen again at once, it tests nothing.
+    const last = s.answers[s.answers.length - 1]?.cardId;
+    const other = first.id === last ? firstLearning(s, last) : null;
+    const next = other && other.dueAt <= now + LEARN_AHEAD_MS ? other : first;
+    return { kind: "card", cardId: next.id, queue: "learning" };
+  }
   return { kind: "done", nextAt: first ? first.dueAt : null, waiting: s.learning.length };
 }
 
@@ -109,6 +116,26 @@ export function sessionCounts(s: StudySession): { done: number; remaining: numbe
   let done = 0;
   for (const id of new Set(s.answers.map((a) => a.cardId))) if (!open.has(id)) done++;
   return { done, remaining: open.size };
+}
+
+/** What the session's end says: its answers, how many weren't Again, how long they took and the cards that became learnt here. */
+export interface SessionSummary {
+  answers: number;
+  correct: number;
+  timeMs: number;
+  learnt: number;
+}
+
+export function sessionSummary(s: StudySession): SessionSummary {
+  const before = new Map<CardId, boolean>();
+  const after = new Map<CardId, boolean>();
+  for (const a of s.answers) {
+    if (!before.has(a.cardId)) before.set(a.cardId, isLearnt(a.before));
+    after.set(a.cardId, isLearnt(a.after));
+  }
+  let learnt = 0;
+  for (const [id, now] of after) if (now && !before.get(id)) learnt++;
+  return { answers: s.answers.length, correct: s.correct, timeMs: s.timeMs, learnt };
 }
 
 /** Cards done today, this session's included. */

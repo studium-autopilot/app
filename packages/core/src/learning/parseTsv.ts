@@ -1,8 +1,9 @@
 /**
- * Tab-separated card lists as Anki ("Notes in Plain Text") and Quizlet export them: one note per row, first field front,
- * second field back. Anki's header lines (`#separator:`, `#html:`, `#guid column:`, `#notetype column:`, `#deck column:`,
- * `#tags column:`) are honoured; quoted fields may hold tabs, line breaks and doubled quotes. The Anki guid becomes the note's
- * source key, so importing the same export again updates notes instead of duplicating them.
+ * Tab-separated card lists as Anki ("Notes in Plain Text") and Quizlet export them: one note per row, first field front, second
+ * field back; a list with semicolons (Excel's German CSV) with `separator`. Anki's header lines (`#separator:`, `#html:`, `#guid
+ * column:`, `#notetype column:`, `#deck column:`, `#tags column:`) are honoured, a sub-deck ("Statistik::Kapitel 2") becomes the
+ * chapter; quoted fields may hold tabs, line breaks and doubled quotes. The Anki guid becomes the note's source key, so importing
+ * the same export again updates notes instead of duplicating them.
  */
 import { cleanText } from "../text";
 import { hasCloze } from "./cloze";
@@ -32,8 +33,8 @@ interface Header {
   lines: number;
 }
 
-function readHeader(lines: readonly string[]): Header {
-  const header: Header = { separator: "\t", html: false, meta: new Map(), lines: 0 };
+function readHeader(lines: readonly string[], separator: string): Header {
+  const header: Header = { separator, html: false, meta: new Map(), lines: 0 };
   for (const line of lines) {
     const match = /^#([a-z ]+):(.*)$/i.exec(line.trim());
     if (!match) break;
@@ -103,7 +104,14 @@ function readRows(text: string, separator: string, firstLine: number): { fields:
   }
 }
 
-const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const ENTITIES: Readonly<Record<string, string>> = Object.fromEntries(
+  `amp:& lt:< gt:> quot:" apos:' auml:ä ouml:ö uuml:ü Auml:Ä Ouml:Ö Uuml:Ü szlig:ß euro:€ sect:§ deg:° eacute:é egrave:è agrave:à
+   ndash:– mdash:— hellip:… bdquo:„ ldquo:“ rdquo:” laquo:« raquo:» middot:· bull:• times:× divide:÷ plusmn:± minus:− le:≤ ge:≥ ne:≠
+   asymp:≈ rarr:→ larr:← rArr:⇒ hArr:⇔ infin:∞ sum:∑ radic:√ part:∂ isin:∈ sup2:² sup3:³ frac12:½ alpha:α beta:β gamma:γ delta:δ
+   Delta:Δ epsilon:ε lambda:λ mu:μ pi:π rho:ρ sigma:σ Sigma:Σ tau:τ phi:φ chi:χ omega:ω`
+    .split(/\s+/)
+    .map((pair) => [pair.slice(0, pair.indexOf(":")), pair.slice(pair.indexOf(":") + 1)]),
+);
 
 function htmlToText(html: string): { text: string; media: boolean } {
   const media = /<img\b|\[sound:/i.test(html);
@@ -117,7 +125,8 @@ function htmlToText(html: string): { text: string; media: boolean } {
         const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
         return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
       }
-      return ENTITIES[e.toLowerCase()] ?? m;
+      if (e.toLowerCase() === "nbsp") return " ";
+      return ENTITIES[e] ?? ENTITIES[e.toLowerCase()] ?? m;
     });
   return { text, media };
 }
@@ -128,13 +137,17 @@ function kindOf(notetype: string | undefined, front: string): NoteKind {
   return hasCloze(front) ? "cloze" : "basic";
 }
 
-export function parseTsv(input: string): TsvResult {
+/** The last part of a sub-deck's name, or null for a deck without one. */
+const subDeck = (name: string | undefined) =>
+  name?.includes("::") ? cleanText(name.split("::").pop() ?? "") || null : null;
+
+export function parseTsv(input: string, separator = "\t"): TsvResult {
   const normalized = input
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
     .replace(/\n+$/, "");
   const lines = normalized.split("\n");
-  const header = readHeader(lines);
+  const header = readHeader(lines, separator);
   const body = lines.slice(header.lines).join("\n");
   const out: TsvResult = { notes: [], warnings: [] };
   if (!body.trim()) return out;
@@ -161,6 +174,7 @@ export function parseTsv(input: string): TsvResult {
       out.warnings.push({ code: "missingBack", line: row.line });
       continue;
     }
+    const deckColumn = header.meta.get("deck");
     const guidColumn = header.meta.get("guid");
     const guid = guidColumn === undefined ? "" : (row.fields[guidColumn] ?? "").trim();
     out.notes.push({
@@ -168,7 +182,7 @@ export function parseTsv(input: string): TsvResult {
       front,
       back,
       id: null,
-      chapter: null,
+      chapter: subDeck(deckColumn === undefined ? undefined : row.fields[deckColumn]),
       line: row.line,
       lastLine: row.line,
       sourceKey: guid ? `anki:${guid}` : null,

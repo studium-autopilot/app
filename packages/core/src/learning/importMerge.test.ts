@@ -64,4 +64,17 @@ describe("TSV import and merge", () => {
     expect(same.unchanged).toBe(1);
     expect(same.add[0]?.id).toMatch(/^k9/);
   });
+
+  it("reads a German CSV, umlauts written as HTML, and Anki's sub-decks as chapters", () => {
+    expect(parseTsv('Preis;Geld für ein Gut\n"Soll; Haben";Konto', ";").notes.map((n) => [n.front, n.back])).toEqual([
+      ["Preis", "Geld für ein Gut"],
+      ["Soll; Haben", "Konto"],
+    ]);
+    const anki =
+      "#separator:tab\n#html:true\n#deck column:1\nStatistik::Kapitel 2\tGr&ouml;&szlig;e &Uuml;&nbsp;a\t&sigma;\nStatistik\tB\tC";
+    expect(parseTsv(anki).notes.map((n) => [n.front, n.back, n.chapter])).toEqual([
+      ["Größe Ü a", "σ", "Kapitel 2"],
+      ["B", "C", null],
+    ]);
+  });
 });

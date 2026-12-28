@@ -67,4 +67,20 @@ describe("card text parser and cloze", () => {
     ]);
     expect(clozePlain("A {{c1::gap::hint}}")).toBe("A gap");
   });
+
+  it("keeps a card whose sides hold dollar prices, and a :: inside a formula", () => {
+    expect(summary("Preis in $ :: 5 $")).toEqual([["basic", "Preis in $", "5 $", null, null]]);
+    expect(summary("Abbildung $f :: A$ :: eine Funktion")).toEqual([
+      ["basic", "Abbildung $f :: A$", "eine Funktion", null, null],
+    ]);
+  });
+
+  it("keeps nested braces of a formula inside its gap", () => {
+    const text = "Es gilt {{c1::$e^{x_{1}}$::Potenz}} und {{c2::b}}";
+    expect(clozeSegments(text, 1)[1]).toMatchObject({ text: "$e^{x_{1}}$", hint: "Potenz" });
+    expect(clozePlain(text)).toBe("Es gilt $e^{x_{1}}$ und b");
+    // A brace that never closes is text: the gap ends as before.
+    expect(clozePlain("{{c1::Menge {a}} und {{c2::b}}")).toBe("Menge {a und b");
+    expect(clozePlain("\\frac{{{c1::a}}}{b}")).toBe("\\frac{a}{b}");
+  });
 });

@@ -1,14 +1,16 @@
 /**
  * `LearningSession` controllers for the full-screen sheet: a scheduled session on core's day plan and session functions
- * (`startSession`, `nextCard`, `answerCard`, `undoLastAnswer`), every rating written to the log; practice ("Üben"), which
- * goes through a selection without scheduling and writes nothing; or a check ("Abfragen", `learningCheck.ts`). Answers are queued, so a fast double tap can't interleave.
- * A rating always goes to the card on screen: the next card is chosen when the snapshot is built, never again at answer time,
- * when a learning step may have fallen due in the meantime. The card on screen can be suspended or buried; after that, after
- * the student edits a note, and after a sync brought another device's cards or ratings (the open sessions are in
- * `Runtime.learningSessions`), the session plans again (`refreshSession`) and keeps its counters. With steps longer than the
- * 20 minutes a step may come early, the session can run out while steps are still pending today: it says when they come back.
- * Progress counts cards (`sessionCounts`); when the session reaches the daily goal it shows no card until the student goes on
- * (`keepGoing`) or closes.
+ * (`startSession`, `nextCard`, `answerCard`, `undoLastAnswer`), every rating written to the log; practice ("Üben"), which goes
+ * through a selection without scheduling and writes nothing; or a check ("Abfragen", `learningCheck.ts`). Answers are queued, so a
+ * fast double tap can't interleave. A rating always goes to the card on screen: the next card is chosen when the snapshot is built,
+ * never again at answer time, when a learning step may have fallen due in the meantime. `showing` counts the times a card was put
+ * on screen, so the sheet hides the answer again even when the same card comes straight back. The card on screen can be suspended
+ * or buried, and Rückgängig takes that back like an answer, in the order things happened; after that, after the student edits a
+ * note, and after a sync brought another device's cards or ratings (the open sessions are in `Runtime.learningSessions`), the
+ * session plans again (`refreshSession`) and keeps its counters. With steps longer than the 20 minutes a step may come early, the
+ * session can run out while steps are still pending today: it says when they come back. Progress counts cards (`sessionCounts`);
+ * when the session reaches the daily goal it shows no card until the student goes on (`keepGoing`) or closes. At its end it offers
+ * more where there is more (`more`): new cards a daily limit held back, or another round of learnt ones.
  */
 import {
   answerCard,
@@ -24,6 +26,7 @@ import {
   previewRatings,
   refreshSession,
   sessionCounts,
+  sessionSummary,
   startPractice,
   startSession,
   undoLastAnswer,
@@ -32,9 +35,17 @@ import {
   type PracticeFilter,
   type PracticeSession,
   type QueueKind,
+  type SessionSummary,
   type StudySession,
 } from "@studium-autopilot/core";
-import type { LearningScope, LearningSession, LearningSessionSnapshot, SessionMode } from "../state/learning";
+import type {
+  LearningScope,
+  LearningSession,
+  LearningSessionSnapshot,
+  MoreCards,
+  SessionMode,
+} from "../state/learning";
+import { freeNewCards, MORE_NEW } from "./cardActions";
 import { checkEngine, studyScopeOf } from "./learningCheck";
 import { cardAction, rateCard, undoRating } from "./learningLog";
 import { cardIndex, planFor, type CardIndex } from "./learningView";
@@ -62,12 +73,19 @@ export interface Engine {
   keepGoing(): void;
   /** In a check, the cards answered Vergessen; 0 otherwise. */
   forgotten(): number;
+  /** Remembers the queues as they are; the result puts them back (undoing a suspended or buried card). */
+  hold(): () => void;
+  /** What `goOn` would bring once nothing is left to show. */
+  more(): MoreCards | null;
+  goOn(): Promise<void>;
+  summary(): SessionSummary;
   mode: SessionMode;
 }
 
 function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): Engine {
   const now = () => rt.deps.clock.now();
   const studyScope = studyScopeOf(scope);
+  let latest = index;
   const plan = (cards: CardIndex) =>
     planFor(
       cards,
@@ -106,6 +124,7 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
     },
     counts: () => ({ ...sessionCounts(session), canUndo: session.answers.length > 0 }),
     refresh(cards, shown) {
+      latest = cards;
       session = refreshSession(session, plan(cards), rt.learning.states, shown, now()).session;
     },
     waiting() {
@@ -117,6 +136,21 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
     keepGoing() {
       session = passGoal(session);
     },
+    hold() {
+      const held = session;
+      return () => {
+        session = held;
+      };
+    },
+    more() {
+      const count = Math.min(MORE_NEW, plan(latest).heldBack.length);
+      return count ? { kind: "new", count } : null;
+    },
+    async goOn() {
+      await freeNewCards(rt, studyScope);
+      session = refreshSession(session, plan(latest), rt.learning.states, null, now()).session;
+    },
+    summary: () => sessionSummary(session),
   };
 }
 
@@ -130,6 +164,7 @@ function practiceEngine(rt: Runtime, index: CardIndex, scope: LearningScope): En
   const filter: PracticeFilter = {
     kind: scope.only ?? "all",
     ...(scope.deckId ? { deckId: scope.deckId } : {}),
+    ...(scope.limitKey ? { limitKey: scope.limitKey } : {}),
     ...(scope.chapter !== undefined ? { chapter: scope.chapter } : {}),
   };
   const ids = practiceSelection(cards, rt.learning.states, rt.learning.reviews, filter);
@@ -156,6 +191,15 @@ function practiceEngine(rt: Runtime, index: CardIndex, scope: LearningScope): En
     goal: () => null,
     checkpoint: () => false,
     keepGoing: () => undefined,
+    hold() {
+      const held = practice;
+      return () => {
+        practice = held;
+      };
+    },
+    more: () => null,
+    goOn: async () => undefined,
+    summary: () => ({ answers: practice.steps.length, correct: practice.correct, timeMs: 0, learnt: 0 }),
   };
 }
 
@@ -170,16 +214,25 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
   let queue: Promise<void> = Promise.resolve();
   let shownAt = rt.deps.clock.now();
   let shown: Shown | null = null;
+  let showing = 0;
+  /** What Rückgängig takes back, latest last: an answer the engine keeps, or a card suspended or buried here. */
+  const history: ("answer" | { cardId: CardId; eventId: string; restore: () => void })[] = [];
 
-  const build = (): LearningSessionSnapshot => {
+  /** `moved`: something was answered or done, so whatever is shown now is shown anew. */
+  const build = (moved: boolean): LearningSessionSnapshot => {
+    const before = shown?.cardId;
     const next = engine.next();
     // At the goal, the next card (or the wait for one) stays behind the checkpoint; with nothing left the session is simply done.
     const checkpoint = engine.checkpoint() && (next !== null || engine.waiting() !== null);
     shown = checkpoint ? null : next;
     const current = shown;
+    if (moved || current?.cardId !== before) showing++;
     const entry = current ? index.card.get(current.cardId) : undefined;
     const counts = engine.counts();
+    const last = history[history.length - 1];
+    const waiting = current || checkpoint ? null : engine.waiting();
     return {
+      showing,
       card:
         current && entry
           ? {
@@ -189,6 +242,7 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
               face: cardFace(entry.note, entry.ord),
               deckTitle: entry.deck.title,
               moduleCode: entry.deck.moduleCode,
+              chapter: entry.note.chapter,
             }
           : null,
       preview:
@@ -200,22 +254,25 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
             })
           : null,
       ...counts,
-      waiting: current || checkpoint ? null : engine.waiting(),
+      canUndo: last !== undefined && (last !== "answer" || counts.canUndo),
+      waiting,
       goal: engine.goal(),
       checkpoint,
       mode: engine.mode,
       forgotten: engine.forgotten(),
+      more: current || checkpoint ? null : engine.more(),
+      summary: engine.summary(),
     };
   };
-  let snapshot = build();
-  const update = () => {
-    snapshot = build();
+  let snapshot = build(true);
+  const update = (moved: boolean) => {
+    snapshot = build(moved);
     shownAt = rt.deps.clock.now();
     listeners.forEach((listener) => listener());
     rt.changed();
   };
-  const enqueue = (work: () => Promise<void>): Promise<void> => {
-    const next = queue.then(work).then(update);
+  const enqueue = (work: () => Promise<void>, moved = true): Promise<void> => {
+    const next = queue.then(work).then(() => update(moved));
     queue = next.catch(() => undefined);
     return next;
   };
@@ -231,21 +288,36 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
         if (!shown) return;
         // The sheet measures the answer time; without one, the time since the card was shown counts.
         await engine.answer(shown, rating, durationMs > 0 ? durationMs : rt.deps.clock.now() - shownAt);
+        history.push("answer");
       }),
-    undo: () => enqueue(() => engine.undo()),
+    undo: () =>
+      enqueue(async () => {
+        const last = history[history.length - 1];
+        if (!last) return;
+        if (last === "answer") await engine.undo();
+        else {
+          await undoRating(rt, last.eventId, last.cardId);
+          last.restore();
+          engine.refresh(index, null);
+        }
+        history.pop();
+      }),
     keepGoing: () => enqueue(async () => engine.keepGoing()),
+    goOn: () => enqueue(() => engine.goOn()),
     setCard: (action) =>
       enqueue(async () => {
         if (!shown) return;
         const cardId = shown.cardId;
-        await cardAction(rt, cardId, action);
+        const restore = engine.hold();
+        const eventId = await cardAction(rt, cardId, action);
         engine.refresh(index, null);
+        history.push({ cardId, eventId, restore });
       }),
     refresh: () =>
       enqueue(async () => {
         index = cardIndex(rt.learning.decks, rt.learning.notes);
         engine.refresh(index, shown?.cardId ?? null);
-      }),
+      }, false),
     close() {
       listeners.clear();
       rt.sync.learningSessions.delete(session);

@@ -23,11 +23,12 @@ import {
   type ColourSet,
 } from "../ui";
 import { ChromeChartsSection } from "./gallery/ChromeChartsSection";
+import { FormulaSection } from "./gallery/FormulaSection";
 import { PrimitivesSection } from "./gallery/PrimitivesSection";
 import { RowsSection } from "./gallery/RowsSection";
 import { TokensSection } from "./gallery/TokensSection";
 
-type Part = "all" | "tokens" | "primitives" | "rows" | "chrome";
+type Part = "all" | "tokens" | "primitives" | "rows" | "chrome" | "formulas";
 
 const PARTS: readonly { key: Part; label: string }[] = [
   { key: "all", label: "Alle" },
@@ -35,6 +36,7 @@ const PARTS: readonly { key: Part; label: string }[] = [
   { key: "primitives", label: "Bausteine" },
   { key: "rows", label: "Zeilen" },
   { key: "chrome", label: "Chrome & Diagramme" },
+  { key: "formulas", label: "Formeln" },
 ];
 
 const COLOUR_SETS: readonly { key: ColourSet; label: string }[] = [
@@ -43,7 +45,7 @@ const COLOUR_SETS: readonly { key: ColourSet; label: string }[] = [
 ];
 
 function parsePart(raw: string | undefined): Part {
-  if (raw === "tokens" || raw === "primitives" || raw === "rows" || raw === "chrome") return raw;
+  if (raw === "tokens" || raw === "primitives" || raw === "rows" || raw === "chrome" || raw === "formulas") return raw;
   return "all";
 }
 
@@ -110,6 +112,7 @@ function GalleryBody({
           {show("primitives") ? <PrimitivesSection /> : null}
           {show("rows") ? <RowsSection /> : null}
           {show("chrome") ? <ChromeChartsSection /> : null}
+          {show("formulas") ? <FormulaSection /> : null}
           <Footnote>Nur in Debug- und Screenshot-Builds enthalten (ComponentGallery).</Footnote>
         </View>
       </Screen>

@@ -1,20 +1,31 @@
-import { cardFace, clozeNumbers, type NoteKind } from "@studium-autopilot/core";
+import { cardFace, clozeNumbers, questionKey, type NoteKind } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, Segmented, SheetScreen, SPACE, TextField, useToast } from "../../ui";
 import { CardFaceView } from "./CardFaceView";
+import { CardPlace } from "./CardPlace";
 import { CardProgress } from "./CardProgress";
 import { goBack } from "../../runtime/navigation";
 import { editedCard, shownFront, storedFront } from "./cardInput";
 import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
-const noteInput = ({ kind, front, back }: NoteInput): NoteInput => ({ kind, front: front.trim(), back: back.trim() });
+const FORMULA_HINT = "Formeln stehen zwischen Dollarzeichen: $\\bar{x} = \\frac{1}{n}$";
+const noteInput = ({ kind, front, back, chapter = null }: NoteInput): NoteInput => ({
+  kind,
+  front: front.trim(),
+  back: back.trim(),
+  chapter,
+});
 const GAP_HINT = "Setz {{ und }} um jedes Wort, das fehlen soll.";
 
-/** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps (`gapText.ts`); a preview of the first card; when editing, its Lernstand. */
+/**
+ * Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps (`gapText.ts`); a preview of the first card,
+ * formulas drawn; its chapter and, when editing, its deck (`CardPlace.tsx`) and Lernstand. A question the deck already asks is
+ * said, not refused.
+ */
 export function CardFormSheet() {
   const { deck: deckId, note: noteId } = useLocalSearchParams<{ deck: string; note?: string }>();
   const learning = useSnapshotSelector((s) => s.learning);
@@ -25,22 +36,33 @@ export function CardFormSheet() {
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
   const [front, setFront] = useState(() => shownFront(existing));
   const [back, setBack] = useState(existing?.back ?? "");
+  const [chapter, setChapter] = useState<string | null>(existing?.chapter ?? null);
+  const [target, setTarget] = useState(deckId ?? "");
   const cloze = kind === "cloze";
   const stored = storedFront(kind, front, opened);
   const gaps = cloze ? clozeNumbers(stored) : [];
   const ready = front.trim().length > 0 && (cloze ? gaps.length > 0 : back.trim().length > 0);
   const face = ready ? cardFace({ kind, front: stored.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
 
+  const others = useMemo(
+    () =>
+      new Set((deckId ? learning.notes(deckId) : []).filter((n) => n.id !== noteId).map((n) => questionKey(n.front))),
+    [learning, deckId, noteId],
+  );
+  const twice = front.trim() !== "" && others.has(questionKey(stored)) ? "Diese Frage gibt es im Stapel schon." : null;
+
   const { busy, run, alive } = useAsyncAction<"save" | "remove">();
   const save = async () => {
     if (!ready || !deckId || busy) return;
-    const typed = noteInput({ kind, front: stored, back });
+    const typed = noteInput({ kind, front: stored, back, chapter });
     // Another device may have changed the card since the form opened: what the student left alone stays as it is now.
     const input = opened && existing ? editedCard(typed, noteInput(opened), noteInput(existing)) : typed;
     // Once: a second tap before the first answered added the card twice.
-    const done = await run("save", () =>
-      existing ? actions.learning.updateNote(existing.id, input) : actions.learning.addNote(deckId, input),
-    );
+    const done = await run("save", async () => {
+      if (!existing) return actions.learning.addNote(deckId, input);
+      await actions.learning.updateNote(existing.id, input);
+      if (target !== deckId) await actions.learning.moveNote(existing.id, target);
+    });
     if (!done.ran || !alive()) return;
     toast({ text: existing ? "Karte gesichert." : "Karte hinzugefügt." });
     if (existing) goBack("/karteikarten");
@@ -92,7 +114,7 @@ export function CardFormSheet() {
         lines={3}
         placeholder={cloze ? "Die Bilanz zeigt die {{Vermögenslage}}." : "Frage"}
         problem={cloze && front.trim() && !gaps.length ? GAP_HINT : null}
-        hint={cloze ? GAP_HINT : undefined}
+        hint={twice ?? (cloze ? GAP_HINT : undefined)}
         autoFocus={!existing}
       />
       <TextField
@@ -102,12 +124,14 @@ export function CardFormSheet() {
         multiline
         lines={3}
         placeholder={cloze ? "optional" : "Antwort"}
+        hint={FORMULA_HINT}
       />
       {face ? (
         <Card label="Vorschau">
           <CardFaceView face={face} revealed size="small" />
         </Card>
       ) : null}
+      <CardPlace deckId={target} chapter={chapter} onChapter={setChapter} onDeck={existing ? setTarget : undefined} />
       {existing ? <CardProgress cards={learning.noteCards(existing.id)} note={existing} /> : null}
       {existing ? (
         <View style={styles.buttons}>

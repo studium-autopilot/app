@@ -1,0 +1,112 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { close, closeStores, twoCards } from "./testing/cardStore";
+
+afterEach(closeStores);
+
+describe("cards of a deck", () => {
+  it("brings a deleted card back with Rückgängig, with its review history, also after a restart", async () => {
+    const { store, open } = await twoCards();
+    const session = await store.actions.learning.startLearning({});
+    const rated = session.getSnapshot().card!;
+    await session.answer(3, 3000);
+    session.close();
+    const deckId = rated.deckId;
+    const order = store
+      .getSnapshot()
+      .learning.notes(deckId)
+      .map((n) => n.id);
+    const before = store
+      .getSnapshot()
+      .learning.notes(deckId)
+      .find((n) => n.id === rated.noteId);
+    await store.actions.learning.deleteNote(rated.noteId);
+    expect(
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => n.id),
+    ).not.toContain(rated.noteId);
+    await store.actions.learning.restoreNote(rated.noteId);
+    const back = (s: typeof store) => ({
+      note: s
+        .getSnapshot()
+        .learning.notes(deckId)
+        .find((n) => n.id === rated.noteId),
+      cards: s.getSnapshot().learning.noteCards(rated.noteId),
+    });
+    expect(back(store).note).toEqual(before);
+    expect(back(store).cards).toMatchObject([{ cardId: rated.cardId, status: expect.not.stringMatching(/^new$/) }]);
+    expect(back(store).cards[0]!.reviews).toHaveLength(1);
+    // The restored note stands where it stood.
+    expect(
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => n.id),
+    ).toEqual(order);
+    await close(store);
+    const again = await open();
+    expect(back(again).note).toEqual(before);
+    expect(back(again).cards[0]!.reviews).toHaveLength(1);
+  });
+
+  it("brings a deleted last card back after the card added since, never on its place (review r2: A:0 B:1 D:2 C:2)", async () => {
+    const { store, deckId } = await twoCards();
+    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Modus", back: "der häufigste Wert" });
+    const notes = () =>
+      store
+        .getSnapshot()
+        .learning.notes(deckId)
+        .map((n) => `${n.front}:${n.position}`);
+    expect(notes()).toEqual(["Mittelwert:0", "Median:1", "Modus:2"]);
+    const last = store.getSnapshot().learning.notes(deckId)[2]!.id;
+    await store.actions.learning.deleteNote(last);
+    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Spannweite", back: "Maximum minus Minimum" });
+    await store.actions.learning.restoreNote(last);
+    expect(notes()).toEqual(["Mittelwert:0", "Median:1", "Spannweite:2", "Modus:3"]);
+  });
+
+  it("doesn't bring a card back into its deck deleted since", async () => {
+    const { store, open, deckId } = await twoCards();
+    const [first] = store.getSnapshot().learning.notes(deckId);
+    await store.actions.learning.deleteNote(first!.id);
+    await store.actions.learning.deleteDeck(deckId);
+    await store.actions.learning.restoreNote(first!.id);
+    expect(store.getSnapshot().learning.notes(deckId)).toEqual([]);
+    expect(store.getSnapshot().learning.noteCards(first!.id)).toEqual([]);
+    await close(store);
+    const again = await open();
+    expect(again.getSnapshot().learning.notes(deckId)).toEqual([]);
+    expect(again.getSnapshot().learning.noteCards(first!.id)).toEqual([]);
+  });
+
+  it("moves a card to another deck with its history, last there, and keeps its chapter unless told", async () => {
+    const { store, deckId } = await twoCards();
+    const { learning } = store.actions;
+    const other = await learning.addDeck({ title: "Mathe", moduleCode: null });
+    await learning.addNote(other, { kind: "basic", front: "a", back: "b", chapter: " Kapitel 1 " });
+    const [note] = store.getSnapshot().learning.notes(deckId);
+    await learning.updateNote(note!.id, { kind: "basic", front: note!.front, back: note!.back, chapter: "Lage" });
+    const session = await learning.startLearning({ deckId });
+    await session.answer(4, 1000);
+    await learning.updateNote(note!.id, { kind: "basic", front: "Mittel", back: note!.back });
+    await learning.moveNote(note!.id, other);
+    const now = store.getSnapshot().learning;
+    expect(now.notes(deckId)).toHaveLength(1);
+    expect(now.notes(other).map((n) => [n.front, n.chapter, n.position])).toEqual([
+      ["a", "Kapitel 1", 0],
+      ["Mittel", "Lage", 1],
+    ]);
+    expect(now.noteCards(note!.id)[0]?.reviews).toHaveLength(1);
+    await learning.moveNote(note!.id, "deck-gone");
+    expect(store.getSnapshot().learning.notes(other)).toHaveLength(2);
+  });
+
+  it("imports a German CSV, and leaves card text with semicolons to the card form", async () => {
+    const { store, deckId } = await twoCards();
+    const preview = (text: string) => store.actions.learning.previewImport(deckId, text);
+    expect(await preview("Preis;Geld\nMenge;Stück")).toMatchObject({ added: 2, warnings: [] });
+    expect(await preview("Soll; Haben :: zwei Seiten;\nBilanz :: Stand;")).toMatchObject({ added: 2, warnings: [] });
+    expect((await preview("Ein Satz ohne Karte")).added).toBe(0);
+  });
+});

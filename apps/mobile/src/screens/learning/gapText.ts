@@ -3,9 +3,11 @@
  * stored, imported and exported as before ("{{c1::Vermögenslage}}"); only the form leaves the numbers out and puts them back.
  */
 
+/** A gap's inside: braces in pairs, three deep, so a formula's own ("{{$e^{x_{1}}$}}") don't end it; else up to the first "}}". */
+const INSIDE = "((?:[^{}]|\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\})*|[^]*?)";
 /** A formula, which stays as it is, or a gap. A formula's dollars stand close to it, so "5 $, die {{Menge}}" holds none. */
-const FORMULA_OR_GAP = /\$\$?(?!\s)[^$]*[^\s$]\$\$?|\{\{([^]*?)\}\}/g;
-const NUMBERED_GAP = /\{\{c(\d{1,3})::([^]*?)\}\}/g;
+const FORMULA_OR_GAP = new RegExp(`\\$\\$?(?!\\s)[^$]*[^\\s$]\\$\\$?|\\{\\{${INSIDE}\\}\\}`, "g");
+const NUMBERED_GAP = new RegExp(`\\{\\{c(\\d{1,3})::${INSIDE}\\}\\}`, "g");
 
 const numberedGaps = (text: string) =>
   [...text.matchAll(NUMBERED_GAP)].map(([, number, inner = ""]) => ({ number: Number(number), inner }));
