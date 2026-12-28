@@ -76,7 +76,8 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
           maxEntries: caps.entries,
           maxBytes: caps.bytes,
         };
-        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed }, rules))
+        const cards = change.cards !== undefined || change.newDeck !== undefined;
+        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed, cards }, rules))
           return { kind: "queued", id, expiresAt, waiting: state.waiting + 1 };
       }
       return { kind: "busy" };

@@ -23,6 +23,8 @@ const MATHE_NOTES = notes(MATHE, "Univariate Funktionen", [
 const BUCHUNG_NOTES = notes(BUCHUNG, "Finanzbuchhaltung", [
   ["kbu0001", "Wo stehen Zugänge auf einem Aktivkonto?", "Im Soll"],
   ["kbu0002", "Eigenkapitalquote", "Eigenkapital / Gesamtkapital"],
+  // Its number is lost when the card is rewritten on one line, as a list item's marker is.
+  ["kbu0003", "2. Schritt der Inventur", "Bestände bewerten"],
 ]);
 
 const STATES: readonly (readonly [CardId, CardState])[] = [

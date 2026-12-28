@@ -13,8 +13,8 @@ import { type FileStore } from "@studium-autopilot/connector";
 import { fromBase64, toBase64 } from "./base64";
 import { roomOnDay } from "./dayCount";
 import type { D1Database } from "./d1Store";
-import { fileKey, removeCopies } from "./r2Files";
-import { putBody, type R2BucketLike } from "./r2Packs";
+import { fileKey } from "./r2Files";
+import { putBody, removeKeys, type R2BucketLike } from "./r2Packs";
 
 import { DUE, LINK_COUNT, NAMED, deleteCounted, laterOrSame, requestFrom, type Row } from "./d1FilesRows";
 
@@ -50,7 +50,7 @@ export function d1Files(db: D1Database, bucket: R2BucketLike): FileStore {
   async function removeRows(rows: readonly Row[], where: string, ...values: unknown[]): Promise<number | null> {
     if (rows.length === 0) return 0;
     const keys = rows.map((row) => fileKey(row.id as string, row.mark as string));
-    if (!(await removeCopies(bucket, keys))) return null;
+    if (!(await removeKeys(bucket, keys))) return null;
     const [, deleted] = await db.batch(deleteCounted(db, `${where} AND ${NAMED}`, ...values, JSON.stringify(keys)));
     return deleted?.meta.changes ?? 0;
   }
@@ -209,7 +209,7 @@ export function d1Files(db: D1Database, bucket: R2BucketLike): FileStore {
       );
     },
     async release(id, linkId, mark, now) {
-      const removed = await removeCopies(bucket, [fileKey(id, mark)]);
+      const removed = await removeKeys(bucket, [fileKey(id, mark)]);
       const claim = "id = ? AND link_id = ? AND mark = ? AND state IN ('claimed', 'stored')";
       await db.batch([
         db

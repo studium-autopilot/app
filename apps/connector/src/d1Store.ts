@@ -17,7 +17,7 @@ import { d1Janitor } from "./d1Janitor";
 import { countOnDay, dayBinds } from "./dayCount";
 import { d1Inbox } from "./d1Inbox";
 import { d1PlanInbox } from "./d1PlanInbox";
-import { d1Packs, d1Text } from "./d1Packs";
+import { d1Packs, d1Text, removeStrayPacks } from "./d1Packs";
 import type { R2BucketLike } from "./r2Packs";
 
 import { count, linkFrom, pairingFrom, planLevel, text, type D1Database, type Row } from "./d1StoreRows";
@@ -45,7 +45,13 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     plans: d1PlanInbox(db),
     // The janitor asks for the links whose packs go first only where there are packs.
     ...(texts
-      ? { text: d1Text(db, texts), cards: d1Packs(db, texts, "cards"), staleLinks, files: d1Files(db, texts) }
+      ? {
+          text: d1Text(db, texts),
+          cards: d1Packs(db, texts, "cards"),
+          staleLinks,
+          removeStrayPacks: () => removeStrayPacks(db, texts),
+          files: d1Files(db, texts),
+        }
       : {}),
     deleteExpired,
     sweep,

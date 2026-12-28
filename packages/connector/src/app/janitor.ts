@@ -5,7 +5,7 @@
  * anyone may register, and the sign-in a registration is for takes minutes. Daily, besides those: a grant goes after 30 days
  * without a refresh or 90 days in all; a link goes 30 days after the app last uploaded or checked in, or a day after its last
  * pairing code when no AI client ever connected (or all were disconnected), its text and card pack first; a deck an AI client sent goes 14 days after it was sent
- * if the app never took it, a Lernplan change 7 days after if the app never applied it. Deleting on "Trennen" happens at once, in the API; this catches what nobody ended.
+ * if the app never took it, a Lernplan change 7 days after if the app never applied it; and a pack whose link is gone. Deleting on "Trennen" happens at once, in the API; this catches what nobody ended.
  * Every hour too, a file request goes an hour after it was asked, its copy first, and a copy no request names any more goes
  * (R2 failed to delete it with its row; docs/connector.md › Files).
  */
@@ -66,5 +66,6 @@ export async function sweep(store: ConnectorStore, clock: Clock): Promise<SweepC
     ...counts,
     decks: await store.inbox.deleteExpired(now),
     planChanges: (await store.plans?.deleteExpired(now)) ?? 0,
+    ...(store.removeStrayPacks ? { strayPacks: await store.removeStrayPacks() } : {}),
   };
 }

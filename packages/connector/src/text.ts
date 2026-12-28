@@ -164,6 +164,11 @@ export const DECK_LINES: Readonly<Record<LostLineCode | KeptLineCode, string>> =
   ignoredText: "no card: text without :: (or a line before the first :: of its block)",
   emptySide: "no card: nothing on one side of ::",
   duplicateId: "the same note id (^k…) as on a line above: name each note once",
+  rewriteLosesMarker:
+    "the front would lose its number or bullet, as a list item does. If that belongs to the card, write four lines: the front as it " +
+    "is, a line with only ? (?? both ways), the back, the ^id; else leave it out",
+  rewriteSplitsTwice:
+    "unclear which :: ends the front. Put one that belongs to the card's text in backticks with the words around it",
   unclosedFence: "no card: a code fence that never closes; everything after it is skipped",
   codeBlock: "no card: cards inside a code block aren't read",
   frontMatter: "no card: a front matter block (---) isn't read",

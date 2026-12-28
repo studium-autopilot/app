@@ -19,6 +19,7 @@ import {
   type TestServer,
   type TestStudent,
 } from "./testing";
+import { metered } from "./testingAttacks";
 import { planShown, planStudent, tick, writePlan } from "./testingPlan";
 
 const DAY_MS = 86_400_000;
@@ -123,17 +124,43 @@ describe("card pack API", () => {
     );
     expect(opened).toMatchObject({ kind: "ok", change: { cards: { deck: "deck-mathe", remove: ["k00000c"] } } });
 
+    // The older build is shown the Lernplan changes alone: it would delete the deck and the cards unapplied, however small.
     const listed = (await planShown(server, old.link)) ?? [];
-    expect(listed.length).toBeLessThanOrEqual(5);
+    expect(listed.map((one) => one.id)).toEqual(shown.slice(2, 7).map((one) => one.id));
     expect(await tools(old)).not.toContain("update_flashcards");
   });
 
-  it("counts everyone's pack uploads of a day together, and deletes the object before the link's row", async () => {
-    const counts = d1Store(db, texts).text!;
-    const took = await Promise.all(Array.from({ length: 6 }, () => counts.reserveWrite(20_000, 4)));
-    expect(took.filter(Boolean)).toHaveLength(4);
-    expect(await counts.reserveWrite(20_001, 4)).toBe(true);
+  it("counts everyone's stored packs of a day together, and none of a link that asks over and over", async () => {
+    const day = Math.floor(server.now() / DAY_MS);
+    const written = async (on = day) =>
+      (await db.prepare("SELECT writes FROM r2_writes WHERE day = ?").bind(on).first<{ writes: number }>())?.writes ??
+      0;
+    const who = withCards(await planStudent(server));
+    const before = await written();
+    const answers = [];
+    for (let i = 0; i < 8; i++) answers.push((await put(who.link)).status);
+    expect(answers).toEqual([200, ...Array.from({ length: 7 }, () => 429)]);
+    expect(await written()).toBe(before + 1);
 
+    // At once: one link's claims store one pack, and all links' together no more than the day holds.
+    const packs = d1Store(db, texts).cards!;
+    const links = await Promise.all(Array.from({ length: 6 }, async () => (await planStudent(server)).link.id));
+    const own = { day: "2026-11-16", every: 1, perDay: 24 };
+    const claim = (id: string, at: number, on: number) => packs.claim(id, 10 + at, at, own, { day: on, max: 4 });
+    const same = await Promise.all(Array.from({ length: 6 }, () => claim(links[0]!, 5, 20_000)));
+    expect([same.filter(Boolean).length, await written(20_000)]).toEqual([1, 1]);
+    const all = await Promise.all(links.map((id) => claim(id, 50, 20_001)));
+    // The fifth found the day full: one past its cap says so.
+    expect([all.filter(Boolean).length, await written(20_001)]).toEqual([4, 5]);
+
+    await db.prepare("INSERT OR REPLACE INTO r2_writes (day, writes) VALUES (?, 20000)").bind(day).run();
+    const full = await put(withCards(await planStudent(server)).link);
+    expect(full.status).toBe(429);
+    expect(Number(full.headers["retry-after"])).toBe(Math.ceil((DAY_MS - (server.now() % DAY_MS)) / 1000));
+    await db.prepare("DELETE FROM r2_writes").run();
+  });
+
+  it("deletes the object before the link's row, and a night later any object whose row went without it", async () => {
     const failing = testServer(db, undefined, {
       store: d1Store(db, {
         put: (k, v) => texts.put(k, v),
@@ -153,5 +180,29 @@ describe("card pack API", () => {
     await later.connector.sweep();
     expect(await object(link)).toBeNull();
     expect(await db.prepare("SELECT id FROM links WHERE id = ?").bind(link.id).first()).toBeNull();
+
+    // A Worker rolled back to before the card packs deletes the text's object and the row alone.
+    const [gone, stays] = [withCards(await planStudent(later)).link, withCards(await planStudent(later)).link];
+    expect([(await put(gone, later)).status, (await put(stays, later)).status]).toEqual([200, 200]);
+    await texts.put(packKey("text", gone.id), new Uint8Array(100));
+    await db.prepare("DELETE FROM links WHERE id = ?").bind(gone.id).run();
+    const meter = metered(db);
+    const night = testServer(db, later.now(), { store: d1Store(meter.db, texts) });
+    expect((await night.connector.sweep()).strayPacks).toBe(2);
+    expect([await object(gone), await texts.get(packKey("text", gone.id))]).toEqual([null, null]);
+    expect(await object(stays)).not.toBeNull();
+    // The connector's share of the 50 queries a cron may make (docs/relay.md); the relay's janitor needs most of the rest.
+    expect([...meter.statements.values()].reduce((sum, one) => sum + one.runs, 0)).toBe(13);
+    const broken = testServer(db, later.now(), {
+      store: d1Store(db, {
+        put: (k, v) => texts.put(k, v),
+        get: (k, o) => texts.get(k, o),
+        delete: (k) => texts.delete(k),
+        list: async () => {
+          throw new Error("R2 unavailable");
+        },
+      }),
+    });
+    expect((await broken.connector.sweep()).strayPacks).toBeNull();
   });
 });

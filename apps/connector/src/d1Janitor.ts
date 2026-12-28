@@ -7,6 +7,7 @@ import type { ConnectorStore, SweepCutoffs } from "@studium-autopilot/connector"
 import { expiredApprovals } from "./d1Approvals";
 import { recountClients } from "./d1Clients";
 import type { D1Database } from "./d1Store";
+import type { PackName } from "./r2Packs";
 
 /** A tombstone's tokens: none, so no hash matches and no K is left. */
 export const ENDED_TOKENS = JSON.stringify({ access: [], refresh: [], redeemed: null, issued: [] });
@@ -18,6 +19,10 @@ export const ENDED_TOKENS = JSON.stringify({ access: [], refresh: [], redeemed: 
  */
 const STALE_LINKS = `SELECT id FROM links WHERE (text_at IS NOT NULL OR cards_at IS NOT NULL) AND (seen_at <= ?1 OR (paired_at <= ?2 AND id NOT IN (
   SELECT link_id FROM grants WHERE NOT (refresh_expires_at <= ?3 AND acknowledged_at IS NOT NULL))))`;
+
+/** SQL that forgets a pack stored by `?2` and leaves a later one; both columns read the row as it was. */
+const forgetPack = (pack: PackName) =>
+  `${pack}_at = CASE WHEN ${pack}_at > ?2 THEN ${pack}_at END, ${pack}_bytes = CASE WHEN ${pack}_at > ?2 THEN ${pack}_bytes END`;
 
 export function d1Janitor(
   db: D1Database,
@@ -49,15 +54,10 @@ export function d1Janitor(
       const keep = JSON.stringify(cutoffs.keep ?? []);
       // First: a link whose packs the janitor deleted but which was seen since, so it stays, names none (unless it uploaded anew).
       const removed = JSON.stringify(cutoffs.packsRemoved ?? []);
-      const [, , pending, approvals, ended, grants, unseen, unpaired, clients] = await db.batch([
+      const [, pending, approvals, ended, grants, links, clients] = await db.batch([
         db
           .prepare(
-            "UPDATE links SET text_at = NULL, text_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND text_at <= ?",
-          )
-          .bind(removed, cutoffs.now),
-        db
-          .prepare(
-            "UPDATE links SET cards_at = NULL, cards_bytes = NULL WHERE id IN (SELECT value FROM json_each(?)) AND cards_at <= ?",
+            `UPDATE links SET ${forgetPack("text")}, ${forgetPack("cards")} WHERE id IN (SELECT value FROM json_each(?1))`,
           )
           .bind(removed, cutoffs.now),
         db.prepare("DELETE FROM pending WHERE expires_at <= ?").bind(cutoffs.now),
@@ -70,14 +70,13 @@ export function d1Janitor(
         db
           .prepare("DELETE FROM grants WHERE refresh_expires_at <= ? AND acknowledged_at IS NOT NULL")
           .bind(cutoffs.now),
-        db
-          .prepare("DELETE FROM links WHERE seen_at <= ? AND id NOT IN (SELECT value FROM json_each(?))")
-          .bind(cutoffs.unseenSince, keep),
+        // One statement for both reasons, as the packs' above: the cron has 50 for the connector and the relay together.
         db
           .prepare(
-            "DELETE FROM links WHERE paired_at <= ? AND id NOT IN (SELECT link_id FROM grants) AND id NOT IN (SELECT value FROM json_each(?))",
+            `DELETE FROM links WHERE id NOT IN (SELECT value FROM json_each(?1))
+               AND (seen_at <= ?2 OR (paired_at <= ?3 AND id NOT IN (SELECT link_id FROM grants)))`,
           )
-          .bind(cutoffs.unpairedSince, keep),
+          .bind(keep, cutoffs.unseenSince, cutoffs.unpairedSince),
         db
           .prepare("DELETE FROM clients WHERE created_at <= ? AND id NOT IN (SELECT client_id FROM grants)")
           .bind(cutoffs.unusedClientsSince),
@@ -88,7 +87,7 @@ export function d1Janitor(
       return {
         pending: changes(pending) + changes(approvals),
         grants: changes(ended) + changes(grants),
-        links: changes(unseen) + changes(unpaired),
+        links: changes(links),
         clients: changes(clients),
       };
     },

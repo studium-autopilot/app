@@ -64,6 +64,8 @@ describe("readCardEdits", () => {
     ]);
     const twice = readCardEdits("a :: b ^k1a2b3c\nc :: d ^k1a2b3c");
     expect(twice).toMatchObject({ kind: "linesLost", lost: [{ code: "duplicateId", line: 2 }] });
+    const split = readCardEdits("Haus :: house ^k1a2b3c\n\nDie {{c1::Katze}} schläft. ^k1a2b3c\nBaum :: tree ^k1a2b3d");
+    expect(split).toMatchObject({ kind: "linesLost", lost: [{ code: "duplicateId", line: 3 }] });
     const gaps = readCardEdits("Die {{c1::Katze}} schläft. ^k1a2b3c\nBaum :: tree ^k1a2b3d");
     expect(gaps.kind === "deck" && gaps.notes.map((n) => n.id)).toEqual(["k1a2b3c", "k1a2b3d"]);
     const long = lines(CARD_TEXT_CAPS.lines, (i) => `W${i} :: w${i}`);
@@ -72,5 +74,28 @@ describe("readCardEdits", () => {
       "deck",
       "deck",
     ]);
+  });
+
+  it("refuses a rewrite that would take part of the question away, and takes it written over several lines", () => {
+    const refused = [
+      ["1. Gossensches Gesetz :: Sättigung ^k1a2b3c", "rewriteLosesMarker"],
+      ["- Was heißt Haus? :: house ^k1a2b3c", "rewriteLosesMarker"],
+      ["std :: vector :: ein Feld ^k1a2b3c", "rewriteSplitsTwice"],
+      ["a ::: b :: c ^k1a2b3c", "rewriteSplitsTwice"],
+    ] as const;
+    for (const [text, code] of refused)
+      expect(readCardEdits(`neu :: new\n${text}`), text).toMatchObject({
+        kind: "linesLost",
+        lost: [{ code, line: 2 }],
+      });
+    const front = (text: string) => {
+      const r = readCardEdits(text);
+      return r.kind === "deck" ? r.notes.map((n) => [n.id, n.front]) : r.kind;
+    };
+    expect(front("1. Gossensches Gesetz\n?\nSättigung ^k1a2b3c")).toEqual([["k1a2b3c", "1. Gossensches Gesetz"]]);
+    expect(front("`std :: vector` :: ein Feld ^k1a2b3c")).toEqual([["k1a2b3c", "`std :: vector`"]]);
+    // A new card stays what every import makes of the line, and a sent deck has no notes to rewrite.
+    expect(front("1. Gossensches Gesetz :: Sättigung")).toEqual([[null, "Gossensches Gesetz"]]);
+    expect(readSentDeck("- a :: b :: c ^k1a2b3c").kind).toBe("deck");
   });
 });

@@ -28,12 +28,18 @@ import { READ_ONLY, type CardsContext, type ToolDefinition } from "../tools/type
 import { CARD_ERRORS, CARD_FIELD_TEXT, CARD_NEXT, CARD_TOOL_TEXT } from "./cardText";
 import type { OpenCardPack } from "./readCardPack";
 
-/** Segments a call opens at most, each up to 32 KB of JSON: the Worker's 10 ms. */
-const SEGMENTS_PER_CALL = 6;
+/**
+ * What a call opens at most, each segment up to 32 KB of JSON: the Worker's 10 ms. Six that hold none of the words take 5 ms on a
+ * PC, four with cards to compare 7. Six is also what a call may read of R2 (`READS_PER_CALL`).
+ */
+const OPENED_PER_CALL = 6;
+const WITH_CARDS_PER_CALL = 4;
 /** Opened together: more at once when a filter or a search may skip most of what they hold. */
-const TOGETHER = { listing: 1, filtered: 3 } as const;
+const TOGETHER = { listing: 1, filtered: 2 } as const;
 /** A side longer than this is cut, so no single note is an answer of its own; the note says `altered`. */
 const SIDE_CHARS = 4_000;
+/** Gaps of one note listed with their numbers: hundreds would pass what an answer may hold. */
+const GAPS_SHOWN = 40;
 /** What the answer holds besides its cards. */
 const FRAME_BYTES = 2_000;
 const RATINGS = ["", "again", "hard", "good", "easy"] as const;
@@ -133,7 +139,10 @@ function noteRow(rows: readonly Row[], deck: DeckId | undefined): Json {
     altered: shown.front !== front || shown.back !== back,
     ...(kind === "basic"
       ? cardStats(first)
-      : { cards: rows.map((row) => ({ ...partOf(row.card.text), ...cardStats(row) })) }),
+      : {
+          cards: rows.slice(0, GAPS_SHOWN).map((row) => ({ ...partOf(row.card.text), ...cardStats(row) })),
+          more_gaps: rows.length > GAPS_SHOWN ? rows.length - GAPS_SHOWN : undefined,
+        }),
   });
 }
 
@@ -207,7 +216,7 @@ export const flashcards: ToolDefinition = {
     const cursor = args.text("cursor");
     const missing = chosen.leftOut.map((deck) => ({ deck: deck.id, name: deck.title, cards: deck.cards }));
     const leftOut = missing.length ? { left_out: cleanJson(missing) } : {};
-    const notes = missing.length ? [CARD_NEXT.leftOut(missing.map((deck) => cleanAgentText(deck.name)))] : [];
+    const notes = missing.length ? [CARD_NEXT.leftOut] : [];
     if (!ids.length && !words.length && only === "all" && cursor === "") {
       const next = [CARD_NEXT.decks, ...notes].join(" ");
       const value = { as_of: asOf(pack), decks: cleanJson(chosen.decks.map(deckRow)), ...leftOut, next };
@@ -256,11 +265,14 @@ async function scan(
   const together = only === "all" && !words.length ? TOGETHER.listing : TOGETHER.filtered;
   const rows: Json[] = [];
   let bytes = FRAME_BYTES;
+  let withCards = 0;
   for (let at = 0; at < candidates.length; at += together) {
-    if (at >= SEGMENTS_PER_CALL) return { rows, next: { segment: candidates[at] as number, note: 0 } };
-    const numbers = candidates.slice(at, Math.min(at + together, SEGMENTS_PER_CALL));
-    const opened = await pack.segments(numbers);
+    if (at >= OPENED_PER_CALL || withCards >= WITH_CARDS_PER_CALL)
+      return { rows, next: { segment: candidates[at] as number, note: 0 } };
+    const numbers = candidates.slice(at, at + together);
+    const opened = await pack.segments(numbers, words);
     if (opened === null) return null;
+    withCards += opened.filter((cards) => cards.length > 0).length;
     for (const [i, cards] of opened.entries()) {
       const segment = numbers[i] as number;
       for (const [note, all] of byNote(cards).entries()) {

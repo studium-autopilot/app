@@ -144,6 +144,12 @@ export interface WriteLimits {
   perDay: number;
 }
 
+/** A cap every link shares: at most `max` on UTC day `day` (days since 1970). */
+export interface SharedDay {
+  day: number;
+  max: number;
+}
+
 /** A pairing code waiting to be typed: K wrapped under the pepper and the code. */
 export interface PairingRecord {
   linkId: string;
@@ -235,6 +241,8 @@ export interface SweepCounts {
   decks: number;
   /** Lernplan changes that waited 7 days unapplied. */
   planChanges: number;
+  /** Packs deleted because no link has their id any more, null when R2 failed; absent in a store without packs. */
+  strayPacks?: number | null;
 }
 
 /**
@@ -343,7 +351,7 @@ export interface ConnectorStore {
   registeredClient(id: string): Promise<RegisteredClient | null>;
 
   /** Everything but the decks and plan changes, which `inbox.deleteExpired` and `plans.deleteExpired` sweep. */
-  sweep(cutoffs: SweepCutoffs): Promise<Omit<SweepCounts, "decks" | "planChanges">>;
+  sweep(cutoffs: SweepCutoffs): Promise<Omit<SweepCounts, "decks" | "planChanges" | "strayPacks">>;
   /** Deletes pairing and authorization codes that ran out before `now`, and registered clients without a grant made before `unusedClientsSince`. */
   deleteExpired(cutoffs: Pick<SweepCutoffs, "now" | "unusedClientsSince">): Promise<HourlyCounts>;
 
@@ -354,6 +362,11 @@ export interface ConnectorStore {
    * outlives the sweep whose last code is older. Their packs go first (`app/janitor.ts`). Absent in a store without text.
    */
   staleLinks?(cutoffs: SweepCutoffs): Promise<string[]>;
+  /**
+   * Deletes the packs in R2 whose link is gone: how many, null when R2 failed. A link's packs go before its row, but a Worker rolled
+   * back to before a kind of pack doesn't know to delete it. Absent in a store without text.
+   */
+  removeStrayPacks?(): Promise<number | null>;
   /**
    * The text packs (docs/connector.md). A store without it (no R2 binding) keeps no text: `PUT /v1/text` answers
    * 503 `text_off` and no link is offered the text tools.

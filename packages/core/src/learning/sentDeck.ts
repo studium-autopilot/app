@@ -9,7 +9,7 @@ import { cleanText, hasInvisible, utf8Length } from "../text";
 import { cardsOfNote, type NoteId, type NoteKind } from "./cards";
 import { hasCloze, maskClozes } from "./cloze";
 import { parseCardText, type ParsedNote, type ParseWarningCode } from "./parseText";
-import { fenceOf, findSeparator, splitNoteId } from "./separator";
+import { fenceOf, findSeparator, splitNoteId, stripListMarker } from "./separator";
 
 /** What one text of cards may hold. */
 export interface CardTextCaps {
@@ -38,6 +38,10 @@ export type LostLineCode =
   | "unclosedFence"
   /** The same note id twice (`readCardEdits`): the later note would be added as a copy. */
   | "duplicateId"
+  /** A `::` line that rewrites a note (`readCardEdits`) and starts like a list item: the parser drops the marker. */
+  | "rewriteLosesMarker"
+  /** Such a line with a second separator: which one ends the front is a guess. */
+  | "rewriteSplitsTwice"
   /** A fenced code block (other than one fence around the whole text). */
   | "codeBlock"
   /** A YAML front matter: `---` on the first line, up to the next `---` or `...` (or the end). */
@@ -106,7 +110,7 @@ function readCards(text: string, caps: CardTextCaps, ids: boolean): Read<EditedN
   const { lines, offset } = unwrapFence(sent);
   const read = readLines(lines, ids);
   const shift = <T extends { line: number }>(r: T): T => ({ ...r, line: r.line + offset });
-  const lost = read.lost.map(shift);
+  const lost = [...read.lost, ...(ids ? unclearEdits(lines, read.notes) : [])].map(shift);
   const kept = read.kept.map(shift);
   const notes: EditedNote[] = read.notes.map((note) => ({
     ...note,
@@ -119,6 +123,36 @@ function readCards(text: string, caps: CardTextCaps, ids: boolean): Read<EditedN
   if (lost.length) return { kind: "linesLost", lost: lost.sort((a, b) => a.line - b.line), kept };
   if (!notes.length) return { kind: "empty" };
   return { kind: "deck", notes, cards: read.cards, kept };
+}
+
+type EditCode = "duplicateId" | "rewriteLosesMarker" | "rewriteSplitsTwice";
+
+/**
+ * Why a rewritten note's `::` line may split otherwise than meant: "2. Schritt :: … ^k1a2b3c" would take the "2." out of the
+ * student's question, "std :: vector :: … ^k1a2b3c" would leave "std" of it. In a new card either is the sender's text.
+ */
+function misSplit(lines: readonly string[], note: ParsedNote): EditCode | null {
+  const own = lines.slice(note.line - 1, note.lastLine).map((line) => splitNoteId(line).text);
+  const head = own[0] ?? "";
+  const separator = findSeparator(head);
+  if (note.kind === "cloze" || separator.kind !== "separator" || own.some((line) => isQuestion(line.trim())))
+    return null;
+  if (stripListMarker(head) !== head) return "rewriteLosesMarker";
+  const answer = head.slice(separator.index + separator.length);
+  return findSeparator(answer).kind === "separator" ? "rewriteSplitsTwice" : null;
+}
+
+/** What `readCardEdits` refuses besides a lost line. Ids over the final notes: the parser saw a split block as one note with one id. */
+function unclearEdits(lines: readonly string[], notes: readonly ParsedNote[]): ReportedLine<EditCode>[] {
+  const out: ReportedLine<EditCode>[] = [];
+  const seen = new Set<string>();
+  for (const note of notes) {
+    if (note.id === null) continue;
+    const code = seen.has(note.id) ? "duplicateId" : misSplit(lines, note);
+    if (code !== null) out.push({ code, line: note.line });
+    seen.add(note.id);
+  }
+  return out;
 }
 
 interface Reading {

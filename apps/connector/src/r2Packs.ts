@@ -22,7 +22,7 @@ export interface R2BucketLike {
     options?: { range?: { offset: number; length: number }; onlyIf?: { etagMatches: string } },
   ): Promise<R2ObjectLike | null>;
   delete(keys: string | string[]): Promise<void>;
-  /** Keys under `prefix`, a page at a time: the files' hourly sweep looks for copies no row names (`d1Files.ts`). */
+  /** Keys under `prefix`, a page at a time: the sweeps look for objects no row names (`d1Files.ts`, `d1Packs.ts`). */
   list(options: {
     prefix: string;
     limit: number;
@@ -40,8 +40,35 @@ type Pipeable = { pipeTo(target: unknown, options: { signal: AbortSignal }): Pro
  */
 export const TEXT_BODY_MS = 20_000;
 
-/** R2 takes at most this many keys in one delete. */
-const DELETE_BATCH = 1_000;
+/** R2 deletes at most this many keys in one call, and lists at most this many in one page. */
+const BATCH = 1_000;
+
+/** Deletes `keys` (none there is fine); false when R2 failed, then some may remain. */
+export async function removeKeys(bucket: R2BucketLike, keys: readonly string[]): Promise<boolean> {
+  try {
+    for (let at = 0; at < keys.length; at += BATCH) await bucket.delete(keys.slice(at, at + BATCH));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A page of the keys under `prefix` from `cursor` on, and where the next starts (null: none); null when R2 failed. */
+export async function listKeys(
+  bucket: R2BucketLike,
+  prefix: string,
+  cursor: string | null,
+): Promise<{ keys: string[]; cursor: string | null } | null> {
+  try {
+    const page = await bucket.list({ prefix, limit: BATCH, ...(cursor === null ? {} : { cursor }) });
+    return {
+      keys: page.objects.map((object) => object.key),
+      cursor: page.truncated && page.cursor ? page.cursor : null,
+    };
+  } catch {
+    return null;
+  }
+}
 
 /** Which of a link's two packs: the first part of its object's key. */
 export type PackName = "text" | "cards";
@@ -114,14 +141,6 @@ export function r2PackObjects(bucket: R2BucketLike, name: PackName) {
         },
       };
     },
-    async remove(linkIds: readonly string[]): Promise<boolean> {
-      try {
-        for (let at = 0; at < linkIds.length; at += DELETE_BATCH)
-          await bucket.delete(linkIds.slice(at, at + DELETE_BATCH).map(keyOf));
-        return true;
-      } catch {
-        return false;
-      }
-    },
+    remove: (linkIds: readonly string[]) => removeKeys(bucket, linkIds.map(keyOf)),
   };
 }

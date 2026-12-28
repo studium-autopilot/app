@@ -61,6 +61,10 @@ describe("update_flashcards", () => {
     expect(await refused({ cards: "a :: b ^k00000d" })).toMatchObject({ code: "unknown_note" });
     expect(await refused({ delete: "k00000d" })).toMatchObject({ code: "unknown_note" });
     expect(await refused({ cards: "nur Text" })).toMatchObject({ code: "invalid_argument", lines: [{ line: 1 }] });
+    // Taken as read, it would leave "Kapitel" of the student's "2. Kapitel".
+    const unclear = await refused({ cards: "neu :: new\n2. Kapitel :: Optimierung ^k00000a" });
+    expect(unclear).toMatchObject({ code: "invalid_argument", lines: [{ line: 2 }] });
+    expect(JSON.stringify(unclear)).toContain("write four lines");
     expect((await refused({ cards: "a :: b ^k00000a", delete: "k00000a" })).message).toContain("both");
     expect((await refused({})).message).toBe("Nothing to change.");
     expect((await refused({ delete: "k00000c-r" })).message).toContain("not a note id");

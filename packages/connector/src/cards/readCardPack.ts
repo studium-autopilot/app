@@ -4,6 +4,7 @@
  * reads (the app uploaded a new pack), makes the call `unreadable`, never a guess.
  */
 import {
+  foldForSearch,
   noteIdsInSegment,
   parseAgentCardsSegment,
   readAgentCardsIndex,
@@ -22,14 +23,25 @@ export interface OpenCardPack {
   uploaded: number;
   /** Names this pack among the link's, for a cursor that must not go on in another one. */
   mark: string;
-  /** The cards of these segments (ascending), each note's side by side; null when one can't be read. */
-  segments(numbers: readonly number[]): Promise<AgentCard[][] | null>;
+  /**
+   * The cards of these segments (ascending), each note's side by side; null when one can't be read. With `words` (folded, as
+   * `foldForSearch`), a segment that lacks one of them gives none, which saves most of what its cards cost to read and compare.
+   */
+  segments(numbers: readonly number[], words?: readonly string[]): Promise<AgentCard[][] | null>;
   /** The ids of the notes in these segments, without reading their cards; null when one can't be read. */
   noteIds(numbers: readonly number[]): Promise<string[] | null>;
 }
 
 const isSize = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+/** Whether a segment's JSON can hold every word: its parts without what JSON escapes (a quote, a backslash, a control character). */
+function mayHold(json: string, words: readonly string[]): boolean {
+  const parts = words.flatMap((word) => word.split(/["\\\p{Cc}]+/u)).filter(Boolean);
+  if (!parts.length) return true;
+  const text = foldForSearch(json);
+  return parts.every((part) => text.includes(part));
+}
 
 /** Runs of neighbouring numbers: `[2,3,4,7]` → `[[2,3,4],[7]]`. */
 function runsOf(numbers: readonly number[]): number[][] {
@@ -104,8 +116,9 @@ export async function openCardPack(
     built,
     uploaded: stored.uploaded,
     mark: base64url(packId).slice(0, 8),
-    segments: (numbers) =>
+    segments: (numbers, words = []) =>
       each(numbers, (json, deck) => {
+        if (!mayHold(json, words)) return [];
         const segment = parseAgentCardsSegment(json);
         // A segment of another deck than the index says would answer with a stranger deck's cards.
         return segment.ok && segment.value.deck === deck ? [...segment.value.cards] : null;

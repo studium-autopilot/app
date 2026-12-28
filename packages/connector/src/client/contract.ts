@@ -108,6 +108,8 @@ export interface QueueCaps {
   entries: number;
   each: number;
   bytes: number;
+  /** Whether changes with cards or a new deck may go in, and are listed: an app that doesn't know them applies nothing of one. */
+  cards: boolean;
 }
 
 /**
@@ -118,10 +120,11 @@ export const PLAN_QUEUE: QueueCaps = {
   entries: MAX_PLAN_ENTRIES,
   each: MAX_SEALED_PLAN_BYTES,
   bytes: MAX_SEALED_PLAN_BYTES,
+  cards: false,
 };
 
 /** An app that takes cards this way too (`CARDS_HEADER`): several decks and changes wait while the phone is in a pocket. */
-export const CARD_QUEUE: QueueCaps = { entries: 10, each: MAX_SEALED_CHANGE_BYTES, bytes: 49_152 };
+export const CARD_QUEUE: QueueCaps = { entries: 10, each: MAX_SEALED_CHANGE_BYTES, bytes: 49_152, cards: true };
 
 export const queueFor = (cards: boolean): QueueCaps => (cards ? CARD_QUEUE : PLAN_QUEUE);
 

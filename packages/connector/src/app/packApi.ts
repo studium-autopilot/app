@@ -18,7 +18,7 @@ import {
   type HttpRequest,
   type HttpResponse,
 } from "../http";
-import type { LinkRecord, PackStore, TextStore } from "../store";
+import type { LinkRecord, PackStore } from "../store";
 import { readsAgainIn } from "../text/readBudget";
 import { MAX_TEXT_PACK_BYTES, TEXT_HEADER_BYTES } from "../text/textBlob";
 
@@ -78,11 +78,10 @@ function packLimit(kind: PackKind, link: LinkRecord, now: number, day: string): 
 async function put(
   deps: ServerDeps,
   kind: PackKind,
-  stores: { packs: PackStore; counts: TextStore },
+  packs: PackStore,
   request: HttpRequest,
   link: LinkRecord,
 ): Promise<HttpResponse> {
-  const { packs, counts } = stores;
   const body = request.passed;
   if (body === undefined) return lengthRefusal(request, kind.max);
   if (body.length > kind.max) return fail(413, "too_large");
@@ -91,15 +90,15 @@ async function put(
   const day = berlinToday(deps.clock);
   const limited = packLimit(kind, link, now, day);
   if (limited !== null) return limited;
-  if (!(await counts.reserveWrite(Math.floor(now / DAY_MS), PACK_WRITES_PER_DAY)))
-    return rateLimited(readsAgainIn(now));
   const failed = () => deps.alert?.({ alert: "failed", endpoint: kind.path });
-  if (!(await packs.claim(link.id, body.length, now, { day, every: kind.every, perDay: kind.perDay }))) {
-    // Refused as it was written: the link is gone, or another upload went in a moment before.
+  const own = { day, every: kind.every, perDay: kind.perDay };
+  const all = { day: Math.floor(now / DAY_MS), max: PACK_WRITES_PER_DAY };
+  if (!(await packs.claim(link.id, body.length, now, own, all))) {
+    // Refused as it was written: the link is gone, another upload of its went in a moment before, or the day is full for everyone.
     const current = await deps.store.link(link.id);
     return current === null
       ? fail(404, "not_found")
-      : (packLimit(kind, current, now, day) ?? rateLimited(kind.every / 1000));
+      : (packLimit(kind, current, now, day) ?? rateLimited(readsAgainIn(now)));
   }
   if (!(await packs.put(link.id, body))) {
     // The row already names this upload: whatever R2 holds now (the last pack, or nothing) isn't it, so neither stays named,
@@ -132,13 +131,12 @@ export async function packRoute(
 ): Promise<HttpResponse> {
   const kind = path === CARD_PACK.path ? CARD_PACK : TEXT_PACK;
   const packs = kind.store(deps);
-  const counts = deps.store.text;
-  if (!packs || !counts)
+  if (!packs)
     return request.method === "DELETE" && kind.row(link).at === null ? emptyResponse(204) : fail(503, kind.off);
   if (request.method === "DELETE") return remove(kind, packs, link);
   // Cards only from an app that announced its student agreed to send them.
   if (kind === CARD_PACK && !link.cards) return fail(403, "forbidden");
-  return put(deps, kind, { packs, counts }, request, link);
+  return put(deps, kind, packs, request, link);
 }
 
 /** Deletes these links' packs before their rows, so no object outlives its link. False: one couldn't be deleted. */

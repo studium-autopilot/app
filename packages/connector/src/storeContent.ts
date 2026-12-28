@@ -12,7 +12,7 @@ import type { FileAccess } from "./file/fileAccess";
 import type { DeckPayload } from "./inbox/deckPayload";
 import type { PlanChange } from "./plan/planChange";
 import type { OpenTextPack, StoredText } from "./text/readTextPack";
-import type { WriteLimits } from "./store";
+import type { SharedDay, WriteLimits } from "./store";
 
 /** A student's device link: who may upload (the hash of its credential), the sealed snapshot and its times (ms). */
 
@@ -85,10 +85,12 @@ export interface PlanRecord {
   expiresAt: number;
   /** `sealPlanChange`'s blob. */
   sealed: Uint8Array;
+  /** It carries cards or a new deck, so only an app that takes them is shown it (`QueueCaps.cards`). */
+  cards?: boolean;
 }
 
 /** A change as the app's listings name it: no blob. */
-export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId">;
+export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId" | "cards">;
 
 /** What a write needs to decide; null when the link is gone. Changes that ran out by `now` count nowhere. */
 export interface PlanInboxState {
@@ -122,10 +124,10 @@ export interface PlanInboxStore {
   ): Promise<boolean>;
   /**
    * The link's changes the app may see, oldest first: from grants the student acknowledged and that haven't ended, not run out, and
-   * within what its app reads (`caps`: that many, none larger). One past them stays, unlisted, for an app that takes it or until
-   * it runs out: an app installed over a newer one would read it as broken and delete it.
+   * within what its app reads (`caps`: that many, none larger, none with cards unless it takes them). One past them stays, unlisted,
+   * for an app that takes it or until it runs out: an app installed over a newer one would read it as broken and delete it.
    */
-  listed(linkId: string, now: number, caps: Pick<QueueCaps, "entries" | "each">): Promise<PlanStoreEntry[]>;
+  listed(linkId: string, now: number, caps: Omit<QueueCaps, "bytes">): Promise<PlanStoreEntry[]>;
   /** That change, if `listed` would name it. */
   served(id: string, linkId: string, now: number): Promise<PlanRecord | null>;
   /** The app applied it; false when the link has no such change. */
@@ -154,9 +156,11 @@ export interface PackObjects {
 export interface PackStore extends PackObjects {
   /**
    * Counts an upload of `bytes` for the link and marks it stored at `now`, checked by the statement that writes: the last
-   * `limits.every` ms ago or more and fewer than `limits.perDay` on `limits.day`. False when the link is gone or a limit refuses.
+   * `limits.every` ms ago or more, fewer than `limits.perDay` on `limits.day`, and fewer than `all.max` packs of every link and
+   * kind on `all.day`. False when the link is gone or a limit refuses; then it counts nowhere, so a link that asks over and over
+   * takes nothing from the others.
    */
-  claim(linkId: string, bytes: number, now: number, limits: WriteLimits): Promise<boolean>;
+  claim(linkId: string, bytes: number, now: number, limits: WriteLimits, all: SharedDay): Promise<boolean>;
   /** Writes the object; false when the platform refused it (a body shorter or longer than its length, a storage failure). */
   put(linkId: string, body: PassedBody): Promise<boolean>;
   /** Marks the link as holding no pack (the row's columns; the day's count stays). */
@@ -165,15 +169,13 @@ export interface PackStore extends PackObjects {
   remove(linkIds: readonly string[]): Promise<boolean>;
 }
 
-/** The text packs' store, which also counts what everyone's packs together ask of R2. */
+/** The text packs' store, which also counts what everyone's reads of packs together ask of R2. */
 export interface TextStore extends PackStore {
   /**
    * Counts `reads` of R2's reads on UTC day `day` (days since 1970), for every link together, checked by the statement that writes:
    * false when they would pass `max` (`text/readBudget.ts`).
    */
   reserveReads(day: number, reads: number, max: number): Promise<boolean>;
-  /** Counts one upload of a pack on UTC day `day`, likewise (`app/packApi.ts`). */
-  reserveWrite(day: number, max: number): Promise<boolean>;
 }
 
 /** What a text tool gets: the link's pack opened, none stored, one this server can't open, or the link's day of calls spent. */

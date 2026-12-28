@@ -129,8 +129,8 @@ export const CARD_NEXT = {
   moreDecks: "More decks than fit in one answer: call flashcards with module set for the rest.",
   more: "More cards: call flashcards again with the same arguments and cursor=next_cursor.",
   none: "No card fits. Drop only, or use fewer or shorter words in query.",
-  leftOut: (names: readonly string[]) =>
-    `left_out: ${names.join(", ")} didn't fit in the app's upload, so their cards aren't searched here; the student sees them in the app.`,
+  leftOut:
+    "left_out: these decks didn't fit in the app's upload, so their cards aren't searched here; the student sees them in the app.",
   changed:
     "The app changes the deck the next time it reaches the server (when the student opens it, or in the background within a few " +
     "hours) and shows them what changed, with undo for 7 days; a card they change themselves after now keeps their version. If " +
