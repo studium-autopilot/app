@@ -80,7 +80,7 @@ done
 
 vitest() {
   local bin
-  bin=$(node -p "require.resolve('vitest/vitest.mjs', { paths: [process.argv[1]] })" "$repo")
+  bin=$(node "$connector/scripts/bin-of.mjs" vitest)
   node "$bin" "$@" 8>&- 9>&-
 }
 would() { say "  dry run, would run: $*"; }

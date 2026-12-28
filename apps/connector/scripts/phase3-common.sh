@@ -28,7 +28,7 @@ exec 9>&2 || exec 9> /dev/null
 # every fd of the run, so such a call closes them too: `wrangler … 8>&- 9>&- &`.
 wrangler() {
   local bin
-  bin=$(node -p "require.resolve('wrangler/bin/wrangler.js', { paths: [process.argv[1]] })" "$connector")
+  bin=$(node "$connector/scripts/bin-of.mjs" wrangler)
   node "$bin" "$@" 8>&- 9>&-
 }
 cf_read() { node scripts/cf-read.mjs "$@"; }
