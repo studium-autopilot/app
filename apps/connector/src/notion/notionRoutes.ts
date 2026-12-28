@@ -165,7 +165,7 @@ async function route(request: Request, url: URL, env: NotionEnv, deps: NotionDep
   if (path === READY_PATH) return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   if (path === CONNECT_PATH) {
     const challenge = url.searchParams.get("c");
-    if (!isSecret(challenge)) return stopped(400, "Tippe in der App noch einmal auf „Mit Notion verbinden“.");
+    if (!isSecret(challenge)) return stopped(400, "Tippe in der App noch einmal auf „Zustimmen und verbinden“.");
     const query = new URLSearchParams({
       client_id: client.id,
       redirect_uri: redirect,
@@ -184,7 +184,7 @@ async function route(request: Request, url: URL, env: NotionEnv, deps: NotionDep
     if (url.searchParams.has("error"))
       return backToApp("Nicht verbunden", "Du hast Notion den Zugriff nicht erlaubt.", "denied=1");
     if (!isSecret(challenge) || code === null || !CODE.test(code))
-      return stopped(400, "Tippe in der App noch einmal auf „Mit Notion verbinden“.");
+      return stopped(400, "Tippe in der App noch einmal auf „Zustimmen und verbinden“.");
     const ticket = await sealTicket(pepper, code, challenge, deps.now());
     return backToApp("Fast fertig", "Die App richtet deine Seite in Notion ein.", `ticket=${ticket}&c=${challenge}`);
   }

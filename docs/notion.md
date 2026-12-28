@@ -10,11 +10,14 @@ What Philip needs to switch the Notion link on, watch it and take it back. The d
 
 ## Switching it on (Philip)
 Until step 3 the app says "Notion ist gerade nicht verfügbar", so a release may come first.
-1. In Notion's developer portal create a **public** connection: name "Studium Autopilot", redirect `https://mcp.studium-autopilot.de/notion/callback` and no other, capabilities read, update and insert content, no user information, no comments. Notion asks for the website, the privacy policy and a support address. An unreviewed connection may be limited in who can use it: check what the portal says before a release.
+1. In Notion's developer portal (`https://app.notion.com/developers/connections`) create a **public** connection: name "Studium Autopilot", sign-in by OAuth, installation scope **Any workspace** (it can't be changed later), redirect `https://mcp.studium-autopilot.de/notion/callback`, capabilities read, update and insert content, no user information, no comments. Notion's documentation says it works without their review; only a Marketplace listing needs one.
 2. Privacy policy: Notion Labs, Inc. (USA) as a recipient, on the student's consent.
 3. `cd apps/connector`, then `npx wrangler secret put NOTION_CLIENT_ID --env=""` and `npx wrangler secret put NOTION_CLIENT_SECRET --env=""` (on stdin, never as an argument), and deploy as in `docs/connector.md` › Deploy.
 4. `curl -s -o /dev/null -w "%{http_code}" https://mcp.studium-autopilot.de/v1/notion` answers 204 (503: a secret is missing).
-5. Connect once with a real account before the release. The tests run against a stand-in built from Notion's documentation, so look at what it can't prove: the page and its three databases, the calendar's views, the hour of a lesson before and after the clocks change, a tick in both directions, connecting a second device (it must find the page, not make another) and connecting again after "Verbindung trennen".
+5. Connect once with a real account before the release, on an iPhone and an Android device: the way back from the browser, connecting a second device (it must find the page, not make another) and connecting again after "Verbindung trennen".
+
+## Checking the sync against the real Notion
+The tests run against a stand-in. A personal access token (`https://www.notion.so/developers/tokens`, 7 days, "Notion API" only) in place of the OAuth access runs the same sync without the sign-in. A whole demo semester (about 340 rows) takes 1–2 minutes the first time, with a pause or two for Notion's rate limit, and seconds after that.
 
 ## Taking it back
 `npx wrangler secret delete NOTION_CLIENT_SECRET --env=""`: nobody can connect, and linked devices stop when their access runs out. The pages stay in the students' Notion. A new secret from the portal needs only step 3's second command; linked devices go on.
