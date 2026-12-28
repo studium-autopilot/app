@@ -25,7 +25,8 @@ const RANK_DIGITS = 16;
 
 /**
  * The kinds merged so, each with its groups: fields that are one choice (a grade belongs to its status, a start to its end), so a
- * merge keeps all of one write's or none.
+ * merge keeps all of one write's or none. A card's texts are one: an assistant's new question over the student's own answer to the old
+ * one would be a card nobody wrote.
  */
 const GROUPS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   module: [["status", "grade"]],
@@ -35,7 +36,7 @@ const GROUPS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   todo: [],
   deck: [],
   note: [
-    ["kind", "front"],
+    ["kind", "front", "back"],
     ["deckId", "position"],
   ],
 };
@@ -160,9 +161,23 @@ export function mergeRecords(a: SyncRow, b: SyncRow): SyncRow {
   return rowWith(compareRows(a, b) >= 0 ? a : b, join(fieldsOf(a), fieldsOf(b)));
 }
 
-/** The stamp of a write over `held`: from just after what it replaces, where a device whose clock runs ahead wrote that. */
-function rowVersion(held: SyncRow | null, kind: string, key: string, at: { t: number; device: string }): SyncRow {
-  const from = held ? Math.max(at.t, effectiveAt(held) + 1) : at.t;
+/** A write of a row: its stamp, and what it says beyond the student's own act now. */
+export interface RecordWrite {
+  t: number;
+  device: string;
+  /** When it counts from; absent: `t`. An assistant's change counts from when it was sent. */
+  from?: number;
+  /** Who wrote it (`SyncRow.origin`); absent: the student. */
+  origin?: string;
+  /** Stored only where it is later than what it would replace; the student's act always is (`rowVersion`). */
+  weighed?: boolean;
+}
+
+const countsFrom = (at: RecordWrite): number => at.from ?? at.t;
+
+/** The version of a write over `held`: from just after what it replaces, where a device whose clock runs ahead wrote that. */
+function rowVersion(held: SyncRow | null, kind: string, key: string, at: RecordWrite): SyncRow {
+  const from = held ? Math.max(countsFrom(at), effectiveAt(held) + 1) : countsFrom(at);
   return {
     kind,
     key,
@@ -170,21 +185,22 @@ function rowVersion(held: SyncRow | null, kind: string, key: string, at: { t: nu
     t: at.t,
     device: at.device,
     deleted: false,
+    ...(at.origin !== undefined && at.origin !== "student" ? { origin: at.origin } : {}),
     ...(from !== at.t ? { effectiveAt: from } : {}),
   };
 }
 
 /**
- * The student's edit that leaves the thing with `value`: only the fields that differ from the version held take this write's stamp
- * (with the rest of their group), so what another device changed meanwhile stays. Null when nothing differs. A thing that was
- * deleted, or is new, is written whole; of one another device can begin too (`UNTOUCHED`) only what the student chose is stamped.
+ * The edit that leaves the thing with `value`: only the fields that differ from the version held take this write's stamp
+ * (with the rest of their group), so what another device changed meanwhile stays. Null when nothing differs, or
+ * where a `weighed` write gives way to what is held. A thing that was deleted, or is new, is written whole; of one another device can begin too (`UNTOUCHED`) only what the student chose is stamped.
  */
 export function editRecord(
   held: SyncRow | null,
   kind: string,
   key: string,
   value: Readonly<Record<string, unknown>>,
-  at: { t: number; device: string },
+  at: RecordWrite,
 ): SyncRow | null {
   const next = new Map(
     Object.entries(value).flatMap(([field, one]) =>
@@ -201,9 +217,13 @@ export function editRecord(
   if (held && !held.deleted && changed.size === 0) return null;
   for (const group of GROUPS[kind] ?? [])
     if (group.some((field) => changed.has(field))) for (const field of group) changed.add(field);
+  if (at.weighed && held) {
+    const newest = Math.max(effectiveAt(held), ...[...changed].map((field) => versionIn(before, field).t));
+    if (newest > countsFrom(at)) return null;
+  }
   const row = rowVersion(held, kind, key, at);
   if (!held) {
-    const whole: Version = { t: at.t, device: at.device };
+    const whole: Version = { t: countsFrom(at), device: at.device };
     const untouched = UNTOUCHED[kind];
     const filled = (field: string) =>
       untouched !== undefined &&
@@ -219,7 +239,7 @@ export function editRecord(
     return rowWith(row, { rest: untouched ? NEVER : whole, named });
   }
   // One time for the whole write, after every version it replaces.
-  const t = Math.max(at.t, ...[...changed].map((field) => versionIn(before, field).t + 1));
+  const t = Math.max(countsFrom(at), ...[...changed].map((field) => versionIn(before, field).t + 1));
   const named = new Map([...before.named.keys()].map((field) => [field, versionIn(before, field)]));
   for (const field of changed) {
     const text = next.get(field);
@@ -228,7 +248,11 @@ export function editRecord(
   return rowWith(row, { rest: before.rest, named });
 }
 
-/** The student's deletion: a tombstone that keeps the fields with their stamps, so "Rückgängig" on any device brings back the latest. */
-export function deleteRecord(held: SyncRow, at: { t: number; device: string }): SyncRow {
+/**
+ * A deletion: a tombstone that keeps the fields with their stamps, so "Rückgängig" on any device brings back the latest. Null where a
+ * `weighed` one gives way to a version that counts from later.
+ */
+export function deleteRecord(held: SyncRow, at: RecordWrite): SyncRow | null {
+  if (at.weighed && effectiveAt(held) > countsFrom(at)) return null;
   return rowWith({ ...rowVersion(held, held.kind, held.key, at), deleted: true }, fieldsOf(held));
 }

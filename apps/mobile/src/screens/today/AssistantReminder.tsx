@@ -11,7 +11,7 @@ import { choiceNamed, GUIDES } from "../settings/assistantGuide";
 /** What else a linked assistant does, after the documents' text, each in the words the consent uses for it. */
 const MORE: readonly { symbol: SFSymbol; text: string }[] = [
   { symbol: "calendar", text: "Kennt Stundenplan, Fristen und Prüfungen" },
-  { symbol: "rectangle.stack", text: "Schickt dir Karteikarten" },
+  { symbol: "rectangle.stack", text: "Schreibt und verbessert Karteikarten" },
   { symbol: "checklist", text: "Hakt Kapitel im Lernplan ab" },
 ];
 

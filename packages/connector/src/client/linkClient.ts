@@ -7,18 +7,20 @@
 import { base64url } from "../bytes";
 import { approvalRequestOf, type ApprovalRequest } from "./approval";
 import {
+  CARDS_HEADER,
+  CARDS_PATH,
   challengeOf,
   contactOf,
   DECK_DELETES_HEADER,
   DECKS_HEADER,
   linkCreatedOf,
   linkStateOf,
+  packStoredOf,
   pairingCodeOf,
   PLAN_HEADER,
   planEntryOf,
   sentDeckOf,
   TEXT_PATH,
-  textStoredOf,
   type Connection,
   type LinkCreated,
   type LinkState,
@@ -110,6 +112,9 @@ export interface LinkClient {
   putText(credential: Credential, pack: Uint8Array): Promise<Call<{ at: number }>>;
   /** The text pack deleted; none stored is done too. */
   deleteText(credential: Credential): Promise<Call<null>>;
+  /** The card pack in place of the one stored, and it deleted, as the text pack's. */
+  putCards(credential: Credential, pack: Uint8Array): Promise<Call<{ at: number }>>;
+  deleteCards(credential: Credential): Promise<Call<null>>;
   /** What the sign-in the app was opened for asks (`approvalTokenOf`), as its consent page names it, and the link's places. */
   approval(credential: Credential, token: string): Promise<Call<ApprovalRequest>>;
   /** Ja to that sign-in, with K as a code request sends it, or Nein (`key` null). Refusals: `ApprovalRefusal`. */
@@ -139,14 +144,16 @@ function errorOf(body: string): string {
 /**
  * How a call reads 401 and 404: a link call as the link gone; a connection, deck or plan call (Trennen, acknowledge, a deck, a plan
  * change) a 404 as the connection, deck or change already gone, which is what the student asked for (the app reads the link's state next, which says if the link
- * is gone too).
+ * is gone too). `cards`: a 404 is refused, since a server from before the card pack (or rolled back to then) knows no such route:
+ * read as the link gone, it would cost every student theirs. Whether the link is gone the next contact says.
  */
-type Scope = "open" | "link" | "connection";
+type Scope = "open" | "link" | "connection" | "cards";
 
 /**
  * `origin`: `https://mcp.studium-autopilot.de`, without a trailing slash. `decks`: every call announces that the app shows decks an
  * assistant sends (`DECKS_HEADER`); `plan`: that it applies Lernplan changes an assistant sends (`PLAN_HEADER`); `deletes`: that
- * those may delete decks too (`DECK_DELETES_HEADER`). The app may announce each only once its student saw the consent that says so.
+ * those may delete decks too (`DECK_DELETES_HEADER`); `cards`: that it uploads its cards and takes decks and card changes among them
+ * (`CARDS_HEADER`). The app may announce each only once its student saw the consent that says so.
  */
 export function createLinkClient(
   origin: string,
@@ -154,11 +161,13 @@ export function createLinkClient(
   decks = false,
   plan = false,
   deletes = false,
+  cards = false,
 ): LinkClient {
   const announce: Record<string, string> = {
     ...(decks ? { [DECKS_HEADER]: "1" } : {}),
     ...(plan ? { [PLAN_HEADER]: "1" } : {}),
     ...(plan && deletes ? { [DECK_DELETES_HEADER]: "1" } : {}),
+    ...(plan && deletes && cards ? { [CARDS_HEADER]: "1" } : {}),
   };
   /** `read` null: the answer is 204 without a body. */
   async function call<T>(
@@ -196,6 +205,21 @@ export function createLinkClient(
   const bearer = (credential: Credential) => ({ authorization: `Bearer ${credential.linkId}.${credential.secret}` });
   // The readers never answer null for a body they accept, so `ok` carries a value wherever `read` isn't null.
   const typed = <T>(made: Promise<Call<T | null>>) => made as Promise<Call<T>>;
+  /** What the app sealed, in place of what the server stored of its kind. */
+  const putSealed =
+    <T>(path: string, read: (value: unknown) => T | null, scope: Scope = "link") =>
+    (credential: Credential, body: Uint8Array) =>
+      typed(
+        call(
+          { method: "PUT", path, headers: { "content-type": "application/octet-stream", ...bearer(credential) }, body },
+          read,
+          scope,
+        ),
+      );
+  const deletePack =
+    (path: string, scope: Scope = "link") =>
+    (credential: Credential): Promise<Call<null>> =>
+      call({ method: "DELETE", path, headers: bearer(credential) }, null, scope);
 
   return {
     challenge: (kind) =>
@@ -251,19 +275,7 @@ export function createLinkClient(
           "link",
         ),
       ),
-    upload: (credential, sealed) =>
-      typed(
-        call(
-          {
-            method: "PUT",
-            path: "/v1/snapshot",
-            headers: { "content-type": "application/octet-stream", ...bearer(credential) },
-            body: sealed,
-          },
-          contactOf,
-          "link",
-        ),
-      ),
+    upload: putSealed("/v1/snapshot", contactOf),
     checked: (credential) =>
       typed(call({ method: "POST", path: "/v1/snapshot/checked", headers: bearer(credential) }, contactOf, "link")),
     state: (credential) =>
@@ -305,20 +317,10 @@ export function createLinkClient(
         null,
         "connection",
       ),
-    putText: (credential, pack) =>
-      typed(
-        call(
-          {
-            method: "PUT",
-            path: TEXT_PATH,
-            headers: { "content-type": "application/octet-stream", ...bearer(credential) },
-            body: pack,
-          },
-          textStoredOf,
-          "link",
-        ),
-      ),
-    deleteText: (credential) => call({ method: "DELETE", path: TEXT_PATH, headers: bearer(credential) }, null, "link"),
+    putText: putSealed(TEXT_PATH, packStoredOf),
+    deleteText: deletePack(TEXT_PATH),
+    putCards: putSealed(CARDS_PATH, packStoredOf, "cards"),
+    deleteCards: deletePack(CARDS_PATH, "cards"),
     approval: (credential, token) =>
       typed(
         call(

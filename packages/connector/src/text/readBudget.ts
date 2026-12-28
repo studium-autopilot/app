@@ -9,9 +9,9 @@ import type { TextStore } from "../store";
 
 /** 31 × 300,000 = 9.3 million, under the free tier's 10 million a month. */
 export const R2_READS_PER_DAY = 300_000;
-/** The head, then at most 4 shards (`MAX_SHARDS_OPENED`) or 2 parts. */
-export const READS_PER_CALL = 5;
-/** Five calls' reads per D1 row: at the cap 12,000 rows a day. */
+/** The head, then at most 6 shards (`MAX_SHARDS_OPENED`), 3 parts or 6 runs of card segments. */
+export const READS_PER_CALL = 7;
+/** Five calls' reads per D1 row: at the cap 8,600 rows a day. */
 export const READ_BLOCK = 5 * READS_PER_CALL;
 const DAY_MS = 86_400_000;
 

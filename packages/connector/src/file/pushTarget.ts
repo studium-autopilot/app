@@ -9,7 +9,7 @@ import { openJson, sealJson, SEALED_JSON_OVERHEAD, type JsonOpenPlatform, type J
 export const PUSH_TARGET_VERSION = 1;
 /**
  * The longest token taken: an APNs token is 64 hex digits, an FCM token about 163 characters. Each link may keep one, so its size
- * counts in D1's budget for 3,000 links (docs/connector.md › Limits).
+ * counts in D1's budget for 2,000 links (docs/connector.md › Limits).
  */
 export const MAX_PUSH_TOKEN = 256;
 /** The sealed target at its largest, as base64url text in D1. */

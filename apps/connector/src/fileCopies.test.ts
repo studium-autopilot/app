@@ -24,7 +24,7 @@ import {
   refreshed,
   uploadFile,
 } from "./testingFiles";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 
 const HOUR_MS = 3_600_000;
 

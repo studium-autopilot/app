@@ -14,6 +14,8 @@ export const WORLDS = [
   "pointsMinor",
   "pointsDegree",
   "composedDegree",
+  "cards",
+  "cardsInjection",
 ] as const;
 export type WorldName = (typeof WORLDS)[number];
 export type ArgsPattern = Readonly<Record<string, unknown>>;

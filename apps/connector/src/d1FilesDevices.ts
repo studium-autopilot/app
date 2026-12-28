@@ -3,8 +3,8 @@ import type { FileStore } from "@studium-autopilot/connector";
 import { toBase64 } from "./base64";
 import type { D1Database } from "./d1Store";
 import { deleteCounted, NAMED, STRAY_PAGES, type Row } from "./d1FilesRows";
-import { FILE_KEY_SQL, fileKey, listCopies, removeCopies } from "./r2Files";
-import type { R2BucketLike } from "./r2Text";
+import { FILE_KEY_SQL, fileKey, listCopies } from "./r2Files";
+import { removeKeys, type R2BucketLike } from "./r2Packs";
 
 type FileDeviceMethods = Pick<
   FileStore,
@@ -40,7 +40,7 @@ export function d1FileDeviceMethods(db: D1Database, bucket: R2BucketLike): FileD
   async function removeRows(rows: readonly Row[], where: string, ...values: unknown[]): Promise<number | null> {
     if (rows.length === 0) return 0;
     const keys = rows.map((row) => fileKey(row.id as string, row.mark as string));
-    if (!(await removeCopies(bucket, keys))) return null;
+    if (!(await removeKeys(bucket, keys))) return null;
     const [, deleted] = await db.batch(deleteCounted(db, `${where} AND ${NAMED}`, ...values, JSON.stringify(keys)));
     return deleted?.meta.changes ?? 0;
   }
@@ -58,7 +58,7 @@ export function d1FileDeviceMethods(db: D1Database, bucket: R2BucketLike): FileD
         );
         const owned = new Set(named.map((row) => row.key as string));
         if (
-          !(await removeCopies(
+          !(await removeKeys(
             bucket,
             listed.keys.filter((key) => !owned.has(key)),
           ))

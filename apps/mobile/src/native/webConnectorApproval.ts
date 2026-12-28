@@ -27,7 +27,7 @@ export interface ApprovingLink {
 }
 
 /** Every student's places for connections (`MAX_GRANTS`). */
-const PLACES = 3;
+const PLACES = 6;
 const TEN_MINUTES = 10 * 60_000;
 
 export function webApprovals() {

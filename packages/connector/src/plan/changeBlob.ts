@@ -2,12 +2,12 @@
  * A Lernplan change at rest: `AES-256-GCM(K, gzip(JSON))` under the link's key K, as a deck is (`inbox/deckBlob.ts`), with
  * `studium-autopilot plan v1\n<link id>\n<entry id>` as associated data, so a change can't be moved to another link or entry, and
  * no deck, deck title or snapshot opens as a change, nor a change as one of them. Layout: version byte, 12-byte IV, ciphertext with
- * tag. The server seals with K unwrapped from the sending grant's token; the app opens with its own K. At most
- * `MAX_SEALED_PLAN_BYTES` sealed: every row of a module at the row cap, with the app's own ids, seals to about 1,220 bytes (200
- * unrelated random sub-chapter ids would take about 1,650, but one module's 200 rows never are: its sub-chapters share their
- * chapters' ids).
+ * tag. The server seals with K unwrapped from the sending grant's token; the app opens with its own K. A Lernplan change takes at
+ * most `MAX_SEALED_PLAN_BYTES` sealed: every row of a module at the row cap, with the app's own ids, seals to about 1,220 bytes
+ * (200 unrelated random sub-chapter ids would take about 1,650, but one module's 200 rows never are: its sub-chapters share their
+ * chapters' ids). One with cards takes at most `MAX_SEALED_CHANGE_BYTES`.
  */
-import { MAX_SEALED_PLAN_BYTES } from "../client/contract";
+import { MAX_SEALED_CHANGE_BYTES } from "../client/contract";
 import {
   BLOB_OVERHEAD,
   openGzipBlob,
@@ -21,8 +21,8 @@ import { readPlanChange, type PlanChange } from "./planChange";
 export const PLAN_BLOB_VERSION = 1;
 /** Version byte, IV and tag: what sealing adds to the gzipped JSON. */
 export const PLAN_OVERHEAD = BLOB_OVERHEAD;
-/** Far above what 200 ids become as JSON; a blob that inflates past it is not a change. */
-const MAX_PLAIN_BYTES = 64 * 1024;
+/** Far above what 200 ids or 32,000 bytes of card text become as JSON; a blob that inflates past it is not a change. */
+const MAX_PLAIN_BYTES = 256 * 1024;
 
 const associatedData = (platform: Pick<SealPlatform, "utf8Encode">, linkId: string, entryId: string) =>
   platform.utf8Encode(`studium-autopilot plan v${PLAN_BLOB_VERSION}\n${linkId}\n${entryId}`);
@@ -66,7 +66,7 @@ export async function openPlanChange(
 ): Promise<PlanChangeOpen> {
   const opened = await openGzipBlob(platform, key, blob, () => associatedData(platform, linkId, entryId), {
     version: PLAN_BLOB_VERSION,
-    maxBlobBytes: MAX_SEALED_PLAN_BYTES,
+    maxBlobBytes: MAX_SEALED_CHANGE_BYTES,
     maxPlainBytes: MAX_PLAIN_BYTES,
   });
   if (opened.kind !== "ok") return opened;

@@ -1,15 +1,16 @@
 /**
- * What the app hands each call to the server: the student's data goes in two of them only, whose fields `consentFields.test.ts`
+ * What the app hands each call to the server: the student's data goes in three of them only, whose fields `consentFields.test.ts`
  * holds the consent to. A new call, or one that takes more than it does here (the heartbeat a second argument, a new link another
  * field), fails the typecheck: what it carries of the student's studies needs its fields there and words in the consent.
  */
 import type { AppHttp, createLinkClient, Credential, LinkClient } from "@studium-autopilot/connector/client";
 import { expect, it } from "vitest";
 
-/** Sealed: the snapshot, and the documents' text. */
+/** Sealed: the snapshot, the documents' text, and the cards. */
 interface WithStudentData {
   upload: [Credential, Uint8Array];
   putText: [Credential, Uint8Array];
+  putCards: [Credential, Uint8Array];
 }
 
 /** The link's credential and key, a proof of the device, a sign-in's token, or the id of something the server named. */
@@ -35,12 +36,13 @@ interface WithoutStudentData {
   planChange: [Credential, id: string];
   deletePlanChange: [Credential, id: string];
   deleteText: [Credential];
+  deleteCards: [Credential];
   approval: [Credential, token: string];
   answerApproval: [Credential, token: string, key: Uint8Array | null];
 }
 
-/** What every call sends besides: the address, and which of decks, plan changes and deck deletions the app announces. */
-type Client = [origin: string, http: AppHttp, decks?: boolean, plan?: boolean, deletes?: boolean];
+/** What every call sends besides: the address, and which of decks, plan changes, deck deletions and card changes the app announces. */
+type Client = [origin: string, http: AppHttp, decks?: boolean, plan?: boolean, deletes?: boolean, cards?: boolean];
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Known = WithStudentData & WithoutStudentData;

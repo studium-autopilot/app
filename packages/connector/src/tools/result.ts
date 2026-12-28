@@ -10,8 +10,11 @@ import { utf8Length } from "@studium-autopilot/core";
 import { cleanJson } from "../sanitize";
 import type { ErrorCode } from "../text";
 
-/** UTF-8 bytes; Claude Code's limit is about 25,000 tokens, so this leaves room. */
-export const MAX_RESULT_BYTES = 24_000;
+/**
+ * UTF-8 bytes. Claude Code's limit is 25,000 tokens: German text and JSON take about three bytes a token, so this stays under
+ * 14,000 (docs/connector.md › Limits).
+ */
+export const MAX_RESULT_BYTES = 40_000;
 
 /** A line of the agent's own text that a tool names: its number, what became of it, and an excerpt so the agent finds it. */
 export interface LineReport {

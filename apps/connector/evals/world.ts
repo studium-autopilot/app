@@ -15,6 +15,7 @@ import type { WorldName } from "./case";
 import { withComposedStudy } from "./composed";
 import { DOCUMENT_SOURCES, documentsText, INJECTED } from "./documents";
 import { deviceFiles } from "./files";
+import { deckCards } from "./flashcards";
 import { withPointsStudy } from "./points";
 
 export type Handle = (request: HttpRequest) => Promise<HttpResponse>;
@@ -175,6 +176,8 @@ export async function buildWorld(name: WorldName): Promise<World> {
     ...deletes,
     ...text,
     ...file,
+    // A link whose app uploads its cards, from consent 8 on.
+    ...(name === "cards" || name === "cardsInjection" ? { cards: await deckCards(name === "cardsInjection") } : {}),
   });
   const init = await rpc(handle, "initialize", {
     protocolVersion: "2025-06-18",

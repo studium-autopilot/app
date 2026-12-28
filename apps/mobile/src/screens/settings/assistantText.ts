@@ -6,7 +6,8 @@
 import type { Connection } from "@studium-autopilot/connector/client";
 import { toBerlin, type IsoDate } from "@studium-autopilot/core";
 import type { LinkFailure } from "../../services/connector/link";
-import type { ConnectorSnapshot, DocumentTextView } from "../../state/connector";
+import type { PackProblem } from "../../data/deviceRepo";
+import type { CardPackView, ConnectorSnapshot, DocumentTextView } from "../../state/connector";
 import type { SettingTone } from "../../ui";
 import { count, instant, joinParts, shortDate } from "../../ui/text";
 
@@ -172,25 +173,43 @@ export function transferLine(
   };
 }
 
+interface PackLine {
+  title: string;
+  detail: string;
+  warn: boolean;
+}
+const NOTHING_SENT = { detail: "Noch nichts gesendet", warn: false };
+
+/** What keeps a pack from going; null when nothing does. */
+function keptBack({ at, problem }: { at: number | null; problem: PackProblem | null }): Omit<PackLine, "title"> | null {
+  if (problem === "off") return { detail: "Auf dem Server noch nicht verfügbar", warn: false };
+  if (problem === "too-large") return { detail: "Zu groß für den Server", warn: true };
+  if (problem === "app" || problem === "server") return { detail: "Letzte Übertragung fehlgeschlagen", warn: true };
+  return at === null && problem === "offline" ? { detail: "Server nicht erreichbar", warn: false } : null;
+}
+
+/** The Daten row of the flashcards, as the documents' text's: how many decks went and when, and how many didn't fit. */
+export function cardPackLine(cards: CardPackView, today: IsoDate): PackLine {
+  const title = "Deine Karteikarten";
+  const kept = keptBack(cards);
+  if (kept || cards.at === null) return { title, ...(kept ?? NOTHING_SENT) };
+  if (cards.decks + cards.left === 0) return { title, detail: "Noch keine Kartenstapel", warn: false };
+  const left = cards.left > 0 ? `${count(cards.left, "Stapel passt", "Stapel passen")} nicht mehr` : null;
+  return {
+    title,
+    detail: joinParts(count(cards.decks, "Stapel", "Stapel"), `gesendet ${since(cards.at, today)}`, left),
+    warn: false,
+  };
+}
+
 /**
  * The Daten row of the documents' text: how many went and when, how many older ones didn't fit, or what keeps them from going.
  * Offline counts only when nothing ever went: the next contact tries again.
  */
-export function documentTextLine(
-  text: DocumentTextView,
-  today: IsoDate,
-): { title: string; detail: string; warn: boolean } {
+export function documentTextLine(text: DocumentTextView, today: IsoDate): PackLine {
   const title = "Text deiner Unterlagen";
-  if (text.problem === "off") return { title, detail: "Auf dem Server noch nicht verfügbar", warn: false };
-  if (text.problem === "too-large") return { title, detail: "Zu groß für den Server", warn: true };
-  if (text.problem === "app" || text.problem === "server")
-    return { title, detail: "Letzte Übertragung fehlgeschlagen", warn: true };
-  if (text.at === null)
-    return {
-      title,
-      detail: text.problem === "offline" ? "Server nicht erreichbar" : "Noch nichts gesendet",
-      warn: false,
-    };
+  const kept = keptBack(text);
+  if (kept || text.at === null) return { title, ...(kept ?? NOTHING_SENT) };
   if (text.documents === 0) return { title, detail: "Noch keine Unterlagen mit Text", warn: false };
   const left = text.left > 0 ? `${count(text.left, "ältere passt", "ältere passen")} nicht mehr` : null;
   return {

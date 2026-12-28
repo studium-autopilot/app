@@ -7,7 +7,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { d1Files } from "./d1Files";
 import type { D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { testDatabase } from "./testing";
 import { fileServer, fileStudent } from "./testingFiles";
 

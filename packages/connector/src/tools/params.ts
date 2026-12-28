@@ -9,11 +9,13 @@ import {
   isModuleCode,
   parseChapterIds,
   parseDeckIds,
+  parseNoteIds,
   utf8Length,
   type Clock,
   type IsoDate,
   type ModuleCode,
 } from "@studium-autopilot/core";
+import { CARD_ERRORS } from "../cards/cardText";
 import { readDay } from "../format";
 import { DELETE_ERRORS } from "../plan/deleteText";
 import { PLAN_ERRORS } from "../plan/planText";
@@ -36,7 +38,9 @@ export type Param =
   /** Chapter ids separated by commas or spaces (`parseChapterIds`), or a list of them; each once, in their order. */
   | { kind: "chapterIds"; description: string }
   /** Deck ids separated by commas or spaces (`parseDeckIds`), or a list of them; each once, in their order. */
-  | { kind: "deckIds"; description: string };
+  | { kind: "deckIds"; description: string }
+  /** Note ids likewise (`parseNoteIds`). */
+  | { kind: "noteIds"; description: string };
 
 export type Params = Readonly<Record<string, Param>>;
 
@@ -55,6 +59,8 @@ export interface Arguments {
   chapterIds(name: string): readonly string[];
   /** Deck ids as written (empty: left out). */
   deckIds(name: string): readonly string[];
+  /** Note ids as written (empty: left out). */
+  noteIds(name: string): readonly string[];
   /** A number was outside its range and was clamped. */
   clamped: boolean;
 }
@@ -166,16 +172,18 @@ function readChapterIds(name: string, raw: unknown): Read {
   return read.kind === "ok" ? { ok: true, value: read.ids } : fail(PLAN_ERRORS.badChapterId(name, read.token));
 }
 
-function readDeckIds(name: string, raw: unknown): Read {
+function readIds(name: string, raw: unknown, kind: "deckIds" | "noteIds"): Read {
   const parts =
     typeof raw === "string"
       ? [raw]
       : Array.isArray(raw) && raw.every((item) => typeof item === "string")
         ? (raw as string[])
         : null;
-  if (parts === null) return fail(ERRORS.wrongType(name, "deck ids separated by commas"));
-  const read = parseDeckIds(parts.join(","));
-  return read.kind === "ok" ? { ok: true, value: read.ids } : fail(DELETE_ERRORS.badDeckId(name, read.token));
+  const what = kind === "deckIds" ? "deck" : "note";
+  if (parts === null) return fail(ERRORS.wrongType(name, `${what} ids separated by commas`));
+  const read = (kind === "deckIds" ? parseDeckIds : parseNoteIds)(parts.join(","));
+  if (read.kind === "ok") return { ok: true, value: read.ids };
+  return fail((kind === "deckIds" ? DELETE_ERRORS.badDeckId : CARD_ERRORS.badNoteId)(name, read.token));
 }
 
 function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read {
@@ -193,7 +201,8 @@ function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read
     case "chapterIds":
       return readChapterIds(name, raw);
     case "deckIds":
-      return readDeckIds(name, raw);
+    case "noteIds":
+      return readIds(name, raw, param.kind);
     case "day": {
       const day = typeof raw === "string" ? readDay(raw, clock) : null;
       return day === null
@@ -264,6 +273,7 @@ export function readArguments(
       moduleCode: (name) => (values.get(name) as ModuleCode | null | undefined) ?? null,
       chapterIds: (name) => (values.get(name) as string[] | undefined) ?? [],
       deckIds: (name) => (values.get(name) as string[] | undefined) ?? [],
+      noteIds: (name) => (values.get(name) as string[] | undefined) ?? [],
     },
   };
 }

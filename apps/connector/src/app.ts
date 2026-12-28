@@ -41,7 +41,7 @@ import { metadataFetcher } from "./outbound";
 import { openSwitchesOf } from "./openSwitches";
 import { filePusher, type PushEnv } from "./push/pusher";
 import { renderPage } from "./pages";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { relayMount, type RelayEnv } from "./relayMount";
 
 /** The connector's bindings, and the sync relay's (`relayMount.ts`), whose switch `SYNC_RELAY` is off unless set to `on`. */

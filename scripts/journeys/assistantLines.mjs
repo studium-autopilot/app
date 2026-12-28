@@ -31,6 +31,29 @@ export const assistantLineJourneys = [
     ],
   },
   {
+    // Cards an assistant changed stand under Karteikarten; Rückgängig gives the deck its name back.
+    id: "karten-assistant-changes",
+    area: "lernplan",
+    covers: ["karten-assistant-line"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--connector",
+      "plan-cards",
+      ...LINK_CLAUDE,
+      ...expect("Füge Studium Autopilot hinzu"),
+      ...tap("Abbrechen"),
+      ...nav("Lernen"),
+      "--tap-exact",
+      "Karteikarten",
+      ...expect("1 Karte neu, 1 geändert, 1 gelöscht in „Mathe für die Klausur“"),
+      ...tap("Rückgängig"),
+      ...expect("Rückgängig gemacht."),
+      "--expect-not",
+      "Mathe für die Klausur",
+    ],
+  },
+  {
     // A deck the assistant sent goes with one tap, but not once the student rated a card of it: then Rückgängig asks, Abbrechen
     // keeps it, and only "Stapel löschen" takes it.
     id: "karten-undo-asks",

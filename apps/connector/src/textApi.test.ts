@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { packBytes, TEXT_SOURCES } from "../../../packages/connector/src/text/testing";
 import { d1Store, type D1Database } from "./d1Store";
-import { textKey, type R2BucketLike } from "./r2Text";
+import { packKey, type R2BucketLike } from "./r2Packs";
 import {
   appCall,
   connectedStudent,
@@ -39,7 +39,7 @@ const withText = (bucket: R2BucketLike = texts, start?: number) =>
 const put = async (server: TestServer, link: TestLink) =>
   appCall(server, link, "PUT", "/v1/text", { passed: await packBytes(TEXT_SOURCES, link.id, link.key) });
 const stored = async (link: TestLink) => {
-  const obj = await texts.get(textKey(link.id));
+  const obj = await texts.get(packKey("text", link.id));
   return obj?.arrayBuffer ? new Uint8Array(await obj.arrayBuffer()) : null;
 };
 const row = (link: TestLink) =>

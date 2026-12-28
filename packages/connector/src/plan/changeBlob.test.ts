@@ -54,7 +54,7 @@ describe("plan change sealing and validation", () => {
     expect(readPlanChange({ ...TICKS, module: "NEU-B\n7" })).toBeNull();
   });
 
-  it("binds sealed blobs to key, link, entry and purpose, and enforces the 64 KB inflate cap", async () => {
+  it("binds sealed blobs to key, link, entry and purpose, and enforces the 256 KB inflate cap", async () => {
     const blob = await sealPlanChange(platform, key, LINK, ENTRY, TICKS);
     expect(await openPlanChange(platform, key, LINK, ENTRY, blob)).toEqual({
       kind: "ok",
@@ -79,7 +79,7 @@ describe("plan change sealing and validation", () => {
     const invalid = await sealPlanChange(platform, key, LINK, ENTRY, { ...TICKS, share: 75 } as unknown as PlanChange);
     expect((await openPlanChange(platform, key, LINK, ENTRY, invalid)).kind).toBe("invalid");
 
-    const limit = 64 * 1024;
+    const limit = 256 * 1024;
     const past = await sealPackedChange(
       platform,
       key,

@@ -341,7 +341,7 @@ export interface ConnectorValues {
    * sent has 1: the app tells that student once what an assistant can now send.
    */
   consentVersion: number | null;
-  /** The Lernplan changes an assistant sent, as the server last listed them (oldest first, at most 5); applied ones as `decks`. */
+  /** The Lernplan changes an assistant sent, as the server last listed them (oldest first); applied ones as `decks`. */
   plan: readonly PlanEntry[];
   /**
    * Changes applied (or found broken): never applied again, also while their `DELETE` waits; an id goes as a deck's does
@@ -360,44 +360,56 @@ export interface ConnectorValues {
   appliedSent: number | null;
   /** The documents' text for the assistant (`services/connector/documentText.ts`); goes with the link. */
   text: DocumentTextValues;
+  /** The flashcards for the assistant (`services/connector/cardPack.ts`); goes with the link. */
+  cards: CardPackValues;
 }
 
 /**
- * The documents' text on the connector (docs/connector.md), part of the link from consent 5: the last pack the
- * server took, by its content hash, and the app's own spacing and daily cap.
+ * A pack on the connector beside the snapshot (docs/connector.md): the last one the server took, by its content hash, and the
+ * app's own spacing and daily cap.
  */
-export interface DocumentTextValues {
-  /** The content hash of the documents in the last pack the server took, when the app sent it, and the server's time of it. */
+export interface PackValues {
+  /** The content hash of the last pack the server took, when the app sent it, and the server's time of it. */
   hash: string | null;
   sentAt: number | null;
   at: number | null;
+  /** Uploads on `day` (Berlin), against the app's own daily cap. */
+  day: IsoDate | null;
+  uploads: number;
+  /** No upload before this (a 429's `retry-after`, or a server that keeps no such pack yet). */
+  waitUntil: number | null;
+  problem: PackProblem | null;
+}
+
+/** `off`: this server keeps none (yet); `too-large`: not even the first document or the decks' names fit; `app`: building or sealing threw. */
+export type PackProblem = "offline" | "server" | "off" | "too-large" | "app";
+
+/** The documents' text, part of the link from consent 5. */
+export interface DocumentTextValues extends PackValues {
   /** In that pack, and left out of it for its cap (the oldest). */
   documents: number;
   left: number;
   bytes: number;
-  /** Uploads on `day` (Berlin), against the app's own daily cap. */
-  day: IsoDate | null;
-  uploads: number;
-  /** No upload before this (a 429's `retry-after`, or a server that keeps no text yet). */
-  waitUntil: number | null;
-  problem: DocumentTextProblem | null;
 }
 
-/** `off`: this server keeps no text (yet); `too-large`: not even the newest document fits; `app`: building or sealing threw. */
-export type DocumentTextProblem = "offline" | "server" | "off" | "too-large" | "app";
+/** The flashcards, part of the link from consent 8. */
+export interface CardPackValues extends PackValues {
+  /** Decks in that pack with their cards, and left out of it for its cap. */
+  decks: number;
+  left: number;
+}
 
-export const NO_DOCUMENT_TEXT: DocumentTextValues = {
+const NO_PACK: PackValues = {
   hash: null,
   sentAt: null,
   at: null,
-  documents: 0,
-  left: 0,
-  bytes: 0,
   day: null,
   uploads: 0,
   waitUntil: null,
   problem: null,
 };
+export const NO_DOCUMENT_TEXT: DocumentTextValues = { ...NO_PACK, documents: 0, left: 0, bytes: 0 };
+export const NO_CARD_PACK: CardPackValues = { ...NO_PACK, decks: 0, left: 0 };
 
 /** `app`: building or sealing the snapshot threw on this device (`send.ts`), so nothing reaches the assistant until it works. */
 export type ConnectorProblem = "offline" | "server" | "too-large" | "app";
@@ -430,6 +442,7 @@ export const NO_CONNECTOR: ConnectorValues = {
   appliedAt: null,
   appliedSent: null,
   text: NO_DOCUMENT_TEXT,
+  cards: NO_CARD_PACK,
 };
 
 export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {

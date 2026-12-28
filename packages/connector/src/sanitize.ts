@@ -12,6 +12,7 @@
  */
 import { cleanText, hasInvisible, isAllowedLink, nfkc, SOURCE_LINK_DOMAINS } from "@studium-autopilot/core";
 import { parseUrl } from "@studium-autopilot/uni";
+import { images, links, tags, wikiImages } from "./sanitizeMarkup";
 
 const UNIVERSITY = /(^|\.)uni-tuebingen\.de$/;
 /** A host as DNS spells it: ASCII labels between single dots. A university page is kept whole only on such a host. */
@@ -48,9 +49,26 @@ const IDEOGRAPHIC_STOP = /\u3002/g;
 /** A full stop as a URL parser may read one, after NFKC too: most words have none and skip the host search. */
 const ANY_STOP = /[.\u2024-\u2026\u3002\ufe52\uff0e\uff61]/;
 const IPV4_PART = /^(?:0x[0-9a-f]*|[0-9]+)$/i;
+/**
+ * A line some word of which could hold a path: with a character that starts one, or that NFKC or percent-decoding turns into one
+ * (the test derives the list from Unicode). Most lines of a page have none, and reading each of their words as a URL parser does
+ * cost more than all the other rules together.
+ */
+const LINE_WITH_PATH =
+  /^.*[/?#\\%\u2047-\u2049\u2100\u2101\u2105\u2106\ufe16\ufe56\ufe5f\ufe68\ufe6a\uff03\uff05\uff0f\uff1f\uff3c].*$/gm;
 /** A percent-encoded byte, which a URL parser decodes in a host. */
 const PERCENT = /%[0-9a-f]{2}/i;
 const PERCENT_RUN = /(?:%[0-9a-f]{2})+/gi;
+
+const SENTENCE_ENDS = ".,;:!?";
+
+/** The run of `chars` that ends `text`, read from the end: an expression would try every such run before it. */
+function tail(text: string, chars: string): string {
+  let at = text.length;
+  while (at > 0 && chars.includes(text.charAt(at - 1))) at--;
+  return text.slice(at);
+}
+const withoutDots = (name: string): string => name.slice(0, name.length - tail(name, ".").length);
 
 /** Named and numeric entities decoded until none is left (`&amp;lt;` is `<`); a few rounds at most. */
 function decodeEntities(text: string): string {
@@ -110,7 +128,7 @@ function address(url: string): string {
 
 /** An address found inside a word, through `address`; a sentence's full stop after it stays. */
 function inWord(found: string): string {
-  const trail = /[.,;:!?]+$/.exec(found)?.[0] ?? "";
+  const trail = tail(found, SENTENCE_ENDS);
   return address(found.slice(0, found.length - trail.length)) + trail;
 }
 
@@ -125,7 +143,7 @@ function reduced(found: string): string {
  * of any script or punycode, or four numbers (IPv4 in any spelling). "z.B", "3.2" and "18.11" are text.
  */
 function isHost(name: string): boolean {
-  const labels = name.replace(/\.+$/, "").split(".");
+  const labels = withoutDots(name).split(".");
   if (labels.length === 4 && labels.every((label) => IPV4_PART.test(label))) return true;
   return labels.length >= 2 && /^\p{L}[\p{L}\p{N}\p{M}-]+$/u.test(labels[labels.length - 1] ?? "");
 }
@@ -142,13 +160,13 @@ function pathless(word: string): string {
   if (!ANY_STOP.test(word) && !PERCENT.test(word)) return word;
   const decoded = decodePercent(word);
   const read = nfkc(decoded).replace(IDEOGRAPHIC_STOP, ".");
-  const trail = /[.,;:!?]+$/.exec(read)?.[0] ?? "";
+  const trail = tail(read, SENTENCE_ENDS);
   const body = read.slice(0, read.length - trail.length);
   for (const host of body.matchAll(HOST)) {
     const end = host.index + host[0].length;
     if (!host[0].includes(".") || !AFTER_HOST.test(body.slice(end)) || !isHost(host[0])) continue;
     // What came before the host in a decoded word is left out: decoding may have made markup or invisible characters of it.
-    return (decoded === word ? body.slice(0, host.index) : "") + host[0].replace(/\.+$/, "") + trail;
+    return (decoded === word ? body.slice(0, host.index) : "") + withoutDots(host[0]) + trail;
   }
   return word;
 }
@@ -160,26 +178,17 @@ export function cleanAgentText(text: string): string {
   if (!MAYBE_DIRTY.test(head) && !hasInvisible(head)) return text;
   let out = cleanText(decodeEntities(text));
   out = out.replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S.*$/gm, "");
-  out = out.replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, (_, alt: string) =>
-    alt.trim() ? `[image: ${alt.trim()}]` : "[image]",
-  );
-  out = out.replace(/!\[\[([^\]\n]+)\]\]/g, (_, name: string) => `[image: ${name.split("|")[0]}]`);
-  out = out.replace(/\[([^\]\n]+)\]\(\s*<?([^)\s>]*)>?[^)\n]*\)/g, (_, label: string, url: string) => {
-    const kept = address(url);
-    return kept ? `${label} (${kept})` : label;
-  });
-  // A tag starts with a letter: "0 < q < 1 and a > b" on a slide stays.
-  out = out.replace(/<!--[\s\S]*?-->|<\/?[A-Za-z][^>\n]*>/g, " ");
+  out = tags(links(wikiImages(images(out)), address));
   out = out.replace(/\b(?:obsidian|javascript|vbscript):\S*|\bfile:\/\/\S*|\bdata:[a-z]+\/\S*/gi, "");
   out = out.replace(ADDRESS, (found) => {
     // A sentence's full stop after an address belongs to the sentence.
-    const trail = /[.,;:!?]+$/.exec(found)?.[0] ?? "";
+    const trail = tail(found, SENTENCE_ENDS);
     return reduced(found.slice(0, found.length - trail.length)) + trail;
   });
-  out = out.replace(WORD, pathless);
+  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, pathless));
   return out
-    .replace(/[ \t]+$/gm, "")
     .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

@@ -1,5 +1,6 @@
 /** A tool: what it advertises (name, texts, parameters, output schema, hints) and what it does with the arguments it read. */
 import type { Clock } from "@studium-autopilot/core";
+import type { OpenCardPack } from "../cards/readCardPack";
 import type { MensaSource } from "../mensa";
 import type { FileAccess } from "../file/fileAccess";
 import type { CentralSource } from "../open/central";
@@ -50,6 +51,16 @@ export interface FileContext extends TextContext {
 }
 
 /**
+ * A tool of the student's flashcards: the link's card pack opened, the queue its changes go into, and the snapshot only if the tool
+ * needs it (a module's name to resolve). Only an access with a card pack and a queue is offered such a tool (`registry.ts`).
+ */
+export interface CardsContext extends ToolContext {
+  pack: OpenCardPack;
+  plan: PlanWriter;
+  snapshot(): Promise<SnapshotLoad>;
+}
+
+/**
  * MCP's annotations, what a client may assume of a call (Claude's plan mode blocks tools that don't say they only read). The
  * reading tools share `READ_ONLY`; a tool that writes declares its own.
  */
@@ -73,7 +84,7 @@ interface ToolBase {
   alwaysLoad?: boolean;
 }
 
-type Plain = { sends?: undefined; plans?: undefined; texts?: undefined; files?: undefined };
+type Plain = { sends?: undefined; plans?: undefined; texts?: undefined; files?: undefined; cards?: undefined };
 
 export type ToolDefinition =
   | (ToolBase & Plain & { personal: true; run(args: Arguments, context: PersonalContext): ToolOutcome })
@@ -108,6 +119,14 @@ export type ToolDefinition =
         files: true;
         run(args: Arguments, context: FileContext): Promise<ToolOutcome>;
       })
+  /** A tool of the student's flashcards, which reads the card pack and may write to the queue: it declares its hints. */
+  | (ToolBase &
+      Omit<Plain, "cards"> & {
+        personal: true;
+        cards: true;
+        hints: ToolHints;
+        run(args: Arguments, context: CardsContext): Promise<ToolOutcome>;
+      })
   | (ToolBase & Plain & { personal: false; run(args: Arguments, context: ToolContext): Promise<ToolOutcome> });
 
 /**
@@ -121,4 +140,5 @@ export interface Endpoint {
 }
 
 /** What a tool tells clients about its calls: its own hints if it declares them, else `READ_ONLY`. */
-export const hintsOf = (tool: ToolDefinition): ToolHints => (tool.sends || tool.plans ? tool.hints : READ_ONLY);
+export const hintsOf = (tool: ToolDefinition): ToolHints =>
+  tool.sends || tool.plans || tool.cards ? tool.hints : READ_ONLY;

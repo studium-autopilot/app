@@ -11,10 +11,12 @@ import {
   agentPlanSettings,
   agentSnapshot,
   AGENT_EXCERPT_CHARS,
+  AGENT_FORECAST_DAYS,
   type AgentCards,
   type AgentDocuments,
   type AgentPlan,
   type AgentPlanModule,
+  type AgentRung,
   type AgentSnapshot,
   type ChapterKey,
   type IsoDate,
@@ -48,7 +50,7 @@ const chapterTitle = (chapter: { number: string; title: string }) =>
 /** A share 0–1; anything else (NaN, a rounding past 1) is clamped, so one odd value can't make the whole snapshot unreadable. */
 const unit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0);
 
-/** What consent 3 adds to the plan: the chapter rows within `rows` (a rung of the size ladder, `fitChapterRows`), and the target grade. */
+/** What consent 3 adds to the plan: the chapter rows within `rows` (a rung of the size ladder, `fitSnapshot`), and the target grade. */
 export interface PlanRows {
   rows: number;
   targetGrade: number | null;
@@ -128,21 +130,20 @@ export function agentPlan(
 
 /**
  * Cards due today, and every deck, paused ones too, with its cards for today as its row counts them and the numbers its
- * statistics show (`learning.stats`, the same `collectionStats` the screen reads); null without a deck. Without `deckStats` (a
- * link whose student hasn't seen the consent name them, `sawDecks`) it is what 1.0.0 sent: the decks not paused, name, module
- * and cards for today only. `deckIds` (a link whose student saw that an assistant can delete decks, `sawDeckDeletes`): each deck's
- * id too, which `delete_flashcards` names.
+ * statistics show (`learning.stats`, the same `collectionStats` the screen reads); null without a deck. Without `stats` it is what
+ * 1.0.0 sent: the decks not paused, name, module and cards for today only.
  */
 export function agentCards(
   learning: LearningSnapshot,
   now: number,
-  deckStats: boolean,
-  deckIds = false,
+  { stats: deckStats, ids: deckIds = false, ahead = false }: CardParts,
 ): AgentCards | null {
   if (!learning.decks.length) return null;
   const today = learningDay(now, learning.options.dayStartHour);
+  const all = ahead ? learning.stats(null) : null;
   return {
     due: { new: learning.due.new, review: learning.due.review, learning: learning.due.learning },
+    ...(all ? { streak: all.streak, forecast: all.forecast.slice(0, AGENT_FORECAST_DAYS) } : {}),
     decks: learning.decks
       .filter((row) => deckStats || !row.deck.paused)
       .map((row) => ({
@@ -154,6 +155,16 @@ export function agentCards(
         ...(deckStats ? { stats: agentDeckStats(learning.stats(row.deck.id), today) } : {}),
       })),
   };
+}
+
+/** What of the decks' numbers goes, each only once the student saw the consent name it (`common.ts`). */
+export interface CardParts {
+  /** Each deck's statistics (`sawDecks`). */
+  stats: boolean;
+  /** Each deck's id, which `delete_flashcards` names (`sawDeckDeletes`). */
+  ids?: boolean;
+  /** The days learnt in a row and the cards due in the days ahead (`sawCards`). */
+  ahead?: boolean;
 }
 
 const linesText = (lines: PageLines) => lines.filter((line): line is string => line !== null).join(" ");
@@ -222,14 +233,13 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
 }
 
 /**
- * The whole snapshot from what the screens show now; `deckStats` and `deckIds` as `agentCards` takes them, `rows` (the chapter
- * rows' budget, a link at consent 3) as `agentPlan` does.
+ * The whole snapshot from what the screens show now; `cards` as `agentCards` takes them, the rung's rows (the
+ * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`.
  */
 export function agentSnapshotOf(
   snapshot: AppSnapshot,
-  deckStats: boolean,
-  rows: number | null = null,
-  deckIds = false,
+  cards: CardParts,
+  { rows, reach }: AgentRung = { rows: null, reach: "wide" },
 ): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
   const { connections } = snapshot;
@@ -253,9 +263,10 @@ export function agentSnapshotOf(
           ? null
           : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) },
       ),
-      cards: agentCards(snapshot.learning, snapshot.clock.now(), deckStats, deckIds),
+      cards: agentCards(snapshot.learning, snapshot.clock.now(), cards),
       documents: agentDocuments(snapshot.documents, login.stored, today),
     },
     snapshot.clock,
+    reach,
   );
 }

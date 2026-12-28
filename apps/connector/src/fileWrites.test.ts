@@ -9,7 +9,7 @@ import { FILES_HEADER, fileRequestsOf } from "@studium-autopilot/connector/clien
 import type { FilePusher, HttpResponse } from "@studium-autopilot/connector";
 import { FILES_PER_DAY } from "../../../packages/connector/src/file/fileRules";
 import { d1Store, type D1Database } from "./d1Store";
-import type { R2BucketLike } from "./r2Text";
+import type { R2BucketLike } from "./r2Packs";
 import { appCall, connectedStudent, json, testDatabase, testServer } from "./testing";
 import { CREDENTIAL_DAY, metered, toolText } from "./testingAttacks";
 import { hookedBucket, refreshed, registerDevice, uploadFile } from "./testingFiles";

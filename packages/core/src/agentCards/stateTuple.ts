@@ -57,7 +57,7 @@ const orNull = (value: number) => (value === 0 ? null : value);
  * in UTC, so every date function the derivation calls returns a date instead of throwing. Real learning days (2000–2200 and
  * beyond) are far inside.
  */
-const MAX_DAY = 2_932_896;
+export const MAX_DAY = 2_932_896;
 const MAX_INSTANT = MAX_DAY * 86_400_000;
 const COUNT = Number.MAX_SAFE_INTEGER;
 const REAL = Number.MAX_VALUE;

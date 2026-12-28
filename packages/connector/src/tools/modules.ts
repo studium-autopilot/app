@@ -4,6 +4,7 @@
  * everything and look right.
  */
 import { titleKey, type AgentSnapshot, type ModuleCode } from "@studium-autopilot/core";
+import type { SnapshotLoad } from "../store";
 import { ERRORS } from "../text";
 import { toolError, type ToolError } from "./result";
 
@@ -79,6 +80,25 @@ export type ModuleFilter = { ok: true; codes: ReadonlySet<ModuleCode> | null } |
 /** Null codes: no filter. */
 export function resolveModules(words: readonly string[], snapshot: AgentSnapshot): ModuleFilter {
   return words.length ? resolveAmong(words, knownModules(snapshot)) : { ok: true, codes: null };
+}
+
+/**
+ * `words` among the codes a pack names first, without opening the snapshot; a name, or a code the pack doesn't have, is looked up in
+ * the snapshot's catalog, as every other tool does.
+ */
+export async function moduleFilter(
+  words: readonly string[],
+  codes: readonly ModuleCode[],
+  snapshot: () => Promise<SnapshotLoad>,
+): Promise<ModuleFilter> {
+  if (!words.length) return { ok: true, codes: null };
+  const quick = resolveAmong(
+    words,
+    [...new Set(codes)].map((code) => ({ code, name: code, own: true })),
+  );
+  if (quick.ok) return quick;
+  const load = await snapshot();
+  return load.kind === "ok" ? resolveModules(words, load.record.snapshot) : quick;
 }
 
 /** `words` among `known` modules. */

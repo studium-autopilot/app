@@ -2,4 +2,4 @@
 export * from "./types";
 export { buildAgentCards, type AgentCardsInput } from "./build";
 export { deriveAgentCard } from "./derive";
-export { parseAgentCardsIndex, parseAgentCardsSegment } from "./parse";
+export { noteIdsInSegment, parseAgentCardsIndex, parseAgentCardsSegment, readAgentCardsIndex } from "./parse";

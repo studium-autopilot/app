@@ -6,14 +6,15 @@
  * announced it applies changes (`PLAN_HEADER`), and only from a store that keeps them.
  */
 import { base64url } from "../bytes";
+import { queueFor } from "../client/contract";
 import type { ServerDeps } from "../deps";
 import type { LinkRecord } from "../store";
 import { emptyResponse, jsonResponse, type HttpResponse } from "../http";
 import { isId } from "../keys";
 
 /** The link's changes the app may apply, oldest first: `{id, connection, sent, expires}`, the connection a grant's id. */
-export async function planEntriesFor(deps: ServerDeps, linkId: string) {
-  const listed = (await deps.store.plans?.listed(linkId, deps.clock.now())) ?? [];
+export async function planEntriesFor(deps: ServerDeps, link: LinkRecord) {
+  const listed = (await deps.store.plans?.listed(link.id, deps.clock.now(), queueFor(link.cards ?? false))) ?? [];
   return listed.map((entry) => ({
     id: entry.id,
     connection: entry.grantId,

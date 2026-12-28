@@ -5,11 +5,14 @@
  */
 import type { ServerDeps } from "../deps";
 
-/** Links in all: 1.5 times the plan's worst case of 2,000 connected students, and few enough that all at their caps fit D1. */
-export const MAX_LINKS = 3_000;
 /**
- * New links a UTC day (D1's day), for everyone together; a link deleted and made again counts again. The 3,000 places take at
- * least 10 days to fill, whoever has the invite, while the plan's 2,000 students fit in 7; making them writes 300 × 7 = 2,100 rows,
+ * Links in all: the plan's worst case of connected students, and few enough that all at their caps fit D1 and that a text and a card
+ * pack of each fit R2's free 10 GB (3,000 before the cards; Philip, 23.11.2026: fewer places are fine if they make room for them).
+ */
+export const MAX_LINKS = 2_000;
+/**
+ * New links a UTC day (D1's day), for everyone together; a link deleted and made again counts again. The 2,000 places take at
+ * least 7 days to fill, whoever has the invite, while the plan's 2,000 students fit in 7; making them writes 300 × 7 = 2,100 rows,
  * 2.1 % of D1's day (docs/connector.md › Limits).
  */
 export const LINKS_PER_DAY = 300;
@@ -21,7 +24,7 @@ export const LINKS_PER_DAY = 300;
 export const OPEN_LINKS_PER_DAY = 20;
 /**
  * D1 Free holds 500 MB per database, read as 500,000,000 bytes (the stricter reading); past 400,000,000 nothing new is stored.
- * 3,000 links at their caps take 332 MB, so the students already linked keep room (docs/connector.md › Limits).
+ * 2,000 links at their caps take 380 MB, so the students already linked keep room (docs/connector.md › Limits).
  */
 export const FULL_BYTES = 400_000_000;
 

@@ -47,7 +47,7 @@ describe("the app's API", () => {
     expect(created.status).toBe(201);
     expect(json(created)).toMatchObject({
       connector_url: "https://connector.example/mcp",
-      max_connections: 3,
+      max_connections: 6,
       code_expires_at: server.now() + 600_000,
     });
   });
