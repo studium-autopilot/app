@@ -6,13 +6,12 @@ import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, Segmented, SheetScreen, SPACE, TextField, useToast } from "../../ui";
 import { CardFaceView } from "./CardFaceView";
 import { CardProgress } from "./CardProgress";
-import { numberGaps, plainGaps } from "./gapText";
 import { goBack } from "../../runtime/navigation";
-import { editedCard } from "./cardInput";
+import { editedCard, shownFront, storedFront } from "./cardInput";
 import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
-const noteInput = ({ kind, front, back }: NoteInput): NoteInput => ({ kind, front, back });
+const noteInput = ({ kind, front, back }: NoteInput): NoteInput => ({ kind, front: front.trim(), back: back.trim() });
 const GAP_HINT = "Setz {{ und }} um jedes Wort, das fehlen soll.";
 
 /** Neue Karte (or editing one): front and back, or a cloze text with {{…}} gaps (`gapText.ts`); a preview of the first card; when editing, its Lernstand. */
@@ -24,14 +23,10 @@ export function CardFormSheet() {
   const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;
   const [opened] = useState(existing);
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
-  const before = existing?.kind === "cloze" ? existing.front : "";
-  const [shown] = useState(() => (before ? plainGaps(before) : (existing?.front ?? "")));
-  const [front, setFront] = useState(shown);
+  const [front, setFront] = useState(() => shownFront(existing));
   const [back, setBack] = useState(existing?.back ?? "");
   const cloze = kind === "cloze";
-  // What is stored; a text left as it was stays as it was, unless the card becomes one of another kind.
-  const stored =
-    existing && front === shown && kind === existing.kind ? existing.front : cloze ? numberGaps(front, before) : front;
+  const stored = storedFront(kind, front, opened);
   const gaps = cloze ? clozeNumbers(stored) : [];
   const ready = front.trim().length > 0 && (cloze ? gaps.length > 0 : back.trim().length > 0);
   const face = ready ? cardFace({ kind, front: stored.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
@@ -39,7 +34,7 @@ export function CardFormSheet() {
   const { busy, run, alive } = useAsyncAction<"save" | "remove">();
   const save = async () => {
     if (!ready || !deckId || busy) return;
-    const typed = { kind, front: stored.trim(), back: back.trim() };
+    const typed = noteInput({ kind, front: stored, back });
     // Another device may have changed the card since the form opened: what the student left alone stays as it is now.
     const input = opened && existing ? editedCard(typed, noteInput(opened), noteInput(existing)) : typed;
     // Once: a second tap before the first answered added the card twice.
