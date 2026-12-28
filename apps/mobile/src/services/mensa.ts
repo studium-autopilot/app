@@ -5,8 +5,11 @@
  */
 import { berlinToday, toBerlin, type IsoDate } from "@studium-autopilot/core";
 import { canteenOf, DEFAULT_CANTEEN, fetchMealPlan, type CanteenId, type MealPlanResult } from "@studium-autopilot/uni";
+import { putUserSetting } from "../data/userRepo";
+import { byStudent } from "../data/userRows";
 import type { RefreshOutcome } from "../state/connections";
 import type { MensaPlanState } from "../state/store";
+import { writeRows } from "./rowWrite";
 import { mensaSession, setDevice, type Runtime } from "./runtime";
 
 const FRESH_MS = 30 * 60_000;
@@ -71,9 +74,14 @@ export function loadMensa(rt: Runtime, id: CanteenId, force: boolean): Promise<R
   return load;
 }
 
-/** The canteen the page shows from now on, also after a restart; its plan loads when due. */
+/** The canteen the page shows: the one picked last on any of the student's devices, or on this one before that was synced. */
+export const shownCanteen = (rt: Runtime): CanteenId => canteenOf(rt.user.canteen ?? "")?.id ?? rt.device.mensa.canteen;
+
+/** The canteen the page shows from now on, also after a restart and on the student's other devices; its plan loads when due. */
 export async function chooseCanteen(rt: Runtime, id: CanteenId): Promise<void> {
   if (!canteenOf(id)) return;
+  await writeRows(rt, (tx, at) => putUserSetting(tx, "canteen", id, at, byStudent(at)));
+  rt.user = { ...rt.user, canteen: id };
   await setDevice(rt, "mensa", { ...rt.device.mensa, canteen: id });
   rt.changed();
   await loadMensa(rt, id, false);

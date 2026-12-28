@@ -3,6 +3,7 @@
  * in seconds, without a tap, and what was missed while a line was down or the app away comes with the next contact.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { CANTEENS } from "@studium-autopilot/uni";
 import { relayWorld } from "../services/relay/testing/relayWorld";
 import { closeAll, fakeTimers, pass, sideDevice, type Side } from "./testing/sideBySide";
 import { learn } from "./testing/syncDevices";
@@ -49,6 +50,14 @@ describe("two devices open side by side", () => {
         done: true,
         note: "Raum 5",
       });
+  }, 60_000);
+
+  it("show the canteen picked last on either", async () => {
+    const { world, phone, pc } = await sideBySide();
+    const other = CANTEENS.find((one) => one.id !== pc.store.getSnapshot().mensa.canteen)!;
+    await phone.store.actions.mensa.chooseCanteen(other.id);
+    await pass(world, 4_000);
+    expect(pc.store.getSnapshot().mensa.canteen).toBe(other.id);
   }, 60_000);
 
   it("hand over what waits as soon as the other device opens, not a minute later", async () => {

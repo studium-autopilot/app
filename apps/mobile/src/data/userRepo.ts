@@ -26,7 +26,7 @@ import type { Db } from "./db";
 import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
-import { moduleStateOf, ownEventOf, todoOf } from "./rowShapes";
+import { canteenIdOf, moduleStateOf, ownEventOf, seenChangesOf, todoOf } from "./rowShapes";
 import {
   deleteRow,
   isRecord,
@@ -87,6 +87,10 @@ export interface UserState {
   planSettings: PlanSettings | null;
   /** Today's own study minutes ("Lernzeit heute"); a record of another day counts as none. */
   planDay: PlanDay | null;
+  /** The canteen picked last on any of the student's devices, by its id; null: never picked. */
+  canteen: string | null;
+  /** The timetable's changes seen on any device: the change's id → how the session was then (`services/changes.ts`). */
+  seenChanges: ReadonlyMap<string, string>;
 }
 
 export { EMPTY_PROFILE } from "./profileRow";
@@ -217,6 +221,8 @@ export async function loadUserState(db: Db): Promise<UserState> {
         ? normalizePlanSettings({ minutes: Array.from({ length: 7 }, () => oldMinutes) })
         : null,
     planDay: normalizePlanDay(setting.get("planDay")),
+    canteen: canteenIdOf(setting.get("canteen")),
+    seenChanges: seenChangesOf(setting.get("seenChanges")),
   };
 }
 
@@ -312,7 +318,7 @@ export async function deleteOwnList(
 /** Returns whether it wrote (`putRow`). */
 export function putUserSetting(
   db: SyncedTx,
-  key: "studyPlan" | "planDay",
+  key: "studyPlan" | "planDay" | "canteen" | "seenChanges",
   value: unknown,
   at: Stamp,
   write: Write,

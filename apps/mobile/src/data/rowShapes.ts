@@ -116,3 +116,10 @@ export function noteOf(row: unknown): StoredNote | null {
     sourceKey: text(row.sourceKey) ? row.sourceKey : null,
   };
 }
+
+export const canteenIdOf = (row: unknown): string | null => (filled(row) ? row : null);
+
+/** The changes seen (`UserState.seenChanges`), kept as an object. */
+export function seenChangesOf(row: unknown): ReadonlyMap<string, string> {
+  return new Map(isRecord(row) ? Object.entries(row).filter((entry): entry is [string, string] => text(entry[1])) : []);
+}
