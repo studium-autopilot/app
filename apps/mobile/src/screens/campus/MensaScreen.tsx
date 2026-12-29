@@ -25,7 +25,7 @@ import {
 } from "../../ui";
 import { useNow } from "../model/useNow";
 import { openDays, openingToday, servingOver, weeklyOpening } from "./canteenHours";
-import { openCampusLink } from "./ContactCard";
+import { openCampusLink } from "./ContactActions";
 import { caption } from "./contactText";
 import { openAddress } from "./contactText";
 import {

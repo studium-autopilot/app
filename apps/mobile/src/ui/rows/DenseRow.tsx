@@ -1,6 +1,6 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
-import { memo, type ReactNode } from "react";
+import { memo, type ReactElement, type ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import { endAction, endState, rowActions, type RowAction } from "./endAction";
 import { breakJoints, dayMonth, keepParts, partRuns, weekdayShort, type Part } from "../text/format";
@@ -74,8 +74,11 @@ export interface DenseRowProps {
   leading?: ReactNode;
   /** A short value at the right end ("6 ECTS", "2,3"). */
   value?: string;
-  /** A short fact at the end of the title's own line, in the meta's size (a mail's time, where Mail puts it). */
-  aside?: string;
+  /**
+   * A short fact at the end of the title's own line, in the meta's size (a mail's time, where Mail puts it), or a mark of its own
+   * (Kontakte's opening times, green while an office is open).
+   */
+  aside?: string | ReactElement;
   end?: DenseRowEnd;
   /** Under the meta line, in the text's column: a bar, what ILIAS writes under an entry, a search snippet. */
   below?: ReactNode;
@@ -306,9 +309,13 @@ export const DenseRow = memo(function DenseRow({
         {aside ? (
           <View style={styles.titleLine}>
             {titleText}
-            <Txt variant="meta" tone="muted" tabular>
-              {aside}
-            </Txt>
+            {typeof aside === "string" ? (
+              <Txt variant="meta" tone="muted" tabular>
+                {aside}
+              </Txt>
+            ) : (
+              aside
+            )}
           </View>
         ) : (
           titleText

@@ -17,6 +17,7 @@ export { ColourSetProvider, useTheme } from "./tokens/useTheme";
 export { useLineRoom } from "./text/useLineRoom";
 
 // Primitives
+export { ActionTile, type ActionTileProps } from "./primitives/ActionTile";
 export { Button, type ButtonProps, type ButtonVariant } from "./primitives/Button";
 export { Card, type CardProps } from "./primitives/Card";
 export { ChoiceChips } from "./primitives/ChoiceChips";
@@ -27,6 +28,7 @@ export { EmptyState } from "./primitives/EmptyState";
 export { FitRows } from "./primitives/FitRows";
 export { Footnote } from "./primitives/Footnote";
 export { Icon, type IconProps } from "./primitives/Icon";
+export { LinkCard, type LinkCardProps } from "./primitives/LinkCard";
 export { LockCard, type LoginLock } from "./primitives/LockCard";
 export { Swatch } from "./primitives/ModuleTag";
 export { NoticeLine } from "./primitives/NoticeLine";
@@ -35,6 +37,7 @@ export { SafariEnd } from "./primitives/SafariEnd";
 export { SearchField } from "./primitives/SearchField";
 export { Segmented } from "./primitives/Segmented";
 export { SelectionRing } from "./primitives/SelectionRing";
+export { StatusMark, type StatusMarkProps } from "./primitives/StatusMark";
 export { StepButton } from "./primitives/StepButton";
 export { Txt, textLine, textScale, type TextVariant, type TextWeight, type TxtProps } from "./primitives/Text";
 export { TextField, type TextFieldProps } from "./primitives/TextField";

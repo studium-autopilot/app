@@ -9,7 +9,8 @@ import {
   type OfficeHours,
   type Person,
 } from "@studium-autopilot/core";
-import { joinParts, time, typeset, weeklyHours } from "../../ui/text";
+import { joinParts, typeset, weeklyHours } from "../../ui/text";
+import { closedDay } from "./openingStatus";
 
 /**
  * A number stays with its word, as a module code does: "Wilhelmstraße 19", "Raum 3.25", "Microsoft 365", "1. OG". A narrow
@@ -24,26 +25,6 @@ export function keepNumbers(text: string): string {
  * ("Nach-teils-aus-gleich") so iOS doesn't pick its own points, numbers kept with their word.
  */
 export const caption = (text: string): string => typeset(keepNumbers(text));
-
-/**
- * When an office is open today, for its folded row on a phone: "jetzt bis 12:00" while it is, "heute ab 14:30" before (the
- * earliest still to come), "telefonisch" where that is the way; null when nothing is left today.
- */
-export function todayLabel(contact: Contact, now: BerlinTime): string | null {
-  const today = weekday(now.date);
-  let later: { start: number; phone: boolean } | null = null;
-  for (const hours of contact.hours) {
-    if (hours.kind === "mail") continue;
-    const phone = hours.kind === "phone" ? " telefonisch" : "";
-    for (const group of groupSlots(hours.slots).filter((g) => g.weekdays.includes(today))) {
-      if (group.end !== undefined && group.start <= now.minute && now.minute < group.end)
-        return `jetzt${phone} bis ${time(group.end)}`;
-      if (group.start > now.minute && (!later || group.start < later.start))
-        later = { start: group.start, phone: Boolean(phone) };
-    }
-  }
-  return later ? `heute${later.phone ? " telefonisch" : ""} ab ${time(later.start)}` : null;
-}
 
 export const HOURS_WORD: Readonly<Record<HoursKind, string>> = {
   appointment: "Mit Termin",
@@ -89,9 +70,10 @@ export interface SlotLine {
 export function slotLines(hours: OfficeHours, now: BerlinTime): SlotLine[] {
   if (hours.kind === "mail") return [{ text: "nach Anmeldung per E-Mail", state: null }];
   const today = weekday(now.date);
+  const closed = closedDay(now.date);
   return groupSlots(hours.slots).map((group) => {
     const text = weeklyHours(group.weekdays, group.start, group.end);
-    if (!group.weekdays.includes(today)) return { text, state: null };
+    if (closed || !group.weekdays.includes(today)) return { text, state: null };
     if (group.end === undefined || now.minute < group.start) return { text, state: "today" };
     return { text, state: now.minute < group.end ? "now" : null };
   });

@@ -148,7 +148,7 @@ export const datesStudyJourneys = [
     ],
   },
   {
-    // The module page's Unterlagen as ILIAS's tree (Philip, 06.12.): what is new tinted in place, its folders closed until tapped
+    // The module page's Unterlagen as ILIAS's tree (Philip, 06.12.): what is new marked in place, its folders closed until tapped
     // (Philip, 14.12.), so "Alle … neuen Unterlagen" leads.
     id: "unterlagen-tree",
     area: "unterlagen",
@@ -175,7 +175,7 @@ export const datesStudyJourneys = [
     ],
   },
   {
-    // 28 new files: every folder stays closed and tinted with "n neu", "Alle 28 neuen Unterlagen" leads (Philip, 14.12.).
+    // 28 new files: every folder stays closed with its "n neu", "Alle 28 neuen Unterlagen" leads (Philip, 14.12.).
     id: "unterlagen-many-new",
     area: "unterlagen",
     covers: ["unterlagen-tree-news"],
