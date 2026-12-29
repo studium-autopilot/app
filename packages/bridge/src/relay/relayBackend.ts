@@ -114,10 +114,18 @@ export function relayBackend(deps: RelayBackendDeps): SyncBackend {
     return result.keys;
   }
 
-  const send = (
+  /** The last request got no answer. */
+  let unreached = false;
+  const send = async (
     credential: RelayCredential,
     request: Omit<RelayHttpRequest, "headers"> & { headers?: Record<string, string> },
-  ) => deps.http({ ...request, headers: { ...request.headers, authorization: authorizationOf(credential) } });
+  ) => {
+    const headers = { ...request.headers, authorization: authorizationOf(credential) };
+    const answer = await deps.http({ ...request, headers });
+    if (answer && unreached) channel?.online();
+    unreached = !answer;
+    return answer;
+  };
 
   /** Keeps what a refusal asks for (`relay.standing`), and says what it was. */
   const obey = (credential: RelayCredential, standing: RelayStanding, answer: RelayHttpAnswer): Promise<Refusal> =>

@@ -77,6 +77,35 @@ describe("carrying another device's month file", () => {
     expect([await run(lone, false), carries(lone)]).toEqual([true, []]);
   });
 
+  it("reads a copy again soon that a growth found unlicensed, and says when a guard lets the next one go", async () => {
+    const w = await world([rate(PAD, 1)]);
+    const relaySync = async () => {
+      await runSync(w.rt, w.icloud.backend());
+      const done = await runSync(w.rt, counted(w), null, "relay");
+      return done.kind === "synced" ? { complete: done.complete, due: done.due } : done.kind;
+    };
+    // The copy holds an event this device lacks, so it can't be replaced by what this device holds.
+    w.relay.put(PAD, COPY, encodeEventFile([rate(PAD, 1), rate(PAD, 9)]));
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    const grown = (upTo: number) =>
+      w.icloud.put(PAD, NAME, encodeEventFile(Array.from({ length: upTo }, (_, i) => rate(PAD, i + 1))));
+    w.rt.device.relay.carried![markOf({ device: PAD, name: COPY })]!.licensed = false;
+    grown(2);
+    expect(await relaySync()).toEqual({ complete: false, due: null });
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    expect(ids(w.relay, PAD, COPY)).toEqual([1, 2, 9].map((seq) => rate(PAD, seq).id));
+
+    // Within the hour after that write the next one waits, and the sync says until when; a clock set back doesn't stretch it.
+    const wrote = clock.at;
+    clock.at += 10 * 60_000;
+    grown(3);
+    expect(await relaySync()).toEqual({ complete: true, due: wrote + HOUR });
+    expect(ids(w.relay, PAD, COPY)).not.toContain(rate(PAD, 3).id);
+    clock.at = wrote + HOUR;
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    expect(ids(w.relay, PAD, COPY)).toContain(rate(PAD, 3).id);
+  });
+
   it("never writes a file cut at the sync's time, when carry is off, or on one backend alone", async () => {
     const w = await world();
     w.relay.put(PAD, COPY, encodeEventFile([rate(PAD, 3)]));

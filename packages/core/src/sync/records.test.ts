@@ -93,6 +93,30 @@ describe("records merged field by field", () => {
     expect(editRecord(deleted, "deck", "d1", deck("Analysis", false), assistant)).toBeNull();
   });
 
+  it("don't let an assistant's change bring back what the student deleted after their own last edit", () => {
+    const deck = (title: string, paused: boolean) => ({ title, paused });
+    const made = editRecord(null, "deck", "d1", deck("Mathe", false), { t: 50, device: "dA" })!;
+    const paused = editRecord(made, "deck", "d1", deck("Mathe", true), { t: 150, device: "dA" })!;
+    const deleted = deleteRecord(made, { t: 151, device: "dB" })!;
+    const assistant = { t: 300, device: "dA", from: 100, origin: "assistant", weighed: true };
+    const renamed = editRecord(paused, "deck", "d1", deck("Analysis", true), assistant)!;
+    // The row stays the student's later write, with the assistant's title in it, and apps up to 1.0.8 take it over too.
+    expect(renamed).toMatchObject({ t: 150, device: "dA" });
+    expect([renamed.origin, renamed.effectiveAt]).toEqual([undefined, undefined]);
+    expect(valueOf(renamed)).toMatchObject(deck("Analysis", true));
+    expect(compareRows(renamed, paused)).toBeGreaterThan(0);
+    for (const met of [merge(renamed, deleted), merge(deleted, renamed)]) expect(met.deleted).toBe(true);
+  });
+
+  it("win in released apps over their own whole row of the same write, a deletion too", () => {
+    const base = whole({ status: "open" }, 100, "dA");
+    const edited = editRecord(base, "module", "B110", { status: "passed" }, { t: 150, device: "dA" })!;
+    const gone = whole({ status: "open" }, 200, "dB", true);
+    const merged = merge(edited, gone);
+    expect([merged.deleted, valueOf(merged).status]).toEqual([true, "passed"]);
+    expect(compareRows(merged, gone)).toBeGreaterThan(0);
+  });
+
   it("name one writer whatever the grouping, also of versions with one stamp (a damaged file's)", () => {
     const made = (grade: number, origin?: string): SyncRow => ({
       ...whole({ status: "passed", grade }, 100, "dA"),

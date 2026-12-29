@@ -22,6 +22,24 @@ describe("Termin bearbeiten while another device changes the Termin", () => {
     });
   });
 
+  it("keeps the other device's day and times when only the category was changed here, in either direction", () => {
+    const moved = { start: "2026-11-27", startMinute: 840, endMinute: 930 };
+    const asEvent = event({ startMinute: 600, endMinute: 690 });
+    const opened = draftOf(asEvent, "", TODAY);
+    const deadline = editedInput({ ...opened, category: "deadline" }, opened, draftOf(event(moved), "", TODAY));
+    expect(deadline).toMatchObject({ category: "deadline", start: "2026-11-27", startMinute: 840 });
+    expect(deadline).not.toHaveProperty("endMinute");
+    const due = draftOf(event({ startMinute: 600, category: "deadline" }), "", TODAY);
+    const now = draftOf(event({ start: "2026-11-27", startMinute: 840, category: "deadline" }), "", TODAY);
+    expect(editedInput({ ...due, category: "event" }, due, now)).toMatchObject({ category: "event", ...moved });
+    // A changed end is an edit of the times.
+    expect(editedInput({ ...opened, to: 720 }, opened, draftOf(event(moved), "", TODAY))).toMatchObject({
+      start: "2026-11-20",
+      startMinute: 600,
+      endMinute: 720,
+    });
+  });
+
   it("gives the times the form of what the Termin became meanwhile: a deadline no end, an event one", () => {
     const [at, to] = [{ startMinute: 600 }, { startMinute: 600, endMinute: 690 }];
     const [asEvent, asDeadline] = [event(to), event({ ...at, category: "deadline" })];

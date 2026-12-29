@@ -20,9 +20,11 @@
  * device writes here (its `state.json` listed) gets no write, a lack or a growth, before that device had 1 h; where writes count
  * (`skipEchoWrites`, the relay) at most 8 a Berlin day, a folder's current month at most once an hour and the current months at
  * most 4 of them; a refusal ends carrying for the sync. A lack a whole read found is kept as an entry H outgrew, so a write a
- * guard holds back goes once it allows: the file isn't read again. Apps before the copy skip its name, and never write it.
+ * guard holds back goes once it allows (`Carried.due`): the file isn't read again. Apps before the copy skip its name, and never write it.
  */
 import {
+  addDays,
+  berlinToUtc,
   encodeEventFile,
   eventFileName,
   eventMonth,
@@ -71,7 +73,12 @@ export interface Carried {
   refused: "paused" | "writes-paused" | "full" | "removed" | null;
   /** A write didn't get through (no connection, no answer): it is still to be made, unlike one a guard holds back. */
   failed: boolean;
-  /** Marks to drop: files read once more before a copy is written on what their entry says (one that isn't licensed). */
+  /**
+   * When the first write a guard's time held back may go; null: none was. Nothing else may ask for a sync by then: the live line
+   * stands and no device changes anything.
+   */
+  due: number | null;
+  /** Marks to drop: files read once more, soon, before a copy is written on what their entry says (one that isn't licensed). */
   dropped: string[];
   values: Pick<SyncValues, "carried" | "carriedAt" | "lackingSince" | "carryDay">;
 }
@@ -127,6 +134,7 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     writes: [],
     refused: null,
     failed: false,
+    due: null,
     dropped: [],
     values: { carried, carriedAt, lackingSince, carryDay: stored.carryDay },
   };
@@ -159,6 +167,13 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
   marks.sort((a, b) =>
     a.month !== b.month ? (a.month < b.month ? 1 : -1) : a.mark < b.mark ? -1 : a.mark > b.mark ? 1 : 0,
   );
+  /** Whether a guard that began at `since` holds a write back for `ms`; a clock set back since doesn't stretch it. */
+  const heldBack = (since: number | undefined, ms: number): boolean => {
+    if (since === undefined || now < since || now - since >= ms) return false;
+    result.due = Math.min(result.due ?? Infinity, since + ms);
+    return true;
+  };
+  const midnight = berlinToUtc(addDays(today, 1), 0);
   // A refusal or the switch turned off ends the writes, never what the reads showed: every mark is still visited.
   let writing = input.writes;
   for (const { mark, month } of marks) {
@@ -218,19 +233,18 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     // None is written while alone, nor before its folder's own device had its hour, nor past the day's carries.
     if (alone) continue;
     if (owners.has(device)) {
-      const since = stored.lackingSince[mark] ?? now;
+      const since = Math.min(stored.lackingSince[mark] ?? now, now);
       lackingSince[mark] = since;
-      if (now - since < OWNER_WAIT_MS) continue;
+      if (heldBack(since, OWNER_WAIT_MS)) continue;
+    }
+    if (metered) {
+      if (day.writes >= CARRY_WRITES_A_DAY || (month === current && day.current >= CURRENT_CARRIES_A_DAY)) {
+        result.due = Math.min(result.due ?? Infinity, midnight);
+        continue;
+      }
+      if (month === current && heldBack(carriedAt[mark], CURRENT_CARRY_EVERY_MS)) continue;
     }
     if (!writing) continue;
-    if (metered) {
-      if (day.writes >= CARRY_WRITES_A_DAY) continue;
-      if (
-        month === current &&
-        (day.current >= CURRENT_CARRIES_A_DAY || now - (carriedAt[mark] ?? -Infinity) < CURRENT_CARRY_EVERY_MS)
-      )
-        continue;
-    }
     // An entry that can't say its file held nothing beyond H (or, seeded, that the read was whole): the file is read once first.
     if (entryAt !== null && !carried[entryAt]!.licensed) {
       result.dropped.push(entryAt);

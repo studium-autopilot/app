@@ -84,6 +84,45 @@ describe("the device's live channel", () => {
     expect(lines.length).toBeLessThan(60);
   });
 
+  it("opens at once when the relay answers again, but never beside a line that stands or while the app is away", async () => {
+    const { channel, lines, wait } = channelOver();
+    channel.online();
+    channel.set(true);
+    await wait(0);
+    for (let i = 0; i < 40; i++) {
+      lines.at(-1)!.handlers.closed(1006);
+      await wait(60_000);
+    }
+    const before = lines.length;
+    channel.online();
+    await wait(0);
+    expect(lines.length).toBe(before + 1);
+    channel.online();
+    lines.at(-1)!.handlers.message('{"seq":5,"others":0}');
+    channel.online();
+    await wait(0);
+    expect(lines.length).toBe(before + 1);
+    channel.set(false);
+  });
+
+  it("tries again after a platform that throws on opening", async () => {
+    let dials = 0;
+    const channel = liveChannel({
+      dial: () => {
+        dials++;
+        throw new Error("no socket");
+      },
+      credential: async () => CREDENTIAL,
+      seq: () => null,
+      changed: () => undefined,
+      state: () => undefined,
+    });
+    channel.set(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(dials).toBe(2);
+    channel.set(false);
+  });
+
   it("closes at once when the app leaves the front, hears nothing more, and syncs when this device was removed", async () => {
     const { channel, lines, heard, wait } = channelOver();
     channel.set(true);

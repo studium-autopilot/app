@@ -4,9 +4,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CANTEENS } from "@studium-autopilot/uni";
+import { memoryCloud } from "../services/sync/memoryCloud";
 import { relayWorld } from "../services/relay/testing/relayWorld";
 import { closeAll, fakeTimers, pass, sideDevice, type Side } from "./testing/sideBySide";
-import { learn } from "./testing/syncDevices";
+import { held, learn } from "./testing/syncDevices";
 
 beforeEach(fakeTimers);
 afterEach(closeAll);
@@ -112,6 +113,47 @@ describe("two devices open side by side", () => {
     const { eventStates } = pc.store.getSnapshot().study;
     expect(eventStates.find((state) => state.eventId === "ev")?.note).toBe("Karte 179");
     expect(pc.store.getSnapshot().learning.decks.map((one) => one.deck.title)).toEqual(["Makro"]);
+  }, 120_000);
+});
+
+describe("a PC that was offline for an hour", () => {
+  it("has its live line again as soon as the relay answers, not after the longest wait", async () => {
+    const { world, phone, pc } = await sideBySide();
+    pc.online = false;
+    world.fake.live.drop();
+    await pass(world, 60 * 60_000);
+    pc.online = true;
+    // Its next look finds the relay; from then on it hears each change in seconds.
+    await pass(world, 11 * 60_000);
+    await phone.store.actions.study.addTodo({ text: "Wieder da" });
+    await pass(world, 6_000);
+    expect(todos(pc)).toEqual(["- Wieder da"]);
+  }, 120_000);
+});
+
+describe("an iPad in iCloud and a PC on the relay, with a phone on both", () => {
+  it("brings every rating across although nothing else changes, also those within an hour of the last", async () => {
+    const world = await relayWorld();
+    const cloud = memoryCloud();
+    const phone = await sideDevice(world, 11, { cloud });
+    await phone.store.ready;
+    await phone.store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+    const deck = await phone.store.actions.learning.addDeck({ title: "Mikro", moduleCode: null });
+    for (const front of ["F1", "F2"])
+      await phone.store.actions.learning.addNote(deck, { kind: "basic", front, back: "A" });
+    await phone.store.sync();
+    const ipad = await sideDevice(world, 37, { relay: false, cloud });
+    const pc = await sideDevice(world, 59);
+    await Promise.all([ipad.store.ready, pc.store.ready]);
+    await pass(world, 5_000);
+    const onPc = async () => (await held(pc.env)).events.length;
+    await learn(ipad.store, deck, [3]);
+    await pass(world, 15_000);
+    expect(await onPc()).toBe(1);
+    await pass(world, 2 * 60_000);
+    await learn(ipad.store, deck, [3]);
+    await pass(world, 62 * 60_000);
+    expect(await onPc()).toBe(2);
   }, 120_000);
 });
 

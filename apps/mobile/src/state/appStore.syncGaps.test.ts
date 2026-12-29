@@ -90,6 +90,27 @@ describe("the order of the to-dos", () => {
   });
 });
 
+describe("the order of the decks", () => {
+  it("puts a new one last on every device, also after earlier ones were deleted", async () => {
+    const { phone, ipad, converge } = await pair(async () => undefined);
+    const { learning } = phone.store.actions;
+    const [a, b] = [
+      await learning.addDeck({ title: "A", moduleCode: null }),
+      await learning.addDeck({ title: "B", moduleCode: null }),
+    ];
+    await learning.addDeck({ title: "C", moduleCode: null });
+    await learning.deleteDeck(a);
+    await learning.deleteDeck(b);
+    await learning.addDeck({ title: "D", moduleCode: null });
+    await converge();
+    const titles = (device: Device) => device.store.getSnapshot().learning.decks.map((one) => one.deck.title);
+    expect([titles(phone), titles(ipad)]).toEqual([
+      ["C", "D"],
+      ["C", "D"],
+    ]);
+  });
+});
+
 describe("a sync that didn't get through", () => {
   it("is tried again by itself once the device is online, without another edit or a new launch", async () => {
     const { clock, phone, ipad, state } = await pair(async () => undefined);

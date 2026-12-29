@@ -52,16 +52,22 @@ export function inputOf(draft: EventDraft): OwnEventInput {
 }
 
 /** The fields that are one choice: a day with its times. */
-const WHEN: readonly (keyof OwnEventInput)[] = ["start", "startMinute", "endMinute"];
+const WHEN: readonly (keyof EventDraft)[] = ["date", "from", "to"];
 
 /**
  * What "Termin bearbeiten" saves: what the student changed since the form `opened`, and the rest as it is `now`, which another
- * device may have changed. The times follow the category they end up with (`isRanged`): only something with a from has a to.
+ * device may have changed. Compared as the form shows it, so another category alone is no edit of the times, although a deadline
+ * saves no end. The times follow the category they end up with (`isRanged`): only something with a from has a to.
  */
 export function editedInput(typed: EventDraft, opened: EventDraft, now: EventDraft): OwnEventInput {
-  const { endMinute, ...input } = onlyEdited(inputOf(typed), inputOf(opened), inputOf(now), [WHEN]);
-  const { startMinute, category } = input;
-  return startMinute !== undefined && isRanged({ from: startMinute, category })
-    ? { ...input, endMinute: endMinute ?? startMinute + DEFAULT_LENGTH }
-    : input;
+  // An end the form doesn't show is none the student chose.
+  const plain = (draft: EventDraft, to = draft.to): EventDraft => ({
+    ...draft,
+    title: draft.title.trim(),
+    place: draft.place.trim(),
+    note: draft.note.trim(),
+    to,
+  });
+  const edited = onlyEdited(plain(typed, isRanged(typed) ? typed.to : opened.to), plain(opened), plain(now), [WHEN]);
+  return inputOf({ ...edited, to: edited.to ?? (edited.from !== null ? edited.from + DEFAULT_LENGTH : null) });
 }
