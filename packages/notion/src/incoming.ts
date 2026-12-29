@@ -2,7 +2,7 @@
  * What the student did in Notion since both sides last agreed: ticked or unticked, a to-do written, changed or deleted there.
  * A lesson's or date's other fields are the app's to know, so an edit there stays in Notion and is never sent back.
  */
-import { daysBetween, type IsoDate, type ModuleCode } from "@studium-autopilot/core";
+import { daysBetween, type IsoDate } from "@studium-autopilot/core";
 import type { StudyRows, TaskRow } from "./model";
 import type { RemoteRow } from "./remote";
 import type { NotionState } from "./state";
@@ -49,19 +49,14 @@ export function byKey(
   return { rows: found, copies };
 }
 
-export function taskFrom(
-  id: string,
-  remote: RemoteRow,
-  codes: ReadonlyMap<string, ModuleCode>,
-  before?: TaskRow,
-): TaskRow {
-  const code = remote.module === undefined ? undefined : (codes.get(remote.module) ?? before?.module);
+export function taskFrom(id: string, remote: RemoteRow, before?: TaskRow): TaskRow {
+  const module = remote.module === null ? before?.module : remote.module;
   return {
     id,
     // A to-do without a title is one the student is still writing: the app keeps the words it has.
     title: remote.title || (before?.title ?? ""),
     ...(remote.day !== undefined ? { due: remote.day } : {}),
-    ...(code !== undefined ? { module: code } : {}),
+    ...(module !== undefined ? { module } : {}),
     done: remote.done,
   };
 }
@@ -74,7 +69,6 @@ export function newTasks(
   rows: readonly RemoteRow[],
   copies: readonly RemoteRow[],
   originals: ReadonlyMap<string, RemoteRow>,
-  codes: ReadonlyMap<string, ModuleCode>,
 ): NewTask[] {
   const later = copies.filter((copy) => {
     const original = originals.get(copy.key);
@@ -82,7 +76,7 @@ export function newTasks(
   });
   return [...rows.filter((row) => row.key === ""), ...later]
     .filter((row) => row.title !== "")
-    .map((row) => ({ page: row.page, task: taskFrom(taskIdOf(row.page), row, codes) }));
+    .map((row) => ({ page: row.page, task: taskFrom(taskIdOf(row.page), row) }));
 }
 
 /** Ticks in the calendar that differ from what both sides last agreed on; on a row just found again, only a tick set. */

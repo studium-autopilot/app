@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { sendAs } from "./fileKinds";
+import { device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
+import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
+
+const only = async (files: Parameters<typeof synced>[1]) => {
+  const world = await synced({ entries: [], tasks: [] }, files);
+  const page = (name: string) => world.notion.row("Documents", name);
+  return { ...world, page };
+};
+
+describe("ILIAS's documents in Notion", () => {
+  it("attaches the file and opens it on its page, with where it is in ILIAS", async () => {
+    const { notion, page } = await only([file("a", { folder: "Lecture › Week 1" })]);
+    const slides = page("Slides a");
+    expect(said(notion.attached(slides))).toBe("a v1");
+    expect(said(notion.shown(slides))).toBe("a v1");
+    expect(slides.properties).toMatchObject({
+      Module: { select: { name: "M1 Maths" } },
+      Changed: { date: { start: "2026-11-02" } },
+      ILIAS: { url: "https://ilias.example.org/1" },
+    });
+    expect([textOf(slides, "Folder"), textOf(slides, "Hint")]).toEqual(["Lecture › Week 1", ""]);
+  });
+
+  it("puts a new version in the old one's place and leaves the notes and the student's title", async () => {
+    const { notion, phone, page } = await only([file("a")]);
+    const slides = page("Slides a");
+    slides.blocks.push({ type: "paragraph", id: "note" });
+    notion.edit(slides, { Name: title("Chapter 1") });
+    phone.files = [file("a", { version: "v2" })];
+    await phone.sync();
+    expect(notion.rows("Documents")).toHaveLength(1);
+    const now = page("Chapter 1");
+    expect([said(notion.attached(now)), said(notion.shown(now))]).toEqual(["a v2", "a v2"]);
+    expect(now.blocks.map((block) => block.type)).toEqual(["pdf", "paragraph"]);
+  });
+
+  it("links what Notion doesn't take, says why, and sends it once the workspace takes more", async () => {
+    const files = [
+      file("big", { size: 6 * 1024 * 1024 }),
+      file("data", { name: "Survey.dta" }),
+      file("talk", { version: null, name: "Talk.mp4" }),
+    ];
+    const { notion, phone, page } = await only(files);
+    expect(["Slides big", "Slides data", "Slides talk"].map((name) => textOf(page(name), "Hint"))).toEqual([
+      WORDS.tooLarge,
+      WORDS.notTaken,
+      WORDS.notTaken,
+    ]);
+    expect(notion.attached(page("Slides big"))).toBeUndefined();
+    const before = writes(notion);
+    await phone.sync();
+    expect(writes(notion)).toBe(before);
+    notion.limit = 100 * 1024 * 1024;
+    await phone.sync();
+    expect(said(notion.attached(page("Slides big")))).toBe("big v1");
+    expect(textOf(page("Slides big"), "Hint")).toBe("");
+  });
+
+  it("uploads nothing twice: not at the next sync, not after a rename, not from a second device", async () => {
+    const { notion, phone } = await only([file("a"), file("mob:x@7")]);
+    const uploads = () => notion.requests.filter((request) => request.endsWith("/send")).length;
+    expect(uploads()).toBe(2);
+    phone.files = [file("a", { title: "Slides A", folder: "Moved" }), file("mob:x@7")];
+    await phone.sync();
+    expect(textOf(notion.row("Documents", "Slides A"), "Folder")).toBe("Moved");
+    const tablet = device(notion, { entries: [], tasks: [] }, phone.files);
+    await tablet.sync();
+    expect(uploads()).toBe(2);
+    expect(notion.rows("Documents")).toHaveLength(2);
+  });
+
+  it("goes on where it was cut off, without uploading again what is there", async () => {
+    const notion = createFakeNotion();
+    const phone = device(
+      notion,
+      { entries: [], tasks: [] },
+      ["a", "b", "c", "d"].map((id) => file(id)),
+    );
+    for (let limit = 30; (await phone.sync(limit)).kind !== "done"; limit += 6) expect(limit).toBeLessThan(200);
+    expect(notion.rows("Documents")).toHaveLength(4);
+  });
+
+  it("never deletes a page or makes one again: gone from ILIAS it stays, deleted by the student it stays away", async () => {
+    const { notion, phone, page } = await only([file("a"), file("b")]);
+    page("Slides b").in_trash = true;
+    phone.files = [file("b", { version: "v2" })];
+    await phone.sync();
+    expect(notion.rows("Documents").map((one: FakePage) => textOf(one, "Name"))).toEqual(["Slides a"]);
+  });
+});
+
+it("sends code as text, and knows what Notion doesn't take", () => {
+  expect(sendAs("Lab 1.R")).toEqual({ name: "Lab 1.R.txt", type: "text/plain" });
+  expect(sendAs("Slides.PDF")).toEqual({ name: "Slides.PDF", type: "application/pdf" });
+  expect(["Survey.dta", "README", "Talk.mp4"].map(sendAs)).toEqual([null, null, null]);
+});

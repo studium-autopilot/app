@@ -43,6 +43,7 @@ import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
 import type { NotionDeps } from "./notion/deps";
+import type { NotionProgress } from "./notion/view";
 import type { RelayKeeper } from "./relay/keeper";
 import type { SyncBackend } from "./sync/backend";
 import type { Throttles } from "./uniAccess";
@@ -184,7 +185,7 @@ export interface NotionRuntime {
   abort: AbortController | null;
   /** Something changed while a sync ran: one more follows. */
   again: boolean;
-  progress: { done: number; total: number } | null;
+  progress: NotionProgress | null;
 }
 
 /** Multi-device sync running flags and live learning sessions notified on merge. */

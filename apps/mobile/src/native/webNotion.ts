@@ -23,6 +23,19 @@ export interface WebNotion {
 }
 
 const ORIGIN = "https://mcp.studium-autopilot.de";
+/** The file in a form as `formOf` builds it. */
+function fileOf(body: Uint8Array): { name: string; type: string; bytes: Uint8Array } {
+  // One character per byte, so places in the text are places in the bytes.
+  const head = Array.from(body.subarray(0, 1000), (byte) => String.fromCharCode(byte)).join("");
+  const start = head.indexOf("\r\n\r\n") + 4;
+  const boundary = head.slice(0, head.indexOf("\r\n"));
+  return {
+    name: /filename="([^"]*)"/.exec(head)?.[1] ?? "",
+    type: /content-type: ([^\r]+)/.exec(head)?.[1] ?? "",
+    bytes: body.slice(start, body.length - boundary.length - 6),
+  };
+}
+
 const TICKET = "stand-in-ticket-".repeat(4);
 
 export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionReturn) => void): WebNotion {
@@ -50,13 +63,17 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
       const said = await notion.http({
         method: init.method as "GET" | "POST" | "PATCH",
         path: url.slice("https://api.notion.com/v1/".length),
-        ...(init.body === undefined ? {} : { body: JSON.parse(init.body) as unknown }),
+        ...(init.body === undefined
+          ? {}
+          : typeof init.body === "string"
+            ? { body: JSON.parse(init.body) as unknown }
+            : { file: fileOf(init.body) }),
       });
       if (said === null) throw new TypeError("Network request failed");
       return answer(url, said.status, said.body, said.retryAfter);
     }
     if (world.start === "off") return answer(url, 503, { error: "notion_off" });
-    const sent = JSON.parse(init.body ?? "{}") as Record<string, string>;
+    const sent = JSON.parse(typeof init.body === "string" ? init.body : "{}") as Record<string, string>;
     switch (url.slice(ORIGIN.length)) {
       case READY_PATH:
         return answer(url, 204);

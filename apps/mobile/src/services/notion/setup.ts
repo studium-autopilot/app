@@ -1,7 +1,7 @@
 /**
  * Connecting and disconnecting Notion. The student agrees, allows the access on Notion's own page in the browser, and comes back
- * by our server's link (`packages/notion/src/broker.ts`); then the app makes the page and fills it. Nothing goes anywhere before
- * they agreed.
+ * by our server's link (`packages/notion/src/broker.ts`); then the app makes the databases of the parts they picked and fills
+ * them. Nothing goes anywhere before they agreed.
  */
 import { base64url } from "@studium-autopilot/connector/client";
 import {
@@ -13,6 +13,7 @@ import {
   SIGN_IN_MS,
   TOKEN_PATH,
   type NotionReturn,
+  type SourceName,
 } from "@studium-autopilot/notion";
 import { notionBroker } from "../../native/notionHttp";
 import { setDevice, setDevices, type Runtime } from "../runtime";
@@ -75,12 +76,13 @@ export async function finishConnect(rt: Runtime, back: NotionReturn): Promise<Co
   await keychain.saveAccess(access);
   await keychain.forgetPending();
   const before = rt.device.notion;
-  // Connected again after Notion ended the access: the same page goes on. A page of another workspace isn't found and made anew.
+  // Connected again after Notion ended the access: the same databases go on. Those of another workspace aren't found and
+  // made anew.
   const same = before.consentedAt !== null && before.workspace === access.workspace;
   await setDevices(rt, {
     notion: {
       ...NO_NOTION,
-      on: true,
+      parts: before.parts,
       consentedAt: rt.deps.clock.now(),
       consent: NOTION_CONSENT_VERSION,
       workspace: access.workspace,
@@ -91,20 +93,19 @@ export async function finishConnect(rt: Runtime, back: NotionReturn): Promise<Co
   return { kind: "connected" };
 }
 
-/** The switch: off stops the syncs, the page and the access stay. */
-export async function setNotionOn(rt: Runtime, on: boolean): Promise<void> {
-  if (rt.device.notion.consentedAt === null) return;
-  if (!on) await stopNotion(rt);
-  await setDevice(rt, "notion", { ...rt.device.notion, on, problem: on ? null : rt.device.notion.problem });
-}
-
-/** "Neu anlegen" after the student deleted the page there: the next sync makes one, or finds one that is left. */
-export async function startOver(rt: Runtime): Promise<void> {
+/** A part's switch: off stops it and leaves its database as it is; on again, the same one goes on. */
+export async function setNotionPart(rt: Runtime, part: SourceName, on: boolean): Promise<void> {
   await stopNotion(rt);
-  await setDevices(rt, { notion: { ...rt.device.notion, problem: null }, notionRows: EMPTY_STATE });
+  const now = rt.device.notion;
+  await setDevice(rt, "notion", {
+    ...now,
+    parts: { ...now.parts, [part]: on },
+    deleted: now.deleted.filter((name) => name !== part),
+    problem: null,
+  });
 }
 
-/** Everything of the link on this device; the page in Notion is the student's and stays. */
+/** Everything of the link on this device; what is in Notion is the student's and stays. */
 export async function forgetNotion(rt: Runtime): Promise<void> {
   await stopNotion(rt);
   await notionKeychain(rt.deps.secrets).forget();

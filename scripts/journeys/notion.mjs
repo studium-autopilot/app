@@ -10,25 +10,39 @@ const journey = (id, args) => ({
 });
 
 export const notionJourneys = [
-  // Before the button: what goes, what never does, and each part's full words on a tap.
+  // Before the button: what goes (the documents alone unless more is picked), what never does, each part's words on a tap.
   journey("notion-connect", [
-    ...expect("WAS ABGEGLICHEN WIRD", "Noten, Unterlagen, Mails, Karteikarten", "Bei Notion Labs, Inc. in den USA"),
+    ...expect(
+      "IM EINZELNEN",
+      "Alle Dateien aus ILIAS, neue Versionen auch",
+      "Noten, Mails, Karteikarten",
+      "Bei Notion Labs, Inc. in den USA",
+    ),
     ...tap("Zurück in die App"),
     ...expect("Seiten, in denen du etwas geschrieben hast, löscht die App nie."),
     ...CONNECT,
-    ...aria('button "In Notion öffnen'),
-    ...expect("Mein Notion", "Zuletzt"),
+    ...expect("Mein Notion", "Zuletzt", "Dateien"),
     "--role",
     "button",
-    ...tap("In Notion öffnen"),
+    "--tap-exact",
+    "Unterlagen",
     ...expect("opened: https://app.notion.com/p/"),
   ]),
-  // Paused and gone: the switch says it, leaving asks first and says what stays.
+  // Another part is a switch away.
+  journey("notion-calendar", [
+    ...CONNECT,
+    ...expect("Zuletzt"),
+    "--role",
+    "switch",
+    ...tap("Kalender"),
+    ...aria('button "Kalender"'),
+  ]),
+  // Leaving asks first and says what stays.
   journey("notion-leave", [
     ...CONNECT,
     ...expect("Zuletzt"),
     ...tap("Verbindung trennen"),
-    ...expect("Die Seite bleibt mit deinen Notizen in deinem Notion."),
+    ...expect("Was in deinem Notion liegt, bleibt mit deinen Notizen dort."),
     "--tap-exact",
     "Trennen",
     ...aria('button "Zustimmen und verbinden"'),
@@ -45,7 +59,7 @@ export const notionJourneys = [
     "--notion",
     "blocked",
     ...CONNECT,
-    ...expect("Notion nimmt keine neuen Seiten an.", "Noch einmal versuchen"),
+    ...expect("Notion nimmt nichts Neues an.", "Noch einmal versuchen"),
   ]),
   journey("notion-desktop", ["--desktop", ...expect("Noch nicht in der Windows-App")]),
 ];

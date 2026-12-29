@@ -1,12 +1,10 @@
 /**
- * What the student's Notion holds, from what the screens show: this semester's lessons and everything ahead, the dates by the
- * same rules as Termine (`agentDates`), the to-dos, and the modules these belong to or that the student has a status for. Never a
- * grade, a note, a mail, a card or a document. ILIAS titles lose a course's password here, as on every way out of the app.
+ * What the calendar and the to-dos in Notion hold, from what the screens show: this semester's lessons and everything ahead, the
+ * dates by the same rules as Termine (`agentDates`), and the to-dos. Never a grade, a note, a mail or a card. ILIAS titles lose a course's password here, as on every way out of the app.
  */
 import {
   addDays,
   agentDates,
-  agentModules,
   courseKindOf,
   entriesBetween,
   roomName,
@@ -19,19 +17,12 @@ import {
   type StudyEvent,
   type TimetableEntry,
 } from "@studium-autopilot/core";
-import type { EntryKind, EntryRow, ModuleRow, StudyRows } from "@studium-autopilot/notion";
+import type { EntryKind, EntryRow, StudyRows } from "@studium-autopilot/notion";
 import { groupLabel } from "../../screens/dates/groups";
 import { eventPills, eventTitle, registrationTitle } from "../../screens/model/events";
 import type { AppSnapshot } from "../../state/store";
-import {
-  COURSE_KIND_LABEL,
-  joinParts,
-  MODULE_STATUS_LABEL,
-  shortDate,
-  time,
-  timeRange,
-  unofficialLabel,
-} from "../../ui/text";
+import { moduleLabels, type ModuleLabels } from "./modules";
+import { COURSE_KIND_LABEL, joinParts, shortDate, time, timeRange, unofficialLabel } from "../../ui/text";
 
 /** A registration window's row beside the date's own (a talk and "Anmeldung bis …" share one event). */
 const WINDOW = "#anmeldung";
@@ -67,7 +58,7 @@ function lessonHint({ session, series }: TimetableEntry): string {
   );
 }
 
-function lessonRow(entry: TimetableEntry): EntryRow {
+function lessonRow(entry: TimetableEntry, labels: ModuleLabels): EntryRow {
   const { session, series } = entry;
   const place = session.room !== undefined ? roomName(session.room) : session.online ? "Online" : undefined;
   const hint = lessonHint(entry);
@@ -78,7 +69,7 @@ function lessonRow(entry: TimetableEntry): EntryRow {
     title: `${session.status === "cancelled" ? "Fällt aus: " : ""}${lessonTitle(series.title, series.kind)}`,
     when: { date: session.date, start: session.startMinute, end: session.endMinute },
     kind: LESSON_KIND[series.kind],
-    ...(series.moduleCode !== undefined ? { module: series.moduleCode } : {}),
+    ...(series.moduleCode !== undefined ? { module: labels.nameOf(series.moduleCode) } : {}),
     ...(place !== undefined ? { place } : {}),
     ...(hint ? { hint } : {}),
     ...(series.sourceUrl !== undefined ? { link: series.sourceUrl } : {}),
@@ -88,14 +79,19 @@ function lessonRow(entry: TimetableEntry): EntryRow {
 }
 
 /** A date in the words of its row in Termine. `event`: the one it stands for, by which the app names it. */
-function dateRow(date: AgentDate, event: StudyEvent | undefined, today: StudyRows["today"]): EntryRow {
+function dateRow(
+  date: AgentDate,
+  event: StudyEvent | undefined,
+  today: StudyRows["today"],
+  labels: ModuleLabels,
+): EntryRow {
   const { registration } = date;
   // The agent's title has lost the course's password already.
   const named = event && { ...event, title: date.title };
   const states = event ? eventPills(event).map((pill) => pill.label) : [];
   const base = {
     title: named ? (registration ? registrationTitle(named) : eventTitle(named)) : date.title,
-    ...(date.module !== undefined ? { module: date.module } : {}),
+    ...(date.module !== undefined ? { module: labels.nameOf(date.module) } : {}),
     ...(date.place ? { place: date.place } : {}),
     ...(date.link ? { link: date.link } : {}),
     done: date.done,
@@ -138,34 +134,27 @@ function dateRow(date: AgentDate, event: StudyEvent | undefined, today: StudyRow
 }
 
 export function notionRows(snapshot: AppSnapshot): StudyRows {
+  const labels = moduleLabels(snapshot.study.catalog);
   const today = toBerlin(snapshot.clock.now()).date;
   const from = semesterBounds(semesterOfDate(today)).start;
   const to = addDays(today, DAYS_AHEAD);
   const lessons = entriesBetween(snapshot.timetable, from, to)
     // A holiday is no lesson that was called off: the calendar stays empty there.
     .filter(({ session }) => session.cancelledBy !== "break")
-    .map(lessonRow);
+    .map((entry) => lessonRow(entry, labels));
   const { events, courseWindows = [] } = snapshot.study;
   const byId = new Map([...events, ...courseWindows].map((event) => [event.id, event]));
-  const dates = agentDates(snapshot.study, today, { from, to }).map((date) => dateRow(date, byId.get(date.id), today));
+  const dates = agentDates(snapshot.study, today, { from, to }).map((date) =>
+    dateRow(date, byId.get(date.id), today, labels),
+  );
   // One row per id; two groups of one series at the same hour would otherwise fight over one page.
   const entries = [...new Map([...lessons, ...dates].map((row) => [row.id, row])).values()];
   const tasks = snapshot.todos.map((todo) => ({
     id: todo.id,
     title: todo.text,
     ...(todo.due !== undefined ? { due: todo.due } : {}),
-    ...(todo.moduleCode !== undefined ? { module: todo.moduleCode } : {}),
+    ...(todo.moduleCode !== undefined ? { module: labels.nameOf(todo.moduleCode) } : {}),
     done: todo.done,
   }));
-  const used = new Set([...entries, ...tasks].map((row) => row.module));
-  const modules = agentModules(snapshot.study)
-    .filter((module) => used.has(module.code) || module.status !== "open" || module.semester !== undefined)
-    .map((module): ModuleRow => ({
-      code: module.code,
-      name: module.name,
-      ects: module.ects,
-      status: MODULE_STATUS_LABEL[module.status],
-      ...(module.semester !== undefined ? { semester: module.semester } : {}),
-    }));
-  return { today, entries, tasks, modules };
+  return { today, entries, tasks, modules: labels.all };
 }

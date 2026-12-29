@@ -54,6 +54,12 @@ describe("the rows the student reads in Notion", () => {
     expect(rows.entries.some((row) => row.hint?.includes("freiwillig"))).toBe(true);
   });
 
+  it("names a module by its code and title", async () => {
+    const rows = await demoRows();
+    expect(find(rows, "Klausur B180 Jahresabschluss")?.module).toBe("B180 Jahresabschluss");
+    expect(rows.tasks.find((task) => task.module?.startsWith("S100"))?.module).toMatch(/^S100 Mathematische/);
+  });
+
   it("carries one row per id, and a window's row leads back to its event", async () => {
     const rows = await demoRows();
     expect(new Set(rows.entries.map((row) => row.id)).size).toBe(rows.entries.length);
@@ -77,6 +83,5 @@ describe("the rows the student reads in Notion", () => {
       "when",
     ]);
     expect(keys(rows.tasks)).toEqual(["done", "due", "id", "module", "title"]);
-    expect(keys(rows.modules)).toEqual(["code", "ects", "name", "semester", "status"]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { synced, title } from "./testing/device";
+import { synced, task, title } from "./testing/device";
 import type { FakePage } from "./testing/fakeNotion";
 
 describe("what the student does in Notion", () => {
@@ -27,19 +27,29 @@ describe("what the student does in Notion", () => {
 
   it("adds a task written there once, with its day and module, on every device", async () => {
     const { notion, phone } = await synced();
-    const maths = notion.rows("Modules")[0] as FakePage;
     notion.write("Tasks", {
       Task: title("Buy the book"),
       Due: { date: { start: "2026-11-15" } },
-      Module: { relation: [{ id: maths.id }] },
+      Module: { select: { name: "M1 Maths" } },
     });
     notion.write("Tasks", {});
     await phone.sync();
     await phone.sync();
     const added = phone.app.tasks.filter((row) => row.title === "Buy the book");
-    expect(added).toMatchObject([{ due: "2026-11-15", module: "M1", done: false }]);
+    expect(added).toMatchObject([{ due: "2026-11-15", module: "M1 Maths", done: false }]);
     expect(phone.app.tasks).toHaveLength(2);
     expect(notion.rows("Tasks")).toHaveLength(3);
+  });
+
+  it("leaves a module word of the student's own alone, and knows its own without the comma Notion refuses", async () => {
+    const { notion, phone } = await synced({ tasks: [task("a", { module: "M1 Maths" }), task("b")] });
+    notion.edit(notion.row("Tasks", "Task a"), { Module: { select: { name: "Mine" } } });
+    notion.edit(notion.row("Tasks", "Task b"), { Module: { select: { name: "M2 Law Part 1" } } });
+    await phone.sync();
+    phone.set({ tasks: phone.app.tasks.map((row) => ({ ...row, title: `${row.title}!` })) });
+    await phone.sync();
+    expect(notion.row("Tasks", "Task a!").properties.Module).toMatchObject({ select: { name: "Mine" } });
+    expect(phone.app.tasks.map((row) => row.module)).toEqual(["M1 Maths", "M2 Law Part 1"]);
   });
 
   it("takes a copy the student made of a task as a task of its own", async () => {

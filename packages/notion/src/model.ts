@@ -1,8 +1,9 @@
 /**
- * What the sync keeps the same in Notion: the student's lessons and dates (`EntryRow`), to-dos (`TaskRow`) and modules
- * (`ModuleRow`), as plain values. The app builds them and owns every word the student reads (`NotionWords`).
+ * What the sync brings to Notion, in three parts the student picks one by one: ILIAS's documents (`FileRow`), lessons and dates
+ * (`EntryRow`) and to-dos (`TaskRow`), as plain values. The app builds them and owns every word the student reads
+ * (`NotionWords`). A module is a word in a column, the same in all three, so each part stands alone.
  */
-import type { IsoDate, ModuleCode } from "@studium-autopilot/core";
+import type { IsoDate } from "@studium-autopilot/core";
 
 export type EntryKind =
   | "lecture"
@@ -26,8 +27,6 @@ export const ENTRY_KINDS: readonly EntryKind[] = [
   "event",
 ];
 
-export type ModuleWord = "open" | "planned" | "active" | "passed" | "failed";
-
 /** A day, or a span of days or hours, in Berlin's time. */
 export interface When {
   date: IsoDate;
@@ -43,7 +42,8 @@ export interface EntryRow {
   title: string;
   when: When;
   kind: EntryKind;
-  module?: ModuleCode;
+  /** "B180 Jahresabschluss". */
+  module?: string;
   place?: string;
   /** "Entfällt", "HS 9 statt HS 1": what the student must know at a glance. */
   hint?: string;
@@ -57,34 +57,48 @@ export interface TaskRow {
   id: string;
   title: string;
   due?: IsoDate;
-  module?: ModuleCode;
+  module?: string;
   done: boolean;
 }
 
-export interface ModuleRow {
-  code: ModuleCode;
+/** A file of ILIAS, with where it is in ILIAS's tree. */
+export interface FileRow {
+  id: string;
+  title: string;
+  module?: string;
+  /** The folders below the module, "Vorlesung › Kapitel 1"; "" at its top. */
+  folder: string;
+  /** ILIAS's page of the folder. */
+  link?: string;
+  /** ILIAS's change date. */
+  changed?: IsoDate;
+  /** What the student must know of it ("Nicht mehr in ILIAS"). */
+  hint?: string;
+  /** Names the content ILIAS gave; null where there is nothing to upload (a recording, a file too large for the app). */
+  version: string | null;
+  /** With its extension. */
   name: string;
-  ects: number;
-  semester?: string;
-  status: string;
+  size: number;
 }
 
-/** Everything the app wants in Notion now. */
+/** Everything the app wants in Notion now but the documents, which are read only when that part's turn comes. */
 export interface StudyRows {
   today: IsoDate;
   entries: readonly EntryRow[];
   tasks: readonly TaskRow[];
-  modules: readonly ModuleRow[];
+  /** Every module the app has a word for. Another one on a to-do is the student's own and stays as it is. */
+  modules: readonly string[];
 }
 
-export type SourceName = "entries" | "tasks" | "modules";
-export const SOURCES: readonly SourceName[] = ["entries", "tasks", "modules"];
+/** The parts, in the order a sync takes them: the uploads take longest and hold up nothing. */
+export type SourceName = "tasks" | "entries" | "files";
+export const SOURCES: readonly SourceName[] = ["tasks", "entries", "files"];
 
 /** The properties by what they mean; their names are the app's words, and the student may rename them in Notion. */
 export const PROPS = {
   entries: ["title", "when", "kind", "module", "place", "hint", "done", "link", "key"],
   tasks: ["title", "done", "when", "module", "key"],
-  modules: ["title", "code", "semester", "ects", "status", "key"],
+  files: ["title", "module", "folder", "file", "changed", "hint", "link", "key"],
 } as const satisfies Record<SourceName, readonly string[]>;
 export type PropName =
   | "title"
@@ -96,17 +110,13 @@ export type PropName =
   | "done"
   | "link"
   | "key"
-  | "code"
-  | "semester"
-  | "ects"
-  | "status";
+  | "folder"
+  | "file"
+  | "changed";
 
 export interface NotionWords {
-  page: { title: string; icon: string; intro: string };
   sources: Record<SourceName, { title: string; icon: string }>;
   props: Record<SourceName, Partial<Record<PropName, string>>>;
-  /** The property Notion adds on a module's page for what points to it. */
-  backlinks: { entries: string; tasks: string };
   kinds: Record<EntryKind, { name: string; color: string }>;
   views: {
     month: string;
@@ -115,10 +125,14 @@ export interface NotionWords {
     all: string;
     open: string;
     allTasks: string;
-    modules: string;
+    byModule: string;
+    newest: string;
   };
   /** The hint on a row with the student's notes whose lesson or date is no longer in the app. */
   removed: string;
-  /** What the key's property says it is for. */
-  keyNote: string;
+  /** The hint on a file that is only linked: Notion's limit for one file, or a kind of file it doesn't take. */
+  tooLarge: string;
+  notTaken: string;
+  /** What each part's key says it is for. The app knows its database by it, so the three differ and never change. */
+  keyNotes: Record<SourceName, string>;
 }

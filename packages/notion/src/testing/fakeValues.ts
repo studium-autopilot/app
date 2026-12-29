@@ -19,6 +19,7 @@ export interface FakeSource {
   id: string;
   database: string;
   title: string;
+  /** Its database's. */
   in_trash: boolean;
   properties: Record<string, FakeProperty>;
 }
@@ -28,7 +29,7 @@ export interface FakeView {
   body: Json;
 }
 
-export const TYPES = ["title", "date", "select", "rich_text", "checkbox", "url", "number", "relation"];
+export const TYPES = ["title", "date", "select", "rich_text", "checkbox", "url", "files"];
 export class Refused extends Error {}
 export const refuse = (why: string): never => {
   throw new Refused(why);
@@ -39,8 +40,8 @@ export const only = (body: Json, keys: readonly string[], where: string) => {
 export const plainText = (property: Json | undefined): string =>
   ((property?.title ?? property?.rich_text ?? []) as Json[]).map((part) => String(part.plain_text)).join("");
 
-/** `sent` as Notion keeps and returns it; refused where it isn't a value of `type`. `exists`: whether a page is there. */
-export const stored = (type: string, sent: Json, where: string, exists: (page: string) => boolean): Json => {
+/** `sent` as Notion keeps and returns it; refused where it isn't a value of `type`. `uploaded`: whether a file is there. */
+export const stored = (type: string, sent: Json, where: string, uploaded: (file: string) => boolean): Json => {
   only(sent, [type, "type"], where);
   const value = sent[type];
   if (value === undefined) refuse(`${where} is a ${type}`);
@@ -62,8 +63,16 @@ export const stored = (type: string, sent: Json, where: string, exists: (page: s
   }
   if (type === "select" && value !== null && /,/.test(String((value as Json).name))) refuse(`${where} has a comma`);
   if (type === "url" && value === "") refuse(`${where} is empty`);
-  if (type === "relation")
-    for (const { id } of value as Json[]) if (!exists(String(id))) refuse(`${where} points nowhere`);
+  if (type === "select" && value !== null && String((value as Json).name).length > 100) refuse(`${where} is too long`);
+  if (type === "files")
+    return {
+      files: (value as Json[]).map((file) => {
+        only(file, ["type", "file_upload", "name"], where);
+        const id = String((file.file_upload as Json).id);
+        if (!uploaded(id)) refuse(`${where}: no such upload`);
+        return { type: "file", name: file.name, file: { url: `https://files.example.org/${id}` } };
+      }),
+    };
   return { [type]: value };
 };
 /** What a property holds before anything is written to it. */
@@ -74,6 +83,5 @@ export const empty: Record<string, Json> = {
   select: { select: null },
   checkbox: { checkbox: false },
   url: { url: null },
-  number: { number: null },
-  relation: { relation: [] },
+  files: { files: [] },
 };

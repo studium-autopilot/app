@@ -1,17 +1,13 @@
 /** What this device knows of the student's Notion between two syncs. No token and no text of a page: those stay out of it. */
-import type { EntryRow, ModuleRow, PropName, SourceName, TaskRow } from "./model";
+import type { EntryRow, FileRow, PropName, SourceName, TaskRow } from "./model";
 
-/** One of the three databases: its ids, and each property's id, which stays when the student renames it. */
+/** A part's database: its ids, and each property's id, which stays when the student renames it. */
 export interface SourceRef {
   database: string;
   source: string;
+  url: string;
   props: Partial<Record<PropName, string>>;
-}
-
-export interface Structure {
-  page: { id: string; url: string };
-  sources: Partial<Record<SourceName, SourceRef>>;
-  /** The modules' relations and the views are there: nothing of the setup is left. */
+  /** Its views are there: nothing of the setup is left. */
   ready: boolean;
 }
 
@@ -23,12 +19,16 @@ export interface Known<Row> {
   page: string | null;
   row: Row;
 }
-
-export interface NotionState {
-  structure: Structure | null;
-  entries: Readonly<Record<string, Known<EntryRow>>>;
-  tasks: Readonly<Record<string, Known<TaskRow>>>;
-  modules: Readonly<Record<string, Known<ModuleRow>>>;
+/** `sent`: the version whose content is in Notion; null: only the link is. */
+export interface KnownFile extends Known<FileRow> {
+  sent: string | null;
 }
 
-export const EMPTY_STATE: NotionState = { structure: null, entries: {}, tasks: {}, modules: {} };
+export interface NotionState {
+  sources: Partial<Record<SourceName, SourceRef>>;
+  entries: Readonly<Record<string, Known<EntryRow>>>;
+  tasks: Readonly<Record<string, Known<TaskRow>>>;
+  files: Readonly<Record<string, KnownFile>>;
+}
+
+export const EMPTY_STATE: NotionState = { sources: {}, entries: {}, tasks: {}, files: {} };

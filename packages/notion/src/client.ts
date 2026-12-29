@@ -14,6 +14,8 @@ export interface NotionRequest {
   /** Below `https://api.notion.com/v1/`, with its query. */
   path: string;
   body?: unknown;
+  /** Sent as a form instead of a body: a file's content. */
+  file?: { name: string; type: string; bytes: Uint8Array };
 }
 
 /** Notion's answer; null when there was none (offline, a timeout). `retryAfter` in seconds. */
@@ -22,8 +24,8 @@ export type NotionHttp = (
 ) => Promise<{ status: number; body: unknown; retryAfter: number | null } | null>;
 
 /**
- * Why a sync stopped. `login`: Notion no longer takes the access, the student connects again. `gone`: the page or a database was
- * deleted there. `blocked`: the workspace takes no new pages (its plan's limit) or forbids it. `later`: the time was up or Notion
+ * Why a sync stopped. `login`: Notion no longer takes the access, the student connects again. `gone`: what was asked for isn't there.
+ * `blocked`: the workspace takes nothing new (its plan's limit) or forbids it. `later`: the time was up or Notion
  * is busy; the next sync goes on.
  */
 export type NotionProblem = "unreachable" | "login" | "gone" | "blocked" | "refused";
@@ -55,6 +57,8 @@ export interface NotionClient {
   /** The answer's object, or null for a 404. */
   find(path: string): Promise<Json | null>;
   send(method: "POST" | "PATCH", path: string, body: Json): Promise<Json>;
+  /** Hands Notion a file; the id to attach it by, within the hour. */
+  upload(file: { name: string; type: string; bytes: Uint8Array }): Promise<string>;
 }
 
 const MAX_TRIES = 5;
@@ -91,12 +95,23 @@ export function notionClient(deps: NotionClientDeps): NotionClient {
     if (!isJson(body)) throw new NotionStop("refused", "unreadable");
     return body;
   };
+  // A create that got no answer may still have made its page: the next sync finds it by its id in the row, never makes a second.
+  const send: NotionClient["send"] = async (method, path, body) => objectOf(await ask({ method, path, body }));
   return {
     async find(path) {
       const answer = await ask({ method: "GET", path });
       return answer.status === 404 ? null : objectOf(answer);
     },
-    // A create that got no answer may still have made its page: the next sync finds it by its id in the row, never makes a second.
-    send: async (method, path, body) => objectOf(await ask({ method, path, body })),
+    send,
+    async upload(file) {
+      const { id } = await send("POST", "file_uploads", {
+        mode: "single_part",
+        filename: file.name,
+        content_type: file.type,
+      });
+      if (typeof id !== "string") throw new NotionStop("refused", "no_id");
+      objectOf(await ask({ method: "POST", path: `file_uploads/${id}/send`, file }));
+      return id;
+    },
   };
 }

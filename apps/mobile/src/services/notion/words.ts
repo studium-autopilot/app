@@ -1,21 +1,14 @@
-/** Every word the student reads in Notion: the page, its databases, their columns and views. */
+/** Every word the student reads in Notion: the databases, their columns and views. */
 import type { NotionWords } from "@studium-autopilot/notion";
 import { COURSE_KIND_LABEL } from "../../ui/text";
 
 const KEY = "Studium-Autopilot-ID";
 
 export const NOTION_WORDS: NotionWords = {
-  page: {
-    title: "Studium",
-    icon: "🎓",
-    intro:
-      "Studium Autopilot hält Kalender, Aufgaben und Module aktuell. Jeder Termin ist eine Seite für deine Notizen. " +
-      "Haken und Aufgaben gelten auch in der App.",
-  },
   sources: {
     entries: { title: "Kalender", icon: "🗓️" },
     tasks: { title: "Aufgaben", icon: "☑️" },
-    modules: { title: "Module", icon: "📚" },
+    files: { title: "Unterlagen", icon: "📚" },
   },
   props: {
     entries: {
@@ -30,9 +23,17 @@ export const NOTION_WORDS: NotionWords = {
       key: KEY,
     },
     tasks: { title: "Aufgabe", done: "Erledigt", when: "Fällig", module: "Modul", key: KEY },
-    modules: { title: "Name", code: "Kürzel", semester: "Semester", ects: "ECTS", status: "Status", key: KEY },
+    files: {
+      title: "Name",
+      module: "Modul",
+      folder: "Ordner",
+      file: "Datei",
+      changed: "Stand",
+      hint: "Hinweis",
+      link: "ILIAS",
+      key: KEY,
+    },
   },
-  backlinks: { entries: "Termine", tasks: "Aufgaben" },
   kinds: {
     lecture: { name: COURSE_KIND_LABEL.lecture, color: "blue" },
     exercise: { name: COURSE_KIND_LABEL.exercise, color: "green" },
@@ -51,8 +52,15 @@ export const NOTION_WORDS: NotionWords = {
     all: "Alle Termine",
     open: "Offen",
     allTasks: "Alle Aufgaben",
-    modules: "Alle Module",
+    byModule: "Nach Modul",
+    newest: "Neueste",
   },
   removed: "Nicht mehr in der App",
-  keyNote: "Verbindet die Zeile mit Studium Autopilot. Bitte nicht ändern.",
+  tooLarge: "Nur in ILIAS: zu groß für dein Notion",
+  notTaken: "Nur in ILIAS: Notion nimmt diese Dateiart nicht",
+  keyNotes: {
+    files: "Verbindet die Datei mit Studium Autopilot. Bitte nicht ändern.",
+    entries: "Verbindet den Termin mit Studium Autopilot. Bitte nicht ändern.",
+    tasks: "Verbindet die Aufgabe mit Studium Autopilot. Bitte nicht ändern.",
+  },
 };

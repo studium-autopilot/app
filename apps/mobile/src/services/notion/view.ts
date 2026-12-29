@@ -1,23 +1,37 @@
 /** The Notion link's part of the snapshot (`state/notion.ts`); `snapshot.ts` memoises it on its inputs. */
-import type { NotionState } from "@studium-autopilot/notion";
-import { EMPTY_STATE } from "@studium-autopilot/notion";
-import type { NotionSnapshot } from "../../state/notion";
+import { EMPTY_STATE, type NotionState, type SourceName } from "@studium-autopilot/notion";
+import type { NotionPart, NotionSnapshot } from "../../state/notion";
 import { NO_NOTION, type NotionValues } from "./values";
+
+export interface NotionProgress {
+  part: SourceName;
+  done: number;
+  total: number;
+}
 
 export function notionView(
   values: NotionValues,
   state: NotionState,
   available: boolean,
   running: boolean,
-  progress: { done: number; total: number } | null,
+  progress: NotionProgress | null,
   paused: boolean,
 ): NotionSnapshot {
+  const partOf = (name: SourceName): NotionPart => ({
+    on: values.parts[name],
+    url: state.sources[name]?.url || null,
+    deleted: values.deleted.includes(name),
+  });
+  const files = Object.values(state.files).filter((file) => file.page !== null);
   return {
     available,
     connected: values.consentedAt !== null,
-    on: values.on,
+    parts: { files: partOf("files"), entries: partOf("entries"), tasks: partOf("tasks") },
+    files: {
+      sent: files.filter((file) => file.sent !== null).length,
+      linked: files.filter((file) => file.sent === null).length,
+    },
     workspace: values.workspace,
-    pageUrl: state.structure?.page.url || null,
     syncedAt: values.syncedAt,
     problem: values.problem,
     running,

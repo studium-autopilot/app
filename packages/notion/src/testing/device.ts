@@ -1,7 +1,7 @@
 /** A device for the sync's tests: what its app holds, what it knows of Notion, and a sync of the two. */
 import type { IsoDate } from "@studium-autopilot/core";
 import type { Incoming } from "../incoming";
-import type { EntryRow, NotionWords, StudyRows, TaskRow } from "../model";
+import type { EntryRow, FileRow, NotionWords, SourceName, StudyRows, TaskRow } from "../model";
 import { EMPTY_STATE, type NotionState } from "../state";
 import { syncNotion, type SyncEnd } from "../sync";
 import { createFakeNotion, plainText, type FakeNotion, type FakePage } from "./fakeNotion";
@@ -9,11 +9,10 @@ import { createFakeNotion, plainText, type FakeNotion, type FakePage } from "./f
 export const day = (text: string) => text as IsoDate;
 const kind = (name: string) => ({ name, color: "blue" });
 export const WORDS: NotionWords = {
-  page: { title: "Study", icon: "🎓", intro: "Kept up to date." },
   sources: {
     entries: { title: "Calendar", icon: "📅" },
     tasks: { title: "Tasks", icon: "✅" },
-    modules: { title: "Modules", icon: "📚" },
+    files: { title: "Documents", icon: "📄" },
   },
   props: {
     entries: {
@@ -28,9 +27,17 @@ export const WORDS: NotionWords = {
       key: "Key",
     },
     tasks: { title: "Task", done: "Done", when: "Due", module: "Module", key: "Key" },
-    modules: { title: "Name", code: "Code", semester: "Semester", ects: "ECTS", status: "Status", key: "Key" },
+    files: {
+      title: "Name",
+      module: "Module",
+      folder: "Folder",
+      file: "File",
+      changed: "Changed",
+      hint: "Hint",
+      link: "ILIAS",
+      key: "Key",
+    },
   },
-  backlinks: { entries: "Dates", tasks: "Tasks" },
   kinds: {
     lecture: kind("Lecture"),
     exercise: kind("Exercise"),
@@ -49,10 +56,17 @@ export const WORDS: NotionWords = {
     all: "All",
     open: "Open",
     allTasks: "All",
-    modules: "Modules",
+    byModule: "By module",
+    newest: "Newest",
   },
   removed: "No longer in the app",
-  keyNote: "Links this row to the app",
+  tooLarge: "Only in ILIAS: too large",
+  notTaken: "Only in ILIAS: kind of file",
+  keyNotes: {
+    entries: "Links this date to the app",
+    tasks: "Links this task to the app",
+    files: "Links this document to the app",
+  },
 };
 
 export const lecture = (date: string, patch: Partial<EntryRow> = {}): EntryRow => ({
@@ -60,7 +74,7 @@ export const lecture = (date: string, patch: Partial<EntryRow> = {}): EntryRow =
   title: "Lecture",
   when: { date: day(date), start: 615, end: 705 },
   kind: "lecture",
-  module: "M1",
+  module: "M1 Maths",
   place: "Room 1",
   done: false,
   tickable: false,
@@ -82,17 +96,32 @@ export const task = (id: string, patch: Partial<TaskRow> = {}): TaskRow => ({
   ...patch,
 });
 
+export const file = (id: string, patch: Partial<FileRow> = {}): FileRow => ({
+  id,
+  title: `Slides ${id}`,
+  module: "M1 Maths",
+  folder: "Lecture",
+  link: "https://ilias.example.org/1",
+  changed: day("2026-11-02"),
+  version: "v1",
+  name: `Slides ${id}.pdf`,
+  size: 1000,
+  ...patch,
+});
+
 /** A device: what its app holds, what it knows of Notion, and a sync with it. */
-export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}) {
+export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files: readonly FileRow[] = []) {
   const app: StudyRows = {
     today: day("2026-11-11"),
     entries: [lecture("2026-11-04"), lecture("2026-11-12"), deadline()],
-    tasks: [task("a", { module: "M1" })],
-    modules: [{ code: "M1", name: "Maths", ects: 9, status: "Active", semester: "WiSe 2026/27" }],
+    tasks: [task("a", { module: "M1 Maths" })],
+    modules: ["M1 Maths", "M2 Law, Part 1"],
     ...rows,
   };
   const self = {
     app,
+    files,
+    parts: ["tasks", "entries", "files"] as SourceName[],
     state: EMPTY_STATE,
     changes: [] as Incoming[],
     refused: [] as (string | null)[],
@@ -107,7 +136,16 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}) {
           now: () => clock++,
           deadline: deadlineMs,
           live: () => undefined,
+          parts: self.parts,
           rows: () => self.app,
+          files: async () => self.files,
+          content: async (id) => {
+            const { version, size } = self.files.find((one) => one.id === id) as FileRow;
+            const bytes = new Uint8Array(size);
+            bytes.set(new TextEncoder().encode(`${id} ${version}`));
+            return bytes;
+          },
+          gone: async (name) => void (self.parts = self.parts.filter((part) => part !== name)),
           refused: (code) => self.refused.push(code),
           progress: () => undefined,
           keep: async (state) => void (self.state = JSON.parse(JSON.stringify(state)) as NotionState),
@@ -135,12 +173,14 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}) {
   return self;
 }
 export const writes = (notion: FakeNotion) =>
-  notion.requests.filter((r) => /^(?:PATCH|POST (?:pages|databases|views))/.test(r)).length;
+  notion.requests.filter((r) => /^(?:PATCH|POST (?:pages|databases|views|file_uploads))/.test(r)).length;
 export const title = (text: string) => ({ title: [{ type: "text", text: { content: text } }] });
 export const textOf = (page: FakePage, name: string) => plainText(page.properties[name]);
-export async function synced(rows?: Partial<StudyRows>) {
+export const said = (one: { bytes: Uint8Array | null } | undefined) =>
+  one?.bytes ? new TextDecoder().decode(one.bytes).replace(/\0+$/, "") : undefined;
+export async function synced(rows?: Partial<StudyRows>, files?: readonly FileRow[]) {
   const notion = createFakeNotion();
-  const phone = device(notion, rows);
+  const phone = device(notion, rows, files);
   const end = await phone.sync();
   if (end.kind !== "done") throw new Error(`the first sync stopped: ${end.reason}`);
   return { notion, phone };

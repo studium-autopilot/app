@@ -19,6 +19,8 @@ import {
   type FakeView,
   type Json,
 } from "./fakeValues";
+import { fakeFiles, type FakeFile } from "./fakeFiles";
+import { fakeViews } from "./fakeViews";
 
 export { plainText, type FakePage } from "./fakeValues";
 
@@ -34,6 +36,11 @@ export interface FakeNotion {
   readonly pages: Map<string, FakePage>;
   readonly sources: Map<string, FakeSource>;
   readonly views: FakeView[];
+  /** The largest file it takes, in bytes. */
+  limit: number;
+  /** The file a page has attached, and the one its viewer shows. */
+  attached(page: FakePage): FakeFile | undefined;
+  shown(page: FakePage): FakeFile | undefined;
   /** Refuses writes whose title holds this. */
   refuse: string | null;
   /** The pages of the database titled `title`, not deleted. */
@@ -44,6 +51,10 @@ export interface FakeNotion {
   duplicate(page: FakePage): FakePage;
   rename(title: string, from: string, to: string): void;
   dropProperty(title: string, name: string): void;
+  /** Gives the database another name. */
+  retitle(title: string, to: string): void;
+  /** Puts the database in the trash. */
+  trash(title: string): void;
   /** Later pages are made this many minutes later. */
   wait(minutes: number): void;
 }
@@ -60,9 +71,10 @@ export function createFakeNotion(perPage = 100): FakeNotion {
   };
   const newId = () => `00000000-0000-4000-8000-${String(++count).padStart(12, "0")}`;
   const pages = new Map<string, FakePage>();
+  const store = fakeFiles(newId, pages);
   const sources = new Map<string, FakeSource>();
-  const databases = new Map<string, { id: string; page: string; source: string }>();
-  const views: FakeView[] = [];
+  const viewStore = fakeViews(newId, sources);
+  const { views } = viewStore;
   const requests: string[] = [];
 
   const setProperties = (page: FakePage, source: FakeSource, sent: Json) => {
@@ -72,7 +84,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       page.properties[name] = {
         id: property.id,
         type: property.type,
-        ...stored(property.type, value as Json, name, (id) => pages.has(id)),
+        ...stored(property.type, value as Json, name, store.has),
       };
     }
     if (
@@ -105,12 +117,6 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       const config = raw as Json;
       const type = TYPES.find((known) => known in config) ?? refuse(`${name} has no type`);
       only(config, [type, "type", "description"], name);
-      if (type === "relation") {
-        const relation = config.relation as Json;
-        const target = sources.get(String(relation.data_source_id)) ?? refuse(`${name} points nowhere`);
-        const back = String(((relation.dual_property ?? {}) as Json).synced_property_name);
-        target.properties[back] = { id: `p${++count}`, type: "relation", description: null };
-      }
       source.properties[name] = {
         id: type === "title" ? "title" : `p${++count}`,
         type,
@@ -123,33 +129,50 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     id: source.id,
     in_trash: source.in_trash,
     parent: { type: "database_id", database_id: source.database },
-    database_parent: { type: "page_id", page_id: databases.get(source.database)?.page },
+    database_parent: { type: "workspace", workspace: true },
     properties: Object.fromEntries(Object.entries(source.properties).map(([name, p]) => [name, { ...p, name }])),
+  });
+  const databaseObject = (source: FakeSource): Json => ({
+    object: "database",
+    id: source.database,
+    in_trash: source.in_trash,
+    url: `https://app.notion.com/p/${source.database.replace(/-/g, "")}`,
+    data_sources: [{ id: source.id, name: source.title }],
   });
   const pageObject = (page: FakePage): Json => ({ object: "page", ...page, blocks: undefined });
 
-  function answer({ method, path, body }: NotionRequest): Json | null {
+  function answer(request: NotionRequest): Json | null {
+    const { method, path, body } = request;
     const [route = "", query = ""] = path.split("?");
     const [kind = "", id = "", rest = ""] = route.split("/");
     const sent = (body ?? {}) as Json;
+    const said = store.answer(request, sent);
+    if (said !== undefined) return said;
     if (method === "GET") {
       if (kind === "pages") return pages.has(id) ? pageObject(pages.get(id) as FakePage) : null;
       if (kind === "data_sources") return sources.has(id) ? sourceObject(sources.get(id) as FakeSource) : null;
-      if (kind === "blocks" && rest === "children")
-        return pages.has(id) ? { results: (pages.get(id) as FakePage).blocks.slice(0, 1) } : null;
-      if (kind === "views") {
-        const database = new URLSearchParams(query).get("database_id");
-        return {
-          results: views.filter((view) => view.database === database).map((view) => ({ object: "view", id: view.id })),
-        };
+      if (kind === "databases") {
+        const source = [...sources.values()].find((one) => one.database === id);
+        return source ? databaseObject(source) : null;
       }
+      if (kind === "blocks" && rest === "children")
+        return pages.has(id)
+          ? { results: (pages.get(id) as FakePage).blocks.slice(0, Number(/page_size=(\d+)/.exec(query)?.[1] ?? 100)) }
+          : null;
+      if (kind === "views") return viewStore.list(new URLSearchParams(query).get("database_id"));
     }
-    if (method === "POST" && kind === "search")
+    if (method === "POST" && kind === "search") {
+      // By name it returns what only sounds alike, too: nothing may rely on it.
+      only(sent, ["filter", "sort", "page_size", "start_cursor"], "search");
+      const all = [...sources.values()].filter((source) => !source.in_trash);
+      const from = Number(sent.start_cursor ?? 0);
+      const more = from + perPage < all.length;
       return {
-        results: [...sources.values()]
-          .filter((source) => source.title === sent.query && !source.in_trash)
-          .map(sourceObject),
+        results: all.slice(from, from + perPage).map(sourceObject),
+        has_more: more,
+        next_cursor: more ? String(from + perPage) : null,
       };
+    }
     if (method === "POST" && kind === "data_sources" && rest === "query") {
       const source = sources.get(id);
       if (!source) return null;
@@ -170,17 +193,10 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     if (method === "POST" && kind === "pages") {
       only(sent, ["parent", "properties", "icon", "children", "notifications"], "page");
       const parent = sent.parent as Json;
-      if (parent.type === "workspace") {
-        const page = addPage(parent, {}, null, sent.children as Json[]);
-        page.properties.title = {
-          id: "title",
-          type: "title",
-          ...stored("title", (sent.properties as Json).title as Json, "title", () => false),
-        };
-        return pageObject(page);
-      }
       const source = sources.get(String(parent.data_source_id));
-      return source ? pageObject(addPage(parent, sent.properties as Json, source)) : null;
+      if (!source) return null;
+      const blocks = ((sent.children ?? []) as Json[]).map(store.block);
+      return pageObject(addPage(parent, sent.properties as Json, source, blocks));
     }
     if (method === "PATCH" && kind === "pages") {
       only(sent, ["properties", "in_trash", "notifications"], "page");
@@ -193,55 +209,21 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       return pageObject(page);
     }
     if (method === "POST" && kind === "databases") {
-      only(sent, ["parent", "title", "icon", "is_inline", "initial_data_source"], "database");
-      const page = String((sent.parent as Json).page_id);
-      if (!pages.has(page)) return null;
+      only(sent, ["parent", "title", "icon", "initial_data_source"], "database");
+      if ((sent.parent as Json).workspace !== true) refuse("database: no parent");
       const title = String((((sent.title as Json[])[0] as Json).text as Json).content);
-      const database = { id: newId(), page, source: newId() };
-      databases.set(database.id, database);
-      const source: FakeSource = { id: database.source, database: database.id, title, in_trash: false, properties: {} };
+      const source: FakeSource = { id: newId(), database: newId(), title, in_trash: false, properties: {} };
       sources.set(source.id, source);
       addProperties(source, (sent.initial_data_source as Json).properties as Json);
-      views.push({ id: newId(), database: database.id, body: { type: "table", name: "Default view" } });
-      return { object: "database", id: database.id, data_sources: [{ id: source.id, name: title }] };
+      views.push({ id: newId(), database: source.database, body: { type: "table", name: "Default view" } });
+      return databaseObject(source);
     }
-    if (method === "PATCH" && kind === "data_sources") {
-      const source = sources.get(id);
-      if (!source) return null;
-      only(sent, ["properties"], "data source");
-      addProperties(source, sent.properties as Json);
-      return sourceObject(source);
-    }
-    if (kind === "views") {
-      only(
-        sent,
-        ["database_id", "data_source_id", "name", "type", "position", "filter", "sorts", "configuration"],
-        "view",
-      );
-      const known = views.find((view) => view.id === id);
-      const source = [...sources.values()].find((s) => s.database === (known?.database ?? sent.database_id));
-      if (!source) return null;
-      const has = (key: unknown) =>
-        Object.entries(source.properties).some(([name, property]) => name === key || property.id === key);
-      const { configuration, sorts } = sent as { configuration?: Json; sorts?: Json[] };
-      for (const { property_id } of (configuration?.properties ?? []) as Json[])
-        if (!has(property_id)) refuse(`view: ${String(property_id)} is unknown`);
-      if (configuration?.type === "calendar" && !has(configuration.date_property_id)) refuse("view: no date");
-      for (const sort of sorts ?? []) if (!has(sort.property)) refuse(`view: ${String(sort.property)} is unknown`);
-      if (known) {
-        Object.assign(known.body, sent);
-        return { object: "view", id };
-      }
-      const view = { id: newId(), database: source.database, body: sent };
-      if ((sent.position as Json | undefined)?.type === "start") views.unshift(view);
-      else views.push(view);
-      return { object: "view", id: view.id };
-    }
+    if (kind === "views") return viewStore.write(id, sent);
     return refuse(`${method} ${path} is not Notion's`);
   }
 
   const sourceBy = (title: string) =>
-    [...sources.values()].find((source) => source.title === title) ?? refuse(`no database ${title}`);
+    [...sources.values()].reverse().find((source) => source.title === title) ?? refuse(`no database ${title}`);
   const api: FakeNotion = {
     state: "up",
     requests,
@@ -249,6 +231,20 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     sources,
     views,
     refuse: null,
+    get limit() {
+      return store.limit;
+    },
+    set limit(bytes) {
+      store.limit = bytes;
+    },
+    attached: (page) => {
+      const files = Object.values(page.properties).find((p) => p.type === "files")?.files as Json[] | undefined;
+      return store.at((files?.[0]?.file as Json | undefined)?.url);
+    },
+    shown: (page) => {
+      const block = page.blocks.find((one) => one.type === "pdf" || one.type === "image");
+      return store.at(((block?.[String(block.type)] as Json | undefined)?.file as Json | undefined)?.url);
+    },
     async http(request): Promise<Answer | null> {
       if (api.state === "offline") return null;
       requests.push(`${request.method} ${request.path.split("?")[0] ?? ""}`);
@@ -266,9 +262,9 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       }
       try {
         // As over the network: what isn't JSON is lost.
-        const body = answer({ ...request, body: JSON.parse(JSON.stringify(request.body ?? {})) as unknown });
-        if (body === null) return error(404, "object_not_found");
-        return { status: 200, body: JSON.parse(JSON.stringify(body)) as unknown, retryAfter: null };
+        const said = answer({ ...request, body: JSON.parse(JSON.stringify(request.body ?? {})) as unknown });
+        if (said === null) return error(404, "object_not_found");
+        return { status: 200, body: JSON.parse(JSON.stringify(said)) as unknown, retryAfter: null };
       } catch (thrown) {
         if (thrown instanceof Refused) return error(400, "validation_error");
         throw thrown;
@@ -313,6 +309,8 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       delete source.properties[name];
       for (const page of pages.values()) if (page.parent.data_source_id === source.id) delete page.properties[name];
     },
+    retitle: (title, to) => void (sourceBy(title).title = to),
+    trash: (title) => void (sourceBy(title).in_trash = true),
     wait: (minutes) => void (clock += minutes),
   };
   return api;

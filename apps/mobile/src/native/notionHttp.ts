@@ -3,11 +3,13 @@
  * access in the `Authorization` header, and the sign-in only to our server's Notion paths. No cookies, no redirect followed, an
  * answer from another address counts as none, 30 s at most. A request to anything else is never sent.
  */
-import { NOTION_VERSION, type NotionHttp } from "@studium-autopilot/notion";
+import { NOTION_VERSION, type NotionHttp, type NotionRequest } from "@studium-autopilot/notion";
 import { untilAborted } from "./abortable";
 
 const API = "https://api.notion.com/v1/";
 const TIMEOUT_MS = 30_000;
+/** A file of 20 MB on a slow uplink. */
+const UPLOAD_MS = 180_000;
 /** Ids, the routes' words and an encoded query: no `..`, no second address, no fragment. */
 const API_PATH = /^[a-z_]+(?:\/[A-Za-z0-9-]+)*(?:\/[a-z]+)?(?:\?[A-Za-z0-9_\-.~%=&!'()*]*)?$/;
 const BROKER_PATH = /^\/v1\/notion(?:\/[a-z]+)?$/;
@@ -18,7 +20,7 @@ export type NotionFetch = (
   init: {
     method: string;
     headers: Readonly<Record<string, string>>;
-    body?: string;
+    body?: string | Uint8Array<ArrayBuffer>;
     credentials: "omit";
     redirect: "error";
     signal: AbortSignal;
@@ -30,12 +32,13 @@ type Answer = { status: number; body: unknown; retryAfter: number | null };
 async function ask(
   send: NotionFetch,
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: Record<string, string>; body?: string | Uint8Array<ArrayBuffer> },
   ended?: AbortSignal,
+  timeout = TIMEOUT_MS,
 ): Promise<Answer | null> {
   const controller = new AbortController();
   const stop = () => controller.abort();
-  const timer = setTimeout(stop, TIMEOUT_MS);
+  const timer = setTimeout(stop, timeout);
   ended?.addEventListener("abort", stop);
   try {
     if (ended?.aborted) return null;
@@ -58,12 +61,29 @@ async function ask(
   }
 }
 
+/** One file as a form, built by hand: the platforms' `FormData` take a file's bytes each in their own way. */
+export function formOf(file: NonNullable<NotionRequest["file"]>): { type: string; body: Uint8Array<ArrayBuffer> } {
+  const text = new TextEncoder();
+  const boundary = "studium-autopilot-7d1f0c5a9e3b4826";
+  const name = file.name.replace(/["\\\r\n]/g, "_");
+  const head = text.encode(
+    `--${boundary}\r\ncontent-disposition: form-data; name="file"; filename="${name}"\r\ncontent-type: ${file.type}\r\n\r\n`,
+  );
+  const tail = text.encode(`\r\n--${boundary}--\r\n`);
+  const body = new Uint8Array(head.length + file.bytes.length + tail.length);
+  body.set(head);
+  body.set(file.bytes, head.length);
+  body.set(tail, head.length + file.bytes.length);
+  return { type: `multipart/form-data; boundary=${boundary}`, body };
+}
+
 /** Notion's API with the access `token` reads right before each request; null (it is gone) sends nothing. */
 export function notionHttp(send: NotionFetch, token: () => Promise<string | null>, ended?: AbortSignal): NotionHttp {
-  return async ({ method, path, body }) => {
+  return async ({ method, path, body, file }) => {
     if (!API_PATH.test(path)) return null;
     const access = await token();
     if (access === null) return { status: 401, body: null, retryAfter: null };
+    const form = file && formOf(file);
     return ask(
       send,
       `${API}${path}`,
@@ -72,11 +92,12 @@ export function notionHttp(send: NotionFetch, token: () => Promise<string | null
         headers: {
           authorization: `Bearer ${access}`,
           "notion-version": NOTION_VERSION,
-          ...(body === undefined ? {} : { "content-type": "application/json" }),
+          ...(form ? { "content-type": form.type } : body === undefined ? {} : { "content-type": "application/json" }),
         },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(form ? { body: form.body } : body === undefined ? {} : { body: JSON.stringify(body) }),
       },
       ended,
+      form ? UPLOAD_MS : TIMEOUT_MS,
     );
   };
 }

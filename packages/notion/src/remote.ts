@@ -14,7 +14,8 @@ export interface RemoteRow {
   day: IsoDate | undefined;
   /** "10:15" where the row has an hour. */
   hour: string | undefined;
-  module: string | undefined;
+  /** Null: a word the app doesn't know, the student's own. */
+  module: string | null | undefined;
   place: string;
   hint: string;
 }
@@ -51,7 +52,7 @@ export async function remoteRows(client: NotionClient, source: string, names: Pr
         done: read.checkbox(of("done")),
         day: read.day(of("when")),
         hour: typeof start === "string" && start.length > 10 ? start.slice(11, 16) : undefined,
-        module: read.relation(of("module")),
+        module: read.option(of("module")),
         place: read.text(of("place")),
         hint: read.text(of("hint")),
       });

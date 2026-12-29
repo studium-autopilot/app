@@ -30,6 +30,19 @@ describe("HTTP to Notion", () => {
     },
   );
 
+  it("sends a file as a form with its bytes untouched", async () => {
+    const { sent, send } = recording();
+    const bytes = Uint8Array.from([0, 255, 13, 10, 45, 45]);
+    const file = { name: 'Übung "1".pdf', type: "application/pdf", bytes };
+    await notionHttp(send, token)({ method: "POST", path: "file_uploads/1f-2/send", file });
+    const { headers, body } = sent[0]?.init ?? {};
+    // React Native's type of a form has no `get`; this runs on Node's.
+    const form = (await new Response(body, { headers }).formData()) as unknown as Map<string, File>;
+    const got = form.get("file") as File;
+    expect([got.name, got.type]).toEqual(["Übung _1_.pdf", "application/pdf"]);
+    expect(new Uint8Array(await got.arrayBuffer())).toEqual(bytes);
+  });
+
   it("counts an answer from another address as none, and sends nothing without an access", async () => {
     const other = recording("https://example.org/");
     expect(await notionHttp(other.send, token)({ method: "GET", path: "pages/1" })).toBeNull();

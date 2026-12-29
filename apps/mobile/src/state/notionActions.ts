@@ -41,7 +41,7 @@ export function notionSyncs(work: NotionWork): NotionSyncs {
         : runNotion(r, work, startedAt + backgroundBudget(request.round));
     },
     changed(r) {
-      if (!r.device.notion.on) return;
+      if (r.device.notion.consentedAt === null) return;
       cancel();
       timer = setTimeout(() => {
         timer = null;
@@ -60,15 +60,11 @@ export function notionActions(act: Act, syncs: NotionSyncs): NotionActions {
       if (end.kind === "connected") void syncs.inForeground(r);
       return end;
     }),
-    setNotionOn: act(async (r, on) => {
-      await setup.setNotionOn(r, on);
+    setNotionPart: act(async (r, part, on) => {
+      await setup.setNotionPart(r, part, on);
       void syncs.inForeground(r);
     }),
     syncNow: act(async (r) => void syncs.inForeground(r)),
-    startOver: act(async (r) => {
-      await setup.startOver(r);
-      void syncs.inForeground(r);
-    }),
     disconnect: act((r) => setup.disconnect(r)),
   };
 }

@@ -1,21 +1,16 @@
 /** A row of the app as the values of its page in Notion, and what of them changed. */
-import type { ModuleCode } from "@studium-autopilot/core";
 import type { Json } from "./client";
-import type { EntryRow, ModuleRow, NotionWords, PropName, TaskRow } from "./model";
+import type { EntryRow, FileRow, NotionWords, PropName, TaskRow } from "./model";
 import { value } from "./properties";
 import type { PropNames } from "./structure";
 
 export type Values = Partial<Record<PropName, Json>>;
 
-export const entryValues = (
-  row: EntryRow,
-  words: NotionWords,
-  module: (code: ModuleCode) => string | undefined,
-): Values => ({
+export const entryValues = (row: EntryRow, words: NotionWords): Values => ({
   title: value.title(row.title),
   when: value.date(row.when),
   kind: value.select(words.kinds[row.kind].name),
-  module: value.relation(row.module && module(row.module)),
+  module: value.select(row.module),
   place: value.text(row.place),
   hint: value.text(row.hint),
   link: value.url(row.link),
@@ -23,24 +18,21 @@ export const entryValues = (
   ...(row.tickable ? { done: value.checkbox(row.done) } : {}),
   key: value.text(row.id),
 });
-export const taskValues = (
-  row: TaskRow,
-  _words: NotionWords,
-  module: (code: ModuleCode) => string | undefined,
-): Values => ({
+export const taskValues = (row: TaskRow): Values => ({
   title: value.title(row.title),
   done: value.checkbox(row.done),
   when: value.date(row.due === undefined ? null : { date: row.due }),
-  module: value.relation(row.module && module(row.module)),
+  module: value.select(row.module),
   key: value.text(row.id),
 });
-export const moduleValues = (row: ModuleRow): Values => ({
-  title: value.title(row.name),
-  code: value.text(row.code),
-  semester: value.select(row.semester),
-  ects: value.number(row.ects),
-  status: value.select(row.status),
-  key: value.text(row.code),
+/** Without the file itself and the key, which go with an upload. */
+export const fileValues = (row: FileRow): Values => ({
+  title: value.title(row.title),
+  module: value.select(row.module),
+  folder: value.text(row.folder),
+  changed: value.date(row.changed === undefined ? null : { date: row.changed }),
+  hint: value.text(row.hint),
+  link: value.url(row.link),
 });
 
 /** The values that differ, or all without `before`. */

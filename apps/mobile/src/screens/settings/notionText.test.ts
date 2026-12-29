@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "@studium-autopilot/core";
-import type { NotionSnapshot } from "../../state/notion";
-import { NOTION_CONSENT, notionStatus, notionTopicState } from "./notionText";
+import type { NotionPart, NotionSnapshot } from "../../state/notion";
+import { NOTION_CONSENT, notionStatus, notionTopicState, partDetail } from "./notionText";
 
 const TODAY = "2026-11-11" as IsoDate;
 /** 11 November 2026, 12:00 in Berlin. */
 const NOON = Date.UTC(2026, 10, 11, 11, 0);
+const part = (on: boolean, deleted = false): NotionPart => ({ on, url: null, deleted });
+const PARTS = { files: part(true), entries: part(false), tasks: part(false) };
+const NONE = { ...PARTS, files: part(false) };
 const link = (over: Partial<NotionSnapshot> = {}): NotionSnapshot => ({
   available: true,
   connected: true,
-  on: true,
+  parts: PARTS,
+  files: { sent: 0, linked: 0 },
   workspace: "Mein Notion",
-  pageUrl: "https://app.notion.com/p/a",
   syncedAt: NOON,
   problem: null,
   running: false,
@@ -28,16 +31,15 @@ describe("Notion's status", () => {
   });
 
   it("counts the first sync only", () => {
-    const progress = { done: 40, total: 344 };
-    expect(status({ running: true, syncedAt: null, progress }).text).toBe("Richtet ein: 40 von 344");
-    expect(status({ running: true, syncedAt: null }).text).toBe("Legt die Seite an …");
+    const progress = { part: "files" as const, done: 40, total: 344 };
+    expect(status({ running: true, syncedAt: null, progress }).text).toBe("Unterlagen: 40 von 344");
+    expect(status({ running: true, syncedAt: null }).text).toBe("Richtet ein …");
     expect(status({ running: true, progress }).text).toBe("Gleicht ab …");
   });
 
   it("offers what mends each problem", () => {
     expect(status({ problem: "login" }).fix).toEqual({ kind: "connect", title: "Neu verbinden" });
-    expect(status({ problem: "gone" }).fix).toEqual({ kind: "again", title: "Seite neu anlegen" });
-    for (const problem of ["blocked", "refused", "app"] as const)
+    for (const problem of ["gone", "blocked", "refused", "app"] as const)
       expect(status({ problem })).toMatchObject({ warn: true, fix: { kind: "retry" } });
   });
 
@@ -47,7 +49,7 @@ describe("Notion's status", () => {
   });
 
   it("offers nothing while switched off or signed out", () => {
-    expect(status({ on: false, problem: "gone" }).fix).toBeNull();
+    expect(status({ parts: NONE, problem: "app" }).fix).toBeNull();
     expect(status({ paused: true, problem: "login" }).fix).toBeNull();
   });
 });
@@ -56,17 +58,29 @@ describe("Notion in the list of Einstellungen", () => {
   it("says only what tells something at a glance", () => {
     expect(notionTopicState(link({ connected: false }))).toBeNull();
     expect(notionTopicState(link())?.text).toBe("Verbunden");
-    expect(notionTopicState(link({ on: false }))?.text).toBe("Angehalten");
+    expect(notionTopicState(link({ parts: NONE }))?.text).toBe("Aus");
     expect(notionTopicState(link({ problem: "gone" }))).toEqual({ text: "Problem", tone: "warn" });
-    // Neither a problem from before the switch went off nor one the page itself doesn't show.
-    expect(notionTopicState(link({ on: false, problem: "gone" }))?.text).toBe("Angehalten");
+    // Neither a problem from before the switches went off nor one the page itself doesn't show.
+    expect(notionTopicState(link({ parts: NONE, problem: "app" }))?.text).toBe("Aus");
     expect(notionTopicState(link({ paused: true, problem: "login" }))?.text).toBe("Pausiert");
+  });
+});
+
+describe("a part's row", () => {
+  const files = (over: Partial<NotionSnapshot>) => partDetail("files", "Alle Dateien", link(over));
+  it("counts the documents once they are there, and those that are only linked", () => {
+    expect(files({})).toBe("Alle Dateien");
+    expect(files({ files: { sent: 1, linked: 0 } })).toBe("1 Datei");
+    expect(files({ files: { sent: 211, linked: 25 } })).toMatch(/^211 Dateien .*25 nur als Link zu ILIAS$/);
+  });
+  it("says that it is off because its database was deleted", () => {
+    expect(files({ parts: { ...PARTS, files: part(false, true) } })).toMatch(/^In Notion gelöscht/);
   });
 });
 
 it("names in the consent what goes and what never does", () => {
   const all = NOTION_CONSENT.flatMap((group) => group.rows.flatMap((row) => row.text)).join(" ");
-  for (const word of ["Raum", "Gruppe", "Link", "erledigt", "Aufgaben", "Kürzel", "Semester", "ECTS", "Status"])
+  for (const word of ["Raum", "Gruppe", "Link", "erledigt", "Aufgaben", "Ordner", "Stand", "Anmerkungen"])
     expect(all).toContain(word);
-  expect(all).toMatch(/Noten, Unterlagen, Mails, Karteikarten, .* gehen nicht nach Notion/);
+  expect(all).toMatch(/Noten, Mails, Karteikarten, .* gehen nicht nach Notion/);
 });

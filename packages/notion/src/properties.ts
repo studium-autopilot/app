@@ -7,6 +7,11 @@ import type { When } from "./model";
 const MAX_TEXT = 2000;
 const MAX_URL = 2000;
 
+const MAX_OPTION = 100;
+
+/** An option's name as Notion takes it: no comma, 100 characters. */
+export const optionOf = (name: string): string => name.replace(/\s*,\s*/g, " ").slice(0, MAX_OPTION);
+
 const text = (content: string) =>
   content === "" ? [] : [{ type: "text", text: { content: content.slice(0, MAX_TEXT) } }];
 const clock = (minute: number) =>
@@ -31,13 +36,14 @@ export const value = {
   title: (content: string): Json => ({ title: text(content) }),
   text: (content: string | undefined): Json => ({ rich_text: text(content ?? "") }),
   date: dateValue,
-  select: (name: string | undefined): Json => ({ select: name === undefined ? null : { name } }),
+  select: (name: string | undefined): Json => ({ select: name === undefined ? null : { name: optionOf(name) } }),
   checkbox: (checked: boolean): Json => ({ checkbox: checked }),
-  number: (n: number): Json => ({ number: n }),
   url: (url: string | undefined): Json => ({
     url: url !== undefined && /^https?:\/\//.test(url) && url.length <= MAX_URL ? url : null,
   }),
-  relation: (page: string | undefined): Json => ({ relation: page === undefined ? [] : [{ id: page }] }),
+  file: (upload: string, name: string): Json => ({
+    files: [{ type: "file_upload", file_upload: { id: upload }, name: name.slice(0, MAX_OPTION) }],
+  }),
 };
 
 const plain = (list: unknown): string =>
@@ -53,8 +59,6 @@ export const read = {
     const start = isJson(property?.date) ? property.date.start : undefined;
     return typeof start === "string" && /^\d{4}-\d{2}-\d{2}/.test(start) ? (start.slice(0, 10) as IsoDate) : undefined;
   },
-  relation: (property: Json | undefined): string | undefined => {
-    const first: unknown = Array.isArray(property?.relation) ? property.relation[0] : undefined;
-    return isJson(first) && typeof first.id === "string" ? first.id : undefined;
-  },
+  option: (property: Json | undefined): string | undefined =>
+    isJson(property?.select) && typeof property.select.name === "string" ? property.select.name : undefined,
 };

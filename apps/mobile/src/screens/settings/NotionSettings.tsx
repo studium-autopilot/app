@@ -6,13 +6,13 @@ import { notionPageOpen, takeNotionReturn, useNotionReturn } from "../../runtime
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { ConsentRows } from "./ConsentRows";
-import { NOTION_CONSENT, NOTION_FAILURE, NOTION_LEAD, notionStatus } from "./notionText";
+import { NOTION_CONSENT, NOTION_FAILURE, NOTION_LEAD, NOTION_PARTS, notionStatus, partDetail } from "./notionText";
 import { Button, RowGroup, SettingRow, SPACE, Txt, useLayout, useToast } from "../../ui";
 
 /**
- * Einstellungen › Notion. Not connected: what connecting means and one button; the student allows the access in the browser and
- * is back on this page, which takes the answer. Connected: the page in Notion, the switch with how current it is, what mends a
- * problem while there is one, and the way out.
+ * Einstellungen › Notion. Not connected: what goes there, the documents alone unless the student adds more, what connecting means
+ * and one button; the student allows the access in the browser and is back on this page, which takes the answer. Connected: the
+ * same switches, the way into each database, how current they are with what mends a problem, and the way out.
  */
 export function NotionSettings() {
   const { notion, demo } = useSnapshotSelector((s) => ({ notion: s.notion, demo: s.demo }), shallowEqual);
@@ -44,7 +44,7 @@ export function NotionSettings() {
         <SettingRow
           symbol="iphone"
           title="Noch nicht in der Windows-App"
-          detail="Verbinde Notion in der App auf deinem Handy oder Tablet. Die Seite siehst du überall, wo du Notion nutzt."
+          detail="Verbinde Notion in der App auf deinem Handy oder Tablet. Deine Unterlagen siehst du dann überall, wo du Notion nutzt."
           active={false}
         />
       </RowGroup>
@@ -55,7 +55,7 @@ export function NotionSettings() {
   const leave = () =>
     Alert.alert(
       "Verbindung trennen?",
-      "Die App gleicht nichts mehr ab. Die Seite bleibt mit deinen Notizen in deinem Notion.",
+      "Die App gleicht nichts mehr ab. Was in deinem Notion liegt, bleibt mit deinen Notizen dort.",
       [
         { text: "Abbrechen", style: "cancel" },
         {
@@ -93,36 +93,59 @@ function Failure({ text }: { text: string | null }) {
   );
 }
 
+/** What goes to Notion, one switch each. */
+function Parts() {
+  const notion = useSnapshotSelector((s) => s.notion);
+  const actions = useActions();
+  return (
+    <RowGroup label="Was nach Notion geht">
+      {NOTION_PARTS.map(({ name, title, detail, symbol }) => (
+        <SettingRow
+          key={name}
+          symbol={symbol}
+          title={title}
+          detail={partDetail(name, detail, notion)}
+          active={notion.parts[name].on}
+          toggle={{ value: notion.parts[name].on, onChange: (on) => void actions.notion.setNotionPart(name, on) }}
+        />
+      ))}
+    </RowGroup>
+  );
+}
+
 function Status({ failure, busy, onConnect }: { failure: string | null; busy: boolean; onConnect: () => void }) {
   const notion = useSnapshotSelector((s) => s.notion);
   const actions = useActions();
   const { today } = useNow();
   const status = notionStatus(notion, today);
   const { fix } = status;
-  const { pageUrl } = notion;
-  const mend = () => {
-    if (fix?.kind === "connect") return onConnect();
-    void (fix?.kind === "again" ? actions.notion.startOver() : actions.notion.syncNow());
-  };
+  const there = NOTION_PARTS.flatMap(({ name, title, symbol }) => {
+    const { url } = notion.parts[name];
+    return url ? [{ name, title, symbol, url }] : [];
+  });
   return (
     <>
+      <Parts />
+      {there.length ? (
+        <RowGroup label="In Notion öffnen">
+          {there.map(({ name, title, url }) => (
+            <SettingRow
+              key={name}
+              symbol="arrow.up.forward.app"
+              title={title}
+              chevron={false}
+              onPress={() => void Linking.openURL(url)}
+            />
+          ))}
+        </RowGroup>
+      ) : null}
       <RowGroup>
-        {pageUrl && notion.problem !== "gone" ? (
-          <SettingRow
-            symbol="arrow.up.forward.app"
-            title="In Notion öffnen"
-            detail={notion.workspace ?? undefined}
-            chevron={false}
-            onPress={() => void Linking.openURL(pageUrl)}
-          />
-        ) : null}
         <SettingRow
           symbol={status.warn ? "exclamationmark.triangle" : "arrow.triangle.2.circlepath"}
-          title="Aktuell halten"
+          title="Abgleich"
           detail={status.text}
           tone={status.warn ? "warn" : "muted"}
-          active={notion.on && !notion.paused}
-          toggle={{ value: notion.on, onChange: (on) => void actions.notion.setNotionOn(on) }}
+          active={!notion.paused}
         />
         {fix ? (
           <SettingRow
@@ -131,7 +154,7 @@ function Status({ failure, busy, onConnect }: { failure: string | null; busy: bo
             tone="accent"
             chevron={false}
             disabled={busy}
-            onPress={mend}
+            onPress={() => (fix.kind === "connect" ? onConnect() : void actions.notion.syncNow())}
           />
         ) : null}
       </RowGroup>
@@ -159,6 +182,7 @@ function Connect({
       <Txt variant="body" style={{ paddingHorizontal: pad }}>
         {NOTION_LEAD}
       </Txt>
+      <Parts />
       <ConsentRows groups={NOTION_CONSENT} />
       <View style={styles.end}>
         <Failure text={failure} />

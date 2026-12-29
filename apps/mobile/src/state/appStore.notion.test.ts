@@ -21,7 +21,11 @@ afterEach(async () => {
 const settled = (store: AppStoreHandle) =>
   vi.waitFor(() => expect(store.getSnapshot().notion.running).toBe(false), { timeout: DEMO_REFRESH_TEST_MS });
 
-async function world(start: WebNotionStart = "up", given: { env?: TestEnvironment; standIn?: boolean } = {}) {
+/** `all`: with the calendar and the to-dos, not the documents alone. */
+async function world(
+  start: WebNotionStart = "up",
+  given: { env?: TestEnvironment; standIn?: boolean; all?: boolean } = {},
+) {
   let now = NOON;
   const clock: Clock = { now: () => now };
   const env = given.env ?? (await cloneSeededDemoEnv());
@@ -38,6 +42,8 @@ async function world(start: WebNotionStart = "up", given: { env?: TestEnvironmen
     return store;
   };
   const store = await open();
+  if (given.all !== false)
+    for (const part of ["entries", "tasks"] as const) await store.actions.notion.setNotionPart(part, true);
   const connect = async (on = store) => {
     expect(await on.actions.notion.startConnect()).toEqual({ kind: "opened" });
     const end = await on.actions.notion.finishConnect(returns.pop() as NotionReturn);
@@ -60,22 +66,38 @@ describe("connecting Notion", () => {
     await store.foreground();
     await store.backgroundRefresh();
     expect(web.requests).toEqual([]);
-    expect(store.getSnapshot().notion).toMatchObject({ available: true, connected: false, on: false });
+    expect(store.getSnapshot().notion).toMatchObject({ available: true, connected: false });
   });
 
-  it("fills the page with the semester, and keeps the access out of the snapshot and the database", async () => {
+  it("brings ILIAS's documents and nothing else unless the student picks more", async () => {
+    const { store, web, connect } = await world("up", { all: false });
+    await connect();
+    const { notion } = web;
+    expect([...notion.sources.values()].map((source) => source.title)).toEqual(["Unterlagen"]);
+    const { files, parts, problem } = store.getSnapshot().notion;
+    expect(problem).toBeNull();
+    expect(files.sent).toBeGreaterThan(5);
+    expect(parts.files.url).toMatch(/^https:/);
+    const pages = notion.rows("Unterlagen");
+    expect(pages).toHaveLength(files.sent + files.linked);
+    const pdf = pages.find((page) => notion.shown(page) !== undefined) as FakePage;
+    expect(notion.shown(pdf)?.bytes?.length).toBeGreaterThan(100);
+    expect(notion.attached(pdf)?.name).toMatch(/\.pdf$/i);
+    expect(names(pages, "Ordner").some((folder) => folder.includes(" › "))).toBe(true);
+    expect((pdf.properties.Modul as { select: { name: string } }).select.name).toMatch(/^[A-Z]\d+ /);
+  });
+
+  it("fills the databases with the semester, and keeps the access out of the snapshot and the database", async () => {
     const { store, env, web, connect } = await world();
     expect(await connect()).toEqual({ kind: "connected" });
     const { notion } = web;
     expect(env.errors).toEqual([]);
     expect(store.getSnapshot().notion).toMatchObject({
       connected: true,
-      on: true,
       workspace: "Mein Notion",
       syncedAt: NOON,
       problem: null,
     });
-    expect(store.getSnapshot().notion.pageUrl).toMatch(/^https:/);
     const calendar = notion.rows("Kalender");
     const kinds = new Set(calendar.map((page) => kindOf(page)));
     for (const kind of ["Vorlesung", "Frist", "Prüfung"]) expect(kinds).toContain(kind);
@@ -86,8 +108,7 @@ describe("connecting Notion", () => {
         .map((todo) => todo.text)
         .sort(),
     );
-    // Every lesson of a module is linked to it.
-    expect(calendar.some((page) => JSON.stringify(page.properties.Modul).includes('"relation":[{'))).toBe(true);
+    expect(JSON.stringify(calendar[0]?.properties.Modul)).toMatch(/"name":"[A-Z]\d+ /);
     for (const secret of ["ntn_stand-in", "nrt_stand-in"]) {
       expect(JSON.stringify(store.getSnapshot())).not.toContain(secret);
       expect(readFileSync(env.dbPath).includes(Buffer.from(secret))).toBe(false);
@@ -208,30 +229,35 @@ describe("kept the same", () => {
     expect(web.notion.pages.size).toBe(pages);
   });
 
-  it("makes the page again only when the student asks for it", async () => {
+  it("switches a part off that the student deleted in Notion, and makes it again only when they switch it on", async () => {
     const { store, web, connect, sync } = await world();
     await connect();
-    for (const page of web.notion.pages.values()) if (page.parent.type === "workspace") page.in_trash = true;
-    for (const source of web.notion.sources.values()) source.in_trash = true;
+    web.notion.trash("Unterlagen");
     await sync();
-    expect(store.getSnapshot().notion.problem).toBe("gone");
-    await store.actions.notion.startOver();
+    expect(store.getSnapshot().notion).toMatchObject({
+      problem: null,
+      parts: { files: { on: false, deleted: true, url: null }, entries: { on: true } },
+    });
+    const count = web.notion.sources.size;
+    await sync();
+    expect(web.notion.sources.size).toBe(count);
+    await store.actions.notion.setNotionPart("files", true);
     await settled(store);
-    expect(store.getSnapshot().notion.problem).toBeNull();
-    expect([...web.notion.pages.values()].filter((p) => p.parent.type === "workspace" && !p.in_trash)).toHaveLength(1);
+    expect(store.getSnapshot().notion.parts.files).toMatchObject({ on: true, deleted: false });
+    expect(web.notion.rows("Unterlagen").length).toBeGreaterThan(5);
   });
 
-  it("stops when paused or signed out, and forgets everything when disconnected", async () => {
+  it("stops when everything is off, and forgets everything when disconnected", async () => {
     const { store, env, web, connect } = await world();
     await connect();
-    await store.actions.notion.setNotionOn(false);
+    for (const part of ["files", "entries", "tasks"] as const) await store.actions.notion.setNotionPart(part, false);
     const quiet = web.requests.length;
     await store.foreground();
     await settled(store);
     expect(web.requests).toHaveLength(quiet);
     const pages = web.notion.rows("Kalender").length;
     expect(await store.actions.notion.disconnect()).toBe(true);
-    expect(store.getSnapshot().notion).toMatchObject({ connected: false, pageUrl: null });
+    expect(store.getSnapshot().notion).toMatchObject({ connected: false, parts: { entries: { url: null } } });
     expect(await env.secrets.get("notion.access")).toBeNull();
     expect(web.accessToken).toBe("revoked");
     expect(web.notion.rows("Kalender")).toHaveLength(pages);

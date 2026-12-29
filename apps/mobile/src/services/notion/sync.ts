@@ -3,17 +3,18 @@
  * show of it. One at a time; one asked for meanwhile runs right after, so a tick made during a sync isn't left for the next
  * refresh. It never fails anything else: what goes wrong is reported and stays the link's problem.
  */
-import { REFRESH_PATH, readAccess, syncNotion, type NotionHttp } from "@studium-autopilot/notion";
+import { REFRESH_PATH, readAccess, syncNotion, type NotionHttp, type SourceName } from "@studium-autopilot/notion";
 import { notionBroker, notionHttp } from "../../native/notionHttp";
 import type { AppSnapshot } from "../../state/store";
 import { setDevice, setDevices, sleepFor, type Runtime } from "../runtime";
 import { applyIncoming } from "./incoming";
+import { notionContent, notionFiles } from "./documents";
 import { notionKeychain } from "./keychain";
 import { notionRows } from "./rows";
 import type { NotionValues } from "./values";
 import { NOTION_WORDS } from "./words";
 
-/** The first sync writes a semester, a few hundred rows at three a second; what is left goes at the next one. */
+/** The first sync uploads a semester's documents at one or two a second; what is left goes at the next one. */
 export const FOREGROUND_SYNC_MS = 10 * 60_000;
 
 export interface NotionWork {
@@ -28,6 +29,9 @@ class Ended extends Error {}
 /** Demo mode never writes its invented student into a real Notion; signed out, the ILIAS dates are gone and would go there too. */
 export const mayUseNotion = (rt: Runtime): boolean =>
   rt.deps.notion !== undefined && rt.uni.login.stored && (!rt.device.demo || rt.deps.notion.standIn === true);
+
+const partsOf = (rt: Runtime): SourceName[] =>
+  (Object.entries(rt.device.notion.parts) as [SourceName, boolean][]).flatMap(([name, on]) => (on ? [name] : []));
 
 const save = (rt: Runtime, values: Partial<NotionValues>) =>
   setDevice(rt, "notion", { ...rt.device.notion, ...values });
@@ -59,7 +63,7 @@ function apiOf(rt: Runtime, ended: AbortSignal): NotionHttp {
 
 export function runNotion(rt: Runtime, work: NotionWork, deadline: number): Promise<void> {
   const { notion } = rt;
-  if (!rt.device.notion.on || !mayUseNotion(rt)) return Promise.resolve();
+  if (rt.device.notion.consentedAt === null || !partsOf(rt).length || !mayUseNotion(rt)) return Promise.resolve();
   if (notion.running) {
     notion.again = true;
     return notion.running;
@@ -105,7 +109,17 @@ async function once(rt: Runtime, work: NotionWork, deadline: number, ended: Abor
       deadline,
       live,
       words: NOTION_WORDS,
+      parts: partsOf(rt),
       rows: () => notionRows(work.snapshotOf(rt)),
+      // While the files move between the device and iCloud Drive their paths change: the next sync has them.
+      files: async () => (rt.device.documentStorage.moving || rt.docs.storageSettling ? [] : notionFiles(rt)),
+      content: (id) => notionContent(rt, id),
+      async gone(name) {
+        live();
+        const { parts, deleted } = rt.device.notion;
+        await save(rt, { parts: { ...parts, [name]: false }, deleted: [...deleted, name] });
+        rt.changed();
+      },
       async apply(changes) {
         live();
         await applyIncoming(rt, changes);
@@ -116,10 +130,10 @@ async function once(rt: Runtime, work: NotionWork, deadline: number, ended: Abor
         live();
         await setDevice(rt, "notionRows", state);
       },
-      progress(done, total) {
-        rt.notion.progress = { done, total };
+      progress(part, done, total) {
+        rt.notion.progress = { part, done, total };
         // The line counts in steps: a new snapshot for each row would redraw every screen three times a second.
-        if (done - shown < 10 && done < total) return;
+        if (part !== "files" && Math.abs(done - shown) < 10 && done < total) return;
         shown = done;
         rt.changed();
       },
