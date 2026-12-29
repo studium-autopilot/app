@@ -134,9 +134,9 @@ export const WISO_OTHER_PLACES: readonly Place[] = [
   ),
   deptPlace(
     "jura",
-    "neue-aula",
-    "Neue Aula",
-    "Juristisches Seminar, Hörsäle, Studienfachberatung, Prüfungsamt",
+    "seminar",
+    "Juristisches Seminar",
+    "Neue Aula: Bibliothek, Studienfachberatung, Prüfungsamt",
     tuebingen("Geschwister-Scholl-Platz"),
     `${JURA}/einrichtungen/juristisches-seminar/ueber-uns/oeffnungszeiten/`,
     [...slots([1, 2, 3, 4, 5], "08:00", "22:00"), ...slots([6], "08:00", "20:00"), ...slots([7], "10:00", "18:00")],
