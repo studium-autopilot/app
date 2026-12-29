@@ -127,16 +127,17 @@ const sideText = (text: string) => cleanAgentText(truncate(text, SIDE_CHARS));
 function noteRow(rows: readonly Row[], deck: DeckId | undefined): Json {
   const first = rows[0] as Row;
   const { front, back } = sidesOf(first.card.text);
-  const shown = { front: sideText(front), back: sideText(back) };
+  const chapter = first.card.chapter ?? undefined;
+  const shown = { front: sideText(front), back: sideText(back), chapter: chapter && sideText(chapter) };
   const { kind } = first.card.text;
   return compact({
     note: first.card.note,
     deck,
-    chapter: first.card.chapter === null ? undefined : sideText(first.card.chapter),
+    chapter: shown.chapter,
     kind: kind === "basic" ? undefined : kind,
     front: shown.front,
     back: shown.back || undefined,
-    altered: shown.front !== front || shown.back !== back,
+    altered: shown.front !== front || shown.back !== back || shown.chapter !== chapter,
     ...(kind === "basic"
       ? cardStats(first)
       : {

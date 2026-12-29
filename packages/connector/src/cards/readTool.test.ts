@@ -96,6 +96,20 @@ describe("flashcards", () => {
     expect(out?.next).toContain("altered");
   });
 
+  it("says so too when only the chapter is cut or cleaned", async () => {
+    const [note] = CARDS.notes.filter((one) => one.kind === "basic");
+    for (const [chapter, altered] of [
+      ["Kapitel 1", undefined],
+      ["K".repeat(4_001), true],
+      ["<b>Kapitel</b> 1", true],
+    ] as const) {
+      const { call } = await handlerOf({ ...CARDS, notes: [{ ...note!, front: "Q", back: "A", chapter }] });
+      const [row] = rowsOf(await call({ query: "q" }));
+      expect(row, chapter.slice(0, 20)).toMatchObject({ front: "Q", back: "A" });
+      expect(row?.altered, chapter.slice(0, 20)).toBe(altered);
+    }
+  });
+
   it("goes through a long deck with its cursor: every note once, each answer under the cap, few reads a call", async () => {
     const { deck, notes } = longDeck("deck-lang", 900);
     const { call, reads } = await handlerOf({ ...CARDS, decks: [deck], notes, states: new Map(), reviews: [] });

@@ -13,7 +13,7 @@ const asExpressions = (text: string) =>
       shown(url) ? `${label} (${shown(url)})` : label,
     )
     .replace(
-      /<!--[\s\S]*?-->|<\/?[a-z][^>\n]*>|<\/?[a-z][a-z0-9-]*\s*\/?>|<\/?(?=[a-z][^<>]*\s[a-z-]{2,}=)[^<>]*>/gi,
+      /<!--[\s\S]*?-->|<\/?[a-z][^>\n]*>|<\/?[a-z][a-z0-9-]*\s*\/?>|<\/?(?=[a-z][a-z0-9-]*\s+[a-z-]{2,}\s*=\s*["']|img\b|[a-z][^<>]*\ssrc\s*=)[^<>]*>/gi,
       " ",
     );
 const scanned = (text: string) => tags(links(wikiImages(images(text)), shown));
@@ -26,12 +26,12 @@ function numbers(seed: number) {
 
 describe("markup taken out of text for an agent", () => {
   it("equals the expressions on any mix of their pieces", () => {
-    const pieces = "![ ![[ [ [[ ] ]] ]( ( ) < </ <!-- --> > | a B src=1 https://a.de/b \n \t"
+    const pieces = "![ ![[ [ [[ ] ]] ]( ( ) < </ <!-- --> > | a B img src=1 xy=1 ab='1' https://a.de/b \n \t"
       .split(" ")
       .concat(" ", "\n");
     const next = numbers(7);
     let changed = 0;
-    for (let i = 0; i < 20_000; i++) {
+    for (let i = 0; i < 30_000; i++) {
       const text = Array.from({ length: 1 + next(14) }, () => pieces[next(pieces.length)]).join("");
       const out = scanned(text);
       if (out !== asExpressions(text)) expect(out, JSON.stringify(text)).toBe(asExpressions(text));
@@ -43,14 +43,22 @@ describe("markup taken out of text for an agent", () => {
   it("takes a tag that goes on past its line, and leaves a comparison that does", () => {
     expect(cleanAgentText("a<script\n>steal()</script\n> b")).toBe("a steal() b");
     expect(cleanAgentText("a <img\n src='x' onerror='y'\n> b")).toBe("a b");
-    const slide = "Für n <b\nund c > d gilt x <max\nund y > 3";
-    expect(cleanAgentText(slide)).toBe(slide);
+    for (const tag of ["<a\nhref=x>", "<b hidden\nonclick=x()>", "<div\nclass='x'\nid=y>", "<script\nasync>"])
+      expect(cleanAgentText(`a ${tag} b`), tag).toBe("a b");
+    const slides = [
+      "Für n <b\nund c > d gilt x <max\nund y > 3",
+      "Für n <b\nund xy=3 > 2",
+      "WHERE n <max\nAND name='Test' AND m > 3",
+    ];
+    for (const slide of slides) expect(cleanAgentText(slide)).toBe(slide);
   });
 
   it("takes a card of nothing but openings, or a table of contents of dots, in a moment", () => {
     // 4,000 characters of the first took 7 seconds before; the bound is wide, so a busy computer passes too.
     const pieces = ["[a](", "[[a](", "![", "![[", "<!--", "<a", "[", "…", ".", " \t", "a", "a.", "a-", "[1:", "<ab\n"];
-    const texts = pieces.flatMap((piece) => {
+    const pages = ["https://a.", "https://uni-tuebingen.de/[1:", "https://uni-tuebingen.de/[::1]", "?https://"];
+    const attributes = ["<b\nab = ", "\n on"];
+    const texts = [...pieces, ...pages, ...attributes].flatMap((piece) => {
       const long = piece.repeat(32_000 / piece.length);
       return [`<${long}/x`, `${long}!://`, long];
     });

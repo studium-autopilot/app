@@ -38,8 +38,15 @@ const ADDRESS = new RegExp(
     `(?<![\\p{L}\\p{N}_./:-])//(?:[a-z0-9-]+\\.)+[a-z]{2,24}(?::[0-9]{1,5})?(?:[/?#]${NOT_IN_ADDRESS}*)?`,
   "giu",
 );
-/** An IPv6 host with a path after it: a word ends at a bracket, so no other rule sees that the two belong together. */
-const IPV6_WITH_PATH = new RegExp(`(\\[([0-9a-f:.]+)\\])(?::[0-9]{0,5})?[/?#\\\\]${NOT_IN_ADDRESS}*`, "gi");
+/**
+ * An IPv6 host with a path after it: a word ends at a bracket, so no other rule sees that the two belong together. A word that is
+ * a university page is found first, with the ones in its query, which stay as the rest of it does.
+ */
+const IPV6_WITH_PATH = new RegExp(
+  `(?<!${NOT_IN_ADDRESS})https://(?:[a-z0-9-]+\\.)*uni-tuebingen\\.de[/?#]${NOT_IN_ADDRESS}*(?:\\[[0-9a-f:.]+\\]${NOT_IN_ADDRESS}*)*|` +
+    `(\\[([0-9a-f:.]+)\\])(?::[0-9]{0,5})?[/?#\\\\]${NOT_IN_ADDRESS}*`,
+  "gi",
+);
 /** A word as an agent could take it for an address: up to whitespace, brackets or quotes. */
 const WORD = new RegExp(`${NOT_IN_ADDRESS}+`, "gu");
 /** A host as WHATWG's parser reads a name: letters and digits of any script, marks, `-`, `_` and dots. */
@@ -166,20 +173,20 @@ function isHost(name: string): boolean {
  * `Ordner/evil.dev`. Read as a URL parser reads it (NFKC, IDNA's full stops); a word without such a host stays as written, so
  * "Kap. 3.2/3.3", "R²" and "Abgabe 18.11./19.11." are untouched. A scheme inside the word goes through `address` from there on, so
  * a university page stays whole, with an address in its query too, and `_https://evil.dev/c` is `_evil.dev`; after a host with a path
- * it belongs to that path.
+ * it belongs to that path, and what comes before it is read as `continued`: a `?` there starts a query and ends no sentence.
  */
-function pathless(whole: string): string {
+function pathless(whole: string, continued = false): string {
   const page = schemeStart(whole);
   if (page >= 0) {
     const before = whole.slice(0, page);
-    const cut = pathless(before);
+    const cut = pathless(before, true);
     return cut === before ? before + inWord(whole.slice(page)) : cut;
   }
   if (!ANY_STOP.test(whole) && !PERCENT.test(whole)) return whole;
   const word = whole.replace(ADDRESS, reduced);
   const decoded = decodePercent(word);
   const read = nfkc(decoded).replace(IDEOGRAPHIC_STOP, ".");
-  const trail = tail(read, SENTENCE_ENDS);
+  const trail = continued ? "" : tail(read, SENTENCE_ENDS);
   const body = read.slice(0, read.length - trail.length);
   for (const host of body.matchAll(HOST)) {
     const end = host.index + host[0].length;
@@ -199,11 +206,11 @@ export function cleanAgentText(text: string): string {
   out = out.replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S.*$/gm, "");
   out = tags(links(wikiImages(images(out)), address));
   out = out.replace(/\b(?:obsidian|javascript|vbscript):\S*|\bfile:\/\/\S*|\bdata:[a-z]+\/\S*/gi, "");
-  out = out.replace(IPV6_WITH_PATH, (found, host: string, name: string) =>
+  out = out.replace(IPV6_WITH_PATH, (found, host: string | undefined, name = "") =>
     // "[10:15:00]/Raum" is a time.
-    name.includes("::") || name.split(":").length > 6 ? host : found,
+    host !== undefined && (name.includes("::") || name.split(":").length > 6) ? host : found,
   );
-  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, pathless));
+  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, (word) => pathless(word)));
   return out
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]$/gm, "")

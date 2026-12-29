@@ -26,7 +26,7 @@ import {
   type Written,
 } from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
-import { shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { orderOf, shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
 import { applyCards, type CardsOutcome } from "./cardChanges";
 import { undoCards } from "./cardUndo";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
@@ -108,9 +108,10 @@ export async function applyPlanChange(
     const changed = written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null;
     const record = withCards(withDecks(written.record, received, now, decks), received, now, cards);
     const kept = await records(tx);
-    // Never before the newest kept, on a clock set back since: Rückgängig goes from the newest to the oldest.
-    const appliedAt = Math.max(now, kept[0]?.appliedAt ?? 0);
-    const assistantChanges = record ? shownChanges([{ ...record, appliedAt }, ...kept], now) : kept;
+    // Never before the newest kept, on a clock set back since; its 7 days count from `now` all the same.
+    const order = kept[0] ? orderOf(kept[0]) : now;
+    const placed = record && order > now ? { ...record, order } : record;
+    const assistantChanges = placed ? shownChanges([placed, ...kept], now) : kept;
     const connector = mark({ ...NO_CONNECTOR, ...(await loadDeviceValue(tx, "connector", NO_CONNECTOR)) });
     const deckArrivals = added?.deckArrivals;
     await saveDeviceValues(tx, { connector, assistantChanges, ...(deckArrivals ? { deckArrivals } : {}) });

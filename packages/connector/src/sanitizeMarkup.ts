@@ -74,8 +74,12 @@ export function links(text: string, address: (url: string) => string): string {
   });
 }
 
-/** What stands in a tag that goes on past its line: its name alone, or an attribute with a value. "n <b" and a ">" lines later aren't. */
-const TAG_OVER_LINES = /^[a-z][a-z0-9-]*\s*\/?$|\s[a-z-]{2,}=/i;
+/**
+ * What stands in a tag that goes on past its line: its name alone or with a quoted value right after it, a name no formula has, or
+ * an attribute that loads or runs something. "n <b", then "und xy=3" and a ">" on the next line, is a comparison.
+ */
+const TAG_OVER_LINES =
+  /^[a-z][a-z0-9-]*(?:\s*\/?$|\s+[a-z-]{2,}\s*=\s*["'])|^(?:script|iframe|embed|img|svg)\b|\s(?:on[a-z]{3,}|src|href|style)\s*=/i;
 
 /** Comments and tags as a space. A tag starts with a letter: "0 < q < 1 and a > b" on a slide stays. */
 export function tags(text: string): string {

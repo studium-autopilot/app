@@ -63,6 +63,8 @@ export interface AssistantChange {
   from: { client: string; kind: ClientKind } | null;
   sent: number;
   appliedAt: number;
+  /** Its place among the records (`orderOf`), where a clock set back since the one before it makes `appliedAt` the earlier. */
+  order?: number;
   /** The module whose chapters it ticked; null for a change of the share alone, or one that didn't open. */
   module: ModuleCode | null;
   /**
@@ -123,6 +125,9 @@ const onlyDecks = ({ share: _, ...record }: AssistantChange): AssistantChange =>
   shareKept: false,
 });
 
+/** Where a record stands: Rückgängig goes from the newest to the oldest as they were applied, whatever the clock said. */
+export const orderOf = ({ order, appliedAt }: AssistantChange): number => order ?? appliedAt;
+
 /**
  * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes and the 20 newest of cards. A
  * record that moved the Lernplan and deleted decks counts as a Lernplan change; past the 10 its deleted decks stay for their 7 days without what it did in the Lernplan, so that each
@@ -133,7 +138,7 @@ export function shownChanges(records: readonly AssistantChange[], now: number): 
   let cardPlaces = MAX_CARD_CHANGES;
   return [...records]
     .filter((record) => now - record.appliedAt < ASSISTANT_CHANGE_DAYS * DAY_MS)
-    .sort((a, b) => b.appliedAt - a.appliedAt)
+    .sort((a, b) => orderOf(b) - orderOf(a))
     .flatMap((record) => {
       if (record.cards) return (cardPlaces -= 1) >= 0 ? [record] : [];
       if (!movedPlan(record)) return [record];
