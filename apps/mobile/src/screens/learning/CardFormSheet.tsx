@@ -8,7 +8,7 @@ import { CardFaceView } from "./CardFaceView";
 import { CardPlace } from "./CardPlace";
 import { CardProgress } from "./CardProgress";
 import { goBack } from "../../runtime/navigation";
-import { cardToEdit, editedCard, shownFront, storedFront } from "./cardInput";
+import { cardToEdit, editedCard, formDeck, shownFront, storedFront } from "./cardInput";
 import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -37,9 +37,8 @@ export function CardFormSheet() {
   const [front, setFront] = useState(() => shownFront(existing));
   const [back, setBack] = useState(existing?.back ?? "");
   const [chapter, setChapter] = useState<string | null>(existing?.chapter ?? null);
-  /** The deck the student chose; until then the card stays where it is, also when another device moves it meanwhile. */
   const [chosen, setChosen] = useState<string | null>(null);
-  const place = chosen ?? existing?.deckId ?? deckId ?? "";
+  const { shown: place, moveTo } = formDeck(chosen, existing?.deckId, deckId);
   const cloze = kind === "cloze";
   const stored = storedFront(kind, front, opened);
   const gaps = cloze ? clozeNumbers(stored) : [];
@@ -60,7 +59,7 @@ export function CardFormSheet() {
     const edit = opened ? editedCard(typed, noteInput(opened)) : typed;
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", async () => {
-      if (existing) return actions.learning.updateNote(existing.id, edit, chosen ?? undefined);
+      if (existing) return actions.learning.updateNote(existing.id, edit, moveTo);
       await actions.learning.addNote(deckId, typed);
       return "saved" as const;
     });

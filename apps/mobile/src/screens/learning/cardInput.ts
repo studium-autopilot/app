@@ -30,6 +30,15 @@ export function cardToEdit(
   return undefined;
 }
 
+/**
+ * The deck the form shows, and the one saving moves the card to: only a deck the student chose, the one the form was opened from
+ * included. Until they choose, the card stays where it is `now`, also when another device moves it while the form is open.
+ */
+export const formDeck = (chosen: DeckId | null, now: DeckId | undefined, openedFrom: DeckId | undefined) => ({
+  shown: chosen ?? now ?? openedFrom ?? "",
+  moveTo: chosen ?? undefined,
+});
+
 const gapsOf = (card: NoteInput | undefined) => (card?.kind === "cloze" ? card.front : "");
 
 /** The card's front as the form shows it: a gap without its number (`gapText.ts`). */
