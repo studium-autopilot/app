@@ -191,6 +191,8 @@ export interface NotionRuntime {
   held: number;
   /** Counts the sign-ins started and the links ended: an access that comes for an earlier one is thrown away. */
   signIn: number;
+  /** The access being renewed: whoever needs it waits for the same one. */
+  renewing: Promise<"renewed" | "refused" | "unreachable"> | null;
 }
 
 /** Multi-device sync running flags and live learning sessions notified on merge. */

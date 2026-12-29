@@ -147,6 +147,7 @@ export async function openRuntime(
       progress: null,
       held: 0,
       signIn: 0,
+      renewing: null,
     },
     sync: {
       running: { sync: false, relay: false },

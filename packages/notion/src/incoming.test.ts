@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { synced, task, title } from "./testing/device";
 import type { FakePage } from "./testing/fakeNotion";
+import { newTasks } from "./incoming";
+import type { RemoteRow } from "./remote";
 
 describe("what the student does in Notion", () => {
   it("takes ticks into the app, for dates and tasks, and unticks too", async () => {
@@ -64,10 +66,33 @@ describe("what the student does in Notion", () => {
   it("takes a copy made right away too, but not the second row of two devices that made one at once", async () => {
     const { notion, phone } = await synced({ tasks: [task("a"), task("b")] });
     notion.edit(notion.duplicate(notion.row("Tasks", "Task a")), { Task: title("Task a again") });
+    notion.wait(60);
     notion.duplicate(notion.row("Tasks", "Task b")).created_by = { object: "user", id: "app" };
     await phone.sync();
     await phone.sync();
     expect(phone.app.tasks.map((row) => row.title)).toEqual(["Task a", "Task b", "Task a again"]);
+  });
+
+  it("knows a copy from the app's own row where Notion names nobody as the student, and by its time where it names no maker", () => {
+    const row = (page: string, createdBy: string | null, createdAt = "2026-11-11T10:00:00.000Z"): RemoteRow => ({
+      page,
+      key: "a",
+      createdAt,
+      createdBy,
+      title: page,
+      done: false,
+      day: undefined,
+      span: "|",
+      module: undefined,
+      place: "",
+      hint: "",
+    });
+    const first = row("first", "app");
+    const later = "2026-11-11T11:00:00.000Z";
+    const pagesOf = (...copies: RemoteRow[]) =>
+      newTasks([first, ...copies], copies, new Map([["a", first]]), { id: "app", owner: null }).map(({ page }) => page);
+    expect(pagesOf(row("theirs", "someone"), row("ours", "app", later))).toEqual(["theirs"]);
+    expect(pagesOf(row("soon", null), row("late", null, later))).toEqual(["late"]);
   });
 
   it("deletes every task deleted there, also when the sync was cut off between two of them", async () => {

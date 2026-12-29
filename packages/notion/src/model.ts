@@ -85,6 +85,8 @@ export interface FileRow {
 export interface StudyRows {
   today: IsoDate;
   entries: readonly EntryRow[];
+  /** Every date was read since the student signed in: one that isn't in `entries` is gone, not still on its way. */
+  complete: boolean;
   tasks: readonly TaskRow[];
   /** Every module the app has a word for. Another one on a to-do is the student's own and stays as it is. */
   modules: readonly string[];

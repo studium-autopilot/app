@@ -124,6 +124,18 @@ describe("what leaves the app", () => {
   });
 });
 
+it("takes no date away while the app is still reading them after a sign-in", async () => {
+  const { notion, phone } = await synced();
+  const { entries } = phone.app;
+  phone.set({ entries: [], complete: false });
+  await phone.sync();
+  expect(notion.rows("Calendar")).toHaveLength(3);
+  const before = writes(notion);
+  phone.set({ entries, complete: true });
+  await phone.sync();
+  expect(writes(notion)).toBe(before);
+});
+
 it("keeps a page whose only note is in a column of the student's own, or in its title", async () => {
   const { notion, phone } = await synced({ tasks: [task("a"), task("b")], entries: [lecture("2026-11-12")] });
   notion.addColumn("Tasks", "Notes");

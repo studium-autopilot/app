@@ -65,6 +65,9 @@ describe("HTTP to Notion", () => {
   it("ends a request with the time it is given, also where the platform lets it run on", async () => {
     const never: NotionFetch = () => new Promise(() => undefined);
     expect(await notionHttp(never, token)({ method: "GET", path: "pages/1" }, 20)).toBeNull();
+    const file = { name: "a.pdf", type: "application/pdf", bytes: new Uint8Array(1000) };
+    const upload = { method: "POST", path: "file_uploads/1f-2/send", file } as const;
+    expect(await notionHttp(never, token)(upload, 20)).toBeNull();
     const end = new AbortController();
     const asked = notionHttp(never, token, [end.signal])({ method: "GET", path: "pages/1" }, Infinity);
     end.abort();

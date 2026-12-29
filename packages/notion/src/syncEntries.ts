@@ -44,6 +44,8 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
       mark(row.id, { page: page ?? (await part.create(values)), row });
     });
   }
+  // Right after a sign-in most dates are still missing here: nothing goes for that.
+  if (!deps.rows().complete) return;
   // What lies in the past stays as it is.
   const kept = new Set(entries.map((row) => row.id));
   for (const [id, { page, row }] of Object.entries(known())) {

@@ -79,19 +79,19 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
     outcome = outcomeOf(attempt);
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
-      if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
-        await withoutNotion(rt, async () => {
+      await withoutNotion(rt, async () => {
+        if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
           await rt.credentials.clear();
           await forgetAccountData(rt);
-        });
-      } else if (name !== rt.uni.login.userName) {
-        await rt.credentials
-          .setFeedUrl("ilias-calendar", null)
-          .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
-      }
-      await rt.credentials.save(name, password);
-      await setDevice(rt, "loginState", checked);
-      rt.uni.login = { userName: name, stored: true, checking: true };
+        } else if (name !== rt.uni.login.userName) {
+          await rt.credentials
+            .setFeedUrl("ilias-calendar", null)
+            .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
+        }
+        await rt.credentials.save(name, password);
+        await setDevice(rt, "loginState", checked);
+        rt.uni.login = { userName: name, stored: true, checking: true };
+      });
       await setDevice(rt, "feedRenewal", {});
       await discoverFeeds(rt);
     }

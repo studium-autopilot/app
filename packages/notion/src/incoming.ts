@@ -3,6 +3,7 @@
  * A lesson's or date's other fields are the app's to know, so an edit there stays in Notion and is never sent back.
  */
 import { daysBetween, type IsoDate } from "@studium-autopilot/core";
+import type { Me } from "./me";
 import type { StudyRows, TaskRow } from "./model";
 import type { RemoteRow } from "./remote";
 import type { NotionState } from "./state";
@@ -24,10 +25,7 @@ export type Incoming =
 /** A to-do written in Notion gets its id from its page, so two devices that both find it add one, not two. */
 export const taskIdOf = (page: string): string => `todo-n${page.replace(/-/g, "")}`;
 
-/**
- * A copy the student made of a row carries its key too, as does the second row of two devices that made one at the same time.
- * Notion says who made a page; where it doesn't name the student, one made this much later is still theirs.
- */
+/** Only where Notion doesn't say who made a copy: one made this much later is the student's, not a second device's. */
 const COPY_AFTER_MINUTES = 10;
 
 /** Minutes from one of Notion's times ("2026-11-11T10:15:00.000Z", always UTC) to a later one. */
@@ -88,15 +86,19 @@ export function changeOf(before: TaskRow, app: TaskRow, notion: TaskRow): TaskCh
 export const sameTask = (a: TaskRow, b: TaskRow): boolean =>
   a.title === b.title && a.due === b.due && a.module === b.module && a.done === b.done;
 
-/** The to-dos the student (`owner`) wrote in Notion: rows without a key, and their copies of one with it. */
+/**
+ * The to-dos the student wrote in Notion: rows without a key, and their copies of one, which carry its key too. So does the second
+ * row of two devices that made one at the same time; the app's connection made that one, not the student, however much later.
+ */
 export function newTasks(
   rows: readonly RemoteRow[],
   copies: readonly RemoteRow[],
   originals: ReadonlyMap<string, RemoteRow>,
-  owner: string | null,
+  { id, owner }: Pick<Me, "id" | "owner">,
 ): NewTask[] {
   const theirs = copies.filter((copy) => {
-    if (owner !== null && copy.createdBy === owner) return true;
+    if (copy.createdBy !== null && owner !== null) return copy.createdBy === owner;
+    if (copy.createdBy !== null && id !== null) return copy.createdBy !== id;
     const original = originals.get(copy.key);
     return original !== undefined && minutesBetween(original.createdAt, copy.createdAt) > COPY_AFTER_MINUTES;
   });

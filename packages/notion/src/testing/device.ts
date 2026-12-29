@@ -133,6 +133,7 @@ export const file = (id: string, patch: Partial<FileRow> = {}): FileRow => ({
 export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files: readonly FileRow[] = []) {
   const app: StudyRows = {
     today: day("2026-11-11"),
+    complete: true,
     entries: [lecture("2026-11-04"), lecture("2026-11-12"), deadline()],
     tasks: [task("a", { module: "M1 Maths" })],
     modules: ["M1 Maths", "M2 Law, Part 1"],

@@ -1,18 +1,33 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { notionSyncs } from "../../state/notionActions";
 import type { Runtime } from "../runtime";
 import { runNotion, stopNotion, withoutNotion, type NotionWork } from "./sync";
 import { NO_NOTION } from "./values";
 
-/** A runtime with a Notion that never answers, as far as a sync needs it before its first request. */
-function stalled() {
+type Said = { status: number; url: string; headers: { get(): null }; text(): Promise<string> };
+const said = (url: string, status: number, body: unknown = null): Said => ({
+  status,
+  url,
+  headers: { get: () => null },
+  text: async () => JSON.stringify(body),
+});
+const never = () => new Promise<Said>(() => undefined);
+
+/** A runtime as far as a sync needs it before its first answer: Notion never gives one, unless `fetch` does. */
+function stalled(fetch: (url: string) => Promise<Said> = never) {
   let asked = 0;
+  const secrets = new Map([["notion.access", JSON.stringify({ accessToken: "ntn_x", refreshToken: "nrt_x" })]]);
+  const time = { now: 0 };
   const rt = {
     deps: {
-      clock: { now: () => 0 },
-      secrets: { get: async () => JSON.stringify({ accessToken: "ntn_x", refreshToken: null }) },
+      clock: { now: () => time.now },
+      secrets: {
+        get: async (name: string) => secrets.get(name) ?? null,
+        set: async (name: string, value: string) => void secrets.set(name, value),
+      },
       notion: {
         origin: "https://mcp.example.org",
-        fetch: () => (asked++, new Promise(() => undefined)),
+        fetch: (url: string) => (asked++, fetch(url)),
         standIn: true,
       },
     },
@@ -23,10 +38,10 @@ function stalled() {
       notion: { ...NO_NOTION, consentedAt: 1 },
       notionRows: { sources: {}, entries: {}, tasks: {}, files: {} },
     },
-    notion: { running: null, abort: null, next: null, progress: null, held: 0, signIn: 0 },
+    notion: { running: null, abort: null, next: null, progress: null, held: 0, signIn: 0, renewing: null },
     changed: () => undefined,
   } as unknown as Runtime;
-  return { rt, asked: () => asked };
+  return { rt, asked: () => asked, secrets, time };
 }
 const work = {} as NotionWork;
 
@@ -80,4 +95,93 @@ it("starts nothing while the account's data goes, however it is asked for", asyn
   void runNotion(rt, work, { deadline: 600_000 });
   expect(rt.notion.running).not.toBeNull();
   await stopNotion(rt);
+});
+
+describe("an access that ran out", () => {
+  /** Notion refuses `ntn_x`; our server answers the renewal once `release` runs. */
+  const refusing = () => {
+    let release = () => undefined as void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const urls: string[] = [];
+    const world = stalled(async (url) => {
+      urls.push(new URL(url).pathname);
+      if (url.startsWith("https://api.notion.com/")) return said(url, 401);
+      if (!url.endsWith("/refresh")) return said(url, 204);
+      await gate;
+      return said(url, 200, { accessToken: "ntn_y", refreshToken: "nrt_y" });
+    });
+    return { ...world, urls, release: () => release() };
+  };
+  const BROKER = "/v1/notion/refresh";
+
+  it("holds nobody past their time, and the new one is still kept", async () => {
+    const { rt, urls, secrets, release } = refusing();
+    const cut = new AbortController();
+    const waiting = runNotion(rt, work, { deadline: 25_000, cut: cut.signal });
+    await expect.poll(() => urls).toContain(BROKER);
+    cut.abort();
+    await waiting;
+    await expect.poll(() => rt.notion.running).toBeNull();
+    // The next sync waits for the same renewal instead of spending the refresh token again.
+    void runNotion(rt, work, { deadline: 600_000 });
+    await expect.poll(() => urls.filter((url) => url !== BROKER).length).toBe(2);
+    release();
+    await expect.poll(() => secrets.get("notion.access")).toContain("nrt_y");
+    expect(urls.filter((url) => url === BROKER)).toHaveLength(1);
+    await stopNotion(rt);
+  });
+
+  it("asks Notion no more when its renewal took the time that was left", async () => {
+    const { rt, urls, time, release } = refusing();
+    const run = runNotion(rt, work, { deadline: 25_000 });
+    await expect.poll(() => urls).toContain(BROKER);
+    time.now = 26_000;
+    release();
+    await run;
+    expect(urls.filter((url) => url !== BROKER)).toHaveLength(1);
+    expect(rt.device.notion.problem).toBeNull();
+  });
+
+  it("is not kept, and Notion told to forget it, once the student has disconnected", async () => {
+    const { rt, urls, secrets, release } = refusing();
+    void runNotion(rt, work, { deadline: 25_000 });
+    await expect.poll(() => urls).toContain(BROKER);
+    rt.notion.signIn++;
+    await stopNotion(rt);
+    release();
+    await expect.poll(() => urls).toContain("/v1/notion/revoke");
+    expect(secrets.get("notion.access")).toContain("ntn_x");
+  });
+});
+
+describe("a change the student makes in the app", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("starts its sync after a few seconds, but not while an account is changed", async () => {
+    const { rt, asked } = stalled();
+    const syncs = notionSyncs(work);
+    syncs.changed(rt);
+    let done = () => undefined as void;
+    const changing = withoutNotion(rt, () => new Promise<void>((resolve) => (done = resolve)));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(asked()).toBe(0);
+    done();
+    await changing;
+    syncs.changed(rt);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(asked()).toBe(1);
+    await stopNotion(rt);
+  });
+
+  it("starts none when its write ends after the store began to close", async () => {
+    const { rt, asked } = stalled();
+    const syncs = notionSyncs(work);
+    syncs.changed(rt);
+    await syncs.close(rt);
+    syncs.changed(rt);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(asked()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

@@ -156,5 +156,6 @@ export function notionRows(snapshot: AppSnapshot): StudyRows {
     ...(todo.moduleCode !== undefined ? { module: labels.nameOf(todo.moduleCode) } : {}),
     done: todo.done,
   }));
-  return { today, entries, tasks, modules: labels.all };
+  const { ilias, alma } = snapshot.connections.refresh.feedsReadAt;
+  return { today, entries, complete: ilias !== null && alma !== null, tasks, modules: labels.all };
 }

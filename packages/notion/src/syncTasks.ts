@@ -50,7 +50,8 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
     if (change) incoming.push({ kind: "task-change", id, change });
     agreed.push({ page: remote.page, row: now });
   }
-  const written = newTasks(list, there.copies, there.rows, there.copies.length ? (await part.me()).owner : null);
+  const me = there.copies.length ? await part.me() : { id: null, owner: null };
+  const written = newTasks(list, there.copies, there.rows, me);
   for (const { task } of written) if (!inApp.has(task.id)) incoming.push({ kind: "task-add", task });
   if (incoming.length) await deps.apply(incoming);
   for (const row of agreed) mark(row.row.id, row);

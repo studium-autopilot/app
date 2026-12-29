@@ -3,7 +3,14 @@
  * show of it. One at a time; one asked for meanwhile runs right after, so a tick made during a sync isn't left for the next
  * refresh. It never fails anything else: what goes wrong is reported and stays the link's problem.
  */
-import { REFRESH_PATH, readAccess, syncNotion, type NotionHttp, type SourceName } from "@studium-autopilot/notion";
+import {
+  REFRESH_PATH,
+  REVOKE_PATH,
+  readAccess,
+  syncNotion,
+  type NotionHttp,
+  type SourceName,
+} from "@studium-autopilot/notion";
 import { untilAborted } from "../../native/abortable";
 import { notionBroker, notionHttp } from "../../native/notionHttp";
 import type { AppSnapshot } from "../../state/store";
@@ -43,30 +50,52 @@ const partsOf = (rt: Runtime): SourceName[] =>
 const save = (rt: Runtime, values: Partial<NotionValues>) =>
   setDevice(rt, "notion", { ...rt.device.notion, ...values });
 
-/** Notion's API with the stored access; a refused one is renewed once, and both halves of the new one are stored before use. */
-function apiOf(rt: Runtime, ends: readonly AbortSignal[]): NotionHttp {
+/**
+ * A new access for the one Notion no longer takes, both halves stored before use. One at a time and never cut short, whoever
+ * stops waiting for it: Notion may have ended the old one already, and the new one would be lost on its way.
+ */
+function renew(rt: Runtime): NonNullable<Runtime["notion"]["renewing"]> {
   const { fetch, origin } = rt.deps.notion as NonNullable<Runtime["deps"]["notion"]>;
   const keychain = notionKeychain(rt.deps.secrets);
-  const http = notionHttp(fetch, async () => (await keychain.access())?.accessToken ?? null, ends);
-  let renewed = false;
-  return async (request, ms) => {
-    const answer = await http(request, ms);
-    if (answer?.status !== 401 || renewed) return answer;
-    const refreshToken = (await keychain.access())?.refreshToken;
-    if (!refreshToken) return answer;
+  const broker = notionBroker(origin, fetch);
+  const ask = async () => {
     const { signIn } = rt.notion;
-    // Never cut short: Notion may have ended the old access already, and the new one would be lost on its way.
-    const fresh = await notionBroker(origin, fetch)(REFRESH_PATH, { refreshToken });
+    const refreshToken = (await keychain.access())?.refreshToken;
+    if (!refreshToken) return "refused";
+    const fresh = await broker(REFRESH_PATH, { refreshToken });
     // Our server or Notion can't be asked now: no reason to send the student through the sign-in again.
-    if (fresh === null || fresh.status >= 500) return null;
+    if (fresh === null || fresh.status >= 500) return "unreachable";
     const access = fresh.status === 200 ? readAccess(fresh.body) : null;
-    if (access === null) return answer;
-    // Disconnected meanwhile: the new access must not come back into the Keychain.
-    if (rt.notion.signIn !== signIn) return null;
+    if (access === null) return "refused";
+    if (rt.notion.signIn !== signIn) {
+      // Disconnected meanwhile: the new access must not come back into the Keychain, nor stay with Notion.
+      await broker(REVOKE_PATH, { accessToken: access.accessToken });
+      return "unreachable";
+    }
     // Notion may leave the refresh token out where it still holds.
     await keychain.saveAccess({ ...access, refreshToken: access.refreshToken ?? refreshToken });
+    return "renewed";
+  };
+  return (rt.notion.renewing ??= ask()
+    .catch(() => "unreachable" as const)
+    .finally(() => void (rt.notion.renewing = null)));
+}
+
+/** Notion's API with the stored access; a refused one is renewed once. */
+function apiOf(rt: Runtime, ends: readonly AbortSignal[]): NotionHttp {
+  const { fetch } = rt.deps.notion as NonNullable<Runtime["deps"]["notion"]>;
+  const { clock, secrets } = rt.deps;
+  const http = notionHttp(fetch, async () => (await notionKeychain(secrets).access())?.accessToken ?? null, ends);
+  let renewed = false;
+  return async (request, ms) => {
+    const until = clock.now() + ms;
+    const answer = await http(request, ms);
+    if (answer?.status !== 401 || renewed) return answer;
+    const end = await ends.reduce(untilAborted, renew(rt)).catch(() => "unreachable" as const);
+    if (end !== "renewed") return end === "refused" ? answer : null;
     renewed = true;
-    return http(request, ms);
+    const left = until - clock.now();
+    return left > 0 ? http(request, left) : null;
   };
 }
 
