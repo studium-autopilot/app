@@ -131,7 +131,7 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
       demoPublished: false,
       demoTimetableCompared: false,
       // The demo's invented canteens replace the plans fetched before; the chosen canteen stays.
-      mensa: { canteen: rt.device.mensa.canteen, plans: {} },
+      mensa: { ...rt.device.mensa, plans: {}, openings: {} },
     });
     resetTransport(rt);
     // The central snapshot first: the student's ticks are matched against its chapter lists.

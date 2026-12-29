@@ -125,7 +125,7 @@ function ContactFacts({ contact, now }: { contact: Contact; now: BerlinTime }) {
 }
 
 /** A person to contact: name, role and room; the line writes the mail and calls their phone where listed. */
-function PersonLine({ person }: { person: Person }) {
+export function PersonLine({ person }: { person: Person }) {
   const { colors } = useTheme();
   const actions = personActions(person);
   const text = (
