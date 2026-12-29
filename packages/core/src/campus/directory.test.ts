@@ -126,7 +126,7 @@ describe("campusDirectory", () => {
       "jura-staatsexamen-studienfachberatung",
       "jura-staatsexamen-pruefungsamt",
       "jura-landesjustizpruefungsamt",
-      "jura-fachschaft",
+      "jura-staatsexamen-fachschaft",
       "jura-auslandsbuero",
     ]);
     expect(links).not.toContain("jura-minor");
@@ -134,6 +134,10 @@ describe("campusDirectory", () => {
     const about = (id: string) => law.contacts.find((contact) => contact.id === id)?.about;
     expect(about("jura-staatsexamen-pruefungsamt")).not.toContain("Staatsprüfung");
     expect(about("jura-landesjustizpruefungsamt")).toContain("Staatsprüfung");
+    // The map leads to the building of the Sprechstunde, not to the postal address.
+    const fachschaft = law.contacts.find((contact) => contact.id === "jura-staatsexamen-fachschaft");
+    expect(fachschaft?.address).toBe("Gmelinstraße 6, 72076 Tübingen");
+    expect(fachschaft?.hours[0]?.room).toContain("Alte Physik");
   });
 
   it("uses only department identifiers present in PROGRAMMES", () => {

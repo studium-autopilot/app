@@ -1,29 +1,31 @@
 /**
  * Whom a student of the Staatsexamen Rechtswissenschaft turns to: the Studienfachberatung and the faculty's Prüfungsamt with what
- * they do for this degree, and the Landesjustizprüfungsamt, which alone answers for the Staatsprüfung. Fachschaft and Erasmus are
- * every Jura student's (`wisoTheolJuraContacts.ts`).
+ * they do for this degree, and the Landesjustizprüfungsamt, which alone answers for the Staatsprüfung. The Fachschaft
+ * leads to the building of its Sprechstunde: its page prints the faculty's postal address and the rooms apart. Erasmus is every
+ * Jura student's (`wisoTheolJuraContacts.ts`).
  */
 import type { Contact } from "../types";
-import { LJPA, slots } from "./helpers";
+import { LJPA, slots, tuebingen } from "./helpers";
 import { WISO_THEOL_JURA_CONTACTS } from "./wisoTheolJuraContacts";
 
 const CHECKED_LJPA = "2026-12-29";
 
-/** The same office, rooms and hours as a Nebenfach student's, with what it does for the Staatsexamen. */
-const forStateExam = (id: string, about: string): readonly Contact[] =>
+/** The same office, rooms and hours as a Nebenfach student's, with what differs for the Staatsexamen. */
+const forStateExam = (id: string, differs: Partial<Contact>): readonly Contact[] =>
   WISO_THEOL_JURA_CONTACTS.filter((contact) => contact.id === id).map((contact) => ({
     ...contact,
     id: id.replace("jura-", "jura-staatsexamen-"),
     for: ["stateExam"],
-    about,
+    ...differs,
   }));
 
 export const JURA_STATE_EXAM_CONTACTS: readonly Contact[] = [
-  ...forStateExam(
-    "jura-studienfachberatung",
-    "Studienaufbau, Prüfungsrecht, Anerkennung, praktische Studienzeit, nicht bestandene Staatsprüfung",
-  ),
-  ...forStateExam("jura-pruefungsamt", "Schwerpunkt und Universitätsprüfung: Anmeldung, Formulare, Termine"),
+  ...forStateExam("jura-studienfachberatung", {
+    about: "Studienaufbau, Prüfungsrecht, Anerkennung, praktische Studienzeit, nicht bestandene Staatsprüfung",
+  }),
+  ...forStateExam("jura-pruefungsamt", {
+    about: "Schwerpunkt und Universitätsprüfung: Anmeldung, Formulare, Termine",
+  }),
   {
     id: "jura-landesjustizpruefungsamt",
     department: "jura",
@@ -42,4 +44,5 @@ export const JURA_STATE_EXAM_CONTACTS: readonly Contact[] = [
     web: `${LJPA}/ansprechpartner`,
     source: { url: `${LJPA}/ansprechpartner`, checked: CHECKED_LJPA },
   },
+  ...forStateExam("jura-fachschaft", { address: tuebingen("Gmelinstraße 6", "72076") }),
 ];

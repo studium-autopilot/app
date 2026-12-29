@@ -238,6 +238,7 @@ export const WISO_THEOL_JURA_CONTACTS: readonly Contact[] = [
   {
     id: "jura-fachschaft",
     department: "jura",
+    for: ["minor"],
     name: "Freie Fachschaft Jura",
     about: "Studienstart, Tutorien, Beratung, Gremien",
     address: tuebingen("Geschwister-Scholl-Platz"),
