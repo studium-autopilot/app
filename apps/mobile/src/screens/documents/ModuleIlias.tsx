@@ -41,7 +41,7 @@ export function ModuleWeekPlan({ code }: { code: ModuleCode }) {
  * The module's Unterlagen (module page redesign, 30.11.: the area a student comes to the page for), with nothing on it that
  * isn't needed week by week (Philip, 30.11.: "too much info on page and screen gets absurdly long"). Beside Überblick a head
  * names them (`head`) and nothing else: the total, when they were fetched and the buttons were chrome before the first file
- * ("Aktualisieren" and "Datei hinzufügen" are in the page's ⋯ menu, and pulling refreshes), and what is new is tinted on its
+ * ("Aktualisieren" and "Datei hinzufügen" are in the page's ⋯ menu, and pulling refreshes), and what is new says so on its
  * rows; in one column the switch above names them. A line only while there is something to act on: a refresh running, its
  * problem, or outside the university without eduVPN the short eduVPN notice. Then the module's folder as ILIAS's tree
  * (`ModuleTree`) with the student's own files as one row that opens their page. Without a login the lock card; a running module
@@ -148,7 +148,7 @@ export function ModuleFiles({
 /**
  * "Unterlagen" in the serif at an area head's size. While folders of the module aren't read yet it says so beside it, or the
  * rows read as all there are (S110, 12.11.). The total and the count of new ones are gone: the total answered no question, and
- * what is new is tinted on its rows (module page declutter, 30.11.; round 2: "28 neu" beside four rows and "22 weitere" didn't
+ * what is new says so on its rows (module page declutter, 30.11.; round 2: "28 neu" beside four rows and "22 weitere" didn't
  * add up). A heading like the page's other area heads (`AreaHead`), so VoiceOver's
  * headings rotor reaches it.
  */

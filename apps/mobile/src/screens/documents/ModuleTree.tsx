@@ -9,16 +9,7 @@ import { PageText, CoursePages } from "./CoursePage";
 import { FolderEntryRow, ItemRow } from "./EntryRows";
 import type { FileSelection } from "./FolderByKind";
 import { FileRowView } from "./FileRowView";
-import {
-  chosenFiles,
-  flattenTree,
-  freshFolder,
-  hiddenNew,
-  newCount,
-  seenChanges,
-  type TreeInput,
-  type TreeRow,
-} from "./treeModel";
+import { chosenFiles, flattenTree, hiddenNew, newCount, seenChanges, type TreeInput, type TreeRow } from "./treeModel";
 import { allNewTitle, otherNews } from "./newFiles";
 import { openFolder } from "./openFolder";
 import { useRareRows } from "./RareRows";
@@ -30,12 +21,10 @@ import { useFileActions } from "./useFileActions";
 import { useSeenOnLeave } from "./useSeenOnLeave";
 import { useTreeMemory, useTreeOpen, type TreeMemory } from "./useTreeOpen";
 
-const freshFile = (file: FileRow) => file.state === "new" || file.newVersion !== null || file.change !== null;
-
 /**
  * The module's Unterlagen as ILIAS's folder tree (Philip, 06.12.: students who only know ILIAS find their files there), one list:
  * the Kursseite on top, then the folders, sessions, files and ILIAS objects in ILIAS's order (`treeModel`), folders opening in
- * place, the student's own files (`own`) and "Weiteres" last. What is new or changed is tinted where it lies, folders open only
+ * place, the student's own files (`own`) and "Weiteres" last. What is new or changed says so on its row, folders open only
  * by hand (`useTreeOpen`), and while any new file isn't in sight, "Alle 28 neuen Unterlagen" leads the tree and opens the
  * course's page of them. A file's row works as everywhere (tap, long press, "Auswählen"). The field
  * above it, "In S100 suchen", narrows the tree to the titles that hold what is typed, under their folders (`searchTree`). What is
@@ -118,8 +107,8 @@ export function ModuleTree({
     <FolderEntryRow folder={folder} today={today} inList roomy={false} onPress={() => openFolder(folder)} />
   );
 
-  const line = (row: TreeRow, tinted: boolean, leaf: boolean, element: ReactElement) => (
-    <TreeLine key={row.key} depth={row.depth} tinted={tinted} leaf={leaf}>
+  const line = (row: TreeRow, leaf: boolean, element: ReactElement) => (
+    <TreeLine key={row.key} depth={row.depth} leaf={leaf}>
       {element}
     </TreeLine>
   );
@@ -134,7 +123,6 @@ export function ModuleTree({
         };
         return line(
           row,
-          changes.length > 0 && !open,
           true,
           <TreePage
             title="Kursseite"
@@ -156,7 +144,6 @@ export function ModuleTree({
         };
         return line(
           row,
-          changes.length > 0 && !open,
           true,
           <TreePage
             title="Seitentext"
@@ -169,11 +156,10 @@ export function ModuleTree({
         );
       }
       case "note":
-        return line(row, false, true, <NoteRow note={row.note} url={row.url} />);
+        return line(row, true, <NoteRow note={row.note} url={row.url} />);
       case "folder":
         return line(
           row,
-          freshFolder(row.folder),
           false,
           <FolderEntryRow
             folder={row.folder}
@@ -188,14 +174,12 @@ export function ModuleTree({
       case "sessions":
         return line(
           row,
-          row.folders.some(freshFolder),
           false,
           <SessionsRow folders={row.folders} open={row.open} onPress={row.fixed ? undefined : () => toggle(row.key)} />,
         );
       case "allSessions":
         return line(
           row,
-          false,
           true,
           <LinkRow
             title={`Alle ${count(row.count, "Sitzung", "Sitzungen")}`}
@@ -207,7 +191,6 @@ export function ModuleTree({
         return line(
           row,
           true,
-          true,
           <LinkRow
             title={allNewTitle(row.count)}
             meta={otherNews(newCount(contents.folder), row.count)}
@@ -216,11 +199,11 @@ export function ModuleTree({
           />,
         );
       case "file":
-        return line(row, freshFile(row.file), true, fileRow(row.file));
+        return line(row, true, fileRow(row.file));
       case "item":
-        return line(row, row.item.change !== null, true, <ItemRow item={row.item} roomy={false} />);
+        return line(row, true, <ItemRow item={row.item} roomy={false} />);
       case "own":
-        return line(row, false, true, own ?? <View />);
+        return line(row, true, own ?? <View />);
       case "rare":
         return <RareLines key={row.key} row={row} folderRow={pageFolder} fileRow={fileRow} />;
     }
@@ -247,7 +230,7 @@ export function ModuleTree({
   );
 }
 
-/** "Weiteres" at its level, tinted while something new waits in it (`useRareRows`: one row, or the one thing itself). */
+/** "Weiteres" at its level (`useRareRows`: one row, or the one thing itself). */
 function RareLines({
   row,
   folderRow,
@@ -258,11 +241,10 @@ function RareLines({
   fileRow: (file: FileRow) => ReactElement;
 }) {
   const elements = useRareRows({ rare: row.rare, folderId: row.folderId, roomy: false, folderRow, fileRow });
-  const tinted = row.rare.places.some((group) => group.changes.length > 0);
   return (
     <>
       {elements.map((element, index) => (
-        <TreeLine key={index} depth={row.depth} tinted={tinted} leaf>
+        <TreeLine key={index} depth={row.depth} leaf>
           {element}
         </TreeLine>
       ))}

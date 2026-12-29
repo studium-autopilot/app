@@ -251,7 +251,6 @@ export function createSnapshotBuilder(
           rt.device.documentStorage,
           rt.device.changeNotifications,
           rt.device.menuModulesOpen,
-          rt.device.modulePart,
           rt.device.datesView,
           rt.device.loginCardPutAway,
           rt.device.programmeRequest,
