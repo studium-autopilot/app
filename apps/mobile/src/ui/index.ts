@@ -32,6 +32,7 @@ export { LinkCard, type LinkCardProps } from "./primitives/LinkCard";
 export { LockCard, type LoginLock } from "./primitives/LockCard";
 export { Swatch } from "./primitives/ModuleTag";
 export { NoticeLine } from "./primitives/NoticeLine";
+export { Pager } from "./primitives/Pager";
 export { Pill } from "./primitives/Pill";
 export { SafariEnd } from "./primitives/SafariEnd";
 export { SearchField } from "./primitives/SearchField";

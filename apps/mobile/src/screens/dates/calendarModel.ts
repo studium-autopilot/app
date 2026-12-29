@@ -6,22 +6,15 @@ import {
   daysBetween,
   doneWithTwin,
   lastDay,
+  moduleShortCode,
   type IsoDate,
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { besideDate, eventTitle, eventWhen, openEnded, REGISTRATION } from "../model/events";
+import { eventTitle, openEnded, REGISTRATION } from "../model/events";
 import { dateKey, type CalendarDate } from "./calendarDates";
 import type { DayPhase, MonthEntry } from "../../ui/charts/pure";
-import {
-  count as countOf,
-  dayOfMonth,
-  EVENT_KIND_LABEL,
-  eventKindOf,
-  isPhaseKind,
-  shortDate,
-  weekdayShort,
-} from "../../ui/text";
+import { count as countOf, dayOfMonth, EVENT_KIND_LABEL, eventKindOf, isPhaseKind, weekdayShort } from "../../ui/text";
 
 /** A deadline or a registration window: what matters is its opening and closing day, not the days between. */
 function isWindow(event: StudyEvent): boolean {
@@ -34,11 +27,6 @@ function runs(date: CalendarDate, today: IsoDate): boolean {
   return isWindow(date) && date.start <= today && today <= lastDay(date) && lastDay(date) > date.start;
 }
 
-/** An open registration that closes on `today`: that day's own list holds it. */
-export function closesToday(date: CalendarDate, today: IsoDate): boolean {
-  return date.window?.phase === "open" && date.window.closes === today;
-}
-
 /** Days an event is drawn on: its day, or the first and last day of a period (a window, a week of events). */
 export function daysOf(event: StudyEvent): IsoDate[] {
   const end = lastDay(event);
@@ -47,34 +35,31 @@ export function daysOf(event: StudyEvent): IsoDate[] {
 
 /**
  * What the month draws: a period as one bar across its days, every other date as a chip on its day. A deadline's window stays
- * two chips, its opening and its closing day: a window of six weeks as a bar covered the events (Obsidian took the windows out
- * of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
+ * a chip on its closing day, and one on its opening day while that lies ahead: a window of six weeks as a bar covered the events
+ * (Obsidian took the windows out of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
  * either, `doneWithTwin`) and registrations the student is in, and so are the phases, an exam period and a lecture-free entry,
  * which lie under the days as bands (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
  */
-export function monthEntries(events: readonly CalendarDate[], study: StudyData): MonthEntry[] {
+export function monthEntries(events: readonly CalendarDate[], study: StudyData, today: IsoDate): MonthEntry[] {
   const entries: MonthEntry[] = [];
   const done = doneWithTwin(events, study.eventStates);
   for (const event of events) {
     const kind = eventKindOf(event);
     if (isPhaseKind(kind) || done(event) || event.window?.registered) continue;
-    const label = chipLabel(event);
-    const short = chipLabel(event, true);
-    const named = { kind, label, ...(short !== label ? { short } : {}) };
+    const code = event.moduleCode && (moduleShortCode(study.catalog, event.moduleCode) ?? event.moduleCode);
+    const named = { kind, label: chipLabel(event), short: chipLabel(event, true), ...(code ? { code } : {}) };
     const end = lastDay(event);
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
       for (const day of daysOf(event)) {
-        // A course's registration shows its name rather than its time, which the day's list has: both fit no cell.
-        const minute =
-          short === `${REGISTRATION} ${event.moduleCode}`
-            ? undefined
-            : day === event.start
-              ? event.startMinute
-              : event.endMinute;
+        const opens = isWindow(event) && end > event.start && day === event.start;
+        // A window's opening matters until it is open; from then on only its closing day asks something of the student.
+        if (opens && day < today) continue;
+        const minute = day === event.start ? event.startMinute : event.endMinute;
         entries.push({
           id: `${dateKey(event)}@${day}`,
           ...named,
+          ...(opens ? { opens } : {}),
           first: day,
           last: day,
           ...(minute !== undefined ? { minute } : {}),
@@ -174,15 +159,17 @@ export function eventsOn<T extends StudyEvent>(events: readonly T[], day: IsoDat
  * VoiceOver's name for a day of the month ("Mi 28., 1 Termin"): what the day's list under the month names (`eventsOn`), which
  * includes a short window's middle days and a ticked deadline the month doesn't draw; the drawn count said 0 for a day that
  * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
+ * `name`: the day with its month, where six months stand side by side.
  */
 export function dayLabel(
   events: readonly StudyEvent[],
   day: IsoDate,
   phase: DayPhase | null = null,
   lectures = 0,
+  name = `${weekdayShort(day)} ${dayOfMonth(day)}.`,
 ): string {
   const parts = [
-    `${weekdayShort(day)} ${dayOfMonth(day)}.`,
+    name,
     countOf(eventsOn(events, day).length, "Termin", "Termine"),
     lectures ? countOf(lectures, "Lehrveranstaltung", "Lehrveranstaltungen") : null,
     phase && EVENT_KIND_LABEL[phase.kind],
@@ -236,38 +223,6 @@ export function openWindows(
  */
 export function rowDay(event: StudyEvent, ended = false): IsoDate {
   return ended ? lastDay(event) : event.start;
-}
-
-/** Whether the event at `index` begins a day: "Später" and "Vergangen" hang a day's rows under its date block (`rowDay`). */
-export function newDay(events: readonly StudyEvent[], index: number, ended = false): boolean {
-  const event = events[index];
-  const previous = events[index - 1];
-  return !event || !previous || rowDay(event, ended) !== rowDay(previous, ended);
-}
-
-/**
- * The meta beside a day's date block: the date goes ("morgen · 17:00–18:00"); a period under its first day keeps its last ("bis
- * Do 19.11."), and one over under its last day (`ended`) its whole range, as a closed registration's row does ("Fr 23.10. –
- * Do 29.10. · vor 18 Tagen": "ab Fr 23.10. · vor 18 Tagen" read as if 23.10. were 18 days ago).
- */
-export function whenBesideDay(event: StudyEvent, today: IsoDate, ended = false): string {
-  const when = eventWhen(event, today);
-  if (ended && lastDay(event) > event.start) return when;
-  const date = shortDate(event.start, today);
-  const rest = besideDate(when, date);
-  if (rest !== null) return rest;
-  return when === date ? "" : when;
-}
-
-/**
- * The meta under the head of `day` ("Heute · Donnerstag, 12. November"): for an event that starts that day as beside a day's
- * block, and without the "heute" the head says (review o2: "Do 12.11. · heute · 18:00" under that head); a period or window
- * that began earlier keeps its own dates, its start not being the head's.
- */
-export function whenUnderDay(event: StudyEvent, day: IsoDate, today: IsoDate): string {
-  if (event.start !== day) return eventWhen(event, today);
-  const when = whenBesideDay(event, today);
-  return day === today ? when.replace(/^heute(?: · |$)/, "") : when;
 }
 
 /**

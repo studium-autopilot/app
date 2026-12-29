@@ -6,7 +6,7 @@ import { SelectionRing } from "./SelectionRing";
 import { textScale, Txt } from "./Text";
 import { textWidth } from "../text/textWidth";
 import { enclosing } from "../tokens/radius";
-import { RADIUS, TAP, TYPE } from "../tokens/theme";
+import { RADIUS, SPACE, TAP, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 
 export interface SegmentOption<K extends string> {
@@ -32,10 +32,13 @@ export function Segmented<K extends string>({
   options,
   value,
   onChange,
+  small,
 }: {
   options: readonly SegmentOption<K>[];
   value: K;
   onChange: (key: K) => void;
+  /** In a head line beside a title: 32 pt high, its touch area reaching past it. */
+  small?: boolean;
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -75,8 +78,10 @@ export function Segmented<K extends string>({
               void Haptics.selectionAsync();
               onChange(option.key);
             }}
+            hitSlop={small ? SMALL_SLOP : undefined}
             style={[
               styles.segment,
+              small ? styles.small : null,
               stacked ? styles.stackedSegment : null,
               selected ? { backgroundColor: colors.selection } : null,
             ]}
@@ -106,6 +111,8 @@ const TRACK_PAD = 2;
 /** Between two segments, and a segment's label from its edges. */
 const GAP = 2;
 const SEGMENT_PAD = 6;
+const SMALL = 30;
+const SMALL_SLOP = { top: (TAP - SMALL) / 2, bottom: (TAP - SMALL) / 2 };
 
 const styles = StyleSheet.create({
   // Concentric: the track's curve runs at the same distance round the chosen segment's.
@@ -129,6 +136,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: SEGMENT_PAD,
   },
+  small: { minHeight: SMALL, paddingHorizontal: SPACE.s },
   stackedSegment: { flexGrow: 0 },
   label: { fontWeight: "600" },
 });

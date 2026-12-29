@@ -1,0 +1,34 @@
+/**
+ * What a week's column draws of a day: each block in its lane, and a slot with more at once than the column has room for as one
+ * box that lists them (three groups of a course side by side were three slivers without a name).
+ */
+import { layoutLanes } from "@studium-autopilot/core";
+import type { TimedItem } from "./dayItems";
+
+export type ColumnPiece =
+  | { kind: "one"; item: TimedItem; lane: number; lanes: number }
+  | { kind: "many"; items: readonly TimedItem[]; start: number; end: number };
+
+export function columnPieces(items: readonly TimedItem[], mostLanes: number): ColumnPiece[] {
+  const lanes = layoutLanes(items.map((i) => ({ day: i.day, start: i.start, end: i.end, placeholder: false })));
+  const pieces: ColumnPiece[] = [];
+  let crowd: TimedItem[] = [];
+  let end = -1;
+  const close = () => {
+    if (crowd.length) pieces.push({ kind: "many", items: crowd, start: Math.min(...crowd.map((i) => i.start)), end });
+    crowd = [];
+    end = -1;
+  };
+  items.forEach((item, i) => {
+    const { lane = 0, lanes: of = 1 } = lanes[i] ?? {};
+    if (crowd.length && item.start >= end) close();
+    if (of <= mostLanes) {
+      pieces.push({ kind: "one", item, lane, lanes: of });
+      return;
+    }
+    crowd.push(item);
+    end = Math.max(end, item.end);
+  });
+  close();
+  return pieces;
+}

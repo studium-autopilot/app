@@ -12,8 +12,10 @@ export { MIN_PIECE, boxLines, linesFit, nameForms, nameHead, roomForm, roomForms
 export type { CellLook } from "./CellLegend";
 export type { PinText } from "./ExamDayStrip";
 export { dayStrip, examSeason, periodStrip, type ExamSeason, type PeriodStrip, type StripPin } from "./examSeason";
-export { kindsBetween, monthWeeks, type MonthEntry } from "./monthLanes";
-export { phaseLegend, phasesBetween, type DayPhase } from "./monthPhases";
+export { linesHold } from "./chipText";
+export { elasticAxis, type ElasticAxis } from "./elasticAxis";
+export { monthWeeks, weekLanes, type MonthEntry } from "./monthLanes";
+export type { DayPhase } from "./monthPhases";
 export { moreLine, parallelSet } from "./parallelLines";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";

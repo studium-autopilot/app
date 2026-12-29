@@ -3,6 +3,7 @@ import { chipColours, type ChipKind, type ChipShape } from "../tokens/chipColour
 import type { DateKind } from "../text/labels";
 import { Txt } from "../primitives/Text";
 import { useTheme } from "../tokens/useTheme";
+import { CLEAR_COLOUR } from "../tokens/colour";
 import { RADIUS } from "../tokens/radius";
 
 export type { ChipKind } from "../tokens/chipColours";
@@ -34,18 +35,24 @@ const LINE = 16;
 
 /**
  * An event in an iPad's month grid and its legend, shaped by its kind (`chipColours`): an exam solid, a deadline framed,
- * teaching with an edge, an event with a small diamond. The label wraps at whole words and is never cut with "…"; the month
- * gives it at most two lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
+ * teaching with an edge, a single event, mostly optional, as plain text after a small diamond, so what the student must do stands
+ * out. The label fits its lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
  * that side: no frame or edge, no rounding.
  */
 export function EventChip({
   kind,
   label,
+  lines = 1,
+  bar,
   continuesLeft,
   continuesRight,
 }: {
   kind: ChipKind;
   label?: string;
+  /** The label's lines at most. */
+  lines?: number;
+  /** A period across its days: filled, so it reads as one bar. */
+  bar?: boolean;
   continuesLeft?: boolean;
   continuesRight?: boolean;
 }) {
@@ -55,14 +62,27 @@ export function EventChip({
   const dotTop = (Math.round(LINE * Math.min(fontScale, 1.6)) - CHIP_DOT) / 2;
   const open = [continuesLeft ? styles.openLeft : null, continuesRight ? styles.openRight : null];
   return (
-    <View style={[styles.chip, { backgroundColor: fill }, SHAPE_STYLE[shape], { borderColor: mark }, open]}>
+    <View
+      style={[
+        styles.chip,
+        { backgroundColor: shape === "diamond" && !bar ? CLEAR_COLOUR : fill },
+        SHAPE_STYLE[shape],
+        { borderColor: mark },
+        open,
+      ]}
+    >
       {shape === "diamond" ? (
         <View style={[styles.dot, { marginTop: dotTop }]}>
           <View style={[DOT_STYLE.diamond, { width: side(CHIP_DOT), height: side(CHIP_DOT), backgroundColor: mark }]} />
         </View>
       ) : null}
       {label ? (
-        <Txt variant="small" style={[styles.label, { color: text }]}>
+        <Txt
+          variant="small"
+          weight={shape === "diamond" ? undefined : "medium"}
+          numberOfLines={lines}
+          style={[styles.label, { color: text }]}
+        >
           {label}
         </Txt>
       ) : null}

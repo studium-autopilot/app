@@ -51,13 +51,22 @@ export function dayLectures(
 export interface LectureWords {
   title: string;
   states: { label: string; tone: Tone }[];
-  meta: string;
+  /** "10:15–11:45", a moved one's "… statt …". */
+  times: string;
+  /** "Vorlesung". */
+  kind: string;
+  /** Group and room, for a line that has room for both. */
+  place: string;
+  /** "Gruppe 1", "3 Gruppen". */
+  group: string | null;
+  /** The room of this one session, as Alma writes it. */
+  room: string | null;
   /** What the cohort's chat says of it, under the official words. */
   said: string | null;
   struck: boolean;
 }
 
-/** "S100 Mathe" over "10:15–11:45 · Vorlesung · Kupferbau, Hörsaal 21"; a change says what it was ("… statt Neue Aula, Hörsaal 9"). */
+/** "S100 Mathe", "10:15–11:45", "Vorlesung", "Kupferbau, Hörsaal 21"; a change says what it was ("… statt Neue Aula, Hörsaal 9"). */
 export function lectureWords({ series, session, ids, unsure }: DayLecture, catalog: ProgrammeCatalog): LectureWords {
   const head = sessionHead(catalog, series);
   const cancelled = session.status === "cancelled";
@@ -86,12 +95,14 @@ export function lectureWords({ series, session, ids, unsure }: DayLecture, catal
   return {
     title: head.title,
     states,
-    meta: joinParts(
-      timeMoved ? `${times} statt ${usualTimes}` : times,
-      head.kind,
+    times: timeMoved ? `${times} statt ${usualTimes}` : times,
+    kind: head.kind,
+    place: joinParts(
       ids.length > 1 ? `${ids.length} Gruppen` : head.facts[0],
       ids.length > 1 ? null : roomMoved && usual.room ? `${place} statt ${usual.room}` : place,
     ),
+    group: ids.length > 1 ? `${ids.length} Gruppen` : (head.facts[0] ?? null),
+    room: ids.length > 1 ? null : place,
     said: ids.length > 1 ? null : unofficialLabel(session.unofficial),
     struck: cancelled,
   };

@@ -1,7 +1,7 @@
 import type { StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { calendarDates, hiddenCount, isRequired } from "./calendarDates";
-import { closesToday, eventsAfter, eventsBefore, eventsOn, monthEntries, openWindows } from "./calendarModel";
+import { eventsAfter, eventsBefore, eventsOn, monthEntries, openWindows } from "./calendarModel";
 import { examWindow, GENERAL, registrationStudy } from "./testing/registrationStudy";
 
 const TODAY = "2026-11-16";
@@ -53,7 +53,8 @@ describe("Termine holds every registration of the former page Anmeldungen", () =
     expect(titles(eventsOn(dates, "2026-11-26"))).toEqual(["Vortrag Versicherungen"]);
     const [closing] = eventsOn(dates, "2026-11-20");
     expect(closing?.window).toMatchObject({ place: "Online-Formular", untilMinute: 720 });
-    expect(new Set(monthEntries(dates, study).map((entry) => entry.id)).size).toBe(monthEntries(dates, study).length);
+    const marks = monthEntries(dates, study, TODAY);
+    expect(new Set(marks.map((entry) => entry.id)).size).toBe(marks.length);
   });
 
   it("one the student is in or has ticked stands below every open one, whenever it closes", () => {
@@ -66,7 +67,7 @@ describe("Termine holds every registration of the former page Anmeldungen", () =
   it("one that closes today stands in the day's list alone", () => {
     const day = "2026-11-30";
     const then = calendarDates(study, day);
-    expect(eventsOn(then, day).filter((date) => closesToday(date, day))).toHaveLength(1);
+    expect(eventsOn(then, day).filter((date) => date.window?.closes === day)).toHaveLength(1);
     expect(titles(openWindows(then, day, day, () => false, SEMESTER))).toEqual(["Tutorien-Anmeldung ohne Ende"]);
   });
 

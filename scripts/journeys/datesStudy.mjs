@@ -1,5 +1,5 @@
 /** Journey definitions (datesStudy) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, monday, tab, tap } from "../journeys-args.mjs";
 
 export const datesStudyJourneys = [
   {
@@ -29,7 +29,7 @@ export const datesStudyJourneys = [
       ...expect("3 Prüfungen nicht angemeldet noch 4 Tage"),
       "--link",
       "/termine",
-      ...expect("LÄUFT · ", "Prüfungsanmeldung Haupttermin WS 2026/27", "seit Mo 07.12. · Alma"),
+      ...expect("Läuft", "Prüfungsanmeldung Haupttermin WS 2026/27 noch 4 Tage"),
       ...tap("Prüfungsanmeldung Haupttermin WS 2026/27, läuft"),
       ...expect("Erledigt"),
       "--back",
@@ -39,7 +39,7 @@ export const datesStudyJourneys = [
     ],
   },
   {
-    // "+2" lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
+    // A title in the month lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more",
     area: "termine",
     covers: ["termine-more"],
@@ -50,8 +50,10 @@ export const datesStudyJourneys = [
       "--route",
       "/termine",
       ...expect("November 2026"),
-      ...tap("Alles", "+2"),
-      ...expect("DO 29.10."),
+      ...tab("Alles"),
+      ...tab("Monat"),
+      ...tap("New Horizons"),
+      ...expect("Donnerstag, 29. Oktober"),
       ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),
     ],
   },
@@ -101,9 +103,9 @@ export const datesStudyJourneys = [
       "--expect-not",
       "Das Ende liegt vor dem Anfang.",
       ...tap("Hinzufügen"),
-      ...expect("November 2026"),
+      ...expect("Montag, 16. November"),
       ...tap("Mi 18., "),
-      ...expect("Testtermin m1 in 2 Tagen · 18:00–19:15"),
+      ...expect("Testtermin m1 18:00–19:15"),
     ],
   },
   // Unterlagen

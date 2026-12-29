@@ -4,6 +4,9 @@ import type { RelayStatus } from "./relay";
 /** Termine's switch "Pflicht | Alles": only what the student must do or attend, or the optional offers too. */
 export type DatesView = "required" | "all";
 
+/** How much time Termine shows at once. */
+export type DatesScale = "week" | "month" | "semester";
+
 export interface DeviceSettings {
   appearance: "system" | "light" | "dark";
   /** Whose colours the app wears, in light and in dark: the Obsidian template's (the default), or its own ("Farben wie das App-Symbol"). */
@@ -15,6 +18,8 @@ export interface DeviceSettings {
   menuModulesOpen: boolean;
   /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
   datesView: DatesView;
+  /** Termine's zoom, as the student left it; the week at first. */
+  datesScale: DatesScale;
   /** The student put away Heute's card asking for the Uni-Login. */
   loginCardPutAway: boolean;
   /**
@@ -72,6 +77,8 @@ export interface SettingsActions {
   setMenuModulesOpen(open: boolean): Promise<void>;
   /** Termine's switch; the page opens on it next time. */
   setDatesView(view: DatesView): Promise<void>;
+  /** Termine's zoom; the page opens on it next time. */
+  setDatesScale(scale: DatesScale): Promise<void>;
   /** "Später" on Heute's card asking for the Uni-Login: it doesn't come back on this device. */
   putAwayLoginCard(): Promise<void>;
 }

@@ -16,6 +16,7 @@ import {
   useToast,
 } from "../../ui";
 import { useNow } from "../model/useNow";
+import { dateParam, startParam } from "./sessionRoute";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -27,11 +28,12 @@ const DEFAULT_START = 10 * 60;
 const DEFAULT_LENGTH = 90;
 
 /**
- * Neuer Termin (and editing an own one with `?id=`): title, kind, module, day, optional time (one time for a deadline, from/to
+ * Neuer Termin (and editing an own one with `?id=`; `?datum=&um=` the day and free time it was started from): title, kind, module, day, optional time (one time for a deadline, from/to
  * otherwise), place, note. "Abbrechen" and "Hinzufügen" sit in the bar, so the save action is always visible.
  */
 export function NewEventSheet() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, datum, um } = useLocalSearchParams<{ id?: string; datum?: string; um?: string }>();
+  const free = startParam(um);
   const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
   const actions = useActions();
   const toast = useToast();
@@ -41,13 +43,19 @@ export function NewEventSheet() {
   const [category, setCategory] = useState<Category>(
     existing && existing.category !== "deadline" && existing.category !== "exam"
       ? "event"
-      : ((existing?.category as Category | undefined) ?? "deadline"),
+      : // From a free stretch of the day a date that fills it; else the most usual, a deadline.
+        ((existing?.category as Category | undefined) ?? (free !== undefined ? "event" : "deadline")),
   );
   const [moduleCode, setModuleCode] = useState<string>(existing?.moduleCode ?? NO_MODULE);
-  const [date, setDate] = useState<IsoDate>(existing?.start ?? today);
-  const [from, setFrom] = useState<number | null>(existing?.startMinute ?? null);
+  const [date, setDate] = useState<IsoDate>(existing?.start ?? dateParam(datum) ?? today);
+  const [from, setFrom] = useState<number | null>(existing?.startMinute ?? free ?? null);
   const [to, setTo] = useState<number | null>(
-    existing?.endMinute ?? (existing?.startMinute !== undefined ? existing.startMinute + DEFAULT_LENGTH : null),
+    existing?.endMinute ??
+      (existing?.startMinute !== undefined
+        ? existing.startMinute + DEFAULT_LENGTH
+        : free !== undefined
+          ? free + DEFAULT_LENGTH
+          : null),
   );
   const [place, setPlace] = useState(existing?.place ?? "");
   const [note, setNote] = useState(existing ? (eventStateOf(study.eventStates, existing.id)?.note ?? "") : "");
