@@ -8,7 +8,7 @@
  * A claim whose deadline passed more than a minute ago is taken over; a live one makes the next claim 409 `busy`.
  * The relay's PUTs of the UTC day stop exactly at its Class A budget (503 `relay_paused`, scope `writes`), and the device row
  * takes the device's counts this isolate held (design §3a), since the claim writes it anyway. A space of class `open` has its
- * own, lower caps of bytes and PUTs (`OPEN`) until an attested device joins; a lone space's 1 MB holds for every class.
+ * own, lower caps of files, bytes and PUTs (`OPEN`) until an attested device joins; a lone space's 1 MB holds for every class.
  */
 import { BUDGETS } from "./budgets";
 import { nextUtcMidnight, secondsUntil, today, untilTomorrow, utcDay, type RelayDeps } from "./deps";
@@ -42,7 +42,7 @@ const CLAIM_SPACE = `UPDATE relay_space SET seq = seq + 1, claim = ?6,
   WHERE id = ?1
     AND (put_day IS NOT ?5 OR puts < CASE WHEN class = 'open' THEN ?19 ELSE ?11 END)
     AND NOT EXISTS (${file("1")} AND pending_seq IS NOT NULL AND pending_until >= ?7)
-    AND (files < ?13 OR EXISTS (${file("1")}))
+    AND (files < CASE WHEN class = 'open' THEN ?21 ELSE ?13 END OR EXISTS (${file("1")}))
     AND (${GROWTH} = 0 OR bytes + ${GROWTH} <= CASE WHEN devices < 2 THEN ?8 WHEN class = 'open' THEN ?20 ELSE ?9 END)
     AND (${GROWTH} = 0 OR (SELECT bytes FROM relay_totals WHERE id = 1) + ${GROWTH} <= ?10)
     AND EXISTS (SELECT 1 FROM relay_device WHERE space = ?1 AND slot = ?3 AND (put_day IS NOT ?5 OR puts < ?12))
@@ -85,6 +85,7 @@ export async function claimFile(deps: RelayDeps, input: ClaimInput): Promise<Cla
     counts.rowsRead,
     OPEN.spacePuts,
     OPEN.spaceBytes,
+    OPEN.files,
   ];
   const [space, device] = await deps.db.batch(
     [CLAIM_SPACE, CLAIM_DEVICE, CLAIM_TOTALS, CLAIM_FILE].map((sql) => bound(deps.db, sql, values)),
@@ -152,7 +153,8 @@ async function whyRefused(deps: RelayDeps, input: ClaimInput, now: number): Prom
   const spacePuts = open ? OPEN.spacePuts : LIMITS.spacePuts;
   if (state.put_day === day && state.puts >= spacePuts)
     return refusal(429, "space_puts", { max: spacePuts, ...which }, later);
-  if (!state.known && state.files >= LIMITS.files) return refusal(507, "too_many_files", { max: LIMITS.files });
+  const files = open ? OPEN.files : LIMITS.files;
+  if (!state.known && state.files >= files) return refusal(507, "too_many_files", { max: files, ...which });
   const growth = Math.max(0, input.size - (state.booked ?? 0));
   const lone = state.devices < 2;
   const cap = lone ? LIMITS.loneBytes : open ? OPEN.spaceBytes : LIMITS.spaceBytes;

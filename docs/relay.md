@@ -21,8 +21,8 @@ Without the line nothing is lost and nothing needs repairing on the devices: the
 
 ## Retention, Deletion and Cron Query Budget
 - **Janitor:** the privacy policy promises deletion "in der Regel" within 2 days.
-- **Space deletion:** D1 rows go first in a guarded batch (so concurrent joins and uploads aren't silently wiped), then the listed R2 objects. D1 Time Travel keeps backups up to 7 days on Workers Free: update the privacy policy before moving to Paid's 30 days.
-- **Cron D1 query cap (Workers Free = 50 queries/invocation):** shared across connector janitor (13 daily / 4 hourly), health check (2), alert gate (2), relay day/brake (2), relay janitor (≤ 21), sweep (≤ 5), old day rows (1 daily), flush (1), relay findings (2–3) = **≤ 49 daily / ≤ 40 hourly**. Google's status-list cron runs in its own trigger (1 read, ≤ 1 write).
+- **Space deletion:** a space of class `open` deleted after their share of the day is used up loses its devices at once and its files with the janitor's next runs. Otherwise D1 rows go first in a guarded batch (so concurrent joins and uploads aren't silently wiped), then the listed R2 objects. D1 Time Travel keeps backups up to 7 days on Workers Free: update the privacy policy before moving to Paid's 30 days.
+- **Cron D1 query cap (Workers Free = 50 queries/invocation):** shared across connector janitor (13 daily / 10 hourly, its file requests' sweep included), health check (2), alert gate (2), relay day/brake (2), relay janitor (≤ 21), sweep (≤ 5), old day rows (1 daily), flush (1), relay findings (2–3) = **≤ 49 daily / ≤ 46 hourly**. Google's status-list cron runs in its own trigger (1 read, ≤ 1 write).
 
 ## Going live
 **Needs Philip's OK.** `wrangler.toml`'s top level binds `RELAY`/`SYNC` only after both exist (prevents wrangler auto-provisioning outside EU), and sets `SYNC_RELAY = "on"` last:

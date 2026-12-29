@@ -120,7 +120,7 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
   }
   const values = [addDays(day, -DAYS.lone), deps.clock.now() - OPEN.loneMs, addDays(day, -OPEN.idleDays)];
   // The same condition guards the deletion: a space a device joined or attested since the select stays. One without a device is
-  // what a last device's removal left when the space's own deletion failed after it: nobody can delete it any more.
+  // what a last device's removal left when the space's own deletion failed after it, or left here on purpose (`emptySpace`).
   const due =
     "devices = 0 OR devices < 2 AND lone_day < ?2 OR class = 'open' AND (devices < 2 AND lone_at < ?3 OR coalesce(put_day, created_day) < ?4)";
   const lone = await rowsOf<{ id: string; files: number; open: number }>(

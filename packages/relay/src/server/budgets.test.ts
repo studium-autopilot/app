@@ -24,6 +24,9 @@ describe("the open spaces' pool", () => {
       bytes: OPEN.atOnce * OPEN.spaceBytes,
     };
     expect(brakeStep(worst)).toEqual({ step: 0, reasons: [] });
+    // Deleting the whole pool at once, a row a file and a few a space, before any isolate knows of another's.
+    const deleted = OPEN.atOnce * (OPEN.files + 4);
+    expect(brakeStep({ ...NONE, rowsWritten: deleted })).toEqual({ step: 0, reasons: [] });
     expect(worst.bytes).toBeLessThan((BUDGETS.bytes * NEW_DEVICES_AT) / 1.5);
   });
 

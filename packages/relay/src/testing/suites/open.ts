@@ -81,6 +81,16 @@ export function openSuite(name: string, start: StartWorld): void {
         open: true,
       });
 
+      const files = (count: number) =>
+        world.rows("UPDATE relay_space SET files = ?1, puts = 0 WHERE id = ?2", count, first.space);
+      await files(100);
+      expect(await answer(await put(first, sealedBytes(1)))).toEqual({
+        status: 507,
+        error: "too_many_files",
+        max: 100,
+        open: true,
+      });
+
       await joinSpace(world.fetch, world.origin, first, true);
       expect(await classOf(first)).toBe("attested");
       expect((await put(first, sealedBytes(1))).status).toBe(200);
@@ -94,7 +104,8 @@ export function openSuite(name: string, start: StartWorld): void {
     it("past the open spaces' share of the day only they wait; they may still leave, and an attested join lifts one out", async () => {
       world.advance(DAY_MS);
       const attested = await inviteSpace(world.fetch, world.origin, world.invite);
-      const [stays, leaves, lifted] = [
+      const [stays, leaves, lifted, quits] = [
+        await openSpace(world.fetch, world.origin),
         await openSpace(world.fetch, world.origin),
         await openSpace(world.fetch, world.origin),
         await openSpace(world.fetch, world.origin),
@@ -108,6 +119,7 @@ export function openSuite(name: string, start: StartWorld): void {
         );
         return row!;
       };
+      expect((await put(leaves, sealedBytes(1))).status).toBe(200);
       const before = await counted();
       expect((await list(attested)).status).toBe(200);
       expect((await list(stays)).status).toBe(200);
@@ -140,6 +152,26 @@ export function openSuite(name: string, start: StartWorld): void {
         headers: { authorization: leaves.authorization },
       });
       expect(gone.status).toBe(204);
+      expect((await list(leaves)).status).toBe(401);
+      // Its files go with the janitor, not in one burst with every other space's.
+      const files = async () =>
+        (await world.rows("SELECT path FROM relay_file WHERE space = ?1", leaves.space)).length +
+        (await world.objects()).filter((key) => key.startsWith(`${leaves.space}/`)).length;
+      expect(await files()).toBe(2);
+      await world.cron(false, ROOMY);
+      expect(await files()).toBe(0);
+      expect(await world.rows("SELECT id FROM relay_space WHERE id = ?1", leaves.space)).toEqual([]);
+
+      // Only its own removal goes through, which it can ask for once; anything else could be asked over and over.
+      const remove = async (slot: string) =>
+        (
+          await world.fetch(`${world.origin}/v1/sync/devices/${slot}`, {
+            method: "DELETE",
+            headers: { authorization: quits.authorization },
+          })
+        ).status;
+      expect([await remove("bad"), await remove(newPathId()), await remove(quits.slot)]).toEqual([503, 503, 204]);
+      expect(await remove(quits.slot)).toBe(401);
       const token = newToken();
       const attestation = await joinAttestation(world.fetch, world.origin, token);
       expect((await post("join/claim", { lookup, token, attestation })).status).toBe(201);

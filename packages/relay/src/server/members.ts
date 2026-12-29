@@ -189,10 +189,15 @@ export async function clearExpiredJoins(deps: RelayDeps, max: number): Promise<n
 
 /**
  * Removes the device in `slot` of `space`, the caller's own or another's. Its credential ends at once. The last device's removal
- * clears the space's open join and deletes the space; a removal that leaves one device starts its lone days. False when the slot
+ * clears the space's open join and deletes the space (`later`: the janitor does, as in `emptySpace`); a removal that leaves one device starts its lone days. False when the slot
  * isn't there.
  */
-export async function removeDevice(deps: RelayDeps, space: string, slot: string): Promise<boolean> {
+export async function removeDevice(
+  deps: RelayDeps,
+  space: string,
+  slot: string,
+  { later = false }: { later?: boolean } = {},
+): Promise<boolean> {
   const [counted] = await deps.db.batch([
     deps.db
       .prepare(
@@ -208,7 +213,7 @@ export async function removeDevice(deps: RelayDeps, space: string, slot: string)
   const left = (counted?.results?.[0] as { devices?: number } | undefined)?.devices;
   if (left === undefined) return false;
   // The space goes only while it has no device: its open join was cleared with the last one, so none can come in between.
-  if (left === 0) await removeSpace(deps, space, { sql: "devices = 0", values: [] });
+  if (left === 0 && !later) await removeSpace(deps, space, { sql: "devices = 0", values: [] });
   return true;
 }
 
@@ -218,11 +223,11 @@ export async function removeDeviceRoute(
   slot: string,
   context: RequestContext,
 ): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { touch: false, leaving: true });
+  const auth = await authenticate(deps, request, { touch: false, leaving: { slot } });
   if (auth.kind === "refused") return auth.response;
   if (!isRelayId(slot)) return refusal(404, "no_device");
-  const { space } = auth.device;
-  if (!(await removeDevice(deps, space, slot))) return refusal(404, "no_device");
+  const { space, waits } = auth.device;
+  if (!(await removeDevice(deps, space, slot, { later: waits }))) return refusal(404, "no_device");
   ring(deps, context, (live) => live.removed(space, slot));
   return empty(204);
 }

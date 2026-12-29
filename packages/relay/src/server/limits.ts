@@ -31,7 +31,8 @@ export const LIMITS = {
 /**
  * Spaces of class `open` (design §3b, R8): made by a proof of work, which anyone with a processor can give, so they come from a
  * pool of their own and are limited until an attested device joins. The bytes of a full pool stay below where the brake stops new
- * devices, and the day's use has a share of its own (`OPEN_SHARE`; both in `budgets.test.ts`), so they can't stop the others. An `open` space is deleted after `loneMs` with one
+ * devices, and the day's use has a share of its own (`OPEN_SHARE`; both in `budgets.test.ts`), so they can't stop the others. Its files are few
+ * enough that deleting every space of a full pool at once still leaves the attested ones' share of the rows. An `open` space is deleted after `loneMs` with one
  * device, or `idleDays` without a PUT.
  */
 export const OPEN = {
@@ -39,6 +40,8 @@ export const OPEN = {
   atOnce: 200,
   /** A heavy two-device space after a year is 1.14 MB. */
   spaceBytes: 2_000_000,
+  /** Two devices' months of four years; each is a row more to delete. */
+  files: 100,
   spacePuts: 30,
   loneMs: 24 * 60 * 60_000,
   idleDays: 14,

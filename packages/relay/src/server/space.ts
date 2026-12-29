@@ -154,15 +154,30 @@ export async function removeSpace(
   return true;
 }
 
+/**
+ * Ends `space` for its devices at once and leaves its files to the janitor, which takes a space without devices at its next runs:
+ * each file is a row to delete, and many spaces deleted together would write past the budgets of everybody.
+ */
+async function emptySpace(deps: RelayDeps, space: string): Promise<void> {
+  await deps.db.batch([
+    deps.db
+      .prepare(
+        "UPDATE relay_space SET devices = 0, list_seq = list_seq + 1, join_lookup = NULL, join_blob = NULL, join_until = NULL WHERE id = ?1",
+      )
+      .bind(space),
+    deps.db.prepare("DELETE FROM relay_device WHERE space = ?1").bind(space),
+  ]);
+}
+
 export async function deleteSpaceRoute(
   deps: RelayDeps,
   request: RelayRequest,
   context: RequestContext,
 ): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { touch: false, leaving: true });
+  const auth = await authenticate(deps, request, { touch: false, leaving: "space" });
   if (auth.kind === "refused") return auth.response;
-  const { space } = auth.device;
-  await removeSpace(deps, space);
+  const { space, waits } = auth.device;
+  await (waits ? emptySpace(deps, space) : removeSpace(deps, space));
   ring(deps, context, (live) => live.removed(space, null));
   return empty(204);
 }

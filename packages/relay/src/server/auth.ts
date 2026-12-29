@@ -5,7 +5,7 @@
  * day), unless the request writes its row anyway (a PUT's claim); that write takes the device's counts this isolate held.
  * A device past its day's requests or rows read (`DEVICE_BUDGETS`, UTC day) is 429 until 00:00 UTC; the request that finds it so
  * writes its counts once, so every isolate refuses it from its row. A device of an `open` space is 503 `relay_paused` once those
- * spaces used up their share of the day (`OPEN_SHARE`), but may still leave: it can remove a device or delete the space.
+ * spaces used up their share of the day (`OPEN_SHARE`), but may still leave: it can remove itself or delete the space, each once.
  */
 import { isRelayId } from "../parts";
 import { DEVICE_BUDGETS } from "./budgets";
@@ -19,6 +19,8 @@ export interface Device {
   slot: string;
   /** The space's `list_seq`, read with the device. */
   listSeq: number;
+  /** Its space is of class `open` and their share of the day is used up: this request only lets it leave. */
+  waits: boolean;
 }
 
 export type Auth = { kind: "device"; device: Device } | { kind: "refused"; response: RelayResponse };
@@ -61,12 +63,13 @@ function capOf(row: Row, held: DeviceCounts): string | null {
 
 /**
  * The device behind the request's credential. `touch: false` leaves the last-seen day to the caller's own write; `leaving` lets a
- * device of an `open` space through although their share of the day is used up.
+ * device of an `open` space through although their share of the day is used up: to delete the space (`space`), or to remove the
+ * device in that slot, only where it is its own. Removing another, or none, could be asked over and over.
  */
 export async function authenticate(
   deps: RelayDeps,
   request: RelayRequest,
-  options: { touch?: boolean; leaving?: boolean } = {},
+  options: { touch?: boolean; leaving?: "space" | { slot: string } } = {},
 ): Promise<Auth> {
   const credential = credentialOf(request);
   if (credential === null) return unauthorized();
@@ -74,9 +77,11 @@ export async function authenticate(
   const [row] = await rowsOf<Row>(deps.db.prepare(DEVICE).bind(space, slot));
   if (!row) return { kind: "refused", response: refusal(401, "removed") };
   if (!sameText(row.token_hash, await tokenHash(deps.platform, space, slot, token))) return unauthorized();
+  const waits = row.class === "open" && deps.usage?.openPaused === true;
   if (row.class === "open") {
+    const leaves = options.leaving === "space" || options.leaving?.slot === slot;
     // Before it counts as the device's: refused, it is one of the requests that can't use up the devices' share (`relay.ts`).
-    if (deps.usage?.openPaused && !options.leaving) {
+    if (waits && !leaves) {
       const retry = { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) };
       return { kind: "refused", response: refusal(503, "relay_paused", {}, retry) };
     }
@@ -110,5 +115,5 @@ export async function authenticate(
       .run();
     deps.usage?.written(space, slot, held);
   }
-  return { kind: "device", device: { space, slot, listSeq: row.list_seq } };
+  return { kind: "device", device: { space, slot, listSeq: row.list_seq, waits } };
 }
