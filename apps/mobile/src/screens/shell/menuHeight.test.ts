@@ -40,6 +40,10 @@ describe("moduleLabel", () => {
 
   it("gives the code a line of its own where a large text and the number leave the name no room", () => {
     expect(moduleLabel("E210", "Mikro II", pageRoom(PANEL) - numberRoom(1, 2), 2)).toBe("E210\nMikro II");
+    // Without a number the same row has the room.
+    const tight = 320;
+    expect(moduleLabel("E210", "Mikro II", pageRoom(tight) - numberRoom(0, 2), 2)).toBe("E210 Mikro II");
+    expect(moduleLabel("E210", "Mikro II", pageRoom(tight) - numberRoom(1, 2), 2)).toBe("E210\nMikro II");
     // A name that breaks at its own spaces needs no line for the code.
     expect(moduleLabel("B290", "Global Strategy", pageRoom(420), 2)).toBe("B290 Global Strategy");
   });
