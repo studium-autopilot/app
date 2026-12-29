@@ -17,8 +17,10 @@ import {
   useTheme,
   waitingSymbol,
 } from "../../ui";
-import { GUIDES, type AssistantChoice } from "./assistantGuide";
+import { codeTroubles, GUIDES } from "./assistantGuide";
+import type { AssistantChoice } from "./assistantGuideTypes";
 import { codeValidity, pairingLine } from "./assistantText";
+import { GuideHelp } from "./GuideHelp";
 
 export interface AssistantCodeProps {
   choice: AssistantChoice;
@@ -37,7 +39,7 @@ export interface AssistantCodeProps {
  * one-time pairing code as the focal element (set large in the serif, tracked, with Kopieren beside it so it reads off across a
  * desk and fits without scrolling on iPad). For known CIMD clients on mobile/tablet (`approvable` and not desktop), a quiet card
  * beneath describes the exact in-app approval flow when the page offers "In der App bestätigen" ("App öffnen" on touch devices,
- * QR code on a computer, then "Ja, verbinden" here). Under them live status and the anti-phishing warning.
+ * QR code on a computer, then "Ja, verbinden" here). Under them live status, the anti-phishing warning and what can go wrong.
  */
 export function AssistantCode({
   choice,
@@ -114,6 +116,7 @@ export function AssistantCode({
         Gib den Code nur ein, wenn du selbst auf „Verbinden“ getippt hast. Studium Autopilot fragt nie per Mail, Chat
         oder Telefon danach.
       </Footnote>
+      <GuideHelp troubles={codeTroubles(choice)} help={null} />
     </>
   );
 }

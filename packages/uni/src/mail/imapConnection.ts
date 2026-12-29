@@ -1,6 +1,6 @@
 /**
  * One IMAP connection: tagged commands one at a time through the mail throttle, untagged data collected per command, EXISTS
- * tracked for the selected folder, and APPEND with a synchronizing literal. A "* BYE", the end of the stream or any error
+ * and EXPUNGE tracked for the selected folder, and synchronizing literals (APPEND, a search's words). A "* BYE", the end of the stream or any error
  * leaves the connection closed; the caller connects again. The login (`openImap`) is the only place the password is written.
  */
 import type { Clock } from "@studium-autopilot/core";
@@ -20,17 +20,22 @@ export interface ImapReply {
   status: ImapStatus;
   /** The tagged response's code ("TRYCREATE", "APPENDUID 1 2"); never its text. */
   code: string | null;
+  /** The codes of the untagged status lines before it ("UIDVALIDITY 7", "COPYUID 7 5 12"). */
+  codes: string[];
   data: ImapData[];
 }
 
 export interface ImapConnection {
   readonly capabilities: ReadonlySet<string>;
-  /** The selected folder (as the server names it), its mode and its number of mails. */
-  selected: { name: string; readOnly: boolean; exists: number } | null;
+  /** The selected folder (as the server names it), its mode, its number of mails and its UIDVALIDITY (0 when it named none). */
+  selected: { name: string; readOnly: boolean; exists: number; generation: number } | null;
   readonly closed: boolean;
   readonly lastUsedAt: number;
-  /** One command without its tag; `name` is the command word for signatures ("UID FETCH"). */
-  command(text: string, name: string): Promise<ImapReply>;
+  /**
+   * One command without its tag; `name` is the command word for signatures ("UID FETCH"). A list is one command with literals:
+   * each part but the last ends in a literal's "{n}", and the next goes out when the server asks for it.
+   */
+  command(text: string | readonly string[], name: string): Promise<ImapReply>;
   /** APPEND `bytes` to `mailbox` (already quoted) with `flags` ("(\Seen)"). */
   append(mailbox: string, flags: string, bytes: Uint8Array): Promise<ImapReply>;
   /** LOGOUT (briefly waited for) and close; never throws. */
@@ -82,35 +87,39 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
     return parseResponse(raw);
   };
 
-  /** Reads to the tagged response of `tag`; `onContinuation` answers a "+" (APPEND's literal), at most once. */
+  /** Reads to the tagged response of `tag`; each of `answers` answers one "+" (a literal), in their order. */
   const untilTagged = async (
     tag: string,
     name: string,
-    onContinuation: (() => Promise<void>) | null,
+    answers: readonly (() => Promise<void>)[],
     timeoutMs?: number,
   ) => {
     const data: ImapData[] = [];
+    const codes: string[] = [];
+    let asked = 0;
     for (;;) {
       const response = await next(timeoutMs);
       if (response.kind === "tagged") {
         if (response.tag !== tag) throw new MailProtocolError(`${name} foreign tag`);
         // The text only for telling a rejected login apart; it never leaves this module.
         return {
-          reply: { status: response.status, code: response.code, data } satisfies ImapReply,
+          reply: { status: response.status, code: response.code, codes, data } satisfies ImapReply,
           text: response.text,
         };
       }
       if (response.kind === "continuation") {
-        if (!onContinuation) throw new MailProtocolError(`${name} continuation`);
-        const answer = onContinuation;
-        onContinuation = null;
+        const answer = answers[asked++];
+        if (!answer) throw new MailProtocolError(`${name} continuation`);
         await answer();
       } else if (response.kind === "status") {
         // The server is closing the connection; whatever comes next, it can't be used again.
         if (response.status === "BYE") closing = true;
+        if (response.code) codes.push(response.code);
       } else {
         if (response.name === "EXISTS" && state.selected && response.number !== null)
           state.selected.exists = response.number;
+        if (response.name === "EXPUNGE" && state.selected)
+          state.selected.exists = Math.max(0, state.selected.exists - 1);
         if (response.name === "CAPABILITY")
           state.capabilities = capabilitiesOf(response.values.filter((v): v is string => typeof v === "string"));
         data.push(response);
@@ -122,7 +131,7 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
   const run = async (
     line: (tag: string) => Uint8Array,
     name: string,
-    onContinuation: (() => Promise<void>) | null,
+    answers: readonly (() => Promise<void>)[],
     timeoutMs?: number,
   ) => {
     if (closed) throw new MailClosedError();
@@ -130,7 +139,7 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
     try {
       const tag = `a${++counter}`;
       await write(line(tag));
-      const result = await untilTagged(tag, name, onContinuation, timeoutMs);
+      const result = await untilTagged(tag, name, answers, timeoutMs);
       if (closing) shut();
       return result;
     } catch (error) {
@@ -159,7 +168,9 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
       return lastUsedAt;
     },
     async command(text, name) {
-      return (await run((tag) => byteStringToBytes(`${tag} ${text}\r\n`), name, null)).reply;
+      const [first = "", ...rest] = typeof text === "string" ? [text] : text;
+      const answers = rest.map((part) => () => write(byteStringToBytes(`${part}\r\n`)));
+      return (await run((tag) => byteStringToBytes(`${tag} ${first}\r\n`), name, answers)).reply;
     },
     async append(mailbox, flags, bytes) {
       const literal = async (): Promise<void> => {
@@ -167,11 +178,11 @@ function createConnection(socket: MailSocket, deps: ImapDeps) {
         await write(byteStringToBytes("\r\n"));
       };
       const line = (tag: string) => byteStringToBytes(`${tag} APPEND ${mailbox} ${flags} {${bytes.length}}\r\n`);
-      return (await run(line, "APPEND", literal, MAIL_LIMITS.submitTimeoutMs)).reply;
+      return (await run(line, "APPEND", [literal], MAIL_LIMITS.submitTimeoutMs)).reply;
     },
     async logout() {
       if (!closed)
-        await run((tag) => byteStringToBytes(`${tag} LOGOUT\r\n`), "LOGOUT", null, LOGOUT_TIMEOUT_MS).catch(
+        await run((tag) => byteStringToBytes(`${tag} LOGOUT\r\n`), "LOGOUT", [], LOGOUT_TIMEOUT_MS).catch(
           () => undefined,
         );
       shut();
@@ -243,7 +254,7 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
     if (codeWord(greeting.code) === "CAPABILITY")
       state.capabilities = capabilitiesOf((greeting.code ?? "").split(" ").slice(1));
     else {
-      const reply = (await run((tag) => byteStringToBytes(`${tag} CAPABILITY\r\n`), "CAPABILITY", null)).reply;
+      const reply = (await run((tag) => byteStringToBytes(`${tag} CAPABILITY\r\n`), "CAPABILITY", [])).reply;
       trace.add("start", 0, `capability-${reply.status.toLowerCase()}`);
     }
     if (!state.capabilities.has("AUTH=PLAIN") || !state.capabilities.has("SASL-IR")) return unclear("no-auth-plain");
@@ -258,7 +269,7 @@ export async function openImap(deps: ImapDeps): Promise<Opened> {
         ),
       "AUTHENTICATE",
       // A "+" means the server ignored the initial response: cancel; the tagged answer that follows reads as unclear.
-      () => write(byteStringToBytes("*\r\n")),
+      [() => write(byteStringToBytes("*\r\n"))],
     );
     trace.add("password", 0, `auth-${reply.status.toLowerCase()}`);
     if (reply.status === "OK") {

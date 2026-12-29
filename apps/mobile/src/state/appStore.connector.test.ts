@@ -4,6 +4,7 @@ import { fromBase64url } from "@studium-autopilot/connector/client";
 import { assistantState, placesFull, transferLine } from "../screens/settings/assistantText";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import {
+  closeStore,
   closeStores,
   DEMO_REFRESH_TEST_MS,
   FIRST_REFRESH_MS,
@@ -72,7 +73,7 @@ describe("linking an assistant", () => {
 
   it("takes the link's places from the server: a link with its own cap is full only at its own number, and keeps it", async () => {
     const { store, server, advance } = await linked();
-    expect(store.getSnapshot().connector.maxConnections).toBe(3);
+    expect(store.getSnapshot().connector.maxConnections).toBe(6);
     server.net.places = 5;
     advance(5_000);
     const connections = await store.actions.connector.refreshConnections();
@@ -80,10 +81,10 @@ describe("linking an assistant", () => {
     expect(maxConnections).toBe(5);
     expect(connections).toHaveLength(1);
     const times = (n: number) => Array.from({ length: n }, () => connections).flat();
-    expect([placesFull(times(3), maxConnections), placesFull(times(5), maxConnections)]).toEqual([false, true]);
+    expect([placesFull(times(4), maxConnections), placesFull(times(5), maxConnections)]).toEqual([false, true]);
     server.net.places = null;
     await store.actions.connector.refreshConnections();
-    expect(store.getSnapshot().connector.maxConnections).toBe(3);
+    expect(store.getSnapshot().connector.maxConnections).toBe(6);
   });
 
   it("asks for a fresh code for a further assistant without linking again", async () => {
@@ -113,6 +114,19 @@ describe("linking an assistant", () => {
     expect(await env.secrets.get("connector.link")).toBeNull();
     expect(store.getSnapshot().connector.linked).toBe(false);
     expect(server.routes()).toEqual(["POST /v1/link/challenge"]);
+  });
+});
+
+describe("the setup guide's place", () => {
+  it("is there again after the app was closed, and gone with the link", async () => {
+    const { store, env, server } = await linked();
+    const setup = { choice: "claude", byHand: false, at: 2, opened: false, before: ["old"], savedAt: NOON };
+    await store.actions.connector.keepAssistantSetup(setup);
+    await closeStore(store);
+    const { store: again } = await open({ env, server });
+    expect(again.getSnapshot().connector.setup).toEqual(setup);
+    await again.actions.connector.disconnectAll();
+    expect(again.getSnapshot().connector.setup).toBeNull();
   });
 });
 

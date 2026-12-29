@@ -1,47 +1,54 @@
 /**
- * What the Postfach shows while the app runs: one list per folder, loaded when the page opens and on pull, kept in memory only
- * (never in the database, a log or a backup). The mail page marks its mail read here, so the list is right when it comes back.
- * After five minutes without a mail action the connection to the server closes (LOGOUT); the next action opens a new one.
+ * The Postfach's session with one mailbox: loading lists when the page opens, on pull and quietly while it stays in view,
+ * opening mails, and letting everything go when another login comes. After five minutes without a mail action the connection to
+ * the server closes (LOGOUT); the next action opens a new one.
  */
-import type { Mailbox, MailFailure, MailFolder, MailMessage, MailSummary } from "@studium-autopilot/uni";
-import { useSyncExternalStore } from "react";
+import type {
+  Mailbox,
+  MailFailure,
+  MailFilter,
+  MailFolder,
+  MailMessage,
+  MailRef,
+  MailResult,
+  MailSummary,
+} from "@studium-autopilot/uni";
 import type { RefreshOutcome } from "../../state/connections";
+import { known, mailGone, markSeen, merged, outdated, underNewest } from "./mailLists";
+import { loadPreviews } from "./mailPreviews";
+import {
+  folderView,
+  mailKey,
+  mailStore,
+  resetStore,
+  setView,
+  updateStore,
+  viewKey,
+  type FolderView,
+} from "./mailStore";
 
-export interface FolderView {
-  mails: readonly MailSummary[];
-  total: number | null;
-  unseen: number | null;
-  /** UID to load older mails from; null when the oldest is shown. */
-  older: number | null;
-  loading: "first" | "refresh" | "more" | null;
-  failure: MailFailure | null;
-  loadedAt: number | null;
-}
-
-const PAGE = 50;
+/** Mails per page, in the lists and the search. */
+export const PAGE = 50;
+/** The most a mailbox gives at once: a list that may be wrong is asked for as far as it is shown. */
+const PAGE_MAX = 200;
 const IDLE_MS = 5 * 60_000;
 /** Opening the page again within a minute shows what is there instead of asking the server. */
 const FRESH_MS = 60_000;
 
-const EMPTY: FolderView = {
-  mails: [],
-  total: null,
-  unseen: null,
-  older: null,
-  loading: null,
-  failure: null,
-  loadedAt: null,
-};
+/**
+ * `first` when the page opens (skipped while the last load is under a minute old), `refresh` on pull, `more` for "Ältere laden",
+ * `quiet` for the look at what is new while the page stays open: it shows neither a wait nor a failure.
+ */
+export type LoadKind = "first" | "refresh" | "more" | "quiet";
 
-let folders: Readonly<Record<MailFolder, FolderView>> = { inbox: EMPTY, sent: EMPTY, drafts: EMPTY };
-/** Which mailbox the lists came from; another one (a new login, the demo) starts over. */
-let source: Mailbox | null = null;
 let idle: ReturnType<typeof setTimeout> | null = null;
-const listeners = new Set<() => void>();
 
-function set(folder: MailFolder, patch: Partial<FolderView>): void {
-  folders = { ...folders, [folder]: { ...folders[folder], ...patch } };
-  for (const listener of listeners) listener();
+/** Whether the lists still are this mailbox's: an answer that comes after signing out is dropped. */
+export const isCurrent = (mailbox: Mailbox): boolean => mailStore().source === mailbox;
+
+/** The lists for this mailbox; another one's go first. */
+export function adopt(mailbox: Mailbox): void {
+  if (!isCurrent(mailbox)) forget(mailbox);
 }
 
 /** Every mail action goes through here: it restarts the idle timer that closes the connection. */
@@ -50,140 +57,185 @@ export function touch(mailbox: Mailbox): void {
   idle = setTimeout(() => void mailbox.close(), IDLE_MS);
 }
 
-/** One folder's list; it re-renders when that list changes. */
-export function useFolder(folder: MailFolder): FolderView {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => folders[folder],
-  );
-}
-
-/** The load each folder runs now, for a pull that comes while it runs. */
-let running: Partial<Record<MailFolder, Promise<RefreshOutcome>>> = {};
+/** The load each list runs now, for a pull that comes while it runs. */
+const running = new Map<string, Promise<RefreshOutcome>>();
 
 /**
- * Loads a folder: `first` when the page opens (skipped while the last load is under a minute old), `refresh` on pull, `more`
- * for "Ältere laden". A failure keeps the mails already shown. Resolves with "failed" when the list didn't come, also for a
+ * Loads a folder's list. A failure keeps the mails already shown. Resolves with "failed" when the list didn't come, also for a
  * pull that joined a load already running.
  */
 export function loadFolder(
   mailbox: Mailbox,
   folder: MailFolder,
-  kind: "first" | "refresh" | "more",
+  kind: LoadKind,
   now: number,
+  filter: MailFilter | null = null,
 ): Promise<RefreshOutcome> {
-  if (source !== mailbox) forget(mailbox);
-  const view = folders[folder];
-  if (view.loading) return running[folder] ?? Promise.resolve("done");
+  adopt(mailbox);
+  const key = viewKey(folder, filter);
+  const view = folderView(folder, filter);
+  if (view.loading) return running.get(key) ?? Promise.resolve("done");
   if (kind === "first" && view.loadedAt !== null && now - view.loadedAt < FRESH_MS && !view.failure)
     return Promise.resolve("done");
   if (kind === "more" && view.older === null) return Promise.resolve("done");
-  const load = list(mailbox, folder, kind, now, view)
+  // Nothing to look under yet, or a failure the student should clear: not without them.
+  if (kind === "quiet" && (view.total === null || view.failure)) return Promise.resolve("done");
+  const load = list(mailbox, folder, filter, kind, now, view)
     .catch((): RefreshOutcome => {
       // A throw (the connection gone mid-answer) must not leave the list loading for good.
-      if (source === mailbox) set(folder, { loading: null });
+      if (isCurrent(mailbox) && kind !== "quiet") setView(folder, filter, { loading: null });
       return "failed";
     })
     .finally(() => {
-      if (running[folder] === load) running = { ...running, [folder]: undefined };
+      if (running.get(key) === load) running.delete(key);
     });
-  running = { ...running, [folder]: load };
+  if (kind !== "quiet") running.set(key, load);
   return load;
 }
 
 async function list(
   mailbox: Mailbox,
   folder: MailFolder,
-  kind: "first" | "refresh" | "more",
+  filter: MailFilter | null,
+  kind: LoadKind,
   now: number,
   view: FolderView,
 ): Promise<RefreshOutcome> {
-  set(folder, { loading: kind, failure: null });
+  if (kind !== "quiet") setView(folder, filter, { loading: kind, failure: null });
+  // A quiet look too: while the list is open the connection stays, and it closes five minutes after the last one.
+  touch(mailbox);
   // A failed login sticks to the mailbox until it closes; pulling is the student's tap to try again.
   if (kind === "refresh" && view.failure?.kind === "login-failed") await mailbox.close();
-  touch(mailbox);
-  const result = await mailbox.list(folder, { before: kind === "more" ? view.older : null, count: PAGE });
-  if (source !== mailbox) return "done";
+  const doubtful = kind === "quiet" && view.loadedAt === null;
+  const count = doubtful ? Math.min(PAGE_MAX, Math.max(PAGE, view.mails.length)) : PAGE;
+  const result = await mailbox.list(folder, { before: kind === "more" ? view.older : null, count, filter });
+  if (!isCurrent(mailbox)) return "done";
   if (result.kind !== "ok") {
-    set(folder, { loading: null, failure: result });
+    if (kind !== "quiet") setView(folder, filter, { loading: null, failure: result });
     return "failed";
   }
   const page = result.value;
+  const shown = folderView(folder, filter);
+  // A load of the student's came in between: its answer is the newer one.
+  if (kind === "quiet" && shown.loading) return "done";
   const mails =
-    kind === "more"
-      ? [...folders[folder].mails, ...page.mails.filter((m) => !folders[folder].mails.some((o) => o.uid === m.uid))]
-      : page.mails;
-  set(folder, {
-    mails,
+    kind === "quiet"
+      ? underNewest(shown, page.mails, page.older, filter, doubtful)
+      : { mails: merged(kind === "more" ? shown.mails : [], page.mails), older: page.older };
+  setView(folder, filter, {
+    ...mails,
     total: page.total,
     unseen: page.unseen,
-    older: page.older,
     loading: null,
     failure: null,
     loadedAt: now,
   });
+  void loadPreviews(mailbox, mails.mails);
+  void loadFolders(mailbox, kind === "refresh");
   return "done";
 }
 
-/** The mail page opened a mail: the server marked it read, the list says so too. */
-export function markSeen(folder: MailFolder, uid: number): void {
-  const view = folders[folder];
-  const mail = view.mails.find((m) => m.uid === uid);
-  if (!mail || mail.seen) return;
-  set(folder, {
-    mails: view.mails.map((m) => (m.uid === uid ? { ...m, seen: true } : m)),
-    unseen: view.unseen === null ? null : Math.max(0, view.unseen - 1),
-  });
+/** Whose folders are being asked for: another login's mailbox asks for its own meanwhile. */
+let asking: Mailbox | null = null;
+
+/** The mailbox's folders, once per session and with every pull; a failure leaves them to the next list. */
+async function loadFolders(mailbox: Mailbox, again: boolean): Promise<void> {
+  if (asking === mailbox || (mailStore().folders && !again)) return;
+  asking = mailbox;
+  try {
+    const result = await mailbox.folders();
+    if (isCurrent(mailbox) && result.kind === "ok") updateStore({ folders: result.value });
+  } catch {
+    // The connection went: the next list asks again.
+  } finally {
+    if (asking === mailbox) asking = null;
+  }
+}
+
+/** The reads that changes still under way want to hear of, by `mailKey`. */
+const watching = new Set<Set<string>>();
+
+/**
+ * The mails the server marks read by opening them from now until `stop`: a change of marks that fails puts the lists back as they
+ * were, but not these.
+ */
+export function watchReads(): { reads: ReadonlySet<string>; stop: () => void } {
+  const reads = new Set<string>();
+  watching.add(reads);
+  return { reads, stop: () => void watching.delete(reads) };
+}
+
+/**
+ * Reads a mail and tells the lists what the server has now, also when the student went on to the next mail before this one
+ * came: the server marked it read all the same. `failed`: why it didn't come before, when the student asks once more.
+ */
+export async function openMail(
+  mailbox: Mailbox,
+  folder: MailFolder,
+  uid: number,
+  failed: MailFailure | null = null,
+): Promise<MailResult<MailMessage>> {
+  touch(mailbox);
+  // As a pull does (`list`): a failed login sticks to the mailbox until it closes.
+  if (failed?.kind === "login-failed") await mailbox.close();
+  const result = await mailbox.open(folder, uid);
+  if (isCurrent(mailbox)) {
+    if (result.kind === "not-found") mailGone({ folder, uid });
+    if (result.kind === "ok") {
+      if (result.value.summary.seen) {
+        for (const reads of watching) reads.add(mailKey(result.value.summary));
+        markSeen({ folder, uid });
+      }
+      rememberOpened(mailbox, result.value);
+    }
+  }
+  return result;
 }
 
 /** A mail went out: Gesendet loads again next time it opens. */
-export function sentChanged(): void {
-  set("sent", { loadedAt: null });
-}
+export const sentChanged = (): void => outdated("sent");
 
 /** The last opened mails, for a reply or forward started from their page; only the newest few stay in memory. */
 const opened: MailMessage[] = [];
 const OPENED_KEEP = 5;
 
 export function rememberOpened(mailbox: Mailbox, message: MailMessage): void {
-  if (source !== mailbox) forget(mailbox);
-  const at = opened.findIndex(
-    (m) => m.summary.folder === message.summary.folder && m.summary.uid === message.summary.uid,
-  );
+  adopt(mailbox);
+  const { folder, uid } = message.summary;
+  const at = opened.findIndex((m) => m.summary.folder === folder && m.summary.uid === uid);
   if (at >= 0) opened.splice(at, 1);
   opened.unshift(message);
   opened.length = Math.min(opened.length, OPENED_KEEP);
 }
 
+/** The mail is another one now or gone (a draft kept anew, a move): opened again, it is read from the server. */
+export function forgetOpened(ref: Pick<MailRef, "folder" | "uid">): void {
+  const at = opened.findIndex((m) => m.summary.folder === ref.folder && m.summary.uid === ref.uid);
+  if (at >= 0) opened.splice(at, 1);
+}
+
 /** A mail opened from this mailbox; never one of another login's (null before the mailbox is known). */
 export function openedMail(mailbox: Mailbox | null, folder: MailFolder, uid: number): MailMessage | null {
-  if (!mailbox || mailbox !== source) return null;
+  if (!mailbox || !isCurrent(mailbox)) return null;
   return opened.find((m) => m.summary.folder === folder && m.summary.uid === uid) ?? null;
 }
 
-/** The summary of a mail the list knows, for the mail page's head while the mail loads. */
-export function knownMail(mailbox: Mailbox | null, folder: MailFolder, uid: number): MailSummary | null {
-  if (!mailbox || mailbox !== source) return null;
-  return folders[folder].mails.find((m) => m.uid === uid) ?? null;
-}
+/** The summary of a mail the lists know, for the mail page's head while the mail loads. */
+export const knownMail = (mailbox: Mailbox | null, ref: Pick<MailRef, "folder" | "uid">): MailSummary | null =>
+  mailbox && isCurrent(mailbox) ? known(ref) : null;
 
 /**
  * The Postfach's access answered: signed out, refused or another login drops every list and opened mail of the one before at
  * once, so the next student on the device never sees them.
  */
 export function followMailbox(mailbox: Mailbox | null): void {
-  if (mailbox !== source) forget(mailbox);
+  if (mailbox !== mailStore().source) forget(mailbox);
 }
 
 function forget(mailbox: Mailbox | null): void {
   if (idle) clearTimeout(idle);
   idle = null;
-  running = {};
-  source = mailbox;
-  folders = { inbox: EMPTY, sent: EMPTY, drafts: EMPTY };
+  running.clear();
   opened.length = 0;
-  for (const listener of listeners) listener();
+  resetStore(mailbox);
 }

@@ -77,6 +77,9 @@ function throttlesOf(rt: Runtime): Throttles {
   return rt.uni.throttles;
 }
 
+/** Runs a login apart from every other of the app's (`Throttles.logins`), so a rejected password is never sent twice. */
+export const inLoginTurn = <T>(rt: Runtime, login: () => Promise<T>): Promise<T> => throttlesOf(rt).logins(login);
+
 /** Switching between demo and live mode: the next work gets the other transport, throttles, probe and hosts' answers. */
 export function resetTransport(rt: Runtime): void {
   rt.uni.demoTransport = null;

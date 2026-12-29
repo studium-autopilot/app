@@ -11,29 +11,40 @@
  * - A connection idle for longer than `MAIL_LIMITS.idleCheckMs` is checked with NOOP first, and replaced when it is gone
  *   (iOS drops sockets in the background), so the first call after a pause doesn't fail on a dead socket.
  * - A send always counts as a tap (`trigger: "user"`): it is one.
+ * - The number of unread mails is asked for at the app's start, by nobody's tap: its login counts as a background one, so it
+ *   never goes out in the pause after an unclear answer, and when it fails the student's own first tap is as free as before. The
+ *   connection it opened ends after `MAIL_LIMITS.connectSpacingMs` unless something else used it. Not sooner: the next
+ *   connection has to wait that long, so a student who opens the Postfach right after the start needs this one.
  */
 import type { Clock } from "@studium-autopilot/core";
-import { MAIL_FOLDERS, MAIL_LIMITS, THROTTLE } from "../config";
+import { MAIL_LIMITS, THROTTLE } from "../config";
 import { createThrottle, type Sleep, type Throttle } from "../http/throttle";
 import { attemptWithPolicy, type LoginAttempt, type LoginStateStore } from "../login/attempt";
 import type { Trigger } from "../login/policy";
 import type { Credentials, LoginOutcome } from "../login/types";
 import { isValidAddress } from "./addresses";
-import { composeMail } from "./compose";
+import { composeDraft, composeMail } from "./compose";
 import { failureOf } from "./failure";
+import { markAllSeen, markAnswered, markMails, moveMails, takeBack } from "./imapChanges";
 import { openImap, type ImapConnection } from "./imapConnection";
-import {
-  appendToSent,
-  listPage,
-  readAttachment,
-  readMessage,
-  recentSenders,
-  resolveFolders,
-  type FolderNames,
-} from "./imapOps";
+import { folderList, resolveFolders, UNLISTED, type FolderNames } from "./imapFolders";
+import { listPage, recentSenders, searchPage, unreadCount } from "./imapLists";
+import { readAttachment, readMessage } from "./imapRead";
+import { searchCriteria } from "./imapSearch";
+import { appendToSent, storeDraft } from "./imapStore";
+import { readConversation, readPreviews } from "./imapThreads";
 import { openSmtp, type SmtpSession } from "./smtp";
 import { submitMail } from "./smtpSubmit";
-import type { Mailbox, MailFailure, MailResult, MailServer, MailSockets, OutgoingMail } from "./types";
+import type {
+  Mailbox,
+  MailFailure,
+  MailFolder,
+  MailPageOptions,
+  MailResult,
+  MailServer,
+  MailSockets,
+  OutgoingMail,
+} from "./types";
 
 export interface ImapMailboxDeps {
   sockets: MailSockets;
@@ -58,6 +69,8 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
   let connection: ImapConnection | null = null;
   let folders: FolderNames | null = null;
   let imapFailed: LoginAttempt | null = null;
+  /** The open connection was made for the unread count and nothing else used it yet. */
+  let onlyCounted = false;
   const lastConnect: Record<MailServer, number | null> = { imap: null, smtp: null };
   let queue: Promise<unknown> = Promise.resolve();
 
@@ -92,7 +105,7 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     return loginFailure(attempt);
   }
 
-  async function imap(): Promise<Ready<ImapConnection>> {
+  async function imap(counting = false): Promise<Ready<ImapConnection>> {
     if (imapFailed) return { kind: "login-failed", attempt: imapFailed };
     if (connection && !connection.closed && deps.clock.now() - connection.lastUsedAt > MAIL_LIMITS.idleCheckMs) {
       const alive = await connection.command("NOOP", "NOOP").then(
@@ -106,31 +119,43 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     const last = lastConnect.imap;
     if (last !== null && deps.clock.now() - last < MAIL_LIMITS.connectSpacingMs)
       return { kind: "unavailable", error: null };
-    const ready = await login("imap", deps.trigger, async () => {
+    let passwordSent = false;
+    const ready = await login("imap", counting ? "background" : deps.trigger, async () => {
       const opened = await openImap({
         sockets: deps.sockets,
         credentials: deps.credentials,
         clock: deps.clock,
         throttle,
       });
+      passwordSent =
+        opened.outcome.kind === "rejected" || ("passwordSent" in opened.outcome && opened.outcome.passwordSent);
       return { value: opened.connection, outcome: opened.outcome };
     });
-    if (ready.kind === "ok") connection = ready.value;
-    if (ready.kind === "login-failed") imapFailed = ready.attempt;
+    if (ready.kind === "ok") {
+      connection = ready.value;
+      onlyCounted = counting;
+    } else if (counting) {
+      // No password went out (offline, refused by the policy): the student's own first tap needn't wait out the spacing.
+      if (!passwordSent) lastConnect.imap = last;
+    } else if (ready.kind === "login-failed") imapFailed = ready.attempt;
     return ready;
   }
 
-  /** Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. */
+  /**
+   * Runs `work` on the logged-in connection; protocol trouble becomes a failure, a broken connection is let go. `counting`: for
+   * the unread count (see above).
+   */
   function withImap<T>(
     needFolders: boolean,
     work: (connection: ImapConnection, names: FolderNames) => Promise<MailResult<T>>,
+    counting = false,
   ): Promise<MailResult<T>> {
     return serial(async () => {
-      const ready = await imap();
+      const ready = await imap(counting);
+      if (!counting) onlyCounted = false;
       if (ready.kind !== "ok") return ready;
       try {
-        // The inbox needs no LIST; its name is fixed by IMAP.
-        const names = needFolders ? (folders ??= await resolveFolders(ready.value)) : (folders ?? MAIL_FOLDERS);
+        const names = needFolders ? (folders ??= await resolveFolders(ready.value)) : (folders ?? UNLISTED);
         return await work(ready.value, names);
       } catch (error) {
         return failureOf(error);
@@ -157,7 +182,7 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     if (invalid.length || !recipients.length) return { kind: "recipients-refused", addresses: invalid };
     const attached = mail.attachments.reduce((sum, attachment) => sum + attachment.bytes.length, 0);
     if (attached > MAIL_LIMITS.outgoingAttachmentsMaxBytes) return { kind: "too-large", bytes: attached };
-    const bytes = composeMail(mail, { clock: deps.clock, random: () => deps.random() });
+    const bytes = composeMail(mail, composing);
 
     const release = await throttle.acquire();
     let sent: MailResult<null>;
@@ -173,6 +198,7 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     if (sent.kind !== "ok") return sent;
 
     const ready = await imap();
+    onlyCounted = false;
     if (ready.kind !== "ok") return { kind: "ok", value: { savedToSent: false } };
     try {
       folders ??= await resolveFolders(ready.value);
@@ -184,21 +210,77 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
     }
   }
 
+  /** The count's own connection ends unless something else used it meanwhile. */
+  const endCount = async (): Promise<void> => {
+    await deps.sleep(MAIL_LIMITS.connectSpacingMs);
+    await serial(async () => {
+      if (!onlyCounted) return;
+      const open = connection;
+      connection = null;
+      onlyCounted = false;
+      await open?.logout();
+    });
+  };
+
+  const composing = { clock: deps.clock, random: () => deps.random() };
+  const pageOf = (options: MailPageOptions) => ({
+    before: options.before ?? null,
+    count: options.count,
+    filter: options.filter ?? null,
+  });
+  // The inbox needs no LIST; its name is fixed by IMAP.
+  const listed = (folder: MailFolder): boolean => folder !== "inbox";
+
   return {
-    list: (folder, options) =>
-      withImap(folder !== "inbox", (open, names) =>
-        listPage(open, names, folder, { before: options.before ?? null, count: options.count }),
+    // Asked anew each time: the student may have made a folder elsewhere since.
+    folders: () =>
+      withImap(false, async (open) => {
+        folders = await resolveFolders(open);
+        return { kind: "ok", value: folderList(folders) };
+      }),
+    unread: async () => {
+      const count = await withImap(false, unreadCount, true);
+      if (onlyCounted) void endCount();
+      return count;
+    },
+    search: async (folder, text, options) => {
+      const criteria = searchCriteria(text);
+      if (!criteria) return { kind: "ok", value: { folder, total: 0, unseen: null, mails: [], older: null } };
+      return withImap(listed(folder), (open, names) => searchPage(open, names, folder, criteria, pageOf(options)));
+    },
+    previews: (mails) =>
+      withImap(
+        mails.some((mail) => listed(mail.folder)),
+        (open, names) => readPreviews(open, names, mails),
       ),
+    move: (mails, to) => withImap(true, (open, names) => moveMails(open, names, mails, to)),
+    takeBack: (undo) => withImap(true, (open, names) => takeBack(open, names, undo)),
+    mark: (mails, flag, on) =>
+      withImap(
+        mails.some((mail) => listed(mail.folder)),
+        (open, names) => markMails(open, names, mails, flag, on),
+      ),
+    markAllSeen: (folder) => withImap(listed(folder), (open, names) => markAllSeen(open, names, folder)),
+    markAnswered: (messageId) => withImap(false, (open, names) => markAnswered(open, names, messageId)),
+    conversation: (mail) => withImap(true, (open, names) => readConversation(open, names, mail)),
+    list: (folder, options) =>
+      withImap(listed(folder), (open, names) => listPage(open, names, folder, pageOf(options))),
     open: (folder, uid) =>
-      withImap(folder !== "inbox", (open, names) =>
+      withImap(listed(folder), (open, names) =>
         readMessage(open, names, folder, uid, { markSeen: true, bodyMaxBytes: MAIL_LIMITS.bodyMaxBytes }),
       ),
     attachment: (folder, uid, part) =>
-      withImap(folder !== "inbox", (open, names) =>
+      withImap(listed(folder), (open, names) =>
         readAttachment(open, names, folder, uid, part, MAIL_LIMITS.attachmentMaxBytes),
       ),
     senderAddresses: () => withImap(true, (open, names) => recentSenders(open, names, SENDER_SAMPLE)),
     send: (mail) => serial(() => send(mail)),
+    saveDraft: async (mail, replaces) => {
+      const attached = mail.attachments.reduce((sum, attachment) => sum + attachment.bytes.length, 0);
+      if (attached > MAIL_LIMITS.outgoingAttachmentsMaxBytes) return { kind: "too-large", bytes: attached };
+      const bytes = composeDraft(mail, composing);
+      return withImap(true, (open, names) => storeDraft(open, names, bytes, replaces));
+    },
     close: () =>
       serial(async () => {
         const open = connection;

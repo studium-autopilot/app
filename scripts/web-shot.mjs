@@ -5,16 +5,18 @@
  *   node scripts/web-shot.mjs --build [--export-limit S]   web export into artifacts/web/export, then shoot (20–130 s, a cold
  *                                                     Metro cache and a busy PC the upper end)
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
- *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied] [--network outside|offline|slow]
- *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|text-off|
+ *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network outside|offline|slow]
+ *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|
+ *                                         plan-cards|plan-new-deck|text-off|cards-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
- *                             [--central paused|stale|bundled] [--mensa down|broken|partial] [--mail slow|no-copy|fails|empty|edge]
+ *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
+ *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
- *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label"]... [--back]... [--link /path]...
+ *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
  *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
@@ -41,7 +43,7 @@
  * (else today) with Playwright's clock, which runs on from there and is the app's clock too. --no-demo opens the first start
  * (`saDemo=0`) instead of the demo; a --route then is the page's own address with its query, as a link the app starts from
  * (`--no-demo --route "/einrichtung?von=obsidian&v=1"`), since the app opens `saRoute` only once set up. --notifications granted
- * runs with notifications allowed (default denied). --desktop shows the screens as the Windows app does (`saDesktop=1`,
+ * runs with notifications allowed (default denied), silent as on a phone that never answers whether they are. --desktop shows the screens as the Windows app does (`saDesktop=1`,
  * docs/desktop.md); the data stays the demo's.
  * The AI connector is a stand-in in the page (apps/mobile/src/native/
  * webConnector.ts): the page links through Einstellungen › KI-Assistenten, and claude.ai connects 4 s after a code. --connector
@@ -53,8 +55,9 @@
  * (S100's chapters 3 to 5 understood, „Alles verstanden nach“ 60 %) that the app applies once the page linked and shows on Heute
  * and in the Lernplan (`plan`), chatgpt.com, new, sent it and it applies only after "Ja" (`plan-new`), it doesn't open
  * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`), or it deletes the demo's S100 deck, shown under
- * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`); or the server keeps no document text yet
- * (`text-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
+ * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`), or it renames that deck and adds, rewrites and deletes
+ * a card of it (`plan-cards`), or it sends a new deck (`plan-new-deck`); or the server keeps no document text yet (`text-off`) or no
+ * cards (`cards-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
  * none and refuses the server's work (`work-fails`). --sync (`saSync`) gives the page a stand-in for
  * iCloud (apps/mobile/src/native/webSync.ts), which only a page without the demo syncs with (`--no-demo`): empty (`empty`),
  * another device of the student's in it, so the first start is skipped (`restore`), signed out (`off`) or full (`full`).
@@ -72,9 +75,11 @@
  * web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
  * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
- * that isn't the feed (`broken`) or a plan with two unreadable entries (`partial`). --mail (`saMail`) the demo Postfach sends in
- * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`), has no mail
- * (`empty`), or one more without a sender and with a mailto link (`edge`, uid 109). --assistant-reminder (`saReminder`) shows Heute's
+ * that isn't the feed (`broken`), a plan with two unreadable entries (`partial`) or a closure over days the feed lists (`break`). --mail (`saMail`) the demo Postfach sends in
+ * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`, `wrong-recipient`,
+ * `too-large`), has no mail (`empty`), one (`one`), 500 (`many`), or one more without a sender and with a mailto link (`edge`, uid
+ * 109); or searching, changing and sending find no network (`offline`), or deleting loses the connection (`lost`), finds the mail
+ * gone (`gone`) or no trash (`no-trash`). --assistant-reminder (`saReminder`) shows Heute's
  * card asking to link an assistant, which the demo otherwise never shows. --runtime N (`saRuntime`) makes the page an iOS binary
  * of runtime N, so Heute shows the App Store card of a frozen one (4 or 5; never with --desktop). --text-scale F stands in for a Dynamic Type size, F being its factor for body
  * text (1.35 the largest normal size, 3.12 the largest accessibility size, AX5): the app reads it as `fontScale` and every text
@@ -93,6 +98,8 @@
  *                   whose text does (any case), in page order; in a dialog those roles before its text. --tap-exact L: the
  *                   first of those roles whose whole name is L (case too), else the first element whose whole text is L.
  *   --long-press L  the --tap target, held for 800 ms; one without a long-press action takes it as a tap.
+ *   --swipe-left L, --swipe-right L   draws the --tap target 150 px sideways and lets go, as a finger does with a row that has
+ *                   an action behind it (the Postfach's).
  *                   A target that something else still lies over after the 10 s (the month's "+3", in a view that lets taps
  *                   through to its day) is pressed at the middle of its own box, as a finger would, logged with what lay over
  *                   it (`web-tap.mjs`); never anywhere else: nothing found, or no box, still fails.

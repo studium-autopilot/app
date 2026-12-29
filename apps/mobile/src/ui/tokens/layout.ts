@@ -1,10 +1,11 @@
 import { SPACE } from "./theme";
 
 export interface Layout {
+  /** The page's: its pane's where another stands beside it (`paneLayout`), else the window's. */
   width: number;
   /** Two columns side by side (iPad landscape, large iPads). */
   wide: boolean;
-  /** iPad portrait or larger: more tiles per row. */
+  /** The window is an iPad's in portrait or larger: more tiles per row. */
   regular: boolean;
   /**
    * Page margin: 8 on iPhone (Obsidian's, Philip 11.11.: "Rand links und rechts zu breit"), 20 on iPad, and never less than the
@@ -33,6 +34,9 @@ export interface Layout {
 /** From this width on (iPad portrait and up) more tiles fit per row and the serif sizes are the full ones. */
 export const REGULAR_WIDTH = 700;
 
+/** From this page width on two columns stand side by side. */
+const WIDE_WIDTH = 1000;
+
 /** Between a page that fills the screen and the bottom of the safe area. */
 export const REST_GAP = SPACE.l;
 
@@ -48,7 +52,7 @@ export function layoutFor(width: number, fontScale: number, side = 0): Layout {
   // Body text is 17 pt at the default size, 23 at the largest normal one (1.35) and 28 at AX1 (1.65).
   return {
     width,
-    wide: width >= 1000,
+    wide: width >= WIDE_WIDTH,
     regular,
     margin: Math.max(regular ? 20 : 8, side),
     side,
@@ -57,6 +61,21 @@ export function layoutFor(width: number, fontScale: number, side = 0): Layout {
     stack: regular ? SPACE.m : SPACE.s,
     edge: regular ? 20 : SPACE.l,
     largeText: fontScale >= 1.6,
+  };
+}
+
+/**
+ * The layout of a page in a pane `width` points wide beside another: the window's sizes and type, so the two heads stand on one
+ * line, with the pane's own width and, where it is narrow, margins that leave the room to the text.
+ */
+export function paneLayout(window: Layout, width: number): Layout {
+  const narrow = width < REGULAR_WIDTH;
+  return {
+    ...window,
+    width,
+    wide: width >= WIDE_WIDTH,
+    margin: narrow ? SPACE.m : window.margin,
+    pad: narrow ? SPACE.m : window.pad,
   };
 }
 

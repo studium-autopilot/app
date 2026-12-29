@@ -54,9 +54,9 @@ export interface WidgetColours {
 }
 
 /**
- * The next deadline or exam: "Nächste Frist", "BWL" (the module's name), "Mi 11.11.", "morgen · 12:00", "läuft". The title and the
- * lock screen's head come set for their widget (`fit.ts`): a line break between lines, the size in points and how many lines the
- * layout lets them take. A layout reads a missing size as the one it drew before.
+ * The next deadline or exam: "Nächste Frist", "BWL" (the module's name), "Mi 11.11.", "morgen · 12:00", "läuft" (a period still to
+ * open: "ab 15.01."). The title and the lock screen's head come set for their widget (`fit.ts`): a line break between lines, the
+ * size in points and how many lines the layout lets them take. A layout reads a missing size as the one it drew before.
  */
 export interface DueItem {
   swatch: "deadline" | "exam" | "uni";
@@ -71,7 +71,7 @@ export interface DueItem {
   head: string;
   headSize: number;
   headLines: number;
-  /** "in 3 Tagen", "morgen, 12:00", "endet in 2 Tagen" (a running period). */
+  /** "in 3 Tagen", "morgen, 12:00", "endet in 2 Tagen" (a period). */
   countdown: string;
   /**
    * "Mi 11.11., 12:00", with "geschätzt" or "Nachholtermin"; "" under a head on two lines, where the countdown line carries the

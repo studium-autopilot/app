@@ -39,6 +39,7 @@ import type { ConnectionsSnapshot, RefreshOutcome } from "../state/connections";
 import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
 import type { ConnectorDeps } from "./connector/deps";
+import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
 import type { RelayKeeper } from "./relay/keeper";
@@ -72,6 +73,8 @@ export interface AppStoreDeps {
   /** PDF page text (PDFKit); without it changed pages read as unknown. */
   pageTexts?: PageTexts;
   notifier: Notifier;
+  /** Resolves once the system's question about notifications may stand over the app's screens; absent where nothing holds it. */
+  questionMayCome?(): Promise<void>;
   /** Writes the widgets' data (expo-widgets); absent where there are no widgets (tests, web). */
   widgets?(snapshot: WidgetSnapshot, learning: WidgetLearning, colourSet: DeviceValues["colourSet"]): void;
   /** Crypto-backed numbers in [0, 1), for ids. */
@@ -150,6 +153,12 @@ export interface MensaRuntime {
   loads: ReadonlyMap<CanteenId, Promise<RefreshOutcome>>;
 }
 
+/** The number of unread mails, null while not known, and whether this start of the app asked for it (`services/mail.ts`). */
+export interface MailRuntime {
+  unread: number | null;
+  asked: boolean;
+}
+
 /** AI connector link state, sent decks, and assistant plan-change coordination. */
 export interface ConnectorRuntime {
   linked: boolean;
@@ -187,9 +196,11 @@ export interface Runtime {
   reference: ReferenceState;
   learning: LearningState;
   notifications: ConnectionsSnapshot["notifications"];
+  readonly answers: OpenAnswers;
   readonly docs: DocumentsRuntime;
   readonly uni: UniRuntime;
   readonly mensa: MensaRuntime;
+  readonly mail: MailRuntime;
   readonly connector: ConnectorRuntime;
   readonly mirror: MirrorRuntime;
   readonly sync: SyncRuntime;

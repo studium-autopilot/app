@@ -46,7 +46,10 @@ const CONNECTOR_STARTS = [
   "plan-missing",
   "plan-decks",
   "plan-decks-new",
+  "plan-cards",
+  "plan-new-deck",
   "text-off",
+  "cards-off",
   "link-off",
   "link-refused",
   "link-expired",
@@ -84,8 +87,22 @@ const RELAY_STARTS = [
 const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"];
 /** The scenarios on top of the demo; `bundled` alone is for a page without the demo. */
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
-const MENSA_STARTS = ["down", "broken", "partial"];
-const MAIL_STARTS = ["slow", "no-copy", "fails", "empty", "edge"];
+const MENSA_STARTS = ["down", "broken", "partial", "break"];
+const MAIL_STARTS = [
+  "slow",
+  "no-copy",
+  "fails",
+  "wrong-recipient",
+  "too-large",
+  "empty",
+  "one",
+  "many",
+  "edge",
+  "offline",
+  "lost",
+  "gone",
+  "no-trash",
+];
 const DEMO_CHOICES = [
   "normal",
   "worst",
@@ -151,7 +168,7 @@ export function pageSettings(options, flags) {
   if (options.runtime !== null && !/^[1-9]\d*$/.test(options.runtime))
     return { error: `--runtime takes an iOS runtime number: ${options.runtime}` };
   const error =
-    oneOf("notifications", options.notifications, ["granted", "denied"]) ??
+    oneOf("notifications", options.notifications, ["granted", "denied", "silent"]) ??
     oneOf("network", options.network, NETWORKS) ??
     oneOf("connector", options.connector, CONNECTOR_STARTS) ??
     oneOf("sync", options.sync, SYNC_STARTS) ??

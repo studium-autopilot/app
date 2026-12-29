@@ -1,13 +1,14 @@
 /**
  * Sending one mail on a logged-in SMTP session: MAIL FROM (with SIZE= when the server offers SIZE), RCPT TO for every
  * recipient, DATA with dot-stuffing, QUIT. When the server refuses any recipient nothing is sent: the transaction is reset
- * and the refused addresses come back. The session is closed in every case. A connection lost after the last byte of the mail
- * reads as `unavailable` although the server may have taken the mail; SMTP can't tell. An address that isn't valid throws a
+ * and the refused addresses come back; a refusal at RCPT that is about the sender (Postfix gives it there) is `refused`, or the
+ * student would be told to correct a right address. The session is closed in every case. A connection lost once the mail's last
+ * bytes went out is `interrupted`: the server may have taken the mail; SMTP can't tell. An address that isn't valid throws a
  * `MailProtocolError` before any command goes out.
  */
 import { MAIL_LIMITS } from "../config";
 import { isValidAddress } from "./addresses";
-import { MailProtocolError } from "./failure";
+import { MailProtocolError, orInterrupted } from "./failure";
 import { closeSmtp, smtpCommand, smtpReply, type SmtpReply, type SmtpSession } from "./smtp";
 import type { MailResult } from "./types";
 
@@ -31,6 +32,10 @@ export function dotStuff(bytes: Uint8Array): Uint8Array {
 }
 
 const code = (reply: SmtpReply): string => (reply.enhanced ? `${reply.code} ${reply.enhanced}` : String(reply.code));
+
+/** A refusal of the sender's address (not the student's own, malformed, its domain unknown), whichever command it answers. */
+const aboutSender = (reply: SmtpReply): boolean =>
+  reply.code === 553 || reply.enhanced === "5.1.7" || reply.enhanced === "5.1.8";
 
 /** A failure for a reply that isn't the expected one. */
 function failure(reply: SmtpReply, bytes: number) {
@@ -57,7 +62,7 @@ export async function submitMail(
     for (const recipient of envelope.recipients) {
       const reply = await smtpCommand(session, `RCPT TO:<${recipient}>`);
       if (reply.code === 250 || reply.code === 251) continue;
-      if (reply.code >= 500) refused.push(recipient);
+      if (reply.code >= 500 && !aboutSender(reply)) refused.push(recipient);
       else {
         await smtpCommand(session, "RSET").catch(() => undefined);
         return failure(reply, bytes.length);
@@ -70,9 +75,13 @@ export async function submitMail(
     const data = await smtpCommand(session, "DATA");
     if (data.code !== 354) return failure(data, bytes.length);
     const stuffed = dotStuff(bytes);
-    for (let i = 0; i < stuffed.length; i += WRITE_CHUNK)
-      await session.socket.write(stuffed.subarray(i, Math.min(stuffed.length, i + WRITE_CHUNK)));
-    const done = await smtpReply(session, MAIL_LIMITS.submitTimeoutMs);
+    let at = 0;
+    for (; stuffed.length - at > WRITE_CHUNK; at += WRITE_CHUNK)
+      await session.socket.write(stuffed.subarray(at, at + WRITE_CHUNK));
+    const done = await orInterrupted(async () => {
+      await session.socket.write(stuffed.subarray(at));
+      return smtpReply(session, MAIL_LIMITS.submitTimeoutMs);
+    });
     return done.code === 250 ? { kind: "ok", value: null } : failure(done, bytes.length);
   } finally {
     await closeSmtp(session);

@@ -10,13 +10,14 @@ export * from "./charts";
 // Theme, font, and layout hooks
 export { useAppFonts } from "./tokens/fonts";
 export { useHeldHeight } from "./tokens/useHeldHeight";
-export { useLayout } from "./tokens/useLayout";
+export { PaneWidthProvider, useLayout } from "./tokens/useLayout";
 export { useReduceMotion } from "./tokens/useReduceMotion";
 export { useScreenRest } from "./tokens/useScreenRest";
 export { ColourSetProvider, useTheme } from "./tokens/useTheme";
 export { useLineRoom } from "./text/useLineRoom";
 
 // Primitives
+export { ActionTile, type ActionTileProps } from "./primitives/ActionTile";
 export { Button, type ButtonProps, type ButtonVariant } from "./primitives/Button";
 export { Card, type CardProps } from "./primitives/Card";
 export { ChoiceChips } from "./primitives/ChoiceChips";
@@ -27,6 +28,8 @@ export { EmptyState } from "./primitives/EmptyState";
 export { FitRows } from "./primitives/FitRows";
 export { Footnote } from "./primitives/Footnote";
 export { Icon, type IconProps } from "./primitives/Icon";
+export { IconButton, type IconButtonProps } from "./primitives/IconButton";
+export { LinkCard, type LinkCardProps } from "./primitives/LinkCard";
 export { LockCard, type LoginLock } from "./primitives/LockCard";
 export { Swatch } from "./primitives/ModuleTag";
 export { NoticeLine } from "./primitives/NoticeLine";
@@ -35,6 +38,7 @@ export { SafariEnd } from "./primitives/SafariEnd";
 export { SearchField } from "./primitives/SearchField";
 export { Segmented } from "./primitives/Segmented";
 export { SelectionRing } from "./primitives/SelectionRing";
+export { StatusMark, type StatusMarkProps } from "./primitives/StatusMark";
 export { StepButton } from "./primitives/StepButton";
 export { Txt, textLine, textScale, type TextVariant, type TextWeight, type TxtProps } from "./primitives/Text";
 export { TextField, type TextFieldProps } from "./primitives/TextField";
@@ -71,6 +75,7 @@ export {
   type SettingRowProps,
   type SettingTone,
 } from "./rows/SettingRow";
+export { SwipeRow, type SwipeAction } from "./rows/SwipeRow";
 export { SwitchRow } from "./rows/SwitchRow";
 
 // Chrome, sheets, and dialogs
@@ -89,5 +94,7 @@ export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
 export { useEscape } from "./chrome/useEscape";
+export { useOpenedOver } from "./chrome/useOpenedOver";
+export { WayBackProvider } from "./chrome/wayBack";
 export { focusedField } from "./chrome/useKeyboardRoom";
 export { CENTRED_SCROLL, WebChrome } from "./chrome/WebChrome";
