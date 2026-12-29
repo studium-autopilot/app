@@ -46,6 +46,40 @@ describe("/open/mcp", () => {
     expect(JSON.stringify(filtered)).not.toMatch(/"done"|"registered":true/);
   });
 
+  it("dates: Wirtschaftswissenschaft's and the university's only, no other department's", async () => {
+    const date = (id: string, gruppe: string, kategorie: string) => ({
+      ...{ id, titel: `Prüfungsanmeldung ${id}`, datum: "2026-12-07", bis: "", uhrzeit: "", ort: "", kategorie },
+      ...{ status: "offiziell", code: "", gruppe, quelle_url: "", quelle_text: "", info: "", geprueft: "2026-11-01" },
+    });
+    const termine = DEMO_CENTRAL["termine.json"] as { termine: object[] };
+    const quellen = DEMO_CENTRAL["quellen.json"] as { gruppen: object[] };
+    const group = { id: "pruefungsamt-erfunden", name: "Erfunden", art: "uni", fachbereich: "erfunden", kanaele: [] };
+    const files = {
+      ...DEMO_CENTRAL,
+      "termine.json": {
+        ...termine,
+        termine: [
+          date("eigene", "pruefungsamt", "Frist"),
+          date("uni", "universitaet", "Veranstaltung"),
+          date("fremde", group.id, "Frist"),
+          date("fremde-klausur", group.id, "Prüfung"),
+          date("fremde-phase", group.id, "Lehre"),
+          date("unbekannt", "gruppe-ohne-eintrag", "Frist"),
+        ],
+      },
+    };
+    const listed = async (sources: unknown) => {
+      const central = centralFromFiles({ ...files, "quellen.json": sources }, fixedClock());
+      const result = (await callTool(openHandler(central), "dates", { days: 60 })).structuredContent as {
+        dates: { id: string }[];
+      };
+      return result.dates.map((row) => row.id).sort();
+    };
+    const own = ["central:eigene", "central:uni"];
+    expect(await listed({ ...quellen, gruppen: [...quellen.gruppen, group] })).toEqual(own);
+    expect(await listed(undefined)).toEqual(own);
+  });
+
   it("timetable: needs a module, names close ones for a wrong one, and lists every group's lessons", async () => {
     expect(errorOf(await callTool(openHandler(), "timetable")).code).toBe("invalid_argument");
     const wrong = errorOf(await callTool(openHandler(), "timetable", { module: "Q999" }));
