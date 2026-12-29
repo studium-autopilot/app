@@ -1,25 +1,16 @@
-import { StyleSheet, View } from "react-native";
-import { Icon, ICON, RADIUS, SPACE, Txt, useTheme, type RowState } from "../../ui";
+import { StatusMark, type RowState, type StatusMarkProps } from "../../ui";
 import type { OpeningStatus } from "./openingStatus";
 
-/**
- * When an office is open, at the end of its row's title line, so the times read down one column. Three strengths: green while
- * it is open, plain ink for later today, muted for another day. A receiver marks hours on the phone.
- */
+const EMPHASIS: Readonly<Record<OpeningStatus["state"], StatusMarkProps["emphasis"]>> = {
+  now: "now",
+  today: "soon",
+  later: "later",
+};
+
+/** When an office or a building is open, at the end of its row's title line; a receiver marks hours on the phone. */
 export function OpeningMark({ status }: { status: OpeningStatus }) {
-  const theme = useTheme();
-  const { colors } = theme;
-  const { state } = status;
-  const now = state === "now";
-  const fill = theme.tint(colors.good, "soft", colors.card);
-  const ink = now ? theme.ink(colors.good, fill) : state === "today" ? colors.text : colors.muted;
   return (
-    <View style={[styles.mark, now ? [styles.now, { backgroundColor: fill }] : null]}>
-      {status.phone ? <Icon name="phone" size={ICON.inline} color={ink} /> : null}
-      <Txt variant={now ? "label" : "small"} tabular hyphens={false} style={{ color: ink }}>
-        {status.text}
-      </Txt>
-    </View>
+    <StatusMark text={status.text} emphasis={EMPHASIS[status.state]} symbol={status.phone ? "phone" : undefined} />
   );
 }
 
@@ -27,8 +18,3 @@ export function OpeningMark({ status }: { status: OpeningStatus }) {
 export function statusWord({ state, spoken }: OpeningStatus): RowState {
   return { label: spoken, tone: state === "now" ? "good" : state === "today" ? "ink" : "neutral" };
 }
-
-const styles = StyleSheet.create({
-  mark: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
-  now: { borderRadius: RADIUS.pill, paddingHorizontal: SPACE.s, paddingVertical: 2 },
-});

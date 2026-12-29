@@ -1,7 +1,7 @@
 import { CAMPUS_LINK_DOMAINS, isAllowedLink, type Contact } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
-import { Button, Icon, ICON, PRESSED_OPACITY, RADIUS, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import { Linking, StyleSheet, View } from "react-native";
+import { ActionTile, Button, SPACE, useLayout } from "../../ui";
 import { contactActions, mailUrl, telUrl } from "./contactText";
 
 /** A link from the bundled directory opens only on its allowed hosts, as every link the app opens. */
@@ -81,30 +81,19 @@ export function ContactButtons({ contact }: { contact: Contact }) {
 
 /** The actions side by side over an open office's hours, symbol over word, as iOS's contact card has them. */
 export function ContactActionStrip({ contact }: { contact: Contact }) {
-  const { colors } = useTheme();
   const { largeText } = useLayout();
   if (largeText) return <ContactButtons contact={contact} />;
   return (
     <View style={styles.strip}>
       {actionsOf(contact).map((action) => (
-        <Pressable
+        <ActionTile
           key={action.key}
+          label={action.short}
+          icon={action.icon}
+          recommended={action.recommended}
           onPress={action.onPress}
-          accessibilityRole="button"
           accessibilityLabel={action.spoken ?? action.label}
-          style={({ pressed }) => [
-            styles.action,
-            action.recommended
-              ? { backgroundColor: colors.accentSoft, borderColor: colors.accentText }
-              : { backgroundColor: colors.surface2, borderColor: colors.surface2 },
-            pressed ? styles.pressed : null,
-          ]}
-        >
-          <Icon name={action.icon} size={ICON.row} color={colors.accentText} />
-          <Txt variant="label" tone="accentText" hyphens={false}>
-            {action.short}
-          </Txt>
-        </Pressable>
+        />
       ))}
     </View>
   );
@@ -113,16 +102,4 @@ export function ContactActionStrip({ contact }: { contact: Contact }) {
 const styles = StyleSheet.create({
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
   strip: { flexDirection: "row", gap: SPACE.s },
-  action: {
-    flex: 1,
-    // An office with a website only: a button, not a bar across the page.
-    maxWidth: 120,
-    minHeight: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: SPACE.xs,
-    borderWidth: 1,
-    borderRadius: RADIUS.control,
-  },
-  pressed: { opacity: PRESSED_OPACITY },
 });
