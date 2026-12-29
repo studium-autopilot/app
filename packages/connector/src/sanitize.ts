@@ -43,7 +43,7 @@ const ADDRESS = new RegExp(
  * a university page is found first, with the ones in its query, which stay as the rest of it does.
  */
 const IPV6_WITH_PATH = new RegExp(
-  `(?<!${NOT_IN_ADDRESS})https://(?:[a-z0-9-]+\\.)*uni-tuebingen\\.de[/?#]${NOT_IN_ADDRESS}*(?:\\[[0-9a-f:.]+\\]${NOT_IN_ADDRESS}*)*|` +
+  `(?<!${NOT_IN_ADDRESS})https://(?:[a-z0-9-]+\\.)*uni-tuebingen\\.de(?::[0-9]{0,5})?[/?#]${NOT_IN_ADDRESS}*(?:\\[[0-9a-f:.]+\\]${NOT_IN_ADDRESS}*)*|` +
     `(\\[([0-9a-f:.]+)\\])(?::[0-9]{0,5})?[/?#\\\\]${NOT_IN_ADDRESS}*`,
   "gi",
 );
