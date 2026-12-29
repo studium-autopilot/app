@@ -36,7 +36,7 @@ import { hasExam, moduleAgenda } from "./studyModel";
  *    plan), the own courses of a module that stands for them (SQ100), and the row "Modulinfo" (`ModuleInfoRow`: the handbook's
  *    facts, the status, the Kursseite, the literature, Alma, on a page of their own). **Unterlagen** (`ModuleFiles`): ILIAS's
  *    folder tree with the Kursseite on top, what is new marked where it lies, so students who only know ILIAS find their
- *    files. The Lernplan and the cards are pages of their own (Philip: "redundant, not needed" here), and there is no list
+ *    files. The Lernplan and the cards are ≡'s (Philip: "redundant, not needed" here), and there is no list
  *    "Neu und geändert": the tree's rows carry it.
  * Side by side where the window has the room (`ModuleColumns`, 7 : 5), else a switch picks one (`ModuleParts`).
  */

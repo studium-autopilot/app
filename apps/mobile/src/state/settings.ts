@@ -1,5 +1,4 @@
 /** Device-local settings snapshot and action contracts (`store.ts`, `state/settingsActions.ts`). */
-import type { BarVersion } from "../runtime/bars";
 import type { RelayStatus } from "./relay";
 
 /** Termine's switch "Pflicht | Alles": only what the student must do or attend, or the optional offers too. */
@@ -12,12 +11,8 @@ export interface DeviceSettings {
   documentStorage: DocumentStorageStatus;
   /** Einstellungen › Mitteilungen: tell the timetable's changes, and ILIAS's. */
   changeNotifications: { timetable: boolean; ilias: boolean; documents: boolean };
-  /** The wide sidebar shows the semester's modules under Studium (the default). */
-  sidebarModules: boolean;
-  /** The sidebar the student chose; null: by the window's width. */
-  sidebar: "wide" | "narrow" | null;
-  /** The bar's version the student tries (`BAR_TRIAL`); null: the app's. */
-  barVersion: BarVersion | null;
+  /** The ≡ list's "Module" row shows the semester's modules; folded, it is one row (the default). Kept for the next opening. */
+  menuModulesOpen: boolean;
   /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
   datesView: DatesView;
   /** The student put away Heute's card asking for the Uni-Login. */
@@ -73,12 +68,8 @@ export interface SettingsActions {
   setNotifications(on: boolean): Promise<void>;
   /** Einstellungen › Mitteilungen: one kind of change on or off. */
   setChangeNotifications(kind: "timetable" | "ilias" | "documents", on: boolean): Promise<void>;
-  /** The sidebar's modules under Studium folded or unfolded; it opens that way next time. */
-  setSidebarModules(open: boolean): Promise<void>;
-  /** The sidebar wide or narrow where the window has the room for both. */
-  setSidebar(sidebar: "wide" | "narrow"): Promise<void>;
-  /** Which of the bar's versions this device tries (`bars.ts` › BAR_TRIAL). */
-  setBarVersion(version: BarVersion): Promise<void>;
+  /** ≡'s "Module" row folded or unfolded; the list opens that way next time. */
+  setMenuModulesOpen(open: boolean): Promise<void>;
   /** Termine's switch; the page opens on it next time. */
   setDatesView(view: DatesView): Promise<void>;
   /** "Später" on Heute's card asking for the Uni-Login: it doesn't come back on this device. */

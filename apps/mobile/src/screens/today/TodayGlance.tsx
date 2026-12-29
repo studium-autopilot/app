@@ -15,9 +15,10 @@ import { useOpenExam } from "../dates/useOpenExam";
 import { distance, endsSoon, guessWord, joinParts, orientationLine, shortDate, SPACE } from "../../ui";
 
 /**
- * Heute on an iPhone, what waits for the student under "Als Nächstes" and the changes, at Obsidian's density (Philip, 11.11.:
- * "Bei Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then the next exam and
- * Lernen. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
+ * Heute on an iPhone, at a glance, at Obsidian's density (Philip, 11.11., his iPhone's Obsidian dashboard beside the app: "Bei
+ * Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then two tiles a row, the
+ * next exam and Lernen, ECTS with the Orientierungsprüfung and the Gesamtnote. The semester is in the title line and the
+ * strip. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
  * where it must: "2 Std. / 35 Min."), words in the dense rows' title at most two lines (each tile opens the whole).
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
@@ -26,6 +27,8 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
   const other = isOtherProgramme(study.profile);
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
+  const orientation = tiles.ects.orientation;
+  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const missing = useMissingData();
   const none = noDeadline(missing);
   const soon = deadline ? endsSoon(deadline.keyDate, today) : false;
@@ -71,37 +74,27 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
         />
         <LearnTile />
       </TilePair>
+      <TilePair>
+        <MiniTile
+          label="ECTS"
+          half
+          bar={tiles.ects.earned / tiles.ects.total}
+          value={String(tiles.ects.earned)}
+          unit={`/ ${tiles.ects.total}`}
+          // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
+          sub={!orientation ? undefined : orientationLine(orientation)}
+          onPress={() => openPage("/studium")}
+        />
+        <MiniTile
+          label="Gesamtnote"
+          half
+          title={overall.words ? overall.value : undefined}
+          value={overall.words ? undefined : overall.value}
+          sub={overall.sub}
+          onPress={() => openPage("/studium")}
+        />
+      </TilePair>
     </View>
-  );
-}
-
-/** Where the studies stand, ECTS and Gesamtnote: they change twice a semester, so on an iPhone they close the page (Philip, 23.12.). */
-export function TodayStanding({ tiles }: { tiles: DashboardTiles }) {
-  const study = useSnapshotSelector((s) => s.study);
-  if (isOtherProgramme(study.profile)) return null;
-  const orientation = tiles.ects.orientation;
-  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
-  return (
-    <TilePair>
-      <MiniTile
-        label="ECTS"
-        half
-        bar={tiles.ects.earned / tiles.ects.total}
-        value={String(tiles.ects.earned)}
-        unit={`/ ${tiles.ects.total}`}
-        // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
-        sub={!orientation ? undefined : orientationLine(orientation)}
-        onPress={() => openPage("/studium")}
-      />
-      <MiniTile
-        label="Gesamtnote"
-        half
-        title={overall.words ? overall.value : undefined}
-        value={overall.words ? undefined : overall.value}
-        sub={overall.sub}
-        onPress={() => openPage("/studium")}
-      />
-    </TilePair>
   );
 }
 
