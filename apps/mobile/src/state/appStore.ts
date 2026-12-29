@@ -25,7 +25,7 @@ import { openRuntime } from "../services/openRuntime";
 
 import { sendProgrammeRequest } from "../services/programmeRequest";
 import { runRefresh, type RefreshRequest } from "../services/refresh";
-import { watch } from "../services/refreshStatus";
+import { begun, threw, watch } from "../services/refreshStatus";
 import { setDevice, setDevices, type AppStoreDeps, type Runtime } from "../services/runtime";
 import { createSnapshotBuilder } from "../services/snapshot";
 import * as planActions from "../services/planActions";
@@ -178,22 +178,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     if (refreshing) return refreshing;
     runningScope = request.scope;
     runningRound = request.round !== undefined;
-    // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
-    // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.uni.refresh = {
-      ...r.uni.refresh,
-      running: true,
-      step: null,
-      progress: null,
-      connected: false,
-      downloaded: 0,
-      runs: r.uni.refresh.runs + 1,
-      counted: false,
-      watched,
-      silent: !watched && request.silent === true,
-      reading: request.scope !== "documents",
-      outcome: null,
-    };
+    begun(r, request, watched);
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a
@@ -235,19 +220,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       refreshing = null;
       runningScope = null;
       runningRound = false;
-      // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
-      // the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the last known state.
-      if (r.uni.refresh.running) {
-        r.uni.refresh = {
-          ...r.uni.refresh,
-          running: false,
-          reading: false,
-          step: null,
-          progress: null,
-          outcome: r.uni.refresh.outcome ?? "threw",
-        };
-        emit();
-      }
+      if (threw(r)) emit();
     });
     return refreshing;
   }

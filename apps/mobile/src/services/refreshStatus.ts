@@ -6,7 +6,48 @@
 import type { SyncProgress } from "@studium-autopilot/uni";
 import type { FeedLog, RefreshStep } from "../state/connections";
 import { feedsReadNow } from "./feedsRead";
+import type { RefreshRequest } from "./refresh";
 import { setDevice, type Runtime } from "./runtime";
+
+/**
+ * A refresh starts. Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready
+ * signal, after the demo sign-in or at a launch) sees an idle app before it has started.
+ */
+export function begun(rt: Runtime, request: Pick<RefreshRequest, "scope" | "silent">, watched: boolean): void {
+  rt.uni.refresh = {
+    ...rt.uni.refresh,
+    running: true,
+    step: null,
+    progress: null,
+    connected: false,
+    downloaded: 0,
+    runs: rt.uni.refresh.runs + 1,
+    counted: false,
+    watched,
+    silent: !watched && request.silent === true,
+    reading: request.scope !== "documents",
+    outcome: null,
+  };
+}
+
+/**
+ * Whether the refresh that ended is still running: it threw before `runRefresh` could end it (a storage error at its start).
+ * Nothing came, and the sync note, the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the
+ * last known state.
+ */
+export function threw(rt: Runtime): boolean {
+  const { refresh } = rt.uni;
+  if (!refresh.running) return false;
+  rt.uni.refresh = {
+    ...refresh,
+    running: false,
+    reading: false,
+    step: null,
+    progress: null,
+    outcome: refresh.outcome ?? "threw",
+  };
+  return true;
+}
 
 /** The order the steps show in. They run side by side, so the furthest one begun shows and an earlier one never takes its place. */
 const ORDER: readonly RefreshStep[] = ["central", "timetable", "calendar", "enrollments", "documents"];
