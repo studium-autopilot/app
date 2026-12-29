@@ -12,7 +12,7 @@ import { lastTap } from "./lastTap";
 
 /** A file that is there sooner just opens, without a word about loading. */
 const SAY_LOADING_AFTER_MS = 400;
-const taps = lastTap(Date.now);
+const taps = lastTap(() => Date.now());
 
 /** Open, share and mark documents; a file that isn't on the device yet is downloaded first, one iOS moved to iCloud is fetched. */
 export function useFileActions() {
