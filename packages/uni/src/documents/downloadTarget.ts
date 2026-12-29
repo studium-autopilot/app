@@ -1,5 +1,5 @@
 /** Where a downloaded file goes (`download.ts`), without touching anything of the student's. */
-import type { DownloadDeps } from "./download";
+import type { PlaceDeps } from "./download";
 import { joinPath, parentPath } from "./fileSystem";
 import { documentFileName, extensionOf, nameKey, newVersionName, uniqueName } from "./names";
 import { freeName } from "./relocate";
@@ -13,7 +13,7 @@ import type { DocumentRow } from "./types";
  * only the platform's handling of a download (`adopt`).
  */
 export async function targetFor(
-  deps: DownloadDeps,
+  deps: PlaceDeps,
   current: DocumentRow,
   download: { sha: string; bytes: number },
   extension: string | null,

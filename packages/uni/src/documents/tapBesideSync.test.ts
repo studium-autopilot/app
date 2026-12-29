@@ -1,34 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createRunQueue } from "../alma/session";
-import { THROTTLE } from "../config";
 import { notUrgent } from "../http/throttle";
 import type { DownloadResult } from "./download";
-import { syncDocuments } from "./sync";
-import { downloadDocument } from "./tap";
-import { createHarness, documentFiles, oneCourse, pdf, serve, type PageItem } from "./testing";
-import type { Transfers } from "./transfers";
-
-const SECOND = 1_000;
-const DATE = "12. Okt 2026, 09:31";
-const FILE = /1001/;
-
-/** Syncs and taps as the app wires them: one throttle, the running downloads and one queue for what they change. */
-function world(items: readonly PageItem[], ms: (url: string) => number) {
-  const h = createHarness({ network: THROTTLE.ilias });
-  oneCourse(h, items);
-  h.ilias.latencyMs = (request) => ms(request.url);
-  const transfers: Transfers = new Map();
-  const deps = { ...h, transfers, local: createRunQueue() };
-  return {
-    h,
-    transfers,
-    requested: () => h.requests.filter((request) => FILE.test(request.url)).length,
-    sync: (signal?: Parameters<typeof syncDocuments>[0]["signal"]) =>
-      syncDocuments({ ...deps, budget: { ms: 3_600_000 }, ...(signal ? { signal } : {}) }),
-    tap: () => downloadDocument("1001", deps),
-  };
-}
-const script: PageItem = { ref: "1001", type: "file", title: "Skript", props: ["pdf", "60 MB", DATE] };
+import { DATE, FILE, script, SECOND, world } from "./tapTesting";
+import { documentFiles, oneCourse, pdf, serve, type PageItem } from "./testing";
 
 describe("a tap that found the file's download running", () => {
   /** Joins a download that ends as `end` and says what the tap answered and how often it asked ILIAS itself. */

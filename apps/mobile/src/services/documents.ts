@@ -175,7 +175,7 @@ export async function runSync(
     budget: { ms: budgetMs },
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
-    local: rt.docs.placing,
+    placing: rt.docs.placing,
     ...(onProgress ? { onProgress } : {}),
   });
 }
@@ -196,7 +196,7 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
         clock: rt.deps.clock,
         catalog: rt.catalog,
         transfers: rt.docs.transfers,
-        local: rt.docs.placing,
+        placing: rt.docs.placing,
       }),
     );
   } finally {

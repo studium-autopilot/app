@@ -94,12 +94,17 @@ it("says how old the data is on a return while the documents still load (bug: hi
   });
   stores.push(store);
   const refresh = () => store.getSnapshot().connections.refresh;
-  await store.ready;
-  await until(() => expect([loading, refresh().reading]).toEqual([true, false]));
-  const returned = store.foreground();
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(refresh()).toMatchObject({ running: true, reading: false });
-  release();
-  await returned;
+  try {
+    await store.ready;
+    await until(() => expect([loading, refresh().reading]).toEqual([true, false]));
+    const returned = store.foreground();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(refresh()).toMatchObject({ running: true, reading: false });
+    release();
+    await returned;
+  } finally {
+    // Also when a check above fails: the store can't close while the download is held.
+    release();
+  }
   await idle(store);
 });

@@ -13,7 +13,6 @@
  * aborted; none of these, nor an unrecognised page, ever marks anything removed or a course complete.
  */
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
-import { createRunQueue, type RunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
 
 import type { Sleep } from "../http/throttle";
@@ -29,6 +28,7 @@ import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
 
+import { createPlacing, type Placing } from "./placing";
 import { isVisitable, LISTING_VERSION, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countProblem, emptyReport, type SyncReport, type SyncStop } from "./report";
@@ -66,8 +66,8 @@ export interface SyncDeps {
   signal?: AbortSignalLike | null;
   /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */
   sleep?: Sleep;
-  /** The app's one queue for changes to the tree, the files and the store, shared with the taps (`Run.local`). */
-  local?: RunQueue;
+  /** The app's one queue and tree for changes to the files and their rows, shared with the taps. */
+  placing?: Placing;
   /** Downloads running anywhere in the app, by document: a tap joins the sync's, and the sync leaves a tap's alone. */
   transfers?: Transfers;
   onProgress?: (progress: SyncProgress) => void;
@@ -179,11 +179,13 @@ function courseComplete(tree: DocumentTree, courseId: string): boolean {
 
 async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const now = run.clock.now();
-  for (const course of [...run.tree.courses.values()]) {
-    if (course.completeAt === null && course.removedAt === null && courseComplete(run.tree, course.refId)) {
-      await saveCourse(run.store, run.tree, { ...course, completeAt: now });
+  await run.local(async () => {
+    for (const course of [...run.tree.courses.values()]) {
+      if (course.completeAt === null && course.removedAt === null && courseComplete(run.tree, course.refId)) {
+        await saveCourse(run.store, run.tree, { ...course, completeAt: now });
+      }
     }
-  }
+  });
   // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
   const end = run.clock.now();
   run.report.pending = {
@@ -209,13 +211,23 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
 }
 
 export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
+  const placing = deps.placing ?? createPlacing();
+  try {
+    return await syncOn(deps, placing);
+  } finally {
+    placing.tree = null;
+  }
+}
+
+async function syncOn(deps: SyncDeps, placing: Placing): Promise<SyncReport> {
   const startedAt = deps.clock.now();
   const report = emptyReport(startedAt);
-  const local = deps.local ?? createRunQueue();
+  const { local } = placing;
   // What a killed run left is put right also while ILIAS holds the app back: it touches only the student's files and rows. A move
   // first, so the missing-file check looks where the files are now; and before the layout, whose own moves would take its place.
   const files = await local(async () => {
     const found = { fs: deps.fs, store: deps.store, tree: await loadTree(deps.store), now: startedAt };
+    placing.tree = found.tree;
     await recoverDownloads(found, startedAt - DOWNLOAD_LEASE_MS);
     await finishMove(found);
     return found;
@@ -236,6 +248,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     freshVideos: new Set(),
     skippedRoots: 0,
     active: new Set(),
+    placing,
     local,
     listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)),

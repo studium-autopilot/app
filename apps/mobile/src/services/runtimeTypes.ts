@@ -19,7 +19,7 @@ import type {
   IliasGroup,
   MailSockets,
   PageTexts,
-  RunQueue,
+  Placing,
   Sleep,
   TimeoutProbe,
   Transfers,
@@ -133,8 +133,8 @@ export interface DocumentsRuntime {
   downloading: ReadonlySet<string>;
   /** Every download that runs, the sync's and the taps': a tap on a file the sync is loading waits for that one. */
   readonly transfers: Transfers;
-  /** Syncs and taps change the files' tree, the files and their rows one at a time (`SyncDeps.local`). */
-  readonly placing: RunQueue;
+  /** Syncs and taps change the files' tree, the files and their rows one at a time, on one tree. */
+  readonly placing: Placing;
   /** The running pass that reads new downloads into the search index, if any. */
   indexing: Promise<void> | null;
   /** The running `settleStorage`, if any: the files move to the folder the student chose. */

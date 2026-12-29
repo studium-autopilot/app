@@ -5,6 +5,7 @@ export type { Transfers } from "./transfers";
 export { recoverAfterLaunch, recoverAfterRestore, removeDownloads } from "./localFiles";
 export { sameContent } from "./syncedFile";
 export { ownFilePath, ownFiles } from "./ownFiles";
+export { createPlacing, type Placing } from "./placing";
 export {
   MIRROR_MAX_BYTES,
   mirrorCandidates,

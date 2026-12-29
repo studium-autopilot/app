@@ -3,7 +3,6 @@
  * A video in page content needs a fresh listing of its page first, because its URL carries a short-lived token.
  */
 import type { Clock } from "@studium-autopilot/core";
-import type { RunQueue } from "../alma/session";
 import { isUniError, noAnswerOf } from "../errors";
 import { raise } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
@@ -12,11 +11,12 @@ import { downloadFile, TAP_DOWNLOAD_MAX_BYTES, type DownloadResult, type RunStop
 import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import type { NamingCatalog } from "./names";
+import { createPlacing, onTree, type Placing } from "./placing";
 import { applyListing } from "./reconcile";
 import type { SyncStop } from "./report";
 import { recordUnavailable } from "./schedule";
 import type { DocumentStore } from "./store";
-import { documentPath, loadTree, patchDocument, type DocumentTree } from "./tree";
+import { documentPath } from "./tree";
 import type { DownloadProblem, ListingProblem, NewVersion } from "./types";
 
 export interface DownloadDocumentDeps {
@@ -30,9 +30,11 @@ export interface DownloadDocumentDeps {
   signal?: AbortSignalLike | null;
   /** The app's running downloads: one of this document is waited for instead of answered as "busy". */
   transfers?: Transfers;
-  /** The queue the syncs change the tree, the files and the store in (`SyncDeps.local`). */
-  local?: RunQueue;
+  /** Shared with the syncs (`SyncDeps.placing`). */
+  placing?: Placing;
 }
+
+type TapDeps = DownloadDocumentDeps & { placing: Placing };
 
 export type DownloadDocumentResult =
   | { kind: "ok"; path: string; newVersion: NewVersion | null }
@@ -51,14 +53,10 @@ async function stopped(deps: DownloadDocumentDeps, stop: RunStop): Promise<Downl
 }
 
 /** Lists the video's content page again; null when the document is fresh now. */
-async function refreshVideo(
-  deps: DownloadDocumentDeps,
-  tree: DocumentTree,
-  id: string,
-  local: RunQueue,
-): Promise<DownloadDocumentResult | null> {
-  const document = tree.documents.get(id);
-  const container = document ? tree.containers.get(document.parentId) : undefined;
+async function refreshVideo(deps: TapDeps, id: string): Promise<DownloadDocumentResult | null> {
+  const container = await onTree(deps.placing, deps.store, (tree) =>
+    tree.containers.get(tree.documents.get(id)?.parentId ?? ""),
+  );
   if (!container) return { kind: "gone" };
   let read: Awaited<ReturnType<IliasClient["container"]>>;
   try {
@@ -75,29 +73,24 @@ async function refreshVideo(
     return stopped(deps, { reason: "unavailable", status: read.status, retryAfterSeconds: read.retryAfterSeconds });
   if (read.kind !== "ok") return { kind: "failed", problem: read.kind };
   const { items } = read.value;
-  return local(async () => {
+  return onTree(deps.placing, deps.store, async (tree) => {
     // A sync beside the tap may have changed the folder while its page loaded.
-    const now = await loadTree(deps.store);
-    const folder = now.containers.get(container.id);
+    const folder = tree.containers.get(container.id);
     if (folder) {
-      const files = { fs: deps.fs, store: deps.store, tree: now, now: deps.clock.now(), catalog: deps.catalog };
+      const files = { fs: deps.fs, store: deps.store, tree, now: deps.clock.now(), catalog: deps.catalog };
       await applyListing(files, folder, items);
     }
-    return now.documents.get(id)?.removedAt === null ? null : { kind: "gone" };
+    return tree.documents.get(id)?.removedAt === null ? null : { kind: "gone" };
   });
 }
 
 /** What a download's end is to the student who tapped the file. */
-async function answered(
-  id: string,
-  deps: DownloadDocumentDeps,
-  result: DownloadResult,
-): Promise<DownloadDocumentResult> {
+async function answered(id: string, deps: TapDeps, result: DownloadResult): Promise<DownloadDocumentResult> {
   switch (result.kind) {
     case "downloaded":
     case "unchanged": {
       // Where the file is now: a sync beside the tap may have moved its folder.
-      const path = documentPath(await loadTree(deps.store), id);
+      const path = await onTree(deps.placing, deps.store, (tree) => documentPath(tree, id));
       if (path === null) return { kind: "failed", problem: "file-system" };
       return { kind: "ok", path, newVersion: result.kind === "downloaded" ? result.newVersion : null };
     }
@@ -117,7 +110,7 @@ async function answered(
  * ahead, or when that work was given up and the tap wasn't. Any other end is the tap's too. Asking again at once would send the
  * password a second time after an unclear login, ask ILIAS in the pause it just asked for, or wait out a closed network twice.
  */
-async function joined(id: string, deps: DownloadDocumentDeps): Promise<DownloadDocumentResult | null> {
+async function joined(id: string, deps: TapDeps): Promise<DownloadDocumentResult | null> {
   const running = deps.transfers?.get(id);
   if (!running) return null;
   raise(running.urgency);
@@ -132,25 +125,20 @@ async function joined(id: string, deps: DownloadDocumentDeps): Promise<DownloadD
   return { kind: "stopped", stop: { reason: "unavailable", status: stop.status, until } };
 }
 
-export async function downloadDocument(id: string, deps: DownloadDocumentDeps): Promise<DownloadDocumentResult> {
+export async function downloadDocument(id: string, given: DownloadDocumentDeps): Promise<DownloadDocumentResult> {
+  const deps: TapDeps = { ...given, placing: given.placing ?? createPlacing() };
   const other = await joined(id, deps);
   if (other) return other;
-  const local: RunQueue = deps.local ?? ((work) => work());
-  const reload = () => loadTree(deps.store);
-  let tree = await reload();
-  const document = tree.documents.get(id);
+  const document = await onTree(deps.placing, deps.store, (tree) => tree.documents.get(id));
   if (!document) return { kind: "unknown-document" };
   if (document.type === "mob") {
-    const refused = await refreshVideo(deps, tree, id, local);
+    const refused = await refreshVideo(deps, id);
     if (refused) return refused;
-    tree = await reload();
   }
-  // A tap brings back a file the student deleted.
-  if (document.deletedAt !== null) await patchDocument(deps.store, tree, id, { deletedAt: null });
-  const result = await downloadFile(
-    { ...deps, tree, reload, local, signal: deps.signal ?? null },
-    id,
-    TAP_DOWNLOAD_MAX_BYTES,
-  );
-  return answered(id, deps, result);
+  // The sync may have come to the file since. Nothing runs between the last look and the tap's own start.
+  while (deps.transfers?.has(id)) {
+    const end = await joined(id, deps);
+    if (end) return end;
+  }
+  return answered(id, deps, await downloadFile({ ...deps, signal: deps.signal ?? null }, id, TAP_DOWNLOAD_MAX_BYTES));
 }

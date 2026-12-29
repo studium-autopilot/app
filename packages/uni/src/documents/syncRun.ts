@@ -31,6 +31,7 @@ import { AUTO_DOWNLOAD_MAX_BYTES, downloadFile, type DownloadResult, type RunSto
 import { applyLayout } from "./layout";
 
 import { ownListingDescription } from "./description";
+import type { Placing } from "./placing";
 import { applyListing, CHANGES_COMPARABLE_SINCE, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE } from "./reconcile";
 
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, type SyncReport } from "./report";
@@ -48,7 +49,8 @@ export type Stop = RunStop | CrawlEnd;
 export interface Run extends SyncDeps, CrawlState, RunStops {
   signal: AbortSignalLike | null;
   report: SyncReport;
-  /** The downloads' changes to the tree, the files and the store, one at a time. */
+  placing: Placing;
+  /** `placing.local`: the changes to the tree, the files and the store, one at a time. */
   local: RunQueue;
   /**
    * What each page says, applied in the order the pages were asked for: a slower answer asked first (a parent, or the folder a

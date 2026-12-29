@@ -4,15 +4,13 @@
  * version gets a free name next to it. A new version is compared page by page with the version the student acknowledged; its
  * page keys are read from the old file right before it is replaced, so only documents that change cost a PDF text pass.
  *
- * With `local`, what comes before and after the transfer (the row, the folders, the move into place) waits its turn, so downloads
- * at once never pick the same free name or move files under each other; only the transfer and a failure's cleanup of its own row
- * and temporary file run outside it. A sync never lists while it
- * downloads (`crawlOrder.ts`), so the row a download started from is still the row when it is placed.
+ * What comes before and after the transfer (the row, the folders, the move into place, a failure's cleanup) waits its turn in
+ * `Placing` and works on the tree as it is then: downloads at once never pick the same free name or move files under each other,
+ * and a file goes where a sync beside a tap has moved its folder meanwhile.
  */
 import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
 import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
-import type { RunQueue } from "../alma/session";
 import type { Urgency } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import type { DownloadOutcome, IliasClient } from "../ilias/client";
@@ -24,9 +22,10 @@ import { joinPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
 import { downloadExtension, type NamingCatalog } from "./names";
 import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
 import { targetFor } from "./downloadTarget";
+import { onTree, type Placing } from "./placing";
 import type { RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
-import { documentPath, patchDocument, setDocument, type DocumentTree } from "./tree";
+import { documentPath, patchDocument, setDocument } from "./tree";
 import type { DocumentRow, DocumentStateRow, DownloadProblem, NewVersion } from "./types";
 
 /** Files up to this size download on their own; larger ones wait for a tap. ILIAS counts sizes in steps of 1000. */
@@ -35,20 +34,14 @@ export const TAP_DOWNLOAD_MAX_BYTES = 2_000_000_000;
 /** A download older than this was cut off by a crash or a killed background task. */
 export const DOWNLOAD_LEASE_MS = LIMITS.fileTimeoutMs + 60_000;
 
-export interface DownloadDeps extends RelocateDeps {
+export interface DownloadDeps extends Omit<RelocateDeps, "tree"> {
   client: IliasClient;
   pageTexts: PageTexts;
   clock: Clock;
   signal: AbortSignalLike | null;
   /** The student's catalog, for a name that follows the download's extension (`documentFileName`). */
   catalog: NamingCatalog;
-  /** Runs the steps that touch the tree, the files and the store one at a time with the rest of a sync; without it they just run. */
-  local?: RunQueue;
-  /**
-   * A tap's: the tree as it is when its file is placed. A sync running beside it may have renamed or moved the folder meanwhile,
-   * and a file placed where the folder was would count as deleted by the student.
-   */
-  reload?: () => Promise<DocumentTree>;
+  placing: Placing;
   /** Downloads at once in one run: see `DownloadHalt`. */
   halt?: DownloadHalt;
   /** Tries a broken connection again (`again.ts`); without it the download fails at the first one. */
@@ -56,6 +49,9 @@ export interface DownloadDeps extends RelocateDeps {
   /** The app's running downloads (`Transfers`); without it a second one of the same document answers "busy". */
   transfers?: Transfers;
 }
+
+/** Inside `Placing.local`, with the tree as it is now. */
+export type PlaceDeps = DownloadDeps & RelocateDeps;
 
 /**
  * A run's stop, shared by the downloads it runs at once. A transfer that stops the run (no login, a 429/5xx, no network) says so
@@ -144,7 +140,7 @@ async function keysOf(deps: DownloadDeps, path: string, extension: string | null
  * is set only when this download found a new version.
  */
 async function compareVersions(
-  deps: DownloadDeps,
+  deps: PlaceDeps,
   current: DocumentRow,
   state: DocumentStateRow | null,
   temp: string,
@@ -175,12 +171,14 @@ async function compareVersions(
 
 /** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
 async function failed(
-  deps: DownloadDeps,
+  deps: PlaceDeps,
   started: DocumentRow,
   at: number,
   result: DownloadResult,
 ): Promise<DownloadResult> {
   await deps.fs.remove(tempPathOf(started.id)).catch(() => undefined);
+  // A successor took its row over meanwhile (`successor.ts`).
+  if (!deps.tree.documents.has(started.id)) return result;
   const patch: Partial<DocumentRow> = { file: started.sha256 !== null ? "local" : "remote", downloadStartedAt: null };
   if (result.kind === "oversize") patch.oversize = true;
   if (result.kind === "failed") {
@@ -194,7 +192,7 @@ async function failed(
 type Begun = { kind: "started"; started: DocumentRow } | { kind: "done"; result: DownloadResult };
 
 /** Takes the document for this download (its lease) and clears the temporary file. */
-async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun> {
+async function begin(deps: PlaceDeps, id: string, now: number): Promise<Begun> {
   const started = (await deps.store.document(id)) ?? deps.tree.documents.get(id);
   if (!started) return { kind: "done", result: { kind: "failed", problem: "not-found" } };
   setDocument(deps.tree, started);
@@ -203,7 +201,8 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
   // Loaded since the caller's tree was read: a tapped file passed the queue of the sync that comes to it now.
   const path = started.file === "local" && started.fileListing === started.listing ? documentPath(deps.tree, id) : null;
   if (path !== null && (await deps.fs.exists(path))) return { kind: "done", result: { kind: "unchanged" } };
-  await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
+  // Only a tap loads a file the student deleted, and brings it back.
+  await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now, deletedAt: null });
   try {
     await deps.fs.mkdir(TEMP_DIR);
     await deps.fs.remove(tempPathOf(id));
@@ -224,23 +223,23 @@ async function transfer(
   maxBytes: number,
   urgency: Urgency | undefined,
 ): Promise<DownloadResult> {
-  const local: RunQueue = deps.local ?? ((work) => work());
+  const inPlace = <T>(work: (here: PlaceDeps) => Promise<T>) =>
+    onTree(deps.placing, deps.store, (tree) => work({ ...deps, tree }));
   const now = deps.clock.now();
-  const begun = await local(async (): Promise<Begun> => {
+  const begun = await inPlace(async (here): Promise<Begun> => {
     const stop = deps.halt?.stopped() ?? null;
-    return stop ? { kind: "done", result: { kind: "stopped", stop } } : begin(deps, id, now);
+    return stop ? { kind: "done", result: { kind: "stopped", stop } } : begin(here, id, now);
   });
   if (begun.kind === "done") return begun.result;
   const { started } = begun;
-  const fail = (result: DownloadResult) => failed(deps, started, now, result);
-  // A failure touches only this row and its temporary file, so it doesn't wait for `local`: a stop holds the next start at once.
   const endWith = (result: DownloadResult) => {
+    // Before the cleanup waits its turn: a stop holds the next start at once.
     if (result.kind === "stopped") deps.halt?.note(result.stop);
-    return fail(result);
+    return inPlace((here) => failed(here, started, now, result));
   };
   // Asked again: a stop can come while the lease and the temporary file are set up.
   const stop = deps.halt?.stopped() ?? null;
-  if (stop) return fail({ kind: "stopped", stop });
+  if (stop) return inPlace((here) => failed(here, started, now, { kind: "stopped", stop }));
   let outcome: DownloadOutcome;
   try {
     const target = { destination: tempPathOf(id), maxBytes, signal: deps.signal, urgency };
@@ -251,19 +250,18 @@ async function transfer(
   }
   if (outcome.kind !== "ok") return endWith(outcomeFailure(outcome));
   const file = outcome;
-  return local(async () => {
-    if (!deps.reload) return place(deps, started, file, fail);
-    const tree = await deps.reload();
-    const current = tree.documents.get(id);
-    if (current) return place({ ...deps, tree }, { ...current, listing: started.listing }, file, fail);
-    await deps.fs.remove(tempPathOf(id)).catch(() => undefined);
-    return { kind: "failed", problem: "not-found" };
+  return inPlace(async (here) => {
+    const current = here.tree.documents.get(id);
+    const fail = (result: DownloadResult) => failed(here, started, now, result);
+    if (!current) return fail({ kind: "failed", problem: "not-found" });
+    // The upload it loaded is the one listed when it started.
+    return place(here, { ...current, listing: started.listing }, file, fail);
   });
 }
 
-/** The downloaded file into place; `current` is the row the download started from. */
+/** The downloaded file into place; `current` is its row as it is now, with the listing the download started from. */
 async function place(
-  deps: DownloadDeps,
+  deps: PlaceDeps,
   current: DocumentRow,
   outcome: Extract<DownloadOutcome, { kind: "ok" }>,
   fail: (result: DownloadResult) => Promise<DownloadResult>,
