@@ -28,13 +28,13 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Orientierungsprüfung",
         wording:
-          "Ein Grundlagenfach und je eine Klausur in zwei Übungen für Anfänger: bis zum Ende des 2. Fachsemesters vorgesehen, spätestens bis zum Ende des 3. Urlaubssemester zählen nicht; Verlängerung auf Antrag möglich",
+          "Ein Grundlagenfach und je eine Klausur in zwei Übungen für Anfänger: vorgesehen bis zum Ende des 2. Fachsemesters, spätestens bis zum Ende des 3. Fachsemesters. Urlaubssemester zählen nicht; Verlängerung auf Antrag möglich",
         sources: [studPro("§ 2 Abs. 1 und 2, § 3 Abs. 2 und 4", "S. 1 f.")],
       },
       {
         title: "Zwischenprüfung",
         wording:
-          "In jeder der drei Übungen für Anfänger beide Klausuren mitschreiben und im Schnitt 4 Punkte erreichen: bis zum Ende des 4. Fachsemesters, mit Wiederholung spätestens bis zum Ende des 6. Urlaubssemester zählen nicht; Verlängerung auf Antrag möglich",
+          "In jeder der drei Übungen für Anfänger beide Klausuren mitschreiben und im Schnitt 4 Punkte erreichen: bis zum Ende des 4. Fachsemesters, mit Wiederholung spätestens bis zum Ende des 6. Fachsemesters. Urlaubssemester zählen nicht; Verlängerung auf Antrag möglich",
         sources: [studPro("§ 5 Abs. 2, § 6 Abs. 1, 3 und 4", "S. 3 f."), japro("§ 4", "S. 4")],
       },
       {
