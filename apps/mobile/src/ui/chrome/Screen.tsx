@@ -49,8 +49,6 @@ export interface ScreenProps {
   header?: ReactNode;
   /** The student starts scrolling (Heute freezes its measured height then). */
   onScrollBeginDrag?: () => void;
-  /** The content grew or shrank (Prüfungen keeps the exam a link named in its place while the page settles). */
-  onContentSizeChange?: () => void;
   /** While the page scrolls: how far its end lies below the screen's bottom edge (Heute's held lists let go once out of sight). */
   onScroll?: (below: number) => void;
   /** A page's head (title, back, actions) at the top of the page; the pages have no native bar. */
@@ -87,7 +85,6 @@ export function Screen({
   keyboard,
   header,
   onScrollBeginDrag,
-  onContentSizeChange,
   onScroll,
   head,
   ownHead,
@@ -119,10 +116,14 @@ export function Screen({
   const bar = useUnderBar(underBar, insets.top);
   // A keyboard page takes back the room a keyboard left once no field of the app has focus (`staleKeyboardRoom`).
   const room = useKeyboardRoom(Boolean(keyboard));
-  // Without UIKit's adjustment, which only iOS has, the content keeps clear of the home indicator or Android's bar itself.
-  const end = underBar || Platform.OS !== "ios" ? insets.bottom : 0;
-  // A sheet has no ≡ and needs only a clean margin, but in the Windows app, where the sync note floats over it (`SheetSyncNote`).
-  const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
+  // Without UIKit's adjustment the content keeps clear of the home indicator itself.
+  const end = underBar ? insets.bottom : 0;
+  // Sheets without a floating overlay have no ≡ button, so they need only a clean bottom margin (UIKit adds the safe area on iOS; Android adds it here).
+  // Windows sheets carry `SheetSyncNote` (`useSheetFloat`), so they keep `pageEnd` clearance.
+  const bottom =
+    header && !sheetFloat
+      ? SPACE.l + (Platform.OS === "android" ? insets.bottom : 0)
+      : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
   const scrollNode = useCallback(
@@ -155,7 +156,6 @@ export function Screen({
             }
           : undefined
       }
-      onContentSizeChange={onContentSizeChange}
       scrollEventThrottle={onScroll || keyboard ? 100 : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={keyboard ? "interactive" : "on-drag"}

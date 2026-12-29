@@ -13,8 +13,8 @@ import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
  * first start before the store knew the student was set up, and from there to Heute. One that reaches the running app opens
  * nothing here (an empty path, which the router skips); the root layout pushes it over the page the student is on, its page
  * alone once the app's pages have shown: the router's own way went back to the pages and closed an open sheet, a half-written
- * mail with it (A8-2). A link to the first start (the Obsidian plugin still sends one) goes the router's way, as on iOS: its
- * guard shows Heute to a student who is set up and the first start to a new one, and nothing reads the link's parameters.
+ * mail with it (A8-2). The first start's link (Obsidian's answers, `useObsidianLink`) goes the router's way, as on iOS: its
+ * parameters are read only by the screen the router opens with them, and before the student is set up the root layout opens none.
  * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
  * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
  */

@@ -9,7 +9,6 @@ import {
   font,
   foregroundStyle,
   frame,
-  monospacedDigit,
   padding,
   shapes,
 } from "@expo/ui/swift-ui/modifiers";
@@ -43,18 +42,8 @@ export interface MenuRowProps {
   /** A row that folds others away: VoiceOver says whether they show. */
   expanded?: boolean;
   /** At the row's end, after the label. */
-  trailing?: ReactElement | undefined;
+  trailing?: ReactElement;
   children: ReactElement | ReactElement[];
-}
-
-/** A number at a row's end: the modules, what waits behind the row. */
-export function RowNumber({ children }: { children: number }) {
-  const { colors } = useTheme();
-  return (
-    <Text modifiers={[font({ textStyle: "body" }), monospacedDigit(), foregroundStyle(colors.muted)]}>
-      {String(children)}
-    </Text>
-  );
 }
 
 /** The semester's module colours, three to a line in the pages' symbol column: the "Module" row's sign for what it folds. */

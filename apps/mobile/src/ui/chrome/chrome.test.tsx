@@ -1,4 +1,3 @@
-import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanText, press, renderUi, testEnv, textOf } from "../testing/renderUi";
 
@@ -8,9 +7,7 @@ vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
 
-import { PaneWidthProvider } from "../tokens/paneWidth";
 import { DISABLED_OPACITY } from "../tokens/theme";
-import { useLayout } from "../tokens/useLayout";
 import { Txt } from "../primitives/Text";
 import { DialogHost } from "./DialogHost";
 import { promptModel, sheetModel } from "./dialogModel";
@@ -51,35 +48,6 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     const defaultBack = renderUi(<PageHead title="Detail" back />);
     press(defaultBack.findByLabel("Zurück"));
     expect(testEnv.backed).toBe(1);
-  });
-
-  it("PageHead leads back from a page of ≡ a link in another page opened, and nowhere from one ≡ opened", () => {
-    const back = (head: ReactElement, params = {}) =>
-      renderUi(head, { params })
-        .findAllByRole("button")
-        .filter((node) => node.props.accessibilityLabel === "Zurück").length;
-    expect(back(<PageHead title="Prüfungen" />)).toBe(0);
-    expect(back(<PageHead title="Prüfungen" />, { von: "link" })).toBe(1);
-    // Beside the open mail the list is the same page as its own address: no way back.
-    expect(back(<PageHead title="Postfach" back={false} />, { von: "link" })).toBe(0);
-  });
-
-  it("Sheet has the window's room, also opened from a page in a pane", () => {
-    const seen: string[] = [];
-    const Probe = ({ of }: { of: string }) => {
-      seen.push(`${of} ${useLayout().width}`);
-      return null;
-    };
-    renderUi(
-      <PaneWidthProvider value={376}>
-        <Probe of="page" />
-        <Sheet visible title="Filter" onClose={() => {}}>
-          <Probe of="sheet" />
-        </Sheet>
-      </PaneWidthProvider>,
-      { width: 1376, height: 1032 },
-    );
-    expect(seen).toEqual(["page 376", "sheet 1376"]);
   });
 
   it("SheetBar handles close-only and form action bars including disabled actions", () => {

@@ -6,15 +6,18 @@ import { useActions } from "../../state/store";
 import { pickText } from "../../platform/pickText";
 import { Button, Card, IMPORT_WARNING_TEXT, SheetScreen, SPACE, TextField, Txt, useToast } from "../../ui";
 import { importCounts, moreWarnings } from "./importText";
+import { ObsidianImportSheet } from "./ObsidianImportSheet";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
-/**
- * `/import`, into one deck (`deck`): paste or pick a file (Q :: A, ::: blocks, cloze, Anki/Quizlet TSV); a preview with warnings
- * before saving.
- */
+/** `/import`: into one deck (`deck`), or the decks and learning progress of an Obsidian vault (`obsidian=1`). */
 export function ImportSheet() {
-  const { deck: deckId } = useLocalSearchParams<{ deck?: string }>();
+  const { deck: deckId, obsidian } = useLocalSearchParams<{ deck?: string; obsidian?: string }>();
+  return obsidian === "1" ? <ObsidianImportSheet /> : <DeckImportSheet deckId={deckId} />;
+}
+
+/** Importieren: paste or pick a file (Q :: A, ::: blocks, cloze, Anki/Quizlet TSV); a preview with warnings before saving. */
+function DeckImportSheet({ deckId }: { deckId: string | undefined }) {
   const actions = useActions();
   const toast = useToast();
   const [text, setText] = useState("");

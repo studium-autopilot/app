@@ -15,7 +15,7 @@ export function sideBySide(width: number): boolean {
  * is where a last row ends above the screen's bottom (`useNavBar`), `safeBottom` the safe area's inset; the rest ends
  * `REST_GAP` above it.
  */
-function navClearance(clear: number, safeBottom: number): number {
+export function navClearance(clear: number, safeBottom: number): number {
   return Math.max(0, clear - (safeBottom + REST_GAP));
 }
 
@@ -83,20 +83,4 @@ export function weekGridWidth(input: {
   const card = input.landscape ? ((row - input.gap) * WEEK_FLEX) / (WEEK_FLEX + 1) : row;
   // The card's padding and its hairline frame.
   return Math.max(0, Math.floor(card - 2 * input.pad - 1));
-}
-
-const WIDE_TILE_WEIGHTS = [1.6, 1, 1, 1, 1] as const;
-/** With larger text: "Mo 07.12." and "2 Std. 35 Min." keep their one line. */
-const NARROW_TILE_WEIGHTS = [1.2, 1, 1, 1, 1] as const;
-const NARROW_ROW = 1000;
-/** The same row for a programme the app doesn't have yet: the deadline and the cards (`TodayTiles`). */
-const OTHER_TILE_WEIGHTS = [1.6, 1] as const;
-
-/**
- * The shares of the tiles standing in one row on a page `width` wide, whose words grow with the text size: the deadline carries a
- * title, the others a number (five tiles, the semester strip below says what the semester tile would).
- */
-export function tileWeights(other: boolean, width: number, fontScale: number): readonly number[] {
-  if (other) return OTHER_TILE_WEIGHTS;
-  return width < NARROW_ROW * fontScale ? NARROW_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
 }

@@ -18,6 +18,7 @@ import { syncDetail } from "./syncText";
  * student picked (`FolderSettingRow`); the switch that keeps the student's own data the same on
  * all their devices through iCloud (only in a build that can) and under it the one through our server
  * (`useRelayRows`); the copy on the student's own server;
+ * the flashcards of a student who comes from the Obsidian template;
  * then how the data stays current: the central data
  * (a tap refreshes everything) and the refreshes the app ran on its own, in the Windows app the last refresh of any kind.
  */
@@ -93,6 +94,14 @@ export function DataSettings() {
           {relayRows}
         </RowGroup>
       ) : null}
+      <RowGroup label="Karteikarten">
+        <SettingRow
+          symbol="rectangle.stack"
+          title="Aus Obsidian übernehmen"
+          detail="Stapel und Lernstand aus Studium Autopilot EcoBA"
+          onPress={() => router.push({ pathname: "/import", params: { obsidian: "1" } })}
+        />
+      </RowGroup>
       <RowGroup label="Aktualisierung">
         <SettingRow
           symbol="building.columns"

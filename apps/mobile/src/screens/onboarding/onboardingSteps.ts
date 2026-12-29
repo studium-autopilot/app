@@ -1,4 +1,5 @@
 import { parseSemesterName, type SemesterName, type SourceGroup } from "@studium-autopilot/core";
+import type { ObsidianAnswers } from "./obsidianLink";
 
 /**
  * The first start as a sequence of screens, one decision each (Philip, 11.11.: "a real onboarding, consisting of several
@@ -43,7 +44,8 @@ export function onboardingGroups(groups: readonly SourceGroup[], departments?: R
 }
 
 /**
- * The steps that apply. `outside`: no group in `quellen.json` belongs to the student's
+ * The steps that apply. `leftOut`: steps already answered elsewhere, which the student skips (Angaben from Obsidian:
+ * `obsidianLeftOut`); the welcome and the login always stay. `outside`: no group in `quellen.json` belongs to the student's
  * department(s) yet (or the programme has no catalog), so the step stays away; Einstellungen › Quellen und Interessen still has
  * all groups.
  */
@@ -52,6 +54,7 @@ export function onboardingSteps({
   pos = 1,
   tracks,
   groups,
+  leftOut = [],
   outside = false,
   folder = false,
 }: {
@@ -61,23 +64,54 @@ export function onboardingSteps({
   pos?: number;
   tracks: number;
   groups: number;
+  leftOut?: readonly OnboardingStep[];
   outside?: boolean;
   /** Android, whose documents need a folder the student picked before anything can be stored (`FolderStep`). */
   folder?: boolean;
 }): OnboardingStep[] {
-  return ORDER.filter((step) =>
-    step === "part"
-      ? part
-      : step === "po"
-        ? pos > 1
-        : step === "track"
-          ? tracks > 1
-          : step === "interests"
-            ? groups > 0 && !outside
-            : step === "storage"
-              ? folder
-              : true,
+  return ORDER.filter(
+    (step) =>
+      (step === "part"
+        ? part
+        : step === "po"
+          ? pos > 1
+          : step === "track"
+            ? tracks > 1
+            : step === "interests"
+              ? groups > 0 && !outside
+              : step === "storage"
+                ? folder
+                : true) &&
+      (step === "welcome" || step === "login" || !leftOut.includes(step)),
   );
+}
+
+/**
+ * The steps whose answers came over from Obsidian (`obsidianLink.ts`), as the welcome lists them: the Über dich step with
+ * either of its two.
+ */
+export function obsidianTaken(answers: ObsidianAnswers): OnboardingStep[] {
+  return ORDER.filter((step) =>
+    step === "programme"
+      ? answers.programme !== undefined
+      : step === "start"
+        ? answers.studyStart !== undefined
+        : step === "track"
+          ? answers.track !== undefined
+          : step === "about" && (answers.firstName !== undefined || answers.targetGrade !== undefined),
+  );
+}
+
+/**
+ * The steps the short path after Angaben from Obsidian leaves out: those the link answered, unless the student opened one again
+ * from "Deine Angaben" (`opened`); Über dich only with both of its answers, since a missing one is still asked. The interests
+ * always: Obsidian has no groups, and Einstellungen › Quellen und Interessen has them.
+ */
+export function obsidianLeftOut(answers: ObsidianAnswers, opened: readonly OnboardingStep[]): OnboardingStep[] {
+  const complete = obsidianTaken(answers).filter(
+    (step) => step !== "about" || (answers.firstName !== undefined && answers.targetGrade !== undefined),
+  );
+  return [...complete.filter((step) => !opened.includes(step)), "interests"];
 }
 
 /**
@@ -130,16 +164,21 @@ const ANSWERS: readonly OnboardingStep[] = [
 
 /**
  * The steps "Deine Angaben" lists: those the student has reached (up to `furthest`, also when they went back), in the sequence's
- * order. Not the step on screen, whose choices stand right over it.
+ * order, and those answered from Obsidian (`taken`), also before they are reached or where the short path leaves them out. Not
+ * the step on screen, whose choices stand right over it.
  */
 export function summarySteps(
   steps: readonly OnboardingStep[],
   current: OnboardingStep,
   furthest: OnboardingStep,
+  taken: readonly OnboardingStep[] = [],
 ): OnboardingStep[] {
   const reached = ORDER.indexOf(furthestOf(current, furthest));
   return ORDER.filter(
-    (step) => ANSWERS.includes(step) && step !== current && steps.includes(step) && ORDER.indexOf(step) <= reached,
+    (step) =>
+      ANSWERS.includes(step) &&
+      step !== current &&
+      (taken.includes(step) || (steps.includes(step) && ORDER.indexOf(step) <= reached)),
   );
 }
 

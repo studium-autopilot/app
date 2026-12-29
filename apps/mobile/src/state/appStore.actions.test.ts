@@ -106,7 +106,7 @@ describe("app store actions", () => {
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
     po.checked = [];
-    // Another answer changed the programme while the sign-in ran; the completion's start comes from before it.
+    // An Obsidian link answered the programme while the sign-in ran; the completion's start comes from before it.
     await store.actions.study.answerFirstStart({ programme: "msc-economics-po2023", track: "economics" });
     await store.actions.study.completeOnboarding({
       studyStart: "WS 2025/26",
@@ -127,7 +127,7 @@ describe("app store actions", () => {
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
     await store.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-    // An answer admitted while the completion ran, queued behind it: it would undo the completion's PO check.
+    // An Obsidian answer admitted while the completion ran, queued behind it: it would undo the completion's PO check.
     await store.actions.study.answerFirstStart({ programme: "msc-economics-po2023", firstName: "Kim" });
     expect(store.getSnapshot().study.profile.programme).toBeUndefined();
     expect(store.getSnapshot().study.profile.firstName).toBeUndefined();

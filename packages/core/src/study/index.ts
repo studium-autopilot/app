@@ -173,6 +173,7 @@ export { quietWeek, type QuietWeek } from "./timetable/quietWeek";
 export { dashboardTiles, type DashboardTiles } from "./view/dashboard";
 export { dueSoon, upcomingEvents, type AgendaRow } from "./view/agenda";
 export { weekAgenda } from "./view/weekAgenda";
+export { nextUp, type NextClass, type NextItem, type NextUp } from "./view/nextUp";
 export {
   studyProgress,
   type Forecast,
@@ -212,7 +213,7 @@ export type {
   StudyRules,
   StudyWhen,
 } from "./regulations/types";
-export { isWorkingDay, publicHolidays, workingDaysFrom } from "./regulations/workingDays";
+export { isWorkingDay, workingDaysFrom } from "./regulations/workingDays";
 export { widgetSnapshot, type WidgetDue, type WidgetSession, type WidgetSnapshot } from "./view/widget";
 export {
   listedProgramme,

@@ -14,6 +14,8 @@ export interface Flow {
   started: boolean;
   /** The degree has one Gesamtnote to aim at. */
   withGrade: boolean;
+  /** The answers came from Obsidian: the welcome shows their plan instead of the examples. */
+  fromObsidian: boolean;
   draft: OnboardingDraft;
   /** The step's question; null on the welcome. */
   title: string | null;

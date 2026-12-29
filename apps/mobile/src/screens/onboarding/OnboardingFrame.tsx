@@ -101,7 +101,7 @@ function Under({ flow, roomy }: { flow: Flow; roomy: boolean }) {
   const margin = Math.max(regular ? WIDE_MARGIN : width < NARROW.width ? NARROW.margin : MARGIN, side);
   const textScale = Math.max(1, fontScale);
   const size = stageSize(height / textScale, regular, typing);
-  const examples = flow.step === "welcome" && roomy;
+  const examples = flow.step === "welcome" && !flow.fromObsidian && roomy;
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: colors.bg }]}>
       <View
@@ -192,7 +192,7 @@ function Beside({ flow }: { flow: Flow }) {
         ]}
       >
         <Wordmark />
-        {welcome ? (
+        {welcome && !flow.fromObsidian ? (
           <ExampleCards />
         ) : (
           <>

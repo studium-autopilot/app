@@ -37,8 +37,6 @@ export interface RenderOptions {
   height?: number;
   fontScale?: number;
   os?: "ios" | "android" | "web";
-  /** The parameters of the route the page is on; none by default. */
-  params?: Record<string, string>;
 }
 
 /** Strips invisible soft hyphens and word joiners (`typeset` / `keepParts`) and normalizes NBSP for readable assertions. */
@@ -77,7 +75,6 @@ export function renderUi(element: ReactElement, options: RenderOptions = {}): Re
   testEnv.height = options.height ?? 852;
   testEnv.fontScale = options.fontScale ?? 1;
   testEnv.os = options.os ?? "ios";
-  testEnv.params = options.params ?? {};
   testEnv.pushed = [];
   testEnv.replaced = [];
   testEnv.backed = 0;

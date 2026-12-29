@@ -1,4 +1,5 @@
 import type { IsoDate } from "@studium-autopilot/core";
+import { router } from "expo-router";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   displayLineHeight,
@@ -14,7 +15,6 @@ import {
   useLayout,
   useTheme,
 } from "../../ui";
-import { router } from "expo-router";
 import { todayHead } from "./todayHead";
 
 export interface TodayGreetingProps {

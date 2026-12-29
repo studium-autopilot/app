@@ -107,6 +107,25 @@ export interface ImportPreview {
   apply(): Promise<void>;
 }
 
+export interface ObsidianFile {
+  name: string;
+  text: string;
+}
+
+/** "Aus Obsidian übernehmen": what the vault's deck notes and review logs would bring. */
+export interface ObsidianImportPreview {
+  decks: number;
+  /** Decks the app doesn't have yet (the others are matched by title and module and updated). */
+  newDecks: number;
+  added: number;
+  updated: number;
+  /** Ratings not in the app yet. */
+  ratings: number;
+  /** Log lines of cards without an id in the vault, unreadable log lines, and card-text lines that yield no card. */
+  skipped: { withoutId: number; unreadable: number; textWarnings: number };
+  apply(): Promise<void>;
+}
+
 export interface LearningSessionSnapshot {
   /** Null when nothing is left today. */
   card: {
@@ -164,6 +183,7 @@ export interface LearningActions {
   deleteNote(noteId: string): Promise<void>;
   restoreNote(noteId: string): Promise<void>;
   previewImport(deckId: DeckId, text: string): Promise<ImportPreview>;
+  previewObsidianImport(files: readonly ObsidianFile[]): Promise<ObsidianImportPreview>;
   startLearning(scope: LearningScope): Promise<LearningSession>;
   setTick(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;
   setUnderstood(moduleCode: ModuleCode, chapterKey: string, done: boolean): Promise<void>;

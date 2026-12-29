@@ -2,14 +2,13 @@ import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { usePathname } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { useMemo, useRef, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { MENU_PADDING, moduleLabel, numberRoom, pageRoom, type RowSpan } from "./menuHeight";
-import { pageCount, spokenModule, spokenPage, useNavCounts } from "./navCounts";
+import { MENU_PADDING, type RowSpan } from "./menuHeight";
 
 const LEAD = 24;
 const SWATCH = 6;
@@ -27,13 +26,10 @@ export interface DrawnMenuMetrics {
  */
 export function PageMenuList({
   container,
-  width,
   onOpen,
   onMeasure,
 }: {
   container: number;
-  /** The list's width in points. */
-  width: number;
   onOpen: (href: string) => void;
   onMeasure?: (metrics: DrawnMenuMetrics) => void;
 }) {
@@ -45,12 +41,10 @@ export function PageMenuList({
   const actions = useActions();
   const { today } = useNow();
   const active = openInMenu(usePathname());
-  const { fontScale } = useWindowDimensions();
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const unfolded = settings.menuModulesOpen;
   const pages = menuPages(isOtherProgramme(study.profile));
   const colourOf = useModuleColour();
-  const counts = useNavCounts();
   const rowRadius = concentric(container, MENU_PADDING);
 
   const rowOrder = [
@@ -85,11 +79,10 @@ export function PageMenuList({
   const row = (
     key: string,
     label: string,
-    spoken: string,
     isActive: boolean,
     onPress: () => void,
     lead: ReactNode,
-    end?: { trailing: ReactNode; expanded?: boolean },
+    end?: { trailing: ReactNode; expanded: boolean },
   ) => (
     <Pressable
       key={key}
@@ -112,8 +105,8 @@ export function PageMenuList({
             : null,
       ]}
       accessibilityRole="button"
-      accessibilityLabel={spoken}
-      accessibilityState={{ selected: isActive, ...(end?.expanded === undefined ? {} : { expanded: end.expanded }) }}
+      accessibilityLabel={label}
+      accessibilityState={{ selected: isActive, ...(end ? { expanded: end.expanded } : {}) }}
       aria-pressed={isActive}
       aria-expanded={end?.expanded}
       onPress={onPress}
@@ -132,34 +125,20 @@ export function PageMenuList({
         }
       >
         <Txt variant={isActive ? "rowTitle" : "title500"} tone={isActive ? "accentText" : "text"}>
-          {label}
+          {end ? "Module" : label}
         </Txt>
       </View>
       {end?.trailing}
     </Pressable>
   );
 
-  /** What waits behind a row, as quiet as the modules' number. */
-  const waiting = (n: number) =>
-    n
-      ? {
-          trailing: (
-            <Txt tone="muted" tabular>
-              {String(n)}
-            </Txt>
-          ),
-        }
-      : undefined;
-
   const pageRow = (page: { href: string; label: string; symbol: SFSymbol }) =>
     row(
       page.href,
       page.label,
-      spokenPage(page, counts),
       active.page === page.href,
       () => onOpen(page.href),
       <Icon name={page.symbol} size={ICON.row} color={active.page === page.href ? colors.accentText : colors.muted} />,
-      waiting(pageCount(page.href, counts)),
     );
 
   return (
@@ -170,7 +149,6 @@ export function PageMenuList({
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           {row(
             "modules",
-            "Module",
             `Module ${modules.length}`,
             !unfolded && active.module !== null,
             () => void actions.settings.setMenuModulesOpen(!unfolded),
@@ -188,19 +166,15 @@ export function PageMenuList({
             },
           )}
           {unfolded
-            ? modules.map((code) => {
-                const name = moduleShort(study.catalog, code);
-                const files = counts.modules.get(code) ?? 0;
-                return row(
+            ? modules.map((code) =>
+                row(
                   code,
-                  moduleLabel(code, name, pageRoom(width) - numberRoom(files, fontScale), fontScale),
-                  spokenModule(`${code} ${name}`.trim(), files),
+                  `${code} ${moduleShort(study.catalog, code)}`.trim(),
                   active.module === code,
                   () => onOpen(`/studium/${encodeURIComponent(code)}`),
                   <View style={[styles.square, { backgroundColor: colourOf(code) }]} />,
-                  waiting(files),
-                );
-              })
+                ),
+              )
             : null}
         </>
       ) : null}

@@ -31,6 +31,8 @@ import { WelcomeStep } from "./WelcomeStep";
 
 export interface OnboardingBodyProps {
   step: OnboardingStep;
+  fromObsidian: boolean;
+  noObsidian: boolean;
   other: boolean;
   unanswered: boolean;
   mixedScales: boolean;
@@ -63,6 +65,8 @@ export interface OnboardingBodyProps {
 
 export function OnboardingBody({
   step,
+  fromObsidian,
+  noObsidian,
   other,
   unanswered,
   mixedScales,
@@ -93,7 +97,7 @@ export function OnboardingBody({
 }: OnboardingBodyProps) {
   switch (step) {
     case "welcome":
-      return <WelcomeStep />;
+      return <WelcomeStep fromObsidian={fromObsidian} noObsidian={noObsidian} />;
     case "programme":
       return (
         <ProgrammeStep

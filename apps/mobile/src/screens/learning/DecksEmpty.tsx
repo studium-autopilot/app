@@ -10,7 +10,8 @@ import { useCodeBlock } from "./useCodeBlock";
 /**
  * Karteikarten before the first deck, the first thing every new student sees here: a row per module of this semester that makes
  * its deck with one tap (named after the module, linked to it) and opens it (left without a card, it goes again), then "Anderer Stapel" for a deck of the student's
- * own naming; then the way to bring cards along, another app's export into a new deck. The rows say what to do, so no sentence explains it (Philip's iPad photo 12.11.:
+ * own naming; then the way to bring cards along, another app's export into a new deck. Decks from the Obsidian template come in
+ * through Einstellungen › Unterlagen und Daten (Philip, 23.12.: not one of two main ways for everyone). The rows say what to do, so no sentence explains it (Philip's iPad photo 12.11.:
  * one sentence, a button and two rows left two thirds of the page blank).
  */
 export function DecksEmpty({

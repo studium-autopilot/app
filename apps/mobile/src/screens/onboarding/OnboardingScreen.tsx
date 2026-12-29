@@ -13,8 +13,9 @@ import {
   type SemesterName,
 } from "@studium-autopilot/core";
 import { useEffect, useRef, useState } from "react";
+import { Linking } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector, type AnsweredTrack } from "../../state/store";
-import { useLayout } from "../../ui";
+import { gradeDraft, useLayout } from "../../ui";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { useNow } from "../model/useNow";
 import { defaultStudyStart, partInSlot } from "../settings/profileChoices";
@@ -23,15 +24,18 @@ import { useUniLogin } from "../settings/UniLoginForm";
 import { noteStart } from "../../runtime/arrival";
 import { useFolderPick } from "./FolderStep";
 import { folderPath } from "./folderText";
-import { heldTrack } from "./heldTrack";
+import { heldTrack, obsidianFor } from "./heldTrack";
 import { choosesThesisLater } from "./planModel";
 import { OnboardingAction } from "./OnboardingAction";
 import { OnboardingBody } from "./OnboardingBody";
 import { OnboardingFrame } from "./OnboardingFrame";
+import { OBSIDIAN_PULL_URL, type ObsidianAnswers } from "./obsidianLink";
 import {
   crossesProgramme,
   furthestOf,
   neighbour,
+  obsidianLeftOut,
+  obsidianTaken,
   onboardingGroups,
   onboardingSteps,
   shownStep,
@@ -43,6 +47,7 @@ import { buildPoPicks } from "./OnboardingStepViews";
 import { OnboardingSummary, type OnboardingDraft } from "./OnboardingSummary";
 import { stepTitle } from "./stepTitle";
 import { createStorageChoice, shownPlace } from "./storageChoice";
+import { useObsidianLink } from "./useObsidianLink";
 import { useStepMotion } from "./useStepMotion";
 
 /**
@@ -58,8 +63,12 @@ import { useStepMotion } from "./useStepMotion";
  * No programme is preselected (Philip, 23.12.): the step holds the student until they picked one.
  * "Mein Studiengang fehlt" (Philip, 05.12.) stores the programme `other` at once like any pick, then holds the student on the
  * step until they named it; going on asks for it (`askForProgramme`), the Zielnote and the faculty's groups stay away.
- * In the Windows app the welcome has "Ich nutze die App schon auf einem anderen Gerät" where the build has the relay, which opens
- * the code sheet (`/verbinden`, `JoinSheet`); `joinText.ts`.
+ * Opened from Obsidian's "Angaben übernehmen" (`useObsidianLink`), the answers the link carries fill the steps, the welcome lists
+ * them, and the short path leaves out what they answered and the interests (`obsidianLeftOut`); a row of "Deine Angaben" opens
+ * its step again. The welcome's "Von Obsidian umsteigen" asks Obsidian for that link (`OBSIDIAN_PULL_URL`), so whoever installed
+ * the app from Obsidian's call needn't go back there; without Obsidian on the device the welcome says so. The Windows app's
+ * welcome has no "Von Obsidian umsteigen" (it registers no link Obsidian could answer with) and has "Ich nutze die App schon auf
+ * einem anderen Gerät" where the build has the relay, which opens the code sheet (`/verbinden`, `JoinSheet`); `joinText.ts`.
  * On Android the storage step asks for the folder the documents go to (`FolderStep`), and its button picks one until a folder
  * with a grant is there: neither the demo nor a real login has a place for documents without it.
  */
@@ -93,6 +102,11 @@ export function OnboardingScreen() {
     () => requestableProgramme(settings.programmeRequest?.programme ?? "") ?? "",
   );
   const [direction, setDirection] = useState<1 | -1>(1);
+  /** The answers from Obsidian, null without a link; the steps of them the student opened again stay in the path. */
+  const [fromObsidian, setFromObsidian] = useState<ObsidianAnswers | null>(null);
+  const [opened, setOpened] = useState<readonly OnboardingStep[]>([]);
+  /** "Von Obsidian umsteigen" found no app for Obsidian's links on this device. */
+  const [noObsidian, setNoObsidian] = useState(false);
   const tracks = study.catalog.tracks;
   const other = isOtherProgramme(study.profile);
   const mixedScales = Boolean(study.catalog.composition?.parts.some((part) => part.scale));
@@ -101,8 +115,10 @@ export function OnboardingScreen() {
   const programmeOpen = unanswered || (other && requestableProgramme(missingName) === null);
   const programmeId = programmeOf(study.profile);
   const catalogId = study.catalog.id;
-  // A Variante belongs to its catalog (PO or composed degree): one picked for another is no answer here.
-  const track = heldTrack(catalogId, picked);
+  // A Variante belongs to its catalog (PO or composed degree): one picked or brought from Obsidian for another is no answer here.
+  const track = heldTrack(catalogId, picked, fromObsidian);
+  const obsidian = obsidianFor(catalogId, fromObsidian);
+  const taken = obsidian ? obsidianTaken(obsidian) : [];
   const family = other ? undefined : familyOf(programmeId);
   const degree = other ? null : headedDegree(study.profile);
   const slot = degree && partSlot(degree.frame);
@@ -131,6 +147,7 @@ export function OnboardingScreen() {
     pos: poPicks.length ? 2 : 1,
     tracks: thesisLater ? 1 : tracks.length,
     groups: onboardingGroups(interests.groups, interests.departments).length,
+    leftOut: obsidian ? obsidianLeftOut(obsidian, opened) : [],
     outside: !interests.hasDepartmentGroups,
     folder: folder !== null,
   });
@@ -167,6 +184,20 @@ export function OnboardingScreen() {
       await place.settled();
     },
   });
+  useObsidianLink((answers) => {
+    setFromObsidian(Object.keys(answers).length ? answers : null);
+    setOpened([]);
+    if (answers.studyStart) setStudyStart(answers.studyStart);
+    // The link's Variante, held for the link's programme (`heldTrack`), replaces one picked before it.
+    if (answers.track) setPicked(null);
+    if (answers.firstName) setFirstName(answers.firstName);
+    if (answers.targetGrade !== undefined) setTargetGrade(gradeDraft(answers.targetGrade, study.catalog.grades));
+    if (answers.userName) login.prefill(answers.userName);
+    // A link while the screen is open starts over at the welcome, which lists what came.
+    setDirection(-1);
+    setWanted("welcome");
+    setFurthest("welcome");
+  });
 
   // Only at the first start: while the store loads, every launch shows this screen for a moment (the guard knows no student yet),
   // and a fetch from there ran at each launch, held back the launch's full refresh and filled the refresh log with "Von dir".
@@ -183,9 +214,10 @@ export function OnboardingScreen() {
     if (next !== study.profile.targetGrade) void actions.study.answerFirstStart({ targetGrade: next });
   };
   const goTo = (next: OnboardingStep) => {
+    // By the whole sequence: a row of "Deine Angaben" may open a step the short path left out.
     const forward = next !== step && furthestOf(step, next) === next;
     const leavingProgramme = crossesProgramme(step, next);
-    // Not past the programme step while it is open.
+    // Not past the programme step while it is open; `open` leads there first.
     if (leavingProgramme && programmeOpen) return;
     // Going on asks for it: kept on the device and sent once online (`services/programmeRequest.ts`); the Windows app only keeps it.
     if (leavingProgramme && other) void actions.study.askForProgramme(missingName);
@@ -193,6 +225,13 @@ export function OnboardingScreen() {
     setDirection(forward ? 1 : -1);
     setWanted(next);
     setFurthest((reached) => furthestOf(reached, next));
+  };
+  /** A row of "Deine Angaben": its step, also one the short path left out, which then stays in it. */
+  const open = (next: OnboardingStep) => {
+    // Answers from Obsidian without a programme list later steps on the welcome: the programme comes first.
+    if (crossesProgramme(step, next) && programmeOpen) return goTo("programme");
+    if (!steps.includes(next)) setOpened((before) => [...before, next]);
+    goTo(next);
   };
   /** The part step's pick, its PO by the study start as the programme step's; null is "Mein Fach fehlt". */
   const pickPart = (subject: ProgrammeFamily | null) => {
@@ -217,6 +256,8 @@ export function OnboardingScreen() {
   const body = (
     <OnboardingBody
       step={step}
+      fromObsidian={fromObsidian !== null}
+      noObsidian={noObsidian}
       other={other}
       unanswered={unanswered}
       mixedScales={mixedScales}
@@ -250,10 +291,16 @@ export function OnboardingScreen() {
       }}
     />
   );
+  // Obsidian answers with the link that `useObsidianLink` takes; openURL fails when no app handles obsidian:// here.
+  const pull = () => {
+    setNoObsidian(false);
+    Linking.openURL(OBSIDIAN_PULL_URL).catch(() => setNoObsidian(true));
+  };
   const action = (
     <OnboardingAction
       step={step}
       regular={regular}
+      fromObsidian={fromObsidian}
       relay={settings.relay}
       loginConnect={login.connect}
       folder={folder}
@@ -263,6 +310,7 @@ export function OnboardingScreen() {
       }
       onGo={go}
       onFinish={finish}
+      onPullObsidian={pull}
     />
   );
   const draft: OnboardingDraft = {
@@ -273,7 +321,7 @@ export function OnboardingScreen() {
     ...(folder ? { folder: folder.state?.kind === "ready" ? folderPath(folder.state.uri) : "" } : {}),
     missingName,
   };
-  const answered = summarySteps(steps, step, furthest);
+  const answered = summarySteps(steps, step, furthest, taken);
   return (
     <OnboardingFrame
       flow={{
@@ -282,11 +330,15 @@ export function OnboardingScreen() {
         unanswered,
         started: step === "start" || answered.includes("start"),
         withGrade: !other && !mixedScales,
+        fromObsidian: fromObsidian !== null,
         draft,
         title: stepTitle(step, slot?.role),
         body,
         action,
-        summary: step === "welcome" ? null : <OnboardingSummary steps={answered} draft={draft} onOpen={goTo} />,
+        summary:
+          step === "welcome" && !taken.length ? null : (
+            <OnboardingSummary steps={answered} draft={draft} onOpen={open} />
+          ),
         onBack: step === "welcome" ? null : () => go(-1),
         motion,
       }}

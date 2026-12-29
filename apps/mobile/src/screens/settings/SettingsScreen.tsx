@@ -25,7 +25,7 @@ function Settings({ topicRoute }: { topicRoute: boolean }) {
   const { thema } = useLocalSearchParams<{ thema?: string }>();
   const { regular } = useLayout();
   const view = settingsView(regular, thema, topicRoute);
-  if (view.kind === "split") return <SettingsSplit topic={view.topic} topicRoute={topicRoute} />;
+  if (view.kind === "split") return <SettingsSplit topic={view.topic} />;
   if (view.kind === "list") {
     return (
       <Screen head={{ title: "Einstellungen" }}>
@@ -47,14 +47,13 @@ function Settings({ topicRoute }: { topicRoute: boolean }) {
  * to the bottom margin at rest; the topic keeps ≡'s room under its last row itself, so a page that fits doesn't scroll and a long
  * one (large text) ends clear of ≡. A tap in the sidebar shows another topic in place, without a step in the history.
  */
-function SettingsSplit({ topic, topicRoute }: { topic: Topic; topicRoute: boolean }) {
+function SettingsSplit({ topic }: { topic: Topic }) {
   const { gap, width, largeText, edge } = useLayout();
   const insets = useSafeAreaInsets();
   const rest = useScreenRest(true);
   const room = pageEnd(insets.bottom, edge) - SPACE.l;
   return (
-    // A topic's own route shows this same page, only with that topic chosen: nothing to go back to.
-    <Screen head={{ title: "Einstellungen", back: topicRoute ? false : undefined }} endInside={room}>
+    <Screen head={{ title: "Einstellungen" }} endInside={room}>
       <View onLayout={rest.measure} style={[styles.split, { gap, minHeight: rest.value ?? undefined }]}>
         <TopicSidebar
           selected={topic.id}

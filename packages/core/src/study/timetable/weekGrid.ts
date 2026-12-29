@@ -87,7 +87,7 @@ function blockOf(entry: TimetableEntry): { start: number; end: number } {
 }
 
 /** Why a session is cancelled: by a break or a day off, or the course itself; null where it takes place. */
-function cancelReason(entry: Pick<TimetableEntry, "session">, semester: SemesterDates): CancelReason | null {
+export function cancelReason(entry: Pick<TimetableEntry, "session">, semester: SemesterDates): CancelReason | null {
   if (entry.session.status !== "cancelled") return null;
   const date = entry.session.date;
   if (semester.breaks.some((b) => b.start <= date && date <= b.end)) return "break";

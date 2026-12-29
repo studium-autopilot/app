@@ -14,7 +14,7 @@ export function floatSurface({ colors, scheme }: Look): string {
  * How dark a floating thing's shadow is: the text's ink in light, a deeper black in dark, where the lighter cards and week boxes
  * under it would swallow a soft one. One strength for ≡, what floats beside it and the iPad's panel.
  */
-const SHADOW_INK = { light: 0.2, dark: 0.55 } as const;
+export const SHADOW_INK = { light: 0.2, dark: 0.55 } as const;
 
 /** How far it lifts: ≡ and the notes beside it sit low, the iPad's ≡ panel stands higher above the page. */
 const LIFT = { button: { y: 2, light: 10, dark: 12 }, panel: { y: 6, light: 24, dark: 28 } } as const;

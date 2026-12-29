@@ -21,6 +21,12 @@ export const CODE_HINT = "Der Code hat 20 Zeichen, Buchstaben und Ziffern, wie d
 export const welcomeOffersJoin = (desktopScreens: boolean, relay: { supported: boolean }): boolean =>
   desktopScreens && relay.supported;
 
+/**
+ * Whether the welcome offers "Von Obsidian umsteigen": not in the Windows app, which registers no `studiumautopilot://` link, so
+ * Obsidian's answer (`useObsidianLink`) could never reach it, and an Obsidian on the PC would take the request and send nothing back.
+ */
+export const welcomeOffersObsidian = (desktopScreens: boolean): boolean => !desktopScreens;
+
 /** What the sheet says to the join's outcome; a build without the relay (`unsupported`) can't join yet. */
 export function joinAnswerText(outcome: JoinOutcome): string {
   if (outcome.kind === "joined") return connectedText(outcome.by);

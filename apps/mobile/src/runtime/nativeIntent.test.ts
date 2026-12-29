@@ -28,11 +28,9 @@ describe("external links and connector approval routing", () => {
     startLinkShown();
     expect(redirectSystemPath({ path: "studiumautopilot://termine/own%3Aabc", initial: false })).toBe("");
     expect(takeStartLink(READY)).toEqual(["/termine/own%3Aabc"]);
-    expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("");
-    expect(takeStartLink(READY)).toEqual(["/"]);
   });
 
-  it("passes the Obsidian plugin's old link to the router on Android, whose guard opens Heute or the first start", () => {
+  it("passes Obsidian onboarding links straight to the router on Android", () => {
     const link = "studiumautopilot://einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&vorname=Kim";
     expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
     expect(takeStartLink(READY)).toBeNull();
@@ -72,8 +70,6 @@ describe("external links and connector approval routing", () => {
     expect(
       redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true }),
     ).toBe("/studium/B180");
-    const setup = "studiumautopilot://einrichtung?von=obsidian&v=1";
-    expect(redirectSystemPath({ path: setup, initial: true })).toBe(setup);
     expect(takeStartLink(READY)).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { centralLine, MIN_WEEK_CARD, TodayLandscape } from "./TodayLandscape";
+import { centralLine, MIN_WEEK_CARD, OTHER_TILE_WEIGHTS, TodayLandscape, WIDE_TILE_WEIGHTS } from "./TodayLandscape";
 import {
   addDays,
   changeGroups,
@@ -47,13 +47,17 @@ import { SemesterStripCard } from "./SemesterStripCard";
 import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
 import { TodayGreeting } from "./TodayGreeting";
+import { TodayNext } from "./TodayNext";
 import { TodayNotices } from "./TodayNotices";
 import { TodayPhone } from "./TodayPhone";
 import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
-import { landscapeEnds, listsFoot, sideBySide, tileWeights, weekGridWidth } from "./todayLayout";
+import { landscapeEnds, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
 import { useMissingData } from "./useDataState";
+
+/** Lower than this a wide window is a phone on its side: the lowest iPad window is twice as tall as the tallest phone is wide. */
+const PHONE_ON_SIDE = 500;
 
 /** Heute (`TodayLandscape` says what stands where, on which device, and why). */
 export function TodayScreen() {
@@ -70,11 +74,13 @@ export function TodayScreen() {
   const pull = useRefresh();
   const { today, now } = useNow();
   const { width, wide, regular, margin, pad } = useLayout();
-  const { fontScale } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  // A phone, upright or on its side (then as wide as a tablet but lower than any): it opens with what comes next.
+  const phone = !regular || height < PHONE_ON_SIDE;
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
-  const wideTiles = tileWeights(isOtherProgramme(study.profile), width, fontScale);
+  const wideTiles = isOtherProgramme(study.profile) ? OTHER_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
   const semester = useMemo(
     () => semesterWeeks(study.calendar, tiles.week.semester.name),
     [study.calendar, tiles.week.semester.name],
@@ -178,8 +184,9 @@ export function TodayScreen() {
     always: landscape,
     missing: useMissingData(),
   };
-  // Under the lists; beside the week in a strip of their own at the column's foot.
-  const footer = noticeRows(notices).length > 0 ? <TodayNotices {...notices} /> : null;
+  // On a phone right under what comes next; else under the lists, beside the week in a strip of their own at the column's foot.
+  const changed = noticeRows(notices).length > 0 ? <TodayNotices {...notices} /> : null;
+  const footer = phone ? null : changed;
   const foot = listsFoot({ strip: footer ? stripHeight : 0, clear: ends.inset - ends.week });
 
   return (
@@ -202,6 +209,12 @@ export function TodayScreen() {
         />
         <RegistrationDueRows today={today} />
         <DataAgeLine />
+        {phone ? (
+          <>
+            <TodayNext empty={planEmpty} />
+            {changed}
+          </>
+        ) : null}
         <StoreUpdateCard />
         <LoginCard />
         <VpnNotice />
@@ -289,7 +302,6 @@ export function TodayScreen() {
             today={today}
             examCard={examCard}
             replaced={replaced}
-            footer={footer}
             release={release}
             week={
               <WeekCard

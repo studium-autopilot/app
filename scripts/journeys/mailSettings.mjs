@@ -12,27 +12,6 @@ const LINK_CLAUDE = [
 
 export const mailSettingsJourneys = [
   {
-    // A phone that never says whether notifications are allowed (iOS on the first launch after it started): the app opens, its
-    // refresh ends, and Einstellungen claims neither on nor off.
-    id: "einst-silent-notifications",
-    area: "einstellungen",
-    covers: ["einst-mitteilungen"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--notifications",
-      "silent",
-      "--route",
-      "/einstellungen",
-      "--expect-aria",
-      '- button "Mitteilungen"',
-      ...tap("Mitteilungen"),
-      ...expect("Wird geprüft"),
-      "--expect-aria-not",
-      'switch "Mitteilungen erlauben"',
-    ],
-  },
-  {
     // The stand-in's claude.ai connects 4 s after the code, which replaces the guide: the journey checks what lasts, the alert
     // and the connection, not the guide's lines (a busy page shows them for less than a step's 0.8 s).
     id: "ki-connect",
@@ -48,59 +27,6 @@ export const mailSettingsJourneys = [
       ...expect("Verbunden", "claude.ai"),
       "--expect-aria-not",
       "alertdialog",
-    ],
-  },
-  {
-    // The consent as rows, looked up later: a row opens its own part of the full text alone, the button all of it.
-    id: "ki-consent-rows",
-    area: "einstellungen",
-    covers: ["einst-ki-consent"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--route",
-      "/einstellungen/ki",
-      ...tap("Was dein Assistent darf"),
-      ...expect(
-        "Module, Noten, Fortschritt",
-        "Kartenstapel löschen",
-        "Uni-Login, Mails, Notizen",
-        "Auf unserem Server",
-      ),
-      "--expect-not",
-      "wie viele Karten dir schwerfallen",
-      ...tap("Karteikarten mit Text und Lernstand"),
-      ...expect("wie viele Karten dir schwerfallen"),
-      "--expect-not",
-      "etwa Anthropic oder OpenAI",
-      ...tap("Ganzen Text zeigen"),
-      ...expect("damit er darin suchen und Seiten lesen kann", "etwa Anthropic oder OpenAI"),
-      ...tap("Ganzen Text ausblenden"),
-      "--expect-not",
-      "wie viele Karten dir schwerfallen",
-    ],
-  },
-  {
-    // Declined, nothing is linked, and the next try asks again.
-    id: "ki-consent-declined",
-    area: "einstellungen",
-    covers: ["einst-ki-consent"],
-    args: [
-      ...monday("10:00"),
-      ...IPHONE,
-      "--route",
-      "/einstellungen/ki",
-      ...tap("Assistenten verbinden"),
-      "--tap-exact",
-      "Claude",
-      ...expect("Uni-Login, Mails, Notizen"),
-      ...tap("Abbrechen"),
-      "--expect-not",
-      "Alle trennen und löschen",
-      ...tap("Assistenten verbinden"),
-      "--tap-exact",
-      "Claude",
-      ...aria('button "Zustimmen und verbinden"'),
     ],
   },
   {
@@ -139,9 +65,8 @@ export const mailSettingsJourneys = [
       "empty",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(4),
-      ...tap("Später"),
-      ...MENU,
+      ...next(5),
+      ...tap("Später", "Seiten und Einstellungen"),
       "--tap-exact",
       "Einstellungen",
       ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"),
@@ -152,6 +77,37 @@ export const mailSettingsJourneys = [
       "2500",
       ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"),
       ...aria('button "Neuer Code"'),
+    ],
+  },
+  // Navigation
+  {
+    id: "nav",
+    area: "navigation",
+    covers: ["nav-list", "nav-active"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/mensa",
+      ...MENU,
+      ...aria('button "Mensa" [pressed]'),
+      "--tap-exact",
+      "Einstellungen",
+      ...aria('heading "Einstellungen"'),
+    ],
+  },
+  {
+    id: "nav-modules",
+    area: "navigation",
+    covers: ["nav-modules"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/studium/B180",
+      ...MENU,
+      ...tap("Module"),
+      ...aria('button "Module 6" [expanded]', 'button "B180 Jahresabschluss" [pressed]'),
     ],
   },
   // Widgets

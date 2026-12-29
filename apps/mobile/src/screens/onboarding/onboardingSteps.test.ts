@@ -9,6 +9,16 @@ describe("onboardingSteps", () => {
     expect(onboardingSteps({ tracks: 1, groups: 0 })).not.toContain("interests");
   });
 
+  it("leaves out answered steps, never the welcome or the login", () => {
+    expect(onboardingSteps({ tracks: 1, groups: 2, leftOut: ["welcome", "about", "login"] })).toEqual([
+      "welcome",
+      "programme",
+      "start",
+      "interests",
+      "login",
+    ]);
+  });
+
   it("asks for a folder only on Android, whose documents have no place without one", () => {
     expect(onboardingSteps({ tracks: 1, groups: 2 })).not.toContain("storage");
     expect(onboardingSteps({ tracks: 1, groups: 2, folder: true }).slice(-2)).toEqual(["storage", "login"]);
@@ -16,10 +26,11 @@ describe("onboardingSteps", () => {
 });
 
 describe("summarySteps: the ways back", () => {
-  it("lists every step reached but the one on screen, also after going back", () => {
+  it("lists every step reached but the one on screen, also after going back, and Obsidian's answers before they are reached", () => {
     const steps = onboardingSteps({ tracks: 3, groups: 2 });
     expect(summarySteps(steps, "login", "login")).toEqual(["programme", "start", "track", "about", "interests"]);
     expect(summarySteps(steps, "start", "about")).toEqual(["programme", "track", "about"]);
+    expect(summarySteps(steps, "welcome", "welcome", ["start"])).toEqual(["start"]);
   });
 });
 

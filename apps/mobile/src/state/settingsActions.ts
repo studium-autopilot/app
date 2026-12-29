@@ -3,8 +3,9 @@
  * and the ≡ list's folded modules. `createAppStore` spreads them into its actions and passes what they set off.
  */
 import type { StudyData } from "@studium-autopilot/core";
+import type { Notifier } from "../native/notifier";
 import { chooseStorage } from "../services/documentStorage";
-import { switchNotifications } from "../services/notifications";
+import { replanNotifications } from "../services/notifications";
 import { setDevice, type Runtime } from "../services/runtime";
 import type { Act } from "./learningActions";
 import type { SettingsActions } from "./settings";
@@ -17,6 +18,7 @@ export interface SettingsEffects {
   /** The files follow the chosen folder, between refreshes. */
   settleFiles(r: Runtime): Promise<void>;
   syncs: SyncWork;
+  notifier: Notifier;
   study(r: Runtime): StudyData;
 }
 
@@ -34,11 +36,16 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
       await effects.settleFiles(r);
     }),
     setSync: act((r, on) => effects.syncs.setOn(r, on)),
-    setNotifications: act((r, on) => switchNotifications(r, on, () => effects.study(r))),
+    setNotifications: act(async (r, on) => {
+      await setDevice(r, "notificationsOn", on);
+      if (on && (await effects.notifier.permission()) === "undetermined") await effects.notifier.request();
+      await replanNotifications(r, effects.study(r));
+    }),
     setChangeNotifications: act((r, kind, on) =>
       setDevice(r, "changeNotifications", { ...r.device.changeNotifications, [kind]: on }),
     ),
     setMenuModulesOpen: act((r, open) => setDevice(r, "menuModulesOpen", open)),
+    setModulePart: act((r, part) => setDevice(r, "modulePart", part)),
     setDatesView: act((r, view) => setDevice(r, "datesView", view)),
     putAwayLoginCard: act((r) => setDevice(r, "loginCardPutAway", true)),
   };

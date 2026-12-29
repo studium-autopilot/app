@@ -32,7 +32,7 @@ export type ProfileSource = "firstStart" | "edit";
  * another's track. Module states and courses stay; codes the new catalog doesn't know simply don't count there.
  *
  * A study start written without a programme takes the PO along from the PO stored here, in this same transaction (`poForStart`),
- * so a programme that sync or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
+ * so a programme that sync, Obsidian or a pending sign-in brought meanwhile is the one that moves, never one a screen still showed:
  * an edit moves it from the stored start to the new one (from none where no start was stored, so the newest PO, the default
  * without a start, follows the start the student sets later), and so does each start tap of the first start (`followFirstStart`);
  * its completion checks it against its final start alone (`completeFirstStart`). A first start's answer, its completion included,
@@ -70,7 +70,7 @@ export async function followFirstStart(rt: Runtime, from: SemesterName, to: Seme
 /**
  * The first start completes with the study start the screen held: the stored PO is checked against that start alone, and the
  * Variante is kept only under the PO it was answered for. A PO that moved since (a start tap's write still on its way when the
- * student finished, sync, or this check) asks for its own, also where the two POs share track ids (B.A.
+ * student finished, sync, Obsidian, or this check) asks for its own, also where the two POs share track ids (B.A.
  * Erziehungswissenschaft PO 2018 and Soziale Arbeit und Weiterbildung PO 2026): the same id needn't be the same answer.
  */
 export async function completeFirstStart(

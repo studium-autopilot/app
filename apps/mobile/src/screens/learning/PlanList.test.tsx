@@ -66,7 +66,7 @@ describe("an empty Lernplan", () => {
     const page = show([]);
     expect(page.text()).toContain("In diesem Semester steht für kein Modul eine Prüfung an.");
     press(page.findByLabel("Module ansehen"));
-    expect(testEnv.pushed).toEqual(["/studium?von=link"]);
+    expect(testEnv.pushed).toEqual(["/studium"]);
   });
 
   it("claims nothing before the central data is loaded, and keeps the modules' rows", () => {

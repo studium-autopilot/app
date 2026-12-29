@@ -3,7 +3,7 @@
  * Kept separate from `renderUi.tsx` so `vi.mock("react-native", ...)` factories can import this module without pulling in
  * `react-native` transitively.
  */
-import { createContext, createElement, Fragment, useContext, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import type { Scheme } from "../tokens/palette";
 
 export interface UiNode {
@@ -24,8 +24,6 @@ export const testEnv = {
   backed: 0,
   haptics: 0,
   announced: [] as string[],
-  /** The parameters of the route the page is on. */
-  params: {} as Record<string, string>,
 };
 
 export const capture = {
@@ -85,8 +83,6 @@ export function hostComponent(type: string) {
   };
 }
 
-const Insets = createContext({ top: 47, bottom: 34, left: 0, right: 0 });
-
 /** Shared React Native / Expo mock host modules for `vi.mock` in `src/ui/**\/*.test.tsx`. */
 export const rnMocks = {
   reactNative: {
@@ -104,15 +100,9 @@ export const rnMocks = {
       View: hostComponent("Animated.View"),
       Value: class {
         constructor(public value: number) {}
-        setValue(value: number) {
-          this.value = value;
-        }
-        interpolate = ({ outputRange }: { outputRange: readonly unknown[] }) => outputRange[0];
       },
       timing: () => ({ start: () => undefined }),
     },
-    /** Its handlers stand on the node as the row gave them, for a test to call. */
-    PanResponder: { create: (handlers: Record<string, unknown>) => ({ panHandlers: handlers }) },
     Platform: {
       get OS() {
         return testEnv.os;
@@ -144,17 +134,12 @@ export const rnMocks = {
     Alert: { alert: () => undefined, prompt: () => undefined },
   },
   safeArea: {
-    SafeAreaInsetsContext: Insets,
-    useSafeAreaInsets: () => useContext(Insets),
+    useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }),
   },
   expoSymbols: {
     SymbolView: hostComponent("Icon"),
   },
   expoHaptics: {
-    ImpactFeedbackStyle: { Light: "light" },
-    impactAsync: async () => {
-      testEnv.haptics++;
-    },
     selectionAsync: async () => {
       testEnv.haptics++;
     },
@@ -166,6 +151,5 @@ export const rnMocks = {
       back: () => testEnv.backed++,
       canGoBack: () => true,
     },
-    useLocalSearchParams: () => testEnv.params,
   },
 };

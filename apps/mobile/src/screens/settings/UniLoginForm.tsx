@@ -52,6 +52,8 @@ export interface UniLogin {
   /** "In ILIAS öffnen" or the eduVPN app after the answer that needs it; null otherwise. */
   remedy: ReactNode;
   connect: { busy: boolean; disabled: boolean; onPress: () => void };
+  /** Fills in the Benutzername (Angaben from Obsidian); never a password. */
+  prefill: (userName: string) => void;
 }
 
 interface LoginAtFirstStart {
@@ -154,6 +156,7 @@ export function useUniLogin(onDone: (outcome: LoginOutcome) => void, firstStart?
         />
       ) : null,
     connect: { busy, disabled: !userName.trim() || !password, onPress: () => void submit() },
+    prefill: setUserName,
   };
 }
 
