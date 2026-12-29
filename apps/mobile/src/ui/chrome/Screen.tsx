@@ -126,8 +126,7 @@ export function Screen({
   const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
-  // iOS rests a page at minus its inset, which UIKit's adjustment doesn't add to a given offset.
-  usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -insets.top : 0);
+  const rising = usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -insets.top : 0);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;
@@ -139,6 +138,7 @@ export function Screen({
     <ScrollView
       ref={scrollNode}
       style={[{ backgroundColor: colors.bg }, PAGE_SCROLL]}
+      scrollToOverflowEnabled={rising}
       {...bar.props}
       contentInset={{ top: underBar ? insets.top : 0, bottom: room.bottom }}
       onScrollBeginDrag={(e) => {
