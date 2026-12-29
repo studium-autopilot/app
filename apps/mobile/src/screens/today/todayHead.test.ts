@@ -29,23 +29,51 @@ describe("todayHead", () => {
           });
           const head = todayHead(input);
           const [first = "", ...rest] = head.greeting.split("\n");
-          const date = Math.max(
-            textWidth(head.date, "semibold", input.dateSize),
-            textWidth(head.second ?? "", "regular", input.secondSize),
-          );
+          const date = textWidth(head.date, "semibold", input.dateSize);
+          const second = textWidth(head.second ?? "", "regular", input.secondSize);
           const said = `${name} ${width} ×${scale}: ${JSON.stringify(head)}`;
-          expect(displayWidth(first, head.greetingSize) + (head.beside ? 12 + date : 0), said).toBeLessThanOrEqual(
-            width - input.aside,
-          );
+          expect(head.beside, said).toBe(0);
+          expect(displayWidth(first, head.greetingSize), said).toBeLessThanOrEqual(width - input.aside);
+          expect(head.oneLine ? date + 12 + second : Math.max(date, second), said).toBeLessThanOrEqual(width);
           for (const line of rest) expect(displayWidth(line, head.greetingSize), said).toBeLessThanOrEqual(width);
         }
       }
     }
   });
 
+  it("keeps the greeting with the name on one line at an ordinary text size, the date and the semester whole under it", () => {
+    // Philip's iPhone, 29.12.: a step above the ordinary size, "Philip" stood on a line of its own.
+    for (const minute of [60, 9 * 60, 17 * 60, 20 * 60]) {
+      const head = todayHead(
+        phone({
+          name: "Philip",
+          minute,
+          date: "2026-12-29",
+          width: 384,
+          greetingSize: 31,
+          dateSize: 14.5,
+          secondSize: 13.5,
+        }),
+      );
+      expect(head).toMatchObject({ date: "Dienstag, 29. Dezember", second: "3. FS · WS 2026/27", oneLine: true });
+      expect(head.greeting).not.toContain("\n");
+    }
+  });
+
+  it("gives the date and the semester a line each where they don't fit beside each other", () => {
+    expect(todayHead(phone({ width: 288, dateSize: 28, secondSize: 26 })).oneLine).toBe(false);
+    expect(todayHead(phone({ width: 288 })).oneLine).toBe(true);
+  });
+
+  it("keeps the date beside the greeting where the page names the semester elsewhere, as on an iPad", () => {
+    const { second: _, ...ipad } = phone({ name: "Philip", width: 780, greetingSize: 34 });
+    expect(todayHead(ipad)).toMatchObject({ beside: 1, second: null, date: "Montag, 16. November 2026" });
+  });
+
   it("takes the button's room from the first line only", () => {
-    const without = todayHead(phone({ name: "Maria Johanna Katharina", aside: 0 }));
-    const withButton = todayHead(phone({ name: "Maria Johanna Katharina" }));
+    const { second: _, ...wide } = phone({ name: "Maria Johanna Katharina" });
+    const without = todayHead({ ...wide, aside: 0 });
+    const withButton = todayHead(wide);
     expect(withButton.greeting).toBe("Guten Morgen,\nMaria Johanna Katharina");
     expect(withButton.greeting).toBe(without.greeting);
     expect(withButton.date.length).toBeLessThanOrEqual(without.date.length);

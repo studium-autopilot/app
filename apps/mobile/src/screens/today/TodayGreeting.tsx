@@ -22,7 +22,7 @@ export interface TodayGreetingProps {
   /** Berlin minutes after midnight. */
   minute: number;
   name?: string;
-  /** The study semester's forms under the date, longest first; none where the page names it elsewhere (an iPad's strip). */
+  /** The study semester's forms, longest first, beside the date under the greeting; none where the page names it elsewhere (an iPad's strip). */
   second?: readonly string[];
 }
 
@@ -31,11 +31,9 @@ const SEARCH = 40;
 const SEARCH_OVER = SPACE.xs;
 
 /**
- * Heute's head (`todayHead`): the greeting's first line with the date beside it as one row, the rest of the name under that row
- * across the whole line, so a name breaks only where it is wider than the line (broken at the date's column, it read "Maria" /
- * "Johanna" / "Katharina" with half the line empty beside it, review 22.11.). Where the date and the semester are taller than
- * the first line (the accessibility sizes on an iPhone), the row is as tall as they are and the name's lines start under it.
- * At the first line's end the magnifier opens the app's search, the one Studium's head opens (UI review 22.12.: the page a
+ * Heute's head (`todayHead`): on an iPhone the greeting, and under it the date with the study semester at the line's end; on an
+ * iPad the greeting's first line with the date beside it as one row. The rest of a long name stands under the first line across the
+ * whole width, so a name breaks only where it is wider than the line (review 22.11.). At the first line's end the magnifier opens the app's search, the one Studium's head opens (UI review 22.12.: the page a
  * student starts on had no way to it). VoiceOver reads one heading, the whole sentence.
  */
 export function TodayGreeting({ today, minute, name, second }: TodayGreetingProps) {
@@ -59,19 +57,18 @@ export function TodayGreeting({ today, minute, name, second }: TodayGreetingProp
   const type = size !== displaySize ? { fontSize: size, lineHeight: displayLineHeight(size) } : null;
   /** A greeting line as drawn: `Txt` sets the unscaled size's line, and Dynamic Type grows it as far as the serif grows. */
   const line = displayLineHeight(size) * textScale("display", fontScale);
-  // The largest text sizes: the date under the greeting, as a row's state goes under its title (`stateBeside`).
   const under = head.beside === 0;
   const lines = head.greeting.split("\n");
   const rest = lines.slice(1);
   const slop = Math.max(0, (TAP - line) / 2);
   const date = (
-    // Centred on the greeting's first line; taller (the accessibility sizes on an iPhone), it makes the row as tall as itself.
-    <View style={under ? null : [styles.side, { minHeight: line }]}>
+    // Beside the greeting it is centred on its first line.
+    <View style={under ? (head.oneLine ? styles.dateLine : null) : [styles.side, { minHeight: line }]}>
       <Txt variant="meta" tone="text" weight="semibold" fit={0.9} style={under ? null : styles.right}>
         {head.date}
       </Txt>
       {head.second ? (
-        <Txt variant="small" tone="muted" fit={0.9} style={under ? null : styles.right}>
+        <Txt variant="small" tone="muted" fit={0.9} style={head.oneLine ? styles.right : null}>
           {head.second}
         </Txt>
       ) : null}
@@ -129,6 +126,7 @@ const styles = StyleSheet.create({
   greeting: { textAlign: "left", writingDirection: "ltr" },
   end: { flexDirection: "row", alignItems: "flex-start", flexShrink: 0, marginRight: -SEARCH_OVER },
   search: { width: SEARCH, alignItems: "center", justifyContent: "center" },
+  dateLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: SPACE.m },
   side: { flexShrink: 0, alignItems: "flex-end", justifyContent: "center" },
   right: { textAlign: "right" },
 });

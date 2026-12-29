@@ -34,24 +34,30 @@ describe("TodayGreeting", () => {
     expect(stacked.line?.style.gap ?? 0).toBe(0);
   });
 
-  it("keeps the greeting on one line beside the date and the search, on every iPhone", () => {
+  it("keeps the greeting on one line with the search, and the date with the semester on one under it, on every iPhone", () => {
     const number = (value: unknown) => (typeof value === "number" ? value : 0);
     for (const today of ["2026-12-24", "2026-09-30", "2026-09-10", "2026-11-16", "2027-05-01"])
       for (const width of [320, 375, 390, 393, 402, 414, 420, 428, 430, 440])
-        for (const name of ["", "Anna", "Alexandra", "Maria Johanna"])
+        for (const name of ["", "Anna", "Philip"])
           for (const minute of [60, 9 * 60, 14 * 60, 20 * 60]) {
-            const { line } = row(width, 1, { today, name, minute, second: semesterForms(3, "WS 2026/27") });
+            const second = semesterForms(3, "WS 2026/27");
+            const { tree, line } = row(width, 1, { today, name, minute, second });
             const [greeting, end] = (line?.children ?? []) as UiNode[];
-            const [date, ...drawn] = (end?.children ?? []) as UiNode[];
             const first = greeting?.children[0] as UiNode;
-            const words = displayWidth(textOf(first), number(first.style.fontSize));
+            const said = `${today} ${width} ${name} ${minute}: ${tree.roots.map(textOf).join(" ")}`;
+            const search = ((end?.children ?? []) as UiNode[]).reduce((sum, { style }) => sum + number(style.width), 0);
+            expect(search, said).toBe(40);
+            expect(textOf(first), said).toContain(name);
+            expect(
+              displayWidth(textOf(first), number(first.style.fontSize)) + search + number(end?.style.marginRight),
+              said,
+            ).toBeLessThanOrEqual(width - 16);
+            const under = tree.findAllByType("View").find((view) => view.style.justifyContent === "space-between");
+            const [date, semester] = (under?.children ?? []) as UiNode[];
             // The date as wide as an iPhone draws it, measured on the simulator.
-            const dated = textWidth(textOf(date?.children[0] as UiNode), "semibold", 13) * 1.015;
-            const boxes = drawn.reduce((sum, { style }) => sum + number(style.width) + number(style.marginLeft), 0);
-            const taken = words + number(line?.style.gap) + dated + boxes + number(end?.style.marginRight);
-            expect(taken, `${today} ${width} ${name} ${minute}: ${textOf(line as UiNode)}`).toBeLessThanOrEqual(
-              width - 16,
-            );
+            const dated = textWidth(textOf(date as UiNode), "semibold", 13) * 1.015;
+            const taken = dated + number(under?.style.gap) + textWidth(textOf(semester as UiNode), "regular", 12);
+            expect(taken, said).toBeLessThanOrEqual(width - 16);
           }
   });
 
