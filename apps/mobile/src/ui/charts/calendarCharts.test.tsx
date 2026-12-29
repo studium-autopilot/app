@@ -9,6 +9,7 @@ import { lanesIn } from "./LaneRows";
 import { MonthGrid, monthGridHeight } from "./MonthGrid";
 import type { MonthEntry } from "./monthLanes";
 import { plannerDays } from "./plannerDays";
+import { PlannerKey } from "./PlannerKey";
 import { plannerNames, SemesterPlanner } from "./SemesterPlanner";
 
 const entry = (id: string, day: string, patch: Partial<MonthEntry> = {}): MonthEntry => ({
@@ -89,6 +90,14 @@ describe("the semester's sheet", () => {
       ["2027-01-30", ["S100"]],
     ]);
     expect(plannerDays([exam], "2027-01-30", "2027-03-31").size).toBe(1);
+  });
+
+  it("a phone's key takes the lines it needs at large text: no height of its own, and nothing cut", () => {
+    const key = renderUi(<PlannerKey />, { width: 360, fontScale: 1.6 });
+    const row = key.findByType("View");
+    expect(row.style.flexWrap).toBe("wrap");
+    expect(row.style.height).toBeUndefined();
+    expect(key.findAllByType("Text").every((text) => text.props.numberOfLines === undefined)).toBe(true);
   });
 
   it("names a date over several days once, and again below what stood between", () => {

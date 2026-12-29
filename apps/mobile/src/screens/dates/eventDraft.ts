@@ -33,7 +33,8 @@ export function draftOf(event: StudyEvent | undefined, note: string | undefined,
     moduleCode: event?.moduleCode ?? NO_MODULE,
     date: event?.start ?? today,
     from,
-    to: event?.endMinute ?? (from !== null ? defaultEnd(from) : null),
+    // An earlier version saved 24:30 for an event from 23:00.
+    to: event?.endMinute !== undefined ? Math.min(event.endMinute, DAY_END) : from !== null ? defaultEnd(from) : null,
     place: event?.place ?? "",
     note: note ?? "",
   };

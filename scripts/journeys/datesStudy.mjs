@@ -39,7 +39,7 @@ export const datesStudyJourneys = [
     ],
   },
   {
-    // The ‹ › beside the title turn the pages, and a chosen day keeps its page at every zoom.
+    // The ‹ › beside the title turn the pages, and a chosen day keeps its page at every zoom and in a window of another width.
     id: "termine-pages",
     area: "termine",
     covers: ["termine-pages"],
@@ -56,6 +56,12 @@ export const datesStudyJourneys = [
       ...tab("Monat"),
       ...tap("Nächster Monat"),
       ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
+      "--resize",
+      "1200x900",
+      "--wait",
+      "500",
+      ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
+      ...aria('button "Di 1., 0 Termine, 4 Lehrveranstaltungen" [pressed]'),
       ...tab("Woche"),
       ...expect("Vorlesungswoche 8 von 16"),
       ...tap("Zu heute"),

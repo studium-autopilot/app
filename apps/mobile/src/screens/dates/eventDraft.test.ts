@@ -63,5 +63,7 @@ describe("Neuer Termin", () => {
   it("ends on its own day however late it begins", () => {
     expect(newDraft(TODAY, 1380).to).toBe(1439);
     expect(defaultEnd(1380)).toBe(1439);
+    const late = draftOf(event({ startMinute: 1380, endMinute: 1470 }), "", TODAY);
+    expect(editedInput({ ...late, title: "Neu" }, late, late)).toMatchObject({ startMinute: 1380, endMinute: 1439 });
   });
 });

@@ -81,6 +81,12 @@ describe("Termine's pages", () => {
     expect(semesterPlace(calendar, "2026-11-23")).not.toBe(semesterPlace(calendar, "2026-11-22"));
   });
 
+  it("a weekend after a break ends the break's week, not the lecture week to come", () => {
+    // The line stands over the week in sight: 17. to 23.05.2027, without lectures. Core counts the Sunday to the next one.
+    expect(semesterPlace(calendar, "2027-05-23")).toBe(semesterPlace(calendar, "2027-05-21"));
+    expect(semesterPlace(calendar, "2027-05-24")).toMatch(/^Vorlesungswoche/);
+  });
+
   it("the weekend before the lectures counts down from itself", () => {
     expect(semesterPlace(calendar, "2026-10-11")).toBe("1 Tag bis Vorlesungsbeginn");
     expect(semesterPlace(calendar, "2026-10-09")).toBe("3 Tage bis Vorlesungsbeginn");
