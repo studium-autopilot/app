@@ -1,19 +1,14 @@
 /**
  * Contacts for the departments whose students in the app are all Lehramt students: Philologisches Seminar (Latein),
- * Katholisch-Theologische Fakultät and Zentrum für Islamische Theologie, and Informatik's own advisers for Lehramt.
+ * Katholisch-Theologische Fakultät and Zentrum für Islamische Theologie.
  */
 import type { Contact } from "../types";
-import { MNF, PHIL, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, philPruefungsamt, slots, tuebingen } from "./helpers";
+import { PHIL, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, philPruefungsamt, slots, tuebingen } from "./helpers";
 
 const CHECKED = "2026-12-29";
 const KLASSPHIL = `${PHIL}/altertums-und-kunstwissenschaften/philologisches-seminar`;
 const KATHTHEOL = "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet";
 const ZITH = "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie";
-const INF_LEHRAMT = `${MNF}/informatik/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`;
-/** The programmes' families: NwT belongs to the Fachbereich Physik, whose other students have advisers of their own. */
-const NWT = ["bed-nwt", "med-nwt"];
-const NWT_PAGE = `${MNF}/physik/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/`;
-
 const source = (url: string) => ({ url, checked: CHECKED });
 
 /** The ZPA's one office for both theologies' Lehramt. */
@@ -40,65 +35,6 @@ const theologyPruefungsamt = (department: string): Contact => ({
 });
 
 export const LEHRAMT_CONTACTS: readonly Contact[] = [
-  // ── Informatik (Lehramt) ───────────────────────────────────────────────────
-  {
-    id: "informatik-lehramt-studienfachberatung",
-    department: "informatik",
-    for: ["teaching"],
-    name: "Studienberatung Lehramt Informatik",
-    about: "Studienverlauf, Prüfungsordnung, Anerkennung, Übergang in den M.Ed.; online oder vor Ort",
-    address: tuebingen("Sand 14", "72076"),
-    hours: [{ kind: "mail", slots: [] }],
-    people: [
-      {
-        name: "Prof. Dr. Maria Knobelsdorf",
-        role: "Studienfachberatung Lehramt",
-        email: "lehramt@inf.uni-tuebingen.de",
-      },
-      { name: "Alica-Joan Luippold", role: "Studentische Beratung Lehramt", email: "lehramt@inf.uni-tuebingen.de" },
-    ],
-    email: "lehramt@inf.uni-tuebingen.de",
-    web: INF_LEHRAMT,
-    source: source(INF_LEHRAMT),
-  },
-
-  // ── NwT, at the Fachbereich Physik ─────────────────────────────────────────
-  {
-    id: "physik-nwt-studienfachberatung",
-    department: "physik",
-    programmes: NWT,
-    name: "Studienfachberatung NwT",
-    about: "Fragen zum Studiengang, Anerkennung (B.Ed./M.Ed.)",
-    address: tuebingen("Auf der Morgenstelle 14", "72076"),
-    room: "Raum D7 P16",
-    hours: [{ kind: "mail", slots: [] }],
-    people: [
-      {
-        name: "PD Dr. Johannes Bleibel",
-        role: "Studiendekan NwT",
-        email: "johannes.bleibel@uni-tuebingen.de",
-        phone: "+49 7071 29-76362",
-        room: "Raum D7 P16",
-      },
-    ],
-    email: "johannes.bleibel@uni-tuebingen.de",
-    phone: "+49 7071 29-76362",
-    web: NWT_PAGE,
-    source: source(NWT_PAGE),
-  },
-  {
-    id: "physik-nwt-fachschaft",
-    department: "physik",
-    programmes: NWT,
-    name: "Fachschaft NwT",
-    about: "Ersti-Buddys, Stundenplan bei Überschneidungen, Lernhilfen auf ILIAS",
-    address: tuebingen("Auf der Morgenstelle 14", "72076"),
-    hours: [],
-    email: "fs-nwt@mnf.uni-tuebingen.de",
-    web: NWT_PAGE,
-    source: source(NWT_PAGE),
-  },
-
   // ── Klassische Philologie (Latein) ─────────────────────────────────────────
   {
     id: "klassische-philologie-studienfachberatung",
@@ -176,7 +112,7 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
   {
     id: "kaththeol-studienfachberatung",
     department: "kaththeol",
-    name: "Studienfachberatung (Studiendekanat)",
+    name: "Studienfachberatung Kath. Theologie",
     about: "Studienplanung, Anrechnung, Sondergenehmigungen; Anmeldung per E-Mail",
     address: tuebingen("Liebermeisterstraße 16", "72076"),
     room: "1. OG, Zimmer 308",

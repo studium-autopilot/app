@@ -5,6 +5,8 @@ import type { Contact } from "../types";
 import { CHECKED, MNF, slots, tuebingen } from "./helpers";
 
 const INF = `${MNF}/informatik`;
+const INF_LEHRAMT = `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`;
+const READ_LEHRAMT = "2026-12-29";
 const PSY = `${MNF}/psychologie`;
 
 export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
@@ -39,6 +41,26 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     email: "studienfachberatung@cs.uni-tuebingen.de",
     web: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`,
     source: { url: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`, checked: CHECKED },
+  },
+  {
+    id: "informatik-lehramt-studienfachberatung",
+    department: "informatik",
+    for: ["teaching"],
+    name: "Studienberatung Lehramt Informatik",
+    about: "Studienverlauf, Prüfungsordnung, Anerkennung, Übergang in den M.Ed.; online oder vor Ort",
+    address: tuebingen("Sand 14", "72076"),
+    hours: [{ kind: "mail", slots: [] }],
+    people: [
+      {
+        name: "Prof. Dr. Maria Knobelsdorf",
+        role: "Studienfachberatung Lehramt",
+        email: "lehramt@inf.uni-tuebingen.de",
+      },
+      { name: "Alica-Joan Luippold", role: "Studentische Beratung Lehramt", email: "lehramt@inf.uni-tuebingen.de" },
+    ],
+    email: "lehramt@inf.uni-tuebingen.de",
+    web: INF_LEHRAMT,
+    source: { url: INF_LEHRAMT, checked: READ_LEHRAMT },
   },
   {
     id: "informatik-pruefungsamt",

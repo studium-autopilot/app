@@ -1,15 +1,14 @@
 /**
  * Pages, buildings and libraries for Philologisches Seminar (Latein), Katholisch-Theologische Fakultät and Zentrum für
- * Islamische Theologie, and the Lehramt pages of Informatik and NwT.
+ * Islamische Theologie.
  */
 import type { Place, Portal, Source } from "../types";
-import { EVTHEOL, MNF, PHIL, ZPA_PHIL, ZPA_WISO, deptLink, deptPlace, deptPortal, slots, tuebingen } from "./helpers";
+import { EVTHEOL, PHIL, ZPA_PHIL, ZPA_WISO, deptLink, deptPlace, deptPortal, slots, tuebingen } from "./helpers";
 
 const CHECKED = "2026-12-29";
 const KLASSPHIL = `${PHIL}/altertums-und-kunstwissenschaften/philologisches-seminar`;
 const KATHTHEOL = "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet";
 const ZITH = "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie";
-const NWT = `${MNF}/physik/studium/studiengaenge`;
 
 const readToday = <Entry extends { source: Source }>(entry: Entry): Entry => ({
   ...entry,
@@ -17,38 +16,6 @@ const readToday = <Entry extends { source: Source }>(entry: Entry): Entry => ({
 });
 
 export const LEHRAMT_LINKS: readonly Portal[] = [
-  // Informatik
-  deptLink(
-    "informatik",
-    "lehramt",
-    "Informatik Lehramt",
-    "Studienberatung, Anerkennung, Übergang in den M.Ed.",
-    `${MNF}/informatik/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`,
-    ["teaching"],
-  ),
-
-  // NwT, at the Fachbereich Physik
-  {
-    ...deptLink(
-      "physik",
-      "nwt-bachelor",
-      "NwT Bachelor of Education",
-      "Studienverlauf, Kurse in Göppingen, Hochschule Esslingen, Fachschaft NwT",
-      `${NWT}/bed-naturwissenschaft-und-technik-lehramt-gymnasium/`,
-    ),
-    programmes: ["bed-nwt"],
-  },
-  {
-    ...deptLink(
-      "physik",
-      "nwt-master",
-      "NwT Master of Education",
-      "Studienverlauf, Schulpraxissemester, Masterarbeit",
-      `${NWT}/med-naturwissenschaft-und-technik-lehramt-gymnasium/`,
-    ),
-    programmes: ["med-nwt"],
-  },
-
   // Klassische Philologie (Latein)
   deptLink(
     "klassische-philologie",

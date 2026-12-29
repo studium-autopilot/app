@@ -43,6 +43,14 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
   ),
   deptLink(
     "informatik",
+    "lehramt",
+    "Informatik Lehramt",
+    "Studienberatung, Anerkennung, Übergang in den M.Ed.",
+    `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`,
+    ["teaching"],
+  ),
+  deptLink(
+    "informatik",
     "pruefungsamt",
     "Prüfungssekretariate Informatik",
     "Zuständigkeiten, Kontakte und Sprechzeiten",
@@ -134,6 +142,26 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
     "Prüfungsordnungen und Unterlagen je Studiengang",
     `${PHY}/studium/studiengaenge/`,
   ),
+  {
+    ...deptLink(
+      "physik",
+      "nwt-bachelor",
+      "NwT Bachelor of Education",
+      "Studienverlauf, Kurse in Göppingen, Hochschule Esslingen, Fachschaft NwT",
+      `${PHY}/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/`,
+    ),
+    programmes: ["bed-nwt"],
+  },
+  {
+    ...deptLink(
+      "physik",
+      "nwt-master",
+      "NwT Master of Education",
+      "Studienverlauf, Schulpraxissemester, Masterarbeit",
+      `${PHY}/studium/studiengaenge/med-naturwissenschaft-und-technik-lehramt-gymnasium/`,
+    ),
+    programmes: ["med-nwt"],
+  },
   deptLink(
     "physik",
     "pruefungsamt",

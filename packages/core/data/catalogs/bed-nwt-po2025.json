@@ -374,7 +374,7 @@
         },
         {
           "id": "mathematics",
-          "name": "Mathematik oder, mit Physik, Ersatzmodul",
+          "name": "Mathematik (mit Fach Physik: Ersatzmodul)",
           "ects": {
             "min": 6,
             "max": 6
@@ -390,7 +390,7 @@
         },
         {
           "id": "physics",
-          "name": "Physik oder, mit Physik oder Chemie, Ersatzmodul",
+          "name": "Physik (mit Fach Physik oder Chemie: Ersatzmodul)",
           "ects": {
             "min": 6,
             "max": 6
@@ -557,7 +557,7 @@
         },
         {
           "id": "mathematics",
-          "name": "Mathematik oder, mit Physik, Ersatzmodul",
+          "name": "Mathematik (mit Fach Physik: Ersatzmodul)",
           "ects": {
             "min": 6,
             "max": 6
@@ -573,7 +573,7 @@
         },
         {
           "id": "physics",
-          "name": "Physik oder, mit Physik oder Chemie, Ersatzmodul",
+          "name": "Physik (mit Fach Physik oder Chemie: Ersatzmodul)",
           "ects": {
             "min": 6,
             "max": 6
