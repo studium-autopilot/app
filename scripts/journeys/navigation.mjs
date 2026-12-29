@@ -1,242 +1,264 @@
-/** The way around the app on a phone: the bar's five tabs, the pages listed in Mehr, links and the way back, what waits where. */
-import { aria, expect, IPHONE, mehr, monday, nav, tap } from "../journeys-args.mjs";
+/** The way around the app: ≡ and its rows, links and the way back, and what waits behind the rows. */
+import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
+const IPAD = ["--viewport", "ipad"];
 const row = (name) => ["--tap-exact", name];
 const gone = (line) => ["--expect-aria-not", line];
+const HEUTE = 'heading "Guten Tag';
+
+/** From Heute through ≡ to a page and back: the page is the one the row names, without a ‹, and Heute lies under it. */
+const thereAndBack = (label, heading = label) => [
+  ...MENU,
+  ...row(label),
+  ...aria(`heading "${heading}"`),
+  ...gone('button "Zurück"'),
+  "--back",
+  ...aria(HEUTE),
+];
+
+/** A link into the running app: its page, ≡ on it, and the way back. */
+const linked = (path, heading) => [
+  "--link",
+  path,
+  ...aria(`heading "${heading}"`, 'button "Seiten und Einstellungen"'),
+  "--back",
+];
+
+const journey = (id, covers, args, device = IPHONE) => ({
+  id,
+  area: "navigation",
+  covers,
+  args: [...monday("14:00"), ...device, ...args],
+});
 
 export const navigationJourneys = [
-  {
-    // A page the bar doesn't name marks Mehr, which lists it on top of the settings; its way back leads there.
-    id: "nav",
-    area: "navigation",
-    covers: ["nav-list", "nav-active"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  journey(
+    "nav",
+    ["nav-list", "nav-active"],
+    [
       "--route",
       "/mensa",
-      ...aria('tab "Mehr" [selected]'),
-      ...nav("Mehr"),
-      ...aria('heading "Mehr"', 'button "Postfach"', 'button "Kontakte & Orte"'),
-      ...expect("Unterlagen und Daten"),
-      ...row("Mensa"),
-      ...aria('heading "Mensa"'),
-      ...row("Zurück"),
-      ...aria('heading "Mehr"'),
+      ...MENU,
+      ...aria(
+        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten" - button "Postfach"',
+        'button "Mensa" [pressed]',
+        'button "Module 6"',
+      ),
+      ...row("Heute"),
+      ...aria(HEUTE),
     ],
-  },
-  {
-    // Every page listed in Mehr lies over it, so the iPhone's swipe (`--back`) leads there as ‹ does; a link's page too, with
-    // what the link opened over it. Mehr keeps the page it was left on, and a tap on the open tab leads to the list.
-    id: "nav-listed-back",
-    area: "navigation",
-    covers: ["nav-list", "nav-links"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // Every row opens its page, and the way back leads to Heute.
+  journey(
+    "nav-rows-study",
+    ["nav-list"],
+    [
+      ...thereAndBack("Termine"),
+      ...thereAndBack("Prüfungen"),
+      ...thereAndBack("Studium"),
+      ...thereAndBack("Lernplan"),
+      ...thereAndBack("Karteikarten"),
+    ],
+  ),
+  journey(
+    "nav-rows-campus",
+    ["nav-list"],
+    [
+      ...thereAndBack("Postfach"),
+      ...thereAndBack("Mensa"),
+      ...thereAndBack("Kontakte & Orte"),
+      ...thereAndBack("Einstellungen"),
+    ],
+  ),
+  // The same menu as a popover, with the modules unfolded in it.
+  journey(
+    "nav-ipad",
+    ["nav-list", "nav-modules"],
+    [
+      ...thereAndBack("Prüfungen"),
+      ...thereAndBack("Einstellungen"),
+      ...MENU,
+      ...tap("Module"),
+      ...row("S100 Mathe, 2 neue Dateien"),
+      ...aria('heading "S100 Mathe"'),
+      "--back",
+      ...aria(HEUTE),
+    ],
+    IPAD,
+  ),
+  journey(
+    "nav-modules",
+    ["nav-modules"],
+    [
       "--route",
-      "/mensa",
-      ...aria('heading "Mensa"'),
-      "--back",
-      ...aria('heading "Mehr"'),
-      ...row("Kontakte & Orte"),
-      ...aria('heading "Kontakte & Orte"', 'button "Zurück"', 'tab "Mehr" [selected]'),
-      "--back",
-      ...aria('heading "Mehr"'),
-      ...row("Postfach"),
-      ...tap("Neue Datei in S100 Mathematik"),
-      ...expect("Übungsblatt 5"),
-      "--back",
-      ...aria('tab "Eingang, 2 neu"'),
-      ...nav("Heute", "Mehr"),
-      ...aria('tab "Eingang, 2 neu"'),
-      ...nav("Mehr"),
-      ...aria('heading "Mehr"'),
+      "/studium/B180",
+      ...MENU,
+      ...tap("Module"),
+      ...aria('button "Module 6" [expanded]', 'button "B180 Jahresabschluss, 1 neue Datei" [pressed]'),
     ],
-  },
-  {
-    // Two pages share the tab Lernen; it opens the one used last, and the other is one tap away in its title line.
-    id: "nav-halves",
-    area: "navigation",
-    covers: ["nav-tabs"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      ...nav("Lernen"),
-      ...aria('heading "Lernplan"'),
-      ...row("Karteikarten"),
-      ...aria('heading "Karteikarten"'),
-      ...nav("Heute", "Lernen"),
-      ...aria('heading "Karteikarten"', 'button "Lernplan"'),
-      ...nav("Termine"),
-      ...row("Prüfungen"),
-      ...aria('heading "Prüfungen"'),
-      ...gone('button "Zurück"'),
-    ],
-  },
-  {
-    // A tab keeps the page it was left on, and the way back there stays in it; a tap on the open tab leads to its first page.
-    id: "nav-tab-keeps-page",
-    area: "navigation",
-    covers: ["nav-tabs"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/studium",
-      ...tap("B180"),
-      ...aria('heading "B180 Jahresabschluss"'),
-      ...mehr("Mensa"),
-      ...aria('heading "Mensa"'),
-      ...nav("Studium"),
-      ...aria('heading "B180 Jahresabschluss"'),
-      "--back",
-      ...aria('heading "Studium"'),
-      ...tap("B180"),
-      ...aria('heading "B180 Jahresabschluss"'),
-      ...nav("Studium"),
-      ...aria('heading "Studium"'),
-    ],
-  },
-  {
-    // A link the app starts from opens in its own tab, over that tab's page.
-    id: "nav-link-start",
-    area: "navigation",
-    covers: ["nav-links"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // A link the app starts from opens over its page, that over Heute.
+  journey(
+    "nav-link-start",
+    ["nav-links"],
+    [
       "--route",
       "/studium/B180",
       ...aria('heading "B180 Jahresabschluss"'),
       "--back",
       ...aria('heading "Studium"'),
+      "--back",
+      ...aria(HEUTE),
     ],
-  },
-  {
-    // A link into the running app opens over the page the student is on, and the way back leads there.
-    id: "nav-link-running",
-    area: "navigation",
-    covers: ["nav-links"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // A link into the running app opens over the page the student is on, and the way back leads there.
+  journey(
+    "nav-link-running",
+    ["nav-links"],
+    [
       "--route",
       "/termine",
-      "--link",
-      "/studium/B180",
-      ...aria('heading "B180 Jahresabschluss"'),
-      "--back",
+      ...linked("/studium/B180", "B180 Jahresabschluss"),
+      ...aria('heading "Termine"'),
+      ...linked("/pruefungen", "Prüfungen"),
       ...aria('heading "Termine"'),
     ],
-  },
-  {
-    // An exam opened from Heute has a way back, which Prüfungen as a page of its own doesn't.
-    id: "nav-exam-back",
-    area: "navigation",
-    covers: ["nav-tabs"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/",
+  ),
+  journey(
+    "nav-link-kinds",
+    ["nav-links"],
+    [
+      ...linked("/postfach", "Postfach"),
+      ...linked("/lernplan", "Lernplan"),
+      ...linked("/unterlagen/neu", "Neue Unterlagen"),
+      ...linked("/aenderungen", "Änderungen"),
+      ...linked("/einstellungen/ki", "KI-Assistenten"),
+      ...aria(HEUTE),
+    ],
+  ),
+  // A page of ≡ opened by a link in another page has a way back in its head; opened from ≡ it has none, also after that.
+  journey(
+    "nav-exam-back",
+    ["nav-links"],
+    [
       ...tap("Nächste Prüfung"),
       ...aria('heading "Prüfungen"', 'button "Zurück"'),
-      ...row("Zurück"),
-      ...aria('heading "Als Nächstes"'),
-      ...nav("Termine"),
+      ...MENU,
       ...row("Prüfungen"),
       ...aria('heading "Prüfungen"'),
       ...gone('button "Zurück"'),
+      "--back",
+      ...aria(HEUTE),
+      ...tap("Nächste Prüfung"),
+      ...row("Zurück"),
+      ...aria(HEUTE),
     ],
-  },
-  {
-    // Turning the device or making the window narrow keeps the page and the way back.
-    id: "nav-resize",
-    area: "navigation",
-    covers: ["nav-tabs"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // Kontakte's tile "Postfach" (on a phone under "Links") and Lernplan's row for the cards open a page of ≡ too, each with its
+  // way back to where it was tapped.
+  journey(
+    "nav-page-links",
+    ["nav-links"],
+    [
+      "--route",
+      "/kontakte",
+      "--tap-exact",
+      "Links",
+      ...tap("Postfach"),
+      ...aria('heading "Postfach"', 'button "Zurück"'),
+      ...row("Zurück"),
+      ...aria('heading "Kontakte & Orte"'),
+    ],
+  ),
+  journey(
+    "nav-plan-cards",
+    ["nav-links"],
+    [
+      "--route",
+      "/lernplan",
+      ...tap("Karteikarten"),
+      ...aria('heading "Karteikarten"', 'button "Zurück"'),
+      ...row("Zurück"),
+      ...aria('heading "Lernplan"'),
+    ],
+  ),
+  // Turning the device or making the window narrow keeps the page and the way back.
+  journey(
+    "nav-resize",
+    ["nav-resize"],
+    [
       "--route",
       "/studium",
       ...tap("B180"),
-      ...aria('heading "B180 Jahresabschluss"'),
+      "--resize",
+      "ipad",
+      ...aria('heading "B180 Jahresabschluss"', 'button "Seiten und Einstellungen"'),
       "--resize",
       "iphone-landscape",
-      ...aria('heading "B180 Jahresabschluss"'),
+      ...aria('heading "B180 Jahresabschluss"', 'button "Seiten und Einstellungen"'),
       "--resize",
       "iphone",
       ...aria('heading "B180 Jahresabschluss"'),
       "--back",
       ...aria('heading "Studium"'),
     ],
-  },
-  {
-    // The programme changed to one the app doesn't have while Studium was left at a module's info and Termine at a module: those
-    // pages are gone, their tabs are not. Lernen is left with the cards alone, Termine without the exams.
-    id: "nav-programme-gone",
-    area: "navigation",
-    covers: ["nav-tabs"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // The programme changed to one the app doesn't have while a module lay under Einstellungen: the way back leads to one Heute.
+  journey(
+    "nav-programme-gone",
+    ["nav-programme"],
+    [
       "--route",
       "/studium/B180",
       ...tap("Überblick", "Modulinfo"),
       ...aria('heading "Modulinfo"'),
-      ...nav("Termine"),
-      ...tap("S100 Mathe", "Zum Modul"),
-      ...aria('heading "S100 Mathe"'),
-      ...nav("Mehr"),
+      ...MENU,
+      ...row("Einstellungen"),
       ...tap("Deine Angaben", "Studiengang", "Mein Studiengang fehlt"),
       "--type",
       "Pharma",
       ...tap("Pharmazie", "Senden"),
-      ...nav("Studium"),
-      ...aria('heading "Studium"'),
-      ...nav("Termine"),
-      ...aria('heading "Termine"'),
-      ...gone('button "Prüfungen"'),
-      ...nav("Lernen"),
-      ...aria('heading "Karteikarten"'),
-      ...gone('button "Lernplan"'),
-    ],
-  },
-  {
-    // What waits stands at its tab, said in words, and one card learned makes it one fewer.
-    id: "nav-counts",
-    area: "navigation",
-    covers: ["nav-counts"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/",
-      ...aria('tab "Heute, Neues" [selected]', 'tab "Lernen, 13 Karten fällig"', 'tab "Mehr"'),
-      ...nav("Lernen"),
-      ...row("Karteikarten"),
-      ...tap("Lernen · 13", "Antwort zeigen", "Einfach, wieder"),
       "--back",
-      ...aria('tab "Lernen, 12 Karten fällig" [selected]'),
+      "--back",
+      ...aria(HEUTE),
+      ...MENU,
+      ...gone('button "Prüfungen"'),
+      ...row("Studium"),
+      ...aria('heading "Studium"'),
+      "--back",
+      ...aria(HEUTE),
     ],
-  },
-  {
-    // The mailbox stands in Mehr with how many mails are unread; reading one makes it one fewer.
-    id: "nav-counts-mail",
-    area: "navigation",
-    covers: ["nav-counts"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
+  ),
+  // New files stand at their module, said in words, and leave ≡ once they are marked read.
+  journey(
+    "nav-counts",
+    ["nav-counts"],
+    [
+      ...MENU,
+      ...expect("Module 6"),
+      ...tap("Module"),
+      ...aria('button "S100 Mathe, 2 neue Dateien": S100 Mathe 2'),
+      ...row("B180 Jahresabschluss, 1 neue Datei"),
+      ...tap("1 neue Unterlage", "Alle als gelesen markieren"),
+      ...MENU,
+      ...aria('button "B180 Jahresabschluss"', 'button "S100 Mathe, 2 neue Dateien"'),
+    ],
+  ),
+  // The mailbox says how many mails are unread; reading one makes it one fewer in ≡.
+  journey(
+    "nav-counts-mail",
+    ["nav-counts"],
+    [
       "--route",
       "/postfach",
-      ...aria('tab "Eingang, 3 neu"', 'tab "Mehr, ungelesene Mails" [selected]'),
-      ...mehr("Postfach, 3 ungelesene Mails"),
+      ...aria('tab "Eingang, 3 neu"'),
+      ...MENU,
+      ...aria('button "Postfach, 3 ungelesene Mails" [pressed]'),
+      ...row("Postfach, 3 ungelesene Mails"),
       ...tap("Neue Datei in S100 Mathematik"),
       ...expect("Übungsblatt 5"),
-      ...nav("Mehr"),
-      ...aria('button "Postfach, 2 ungelesene Mails"'),
+      ...MENU,
+      ...aria('button "Postfach, 2 ungelesene Mails" [pressed]'),
     ],
-  },
+  ),
 ];

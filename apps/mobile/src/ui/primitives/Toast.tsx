@@ -35,14 +35,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Over a phone's bar at every text size: 12 pt from the edge and at most 68 high. */
-const OVER_BAR = 84;
-
 function ToastView({ message, onClose }: { message: ToastMessage; onClose: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + OVER_BAR }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + 72 }]}>
       <View style={[styles.toast, { backgroundColor: colors.text }]} accessibilityLiveRegion="polite">
         <Txt variant="meta" style={[styles.text, { color: colors.bg }]}>
           {message.text}

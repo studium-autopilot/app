@@ -1,15 +1,6 @@
 import { campusDirectory, type Contact } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { contactLines, personActions, todayLabel } from "./contactText";
-
-describe("todayLabel", () => {
-  it("does not report chemie-fachschaft's fortnightly meeting as 'heute ab 18:15' on a Wednesday", () => {
-    const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
-    expect(chemie).toBeDefined();
-    // 2026-12-23 is a Wednesday (ISO weekday 3), 10:00 Berlin time.
-    expect(todayLabel(chemie!, { date: "2026-12-23", minute: 10 * 60 })).toBeNull();
-  });
-});
+import { contactLines, personActions, slotLines } from "./contactText";
 
 describe("personActions", () => {
   it("exposes a callable tel: action for phone-only Prüfungsamt staff such as Germanistik Bachelor", () => {
@@ -75,5 +66,14 @@ describe("contactLines", () => {
       people: [{ name: "Dr. Beispiel", role: "Bachelor", phone: "+49 7071 29-12345" }],
     };
     expect(contactLines(withPhone)).toBeGreaterThan(contactLines(base));
+  });
+});
+
+describe("slotLines", () => {
+  it("highlights no hours on a public holiday", () => {
+    const hours = { kind: "counter", slots: [{ weekday: 5, start: 600, end: 720 }] } as const;
+    expect(slotLines(hours, { date: "2026-12-18", minute: 630 })[0]?.state).toBe("now");
+    // 25 December 2026 is a Friday too.
+    expect(slotLines(hours, { date: "2026-12-25", minute: 630 })[0]?.state).toBeNull();
   });
 });

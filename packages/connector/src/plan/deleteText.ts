@@ -24,9 +24,9 @@ export interface ListedDeck {
 }
 
 /** Decks an error lists at most; the rest it counts. */
-export const DECKS_SHOWN = 10;
+const DECKS_SHOWN = 10;
 
-const listed = (decks: readonly ListedDeck[]) =>
+export const listed = (decks: readonly ListedDeck[]) =>
   decks
     .slice(0, DECKS_SHOWN)
     .map((deck) => `${JSON.stringify(deck.name)} (${deck.id})`)

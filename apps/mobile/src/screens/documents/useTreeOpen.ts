@@ -20,7 +20,7 @@ export function useTreeMemory(): TreeMemory {
 
 /**
  * Which nodes of the module page's tree are open: only what the student opened by hand. Nothing opens because something new came
- * (Philip, 14.12.); the new is tinted where it lies and "Alle 28 neuen Unterlagen" leads the tree.
+ * (Philip, 14.12.); the new says so where it lies and "Alle 28 neuen Unterlagen" leads the tree.
  */
 export function useTreeOpen(memory: TreeMemory): { isOpen: (key: string) => boolean; toggle: (key: string) => void } {
   const { hand, setHand } = memory;

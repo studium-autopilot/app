@@ -1,6 +1,6 @@
 /**
  * The end-to-end run against a running Worker: `wrangler dev` on 127.0.0.1:8787 (docs/connector.md), or the
- * deployed one with E2E_BASE=https://mcp.studium-autopilot.de (`scripts/deploy-phase3.sh`). Not part of `npm test`. Five steps, chosen with E2E_STEP:
+ * deployed one with E2E_BASE=https://mcp.studium-autopilot.de (`scripts/deploy-phase3.sh`). Not part of `npm test`. Six steps, chosen with E2E_STEP:
  *   pair        the app links (as 1.0.0 does, without announcing decks) and uploads the demo snapshot sealed with its key; an AI
  *               client registers (DCR) and signs in with the pairing code through the official SDK's OAuth helper, playing the
  *               browser, and reads back the demo student; the
@@ -16,6 +16,8 @@
  *   plan        (between pair and revoke, after deck or without it; `plan.e2e.ts`) a further client isn't offered
  *               update_study_plan until the app announces the plan; then its Lernplan change waits unseen while the connection is
  *               new, opens with K once acknowledged, goes with DELETE (204, then 404), and another goes with Trennen.
+ *   cards       (between pair and revoke, after the others or without them; `cards.e2e.ts`) the app announces cards and uploads a pack;
+ *               a further client reads it and changes a card.
  *   revoke      the app disconnects the client, whose next call gets 401; a second client revokes itself before the app saw it and
  *               the app still sees it, ended, until it acknowledges it; the link is deleted; /open/mcp answers dates and mensa.
  *   production  the production Worker: the demo token gets 401, and `mensa` answers the Studierendenwerk's meals or
@@ -253,7 +255,7 @@ describe.runIf(STEP === "deck")("deck", () => {
   it("offers send_flashcards once the app announced decks; queues a deck only without lost lines, shows, replaces, takes, ends it", async () => {
     const state = readState();
     const linkId = state.credential.split(".")[0] ?? "";
-    const app = appCaller(state);
+    let app = appCaller(state);
     // A connection of its own, new until the app acknowledges it; `pair`'s stays for `revoke`.
     const { grant, mcp, tools } = await newConnection(state);
     const send = async (args: Record<string, unknown>) => {
@@ -277,7 +279,8 @@ describe.runIf(STEP === "deck")("deck", () => {
     expect(before).not.toContain("send_flashcards");
     expect(unknown.error).toMatchObject({ code: "invalid_argument", message: 'There is no tool "send_flashcards".' });
     expect(await decks()).toBeUndefined();
-    expect((await app("GET", "/v1/link", undefined, { [DECKS_HEADER]: "1" })).status).toBe(200);
+    app = appCaller(state, { [DECKS_HEADER]: "1" });
+    expect((await app("GET", "/v1/link")).status).toBe(200);
     const after = await tools();
     console.log(`after: ${after.length} tools, the last ${after.at(-1)}`);
     expect(after.at(-1)).toBe("send_flashcards");

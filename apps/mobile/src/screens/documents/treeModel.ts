@@ -1,6 +1,6 @@
 /**
  * The module page's Unterlagen as one tree (Philip, 06.12.): the Kursseite on top as ILIAS has it, then the course's folders in
- * ILIAS's order (`treeChildren`), each opening in place. What is new or changed is tinted where it lies (no list "Neu und
+ * ILIAS's order (`treeChildren`), each opening in place. What is new or changed says so where it lies (no list "Neu und
  * geändert" any more), with "n neu" behind its folder, and a row "Alle 28 neuen Unterlagen" leads the tree while any new file
  * isn't in sight. Folders open only when the student taps them, never because something new came (Philip, 14.12.: the tree
  * unfolding itself for new documents was unwelcome). Pure functions over the snapshot's folders: `flattenTree` makes the rows
@@ -21,12 +21,12 @@ export function holdsNew(
   return folder.newCount + folder.newVersionCount + folder.newItemCount + folder.textChangeCount > 0;
 }
 
-/** A folder's row is tinted: something new in it, or the folder itself new or its description edited. */
+/** A folder has news: something new in it, or the folder itself new or its description edited. */
 export const freshFolder = (folder: FolderRow) => holdsNew(folder) || folder.change !== null;
 
 /**
- * What "Unterlagen" counts on the module page's switch: what is tinted inside, from the module folder's own counts (new files
- * and versions, new ILIAS objects, edited texts, the Kursseite's among them).
+ * What "Unterlagen" counts on the module page's switch: what is new or changed inside, from the module folder's own counts
+ * (new files and versions, new ILIAS objects, edited texts, the Kursseite's among them).
  */
 export const newCount = (
   module: Pick<FolderRow, "newCount" | "newVersionCount" | "newItemCount" | "textChangeCount">,

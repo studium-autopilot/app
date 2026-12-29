@@ -1,33 +1,17 @@
-import { campusDirectory, groupSlots, type Place, type Portal } from "@studium-autopilot/core";
-import { router } from "expo-router";
-import { useMemo } from "react";
-import { Linking, Platform } from "react-native";
+import { campusDirectory, type Portal } from "@studium-autopilot/core";
+import { useMemo, useState } from "react";
+import { openPageLink } from "../../runtime/navigation";
 import { useSnapshotSelector } from "../../state/store";
-import {
-  Columns,
-  DenseRow,
-  Footnote,
-  fullDate,
-  joinParts,
-  keepParts,
-  RowGroup,
-  Screen,
-  Section,
-  useLayout,
-  weeklyHours,
-} from "../../ui";
+import { Columns, Footnote, fullDate, RowGroup, Screen, Section, Segmented, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
-import { ContactCard, ContactRow, openCampusLink } from "./ContactCard";
-import { caption, contactLines, keepNumbers, openAddress } from "./contactText";
-import { LinkTiles, useLinkColumns, type LinkTile } from "./LinkTiles";
+import { openCampusLink } from "./ContactActions";
+import { ContactCard, ContactRow } from "./ContactCard";
+import { contactLines, keepNumbers } from "./contactText";
+import { LinkRows, LinkTiles, useLinkColumns, type LinkTile } from "./LinkTiles";
+import { byOwner } from "./openingStatus";
+import { PlaceRows } from "./PlaceRows";
+import { PortalGrid } from "./PortalGrid";
 import { linkSymbol } from "./tileColumns";
-
-/** "Mo–Fr 09:00–20:00 · Sa, So 10:00–22:00" */
-function openingHours(place: Place): string {
-  return joinParts(
-    ...groupSlots(place.hours ?? []).map((group) => weeklyHours(group.weekdays, group.start, group.end)),
-  );
-}
 
 const BROWSER = "Öffnet im Browser";
 
@@ -47,22 +31,30 @@ const POSTFACH: LinkTile = {
   name: "Postfach",
   about: "Uni-Mail in der App",
   symbol: linkSymbol("postfach"),
-  onPress: () => router.push("/postfach"),
+  onPress: () => openPageLink("/postfach"),
   hint: "Öffnet das Postfach",
   browser: false,
 };
 
+type Part = "contacts" | "links" | "places";
+
+const PARTS: readonly { key: Part; label: string }[] = [
+  { key: "contacts", label: "Kontakte" },
+  { key: "links", label: "Links" },
+  { key: "places", label: "Orte" },
+];
+
 /**
- * Kontakte & Orte (feature list no. 22; Obsidian's "Kontakte & Links"): the portals and the Fachbereich's pages as tiles, and
- * the offices with their hours for the student's degree, "Termin buchen", mail, phone and website. One order on every device (Philip,
- * 23.12.): the offices first, on an iPad as cards in columns, on a phone a row each saying when it is open today and opening in
- * place; then the links, as tiles or rows; last the buildings, each opening the platform's maps. The data is bundled (`core/campus`), with the
- * day it was checked on the university's pages.
+ * Kontakte & Orte: the offices with their hours for the student's degree, the portals and the Fachbereich's pages, the
+ * buildings. One order on every device (Philip, 23.12.): offices, links, places. An iPad shows them on one page, as cards and
+ * tiles; on a phone, where they ran to more than thirty rows alike, each is a part of its own behind the switch, about a screen
+ * long. The data is bundled (`core/campus`), with the day it was checked on the university's pages.
  */
 export function ContactsScreen() {
   const study = useSnapshotSelector((s) => s.study);
   const { now } = useNow();
   const { regular, wide } = useLayout();
+  const [part, setPart] = useState<Part>("contacts");
   const directory = useMemo(() => campusDirectory(study.catalog), [study.catalog]);
   const checked = [...directory.contacts, ...directory.places, ...directory.links, ...directory.portals]
     .map((entry) => entry.source.checked)
@@ -71,49 +63,48 @@ export function ContactsScreen() {
   portals.splice(portals.findIndex((tile) => tile.id === "ilias") + 1, 0, POSTFACH);
   const pages = directory.links.map(webTile);
   const columns = useLinkColumns([portals, pages]);
+  const footnote = checked ? <Footnote>{`Stand der Angaben: ${fullDate(checked)}`}</Footnote> : null;
+  if (!regular)
+    return (
+      <Screen head={{ title: "Kontakte & Orte", below: <Segmented options={PARTS} value={part} onChange={setPart} /> }}>
+        {part === "contacts"
+          ? byOwner(directory.contacts).map((group) => (
+              <RowGroup key={group.key} label={group.label}>
+                {group.entries.map((contact) => (
+                  <ContactRow key={contact.id} contact={contact} now={now} />
+                ))}
+              </RowGroup>
+            ))
+          : null}
+        {part === "links" ? (
+          <>
+            <PortalGrid label="Portale" tiles={portals} />
+            <LinkRows label="Studium & Beratung" tiles={pages} />
+          </>
+        ) : null}
+        {part === "places"
+          ? byOwner(directory.places).map((group) => (
+              <PlaceRows key={group.key} label={group.label} places={group.entries} now={now} />
+            ))
+          : null}
+        {footnote}
+      </Screen>
+    );
   return (
     <Screen head={{ title: "Kontakte & Orte" }}>
-      {regular ? (
-        <RowGroup label="Ansprechpersonen" bare>
-          <Columns columns={wide ? 3 : 2} heights={directory.contacts.map(contactLines)} measured>
-            {directory.contacts.map((contact) => (
-              <ContactCard key={contact.id} contact={contact} now={now} />
-            ))}
-          </Columns>
-        </RowGroup>
-      ) : (
-        <RowGroup label="Ansprechpersonen">
+      <RowGroup label="Ansprechpersonen" bare>
+        <Columns columns={wide ? 3 : 2} heights={directory.contacts.map(contactLines)} measured>
           {directory.contacts.map((contact) => (
-            <ContactRow key={contact.id} contact={contact} now={now} />
+            <ContactCard key={contact.id} contact={contact} now={now} />
           ))}
-        </RowGroup>
-      )}
+        </Columns>
+      </RowGroup>
       <Section>
         <LinkTiles label="Portale" tiles={portals} columns={columns} />
         <LinkTiles label="Studium & Beratung" tiles={pages} columns={columns} />
       </Section>
-      <RowGroup label="Orte">
-        {directory.places.map((place) => (
-          <DenseRow
-            key={place.id}
-            title={place.name}
-            meta={keepParts(
-              caption(
-                joinParts(
-                  place.address.street === place.name ? "" : place.address.street,
-                  place.about,
-                  openingHours(place),
-                ),
-              ),
-            )}
-            inline
-            end={{ kind: "maps" }}
-            onPress={() => void openAddress(place.address, Platform.OS, (url) => Linking.openURL(url))}
-            accessibilityLabel={`${place.name}, ${place.address.street}, in Karten öffnen`}
-          />
-        ))}
-      </RowGroup>
-      {checked ? <Footnote>{`Stand der Angaben: ${fullDate(checked)}`}</Footnote> : null}
+      <PlaceRows label="Orte" places={directory.places} now={now} />
+      {footnote}
     </Screen>
   );
 }

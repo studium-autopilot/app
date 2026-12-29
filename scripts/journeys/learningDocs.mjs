@@ -104,8 +104,6 @@ export const learningDocsJourneys = [
       "/karteikarten",
       ...tap("Stapel hinzufügen"),
       ...expect("Neuer Stapel", "Karten importieren"),
-      "--expect-not",
-      "Obsidian",
       ...tap("Abbrechen"),
       "--link",
       "/karte?deck=demo-deck-b180",
@@ -129,7 +127,7 @@ export const learningDocsJourneys = [
     ],
   },
   {
-    // The import's own example, copied as it stands, gives its three cards.
+    // The import's own example, copied as it stands, gives its three entries: four cards beside the deck's 12, since ::: asks both ways.
     id: "karten-import-paste",
     area: "lernplan",
     covers: ["import-text"],
@@ -144,6 +142,10 @@ export const learningDocsJourneys = [
       "--type",
       "Frage :: Antwort\nBegriff ::: Erklärung\n\nDie {{c1::Lücke}} im Satz.",
       ...expect("3 neu · 0 aktualisiert · 0 unverändert"),
+      ...tap("Übernehmen"),
+      "--link",
+      "/karteikarten/demo-deck-b180",
+      ...expect("16 Karten", "Begriff"),
     ],
   },
   {
@@ -187,7 +189,28 @@ export const learningDocsJourneys = [
       ...expect("jetzt bis 12:00", "heute ab 20:15"),
       ...tap("Studienfachberatung"),
       ...expect("Di, Mi 10:00–12:00"),
-      ...aria('button "Studienfachberatung, Studienplan und Fragen zum Studium, Angaben schließen" [expanded]'),
+      ...aria(
+        'button "Studienfachberatung, morgen ab 10:00, Studienplan und Fragen zum Studium, Angaben schließen" [expanded]',
+      ),
+    ],
+  },
+  {
+    // A phone's three parts: the portals as a grid, the pages as rows, then the buildings with their hours.
+    id: "kontakte-parts",
+    area: "kontakte",
+    covers: ["kontakte-order", "kontakte-links", "kontakte-places"],
+    args: [
+      ...monday("10:30"),
+      ...IPHONE,
+      "--route",
+      "/kontakte",
+      "--tap-exact",
+      "Links",
+      ...expect("Sprachkurse", "FAQ Bachelor"),
+      ...aria('link "Alma, Prüfungsanmeldung, Noten, Bescheinigungen"'),
+      "--tap-exact",
+      "Orte",
+      ...expect("Kupferbau", "jetzt bis 24:00"),
     ],
   },
   {

@@ -1,17 +1,16 @@
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { layoutFor, paneLayout, type Layout } from "./layout";
-import { usePageFrame, usePaneWidth } from "./pageFrame";
+import { usePaneWidth } from "./paneWidth";
 
 export { REGULAR_WIDTH } from "./layout";
-export { PaneWidthProvider } from "./pageFrame";
+export { PaneWidthProvider } from "./paneWidth";
 
-/** The layout of the page: its own room where something stands beside it (`PageFrame`, a pane), else the window's. */
+/** The layout of the page: its pane's where another stands beside it, else the window's. */
 export function useLayout(): Layout {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const frame = usePageFrame();
   const pane = usePaneWidth();
-  const layout = layoutFor(width, fontScale, Math.max(insets.left, insets.right), frame?.width);
+  const layout = layoutFor(width, fontScale, Math.max(insets.left, insets.right));
   return pane === null ? layout : paneLayout(layout, pane);
 }
