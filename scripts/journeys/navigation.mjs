@@ -154,13 +154,16 @@ export const navigationJourneys = [
       ...aria(HEUTE),
     ],
   ),
-  // Kontakte's tile "Postfach" and Lernplan's row for the cards open a page of ≡ too, each with its way back to where it was tapped.
+  // Kontakte's tile "Postfach" (on a phone under "Links") and Lernplan's row for the cards open a page of ≡ too, each with its
+  // way back to where it was tapped.
   journey(
     "nav-page-links",
     ["nav-links"],
     [
       "--route",
       "/kontakte",
+      "--tap-exact",
+      "Links",
       ...tap("Postfach"),
       ...aria('heading "Postfach"', 'button "Zurück"'),
       ...row("Zurück"),
