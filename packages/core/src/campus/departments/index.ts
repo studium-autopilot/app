@@ -1,5 +1,5 @@
 /**
- * Verified campus directory entries for all 31 non-WiWi departments bundled in `data/catalogs/`.
+ * Verified campus directory entries for all non-WiWi departments bundled in `data/catalogs/`.
  * Spread into `CONTACTS`, `STUDY_LINKS`, `PLACES` and `PORTALS`.
  */
 import type { Contact, Place, Portal } from "../types";
