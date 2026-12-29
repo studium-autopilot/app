@@ -16,21 +16,22 @@ export function useSideBySide(): boolean {
 
 /**
  * The module page's two parts side by side (`useSideBySide`; Philip, 06.12.: "Überblick and Unterlagen makes sense as
- * columns"), each at its own height and nothing scrolling alone: Überblick (`left`: the next dates, the own courses, Modulinfo)
- * beside the Unterlagen (`right`), 5 : 7. The tree is the wider part: its folders stand in, its rows carry their dates at the
- * right, and Überblick got short once the Lernplan and "Neu und geändert" left the page. `gap` parts the areas.
+ * columns"), each at its own height and nothing scrolling alone: the Unterlagen (`files`) first, as in one column (Philip,
+ * 29.12.), beside Überblick (`overview`: the next dates, the own courses, Modulinfo), 7 : 5. The tree is the wider part: its
+ * folders stand in, its rows carry their dates at the right, and Überblick got short once the Lernplan and "Neu und geändert"
+ * left the page. `gap` parts the areas.
  */
-export function ModuleColumns({ left, right, gap }: { left: ReactNode; right: ReactNode; gap: number }) {
+export function ModuleColumns({ files, overview, gap }: { files: ReactNode; overview: ReactNode; gap: number }) {
   return (
     <View style={[styles.columns, { gap }]}>
-      <View style={[styles.left, { gap }]}>{left}</View>
-      <View style={styles.right}>{right}</View>
+      <View style={styles.files}>{files}</View>
+      <View style={[styles.overview, { gap }]}>{overview}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   columns: { flexDirection: "row", alignItems: "flex-start" },
-  left: { flex: 5, minWidth: 0 },
-  right: { flex: 7, minWidth: 0 },
+  files: { flex: 7, minWidth: 0 },
+  overview: { flex: 5, minWidth: 0 },
 });

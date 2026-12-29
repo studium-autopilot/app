@@ -15,30 +15,13 @@ const GUIDE_AT = 5;
 /**
  * One row of the module page's tree at its level (`depth`): moved in by a step per level, with a thin guide line down each
  * level it is inside, and a leaf (a file, an ILIAS object, a link row) moved in as far as a node's disclosure, so every symbol of
- * one level stands in one column. `tinted`: something new or changed, on the soft `row` tint of `info`, until "neu" goes
- * (Philip, 06.12.: the rows with changes highlighted where they lie, no list of their own).
+ * one level stands in one column. A row with something new has no fill of its own: its small "8 neu" says it (Philip, 29.12.).
  */
-export function TreeLine({
-  depth,
-  tinted,
-  leaf,
-  children,
-}: {
-  depth: number;
-  tinted: boolean;
-  leaf: boolean;
-  children: ReactNode;
-}) {
-  const theme = useTheme();
-  const { colors } = theme;
+export function TreeLine({ depth, leaf, children }: { depth: number; leaf: boolean; children: ReactNode }) {
+  const { colors } = useTheme();
   const { pad } = useLayout();
   return (
-    <View
-      style={[
-        { paddingLeft: depth * INDENT + (leaf ? DISCLOSURE : 0) },
-        tinted ? { backgroundColor: theme.tint(colors.info, "row", colors.card) } : null,
-      ]}
-    >
+    <View style={{ paddingLeft: depth * INDENT + (leaf ? DISCLOSURE : 0) }}>
       {Array.from({ length: depth }, (_, level) => (
         <View
           key={level}
