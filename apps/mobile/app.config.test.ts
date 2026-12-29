@@ -65,10 +65,10 @@ describe("the connector's approval link", () => {
 });
 
 describe("Android's update address", () => {
-  it("is the iOS address's site with runtime-a5, Android's own runtime line", () => {
-    expect(config.updates?.url).toBe("https://updates.studium-autopilot.de/runtime-10/manifest.json");
+  it("is the iOS address's site with runtime-a6, Android's own runtime line", () => {
+    expect(config.updates?.url).toBe("https://updates.studium-autopilot.de/runtime-11/manifest.json");
     expect(withUpdateUrl.androidUpdateUrl(config)).toBe(
-      "https://updates.studium-autopilot.de/runtime-a5/manifest.json",
+      "https://updates.studium-autopilot.de/runtime-a6/manifest.json",
     );
   });
 
@@ -94,7 +94,7 @@ describe("Android's update address", () => {
       {
         $: {
           "android:name": "expo.modules.updates.EXPO_UPDATE_URL",
-          "android:value": "https://updates.studium-autopilot.de/runtime-a5/manifest.json",
+          "android:value": "https://updates.studium-autopilot.de/runtime-a6/manifest.json",
         },
       },
     ]);
