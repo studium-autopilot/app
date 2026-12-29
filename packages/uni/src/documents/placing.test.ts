@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DATE, FILE, script, SECOND, world } from "./tapTesting";
-import { documentFiles, membershipsPage, oneCourse, pdf, serve, type PageItem } from "./testing";
+import { documentFiles, membershipsPage, pdf, serve, type PageItem } from "./testing";
 
 const folder: PageItem = { ref: "20", type: "fold", title: "Folien" };
 const renamed = { ...script, title: "Skript korrigiert" };
