@@ -20,6 +20,7 @@ export const STEP_KINDS = [
   "long-press",
   "swipe-left",
   "swipe-right",
+  "roll-then-tap",
   "type",
   "key",
   "scroll",
@@ -105,6 +106,27 @@ async function swipe(page, target, direction) {
   await page.mouse.up();
 }
 
+/**
+ * Rolls the pages in sight (`ui/primitives/Pager.tsx`) one on and presses the element in the same moment, before they have come
+ * to rest: two steps of their own would leave them the time to.
+ */
+const rollThenPress = (target) =>
+  target.evaluate(async (element) => {
+    const { document, getComputedStyle } = globalThis;
+    const pages = [...document.querySelectorAll("*")].find(
+      (one) =>
+        getComputedStyle(one).scrollSnapType.startsWith("x") &&
+        one.scrollWidth > one.clientWidth &&
+        one.checkVisibility(),
+    );
+    if (!pages) throw new Error("no pages to roll");
+    await new Promise((done) => {
+      // The app's own listener on the pages comes first.
+      pages.addEventListener("scroll", () => done(element.click()), { once: true });
+      pages.scrollBy({ left: pages.clientWidth, behavior: "instant" });
+    });
+  });
+
 /** `tap "Label"`, with the step's --role or --field, for the failure line. */
 const describe = ({ kind, value, role, field, files }) =>
   `${kind}${value === "" ? "" : ` "${value}"`}${role ? ` (role ${role})` : ""}${field !== undefined ? ` (field "${field}")` : ""}${files ? ` (files ${files})` : ""}`;
@@ -164,6 +186,8 @@ export async function runSteps(
       });
     } else if (kind === "swipe-left" || kind === "swipe-right") {
       await swipe(page, await find(page, pressable({ kind, value, ...step })), kind === "swipe-left" ? -1 : 1);
+    } else if (kind === "roll-then-tap") {
+      await rollThenPress(await find(page, pressable({ kind, value, ...step })));
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.

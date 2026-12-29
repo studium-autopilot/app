@@ -16,7 +16,7 @@
  *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
  *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
- *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
+ *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right | --roll-then-tap) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not | --expect-in-view) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
  *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
@@ -98,11 +98,13 @@
  *                   whose text does (any case), in page order; in a dialog those roles before its text. --tap-exact L: the
  *                   first of those roles whose whole name is L (case too), else the first element whose whole text is L.
  *   --long-press L  the --tap target, held for 800 ms; one without a long-press action takes it as a tap.
- *   --swipe-left L, --swipe-right L   draws the --tap target 150 px sideways and lets go, as a finger does with a row that has
- *                   an action behind it (the Postfach's).
  *                   A target that something else still lies over after the 10 s (the month's "+3", in a view that lets taps
  *                   through to its day) is pressed at the middle of its own box, as a finger would, logged with what lay over
  *                   it (`web-tap.mjs`); never anywhere else: nothing found, or no box, still fails.
+ *   --swipe-left L, --swipe-right L   draws the --tap target 150 px sideways and lets go, as a finger does with a row that has
+ *                   an action behind it (the Postfach's).
+ *   --roll-then-tap L   rolls the pages in sight (a calendar's weeks, months) one on and presses the --tap target before they
+ *                   have come to rest.
  *   --role R        before one of these: only elements of that ARIA role (tab, checkbox, button, …), by name; no text match.
  *   --files P[,P]   before one of these: the press must open a file chooser (expo-document-picker's), which gets those files
  *                   (paths from the working directory); none within 20 s of the press landing fails the step.

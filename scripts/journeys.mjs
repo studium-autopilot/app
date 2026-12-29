@@ -20,7 +20,8 @@ import { SCENARIO_JOURNEYS } from "./journeys-scenarios.mjs";
 import { todayJourneys } from "./journeys/today.mjs";
 import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
-import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
+import { calendarJourneys } from "./journeys/calendar.mjs";
+import { documentsLearningJourneys } from "./journeys/documentsLearning.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { campusJourneys } from "./journeys/campus.mjs";
@@ -38,7 +39,8 @@ export const JOURNEYS = [
   ...todayJourneys,
   ...todayDataJourneys,
   ...onboardingTodayJourneys,
-  ...datesStudyJourneys,
+  ...calendarJourneys,
+  ...documentsLearningJourneys,
   ...studyJourneys,
   ...postfachJourneys,
   ...postfachMoreJourneys,
@@ -61,6 +63,7 @@ export const SMOKE_JOURNEYS = [
   "heute-ipad",
   "termine-day",
   "pruefungen",
+  "termine-heute",
   "unterlagen-tree",
   "lernplan",
   "karten-session",
