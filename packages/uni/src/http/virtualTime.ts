@@ -19,7 +19,7 @@ const timers = globalThis as unknown as {
 const settle = () => new Promise<void>((resolve) => void timers.setImmediate(resolve));
 
 /** Real waits in a row, 5 ms each, before work that waits for nothing virtual counts as stuck: a real timer or file may end them. */
-const REAL_WAITS = 400;
+const REAL_WAITS = 4_000;
 
 export function createVirtualTime(start: number): VirtualTime {
   let now = start;
