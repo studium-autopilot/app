@@ -21,12 +21,13 @@ type ReminderData = Pick<
 >;
 
 /**
- * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), Alma's enrollment
- * windows of courses they take (`course`), and central dates marked Pflicht (`required`) that aren't voluntary. A central date of
- * another topic (career, scholarships, courses of the library or the language centre, sport) or a voluntary one is an offer.
+ * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), the exams they are
+ * registered for in Alma, Alma's enrollment windows of courses they take (`course`), and central dates marked Pflicht
+ * (`required`) that aren't voluntary. A central date of another topic (career, scholarships, courses of the library or the
+ * language centre, sport) or a voluntary one is an offer.
  */
 export function isMandatory(event: StudyEvent): boolean {
-  if (event.source === "own" || event.source === "ilias" || event.course !== undefined) return true;
+  if (event.source !== "central" || event.course !== undefined) return true;
   if (event.optional) return false;
   // An exam or a deadline whose `thema` is missing (or one the reader doesn't know) still counts: a slip in the data must not
   // silence a Klausur, nor take a Rückmeldung off Heute and Termine's "Pflicht".
@@ -71,9 +72,9 @@ export function remindsStudent(event: StudyEvent, data: ReminderData, today: Iso
   return takesModuleIn(data, event.moduleCode, event.enrollsIn?.semester ?? semesterOfDate(event.start), today);
 }
 
-/** An exam the student writes: mandatory, and of a module they take in the exam's semester (`examSemester`). */
+/** An exam the student writes: mandatory, and theirs by their entry or registration, or of a module they take in its semester. */
 export function writesExam(exam: Exam, data: ReminderData, today: IsoDate): boolean {
   if (!isMandatory(exam.event)) return false;
-  if (exam.event.source === "own" || exam.moduleCode === undefined) return true;
+  if (exam.event.source === "own" || exam.event.source === "alma" || exam.moduleCode === undefined) return true;
   return takesModuleIn(data, exam.moduleCode, examSemester(exam, data.calendar), today);
 }

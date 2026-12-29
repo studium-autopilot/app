@@ -12,6 +12,7 @@ import { router } from "expo-router";
 import { assessment, DenseRow, EmptyState, joinParts, RowGroup, type RowState } from "../../ui";
 import { openPageLink } from "../../runtime/navigation";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
+import type { AlmaExamState } from "./almaEnrollments";
 import { isRegisteredFor } from "./almaRegistration";
 
 /**
@@ -82,24 +83,46 @@ export function ToFollowGroup({
 
 /**
  * "Ohne Prüfungstermin": this semester's modules examined in another way (Hausarbeit, portfolio) or not at all, each with the
- * form its handbook names, so a student sees that no date is missing.
+ * form its handbook names, so a student sees that no date is missing. Such a module is registered in Alma too: "angemeldet" where
+ * the student said so or Alma's page "Belegungen" lists it (`almaOf`), else the status Alma gives in Alma's word.
  */
-export function WithoutDateGroup({ codes, study }: { codes: readonly ModuleCode[]; study: StudyData }) {
+export function WithoutDateGroup({
+  codes,
+  study,
+  almaOf,
+}: {
+  codes: readonly ModuleCode[];
+  study: StudyData;
+  almaOf: (code: ModuleCode) => AlmaExamState | null;
+}) {
   const colourOf = useModuleColour();
   if (!codes.length) return null;
   return (
     <RowGroup label="Ohne Prüfungstermin">
       {codes.map((code) => {
         const form = assessment(catalogModule(study.catalog, code)?.assessment ?? "");
+        const alma = almaOf(code);
+        const states: RowState[] =
+          alma?.kind === "registered" || stateOf(study.modules, code)?.status === "registered"
+            ? [{ label: "angemeldet", tone: "good" }]
+            : alma?.kind === "status"
+              ? [{ label: alma.text, tone: "warn" }]
+              : [];
         return (
           <DenseRow
             key={code}
             title={moduleShort(study.catalog, code)}
             block={{ code, color: colourOf(code) }}
+            states={states}
             meta={form}
             end={{ kind: "chevron" }}
             onPress={() => router.push({ pathname: "/studium/[code]", params: { code } })}
-            accessibilityLabel={joinParts(moduleLabel(study.catalog, code), "ohne Prüfungstermin", form)}
+            accessibilityLabel={joinParts(
+              moduleLabel(study.catalog, code),
+              "ohne Prüfungstermin",
+              ...states.map((s) => s.label),
+              form,
+            )}
           />
         );
       })}

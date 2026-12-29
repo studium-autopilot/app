@@ -114,6 +114,7 @@ export function createSnapshotBuilder(
       interests: interestsOf(rt),
       ilias: rt.reference.events.ilias,
       own: rt.user.ownEvents,
+      enrollments: rt.device.enrollments,
       eventStates: rt.user.eventStates,
       courses: rt.user.courses,
       memberships: rt.docs.iliasMemberships,

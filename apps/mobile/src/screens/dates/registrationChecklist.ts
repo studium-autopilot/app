@@ -21,7 +21,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, examTarget, undatedModules, type AlmaExamState } from "./almaEnrollments";
+import { almaExamState, examTarget, type AlmaExamState } from "./almaEnrollments";
 import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
 
 export interface ChecklistItem {
@@ -99,17 +99,12 @@ export function registrationChecklist(
 ): RegistrationChecklist | null {
   const closed = (entry: OverviewPeriod) => entry.registration?.phase === "closed";
   const running = overview.periods.filter((entry) => !closed(entry));
-  const { withoutDate } = undatedModules(overview, enrollments, study.catalog, today);
   for (const entry of [...running, ...overview.periods.filter(closed).reverse()]) {
     const window = entry.registration;
     if (!window) continue;
     const items = checklistItems(study, overview, entry, window, today)
       .filter((item) => !closed(entry) || (item.ownWindow !== null && item.ownWindow.phase !== "closed"))
-      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog))
-      .map((item) => ({
-        ...item,
-        dateToFollow: item.dateToFollow && !withoutDate.includes(item.code),
-      }));
+      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog));
     if (items.length) return { entry, window, items };
   }
   return null;
@@ -171,7 +166,7 @@ function checklistItems(
     items.push({
       code,
       exam: null,
-      dateToFollow: true,
+      dateToFollow: !overview.withoutDate.includes(code),
       sitting,
       on,
       alma: null,

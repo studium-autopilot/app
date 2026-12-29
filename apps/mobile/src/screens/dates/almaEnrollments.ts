@@ -5,9 +5,9 @@
  * entry names another module and there is no unit the app doesn't know. Everything else says nothing, and what no exam takes
  * shows as an item to open in Alma (`almaLeftOver`), so nothing on the page gets lost. The same page tells the session sheet
  * which Alma courses are only bookmarked (`almaBookmarked`). An entry names its module by the student's catalog (`entryModule`).
+ * An exam that has its day from this page (`almaExams`) is registered as its entry says.
  */
 import {
-  catalogModuleInText,
   semesterOfDate,
   type CourseSeries,
   type Exam,
@@ -19,6 +19,7 @@ import {
   type SemesterName,
 } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
+import { entryModule } from "../../services/almaExams";
 import type { EnrollmentCheck } from "../../state/connections";
 
 export type AlmaExamState =
@@ -35,6 +36,8 @@ export interface AlmaTarget {
   semester: SemesterName;
   date: IsoDate | null;
   period: Pick<ExamPeriod, "start" | "end"> | null;
+  /** The exam's day is the page's own: the student is registered, as read on that day. */
+  registeredOn?: IsoDate;
 }
 
 export interface AlmaLeftOver {
@@ -48,7 +51,16 @@ export interface AlmaLeftOver {
 /** An exam's target, in its period where it has one; null for an interim test or an exam of no module. */
 export function examTarget(exam: Exam, period: ExamPeriod | null): AlmaTarget | null {
   if (exam.interimTest || exam.moduleCode === undefined) return null;
-  return { code: exam.moduleCode, semester: period?.semester ?? semesterOfDate(exam.date), date: exam.date, period };
+  const { moduleCode: code, date, event } = exam;
+  if (event.source === "alma")
+    return {
+      code,
+      semester: event.semester ?? semesterOfDate(date),
+      date,
+      period: null,
+      registeredOn: event.checkedOn,
+    };
+  return { code, semester: period?.semester ?? semesterOfDate(date), date, period };
 }
 
 /**
@@ -81,53 +93,35 @@ export function almaRegisteredIn(
   );
 }
 
-/** Alma's page of the current semester lists the module, under whatever status or day. */
-export function almaLists(
+/** What Alma's page of the current semester says about a module examined without an exam date, whatever day it names; else null. */
+export function almaModuleState(
   code: ModuleCode,
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
   today: IsoDate,
-): boolean {
-  if (enrollments?.state !== "entries" || enrollments.semester !== semesterOfDate(today)) return false;
+): AlmaExamState | null {
+  if (enrollments?.state !== "entries" || enrollments.semester !== semesterOfDate(today)) return null;
   const { semester, exams = [] } = enrollments;
-  return exams.some((e) => (e.semester ?? semester) === semester && entryModule(e, catalog) === code);
+  const entry = exams.find((e) => (e.semester ?? semester) === semester && entryModule(e, catalog) === code);
+  return entry ? stateOfEntry(entry, enrollments.on) : null;
 }
 
-export interface UndatedModules {
-  /** "Termin folgt": the exam gets a date, the student registered, or Alma lists the module whatever its form of assessment. */
-  toFollow: readonly ModuleCode[];
-  /** Examined without an exam date (Hausarbeit, portfolio), or not at all. */
-  withoutDate: readonly ModuleCode[];
-}
-
-/** The modules of `ExamOverview.undated` as Prüfungen groups them. */
-export function undatedModules(
-  overview: ExamOverview,
-  enrollments: EnrollmentCheck | null,
-  catalog: ProgrammeCatalog,
-  today: IsoDate,
-): UndatedModules {
-  const waits = (code: ModuleCode) =>
-    overview.dateToFollow.includes(code) || almaLists(code, enrollments, catalog, today);
-  return {
-    toFollow: overview.undated.filter(waits),
-    withoutDate: overview.undated.filter((code) => !waits(code)),
-  };
-}
+const stateOfEntry = (entry: AlmaExamEntry, on: IsoDate): AlmaExamState =>
+  entry.status === "other" ? { kind: "status", text: entry.statusText, on } : { kind: "registered", on };
 
 export function almaExamState(
   target: AlmaTarget,
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
 ): AlmaExamState | null {
+  if (target.registeredOn) return { kind: "registered", on: target.registeredOn };
   if (!enrollments || enrollments.semester === null || enrollments.semester !== target.semester) return null;
   const { on, semester } = enrollments;
   if (enrollments.state === "none") return { kind: "absent", on };
   if (enrollments.state !== "entries") return null;
   const exams = enrollments.exams ?? [];
   const entry = exams.find((e) => applies(e, target, semester, catalog));
-  if (entry)
-    return entry.status === "other" ? { kind: "status", text: entry.statusText, on } : { kind: "registered", on };
+  if (entry) return stateOfEntry(entry, on);
   const elsewhere =
     !enrollments.others?.length &&
     exams.every((e) => {
@@ -157,24 +151,19 @@ export function almaLeftOver(
 ): AlmaLeftOver[] {
   if (enrollments?.state !== "entries") return [];
   const { semester } = enrollments;
-  const exams = (enrollments.exams ?? []).filter(
-    (e) => semester === null || !targets.some((t) => applies(e, t, semester, catalog)),
-  );
+  const exams = (enrollments.exams ?? []).filter((e) => !targets.some((t) => applies(e, t, semester, catalog)));
   return [
     ...exams.map((e) => ({ title: e.title, status: e.statusText, date: e.dates[0] ?? null })),
     ...(enrollments.others ?? []).map((o) => ({ title: o.title, status: null, date: null })),
   ];
 }
 
-/**
- * The module an entry names for the student: the first code of their catalog in its title, also a generic one (OC1) or a printed
- * one (M13 for PIR-M13) that the page's reader can't know without the catalog; else the reader's first distinctive code.
- */
-function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): ModuleCode | null {
-  return catalogModuleInText(catalog, entry.title)?.code ?? entry.moduleCode;
-}
-
-function applies(entry: AlmaExamEntry, target: AlmaTarget, page: SemesterName, catalog: ProgrammeCatalog): boolean {
+function applies(
+  entry: AlmaExamEntry,
+  target: AlmaTarget,
+  page: SemesterName | null,
+  catalog: ProgrammeCatalog,
+): boolean {
   if (entryModule(entry, catalog) !== target.code || (entry.semester ?? page) !== target.semester) return false;
   const { period } = target;
   return entry.dates.some(

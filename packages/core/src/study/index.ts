@@ -191,10 +191,11 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
-export { examDateExpected, examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
+export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
   certificateDeadline,
   examForm,
+  mayHaveExamDate,
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,

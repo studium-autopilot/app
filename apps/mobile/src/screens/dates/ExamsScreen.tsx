@@ -34,10 +34,10 @@ import { VpnNotice } from "../shared/VpnNotice";
 import {
   almaExamState,
   almaLeftOver,
+  almaModuleState,
   almaRegisteredIn,
   examTarget,
   seasonTargets,
-  undatedModules,
 } from "./almaEnrollments";
 import { AlmaLeftOverGroup } from "./AlmaLeftOverGroup";
 import { isRegisteredFor } from "./almaRegistration";
@@ -174,9 +174,8 @@ export function ExamsScreen() {
   };
   const semesterList = [...new Set(overview.periods.map((p) => p.period.semester))];
 
-  const undated = undatedModules(overview, enrollments, study.catalog, today);
   const nothing = !season && overview.undated.length === 0 && model.past.length === 0;
-  const unplanned = noExamReason(model, undated, study) === "unplanned";
+  const unplanned = noExamReason(model, study) === "unplanned";
   const outside = group(overview.outsidePeriods, null);
   const before = overview.outsidePeriods.length ? (
     <RowGroup key="outside" label="Demnächst" accessory={outside.header}>
@@ -296,8 +295,12 @@ export function ExamsScreen() {
           periods first, the iPhone "Demnächst"): the nearest dates first, then the periods. */}
       {before}
       {periods}
-      <ToFollowGroup codes={undated.toFollow} study={study} today={today} almaOn={toFollowAlma} />
-      <WithoutDateGroup codes={undated.withoutDate} study={study} />
+      <ToFollowGroup codes={overview.dateToFollow} study={study} today={today} almaOn={toFollowAlma} />
+      <WithoutDateGroup
+        codes={overview.withoutDate}
+        study={study}
+        almaOf={(code) => almaModuleState(code, enrollments, study.catalog, today)}
+      />
       {past}
       {nothing ? null : (
         <RowGroup>

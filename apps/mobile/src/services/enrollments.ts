@@ -5,7 +5,7 @@
  * reader doesn't know counts as read (`unknown`), shows nothing and goes to the refresh log, as do units it doesn't model. The
  * refresh reads it while the documents sync (Alma and ILIAS each have their own throttle; their logins take turns).
  */
-import type { IsoDate } from "@studium-autopilot/core";
+import { nextSemester, type IsoDate } from "@studium-autopilot/core";
 import type { Alma } from "@studium-autopilot/uni";
 import type { EnrollmentCheck, FeedLog, RefreshProblem } from "../state/connections";
 import type { FeedResult } from "./feeds";
@@ -33,8 +33,28 @@ export async function enrollmentStep(
   if (enrollments.kind === "problem") return { problem: enrollments.problem, log: {}, reached: 0 };
   if (enrollments.kind !== "ok") return NO_ENROLLMENTS;
   reach(rt);
-  await setDevice(rt, "enrollments", enrollments.value);
+  await setDevice(rt, "enrollments", withEarlier(enrollments.value, rt.device.enrollments));
   return { problem: null, log: enrollmentLog(enrollments.value), reached: 1 };
+}
+
+/**
+ * A read with the registrations of the reads before it that it says nothing about, so an exam's day stays until Alma withdraws
+ * it: a page the app can't read withdraws none, one of the next semester none of the semester before (its Nachholtermine run into
+ * April), and one of the same semester that lists an exam no more none whose day has passed: that exam was written.
+ */
+export function withEarlier(now: EnrollmentCheck, before: EnrollmentCheck | null): EnrollmentCheck {
+  if (!before) return now;
+  const pages = [{ on: before.on, semester: before.semester, exams: before.exams }, ...(before.earlier ?? [])];
+  const earlier = pages.flatMap((page) => {
+    if (!page.exams?.length) return [];
+    if (now.state === "unknown" || now.semester === null) return [page];
+    if (page.semester !== now.semester) return page.semester === nextSemester(now.semester, -1) ? [page] : [];
+    const written = page.exams.filter(
+      ({ title, dates }) => dates.every((day) => day < now.on) && !now.exams?.some((exam) => exam.title === title),
+    );
+    return written.length ? [{ ...page, exams: written }] : [];
+  });
+  return earlier.length ? { ...now, earlier } : now;
 }
 
 /** One read, on `today`; the refresh skips it when the stored one is today's. */

@@ -1,7 +1,7 @@
 import {
   catalogModule,
-  examDateExpected,
   examOf,
+  mayHaveExamDate,
   moduleScale,
   semesterModules,
   stateOf,
@@ -12,7 +12,6 @@ import { useMemo, type MutableRefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { SPACE, Txt, useLayout, useTheme } from "../../ui";
-import { almaLists } from "../dates/almaEnrollments";
 import { weekDigest } from "../documents/courseWeek";
 import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";
@@ -54,8 +53,8 @@ export function ModuleDetail({
   /** The page calls it as it scrolls: the parts let go of the length they hold across a switch (`ModuleParts`). */
   release?: MutableRefObject<((below: number) => void) | null>;
 }) {
-  const { study, timetable, documents, enrollments } = useSnapshotSelector(
-    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents, enrollments: s.enrollments }),
+  const { study, timetable, documents } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents }),
     shallowEqual,
   );
   const { today, now } = useNow();
@@ -82,9 +81,8 @@ export function ModuleDetail({
   const hasCoursePage = documents.coursePages.some((page) => page.folderId === moduleFolderId(code));
   const examinable = hasExam(study.catalog, module);
   const exam = examinable ? examOf(study, today, code) : null;
-  // As Prüfungen decides who stands under "Termin folgt" (`undatedModules`).
-  const examExpected =
-    examinable && (examDateExpected(module, state) || almaLists(code, enrollments, study.catalog, today));
+  // As Prüfungen decides who stands under "Termin folgt" (`ExamOverview.dateToFollow`).
+  const examExpected = examinable && mayHaveExamDate(module.assessment);
   const headline = moduleHeadline(state, exam, examExpected, running);
   const week = documents.coursePages.some(
     (page) => page.folderId === moduleFolderId(code) && weekDigest(page, today).length > 0,

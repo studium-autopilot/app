@@ -12,10 +12,9 @@ import type { StudyData } from "../data";
 import { allExams, examSemester, examsInChosenSitting, notStudentsExam, type Exam } from "../exams/exams";
 import { closingDay, phaseOf, type Registration } from "../exams/registrations";
 import { visibleEvents } from "../exams/relevance";
-import { isDone, stateOf, type ModuleState } from "../plan/status";
+import { isDone, stateOf } from "../plan/status";
 import { mayHaveExamDate } from "../regulations/examDates";
 import { inPlan, placement, trackRules } from "../rules/track";
-import type { ModuleFacts } from "../rules/types";
 import type { ExamPeriod, ExamSitting } from "../semester/calendar";
 import { studyTimeline } from "../semester/studySemesters";
 import { attemptsExhausted, resitDue } from "./resitDue";
@@ -39,8 +38,10 @@ export interface ExamOverview {
    * semester already written, not done and not due in a shown Nachholtermin.
    */
   undated: readonly ModuleCode[];
-  /** Those of `undated` whose exam will get a date (`examDateExpected`); the others are examined in another way, or not at all. */
+  /** Those of `undated` whose exam will get a date (`mayHaveExamDate`). */
   dateToFollow: readonly ModuleCode[];
+  /** The others of `undated`: examined without an exam date (Hausarbeit, portfolio), or not at all. */
+  withoutDate: readonly ModuleCode[];
   /** No module of the catalog is planned for the current semester, nor registered or running, done ones counted too. */
   nonePlanned: boolean;
   /** Exams and interim tests of this time that fall outside the shown periods (Prüfungen: "Demnächst"). */
@@ -59,11 +60,6 @@ const PERIODS = 2;
 const WINDOW_LEAD_DAYS = 90;
 /** Without exam periods the timeline's windows reach this far ahead. */
 const WINDOW_HORIZON_DAYS = 120;
-
-/** Whether the module waits for an exam date: its form of assessment may be an exam, or the student registered for it. */
-export function examDateExpected(module: ModuleFacts, state: ModuleState | undefined): boolean {
-  return state?.status === "registered" || mayHaveExamDate(module.assessment);
-}
 
 export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   const periods = [...data.calendar.examPeriods]
@@ -93,7 +89,7 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
     nonePlanned = false;
     if ((state && isDone(state.status)) || attemptsExhausted(data.catalog, module.code, state)) continue;
     current.add(module.code);
-    if (examDateExpected(module, state)) expected.add(module.code);
+    if (mayHaveExamDate(module.assessment)) expected.add(module.code);
   }
   const within = (period: ExamPeriod) => (exam: Exam) => period.start <= exam.date && exam.date <= period.end;
   const due = periods.map((period) => resitDue(data, period, exams, exams.filter(within(period)), current, today));
@@ -167,6 +163,7 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
     })),
     undated,
     dateToFollow: undated.filter((code) => expected.has(code)),
+    withoutDate: undated.filter((code) => !expected.has(code)),
     nonePlanned,
     outsidePeriods,
     windows,

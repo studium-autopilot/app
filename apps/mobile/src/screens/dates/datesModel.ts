@@ -20,7 +20,6 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import { examSeason, type ExamSeason } from "../../ui/charts/pure";
-import type { UndatedModules } from "./almaEnrollments";
 import { examResults, type ExamResult } from "./examState";
 import { examPath } from "../model/events";
 
@@ -82,11 +81,12 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
  */
 export type NoExamReason = "toFollow" | "withoutDate" | "unplanned" | "done";
 
-export function noExamReason(model: ExamsModel, undated: UndatedModules, study: StudyData): NoExamReason {
-  const { overview, past } = model;
+export function noExamReason(model: ExamsModel, study: StudyData): NoExamReason {
+  const { overview, past, retakeBy } = model;
   const dated = past.length + overview.outsidePeriods.length + overview.periods.flatMap((p) => p.exams).length;
-  if (undated.toFollow.length || overview.periods.some((p) => p.due.length)) return "toFollow";
-  if (undated.withoutDate.length) return "withoutDate";
+  const retake = retakeBy.size > 0 || overview.periods.some((p) => p.due.length);
+  if (overview.dateToFollow.length || retake) return "toFollow";
+  if (overview.withoutDate.length) return "withoutDate";
   if (dated) return "toFollow";
   return overview.nonePlanned && !isOtherProgramme(study.profile) ? "unplanned" : "done";
 }

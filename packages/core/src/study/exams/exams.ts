@@ -29,8 +29,8 @@ export interface Exam {
   moduleStatus?: ModuleStatus;
 }
 
-/** When the same exam comes from several sources, the maintained central row wins over the student's copy and ILIAS. */
-const PRECEDENCE: Readonly<Record<StudyEvent["source"], number>> = { central: 0, own: 1, ilias: 2 };
+/** When the same exam comes from several sources, the maintained central row wins over the student's copy, ILIAS and Alma. */
+const PRECEDENCE: Readonly<Record<StudyEvent["source"], number>> = { central: 0, own: 1, ilias: 2, alma: 3 };
 
 /** An exam event as an exam, on its first day: one `allExams` merged away or a multi-day one too can be judged on its own. */
 export function examFrom(event: StudyEvent, data: EventData, today: IsoDate): Exam {
@@ -75,9 +75,12 @@ export function allExams(data: EventData, today: IsoDate): Exam[] {
   return [...kept.values(), ...loose].map((event) => examFrom(event, data, today)).sort(byTime);
 }
 
-/** Does an exam belong to the sitting that counts for its module? `sitting` asks for a specific one instead of the choice. */
+/**
+ * Does an exam belong to the sitting that counts for its module? `sitting` asks for a specific one instead of the choice. The one
+ * Alma has the student registered for always counts.
+ */
 export function inChosenSitting(exam: Exam, state: ModuleState | undefined, sitting?: ExamSitting): boolean {
-  if (exam.interimTest) return true;
+  if (exam.interimTest || (exam.event.source === "alma" && sitting === undefined)) return true;
   const chosen = sitting ?? state?.examSitting ?? "main";
   if (chosen === "resit") return exam.sitting === "resit";
   return exam.sitting === "main" || state?.status === "failed";
@@ -90,9 +93,12 @@ export function examsInChosenSitting(data: EventData, today: IsoDate): Exam[] {
   );
 }
 
-/** The semester an exam belongs to: its exam period's (the winter's Nachholtermin runs into April), else the one of its day. */
+/**
+ * The semester an exam belongs to: the one Alma books it for, else its exam period's (the winter's Nachholtermin runs into April),
+ * else the one of its day.
+ */
 export function examSemester(exam: Exam, calendar: SemesterCalendar): SemesterName {
-  return examDateSemester(exam.date, exam.sitting, calendar);
+  return exam.event.semester ?? examDateSemester(exam.date, exam.sitting, calendar);
 }
 
 /** The exams' data with the calendar, which places an exam in its semester (`examSemester`). */
@@ -103,15 +109,16 @@ export type ExamData = EventData & { calendar: SemesterCalendar };
  * `plannedSemester`): another cohort's date, not one the student writes or wrote; once the day had passed, Prüfungen and the
  * module page read "bestanden" with the old grade on it. The field is the student's own (no import fills it), so the rule only
  * hides what nothing marks as the student's: without that semester the app can't tell and keeps the exam; an exam the student
- * entered or ticked stays; and so does every exam of a module on a later attempt, whose "Semester" may still be the first
- * try's (failed then, passed on the retake here). Interim tests are not the module's exam.
+ * entered or ticked, or Alma has them registered for, stays; and so does every exam of a module on a later attempt, whose
+ * "Semester" may still be the first try's (failed then, passed on the retake here). Interim tests are not the module's exam.
  */
 export function doneInEarlierSemester(
   exam: Exam,
   data: Pick<ExamData, "modules" | "eventStates" | "calendar">,
 ): boolean {
   if (exam.interimTest || exam.moduleCode === undefined) return false;
-  if (exam.event.source === "own" || eventStateOf(data.eventStates, exam.event.id)?.done === true) return false;
+  if (exam.event.source === "own" || exam.event.source === "alma") return false;
+  if (eventStateOf(data.eventStates, exam.event.id)?.done === true) return false;
   const state = stateOf(data.modules, exam.moduleCode);
   if (state?.plannedSemester === undefined || !isDone(state.status) || (state.attempt ?? 1) > 1) return false;
   return compareSemesters(state.plannedSemester, examSemester(exam, data.calendar)) < 0;

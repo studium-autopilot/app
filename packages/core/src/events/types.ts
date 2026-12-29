@@ -19,7 +19,8 @@ export type EventCategory =
   /** A date from the ILIAS calendar the app doesn't model further: course and group start and end, a session no timetable has. */
   | "ilias";
 
-export type EventSource = "central" | "ilias" | "own";
+/** `alma`: an exam the student is registered for on Alma's page "Belegungen". */
+export type EventSource = "central" | "ilias" | "own" | "alma";
 
 /** Central data `thema`: what a student can hide as a whole. `required` (Pflicht) is never hidden. */
 export type EventTopic =
@@ -35,7 +36,10 @@ export type EventTopic =
   | "ilias";
 
 export interface StudyEvent {
-  /** Opaque and stable per source, prefixed with the source: `central:<id>`, `ilias:<key>`, `own:<uuid>`. */
+  /**
+   * Opaque and stable per source, prefixed with the source: `central:<id>`, `ilias:<key>`, `own:<uuid>`,
+   * `alma:<semester>/<title>/<day>`.
+   */
   id: string;
   source: EventSource;
   title: string;
@@ -103,6 +107,8 @@ export interface StudyEvent {
   sourceText?: string;
   checkedOn?: IsoDate;
   cancelled: boolean;
+  /** The semester Alma books an exam for ("Semester der Leistung"); the other sources name none (`examSemester`). */
+  semester?: string;
 }
 
 /** The student's own state for any event, kept apart from the (replaceable) event row. */

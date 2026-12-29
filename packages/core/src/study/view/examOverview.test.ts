@@ -60,7 +60,7 @@ describe("examOverview", () => {
     expect(failed.dateToFollow).not.toContain("B180");
   });
 
-  it("lets only an exam wait for its date, keeps the other modules listed, and a registered one whatever its form", () => {
+  it("lets only an exam wait for its date, and keeps the other modules listed, a registered Hausarbeit too", () => {
     const forms = {
       X901: "Hausarbeit",
       X902: "Portfolio",
@@ -78,7 +78,8 @@ describe("examOverview", () => {
     const overview = examOverview(studyData({ catalog, modules }), "2026-12-06");
     const own = (codes: readonly string[]) => codes.filter((code) => code in forms);
     expect(own(overview.undated)).toEqual(Object.keys(forms));
-    expect(own(overview.dateToFollow)).toEqual(["X903", "X904", "X905", "X906"]);
+    expect(own(overview.dateToFollow)).toEqual(["X903", "X904", "X905"]);
+    expect(own(overview.withoutDate)).toEqual(["X901", "X902", "X906"]);
     // A dated one leaves both lists, a Hausarbeit's too.
     const dated = examOverview(studyData({ catalog, modules, events: [exam("2027-02-02", "X901")] }), "2026-12-06");
     expect(dated.periods[0]?.exams.map((e) => e.moduleCode)).toContain("X901");
