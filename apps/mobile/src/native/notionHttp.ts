@@ -8,7 +8,7 @@ import { untilAborted } from "./abortable";
 
 const API = "https://api.notion.com/v1/";
 const TIMEOUT_MS = 30_000;
-/** A file of 20 MB on a slow uplink. */
+/** A file or a part of one, 20 MB at most, on a slow uplink. */
 const UPLOAD_MS = 180_000;
 /** Ids, the routes' words and an encoded query: no `..`, no second address, no fragment. */
 const API_PATH = /^[a-z_]+(?:\/[A-Za-z0-9-]+)*(?:\/[a-z]+)?(?:\?[A-Za-z0-9_\-.~%=&!'()*]*)?$/;
@@ -66,8 +66,12 @@ export function formOf(file: NonNullable<NotionRequest["file"]>): { type: string
   const text = new TextEncoder();
   const boundary = "studium-autopilot-7d1f0c5a9e3b4826";
   const name = file.name.replace(/["\\\r\n]/g, "_");
+  const part =
+    file.part === undefined
+      ? ""
+      : `--${boundary}\r\ncontent-disposition: form-data; name="part_number"\r\n\r\n${file.part}\r\n`;
   const head = text.encode(
-    `--${boundary}\r\ncontent-disposition: form-data; name="file"; filename="${name}"\r\ncontent-type: ${file.type}\r\n\r\n`,
+    `${part}--${boundary}\r\ncontent-disposition: form-data; name="file"; filename="${name}"\r\ncontent-type: ${file.type}\r\n\r\n`,
   );
   const tail = text.encode(`\r\n--${boundary}--\r\n`);
   const body = new Uint8Array(head.length + file.bytes.length + tail.length);

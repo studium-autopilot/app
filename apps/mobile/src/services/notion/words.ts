@@ -56,8 +56,9 @@ export const NOTION_WORDS: NotionWords = {
     newest: "Neueste",
   },
   removed: "Nicht mehr in der App",
-  tooLarge: "Nur in ILIAS: zu groß für dein Notion",
+  tooLarge: "Nur in ILIAS: zu groß für deinen Notion-Tarif",
   notTaken: "Nur in ILIAS: Notion nimmt diese Dateiart nicht",
+  notHere: "Nur in ILIAS: über 50 MB",
   keyNotes: {
     files: "Verbindet die Datei mit Studium Autopilot. Bitte nicht ändern.",
     entries: "Verbindet den Termin mit Studium Autopilot. Bitte nicht ändern.",

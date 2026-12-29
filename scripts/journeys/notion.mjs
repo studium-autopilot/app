@@ -61,5 +61,14 @@ export const notionJourneys = [
     ...CONNECT,
     ...expect("Notion nimmt nichts Neues an.", "Noch einmal versuchen"),
   ]),
+  // A plan that takes only small files: said, with the way to the one students get for free.
+  journey("notion-small", [
+    "--notion",
+    "small",
+    ...CONNECT,
+    ...expect("nur als Link zu ILIAS", "zu groß für deinen Notion-Tarif"),
+    ...tap("Education Plan holen"),
+    ...expect("opened: https://www.notion.com/de/help/notion-for-education"),
+  ]),
   journey("notion-desktop", ["--desktop", ...expect("Noch nicht in der Windows-App")]),
 ];

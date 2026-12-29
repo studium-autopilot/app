@@ -21,8 +21,8 @@ export interface NotionSnapshot {
   available: boolean;
   connected: boolean;
   parts: Readonly<Record<SourceName, NotionPart>>;
-  /** Documents with their file there, and those Notion doesn't take, which only link to ILIAS. */
-  files: { sent: number; linked: number };
+  /** Documents with their file there, those that only link to ILIAS, and those a larger plan would take in their newest version. */
+  files: { sent: number; linked: number; tooLarge: number };
   workspace: string | null;
   syncedAt: number | null;
   problem: NotionValues["problem"];

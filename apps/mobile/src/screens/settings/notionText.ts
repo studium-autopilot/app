@@ -41,8 +41,8 @@ export const NOTION_CONSENT: readonly ConsentGroup[] = [
         detail: "Nur was du oben einschaltest",
         text: [
           "Unterlagen: die Dateien, die die App aus ILIAS geladen hat, mit Titel, Modul, Ordner, Stand und Link zu ILIAS. Sie gehen " +
-            "so nach Notion, wie sie auf deinem Gerät liegen, auch mit deinen Anmerkungen. Was Notion nicht nimmt, zum Beispiel " +
-            "Dateien über 5 MB im kostenlosen Tarif, steht dort als Link zu ILIAS.",
+            "so nach Notion, wie sie auf deinem Gerät liegen, auch mit deinen Anmerkungen. Dateien über 50 MB und solche, " +
+            "die Notion nicht nimmt, stehen dort als Link zu ILIAS.",
           "Kalender: deine Lehrveranstaltungen mit Zeit, Raum, Gruppe, Link und Änderungen, deine Termine, Fristen, Anmeldungen und " +
             "Prüfungen mit Ort und Link, auch was du selbst eingetragen hast, und was du davon erledigt hast.",
           "Aufgaben: deine Liste mit Fälligkeit und Modul.",
@@ -90,6 +90,15 @@ export const NOTION_CONSENT: readonly ConsentGroup[] = [
     ],
   },
 ];
+
+/** Notion's page on the plan every student gets for free. */
+export const NOTION_EDUCATION_URL = "https://www.notion.com/de/help/notion-for-education";
+
+/** For a student without that plan: what doesn't fit, and what helps. Null where everything fits. */
+export function educationHint({ files, parts }: NotionSnapshot): string | null {
+  if (files.tooLarge === 0 || !parts.files.on) return null;
+  return `${count(files.tooLarge, "Datei ist", "Dateien sind")} zu groß für deinen Notion-Tarif. Mit deiner Uni-Adresse bekommst du den Education Plan kostenlos.`;
+}
 
 export const NOTION_FAILURE: Readonly<Record<ConnectFailure, string>> = {
   denied: "Nicht verbunden: Du hast Notion den Zugriff nicht erlaubt.",

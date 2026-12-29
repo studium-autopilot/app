@@ -7,9 +7,12 @@ Three parts, each a private database of its own at the top of their Notion: **Un
 
 A database is found again by the note in its key column's description, never by its name: Notion's search also returns names that only sound alike, and the sync once took over a wrong database that way.
 
+## Which plan
+The design assumes Notion's Education Plan (Philip, 29.12.), free for every student: 5 GB per file and 10 GB in all. It isn't automatic: the student claims it once in Notion on a computer, with the university address as the account's main one, and confirms it every year. Without it Notion takes 5 MB per file and 512 MB in all. Then the larger files are links, the settings say how many and lead to Notion's page on the plan, and the first sync after the switch sends them. Nothing mentions plans to a student whose files all fit.
+
 ## Promises
 - Nothing goes to Notion before the student agreed on that device, and then only the parts they switched on, straight from the device to `https://api.notion.com`. Never grades, mail, cards, the study plan, notes written in the app, the student's own files or the uni login.
-- An ILIAS file goes as it lies on the device, with the student's annotations. One that Notion doesn't take still gets its page, with the reason and the link to ILIAS, so nothing is missing silently. Notion's free plan takes 5 MB per file; the app sends at most 20 MB, the most Notion takes in one piece.
+- An ILIAS file goes as it lies on the device, with the student's annotations. One that Notion doesn't take still gets its page, with the reason and the link to ILIAS, so nothing is missing silently. The app sends what it downloads by itself, up to 50 MB.
 - A new version replaces the file on its page; the notes there stay. A file that disappears from ILIAS stays in Notion.
 - A database deleted in Notion switches off that part alone, and only the student's switch makes it again.
 - What the student wrote or changed in Notion stays: a page with content is never deleted, a title they changed is never set back, a page they deleted is not made again.
@@ -31,6 +34,6 @@ The tests run against a stand-in. A personal access token (`https://www.notion.s
 `npx wrangler secret delete NOTION_CLIENT_SECRET --env=""`: nobody can connect, and linked devices stop when their access runs out. The databases stay in the students' Notion. A new secret from the portal needs only step 3's second command; linked devices go on.
 
 ## When it fails
-- **"Notion nimmt nichts Neues an":** the workspace is full or the student may not write there. Notion's documentation gives a free workspace 512 MB for files in all.
+- **"Notion nimmt nichts Neues an":** the workspace is full (Which plan) or the student may not write there.
 - **Many "Notion lässt die App nicht mehr zu":** the connection was changed or suspended in the portal, or the secret is wrong.
 - **Notion changes its API:** the version is pinned (`NOTION_VERSION`). Raise it with the stand-in (`packages/notion/src/testing`) and repeat step 5.

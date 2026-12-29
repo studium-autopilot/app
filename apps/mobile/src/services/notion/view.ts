@@ -2,6 +2,7 @@
 import { EMPTY_STATE, type NotionState, type SourceName } from "@studium-autopilot/notion";
 import type { NotionPart, NotionSnapshot } from "../../state/notion";
 import { NO_NOTION, type NotionValues } from "./values";
+import { NOTION_WORDS } from "./words";
 
 export interface NotionProgress {
   part: SourceName;
@@ -30,6 +31,7 @@ export function notionView(
     files: {
       sent: files.filter((file) => file.sent !== null).length,
       linked: files.filter((file) => file.sent === null).length,
+      tooLarge: files.filter((file) => file.row.hint === NOTION_WORDS.tooLarge).length,
     },
     workspace: values.workspace,
     syncedAt: values.syncedAt,

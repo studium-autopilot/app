@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notionBroker, notionHttp, type NotionFetch } from "./notionHttp";
+import { formOf, notionBroker, notionHttp, type NotionFetch } from "./notionHttp";
 
 function recording(answerUrl?: string) {
   const sent: { url: string; init: Parameters<NotionFetch>[1] }[] = [];
@@ -41,6 +41,13 @@ describe("HTTP to Notion", () => {
     const got = form.get("file") as File;
     expect([got.name, got.type]).toEqual(["Übung _1_.pdf", "application/pdf"]);
     expect(new Uint8Array(await got.arrayBuffer())).toEqual(bytes);
+    expect(form.has("part_number")).toBe(false);
+    const part = formOf({ ...file, part: 3 });
+    const third = (await new Response(part.body, {
+      headers: { "content-type": part.type },
+    }).formData()) as unknown as Map<string, unknown>;
+    expect(third.get("part_number")).toBe("3");
+    expect(new Uint8Array(await (third.get("file") as File).arrayBuffer())).toEqual(bytes);
   });
 
   it("counts an answer from another address as none, and sends nothing without an access", async () => {

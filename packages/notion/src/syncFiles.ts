@@ -4,7 +4,7 @@
  * and says why. The app never deletes a page: a file that left ILIAS is still the student's.
  */
 import { isJson, type Json } from "./client";
-import { MAX_ONE_PIECE, sendAs, viewerOf } from "./fileKinds";
+import { sendAs, viewerOf } from "./fileKinds";
 import { byKey } from "./incoming";
 import type { FileRow } from "./model";
 import type { Part } from "./part";
@@ -19,11 +19,12 @@ function readKey(key: string): { id: string; version: string | null } {
   return at < 0 ? { id: key, version: null } : { id: key.slice(0, at), version: key.slice(at + 1) || null };
 }
 
+/** The largest file the workspace takes: 5 GB on the Education Plan, 5 MB on the free one. */
 async function largest(part: Part<"files">): Promise<number> {
   const me = await part.client.find("users/me");
   const limits = isJson(me?.bot) && isJson(me.bot.workspace_limits) ? me.bot.workspace_limits : {};
   const own = limits.max_file_upload_size_in_bytes;
-  return typeof own === "number" ? Math.min(own, MAX_ONE_PIECE) : MAX_ONE_PIECE;
+  return typeof own === "number" ? own : Infinity;
 }
 
 const block = (viewer: "pdf" | "image", upload: string): Json => ({
@@ -62,7 +63,8 @@ export async function syncFiles(part: Part<"files">): Promise<void> {
     const as = sendAs(file.name);
     const fits = file.version !== null && as !== null && file.size <= limit;
     // The file once taken stays there, also when a later version is too large: the hint says that ILIAS has a newer one.
-    const why = fits ? undefined : as === null || file.version === null ? words.notTaken : words.tooLarge;
+    const why =
+      as === null ? words.notTaken : file.version === null ? words.notHere : fits ? undefined : words.tooLarge;
     const hint = file.hint ?? why;
     const row: FileRow = { ...file, ...(hint === undefined ? {} : { hint }) };
     return [{ row, page, sent, before, as: fits && file.version !== sent ? as : null }];

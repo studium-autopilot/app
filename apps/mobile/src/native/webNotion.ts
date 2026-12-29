@@ -1,14 +1,22 @@
 /**
  * Notion and our server's sign-in as one stand-in in memory (`packages/notion/src/testing/fakeNotion.ts`): what the web harness
  * shows and the app's tests sync with. Opening the sign-in answers at once, as a student who taps "Zugriff erlauben" would, or as
- * `saNotion` says: `denied`, `off` (our server has no Notion access), `offline`, `blocked` (the workspace takes no new pages).
+ * `saNotion` says: `denied`, `off` (our server has no Notion access), `offline`, `blocked` (the workspace takes no new pages),
+ * `small` (a plan that takes only small files, as the free one does).
  */
-import { READY_PATH, REFRESH_PATH, REVOKE_PATH, TOKEN_PATH, type NotionReturn } from "@studium-autopilot/notion";
+import {
+  READY_PATH,
+  REFRESH_PATH,
+  REVOKE_PATH,
+  TOKEN_PATH,
+  type NotionRequest,
+  type NotionReturn,
+} from "@studium-autopilot/notion";
 import { createFakeNotion, type FakeNotion } from "@studium-autopilot/notion/testing";
 import type { NotionDeps } from "../services/notion/deps";
 import type { NotionFetch } from "./notionHttp";
 
-export const WEB_NOTION_STARTS = ["up", "denied", "off", "offline", "blocked"] as const;
+export const WEB_NOTION_STARTS = ["up", "denied", "off", "offline", "blocked", "small"] as const;
 export type WebNotionStart = (typeof WEB_NOTION_STARTS)[number];
 
 export interface WebNotion {
@@ -24,15 +32,17 @@ export interface WebNotion {
 
 const ORIGIN = "https://mcp.studium-autopilot.de";
 /** The file in a form as `formOf` builds it. */
-function fileOf(body: Uint8Array): { name: string; type: string; bytes: Uint8Array } {
+function fileOf(body: Uint8Array): NonNullable<NotionRequest["file"]> {
   // One character per byte, so places in the text are places in the bytes.
   const head = Array.from(body.subarray(0, 1000), (byte) => String.fromCharCode(byte)).join("");
-  const start = head.indexOf("\r\n\r\n") + 4;
+  const start = head.indexOf("\r\n\r\n", head.indexOf('name="file"')) + 4;
+  const part = /name="part_number"\r\n\r\n(\d+)/.exec(head)?.[1];
   const boundary = head.slice(0, head.indexOf("\r\n"));
   return {
     name: /filename="([^"]*)"/.exec(head)?.[1] ?? "",
     type: /content-type: ([^\r]+)/.exec(head)?.[1] ?? "",
     bytes: body.slice(start, body.length - boundary.length - 6),
+    ...(part === undefined ? {} : { part: Number(part) }),
   };
 }
 
@@ -41,6 +51,7 @@ const TICKET = "stand-in-ticket-".repeat(4);
 export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionReturn) => void): WebNotion {
   const notion = createFakeNotion();
   if (start === "blocked") notion.state = "blocked";
+  if (start === "small") notion.limit = 2000;
   let renewals = 0;
   const answer = (url: string, status: number, body: unknown = null, retryAfter: number | null = null) => ({
     status,

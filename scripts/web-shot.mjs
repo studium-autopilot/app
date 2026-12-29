@@ -11,7 +11,7 @@
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
- *                             [--notion up|denied|off|offline|blocked]
+ *                             [--notion up|denied|off|offline|blocked|small]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
  *                             [--central paused|stale|bundled] [--mensa down|broken|partial]

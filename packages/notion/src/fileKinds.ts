@@ -1,8 +1,5 @@
 /** The kinds of files Notion takes, by extension, with the type it expects; everything else it refuses, and the row links to ILIAS. */
 
-/** Notion takes a file up to here in one piece; its own limit for the workspace may be lower (5 MB on the free plan). */
-export const MAX_ONE_PIECE = 20 * 1024 * 1024;
-
 const OFFICE = "application/vnd.openxmlformats-officedocument";
 const TYPES: Readonly<Record<string, string>> = {
   pdf: "application/pdf",

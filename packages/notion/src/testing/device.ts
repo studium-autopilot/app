@@ -62,6 +62,7 @@ export const WORDS: NotionWords = {
   removed: "No longer in the app",
   tooLarge: "Only in ILIAS: too large",
   notTaken: "Only in ILIAS: kind of file",
+  notHere: "Only in ILIAS: not in the app",
   keyNotes: {
     entries: "Links this date to the app",
     tasks: "Links this task to the app",
@@ -126,6 +127,12 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
     changes: [] as Incoming[],
     refused: [] as (string | null)[],
     slept: 0,
+    async content(id: string): Promise<Uint8Array> {
+      const { version, size } = self.files.find((one) => one.id === id) as FileRow;
+      const bytes = new Uint8Array(size);
+      bytes.set(new TextEncoder().encode(`${id} ${version}`));
+      return bytes;
+    },
     async sync(deadlineMs = Infinity): Promise<SyncEnd> {
       let clock = 0;
       const end = await syncNotion(
@@ -139,12 +146,7 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
           parts: self.parts,
           rows: () => self.app,
           files: async () => self.files,
-          content: async (id) => {
-            const { version, size } = self.files.find((one) => one.id === id) as FileRow;
-            const bytes = new Uint8Array(size);
-            bytes.set(new TextEncoder().encode(`${id} ${version}`));
-            return bytes;
-          },
+          content: (id) => self.content(id),
           gone: async (name) => void (self.parts = self.parts.filter((part) => part !== name)),
           refused: (code) => self.refused.push(code),
           progress: () => undefined,

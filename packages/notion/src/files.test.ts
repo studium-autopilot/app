@@ -3,6 +3,7 @@ import { sendAs } from "./fileKinds";
 import { device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
 import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
 
+const MB = 1024 * 1024;
 const only = async (files: Parameters<typeof synced>[1]) => {
   const world = await synced({ entries: [], tasks: [] }, files);
   const page = (name: string) => world.notion.row("Documents", name);
@@ -38,24 +39,43 @@ describe("ILIAS's documents in Notion", () => {
 
   it("links what Notion doesn't take, says why, and sends it once the workspace takes more", async () => {
     const files = [
-      file("big", { size: 6 * 1024 * 1024 }),
+      file("big", { size: 6 * MB }),
       file("data", { name: "Survey.dta" }),
       file("talk", { version: null, name: "Talk.mp4" }),
+      file("scan", { version: null, size: 80 * MB }),
     ];
-    const { notion, phone, page } = await only(files);
-    expect(["Slides big", "Slides data", "Slides talk"].map((name) => textOf(page(name), "Hint"))).toEqual([
+    const notion = createFakeNotion();
+    // The free plan's.
+    notion.limit = 5 * MB;
+    const phone = device(notion, { entries: [], tasks: [] }, files);
+    await phone.sync();
+    const page = (name: string) => notion.row("Documents", name);
+    expect(files.map(({ title: name }) => textOf(page(name), "Hint"))).toEqual([
       WORDS.tooLarge,
       WORDS.notTaken,
       WORDS.notTaken,
+      WORDS.notHere,
     ]);
     expect(notion.attached(page("Slides big"))).toBeUndefined();
     const before = writes(notion);
     await phone.sync();
     expect(writes(notion)).toBe(before);
-    notion.limit = 100 * 1024 * 1024;
+    notion.limit = 5 * 1024 * MB;
     await phone.sync();
     expect(said(notion.attached(page("Slides big")))).toBe("big v1");
     expect(textOf(page("Slides big"), "Hint")).toBe("");
+  });
+
+  it("sends a large file in parts and every byte in its place", async () => {
+    const notion = createFakeNotion();
+    const bytes = Uint8Array.from({ length: 21 * MB }, (_, at) => (at * 31 + (at >> 16)) % 256);
+    const phone = device(notion, { entries: [], tasks: [] }, [file("scan", { size: bytes.length })]);
+    phone.content = async () => bytes;
+    await phone.sync();
+    expect(notion.requests.filter((request) => /send$|complete$/.test(request))).toHaveLength(4);
+    const got = notion.attached(notion.row("Documents", "Slides scan"))?.bytes ?? new Uint8Array();
+    expect(got.length).toBe(bytes.length);
+    expect(got.every((byte, at) => byte === bytes[at])).toBe(true);
   });
 
   it("uploads nothing twice: not at the next sync, not after a rename, not from a second device", async () => {

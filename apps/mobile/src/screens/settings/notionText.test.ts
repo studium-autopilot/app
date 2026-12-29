@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "@studium-autopilot/core";
 import type { NotionPart, NotionSnapshot } from "../../state/notion";
-import { NOTION_CONSENT, notionStatus, notionTopicState, partDetail } from "./notionText";
+import { educationHint, NOTION_CONSENT, notionStatus, notionTopicState, partDetail } from "./notionText";
 
 const TODAY = "2026-11-11" as IsoDate;
 /** 11 November 2026, 12:00 in Berlin. */
@@ -13,7 +13,7 @@ const link = (over: Partial<NotionSnapshot> = {}): NotionSnapshot => ({
   available: true,
   connected: true,
   parts: PARTS,
-  files: { sent: 0, linked: 0 },
+  files: { sent: 0, linked: 0, tooLarge: 0 },
   workspace: "Mein Notion",
   syncedAt: NOON,
   problem: null,
@@ -70,12 +70,22 @@ describe("a part's row", () => {
   const files = (over: Partial<NotionSnapshot>) => partDetail("files", "Alle Dateien", link(over));
   it("counts the documents once they are there, and those that are only linked", () => {
     expect(files({})).toBe("Alle Dateien");
-    expect(files({ files: { sent: 1, linked: 0 } })).toBe("1 Datei");
-    expect(files({ files: { sent: 211, linked: 25 } })).toMatch(/^211 Dateien .*25 nur als Link zu ILIAS$/);
+    expect(files({ files: { sent: 1, linked: 0, tooLarge: 0 } })).toBe("1 Datei");
+    expect(files({ files: { sent: 211, linked: 25, tooLarge: 0 } })).toMatch(
+      /^211 Dateien .*25 nur als Link zu ILIAS$/,
+    );
   });
   it("says that it is off because its database was deleted", () => {
     expect(files({ parts: { ...PARTS, files: part(false, true) } })).toMatch(/^In Notion gelöscht/);
   });
+});
+
+it("points to the free plan for students only where a file doesn't fit", () => {
+  const files = { sent: 3, linked: 2, tooLarge: 1 };
+  expect(educationHint(link())).toBeNull();
+  expect(educationHint(link({ files }))).toMatch(/^1 Datei ist zu groß/);
+  expect(educationHint(link({ files: { ...files, tooLarge: 2 } }))).toMatch(/^2 Dateien sind zu groß/);
+  expect(educationHint(link({ files, parts: NONE }))).toBeNull();
 });
 
 it("names in the consent what goes and what never does", () => {

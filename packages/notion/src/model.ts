@@ -130,9 +130,10 @@ export interface NotionWords {
   };
   /** The hint on a row with the student's notes whose lesson or date is no longer in the app. */
   removed: string;
-  /** The hint on a file that is only linked: Notion's limit for one file, or a kind of file it doesn't take. */
+  /** The hint on a file that is only linked: over the workspace's limit, a kind Notion doesn't take, or one the app doesn't hold. */
   tooLarge: string;
   notTaken: string;
+  notHere: string;
   /** What each part's key says it is for. The app knows its database by it, so the three differ and never change. */
   keyNotes: Record<SourceName, string>;
 }

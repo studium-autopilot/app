@@ -6,7 +6,16 @@ import { notionPageOpen, takeNotionReturn, useNotionReturn } from "../../runtime
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { ConsentRows } from "./ConsentRows";
-import { NOTION_CONSENT, NOTION_FAILURE, NOTION_LEAD, NOTION_PARTS, notionStatus, partDetail } from "./notionText";
+import {
+  educationHint,
+  NOTION_CONSENT,
+  NOTION_EDUCATION_URL,
+  NOTION_FAILURE,
+  NOTION_LEAD,
+  NOTION_PARTS,
+  notionStatus,
+  partDetail,
+} from "./notionText";
 import { Button, RowGroup, SettingRow, SPACE, Txt, useLayout, useToast } from "../../ui";
 
 /**
@@ -119,6 +128,7 @@ function Status({ failure, busy, onConnect }: { failure: string | null; busy: bo
   const { today } = useNow();
   const status = notionStatus(notion, today);
   const { fix } = status;
+  const education = educationHint(notion);
   const there = NOTION_PARTS.flatMap(({ name, title, symbol }) => {
     const { url } = notion.parts[name];
     return url ? [{ name, title, symbol, url }] : [];
@@ -155,6 +165,15 @@ function Status({ failure, busy, onConnect }: { failure: string | null; busy: bo
             chevron={false}
             disabled={busy}
             onPress={() => (fix.kind === "connect" ? onConnect() : void actions.notion.syncNow())}
+          />
+        ) : null}
+        {education ? (
+          <SettingRow
+            symbol="graduationcap"
+            title="Education Plan holen"
+            detail={education}
+            chevron={false}
+            onPress={() => void Linking.openURL(NOTION_EDUCATION_URL)}
           />
         ) : null}
       </RowGroup>

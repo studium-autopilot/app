@@ -14,8 +14,8 @@ export interface NotionRequest {
   /** Below `https://api.notion.com/v1/`, with its query. */
   path: string;
   body?: unknown;
-  /** Sent as a form instead of a body: a file's content. */
-  file?: { name: string; type: string; bytes: Uint8Array };
+  /** Sent as a form instead of a body: a file's content, or one part of it, counted from 1. */
+  file?: { name: string; type: string; bytes: Uint8Array; part?: number };
 }
 
 /** Notion's answer; null when there was none (offline, a timeout). `retryAfter` in seconds. */
@@ -62,6 +62,9 @@ export interface NotionClient {
 }
 
 const MAX_TRIES = 5;
+/** Notion takes a file up to here in one piece, and a larger one in parts of 5 to 20 MB. */
+const ONE_PIECE = 20 * 1024 * 1024;
+const PART = 10 * 1024 * 1024;
 
 export const isJson = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -70,7 +73,7 @@ const codeOf = (body: unknown): string | null => (isJson(body) && typeof body.co
 
 function reasonOf(status: number): StopReason {
   if (status === 401) return "login";
-  if (status === 403) return "blocked";
+  if (status === 403 || status === 406) return "blocked";
   if (status === 404) return "gone";
   if (status === 409 || status >= 500) return "later";
   return "refused";
@@ -104,13 +107,22 @@ export function notionClient(deps: NotionClientDeps): NotionClient {
     },
     send,
     async upload(file) {
+      const { name, type, bytes } = file;
+      const parts = bytes.length > ONE_PIECE ? Math.ceil(bytes.length / PART) : null;
       const { id } = await send("POST", "file_uploads", {
-        mode: "single_part",
-        filename: file.name,
-        content_type: file.type,
+        ...(parts === null ? { mode: "single_part" } : { mode: "multi_part", number_of_parts: parts }),
+        filename: name,
+        content_type: type,
       });
       if (typeof id !== "string") throw new NotionStop("refused", "no_id");
-      objectOf(await ask({ method: "POST", path: `file_uploads/${id}/send`, file }));
+      const give = async (piece: NonNullable<NotionRequest["file"]>) =>
+        objectOf(await ask({ method: "POST", path: `file_uploads/${id}/send`, file: piece }));
+      if (parts === null) await give(file);
+      else {
+        for (let part = 1; part <= parts; part++)
+          await give({ name, type, bytes: bytes.subarray((part - 1) * PART, part * PART), part });
+        await send("POST", `file_uploads/${id}/complete`, {});
+      }
       return id;
     },
   };

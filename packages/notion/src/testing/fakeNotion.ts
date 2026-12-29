@@ -36,7 +36,7 @@ export interface FakeNotion {
   readonly pages: Map<string, FakePage>;
   readonly sources: Map<string, FakeSource>;
   readonly views: FakeView[];
-  /** The largest file it takes, in bytes. */
+  /** The largest file it takes, in bytes: the Education Plan's until a test sets another. */
   limit: number;
   /** The file a page has attached, and the one its viewer shows. */
   attached(page: FakePage): FakeFile | undefined;
