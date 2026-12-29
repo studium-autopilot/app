@@ -31,7 +31,7 @@ export type { Rating } from "./fsrs";
 export { beforeExam, MOST_NEW_A_DAY } from "./examPrep";
 export { ankiFile, deckFile, quizletText } from "./exportCards";
 export { goodPath } from "./goodPath";
-export { fitMemory, fittedState, fittedWeights, memoryOf, NO_FIT, type MemoryFit } from "./memoryFit";
+export { fitMemory, fittedState, fittedWeights, memoryOf, NO_FIT, type HourAt, type MemoryFit } from "./memoryFit";
 export { planImport, questionKey, type ExistingNote, type ImportNote } from "./importMerge";
 export {
   currentOptions,

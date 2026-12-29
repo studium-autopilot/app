@@ -204,7 +204,8 @@ export function parseTsv(input: string, separator = "\t"): TsvResult {
       kind,
       front,
       back,
-      id: NOTE_ID.test(guid) ? guid : null,
+      // Another program's guid may look like a note's id and be no card of this app.
+      id: header.app && NOTE_ID.test(guid) ? guid : null,
       ...(chapterColumn === undefined
         ? { chapter: subDeck(deckColumn === undefined ? undefined : row.fields[deckColumn]) }
         : { chapter: row.fields[chapterColumn]?.trim() || null, chapterStated: true }),

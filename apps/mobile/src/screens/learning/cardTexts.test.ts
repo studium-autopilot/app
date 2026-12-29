@@ -13,7 +13,7 @@ import { noteMeta, noteTitle } from "./cardText";
 import { historyDayText, sessionMinutes, todayLine } from "./cardStatsModel";
 import { firstCards, hasSearch, matchingNotes } from "./deckSearch";
 import { deckExamText } from "./deckExamText";
-import { memoryText, overTotal, pathText } from "./optionsText";
+import { examPaceText, memoryText, overTotal, pathText } from "./optionsText";
 import { doneHead, doneLines, moreLabel, type DoneContext } from "./sessionText";
 
 const plain = (text: string) => text.replace(/[\u00a0\u2060]/g, (c) => (c === "\u00a0" ? " " : ""));
@@ -37,6 +37,16 @@ describe("a card in words", () => {
   it("writes formulas on a list's line", () => {
     expect(noteTitle({ kind: "cloze", front: "Es gilt {{c1::$a \\neq 0$}}" })).toBe("Es gilt a ≠ 0");
     expect(plain(noteMeta({ kind: "reversed", back: "$x^2$" }))).toBe("beidseitig · x²");
+  });
+});
+
+describe("the switch for the exam", () => {
+  it("promises no more new cards where a limit is 0", () => {
+    const text = (examPace: boolean, newPerModule: number, newTotal: number) =>
+      examPaceText({ examPace, newPerModule, newTotal });
+    expect(text(true, 20, 20)).toContain("kommen mehr neue Karten");
+    for (const none of [text(true, 0, 20), text(true, 20, 0)]) expect(none).toContain("keine neuen Karten");
+    expect(text(false, 0, 20)).toContain("nach dem Limit");
   });
 });
 

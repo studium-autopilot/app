@@ -1,4 +1,5 @@
 import {
+  applyCardEvent,
   DEFAULT_LEARNING_OPTIONS,
   fromDayNumber,
   learningDayStart,
@@ -6,6 +7,7 @@ import {
   toDayNumber,
   type CardState,
   type LearningOptions,
+  type ReviewEntry,
 } from "@studium-autopilot/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCardFacts } from "./cardFacts";
@@ -119,7 +121,7 @@ describe("what the readers of the cards are given", () => {
       decks,
       states: new Map([[id, state]]),
       reviews: [],
-      options: { ...DEFAULT_LEARNING_OPTIONS, ...patch },
+      versions: [{ from: 0, options: { ...DEFAULT_LEARNING_OPTIONS, ...patch } }],
       study,
       modules: ["S110"],
       today: "2026-11-09",
@@ -148,6 +150,47 @@ describe("what the readers of the cards are given", () => {
 });
 
 describe("the student's own memory", () => {
+  it("counts tomorrow with today's answers in it, as the app will tomorrow", async () => {
+    const { store, learning, deckId } = await manyCards(58);
+    const decks = learning().decks.map((row) => row.deck);
+    const notes = learning()
+      .notes(deckId)
+      .map((note) => ({ ...note, sourceKey: null }));
+    const options = { ...DEFAULT_LEARNING_OPTIONS, learningSteps: [], relearningSteps: [] };
+    const states = new Map<string, CardState>();
+    const reviews: ReviewEntry[] = [];
+    const start = toDayNumber("2026-11-09");
+    const rate = (cardId: string, day: number, rating: 1 | 3) => {
+      const seq = reviews.length;
+      const t = learningDayStart(day, 4) + HOUR + seq;
+      const event = { id: `d:${seq}`, device: "d", seq, t, kind: "rate", cardId, rating, durationMs: 1000 } as const;
+      const { state, review } = applyCardEvent(states.get(cardId), event, options);
+      states.set(cardId, state);
+      reviews.push(review!);
+    };
+    for (const note of notes) rate(note.id, start, 3);
+    // The last ten wait; the others were forgotten today.
+    const waiting = notes.slice(-10).map((note) => note.id);
+    for (const note of notes.slice(0, -10)) rate(note.id, start + 2, 1);
+    const input = {
+      index: cardIndex(decks, notes),
+      decks,
+      states,
+      reviews,
+      versions: [{ from: 0, options }],
+      study: store.getSnapshot().study,
+      modules: [],
+      today: "2026-11-11",
+      now: learningDayStart(start + 2, 4) + 2 * HOUR,
+    } as const;
+    const today = createCardFacts()(input);
+    const then = createCardFacts()({ ...input, today: "2026-11-12", now: learningDayStart(start + 3, 4) + HOUR });
+    const intervals = (from: ReadonlyMap<string, CardState>) => waiting.map((id) => from.get(id)!.intervalDays);
+    expect(intervals(today.on(start + 3).states)).toEqual(intervals(then.states));
+    expect(intervals(then.states)).not.toEqual(intervals(today.states));
+    expect(today.on(start + 2).states).toBe(today.states);
+  });
+
   it("brings a quick forgetter's cards back sooner, from the day after, on every reader alike", async () => {
     const { store, learning, advance } = await manyCards(58);
     await store.actions.learning.setLearningOptions({

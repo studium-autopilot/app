@@ -94,6 +94,7 @@ export function setupHarness() {
     },
     relayFlushed: rejectTouch,
     setAppearance: rejectTouch,
+    copyText: rejectTouch,
     zoom: rejectTouch,
   } as unknown as IpcDeps;
 

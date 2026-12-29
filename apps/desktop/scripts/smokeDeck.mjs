@@ -1,24 +1,41 @@
-/** A deck passed on as a file, for apps/desktop/scripts/smoke.mjs. */
-import { existsSync, readFileSync } from "node:fs";
+/** A deck passed on as a file and as copied text, for apps/desktop/scripts/smoke.mjs. */
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export async function checkDeckFile({ app, page, profile, QUERY, step, fail }) {
   // A deck's "Weitergeben" saves a file as a download: Windows' own dialog, answered here by a path.
   const deckFile = join(profile, "Stapel.txt");
-  await app.evaluate(({ session }, path) => {
+  await app.evaluate(({ clipboard, session }, path) => {
     session.defaultSession.once("will-download", (_event, item) => {
-      globalThis.saDownload = item.getFilename();
       item.setSavePath(path);
+      // Only a finished one can be read: the file is there, and locked, before that.
+      item.once("done", (_done, state) => (globalThis.saDownload = { name: item.getFilename(), state }));
     });
+    // The PC's own clipboard stays as it is.
+    clipboard.writeText = (text) => (globalThis.saCopied = text);
   }, deckFile);
+  const handed = async (key) => {
+    for (let i = 0; i < 100; i++) {
+      const value = await app.evaluate((_electron, name) => globalThis[name], key);
+      if (value !== undefined) return value;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return undefined;
+  };
+  const choose = async (label) => {
+    await page.getByRole("button", { name: "Stapel", exact: true }).last().click();
+    await page.getByText("Weitergeben", { exact: true }).last().click();
+    await page.getByText(label, { exact: true }).last().click();
+  };
   await page.evaluate((query) => window.location.assign(`/${query}&saRoute=/karteikarten/demo-deck-b180`), QUERY);
   await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
-  await page.getByRole("button", { name: "Stapel", exact: true }).last().click();
-  await page.getByText("Weitergeben", { exact: true }).last().click();
-  await page.getByText("Datei für diese App", { exact: true }).last().click();
-  for (let i = 0; i < 100 && !existsSync(deckFile); i++) await new Promise((resolve) => setTimeout(resolve, 100));
-  const deckName = await app.evaluate(() => globalThis.saDownload);
-  const deckText = existsSync(deckFile) ? readFileSync(deckFile, "utf8") : "";
-  step(`Weitergeben: ${deckName ?? "nothing saved"}, ${deckText.length} characters`);
-  if (deckName !== "Jahresabschluss – Buchführung.txt" || !deckText.includes("Bilanzgleichung")) fail("Weitergeben");
+  await choose("Datei für diese App");
+  const saved = await handed("saDownload");
+  const deckText = saved?.state === "completed" ? readFileSync(deckFile, "utf8") : "";
+  step(`Weitergeben: ${saved?.name ?? "nothing saved"}, ${deckText.length} characters`);
+  if (saved?.name !== "Jahresabschluss – Buchführung.txt" || !deckText.includes("Bilanzgleichung")) fail("Weitergeben");
+  await choose("Für Quizlet kopieren");
+  const copied = (await handed("saCopied")) ?? "";
+  step(`Für Quizlet kopieren: ${copied.length} characters`);
+  if (!copied.includes("\t") || !copied.includes("Bilanzgleichung")) fail("Für Quizlet kopieren");
 }

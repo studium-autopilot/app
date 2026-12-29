@@ -12,6 +12,7 @@ import {
   BrowserWindow,
   Menu,
   app,
+  clipboard,
   dialog,
   ipcMain,
   nativeTheme,
@@ -175,6 +176,7 @@ function start(profileFolder: string | null, query: string): void {
     relay,
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
+    copyText: (text) => clipboard.writeText(text),
     zoom: (change) => zoomWindow(change),
   });
   app.on("will-quit", () => {

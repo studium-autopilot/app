@@ -18,6 +18,13 @@ export function overTotal(perModule: number, total: number): string | undefined 
   return perModule > total ? `Höchstens ${total}, so viele sind es insgesamt` : undefined;
 }
 
+/** What the switch for the exam does with the student's limits; a limit of 0 stays 0 (core `dayPlan`). */
+export function examPaceText(o: { examPace: boolean; newPerModule: number; newTotal: number }): string {
+  if (!o.examPace) return "Neue Karten kommen nach dem Limit, auch wenn bis zur Prüfung welche übrig bleiben.";
+  if (!o.newPerModule || !o.newTotal) return "Bei einem Limit von 0 kommen auch vor der Prüfung keine neuen Karten.";
+  return "Reicht das Limit bis zur Prüfung nicht, kommen mehr neue Karten. Den Termin kennt die App.";
+}
+
 /** Below so many answers the fit leans on what is usual, so the sheet draws no conclusion from it. */
 const TELLING_ANSWERS = 50;
 

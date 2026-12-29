@@ -258,18 +258,21 @@ export const MORE_NEW_DEFAULT = 10;
 
 /**
  * "N more new cards today": frees exactly the next `count` held-back cards (Infinity frees all), as many per module as come
- * from there and as many in total, added to what is already extra today and to what exams took past the limit.
+ * from there and as many in total, added to what is already extra today and to what exams take past the limit. `whole` is the
+ * plan of the whole collection where `plan` is one deck's: the exams of the other modules come first there, and would use up the
+ * cards the student asked for.
  */
 export function moreNew(
   plan: DayPlan,
   extra: ExtraNew = NO_EXTRA,
   count = MORE_NEW_DEFAULT,
+  whole: Pick<DayPlan, "overTotal"> = plan,
 ): { extra: ExtraNew; freed: number } {
   const next = plan.heldBack.slice(0, count);
   const perKey: Record<string, number> = { ...extra.perKey };
   for (const card of next) perKey[card.limitKey] = (perKey[card.limitKey] ?? 0) + 1;
   return {
-    extra: { perKey, total: extra.total + (next.length ? plan.overTotal + next.length : 0) },
+    extra: { perKey, total: extra.total + (next.length ? whole.overTotal + next.length : 0) },
     freed: next.length,
   };
 }

@@ -14,9 +14,9 @@
  * during a session.
  */
 import type { CardState } from "./cardState";
-import { learningDayStart } from "./day";
+import { learningDay, learningDayStart } from "./day";
 import type { CardId } from "./events";
-import { FSRS6_DEFAULT_WEIGHTS, forgettingCurve, nextMemoryState, type MemoryState } from "./fsrs";
+import { FSRS6_DEFAULT_WEIGHTS, forgettingCurve, nextMemoryState, type MemoryState, type Rating } from "./fsrs";
 import type { SchedulingOptions } from "./options";
 import type { ReviewEntry } from "./replay";
 
@@ -50,56 +50,75 @@ const weightsAt = (log: number): readonly number[] =>
 export const fittedWeights = (fit: MemoryFit, module: string | null): readonly number[] =>
   weightsAt((module === null ? undefined : fit.modules.get(module)) ?? fit.student);
 
+/** The hour the student's day began when a rating was given (`optionsAt`). */
+export type HourAt = (t: number) => number;
+
+/** The days between two ratings as the scheduler counted them (`elapsedDays`): both by the day's start at the later one. */
+function daysBetween(last: ReviewEntry, review: ReviewEntry, hourAt: HourAt): number {
+  const hour = hourAt(review.t);
+  return Math.max(0, review.day - (hour === hourAt(last.t) ? last.day : learningDay(last.t, hour)));
+}
+
 /** A card's memory after its ratings, in order; a rating of a new card (also after a reset) starts it afresh. */
-export function memoryOf(reviews: readonly ReviewEntry[], weights: readonly number[]): MemoryState | null {
+export function memoryOf(
+  reviews: readonly ReviewEntry[],
+  weights: readonly number[],
+  hourAt: HourAt,
+): MemoryState | null {
   let memory: MemoryState | null = null;
-  let day = 0;
+  let last: ReviewEntry | null = null;
   for (const review of reviews) {
     if (review.phaseBefore === "new") memory = null;
-    memory = nextMemoryState(weights, memory, memory ? review.day - day : 0, review.rating);
-    day = review.day;
+    memory = nextMemoryState(weights, memory, memory && last ? daysBetween(last, review, hourAt) : 0, review.rating);
+    last = review;
   }
   return memory;
 }
 
-/** A card's ratings from its last start up to its `REPEATS`th repeat on a later day. */
-function beginning(reviews: readonly ReviewEntry[]): ReviewEntry[] {
-  const out: ReviewEntry[] = [];
+/** A card's first ratings, each with the days since the one before. */
+interface Beginning {
+  t: number;
+  answers: { elapsed: number; rating: Rating }[];
+}
+
+/** A card's ratings from its last start up to its `REPEATS`th repeat on a later day; null without such a repeat. */
+function beginning(reviews: readonly ReviewEntry[], hourAt: HourAt): Beginning | null {
+  let out: Beginning | null = null;
+  let last: ReviewEntry | null = null;
   let repeats = 0;
   for (const review of reviews) {
     if (review.phaseBefore === "new") {
-      out.length = 0;
+      out = { t: review.t, answers: [] };
+      last = null;
       repeats = 0;
     }
-    if (repeats === REPEATS) continue;
-    const last = out[out.length - 1];
-    if (last && review.day > last.day) repeats++;
-    if (last || review.phaseBefore === "new") out.push(review);
+    if (!out || repeats === REPEATS) continue;
+    const elapsed = last ? daysBetween(last, review, hourAt) : 0;
+    if (elapsed) repeats++;
+    out.answers.push({ elapsed, rating: review.rating });
+    last = review;
   }
-  return repeats ? out : [];
+  return repeats ? out : null;
 }
 
 /** How badly the factor explains the answers: their negative log-likelihood and the distance from `centre`. */
-function misfit(cards: readonly ReviewEntry[][], log: number, centre: number, spread: number): number {
+function misfit(cards: readonly Beginning[], log: number, centre: number, spread: number): number {
   const weights = weightsAt(log);
   let cost = (log - centre) ** 2 / (2 * spread ** 2);
   for (const card of cards) {
     let memory: MemoryState | null = null;
-    let day = 0;
-    for (const { day: at, rating } of card) {
-      const elapsed = memory ? at - day : 0;
+    for (const { elapsed, rating } of card.answers) {
       if (memory && elapsed > 0) {
         const recall = Math.min(0.999, Math.max(0.001, forgettingCurve(weights, elapsed, memory.stability)));
         cost -= Math.log(rating > 1 ? recall : 1 - recall);
       }
       memory = nextMemoryState(weights, memory, elapsed, rating);
-      day = at;
     }
   }
   return cost;
 }
 
-function likeliest(cards: readonly ReviewEntry[][], centre: number, spread: number): number {
+function likeliest(cards: readonly Beginning[], centre: number, spread: number): number {
   let best = 0;
   let least = misfit(cards, 0, centre, spread);
   const look = (log: number) => {
@@ -118,30 +137,30 @@ export function fitMemory(
   reviews: ReadonlyMap<CardId, readonly ReviewEntry[]>,
   moduleOf: (cardId: CardId) => string | undefined,
   today: number,
+  hourAt: HourAt,
 ): MemoryFit {
-  const cards: { id: CardId; reviews: ReviewEntry[] }[] = [];
+  const cards: ({ id: CardId } & Beginning)[] = [];
   for (const [id, all] of reviews) {
-    const start = beginning(all.filter((r) => r.day < today));
-    if (start.length) cards.push({ id, reviews: start });
+    const start = beginning(
+      all.filter((r) => r.day < today),
+      hourAt,
+    );
+    if (start) cards.push({ id, ...start });
   }
   if (!cards.length) return NO_FIT;
-  const newest = cards.sort((a, b) => b.reviews[0]!.t - a.reviews[0]!.t || (a.id < b.id ? -1 : 1)).slice(0, MOST_CARDS);
-  const student = likeliest(
-    newest.map((c) => c.reviews),
-    0,
-    STUDENT_SPREAD,
-  );
-  const perModule = new Map<string, ReviewEntry[][]>();
+  const newest = cards.sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)).slice(0, MOST_CARDS);
+  const student = likeliest(newest, 0, STUDENT_SPREAD);
+  const perModule = new Map<string, Beginning[]>();
   for (const card of newest) {
     const key = moduleOf(card.id);
     if (key === undefined) continue;
     const own = perModule.get(key);
-    if (own) own.push(card.reviews);
-    else perModule.set(key, [card.reviews]);
+    if (own) own.push(card);
+    else perModule.set(key, [card]);
   }
   const modules = new Map<string, number>();
   for (const [key, own] of perModule) modules.set(key, likeliest(own, student, MODULE_SPREAD));
-  const answers = newest.reduce((n, c) => n + new Set(c.reviews.map((r) => r.day)).size - 1, 0);
+  const answers = newest.reduce((n, c) => n + c.answers.filter((a) => a.elapsed > 0).length, 0);
   return { student, modules, answers };
 }
 

@@ -14,6 +14,7 @@ import { applyCardEvent, type ReviewEntry } from "./replay";
 
 const START = 20_600;
 const HOUR = 3_600_000;
+const hourAt = () => OPTIONS.dayStartHour;
 
 /** Numbers between 0 and 1, the same on every run (mulberry32). */
 function numbers(seed: number): () => number {
@@ -43,9 +44,9 @@ function semester(strength: number, days: number, fitted: boolean, seed = 7) {
   let seq = 0;
   for (let d = 0; d < days; d++) {
     const day = START + d;
-    if (fitted && d % 7 === 0) fit = fitMemory(reviews, (id) => id.split("-")[0], day);
+    if (fitted && d % 7 === 0) fit = fitMemory(reviews, (id) => id.split("-")[0], day, hourAt);
     const seen = (card: (typeof cards)[number]): CardState =>
-      fittedState(card.state, memoryOf(reviews.get(card.id) ?? [], fittedWeights(fit, card.module)), OPTIONS);
+      fittedState(card.state, memoryOf(reviews.get(card.id) ?? [], fittedWeights(fit, card.module), hourAt), OPTIONS);
     const due = cards.filter((c) => c.state.phase === "review" && seen(c).dueDay <= day);
     for (const card of [...due, ...cards.slice(d * 10, d * 10 + 10)]) {
       let t = learningDayStart(day, 4) + 6 * HOUR;
@@ -100,7 +101,7 @@ describe("fitMemory", () => {
 
   it("finds a strong memory, and tells a hard module from an easy one", () => {
     const { reviews } = semester(2, 28, false);
-    const fit = fitMemory(reviews, moduleOf, START + 28);
+    const fit = fitMemory(reviews, moduleOf, START + 28, hourAt);
     expect(fit.student).toBeGreaterThan(0);
     expect(fit.modules.get("easy")!).toBeGreaterThan(fit.modules.get("hard")!);
     expect(fittedWeights(fit, "easy")[2]!).toBeGreaterThan(DEFAULTS[2]!);
@@ -123,15 +124,17 @@ describe("fitMemory", () => {
       durationMs: 0,
     });
     const forgotten = new Map([["a", [entry(START, 3, "new"), entry(START + 2, 1, "review")]]]);
-    expect(Math.abs(fitMemory(forgotten, moduleOf, START + 3).student)).toBeLessThan(0.6);
-    expect(fitMemory(forgotten, moduleOf, START + 2)).toBe(NO_FIT);
-    expect(fitMemory(new Map(), moduleOf, START)).toBe(NO_FIT);
+    expect(Math.abs(fitMemory(forgotten, moduleOf, START + 3, hourAt).student)).toBeLessThan(0.6);
+    expect(fitMemory(forgotten, moduleOf, START + 2, hourAt)).toBe(NO_FIT);
+    expect(fitMemory(new Map(), moduleOf, START, hourAt)).toBe(NO_FIT);
   });
 
   it("is the same whatever order the cards come in", () => {
     const { reviews } = semester(0.6, 14, false);
     const turned = new Map([...reviews].reverse());
-    expect(fitMemory(turned, moduleOf, START + 14).student).toBe(fitMemory(reviews, moduleOf, START + 14).student);
+    expect(fitMemory(turned, moduleOf, START + 14, hourAt).student).toBe(
+      fitMemory(reviews, moduleOf, START + 14, hourAt).student,
+    );
   });
 });
 
@@ -157,7 +160,7 @@ describe("fittedState", () => {
 
   it("equals the log's own stability with the default weights, so nothing moves without answers", () => {
     for (const own of reviews.values()) {
-      const memory = memoryOf(own, DEFAULTS)!;
+      const memory = memoryOf(own, DEFAULTS, hourAt)!;
       const state: CardState = { ...newCardState(), phase: "review", ...memory, intervalDays: 5, dueDay: START + 5 };
       expect(fittedState(state, memory, OPTIONS)).toBe(state);
     }
@@ -183,5 +186,23 @@ describe("fittedState", () => {
     });
     const step: CardState = { ...state, phase: "relearning" };
     expect(fittedState(step, { stability: 5, difficulty: 5 }, OPTIONS)).toBe(step);
+  });
+});
+
+describe("memoryOf", () => {
+  it("counts the days between two ratings as the scheduler did when the day's start moved in between", () => {
+    const first = learningDayStart(START, 4) + 23 * HOUR;
+    const rate = (state: CardState | undefined, t: number, dayStartHour: number) =>
+      applyCardEvent(
+        state,
+        { id: `d:${t}`, device: "d", seq: t, t, kind: "rate", cardId: "c", rating: 3, durationMs: 1000 },
+        { ...OPTIONS, dayStartHour },
+      );
+    const one = rate(undefined, first, 4);
+    const two = rate(one.state, first + HOUR / 2, 0);
+    // Half an hour apart: the same day by either start, though each was written down by its own.
+    expect(two.review!.day - one.review!.day).toBe(1);
+    const memory = memoryOf([one.review!, two.review!], DEFAULTS, (t) => (t === first ? 4 : 0))!;
+    expect(memory.stability).toBeCloseTo(two.state.stability);
   });
 });

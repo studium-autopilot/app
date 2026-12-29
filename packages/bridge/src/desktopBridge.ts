@@ -204,6 +204,8 @@ export interface DesktopWindow {
    * react-native-web's `useColorScheme` follow, as iOS's windows follow `Appearance.setColorScheme`.
    */
   setAppearance(appearance: DesktopAppearance): Promise<void>;
+  /** Puts a text on Windows' clipboard. Only this way round: the page never reads what is there. */
+  copyText(text: string): Promise<void>;
   /**
    * The window's size, which Strg + Plus, Strg + Minus and Strg + 0 change too (`apps/desktop/src/main/zoom.ts`): a step up or
    * down, back to 100 %, or "get" for the size alone. Returns the size after it.

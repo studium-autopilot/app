@@ -46,6 +46,7 @@ export const CHANNELS = {
   mailStartTls: "mail:start-tls",
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
+  windowCopyText: "window:copy-text",
   windowZoom: "window:zoom",
   /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
   uniAnswered: "uni:answered",

@@ -4,7 +4,6 @@
  */
 import {
   berlinToday,
-  currentOptions,
   examPeriodsFor,
   semesterModules,
   type Clock,
@@ -107,7 +106,7 @@ export function createSnapshotBuilder(
       decks,
       states,
       reviews,
-      options: currentOptions(options),
+      versions: options,
       study: studyData,
       modules: modulesNow(studyData, today, timetableOf(rt).timetable),
       today,

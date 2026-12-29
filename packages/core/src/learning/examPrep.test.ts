@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { newCardState, type CardState } from "./cardState";
 import { checkOverview, checkRound } from "./check";
 import { learningDay, learningDayStart } from "./day";
-import { dayPlan, moreNew, NO_EXTRA, type PlanCard } from "./dayPlan";
+import { dayPlan, moreNew, NO_EXTRA, type PlanCard, type StudyScope } from "./dayPlan";
 import { beforeExam, MOST_NEW_A_DAY, newPerDay } from "./examPrep";
 import { DEFAULT_LEARNING_OPTIONS, type LearningOptions } from "./options";
 import { reviewDay } from "./stage";
@@ -32,10 +32,15 @@ const review = (stability: number, last: number, days: number): CardState => ({
   reps: 3,
 });
 
-const plan = (all: PlanCard[], exams: [string, number][], options: Partial<LearningOptions> = {}) =>
+const plan = (
+  all: PlanCard[],
+  exams: [string, number][],
+  options: Partial<LearningOptions> = {},
+  scope: StudyScope = { kind: "all" },
+) =>
   dayPlan({
     cards: all,
-    scope: { kind: "all" },
+    scope,
     states: new Map(),
     reviews: [],
     options: { ...DEFAULT_LEARNING_OPTIONS, ...options },
@@ -131,6 +136,21 @@ describe("new cards before an exam", () => {
     const ids = all.map((c) => c.id);
     expect(after(all, ids.slice(0, 30), exams, extra).new).toHaveLength(10);
     expect(after(all, ids.slice(0, 40), exams, extra).new).toHaveLength(0);
+  });
+
+  it('leave "Noch 10 neue" of one deck its ten in the whole collection, whatever other exams take', () => {
+    const all = [...cards("A", 300), ...cards("B", 300, 300)];
+    const exams: [string, number][] = [
+      ["A", 20],
+      ["B", 20],
+    ];
+    const whole = plan(all, exams);
+    expect(whole.new).toHaveLength(60);
+    const deck = plan(all, exams, {}, { kind: "limitKey", key: "A" });
+    const { extra } = moreNew(deck, NO_EXTRA, 10, whole);
+    const more = after(all, [], exams, extra).new;
+    expect(more.filter((id) => id.startsWith("A"))).toHaveLength(40);
+    expect(more).toHaveLength(70);
   });
 
   it("count today's: learning some leaves the day's number as it was", () => {

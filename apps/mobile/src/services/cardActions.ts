@@ -106,10 +106,12 @@ export async function freeNewCards(rt: Runtime, facts: CardFacts, scope: StudySc
   const options = currentOptions(rt.learning.options);
   const day = learningDay(now, options.dayStartHour);
   const index = cardIndex(rt.learning.decks, rt.learning.notes);
-  const plan = planFor(index, facts, rt.learning.reviews, rt.learning.extraNew, scope, now, options);
+  const planOf = (of: StudyScope) => planFor(index, facts, rt.learning.reviews, rt.learning.extraNew, of, now, options);
+  const plan = planOf(scope);
+  const whole = scope.kind === "all" ? plan : planOf({ kind: "all" });
   const done = await writeRows(rt, async (tx, at) => {
     const stored = await storedExtraNew(tx);
-    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA, MORE_NEW);
+    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA, MORE_NEW, whole);
     if (!freed) return null;
     const row = { ...extra, day };
     await putExtraNew(tx, row, at);

@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { memoryText, overTotal, pathText } from "./optionsText";
+import { examPaceText, memoryText, overTotal, pathText } from "./optionsText";
 import { Button, count, MenuRow, percent, RowGroup, Sheet, SPACE, SwitchRow, TextField, Txt } from "../../ui";
 
 const NEW_CHOICES = [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
@@ -111,11 +111,7 @@ export function LearningOptionsSheet({ visible, onClose }: { visible: boolean; o
         />
         <SwitchRow
           title="Vor der Prüfung alles einmal sehen"
-          detail={
-            o.examPace
-              ? "Reicht das Limit bis zur Prüfung nicht, kommen mehr neue Karten. Den Termin kennt die App."
-              : "Neue Karten kommen nach dem Limit, auch wenn bis zur Prüfung welche übrig bleiben."
-          }
+          detail={examPaceText(o)}
           value={o.examPace}
           onChange={(examPace) => set({ examPace })}
         />
