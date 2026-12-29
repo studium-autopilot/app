@@ -3,6 +3,7 @@ import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 const IPAD = ["--viewport", "ipad"];
 const row = (name) => ["--tap-exact", name];
+const key = (...names) => names.flatMap((name) => ["--key", name]);
 const gone = (line) => ["--expect-aria-not", line];
 const HEUTE = 'heading "Guten Tag';
 
@@ -40,7 +41,7 @@ export const navigationJourneys = [
       "/mensa",
       ...MENU,
       ...aria(
-        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten" - button "Postfach"',
+        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten, 13 Karten fällig": Karteikarten 13 - button "Postfach"',
         'button "Mensa" [pressed]',
         'button "Module 6"',
       ),
@@ -57,7 +58,7 @@ export const navigationJourneys = [
       ...thereAndBack("Prüfungen"),
       ...thereAndBack("Studium"),
       ...thereAndBack("Lernplan"),
-      ...thereAndBack("Karteikarten"),
+      ...thereAndBack("Karteikarten, 13 Karten fällig", "Karteikarten"),
     ],
   ),
   journey(
@@ -243,6 +244,43 @@ export const navigationJourneys = [
       ...MENU,
       ...aria('button "B180 Jahresabschluss"', 'button "S100 Mathe, 2 neue Dateien"'),
     ],
+  ),
+  // The cards due stand at Karteikarten, as many as Heute's tile and the page say.
+  journey(
+    "nav-counts-cards",
+    ["nav-counts"],
+    [
+      ...aria('noch nichts abgehakt · 13 Karten"'),
+      ...MENU,
+      ...row("Karteikarten, 13 Karten fällig"),
+      ...aria('heading "Karteikarten"'),
+      ...expect("13 Karten"),
+      ...MENU,
+      ...aria('button "Karteikarten, 13 Karten fällig" [pressed]: Karteikarten 13'),
+    ],
+  ),
+  // The Windows app's keys: Ctrl with a number a page in ≡'s order, as from ≡ without a ‹, with K the search; not while ≡ is open.
+  journey(
+    "nav-keys",
+    ["nav-keys"],
+    [
+      "--desktop",
+      ...key("Control+3"),
+      ...aria('heading "Prüfungen"'),
+      ...gone('button "Zurück"'),
+      ...key("Control+9"),
+      ...aria('heading "Kontakte & Orte"'),
+      ...key("Control+k"),
+      ...aria('heading "Suche"'),
+      ...key("Escape"),
+      ...aria('heading "Kontakte & Orte"'),
+      ...MENU,
+      ...key("Control+4"),
+      ...aria('button "Kontakte & Orte" [pressed]'),
+      ...key("Escape", "Control+1"),
+      ...aria(HEUTE),
+    ],
+    IPAD,
   ),
   // The mailbox says how many mails are unread; reading one makes it one fewer in ≡.
   journey(

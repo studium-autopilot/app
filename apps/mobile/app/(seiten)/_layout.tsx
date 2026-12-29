@@ -1,8 +1,12 @@
+import { isOtherProgramme } from "@studium-autopilot/core";
 import { Stack, useIsFocused } from "expo-router";
 import { View } from "react-native";
+import { desktopScreens } from "../../src/native/desktopPlatform";
 import { NavControls } from "../../src/screens/shell/NavControls";
 import { SyncNoteView } from "../../src/screens/shell/SyncNote";
 import { pageStackOptions } from "../../src/runtime/stackOptions";
+import { usePageShortcuts } from "../../src/runtime/usePageKeys";
+import { useSnapshotSelector } from "../../src/state/store";
 import { SheetCoverProvider, StatusBand, useSheetCount, useTheme } from "../../src/ui";
 
 /** Heute is where the app starts and stays at the bottom of the history; a deep link to another page keeps it underneath. */
@@ -19,12 +23,15 @@ export default function PagesLayout() {
   const { colors } = useTheme();
   const focused = useIsFocused();
   const [sheets, reportSheet] = useSheetCount();
+  const covered = !focused || sheets > 0;
+  const other = useSnapshotSelector((s) => isOtherProgramme(s.study.profile));
+  usePageShortcuts(desktopScreens() && !covered, other);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SheetCoverProvider value={reportSheet}>
         <Stack screenOptions={pageStackOptions(colors)} />
       </SheetCoverProvider>
-      <StatusBand covered={!focused || sheets > 0} />
+      <StatusBand covered={covered} />
       <SyncNoteView />
       <NavControls />
     </View>

@@ -4,7 +4,9 @@
  */
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { isBackKey, type KeyPlace } from "./pageKeys";
+import { openPage } from "./navigation";
+import { isBackKey, pageShortcut, type KeyPlace } from "./pageKeys";
+import { menuPages, SETTINGS_PAGE } from "./pages";
 
 /** Inputs that keep no keys of their own: a switch, a checkbox, a button. */
 const KEYLESS_INPUTS = new Set(["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"]);
@@ -55,4 +57,23 @@ export function useBackKeys(active: boolean): void {
       return true;
     });
   }, [active]);
+}
+
+/**
+ * Ctrl + 1 to 9 and Ctrl + K (`pageShortcut`) while `active` (the Windows app's screens, no sheet or flashcard session over the
+ * page). A page opens as from ≡, whose list `other` shortens (`menuPages`).
+ */
+export function usePageShortcuts(active: boolean, other: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    const { study, campus } = menuPages(other);
+    const pages = [...study, ...campus, SETTINGS_PAGE].map((page) => page.href);
+    return listenKeys((press, place) => {
+      const shortcut = pageShortcut(press, place);
+      const href = shortcut?.kind === "search" ? "/studium/suche" : shortcut && pages[shortcut.index];
+      if (!href) return false;
+      openPage(href);
+      return true;
+    });
+  }, [active, other]);
 }
