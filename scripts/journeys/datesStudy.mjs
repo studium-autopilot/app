@@ -39,6 +39,30 @@ export const datesStudyJourneys = [
     ],
   },
   {
+    // The ‹ › beside the title turn the pages, and a chosen day keeps its page at every zoom.
+    id: "termine-pages",
+    area: "termine",
+    covers: ["termine-pages"],
+    args: [
+      ...monday("10:00"),
+      "--viewport",
+      "ipad",
+      "--route",
+      "/termine",
+      ...expect("Vorlesungswoche 6 von 16"),
+      ...tap("Nächste Woche"),
+      ...expect("Vorlesungswoche 7 von 16"),
+      ...aria('button "Mo 23., 0 Termine, 4 Lehrveranstaltungen" [pressed]'),
+      ...tab("Monat"),
+      ...tap("Nächster Monat"),
+      ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
+      ...tab("Woche"),
+      ...expect("Vorlesungswoche 8 von 16"),
+      ...tap("Zu heute"),
+      ...expect("November 2026", "Vorlesungswoche 6 von 16"),
+    ],
+  },
+  {
     // A title in the month lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more",
     area: "termine",
