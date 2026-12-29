@@ -137,12 +137,12 @@ export function notionHttp(
 export type NotionBroker = (path: string, body: Readonly<Record<string, string>> | null) => Promise<Answer | null>;
 
 export function notionBroker(origin: string, send: NotionFetch): NotionBroker {
-  return async (path, body) =>
-    BROKER_PATH.test(path)
-      ? ask(send, `${origin}${path}`, async (): Promise<Init> => ({
-          method: body === null ? "GET" : "POST",
-          headers: { ...(body === null ? {} : { "content-type": "application/json" }) },
-          ...(body === null ? {} : { body: JSON.stringify(body) }),
-        }))
-      : null;
+  return async (path, body) => {
+    if (!BROKER_PATH.test(path)) return null;
+    const init: Init =
+      body === null
+        ? { method: "GET", headers: {} }
+        : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+    return ask(send, `${origin}${path}`, async () => init);
+  };
 }
