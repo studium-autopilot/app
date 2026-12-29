@@ -84,10 +84,10 @@ export type NoExamReason = "toFollow" | "withoutDate" | "unplanned" | "done";
 
 export function noExamReason(model: ExamsModel, undated: UndatedModules, study: StudyData): NoExamReason {
   const { overview, past } = model;
-  const dated =
-    past.length + overview.outsidePeriods.length + overview.periods.flatMap((p) => [...p.exams, ...p.due]).length;
-  if (dated || undated.toFollow.length) return "toFollow";
+  const dated = past.length + overview.outsidePeriods.length + overview.periods.flatMap((p) => p.exams).length;
+  if (undated.toFollow.length || overview.periods.some((p) => p.due.length)) return "toFollow";
   if (undated.withoutDate.length) return "withoutDate";
+  if (dated) return "toFollow";
   return overview.nonePlanned && !isOtherProgramme(study.profile) ? "unplanned" : "done";
 }
 
