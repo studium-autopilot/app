@@ -13,8 +13,7 @@ import {
   type NotionReturn,
 } from "@studium-autopilot/notion";
 import { createFakeNotion, type FakeNotion } from "@studium-autopilot/notion/testing";
-import type { NotionDeps } from "../services/notion/deps";
-import type { NotionFetch } from "./notionHttp";
+import type { NotionDeps, NotionFetch } from "./notionHttp";
 
 export const WEB_NOTION_STARTS = ["up", "denied", "off", "offline", "blocked", "small"] as const;
 export type WebNotionStart = (typeof WEB_NOTION_STARTS)[number];
