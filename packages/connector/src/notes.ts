@@ -18,6 +18,9 @@ export const NOTES = {
   punkte:
     'scale "punkte": juristische Punkte, 0 to 18, higher is better, passed from 4. They are not German grades (1,0 to 5,0): give ' +
     "them in Punkte and never convert them.",
+  proofs:
+    "A Staatsexamen has no ECTS: proofs counts the Leistungen its regulations ask for, one each. The total is the app's own count, " +
+    "not an official number, and says nothing about admission to the state exam, which the Landesjustizprüfungsamt decides.",
   noOverall:
     "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
