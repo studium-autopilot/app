@@ -7,8 +7,11 @@
 import type { ModuleCode } from "../../moduleCode";
 import type { RuleSource } from "../regulations/types";
 
-/** The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät). */
-export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat"] as const;
+/**
+ * The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät;
+ * `zith`: the Zentrum für Islamische Theologie, which belongs to none).
+ */
+export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat", "zith"] as const;
 export type Faculty = (typeof FACULTIES)[number];
 
 /**

@@ -1,0 +1,702 @@
+{
+  "id": "bed-islamische-religionslehre-po2020",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Islamische Religionslehre",
+  "university": "Universität Tübingen",
+  "department": "zith",
+  "faculty": "zith",
+  "codePrefix": "ISL-",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "islamische-religionslehre",
+    "name": "Islamische Religionslehre",
+    "excludes": [
+      "evangelische-theologie",
+      "katholische-theologie",
+      "philosophie"
+    ],
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 12",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "RahmenVO-KM 2015",
+        "ref": "§ 6 Abs. 5",
+        "page": "GBl. 2015, S. 424",
+        "kind": "ordinance",
+        "url": "https://www.landtag-bw.de/resource/blob/74736/4585d3612b63eac3fad3e09922de4e14/GBl201513.pdf"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 12 Islamische Religionslehre (AmtlBek 15/2015, S. 542; geändert 5/2020, S. 104 und 19/2020, S. 340)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Ed. Lehramt Gymnasium Islamische Religionslehre, gültig ab SoSe 2020 (Stand Februar 2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/zentrum-fuer-islamische-theologie/studium/studienangelegenheiten/downloads/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ISL-B.Ed.-1",
+      "title": "Einführung in die Islamische Theologie",
+      "titleEn": "Einführung in die Islamische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-2",
+      "title": "Islamische Geschichte",
+      "titleEn": "Islamische Geschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-3",
+      "title": "Tafsīr und Koranwissenschaften",
+      "titleEn": "Tafsīr und Koranwissenschaften",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-4",
+      "title": "Islamisches Recht",
+      "titleEn": "Islamisches Recht",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-5",
+      "title": "Islamische Religionspädagogik I (Grundlegung)",
+      "titleEn": "Islamische Religionspädagogik I (Grundlegung)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio, Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-6",
+      "title": "Glaubensgrundlagen (ʿAqīda)",
+      "titleEn": "Glaubensgrundlagen (ʿAqīda)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-7",
+      "title": "Prophetische Tradition (Hadith)",
+      "titleEn": "Prophetische Tradition (Hadith)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-8",
+      "title": "Islam und andere Religionen",
+      "titleEn": "Islam und andere Religionen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-9",
+      "title": "Systematische Theologie und Philosophie",
+      "titleEn": "Systematische Theologie und Philosophie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-10",
+      "title": "Hermeneutik",
+      "titleEn": "Hermeneutik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-11",
+      "title": "Islam und Gesellschaft",
+      "titleEn": "Islam und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-12",
+      "title": "Islamische Mystik (Taṣawwuf)",
+      "titleEn": "Islamische Mystik (Taṣawwuf)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-13",
+      "title": "Islamische Religionspädagogik II (Vertiefung)",
+      "titleEn": "Islamische Religionspädagogik II (Vertiefung)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ISL-B.Ed.-14",
+      "title": "Bachelorarbeit Islamische Religionslehre",
+      "titleEn": "Bachelorarbeit Islamische Religionslehre",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Islamische Religionslehre"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 18,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Fachwissenschaft",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.Ed.-1",
+              "ISL-B.Ed.-2",
+              "ISL-B.Ed.-3",
+              "ISL-B.Ed.-4",
+              "ISL-B.Ed.-6",
+              "ISL-B.Ed.-7",
+              "ISL-B.Ed.-8",
+              "ISL-B.Ed.-9",
+              "ISL-B.Ed.-10",
+              "ISL-B.Ed.-11",
+              "ISL-B.Ed.-12"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Islamische Religionspädagogik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.Ed.-5",
+              "ISL-B.Ed.-13"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.Ed.-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.Ed.-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ISL-B.Ed.-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-B.Ed.-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-B.Ed.-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-B.Ed.-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.Ed.-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.Ed.-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.Ed.-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.Ed.-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISL-B.Ed.-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.Ed.-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.Ed.-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISL-B.Ed.-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISL-B.Ed.-13"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 18,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Fachwissenschaft",
+          "ects": {
+            "min": 72,
+            "max": 72
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.Ed.-1",
+              "ISL-B.Ed.-2",
+              "ISL-B.Ed.-3",
+              "ISL-B.Ed.-4",
+              "ISL-B.Ed.-6",
+              "ISL-B.Ed.-7",
+              "ISL-B.Ed.-8",
+              "ISL-B.Ed.-9",
+              "ISL-B.Ed.-10",
+              "ISL-B.Ed.-11",
+              "ISL-B.Ed.-12"
+            ]
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Islamische Religionspädagogik",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.Ed.-5",
+              "ISL-B.Ed.-13"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ISL-B.Ed.-14"
+            ]
+          }
+        }
+      ],
+      "thesis": "ISL-B.Ed.-14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.Ed.-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ISL-B.Ed.-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "ISL-B.Ed.-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-B.Ed.-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "ISL-B.Ed.-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "ISL-B.Ed.-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.Ed.-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "ISL-B.Ed.-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.Ed.-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "ISL-B.Ed.-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "ISL-B.Ed.-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.Ed.-10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "ISL-B.Ed.-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISL-B.Ed.-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISL-B.Ed.-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "ISL-B.Ed.-14"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "planTotals",
+      "modules": [
+        "ISL-B.Ed.-10",
+        "ISL-B.Ed.-11"
+      ],
+      "note": "The plan's total row prints 15/12/15/15/15/12 (84) next to the sum 81; its own cells give 12 CP in semester 5."
+    },
+    {
+      "id": "titles",
+      "modules": [
+        "ISL-B.Ed.-5",
+        "ISL-B.Ed.-13"
+      ],
+      "note": "The BT says 'Islam und Religionspädagogik I/II', the handbook 'Islamische Religionspädagogik I/II'; the catalog uses the handbook's."
+    },
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "The handbook prints 'B.Ed.-1', generic: prefixed with ISL-."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "B.Ed.-9 needs B.Ed.-1 and B.Ed.-2; B.Ed.-13 needs B.Ed.-5.",
+      "source": "MHB PDF pp. 19, 27"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit: every module up to the 5th semester.",
+      "source": "BT § 6"
+    },
+    {
+      "note": "The four religion subjects exclude each other and Philosophie/Ethik (`excludes`): the ordinance bars these pairs from the Vorbereitungsdienst, and the university's page of Evangelische Theologie says they can't be combined.",
+      "source": "RahmenVO-KM § 6 Abs. 5 S. 5 (GBl. 2015, S. 424); Verzeichnis der Studiengänge, Evangelische Theologie B.Ed."
+    },
+    {
+      "note": "Up to 18 additional CP as Vorleistungen Masterstudium.",
+      "source": "BT § 3 Abs. 3 (AmtlBek 19/2020, S. 340); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

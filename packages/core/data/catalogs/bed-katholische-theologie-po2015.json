@@ -1,0 +1,751 @@
+{
+  "id": "bed-katholische-theologie-po2015",
+  "programme": "B.Ed. Lehramt Gymnasium, Fach Katholische Theologie",
+  "university": "Universität Tübingen",
+  "department": "kaththeol",
+  "faculty": "kaththeol",
+  "part": {
+    "frame": "bed2015",
+    "role": "subject",
+    "subject": "katholische-theologie",
+    "name": "Katholische Theologie",
+    "excludes": [
+      "evangelische-theologie",
+      "islamische-religionslehre",
+      "philosophie"
+    ],
+    "sources": [
+      {
+        "doc": "AT B.Ed. 2015",
+        "ref": "§ 1 Abs. 5 S. 1, Anlage 1 Nr. 14",
+        "page": "S. 471, 492",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "RahmenVO-KM 2015",
+        "ref": "§ 6 Abs. 5",
+        "page": "GBl. 2015, S. 424",
+        "kind": "ordinance",
+        "url": "https://www.landtag-bw.de/resource/blob/74736/4585d3612b63eac3fad3e09922de4e14/GBl201513.pdf"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Besonderer Teil II 14 Katholische Theologie (AmtlBek 15/2015, S. 552; geändert 19/2019, S. 542 und 19/2020, S. 344)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Bachelor of Education Katholische Theologie (24. Juni 2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/katholisch-theologische-fakultaet/studium/im-studium/studiengaenge/modulhandbuecher-der-derzeit-angebotenen-studiengaenge/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
+      "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "LOS 1",
+      "title": "Biblische Theologie",
+      "titleEn": "Biblische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LOS 2",
+      "title": "Historische Theologie",
+      "titleEn": "Historische Theologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LOS 3",
+      "title": "Systematische Theologie",
+      "titleEn": "Systematische Theologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LOS 4",
+      "title": "Praktische Theologie / Fachdidaktik",
+      "titleEn": "Praktische Theologie / Fachdidaktik",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Modulprüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 1",
+      "title": "Grundthemen des christlichen Glaubens",
+      "titleEn": "Grundthemen des christlichen Glaubens",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 2",
+      "title": "Glaubensgemeinschaft",
+      "titleEn": "Glaubensgemeinschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 3",
+      "title": "Glaubensvollzug",
+      "titleEn": "Glaubensvollzug",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 4",
+      "title": "Verantwortung in Kultur und Gesellschaft",
+      "titleEn": "Verantwortung in Kultur und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 5.1",
+      "title": "Wahlpflichtmodul 1 (Schwerpunktfach)",
+      "titleEn": "Wahlpflichtmodul 1 (Schwerpunktfach)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 5.2",
+      "title": "Wahlpflichtmodul 2 (Vertiefungs- und Auslandsstudium)",
+      "titleEn": "Wahlpflichtmodul 2 (Vertiefungs- und Auslandsstudium)",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine Modulprüfung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 6",
+      "title": "Fachdidaktik Katholische Theologie / Praktikum",
+      "titleEn": "Fachdidaktik Katholische Theologie / Praktikum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (15 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LHS 7",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "withoutThesis",
+      "name": "Bachelorarbeit in einem anderen Fach"
+    },
+    {
+      "id": "withThesis",
+      "name": "Bachelorarbeit in Katholische Theologie"
+    }
+  ],
+  "undecidedTrack": "withoutThesis",
+  "rules": {
+    "withoutThesis": {
+      "totalEcts": 81,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 18,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "orientation",
+              "main",
+              "elective",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "orientation",
+          "name": "Orientierungsstudium",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LOS 1",
+              "LOS 2",
+              "LOS 3",
+              "LOS 4"
+            ]
+          }
+        },
+        {
+          "id": "main",
+          "name": "Hauptstudium",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LHS 1",
+              "LHS 2",
+              "LHS 3",
+              "LHS 4"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "LHS 5.1",
+              "LHS 5.2"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik / Praktikum",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LHS 6"
+            ]
+          }
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "LOS 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "LHS 6"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "LHS 6"
+        }
+      ]
+    },
+    "withThesis": {
+      "totalEcts": 87,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 18,
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "orientation",
+              "main",
+              "elective",
+              "didactics"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "id": "orientation",
+          "name": "Orientierungsstudium",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LOS 1",
+              "LOS 2",
+              "LOS 3",
+              "LOS 4"
+            ]
+          }
+        },
+        {
+          "id": "main",
+          "name": "Hauptstudium",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LHS 1",
+              "LHS 2",
+              "LHS 3",
+              "LHS 4"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "LHS 5.1",
+              "LHS 5.2"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "didactics",
+          "name": "Fachdidaktik / Praktikum",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LHS 6"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LHS 7"
+            ]
+          }
+        }
+      ],
+      "thesis": "LHS 7",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "LOS 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "LOS 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LOS 4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "LHS 6"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 9,
+          "blocks": [
+            "main"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "LHS 6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LHS 7"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "electiveSum",
+      "modules": [
+        "LHS 5.1",
+        "LHS 5.2"
+      ],
+      "note": "The BT's table lists both with 9 CP each, which would make 90 CP; the handbook says one of the two, which gives the BT's 81. The catalog takes the handbook."
+    },
+    {
+      "id": "twoYearCycle",
+      "modules": [
+        "LHS 1",
+        "LHS 2",
+        "LHS 3",
+        "LHS 4"
+      ],
+      "note": "Each runs only every second year (gerade = the WS starts in an even year). `offered` can only say the term. `sem` is the plan for a Hauptstudium that starts in a gerades WS; in the other year it is LHS 1, 2, 3, 4 in semesters 3-6."
+    },
+    {
+      "id": "didacticsCredits",
+      "modules": [
+        "LOS 4",
+        "LHS 6"
+      ],
+      "note": "The 9 CP Fachdidaktik are 3 CP of LOS 4 and 6 CP of LHS 6 (BT § 3 Abs. 3); LHS 6 holds 3 CP more."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
+      "source": "AT § 21 (2)"
+    },
+    {
+      "note": "Latein and (Bibel-)Griechisch are to be shown before the Hauptstudium (LHS) starts.",
+      "source": "BT § 2 Abs. 3 (S. 553)"
+    },
+    {
+      "note": "LHS modules need, as a rule, the CP of LOS 1 to LOS 4 and the languages.",
+      "source": "BT §§ 5a, 5b as amended (AmtlBek 19/2019, S. 542 f.)"
+    },
+    {
+      "note": "Admission to the Bachelorarbeit: LOS 1-4, the languages and, as a rule, 42 CP of LHS 1 to LHS 6.",
+      "source": "BT § 6 as amended (S. 542)"
+    },
+    {
+      "note": "The four religion subjects exclude each other and Philosophie/Ethik (`excludes`): the ordinance bars these pairs from the Vorbereitungsdienst, and the university's page of Evangelische Theologie says they can't be combined.",
+      "source": "RahmenVO-KM § 6 Abs. 5 S. 5 (GBl. 2015, S. 424); Verzeichnis der Studiengänge, Evangelische Theologie B.Ed."
+    },
+    {
+      "note": "Up to 18 additional CP as Vorleistungen Masterstudium.",
+      "source": "BT § 3 Abs. 4 (AmtlBek 19/2020, S. 344); AT § 3c"
+    },
+    {
+      "note": "Missing the deadline (end of the 12th Fachsemester in this subject) loses the right to examination in this subject only.",
+      "source": "AT § 8a"
+    }
+  ]
+}

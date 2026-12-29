@@ -4,8 +4,8 @@
  * Bekanntmachungen it stands on (read 11.11.2026). The three working days for a certificate are the Studienfachberatung's FAQs
  * (Bachelor and Master), never the ordinance's. The three Rahmenordnungen are the university's, for every department's programmes:
  * another department's take them as `-uni`, without Wirtschaftswissenschaft's FAQ, or with its own department's certificate
- * deadline (`-psychologie`, `-informatik`, `-biologie`). Unconfirmed: the B.Ed.'s twelve working days stand in its general part, but
- * whether they apply to a Wirtschaftswissenschaft exam imported from a B.Sc. (§ 25 Abs. 6) the texts don't settle. Programmes of
+ * deadline (`-psychologie`, `-informatik`, `-biologie`, `-zith`). Unconfirmed: the B.Ed.'s last day to withdraw, on which its general
+ * part and the examinations offices contradict each other (`generalPartBuilders.ts` has the quotes). Programmes of
  * other departments that keep a general part of their own from before 2021 have it here too, or in a file of its own listed here,
  * with its own name (a Fachbereich's, such as Asien- und Orientwissenschaften', under that Fachbereich's name).
  */
@@ -19,6 +19,7 @@ import {
   INFO_CERTIFICATE,
   MRPO_PAGES,
   PSY_CERTIFICATE,
+  ZITH_CERTIFICATE,
   advancedBiochemistryMaster,
   clBa,
   clBa2016,
@@ -87,8 +88,12 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   // Their pages with every Lehramt subject's citations of the same general parts (`lehramtSources.ts`).
   lehramt("bed2015", AT_BED.doc, 12, true, atBed),
   lehramt("bed2015-biologie", AT_BED.doc, 12, true, atBed, BIO_CERTIFICATE),
+  lehramt("bed2015-informatik", AT_BED.doc, 12, true, atBed, INFO_CERTIFICATE),
+  lehramt("bed2015-zith", AT_BED.doc, 12, true, atBed, ZITH_CERTIFICATE),
   lehramt("med2018", AT_MED.doc, 1, false, atMed),
   lehramt("med2018-biologie", AT_MED.doc, 1, false, atMed, BIO_CERTIFICATE),
+  lehramt("med2018-informatik", AT_MED.doc, 1, false, atMed, INFO_CERTIFICATE),
+  lehramt("med2018-zith", AT_MED.doc, 1, false, atMed, ZITH_CERTIFICATE),
   physikMaster(),
   advancedBiochemistryMaster(),
   // Programmes with an Allgemeiner Teil of their own.
