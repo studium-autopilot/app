@@ -22,6 +22,7 @@ export const PAGE_OPTIONS = {
   central: null,
   mensa: null,
   mail: null,
+  boards: null,
   runtime: null,
   "text-scale": null,
   demo: "normal",
@@ -48,6 +49,8 @@ const CONNECTOR_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-page",
+  "plan-page-more",
   "text-off",
   "cards-off",
   "link-off",
@@ -185,6 +188,7 @@ export function pageSettings(options, flags) {
     options.central !== null && options.central !== "bundled" && "--central",
     options.mensa !== null && "--mensa",
     options.mail !== null && "--mail",
+    options.boards !== null && "--boards",
   ];
   const needsDemo = onDemo.find(Boolean);
   if (noDemo && needsDemo)
@@ -206,6 +210,7 @@ export function pageSettings(options, flags) {
     central: options.central,
     mensa: options.mensa,
     mail: options.mail,
+    boards: options.boards,
     demo: options.demo,
     dark: flags.dark,
     noDemo,

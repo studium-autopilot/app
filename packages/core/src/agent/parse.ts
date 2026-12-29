@@ -209,6 +209,17 @@ const documents = shape({
   coursePages: list(shape({ course: text, module: optional(text), excerpt: text, date, link: optional(text) })),
 });
 
+const record = is((value) => typeof value === "object" && value !== null && !Array.isArray(value));
+// The layout's form is checked where a tool reads one (`readBoard`): one of a newer app must not make the whole snapshot unreadable.
+const board = shape({
+  layout: shape({ id: text, title: text }),
+  state: oneOf("offered", "on"),
+  entries: number,
+  figures: list(shape({ label: text, over: optional(text), value: nullable(number) })),
+  latest: list(shape({ log: text, date, values: record })),
+  ticked: optional(list(text)),
+});
+
 const days = shape({ from: date, to: date });
 const snapshot = shape({
   builtAt: instant,
@@ -245,6 +256,7 @@ const snapshot = shape({
   plan: nullable(plan),
   cards: nullable(cards),
   documents: nullable(documents),
+  boards: optional(list(board)),
   omitted: optional(list(oneOf("plan", "cards", "documents"))),
   known: optional(shape({ lessons: days, dates: days })),
 });

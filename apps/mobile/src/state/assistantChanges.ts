@@ -5,7 +5,7 @@
  * so it outlives Trennen and a link the server forgot: the changes are the student's data by then.
  */
 import type { ClientKind } from "@studium-autopilot/connector/client";
-import type { AgentShare, ModuleCode } from "@studium-autopilot/core";
+import type { AgentShare, Board, ModuleCode } from "@studium-autopilot/core";
 import type { StoredNote } from "../data/learningRepo";
 import type { Stamp } from "../data/stamp";
 
@@ -53,6 +53,21 @@ export interface ChangedCards {
   by: string;
 }
 
+/** What a change did to one of the student's own pages in use, for the line and for Rückgängig (`services/boardChanges.ts`). */
+export interface ChangedPage {
+  id: string;
+  /** Its title after the change, for the line. */
+  title: string;
+  /** The page before and after, when the change gave it a new layout. */
+  before?: Board;
+  after?: Board;
+  /** The ids of the entries it added. */
+  added: readonly string[];
+  /** The stamp of every row it wrote (time and device). */
+  at: number;
+  by: string;
+}
+
 /** A tick as the change found it and left it: the key, then 1 for ticked and 0 for not (no row reads as not). */
 export type ChangedTick = readonly [key: string, before: 0 | 1, after: 0 | 1];
 
@@ -93,7 +108,15 @@ export interface AssistantChange {
   /** Cards it named that the deck no longer had, and those the student changed after it was sent, which stay. */
   cardsGone?: number;
   cardsKept?: number;
+  /** What it did to one of the student's own pages; such a change does nothing else. */
+  page?: ChangedPage;
+  pageLeft?: PageLeft;
+  /** Entries it sent that the page doesn't take. */
+  entriesMissed?: number;
 }
+
+/** Why a change left a page alone: it was gone by then, it had changed after the change was sent, or there is no room for a new one. */
+export type PageLeft = "gone" | "kept" | "full";
 
 /** How long a record shows and can be undone, unless OK or Rückgängig ends it first; the consent and the privacy policy say 7 days. */
 export const ASSISTANT_CHANGE_DAYS = 7;
@@ -108,6 +131,8 @@ export const MAX_ASSISTANT_CHANGES = 10;
  * most 32,000 bytes of it), so their number is bounded too.
  */
 export const MAX_CARD_CHANGES = 20;
+/** Likewise changes of the student's own pages: each keeps up to two layouts. */
+export const MAX_PAGE_CHANGES = 20;
 
 const DAY_MS = 86_400_000;
 
@@ -129,18 +154,20 @@ const onlyDecks = ({ share: _, ...record }: AssistantChange): AssistantChange =>
 export const orderOf = ({ order, appliedAt }: AssistantChange): number => order ?? appliedAt;
 
 /**
- * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes and the 20 newest of cards. A
+ * The records still shown: of the last 7 days, newest first, with the 10 newest Lernplan changes and the 20 newest of cards and of pages each. A
  * record that moved the Lernplan and deleted decks counts as a Lernplan change; past the 10 its deleted decks stay for their 7 days without what it did in the Lernplan, so that each
  * sentence of the consent holds.
  */
 export function shownChanges(records: readonly AssistantChange[], now: number): AssistantChange[] {
   let places = MAX_ASSISTANT_CHANGES;
   let cardPlaces = MAX_CARD_CHANGES;
+  let pagePlaces = MAX_PAGE_CHANGES;
   return [...records]
     .filter((record) => now - record.appliedAt < ASSISTANT_CHANGE_DAYS * DAY_MS)
     .sort((a, b) => orderOf(b) - orderOf(a))
     .flatMap((record) => {
       if (record.cards) return (cardPlaces -= 1) >= 0 ? [record] : [];
+      if (record.page) return (pagePlaces -= 1) >= 0 ? [record] : [];
       if (!movedPlan(record)) return [record];
       places -= 1;
       if (places >= 0) return [record];
@@ -159,6 +186,8 @@ export interface UndoOutcome {
   /** Cards the student changed or learnt since, and decks they renamed or moved, which stay; absent for none. */
   cardsKept?: number;
   decksKept?: number;
+  /** Pages whose layout changed again since, which stay. */
+  pagesKept?: number;
 }
 
 export interface AssistantChangeActions {

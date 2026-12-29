@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deepLinkStack, openInMenu, PAGES, replacedPath } from "./pages";
+import { deepLinkStack, openBoard, openInMenu, PAGES, replacedPath } from "./pages";
 
 describe("pages routing safety", () => {
   it("opens an old link to Anmeldungen on Termine at the registrations that run", () => {
@@ -12,6 +12,16 @@ describe("pages routing safety", () => {
   it("survives broken percent-escapes in module paths without throwing", () => {
     expect(openInMenu("/studium/%E0%A4%A")).toEqual({ page: "/studium", module: null });
     expect(openInMenu("/studium/info/%")).toEqual({ page: "/studium", module: null });
+  });
+
+  it("names the student's own page that is open, and none for another page or a broken link", () => {
+    expect(["/eigene/gym", "/eigene/halb%20marathon", "/eigene", "/studium/B110", "/eigene/%"].map(openBoard)).toEqual([
+      "gym",
+      "halb marathon",
+      null,
+      null,
+      null,
+    ]);
   });
 
   it("never lets a Kursseite folder escape Unterlagen via path traversal or broken escapes", () => {

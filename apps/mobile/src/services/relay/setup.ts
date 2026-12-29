@@ -8,30 +8,35 @@
  *   offline, the deletion waits in `relay.delete` and goes at the next launch or foreground (`SyncBackend.cleanUp`).
  * - **Alle Geräte trennen und neu verbinden:** the space is deleted on the server, then a new one with a new S is set up here; the
  *   other devices are then removed and need a code. **Vom Server löschen:** the space is deleted and the relay is off here.
+ *   Its question doesn't show the consent, so the one agreed to stays: an older one still keeps own pages here.
+ * - **Eigene Seiten mit abgleichen:** a device whose student agreed before pages existed agrees to them on such a page.
  * The labels ("iPhone", "Windows-PC") come from the screens, which word them.
  */
-import { RELAY_DEFAULTS } from "../../data/deviceRepo";
+import { RELAY_DEFAULTS, type SyncValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import { keeperOf, keepProblem, relayOff, setRelay } from "./common";
 import { failedWith, RELAY_CONSENT_VERSION, type JoinOutcome, type RelayOutcome } from "./keeper";
 
-/** A new member: the relay on with the consent agreed to, from nothing. */
-const switchOn = (rt: Runtime, devices: number | null) =>
-  setRelay(rt, {
-    ...RELAY_DEFAULTS,
-    on: true,
-    consent: { version: RELAY_CONSENT_VERSION, at: rt.deps.clock.now() },
-    devices,
-  });
+/** The consent the student agrees to now. */
+const agreed = (rt: Runtime) => ({ version: RELAY_CONSENT_VERSION, at: rt.deps.clock.now() });
 
-/** "Zustimmen und einrichten": a new space with this device in it. */
-export async function setUpRelay(rt: Runtime, label: string): Promise<RelayOutcome> {
+/** A new member: the relay on with the consent agreed to, from nothing. */
+const switchOn = (rt: Runtime, devices: number | null, consent: SyncValues["consent"] = agreed(rt)) =>
+  setRelay(rt, { ...RELAY_DEFAULTS, on: true, consent, devices });
+
+/** "Zustimmen" to own pages, on a device that has the relay on: its state file carries them from the next sync on. */
+export async function agreeToPages(rt: Runtime): Promise<void> {
+  if (rt.device.relay.on && !rt.device.demo) await setRelay(rt, { consent: agreed(rt) });
+}
+
+/** "Zustimmen und einrichten": a new space with this device in it. `consent`: one agreed to before, on a reconnect. */
+export async function setUpRelay(rt: Runtime, label: string, consent = agreed(rt)): Promise<RelayOutcome> {
   const keeper = keeperOf(rt);
   if ("reason" in keeper) return keeper;
   if (!keeper.canCreate()) return failedWith("unsupported");
   const made = await keeper.create(label, rt.device.relay.on);
   if (made.kind === "failed") return made;
-  if (made.kind === "created") await switchOn(rt, 1);
+  if (made.kind === "created") await switchOn(rt, 1, consent);
   return { kind: "ok" };
 }
 
@@ -74,14 +79,15 @@ export async function reconnectRelay(rt: Runtime, label: string): Promise<RelayO
   const keeper = keeperOf(rt);
   if ("reason" in keeper) return keeper;
   if (!keeper.canCreate()) return failedWith("unsupported");
+  const consent = rt.device.relay.consent ?? undefined;
   if (keeper.reconnect) {
     // The new space first: a setup that fails leaves the old one as it was, the switch and the marks too.
     const made = await keepProblem(rt, await keeper.reconnect(label));
-    if (made.kind === "ok") await switchOn(rt, 1);
+    if (made.kind === "ok") await switchOn(rt, 1, consent);
     return made;
   }
   const deleted = await keepProblem(rt, await keeper.deleteSpace());
   if (deleted.kind !== "ok") return deleted;
   await relayOff(rt);
-  return setUpRelay(rt, label);
+  return setUpRelay(rt, label, consent);
 }

@@ -67,7 +67,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     // A link through `open` also counts, and stops at, its own day's cap on the same row (`openPerDay`; 0 for any other link). An
     // attested one's challenge is marked used (`d1Challenges.ts`). The count needs the link and no mark: the mark goes in after it,
     // so of requests racing with one body only the one whose link went in counts, the others' batches finding the mark it wrote.
-    async createLink({ id, credentialHash, now, decks, plan, deletes, cards, challengeUntil }, caps) {
+    async createLink({ id, credentialHash, now, decks, plan, deletes, cards, pages, challengeUntil }, caps) {
       const open = caps.openPerDay === undefined ? 0 : 1;
       const [inserted] = await db.batch([
         db
@@ -83,7 +83,7 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
             now,
             now,
             decks ? 1 : 0,
-            planLevel(plan ?? false, deletes ?? false, cards ?? false),
+            planLevel(plan ?? false, deletes ?? false, cards ?? false, pages ?? false),
             caps.max,
             caps.day,
             caps.perDay,
@@ -149,8 +149,8 @@ export function d1Store(db: D1Database, texts?: R2BucketLike): ConnectorStore {
     async announceDecks(linkId, on) {
       await run("UPDATE links SET decks = ? WHERE id = ? AND decks != ?", on ? 1 : 0, linkId, on ? 1 : 0);
     },
-    async announcePlan(linkId, on, deletes, cards) {
-      const level = planLevel(on, deletes, cards);
+    async announcePlan(linkId, on, deletes, cards, pages) {
+      const level = planLevel(on, deletes, cards, pages);
       await run("UPDATE links SET plan = ? WHERE id = ? AND plan != ?", level, linkId, level);
     },
     async deleteLink(linkId) {

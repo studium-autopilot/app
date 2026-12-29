@@ -19,6 +19,7 @@ import { adoptContainer, indexForSearch, refreshDocumentsView } from "../service
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
+import { boardActions } from "../services/boardActions";
 import { askSystem } from "../services/notificationAnswer";
 import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
@@ -283,6 +284,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       ...deps,
       onOnboarded: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
     }),
+    boards: boardActions(act),
     account: {
       ...loginActions(act, {
         settled,

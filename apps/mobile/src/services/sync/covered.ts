@@ -10,7 +10,7 @@
  * backend that skips echo writes (`SyncBackend.skipEchoWrites`, the relay); iCloud writes after every merge.
  */
 import { mergeRows, rowsToApply, STATE_FILE, type SyncRow } from "@studium-autopilot/core";
-import type { SyncValues } from "../../data/deviceRepo";
+import type { SyncKey, SyncValues } from "../../data/deviceRepo";
 import type { Runtime } from "../runtime";
 import type { SyncListing } from "./backend";
 import { markOf, ownRows, ownState, versionKey, type Incoming } from "./syncFiles";
@@ -35,6 +35,7 @@ export interface Covered {
 /** What this sync's reads leave of the covered state, before the merge. */
 export async function covered(
   rt: Runtime,
+  key: SyncKey,
   marks: SyncValues,
   incoming: Incoming,
   listing: SyncListing,
@@ -43,7 +44,7 @@ export async function covered(
   const lost = lostStates(incoming.read, listing, me);
   if (incoming.states.length === 0)
     return { lost, coveredState: lost.length > 0 ? null : marks.coveredState, covering: null };
-  const held = await ownRows(rt);
+  const held = await ownRows(rt, key);
   const { hash } = await ownState(rt, held);
   const answer = answers(incoming.read, me);
   // Only a covered state rests on other devices' files: one this device wrote is in its own file. A covered state this device

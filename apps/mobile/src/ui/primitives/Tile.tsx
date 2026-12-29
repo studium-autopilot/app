@@ -4,6 +4,7 @@ import { keepParts } from "../text/format";
 import { ProgressBar } from "../charts/ProgressBar";
 import { Txt } from "./Text";
 import { CATEGORY_EDGE, PRESSED_OPACITY, RADIUS, SPACE, TYPE, TYPE_COMPACT, type Category } from "../tokens/theme";
+import type { PageColours } from "../tokens/pageColours";
 import { tileColours } from "../tokens/tileColours";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
@@ -13,6 +14,8 @@ const TILE_KEEP = 16;
 
 export interface TileProps {
   label: string;
+  /** A label the app didn't choose the length of: it takes a second line instead of shrinking into one. */
+  labelWraps?: boolean;
   value: string;
   /** Smaller value text for long values (a title instead of a number). */
   valueSmall?: boolean;
@@ -22,18 +25,31 @@ export interface TileProps {
   bar?: number;
   /** What the tile is about: its label and bar in that colour, its top edge in the colour's framing line. */
   category?: Category;
+  /** Instead of a category: the colours of the page it belongs to. */
+  page?: PageColours;
   /** The one tile where something waits for the student. */
   highlight?: "warn";
   onPress?: () => void;
 }
 
 /** A metric: label, value in the display font, one sub-line, optional bar; a top edge in the colour of its category. */
-export function Tile({ label, value, valueSmall, sub, bar, category = "neutral", highlight, onPress }: TileProps) {
+export function Tile({
+  label,
+  labelWraps,
+  value,
+  valueSmall,
+  sub,
+  bar,
+  category = "neutral",
+  page,
+  highlight,
+  onPress,
+}: TileProps) {
   const theme = useTheme();
   // Its text is never cut, at any size ("…" nowhere, Philip); at accessibility text sizes the tile is twice as wide (TileGrid).
   const { regular, pad } = useLayout();
   const tinted = highlight === "warn";
-  const { background, border, edge, label: labelColour, bar: barColour } = tileColours(theme, category, tinted);
+  const { background, border, edge, label: labelColour, bar: barColour } = tileColours(theme, category, tinted, page);
   const frame = tinted ? 1 : StyleSheet.hairlineWidth;
   const [inner, setInner] = useState(0);
   const size = valueSmall ? fittingSize(value, inner, regular ? TYPE.section : TYPE_COMPACT.section) : null;
@@ -53,7 +69,12 @@ export function Tile({ label, value, valueSmall, sub, bar, category = "neutral",
       ]}
     >
       <CategoryEdge color={edge} frame={frame} />
-      <Txt variant="caps" tone="muted" fit={0.75} style={labelColour ? { color: labelColour } : null}>
+      <Txt
+        variant="caps"
+        tone="muted"
+        fit={labelWraps ? undefined : 0.75}
+        style={labelColour ? { color: labelColour } : null}
+      >
         {label}
       </Txt>
       <Txt

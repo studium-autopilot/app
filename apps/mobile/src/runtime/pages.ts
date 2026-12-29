@@ -72,6 +72,12 @@ export function openInMenu(pathname: string): { page: PageHref | null; module: s
   return { page: [...PAGES, SETTINGS_PAGE].find((p) => p.href === `/${first}`)?.href ?? null, module: null };
 }
 
+/** The board open on the screen (`/eigene/<id>`), which ≡ highlights among the student's own pages; else null. */
+export function openBoard(pathname: string): string | null {
+  const [first, second] = pathname.split("/").filter(Boolean);
+  return first === "eigene" && second ? decodeComponent(second) : null;
+}
+
 /** A folder or module named by a link, or null where it would leave its place: empty, `.` or `..`, also escaped. */
 function segment(raw: string): string | null {
   const decoded = decodeComponent(raw);

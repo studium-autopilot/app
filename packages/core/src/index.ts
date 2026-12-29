@@ -18,3 +18,4 @@ export * from "./campus";
 export * from "./agent";
 export * from "./agentCards";
 export * from "./sync";
+export * from "./boards";

@@ -12,6 +12,7 @@ export { ExamSeasonTimeline } from "./ExamSeasonTimeline";
 export { GradeScale, Mark, type GradeMark, type GradeMarkKind } from "./GradeScale";
 export { Hatch } from "./Hatch";
 export { KindLegend, MonthGrid } from "./MonthGrid";
+export { LineChart } from "./LineChart";
 export { ProgressBar } from "./ProgressBar";
 export { RangeBar } from "./RangeBar";
 export { RingGauge } from "./RingGauge";

@@ -14,11 +14,15 @@ export interface RelayStatus extends SyncStatus {
   devices: number | null;
   /** Whether the space is of class `open` (it ends after 24 hours with one device), as the last full listing said; null: not known. */
   open: boolean | null;
+  /** The student agreed to a consent that names own pages, so they go too (`RELAY_PAGES_CONSENT_VERSION`). */
+  pages: boolean;
   /** This device can start a space (App Attest: iPhone and iPad); without it, only a code joins it to one. */
   canCreate: boolean;
 }
 
 export interface RelayActions {
+  /** "Zustimmen" on a page of the student's own, where the relay is on from before pages: they go from now on. */
+  agreeToPages(): Promise<void>;
   /** "Zustimmen und einrichten"; `label` names this device in the list. A first sync follows. */
   setUpRelay(label: string): Promise<RelayOutcome>;
   /** "Zustimmen und verbinden" with the code typed; a first sync follows. */

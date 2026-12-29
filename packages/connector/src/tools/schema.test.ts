@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { OPEN_TOOLS } from "../open/tools";
 import { DECK_INSTRUCTIONS, INSTRUCTIONS, OPEN_INSTRUCTIONS } from "../text";
 import { CARD_INSTRUCTIONS } from "../cards/cardText";
-import { advertisedTools, CARD_TOOLS, PLAN_TOOLS, READING_TOOLS, TOOLS } from "./registry";
+import { PAGE_INSTRUCTIONS } from "../boards/boardText";
+import { advertisedTools, CARD_TOOLS, PAGE_TOOLS, PLAN_TOOLS, READING_TOOLS, TOOLS } from "./registry";
 
 /** What every client keeps of the instructions; what a tier adds comes after it. */
 const MAX_INSTRUCTIONS_CHARS = 512;
@@ -19,6 +20,24 @@ function schemas(value: unknown, path: string): { path: string; node: Record<str
 
 const READING = ["overview", "timetable", "dates", "study_progress", "study_plan", "documents", "todos", "mensa"];
 const SURFACES = [
+  {
+    endpoint: "/mcp",
+    // `save_page` carries the whole guide to a page's format.
+    cap: 23_000,
+    list: PAGE_TOOLS,
+    instructions: DECK_INSTRUCTIONS,
+    names: [
+      ...READING,
+      "send_flashcards",
+      "update_study_plan",
+      "delete_flashcards",
+      "flashcards",
+      "update_flashcards",
+      "pages",
+      "save_page",
+      "add_page_entries",
+    ],
+  },
   {
     endpoint: "/mcp",
     cap: 15_000,
@@ -69,12 +88,15 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
         }
       }
       const sends = tool.name === "send_flashcards";
-      const changes = ["update_study_plan", "delete_flashcards", "update_flashcards"].includes(tool.name as string);
+      const adds = sends || tool.name === "add_page_entries";
+      const changes = ["update_study_plan", "delete_flashcards", "update_flashcards", "save_page"].includes(
+        tool.name as string,
+      );
       expect(tool.annotations).toEqual({
         title: tool.title,
-        readOnlyHint: !sends && !changes,
+        readOnlyHint: !adds && !changes,
         destructiveHint: changes,
-        idempotentHint: !sends,
+        idempotentHint: !adds,
         openWorldHint: tool.name === "mensa",
       });
     }
@@ -87,6 +109,7 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
   });
 });
 
-it("keeps the card tier's own sentences short, after the instructions every client keeps", () => {
+it("keeps the tiers' own sentences short, after the instructions every client keeps", () => {
+  expect(PAGE_INSTRUCTIONS.length).toBeLessThanOrEqual(200);
   expect(DECK_INSTRUCTIONS.length + CARD_INSTRUCTIONS.length).toBeLessThanOrEqual(MAX_INSTRUCTIONS_CHARS + 200);
 });

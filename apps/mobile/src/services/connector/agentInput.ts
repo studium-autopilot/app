@@ -3,9 +3,11 @@
  * own parts shaped here (docs/connector.md). The plan is today's rows and each module's standing and, once the
  * student was told (consent 3), its chapters with their ticks and „Alles verstanden nach“; the cards
  * deck names with counts and, once the student was told, each deck's statistics, the documents titles and short page excerpts:
- * never a card's text, a file's content, a note or a mail. Core removes course passwords from every ILIAS title and excerpt.
+ * never a card's text, a file's content, a note of the app's or a mail. The student's own pages with what they recorded there go
+ * once they were told (consent 9). Core removes course passwords from every ILIAS title and excerpt.
  */
 import {
+  agentBoards,
   agentChapterRows,
   agentDeckStats,
   agentPlanSettings,
@@ -234,12 +236,14 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
 
 /**
  * The whole snapshot from what the screens show now; `cards` as `agentCards` takes them, the rung's rows (the
- * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`.
+ * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`; `pages`: with
+ * the student's own pages (`sawPages`), as many of their entries as the rung says.
  */
 export function agentSnapshotOf(
   snapshot: AppSnapshot,
   cards: CardParts,
-  { rows, reach }: AgentRung = { rows: null, reach: "wide" },
+  { rows, reach, entries }: AgentRung = { rows: null, reach: "wide", entries: 0 },
+  pages = false,
 ): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
   const { connections } = snapshot;
@@ -265,6 +269,7 @@ export function agentSnapshotOf(
       ),
       cards: agentCards(snapshot.learning, snapshot.clock.now(), cards),
       documents: agentDocuments(snapshot.documents, login.stored, today),
+      ...(pages ? { boards: agentBoards(snapshot.boards, today, entries) } : {}),
     },
     snapshot.clock,
     reach,

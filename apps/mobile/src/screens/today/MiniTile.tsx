@@ -6,6 +6,7 @@ import {
   CategoryEdge,
   keepParts,
   LINE_GAP,
+  type PageColours,
   PRESSED_OPACITY,
   ProgressBar,
   RADIUS,
@@ -21,6 +22,8 @@ import {
 interface MiniTileProps {
   label: string;
   category?: Category;
+  /** Instead of a category: the colours of the page it belongs to. */
+  page?: PageColours;
   /** Something waits for the student (a deadline within a week): tinted, as the iPad's tile. */
   warn?: boolean;
   /** A text value, at most two lines. */
@@ -40,6 +43,7 @@ interface MiniTileProps {
 export function MiniTile({
   label,
   category = "neutral",
+  page,
   warn,
   title,
   value,
@@ -55,7 +59,7 @@ export function MiniTile({
     edge,
     label: labelColour,
     bar: barColour,
-  } = tileColours(useTheme(), category, warn === true);
+  } = tileColours(useTheme(), category, warn === true, page);
   const { fontScale } = useWindowDimensions();
   const line = useLineRoom(sub ? [{ text: sub }] : [], TYPE.meta * textScale("meta", fontScale));
   const frame = warn ? 1 : StyleSheet.hairlineWidth;

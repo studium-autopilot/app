@@ -12,7 +12,7 @@ import {
   type ChapterList,
   type TickRecord,
 } from "@studium-autopilot/core";
-import { DEMO_USERNAME, demoUserData } from "@studium-autopilot/demo";
+import { DEMO_USERNAME, demoBoards, demoUserData } from "@studium-autopilot/demo";
 import { markSeen, verifyCredentials, type FeedId, type SyncReport } from "@studium-autopilot/uni";
 import { saveDeviceValue } from "../data/deviceRepo";
 import { insertEvent, putDeck, putNote } from "../data/learningRepo";
@@ -30,6 +30,7 @@ import {
   putTodo,
   type TickWrite,
 } from "../data/userRepo";
+import { addBoard } from "../data/boardRepo";
 import { saveProfile } from "../data/profileRow";
 import { applyCentral, centralStatus } from "./central";
 import { demoCentralSourceOf } from "./demoCentral";
@@ -58,6 +59,7 @@ export function mayEnterDemo(rt: Runtime): boolean {
     user.ownEvents.length > 0 ||
     user.hiddenSeries.size > 0 ||
     user.todos.length > 0 ||
+    user.boards.length > 0 ||
     user.ticks.length > 0 ||
     user.ownLists.length > 0 ||
     user.planSettings !== null ||
@@ -88,6 +90,7 @@ async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Prom
     for (const state of data.moduleStates) await putModuleState(tx, state, at);
     for (const course of data.courses) await putOwnCourse(tx, course, at);
     for (const todo of data.todos) await putTodo(tx, todo, at);
+    for (const page of demoBoards(rt.deps.clock, rt.deps.demoScenarios?.boards ?? [])) await addBoard(tx, page, at);
     for (const event of data.events) await putOwnEvent(tx, event, at);
     for (const state of data.eventStates) await putEventState(tx, { ...state, updatedAt: at.at }, at);
     for (const choice of data.groupChoices) await putGroupChoice(tx, choice.course, choice.seriesId, at);

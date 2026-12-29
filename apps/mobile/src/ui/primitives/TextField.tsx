@@ -52,6 +52,8 @@ export function TextField({ label, problem, hint, lines, multiline, autoFocus, .
             borderColor: problem ? colors.warn : colors.borderStrong,
           },
           multiline ? { minHeight: height, textAlignVertical: "top" } : null,
+          // The web takes it from the style alone.
+          rest.textAlign ? { textAlign: rest.textAlign } : null,
         ]}
         {...rest}
       />

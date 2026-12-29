@@ -12,8 +12,7 @@ import { thisDevice, type DeviceWord } from "./storageText";
 
 /**
  * What each kind of the student's data that goes is called in the consent's first part: every `user_row` kind, the documents'
- * acknowledgments and the learning log. A kind added to `RowKind` fails the typecheck here until the
- * consent names it.
+ * acknowledgments and the learning log. A kind added to `RowKind` fails the typecheck here until the consent names it.
  */
 export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "learningEvent", string>> = {
   profile: "Deine Angaben",
@@ -31,6 +30,8 @@ export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "lear
   chapterList: "dein Lernplan",
   deck: "deine Karteikarten",
   note: "deine Karteikarten",
+  board: "deine eigenen Seiten",
+  boardEntry: "was du dort einträgst",
   learningEvent: "deiner Lernhistorie",
   documentSeen: "welche Unterlagen du schon gesehen hast",
 };
@@ -77,7 +78,8 @@ export function relayConsentParts(device: "sets-up" | "joins"): readonly { label
       text:
         "Deine Angaben, Module und Noten, eigene Kurse, To-dos, eigene Termine und was du bei Terminen abgehakt, notiert oder " +
         "ausgeblendet hast, deine Übungsgruppen, die Gruppen, denen du folgst, ausgeblendete Themen, dein Lernplan, deine " +
-        "Karteikarten mit deiner Lernhistorie und welche Unterlagen du schon gesehen hast.",
+        "Karteikarten mit deiner Lernhistorie, welche Unterlagen du schon gesehen hast, und deine eigenen Seiten mit allem, was du " +
+        "dort einträgst, auch Angaben zu deiner Gesundheit wie dein Gewicht.",
     },
     {
       label: "Wohin",
@@ -116,6 +118,16 @@ export function relayConsentParts(device: "sets-up" | "joins"): readonly { label
 export const RELAY_CONSENT_PARTS = relayConsentParts("sets-up");
 
 export const RELAY_TITLE = "Über unseren Server abgleichen";
+
+/** The consent to own pages alone, for a student who agreed to the rest before pages existed; the same promises as in the parts above. */
+export const PAGES_CONSENT = {
+  button: "Eigene Seiten mit abgleichen",
+  title: "Eigene Seiten mit abgleichen?",
+  text:
+    "Dann gehen auch deine eigenen Seiten mit allem, was du dort einträgst, auch Angaben zu deiner Gesundheit wie dein Gewicht, " +
+    "über unseren Server zu deinen anderen Geräten. Sie sind Ende-zu-Ende verschlüsselt: Lesen können sie nur deine verbundenen Geräte.",
+  action: "Zustimmen",
+} as const;
 
 /** The name this device gets in the device list: from its type, never typed ("Android" on Android). */
 export const relayLabel = (device: DeviceWord): string => (device === "PC" ? "Windows-PC" : device);

@@ -27,6 +27,7 @@ import { campusJourneys } from "./journeys/campus.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
+import { boardJourneys } from "./journeys/boards.mjs";
 import { navigationJourneys } from "./journeys/navigation.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
 import { postfachMailJourneys } from "./journeys/postfachMail.mjs";
@@ -48,6 +49,7 @@ export const JOURNEYS = [
   ...campusJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
+  ...boardJourneys,
   ...navigationJourneys,
   ...firstStartJourneys,
   ...programmeSearchJourneys,

@@ -52,8 +52,11 @@ export const failedWith = (reason: RelayFailure): Failed => ({ kind: "failed", r
  * The consent's version (`screens/settings/relayText.ts`), kept in the device value `relay` (`setup.ts`); raise it with a part a
  * student who agreed before must be told of. The Windows app's main process takes a join only with this version
  * (`apps/desktop/src/main/wire.ts`).
+ * 2 since it names the student's own pages, which may hold health data (Philip, 29.12.2026).
  */
-export const RELAY_CONSENT_VERSION = 1;
+export const RELAY_CONSENT_VERSION = 2;
+/** The consent's version since it names the student's own pages: a device that agreed to an older one sends none (`syncFiles.ts`). */
+export const RELAY_PAGES_CONSENT_VERSION = 2;
 
 export interface RelayKeeper {
   /** This device can start a space (its `CreationProof` has a gate); without one, only a code joins it to one. */

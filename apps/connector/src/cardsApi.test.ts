@@ -1,11 +1,19 @@
 /** Rule 10: the card pack on D1 + R2: only from an app that announced it, sealed under K, one count of R2's writes, gone with its link. */
+import { sealSnapshot } from "@studium-autopilot/connector";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { CARD_QUEUE, CARDS_HEADER, DECK_DELETES_HEADER, openPlanChange } from "@studium-autopilot/connector/client";
+import {
+  CARD_QUEUE,
+  CARDS_HEADER,
+  DECK_DELETES_HEADER,
+  openPlanChange,
+  PAGES_HEADER,
+} from "@studium-autopilot/connector/client";
 import { cardPackBytes } from "../../../packages/connector/src/cards/testing";
 import { d1Store, type D1Database } from "./d1Store";
 import { packKey, type R2BucketLike } from "./r2Packs";
 import {
   appCall,
+  demoSnapshot,
   dumpOf,
   inflatedIn,
   json,
@@ -19,6 +27,7 @@ import {
   type TestServer,
   type TestStudent,
 } from "./testing";
+import { withPageRows } from "../../../packages/connector/src/boards/testing";
 import { metered } from "./testingAttacks";
 import { planShown, planStudent, tick, writePlan } from "./testingPlan";
 
@@ -128,6 +137,26 @@ describe("card pack API", () => {
     const listed = (await planShown(server, old.link)) ?? [];
     expect(listed.map((one) => one.id)).toEqual(shown.slice(2, 7).map((one) => one.id));
     expect(await tools(old)).not.toContain("update_flashcards");
+  });
+
+  it("offers the tools of the student's own pages to an app that announced them, and shows its changes to no other", async () => {
+    const cards = withCards(await planStudent(server));
+    expect(await tools(cards)).not.toContain("save_page");
+    const who = { ...cards, link: { ...cards.link, app: { ...cards.link.app, [PAGES_HEADER]: "1" } } };
+    const sealed = await sealSnapshot(platform, who.link.key, who.link.id, withPageRows(await demoSnapshot()));
+    server.advance(2 * 60_000);
+    expect((await appCall(server, who.link, "PUT", "/v1/snapshot", { bytes: sealed })).status).toBe(200);
+    expect(await tools(who)).toEqual(expect.arrayContaining(["update_flashcards", "pages", "save_page"]));
+
+    const entries = [{ log: "gelesen", values: { text: "Mankiw", seiten: 7 } }];
+    const added = await call(who, "add_page_entries", { page: "leseliste", entries });
+    expect(added).toMatchObject({ status: "queued", entries: 1 });
+    expect(await planShown(server, who.link)).toHaveLength(1);
+    expect(await dumpOf(db, ["plan_inbox"])).not.toContain("Mankiw");
+    // An older build over it takes cards, but would delete the page's change unapplied.
+    expect(await planShown(server, cards.link)).toEqual([]);
+    expect(await tools(cards)).not.toContain("pages");
+    expect(await planShown(server, who.link)).toHaveLength(1);
   });
 
   it("counts everyone's stored packs of a day together, and none of a link that asks over and over", async () => {

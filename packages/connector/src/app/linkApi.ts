@@ -16,7 +16,14 @@ import { berlinToday } from "@studium-autopilot/core";
 import { CHALLENGE_MS, issueChallenge } from "../attest/challenge";
 import { OPEN_KIND } from "../attest/work";
 import { readKey } from "../bytes";
-import { CARDS_HEADER, DECK_DELETES_HEADER, DECKS_HEADER, MAX_SNAPSHOT_BYTES, PLAN_HEADER } from "../client/contract";
+import {
+  CARDS_HEADER,
+  DECK_DELETES_HEADER,
+  DECKS_HEADER,
+  MAX_SNAPSHOT_BYTES,
+  PAGES_HEADER,
+  PLAN_HEADER,
+} from "../client/contract";
 import type { ServerDeps } from "../deps";
 import {
   emptyResponse,
@@ -121,7 +128,8 @@ function announcement(deps: ServerDeps, request: HttpRequest) {
   const decks = announcesDecks(request);
   const plan = announcesPlan(deps, request, decks);
   const deletes = announcesDeletes(plan, request);
-  return { decks, plan, deletes, cards: announcesCards(deps, deletes, request) };
+  const cards = announcesCards(deps, deletes, request);
+  return { decks, plan, deletes, cards, pages: cards && request.header(PAGES_HEADER) === "1" };
 }
 
 /** A 429 while the link may not have another code yet, else null. */
@@ -307,11 +315,14 @@ export async function linkApi(deps: ServerDeps, request: HttpRequest, path: stri
   // change waiting meanwhile stays, unlisted, until an app that shows it calls again or it runs out.
   if (route !== "DELETE /v1/link") {
     const said = announcement(deps, request);
-    const { decks, plan, deletes, cards } = said;
+    const { decks, plan, deletes, cards, pages } = said;
     if (link.decks !== decks) await deps.store.announceDecks(link.id, decks);
     const differs =
-      (link.plan ?? false) !== plan || (link.deletes ?? false) !== deletes || (link.cards ?? false) !== cards;
-    if (deps.store.announcePlan && differs) await deps.store.announcePlan(link.id, plan, deletes, cards);
+      (link.plan ?? false) !== plan ||
+      (link.deletes ?? false) !== deletes ||
+      (link.cards ?? false) !== cards ||
+      (link.pages ?? false) !== pages;
+    if (deps.store.announcePlan && differs) await deps.store.announcePlan(link.id, plan, deletes, cards, pages);
     link = await followFiles(deps, request, { ...link, ...said });
   }
   if (deckPath) return deckRoute(deps, request.method, deckPath[1] ?? "", link.id);

@@ -130,7 +130,7 @@ describe("agent snapshot", () => {
         async (built) => (tried.push(built), new Uint8Array(limit[built] ?? 70_000)),
         AGENT_LADDER,
       );
-    expect((await fit(sizes)).rung).toEqual({ rows: 200, reach: "narrow" });
+    expect((await fit(sizes)).rung).toEqual({ rows: 200, reach: "narrow", entries: 100 });
     expect(tried).toEqual(["800 wide", "400 wide", "200 wide", "200 narrow"]);
     expect((await fit({})).built).toBe("0 narrow");
   });

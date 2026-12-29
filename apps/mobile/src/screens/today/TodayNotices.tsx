@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import type { ReactElement } from "react";
 import { DenseRow, RowGroup, useTheme } from "../../ui";
 import { noticeRows } from "./notices";
 
@@ -7,7 +8,13 @@ import { noticeRows } from "./notices";
  * documents opening Unterlagen › Neu. Under the lists a notice stands only while it counts something; beside the week both
  * always do, a zero one muted, so the lists' card above them keeps one height whatever the data (`noticeRows`).
  */
-export function TodayNotices(props: Parameters<typeof noticeRows>[0]) {
+export function TodayNotices({
+  first = [],
+  ...props
+}: Parameters<typeof noticeRows>[0] & {
+  /** Rows before the notices: the student's boards (`useBoardRows`). */
+  first?: readonly ReactElement[];
+}) {
   const theme = useTheme();
   const rows = noticeRows(props).map((row) => (
     <DenseRow
@@ -27,5 +34,6 @@ export function TodayNotices(props: Parameters<typeof noticeRows>[0]) {
       accessibilityLabel={row.label}
     />
   ));
-  return rows.length ? <RowGroup>{rows}</RowGroup> : null;
+  const all = [...first, ...rows];
+  return all.length ? <RowGroup>{all}</RowGroup> : null;
 }

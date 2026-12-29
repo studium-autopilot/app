@@ -43,6 +43,13 @@ export const DECK_DELETES_HEADER = "studium-autopilot-deck-deletes";
 export const CARDS_HEADER = "studium-autopilot-cards";
 
 /**
+ * The header with which the app announces, beside the three above, that its snapshot carries the student's own pages and that the
+ * changes it applies may save one or add entries to it (`1`), once its student saw the consent that says so (consent 9). Only then
+ * does the server list `pages`, `save_page` and `add_page_entries`.
+ */
+export const PAGES_HEADER = "studium-autopilot-pages";
+
+/**
  * The card pack's place (docs/connector.md): `PUT` with the pack as the body (at most `MAX_CARD_PACK_BYTES`, its `content-length`
  * given), `DELETE` to take it away. 503 `cards_off` where the server keeps none.
  */
@@ -110,6 +117,8 @@ export interface QueueCaps {
   bytes: number;
   /** Whether changes with cards or a new deck may go in, and are listed: an app that doesn't know them applies nothing of one. */
   cards: boolean;
+  /** Likewise changes of the student's own pages; never without `cards`. */
+  pages?: boolean;
 }
 
 /**
@@ -126,7 +135,11 @@ export const PLAN_QUEUE: QueueCaps = {
 /** An app that takes cards this way too (`CARDS_HEADER`): several decks and changes wait while the phone is in a pocket. */
 export const CARD_QUEUE: QueueCaps = { entries: 10, each: MAX_SEALED_CHANGE_BYTES, bytes: 49_152, cards: true };
 
-export const queueFor = (cards: boolean): QueueCaps => (cards ? CARD_QUEUE : PLAN_QUEUE);
+/** An app that also takes the student's own pages this way (`PAGES_HEADER`). */
+export const PAGE_QUEUE: QueueCaps = { ...CARD_QUEUE, pages: true };
+
+export const queueFor = (cards: boolean, pages = false): QueueCaps =>
+  cards ? (pages ? PAGE_QUEUE : CARD_QUEUE) : PLAN_QUEUE;
 
 /** The text whose SHA-256 the app attests its new key over: the challenge and the upload secret it is about to send. */
 export const linkClientData = (challenge: string, uploadSecret: string): string =>

@@ -21,6 +21,7 @@ import {
   type ModuleCode,
   type SemesterName,
 } from "@studium-autopilot/core";
+import { readBoardChange, type BoardChange } from "../boards/boardChange";
 import { readCardsChange, type CardsChange } from "../cards/cardsChange";
 import { readDeckPayload, type DeckPayload } from "../inbox/deckPayload";
 
@@ -46,6 +47,8 @@ export interface PlanChange {
   newDeck?: DeckPayload;
   /** Changes to one deck's cards, alone in their change. */
   cards?: CardsChange;
+  /** A page of the student's own to save, or entries for one, alone in its change; only for an app that announced it takes them. */
+  board?: BoardChange;
 }
 
 const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapterId): string[] | null => {
@@ -63,7 +66,7 @@ const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapte
 export function readPlanChange(value: unknown): PlanChange | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
-  if (raw.newDeck !== undefined || raw.cards !== undefined) return readCardsAlone(raw);
+  if (raw.newDeck !== undefined || raw.cards !== undefined || raw.board !== undefined) return readAlone(raw);
   const known = ["v", "module", "semester", "understood", "notUnderstood", "share", "deleteDecks"];
   if (raw.v !== 1 || Object.keys(raw).some((key) => !known.includes(key))) return null;
   const understood = idsOf(raw.understood);
@@ -89,12 +92,16 @@ export function readPlanChange(value: unknown): PlanChange | null {
   };
 }
 
-/** A change that is one new deck or changes one deck's cards, and nothing else. */
-function readCardsAlone(raw: Record<string, unknown>): PlanChange | null {
+/** A change that is one new deck, changes one deck's cards or is about one page, and nothing else. */
+function readAlone(raw: Record<string, unknown>): PlanChange | null {
   if (raw.v !== 1 || Object.keys(raw).length !== 2) return null;
   if (raw.newDeck !== undefined) {
     const newDeck = readDeckPayload(raw.newDeck, CARD_TEXT_CAPS);
     return newDeck === null ? null : { v: 1, newDeck };
+  }
+  if (raw.board !== undefined) {
+    const board = readBoardChange(raw.board);
+    return board === null ? null : { v: 1, board };
   }
   const cards = readCardsChange(raw.cards);
   return cards === null ? null : { v: 1, cards };

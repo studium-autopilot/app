@@ -1,5 +1,6 @@
 export {
   RELAY_CONSENT_VERSION,
+  RELAY_PAGES_CONSENT_VERSION,
   failedWith,
   relayKeeper,
   storeFailureName,

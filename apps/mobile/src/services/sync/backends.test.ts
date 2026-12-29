@@ -1,6 +1,9 @@
+import { demoBoards } from "@studium-autopilot/demo";
 import { afterEach, describe, expect, it } from "vitest";
 import { encodeStateFile, STATE_FILE, type Clock, type SyncRow } from "@studium-autopilot/core";
 import { loadDeviceValues } from "../../data/deviceRepo";
+import { allRows } from "../../data/userRows";
+import { RELAY_PAGES_CONSENT_VERSION } from "../relay/keeper";
 import type { Runtime } from "../runtime";
 import * as study from "../studyActions";
 import { memoryCloud, type MemoryCloud } from "./memoryCloud";
@@ -147,5 +150,83 @@ describe("two backends on one device", () => {
     const mac = await device(41);
     await runSync(mac, relay.backend(), null, "relay");
     expect(todos(mac)).toEqual(["Auf dem PC notiert", "Auf dem iPad notiert", "Heute notiert"]);
+  });
+});
+
+describe("pages, which may hold health data", () => {
+  const agree = (rt: Runtime, version: number) => setSync(rt, "relay", { on: true, consent: { version, at: T0 } });
+  const boardRow = (device: string): SyncRow => ({
+    kind: "boardEntry",
+    key: "gym/e1",
+    value: JSON.stringify({ log: "koerper", date: "2026-11-16", values: { gewicht: 71.5 }, at: T0 - MIN }),
+    t: T0 - MIN,
+    device,
+    deleted: false,
+  });
+  const holdsEntry = async (rt: Runtime) => (await allRows(rt.db)).some((row) => row.kind === "boardEntry");
+
+  it("reach the student's other devices through the relay and never go into iCloud", async () => {
+    const { icloud, relay } = clouds();
+    const phone = await device(11);
+    await agree(phone, RELAY_PAGES_CONSENT_VERSION);
+    relay.put("dPc", STATE_FILE, encodeStateFile("dPc", [], [boardRow("dPc")]).text);
+    await runSync(phone, relay.backend(), null, "relay");
+    expect(await holdsEntry(phone)).toBe(true);
+    await study.addTodo(phone, { text: "Heute notiert" });
+    await runSync(phone, relay.backend(), null, "relay");
+    await runSync(phone, icloud.backend());
+    const me = phone.device.deviceId;
+    expect(stateText(icloud, me)).toContain("Heute notiert");
+    expect([...icloud.files.values()].filter((file) => file.text.includes("gewicht"))).toEqual([]);
+
+    // The PC is gone: the phone's own file carries the entry on to a third device.
+    relay.remove("dPc", STATE_FILE);
+    await runSync(phone, relay.backend(), null, "relay");
+    expect(stateText(relay, me)).toContain("gewicht");
+    const mac = await device(41);
+    await runSync(mac, relay.backend(), null, "relay");
+    expect(await holdsEntry(mac)).toBe(true);
+  });
+
+  it("stay out of the relay on a device that agreed to a consent without them", async () => {
+    const { relay } = clouds();
+    const phone = await device(11);
+    await agree(phone, RELAY_PAGES_CONSENT_VERSION - 1);
+    relay.put("dPc", STATE_FILE, encodeStateFile("dPc", [], [boardRow("dPc")]).text);
+    await runSync(phone, relay.backend(), null, "relay");
+    await study.addTodo(phone, { text: "Heute notiert" });
+    await runSync(phone, relay.backend(), null, "relay");
+    const own = stateText(relay, phone.device.deviceId);
+    expect(own).toContain("Heute notiert");
+    expect(own).not.toContain("gewicht");
+  });
+
+  it("take the entries that still waited in a proposal the student took on another device, the same on every device", async () => {
+    const { relay } = clouds();
+    const [page] = demoBoards({ now: () => T0 }, ["thesis"]);
+    const { board } = page!;
+    const entry = { ...page!.entries[0]!, id: `${(T0 - MIN).toString(36).padStart(9, "0")}-00abcdef` };
+    const from = { client: "claude.ai", kind: "web" };
+    const value = JSON.stringify({ board, from, onToday: true, offer: { board, from, entries: [entry] } });
+    const row: SyncRow = { kind: "board", key: board.id, value, t: T0 - MIN, device: "dPc", deleted: false };
+    relay.put("dPc", STATE_FILE, encodeStateFile("dPc", [], [row]).text);
+    const phone = await device(11);
+    const pad = await device(29);
+    for (const rt of [phone, pad]) {
+      await agree(rt, RELAY_PAGES_CONSENT_VERSION);
+      await runSync(rt, relay.backend(), null, "relay");
+      expect(rt.user.boards).toMatchObject([{ state: "on", entries: [entry] }]);
+    }
+    await runSync(phone, relay.backend(), null, "relay");
+    expect(stateText(relay, phone.device.deviceId)).toContain(entry.id);
+    expect(phone.user.boards[0]?.entries).toHaveLength(1);
+  });
+
+  it("are not taken from an iCloud file", async () => {
+    const { icloud } = clouds();
+    const phone = await device(11);
+    icloud.put("dPad", STATE_FILE, encodeStateFile("dPad", [boardRow("dPad")], [boardRow("dPad")]).text);
+    await runSync(phone, icloud.backend());
+    expect(await holdsEntry(phone)).toBe(false);
   });
 });

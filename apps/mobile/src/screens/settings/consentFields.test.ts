@@ -3,16 +3,19 @@
  * the words that name it. A field the types gain fails the typecheck here until words cover it, one a linked device sends beyond
  * the types fails the test, and so do words that leave their row. `consentCalls.test.ts` holds what each call to the server takes.
  */
-import { AGENT_PLAN_ROWS } from "@studium-autopilot/core";
+import { AGENT_LADDER } from "@studium-autopilot/core";
+import { demoBoards } from "@studium-autopilot/demo";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { agentSnapshotOf } from "../../services/connector/agentInput";
-import { closeStores, DEMO_REFRESH_TEST_MS, linked } from "../../state/testing/connectorStore";
+import { closeStores, DEMO_REFRESH_TEST_MS, linked, NOON } from "../../state/testing/connectorStore";
 import { CONSENT_GROUPS } from "./consentText";
 import { ABOUT_NOBODY, NAMED } from "./testing/consentNames";
-import type { SentField } from "./testing/sentFields";
+import { WHOLE_FIELDS, type SentField } from "./testing/sentFields";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS, hookTimeout: DEMO_REFRESH_TEST_MS });
 afterEach(closeStores);
+
+const fixedNoon = { now: () => NOON };
 
 type Values<T> = T[keyof T];
 type FieldsNamed<T> = T extends readonly (infer Field)[] ? Field : never;
@@ -26,6 +29,7 @@ const unlisted: [Exclude<SentField, Listed>] extends [never] ? "none" : Exclude<
 function fieldsIn(value: unknown, path = ""): string[] {
   const plain = (item: unknown): boolean =>
     typeof item !== "object" || (Array.isArray(item) && item.every((page) => typeof page === "number"));
+  if (WHOLE_FIELDS.has(path)) return [path];
   if (value === null || value === undefined) return [];
   if (Array.isArray(value))
     return value.length === 0 ? [] : value.every(plain) ? [path] : value.flatMap((item) => fieldsIn(item, path));
@@ -50,13 +54,14 @@ describe("the fields the assistant gets", () => {
       ...Object.values(NAMED).flatMap((words) => Object.values(words).flat()),
       ...ABOUT_NOBODY,
     ]);
-    const snapshot = (await linked()).store.getSnapshot();
+    const boards = demoBoards(fixedNoon, ["gym", "thesis"]);
+    const snapshot = { ...(await linked()).store.getSnapshot(), boards };
     const sent = new Set(
-      fieldsIn(
-        agentSnapshotOf(snapshot, { stats: true, ids: true, ahead: true }, { rows: AGENT_PLAN_ROWS, reach: "wide" }),
-      ),
+      fieldsIn(agentSnapshotOf(snapshot, { stats: true, ids: true, ahead: true }, AGENT_LADDER[0], true)),
     );
     expect([...sent].filter((field) => !listed.has(field))).toEqual([]);
-    expect([...sent]).toEqual(expect.arrayContaining(["modules.semester", "progress.grade.target", "cards.decks.id"]));
+    expect([...sent]).toEqual(
+      expect.arrayContaining(["modules.semester", "progress.grade.target", "cards.decks.id", "boards.latest.values"]),
+    );
   });
 });

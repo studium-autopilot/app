@@ -63,7 +63,7 @@ export function memoryPlanInbox() {
     },
     listed: async (linkId, now, caps) =>
       waiting(linkId, now)
-        .filter((one) => one.sealed.length <= caps.each && (caps.cards || !one.cards))
+        .filter((one) => one.sealed.length <= caps.each && (caps.cards || !one.cards) && (caps.pages || !one.pages))
         .slice(0, caps.entries)
         .map(entry),
     served: async (id, linkId, now) => waiting(linkId, now).find((one) => one.id === id) ?? null,

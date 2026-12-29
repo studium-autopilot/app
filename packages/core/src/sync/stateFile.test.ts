@@ -30,7 +30,7 @@ describe("state file", () => {
   it("round-trips rows including unknown kinds, omits default student origin, and skips broken JSON values", () => {
     const { text, skipped } = encodeStateFile("dPhone", [...ROWS, { ...ROWS[0]!, key: "broken", value: "{bad" }]);
     expect(skipped).toBe(1);
-    expect(decodeStateFile(text)).toEqual({ kind: "ok", device: "dPhone", rows: ROWS, skipped: 0 });
+    expect(decodeStateFile(text)).toEqual({ kind: "ok", device: "dPhone", rows: ROWS, relayRows: [], skipped: 0 });
     const minimal = encodeStateFile("dPhone", [
       {
         kind: "todo",
@@ -44,6 +44,21 @@ describe("state file", () => {
       },
     ]);
     expect(minimal.text).toContain('["todo","t2",5,"dPhone",0,{}]');
+  });
+
+  it("keeps the relay's own rows in a part of their own, which the file has only with some", () => {
+    const board: SyncRow = { ...ROWS[0]!, kind: "board", key: "gym", value: '{"state":"on"}' };
+    const { text } = encodeStateFile("dPhone", ROWS, [board]);
+    expect(decodeStateFile(text)).toEqual({
+      kind: "ok",
+      device: "dPhone",
+      rows: ROWS,
+      relayRows: [board],
+      skipped: 0,
+    });
+    // What an app before it reads: `rows`, without a trace of the others.
+    expect(JSON.stringify((JSON.parse(text) as { rows: unknown }).rows)).not.toContain('["board",');
+    expect(encodeStateFile("dPhone", ROWS).text).not.toContain("relay");
   });
 
   it("skips malformed or past-MAX_EVENT_TIME rows and detects unreadable or newer versions", () => {

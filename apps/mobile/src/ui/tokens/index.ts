@@ -26,6 +26,7 @@ export {
 } from "./layout";
 export { maturityColours, type MaturityKind } from "./maturityColours";
 export { OBSIDIAN_STRIP } from "./obsidianPalette";
+export { pageColours, type PageColours } from "./pageColours";
 export { RADIUS, SYSTEM_RADIUS, appIconRadius, concentric, enclosing } from "./radius";
 export {
   CATEGORY_COLOURS,

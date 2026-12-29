@@ -10,6 +10,7 @@ import { loadLearning, loadOptionVersions } from "../../data/learningRepo";
 import { loadUserState } from "../../data/userRepo";
 import { allRows, isRecord, putSyncedRows } from "../../data/userRows";
 import { followProgramme, refreshDocumentsView } from "../documents";
+import { takeLateEntries } from "../boardChanges";
 import { mergeWrite } from "../rowWrite";
 import { setDevice, type Runtime } from "../runtime";
 import type { SyncBackend, SyncListing } from "./backend";
@@ -110,7 +111,7 @@ export async function runSync(
   }
   const stored = rt.device[key];
   const me = rt.device.deviceId;
-  const reading = { sha256: rt.deps.sha256, waitMs: readWait(() => rt.deps.clock.now(), until) };
+  const reading = { sha256: rt.deps.sha256, waitMs: readWait(() => rt.deps.clock.now(), until), key };
   const incoming = await readChanged(backend, listing.files, stored.read, me, reading);
   // Demo mode entered or the switch turned off while reading: nothing goes into the database or out.
   if (!syncing(rt, key)) return { kind: "skipped" };
@@ -127,7 +128,7 @@ export async function runSync(
   // didn't come), so the next sync writes the state whole. A backend whose writes cost nothing (iCloud) has none: this device
   // writes its state file after every merge that changed it.
   const { lost, coveredState, covering } =
-    foreign || !backend.skipEchoWrites ? UNCOVERED : await covered(rt, marks, incoming, listing);
+    foreign || !backend.skipEchoWrites ? UNCOVERED : await covered(rt, key, marks, incoming, listing);
   const merged = await merge(rt, incoming, foreign ? newDeviceId(rt) : null);
   // What the reads showed of the other devices' months is recorded wherever their read marks are (`carry.ts`): a file marked read
   // isn't read again, so a lack it showed and nothing recorded would never be carried.
@@ -254,6 +255,7 @@ async function merge(rt: Runtime, incoming: Incoming, renamed: string | null): P
     );
     const optionsBefore = await loadOptionVersions(tx);
     await putSyncedRows(tx, rows);
+    if (rows.some((row) => row.kind === "board")) await takeLateEntries(tx, renamed ?? rt.device.deviceId);
     const events = await mergeEvents(tx, incoming.events, optionsBefore);
     // Before the commit: a write queued behind this transaction takes its stamp after what the merge took in (`rowWrite.ts`).
     rt.stamper.observe(Math.max(latestStamp(rows), events.latest));

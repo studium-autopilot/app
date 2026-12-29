@@ -8,6 +8,7 @@ import { base64url } from "../bytes";
 import { approvalRequestOf, type ApprovalRequest } from "./approval";
 import {
   CARDS_HEADER,
+  PAGES_HEADER,
   CARDS_PATH,
   challengeOf,
   contactOf,
@@ -153,7 +154,7 @@ type Scope = "open" | "link" | "connection" | "cards";
  * `origin`: `https://mcp.studium-autopilot.de`, without a trailing slash. `decks`: every call announces that the app shows decks an
  * assistant sends (`DECKS_HEADER`); `plan`: that it applies Lernplan changes an assistant sends (`PLAN_HEADER`); `deletes`: that
  * those may delete decks too (`DECK_DELETES_HEADER`); `cards`: that it uploads its cards and takes decks and card changes among them
- * (`CARDS_HEADER`). The app may announce each only once its student saw the consent that says so.
+ * (`CARDS_HEADER`); `pages`: that its snapshot carries the student's own pages and it takes changes of them (`PAGES_HEADER`). The app may announce each only once its student saw the consent that says so.
  */
 export function createLinkClient(
   origin: string,
@@ -162,12 +163,14 @@ export function createLinkClient(
   plan = false,
   deletes = false,
   cards = false,
+  pages = false,
 ): LinkClient {
   const announce: Record<string, string> = {
     ...(decks ? { [DECKS_HEADER]: "1" } : {}),
     ...(plan ? { [PLAN_HEADER]: "1" } : {}),
     ...(plan && deletes ? { [DECK_DELETES_HEADER]: "1" } : {}),
     ...(plan && deletes && cards ? { [CARDS_HEADER]: "1" } : {}),
+    ...(plan && deletes && cards && pages ? { [PAGES_HEADER]: "1" } : {}),
   };
   /** `read` null: the answer is 204 without a body. */
   async function call<T>(

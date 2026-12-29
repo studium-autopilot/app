@@ -22,6 +22,7 @@ import {
   keychainOf,
   sawCards,
   sawDeckDeletes,
+  sawPages,
   sawPlan,
   setConnector,
 } from "./common";
@@ -67,10 +68,11 @@ export async function checkPlanChanges(rt: Runtime): Promise<boolean> {
   return applyPlanChanges(rt);
 }
 
-/** A deletion or cards only from the consent that names them: below it, the server's gate notwithstanding, the change reads as unopened. */
+/** A deletion, cards or a page only from the consent that names them: below it, the server's gate notwithstanding, the change reads as unopened. */
 const consented = (rt: Runtime, change: PlanChange): boolean =>
   (change.deleteDecks === undefined || sawDeckDeletes(rt)) &&
-  ((change.newDeck === undefined && change.cards === undefined) || sawCards(rt));
+  ((change.newDeck === undefined && change.cards === undefined) || sawCards(rt)) &&
+  (change.board === undefined || sawPages(rt));
 
 async function applyWaiting(rt: Runtime): Promise<boolean> {
   if (!rt.connector.linked || !sawPlan(rt)) return false;

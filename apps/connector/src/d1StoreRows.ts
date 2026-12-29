@@ -56,7 +56,8 @@ export const linkFrom = (row: Row, prefix = ""): LinkRecord => ({
   // no plan until the app's next call, which writes the one it knows: a rollback loses the new kind, for a moment the plan.
   plan: planOf(row[`${prefix}plan`]) >= 1,
   deletes: planOf(row[`${prefix}plan`]) >= 2,
-  cards: planOf(row[`${prefix}plan`]) === 3,
+  cards: planOf(row[`${prefix}plan`]) >= 3,
+  pages: planOf(row[`${prefix}plan`]) === 4,
   textAt: maybe(row[`${prefix}text_at`]),
   textBytes: maybe(row[`${prefix}text_bytes`]),
   textDay: (row[`${prefix}text_day`] as string | null | undefined) ?? null,
@@ -104,15 +105,16 @@ export const grantFrom = (row: Row): GrantRecord => ({
 
 /**
  * The `plan` column: 0 none, 1 the app applies Lernplan changes, 2 those may also delete decks (`LinkRecord.deletes`), 3 also add
- * decks and change cards (`LinkRecord.cards`).
+ * decks and change cards (`LinkRecord.cards`), 4 also save the student's own pages (`LinkRecord.pages`).
  */
-export function planLevel(plan: boolean, deletes: boolean, cards: boolean): number {
+export function planLevel(plan: boolean, deletes: boolean, cards: boolean, pages: boolean): number {
   if (!plan) return 0;
   if (!deletes) return 1;
-  return cards ? 3 : 2;
+  if (!cards) return 2;
+  return pages ? 4 : 3;
 }
 /** A stored level this Worker knows; a newer one's reads as none. */
-const planOf = (value: unknown): number => (typeof value === "number" && value <= 3 ? value : 0);
+const planOf = (value: unknown): number => (typeof value === "number" && value <= 4 ? value : 0);
 
 export const LINK_COLUMNS = [
   "id",

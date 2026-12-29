@@ -14,6 +14,7 @@ export {
 export {
   CARD_QUEUE,
   CARDS_HEADER,
+  PAGES_HEADER,
   DECK_DELETES_HEADER,
   DECKS_HEADER,
   DEFAULT_MAX_CONNECTIONS,
@@ -41,6 +42,7 @@ export { buildTextPack, type TextSource } from "../text/buildTextPack";
 export { MAX_TEXT_PACK_BYTES } from "../text/textBlob";
 export { buildCardPack } from "../cards/buildCardPack";
 export { MAX_CARD_PACK_BYTES } from "../cards/cardPackCaps";
+export type { BoardChange } from "../boards/boardChange";
 export type { CardsChange, ChangedNote } from "../cards/cardsChange";
 export {
   CHUNK_FILE_BYTES,

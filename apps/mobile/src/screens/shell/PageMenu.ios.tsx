@@ -18,8 +18,10 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import type { PAGES } from "../../runtime/pages";
-import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
-import { ICON, NAV_FOOTPRINT, RADIUS, SPACE, SYSTEM_RADIUS, useTheme } from "../../ui";
+import { menuPages, openBoard, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
+import { ICON, NAV_FOOTPRINT, RADIUS, SPACE, SYSTEM_RADIUS, pageColours, useTheme } from "../../ui";
+import { BOARD_ICONS, boardHref } from "../boards/boardText";
+import { hueOf } from "../boards/useBoardColours";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import {
@@ -69,16 +71,19 @@ export function PageMenu({
   window?: { width: number; height: number };
   reduceMotion?: boolean;
 }) {
-  const { colors } = useTheme();
-  const { study, timetable, settings } = useSnapshotSelector(
-    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }),
+  const { colors, look } = useTheme();
+  const { study, timetable, settings, boards } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings, boards: s.boards }),
     shallowEqual,
   );
   const actions = useActions();
   const unfolded = settings.menuModulesOpen;
   const { today } = useNow();
   const colourOf = useModuleColour();
-  const open = openInMenu(usePathname());
+  const pathname = usePathname();
+  const open = openInMenu(pathname);
+  const activeBoard = openBoard(pathname);
+  const own = boards.filter((view) => view.state === "on").map((view) => view.board);
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const counts = useNavCounts();
   const screen = useWindowDimensions();
@@ -87,13 +92,14 @@ export function PageMenu({
   const names = modules.map((code) => moduleShort(study.catalog, code));
   const codes = codeColumn(modules, screen.fontScale);
   const panelWidth = menuWidth(
-    [...pages.study, ...pages.campus, SETTINGS_PAGE].map((page) => page.label),
+    [...[...pages.study, ...pages.campus, SETTINGS_PAGE].map((page) => page.label), ...own.map((board) => board.title)],
     screen.fontScale,
   );
   const listWidth = window ? panelWidth : screen.width;
   // The list's parts in its order, each a row or not (a divider), as `menuRows` counts them.
   const parts = [
     ...[...pages.study, ...pages.campus].map((page) => ({ id: page.href, row: true })),
+    ...own.map((board) => ({ id: boardHref(board.id), row: true })),
     ...(modules.length
       ? [
           { id: "divider:modules", row: false },
@@ -107,14 +113,10 @@ export function PageMenu({
   const drawn = measured(`${listWidth}:${screen.fontScale}`, parts, STUDY_PAGES[0].href);
   const rows =
     drawn.rows ??
-    menuRows(
-      names,
-      listWidth,
-      screen.fontScale,
-      codes,
-      unfolded,
-      [...pages.study, ...pages.campus].map((page) => page.label),
-    );
+    menuRows(names, listWidth, screen.fontScale, codes, unfolded, [
+      ...[...pages.study, ...pages.campus].map((page) => page.label),
+      ...own.map((board) => board.title),
+    ]);
   const line = drawn.line ?? bodyLine(screen.fontScale);
   // The rows' highlight follows the curve of what the list lies in: the iPad's panel or the iPhone's sheet.
   const container = window ? RADIUS.menu : SYSTEM_RADIUS.sheet;
@@ -151,6 +153,29 @@ export function PageMenu({
     <VStack alignment="leading" spacing={0} modifiers={[padding({ all: MENU_PADDING }), ...unfolding]}>
       {pages.study.map(pageRow)}
       {pages.campus.map(pageRow)}
+      {own.map((board) => {
+        const href = boardHref(board.id);
+        const active = activeBoard === board.id;
+        return (
+          <MenuRow
+            key={href}
+            label={board.title}
+            text={rowLabel(board.title, pageRoom(listWidth), screen.fontScale)}
+            active={active}
+            onPress={() => onOpen(href)}
+            container={container}
+            measure={drawn.measure(href)}
+            measureText={drawn.measureText(href)}
+          >
+            <Image
+              systemName={BOARD_ICONS[board.symbol]}
+              size={ICON.row}
+              color={pageColours(look, hueOf(board)).text}
+              modifiers={[frame({ width: MENU_LEAD })]}
+            />
+          </MenuRow>
+        );
+      })}
       {modules.length ? (
         <>
           <Divider
@@ -235,7 +260,7 @@ export function PageMenu({
         rows={rows}
         drawn={drawn.rows !== null && drawn.line !== null}
         line={line}
-        unfold={modules.length ? { row: pages.study.length + pages.campus.length, open: unfolded } : null}
+        unfold={modules.length ? { row: pages.study.length + pages.campus.length + own.length, open: unfolded } : null}
         onClose={onClose}
         reduceMotion={reduceMotion}
       >

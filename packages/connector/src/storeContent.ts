@@ -87,10 +87,12 @@ export interface PlanRecord {
   sealed: Uint8Array;
   /** It carries cards or a new deck, so only an app that takes them is shown it (`QueueCaps.cards`). */
   cards?: boolean;
+  /** It is about a page of the student's own, so only an app that takes them is shown it (`QueueCaps.pages`). */
+  pages?: boolean;
 }
 
 /** A change as the app's listings name it: no blob. */
-export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId" | "cards">;
+export type PlanStoreEntry = Omit<PlanRecord, "sealed" | "linkId" | "cards" | "pages">;
 
 /** What a write needs to decide; null when the link is gone. Changes that ran out by `now` count nowhere. */
 export interface PlanInboxState {
@@ -124,7 +126,7 @@ export interface PlanInboxStore {
   ): Promise<boolean>;
   /**
    * The link's changes the app may see, oldest first: from grants the student acknowledged and that haven't ended, not run out, and
-   * within what its app reads (`caps`: that many, none larger, none with cards unless it takes them). One past them stays, unlisted,
+   * within what its app reads (`caps`: that many, none larger, none with cards or pages unless it takes them). One past them stays, unlisted,
    * for an app that takes it or until it runs out: an app installed over a newer one would read it as broken and delete it.
    */
   listed(linkId: string, now: number, caps: Omit<QueueCaps, "bytes">): Promise<PlanStoreEntry[]>;
@@ -225,6 +227,8 @@ export interface Access {
    * are offered, and `deck` queues new decks as plan changes (`inbox/queuedDecks.ts`). It is `none` until the first upload.
    */
   cards?: () => Promise<CardsLoad>;
+  /** With `cards`: its app also takes changes of the student's own pages, so the tools of `boards/` are offered. */
+  pages?: true;
   /** A file from the link's device, for a link whose app answers file requests and that has a text pack (`file/fileAccess.ts`). */
   file?: FileAccess;
 }

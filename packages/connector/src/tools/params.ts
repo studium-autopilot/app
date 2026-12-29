@@ -33,6 +33,11 @@ export type Param =
    * An optional one left out or blank reads as "".
    */
   | { kind: "text"; maxBytes?: number; maxLines?: number; optional?: true; description: string }
+  /**
+   * JSON of one object or a list of objects: advertised as that, since models write nested JSON more surely than JSON inside a
+   * string, and read as either. The tool reads its form. At most `maxBytes` UTF-8 bytes.
+   */
+  | { kind: "json"; of: "object" | "array"; maxBytes: number; optional?: true; description: string }
   /** One module code in any spelling (`b 110`, `B-110`), checked as a code: no snapshot is opened to look up a name. */
   | { kind: "moduleCode"; description: string }
   /** Chapter ids separated by commas or spaces (`parseChapterIds`), or a list of them; each once, in their order. */
@@ -53,6 +58,8 @@ export interface Arguments {
   choice(name: string): string;
   /** A text, as sent; "" for an optional one left out. */
   text(name: string): string;
+  /** The JSON as sent, parsed; undefined for an optional one left out. */
+  json(name: string): unknown;
   /** A module code as `isModuleCode` reads it, or null when left out. */
   moduleCode(name: string): ModuleCode | null;
   /** Chapter ids as written (empty: left out). */
@@ -65,13 +72,19 @@ export interface Arguments {
   clamped: boolean;
 }
 
-const isRequired = (param: Param) => param.kind === "text" && param.optional !== true;
+const isRequired = (param: Param) => (param.kind === "text" || param.kind === "json") && param.optional !== true;
 
 export function inputSchema(params: Params): Record<string, unknown> {
   const property = (param: Param) => {
     if (param.kind === "integer") return { type: "integer", description: param.description };
     if (param.kind === "boolean") return { type: "boolean", description: param.description };
     if (param.kind === "choice") return { type: "string", enum: param.values, description: param.description };
+    if (param.kind === "json")
+      return {
+        type: param.of,
+        ...(param.of === "array" ? { items: { type: "object" } } : {}),
+        description: param.description,
+      };
     return { type: "string", description: param.description };
   };
   const required = Object.entries(params)
@@ -142,6 +155,23 @@ function readText(name: string, raw: unknown, param: Extract<Param, { kind: "tex
   return { ok: true, value: raw };
 }
 
+function readJson(name: string, raw: unknown, param: Extract<Param, { kind: "json" }>): Read {
+  let value = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw) as unknown;
+    } catch (error) {
+      return fail(ERRORS.notJson(name, error instanceof Error ? error.message : ""));
+    }
+  }
+  const fits = param.of === "array" ? Array.isArray(value) : typeof value === "object" && !Array.isArray(value);
+  if (!fits || value === null) return fail(ERRORS.wrongType(name, param.of === "array" ? "a list" : "an object"));
+  const bytes = utf8Length(JSON.stringify(value));
+  return bytes > param.maxBytes
+    ? fail(ERRORS.tooLong(name, `${param.maxBytes} bytes`, `${bytes} bytes`))
+    : { ok: true, value };
+}
+
 /**
  * A code as the read tools take one (`b 110`, `B-110`, `sq100`), QDS's own spelling with a small final letter (`QDS-EC1a`), and a
  * code a handbook prints with a space (`GEO 21`). Only codes: without the snapshot there is no catalog to find a name in.
@@ -196,6 +226,8 @@ function readParam(name: string, raw: unknown, param: Param, clock: Clock): Read
       return readModules(name, raw);
     case "text":
       return readText(name, raw, param);
+    case "json":
+      return readJson(name, raw, param);
     case "moduleCode":
       return readModuleCode(name, raw);
     case "chapterIds":
@@ -270,6 +302,7 @@ export function readArguments(
       choice: (name) =>
         (values.get(name) as string | undefined) ?? (spec(name) as Extract<Param, { kind: "choice" }>).fallback,
       text: (name) => (spec(name).kind === "text" ? ((values.get(name) as string | undefined) ?? "") : ""),
+      json: (name) => values.get(name),
       moduleCode: (name) => (values.get(name) as ModuleCode | null | undefined) ?? null,
       chapterIds: (name) => (values.get(name) as string[] | undefined) ?? [],
       deckIds: (name) => (values.get(name) as string[] | undefined) ?? [],

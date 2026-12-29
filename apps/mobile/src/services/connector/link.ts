@@ -34,7 +34,7 @@ const connectorUrl = (rt: Runtime) => `${rt.deps.connector?.origin ?? ""}/mcp`;
 export async function connectAssistant(rt: Runtime, snapshot: AppSnapshot): Promise<CodeOutcome> {
   const deps = rt.deps.connector;
   // A new link follows the consent in full, so it announces decks, plan changes, deck deletions and cards as it is made.
-  const client = clientOf(rt, true, true, true, true);
+  const client = clientOf(rt, true, true, true, true, true);
   if (!deps || !client || !canLink(deps)) return failed("unsupported");
   if (rt.connector.linked) return newPairingCode(rt);
   const made = deps.proof ? await gatedLink(deps, client, deps.proof) : await appAttestLink(deps, client);

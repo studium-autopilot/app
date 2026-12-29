@@ -3,9 +3,11 @@ import { usePathname } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
+import { menuPages, openBoard, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
+import { concentric, Icon, ICON, pageColours, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
+import { BOARD_ICONS, boardHref } from "../boards/boardText";
+import { hueOf } from "../boards/useBoardColours";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { MENU_PADDING, moduleLabel, numberRoom, pageRoom, type RowSpan } from "./menuHeight";
@@ -37,14 +39,17 @@ export function PageMenuList({
   onOpen: (href: string) => void;
   onMeasure?: (metrics: DrawnMenuMetrics) => void;
 }) {
-  const { colors } = useTheme();
-  const { study, timetable, settings } = useSnapshotSelector(
-    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings }),
+  const { colors, look } = useTheme();
+  const { study, timetable, settings, boards } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, settings: s.settings, boards: s.boards }),
     shallowEqual,
   );
   const actions = useActions();
   const { today } = useNow();
-  const active = openInMenu(usePathname());
+  const pathname = usePathname();
+  const active = openInMenu(pathname);
+  const activeBoard = openBoard(pathname);
+  const own = boards.filter((view) => view.state === "on").map((view) => view.board);
   const { fontScale } = useWindowDimensions();
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const unfolded = settings.menuModulesOpen;
@@ -55,6 +60,7 @@ export function PageMenuList({
 
   const rowOrder = [
     ...[...pages.study, ...pages.campus].map((p) => p.href),
+    ...own.map((board) => boardHref(board.id)),
     ...(modules.length ? ["modules"] : []),
     ...(modules.length && unfolded ? modules : []),
     SETTINGS_PAGE.href,
@@ -165,6 +171,16 @@ export function PageMenuList({
   return (
     <ScrollView contentContainerStyle={styles.list}>
       {[...pages.study, ...pages.campus].map(pageRow)}
+      {own.map((board) =>
+        row(
+          boardHref(board.id),
+          board.title,
+          board.title,
+          activeBoard === board.id,
+          () => onOpen(boardHref(board.id)),
+          <Icon name={BOARD_ICONS[board.symbol]} size={ICON.row} color={pageColours(look, hueOf(board)).text} />,
+        ),
+      )}
       {modules.length ? (
         <>
           <View style={[styles.divider, { backgroundColor: colors.border }]} />

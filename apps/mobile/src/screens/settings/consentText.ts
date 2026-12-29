@@ -7,12 +7,17 @@
  *
  * It names everything the app sends (`services/connector/agentInput.ts`, `documentText.ts`); `consentFields.test.ts` holds it to
  * each field. A student who linked under an older consent is told once what it says now (`consentNotice.ts`); until then the app
- * uploads none of what was new (`agentCards`, `sawPlan`, `sawCards`), except what version 7 names, which was always sent.
+ * uploads none of what was new (`agentCards`, `sawPlan`, `sawCards`, `sawPages`), except what version 7 names, which was always sent.
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
-import { AGENT_FORECAST_DAYS } from "@studium-autopilot/core";
-import { ASSISTANT_CHANGE_DAYS, MAX_ASSISTANT_CHANGES, MAX_CARD_CHANGES } from "../../state/assistantChanges";
+import { AGENT_FORECAST_DAYS, AGENT_LADDER } from "@studium-autopilot/core";
+import {
+  ASSISTANT_CHANGE_DAYS,
+  MAX_ASSISTANT_CHANGES,
+  MAX_CARD_CHANGES,
+  MAX_PAGE_CHANGES,
+} from "../../state/assistantChanges";
 import { DECK_ARRIVAL_DAYS } from "../../state/deckArrivals";
 import { count } from "../../ui/text";
 
@@ -31,7 +36,7 @@ export const TEXT_READS =
   "damit er darin suchen und Seiten lesen kann: die neuesten zuerst, zusammen bis 3 MB, darüber bleiben die ältesten weg.";
 /** All an assistant can change, ahead of the parts that say how. Each notice says it too, and its lead claims no more. */
 export const CHANGES =
-  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten.";
+  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, deine Kartenstapel mit ihren Karten und deine eigenen Seiten.";
 /** How well the student knows a deck: the words of what it reads that 1.0.0's consent didn't have (version 2). */
 export const DECK_STATS =
   "wie viele Karten neu, im Lernen, jung, gefestigt oder ausgesetzt sind, ob er pausiert ist, wie oft du in den letzten 7 und 30 " +
@@ -47,6 +52,12 @@ export const CARD_READS =
   "zuletzt dran war und wann sie wieder dran ist, wie oft du sie gelernt und wie oft vergessen hast, deine letzte Antwort und die " +
   "Werte, aus denen die App den nächsten Termin berechnet. Zusammen bis 1 MB, komprimiert mehrere tausend Karten; darüber bleiben ganze Stapel weg, " +
   "eher pausierte und solche, mit denen du lange nicht gelernt hast, oder ein sehr großer.";
+
+/** The student's own pages (`agentBoards`, version 9). What a page holds is the student's to say, so its most private case is named. */
+export const PAGE_READS =
+  "Deine eigenen Seiten mit ihrem Aufbau und allem, was du dort einträgst und abhakst, auch deinen Texten dort und Angaben zu deiner " +
+  "Gesundheit wie deinem Gewicht, wenn du welche festhältst. Dazu die Zahlen, die die App daraus berechnet, und wie viele Einträge " +
+  `es sind; die Einträge selbst höchstens bis zu den letzten ${AGENT_LADDER[0]?.entries ?? 0}.`;
 
 export const SENDS =
   "Kartenstapel für Karteikarten. Beim Senden liest der Server einen Stapel unverschlüsselt, um ihn zu prüfen, und bewahrt ihn dann " +
@@ -80,8 +91,18 @@ export const DELETES =
   `bestätigt hast, und zeigt dir ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang unter Karteikarten, auf Heute und im Lernplan, ` +
   "welche Stapel weg sind, mit „Rückgängig“, das sie mit ihren Karten zurückholt. Dein Lernstand bleibt dabei erhalten. „Trennen“ " +
   "bei der Verbindung, die es geschickt hat, löscht, was noch wartet, sofort.";
+/** The student's own pages (version 9, `services/boardChanges.ts`). */
+export const PAGES =
+  "Eigene Seiten vorschlagen, eine Seite, die du hinzugefügt hast, umgestalten und dort Einträge ergänzen. Eine neue Seite kommt " +
+  "nur als Vorschlag, den du hinzufügst oder ablehnst, und löschen kann er keine. Beim Senden liest der Server die Änderung und deine " +
+  "Seiten unverschlüsselt, um sie zu prüfen, und bewahrt sie dann verschlüsselt auf, bis die App sie abholt, höchstens " +
+  `${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast, und ` +
+  "zeigt dir auf Heute, im Lernplan und auf der Seite, was sich geändert hat, mit „Rückgängig“, höchstens " +
+  `${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang und nur für die ${MAX_PAGE_CHANGES} neuesten Änderungen an Seiten. Was du ` +
+  "eingetragen hast, bleibt gespeichert, auch wenn eine geänderte Seite es nicht mehr zeigt. „Trennen“ bei der Verbindung, die sie " +
+  "geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter.";
 /** What stays on the device, in the two parts its rows name; the notices say it in one sentence. */
-export const NO_ACCOUNT = "Dein Uni-Login, deine Mails, deine Notizen";
+export const NO_ACCOUNT = "Dein Uni-Login, deine Mails, deine Notizen zu Terminen";
 export const NO_FILES =
   "Dateien deiner Unterlagen selbst mit ihren Bildern, Dateien, die du selbst in den Ordner gelegt hast";
 
@@ -101,9 +122,9 @@ export interface ConsentGroup {
 
 /** Above the rows: the answer in short, so that what the assistant never gets is read before the fold. */
 export const CONSENT_LEAD =
-  "Dein Assistent liest dein Studium, deine Karteikarten und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Karten und " +
-  "Stapel anlegen, ändern und löschen. " +
-  "Uni-Login, Mails und Notizen bekommt er nie.";
+  "Dein Assistent liest dein Studium, deine Karteikarten, den Text deiner PDFs und deine eigenen Seiten. Er kann Haken im Lernplan " +
+  "ändern, Karten und Stapel anlegen, ändern und löschen und eigene Seiten vorschlagen und ändern. " +
+  "Uni-Login, Mails und Notizen zu Terminen bekommt er nie.";
 
 export const CONSENT_GROUPS: readonly ConsentGroup[] = [
   {
@@ -144,6 +165,12 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
           `Wie viele Karteikarten fällig sind, insgesamt und je Stapel mit seinem Namen, ${CARD_DAYS}. ` +
             `Je Stapel auch, wie gut du ihn kannst: ${DECK_STATS}.`,
         ],
+      },
+      {
+        symbol: "square.grid.2x2",
+        title: "Deine eigenen Seiten",
+        detail: "Alles, was du dort einträgst, auch über deine Gesundheit",
+        text: [PAGE_READS],
       },
       {
         symbol: "doc.text",
@@ -197,6 +224,12 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
         detail: `Samt Karten, ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
         text: [DELETES],
       },
+      {
+        symbol: "square.and.pencil",
+        title: "Eigene Seiten",
+        detail: `Neue schlägt er nur vor, sonst höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
+        text: [PAGES],
+      },
     ],
   },
   {
@@ -204,7 +237,7 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
     rows: [
       {
         symbol: "lock",
-        title: "Uni-Login, Mails, Notizen",
+        title: "Uni-Login, Mails, Notizen zu Terminen",
         detail: "Auch nicht deine Matrikelnummer",
         text: [`${NO_ACCOUNT} und deine Matrikelnummer.`],
       },

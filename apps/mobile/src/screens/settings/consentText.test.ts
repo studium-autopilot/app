@@ -8,7 +8,7 @@ import { CONSENT_GROUPS } from "./consentText";
  */
 const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
   "Haken im Lernplan": [
-    "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten.",
+    "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan, deine Kartenstapel mit ihren Karten und deine eigenen Seiten.",
     "Kapitel und Unterkapitel als verstanden abhaken oder Haken entfernen",
     "liest der Server die Änderung und deinen Lernplan unverschlüsselt",
     "bis die App sie abholt, höchstens 7 Tage",
@@ -46,7 +46,17 @@ const STATEMENTS: Readonly<Record<string, readonly string[]>> = {
     "Dein Lernstand bleibt dabei erhalten",
     "löscht, was noch wartet, sofort",
   ],
-  "Uni-Login, Mails, Notizen": ["Uni-Login", "Mails", "Notizen", "Matrikelnummer"],
+  "Eigene Seiten": [
+    "Eigene Seiten vorschlagen, eine Seite, die du hinzugefügt hast, umgestalten und dort Einträge ergänzen",
+    "nur als Vorschlag, den du hinzufügst oder ablehnst, und löschen kann er keine",
+    "liest der Server die Änderung und deine Seiten unverschlüsselt",
+    "bis die App sie abholt, höchstens 7 Tage",
+    "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast",
+    "mit „Rückgängig“, höchstens 7 Tage lang und nur für die 20 neuesten Änderungen an Seiten",
+    "Was du eingetragen hast, bleibt gespeichert, auch wenn eine geänderte Seite es nicht mehr zeigt",
+    "löscht ihre wartenden Änderungen sofort; übernommene bleiben",
+  ],
+  "Uni-Login, Mails, Notizen zu Terminen": ["Uni-Login", "Mails", "Notizen zu Terminen", "Matrikelnummer"],
   "Deine Dateien": [
     "Dateien deiner Unterlagen selbst mit ihren Bildern",
     "Dateien, die du selbst in den Ordner gelegt hast",
@@ -83,18 +93,18 @@ describe("the assistant's consent", () => {
         ?.rows.map((row) => `${row.title}: ${row.detail}`)
         .join("\n");
     expect(group("Was er liest")).toMatch(
-      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Karteikarten mit Text[^]*Jede Karte[^]*Text deiner PDFs[^]*Seite für Seite/,
+      /Noten[^]*Zielnote, Versuche, geplante Semester[^]*Semester-Chat[^]*Karteikarten mit Text[^]*Jede Karte[^]*eigenen Seiten[^]*Gesundheit[^]*Text deiner PDFs[^]*Seite für Seite/,
     );
     expect(group("Was er ändert, ohne Nachfrage")).toMatch(
-      /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Karten ändern und löschen: [^\n]*höchstens 7 Tage[^]*Kartenstapel löschen: Samt Karten/,
+      /Haken im Lernplan: [^\n]*höchstens 7 Tage[^]*Neue Kartenstapel: Kommen dazu[^]*Karten ändern und löschen: [^\n]*höchstens 7 Tage[^]*Kartenstapel löschen: Samt Karten[^]*Eigene Seiten: Neue schlägt er nur vor[^\n]*höchstens 7 Tage/,
     );
     expect(group("Wo deine Daten liegen")).toMatch(/unverschlüsselt[^]*Trainieren[^]*30 Tage[^]*7 Tage/);
   });
 
   it("tells a student who linked under an older consent what stays out in one sentence", () => {
-    for (const from of [1, 2, 3, 4, 5, 6, 7])
+    for (const from of [1, 2, 3, 4, 5, 6, 7, 8])
       expect(consentNotice(from).message).toContain(
-        "Was nicht dabei ist: Dein Uni-Login, deine Mails, deine Notizen, die Dateien deiner Unterlagen selbst mit ihren Bildern, " +
+        "Was nicht dabei ist: Dein Uni-Login, deine Mails, deine Notizen zu Terminen, die Dateien deiner Unterlagen selbst mit ihren Bildern, " +
           "Dateien, die du selbst in den Ordner gelegt hast und deine Matrikelnummer.",
       );
   });
@@ -106,6 +116,17 @@ describe("the assistant's consent", () => {
           "planst und wo es zählt, deine gewählte Variante, deine Lernzeit für heute und welche Termine du als erledigt markiert hast.",
       );
     expect(consentNotice(7).message).not.toContain("Zielnote");
+  });
+
+  it("tells everyone who linked before their own pages came what is read there, their health too, and what may change", () => {
+    for (const from of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const { message } = consentNotice(from);
+      expect(message, `from ${from}`).toContain("allem, was du dort einträgst und abhakst");
+      expect(message, `from ${from}`).toContain("Gesundheit");
+      expect(message, `from ${from}`).toContain("nur als Vorschlag, den du hinzufügst oder ablehnst");
+    }
+    expect(consentNotice(8).title).toBe("Neu: Eigene Seiten");
+    expect(consentNotice(8).message).not.toContain("Den Text aller deiner Karten");
   });
 
   it("tells everyone who linked before the assistant got the cards what it reads of them and may do to them", () => {

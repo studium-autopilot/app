@@ -6,6 +6,7 @@ import type {
   ProgrammeRequest,
   SyncValues,
 } from "../data/deviceRepo";
+import { RELAY_PAGES_CONSENT_VERSION } from "./relay/keeper";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { RelayStatus } from "../state/relay";
 import type { DatesView, DeviceSettings, SyncStatus } from "../state/store";
@@ -73,6 +74,7 @@ export const relayStatusOf = (
   ...syncStatusOf(values, supported, running),
   devices: values.devices,
   open: values.open ?? null,
+  pages: (values.consent?.version ?? 0) >= RELAY_PAGES_CONSENT_VERSION,
   canCreate,
 });
 

@@ -31,6 +31,7 @@ import {
 } from "../../ui";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
+import { BoardOfferLine, useBoardRows } from "../boards/BoardsOnToday";
 import { AssistantChangesLine } from "../learning/AssistantChangesLine";
 import { LearningToday } from "../learning/LearningToday";
 import { useNavBar } from "../shell/NavControls";
@@ -179,7 +180,9 @@ export function TodayScreen() {
     missing: useMissingData(),
   };
   // Under the lists; beside the week in a strip of their own at the column's foot.
-  const footer = noticeRows(notices).length > 0 ? <TodayNotices {...notices} /> : null;
+  const boardRows = useBoardRows(today);
+  const first = regular ? boardRows : [];
+  const footer = noticeRows(notices).length + first.length > 0 ? <TodayNotices {...notices} first={first} /> : null;
   const foot = listsFoot({ strip: footer ? stripHeight : 0, clear: ends.inset - ends.week });
 
   return (
@@ -206,6 +209,7 @@ export function TodayScreen() {
         <LoginCard />
         <VpnNotice />
         <AssistantChangesLine />
+        <BoardOfferLine />
         <AssistantReminder />
         {notice ? (
           <Txt variant="meta" tone="muted">
