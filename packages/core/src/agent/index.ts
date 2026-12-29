@@ -1,6 +1,8 @@
 /** The agent snapshot (AgentSnapshot v1): the contract the app uploads for the student's AI connector, its builder and reader. */
 export * from "./types";
+export type { AgentBoard } from "./boardTypes";
 export { agentKnown, agentSnapshot, type AgentSnapshotInput } from "./build";
+export { agentBoards, type BoardSource } from "./boards";
 export { agentDeckStats } from "./cards";
 export {
   isAgentChapterId,

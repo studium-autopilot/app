@@ -7,7 +7,8 @@
  * `plan-decks`: it deletes the demo's S100 deck, sent as the link was made (the demo's decks come in just before, and a deck the
  * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that; `plan-cards`: it renames
  * that deck, writes a card into it, rewrites one and deletes one; `plan-new-deck`: it sends the deck of the `deck` states the way an
- * app that takes card changes gets one. As the server, it lists a
+ * app that takes card changes gets one; `plan-page`: it proposes a page of the student's own with two entries; `plan-page-more`: it adds two sets to
+ * the gym page of `--boards gym`. As the server, it lists a
  * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
  * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
@@ -19,7 +20,7 @@ import {
   type PlanChange,
   type PlanEntry,
 } from "@studium-autopilot/connector/client";
-import { berlinToday, semesterOfDate, type Clock } from "@studium-autopilot/core";
+import { berlinToday, semesterOfDate, type Board, type Clock } from "@studium-autopilot/core";
 import type { ConnectorDeps } from "../services/connector/deps";
 import { WEB_DECK } from "./webConnectorDeck";
 
@@ -32,6 +33,8 @@ export const WEB_PLAN_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-page",
+  "plan-page-more",
 ] as const;
 export type WebPlanStart = (typeof WEB_PLAN_STARTS)[number];
 /** The states whose change must be newer than the demo's decks, which come in just before the link is made. */
@@ -51,6 +54,36 @@ export const WEB_CARDS: CardsChange = {
   ],
   remove: ["kds1003"],
 };
+/** The page `plan-page` proposes. */
+export const WEB_PAGE: Board = {
+  id: "leseliste",
+  title: "Leseliste",
+  symbol: "book",
+  color: "pink",
+  headline: { label: "Seiten diese Woche", log: "gelesen", fold: "sum", field: "seiten", over: "week", goal: 60 },
+  logs: [
+    {
+      id: "gelesen",
+      title: "Gelesen",
+      fields: [
+        { id: "text", label: "Text", kind: "choice", options: ["Mankiw", "Aufsatz Akerlof", "Skript"] },
+        { id: "seiten", label: "Seiten", kind: "number", step: 5 },
+      ],
+    },
+  ],
+  blocks: [
+    { kind: "log", log: "gelesen" },
+    {
+      kind: "chart",
+      title: "Seiten pro Woche",
+      log: "gelesen",
+      fold: "sum",
+      field: "seiten",
+      shape: "bars",
+      by: "week",
+    },
+  ],
+};
 export const WEB_PLAN_ID = "planWeb000000000000000";
 
 const HOUR = 3_600_000;
@@ -62,6 +95,19 @@ export function webPlanChange(start: WebPlanStart, clock: Clock): PlanChange {
   if (start === "plan-missing") return { v: 1, module: "S100", semester, understood: ["3", "9"] };
   if (start === "plan-decks" || start === "plan-decks-new") return { v: 1, deleteDecks: [WEB_DELETED_DECK] };
   if (start === "plan-new-deck") return { v: 1, newDeck: WEB_DECK };
+  if (start === "plan-page") {
+    const day = berlinToday(clock);
+    const read = (text: string, seiten: number) => ({ log: "gelesen", date: day, values: { text, seiten } });
+    return { v: 1, board: { id: WEB_PAGE.id, layout: WEB_PAGE, entries: [read("Mankiw", 20), read("Skript", 15)] } };
+  }
+  if (start === "plan-page-more") {
+    const set = (uebung: string, gewicht: number, wdh: number) => ({
+      log: "satz",
+      date: berlinToday(clock),
+      values: { uebung, gewicht, wdh },
+    });
+    return { v: 1, board: { id: "gym", entries: [set("Rudern", 55, 10), set("Rudern", 57.5, 8)] } };
+  }
   if (start === "plan-cards") return { v: 1, cards: WEB_CARDS };
   return { v: 1, module: "S100", semester, understood: ["3", "4", "5"], share: 60 };
 }

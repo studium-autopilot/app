@@ -23,7 +23,8 @@ import {
 } from "@studium-autopilot/core";
 import { ownEventsBetween, ownEventTimes } from "../../data/learningRepo";
 import type { SyncKey } from "../../data/deviceRepo";
-import { allRows } from "../../data/userRows";
+import { allRows, isRelayOnly } from "../../data/userRows";
+import { RELAY_PAGES_CONSENT_VERSION } from "../relay/keeper";
 import type { Runtime } from "../runtime";
 import type { SyncBackend, SyncFile, SyncListing, SyncReason, SyncWrite } from "./backend";
 import { copyFileName, monthOfCopyFile, monthOfFile } from "./copyFile";
@@ -102,9 +103,14 @@ const NEWER = { kind: "newer" } as const;
 /** The backend's switch is on and this isn't the demo: a sync through it may read and write. */
 export const syncing = (rt: Runtime, key: SyncKey): boolean => rt.device[key].on && !rt.device.demo;
 
-/** Every synced row this device holds for its state file, in key order, so the same rows give the same bytes. */
-export async function ownRows(rt: Runtime): Promise<SyncRow[]> {
-  return [...(await allRows(rt.db)), ...rt.docs.store.seenRows()].sort((a, b) => (rowId(a) < rowId(b) ? -1 : 1));
+/**
+ * Every row this device holds for its state file on the backend `key` names, in key order, so the same rows give the same bytes.
+ * The relay's own (`isRelayOnly`) go only there, and only from a device whose student agreed to a consent that names them.
+ */
+export async function ownRows(rt: Runtime, key: SyncKey): Promise<SyncRow[]> {
+  const rows = [...(await allRows(rt.db)), ...rt.docs.store.seenRows()];
+  const relayOnly = key === "relay" && (rt.device.relay.consent?.version ?? 0) >= RELAY_PAGES_CONSENT_VERSION;
+  return rows.filter((row) => relayOnly || !isRelayOnly(row)).sort((a, b) => (rowId(a) < rowId(b) ? -1 : 1));
 }
 
 /** One version of a row, whole: two rows with the same key are the same version. */
@@ -115,7 +121,11 @@ export function versionKey(row: SyncRow): string {
 
 /** The state file this device would write now, and its hash. */
 export async function ownState(rt: Runtime, rows: readonly SyncRow[]): Promise<{ text: string; hash: string }> {
-  const { text } = encodeStateFile(rt.device.deviceId, rows);
+  const { text } = encodeStateFile(
+    rt.device.deviceId,
+    rows.filter((row) => !isRelayOnly(row)),
+    rows.filter(isRelayOnly),
+  );
   return { text, hash: await rt.deps.sha256(utf8(text)) };
 }
 
@@ -123,6 +133,8 @@ export async function ownState(rt: Runtime, rows: readonly SyncRow[]): Promise<{
 export interface ReadOptions {
   sha256(bytes: Uint8Array): Promise<string> | string;
   waitMs(): number;
+  /** Which backend the files come from: only the relay's bring its own rows (`isRelayOnly`). */
+  key: SyncKey;
 }
 
 /** Reads wait at most `READ_TIMEOUT_MS` each, and none ends after `until` (null: no such time). */
@@ -185,15 +197,16 @@ export async function readChanged(
         else incoming.ownState = await options.sha256(utf8(text));
       }
       const decoded = read.kind === "newer" ? NEWER : text === null ? UNREADABLE : decodeStateFile(text);
-      if (file.device !== me)
-        incoming.states.push({ device: file.device, rows: decoded.kind === "ok" ? decoded.rows : [] });
+      const all = decoded.kind === "ok" ? [...decoded.rows, ...decoded.relayRows] : [];
+      const rows = all.filter((row) => options.key === "relay" || !isRelayOnly(row));
+      if (file.device !== me) incoming.states.push({ device: file.device, rows });
       if (decoded.kind === "newer") {
         incoming.newer = true;
         continue;
       }
       if (decoded.kind === "ok") {
-        incoming.rows.push(...decoded.rows);
-        if (file.device !== me && decoded.rows.length > 0) incoming.othersRows = true;
+        incoming.rows.push(...rows);
+        if (file.device !== me && rows.length > 0) incoming.othersRows = true;
         skipped = decoded.skipped;
       }
     } else {
@@ -303,7 +316,7 @@ export async function writeOwnFiles(
     writes: [],
     refused: null,
   };
-  const rows = await ownRows(rt);
+  const rows = await ownRows(rt, own.key);
   const times = await ownEventTimes(rt.db);
   // A device without any of the student's data (a fresh install, one just out of the demo) has nothing to pass on.
   if (rows.length === 0 && times.length === 0) return written;

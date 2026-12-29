@@ -4,8 +4,16 @@ import { Icon } from "./Icon";
 import { ICON } from "../tokens/iconSize";
 import { SelectionRing } from "./SelectionRing";
 import { Txt } from "./Text";
+import type { PageColours } from "../tokens/pageColours";
 import { RADIUS, SPACE, TAP } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
+
+interface Choice<K extends string> {
+  key: K;
+  label: string;
+  /** The option's own colour, as its bars and rows have it: a dot before it, and its tone once chosen. */
+  colours?: PageColours;
+}
 
 /** Shared chip row for `ChoiceChips` (single choice) and `ToggleChips` (multi-toggle). */
 export function ChipRow<K extends string>({
@@ -15,7 +23,7 @@ export function ChipRow<K extends string>({
   label,
   multi = false,
 }: {
-  options: readonly { key: K; label: string }[];
+  options: readonly Choice<K>[];
   isSelected: (key: K) => boolean;
   onPress: (key: K, selected: boolean) => void;
   label?: string;
@@ -32,6 +40,8 @@ export function ChipRow<K extends string>({
       <View style={styles.row} accessibilityRole={multi ? undefined : "radiogroup"}>
         {options.map((option) => {
           const selected = isSelected(option.key);
+          const own = option.colours;
+          const fill = selected ? (own?.soft ?? colors.selection) : colors.card;
           return (
             <Pressable
               key={option.key}
@@ -46,18 +56,23 @@ export function ChipRow<K extends string>({
               style={[
                 styles.chip,
                 {
-                  borderColor: selected ? colors.selection : colors.borderStrong,
-                  backgroundColor: selected ? colors.selection : colors.card,
+                  borderColor: selected ? fill : colors.borderStrong,
+                  backgroundColor: fill,
                 },
               ]}
             >
               {multi && selected ? (
                 <Icon name="checkmark" size={ICON.chevron} color={colors.onSelection} weight="semibold" />
               ) : null}
-              <Txt variant="meta" tone={selected ? "onSelection" : "text"} style={styles.text}>
+              {own ? <View style={[styles.dot, { backgroundColor: own.mark }]} /> : null}
+              <Txt
+                variant="meta"
+                tone={selected ? "onSelection" : "text"}
+                style={[styles.text, own && selected ? { color: own.onSoft } : null]}
+              >
                 {option.label}
               </Txt>
-              {selected ? <SelectionRing radius={RADIUS.control} over={FRAME} /> : null}
+              {selected ? <SelectionRing radius={RADIUS.control} over={FRAME} color={own?.text} /> : null}
             </Pressable>
           );
         })}
@@ -77,7 +92,7 @@ export function ChoiceChips<K extends string>({
   onChange,
   label,
 }: {
-  options: readonly { key: K; label: string }[];
+  options: readonly Choice<K>[];
   value: K | null;
   onChange: (key: K) => void;
   label?: string;
@@ -107,4 +122,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   text: { flexShrink: 1, fontWeight: "600" },
+  dot: { width: 8, height: 8, borderRadius: RADIUS.pill },
 });

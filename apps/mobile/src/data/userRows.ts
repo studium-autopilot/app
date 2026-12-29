@@ -16,6 +16,15 @@ import { parseJson, type Db, type SqlParams } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 
+/**
+ * Kinds that go to the student's other devices only through our relay, end to end encrypted, never through iCloud: a page may hold
+ * health data (body weight, sleep), which Apple forbids there (App Review 5.1.3 ii).
+ */
+export const RELAY_KINDS = ["board", "boardEntry"] as const satisfies readonly RowKind[];
+
+const RELAY_ONLY: ReadonlySet<string> = new Set(RELAY_KINDS);
+export const isRelayOnly = (row: Pick<SyncRow, "kind">): boolean => RELAY_ONLY.has(row.kind);
+
 export type RowKind =
   | "profile"
   | "module"
@@ -31,6 +40,8 @@ export type RowKind =
   | "setting"
   | "chapterList"
   | "deck"
+  | "board"
+  | "boardEntry"
   | "note";
 
 /**
@@ -56,6 +67,8 @@ export interface Written {
  */
 export interface Write extends Written {
   edit: boolean;
+  /** Changes parts of a thing without saying that it is there (core `RecordWrite.parts`). */
+  parts?: boolean;
 }
 
 /** The student's own write, counting from its stamp. */
@@ -71,6 +84,7 @@ const recordWrite = (stamp: Stamp, write: Write): RecordWrite => ({
   from: write.at,
   origin: write.origin,
   weighed: !write.edit,
+  ...(write.parts ? { parts: true } : {}),
 });
 
 export interface RowEntry {
@@ -280,7 +294,7 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Every row with its stamp, who wrote the value and when it counts from, tombstones and kinds this app doesn't know included: what
- * sync passes on. The writer is passed on as stored, one only a newer app knows too.
+ * sync passes on, `isRelayOnly` ones only through the relay. The writer is passed on as stored, one only a newer app knows too.
  */
 export async function allRows(db: Db): Promise<SyncRow[]> {
   return (await db.all<StoredRow>(`${SYNC_COLUMNS} ORDER BY kind, key`)).map(syncRowOf);

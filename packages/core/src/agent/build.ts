@@ -16,6 +16,7 @@ import { addDays, type IsoDate } from "../time/isoDate";
 import { truncate } from "../text";
 import { agentDates } from "./dates";
 import { agentModules, agentProfile, agentProgress } from "./progress";
+import type { AgentBoard } from "./boardTypes";
 import {
   AGENT_EXCERPT_CHARS,
   AGENT_REACH,
@@ -48,6 +49,8 @@ export interface AgentSnapshotInput {
   plan?: AgentPlan | null;
   cards?: AgentCards | null;
   documents?: AgentDocuments | null;
+  /** The student's own pages, once their consent names them. */
+  boards?: readonly AgentBoard[];
 }
 
 const APP_PARTS: readonly AgentAppPart[] = ["plan", "cards", "documents"];
@@ -199,6 +202,7 @@ export function agentSnapshot(input: AgentSnapshotInput, clock: Clock, reach: Ag
     plan: input.plan ?? null,
     cards: input.cards ?? null,
     documents: input.documents ? cleanDocuments(input.documents) : null,
+    ...(input.boards ? { boards: input.boards } : {}),
     ...(omitted.length ? { omitted } : {}),
     known,
   };

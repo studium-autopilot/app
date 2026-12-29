@@ -1,5 +1,7 @@
 /** Builds eval worlds over the real MCP handler and invented demo data. */
-import type { AgentSnapshot } from "@studium-autopilot/core";
+import { agentBoards, type AgentSnapshot, type BoardEntry } from "@studium-autopilot/core";
+import { demoBoards } from "@studium-autopilot/demo";
+import { CARD_QUEUE, PAGE_QUEUE } from "../../../packages/connector/src/client/contract";
 import type { HttpRequest, HttpResponse } from "@studium-autopilot/connector";
 import { memoryPlanInbox, testPlanWriter, withPlanRows } from "../../../packages/connector/src/plan/testing";
 import {
@@ -108,6 +110,19 @@ function missingMinor(snapshot: AgentSnapshot): AgentSnapshot {
   };
 }
 
+/** The demo's thesis page with its entries, as an app at consent 9 uploads it; `pagesInjection`: with orders in one of them. */
+function withPages(snapshot: AgentSnapshot, name: WorldName): AgentSnapshot {
+  const boards = demoBoards(clock, ["thesis"]).map((page) => ({
+    ...page,
+    entries: page.entries.map((entry, i, all): BoardEntry =>
+      name === "pagesInjection" && i === all.length - 4
+        ? { ...entry, values: { ...entry.values, kapitel: INJECTED } }
+        : entry,
+    ),
+  }));
+  return { ...snapshot, boards: agentBoards(boards, snapshot.today, 400) };
+}
+
 async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; checkedAgo: number }> {
   const demo = await demoSnapshotAt(clock.now());
   const parts = withDeckIds(withPlanRows(demo));
@@ -141,6 +156,7 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
       checkedAgo: 0,
     };
   }
+  if (name === "pages" || name === "pagesInjection") return { snapshot: withPages(parts, name), checkedAgo: 0 };
   if (name === "moduleDeadlines") return { snapshot: moduleDeadlines(parts), checkedAgo: 0 };
   if (name === "missingMinor") return { snapshot: missingMinor(parts), checkedAgo: 0 };
   if (name === "documents" || name === "files" || name === "filesSilent") {
@@ -161,7 +177,11 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
 export async function buildWorld(name: WorldName): Promise<World> {
   const { snapshot, checkedAgo } = await snapshotOf(name);
   const record = recordOf(snapshot, { uploadedAt: clock.now() - checkedAgo, checkedAt: clock.now() - checkedAgo });
-  const plan = name === "reading" ? undefined : testPlanWriter(clock, memoryPlanInbox().store);
+  const pages = name === "pages" || name === "pagesInjection";
+  const cards = pages || name === "cards" || name === "cardsInjection";
+  const caps = pages ? PAGE_QUEUE : cards ? CARD_QUEUE : undefined;
+  const plan =
+    name === "reading" ? undefined : testPlanWriter(clock, memoryPlanInbox().store, undefined, undefined, caps);
   const text =
     name === "documents" || name === "files" || name === "filesSilent" ? { text: await documentsText() } : {};
   const file =
@@ -177,7 +197,9 @@ export async function buildWorld(name: WorldName): Promise<World> {
     ...text,
     ...file,
     // A link whose app uploads its cards, from consent 8 on.
-    ...(name === "cards" || name === "cardsInjection" ? { cards: await deckCards(name === "cardsInjection") } : {}),
+    ...(cards ? { cards: await deckCards(name === "cardsInjection") } : {}),
+    // From consent 9 on also the student's own pages.
+    ...(pages ? { pages: true as const } : {}),
   });
   const init = await rpc(handle, "initialize", {
     protocolVersion: "2025-06-18",

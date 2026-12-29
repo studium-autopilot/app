@@ -7,7 +7,7 @@
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
  *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network outside|offline|slow]
  *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|
- *                                         plan-cards|plan-new-deck|text-off|cards-off|
+ *                                         plan-cards|plan-new-deck|plan-page|plan-page-more|text-off|cards-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
@@ -15,6 +15,7 @@
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
  *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
  *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
+ *                             [--boards thesis,gym,gym-new] (pages an assistant made, `demo/student/boards.ts`)
  *                             [--name RUN | --out DIR] [--url URL]
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
@@ -56,7 +57,7 @@
  * and in the Lernplan (`plan`), chatgpt.com, new, sent it and it applies only after "Ja" (`plan-new`), it doesn't open
  * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`), or it deletes the demo's S100 deck, shown under
  * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`), or it renames that deck and adds, rewrites and deletes
- * a card of it (`plan-cards`), or it sends a new deck (`plan-new-deck`); or the server keeps no document text yet (`text-off`) or no
+ * a card of it (`plan-cards`), or it sends a new deck (`plan-new-deck`) or proposes a page of the student's own (`plan-page`) or adds two sets to the page of `--boards gym` (`plan-page-more`); or the server keeps no document text yet (`text-off`) or no
  * cards (`cards-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
  * none and refuses the server's work (`work-fails`). --sync (`saSync`) gives the page a stand-in for
  * iCloud (apps/mobile/src/native/webSync.ts), which only a page without the demo syncs with (`--no-demo`): empty (`empty`),

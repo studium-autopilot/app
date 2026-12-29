@@ -7,6 +7,7 @@ import { shownChanges, type AssistantChange, type UndoOutcome } from "../../stat
 import { count, joinParts, plural } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
 import { cardParts } from "./assistantCards";
+import { pageParts, pagesStay } from "./assistantPages";
 
 export interface AssistantLine {
   /** „Von deinem Assistenten (claude.ai)“, „Von claude.ai und chatgpt.com“, or the sentence for a change that didn't open. */
@@ -60,6 +61,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
     ...cardParts(opened),
+    ...pageParts(opened),
     decks.length === 1
       ? `Stapel „${decks[0]?.title ?? ""}“ gelöscht`
       : decks.length
@@ -77,7 +79,8 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   return {
     title,
     meta,
-    undoable: rows.length > 0 || opened.some(moved) || decks.length > 0 || opened.some((record) => record.cards),
+    undoable:
+      rows.length > 0 || opened.some(moved) || decks.length > 0 || opened.some((record) => record.cards || record.page),
   };
 }
 
@@ -87,16 +90,28 @@ export const touchedCards = (records: readonly AssistantChange[], now: number): 
     (record) => (record.decks?.length ?? 0) > 0 || record.cards || record.cardsGone || record.cardsKept,
   );
 
+/** Whether a change shown at `now` was to this page of the student's own: then the line shows there too. */
+export const touchedPage = (records: readonly AssistantChange[], id: string, now: number): boolean =>
+  shownChanges(records, now).some((record) => record.page?.id === id);
+
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
-export function undoToast({ undone, kept, shareKept, cardsKept = 0, decksKept = 0 }: UndoOutcome): string {
+export function undoToast({
+  undone,
+  kept,
+  shareKept,
+  cardsKept = 0,
+  decksKept = 0,
+  pagesKept = 0,
+}: UndoOutcome): string {
   const items = kept + (shareKept ? 1 : 0) + cardsKept + decksKept;
+  const pages = pagesKept ? ` ${pagesStay(pagesKept)}.` : "";
   // A new card stays also when the student only learnt it.
   const did = cardsKept ? "geändert oder gelernt" : "geändert";
   if (!undone)
     return items
-      ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst ${did}.`
-      : "Nichts rückgängig gemacht.";
-  if (!items) return "Rückgängig gemacht.";
+      ? `Nichts rückgängig gemacht. ${plural(items, "Das", "Das alles")} hast du seitdem selbst ${did}.${pages}`
+      : `Nichts rückgängig gemacht.${pages}`;
+  if (!items) return `Rückgängig gemacht.${pages}`;
   const which = [
     kept ? count(kept, "Kapitel", "Kapitel") : null,
     cardsKept ? count(cardsKept, "Karte", "Karten") : null,
@@ -104,5 +119,5 @@ export function undoToast({ undone, kept, shareKept, cardsKept = 0, decksKept = 
     shareKept ? "„Alles verstanden nach“" : null,
   ].filter((part): part is string => part !== null);
   const stays = items > 1 ? "die bleiben" : cardsKept ? "die bleibt" : decksKept ? "der bleibt" : "das bleibt";
-  return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.`;
+  return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.${pages}`;
 }

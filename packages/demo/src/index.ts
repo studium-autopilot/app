@@ -6,6 +6,7 @@ import { DEMO_USERNAME } from "./http";
 
 export { createDemoTransport, type DemoNetwork, type DemoTransport } from "./transport";
 export { demoUserData } from "./student/userData";
+export { demoBoards, type BoardScenario } from "./student/boards";
 export { createDemoMailbox } from "./mail/mailbox";
 export { demoScenariosOf, type CentralScenario, type DemoScenarios } from "./scenario";
 export { demoVariantOf, type DemoVariant } from "./variant";

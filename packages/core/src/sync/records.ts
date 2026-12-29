@@ -38,6 +38,7 @@ const GROUPS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   eventState: [],
   ownEvent: [["start", "end", "startMinute", "endMinute"]],
   todo: [],
+  board: [],
   deck: [],
   note: [
     ["kind", "front", "back"],
@@ -195,6 +196,11 @@ export interface RecordWrite {
   origin?: string;
   /** Stored only where it is later than what it would replace; the student's act always is (`rowVersion`). */
   weighed?: boolean;
+  /**
+   * It changes parts of the thing without saying that the thing is there, so a deletion made elsewhere meanwhile stands. For things
+   * that lose what belongs to them when they go: a page's deletion takes its entries, and a colour would bring it back empty.
+   */
+  parts?: boolean;
 }
 
 const countsFrom = (at: RecordWrite): number => at.from ?? at.t;
@@ -249,7 +255,8 @@ export function editRecord(
   }
   // Taken beside what was written after it: the row stays that later write's, by its writer and time, or this one would count as
   // newer than it is, over a deletion made meanwhile too.
-  const stays = at.weighed && held && !held.deleted && effectiveAt(held) > countsFrom(at);
+  const stays =
+    held && !held.deleted && (at.parts === true || (at.weighed === true && effectiveAt(held) > countsFrom(at)));
   const row = stays ? held : rowVersion(held, kind, key, at);
   if (!held) {
     const whole: Version = { t: countsFrom(at), device: at.device };

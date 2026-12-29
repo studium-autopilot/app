@@ -1,6 +1,7 @@
 import type { DashboardTiles, IsoDate, SemesterWeeks } from "@studium-autopilot/core";
 import type { MutableRefObject, ReactNode } from "react";
 import { Section, SPACE } from "../../ui";
+import { BoardTiles } from "../boards/BoardsOnToday";
 import { LearningToday } from "../learning/LearningToday";
 import { SemesterStripCard } from "./SemesterStripCard";
 import { TodayAgenda } from "./TodayAgenda";
@@ -25,6 +26,7 @@ export function TodayPhone({ tiles, semester, today, examCard, replaced, week, f
     <Section sections>
       <Section gap={SPACE.s}>
         <TodayGlance tiles={tiles} today={today} />
+        <BoardTiles today={today} />
         <SemesterStripCard
           weeks={semester}
           position={tiles.week}

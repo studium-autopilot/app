@@ -30,6 +30,7 @@ import type { RelayActions } from "./relay";
 import { useSelectedSnapshot, type Equality } from "./selector";
 import type { DeviceSettings, SettingsActions } from "./settings";
 import type { StudyActions } from "./study";
+import type { BoardActions, BoardView } from "./boards";
 
 export type { MealCode, MensaActions, MensaPlanState, MensaPrefs, MensaSnapshot, StoredOpening } from "./mensa";
 export type {
@@ -41,6 +42,7 @@ export type {
   SyncStatus,
 } from "./settings";
 export type { AnsweredTrack, OwnEventInput, StudyActions } from "./study";
+export type { BoardActions, BoardView } from "./boards";
 export type { AccountActions } from "./connections";
 export type { DocumentActions } from "./documents";
 export type { LearningActions } from "./learning";
@@ -66,6 +68,8 @@ export interface AppSnapshot {
   /** Alma's page "Belegungen", read once a day (`services/enrollments.ts`); null before the first read. */
   enrollments: EnrollmentCheck | null;
   todos: readonly Todo[];
+  /** The pages the student's assistant made (`state/boards.ts`), the proposed ones too, by title. */
+  boards: readonly BoardView[];
   documents: DocumentsSnapshot;
   learning: LearningSnapshot;
   /** The study plans of this semester's modules and "Heute" (`services/planView.ts`). */
@@ -103,6 +107,7 @@ export interface InterestsSnapshot extends Interests {
 /** Domain-grouped store actions exposed by `useActions()` and `AppStore.actions`. */
 export interface AppActions {
   readonly study: StudyActions;
+  readonly boards: BoardActions;
   readonly account: AccountActions;
   readonly documents: DocumentActions;
   readonly learning: LearningActions;

@@ -64,7 +64,7 @@ export const mailSettingsJourneys = [
       ...expect(
         "Module, Noten, Fortschritt",
         "Kartenstapel löschen",
-        "Uni-Login, Mails, Notizen",
+        "Uni-Login, Mails, Notizen zu Terminen",
         "Auf unserem Server",
       ),
       "--expect-not",
@@ -93,7 +93,7 @@ export const mailSettingsJourneys = [
       ...tap("Assistenten verbinden"),
       "--tap-exact",
       "Claude",
-      ...expect("Uni-Login, Mails, Notizen"),
+      ...expect("Uni-Login, Mails, Notizen zu Terminen"),
       ...tap("Abbrechen"),
       "--expect-not",
       "Alle trennen und löschen",

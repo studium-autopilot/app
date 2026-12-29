@@ -141,6 +141,7 @@ export const pageQuery = (settings, scale) =>
     ...(settings.central !== null ? { saCentral: settings.central } : {}),
     ...(settings.mensa !== null ? { saMensa: settings.mensa } : {}),
     ...(settings.mail !== null ? { saMail: settings.mail } : {}),
+    ...(settings.boards ? { saBoards: settings.boards } : {}),
     ...(settings.reminder ? { saReminder: "1" } : {}),
     ...(settings.runtime ? { saRuntime: settings.runtime } : {}),
     ...(settings.desktop ? { saDesktop: "1" } : {}),

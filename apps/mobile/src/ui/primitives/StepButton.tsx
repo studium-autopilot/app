@@ -9,11 +9,14 @@ export function StepButton({
   icon,
   label,
   disabled,
+  color,
   onPress,
 }: {
   icon: "minus" | "plus";
   label: string;
   disabled: boolean;
+  /** On a page with a colour of its own. */
+  color?: string;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -29,7 +32,7 @@ export function StepButton({
         { borderColor: colors.borderStrong, opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1 },
       ]}
     >
-      <Icon name={icon} size={ICON.symbol} color={colors.accentText} weight="semibold" />
+      <Icon name={icon} size={ICON.symbol} color={color ?? colors.accentText} weight="semibold" />
     </Pressable>
   );
 }

@@ -22,6 +22,7 @@ import {
   type TickRecord,
   type Todo,
 } from "@studium-autopilot/core";
+import { boardsOf, type StoredBoard } from "./boardRepo";
 import type { Db } from "./db";
 import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
@@ -92,6 +93,8 @@ export interface UserState {
   canteen: string | null;
   /** The timetable's changes seen on any device: the change's id → how the session was then (`services/changes.ts`). */
   seenChanges: ReadonlySet<string>;
+  /** The pages the student's assistant made, with what was recorded in them (`boardRepo.ts`). */
+  boards: readonly StoredBoard[];
 }
 
 export { EMPTY_PROFILE } from "./profileRow";
@@ -224,6 +227,7 @@ export async function loadUserState(db: Db): Promise<UserState> {
     planDay: normalizePlanDay(setting.get("planDay")),
     canteen: canteenIdOf(setting.get("canteen")),
     seenChanges: seenChangesOf(setting.get("seenChanges")),
+    boards: boardsOf(of("board"), of("boardEntry")),
   };
 }
 

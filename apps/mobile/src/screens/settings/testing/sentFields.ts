@@ -16,9 +16,16 @@ type FieldsOf<T, P extends string = ""> = [NonNullable<T>] extends [
 /** The fields of every member of a union, not only those they share. */
 type FieldsOfEach<T> = T extends unknown ? FieldsOf<T> : never;
 type CardField = FieldsOf<Omit<AgentCard, "text">> | `text.${FieldsOfEach<AgentCard["text"]>}`;
+type AgentBoard = NonNullable<AgentSnapshot["boards"]>[number];
+/** A page's layout and an entry's values, whose fields the student's assistant names, each as one. */
+type BoardField = FieldsOf<
+  Omit<AgentBoard, "layout" | "latest"> & { layout: string; latest: { log: string; date: string; values: string } }
+>;
+export const WHOLE_FIELDS: ReadonlySet<string> = new Set<SentField>(["boards.layout", "boards.latest.values"]);
 /** Everything about the student that leaves the device for the assistant: the snapshot, the documents' text and the cards. */
 export type SentField =
-  | FieldsOf<AgentSnapshot>
+  | FieldsOf<Omit<AgentSnapshot, "boards">>
+  | `boards.${BoardField}`
   | `text.${FieldsOf<TextSource>}`
   | `card.${CardField}`
   | `cardIndex.${FieldsOf<AgentCardsIndex>}`;

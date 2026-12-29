@@ -2,7 +2,18 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openSnapshot, webPlatform, type WebGlobals } from "@studium-autopilot/connector";
 import { MAX_SNAPSHOT_BYTES, sealSnapshot } from "@studium-autopilot/connector/client";
-import { parseAgentSnapshot, type Clock, type PointsScale } from "@studium-autopilot/core";
+import {
+  AGENT_LADDER,
+  MAX_BOARD_BYTES,
+  MAX_BOARDS,
+  parseAgentSnapshot,
+  type AgentRung,
+  type Board,
+  type BoardBlock,
+  type Clock,
+  type PointsScale,
+} from "@studium-autopilot/core";
+import type { StoredBoard } from "../../data/boardRepo";
 import { createAppStore, type AppStoreHandle } from "../../state/appStore";
 import { createTestEnvironment } from "../testing/nodeDeps";
 import { agentDocuments, agentSnapshotOf } from "./agentInput";
@@ -38,6 +49,20 @@ async function demo() {
   return store;
 }
 
+const SYLLABLES = "ba ke li mo nu ra se ti vo wu schä gro fe ler nen zei stu punkt wort buch".split(" ");
+/** A page as large as one may be, of words that repeat no other page's, so it seals about as badly as text can. */
+function fullPage(page: number): StoredBoard {
+  let seed = page * 7919 + 17;
+  const next = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
+  const word = () => Array.from({ length: 2 + next(3) }, () => SYLLABLES[next(SYLLABLES.length)]).join("");
+  const blocks: BoardBlock[] = [];
+  const board: Board = { id: `seite-${page}`, title: word(), symbol: "book", color: "teal", logs: [], blocks };
+  const size = () => new TextEncoder().encode(JSON.stringify(board)).length;
+  while (size() < MAX_BOARD_BYTES - 250)
+    blocks.push({ kind: "text", text: Array.from({ length: 16 }, word).join(" ") });
+  return { board, state: "on", from: null, onToday: false, entries: [] };
+}
+
 describe("the snapshot the assistant reads", () => {
   it("is a valid v1 snapshot with the app's parts, and nothing the consent sheet leaves out", async () => {
     const store = await demo();
@@ -63,6 +88,17 @@ describe("the snapshot the assistant reads", () => {
       agentSnapshotOf(store.getSnapshot(), { stats: true }),
     );
     expect(sealed.length).toBeLessThan(MAX_SNAPSHOT_BYTES / 2);
+  });
+
+  it("still fits with as many full pages of the student's own as the app keeps, at the ladder's end", async () => {
+    const store = await demo();
+    const platform = webPlatform(globalThis as unknown as WebGlobals);
+    const boards = Array.from({ length: MAX_BOARDS }, (_, i) => fullPage(i));
+    const last = AGENT_LADDER.at(-1) as AgentRung;
+    const agent = agentSnapshotOf({ ...store.getSnapshot(), boards }, { stats: true, ids: true }, last, true);
+    expect(agent.boards).toHaveLength(MAX_BOARDS);
+    const sealed = await sealSnapshot(platform, new Uint8Array(32), "link", agent);
+    expect(sealed.length).toBeLessThan(MAX_SNAPSHOT_BYTES);
   });
 
   it("carries a deck's statistics after learning, and no card's text, as the server opens the sealed snapshot", async () => {
@@ -110,13 +146,18 @@ describe("the snapshot the assistant reads", () => {
       },
     });
     // 14 Punkte are a 1,0, which plans with 60 %; taken as a German grade, 14 is none, and the plan falls back to 70 %.
-    expect(agentSnapshotOf(withTarget(points), { stats: true }, { rows: 40, reach: "wide" }).plan?.settings).toEqual({
+    expect(
+      agentSnapshotOf(withTarget(points), { stats: true }, { rows: 40, reach: "wide", entries: 0 }).plan?.settings,
+    ).toEqual({
       share: null,
       used: 60,
     });
     expect(
-      agentSnapshotOf(withTarget(snapshot.study.catalog.grades), { stats: true }, { rows: 40, reach: "wide" }).plan
-        ?.settings,
+      agentSnapshotOf(
+        withTarget(snapshot.study.catalog.grades),
+        { stats: true },
+        { rows: 40, reach: "wide", entries: 0 },
+      ).plan?.settings,
     ).toEqual({
       share: null,
       used: 70,

@@ -17,6 +17,7 @@ import {
   CARDS_CONSENT_VERSION,
   DECK_DELETE_CONSENT_VERSION,
   DECKS_CONSENT_VERSION,
+  PAGES_CONSENT_VERSION,
   PLAN_CONSENT_VERSION,
   TEXT_CONSENT_VERSION,
 } from "./deps";
@@ -56,8 +57,14 @@ export const sawDeckDeletes = (rt: Runtime) => (rt.device.connector.consentVersi
 export const sawCards = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= CARDS_CONSENT_VERSION;
 
 /**
+ * The student saw what consent version 9 says: an assistant reads their own pages and can propose and change them. Until then the app
+ * neither uploads the pages (`agentInput.ts`) nor applies a change of one.
+ */
+export const sawPages = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= PAGES_CONSENT_VERSION;
+
+/**
  * The client, or null where there is no connector (tests, an old binary's web build). Its calls announce that the app shows sent
- * decks and applies plan changes, which may delete decks and change cards, once the student saw the consent say so (true for a
+ * decks and applies plan changes, which may delete decks and change cards and pages, once the student saw the consent say so (true for a
  * link being made, whose consent was just shown in full).
  */
 export function clientOf(
@@ -66,9 +73,10 @@ export function clientOf(
   plan = sawPlan(rt),
   deletes = sawDeckDeletes(rt),
   cards = sawCards(rt),
+  pages = sawPages(rt),
 ): LinkClient | null {
   const deps = rt.deps.connector;
-  return deps ? createLinkClient(deps.origin, deps.http, decks, plan, deletes, cards) : null;
+  return deps ? createLinkClient(deps.origin, deps.http, decks, plan, deletes, cards, pages) : null;
 }
 
 export const setConnector = (rt: Runtime, patch: Partial<ConnectorValues>) =>

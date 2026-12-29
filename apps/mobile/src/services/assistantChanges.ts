@@ -1,7 +1,7 @@
 /**
  * A change a linked assistant sent, applied on this device, and the way back. One transaction reads the ticks and the settings as
  * stored, writes what the change makes of them (`planOutcome.ts`), deletes the decks it names as the student's Löschen does
- * (`deckDeletes.ts`), changes the cards it names (`cardChanges.ts`) or adds its new deck (`sentDecks.ts`), keeps a record for the
+ * (`deckDeletes.ts`), changes the cards it names (`cardChanges.ts`), adds its new deck (`sentDecks.ts`) or saves its page (`boardChanges.ts`), keeps a record for the
  * line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it
  * writes counts from when it was sent (`Written`). Heute's record (`planDay`) is never touched: an assistant's tick is not
  * "learnt today".
@@ -27,6 +27,7 @@ import {
 } from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
 import { orderOf, shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import { applyBoard, undoBoards, type BoardOutcome } from "./boardChanges";
 import { applyCards, type CardsOutcome } from "./cardChanges";
 import { undoCards } from "./cardUndo";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
@@ -91,11 +92,12 @@ export async function applyPlanChange(
         : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
     const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], assistant);
-    const { cards: change, newDeck } = received.change ?? {};
+    const { cards: change, newDeck, board } = received.change ?? {};
     const { random } = rt.deps;
     const knows = (code: string) => catalogModule(rt.catalog, code) !== undefined;
     const cards = change ? await applyCards(tx, at, change, { assistant, random, knows }) : null;
     const { id, from, sent } = received;
+    const page = board ? await applyBoard(tx, at, board, { assistant, from, random, clock: rt.deps.clock }) : null;
     const added = newDeck
       ? await addSentDeck(tx, at, {
           random,
@@ -105,8 +107,10 @@ export async function applyPlanChange(
           now,
         })
       : null;
-    const changed = written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null;
-    const record = withCards(withDecks(written.record, received, now, decks), received, now, cards);
+    const changed =
+      written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null || Boolean(page?.changed);
+    const about = withCards(withDecks(written.record, received, now, decks), received, now, cards);
+    const record = withPage(about, received, now, page);
     const kept = await records(tx);
     // Never before the newest kept, on a clock set back since; its 7 days count from `now` all the same.
     const order = kept[0] ? orderOf(kept[0]) : now;
@@ -119,7 +123,8 @@ export async function applyPlanChange(
       decks.deleted.length || cards?.record || added
         ? { decks: await storedDecks(tx), notes: await storedNotes(tx) }
         : null;
-    return { changed, ticks, settings, assistantChanges, deckArrivals, at, assistant, learning };
+    const boards = page?.changed ? (await loadUserState(tx)).boards : null;
+    return { changed, ticks, settings, assistantChanges, deckArrivals, at, assistant, learning, boards };
   });
   keepTicks(
     rt,
@@ -132,6 +137,7 @@ export async function applyPlanChange(
   );
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
   if (written.learning) showLearning(rt, written.learning);
+  if (written.boards) rt.user = { ...rt.user, boards: written.boards };
   rt.device = {
     ...rt.device,
     assistantChanges: written.assistantChanges,
@@ -174,6 +180,22 @@ function withCards(
     ...(cards.gone ? { cardsGone: cards.gone } : {}),
     ...(cards.kept ? { cardsKept: cards.kept } : {}),
     ...(cards.deck === "gone" ? { decksGone: 1 } : cards.deck === "kept" ? { decksKept: 1 } : {}),
+  };
+}
+
+/** The record with what a change did to one of the student's own pages, or that it left it. A proposal has none: the page asks itself. */
+function withPage(
+  record: AssistantChange | null,
+  received: ReceivedChange,
+  now: number,
+  page: BoardOutcome | null,
+): AssistantChange | null {
+  if (!page || (!page.record && !page.left && !page.missed)) return record;
+  return {
+    ...(record ?? emptyRecord(received, now)),
+    ...(page.record ? { page: page.record } : {}),
+    ...(page.left ? { pageLeft: page.left } : {}),
+    ...(page.missed ? { entriesMissed: page.missed } : {}),
   };
 }
 
@@ -248,6 +270,12 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     );
     const learning =
       restored.decks || cards.undone ? { decks: await storedDecks(tx), notes: await storedNotes(tx) } : null;
+    const pages = await undoBoards(
+      tx,
+      at,
+      shown.flatMap((record) => record.page ?? []),
+    );
+    const boards = pages.undone ? (await loadUserState(tx)).boards : null;
     const ids = new Set(shown.map((record) => record.id));
     const assistantChanges = all.filter((record) => !ids.has(record.id));
     await saveDeviceValues(tx, { assistantChanges });
@@ -262,6 +290,8 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       decks: restored.decks,
       cards,
       learning,
+      pages,
+      boards,
     };
   });
   keepTicks(
@@ -275,13 +305,15 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
   );
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
   if (done.learning) showLearning(rt, done.learning);
+  if (done.boards) rt.user = { ...rt.user, boards: done.boards };
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
   return {
-    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks + done.cards.undone,
+    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks + done.cards.undone + done.pages.undone,
     kept: done.kept,
     shareKept: done.shareKept && !done.settings,
     ...(done.cards.kept ? { cardsKept: done.cards.kept } : {}),
     ...(done.cards.decksKept ? { decksKept: done.cards.decksKept } : {}),
+    ...(done.pages.kept ? { pagesKept: done.pages.kept } : {}),
   };
 }
 

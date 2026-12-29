@@ -5,8 +5,14 @@ import { compareRows, mergeRows, rowId, rowsToApply, type SyncRow } from "./rows
 
 const FIELDS = ["status", "grade", "plannedSemester", "zNewer"];
 const DEVICES = ["dA", "dB", "dC"];
-const whole = (value: Record<string, unknown>, t: number, device: string, deleted = false): SyncRow => ({
-  kind: "module",
+const whole = (
+  value: Record<string, unknown>,
+  t: number,
+  device: string,
+  deleted = false,
+  kind = "module",
+): SyncRow => ({
+  kind,
   key: "B110",
   value: JSON.stringify(value),
   t,
@@ -17,31 +23,33 @@ const valueOf = (row: SyncRow) => JSON.parse(row.value) as Record<string, unknow
 const merge = (...rows: SyncRow[]) => mergeRows(rows).get(rowId(rows[0]!))!;
 
 /** Versions as devices make them: edits and deletions over one another, and rows an older app wrote or deleted whole. */
-function history(seed: string, count: number): SyncRow[] {
+function history(seed: string, count: number, kind: string): SyncRow[] {
   const pick = (part: string, n: number) => Math.floor(seededUnit(`${seed}:${part}`) * n);
   const made: SyncRow[] = [];
   for (let i = 0; i < count; i++) {
     const stamp = { t: 1000 + pick(`t${i}`, 8), device: DEVICES[pick(`d${i}`, 3)]! };
     // Now and then an assistant's change, which counts from when it was sent.
     const sent = { origin: "assistant", from: stamp.t - pick(`s${i}`, 6), weighed: true };
-    const at = pick(`o${i}`, 4) === 0 ? { ...stamp, ...sent } : stamp;
+    // And now and then a write that says nothing of whether the thing is there.
+    const parts = kind === "board" && pick(`p${i}`, 2) === 0 ? { parts: true } : {};
+    const at = { ...(pick(`o${i}`, 4) === 0 ? { ...stamp, ...sent } : stamp), ...parts };
     const fields = Object.fromEntries(
       FIELDS.filter((f) => pick(`${f}${i}`, 3) > 0).map((f) => [f, pick(`${f}v${i}`, 3)]),
     );
     const held = made.length > 0 && pick(`h${i}`, 4) > 0 ? made[pick(`w${i}`, made.length)]! : null;
     const act = pick(`a${i}`, 6);
-    if (act === 0) made.push(whole(fields, at.t, at.device));
-    else if (act === 1) made.push(whole(fields, at.t, at.device, true));
+    if (act === 0) made.push(whole(fields, at.t, at.device, false, kind));
+    else if (act === 1) made.push(whole(fields, at.t, at.device, true, kind));
     else if (act === 2 && held && !held.deleted) made.push(deleteRecord(held, at) ?? held);
-    else made.push(editRecord(held, "module", "B110", fields, at) ?? whole(fields, at.t, at.device));
+    else made.push(editRecord(held, kind, "B110", fields, at) ?? whole(fields, at.t, at.device, false, kind));
   }
   return made;
 }
 
 describe("records merged field by field", () => {
-  it("come to one row whatever the order, the grouping and the repeats", () => {
+  it.each(["module", "board"])("come to one %s whatever the order, the grouping and the repeats", (kind) => {
     for (let i = 0; i < 400; i++) {
-      const rows = history(`h${i}`, 5);
+      const rows = history(`h${i}`, 5, kind);
       const expected = merge(...rows);
       const order = [...rows].sort((a, b) => seededUnit(`${i}${a.t}${a.value}`) - seededUnit(`${i}${b.t}${b.value}`));
       expect(merge(...order)).toEqual(expected);

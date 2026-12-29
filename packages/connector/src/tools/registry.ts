@@ -7,9 +7,13 @@
  * before the tool existed. A link whose app also applies Lernplan changes gets `update_study_plan` tenth and `study_plan`'s variant
  * in its place; a deck link without that keeps its nine tools byte for byte. A plan link whose app also deletes decks gets
  * `delete_flashcards` eleventh, the plan tier before it byte for byte. One whose app also uploads its cards gets `flashcards` and
- * `update_flashcards` after those, and a `send_flashcards` that takes longer decks and several at once. A link with a text pack
+ * `update_flashcards` after those, and a `send_flashcards` that takes longer decks and several at once; one whose app also takes changes of the student's own pages
+ * `pages`, `save_page` and `add_page_entries` after those. A link with a text pack
  * gets the two text tools last, whatever its tier, and one whose app also answers file requests `get_document` after them.
  */
+import { PAGE_INSTRUCTIONS } from "../boards/boardText";
+import { addPageEntries, savePage } from "../boards/saveTool";
+import { pages } from "../boards/readTool";
 import { CARD_INSTRUCTIONS } from "../cards/cardText";
 import { flashcards } from "../cards/readTool";
 import { updateFlashcards } from "../cards/updateTool";
@@ -53,6 +57,7 @@ export const CARD_TOOLS: readonly ToolDefinition[] = [
   flashcards,
   updateFlashcards,
 ];
+export const PAGE_TOOLS: readonly ToolDefinition[] = [...CARD_TOOLS, pages, savePage, addPageEntries];
 
 export const TEXT_TOOLS: readonly ToolDefinition[] = [searchDocuments, readDocument];
 
@@ -66,6 +71,12 @@ const CARDS: Endpoint = {
   cacheScope: "private",
 };
 
+const PAGES: Endpoint = {
+  tools: PAGE_TOOLS,
+  instructions: DECK_INSTRUCTIONS + CARD_INSTRUCTIONS + PAGE_INSTRUCTIONS,
+  cacheScope: "private",
+};
+
 /** A tier with the text tools after its own and their sentence after its instructions; the tier itself stays byte for byte. */
 const withText = (tier: Endpoint): Endpoint => ({
   ...tier,
@@ -73,7 +84,7 @@ const withText = (tier: Endpoint): Endpoint => ({
   instructions: tier.instructions + TEXT_INSTRUCTIONS,
 });
 const TIERS = new Map<Endpoint, Endpoint>(
-  [READING, SENDING, PLANNING, DELETING, CARDS].map((tier) => [tier, withText(tier)]),
+  [READING, SENDING, PLANNING, DELETING, CARDS, PAGES].map((tier) => [tier, withText(tier)]),
 );
 /** A text tier with `get_document` last; its instructions and other tools stay byte for byte (the tool's description says when). */
 const FILE_TIERS = new Map<Endpoint, Endpoint>(
@@ -88,7 +99,7 @@ const FILE_TIERS = new Map<Endpoint, Endpoint>(
  */
 export const PERSONAL = {
   endpoint: (access: Access | null): Endpoint => {
-    const planning = access?.deletes ? (access.cards ? CARDS : DELETING) : PLANNING;
+    const planning = access?.deletes ? (access.cards ? (access.pages ? PAGES : CARDS) : DELETING) : PLANNING;
     const tier = access?.deck ? (access.plan ? planning : SENDING) : READING;
     if (!access?.text) return tier;
     const text = TIERS.get(tier) as Endpoint;

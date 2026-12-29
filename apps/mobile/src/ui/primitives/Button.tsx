@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type Vi
 import { Icon } from "./Icon";
 import { ICON } from "../tokens/iconSize";
 import { Txt } from "./Text";
+import type { PageColours } from "../tokens/pageColours";
 import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS, SPACE, TAP } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 
@@ -21,6 +22,8 @@ export interface ButtonProps {
   /** Quiet button flush to a column's leading or trailing edge while keeping its touch area. */
   flush?: "leading" | "trailing";
   destructive?: boolean;
+  /** A main button on a page with a colour of its own takes that instead of the accent. */
+  page?: PageColours;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }
@@ -40,11 +43,13 @@ export function Button({
   wide,
   flush,
   destructive,
+  page,
   style,
   accessibilityLabel,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const fill = variant === "main" ? colors.accent : variant === "recommended" ? colors.accentSoft : "transparent";
+  const fill =
+    variant === "main" ? (page?.field ?? colors.accent) : variant === "recommended" ? colors.accentSoft : "transparent";
   const border =
     variant === "recommended" ? colors.accentText : variant === "normal" ? colors.borderStrong : "transparent";
   const tone = variant === "main" ? "onAccent" : destructive ? "bad" : variant === "quiet" ? "muted" : "accentText";

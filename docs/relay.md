@@ -14,6 +14,9 @@ Without the line nothing is lost and nothing needs repairing on the devices: the
 2. Down on one network only: that network blocks WebSockets. Nothing to do.
 3. Down everywhere: check that the deployed Worker has the `LIVE` binding (› Going live, step 6), look for `live_failed` in its logs (`wrangler tail --format json --env=""` in `apps/connector`), and in Cloudflare's dashboard whether the account's Durable Objects used up the free day. That limit resets at 00:00 UTC.
 
+## Own pages go through the relay only
+A student's own pages can hold health data (a weight, a training log), which Apple forbids apps to keep in iCloud (App Review Guidelines 5.1.3 ii). They travel in a list of their own in the state file (`relay`), which only a relay device that agreed to consent 2 or newer writes; a file in iCloud never carries one, and one found there is ignored. A new kind of such data goes into `RELAY_KINDS`, never into the ordinary rows.
+
 ## Limits, Budgets and the Brake
 - **Budgets:** the relay takes 30 % of each shared Cloudflare Free limit, R2 by hard caps beside the connector's worst case. Counts flush per isolate, and failed flushes are retried, so the relay brakes early rather than late. Account-wide usage needs `CF_ANALYTICS_TOKEN` and `CF_ACCOUNT_ID`. `node apps/connector/scripts/health.mjs --relay` checks the same rules.
 - **Row cost:** a PUT writes 7 D1 rows across claim and confirm (~320 exam-peak students within 30,000 rows a day while their devices are used one at a time; an hour of learning with a second device open, with a change every 20 s, is about 45 PUTs, 315 rows). No route counts file rows; counters live on summary rows.

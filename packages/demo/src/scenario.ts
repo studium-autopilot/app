@@ -4,6 +4,8 @@
  * reads the switches (`saCentral`, `saMensa`, `saMail`, `saReminder`); the device's never does.
  */
 
+import { BOARD_SCENARIOS, type BoardScenario } from "./student/boards";
+
 /** The central data after the demo's first sync: the emergency stop set (`paused`), or the manifest unreadable (`stale`). */
 export const CENTRAL_SCENARIOS = ["paused", "stale"] as const;
 export type CentralScenario = (typeof CENTRAL_SCENARIOS)[number];
@@ -46,6 +48,8 @@ export interface DemoScenarios {
   mail?: MailScenario;
   /** `saReminder=1`: Heute shows its card asking to link an assistant, which the demo otherwise never shows. */
   reminder?: true;
+  /** `saBoards=thesis,gym`: pages an assistant made (`student/boards.ts`). */
+  boards?: readonly BoardScenario[];
 }
 
 const oneOf = <T extends string>(allowed: readonly T[], value: string | null): T | null =>
@@ -60,11 +64,13 @@ export function demoScenariosOf(query: (name: string) => string | null): DemoSce
   const mensa = oneOf(MENSA_SCENARIOS, query("saMensa"));
   const mail = oneOf(MAIL_SCENARIOS, query("saMail"));
   const reminder = query("saReminder") === "1";
-  if (!central && !mensa && !mail && !reminder) return null;
+  const boards = (query("saBoards") ?? "").split(",").flatMap((name) => oneOf(BOARD_SCENARIOS, name) ?? []);
+  if (!central && !mensa && !mail && !reminder && !boards.length) return null;
   return {
     ...(central ? { central } : {}),
     ...(mensa ? { mensa } : {}),
     ...(mail ? { mail } : {}),
     ...(reminder ? { reminder: true as const } : {}),
+    ...(boards.length ? { boards } : {}),
   };
 }

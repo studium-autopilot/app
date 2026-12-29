@@ -104,26 +104,30 @@ export function agentPlanSettings(sharePercent: number | null, targetGrade: numb
   return { share, used: Math.round(chooseShare(sharePercent, targetGrade).share * 100) as AgentShare };
 }
 
-/** What a snapshot is built with: its chapter rows' budget (null: a link without the plan's rows) and how far its days reach. */
+/**
+ * What a snapshot is built with: its chapter rows' budget (null: a link without the plan's rows), how far its days reach, and how
+ * many entries of the student's own pages it carries (`agentBoards`).
+ */
 export interface AgentRung {
   rows: number | null;
   reach: AgentReach;
+  entries: number;
 }
 
 /** The ladder's rungs, the most first (`AGENT_PLAN_ROWS` in `types.ts`); far days go before the last 200 chapter rows do. */
 export const AGENT_LADDER: readonly AgentRung[] = [
-  { rows: AGENT_PLAN_ROWS, reach: "wide" },
-  { rows: 400, reach: "wide" },
-  { rows: 200, reach: "wide" },
-  { rows: 200, reach: "narrow" },
-  { rows: 100, reach: "narrow" },
-  { rows: 50, reach: "narrow" },
-  { rows: 0, reach: "narrow" },
+  { rows: AGENT_PLAN_ROWS, reach: "wide", entries: 400 },
+  { rows: 400, reach: "wide", entries: 400 },
+  { rows: 200, reach: "wide", entries: 200 },
+  { rows: 200, reach: "narrow", entries: 100 },
+  { rows: 100, reach: "narrow", entries: 100 },
+  { rows: 50, reach: "narrow", entries: 50 },
+  { rows: 0, reach: "narrow", entries: 0 },
 ];
 /** For a link whose snapshot carries no chapter rows. */
 export const AGENT_LADDER_WITHOUT_ROWS: readonly AgentRung[] = [
-  { rows: null, reach: "wide" },
-  { rows: null, reach: "narrow" },
+  { rows: null, reach: "wide", entries: 0 },
+  { rows: null, reach: "narrow", entries: 0 },
 ];
 
 /**

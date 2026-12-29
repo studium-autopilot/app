@@ -7,7 +7,8 @@
  * seals a Lernplan change under K, only for a link whose app announced it applies them, and only from a store that keeps them;
  * `delete_flashcards` writes there too, only for such a link whose app also announced it deletes decks.
  * A link whose app also uploads its cards (`CARDS_HEADER`) gets the card tools over its card pack, a longer queue, and its new decks
- * in that queue too (`inbox/queuedDecks.ts`), on a store that keeps the packs.
+ * in that queue too (`inbox/queuedDecks.ts`), on a store that keeps the packs; one that announced `PAGES_HEADER` as well the tools
+ * of the student's own pages.
  * The text pack likewise, only for a link that stored one on a store that keeps text (`text/textAccess.ts`). And a file from the
  * student's device, only for such a link whose app answers file requests, on a server that waits for them (`file/fileAccess.ts`).
  */
@@ -61,7 +62,7 @@ export function grantAuthenticator(deps: {
       if (key === null) return null;
       const cards = plans && link.deletes && link.cards && store.text ? store.cards : undefined;
       const own = { platform, clock, key, linkId: link.id, grantId: grant.id };
-      const plan = plans ? planWriter({ ...own, plans, caps: queueFor(cards !== undefined) }) : undefined;
+      const plan = plans ? planWriter({ ...own, plans, caps: queueFor(cards !== undefined, link.pages) }) : undefined;
       const packs = store.text
         ? { text: store.text, platform, clock, key, link, calls: textCalls, reads: textReads }
         : undefined;
@@ -72,6 +73,7 @@ export function grantAuthenticator(deps: {
         ...(plan ? { plan } : {}),
         ...(plans && link.deletes ? { deletes: true as const } : {}),
         ...(cards && packs ? { cards: cardLoader({ ...packs, cards }) } : {}),
+        ...(cards && packs && link.pages ? { pages: true as const } : {}),
         ...(packs && (link.textAt ?? null) !== null ? { text: textLoader(packs) } : {}),
         ...(store.files && deps.files && (link.fileKind ?? null) !== null
           ? {

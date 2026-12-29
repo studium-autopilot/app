@@ -9,6 +9,7 @@
  */
 import { mix } from "./colour";
 import { OBSIDIAN_TILE_TINT } from "./obsidianPalette";
+import type { PageColours } from "./pageColours";
 import type { Category, Theme } from "./theme";
 
 export interface TileColours {
@@ -22,8 +23,11 @@ export interface TileColours {
   bar: string | undefined;
 }
 
-export function tileColours(theme: Theme, category: Category, tinted: boolean): TileColours {
+/** `page`: a tile of a page with a colour of its own (`pageColours`), in both sets; one where something waits stays amber. */
+export function tileColours(theme: Theme, category: Category, tinted: boolean, page?: PageColours): TileColours {
   const { colors } = theme;
+  if (page && !tinted)
+    return { background: colors.card, border: colors.frame, edge: page.mark, label: page.text, bar: page.mark };
   if (theme.colourSet === "obsidian") {
     const amber = tinted || category === "deadline";
     const background = tinted ? mix(colors.warnBar, colors.card, OBSIDIAN_TILE_TINT) : colors.card;

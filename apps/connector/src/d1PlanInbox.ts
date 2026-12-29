@@ -27,6 +27,9 @@ const changeFrom = (row: Row, linkId: string): PlanRecord => ({
   sealed: fromBase64(row.change as string),
 });
 
+/** The `cards` column: what a change needs of the app that takes it, or an app takes: 0 the Lernplan, 1 cards too, 2 own pages too. */
+const kindLevel = ({ cards, pages }: { cards?: boolean; pages?: boolean }): number => (pages ? 2 : cards ? 1 : 0);
+
 /** Served: a change of a grant the student acknowledged and that hasn't ended, not run out; oldest first (the rowid breaks ties). */
 const SERVED =
   "FROM plan_inbox p JOIN grants g ON g.id = p.grant_id WHERE p.link_id = ? AND g.acknowledged_at IS NOT NULL AND g.ended_at IS NULL AND p.expires_at > ?";
@@ -80,7 +83,7 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
             change.expiresAt,
             toBase64(change.sealed),
             change.sealed.length,
-            change.cards ? 1 : 0,
+            kindLevel(change),
             change.grantId,
             change.linkId,
             rules.day,
@@ -108,7 +111,7 @@ export function d1PlanInbox(db: D1Database): PlanInboxStore {
         .prepare(
           `SELECT p.id, p.grant_id, p.sent_at, p.expires_at ${SERVED} AND p.sealed_bytes <= ? AND p.cards <= ? ${OLDEST_FIRST} LIMIT ?`,
         )
-        .bind(linkId, now, caps.each, caps.cards ? 1 : 0, caps.entries)
+        .bind(linkId, now, caps.each, kindLevel(caps), caps.entries)
         .all<Row>();
       return results.map(entryFrom);
     },

@@ -50,6 +50,11 @@ export interface LinkRecord {
    */
   cards?: boolean;
   /**
+   * The app announced that its snapshot carries the student's own pages and that it takes changes of them (`PAGES_HEADER`). Never
+   * without `cards`; it follows the app's last call.
+   */
+  pages?: boolean;
+  /**
    * The text pack (docs/connector.md): when the last one was taken, null while none is stored; its bytes; and the
    * uploads on `textDay` (Berlin), for the limits. Absent: none (a store without text).
    */
@@ -278,6 +283,7 @@ export interface ConnectorStore {
       plan?: boolean;
       deletes?: boolean;
       cards?: boolean;
+      pages?: boolean;
       challengeUntil?: number;
     },
     caps: { max: number; day: number; perDay: number; openPerDay?: number },
@@ -293,7 +299,7 @@ export interface ConnectorStore {
    * Sets the link's `plan`, `deletes` (only with `plan`) and `cards` (only with both), likewise; absent in a store without the plan
    * inbox.
    */
-  announcePlan?(linkId: string, on: boolean, deletes: boolean, cards: boolean): Promise<void>;
+  announcePlan?(linkId: string, on: boolean, deletes: boolean, cards: boolean, pages: boolean): Promise<void>;
   /** The link, its grants and its pending codes. */
   deleteLink(linkId: string): Promise<void>;
 

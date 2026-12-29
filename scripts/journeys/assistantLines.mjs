@@ -1,7 +1,8 @@
 /** Journey definitions (what a linked assistant changed, and Rückgängig) for scripts/journeys.mjs. */
 import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
-const LINK_CLAUDE = [
+/** Links claude.ai through Einstellungen; the guide's sheet is still open after it. */
+export const LINK_CLAUDE = [
   "--route",
   "/einstellungen/ki",
   ...tap("Assistenten verbinden"),

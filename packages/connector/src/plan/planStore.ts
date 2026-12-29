@@ -62,7 +62,9 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
         const day = berlinToday(clock);
         const state = await plans.state(linkId, grantId, day, now);
         if (state === null) return { kind: "ended" };
-        if (state.own !== null && (await same(state, json, bytes)))
+        // The same set twice is two sets: a change that only adds entries is never the one before it sent again.
+        const adds = change.board !== undefined && change.board.layout === undefined;
+        if (!adds && state.own !== null && (await same(state, json, bytes)))
           return { kind: "unchanged", id: state.own.id, expiresAt: state.own.expiresAt, waiting: state.waiting };
         const refused = refusal(state, now, day, bytes);
         if (refused !== null) return refused;
@@ -77,7 +79,8 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
           maxBytes: caps.bytes,
         };
         const cards = change.cards !== undefined || change.newDeck !== undefined;
-        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed, cards }, rules))
+        const pages = change.board !== undefined;
+        if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed, cards, pages }, rules))
           return { kind: "queued", id, expiresAt, waiting: state.waiting + 1 };
       }
       return { kind: "busy" };

@@ -16,7 +16,11 @@ export type ErrorCode =
   /** The tools that name decks: an id that isn't one of the uploaded decks; nothing is stored. */
   | "unknown_deck"
   /** `update_flashcards`: an id that isn't a note of the deck; nothing is stored. */
-  | "unknown_note";
+  | "unknown_note"
+  /** The tools of the student's own pages: an id that isn't one of the uploaded pages; nothing is stored. */
+  | "unknown_page"
+  /** `save_page`: the new layout would hide what the student recorded; nothing is stored. */
+  | "loses_entries";
 
 export const ERRORS = {
   unknownArguments: (names: readonly string[], accepted: readonly string[]) => ({
@@ -30,6 +34,10 @@ export const ERRORS = {
   wrongType: (name: string, expected: string) => ({
     message: `${name} must be ${expected}.`,
     hint: `Send ${name} as ${expected}, or leave it out.`,
+  }),
+  notJson: (name: string, reason: string) => ({
+    message: `${name} is not valid JSON${reason ? `: ${reason}` : ""}.`,
+    hint: `Send ${name} as JSON, not as text.`,
   }),
   badDay: (name: string, value: string) => ({
     message: `${name} ${JSON.stringify(value)} is not a date.`,

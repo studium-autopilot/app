@@ -7,7 +7,14 @@
  */
 import type { Runtime } from "../services/runtime";
 import { relayMembers, issueRelayCode, removeRelayDevice } from "../services/relay/devices";
-import { deleteRelayOnServer, joinRelay, reconnectRelay, setUpRelay, turnRelayOff } from "../services/relay/setup";
+import {
+  agreeToPages,
+  deleteRelayOnServer,
+  joinRelay,
+  reconnectRelay,
+  setUpRelay,
+  turnRelayOff,
+} from "../services/relay/setup";
 import type { Act } from "./learningActions";
 import type { RelayActions } from "./relay";
 import type { SyncWork } from "./syncWork";
@@ -23,6 +30,10 @@ export function relayActions(act: Act, sync: SyncWork): RelayActions {
   const alone = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) =>
     act((r: Runtime, ...args: A) => sync.exclusive(() => work(r, ...args)));
   return {
+    agreeToPages: act(async (r) => {
+      await sync.exclusive(() => agreeToPages(r));
+      void sync.run(r);
+    }),
     setUpRelay: act(async (r, label) => synced(r, await sync.exclusive(() => setUpRelay(r, label)))),
     joinRelay: act(async (r, code, label) => {
       const joined = await sync.exclusive(() => joinRelay(r, code, label));

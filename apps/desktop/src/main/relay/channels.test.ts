@@ -4,7 +4,7 @@
  */
 import { noCreation, sendLabel } from "@studium-autopilot/relay";
 import { beforeEach, describe, expect, it } from "vitest";
-import { relayKeeper } from "@studium-autopilot/bridge/relay";
+import { RELAY_CONSENT_VERSION, relayKeeper } from "@studium-autopilot/bridge/relay";
 import { memorySecretStore } from "@studium-autopilot/bridge";
 import { desktopRelay } from "@studium-autopilot/bridge";
 import { desktopSecrets } from "@studium-autopilot/bridge";
@@ -57,7 +57,10 @@ describe("Windows relay channels (rule 10)", () => {
     expect(pc.asked).toEqual([]);
 
     // Join, sync read/write, issue code, members, remove, deleteSpace, createSpace.
-    expect(await pc.call(CHANNELS.relayJoin, typed, "Windows-PC", false, 1)).toEqual({ kind: "joined", by: "iPhone" });
+    expect(await pc.call(CHANNELS.relayJoin, typed, "Windows-PC", false, RELAY_CONSENT_VERSION)).toEqual({
+      kind: "joined",
+      by: "iPhone",
+    });
     const space = (await relayKeychain(pc.vault).space())!;
     const backend = desktopRelay(pc.bridgeRelay);
     await phone.backend.write(PHONE, "state.json", '{"v":1,"note":"vom Handy"}');
@@ -70,7 +73,9 @@ describe("Windows relay channels (rule 10)", () => {
     expect(await pc.call(CHANNELS.relayMembers, null)).toMatchObject({ kind: "members" });
     expect(await pc.call(CHANNELS.relayDeleteSpace)).toEqual({ kind: "ok" });
     await pc.call(CHANNELS.relayLeave);
-    expect(await pc.call(CHANNELS.relayCreate, "Windows-PC", false, 1)).toEqual({ kind: "created" });
+    expect(await pc.call(CHANNELS.relayCreate, "Windows-PC", false, RELAY_CONSENT_VERSION)).toEqual({
+      kind: "created",
+    });
     const made = (await relayKeychain(pc.vault).space())!;
 
     const textOf = (answers: typeof pc.answers) =>
@@ -108,7 +113,7 @@ describe("Windows relay channels (rule 10)", () => {
   it("obeys server pauses", async () => {
     const phone = await phoneOf();
     const pc = mainPc(world);
-    await pc.call(CHANNELS.relayJoin, await phone.code(), "Windows-PC", false, 1);
+    await pc.call(CHANNELS.relayJoin, await phone.code(), "Windows-PC", false, RELAY_CONSENT_VERSION);
     await world.brake(3);
     pc.asked.length = 0;
     expect(await pc.call(CHANNELS.relayMembers, null)).toEqual({ kind: "failed", reason: "paused" });

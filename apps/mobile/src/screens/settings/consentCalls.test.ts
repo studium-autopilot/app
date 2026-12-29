@@ -41,8 +41,16 @@ interface WithoutStudentData {
   answerApproval: [Credential, token: string, key: Uint8Array | null];
 }
 
-/** What every call sends besides: the address, and which of decks, plan changes, deck deletions and card changes the app announces. */
-type Client = [origin: string, http: AppHttp, decks?: boolean, plan?: boolean, deletes?: boolean, cards?: boolean];
+/** What every call sends besides: the address, and which of decks, plan changes, deck deletions, card changes and own pages the app announces. */
+type Client = [
+  origin: string,
+  http: AppHttp,
+  decks?: boolean,
+  plan?: boolean,
+  deletes?: boolean,
+  cards?: boolean,
+  pages?: boolean,
+];
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Known = WithStudentData & WithoutStudentData;

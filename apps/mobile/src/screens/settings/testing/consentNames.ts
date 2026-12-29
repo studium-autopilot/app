@@ -181,6 +181,13 @@ export const NAMED = {
   },
   "Karteikarten mit Text und Lernstand": CARD_NAMES,
   "Kartenstapel löschen": { "dafür sieht er zu jedem Stapel eine Kennung": ["cards.decks.id"] },
+  "Deine eigenen Seiten": {
+    "mit ihrem Aufbau": ["boards.layout", "boards.state"],
+    "allem, was du dort einträgst": ["boards.latest.log", "boards.latest.date", "boards.latest.values"],
+    abhakst: ["boards.ticked"],
+    "die Zahlen, die die App daraus berechnet": ["boards.figures.label", "boards.figures.over", "boards.figures.value"],
+    "wie viele Einträge es sind": ["boards.entries"],
+  },
   "Text deiner PDFs aus ILIAS": {
     "Den Text der PDF-Unterlagen aus ILIAS, die die App geladen hat, Seite für Seite": ["text.pages"],
     "damit er darin suchen und Seiten lesen kann: die neuesten zuerst, zusammen bis 3 MB": ["text.id"],

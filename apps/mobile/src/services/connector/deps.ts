@@ -40,10 +40,10 @@ export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;
  * its own instead of asking for Übernehmen (Philip, 25.11.2026). 5 since it names the documents' text (Philip, 28.11.2026). 6 since
  * an assistant can delete decks. 7 since it names what the snapshot always carried without words (the Zielnote, a module's attempt,
  * planned semester and area, the Variante, today's study time, dates ticked off), so nothing waits for that notice (Philip,
- * 24.12.2026). 8 since an assistant reads the cards themselves and can add, rewrite and delete single ones (Philip, 28.12.2026).
+ * 24.12.2026). 8 since an assistant reads the cards themselves and can add, rewrite and delete single ones (Philip, 28.12.2026). 9 since it reads and changes the student's own pages (Philip, 29.12.2026).
  * It stays on the device: the server hears only what the app announces (`clientOf`), each from its own version below.
  */
-export const CONSENT_VERSION = 8;
+export const CONSENT_VERSION = 9;
 
 /**
  * The consent's version since it says what an assistant can send: from it on the app announces that it shows sent decks, and only
@@ -83,3 +83,10 @@ export const DECK_DELETE_CONSENT_VERSION = 6;
  * (`CARDS_HEADER`), so the server offers `flashcards` and `update_flashcards`.
  */
 export const CARDS_CONSENT_VERSION = 8;
+
+/**
+ * The consent's version since it says that an assistant can propose pages of the student's own, reads what is recorded there and can
+ * change them, with Rückgängig: from it on the snapshot carries the pages (`agentBoards`) and the app announces that it takes changes
+ * of them (`PAGES_HEADER`), so the server offers `pages`, `save_page` and `add_page_entries`.
+ */
+export const PAGES_CONSENT_VERSION = 9;

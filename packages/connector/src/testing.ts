@@ -225,6 +225,7 @@ export async function testHandler(
     deletes?: true;
     text?: () => Promise<TextLoad>;
     cards?: () => Promise<CardsLoad>;
+    pages?: true;
     file?: FileAccess;
   } = {},
 ) {

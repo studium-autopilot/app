@@ -13,6 +13,7 @@ import type { ModuleStatus } from "../study/plan/status";
 import type { OrientationKind, PartRole } from "../study/rules/types";
 import type { SemesterName } from "../study/semester/semesterName";
 import type { IsoDate } from "../time/isoDate";
+import type { AgentBoard } from "./boardTypes";
 
 export const AGENT_SNAPSHOT_VERSION = 1;
 
@@ -397,6 +398,8 @@ export interface AgentSnapshot {
   cards: AgentCards | null;
   /** Null without a uni login. */
   documents: AgentDocuments | null;
+  /** Absent before consent 9. */
+  boards?: readonly AgentBoard[];
   /**
    * App parts its builder could not make, null above: that says nothing about the student. The demo snapshot, built off the
    * device, has none of them; the app always builds all three.
