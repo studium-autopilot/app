@@ -6,7 +6,7 @@ import type { ScrollViewInstance } from "react-native";
 const PageTopContext = createContext(0);
 export const PageTopProvider = PageTopContext.Provider;
 
-/** Longer than the scroll to the top takes. */
+/** Long enough for the native scroll view to get the prop before the scroll, which reads it only when it starts. */
 const RISE_MS = 600;
 
 /**
