@@ -47,6 +47,12 @@ export function brakeSuite(name: string, start: StartWorld, _options: { countsRo
       };
       await setBrake(2);
       await check(await put(member), 503, "relay_paused");
+      const send = (method: string, path: string) =>
+        world.fetch(url(path), { method, headers: { ...json, authorization: member.authorization }, body: "{}" });
+      // Every route that writes for a device, but its leaving.
+      await check(await send("PUT", "label"), 503, "relay_paused");
+      await check(await send("POST", "join"), 503, "relay_paused");
+      await check(await send("DELETE", `devices/${newPathId()}`), 404);
       await check(await listFiles(world.fetch, world.origin, member), 200);
       await setBrake(3);
       await check(await listFiles(world.fetch, world.origin, member), 503, "relay_paused");

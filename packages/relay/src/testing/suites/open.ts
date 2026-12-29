@@ -2,10 +2,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   challengeOf,
+  inviteSpace,
   joinAttestation,
   joinSpace,
   listFiles,
   newPathId,
+  newSealedLabel,
   newToken,
   openSpace,
   openWork,
@@ -14,6 +16,7 @@ import {
   shortWork,
   type Member,
 } from "../fake/client";
+import { BRAKE_READ_MS, BUDGETS, OPEN_SHARE } from "../../server";
 import { DAY_MS, MINUTE_MS, type StartWorld, type World } from "./world";
 
 const HOUR_MS = 60 * MINUTE_MS;
@@ -86,6 +89,64 @@ export function openSuite(name: string, start: StartWorld): void {
       world.advance(24 * HOUR_MS + MINUTE_MS);
       await world.cron(false, ROOMY);
       expect((await listFiles(world.fetch, world.origin, alone)).status).toBe(401);
+    }, 120_000);
+
+    it("past the open spaces' share of the day only they wait; they may still leave, and an attested join lifts one out", async () => {
+      world.advance(DAY_MS);
+      const attested = await inviteSpace(world.fetch, world.origin, world.invite);
+      const [stays, leaves, lifted] = [
+        await openSpace(world.fetch, world.origin),
+        await openSpace(world.fetch, world.origin),
+        await openSpace(world.fetch, world.origin),
+      ];
+      const list = (member: Member) => listFiles(world.fetch, world.origin, member);
+      const counted = async () => {
+        await world.settled();
+        await world.flush();
+        const [row] = await world.rows<{ day: string; open_requests: number; requests: number }>(
+          "SELECT day, open_requests, requests FROM relay_day ORDER BY day DESC LIMIT 1",
+        );
+        return row!;
+      };
+      const before = await counted();
+      expect((await list(attested)).status).toBe(200);
+      expect((await list(stays)).status).toBe(200);
+      const after = await counted();
+      expect([after.open_requests - before.open_requests, after.requests - before.requests]).toEqual([1, 2]);
+
+      // A code issued before the share ran out can still be taken, by the phone that lifts the space.
+      const lookup = newToken();
+      const issued = await world.fetch(`${world.origin}/v1/sync/join`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: lifted.authorization },
+        body: JSON.stringify({ lookup, blob: newSealedLabel() }),
+      });
+      expect(issued.status).toBe(201);
+      await world.rows(
+        "UPDATE relay_day SET open_requests = ?1 WHERE day = ?2",
+        Math.ceil(BUDGETS.requests * OPEN_SHARE),
+        after.day,
+      );
+      world.advance(BRAKE_READ_MS);
+      const waits = await list(stays);
+      expect(Number(waits.headers.get("retry-after"))).toBeGreaterThan(0);
+      expect(await answer(waits)).toEqual({ status: 503, error: "relay_paused" });
+      expect((await put(stays, sealedBytes(1))).status).toBe(503);
+      expect((await list(attested)).status).toBe(200);
+      expect(world.alerts.filter((one) => one.kind === "relay_open_share_used")).toHaveLength(1);
+
+      const gone = await world.fetch(`${world.origin}/v1/sync/space`, {
+        method: "DELETE",
+        headers: { authorization: leaves.authorization },
+      });
+      expect(gone.status).toBe(204);
+      const token = newToken();
+      const attestation = await joinAttestation(world.fetch, world.origin, token);
+      expect((await post("join/claim", { lookup, token, attestation })).status).toBe(201);
+      expect((await list(lifted)).status).toBe(200);
+
+      world.advance(DAY_MS);
+      expect((await list(stays)).status).toBe(200);
     }, 120_000);
   });
 }

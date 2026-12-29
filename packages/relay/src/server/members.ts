@@ -111,12 +111,14 @@ export async function claimJoinRoute(deps: RelayDeps, request: RelayRequest): Pr
   if (!isLookup(body?.lookup) || !isToken(body?.token)) return refusal(400, "invalid_request");
   const lookup = body.lookup as string;
   const now = deps.clock.now();
-  const [open] = await rowsOf<{ id: string; join_blob: string }>(
+  const [open] = await rowsOf<{ id: string; join_blob: string; class: string }>(
     deps.db
-      .prepare("SELECT id, join_blob FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2")
+      .prepare("SELECT id, join_blob, class FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2")
       .bind(lookup, now),
   );
   if (!open) return refusal(404, "no_join");
+  // Counted, never refused: the join may be the attested one that lifts the space out of the share.
+  if (open.class === "open") deps.usage?.open();
   const upgrade = await attestsJoin(deps, body?.attestation, body.token as string);
   const slot = newId(deps.platform);
   const hash = await tokenHash(deps.platform, open.id, slot, body.token as string);
@@ -216,7 +218,7 @@ export async function removeDeviceRoute(
   slot: string,
   context: RequestContext,
 ): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { touch: false });
+  const auth = await authenticate(deps, request, { touch: false, leaving: true });
   if (auth.kind === "refused") return auth.response;
   if (!isRelayId(slot)) return refusal(404, "no_device");
   const { space } = auth.device;

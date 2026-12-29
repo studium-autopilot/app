@@ -159,7 +159,7 @@ export async function deleteSpaceRoute(
   request: RelayRequest,
   context: RequestContext,
 ): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { touch: false });
+  const auth = await authenticate(deps, request, { touch: false, leaving: true });
   if (auth.kind === "refused") return auth.response;
   const { space } = auth.device;
   await removeSpace(deps, space);

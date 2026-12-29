@@ -107,6 +107,13 @@ export const RELAY_KINDS: Record<string, RelayKind> = {
     todo: "If that many students without an iPhone didn't set up the relay, a script is spending the work: raise SYNC_OPEN's bits or delete it to switch the open gate off (docs/relay.md › Creating a space).",
     docs: "docs/relay.md › Creating a space",
   },
+  relay_open_share_used: {
+    severity: "alert",
+    says: (finding) =>
+      `Sync spaces made through the open gate (proof of work) used up their share of the relay's day: ${shares(finding, BUDGET_NAMES, "_share")}. They wait until 00:00 UTC; spaces with an attested device go on.`,
+    todo: "If that many students without an iPhone don't sync yet, a script is using their share: raise SYNC_OPEN's bits or delete it to take no new such spaces (docs/relay.md › Creating a space). Nothing is lost: their devices keep their changes and send them after 00:00 UTC.",
+    docs: RELAY_DOC,
+  },
   sync_open_invalid: {
     severity: "alert",
     says: () =>
@@ -124,7 +131,7 @@ export const RELAY_KINDS: Record<string, RelayKind> = {
   relay_writes_paused: {
     severity: "alert",
     says: (finding) =>
-      `The relay takes no file uploads until 00:00 UTC (PUT /v1/sync/files answers 503 relay_paused, scope writes); devices still receive: ${reasonsOf(finding)} at their limit.`,
+      `The relay takes no file uploads, labels or new codes until 00:00 UTC (they answer 503 relay_paused, scope writes); devices still receive: ${reasonsOf(finding)} at their limit.`,
     todo: stepTodo,
     docs: RELAY_DOC,
   },

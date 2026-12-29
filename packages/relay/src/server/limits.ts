@@ -30,14 +30,15 @@ export const LIMITS = {
 
 /**
  * Spaces of class `open` (design §3b, R8): made by a proof of work, which anyone with a processor can give, so they come from a
- * pool of their own and are limited until an attested device joins. The pool's worst case (`atOnce` spaces at `spaceBytes` and
- * `spacePuts`) fits inside the relay's budgets (`relayBudgets.test.ts`). An `open` space is deleted after `loneMs` with one
+ * pool of their own and are limited until an attested device joins. The bytes of a full pool stay below where the brake stops new
+ * devices, and the day's use has a share of its own (`OPEN_SHARE`; both in `budgets.test.ts`), so they can't stop the others. An `open` space is deleted after `loneMs` with one
  * device, or `idleDays` without a PUT.
  */
 export const OPEN = {
   perDay: 20,
   atOnce: 200,
-  spaceBytes: 4_000_000,
+  /** A heavy two-device space after a year is 1.14 MB. */
+  spaceBytes: 2_000_000,
   spacePuts: 30,
   loneMs: 24 * 60 * 60_000,
   idleDays: 14,

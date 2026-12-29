@@ -49,6 +49,17 @@ it("doesn't wait for a hub that never answers", async () => {
   vi.useRealTimers();
 });
 
+it("counts Cloudflare's own error for a hub as a failure, and never runs one outside the EU", async () => {
+  const over = {
+    idFromName: (name: string) => name,
+    get: () => ({ fetch: async () => new Response("over the day's limit", { status: 503 }) }),
+  };
+  const live = relayLive({ ...over, jurisdiction: () => over }, true);
+  await expect(live.changed("space", "pc", 7)).rejects.toThrow("answered 503");
+  await expect(live.connect("space", "pc", 7)).rejects.toThrow("answered 503");
+  await expect(relayLive(over, true).changed("space", "pc", 7)).rejects.toThrow("in the EU");
+});
+
 it("takes a device without a sign of life for gone at the next change, and tells the others", async () => {
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   const long = NOW - 10 * LIVE_GONE_MS;
