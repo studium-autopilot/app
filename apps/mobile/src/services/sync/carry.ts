@@ -69,6 +69,8 @@ export interface Carried {
   writes: OwnWrite[];
   /** The backend refused a write: carrying stopped, and the refusal is the sync's problem. */
   refused: "paused" | "writes-paused" | "full" | "removed" | null;
+  /** A write didn't get through (no connection, no answer): it is still to be made, unlike one a guard holds back. */
+  failed: boolean;
   /** Marks to drop: files read once more before a copy is written on what their entry says (one that isn't licensed). */
   dropped: string[];
   values: Pick<SyncValues, "carried" | "carriedAt" | "lackingSince" | "carryDay">;
@@ -124,6 +126,7 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
   const result: Carried = {
     writes: [],
     refused: null,
+    failed: false,
     dropped: [],
     values: { carried, carriedAt, lackingSince, carryDay: stored.carryDay },
   };
@@ -242,7 +245,8 @@ export async function carryFolders(rt: Runtime, backend: SyncBackend, input: Car
     const events = [...keep, ...(await eventsOfSourceBetween(rt.db, device, from, to))];
     const answer = await backend.write(device, copyName, encodeEventFile(events));
     if (answer.kind !== "ok") {
-      if (answer.kind !== "failed") result.refused = answer.kind;
+      if (answer.kind === "failed") result.failed = true;
+      else result.refused = answer.kind;
       writing = false;
       continue;
     }

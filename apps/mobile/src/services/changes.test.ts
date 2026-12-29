@@ -128,6 +128,31 @@ describe("a timetable change seen on one device", () => {
     await closeRuntime(rt);
   });
 
+  it("is news again too where another device saw it without a connection, and its row comes only after that", async () => {
+    for (const off of ["cancelled", "gone"] as const) {
+      let now = clock.now();
+      const [{ rt: here }, { rt: offline }] = [
+        await raceDevice(14, { now: () => now }),
+        await raceDevice(15, { now: () => now }),
+      ];
+      for (const rt of [here, offline]) await noteTimetableChanges(rt, feed("held"), feed(off));
+      await markTimetableChangesSeen(
+        offline,
+        offline.device.sessionChanges.map((one) => one.id),
+      );
+      now += 3_600_000;
+      await noteTimetableChanges(here, feed(off), feed("held"));
+      await noteTimetableChanges(here, feed("held"), feed(off));
+      const rows = [await seenRow(offline), await seenRow(here)];
+      for (const order of [rows, [...rows].reverse()]) {
+        const seen = seenChangesOf(JSON.parse(mergeRows(order).get(rowId(rows[0]!))!.value));
+        const open = openTimetableChanges(here.device.sessionChanges, feed(off), TODAY, seen);
+        expect(open.map((one) => one.kind)).toEqual(["cancelled"]);
+      }
+      for (const rt of [here, offline]) await closeRuntime(rt);
+    }
+  });
+
   it("doesn't take a newer change of the session along that came while it was being marked", async () => {
     const { rt, hooks } = await raceDevice(13, clock);
     const [read, newer] = [moved("2026-11-18", "HS 5"), moved("2026-11-18", "HS 7")];

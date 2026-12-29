@@ -175,9 +175,13 @@ function rowWith(version: SyncRow, fields: Fields): SyncRow {
   return { ...version, value: valueOf(fields, version) };
 }
 
-/** Two versions of one row as one: there or deleted as the winner says, each field in its latest version. */
+/**
+ * Two versions of one row as one: there or deleted as the winner says, each field in its latest version. The winner is found without
+ * the values: a merge writes its own text, so weighing texts would name another writer when three meet in another order.
+ */
 export function mergeRecords(a: SyncRow, b: SyncRow): SyncRow {
-  return rowWith(compareRows(a, b) >= 0 ? a : b, join(fieldsOf(a), fieldsOf(b)));
+  const first = compareRows({ ...a, value: "" }, { ...b, value: "" }) >= 0;
+  return rowWith(first ? a : b, join(fieldsOf(a), fieldsOf(b)));
 }
 
 /** A write of a row: its stamp, and what it says beyond the student's own act now. */
@@ -212,7 +216,7 @@ function rowVersion(held: SyncRow | null, kind: string, key: string, at: RecordW
 /**
  * The edit that leaves the thing with `value`: only the fields that differ from the version held take this write's stamp
  * (with the rest of their group), so what another device changed meanwhile stays. Null when nothing differs, or
- * where a `weighed` write gives way to what is held. A thing that was deleted, or is new, is written whole; of one another device can begin too (`UNTOUCHED`) only what the student chose is stamped.
+ * where a `weighed` write gives way to a later version of one of them. A thing that was deleted, or is new, is written whole; of one another device can begin too (`UNTOUCHED`) only what the student chose is stamped.
  */
 export function editRecord(
   held: SyncRow | null,
@@ -237,7 +241,9 @@ export function editRecord(
   for (const group of GROUPS[kind] ?? [])
     if (group.some((field) => changed.has(field))) for (const field of group) changed.add(field);
   if (at.weighed && held) {
-    const newest = Math.max(effectiveAt(held), ...[...changed].map((field) => versionIn(before, field).t));
+    // Against the fields it changes, as a merge would: a later edit of another field doesn't stand in its way, a deletion does.
+    const there = held.deleted ? effectiveAt(held) : 0;
+    const newest = Math.max(there, ...[...changed].map((field) => versionIn(before, field).t));
     if (newest > countsFrom(at)) return null;
   }
   const row = rowVersion(held, kind, key, at);

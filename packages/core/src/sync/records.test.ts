@@ -76,6 +76,33 @@ describe("records merged field by field", () => {
     expect(valueOf(merge(rewritten, again, mine))).toMatchObject(card("Neu?", "besser"));
   });
 
+  it("take an assistant's change of one field beside the student's later edit of another, in whichever order they come", () => {
+    const deck = (title: string, paused: boolean) => ({ title, paused });
+    const made = editRecord(null, "deck", "d1", deck("Mathe", false), { t: 50, device: "dA" })!;
+    const paused = editRecord(made, "deck", "d1", deck("Mathe", true), { t: 150, device: "dA" })!;
+    // Sent at 120, after the title and before the pause.
+    const assistant = { t: 200, device: "dA", from: 120, origin: "assistant", weighed: true };
+    const here = editRecord(paused, "deck", "d1", deck("Analysis", true), assistant)!;
+    const apart = merge(
+      paused,
+      editRecord(made, "deck", "d1", deck("Analysis", false), { ...assistant, device: "dB" })!,
+    );
+    for (const row of [here, apart, merge(here, paused)]) expect(valueOf(row)).toMatchObject(deck("Analysis", true));
+    // A deletion after it was sent stands, whatever it changes.
+    const deleted = deleteRecord(made, { t: 150, device: "dA" })!;
+    expect(editRecord(deleted, "deck", "d1", deck("Analysis", false), assistant)).toBeNull();
+  });
+
+  it("name one writer whatever the grouping, also of versions with one stamp (a damaged file's)", () => {
+    const made = (grade: number, origin?: string): SyncRow => ({
+      ...whole({ status: "passed", grade }, 100, "dA"),
+      ...(origin ? { origin } : {}),
+    });
+    const [a, b, c] = [made(1, "assistant"), made(2), made(3)];
+    expect(merge(merge(a, b), c)).toEqual(merge(a, merge(b, c)));
+    expect(merge(merge(c, b), a)).toEqual(merge(a, merge(b, c)));
+  });
+
   it("keep both devices' edits, and the later one of the same field", () => {
     const base = whole({ status: "open" }, 100, "dA");
     const phone = editRecord(
