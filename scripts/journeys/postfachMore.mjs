@@ -1,4 +1,4 @@
-/** Journey definitions (Postfach: folders, picking several, swipes, filter, drafts, writing, keys) for scripts/journeys.mjs. */
+/** Journey definitions (Postfach: folders, picking several, swipes, filter, drafts, writing, keys; one mail's page: postfachMail.mjs) for scripts/journeys.mjs. */
 import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 
 const at = (route, ...viewport) => [...monday("10:00"), ...viewport, "--route", route];
@@ -214,63 +214,6 @@ export const postfachMoreJourneys = [
       ...expect("Der Betreff fehlt, und du schreibst von einem Anhang, aber es ist keiner dabei."),
       ...exact("Trotzdem senden"),
       ...expect("Gesendet."),
-    ],
-  },
-  {
-    // The answer to a mail stands under it, and answering marks it.
-    id: "postfach-conversation",
-    area: "postfach",
-    covers: ["postfach-conversation", "postfach-answered", "postfach-turn"],
-    args: [
-      ...PHONE,
-      ...tap(LENA),
-      ...expect("UNTERHALTUNG", "danke für Bescheid"),
-      ...tap("An Lena Muster"),
-      ...aria('heading "Re: Tutorium B180 fällt am Freitag aus"'),
-      ...exact("Zurück"),
-      ...tap("Ältere Mail: Universitätsbibliothek"),
-      ...aria(`heading "${LIBRARY}: 1 Medium"`),
-      ...exact("Antworten"),
-      ...type("Text", "Danke"),
-      ...exact("Senden", "Zurück"),
-      ...aria(`button "Universitätsbibliothek, ${LIBRARY}: 1 Medium, 12.11., beantwortet"`),
-    ],
-  },
-  {
-    // Everything of one person: from an unread mail in the narrowed list, and from an answer reached through the conversation.
-    id: "postfach-person",
-    area: "postfach",
-    covers: ["postfach-person", "postfach-search"],
-    args: [
-      ...PHONE,
-      ...exact("Filtern", "Ungelesene"),
-      ...tap("Prüfungsamt", "Absender: Prüfungsamt"),
-      ...exact("Mails mit dieser Person suchen"),
-      ...aria('heading "Postfach"', 'textbox "Eingang durchsuchen": pruefungsamt@wiwi.example.org'),
-      ...expect("TREFFER"),
-      ...not("Nur ungelesene Mails"),
-      ...tap("Suche leeren", LENA, "An Lena Muster", "Absender: Alex Beispiel"),
-      ...exact("Mails mit dieser Person suchen"),
-      ...aria('heading "Postfach"', 'tab "Gesendet" [selected]'),
-      ...expect("TREFFER"),
-    ],
-  },
-  {
-    // The picture inside the mail shows by itself; the mailto link opens a new mail with its subject and text.
-    id: "postfach-picture",
-    area: "postfach",
-    covers: ["postfach-picture", "postfach-mailto"],
-    args: [
-      "--mail",
-      "edge",
-      ...at("/postfach/109", ...IPHONE),
-      ...aria('button "Bild Notenverteilung.png"'),
-      ...exact("sekretariat@wiwi.example.org"),
-      ...aria(
-        'textbox "An": sekretariat@wiwi.example.org',
-        'textbox "Betreff": Hausarbeit B110',
-        'textbox "Text": Guten Tag,',
-      ),
     ],
   },
   {

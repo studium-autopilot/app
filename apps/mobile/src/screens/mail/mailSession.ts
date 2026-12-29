@@ -16,7 +16,16 @@ import type {
 import type { RefreshOutcome } from "../../state/connections";
 import { known, mailGone, markSeen, merged, outdated, underNewest } from "./mailLists";
 import { loadPreviews } from "./mailPreviews";
-import { folderView, mailStore, resetStore, setView, updateStore, viewKey, type FolderView } from "./mailStore";
+import {
+  folderView,
+  mailKey,
+  mailStore,
+  resetStore,
+  setView,
+  updateStore,
+  viewKey,
+  type FolderView,
+} from "./mailStore";
 
 /** Mails per page, in the lists and the search. */
 export const PAGE = 50;
@@ -143,6 +152,19 @@ async function loadFolders(mailbox: Mailbox, again: boolean): Promise<void> {
   }
 }
 
+/** The reads that changes still under way want to hear of, by `mailKey`. */
+const watching = new Set<Set<string>>();
+
+/**
+ * The mails the server marks read by opening them from now until `stop`: a change of marks that fails puts the lists back as they
+ * were, but not these.
+ */
+export function watchReads(): { reads: ReadonlySet<string>; stop: () => void } {
+  const reads = new Set<string>();
+  watching.add(reads);
+  return { reads, stop: () => void watching.delete(reads) };
+}
+
 /**
  * Reads a mail and tells the lists what the server has now, also when the student went on to the next mail before this one
  * came: the server marked it read all the same. `failed`: why it didn't come before, when the student asks once more.
@@ -160,7 +182,10 @@ export async function openMail(
   if (isCurrent(mailbox)) {
     if (result.kind === "not-found") mailGone({ folder, uid });
     if (result.kind === "ok") {
-      if (result.value.summary.seen) markSeen({ folder, uid });
+      if (result.value.summary.seen) {
+        for (const reads of watching) reads.add(mailKey(result.value.summary));
+        markSeen({ folder, uid });
+      }
       rememberOpened(mailbox, result.value);
     }
   }

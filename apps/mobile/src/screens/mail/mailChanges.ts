@@ -5,7 +5,7 @@
  */
 import type { Mailbox, MailFlag, MailFolder, MailResult, MailSummary, MailUndo } from "@studium-autopilot/uni";
 import { insertMail, known, outdated, replaceMail, type Places } from "./mailLists";
-import { forgetOpened, isCurrent, openedMail, touch } from "./mailSession";
+import { forgetOpened, isCurrent, touch, watchReads } from "./mailSession";
 import { mailKey, setView, viewsOf } from "./mailStore";
 
 /** Moved mails as "Rückgängig" needs them: where they lie now, themselves, and the lists they stood in. */
@@ -17,17 +17,6 @@ export interface Moved {
 /** The mailbox's answer; a throw (the connection gone mid-answer) reads as an outage. */
 const answer = <T>(work: Promise<MailResult<T>>): Promise<MailResult<T>> =>
   work.catch(() => ({ kind: "unavailable", error: null }));
-
-/**
- * Tells, once a change failed, which of the mails were opened while it ran: the server marked those read, whatever the lists
- * said before.
- */
-function openedSince(mailbox: Mailbox, mails: readonly MailSummary[]): () => ReadonlySet<string> {
-  const read = (mail: MailSummary) => openedMail(mailbox, mail.folder, mail.uid);
-  const before = new Map(mails.map((mail) => [mail, read(mail)]));
-  return () =>
-    new Set(mails.filter((mail) => read(mail)?.summary.seen && read(mail) !== before.get(mail)).map(mailKey));
-}
 
 /** The mails, all of one folder, into another; `Moved` for taking them back, null where the server doesn't say where they lie. */
 export async function moveMails(
@@ -110,9 +99,10 @@ export async function markMails(
   const [first] = changed;
   if (!first) return { kind: "ok", value: null };
   touch(mailbox);
-  const readSince = openedSince(mailbox, changed);
+  const { reads, stop } = watchReads();
   for (const mail of changed) replaceMail(mail, { ...mail, [flag]: on });
   const result = await answer(mailbox.mark(changed, flag, on));
+  stop();
   if (!isCurrent(mailbox)) return result;
   if (result.kind === "not-found") {
     for (const mail of changed) replaceMail(mail, null);
@@ -121,10 +111,9 @@ export async function markMails(
   }
   // Also when it worked: a mail, read anew when its page opened, may have come meanwhile and counted as read.
   const done = result.kind === "ok";
-  const opened = readSince();
   for (const mail of changed) {
     const now = known(mail);
-    const right = done ? on : !on || (flag === "seen" && opened.has(mailKey(mail)));
+    const right = done ? on : !on || (flag === "seen" && reads.has(mailKey(mail)));
     if (now) replaceMail(now, { ...now, [flag]: right }, done);
   }
   return result;
@@ -134,9 +123,10 @@ export async function markMails(
 export async function markAllSeen(mailbox: Mailbox, folder: MailFolder, shown: readonly MailSummary[]) {
   const unread = shown.filter((mail) => !mail.seen);
   touch(mailbox);
-  const readSince = openedSince(mailbox, unread);
+  const { reads, stop } = watchReads();
   for (const mail of unread) replaceMail(mail, { ...mail, seen: true });
   const result = await answer(mailbox.markAllSeen(folder));
+  stop();
   if (!isCurrent(mailbox)) return result;
   if (result.kind === "ok") {
     // A list that came meanwhile may have brought them back as unread; those no list had loaded are read now as well.
@@ -148,8 +138,7 @@ export async function markAllSeen(mailbox: Mailbox, folder: MailFolder, shown: r
       setView(folder, filter, { unseen: 0, ...(filter === "unread" ? { mails: [], total: 0, older: null } : {}) });
     return result;
   }
-  const opened = readSince();
-  for (const mail of unread) if (!opened.has(mailKey(mail))) replaceMail(mail, mail);
+  for (const mail of unread) if (!reads.has(mailKey(mail))) replaceMail(mail, mail);
   if (result.kind === "interrupted") outdated(folder);
   return result;
 }

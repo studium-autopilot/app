@@ -16,7 +16,7 @@ import type {
   MailResult,
 } from "@studium-autopilot/uni";
 import { firstWords } from "@studium-autopilot/uni";
-import { EDGE_MAIL } from "../edge/mail";
+import { EDGE_MAILS } from "../edge/mail";
 import type { MailScenario } from "../scenario";
 import { DEMO_FOLDER, DEMO_MAILS, DEMO_STUDENT, type DemoMail } from "./mails";
 import { manyMails } from "./many";
@@ -48,7 +48,7 @@ function mailsOf(scenario: MailScenario | undefined): readonly DemoMail[] {
   if (scenario === "empty") return [];
   if (scenario === "one") return DEMO_MAILS.slice(0, 1);
   if (scenario === "many") return manyMails(500);
-  return scenario === "edge" ? [...DEMO_MAILS, EDGE_MAIL] : DEMO_MAILS;
+  return scenario === "edge" ? [...DEMO_MAILS, ...EDGE_MAILS] : DEMO_MAILS;
 }
 
 const ok = <T>(value: T): MailResult<T> => ({ kind: "ok", value });

@@ -243,6 +243,22 @@ describe("marking in the lists", () => {
     expect([at(3).seen, list().unseen]).toEqual([true, 0]);
   });
 
+  it("keeps every mail read that was opened meanwhile, however many", async () => {
+    const numbers = [1, 2, 3, 4, 5, 6, 7];
+    const { mailbox } = await shown({ folders: { INBOX: numbers.map((uid) => dated(uid, false)) } });
+    const failing: Mailbox = {
+      ...mailbox,
+      markAllSeen: async () => {
+        for (const uid of numbers.slice(0, 6)) ok(await openMail(failing, "inbox", uid));
+        return { kind: "unavailable", error: "network" };
+      },
+    };
+    await loadFolder(failing, "inbox", "first", 0);
+    await markAllSeen(failing, "inbox", folderView("inbox").mails);
+    const unread = folderView("inbox").mails.filter((entry) => !entry.seen);
+    expect([unread.map((entry) => entry.uid), list().unseen]).toEqual([[7], 1]);
+  });
+
   it("drops it when the student chooses the unread ones again, and asks for new ones at once", async () => {
     const { mailbox, folders } = await shown();
     await loadFolder(mailbox, "inbox", "first", 0, "unread");

@@ -1,5 +1,5 @@
 /**
- * The mail `saMail=edge` adds to the demo Postfach (web harness only): no sender, as a mail whose From
+ * The mails `saMail=edge` adds to the demo Postfach (web harness only): one without a sender, as a mail whose From
  * the server can't read arrives, a mailto link with subject and text, which opens a new mail in the app, and a picture in its text. Invented, example.org.
  */
 import type { DemoMail } from "../mail/mails";
@@ -15,7 +15,7 @@ const CHART =
   "rNaBdlTrQFu3DrR1oIG2DrTPah1oR7UOtHXrQFsHGmjrQDuqdaAd1TrQ1q0DbR1ooK0D7ajW84HuHk+A5/W/0FK0gBbQEtAS0BLQ" +
   "AloCWgJaAloCWhWb49U1XXTDtfMAAAAASUVORK5CYII=";
 
-export const EDGE_MAIL: DemoMail = {
+const QUESTION: DemoMail = {
   uid: 109,
   folder: "inbox",
   from: null,
@@ -40,3 +40,19 @@ export const EDGE_MAIL: DemoMail = {
   ],
   picture: { fileName: "Notenverteilung.png", png: CHART },
 };
+
+/** Somebody else's answer to it: nothing on the first mail shows that it came. */
+const ANSWER: DemoMail = {
+  uid: 110,
+  folder: "inbox",
+  from: { name: "Sekretariat Beispiel", address: "sekretariat@wiwi.example.org" },
+  to: [DEMO_STUDENT],
+  subject: "Sprechzeiten zur Hausarbeit",
+  daysAgo: 0,
+  minute: 7 * 60 + 5,
+  seen: true,
+  answers: QUESTION.uid,
+  blocks: [{ kind: "paragraph", spans: [{ text: "Das Sekretariat hat dienstags von 9 bis 11 Uhr offen." }] }],
+};
+
+export const EDGE_MAILS: readonly DemoMail[] = [QUESTION, ANSWER];
