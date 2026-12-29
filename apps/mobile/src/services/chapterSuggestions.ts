@@ -38,7 +38,7 @@ function tablesOf(blocks: readonly PageBlock[]): (readonly (readonly string[])[]
 
 /** A module's PDFs (earliest slide sets first), its sessions and the tables on its course pages. */
 export function moduleSources(
-  documents: DocumentsSnapshot,
+  documents: Pick<DocumentsSnapshot, "modules" | "folder" | "coursePages">,
   moduleCode: ModuleCode,
 ): { pdfs: FileRow[]; tables: ChapterSources["tables"]; sessions: ChapterSources["sessions"] } {
   const files: FileRow[] = [];
@@ -89,19 +89,34 @@ export function lectureDays(
   return weeks;
 }
 
+/** What of the runtime the suggestions read. */
+interface SuggestionSources {
+  docs: {
+    snapshot: Parameters<typeof moduleSources>[0];
+    search: Pick<Runtime["docs"]["search"], "firstPages" | "pageCount">;
+  };
+  deps: Pick<Runtime["deps"], "clock">;
+}
+
+/**
+ * The search index is a cache: a document it can't read counts as one it doesn't hold, so the module keeps what the rest gives, at
+ * the least its lecture weeks, and the other modules of the Lernplan's setup keep theirs.
+ */
 export async function chapterSuggestions(
-  rt: Runtime,
+  rt: SuggestionSources,
   view: Parameters<typeof lectureDays>[0],
   moduleCode: ModuleCode,
 ): Promise<ListSuggestion[]> {
-  const { pdfs, tables, sessions } = moduleSources(rt.docs.snapshot, moduleCode);
+  const { search, snapshot } = rt.docs;
+  const { pdfs, tables, sessions } = moduleSources(snapshot, moduleCode);
   const contents = await Promise.all(
-    pdfs
-      .slice(0, CONTENTS_FILES)
-      .map(async (file) => ({ title: file.title, pages: await rt.docs.search.firstPages(file.id, CONTENTS_PAGES) })),
+    pdfs.slice(0, CONTENTS_FILES).map(async (file) => ({
+      title: file.title,
+      pages: await search.firstPages(file.id, CONTENTS_PAGES).catch(() => []),
+    })),
   );
   const files = await Promise.all(
-    pdfs.map(async (file) => ({ title: file.title, pages: await rt.docs.search.pageCount(file.id) })),
+    pdfs.map(async (file) => ({ title: file.title, pages: await search.pageCount(file.id).catch(() => null) })),
   );
   const lectures = lectureDays(view, moduleCode, berlinToday(rt.deps.clock));
   return suggestChapterLists({ contents, tables, files, sessions, lectures });
