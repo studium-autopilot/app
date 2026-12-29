@@ -1,5 +1,5 @@
 /** Journey definitions (mailSettings) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, monday, nav, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -141,7 +141,9 @@ export const mailSettingsJourneys = [
       ...ecoba,
       ...next(4),
       ...tap("Später"),
-      ...nav("Mehr"),
+      ...MENU,
+      "--tap-exact",
+      "Einstellungen",
       ...tap("Unterlagen und Daten", "Über unseren Server abgleichen"),
       "--scroll",
       "4000",
@@ -150,20 +152,6 @@ export const mailSettingsJourneys = [
       "2500",
       ...expect("Gültig bis 14:10 · nur einmal gültig", "Wartet auf dein anderes Gerät"),
       ...aria('button "Neuer Code"'),
-    ],
-  },
-  {
-    // Taking the cards over from Obsidian stands with the app's data, not among the ways to a new deck.
-    id: "daten-obsidian",
-    area: "einstellungen",
-    covers: ["einst-data"],
-    args: [
-      ...monday("14:00"),
-      ...IPHONE,
-      "--route",
-      "/einstellungen/daten",
-      ...tap("Aus Obsidian übernehmen"),
-      ...aria('heading "Aus Obsidian übernehmen"'),
     ],
   },
   // Widgets

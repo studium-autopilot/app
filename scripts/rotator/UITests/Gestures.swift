@@ -14,8 +14,8 @@ enum Gestures {
     return XCUIDevice.shared.orientation == target ? nil : "the device did not turn to \(orientation)"
   }
 
-  /// Taps the controls in turn, e.g. "Mehr" in the bar. A label names a button exactly, else a tab (React Native gives that role
-  /// no trait, so it is no button here; its label may go on with what waits, "Lernen, 13 Karten fällig"), else the first button
+  /// Taps the controls in turn, e.g. "Seiten" for ≡. A label names a button exactly, else a tab (React Native gives that role
+  /// no trait, so it is no button here; its label may go on, "Eingang, 3 neu"), else the first button
   /// whose label contains it (a row reads all its texts, a symbol's name too). "swipe-back" among them is the finger's way back.
   static func tap(_ labels: [String]) -> String? {
     app.activate()
@@ -66,7 +66,7 @@ enum Gestures {
 
   /// Scrolls like a finger: up, back down, a pull past the top as for refreshing, then to the end of the page. The shot after it
   /// shows whether a screen kept its shape while scrolling (Heute's week card changed height, 09.11.2026) and how a long list
-  /// ends: its last rows clear of the bar.
+  /// ends: its last rows clear of ≡.
   static func scroll() -> String? {
     app.activate()
     Thread.sleep(forTimeInterval: 1)

@@ -1,6 +1,6 @@
 import { campusDirectory, type Portal } from "@studium-autopilot/core";
-import { router } from "expo-router";
 import { useMemo, useState } from "react";
+import { openPageLink } from "../../runtime/navigation";
 import { useSnapshotSelector } from "../../state/store";
 import { Columns, Footnote, fullDate, RowGroup, Screen, Section, Segmented, useLayout } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -31,7 +31,7 @@ const POSTFACH: LinkTile = {
   name: "Postfach",
   about: "Uni-Mail in der App",
   symbol: linkSymbol("postfach"),
-  onPress: () => router.push("/postfach"),
+  onPress: () => openPageLink("/postfach"),
   hint: "Öffnet das Postfach",
   browser: false,
 };

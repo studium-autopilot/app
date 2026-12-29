@@ -5,9 +5,9 @@
  * it can't check stores nothing. The app deletes them as the student's own Löschen does (a tombstone each; the cards' history
  * stays) and shows them with Rückgängig (docs/connector.md).
  */
-import { MAX_DECK_IDS, isAgentDeckId, isStoredModuleCode, truncate, type AgentDeck } from "@studium-autopilot/core";
+import { MAX_DECK_IDS, isAgentDeckId, isStoredModuleCode, type AgentDeck } from "@studium-autopilot/core";
 import { instant } from "../format";
-import { cleanAgentText } from "../sanitize";
+import { agentName, cleanAgentText } from "../sanitize";
 import type { PlanWrite, SnapshotRecord } from "../store";
 import { ERRORS } from "../text";
 import { toolError, type ToolOutcome } from "../tools/result";
@@ -22,18 +22,6 @@ const invalid = (text: { message: string; hint: string }): ToolOutcome => ({
   ok: false,
   error: toolError("invalid_argument", text),
 });
-
-/**
- * A deck's name as an answer echoes it: the student's own text has no cap, the answer has (`MAX_RESULT_BYTES`). Cut after cleaning,
- * which can lengthen it (NFKC turns one character into up to 18), so the cleaning the answer gets again changes nothing.
- */
-const NAME_CHARS = 120;
-/**
- * Cut first to a bound well past what the answer shows, so cleaning (whose markup patterns can rescan the rest of a text at each
- * `<`) costs no more for a name of any length; a name within it cleans exactly as before.
- */
-const CLEANED_CHARS = 4 * NAME_CHARS;
-const nameOf = (deck: AgentDeck) => truncate(cleanAgentText(truncate(deck.name, CLEANED_CHARS)), NAME_CHARS);
 
 /**
  * A deck's module as a stored code, checked again after cleaning so NFKC expansion inside `cleanAgentText` cannot grow a 40-char
@@ -51,7 +39,7 @@ function deckRow(id: string, deck: AgentDeck) {
   // A module only as a stored code: the snapshot's reader takes any text there, a newer build may know other forms, and the answer stays small.
   return compact({
     id,
-    name: nameOf(deck),
+    name: agentName(deck.name),
     module: moduleOf(deck),
     cards,
   });
@@ -119,7 +107,7 @@ export const deleteFlashcards: ToolDefinition = {
     if (!known.size) return { ok: false, error: toolError("not_available", DELETE_ERRORS.noDeckIds) };
     const unknown = ids.filter((id) => !known.has(id));
     if (unknown.length) {
-      const listed: ListedDeck[] = [...known].map(([id, deck]) => ({ id, name: nameOf(deck) }));
+      const listed: ListedDeck[] = [...known].map(([id, deck]) => ({ id, name: agentName(deck.name) }));
       return { ok: false, error: toolError("unknown_deck", DELETE_ERRORS.unknownDecks(unknown, listed)) };
     }
     const change = readPlanChange({ v: 1, deleteDecks: ids });

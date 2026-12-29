@@ -48,7 +48,6 @@ export {
 } from "./options";
 export { parseCardText, type ParseWarningCode } from "./parseText";
 export { parseTsv, type TsvWarningCode } from "./parseTsv";
-export { readDeckFile, readPluginLogs } from "./pluginImport";
 export {
   answerPractice,
   practiceSelection,

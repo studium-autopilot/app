@@ -23,9 +23,3 @@ export async function pickText(): Promise<{ name: string; text: string } | null>
   const asset = result.assets[0];
   return asset ? textOf(asset) : null;
 }
-
-/** Several text files at once (an Obsidian vault's deck notes and review logs); empty when cancelled. */
-export async function pickTexts(): Promise<{ name: string; text: string }[]> {
-  const result = await DocumentPicker.getDocumentAsync({ type: TYPES, copyToCacheDirectory: true, multiple: true });
-  return result.canceled ? [] : Promise.all(result.assets.map(textOf));
-}

@@ -1,5 +1,5 @@
 /** Journey definitions (what a linked assistant changed, and Rückgängig) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 const LINK_CLAUDE = [
   "--route",
@@ -25,7 +25,9 @@ export const assistantLineJourneys = [
       ...LINK_CLAUDE,
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
-      ...nav("Lernen"),
+      ...MENU,
+      "--tap-exact",
+      "Lernplan",
       ...expect("Von deinem Assistenten (claude.ai): 3 Kapitel abgehakt"),
       ...aria('button "Rückgängig"'),
     ],
@@ -43,7 +45,7 @@ export const assistantLineJourneys = [
       ...LINK_CLAUDE,
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
-      ...nav("Lernen"),
+      ...MENU,
       "--tap-exact",
       "Karteikarten",
       ...expect("1 Karte neu, 1 geändert, 1 gelöscht in „Mathe für die Klausur“"),
@@ -67,7 +69,7 @@ export const assistantLineJourneys = [
       ...LINK_CLAUDE,
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
-      ...nav("Lernen"),
+      ...MENU,
       "--tap-exact",
       "Karteikarten",
       ...expect("neuer Stapel „Optimierung unter Nebenbedingungen“ · 8 Karten"),

@@ -37,14 +37,11 @@ export interface TodayAgendaProps {
    * card lies over it until opened, so it never makes the row taller).
    */
   panel?: boolean;
-  /**
-   * Under the lists: the notices, on an iPhone where the studies stand (not the panel's: beside the week the notices stand at the
-   * column's foot, `listsFoot`). What the lists hold beyond their rows stays under it, at the page's end.
-   */
+  /** Under the lists (not the panel's: beside the week the notices stand at the column's foot, `listsFoot`). */
   footer?: ReactNode;
-  /** Where the panel's card ends, short of its column's end: over the notices (`listsFoot`). */
+  /** Where the panel's card ends, short of its column's end: over the notices and above ≡ (`listsFoot`). */
   endInset?: number;
-  /** The panel opens or closes its whole list (`Screen.endInside`: closed, the page keeps no room of its own at its end). */
+  /** The panel opens or closes its whole list (`Screen.endInside`: closed, the page keeps no room of its own for ≡). */
   onExpanded?: (expanded: boolean) => void;
   /** Under the week: the page calls it as it scrolls (`Screen.onScroll`), and the held lists let go once out of sight. */
   release?: MutableRefObject<((below: number) => void) | null>;
