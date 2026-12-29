@@ -5,6 +5,7 @@
  */
 import { titleKey, type AgentSnapshot, type ModuleCode } from "@studium-autopilot/core";
 import type { SnapshotLoad } from "../store";
+import { agentName } from "../sanitize";
 import { ERRORS } from "../text";
 import { toolError, type ToolError } from "./result";
 
@@ -72,7 +73,7 @@ function closest(word: string, known: readonly Known[]): string[] {
     .map((module) => ({ module, score: score(module) }))
     .sort((a, b) => a.score - b.score || (a.module.code < b.module.code ? -1 : 1))
     .slice(0, SUGGESTIONS)
-    .map(({ module }) => `${module.code} (${module.name})`);
+    .map(({ module }) => `${module.code} (${agentName(module.name)})`);
 }
 
 export type ModuleFilter = { ok: true; codes: ReadonlySet<ModuleCode> | null } | { ok: false; error: ToolError };

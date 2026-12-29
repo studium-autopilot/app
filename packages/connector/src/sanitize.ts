@@ -10,33 +10,42 @@
  * app's own ILIAS, Alma and central links: kept only as HTTPS on the hosts the central data may link to, in a form every URL parser
  * reads alike, else dropped.
  */
-import { cleanText, hasInvisible, isAllowedLink, nfkc, SOURCE_LINK_DOMAINS } from "@studium-autopilot/core";
+import { cleanText, hasInvisible, isAllowedLink, nfkc, SOURCE_LINK_DOMAINS, truncate } from "@studium-autopilot/core";
 import { parseUrl } from "@studium-autopilot/uni";
 import { images, links, tags, wikiImages } from "./sanitizeMarkup";
 
 const UNIVERSITY = /(^|\.)uni-tuebingen\.de$/;
 /** A host as DNS spells it: ASCII labels between single dots. A university page is kept whole only on such a host. */
 const DNS_NAME = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/;
-/** A scheme and `//` anywhere in a word: `_https://`, `1https://` aren't at a word boundary, so `ADDRESS` doesn't see them. */
-const SCHEME_IN_WORD = /[a-z][a-z0-9+.-]*:\/\//i;
+const SCHEME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+.-";
 /**
  * What any rule below could change, besides core's invisible characters: markup characters and entities, a scheme, `www.`, `//`,
- * a dot with a path after it, a percent-encoded byte, a compatibility form NFKC folds (fullwidth, "․", "…"), whitespace to fold, combining marks (NFC).
+ * a dot with a path after it, a percent-encoded byte, a compatibility form NFKC folds (fullwidth, "․", "…", and "⁇" or "℀", which hold a
+ * path's first character), whitespace to fold, combining marks (NFC).
  * Most strings (dates, times, codes, plain titles) have none and skip the rules, which matters at 10 ms of CPU per request. Built
  * from a string, so this file holds no combining mark.
  */
 const MAYBE_DIRTY = new RegExp(
-  "[<>\\[&\\t\\r\\\\]|[\\u{300}-\\u{36f}\\u{2024}-\\u{2026}\\u{3002}\\u{fe50}-\\u{fe6f}\\u{ff00}-\\u{ffef}]|[a-z]:|www\\.|//|\\.\\S*[/?#]|%[0-9a-f]{2}| {2}|^\\s|\\s$|\\n{3}",
+  "[<>\\[&\\t\\r\\\\]|[\\u{300}-\\u{36f}\\u{2024}-\\u{2026}\\u{2047}-\\u{2049}\\u{2100}\\u{2101}\\u{2105}\\u{2106}\\u{3002}\\u{fe16}\\u{fe50}-\\u{fe6f}\\u{ff00}-\\u{ffef}]|[a-z]:|www\\.|//|\\.[^\\s./?#]*[/?#]|%[0-9a-f]{2}| {2}|^\\s|\\s$|\\n{3}",
   "iu",
 );
 const NAMED: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const ENTITY = /&(?:([a-z]+)|#([0-9]{1,7})|#x([0-9a-f]{1,6}));/gi;
 const NOT_IN_ADDRESS = "[^\\s<>()[\\]\"'`]";
-/** An address with a scheme (any), `www.` and a name, or `//` and a name; a name with a path and no scheme is `pathless`'s. */
+/** An address that starts with `www.` and a name, or `//` and a name; one with a scheme, or a name with a path, is `pathless`'s. */
 const ADDRESS = new RegExp(
-  `\\b[a-z][a-z0-9+.-]*://${NOT_IN_ADDRESS}+|\\bwww\\.${NOT_IN_ADDRESS}+|` +
-    `(?<![\\p{L}\\p{N}_./-])//(?:[a-z0-9-]+\\.)+[a-z]{2,24}(?::[0-9]{1,5})?(?:[/?#]${NOT_IN_ADDRESS}*)?`,
+  `\\bwww\\.${NOT_IN_ADDRESS}+|` +
+    `(?<![\\p{L}\\p{N}_./:-])//(?:[a-z0-9-]+\\.)+[a-z]{2,24}(?::[0-9]{1,5})?(?:[/?#]${NOT_IN_ADDRESS}*)?`,
   "giu",
+);
+/**
+ * An IPv6 host with a path after it: a word ends at a bracket, so no other rule sees that the two belong together. A word that is
+ * a university page is found first, with the ones in its query, which stay as the rest of it does.
+ */
+const IPV6_WITH_PATH = new RegExp(
+  `(?<!${NOT_IN_ADDRESS})https://(?:[a-z0-9-]+\\.)*uni-tuebingen\\.de(?::[0-9]{0,5})?[/?#]${NOT_IN_ADDRESS}*(?:\\[${NOT_IN_ADDRESS}*\\]${NOT_IN_ADDRESS}*)*|` +
+    `(\\[([0-9a-f:.]+)\\])(?::[0-9]{0,5})?[/?#\\\\]${NOT_IN_ADDRESS}*`,
+  "gi",
 );
 /** A word as an agent could take it for an address: up to whitespace, brackets or quotes. */
 const WORD = new RegExp(`${NOT_IN_ADDRESS}+`, "gu");
@@ -69,6 +78,16 @@ function tail(text: string, chars: string): string {
   return text.slice(at);
 }
 const withoutDots = (name: string): string => name.slice(0, name.length - tail(name, ".").length);
+
+/** Where an address with a scheme starts in `word`, `_https://` and `1https://` too; -1 without one. Read back from each `://`, as `tail` is. */
+function schemeStart(word: string): number {
+  for (let at = word.indexOf("://"); at >= 0; at = word.indexOf("://", at + 1)) {
+    const run = tail(word.slice(0, at), SCHEME_CHARS);
+    const letter = run.search(/[a-z]/i);
+    if (letter >= 0) return at - run.length + letter;
+  }
+  return -1;
+}
 
 /** Named and numeric entities decoded until none is left (`&amp;lt;` is `<`); a few rounds at most. */
 function decodeEntities(text: string): string {
@@ -132,10 +151,11 @@ function inWord(found: string): string {
   return address(found.slice(0, found.length - trail.length)) + trail;
 }
 
-/** An address as an agent may get it: through `address` with a scheme or `www.`, else only the name before any path. */
+/** What `ADDRESS` found as an agent may get it: through `address` with `www.`, else only the name before any path. */
 function reduced(found: string): string {
-  if (/^(?:[a-z][a-z0-9+.-]*:\/\/|www\.)/i.test(found)) return address(found);
-  return /^\/*([^/?#:]+)/.exec(found)?.[1] ?? "";
+  const trail = tail(found, SENTENCE_ENDS);
+  const name = found.slice(0, found.length - trail.length);
+  return (/^www\./i.test(name) ? address(name) : (/^\/*([^/?#:]+)/.exec(name)?.[1] ?? "")) + trail;
 }
 
 /**
@@ -152,15 +172,21 @@ function isHost(name: string): boolean {
  * A word with a host and a path after it, cut after the host: `evil。dev/c?d=` is `evil.dev`, `Ordner/evil.dev/c` is
  * `Ordner/evil.dev`. Read as a URL parser reads it (NFKC, IDNA's full stops); a word without such a host stays as written, so
  * "Kap. 3.2/3.3", "R²" and "Abgabe 18.11./19.11." are untouched. A scheme inside the word goes through `address` from there on, so
- * a university page the address rule kept whole stays whole and `_https://evil.dev/c` is `_evil.dev`.
+ * a university page stays whole, with an address in its query too, and `_https://evil.dev/c` is `_evil.dev`; after a host with a path
+ * it belongs to that path, and what comes before it is read as `continued`: a `?` there starts a query and ends no sentence.
  */
-function pathless(word: string): string {
-  const page = word.includes("://") ? word.search(SCHEME_IN_WORD) : -1;
-  if (page >= 0) return pathless(word.slice(0, page)) + inWord(word.slice(page));
-  if (!ANY_STOP.test(word) && !PERCENT.test(word)) return word;
+function pathless(whole: string, continued = false): string {
+  const page = schemeStart(whole);
+  if (page >= 0) {
+    const before = whole.slice(0, page);
+    const cut = pathless(before, true);
+    return cut === before ? before + inWord(whole.slice(page)) : cut;
+  }
+  if (!ANY_STOP.test(whole) && !PERCENT.test(whole)) return whole;
+  const word = whole.replace(ADDRESS, reduced);
   const decoded = decodePercent(word);
   const read = nfkc(decoded).replace(IDEOGRAPHIC_STOP, ".");
-  const trail = tail(read, SENTENCE_ENDS);
+  const trail = continued ? "" : tail(read, SENTENCE_ENDS);
   const body = read.slice(0, read.length - trail.length);
   for (const host of body.matchAll(HOST)) {
     const end = host.index + host[0].length;
@@ -180,18 +206,21 @@ export function cleanAgentText(text: string): string {
   out = out.replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S.*$/gm, "");
   out = tags(links(wikiImages(images(out)), address));
   out = out.replace(/\b(?:obsidian|javascript|vbscript):\S*|\bfile:\/\/\S*|\bdata:[a-z]+\/\S*/gi, "");
-  out = out.replace(ADDRESS, (found) => {
-    // A sentence's full stop after an address belongs to the sentence.
-    const trail = tail(found, SENTENCE_ENDS);
-    return reduced(found.slice(0, found.length - trail.length)) + trail;
-  });
-  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, pathless));
+  out = out.replace(IPV6_WITH_PATH, (found, host: string | undefined, name = "") =>
+    // "[10:15:00]/Raum" is a time.
+    host !== undefined && (name.includes("::") || name.split(":").length > 6) ? host : found,
+  );
+  out = out.replace(LINE_WITH_PATH, (line) => line.replace(WORD, (word) => pathless(word)));
   return out
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+
+const NAME_CHARS = 120;
+/** The name of a deck or module in a sentence: cut before the rules, which cost by the character, and after, since NFKC can make it longer. */
+export const agentName = (name: string): string => truncate(cleanAgentText(truncate(name, 4 * NAME_CHARS)), NAME_CHARS);
 
 /** A link an agent may follow: HTTPS on the university's or the student council's hosts, no user info, backslash or invisible character. */
 const safeLink = (value: string): string | undefined =>
