@@ -1,5 +1,5 @@
 /** Journey definitions (datesStudy) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, tab, tap } from "../journeys-args.mjs";
+import { aria, expect, inView, IPHONE, monday, tab, tap } from "../journeys-args.mjs";
 
 export const datesStudyJourneys = [
   {
@@ -61,11 +61,29 @@ export const datesStudyJourneys = [
       "--wait",
       "500",
       ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
-      ...aria('button "Di 1., 0 Termine, 4 Lehrveranstaltungen" [pressed]'),
+      ...inView("Di 1., 0 Termine, 4 Lehrveranstaltungen"),
       ...tab("Woche"),
       ...expect("Vorlesungswoche 8 von 16"),
       ...tap("Zu heute"),
       ...expect("November 2026", "Vorlesungswoche 6 von 16"),
+    ],
+  },
+  {
+    // At a large text size the key under a phone's semester takes more than one line; the sheet's own height cut it off.
+    id: "termine-key",
+    area: "termine",
+    covers: ["termine-key"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--text-scale",
+      "1.6",
+      "--route",
+      "/termine",
+      ...tab("Semester"),
+      "--scroll",
+      "2000",
+      ...inView("Prüfung", "Frist", "Uni", "Prüfungsphase", "vorlesungsfrei"),
     ],
   },
   {

@@ -17,7 +17,7 @@
  *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label"]... [--back]... [--link /path]...
- *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
+ *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not | --expect-in-view) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
  *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
  *
@@ -135,6 +135,8 @@
  *                   space (a line break too) as one space.
  *   --expect-aria T, --expect-aria-not T   the same on the whole accessibility tree (what `.aria.txt` holds), roles and states
  *                   included: `button "Heute" [pressed]`, `button "Rückgängig" [disabled]`.
+ *   --expect-in-view T   something whose whole name or text is T stands whole on the screen: inside the window and every
+ *                   container that clips it. The two others hold a page beside the one in sight, too.
  * A failed check is logged like a failed tap (`expect "T" failed: "T" not found in the page's visible text …`), the next step
  * runs, and the run ends with exit 1.
  * What the app hands to the system shows as lines after the first of `.txt`: `# opened: <url>` (a link, `app-settings:`),
