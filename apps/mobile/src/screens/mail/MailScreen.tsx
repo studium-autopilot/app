@@ -37,7 +37,6 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
   const actions = useActions();
   const { colors } = useTheme();
   const window = useWindowDimensions();
-  // The page's own width: what else stands beside it (a sidebar) takes its room from the window's.
   const [page, setPage] = useState<{ window: number; width: number } | null>(null);
   const uid = Number(params.uid);
   const chosen =

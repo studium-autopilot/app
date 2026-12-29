@@ -1,5 +1,5 @@
 /** Journey definitions (the setup guide "KI-Assistent verbinden") for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 const button = (label) => ["--role", "button", "--tap-exact", label];
 const not = (text) => ["--expect-not", text];
@@ -143,10 +143,11 @@ export const assistantGuideJourneys = [
     ...button("Weiter"),
     ...expect("Melde dich an"),
     ...tap("Abbrechen"),
-    ...nav("Heute"),
+    ...MENU,
+    ...button("Heute"),
     ...tap("Weiter verbinden"),
     ...expect("Melde dich an"),
     ...tap("Abbrechen"),
-    ...aria('heading "Als Nächstes"', 'button "Weiter verbinden"'),
+    ...aria('heading "Guten Tag', 'button "Weiter verbinden"'),
   ]),
 ];

@@ -14,7 +14,7 @@ enum Gestures {
     return XCUIDevice.shared.orientation == target ? nil : "the device did not turn to \(orientation)"
   }
 
-  /// Taps the controls in turn, e.g. "Mehr" in the bar. A label names a button exactly, else a tab (React Native gives that role
+  /// Taps the controls in turn, e.g. "Seiten" for ≡. A label names a button exactly, else a tab (React Native gives that role
   /// no trait, so it is no button here; its label may go on with what waits, "Lernen, 13 Karten fällig"), else the first button
   /// whose label contains it (a row reads all its texts, a symbol's name too). "swipe-back" among them is the finger's way back.
   static func tap(_ labels: [String]) -> String? {

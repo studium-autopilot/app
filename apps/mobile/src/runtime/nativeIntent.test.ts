@@ -1,24 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as NativeIntent from "../../app/+native-intent";
-import type * as Navigation from "./navigation";
 import type * as StartLink from "./startLink";
 
 const platform = vi.hoisted(() => ({ OS: "android" }));
 vi.mock("react-native", () => ({ Platform: platform }));
-/** The running app: Termine open, over it a half-written mail. */
-const root = vi.hoisted(() => ({
-  routes: [
-    { name: "(seiten)", state: { key: "tabs", index: 1, routes: [{ name: "(heute)" }, { name: "(termine)" }] } },
-    { name: "mail-neu" },
-  ],
-}));
-vi.mock("expo-router", () => ({ router: {}, useNavigationContainerRef: () => ({ getRootState: () => root }) }));
-vi.mock("react", async (real) => ({ ...(await real<object>()), useEffect: (run: () => void) => run() }));
 
 let redirectSystemPath: typeof NativeIntent.redirectSystemPath;
 let takeStartLink: typeof StartLink.takeStartLink;
 let startLinkShown: typeof StartLink.startLinkShown;
-let useTabMoves: typeof Navigation.useTabMoves;
 const READY = { key: "stack-root" };
 
 beforeEach(async () => {
@@ -26,7 +15,6 @@ beforeEach(async () => {
   vi.resetModules();
   ({ redirectSystemPath } = await import("../../app/+native-intent"));
   ({ takeStartLink, startLinkShown } = await import("./startLink"));
-  ({ useTabMoves } = await import("./navigation"));
 });
 
 describe("external links and connector approval routing", () => {
@@ -34,14 +22,14 @@ describe("external links and connector approval routing", () => {
     expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: true })).toBe("/");
     expect(takeStartLink(undefined)).toBeNull();
     expect(takeStartLink({ key: "" })).toBeNull();
-    expect(takeStartLink(READY)).toEqual({ href: "/(studium)/studium/B180", withAnchor: true });
+    expect(takeStartLink(READY)).toEqual(["/studium", "/studium/B180"]);
     expect(takeStartLink(READY)).toBeNull();
 
     startLinkShown();
     expect(redirectSystemPath({ path: "studiumautopilot://termine/own%3Aabc", initial: false })).toBe("");
-    expect(takeStartLink(READY)).toEqual({ href: "/termine/own%3Aabc", withAnchor: false });
+    expect(takeStartLink(READY)).toEqual(["/termine/own%3Aabc"]);
     expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("");
-    expect(takeStartLink(READY)?.href).toBe("/(heute)");
+    expect(takeStartLink(READY)).toEqual(["/"]);
   });
 
   it("passes Obsidian onboarding links straight to the router on Android", () => {
@@ -59,7 +47,7 @@ describe("external links and connector approval routing", () => {
       `/approve/${token}`,
     ]) {
       expect(redirectSystemPath({ path: link, initial: true })).toBe("/");
-      expect(takeStartLink(READY)?.href).toBe(`/ki-bestaetigen?anfrage=${token}`);
+      expect(takeStartLink(READY)).toEqual([`/ki-bestaetigen?anfrage=${token}`]);
     }
   });
 
@@ -76,20 +64,14 @@ describe("external links and connector approval routing", () => {
     }
   });
 
-  it("opens non-approval links directly on iOS: at the start in the page's own tab, later in the open one", () => {
+  it("opens non-approval links directly on iOS", () => {
     platform.OS = "ios";
     expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: false })).toBe(
       "studiumautopilot://studium/B180",
     );
-    // With a sheet over the pages the router would open it in Heute's tab.
-    useTabMoves();
-    expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: false })).toBe(
-      "/(termine)/studium/B180",
-    );
-    expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("/(heute)");
     expect(
       redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true }),
-    ).toBe("/(studium)/studium/B180");
+    ).toBe("/studium/B180");
     const setup = "studiumautopilot://einrichtung?von=obsidian&v=1";
     expect(redirectSystemPath({ path: setup, initial: true })).toBe(setup);
     expect(takeStartLink(READY)).toBeNull();

@@ -7,9 +7,12 @@ vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("react-native-safe-area-context", async () => (await import("../testing/rnMocks")).rnMocks.safeArea);
 
 describe("TileGrid", () => {
-  it("makes the tiles of a row equally tall, whatever each says", () => {
+  it.each([
+    ["makes the tiles of a row equally tall", false, "stretch"],
+    ["leaves each tile as tall as what it says where the page asks for it", true, "flex-start"],
+  ])("%s", (_, fit, align) => {
     const tree = renderUi(
-      <TileGrid columns={3} weights={[1.6, 1, 1]}>
+      <TileGrid columns={3} weights={[1.6, 1, 1]} fit={fit}>
         <Txt>Eins</Txt>
         <Txt>{"Zwei\nZeilen"}</Txt>
         <Txt>Drei</Txt>
@@ -18,6 +21,6 @@ describe("TileGrid", () => {
     );
     const row = tree.findAllByType("View").find((view) => view.style.flexDirection === "row");
     expect(row?.children).toHaveLength(3);
-    expect(row?.style.alignItems).toBe("stretch");
+    expect(row?.style.alignItems).toBe(align);
   });
 });

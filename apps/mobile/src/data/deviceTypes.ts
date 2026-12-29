@@ -19,7 +19,6 @@ import {
   type FeedId,
   type LoginState,
 } from "@studium-autopilot/uni";
-import type { BarVersion } from "../runtime/bars";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
@@ -244,12 +243,8 @@ export interface DeviceValues {
    * with the central reader that read them: another reader's first read is a baseline. Null before the first.
    */
   remindedDates: { reader: number; marks: readonly RemindedMark[] } | null;
-  /** The sidebar shows the semester's modules under Studium. */
-  sidebarModules: boolean;
-  /** The sidebar the student chose; null: by the window's width. */
-  sidebar: "wide" | "narrow" | null;
-  /** The bar's version the student tries (`runtime/bars.ts`, `BAR_TRIAL`); null: the app's. */
-  barVersion: BarVersion | null;
+  /** The ≡ list's "Module" row is unfolded. */
+  menuModulesOpen: boolean;
   /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
   modulePart: ModulePart;
   /** Termine's switch "Pflicht | Alles". */
@@ -474,9 +469,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   almaReader: 0,
   changeNotifications: { timetable: true, ilias: true, documents: true },
   remindedDates: null,
-  sidebarModules: true,
-  sidebar: null,
-  barVersion: null,
+  menuModulesOpen: false,
   modulePart: "files",
   datesView: "required",
   programmeRequest: null,

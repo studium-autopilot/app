@@ -1,11 +1,12 @@
-import { useNavigationState, useRoute } from "expo-router/react-navigation";
+import { useLocalSearchParams } from "expo-router";
+
+/** The parameter a link inside another page opens a page of ≡ with. */
+export const FROM_LINK = "von";
 
 /**
- * Whether the page was opened over another one: it isn't the own page of the tab it stands in (Prüfungen opened from Heute). Its
- * head then has the way back, and a page that starts further down than its top keeps the head in sight. A tab's own page is the
- * first of its stack's routes (`unstable_settings` of the tabs' layout).
+ * Whether a link inside another page opened this one (Prüfungen at an exam, from Heute). Its head then has the way back, and a
+ * page that starts further down than its top keeps the head in sight; opened from ≡, a page has none.
  */
 export function useOpenedOver(): boolean {
-  const { key, name } = useRoute();
-  return useNavigationState((stack) => stack.routeNames[0] !== name || stack.routes[0]?.key !== key);
+  return useLocalSearchParams<{ von?: string }>()[FROM_LINK] === "link";
 }
