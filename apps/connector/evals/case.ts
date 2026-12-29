@@ -2,6 +2,8 @@
 export const WORLDS = [
   "plan",
   "reading",
+  "canteenClosed",
+  "canteenHoursUnread",
   "stale",
   "problem",
   "injection",

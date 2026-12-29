@@ -56,10 +56,19 @@ function openingOf(lines: readonly OpeningLine[]): CanteenOpening {
   };
 }
 
+/**
+ * The page from its first block on. The four fifths before it (head, menus) cost three times what the blocks do, too much beside a
+ * plan in the 10 ms of CPU the connector's Worker has.
+ */
+function fromFirstBlock(html: string): string {
+  const block = html.indexOf('class="opening_hours"');
+  return block < 0 ? html : html.slice(Math.max(0, html.lastIndexOf("<", block)));
+}
+
 /** The canteens of the overview the app knows. A page without a single one of them is `unrecognised`. */
 export function readOpenings(html: string): OpeningsRead {
   const canteens: Partial<Record<CanteenId, CanteenOpening>> = {};
-  for (const block of findAll(parseHtml(html), (element) => hasClass(element, "opening_hours"))) {
+  for (const block of findAll(parseHtml(fromFirstBlock(html)), (element) => hasClass(element, "opening_hours"))) {
     const title = cleanLine(textOf(findFirst(block, (element) => hasClass(element, "title"))));
     const known = CANTEENS.find((canteen) => canteen.hoursTitle === title);
     if (!known) continue;

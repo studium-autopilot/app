@@ -15,6 +15,7 @@ import type { WorldName } from "./case";
 import { withComposedStudy } from "./composed";
 import { DOCUMENT_SOURCES, documentsText, INJECTED, setupText } from "./documents";
 import { deviceFiles } from "./files";
+import { canteens } from "./canteens";
 import { deckCards } from "./flashcards";
 import { withPointsStudy } from "./points";
 
@@ -193,6 +194,7 @@ export async function buildWorld(name: WorldName): Promise<World> {
     ...(name === "cards" || name === "cardsInjection" || name === "setup"
       ? { cards: await deckCards(name === "cardsInjection") }
       : {}),
+    ...(name === "canteenClosed" || name === "canteenHoursUnread" ? { mensa: canteens(name, clock) } : {}),
   });
   const init = await rpc(handle, "initialize", {
     protocolVersion: "2025-06-18",

@@ -67,6 +67,15 @@ describe("readOpenings", () => {
     expect(read(line("Aktuell", "geschlossen"))?.closed).toBe(true);
   });
 
+  it("reads only from the first block on, whatever the page's menus before it leave open", () => {
+    const blocks = block("Morgenstelle", line("Mo - Fr", "11:30 Uhr - 14:00 Uhr"), line("14.05.27", "geschlossen"));
+    const result = readOpenings(`<html><body><nav><textarea>Suche</nav>${blocks}</body></html>`);
+    expect(result.kind === "openings" && result.canteens.morgenstelle).toMatchObject({
+      closures: [{ start: "2027-05-14", end: "2027-05-14" }],
+      closed: false,
+    });
+  });
+
   it("leaves out canteens the app has no plan for, and never reads another page as an overview", () => {
     const both = readOpenings(
       page(block("Theologicum", line("Fr", "09:00")), block("Prinz Karl", line("Fr", "09:00"))),

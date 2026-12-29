@@ -1,7 +1,7 @@
 /**
  * The production Worker (`wrangler.toml`'s top level). It imports nothing of the demo: there is no flag that could make it serve
  * the demo student, because the code isn't in its bundle (`bundle.test.ts`). Central data comes from GitHub Pages, the meal plans
- * from the Studierendenwerk's feed with the app's reader (Philip, 23.11.2026), through `mensaTransport`'s exact feed URLs.
+ * and opening hours from the Studierendenwerk with the app's readers (Philip, 23.11.2026), through `mensaTransport`'s exact URLs.
  * It exports `default` and the Durable Object's class alone: workerd reads every named export of the main module as an entrypoint
  * and refuses to start when one isn't (`bundle.test.ts`).
  */

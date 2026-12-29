@@ -1,10 +1,22 @@
 /**
- * `mensa`: one canteen's meals on one day from the Studierendenwerk's feed; public data, no student data involved. A real day is
- * about 3 KB; whatever the feed holds, the answer is cut by whole meals to the byte cap, and only the meals that can still fit
- * are cleaned, so a broken day of a thousand meals costs a request no more than a full answer.
+ * `mensa`: one canteen's meals on one day from the Studierendenwerk's feed; public data, no student data involved. The feed lists
+ * meals on closed days too, so the opening hours go first, and an answer without them says so.
+ *
+ * A real day is about 3 KB; whatever the feed holds, the answer is cut by whole meals to the byte cap, and only the meals that can
+ * still fit are cleaned, so a broken day of a thousand meals costs a request no more than a full answer.
  */
 import { berlinToday } from "@studium-autopilot/core";
-import { CANTEENS, canteenOf, DEFAULT_CANTEEN, type CanteenId, type Meal } from "@studium-autopilot/uni";
+import {
+  CANTEENS,
+  canteenOf,
+  closedForNow,
+  closureOn,
+  DEFAULT_CANTEEN,
+  nextOpenDay,
+  opensOn,
+  type CanteenId,
+  type Meal,
+} from "@studium-autopilot/uni";
 import { dayLabel, instant, weekdayOf } from "../format";
 import { cleanJson } from "../sanitize";
 import { ERRORS, FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
@@ -55,7 +67,7 @@ export const mensa: ToolDefinition = {
     },
     date: { kind: "day", description: FIELD_TEXT.mensaDate },
   },
-  outputSchema: output({ fetched_at: S, canteen: O, date: S, weekday: S, meals: A, truncated: B, next: S }, [
+  outputSchema: output({ fetched_at: S, canteen: O, date: S, weekday: S, note: S, meals: A, truncated: B, next: S }, [
     "fetched_at",
     "canteen",
     "date",
@@ -77,19 +89,28 @@ export const mensa: ToolDefinition = {
           ),
         ),
       };
-    if (canteen.closed) {
+    const plan = await source.plan(id);
+    const { opening } = plan;
+    if (closedForNow(canteen, opening)) {
+      const others = CANTEENS.filter((c) => c !== canteen && !c.closed).map((c) => c.id);
+      return { ok: false, error: toolError("not_available", ERRORS.canteenClosed(canteen.name, others)) };
+    }
+    if (!opensOn(canteen, opening, date)) {
+      const closure = closureOn(opening, date);
+      const next = nextOpenDay(canteen, opening, date);
       return {
         ok: false,
         error: toolError(
           "not_available",
-          ERRORS.canteenClosed(
+          ERRORS.canteenClosedOn(
             canteen.name,
-            CANTEENS.filter((c) => !c.closed).map((c) => c.id),
+            dayLabel(date),
+            closure ? `${closure.start} to ${closure.end}` : null,
+            next ? dayLabel(next.date) : null,
           ),
         ),
       };
     }
-    const plan = await source.plan(id);
     if (plan.kind === "unavailable") return { ok: false, error: toolError("upstream_unavailable", ERRORS.mensaDown) };
     if (plan.kind === "busy") return { ok: false, error: toolError("upstream_unavailable", ERRORS.mensaBusy) };
     const day = plan.days.find((entry) => entry.date === date);
@@ -109,6 +130,7 @@ export const mensa: ToolDefinition = {
       canteen: { id, name: canteen.name },
       date,
       weekday: weekdayOf(date),
+      ...(opening ? {} : { note: NEXT.canteenHoursUnread }),
     });
     const value = { ...head, meals: rowsUpToCap(day.meals) };
     return { ok: true, value: fitList(value, "meals", () => NEXT.mensaRest) };

@@ -2,7 +2,7 @@
  * Test support, imported only by tests: the outside world the production Worker reaches (`outbound.ts`), served on this machine.
  * GitHub Pages serves the central data as published (`packages/demo/data/central-v1`, its manifest included), the
  * Studierendenwerk the demo's invented plans in the real feed's shape after `FEED_ANSWERS_AFTER_MS` (so a call can arrive while a
- * fetch runs, as on the real site), claude.ai its client metadata document, Cloudflare's GraphQL Analytics API a quiet account
+ * fetch runs, as on the real site) and its opening hours, claude.ai its client metadata document, Cloudflare's GraphQL Analytics API a quiet account
  * to a request with the test's token (the relay's hourly check, `analytics.ts`), and Google its attestation status list (150
  * invented serials, then 304 to a request that names its Last-Modified) and its root file as Google publishes it
  * (`attestStatus.ts`). APNs takes a push to an iPhone's address under an ES256 provider token; Google's token endpoint gives an
@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CENTRAL_BASE_URL, systemClock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
-import { MENSA_HOST } from "@studium-autopilot/uni";
+import { CANTEENS, MENSA_HOST } from "@studium-autopilot/uni";
 import { GRAPHQL } from "./analytics";
 import { FREE_LIMITS } from "./healthRules";
 import { CLAUDE, claudeDocument } from "./testing";
@@ -52,6 +52,7 @@ const STATUS_LIST = JSON.stringify({
   ),
 });
 const FEED = new RegExp(`^https://${MENSA_HOST.replace(/\./g, "[.]")}/wp-json/mealplans/v1/canteens/(\\d+)[?]`);
+const OPENING_HOURS = new Set(CANTEENS.map((canteen) => canteen.hoursSource.url));
 export const FEED_ANSWERS_AFTER_MS = 1_000;
 /** The analytics token and account the tests give the Worker: not secrets. */
 export const ANALYTICS = {
@@ -176,10 +177,10 @@ export function outside(fcmAccount?: CryptoKey): Outside {
     }
     if (request.method !== "GET") return null;
     const feed = FEED.exec(request.url)?.[1];
-    if (feed !== undefined) {
-      requests.push(feed);
-      await new Promise((resume) => setTimeout(resume, FEED_ANSWERS_AFTER_MS));
-      const plan = await studierendenwerk.text({
+    if (feed !== undefined || OPENING_HOURS.has(request.url)) {
+      requests.push(feed ?? request.url);
+      if (feed !== undefined) await new Promise((resume) => setTimeout(resume, FEED_ANSWERS_AFTER_MS));
+      const page = await studierendenwerk.text({
         url: request.url,
         method: "GET",
         headers: {},
@@ -189,7 +190,7 @@ export function outside(fcmAccount?: CryptoKey): Outside {
         maxBytes: 2_000_000,
         signal: null,
       });
-      return new Response(plan.body, { status: plan.status, headers: plan.headers });
+      return new Response(page.body, { status: page.status, headers: page.headers });
     }
     requests.push(request.url);
     if (request.url === STATUS_URL) {
