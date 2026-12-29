@@ -102,6 +102,7 @@ export async function listOne(run: Run, container: ContainerRow): Promise<Stop |
 /** Trying again within this run: once ILIAS answered it, and until something ends it. */
 const retrying = (run: Run): AgainDeps => ({
   ...(run.sleep ? { sleep: run.sleep } : {}),
+  signal: run.signal,
   worthIt: () => run.report.listed > 0 && run.stopped === null && run.signal?.aborted !== true,
 });
 

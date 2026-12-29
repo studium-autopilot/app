@@ -14,7 +14,7 @@
  * changed in ILIAS (`services/changes.ts`), after the mandatory dates the refresh moved (`services/dateChanges.ts`).
  */
 import { berlinToday, CENTRAL_READER_VERSION, type StudyData, type Timetable } from "@studium-autopilot/core";
-import { createRunQueue, type RunQueue, type SyncProgress, type SyncReport } from "@studium-autopilot/uni";
+import { createRunQueue, type RunQueue, type SyncReport } from "@studium-autopilot/uni";
 
 import { loadReference } from "../data/referenceRepo";
 import type { FeedLog, RefreshKind, RefreshOutcome, RefreshProblem, RefreshRun } from "../state/connections";
@@ -22,17 +22,14 @@ import { backgroundBudget, backgroundStop, leftFor, logRun, RUNS_KEPT, type Back
 import { applyCentral, centralStatus, forgetOtherReader, liveCentralSource } from "./central";
 import { noteTimetableChanges, tellChanges } from "./changes";
 import { demoCentralSourceOf } from "./demoCentral";
-import { publishDemoVersion } from "./demo";
-import { refreshDocumentsView, runSync } from "./documents";
+import { documentStep, iliasFound, NO_DOCUMENTS, type DocumentStepResult } from "./refreshDocuments";
 import { NO_ENROLLMENTS } from "./enrollments";
 
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
-import { countUnread } from "./mail";
-import { mostUrgent, problemOfCentral, problemOfSync } from "./problems";
-import { chainedCounts, reading, showProgress, step } from "./refreshStatus";
+import { mostUrgent, problemOfCentral } from "./problems";
+import { reading, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
-import type { UniAccess } from "./uniAccess";
 
 export interface RefreshRequest {
   /** "central": only the central data, at the first start, so the interests step has the groups before the first full refresh. */
@@ -53,7 +50,6 @@ export interface RefreshRequest {
  */
 const FOREGROUND_DOCUMENT_BUDGET_MS = 5 * 60_000;
 const MIN_DOCUMENT_BUDGET_MS = 3_000;
-const VIEW_INTERVAL_MS = 3_000;
 
 async function centralStep(rt: Runtime, storing: RunQueue): Promise<RefreshProblem | null> {
   const { clock } = rt.deps;
@@ -120,63 +116,8 @@ import {
   type RunContext,
 } from "./refreshFeeds";
 
-const unknownItemsOf = (report: SyncReport) =>
-  Object.values(report.unknownTypes).reduce((sum, count) => sum + count, 0);
-
-interface DocumentStepResult {
-  problem: RefreshProblem | null;
-  report: SyncReport | null;
-  downloads: number;
-  unknownItems: number;
-}
-
 const NOTHING = Promise.resolve(null);
-const NO_DOCUMENTS: DocumentStepResult = { problem: null, report: null, downloads: 0, unknownItems: 0 };
 const NO_FEEDS: FeedSteps = { problems: [], log: {}, modules: null, closed: OPEN, reached: 0, enrollments: null };
-
-async function documentStep(
-  rt: Runtime,
-  access: UniAccess | null,
-  budgetMs: number,
-  signal: AbortSignal | null,
-): Promise<DocumentStepResult> {
-  // While the files move between the device and iCloud Drive, a sync would take moved files for deleted ones.
-  if (!access || rt.device.documentStorage.moving) return NO_DOCUMENTS;
-  step(rt, "documents");
-  let shownAt = rt.deps.clock.now();
-  let files = 0;
-  // The demo's second sync (`publishDemoVersion`) counts on from the first.
-  const counts = chainedCounts();
-  const onProgress = (p: SyncProgress) => {
-    showProgress(rt, counts.of(p));
-    // The university took the password just now: the mail server may be asked with it, too, while the documents still load.
-    if (access.passwordTaken()) void countUnread(rt, true);
-    // The first new file shows at once, a long first sync's as they arrive, never only at the end.
-    const first = files === 0 && p.downloaded > 0;
-    files = p.downloaded;
-    if (first || rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
-      shownAt = rt.deps.clock.now();
-      void refreshDocumentsView(rt).then(
-        () => rt.changed(),
-        () => undefined,
-      );
-    }
-  };
-  const sync = async () => {
-    const report = await runSync(rt, access.client, budgetMs, onProgress, signal);
-    counts.ended(report);
-    return report;
-  };
-  const report = await sync();
-  const demoReport = await publishDemoVersion(rt, report, sync);
-  await refreshDocumentsView(rt);
-  return {
-    problem: mostUrgent([problemOfSync(report), demoReport && problemOfSync(demoReport)]),
-    report,
-    downloads: report.downloaded + (demoReport?.downloaded ?? 0),
-    unknownItems: unknownItemsOf(report) + (demoReport ? unknownItemsOf(demoReport) : 0),
-  };
-}
 
 /**
  * The demo's second revision also cancels and moves a session in the shown week: while its comparison is due (the
@@ -211,6 +152,8 @@ export async function runRefresh(
     access: accessOf(rt, request.kind === "user" ? "user" : "background"),
     background,
     storing: createRunQueue(),
+    // The demo's parts run in turn: the feeds would wait for documents that wait for them.
+    ilias: iliasFound(request.scope === "all" && !rt.device.demo),
   };
   const deadline = startedAt + backgroundBudget(request.round);
   const problems: (RefreshProblem | null)[] = [];
@@ -241,11 +184,12 @@ export async function runRefresh(
         : FOREGROUND_DOCUMENT_BUDGET_MS;
     // In the background a download that runs past the budget, or past the end iOS sets, is aborted instead of cut off.
     const stop = background ? backgroundStop(budget, request.expired) : null;
-    return guarded(
-      "documents",
-      () => documentStep(rt, context.access, budget, stop?.signal ?? null),
-      NO_DOCUMENTS,
-    ).finally(() => stop?.release());
+    return guarded("documents", () => documentStep(rt, context, budget, stop?.signal ?? null), NO_DOCUMENTS).finally(
+      () => {
+        stop?.release();
+        context.ilias.tell(null);
+      },
+    );
   };
   // Steps that read something new from ILIAS or Alma: none, with a problem, is the outcome "failed".
   let reached = 0;
@@ -321,6 +265,7 @@ export async function runRefresh(
       downloads,
       unknownItems,
       failure,
+      ...(reached === 0 ? { unreached: true as const } : {}),
       ...(closedNow ? { closed: closedNow } : {}),
       ...(Object.keys(feeds).length ? { feeds } : {}),
       ...(left !== null ? { left } : {}),

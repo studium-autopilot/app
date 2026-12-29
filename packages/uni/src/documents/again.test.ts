@@ -83,14 +83,18 @@ describe("a tap on a file the sync will load", () => {
   it("keeps the file: the sync goes on without it instead of asking for it over and over", async () => {
     const { h, requested, sync, tap } = world();
     h.ilias.latencyMs = (request) => (FILE.test(request.url) ? 60 * SECOND : 0);
+    // Too big to load ahead at first, so a tap finds it still at ILIAS; the lecturer replaces it while the tap loads it.
+    const listed = (size: string, day: string) =>
+      oneCourse(h, [
+        { ref: "1001", type: "file", title: "Skript", props: ["pdf", size, `${day}. Okt 2026, 09:31`] },
+        { ref: "1002", type: "file", title: "Blatt", props: ["pdf", "1 MB", "12. Okt 2026, 09:31"] },
+      ]);
+    listed("60 MB", "12");
     const first = sync();
     await h.pass(90 * SECOND);
     await first;
     h.ilias.files.set("1002", pdf("Blatt"));
-    oneCourse(h, [
-      { ref: "1001", type: "file", title: "Skript", props: ["pdf", "1.3 MB", "13. Okt 2026, 09:31"] },
-      { ref: "1002", type: "file", title: "Blatt" },
-    ]);
+    listed("1 MB", "13");
     h.clock.advance(3_600_000);
     const before = requested(FILE);
     const tapped = tap();

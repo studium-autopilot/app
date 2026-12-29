@@ -58,6 +58,8 @@ export interface RefreshRun {
   unknownItems?: number;
   /** A step that threw (a bug or a storage error): the step and the error's name, never its message. */
   failure: { step: string; error: string } | null;
+  /** It read nothing from ILIAS or Alma (runs logged before didn't say). */
+  unreached?: true;
   /** What the calendar feeds held, when they were read (runs logged before had none). */
   feeds?: FeedLog;
   /**

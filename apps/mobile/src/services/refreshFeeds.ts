@@ -25,6 +25,7 @@ import {
 } from "./feeds";
 
 import { closedServices, type Service } from "./problems";
+import type { IliasFound } from "./refreshDocuments";
 import { feedRead, reach, step } from "./refreshStatus";
 import type { Runtime } from "./runtime";
 import type { UniAccess } from "./uniAccess";
@@ -39,6 +40,7 @@ export interface RunContext {
    * of `rt.reference`, so two that stored at the same moment would lose one's part on the screens.
    */
   storing: RunQueue;
+  ilias: IliasFound;
 }
 
 export interface FeedSteps {
@@ -87,7 +89,7 @@ type Timetables = readonly Timetable[] | Promise<readonly Timetable[]>;
 /** `timetables` (Alma's and the central one) as a promise while the Alma step runs beside it, whose label stays till then. */
 async function calendarStep(
   rt: Runtime,
-  { access, storing }: RunContext & { access: UniAccess },
+  { access, storing, ilias }: RunContext & { access: UniAccess },
   until: IsoDate,
   timetables: Timetables,
   modules: ReadonlyMap<string, ModuleCode>,
@@ -99,7 +101,7 @@ async function calendarStep(
   );
   try {
     const calendar = await refreshIliasCalendar(
-      { access, credentials: rt.credentials },
+      { access, credentials: rt.credentials, ilias },
       until,
       rt.catalog,
       modules,

@@ -111,7 +111,7 @@ async function guarded<T>(url: string, signal: AbortSignalLike | null, run: () =
  * `work`'s result, or "aborted" as soon as `signal` fires: a caller that gives up doesn't wait for it. The work itself runs on
  * (the probe serves every request that timed out with this one).
  */
-function untilAborted<T>(work: Promise<T>, signal: AbortSignalLike | null): Promise<T | "aborted"> {
+export function untilAborted<T>(work: Promise<T>, signal: AbortSignalLike | null): Promise<T | "aborted"> {
   if (!signal) return work;
   if (signal.aborted) return Promise.resolve("aborted");
   return new Promise((resolve, reject) => {

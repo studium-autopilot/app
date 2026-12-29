@@ -9,14 +9,18 @@ import type { AppStoreDeps, Runtime } from "../services/runtime";
 import type { RefreshOutcome, RefreshRun } from "./connections";
 
 const AUTO_REFRESH_INTERVAL_MS = 15 * 60_000;
-/** After a refresh that reached nothing (a tunnel, the campus Wi-Fi's sign-in page, eduVPN off): 1, 2, 4, 8, then 15 minutes. */
+/** After a refresh that reached nothing for lack of a connection (a tunnel, a lift): 1, 2, 4, 8, then 15 minutes. */
 const UNREACHED_FIRST_MS = 60_000;
-/** The student comes back, maybe from switching on Wi-Fi or eduVPN; still not at every flick between two apps. */
+/**
+ * The student comes back, maybe from switching on Wi-Fi or eduVPN: 20 s after such a refresh ended, not at every flick between two
+ * apps, and up to 2 minutes when it keeps failing.
+ */
 const UNREACHED_ON_RETURN_MS = 20_000;
+const UNREACHED_ON_RETURN_MAX_MS = 2 * 60_000;
 
-/** The run read nothing because there was no way to the university: it spares its servers nothing to wait the 15 minutes. */
+/** The run read nothing because there was no way to the university. */
 const unreached = (run: RefreshRun): boolean =>
-  (run.problem === "offline" || run.problem === "vpn-required") && !run.feeds && run.downloads === 0;
+  run.unreached === true && (run.problem === "offline" || run.problem === "vpn-required");
 
 /** When the store may refresh on its own again after a refresh begun at `last`; `runs` newest first. */
 export function ownRefreshDueAt(last: number, runs: readonly RefreshRun[], returning: boolean): number {
@@ -25,8 +29,12 @@ export function ownRefreshDueAt(last: number, runs: readonly RefreshRun[], retur
   const reachedAt = runs.findIndex((run) => !unreached(run));
   const failures = reachedAt < 0 ? runs.length : reachedAt;
   if (failures === 0) return last + AUTO_REFRESH_INTERVAL_MS;
-  if (returning) return last + UNREACHED_ON_RETURN_MS;
-  return last + Math.min(AUTO_REFRESH_INTERVAL_MS, UNREACHED_FIRST_MS * 2 ** (failures - 1));
+  const wait = (first: number, max: number) => Math.min(max, first * 2 ** (failures - 1));
+  if (returning) return last + runs[0].ms + wait(UNREACHED_ON_RETURN_MS, UNREACHED_ON_RETURN_MAX_MS);
+  // While the app just stays open: ILIAS and Alma not answering looks the same as eduVPN off, and then every open app would ask
+  // again within minutes. Without a connection nothing reaches them.
+  if (runs[0].problem === "vpn-required") return last + AUTO_REFRESH_INTERVAL_MS;
+  return last + wait(UNREACHED_FIRST_MS, AUTO_REFRESH_INTERVAL_MS);
 }
 
 export interface OwnRefreshes {
@@ -75,7 +83,9 @@ export function ownRefreshes(
   return {
     auto,
     expect(r) {
-      if (deps.inForeground() && due(r, true)) r.uni.refresh = { ...r.uni.refresh, reading: true };
+      // One that runs already says itself what it still reads; it looks unfinished, as a killed one does.
+      if (deps.inForeground() && !r.uni.refresh.running && due(r, true))
+        r.uni.refresh = { ...r.uni.refresh, reading: true };
     },
     watch() {
       if (!deps.refreshWhileOpenEveryMs || dueCheck !== undefined) return;

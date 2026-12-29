@@ -17,16 +17,17 @@ const run = (startedAt: number, more: Partial<RefreshRun> = {}): RefreshRun => (
   failure: null,
   ...more,
 });
-const lost = (startedAt: number) => run(startedAt, { problem: "offline" });
+const lost = (startedAt: number) => run(startedAt, { problem: "offline", unreached: true });
+const closed = (startedAt: number) => run(startedAt, { problem: "vpn-required", unreached: true, ms: 15_000 });
 
 describe("when a refresh of the app's own is due", () => {
   it("is 15 minutes after one that reached ILIAS or Alma, whatever else it said", () => {
-    const read = { ilias: { entries: 3, events: 3 } } as unknown as RefreshRun["feeds"];
+    // The last two read pages before the connection broke, with no new file and no feed.
     for (const last of [
       run(0),
       run(0, { problem: "server" }),
-      run(0, { problem: "offline", downloads: 2 }),
-      run(0, { problem: "vpn-required", ...(read ? { feeds: read } : {}) }),
+      run(0, { problem: "offline" }),
+      run(0, { problem: "vpn-required" }),
     ])
       for (const returning of [true, false]) expect(ownRefreshDueAt(0, [last], returning)).toBe(15 * MINUTE);
   });
@@ -38,8 +39,19 @@ describe("when a refresh of the app's own is due", () => {
     expect(waits).toEqual([1, 2, 4, 8, 15, 15].map((minutes) => minutes * MINUTE));
   });
 
-  it("is 20 seconds after one without a connection when the student comes back", () => {
-    expect(ownRefreshDueAt(0, [run(0, { problem: "vpn-required" })], true)).toBe(20_000);
+  it("is 20 seconds after the end of one that found no way when the student comes back, later each time, at most 2 minutes", () => {
+    const waits = [1, 2, 3, 4, 9].map((failures) =>
+      ownRefreshDueAt(
+        0,
+        Array.from({ length: failures }, (_, i) => closed(-i * MINUTE)),
+        true,
+      ),
+    );
+    expect(waits).toEqual([20, 40, 80, 120, 120].map((seconds) => 15_000 + seconds * 1_000));
+  });
+
+  it("waits the 15 minutes in an open app when ILIAS and Alma don't answer, or every open app would ask them again at once", () => {
+    expect(ownRefreshDueAt(0, [closed(0)], false)).toBe(15 * MINUTE);
   });
 
   it("is 15 minutes after a refresh that threw, which logged nothing", () => {

@@ -175,6 +175,7 @@ export async function runSync(
     budget: { ms: budgetMs },
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
+    local: rt.docs.placing,
     ...(onProgress ? { onProgress } : {}),
   });
 }
@@ -195,6 +196,7 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
         clock: rt.deps.clock,
         catalog: rt.catalog,
         transfers: rt.docs.transfers,
+        local: rt.docs.placing,
       }),
     );
   } finally {
@@ -202,8 +204,8 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
     rest.delete(id);
     rt.docs.downloading = rest;
     await refreshDocumentsView(rt);
-    // A newer build (the running sync's) took this one's place: the tap opens the file from the view, so it waits for that one.
-    await rt.docs.building?.done;
+    // A newer build (the running sync's) took this one's place, or a newer one that one's: the tap opens the file from the view, so it waits for the last.
+    while (rt.docs.building) await rt.docs.building.done;
     rt.changed();
   }
 }

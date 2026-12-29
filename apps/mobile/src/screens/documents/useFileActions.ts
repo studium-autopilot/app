@@ -8,13 +8,11 @@ import { openDocument, shareDocuments } from "../../platform/openDocument";
 import { useToast } from "../../ui";
 import { preparedText } from "../settings/storageText";
 import { downloadNotice } from "./downloadNotice";
+import { lastTap } from "./lastTap";
 
 /** A file that is there sooner just opens, without a word about loading. */
 const SAY_LOADING_AFTER_MS = 400;
-/** After this the student has gone on to something else: the file says it is there instead of covering what they look at now. */
-const OPENS_WITHIN_MS = 10_000;
-/** Counts the taps on files, on whichever screen: only the last one tapped opens on its own. */
-let taps = 0;
+const taps = lastTap(Date.now);
 
 /** Open, share and mark documents; a file that isn't on the device yet is downloaded first, one iOS moved to iCloud is fetched. */
 export function useFileActions() {
@@ -62,17 +60,20 @@ export function useFileActions() {
 
   return {
     async open(file: FileRow) {
-      const tap = ++taps;
-      if (file.uri) return show(file, file.uri);
+      if (file.uri) {
+        taps.opened();
+        return show(file, file.uri);
+      }
       if (file.state !== "remote" && file.state !== "downloading") {
         toast({ text: "Die Datei ist noch nicht auf diesem Gerät." });
         return;
       }
-      const tappedAt = Date.now();
-      const loaded = await load(file);
+      if (!taps.tapped(file.id)) return;
+      let opens = false;
+      const loaded = await load(file).finally(() => (opens = taps.ended(file.id)));
       const uri = loaded?.uri;
       if (!loaded || !uri) return;
-      if (tap === taps && Date.now() - tappedAt <= OPENS_WITHIN_MS) return show(loaded, uri);
+      if (opens) return show(loaded, uri);
       toast({
         text: `„${loaded.title}“ ist geladen.`,
         action: { label: "Öffnen", onPress: () => void show(loaded, uri) },

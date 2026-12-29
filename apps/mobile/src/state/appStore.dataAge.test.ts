@@ -1,9 +1,11 @@
 import { afterEach, expect, it } from "vitest";
+import { createDemoTransport } from "@studium-autopilot/demo";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { dataAge } from "../screens/today/dataState";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { idle } from "./testing/idle";
+import { until } from "./testing/until";
 
 /** Monday 9 November 2026, 10:00 in Berlin; the app is opened again three days later. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);
@@ -63,4 +65,41 @@ it("never shows the old date at a launch that refreshes, from the first page on"
   await idle(store);
   expect(pages).toBeGreaterThan(1);
   expect(seen).toEqual([]);
+});
+
+it("says how old the data is on a return while the documents still load (bug: hidden until they ended)", async () => {
+  const env = createTestEnvironment();
+  const setUp = createAppStore({ ...env.deps({ now: () => T0 }), autoRefresh: false });
+  await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+  await setUp.close();
+  await env.secrets.set("uni.username", "demo");
+  await env.secrets.set("uni.password", "x");
+  const university = createDemoTransport({ clock: { now: () => LATER } });
+  let release = () => undefined as void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let loading = false;
+  const store = createAppStore({
+    ...env.deps({ now: () => LATER }),
+    autoRefresh: true,
+    sleep: async () => undefined,
+    transport: {
+      text: (request) => university.text(request),
+      clearCookies: (hosts) => university.clearCookies(hosts),
+      download: async (request) => {
+        loading = true;
+        await held;
+        return university.download(request);
+      },
+    },
+  });
+  stores.push(store);
+  const refresh = () => store.getSnapshot().connections.refresh;
+  await store.ready;
+  await until(() => expect([loading, refresh().reading]).toEqual([true, false]));
+  const returned = store.foreground();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(refresh()).toMatchObject({ running: true, reading: false });
+  release();
+  await returned;
+  await idle(store);
 });

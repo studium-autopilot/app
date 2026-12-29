@@ -20,21 +20,13 @@ import type { ContainerItem } from "../ilias/items";
 import type { LoginAttempt } from "../login/attempt";
 import { again, type AgainDeps } from "./again";
 import { once, type Transfers } from "./transfers";
-import { joinPath, parentPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
-import {
-  documentFileName,
-  downloadExtension,
-  extensionOf,
-  nameKey,
-  newVersionName,
-  uniqueName,
-  type NamingCatalog,
-} from "./names";
+import { joinPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
+import { downloadExtension, type NamingCatalog } from "./names";
 import { changedPageRanges, changedPages, pageKeys } from "./pageDiff";
-import { freeName, type RelocateDeps } from "./relocate";
+import { targetFor } from "./downloadTarget";
+import type { RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
-import { holdsContent, isSyncedFile } from "./syncedFile";
-import { documentPath, patchDocument, setDocument, takenNames } from "./tree";
+import { documentPath, patchDocument, setDocument, type DocumentTree } from "./tree";
 import type { DocumentRow, DocumentStateRow, DownloadProblem, NewVersion } from "./types";
 
 /** Files up to this size download on their own; larger ones wait for a tap. ILIAS counts sizes in steps of 1000. */
@@ -52,6 +44,11 @@ export interface DownloadDeps extends RelocateDeps {
   catalog: NamingCatalog;
   /** Runs the steps that touch the tree, the files and the store one at a time with the rest of a sync; without it they just run. */
   local?: RunQueue;
+  /**
+   * A tap's: the tree as it is when its file is placed. A sync running beside it may have renamed or moved the folder meanwhile,
+   * and a file placed where the folder was would count as deleted by the student.
+   */
+  reload?: () => Promise<DocumentTree>;
   /** Downloads at once in one run: see `DownloadHalt`. */
   halt?: DownloadHalt;
   /** Tries a broken connection again (`again.ts`); without it the download fails at the first one. */
@@ -176,62 +173,6 @@ async function compareVersions(
   return { newVersion: produced, produced, keys };
 }
 
-/**
- * Where the new file goes: its name follows the download's extension, and nothing the student owns is overwritten. `held`: a file
- * the sync takes over holds these bytes already, so it stays as it is and keeps its modification time for other apps, and gets
- * only the platform's handling of a download (`adopt`).
- */
-async function targetFor(
-  deps: DownloadDeps,
-  current: DocumentRow,
-  download: { sha: string; bytes: number },
-  extension: string | null,
-  hadFile: boolean,
-) {
-  const path = documentPath(deps.tree, current.id);
-  if (path === null) throw new Error("download: broken folder chain");
-  const dir = parentPath(path);
-  const taken = takenNames(deps.tree, current.parentId, current.id);
-  let name = current.name;
-  if (extension && extensionOf(name) !== extension) {
-    const moduleCode = deps.tree.courses.get(current.courseId)?.moduleCode ?? null;
-    name = uniqueName(documentFileName(moduleCode, current.title, extension, current.id, deps.catalog), taken);
-  }
-  let replaced: string | null = null;
-  let held = false;
-  if (hadFile && (await deps.fs.exists(path))) {
-    // Already the new version: another device sharing the iCloud Drive folder replaced it first. Then it stays as that device
-    // wrote it, unless the name changes with the extension.
-    const synced = await isSyncedFile(deps.fs, path, current);
-    const ours = synced || (await holdsContent(deps.fs, path, download.bytes, download.sha));
-    if (ours && !synced && name === current.name) held = true;
-    if (!ours) {
-      // Changed in another app (annotations): the student's file stays where it is and leaves the sync's care; the new version
-      // goes next to it.
-      name = await freeName(deps.fs, dir, newVersionName(name), new Set([...taken, nameKey(current.name)]));
-    } else if (name !== current.name) {
-      replaced = path;
-    }
-  }
-  const target = joinPath(dir, name);
-  if ((target !== path || !hadFile) && (await deps.fs.exists(target))) {
-    // Something is there already. Without a previous file it may be this very download: left by a crash right after the move,
-    // or put there by another device. Or the student changed it, and this download is the new version an earlier database put
-    // beside it (a reinstall, or another device on the same folder): that file is taken over, never a second copy made.
-    const ours = !hadFile && (await holdsContent(deps.fs, target, download.bytes, download.sha));
-    const beside = newVersionName(name);
-    const besideOurs =
-      !ours &&
-      !hadFile &&
-      !taken.has(nameKey(beside)) &&
-      (await holdsContent(deps.fs, joinPath(dir, beside), download.bytes, download.sha));
-    if (besideOurs) name = beside;
-    else if (!ours) name = await freeName(deps.fs, dir, name, new Set([...taken, nameKey(name)]));
-    held = ours || besideOurs;
-  }
-  return { name, dir, replaced, held };
-}
-
 /** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
 async function failed(
   deps: DownloadDeps,
@@ -259,6 +200,9 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
   setDocument(deps.tree, started);
   if (started.file === "downloading" && now - (started.downloadStartedAt ?? 0) < DOWNLOAD_LEASE_MS)
     return { kind: "done", result: { kind: "busy" } };
+  // Loaded since the caller's tree was read: a tapped file passed the queue of the sync that comes to it now.
+  const path = started.file === "local" && started.fileListing === started.listing ? documentPath(deps.tree, id) : null;
+  if (path !== null && (await deps.fs.exists(path))) return { kind: "done", result: { kind: "unchanged" } };
   await patchDocument(deps.store, deps.tree, id, { file: "downloading", downloadStartedAt: now });
   try {
     await deps.fs.mkdir(TEMP_DIR);
@@ -307,7 +251,14 @@ async function transfer(
   }
   if (outcome.kind !== "ok") return endWith(outcomeFailure(outcome));
   const file = outcome;
-  return local(() => place(deps, started, file, fail));
+  return local(async () => {
+    if (!deps.reload) return place(deps, started, file, fail);
+    const tree = await deps.reload();
+    const current = tree.documents.get(id);
+    if (current) return place({ ...deps, tree }, { ...current, listing: started.listing }, file, fail);
+    await deps.fs.remove(tempPathOf(id)).catch(() => undefined);
+    return { kind: "failed", problem: "not-found" };
+  });
 }
 
 /** The downloaded file into place; `current` is the row the download started from. */
