@@ -9,6 +9,10 @@
  * Past weeks are fixed: weeks before the current one are computed with their own "less time" factors and full capacity from
  * the current week on; the current week with its factor and full capacity after it; the rest with every factor. So a factor
  * set for this or a later week never moves work into weeks that are over, even when this is the last week.
+ *
+ * Chapters the student already knew when the plan began (`known`) take no time from it: only the others are spread, and the
+ * weekly targets are then read on the whole list again. Spread with the rest, five known chapters of twelve left the first weeks
+ * empty and crammed the other seven behind them.
  */
 import { addDays, mondayOf, type IsoDate } from "../time/isoDate";
 import { weekCapacity } from "./capacity";
@@ -22,6 +26,8 @@ export interface PlanChapter {
   share: number;
   /** Understood by this day at the latest (e.g. the Sunday before an interim test's week). */
   deadline: IsoDate | null;
+  /** Understood before the plan began: no work of it. */
+  known?: boolean;
 }
 
 export interface PlanInput {
@@ -46,8 +52,10 @@ export interface StudyPlanWeek {
 
 export interface StudyPlan {
   weeks: StudyPlanWeek[];
-  /** Due Sunday per chapter. */
+  /** Due Sunday per chapter; for a known one the Sunday before the plan's first week. */
   due: IsoDate[];
+  /** The weight the plan begins from: the known chapters ahead of the first one to learn. */
+  base: number;
   total: number;
   /** Understood weight. */
   done: number;
@@ -145,10 +153,25 @@ function distribute(
   }
 }
 
-function dueDates(weeks: readonly StudyPlanWeek[], weights: readonly number[]): IsoDate[] {
+/** A sum over the chapters to learn as a place on the whole list: past every known chapter in front of the next one to learn. */
+function onWholeList(chapters: readonly PlanChapter[], reached: number): number {
+  let rest = 0;
+  let whole = 0;
+  for (const chapter of chapters) {
+    if (!chapter.known) {
+      if (rest + chapter.weight > reached + EPS) return whole + Math.max(0, reached - rest);
+      rest += chapter.weight;
+    }
+    whole += chapter.weight;
+  }
+  return whole;
+}
+
+function dueDates(weeks: readonly StudyPlanWeek[], chapters: readonly PlanChapter[]): IsoDate[] {
   let sum = 0;
-  return weights.map((weight) => {
-    sum += weight;
+  return chapters.map((chapter) => {
+    sum += chapter.weight;
+    if (chapter.known) return addDays(weeks[0]!.monday, -1);
     const week = weeks.find((w) => w.target >= sum - EPS) ?? weeks[weeks.length - 1]!;
     return sundayOf(week.monday);
   });
@@ -157,7 +180,12 @@ function dueDates(weeks: readonly StudyPlanWeek[], weights: readonly number[]): 
 export function plan(input: PlanInput): StudyPlan {
   const weeks = buildWeeks(input);
   const total = input.chapters.reduce((sum, c) => sum + c.weight, 0);
-  const markers = markersOf(weeks, input.chapters, total);
+  const toLearn = input.chapters.filter((c) => !c.known);
+  const markers = markersOf(
+    weeks,
+    toLearn,
+    toLearn.reduce((sum, c) => sum + c.weight, 0),
+  );
   const last = weeks.length - 1;
   const current = weekIndex(weeks, input.today);
   const out = weeks.map(() => 0);
@@ -172,13 +200,11 @@ export function plan(input: PlanInput): StudyPlan {
     }
     if (current < last) distribute(weeks, markers, own, current, current >= 0 ? out[current]! : 0, out);
   }
-  weeks.forEach((w, i) => (w.target = out[i]!));
+  weeks.forEach((w, i) => (w.target = onWholeList(input.chapters, out[i]!)));
   return {
     weeks,
-    due: dueDates(
-      weeks,
-      input.chapters.map((c) => c.weight),
-    ),
+    due: dueDates(weeks, input.chapters),
+    base: onWholeList(input.chapters, 0),
     total,
     done: input.chapters.reduce((sum, c) => sum + c.weight * Math.min(1, Math.max(0, c.share)), 0),
     currentWeek: current,

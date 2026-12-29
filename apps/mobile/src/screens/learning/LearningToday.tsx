@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
+import { openPage } from "../../runtime/navigation";
 import { useNow } from "../model/useNow";
 import {
   Card,
@@ -24,6 +25,7 @@ import {
 } from "../../ui";
 import { useMissingData } from "../today/useDataState";
 import { useCodeBlock } from "./useCodeBlock";
+import { asksForStand } from "./planSetupModel";
 import { todayProgress, todayRows, type TodayRow } from "./todayModel";
 import { TodayRest } from "./TodayRest";
 
@@ -38,7 +40,8 @@ import { TodayRest } from "./TodayRest";
  * exam season), which the rest of this week fills after today's rows (`TodayRest`) with whole rows, so the column ends at most a
  * row above the lists instead of 170 pt (review o5); the card stays as tall as its rows. `dated`: beside a week card showing
  * another week (a week without sessions in iPad landscape), the label and the rest of the week carry their dates, so neither
- * reads as that week's. Nothing for a programme the app doesn't have yet: its Lernplan, by module, stays away (`ui/pages.ts`).
+ * reads as that week's. While "Wo stehst du?" is open (`PlanSnapshot.setup`) the card leads there, with the day's to-dos: its chapters
+ * would be a guess. Nothing for a programme the app doesn't have yet: its Lernplan, by module, stays away (`ui/pages.ts`).
  */
 export function LearningToday(props: LearningTodayProps = {}) {
   const study = useSnapshotSelector((s) => s.study);
@@ -58,7 +61,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
   const { today } = useNow();
   const missing = useMissingData();
   const codeBlock = useCodeBlock();
-  const { colors } = useTheme();
+  const { colors, categories } = useTheme();
   const { pad } = useLayout();
   // Where the rest of the week begins in the card: what of `room` is left for it below.
   const [restTop, setRestTop] = useState<number | null>(null);
@@ -66,6 +69,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
     room !== undefined && restTop !== null ? Math.floor(room - restTop - StyleSheet.hairlineWidth) : null;
   const rows = todayRows(plan, todos, today);
   const progress = todayProgress(plan);
+  const asks = asksForStand(plan, missing.central);
   const check = ({ pick, done }: TodayRow) => {
     void actions.learning.checkToday(pick, !done);
     if (done) return;
@@ -101,7 +105,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
             ? joinParts("Heute lernen", `${weekdayShort(today)} ${dayMonth(today)}`)
             : "Heute lernen"
       }
-      accessory={heading ? undefined : stepper}
+      accessory={heading || asks ? undefined : stepper}
       flush
     >
       {heading ? (
@@ -112,7 +116,16 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
           </View>
         </View>
       ) : null}
-      {plan.minutes > 0 && (rows.length > 0 || !missing.central) ? (
+      {asks ? (
+        <DenseRow
+          title="Sag dem Lernplan, wo du stehst"
+          block={{ symbol: "flag", color: categories.learning }}
+          meta="Dann weißt du jeden Tag, was dran ist"
+          end={{ kind: "chevron" }}
+          onPress={() => openPage("/lernplan")}
+        />
+      ) : null}
+      {!asks && plan.minutes > 0 && (rows.length > 0 || !missing.central) ? (
         <View style={[styles.progress, { paddingHorizontal: pad }]}>
           <View style={styles.bar}>
             <ProgressBar share={plan.spent / plan.minutes} color={progress.done ? colors.good : colors.accentText} />
@@ -146,7 +159,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
             />
           ))}
         </RowGroup>
-      ) : (
+      ) : asks ? null : (
         <Txt tone="muted" style={[styles.empty, { paddingHorizontal: pad }]}>
           {missing.central
             ? "Der Lernplan ist noch nicht geladen."
@@ -155,7 +168,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
               : "Heute ist keine Lernzeit eingeplant."}
         </Txt>
       )}
-      {room !== undefined ? (
+      {room !== undefined && !asks ? (
         <View onLayout={(e) => setRestTop(e.nativeEvent.layout.y)}>
           {restHeight !== null && restHeight >= TAP ? <TodayRest height={restHeight} dated={dated} /> : null}
         </View>

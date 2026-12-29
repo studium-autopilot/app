@@ -172,6 +172,11 @@ export const NAMED = {
       "plan.modules.chapterList.understood",
       "plan.modules.chapterList.parts.understood",
     ],
+    "Welche Module mit Prüfung noch keine Kapitel haben": [
+      "plan.without.code",
+      "plan.without.semester",
+      "plan.without.exam",
+    ],
     "deiner Lernzeit für heute": ["plan.today.minutes"],
     "wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der Zeit bis zur Prüfung)": [
       "plan.settings.share",

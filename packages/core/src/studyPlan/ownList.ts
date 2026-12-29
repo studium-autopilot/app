@@ -16,6 +16,7 @@ import { isSemesterName, type SemesterName } from "../study/semester/semesterNam
 import { titleKey } from "../text";
 import { isIsoDate, type IsoDate } from "../time/isoDate";
 import { chapterKey, isChapterIdSegment, partKey } from "./keys";
+import { lectureWeekOf } from "./lectureWeek";
 import { titleAsRead } from "./ownListText";
 
 import type { ChapterList } from "./types";
@@ -179,7 +180,10 @@ export function ownFromCentral(list: ChapterList): OwnChapter[] {
   }));
 }
 
-/** An own list as the plan reads lists: keys from the ids, numbers by place where none was typed, every chapter there to learn. */
+/**
+ * An own list as the plan reads lists: keys from the ids, numbers by place where none was typed, every chapter there to learn, but
+ * a week of the lecture only once it began (`lectureWeek.ts`).
+ */
 export function ownChapterList(own: OwnList): ChapterList {
   return {
     moduleCode: own.moduleCode,
@@ -198,7 +202,7 @@ export function ownChapterList(own: OwnList): ChapterList {
         pages: c.pages,
         slides: null,
         url: null,
-        lectureDate: null,
+        lectureDate: lectureWeekOf(c.title, own.semester),
         interimTestDate: null,
         inPastExams: null,
         minutes: c.minutes,

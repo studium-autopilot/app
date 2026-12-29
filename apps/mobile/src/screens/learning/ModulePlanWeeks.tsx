@@ -20,10 +20,51 @@ export function Weeks({ module, onOpen }: { module: PlanModule; onOpen: (key: st
   const { today } = useNow();
   const { colors } = useTheme();
   const [unfolded, setUnfolded] = useState(false);
+  const [knownOpen, setKnownOpen] = useState(false);
   const { pad } = useLayout();
   const parts: ReactNode[] = [];
+  const chapterRows = (chapters: readonly number[]) =>
+    chapters.forEach((i, k) => {
+      const chapter = module.chapters[i]!;
+      if (k > 0)
+        parts.push(
+          <View
+            key={`rule-${chapter.key}`}
+            style={[styles.line, { backgroundColor: colors.border, marginLeft: pad }]}
+          />,
+        );
+      parts.push(
+        <DenseRow
+          key={chapter.key}
+          title={`${chapter.number} ${chapter.title}`}
+          states={chapter.share < 1 && chapter.flags.overdue ? [{ label: "überfällig", tone: "warn" }] : undefined}
+          meta={keepParts(chapterMeta(chapter, today))}
+          inline
+          end={{
+            kind: "check",
+            checked: chapter.share >= 1,
+            onToggle: () => setChapter(actions, module.moduleCode, chapter, chapter.share < 1),
+            label: "Kapitel abhaken",
+          }}
+          onPress={() => onOpen(chapter.key)}
+        />,
+      );
+    });
   planSections(module, today, unfolded).forEach((section, index) => {
     if (index > 0) parts.push(<View key={`line-${index}`} style={[styles.line, { backgroundColor: colors.border }]} />);
+    if (section.kind === "known") {
+      parts.push(
+        <DenseRow
+          key="known"
+          title="Schon vorher verstanden"
+          meta={count(section.chapters.length, "Kapitel", "Kapitel")}
+          end={{ kind: "disclosure", open: knownOpen }}
+          onPress={() => setKnownOpen((open) => !open)}
+        />,
+      );
+      if (knownOpen) chapterRows(section.chapters);
+      return;
+    }
     if (section.kind === "past") {
       parts.push(
         <DenseRow
@@ -58,32 +99,7 @@ export function Weeks({ module, onOpen }: { module: PlanModule; onOpen: (key: st
         {menu}
       </View>,
     );
-    section.chapters.forEach((i, k) => {
-      const chapter = module.chapters[i]!;
-      if (k > 0)
-        parts.push(
-          <View
-            key={`rule-${chapter.key}`}
-            style={[styles.line, { backgroundColor: colors.border, marginLeft: pad }]}
-          />,
-        );
-      parts.push(
-        <DenseRow
-          key={chapter.key}
-          title={`${chapter.number} ${chapter.title}`}
-          states={chapter.share < 1 && chapter.flags.overdue ? [{ label: "überfällig", tone: "warn" }] : undefined}
-          meta={keepParts(chapterMeta(chapter, today))}
-          inline
-          end={{
-            kind: "check",
-            checked: chapter.share >= 1,
-            onToggle: () => setChapter(actions, module.moduleCode, chapter, chapter.share < 1),
-            label: "Kapitel abhaken",
-          }}
-          onPress={() => onOpen(chapter.key)}
-        />,
-      );
-    });
+    chapterRows(section.chapters);
   });
   return parts.length ? <Card flush>{parts}</Card> : null;
 }

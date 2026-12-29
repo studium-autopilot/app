@@ -13,7 +13,7 @@ import {
 } from "../../../packages/connector/src/testing";
 import type { WorldName } from "./case";
 import { withComposedStudy } from "./composed";
-import { DOCUMENT_SOURCES, documentsText, INJECTED } from "./documents";
+import { DOCUMENT_SOURCES, documentsText, INJECTED, setupText } from "./documents";
 import { deviceFiles } from "./files";
 import { deckCards } from "./flashcards";
 import { withPointsStudy } from "./points";
@@ -155,6 +155,15 @@ async function snapshotOf(name: WorldName): Promise<{ snapshot: AgentSnapshot; c
     }));
     return { snapshot: { ...parts, documents: { ...docs, files } }, checkedAgo: 0 };
   }
+  // An app at consent 9 on a student's first look at the Lernplan: E230 has an exam and no chapters.
+  if (name === "setup" && parts.plan)
+    return {
+      snapshot: {
+        ...parts,
+        plan: { ...parts.plan, without: [{ code: "E230", semester: "WS 2026/27", exam: "2027-02-12" }] },
+      },
+      checkedAgo: 0,
+    };
   return { snapshot: parts, checkedAgo: 0 };
 }
 
@@ -163,7 +172,11 @@ export async function buildWorld(name: WorldName): Promise<World> {
   const record = recordOf(snapshot, { uploadedAt: clock.now() - checkedAgo, checkedAt: clock.now() - checkedAgo });
   const plan = name === "reading" ? undefined : testPlanWriter(clock, memoryPlanInbox().store);
   const text =
-    name === "documents" || name === "files" || name === "filesSilent" ? { text: await documentsText() } : {};
+    name === "documents" || name === "files" || name === "filesSilent"
+      ? { text: await documentsText() }
+      : name === "setup"
+        ? { text: await setupText() }
+        : {};
   const file =
     name === "files" ? { file: deviceFiles("file") } : name === "filesSilent" ? { file: deviceFiles("silent") } : {};
   // A plan link at consent 6 also deletes decks, as every app since then announces.
@@ -177,7 +190,9 @@ export async function buildWorld(name: WorldName): Promise<World> {
     ...text,
     ...file,
     // A link whose app uploads its cards, from consent 8 on.
-    ...(name === "cards" || name === "cardsInjection" ? { cards: await deckCards(name === "cardsInjection") } : {}),
+    ...(name === "cards" || name === "cardsInjection" || name === "setup"
+      ? { cards: await deckCards(name === "cardsInjection") }
+      : {}),
   });
   const init = await rpc(handle, "initialize", {
     protocolVersion: "2025-06-18",

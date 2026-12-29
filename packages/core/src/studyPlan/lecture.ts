@@ -54,6 +54,27 @@ export function lectureBounds(
   });
 }
 
+/**
+ * How many chapters, from the first, the lecture has covered by the start of today's week: by their dates, and past the last date
+ * by the same estimate as above (`estimated` when one of them counts only by that).
+ */
+export function lectureStand(
+  chapters: readonly { weight: number; lectureDate: IsoDate | null }[],
+  lectureStart: IsoDate,
+  lectureEnd: IsoDate | null,
+  today: IsoDate,
+): { count: number; estimated: boolean } {
+  if (today < lectureStart) return { count: 0, estimated: false };
+  const over = lectureEnd !== null && today > lectureEnd;
+  const bounds = lectureBounds(chapters, lectureStart, lectureEnd);
+  const covered = chapters.map(({ lectureDate }, i) =>
+    lectureDate ? lectureDate <= today : over || bounds[i]!.earliest < sundayAfterWeekOf(today),
+  );
+  const open = covered.indexOf(false);
+  const count = open < 0 ? chapters.length : open;
+  return { count, estimated: !over && bounds.slice(0, count).some((bound) => bound.estimated) };
+}
+
 /** Later of plan and lecture, at most the Sunday before the exam week. */
 export function alignToLectures(
   due: readonly IsoDate[],

@@ -42,6 +42,7 @@ import {
   type TodayPick,
 } from "@studium-autopilot/core";
 import type { TickRow } from "../data/userRepo";
+import { setupOpen, STALE_DAYS, tickedSince, unplanned, type UnplannedModule } from "./planStanding";
 
 export interface PlanChapter {
   key: ChapterKey;
@@ -114,8 +115,15 @@ export interface PlanSnapshot {
   minutes: number;
   spent: number;
   settings: PlanSettings;
-  /** "Wo stehst du?" for this semester: not answered yet, nothing of it ticked, and a plan is behind. */
-  askStart: SemesterName | null;
+  /**
+   * "Wo stehst du?" is still open for this semester (`setupOpen`): the plan knows nothing of the student, so the Lernplan asks
+   * before it shows anything, and no chapter is on today's list. A chapter an assistant ticked doesn't close it.
+   */
+  setup: SemesterName | null;
+  /** Chapters are overdue and nobody ticked one for `STALE_DAYS`: the plan no longer knows where the student stands. */
+  stale: boolean;
+  /** This semester's modules with an exam ahead and no chapter list: what the setup proposes chapters for, and "Ohne Lernplan". */
+  without: readonly UnplannedModule[];
   /** The central lists and the student's own, of every semester: what "Kapitel bearbeiten" and "Liste aus SS … übernehmen" start from. */
   lists: { central: readonly ChapterList[]; own: readonly OwnList[] };
 }
@@ -131,7 +139,9 @@ export const EMPTY_PLAN: PlanSnapshot = {
   minutes: 0,
   spent: 0,
   settings: DEFAULT_PLAN_SETTINGS,
-  askStart: null,
+  setup: null,
+  stale: false,
+  without: [],
   lists: { central: [], own: [] },
 };
 
@@ -157,6 +167,15 @@ export function buildPlans(
   const breaks: Break[] = [];
   const forToday: TodayModule[] = [];
   const lists = planLists(central, own);
+  const semester = semesterOfDate(today);
+  const setup = setupOpen(settings, lists, ticks, semester);
+  // Only an answer with its time says what was known before the plan began.
+  const start = settings.start?.semester === semester ? settings.start : null;
+  const answered = start?.at;
+  const known =
+    answered === undefined
+      ? undefined
+      : new Set<ChapterKey>(ticks.filter((t) => t.done && t.effectiveAt <= answered).map((t) => t.key));
   for (const { list, exam, examEstimated } of plannedModules(study, lists, today, timetable)) {
     const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) =>
       l.moduleCode === list.moduleCode && l.semester === list.semester;
@@ -172,7 +191,8 @@ export function buildPlans(
       lectureStart: dates.lectureStart,
       lectureEnd: dates.lectureEnd,
       // An own list plans from its week ("Wo stehst du?" is for the central lists).
-      since: list.own ? (list.since ?? null) : settings.start?.semester === list.semester ? settings.start.from : null,
+      since: list.own ? (list.since ?? null) : (start?.from ?? null),
+      ...(known ? { known } : {}),
       exam,
       share,
       preLearn: settings.preLearn,
@@ -211,6 +231,7 @@ export function buildPlans(
         minutes: plan.minutes[i] ?? 45,
         share: plan.shares[i] ?? 0,
         late: (plan.available[i] ?? false) && (plan.reached[i] ?? false),
+        known: plan.known[i] ?? false,
       })),
       target: plan.target,
       exam,
@@ -271,29 +292,16 @@ export function buildPlans(
   return {
     modules,
     chart: semesterChart(charted, breaks, today),
-    today: fillToday(todayCandidates(forToday, todos, today), minutes, done),
+    // Before the student said where they stand, every chapter would be here as overdue: a guess, not a plan.
+    today: fillToday(todayCandidates(setup ? [] : forToday, todos, today), minutes, done),
     done,
     minutes,
     spent: done.reduce((sum, pick) => sum + pick.minutes, 0),
     settings,
-    askStart: askStart(settings, modules, lists, ticked, today),
+    setup,
+    stale:
+      modules.some((m) => m.status.kind === "behind") && !tickedSince(ticks, answered, addDays(today, -STALE_DAYS)),
+    without: unplanned(study, timetable, modules, semester, today),
     lists: { central, own },
   };
-}
-
-/** "Wo stehst du?" once per semester, for a student who starts the app mid-semester without ticks and so looks behind. */
-function askStart(
-  settings: PlanSettings,
-  modules: readonly PlanModule[],
-  lists: readonly ChapterList[],
-  ticked: ReadonlySet<ChapterKey>,
-  today: IsoDate,
-): SemesterName | null {
-  const semester = semesterOfDate(today);
-  if (settings.start?.semester === semester || !modules.some((m) => m.status.kind === "behind" && !m.own)) return null;
-  const anyTicked = lists.some(
-    (l) =>
-      l.semester === semester && l.chapters.some((c) => ticked.has(c.key) || c.parts.some((p) => ticked.has(p.key))),
-  );
-  return anyTicked ? null : semester;
 }

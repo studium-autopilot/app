@@ -12,6 +12,7 @@ import {
   joinParts,
   MenuRow,
   minutes,
+  Row,
   RowGroup,
   Segmented,
   Sheet,
@@ -30,10 +31,19 @@ const choicesWith = (value: number) =>
   MINUTE_CHOICES.includes(value) ? MINUTE_CHOICES : [...MINUTE_CHOICES, value].sort((x, y) => x - y);
 
 /** The Lernplan's settings, for all modules: when everything should be understood, pre-learning, study time, plan start. */
-export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function PlanSettingsSheet({
+  visible,
+  onClose,
+  onUpdate,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  /** Asks "Wo stehst du jetzt?" again; absent while the page asks already. */
+  onUpdate?: () => void;
+}) {
   const { plan, study } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study }), shallowEqual);
   const actions = useActions();
-  const { today } = useNow();
+  const { today, ms } = useNow();
   const { settings } = plan;
   const share =
     settings.sharePercent ??
@@ -43,6 +53,19 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
   const from = settings.start?.semester === semester ? settings.start.from : null;
   return (
     <Sheet visible={visible} title="Lernplan" onClose={onClose}>
+      {onUpdate && plan.modules.length ? (
+        <RowGroup>
+          <Row
+            title="Stand neu angeben"
+            meta="Was du verstanden hast, für alle Module auf einmal"
+            end={{ kind: "chevron" }}
+            onPress={() => {
+              onClose();
+              onUpdate();
+            }}
+          />
+        </RowGroup>
+      ) : null}
       <RowGroup label="Alles verstanden nach">
         <View style={styles.share}>
           <Segmented
@@ -74,7 +97,10 @@ export function PlanSettingsSheet({ visible, onClose }: { visible: boolean; onCl
           ]}
           onChange={(key) =>
             void actions.learning.setPlanSettings({
-              start: { semester, from: key === "week" ? (from ?? monday) : null },
+              start:
+                key === "week"
+                  ? { semester, from: from ?? monday, at: settings.start?.at ?? ms }
+                  : { semester, from: null },
             })
           }
         />

@@ -48,6 +48,7 @@ const CONNECTOR_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-list",
   "text-off",
   "cards-off",
   "link-off",

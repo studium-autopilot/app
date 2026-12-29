@@ -9,6 +9,7 @@ const studyPlan = (weeks: [IsoDate, number][], due: IsoDate[], total: number): S
   total,
   done: 0,
   currentWeek: 0,
+  base: 0,
 });
 type Over = Partial<{
   share: number;

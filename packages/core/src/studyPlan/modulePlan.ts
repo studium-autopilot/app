@@ -21,6 +21,8 @@ export interface ModulePlanInput {
   lectureEnd: IsoDate | null;
   /** The student's own plan start ("plan from today"). */
   since?: IsoDate | null;
+  /** What was ticked when the student said where they stand: chapters understood by it are no work of a plan with `since`. */
+  known?: ReadonlySet<ChapterKey>;
   exam: IsoDate;
   share: number;
   preLearn: boolean;
@@ -37,6 +39,8 @@ export interface ModulePlan {
   /** Minutes for each whole chapter, for "Heute". */
   minutes: number[];
   shares: number[];
+  /** Understood before the plan began (`PlanChapter.known`). */
+  known: boolean[];
   /** Material is there (`hasMaterial`). */
   available: boolean[];
   reached: boolean[];
@@ -52,10 +56,13 @@ export interface ModulePlan {
 
 /**
  * Material for a chapter is there: the lecture covered it, its slides are in ILIAS (the export sets `folien` only for a slide
- * document that exists), or it has a free textbook chapter. The chapters of an own list are there: the student entered them.
+ * document that exists), or it has a free textbook chapter. The chapters of an own list are there: the student entered them. Only
+ * one that is a week of the lecture is not before that week: nobody can learn a lecture that hasn't been held.
  */
-const hasMaterial = (list: ChapterList, chapter: Chapter) =>
-  list.own === true || chapter.lectureDate !== null || chapter.slides !== null || chapter.url !== null;
+const hasMaterial = (list: ChapterList, chapter: Chapter, today: IsoDate) =>
+  list.own
+    ? chapter.lectureDate === null || chapter.lectureDate <= today
+    : chapter.lectureDate !== null || chapter.slides !== null || chapter.url !== null;
 
 export function buildModulePlan(input: ModulePlanInput): ModulePlan {
   const { list, today } = input;
@@ -75,14 +82,17 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
     today,
     input.lectureEnd,
   );
-  const available = chapters.map((c) => hasMaterial(list, c));
+  const available = chapters.map((c) => hasMaterial(list, c, today));
   const start = input.since && input.since > input.lectureStart ? input.since : input.lectureStart;
+  const before = input.since && input.known ? understoodShares(list, input.known) : [];
+  const known = chapters.map((_, i) => (before[i] ?? 0) >= 1 && shares[i]! >= 1);
   const planTarget = targetDate(start, input.exam, input.share);
   const studyPlan = plan({
     chapters: chapters.map((c, i) => ({
       weight: weights[i]!,
       share: shares[i]!,
       deadline: c.interimTestDate ? addDays(mondayOf(c.interimTestDate), -1) : null,
+      known: known[i]!,
     })),
     start,
     target: planTarget,
@@ -94,7 +104,9 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
   let due = studyPlan.due;
   let estimated = chapters.map(() => false);
   let target = planTarget;
-  if (!input.preLearn) {
+  // Weeks of the lecture can't be learned ahead of it, whatever the student set.
+  const byWeeks = list.own === true && chapters.some((c) => c.lectureDate !== null);
+  if (!input.preLearn || byWeeks) {
     const end = input.lectureEnd && input.lectureEnd < input.exam ? input.lectureEnd : input.exam;
     const bounds = lectureBounds(
       chapters.map((c, i) => ({ weight: weights[i]!, lectureDate: c.lectureDate })),
@@ -102,8 +114,8 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
       end,
     );
     const aligned = alignToLectures(studyPlan.due, bounds, input.exam);
-    due = aligned.due;
-    estimated = aligned.estimated;
+    due = aligned.due.map((date, i) => (known[i] ? studyPlan.due[i]! : date));
+    estimated = aligned.estimated.map((guess, i) => guess && !known[i]);
     for (const date of due) if (date > target) target = date;
   }
   const statusChapters = chapters.map((_, i) => ({
@@ -115,6 +127,7 @@ export function buildModulePlan(input: ModulePlanInput): ModulePlan {
     weights,
     minutes,
     shares,
+    known,
     available,
     reached,
     plan: studyPlan,

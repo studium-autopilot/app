@@ -17,6 +17,7 @@ link here. The design is in the code and its tests.
 - **Push (`apps/connector/src/push/`):** a wake carries only the request's id and who asks, never a title, document, course or page.
 
 - **Card changes and new decks travel as Lernplan changes** (`plan_inbox`), not in an inbox of their own: every kind applies in the order it was sent, once, with the same undo. The larger queue (`CARD_QUEUE`) is only for apps that announce `CARDS_HEADER`: an app before it reads a longer list, or a change it doesn't know, as a broken answer, so an older build put over a newer one is not shown a change with cards (it would delete it unapplied).
+- **A chapter list (`add_chapter_list`) is announced by the snapshot, not by a header:** an app that takes one names the modules without chapters in it (`plan.without`, from consent 9), so the tool queues a list only for a module the app itself said lacks one, and an older app's snapshot answers `not_available`. An assistant never replaces chapters: the app keeps a list that is there by then, and Rückgängig keeps one the student worked in. A Worker from before it ignores the field.
 - **Everyone's pack uploads count only when one is stored** (`r2_writes`, in the claim's transaction): counted before the link's own limits, one link asking in a loop closed the uploads for all.
 
 ## Limits, Deletion and Janitor

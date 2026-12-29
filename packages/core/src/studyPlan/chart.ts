@@ -21,7 +21,7 @@ export interface ChartModule {
   ects: number | null;
   plan: StudyPlan;
   /** Per chapter in list order. `late`: open work on it counts as overdue once its week is over (material there, lecture reached). */
-  chapters: readonly { weight: number; minutes: number; share: number; late: boolean }[];
+  chapters: readonly { weight: number; minutes: number; share: number; late: boolean; known?: boolean }[];
   /** "Alles verstanden" by this day (after lecture alignment). */
   target: IsoDate;
   exam: IsoDate;
@@ -82,7 +82,7 @@ export interface SemesterChart {
 /** Where the plan stands on `date`, in weight: last week's target plus this week's part, spread evenly over its days. */
 export function expectedWeight(plan: StudyPlan, date: IsoDate): number {
   const weeks = plan.weeks;
-  let before = 0;
+  let before = plan.base;
   for (const week of weeks) {
     const day = daysBetween(week.monday, date);
     if (day < 0) return before;
@@ -94,7 +94,7 @@ export function expectedWeight(plan: StudyPlan, date: IsoDate): number {
 
 /** The day (as days after the plan's first Monday) on which the plan reaches `weight`. */
 function dayOfWeight(plan: StudyPlan, weight: number): number {
-  let before = 0;
+  let before = plan.base;
   for (const [i, week] of plan.weeks.entries()) {
     if (week.target > before + EPS && week.target >= weight - EPS)
       return 7 * i + (7 * Math.max(0, weight - before)) / (week.target - before);
@@ -111,7 +111,7 @@ function loadBetween(module: ChartModule, from: number, to: number, past: boolea
     const end = begin + chapter.weight;
     const a = Math.max(from, begin);
     const b = Math.min(to, end);
-    if (b > a + EPS && chapter.weight > EPS) {
+    if (b > a + EPS && chapter.weight > EPS && !chapter.known) {
       const perWeight = chapter.minutes / chapter.weight;
       // Understanding fills a chapter from its start, as sub-chapters are ticked in order.
       const understoodEnd = begin + chapter.weight * Math.min(1, Math.max(0, chapter.share));
@@ -147,7 +147,7 @@ export function semesterChart(
   const weeks: ChartWeek[] = [];
   for (let monday = start; monday <= end; monday = addDays(monday, 7)) weeks.push({ monday, minutes: 0, modules: [] });
   const lanes = planned.map((m): ChartLane => {
-    let before = 0;
+    let before = m.plan.base;
     for (const week of m.plan.weeks) {
       const slot = weeks[daysBetween(start, week.monday) / 7];
       if (slot && week.target > before + EPS) {

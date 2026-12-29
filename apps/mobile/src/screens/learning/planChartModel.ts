@@ -1,5 +1,6 @@
 import {
   addDays,
+  isLectureWeek,
   isoWeek,
   type IsoDate,
   type ModuleCode,
@@ -42,10 +43,14 @@ export function chaptersDue(
   });
 }
 
+/** A week of the lecture that begins after `day`: there is nothing to learn from it yet. */
+export const lectureAhead = ({ title, lectureDate }: PlanChapter, day: IsoDate): boolean =>
+  isLectureWeek(title) && lectureDate !== null && lectureDate > day;
+
 /**
  * The picked week's chapters on Lernplan, each once: the overdue ones its "nachholen" stands for (`late`), those due in it, then
- * those its hours work on that fall due later (`later`), so a week with hours always says what they are for. Each part in the
- * order of its dates. `index` among the chart's weeks.
+ * those its hours work on that fall due later (`later`), so a week with hours says what they are for; never a week of the lecture
+ * that begins after it, which nobody can learn yet. Each part in the order of its dates. `index` among the chart's weeks.
  */
 export function weekChapters(
   modules: readonly PlanModule[],
@@ -66,9 +71,10 @@ export function weekChapters(
         moduleCode: load.moduleCode,
         chapter,
         due: module?.chapters[chapter]?.due ?? "",
+        ahead: module?.chapters[chapter] ? lectureAhead(module.chapters[chapter], sunday) : false,
       }));
     })
-    .filter((r) => r.due > sunday)
+    .filter((r) => r.due > sunday && !r.ahead)
     .sort((a, b) => a.due.localeCompare(b.due))
     .map(({ moduleCode, chapter }) => ({ moduleCode, chapter }));
   const seen = new Set<string>();
@@ -269,12 +275,15 @@ export function chapterCounts(chapters: readonly PlanChapter[]): {
   understood: number;
   overdue: number;
   total: number;
+  /** They are the weeks of the lecture, for want of an outline, and are counted as such. */
+  weekly: boolean;
 } {
   const open = chapters.filter((c) => c.share < 1 - 1e-6);
   return {
     understood: chapters.length - open.length,
     overdue: open.filter((c) => c.flags.overdue).length,
     total: chapters.length,
+    weekly: chapters.length > 0 && chapters.every((c) => isLectureWeek(c.title)),
   };
 }
 
@@ -318,7 +327,8 @@ export function chapterCells(
   }));
 }
 
-/** "2 von 12 Kapiteln verstanden" (one chapter: "0 von 1 Kapitel verstanden"). */
-export function understoodOf({ understood, total }: { understood: number; total: number }): string {
-  return `${understood} von ${count(total, "Kapitel", "Kapiteln")} verstanden`;
+/** "2 von 12 Kapiteln verstanden" (one chapter: "0 von 1 Kapitel verstanden"), "11 von 15 Wochen verstanden" (`weekly`). */
+export function understoodOf(counts: { understood: number; total: number; weekly: boolean }): string {
+  const all = counts.weekly ? count(counts.total, "Woche", "Wochen") : count(counts.total, "Kapitel", "Kapiteln");
+  return `${counts.understood} von ${all} verstanden`;
 }

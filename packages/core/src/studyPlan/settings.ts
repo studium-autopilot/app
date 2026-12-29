@@ -28,8 +28,11 @@ export interface PlanSettings {
   minutes: readonly number[];
   /** Weeks with less time: Monday → one of `WEEK_FACTORS` below 1. */
   weekFactors: WeekFactors;
-  /** "Wo stehst du?" answered for this semester; `from`: the plan starts in that week ("Ab heute planen"), null: as usual. */
-  start: { semester: SemesterName; from: IsoDate | null } | null;
+  /**
+   * "Wo stehst du?" answered for this semester; `from`: the plan starts in that week, null: with the lectures. `at`: when it was
+   * answered (ms): what was ticked by then the student knew before the plan began. Answers of older versions have none.
+   */
+  start: { semester: SemesterName; from: IsoDate | null; at?: number } | null;
   /** Modules whose chapters get time by how often past exams asked for them ("Zeit je Kapitel"). */
   timeByPastExams: readonly ModuleCode[];
 }
@@ -71,7 +74,11 @@ export function normalizePlanSettings(raw: unknown): PlanSettings {
     weekFactors,
     start:
       start && isSemesterName(start.semester) && (start.from === null || isIsoDate(start.from))
-        ? { semester: start.semester, from: start.from === null ? null : mondayOf(start.from as IsoDate) }
+        ? {
+            semester: start.semester,
+            from: start.from === null ? null : mondayOf(start.from as IsoDate),
+            ...(typeof start.at === "number" && Number.isFinite(start.at) ? { at: start.at } : {}),
+          }
         : null,
     timeByPastExams: Array.isArray(value.timeByPastExams) ? value.timeByPastExams.filter(isStoredModuleCode) : [],
   };

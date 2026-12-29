@@ -1,9 +1,9 @@
 /**
  * A change a linked assistant sent, applied on this device, and the way back. One transaction reads the ticks and the settings as
  * stored, writes what the change makes of them (`planOutcome.ts`), deletes the decks it names as the student's Löschen does
- * (`deckDeletes.ts`), changes the cards it names (`cardChanges.ts`) or adds its new deck (`sentDecks.ts`), keeps a record for the
- * line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so a kill keeps all of it or none and a change is applied once. What it
- * writes counts from when it was sent (`Written`). Heute's record (`planDay`) is never touched: an assistant's tick is not
+ * (`deckDeletes.ts`), changes the cards it names (`cardChanges.ts`), adds its new deck (`sentDecks.ts`) or its chapter list
+ * (`sentChapterLists.ts`), keeps a record for the line with Rückgängig, and marks the change done (`ConnectorValues.planDone`), so
+ * a kill keeps all of it or none and a change is applied once. What it writes counts from when it was sent (`Written`). Heute's record (`planDay`) is never touched: an assistant's tick is not
  * "learnt today".
  */
 import {
@@ -11,6 +11,7 @@ import {
   DEFAULT_PLAN_SETTINGS,
   normalizePlanSettings,
   planLists,
+  type ModuleCode,
   type PlanSettings,
 } from "@studium-autopilot/core";
 import { loadDeviceValue, NO_CONNECTOR, saveDeviceValues, type ConnectorValues } from "../data/deviceRepo";
@@ -26,7 +27,13 @@ import {
   type Written,
 } from "../data/userRepo";
 import { storedDecks, storedNotes } from "../data/learningRepo";
-import { orderOf, shownChanges, type AssistantChange, type UndoOutcome } from "../state/assistantChanges";
+import {
+  orderOf,
+  shownChanges,
+  type AssistantChange,
+  type ChangedTick,
+  type UndoOutcome,
+} from "../state/assistantChanges";
 import { applyCards, type CardsOutcome } from "./cardChanges";
 import { undoCards } from "./cardUndo";
 import { deleteNamedDecks, restoreDecks } from "./deckDeletes";
@@ -34,6 +41,7 @@ import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
 import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
+import { addSentList, undoSentLists, type AddedChapters } from "./sentChapterLists";
 import { addSentDeck, deckCards, deckModule } from "./sentDecks";
 
 export type { ReceivedChange } from "./planOutcome";
@@ -80,7 +88,8 @@ export async function applyPlanChange(
     // Never from after its own stamp: on a clock more than the skew cap behind the server's, the student's next edit is stamped
     // before the change was sent, and must still win.
     const assistant: Written = { origin: "assistant", at: Math.min(received.sent, at.at) };
-    const lists = planLists(central, (await loadUserState(tx)).ownLists);
+    const { ownLists: own } = await loadUserState(tx);
+    const lists = planLists(central, own);
     const outcome = planOutcome(received, lists, await storedState(tx), now);
     // What loses to the row held (on a clock behind the student's other devices) stays as held, here as on every device.
     const ticks: TickWrite[] = [];
@@ -91,7 +100,7 @@ export async function applyPlanChange(
         : null;
     const written = asWritten(outcome, new Set(ticks.map((tick) => tick.key)), settings !== null);
     const decks = await deleteNamedDecks(tx, at, received.change?.deleteDecks ?? [], assistant);
-    const { cards: change, newDeck } = received.change ?? {};
+    const { cards: change, newDeck, chapterList } = received.change ?? {};
     const { random } = rt.deps;
     const knows = (code: string) => catalogModule(rt.catalog, code) !== undefined;
     const cards = change ? await applyCards(tx, at, change, { assistant, random, knows }) : null;
@@ -105,8 +114,13 @@ export async function applyPlanChange(
           now,
         })
       : null;
-    const changed = written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null;
-    const record = withCards(withDecks(written.record, received, now, decks), received, now, cards);
+    const sentList = chapterList ? await addSentList(tx, at, chapterList, { rt, own, assistant }) : null;
+    if (sentList) ticks.push(...sentList.ticks);
+    const changed =
+      written.changed || decks.deleted.length > 0 || Boolean(cards?.record) || added !== null || sentList !== null;
+    const record = chapterList
+      ? listRecord(received, now, chapterList.module, sentList)
+      : withCards(withDecks(written.record, received, now, decks), received, now, cards);
     const kept = await records(tx);
     // Never before the newest kept, on a clock set back since; its 7 days count from `now` all the same.
     const order = kept[0] ? orderOf(kept[0]) : now;
@@ -119,7 +133,7 @@ export async function applyPlanChange(
       decks.deleted.length || cards?.record || added
         ? { decks: await storedDecks(tx), notes: await storedNotes(tx) }
         : null;
-    return { changed, ticks, settings, assistantChanges, deckArrivals, at, assistant, learning };
+    return { changed, ticks, settings, assistantChanges, deckArrivals, at, assistant, learning, list: sentList?.list };
   });
   keepTicks(
     rt,
@@ -131,6 +145,7 @@ export async function applyPlanChange(
     })),
   );
   if (written.settings) rt.user = { ...rt.user, planSettings: written.settings };
+  if (written.list) rt.user = { ...rt.user, ownLists: [...rt.user.ownLists, written.list] };
   if (written.learning) showLearning(rt, written.learning);
   rt.device = {
     ...rt.device,
@@ -158,6 +173,20 @@ const emptyRecord = (received: ReceivedChange, now: number): AssistantChange => 
   kept: 0,
   shareKept: false,
   broken: false,
+});
+
+/** The record of a change that brought chapters for a module: the list it made and the ticks in it, or that the module had some. */
+const listRecord = (
+  received: ReceivedChange,
+  now: number,
+  module: ModuleCode,
+  added: AddedChapters | null,
+): AssistantChange => ({
+  ...emptyRecord(received, now),
+  module,
+  ...(added
+    ? { added: { list: added.list }, rows: added.ticks.map(({ key }): ChangedTick => [key, 0, 1]) }
+    : { listKept: true }),
 });
 
 /** The record with what a change did to the cards of a deck, and those it left. */
@@ -200,7 +229,7 @@ function withDecks(
  * Rückgängig: every record shown, newest first, sets back what the line showed where it still holds the change's value. What
  * the student changed since stays and is named; what a newer change wrote stays without a word; a row a change wrote as it was
  * (before = after) keeps its writer and time. A deck a change deleted comes back with its notes, unless it is back already, and
- * changed cards as they were (`undoCards`).
+ * changed cards as they were (`undoCards`); a chapter list a change made goes, unless the student worked in it (`undoSentLists`).
  * What it writes is the student's, counting from now: a change sent before the undo that still waits doesn't overrule it. The
  * records go, as with OK.
  */
@@ -235,6 +264,12 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     }
     for (const write of writes.values()) await putTick(tx, write, at, byStudent(at));
     if (settings) await putUserSetting(tx, "studyPlan", settings, at, byStudent(at));
+    const lists = await undoSentLists(
+      tx,
+      at,
+      shown.flatMap((record) => record.added ?? []),
+      { own: (await loadUserState(tx)).ownLists, ticks: stored.ticks },
+    );
     const restored = await restoreDecks(
       tx,
       at,
@@ -262,6 +297,7 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       decks: restored.decks,
       cards,
       learning,
+      lists,
     };
   });
   keepTicks(
@@ -274,14 +310,19 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
     })),
   );
   if (done.settings) rt.user = { ...rt.user, planSettings: done.settings };
+  const { gone } = done.lists;
+  const isGone = (l: { moduleCode: ModuleCode; semester: string }) =>
+    gone.some((id) => id.moduleCode === l.moduleCode && id.semester === l.semester);
+  if (gone.length) rt.user = { ...rt.user, ownLists: rt.user.ownLists.filter((l) => !isGone(l)) };
   if (done.learning) showLearning(rt, done.learning);
   rt.device = { ...rt.device, assistantChanges: done.assistantChanges };
   return {
-    undone: done.writes.length + (done.settings ? 1 : 0) + done.decks + done.cards.undone,
+    undone: done.writes.length + (done.settings ? 1 : 0) + gone.length + done.decks + done.cards.undone,
     kept: done.kept,
     shareKept: done.shareKept && !done.settings,
     ...(done.cards.kept ? { cardsKept: done.cards.kept } : {}),
     ...(done.cards.decksKept ? { decksKept: done.cards.decksKept } : {}),
+    ...(done.lists.kept ? { listsKept: done.lists.kept } : {}),
   };
 }
 
