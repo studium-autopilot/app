@@ -17,6 +17,7 @@ function state(refresh: Partial<Refresh>, stored = true): Pick<ConnectionsSnapsh
       counted: false,
       watched: false,
       silent: false,
+      reading: false,
       outcome: "failed",
       lastSuccessAt: null,
       feedsReadAt: { ilias: null, alma: null },

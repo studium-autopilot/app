@@ -6,7 +6,7 @@
 import type { SyncProgress } from "@studium-autopilot/uni";
 import type { FeedLog, RefreshStep } from "../state/connections";
 import { feedsReadNow } from "./feedsRead";
-import type { Runtime } from "./runtime";
+import { setDevice, type Runtime } from "./runtime";
 
 /** The order the steps show in. They run side by side, so the furthest one begun shows and an earlier one never takes its place. */
 const ORDER: readonly RefreshStep[] = ["central", "timetable", "calendar", "enrollments", "documents"];
@@ -29,10 +29,21 @@ export function reach(rt: Runtime): void {
   rt.changed();
 }
 
-/** A feed was read and stored: the screens show it, and its "Stand", at once instead of when the whole refresh ends. */
-export function feedRead(rt: Runtime, log: FeedLog): void {
-  const { feedsReadAt } = rt.uni.refresh;
-  rt.uni.refresh = { ...rt.uni.refresh, feedsReadAt: feedsReadNow(feedsReadAt, log, rt.deps.clock.now()) };
+/**
+ * A feed was read and stored: the screens show it, and its "Stand", at once instead of when the whole refresh ends. Its time is
+ * stored at once too: an app opened for a moment and then ended by iOS never gets to that end, and called its data days old.
+ */
+export async function feedRead(rt: Runtime, log: FeedLog): Promise<void> {
+  const feedsReadAt = feedsReadNow(rt.uni.refresh.feedsReadAt, log, rt.deps.clock.now());
+  rt.uni.refresh = { ...rt.uni.refresh, feedsReadAt };
+  rt.changed();
+  await setDevice(rt, "feedsReadAt", feedsReadAt);
+}
+
+/** The refresh about to start or running reads the feeds, or is done with them (`ConnectionsSnapshot.refresh.reading`). */
+export function reading(rt: Runtime, now: boolean): void {
+  if (rt.uni.refresh.reading === now) return;
+  rt.uni.refresh = { ...rt.uni.refresh, reading: now };
   rt.changed();
 }
 

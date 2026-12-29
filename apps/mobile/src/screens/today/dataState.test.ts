@@ -26,6 +26,7 @@ const connections = ({ stored = true, central = {}, refresh = {} }: Given = {}):
     counted: false,
     watched: false,
     silent: false,
+    reading: false,
     outcome: "done",
     lastSuccessAt: NOON,
     feedsReadAt: { ilias: NOON, alma: NOON },
@@ -105,6 +106,19 @@ describe("dataAge", () => {
     expect(dataAge(connections({ refresh: { ...failed, running: true } }), NOON, TODAY)).toBeNull();
     // The open app's own check: the line would blink at every try without a connection.
     expect(dataAge(connections({ refresh: { ...failed, running: true, silent: true } }), NOON, TODAY)).not.toBeNull();
+  });
+
+  it("doesn't greet a launch whose refresh is reading, and stays once that part failed (Philip, 29.12.: it flashed and the page jumped)", () => {
+    const old = { feedsReadAt: { ilias: NOON - 66 * HOUR, alma: NOON - 66 * HOUR } };
+    // Before the refresh's first request, then while it reads.
+    expect(dataAge(connections({ refresh: { ...old, reading: true } }), NOON, TODAY)).toBeNull();
+    expect(dataAge(connections({ refresh: { ...old, reading: true, running: true } }), NOON, TODAY)).toBeNull();
+    // The feeds didn't come, the documents still load.
+    expect(dataAge(connections({ refresh: { ...old, running: true } }), NOON, TODAY)).not.toBeNull();
+    expect(dataAge(connections({ refresh: { ...old, problem: "vpn-required" } }), NOON, TODAY)?.warn).toBe(true);
+    // The open app's own check changes nothing on the page.
+    const silent = { ...old, reading: true, running: true, silent: true };
+    expect(dataAge(connections({ refresh: silent }), NOON, TODAY)).not.toBeNull();
   });
 
   it("is as old as its oldest part, so a refresh of the documents alone makes nothing newer", () => {

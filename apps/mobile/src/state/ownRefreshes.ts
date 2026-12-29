@@ -35,6 +35,8 @@ export interface OwnRefreshes {
    * was launched or came to the front, not the check while it is open.
    */
   auto(returning: boolean): Promise<void>;
+  /** Before a launch or a return draws its first page: says that the refresh `auto` starts next is coming (`refresh.reading`). */
+  expect(r: Runtime): void;
   /** After the launch: starts the check while the app is open. */
   watch(): void;
   /** The expo-background-task run; `expired` fires when iOS ends the task early. */
@@ -55,19 +57,26 @@ export function ownRefreshes(
   /** The store is closing: no round starts on a database about to close. */
   let closed = false;
 
-  async function auto(returning: boolean): Promise<void> {
-    const r = await runtime();
-    if (deps.autoRefresh === false || !r.user.onboarded) return;
+  function due(r: Runtime, returning: boolean): boolean {
+    if (deps.autoRefresh === false || !r.user.onboarded) return false;
     const last = r.device.lastRefreshAt;
     // One refresh killed on the way (the app swiped away during the demo's first refresh) is done again at once, not after a
     // quarter of an hour of half the data; two in a row keep dying (a crash) and wait like any other.
     const killed = r.device.unfinishedRefreshes === 1;
-    if (last !== null && !killed && deps.clock.now() < ownRefreshDueAt(last, r.device.refreshRuns, returning)) return;
+    return last === null || killed || deps.clock.now() >= ownRefreshDueAt(last, r.device.refreshRuns, returning);
+  }
+
+  async function auto(returning: boolean): Promise<void> {
+    const r = await runtime();
+    if (!due(r, returning)) return;
     await start(r, { scope: "all", kind: "auto", ...(returning ? {} : { silent: true }) });
   }
 
   return {
     auto,
+    expect(r) {
+      if (deps.inForeground() && due(r, true)) r.uni.refresh = { ...r.uni.refresh, reading: true };
+    },
     watch() {
       if (!deps.refreshWhileOpenEveryMs || dueCheck !== undefined) return;
       dueCheck = setInterval(() => {

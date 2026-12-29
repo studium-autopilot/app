@@ -115,7 +115,7 @@ async function calendarStep(
       rt.reference = await loadReference(rt.db);
     });
     const { log } = calendar.value;
-    feedRead(rt, { ilias: log });
+    await feedRead(rt, { ilias: log });
     return { problem: null, log };
   } finally {
     done = true;
@@ -178,7 +178,7 @@ export async function almaStep(
   const timetable = await refreshAlmaTimetable(deps, until, rt.catalog, before);
   if (timetable.kind !== "ok") return timetable;
   await storing(() => storeAlma(rt, before, timetable.value.timetable));
-  feedRead(rt, { alma: timetable.value.log });
+  await feedRead(rt, { alma: timetable.value.log });
   return timetable;
 }
 

@@ -138,6 +138,11 @@ export interface ConnectionsSnapshot {
      */
     silent: boolean;
     /**
+     * A refresh is about to read the central data and the feeds, or is reading them: from the launch or the return that starts it,
+     * before its first request, till they came or failed. The documents may take minutes more.
+     */
+    reading: boolean;
+    /**
      * How the last refresh ended; null while one runs or before the first. "threw": it ended before it asked anything (a storage
      * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.
      */

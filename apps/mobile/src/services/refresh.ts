@@ -30,7 +30,7 @@ import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./noti
 import { moveOldTicks } from "./planActions";
 import { countUnread } from "./mail";
 import { mostUrgent, problemOfCentral, problemOfSync } from "./problems";
-import { chainedCounts, showProgress, step } from "./refreshStatus";
+import { chainedCounts, reading, showProgress, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 import type { UniAccess } from "./uniAccess";
 
@@ -271,6 +271,7 @@ export async function runRefresh(
       closed = fed.closed;
       reached += fed.reached;
     }
+    reading(rt, false);
     const documents = await syncing;
     if (documents) {
       downloads = documents.downloads;
@@ -341,6 +342,7 @@ export async function runRefresh(
     rt.uni.refresh = {
       ...rt.uni.refresh,
       running: false,
+      reading: false,
       step: null,
       progress: null,
       downloaded: downloads,

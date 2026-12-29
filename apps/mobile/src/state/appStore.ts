@@ -131,6 +131,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     // A fresh install merges what the student's other devices hold before the first start, which a synced profile skips.
     if (!rt.user.onboarded) await within(syncs.run(rt), FIRST_SYNC_WAIT_MS);
     opened = true;
+    own.expect(rt);
     emit();
     unawaited(learnAnswer(rt), "notifications");
     syncs.listen(rt);
@@ -190,6 +191,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       counted: false,
       watched,
       silent: !watched && request.silent === true,
+      reading: request.scope !== "documents",
       outcome: null,
     };
     emit();
@@ -239,6 +241,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         r.uni.refresh = {
           ...r.uni.refresh,
           running: false,
+          reading: false,
           step: null,
           progress: null,
           outcome: r.uni.refresh.outcome ?? "threw",
@@ -341,6 +344,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     ready,
     async foreground() {
       const r = await runtime();
+      own.expect(r);
       emit();
       unawaited(learnAnswer(r), "notifications");
       await onForeground(r);
