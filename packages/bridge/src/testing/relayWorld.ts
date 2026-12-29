@@ -22,6 +22,7 @@ import type { SecretStore } from "../secretStore";
 import { relayHttp, type RelayFetch } from "../relay/relayHttp";
 import type { SyncBackend } from "../syncBackend";
 import { relayKeychain } from "../relay/keychain";
+import type { LiveDial } from "../relay/live";
 import { relayBackend } from "../relay/relayBackend";
 import { relayDeps } from "../relay/deps";
 import type { RelayKeeper } from "../relay/keeper";
@@ -59,6 +60,8 @@ export interface RelayWorld {
   connect(secrets: SecretStore): Promise<SpaceSecret>;
   /** `fetch` to the fake as a device sends it; offline while `online()` says so. */
   fetch(online?: () => boolean, device?: unknown): RelayFetch;
+  /** The live channel to the fake as a device opens it; offline, or refused by the server, it closes as a platform's does. */
+  dial(online?: () => boolean): LiveDial;
   backend(secrets: SecretStore, online?: () => boolean): SyncBackend;
   /** The store's relay deps over the fake: the backend and the setup steps, which start a space through `creation` (an iPhone's). */
   deps(
@@ -115,8 +118,31 @@ export async function relayWorld(): Promise<RelayWorld> {
         if (!online()) throw new TypeError("Network request failed");
         return fake.fetch(url, init as RequestInit);
       },
+    dial:
+      (online = () => true) =>
+      (authorization, handlers) => {
+        let end: Awaited<ReturnType<FakeRelay["connectLive"]>>["end"] = null;
+        let gone = false;
+        void (async () => {
+          const answer = online() ? await fake.connectLive(authorization) : null;
+          end = answer?.end ?? null;
+          if (gone) return end?.close();
+          if (!end) return handlers.closed(1006);
+          handlers.opened();
+          end.onclose = (code) => !gone && handlers.closed(code);
+          end.onmessage = (text) => !gone && online() && handlers.message(text);
+        })();
+        return {
+          send: (text) => online() && end?.send(text),
+          close: () => {
+            gone = true;
+            end?.close();
+          },
+        };
+      },
     backend: (secrets, online) =>
       relayBackend({
+        dial: world.dial(online),
         http: relayHttp(fake.origin, world.fetch(online)),
         platform: relayPlatformForTests,
         secrets,
@@ -125,6 +151,7 @@ export async function relayWorld(): Promise<RelayWorld> {
     deps: (secrets, online, creation = iphoneCreation(), device) =>
       relayDeps({
         http: relayHttp(fake.origin, world.fetch(online, device)),
+        dial: world.dial(online),
         platform: relayPlatformForTests,
         creation,
         secrets,

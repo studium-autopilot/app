@@ -1,8 +1,22 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { decodeEventFile, encodeEventFile } from "@studium-autopilot/core";
-import { setSync } from "./runSync";
+import { runSync, setSync } from "./runSync";
 import { markOf } from "./syncFiles";
-import { carries, clock, closeWorlds, COPY, held, HOUR, ids, NAME, PAD, rate, world } from "./testing/carryWorld";
+import {
+  carries,
+  clock,
+  closeWorlds,
+  COPY,
+  counted,
+  held,
+  HOUR,
+  ids,
+  NAME,
+  PAD,
+  rate,
+  world,
+  type World,
+} from "./testing/carryWorld";
 
 afterEach(closeWorlds);
 
@@ -44,6 +58,52 @@ describe("carrying another device's month file", () => {
     expect(w.relay.files.get(`${PAD}/${NAME}`)!.version).toBe(own);
     expect(ids(w.relay, PAD, COPY)).toEqual([rate(PAD, 1).id, rate(PAD, 2).id, rate(PAD, 3).id]);
     expect(held(w.relay)).toEqual([1, 2, 3].map((seq) => rate(PAD, seq).id));
+  });
+
+  it("leaves the sync incomplete when a copy didn't go through, so it is tried again soon, never when a guard held it back", async () => {
+    const run = async (w: World, carried: boolean) => {
+      await w.sync({ carry: false });
+      const relay = counted(w);
+      const write: typeof relay.write = async (device, name, text) =>
+        device === PAD && !carried ? { kind: "failed" } : relay.write(device, name, text);
+      const done = await runSync(w.rt, { ...relay, write }, null, "relay");
+      return done.kind === "synced" && done.complete;
+    };
+    const w = await world();
+    expect([await run(w, false), ids(w.relay, PAD, COPY)]).toEqual([false, null]);
+    expect([await run(w, true), ids(w.relay, PAD, COPY)]).toEqual([true, [rate(PAD, 1).id]]);
+    // Alone in the space, nothing is carried on purpose.
+    const lone = await world([rate(PAD, 1)], 1);
+    expect([await run(lone, false), carries(lone)]).toEqual([true, []]);
+  });
+
+  it("reads a copy again soon that a growth found unlicensed, and says when a guard lets the next one go", async () => {
+    const w = await world([rate(PAD, 1)]);
+    const relaySync = async () => {
+      await runSync(w.rt, w.icloud.backend());
+      const done = await runSync(w.rt, counted(w), null, "relay");
+      return done.kind === "synced" ? { complete: done.complete, due: done.due } : done.kind;
+    };
+    // The copy holds an event this device lacks, so it can't be replaced by what this device holds.
+    w.relay.put(PAD, COPY, encodeEventFile([rate(PAD, 1), rate(PAD, 9)]));
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    const grown = (upTo: number) =>
+      w.icloud.put(PAD, NAME, encodeEventFile(Array.from({ length: upTo }, (_, i) => rate(PAD, i + 1))));
+    w.rt.device.relay.carried![markOf({ device: PAD, name: COPY })]!.licensed = false;
+    grown(2);
+    expect(await relaySync()).toEqual({ complete: false, due: null });
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    expect(ids(w.relay, PAD, COPY)).toEqual([1, 2, 9].map((seq) => rate(PAD, seq).id));
+
+    // Within the hour after that write the next one waits, and the sync says until when; a clock set back doesn't stretch it.
+    const wrote = clock.at;
+    clock.at += 10 * 60_000;
+    grown(3);
+    expect(await relaySync()).toEqual({ complete: true, due: wrote + HOUR });
+    expect(ids(w.relay, PAD, COPY)).not.toContain(rate(PAD, 3).id);
+    clock.at = wrote + HOUR;
+    expect(await relaySync()).toEqual({ complete: true, due: null });
+    expect(ids(w.relay, PAD, COPY)).toContain(rate(PAD, 3).id);
   });
 
   it("never writes a file cut at the sync's time, when carry is off, or on one backend alone", async () => {

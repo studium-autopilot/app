@@ -13,6 +13,7 @@ export {
   responseOf,
   type FakeRelay,
 } from "./fakeRelay";
+export { fakeLive, type FakeLive, type FakeLiveEnd } from "./fakeLive";
 export { memoryBucket, type MemoryBucket } from "./memoryBucket";
 export { fakeAppAttestGate, fakeAttest } from "./attest";
 export { RELAY_MIGRATIONS, sqlDb } from "./sqlDb";

@@ -19,7 +19,7 @@ import { adoptContainer, indexForSearch, refreshDocumentsView } from "../service
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
-import { chooseCanteen, loadMensa } from "../services/mensa";
+import { chooseCanteen, loadMensa, shownCanteen } from "../services/mensa";
 import { askSystem } from "../services/notificationAnswer";
 import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
@@ -317,7 +317,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       unawaited,
     }),
     mensa: {
-      loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? r.device.mensa.canteen, force)),
+      loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? shownCanteen(r), force)),
       chooseCanteen: act((r, canteen) => chooseCanteen(r, canteen)),
     },
     settings: settingsActions(act, {
@@ -351,6 +351,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       const r = await runtime();
       // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
       await syncs.flush(r);
+      // Unless the student is back already. The Windows window counts as in front while it is open, minimised too.
+      if (!deps.inForeground()) syncs.rest();
       if (!r.user.onboarded) return;
       writeWidgets(r);
       // What was ticked or entered since the last refresh reaches the assistant (`contactPlan.ts` decides whether it goes now).

@@ -30,7 +30,7 @@ function silentPhone() {
     deps: { notifier: phone.notifier, clock: { now: () => NOW } },
     db: { run: async () => undefined },
     device: { ...DEVICE_DEFAULTS, notificationsOn: true },
-    user: { onboarded: true },
+    user: { onboarded: true, seenChanges: new Set() },
     reference: { checksums: { "termine.json": "1" } },
     docs: { snapshot: { changes: [coursePage(NOW - 750)], modules: [{ id: "module:B110", moduleCode: "B110" }] } },
     notifications: "on",

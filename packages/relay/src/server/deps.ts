@@ -6,6 +6,7 @@
 import type { Platform } from "@studium-autopilot/connector";
 import { berlinToday, berlinToUtc, addDays, fromDayNumber, type Clock, type IsoDate } from "@studium-autopilot/core";
 import type { SpaceGate } from "./gate/gate";
+import type { RelayLive } from "./live";
 import type { RelayBucket, RelayDb } from "./storage";
 
 export interface RelayDeps {
@@ -17,6 +18,8 @@ export interface RelayDeps {
   pepper: Uint8Array;
   /** The gates whose switch is on, by kind. */
   gates: readonly SpaceGate[];
+  /** The spaces' hubs for the live channel; absent: there is none, and devices look now and then. */
+  live?: RelayLive;
   /** Kinds and numbers only: never an id, label, name or token. */
   log(entry: Record<string, unknown>): void;
   /**

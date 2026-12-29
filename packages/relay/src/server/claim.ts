@@ -24,7 +24,10 @@ export interface ClaimInput {
   size: number;
 }
 
-export type Claim = { kind: "claimed"; version: number; until: number } | { kind: "refused"; response: RelayResponse };
+/** `left`: the uploads this device may still make today, the space's share counted too. */
+export type Claim =
+  | { kind: "claimed"; version: number; until: number; left: number }
+  | { kind: "refused"; response: RelayResponse };
 
 const FILE = "SELECT %s FROM relay_file WHERE space = ?1 AND path = ?2";
 const file = (what: string) => FILE.replace("%s", what);
@@ -44,10 +47,10 @@ const CLAIM_SPACE = `UPDATE relay_space SET seq = seq + 1, claim = ?6,
     AND (${GROWTH} = 0 OR (SELECT bytes FROM relay_totals WHERE id = 1) + ${GROWTH} <= ?10)
     AND EXISTS (SELECT 1 FROM relay_device WHERE space = ?1 AND slot = ?3 AND (put_day IS NOT ?5 OR puts < ?12))
     AND (SELECT CASE WHEN put_day = ?15 THEN puts ELSE 0 END FROM relay_totals WHERE id = 1) < ?16
-  RETURNING seq`;
+  RETURNING seq, puts, class`;
 const CLAIM_DEVICE = `UPDATE relay_device SET puts = CASE WHEN put_day = ?5 THEN puts + 1 ELSE 1 END, put_day = ?5, seen_day = ?5,
     requests = CASE WHEN use_day = ?15 THEN requests + ?17 ELSE ?17 END, rows_read = CASE WHEN use_day = ?15 THEN rows_read + ?18 ELSE ?18 END, use_day = ?15
-  WHERE space = ?1 AND slot = ?3 AND ${MARKED}`;
+  WHERE space = ?1 AND slot = ?3 AND ${MARKED} RETURNING puts`;
 const CLAIM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ${GROWTH}, puts = CASE WHEN put_day = ?15 THEN puts + 1 ELSE 1 END, put_day = ?15
   WHERE id = 1 AND ${MARKED}`;
 const CLAIM_FILE = `INSERT INTO relay_file (space, path, booked, pending_seq, pending_size, pending_until)
@@ -83,13 +86,17 @@ export async function claimFile(deps: RelayDeps, input: ClaimInput): Promise<Cla
     OPEN.spacePuts,
     OPEN.spaceBytes,
   ];
-  const [space] = await deps.db.batch(
+  const [space, device] = await deps.db.batch(
     [CLAIM_SPACE, CLAIM_DEVICE, CLAIM_TOTALS, CLAIM_FILE].map((sql) => bound(deps.db, sql, values)),
   );
-  const version = (space?.results?.[0] as { seq?: number } | undefined)?.seq;
+  const claimed = space?.results?.[0] as { seq?: number; puts?: number; class?: string } | undefined;
+  const version = claimed?.seq;
   if (version !== undefined) {
+    const own = (device?.results?.[0] as { puts?: number } | undefined)?.puts ?? 0;
+    const shared = claimed?.class === "open" ? OPEN.spacePuts : LIMITS.spacePuts;
+    const left = Math.max(0, Math.min(LIMITS.devicePuts - own, shared - (claimed?.puts ?? 0)));
     deps.usage?.written(input.space, input.slot, counts);
-    return { kind: "claimed", version, until };
+    return { kind: "claimed", version, until, left };
   }
   return { kind: "refused", response: await whyRefused(deps, input, now) };
 }

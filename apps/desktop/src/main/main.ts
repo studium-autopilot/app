@@ -35,7 +35,7 @@ import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
 import { profileOf } from "./profile";
-import { mainRelayHttp } from "./relay/http";
+import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
 import { storeFailureName } from "@studium-autopilot/bridge/relay";
 import { createMainRelay } from "./relay/mainRelay";
@@ -129,6 +129,7 @@ function start(profileFolder: string | null, query: string): void {
   const relay = createMainRelay({
     vault,
     http: mainRelayHttp((url, init) => fetch(url, init)),
+    dial: mainRelayDial(WebSocket as unknown as NodeSocket),
     platform: webPlatform(globalThis as unknown as WebGlobals),
     clock: systemClock,
     newDatabase,
@@ -138,7 +139,9 @@ function start(profileFolder: string | null, query: string): void {
     log: (line) => console.info(`Studium Autopilot: ${line}`),
   });
   // The window's close and the idle check talk to the page once it exists; neither sends anything to the relay itself.
-  let toPage: ((channel: string) => void) | null = null;
+  let toPage: ((channel: string, value?: unknown) => void) | null = null;
+  relay.onChange(() => toPage?.(CHANNELS.relaySyncRequest));
+  relay.onLive((state) => toPage?.(CHANNELS.relayLiveState, state));
   const closing = quitHold({
     inSpace: () => relay.inSpace(),
     askFlush: () => toPage?.(CHANNELS.relayQuitting),
@@ -195,8 +198,8 @@ function start(profileFolder: string | null, query: string): void {
   window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
   window.webContents.on("did-finish-load", () => void zoomWindow(null));
   window.once("ready-to-show", () => window.show());
-  toPage = (channel) => {
-    if (!window.isDestroyed()) window.webContents.send(channel);
+  toPage = (channel, value) => {
+    if (!window.isDestroyed()) window.webContents.send(channel, value);
   };
   holdClose(window, () => closing.hold());
   const requestSync = () =>

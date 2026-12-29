@@ -1,8 +1,8 @@
 /**
  * Änderungen (Notifications): what changed in the timetable and in ILIAS, each rung once. The timetable's
  * changes come from comparing each stored source with its new read whenever a refresh replaces one (`timetableChanges`: the Alma
- * feed, the central data), no request of its own; they stay on this device until the student opened Änderungen or their day
- * passed, and ring at the end of a refresh until one notification said them, so a refresh iOS ends early loses none. ILIAS's are
+ * feed, the central data), no request of its own; they stay on this device until the student opened Änderungen, here or on
+ * another device (`seenChanges`, synced), or their day passed, and ring at the end of a refresh until one notification said them, so a refresh iOS ends early loses none. ILIAS's are
  * the document sync's open changes (`ChangeRow`, `markChangesSeen`), rung by the refresh that found them when `ringsInIlias`.
  */
 import {
@@ -15,12 +15,15 @@ import {
   toBerlin,
   type IsoDate,
   type SessionChange,
+  type SessionSlot,
   type Timetable,
 } from "@studium-autopilot/core";
+import { putSeenChanges } from "../data/seenChanges";
 import type { ChangeEntry, DocumentsSnapshot } from "../state/documents";
 import { withAnswer } from "./notificationAnswer";
 import { ILIAS_CHANGES_TARGET, TIMETABLE_CHANGES_TARGET } from "./notificationTarget";
 import { iliasChangesText, timetableChangesText, type IliasChangeCount } from "./notificationText";
+import { writeRows } from "./rowWrite";
 import { setDevice, type Runtime } from "./runtime";
 
 /** A change of a session in the next two weeks rings; a later one waits on Heute and rings when its day comes this close. */
@@ -28,34 +31,85 @@ export const NOTIFY_DAYS = 14;
 
 /** A refresh replaced a stored timetable (`before`) with a new read (`after`): its changes join the open ones. */
 export async function noteTimetableChanges(rt: Runtime, before: Timetable, after: Timetable): Promise<void> {
-  const open = openChangesWith(rt, before, after);
+  const open = await openChangesWith(rt, before, after);
   if (open) await setDevice(rt, "sessionChanges", open);
 }
 
-/** The open changes once `after` replaced `before`; null when nothing changed. For a caller that stores both in one transaction. */
-export function openChangesWith(rt: Runtime, before: Timetable, after: Timetable): SessionChange[] | null {
+/**
+ * The open changes once `after` replaced `before`; null when nothing changed. For a caller that stores both in one transaction:
+ * what the changes end of what was seen (`endedBy`) is written before it, so a kill between the two shows a change once more
+ * rather than hiding one.
+ */
+export async function openChangesWith(
+  rt: Runtime,
+  before: Timetable,
+  after: Timetable,
+): Promise<SessionChange[] | null> {
   const today = berlinToday(rt.deps.clock);
   const diff = timetableChanges(before, after, { today, now: rt.deps.clock.now() });
   if (diff.kind === "baseline" || !diff.changes.length) return null;
+  // An open change counts too: another device may have seen it without a connection, and what it saw arrives after this.
+  const known = new Set([...rt.user.seenChanges, ...rt.device.sessionChanges.map(seenKey)]);
+  const ended = endedBy(diff.changes, known);
+  if (ended.length) await setSeen(rt, ended, false, today);
   return mergeChanges(rt.device.sessionChanges, diff.changes, today);
 }
 
-/** The student opened Änderungen and left it: the timetable's changes shown there are seen. */
+/**
+ * What the student saw of a change: how its session is now, the same on every device whatever each knew before (a change's id
+ * holds the time its device first found, so two devices can name one change differently). It starts with the day (`seenChanges.ts`).
+ */
+const seenAs = ({ date, seriesId }: SessionChange, slot: SessionSlot) =>
+  [
+    ...[date, seriesId, slot.startMinute, slot.endMinute, slot.room ?? ""],
+    slot.gone ? GONE : slot.cancelled ? "cancelled" : "",
+  ].join("|");
+const seenKey = (change: SessionChange) => seenAs(change, change.after);
+const GONE = "gone";
+
+/**
+ * The states of `known` (seen, or open here) that the `found` changes end: a session that left the state the student saw is news
+ * again when it comes back to it (a cancelled lecture that took place after all and is cancelled once more). One no longer listed
+ * comes back as an added one. A cancellation ends always: this device may have read it with its first timetable, as no change,
+ * while another one saw it as such. Not every state does: a new room for the whole term would write each of its days.
+ */
+function endedBy(found: readonly SessionChange[], known: ReadonlySet<string>): string[] {
+  const left = found.flatMap((change) => (change.before ? [{ change, slot: change.before }] : []));
+  const states = new Set(left.map(({ change, slot }) => seenAs(change, slot)));
+  const cancelled = left.filter(({ slot }) => slot.cancelled).map(({ change, slot }) => seenAs(change, slot));
+  const back = found.filter((change) => !change.before).map(({ date, seriesId }) => `${date}|${seriesId}|`);
+  const ended = [...known].filter(
+    (key) => states.has(key) || (key.endsWith(`|${GONE}`) && back.some((session) => key.startsWith(session))),
+  );
+  return [...new Set([...ended, ...cancelled])];
+}
+
+async function setSeen(rt: Runtime, keys: readonly string[], seen: boolean, today: IsoDate): Promise<void> {
+  const seenChanges = await writeRows(rt, (tx, at) => putSeenChanges(tx, keys, seen, today, at));
+  rt.user = { ...rt.user, seenChanges };
+}
+
+/** The student opened Änderungen and left it: the timetable's changes shown there are seen, on their other devices too. */
 export async function markTimetableChangesSeen(rt: Runtime, ids: readonly string[]): Promise<void> {
-  const seen = new Set(ids);
+  const shown = new Set(ids);
   const today = berlinToday(rt.deps.clock);
-  const open = rt.device.sessionChanges.filter((change) => !seen.has(change.id) && change.date >= today);
+  const read = rt.device.sessionChanges.filter((change) => shown.has(change.id) && change.date >= today);
+  // As they were read: a refresh meanwhile may have put a newer change of the same session, with the same id, in one's place.
+  const keys = new Set(read.map(seenKey));
+  if (keys.size) await setSeen(rt, [...keys], true, today);
+  const open = rt.device.sessionChanges.filter((change) => !keys.has(seenKey(change)) && change.date >= today);
   if (open.length !== rt.device.sessionChanges.length) await setDevice(rt, "sessionChanges", open);
 }
 
-/** The open changes of the student's timetable (`shownChanges`), from today on. */
+/** The open changes of the student's timetable (`shownChanges`), from today on, without those seen on another device. */
 export function openTimetableChanges(
   open: readonly SessionChange[],
   timetable: Timetable,
   today: IsoDate,
+  seen: ReadonlySet<string>,
 ): SessionChange[] {
   return shownChanges(
-    open.filter((change) => change.date >= today),
+    open.filter((change) => change.date >= today && !seen.has(seenKey(change))),
     timetable,
   );
 }
@@ -113,7 +167,7 @@ const toldKey = (change: ChangeEntry) => `${change.id} ${change.at}`;
 /** The open changes of the student's timetable, and what of them and of ILIAS's is to ring behind each one's switch. */
 function untold(rt: Runtime, timetable: Timetable, since: number) {
   const now = toBerlin(rt.deps.clock.now());
-  const open = openTimetableChanges(rt.device.sessionChanges, timetable, now.date);
+  const open = openTimetableChanges(rt.device.sessionChanges, timetable, now.date, rt.user.seenChanges);
   const until = addDays(now.date, NOTIFY_DAYS - 1);
   const { timetable: sessionsOn, ilias: iliasOn } = rt.device.changeNotifications;
   const due = (c: SessionChange) => !c.told && c.date <= until && (c.date > now.date || c.after.endMinute > now.minute);
