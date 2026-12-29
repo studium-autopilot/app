@@ -1,8 +1,16 @@
 import type { AmountUnit } from "@studium-autopilot/core";
 import { useEffect, useState } from "react";
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
-import { amount, nameHead, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
-import { OPEN_LABEL, planHeight, semesterLine, stretches, type PlanBlock, type PlanSemester } from "./planModel";
+import { amount, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
+import {
+  blockLines,
+  OPEN_LABEL,
+  planHeight,
+  semesterLine,
+  stretches,
+  type PlanBlock,
+  type PlanSemester,
+} from "./planModel";
 
 const GAP = 3;
 const DRAW_MS = 900;
@@ -171,7 +179,7 @@ function Block({
   const chosen = block.code !== null;
   // What stands whole: no word broken inside, no line cut by the block's edge. At full size by the estimate, so `fit` has its shrinking left.
   const most = Math.min(NAME_LINES, Math.floor((height - 4) / (NAME_LINE * fontScale)));
-  const lines = room > 0 && most > 0 ? nameHead(block.name, (room * SHRINK) / fontScale, "regular", most) : [];
+  const lines = room > 0 && most > 0 ? blockLines(block, (room * SHRINK) / fontScale, most) : [];
   return (
     <View
       style={[

@@ -12,6 +12,7 @@ import {
   type StudyProfile,
   type TrackChoice,
 } from "@studium-autopilot/core";
+import { nameHead } from "../../ui/charts/boxLines";
 
 /** What stands where the plan depends on the Variante. */
 export const OPEN_LABEL = "je nach Variante";
@@ -27,6 +28,8 @@ export interface PlanBlock {
   /** Null: a block the student chooses modules for. */
   code: string | null;
   name: string;
+  /** What names it where its name doesn't stand whole: in a Staatsexamen the code, which reads as words ("ÜF StR"); else null. */
+  brief: string | null;
   /** Its share of the drawn height: its ECTS, or one for each module of a programme that counts none. */
   size: number;
   /** Which of the app's module colours it takes. */
@@ -68,7 +71,15 @@ export function planOf(
     blocks: column.cells.map((cell, i): PlanBlock => {
       const open = chosen === null && !later && !shared.has(column.studySemester);
       const size = unitOf(catalog) === "ects" ? cell.ects : Math.max(1, cell.ects);
-      const chosenLater = { key: `${column.studySemester}-${i}`, ects: cell.ects, size, code: null, colour: 0, open };
+      const chosenLater = {
+        key: `${column.studySemester}-${i}`,
+        ects: cell.ects,
+        size,
+        code: null,
+        brief: null,
+        colour: 0,
+        open,
+      };
       if (cell.kind === "block") {
         const areas = cell.blocks.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" oder ");
         return { ...chosenLater, name: cell.blocks.length > 1 && areas.length > AREAS ? FREE_LABEL : areas };
@@ -80,6 +91,7 @@ export function planOf(
         size,
         code: moduleShortCode(catalog, cell.code),
         name: moduleShortName(catalog, cell.code),
+        brief: unitOf(catalog) === "ects" ? null : cell.code,
         // By its place in the plan: another answer never recolours a module.
         colour: ((column.studySemester * 2 + i) % 6) + 1,
         open,
@@ -118,6 +130,14 @@ export function stretches(plan: readonly PlanSemester[], now: number | null): Pl
     else out.push([semester]);
   }
   return out;
+}
+
+/** What a block of `width` and at most `max` lines says: its name, or what names it in short where only the name's beginning fits. */
+export function blockLines(block: Pick<PlanBlock, "name" | "brief">, width: number, max: number): string[] {
+  const lines = nameHead(block.name, width, "regular", max);
+  if (block.brief === null || lines.join(" ") === block.name) return lines;
+  const brief = nameHead(block.brief, width, "regular", max);
+  return brief.join(" ") === block.brief ? brief : lines;
 }
 
 /** The tallest semester, in ECTS at least a full one's: what the stage's height stands for. */
