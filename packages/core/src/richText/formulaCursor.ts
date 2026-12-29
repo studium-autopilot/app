@@ -3,6 +3,7 @@
  * bracket.
  */
 import { SYMBOLS } from "./symbols";
+import type { Formula, FormulaNode } from "./types";
 
 /** A cloze card's active gap inside a text or formula: private-use characters, which no card text keeps (`parse.ts`). */
 export const GAP_OPEN = "\uE000";
@@ -19,6 +20,8 @@ export interface Cursor {
   text: string;
   at: number;
   depth: number;
+  /** Cells of all its tables so far, the empty ones that fill up short rows among them. */
+  cells: number;
 }
 
 export const peekCommand = (c: Cursor): string | null => {
@@ -29,8 +32,11 @@ export const skipSpace = (c: Cursor) => {
   while (c.at < c.text.length && /[\s~]/.test(c.text.charAt(c.at))) c.at++;
 };
 
-/** The text of `{…}` as it stands, for words. */
-export function rawBraces(c: Cursor): string {
+/** The text of `{…}` as it stands, for a name. */
+export const rawBraces = (c: Cursor): string => markedBraces(c).replace(/[\uE000-\uE002]/g, "");
+
+/** The text of `{…}` as it stands, a gap's marks in it, for words. */
+function markedBraces(c: Cursor): string {
   skipSpace(c);
   if (c.text[c.at] !== "{") return fail();
   let depth = 0;
@@ -40,10 +46,26 @@ export function rawBraces(c: Cursor): string {
     else if (c.text[i] === "}" && --depth === 0) {
       const inner = c.text.slice(c.at + 1, i);
       c.at = i + 1;
-      return inner.replace(/\\([%$&#_{}])/g, "$1").replace(/[\uE000-\uE002]/g, "");
+      return inner.replace(/\\([%$&#_{}])/g, "$1");
     }
   }
   return fail();
+}
+
+/** `\text{…}`; a cloze card's gap in it stays a gap. */
+export function parseWords(c: Cursor): FormulaNode {
+  const text = markedBraces(c);
+  const [before = "", ...marked] = text.split(/([\uE000-\uE002])/);
+  if (!marked.length) return { kind: "words", text };
+  const items: Formula = before ? [{ kind: "words", text: before }] : [];
+  // A mark, the words after it, the next mark …: each gap opens and closes in here.
+  for (let i = 0; i < marked.length; i += 4) {
+    const [open, answer = "", close, after] = marked.slice(i, i + 4);
+    if (open === GAP_CLOSE || close !== GAP_CLOSE) fail();
+    items.push({ kind: "gap", items: [{ kind: "words", text: answer }], hidden: open === GAP_HIDDEN });
+    if (after) items.push({ kind: "words", text: after });
+  }
+  return { kind: "group", items };
 }
 
 /** The bracket after `\left` or `\right`: "." is none. */

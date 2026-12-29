@@ -101,7 +101,7 @@ export interface NoteInput {
   kind: NoteKind;
   front: string;
   back: string;
-  /** The heading it stands under in its deck; left out, an edited card keeps its own and a new one has none. */
+  /** The heading it stands under in its deck; a new card without one has none. */
   chapter?: string | null;
 }
 
@@ -183,10 +183,11 @@ export interface LearningActions {
   setLearningOptions(patch: Partial<EditableOptions>): Promise<void>;
   addNote(deckId: DeckId, input: NoteInput): Promise<void>;
   /**
-   * The edit and, with `deckId`, the move into that deck as its last card, in one write; the card keeps its learning progress.
+   * The edit and, with `deckId`, the move into that deck as its last card, in one write; the card keeps its learning progress and
+   * whatever `input` leaves out.
    * "noDeck": that deck is gone (another device deleted it), and nothing was written.
    */
-  updateNote(noteId: string, input: NoteInput, deckId?: DeckId): Promise<"saved" | "noDeck">;
+  updateNote(noteId: string, input: Partial<NoteInput>, deckId?: DeckId): Promise<"saved" | "noDeck">;
   deleteNote(noteId: string): Promise<void>;
   restoreNote(noteId: string): Promise<void>;
   previewImport(deckId: DeckId, text: string): Promise<ImportPreview>;

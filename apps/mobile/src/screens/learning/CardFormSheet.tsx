@@ -37,7 +37,9 @@ export function CardFormSheet() {
   const [front, setFront] = useState(() => shownFront(existing));
   const [back, setBack] = useState(existing?.back ?? "");
   const [chapter, setChapter] = useState<string | null>(existing?.chapter ?? null);
-  const [target, setTarget] = useState(deckId ?? "");
+  /** The deck the student chose; until then the card stays where it is, also when another device moves it meanwhile. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const place = chosen ?? existing?.deckId ?? deckId ?? "";
   const cloze = kind === "cloze";
   const stored = storedFront(kind, front, opened);
   const gaps = cloze ? clozeNumbers(stored) : [];
@@ -45,9 +47,8 @@ export function CardFormSheet() {
   const face = ready ? cardFace({ kind, front: stored.trim(), back: back.trim() }, cloze ? (gaps[0] ?? 1) : 0) : null;
 
   const others = useMemo(
-    () =>
-      new Set((target ? learning.notes(target) : []).filter((n) => n.id !== noteId).map((n) => questionKey(n.front))),
-    [learning, target, noteId],
+    () => new Set((place ? learning.notes(place) : []).filter((n) => n.id !== noteId).map((n) => questionKey(n.front))),
+    [learning, place, noteId],
   );
   const twice = front.trim() !== "" && others.has(questionKey(stored)) ? "Diese Frage gibt es im Stapel schon." : null;
 
@@ -56,18 +57,17 @@ export function CardFormSheet() {
     if (!ready || !deckId || busy) return;
     const typed = noteInput({ kind, front: stored, back, chapter });
     // Another device may have changed the card since the form opened: what the student left alone stays as it is now.
-    const input = opened && existing ? editedCard(typed, noteInput(opened), noteInput(existing)) : typed;
+    const edit = opened ? editedCard(typed, noteInput(opened)) : typed;
     // Once: a second tap before the first answered added the card twice.
     const done = await run("save", async () => {
-      // Only a deck the student changed: a move made on another device while the form was open stays.
-      if (existing) return actions.learning.updateNote(existing.id, input, target === deckId ? undefined : target);
-      await actions.learning.addNote(deckId, input);
+      if (existing) return actions.learning.updateNote(existing.id, edit, chosen ?? undefined);
+      await actions.learning.addNote(deckId, typed);
       return "saved" as const;
     });
     if (!done.ran || !alive()) return;
     // The other device deleted the deck chosen here meanwhile: nothing was saved, the text stays for another deck.
     if (done.value === "noDeck") {
-      setTarget(deckId);
+      setChosen(null);
       toast({ text: "Den gewählten Stapel gibt es nicht mehr. Wähl einen anderen." });
       return;
     }
@@ -138,7 +138,7 @@ export function CardFormSheet() {
           <CardFaceView face={face} revealed size="small" />
         </Card>
       ) : null}
-      <CardPlace deckId={target} chapter={chapter} onChapter={setChapter} onDeck={existing ? setTarget : undefined} />
+      <CardPlace deckId={place} chapter={chapter} onChapter={setChapter} onDeck={existing ? setChosen : undefined} />
       {existing ? <CardProgress cards={learning.noteCards(existing.id)} note={existing} /> : null}
       {existing ? (
         <View style={styles.buttons}>

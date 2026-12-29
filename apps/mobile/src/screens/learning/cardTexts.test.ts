@@ -11,7 +11,7 @@ import { cardFace } from "@studium-autopilot/core";
 import { faceText } from "./CardFaceView";
 import { noteMeta, noteTitle } from "./cardText";
 import { historyDayText, sessionMinutes, todayLine } from "./cardStatsModel";
-import { firstCards, matchingNotes } from "./deckSearch";
+import { firstCards, hasSearch, matchingNotes } from "./deckSearch";
 import { overTotal, pathText } from "./optionsText";
 import { doneHead, doneLines, moreLabel, type DoneContext } from "./sessionText";
 
@@ -46,6 +46,10 @@ describe("a deck's search", () => {
     expect(matchingNotes(notes, "s²").map((n) => n.front)).toEqual(["Varianz"]);
     expect(matchingNotes(notes, "lage MITTEL").map((n) => n.front)).toEqual(["Mittelwert"]);
     expect(matchingNotes(notes, "lage varianz")).toEqual([]);
+  });
+
+  it("keeps the search while something is searched, also when a sync leaves too few cards for one", () => {
+    expect([hasSearch(12, ""), hasSearch(11, "lage"), hasSearch(11, "")]).toEqual([true, true, false]);
   });
 
   it("cuts the first rows across chapters", () => {

@@ -216,7 +216,7 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
   let shown: Shown | null = null;
   let showing = 0;
   /** What Rückgängig takes back, latest last: an answer the engine keeps, or a card suspended or buried here. */
-  const history: ("answer" | { cardId: CardId; eventId: string; restore: () => void })[] = [];
+  let history: ("answer" | { cardId: CardId; eventId: string; restore: () => void })[] = [];
 
   /** `moved`: something was answered or done, so whatever is shown now is shown anew. */
   const build = (moved: boolean): LearningSessionSnapshot => {
@@ -229,7 +229,6 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
     if (moved || current?.cardId !== before) showing++;
     const entry = current ? index.card.get(current.cardId) : undefined;
     const counts = engine.counts();
-    const last = history[history.length - 1];
     const waiting = current || checkpoint ? null : engine.waiting();
     return {
       showing,
@@ -254,7 +253,7 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
             })
           : null,
       ...counts,
-      canUndo: last !== undefined && (last !== "answer" || counts.canUndo),
+      canUndo: history.length > 0,
       waiting,
       goal: engine.goal(),
       checkpoint,
@@ -266,6 +265,8 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
   };
   let snapshot = build(true);
   const update = (moved: boolean) => {
+    // Past the end of the learning day yesterday's answers are gone from the engine; a card suspended before can still come back.
+    if (!engine.counts().canUndo) history = history.filter((entry) => entry !== "answer");
     snapshot = build(moved);
     shownAt = rt.deps.clock.now();
     listeners.forEach((listener) => listener());

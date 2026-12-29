@@ -43,6 +43,14 @@ describe("a formula's boxes", () => {
     expect(pieces).toBeCloseTo(whole);
   });
 
+  it("add no space of their own beside a written one where the line may break", () => {
+    for (const source of ["a =\\quad b", "a = b", "a + = b", "a \\quad = b"]) {
+      const pieces = breakable(formula(source)).reduce((sum, piece) => sum + rowBox(piece, style).width, 0);
+      expect(pieces, source).toBeCloseTo(rowBox(formula(source), style).width);
+    }
+    expect(breakable(formula("a =\\quad b"))).toHaveLength(2);
+  });
+
   it("keep a slanted f off the bracket after it", () => {
     const wide = (source: string) => rowBox(formula(source), style).width;
     expect(wide("f(x)")).toBeGreaterThan(wide("g(x)"));
@@ -98,6 +106,11 @@ describe("where a line may break", () => {
 
   it("keeps what stands together: brackets, commas, endings", () => {
     expect(words("Der ($n$)-te Wert $x$, dann $y$.")).toEqual(["Der ", "(#)-te ", "Wert ", "#, ", "dann ", "#."]);
+  });
+
+  it("holds together what a non-breaking space joins, and keeps the wide spaces of code", () => {
+    expect(words("10\u00a0kg für $x$")).toEqual(["10\u00a0kg ", "für ", "#"]);
+    expect(words('`s == "  "` für $x$')).toEqual(["s ", "== ", '"  " ', "für ", "#"]);
   });
 
   it("breaks a formula after its relations and signs only", () => {

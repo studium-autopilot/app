@@ -104,14 +104,14 @@ function readRows(text: string, separator: string, firstLine: number): { fields:
   }
 }
 
-const ENTITIES: Readonly<Record<string, string>> = Object.fromEntries(
+const ENTITIES: ReadonlyMap<string, string> = new Map(
   `amp:& lt:< gt:> quot:" apos:' auml:ä ouml:ö uuml:ü Auml:Ä Ouml:Ö Uuml:Ü szlig:ß euro:€ sect:§ deg:° eacute:é egrave:è agrave:à ecirc:ê ccedil:ç Eacute:É Egrave:È Agrave:À Ccedil:Ç
    ndash:– mdash:— hellip:… bdquo:„ ldquo:“ rdquo:” laquo:« raquo:» middot:· bull:• times:× divide:÷ plusmn:± minus:− le:≤ ge:≥ ne:≠
    asymp:≈ rarr:→ larr:← rArr:⇒ hArr:⇔ infin:∞ sum:∑ radic:√ part:∂ isin:∈ sup2:² sup3:³ frac12:½ alpha:α beta:β gamma:γ delta:δ
    epsilon:ε zeta:ζ eta:η theta:θ iota:ι kappa:κ lambda:λ mu:μ nu:ν xi:ξ pi:π rho:ρ sigma:σ sigmaf:ς tau:τ upsilon:υ phi:φ chi:χ
    psi:ψ omega:ω Gamma:Γ Delta:Δ Theta:Θ Lambda:Λ Xi:Ξ Pi:Π Sigma:Σ Phi:Φ Psi:Ψ Omega:Ω`
     .split(/\s+/)
-    .map((pair) => [pair.slice(0, pair.indexOf(":")), pair.slice(pair.indexOf(":") + 1)]),
+    .map((pair): [string, string] => [pair.slice(0, pair.indexOf(":")), pair.slice(pair.indexOf(":") + 1)]),
 );
 
 function htmlToText(html: string): { text: string; media: boolean } {
@@ -128,7 +128,7 @@ function htmlToText(html: string): { text: string; media: boolean } {
       }
       // Names differ by case (&Gamma; and &gamma;); only the oldest ones are also seen in capitals. An unknown one stays as typed.
       const name = /^(?:amp|lt|gt|quot|apos|nbsp)$/i.test(e) ? e.toLowerCase() : e;
-      return name === "nbsp" ? " " : (ENTITIES[name] ?? m);
+      return name === "nbsp" ? " " : (ENTITIES.get(name) ?? m);
     });
   return { text, media };
 }

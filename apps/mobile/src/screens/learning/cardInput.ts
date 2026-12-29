@@ -2,7 +2,6 @@
  * What "Karte bearbeiten" shows and saves (`CardFormSheet.tsx`). Another device may change the card while the form is open, so what
  * the student typed is read against the card the form `opened` with, never against the card as it is now.
  */
-import { onlyEdited } from "../../runtime/formEdit";
 import type { DeckId, Note } from "@studium-autopilot/core";
 import type { LearningSnapshot, NoteInput } from "../../state/learning";
 import { numberGaps, plainGaps } from "./gapText";
@@ -10,12 +9,13 @@ import { numberGaps, plainGaps } from "./gapText";
 /**
  * The card's texts are one choice, as in the merge (core `records.ts`): a question typed here over the answer of a card that became
  * another one meanwhile would be a card nobody wrote. So the student's edit saves the card as their form shows it, which the form
- * checked, and a form they left alone leaves the card as it is now.
+ * checked. What they left alone isn't in the edit at all: the card may still change between their tap and the write.
  */
-const TEXTS: readonly (keyof NoteInput)[] = ["kind", "front", "back"];
-
-export const editedCard = (typed: NoteInput, opened: NoteInput, now: NoteInput): NoteInput =>
-  onlyEdited(typed, opened, now, [TEXTS]);
+export function editedCard(typed: NoteInput, opened: NoteInput): Partial<NoteInput> {
+  const { kind, front, back, chapter = null } = typed;
+  const texts = kind !== opened.kind || front !== opened.front || back !== opened.back;
+  return { ...(texts ? { kind, front, back } : {}), ...(chapter !== (opened.chapter ?? null) ? { chapter } : {}) };
+}
 
 /** The card the form edits, in whichever deck it is now: one moved on another device meanwhile would otherwise be added a second time. */
 export function cardToEdit(

@@ -67,19 +67,19 @@ export function formulaSpans(text: string): FormulaSpan[] {
       i += pair.open.length;
       continue;
     }
-    if (char !== "$") {
+    const close = char === "$" && !missing.has("$") ? nextDollar(text, i + 1) : -1;
+    if (close < 0) {
+      if (char === "$") missing.add("$");
       i++;
       continue;
     }
-    const close = nextDollar(text, i + 1);
-    if (close < 0) break;
     const opens = !isSpace(text.charAt(i + 1)) && !isWordChar(text.charAt(i - 1));
     const closes = !isSpace(text.charAt(close - 1)) && !/\d/.test(text.charAt(close + 1));
     const source = text.slice(i + 1, close);
     if (opens && closes && source && !source.includes("\n")) {
       out.push({ start: i, end: close + 1, source, display: false });
       i = close + 1;
-    } else i = close;
+    } else i++;
   }
   return out;
 }

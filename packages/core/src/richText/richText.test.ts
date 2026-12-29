@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { systemClock } from "../time/berlin";
 import { parseClozeText, parseRichText } from "./parse";
 import { parseFormula } from "./parseFormula";
 import { plainFormula, plainLines, plainRichText } from "./plain";
@@ -43,11 +44,17 @@ describe("where formulas stand", () => {
     expect(parseRichText("`a $x$ b`")).toMatchObject([{ parts: [{ text: "a $x$ b", code: true }] }]);
   });
 
+  it("reads the formulas after, and between, dollars that are money", () => {
+    expect(spans("Preis 5 $ und \\(x\\)")).toEqual(["x"]);
+    expect(spans("Von 5 $ mit \\(x\\) auf 10 $")).toEqual(["x"]);
+    expect(spans("Für 5 $ oder [$]y[/$]")).toEqual(["y"]);
+  });
+
   it("takes linear time on text full of openings", () => {
-    const started = Date.now();
-    for (const piece of ["$a ", "\\(a ", "\\[", "[latex]", "$$", "{{c1:: $x", "**a ", "`a ", "*a "])
+    const started = systemClock.now();
+    for (const piece of ["$a ", "5 $ ", "\\(a ", "\\[", "[latex]", "$$", "{{c1:: $x", "**a ", "`a ", "*a "])
       parseRichText(piece.repeat(20_000));
-    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(systemClock.now() - started).toBeLessThan(2_000);
   });
 });
 
@@ -62,6 +69,7 @@ describe("formulas", () => {
     expect(plain("X \\sim \\mathcal{N}(0, 1), x \\in \\mathbb{R}")).toBe("X ∼ 𝒩(0, 1), x ∈ ℝ");
     expect(plain("\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}")).toBe("(1, 2; 3, 4)");
     expect(plain("a \\not= b")).toBe("a ≠ b");
+    expect(plain("a \\not{=} b")).toBe("a ≠ b");
     expect(plain("12\\,\\%")).toBe("12%");
   });
 
@@ -126,6 +134,7 @@ describe("formulas", () => {
       "x^",
       "a & \\end{x}",
       "x_1_2",
+      "\\not{a=b}",
     ])
       expect(parseFormula(source), source).toBeNull();
     expect(parseFormula("{".repeat(3000) + "}".repeat(500))).toBeNull();
@@ -134,6 +143,18 @@ describe("formulas", () => {
     expect(parseFormula(`${"\\sqrt".repeat(700)}x`)).toBeNull();
     expect(parseFormula(`${"\\sqrt".repeat(5)}x`)).not.toBeNull();
     expect(parseFormula("x".repeat(5000))).toBeNull();
+  });
+});
+
+describe("a formula's tables", () => {
+  const sparse = (n: number) => `\\begin{matrix}x${"&".repeat(n)}${"\\\\x".repeat(n)}\\end{matrix}`;
+
+  it("draws no table of thousands of empty cells: its source stays", () => {
+    expect(parseFormula(sparse(10))).not.toBeNull();
+    expect(parseFormula(sparse(600))).toBeNull();
+    expect(plainRichText(`$${sparse(600)}$`)).toBe(`$${sparse(600)}$`);
+    // Several small ones add up.
+    expect(parseFormula(sparse(10).repeat(5))).toBeNull();
   });
 });
 
@@ -193,6 +214,37 @@ describe("card text", () => {
   });
 });
 
+describe("emphasis round a formula or a gap", () => {
+  it("is read over the whole line", () => {
+    expect(parseRichText("**Text $x$ danach** und *$n$ Stück*")).toMatchObject([
+      {
+        parts: [
+          { text: "Text ", bold: true },
+          { kind: "formula", source: "x" },
+          { text: " danach", bold: true },
+          { text: " und ", bold: false },
+          { kind: "formula", source: "n" },
+          { text: " Stück", italic: true },
+        ],
+      },
+    ]);
+    expect(parseClozeText("**Der {{c1::Median}} teilt**", 1, null)).toMatchObject([
+      {
+        parts: [
+          { text: "Der ", bold: true, gap: null },
+          { text: "Median", bold: true, gap: "answer" },
+          { text: " teilt", bold: true, gap: null },
+        ],
+      },
+    ]);
+  });
+
+  it("leaves a star between formulas a sign, and an unreadable formula in bold as typed", () => {
+    expect(plainRichText("$a$*$b$*$c$")).toBe("a*b*c");
+    expect(plainRichText("**Satz $\\frac{**a**}{$ hier**")).toBe("Satz $\\frac{**a**}{$ hier");
+  });
+});
+
 describe("cloze text", () => {
   const shown = (text: string, active: number) => plainLines(parseClozeText(text, active, null));
   const hidden = (text: string, active: number) =>
@@ -203,6 +255,19 @@ describe("cloze text", () => {
     expect(shown(text, 1)).toBe("Der Mittelwert ist ∑ xᵢ/n.".replace("∑ xᵢ/n", "(∑ xᵢ)/n"));
     expect(hidden(text, 1)).toBe("Der Mittelwert ist […]/n.");
     expect(hidden(text, 2)).toBe("Der Mittelwert ist (∑ xᵢ)/[Anzahl].");
+  });
+
+  it("keeps a gap in a formula's words a gap", () => {
+    const text = "$x\\text{ ist {{c1::gut}} so}$";
+    const gap = (lines: ReturnType<typeof parseClozeText>) => {
+      const part = lines[0]?.kind === "line" ? lines[0].parts[0] : undefined;
+      const words = part?.kind === "formula" ? part.formula[1] : undefined;
+      return words?.kind === "group" ? words.items[1] : undefined;
+    };
+    expect(gap(parseClozeText(text, 1, null))).toMatchObject({ kind: "gap", hidden: false, items: [{ text: "gut" }] });
+    expect(gap(parseClozeText(text, 1, () => "[…]"))).toMatchObject({ kind: "gap", hidden: true });
+    expect([shown(text, 1), hidden(text, 1)]).toEqual(["x ist gut so", "x ist […] so"]);
+    expect(plainRichText("$x\\text{ ist gut so}$")).toBe("x ist gut so");
   });
 
   it("marks a gap that holds a formula", () => {

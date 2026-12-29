@@ -4,7 +4,9 @@
 import { clozePlain, plainRichText, type Note } from "@studium-autopilot/core";
 
 /** From this many cards on, a deck has the search. */
-export const SEARCH_FROM = 12;
+const SEARCH_FROM = 12;
+/** While something is searched the field stays, also when a sync takes cards away: it is the way back to all of them. */
+export const hasSearch = (cards: number, query: string) => cards >= SEARCH_FROM || query !== "";
 
 type Searched = Pick<Note, "front" | "back" | "chapter">;
 

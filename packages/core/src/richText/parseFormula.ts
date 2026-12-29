@@ -11,6 +11,7 @@ import {
   GAP_HIDDEN,
   GAP_OPEN,
   parseDelimiter,
+  parseWords,
   peekCommand,
   rawBraces,
   skipSpace,
@@ -36,10 +37,12 @@ import type { Formula, FormulaNode, SymbolFace, SymbolRole } from "./types";
 
 const MAX_LENGTH = 4000;
 const MAX_DEPTH = 40;
+/** A few signs are enough for a table of a hundred thousand empty cells, and every cell is drawn. */
+const MAX_CELLS = 400;
 
 export function parseFormula(source: string): Formula | null {
   if (source.length > MAX_LENGTH) return null;
-  const cursor: Cursor = { text: source, at: 0, depth: 0 };
+  const cursor: Cursor = { text: source, at: 0, depth: 0, cells: 0 };
   try {
     const rows = parseRows(cursor, () => cursor.at >= cursor.text.length);
     const only = rows.length === 1 && rows[0]?.length === 1 ? rows[0][0] : undefined;
@@ -72,6 +75,8 @@ function parseRows(c: Cursor, done: () => boolean): Formula[][] {
   }
   const last = rows[rows.length - 1];
   if (rows.length > 1 && last?.length === 1 && !last[0]?.length) rows.pop();
+  c.cells += rows.length * Math.max(...rows.map((row) => row.length));
+  if (c.cells > MAX_CELLS) fail();
   return rows;
 }
 
@@ -235,7 +240,7 @@ function parseStructure(c: Cursor, name: string): FormulaNode | null {
     case "textbf":
     case "textnormal":
     case "mbox":
-      return { kind: "words", text: rawBraces(c) };
+      return parseWords(c);
     case "operatorname":
     case "operatorname*":
       return symbol(
@@ -273,8 +278,8 @@ function parseStructure(c: Cursor, name: string): FormulaNode | null {
       return scripts?.kind === "script" ? { ...scripts, limits: true } : { kind: "group", items: base };
     }
     case "not": {
-      const [node] = parseArgument(c);
-      return node?.kind === "symbol" ? { ...node, text: negated(node.text) } : fail();
+      const [node, ...rest] = parseArgument(c);
+      return node?.kind === "symbol" && !rest.length ? { ...node, text: negated(node.text) } : fail();
     }
     case "pmod":
       return { kind: "group", items: [symbol("("), symbol("mod", "op"), ...parseArgument(c), symbol(")")] };

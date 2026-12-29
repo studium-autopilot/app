@@ -109,6 +109,20 @@ describe("cards of a deck", () => {
     ).toEqual(["a", "Mittelwert"]);
   });
 
+  it("keeps what another device changed until the write in whatever the edit leaves out", async () => {
+    const { store, deckId } = await twoCards();
+    const { learning } = store.actions;
+    const other = await learning.addDeck({ title: "Mathe", moduleCode: null });
+    const id = store.getSnapshot().learning.notes(deckId)[0]!.id;
+    const note = () => [deckId, other].flatMap((d) => store.getSnapshot().learning.notes(d)).find((n) => n.id === id);
+    await learning.updateNote(id, { front: "Vom Handy", chapter: "Vom Handy" }, other);
+    await learning.updateNote(id, { back: "Getippt" });
+    expect(note()).toMatchObject({ front: "Vom Handy", back: "Getippt", chapter: "Vom Handy", deckId: other });
+    // Back to the deck the form was opened from, chosen there: a move like any other.
+    await learning.updateNote(id, { chapter: null }, deckId);
+    expect(note()).toMatchObject({ front: "Vom Handy", back: "Getippt", chapter: null, deckId });
+  });
+
   it("saves nothing of an edit whose chosen deck is gone, and keeps the card's place in its own deck", async () => {
     const { store, deckId } = await twoCards();
     const { learning } = store.actions;

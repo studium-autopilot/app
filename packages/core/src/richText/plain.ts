@@ -100,6 +100,10 @@ const MARKS = {
   underline: "\u0332",
 };
 
+/** The space at a group's end that belongs to its words: "a\text{ und {{c1::b}}}" is "a und b". */
+const endsWithSpace = (node: FormulaNode | undefined, at: RegExp) =>
+  node?.kind === "words" && at.test(node.text) ? " " : "";
+
 function plainNode(node: FormulaNode): string {
   switch (node.kind) {
     case "symbol":
@@ -108,6 +112,7 @@ function plainNode(node: FormulaNode): string {
     case "space":
       return node.width > 0.2 ? " " : "";
     case "group":
+      return `${endsWithSpace(node.items[0], /^\s/)}${plainFormula(node.items)}${endsWithSpace(node.items.at(-1), /\s$/)}`;
     case "gap":
       return plainFormula(node.items);
     case "fraction":

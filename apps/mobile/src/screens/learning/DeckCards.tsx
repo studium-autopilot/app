@@ -5,7 +5,7 @@ import { useSnapshotSelector } from "../../state/store";
 import { count, DenseRow, EmptyState, RowGroup, type RowState, SearchField, Section } from "../../ui";
 import { noteMeta, noteTitle } from "./cardText";
 import { deckChapters } from "./deckChapters";
-import { firstCards, matchingNotes, SEARCH_FROM } from "./deckSearch";
+import { firstCards, hasSearch, matchingNotes } from "./deckSearch";
 
 /** At most two states per card, as coloured words before its meta: suspended and leech, from the note's cards. */
 function noteStates(learning: LearningSnapshot, noteId: string): RowState[] {
@@ -31,8 +31,7 @@ export function DeckCards({ deckId }: { deckId: string }) {
   const more = found.length - FIRST_ROWS;
   return (
     <Section sections>
-      {/* While something is searched the field stays, also when a sync takes cards away: it is the way back to all of them. */}
-      {notes.length >= SEARCH_FROM || query ? (
+      {hasSearch(notes.length, query) ? (
         <SearchField value={query} onChange={setQuery} placeholder="In diesem Stapel suchen" />
       ) : null}
       {!found.length && wanted.trim() ? <EmptyState text={`Keine Karte mit „${wanted.trim()}“.`} /> : null}

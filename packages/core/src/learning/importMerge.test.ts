@@ -79,10 +79,11 @@ describe("TSV import and merge", () => {
   });
 
   it("tells entity names by their case, and leaves an unknown one as typed", () => {
-    const html = "#separator:tab\n#html:true\n&Gamma;(&alpha;)\t&Sigma; &sigma;\n&Eacute;tat &AMP; &Ouml;l\tR&D; &foo;";
+    const html =
+      "#separator:tab\n#html:true\n&Gamma;(&alpha;)\t&Sigma; &sigma;\n&Eacute;tat &AMP; &Ouml;l\tR&D; &foo; &toString;";
     expect(parseTsv(html).notes.map((n) => [n.front, n.back])).toEqual([
       ["Γ(α)", "Σ σ"],
-      ["État & Öl", "R&D; &foo;"],
+      ["État & Öl", "R&D; &foo; &toString;"],
     ]);
   });
 });

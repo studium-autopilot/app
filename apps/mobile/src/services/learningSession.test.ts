@@ -172,6 +172,20 @@ describe("learning session", () => {
     expect(status(await open())).toBe("new");
   });
 
+  it("takes back a card suspended before the learning day ended, past the answers of that day", async () => {
+    const { store, advance } = await twoCards();
+    const session = await store.actions.learning.startLearning({});
+    const { noteId } = session.getSnapshot().card!;
+    await session.setCard("suspend");
+    await session.answer(3, 1000);
+    advance(24 * 60 * 60_000);
+    await session.refresh();
+    expect(session.getSnapshot()).toMatchObject({ done: 0, canUndo: true });
+    await session.undo();
+    expect(store.getSnapshot().learning.noteCards(noteId)[0]?.status).toBe("new");
+    expect(session.getSnapshot().canUndo).toBe(false);
+  });
+
   it("practises one module's cards only", async () => {
     const { store } = await twoCards();
     const other = await store.actions.learning.addDeck({ title: "Mathe", moduleCode: "B110" });

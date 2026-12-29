@@ -70,6 +70,9 @@ describe("card text parser and cloze", () => {
 
   it("keeps a card whose sides hold dollar prices, and a :: inside a formula", () => {
     expect(summary("Preis in $ :: 5 $")).toEqual([["basic", "Preis in $", "5 $", null, null]]);
+    expect(summary("Preis 5 $ und \\(a :: b\\) :: Antwort")).toEqual([
+      ["basic", "Preis 5 $ und \\(a :: b\\)", "Antwort", null, null],
+    ]);
     expect(summary("Abbildung $f :: A$ :: eine Funktion")).toEqual([
       ["basic", "Abbildung $f :: A$", "eine Funktion", null, null],
     ]);

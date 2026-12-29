@@ -1,7 +1,7 @@
 /**
  * Card text → lines of runs and formulas. Besides formulas (`spans.ts`) it knows the emphasis assistants write: `**bold**`,
- * `*italic*` and `` `code` ``. Stars count only close around their words, so "a * b * c" and a footnote star stay as they are. A
- * formula that can't be read (`parseFormula` null) stays in the text as it was typed.
+ * `*italic*` and `` `code` ``, also round a formula or a gap. Stars count only close around their words, so "a * b * c" and a
+ * footnote star stay as they are. A formula that can't be read (`parseFormula` null) stays in the text as it was typed.
  */
 import { clozeSegments } from "../learning/cloze";
 import { GAP_CLOSE, GAP_HIDDEN, GAP_OPEN } from "./formulaCursor";
@@ -9,8 +9,9 @@ import { parseFormula } from "./parseFormula";
 import { formulaSpans } from "./spans";
 import type { GapPart, RichLine, RichPart, TextStyleMarks } from "./types";
 
-const PLAIN: TextStyleMarks = { bold: false, italic: false, code: false, gap: null };
-const MARKERS = /[\uE000-\uE002]/g;
+/** Stands in a line for a formula while its emphasis is read; private use too, after the gap's marks. */
+const ATOM = "\uE003";
+const MARKERS = /[\uE000-\uE003]/g;
 
 export function parseRichText(text: string): RichLine[] {
   return parseMarked(text.replace(MARKERS, ""));
@@ -34,26 +35,40 @@ export function parseClozeText(
   return parseMarked(marked);
 }
 
+type Atom = string | Extract<RichPart, { kind: "formula" }>;
+
 function parseMarked(text: string): RichLine[] {
   const lines: RichLine[] = [];
-  let parts: RichPart[] = [];
   let gap: GapPart = null;
+  /** The line so far, each formula in it an `ATOM`; a string among `atoms` is one that can't be read, as typed. */
+  let line = "";
+  let atoms: Atom[] = [];
   const endLine = (always: boolean) => {
-    if (parts.length || always) lines.push({ kind: "line", parts });
-    parts = [];
-  };
-  /** `asTyped`: no emphasis in it (a formula that can't be read). */
-  const addText = (value: string, asTyped = false) => {
-    value.split("\n").forEach((line, i) => {
-      if (i > 0) endLine(true);
-      for (const piece of line.split(/([\uE000-\uE002])/)) {
+    const parts: RichPart[] = [];
+    const waiting = atoms.values();
+    for (const run of emphasis(line))
+      for (const piece of run.text.split(/([\uE000-\uE003])/)) {
         if (piece === GAP_OPEN) gap = "answer";
         else if (piece === GAP_HIDDEN) gap = "hidden";
         else if (piece === GAP_CLOSE) gap = null;
-        else if (piece && asTyped) parts.push({ kind: "text", text: piece, ...PLAIN, gap });
-        else if (piece) parts.push(...emphasis(piece, gap));
+        else if (piece) {
+          const part = piece === ATOM ? (waiting.next().value ?? "") : piece;
+          parts.push(typeof part === "string" ? { kind: "text", ...run, text: part, gap } : { ...part, gap });
+        }
       }
+    if (parts.length || always) lines.push({ kind: "line", parts });
+    line = "";
+    atoms = [];
+  };
+  const addText = (value: string) => {
+    value.split("\n").forEach((piece, i) => {
+      if (i > 0) endLine(true);
+      line += piece;
     });
+  };
+  const addAtom = (atom: Atom) => {
+    line += ATOM;
+    atoms.push(atom);
   };
   let last = 0;
   for (const span of formulaSpans(text)) {
@@ -61,7 +76,10 @@ function parseMarked(text: string): RichLine[] {
     const before = text.slice(last, span.start);
     if (!formula) {
       addText(before);
-      addText(text.slice(span.start, span.end), true);
+      for (const piece of text.slice(span.start, span.end).split(/([\uE000-\uE002\n])/)) {
+        if (/^[\uE000-\uE002\n]?$/.test(piece)) addText(piece);
+        else addAtom(piece);
+      }
       last = span.end;
       continue;
     }
@@ -75,7 +93,7 @@ function parseMarked(text: string): RichLine[] {
       if (rest) last += rest[0].length;
     } else {
       addText(before);
-      parts.push({ kind: "formula", formula, source: span.source, gap });
+      addAtom({ kind: "formula", formula, source: span.source, gap });
       last = span.end;
     }
   }
@@ -84,14 +102,21 @@ function parseMarked(text: string): RichLine[] {
   return lines;
 }
 
-/** `\$`, `` `code` ``, the start of `**bold**`, and `*italic*`; each marker must touch its words on the inside. */
-const EMPHASIS = /\\\$|`([^`\n]+)`|(\*\*)(?=\S)|(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu;
+/**
+ * `\$`, `` `code` ``, the start of `**bold**`, and `*italic*`; each marker must touch its words on the inside. A star between two
+ * formulas is a sign, as one between two letters is.
+ */
+const EMPHASIS =
+  /\\\$|`([^`\n]+)`|(\*\*)(?=\S)|(?<![\p{L}\p{N}*\uE003])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*\uE003])/gu;
 const BOLD_END = /[^\s*]\*\*/g;
 
-function emphasis(text: string, gap: GapPart, marks: TextStyleMarks = PLAIN): RichPart[] {
-  const out: RichPart[] = [];
-  const add = (value: string, own: Partial<TextStyleMarks> = {}) => {
-    if (value) out.push({ kind: "text", text: value, ...marks, gap, ...own });
+type Run = { text: string } & Omit<TextStyleMarks, "gap">;
+const PLAIN: Omit<Run, "text"> = { bold: false, italic: false, code: false };
+
+function emphasis(text: string, marks = PLAIN): Run[] {
+  const out: Run[] = [];
+  const add = (value: string, own: Partial<Run> = {}) => {
+    if (value) out.push({ text: value, ...marks, ...own });
   };
   const marker = new RegExp(EMPHASIS);
   // No bold end after one start means none after a later one either: looked for once, not once per start.
@@ -112,7 +137,7 @@ function emphasis(text: string, gap: GapPart, marks: TextStyleMarks = PLAIN): Ri
     add(text.slice(last, match.index));
     if (whole === "\\$") add("$");
     else if (code !== undefined) add(code, { code: true });
-    else if (bold) out.push(...emphasis(text.slice(match.index + 2, end - 2), gap, { ...marks, bold: true }));
+    else if (bold) out.push(...emphasis(text.slice(match.index + 2, end - 2), { ...marks, bold: true }));
     else if (italic !== undefined) add(italic, { italic: true });
     last = marker.lastIndex = end;
   }

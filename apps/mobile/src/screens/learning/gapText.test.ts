@@ -79,6 +79,7 @@ describe("a Lückentext in the card form", () => {
     const stored = numberGaps("Es gilt {{$e^{x_{1}}$}} und {{b}}.");
     expect(stored).toBe("Es gilt {{c1::$e^{x_{1}}$}} und {{c2::b}}.");
     expect(plainGaps(stored)).toBe("Es gilt {{$e^{x_{1}}$}} und {{b}}.");
+    expect(gapName(stored, 1)).toBe("Lücke „$e^{x_{1}}$“");
     expect(gapName(stored, 2)).toBe("Lücke „b“");
   });
 });

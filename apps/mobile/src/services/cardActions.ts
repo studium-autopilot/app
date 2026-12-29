@@ -158,11 +158,14 @@ export async function addNote(rt: Runtime, deckId: DeckId, input: NoteInput): Pr
   rt.learning = { ...rt.learning, notes: [...rt.learning.notes, note] };
 }
 
-/** The edit and, with another `deckId`, the move there, in one write; the id stays, and with it the history of the note's cards. */
+/**
+ * The edit and, with another `deckId`, the move there, in one write; the id stays, and with it the history of the note's cards. What
+ * `input` leaves out stays as it is stored at that moment.
+ */
 export async function updateNote(
   rt: Runtime,
   noteId: string,
-  input: NoteInput,
+  input: Partial<NoteInput>,
   deckId?: DeckId,
 ): Promise<"saved" | "noDeck"> {
   const written = await writeRows(rt, async (tx, at) => {
@@ -174,9 +177,9 @@ export async function updateNote(
     // Same id: the note's cards keep their history; a card the edit removes keeps its log for when it returns.
     const changed: StoredNote = {
       ...current,
-      kind: input.kind,
-      front: input.front,
-      back: input.back,
+      kind: input.kind ?? current.kind,
+      front: input.front ?? current.front,
+      back: input.back ?? current.back,
       chapter: input.chapter === undefined ? current.chapter : chapterOf(input.chapter),
       ...(moves ? { deckId, position: nextPosition(notes, deckId) } : {}),
     };
