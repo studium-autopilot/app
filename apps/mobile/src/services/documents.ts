@@ -21,6 +21,7 @@ import {
 import { berlinToday, catalogOf, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
+import { fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
@@ -213,6 +214,7 @@ export function syncDeps(rt: Runtime, client: IliasClient) {
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
     placing: rt.docs.placing,
+    fileMaxBytes: () => fileLimit(rt.deps.dataUse?.() ?? "free"),
   };
 }
 

@@ -67,6 +67,8 @@ export interface SyncDeps {
   signal?: AbortSignalLike | null;
   /** What the student looks at or needs next (`attention.ts`). */
   attention?: Attention;
+  /** The biggest file to load over the network the device uses now; asked for every file, as that can change while a run goes. */
+  fileMaxBytes?: () => number;
   /** Reads only the folders the student opened, and loads their files: a page or two, for a folder opened while no sync runs. */
   openedOnly?: boolean;
   /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */

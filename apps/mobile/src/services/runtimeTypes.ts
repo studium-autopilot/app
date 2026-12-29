@@ -43,6 +43,7 @@ import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
 import type { BackgroundTime } from "./backgroundHold";
 import type { ConnectorDeps } from "./connector/deps";
+import type { DataUse } from "./dataUse";
 import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
@@ -87,6 +88,8 @@ export interface AppStoreDeps {
   inForeground(): boolean;
   /** iOS's time after leaving (`native/backgroundTime.ts`); null or absent where there is none. */
   backgroundTime?: BackgroundTime | null;
+  /** What the network the device uses now costs the student (`native/dataUse.ts`); absent: nothing. */
+  dataUse?(): DataUse;
   /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
   /** How often the open app looks whether a refresh is due; absent in tests. */

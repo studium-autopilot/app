@@ -2,7 +2,7 @@
   "uploadCertificateSha256": "74ba2f8bc00942d2c6f85893bd19ab946bfd9c43f1b7a2dbcd15e0d88e52dff0",
   "permissions": {
     "android.permission.INTERNET": "The template and expo-file-system: ILIAS, Alma, mail, updates, the AI connector and the sync relay.",
-    "android.permission.ACCESS_NETWORK_STATE": "expo-updates and WorkManager: an update check and the background refresh wait for a network.",
+    "android.permission.ACCESS_NETWORK_STATE": "expo-updates and WorkManager: an update check and the background refresh wait for a network. modules/data-use: big files wait for a network that costs no data.",
     "android.permission.POST_NOTIFICATIONS": "expo-notifications: the local reminders of deadlines, exams and study time (Android 13 asks).",
     "android.permission.RECEIVE_BOOT_COMPLETED": "expo-notifications, expo-task-manager and WorkManager: reminders and the refresh scheduled again after a restart.",
     "android.permission.WAKE_LOCK": "WorkManager: the background refresh finishes while the screen is off.",
