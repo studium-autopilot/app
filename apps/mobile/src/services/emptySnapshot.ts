@@ -9,7 +9,7 @@ import {
   type ProgrammeCatalog,
   type SemesterCalendar,
 } from "@studium-autopilot/core";
-import { MENSA_DEFAULTS } from "../data/mensaValues";
+import { DEFAULT_CANTEEN } from "@studium-autopilot/uni";
 import { EMPTY_TIMETABLE } from "../data/referenceRepo";
 import { EMPTY_PROFILE } from "../data/userRepo";
 import type { LearningSnapshot } from "../state/learning";
@@ -73,7 +73,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
         closed: null,
       },
       central: { state: "stale", checkedAt: null, notice: null },
-      notifications: "unknown",
+      notifications: "on",
       refreshRuns: [],
     },
     settings: {
@@ -82,6 +82,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       documentStorage: { chosen: null, active: "device", moving: false, problem: null },
       changeNotifications: { timetable: true, ilias: true, documents: true },
       menuModulesOpen: false,
+      modulePart: "files",
       datesView: "required",
       loginCardPutAway: false,
       programmeRequest: null,
@@ -107,8 +108,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       hasDepartmentGroups: false,
     },
     literature: [],
-    mensa: { ...MENSA_DEFAULTS, loading: new Set() },
-    mail: { unread: { kind: "unknown" } },
+    mensa: { canteen: DEFAULT_CANTEEN, plans: {}, loading: new Set() },
     connector: NO_LINK,
     mirror: NO_MIRROR_VIEW,
     assistantChanges: [],

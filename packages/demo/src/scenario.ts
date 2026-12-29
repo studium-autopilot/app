@@ -10,34 +10,16 @@ export type CentralScenario = (typeof CENTRAL_SCENARIOS)[number];
 
 /**
  * The Studierendenwerk's feed: HTTP 503 for every canteen (`down`), a body that isn't the feed (`broken`), or the plan with two
- * entries the reader can't read (`partial`). `break`: the overview of opening hours closes every canteen from two days ago until
- * the day after tomorrow, while the feed still lists those days, as over Christmas 2026.
+ * entries the reader can't read (`partial`).
  */
-export const MENSA_SCENARIOS = ["down", "broken", "partial", "break"] as const;
+export const MENSA_SCENARIOS = ["down", "broken", "partial"] as const;
 export type MensaScenario = (typeof MENSA_SCENARIOS)[number];
 
 /**
- * The demo Postfach: sending takes 3 s (`slow`), sends without the copy under Gesendet (`no-copy`) or is refused (`fails`, for its
- * recipient `wrong-recipient`, for its size `too-large`); no mails at all (`empty`), one (`one`) or 500 (`many`); the normal mails
- * and one more with a mailto link and no sender (`edge`). Lists and mails load but searching, changing and sending find no
- * network (`offline`); deleting loses the connection after the server moved the mail (`lost`), finds that another device deleted
- * it first (`gone`) or finds no trash (`no-trash`).
+ * The demo Postfach: sending takes 3 s (`slow`), sends without the copy under Gesendet (`no-copy`) or is refused (`fails`); no
+ * mails at all (`empty`); or the normal mails and one more with a mailto link and no sender (`edge`).
  */
-export const MAIL_SCENARIOS = [
-  "slow",
-  "no-copy",
-  "fails",
-  "wrong-recipient",
-  "too-large",
-  "empty",
-  "one",
-  "many",
-  "edge",
-  "offline",
-  "lost",
-  "gone",
-  "no-trash",
-] as const;
+export const MAIL_SCENARIOS = ["slow", "no-copy", "fails", "empty", "edge"] as const;
 export type MailScenario = (typeof MAIL_SCENARIOS)[number];
 
 export interface DemoScenarios {

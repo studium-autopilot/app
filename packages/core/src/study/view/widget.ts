@@ -13,7 +13,6 @@ import { lockScreenTitle } from "../../sources/lockScreen";
 import { deadlines } from "../exams/deadlines";
 import { examsInChosenSitting } from "../exams/exams";
 import { planWeek } from "../semester/weeks";
-import { matters } from "./dashboard";
 import type { Timetable } from "../timetable/sessions";
 import { weekGrid, withShortCodes, type CancelReason, type EmptyWeek } from "../timetable/weekGrid";
 
@@ -69,7 +68,7 @@ export interface WidgetSnapshot {
   today: IsoDate;
   /** The plan week and the two after it. */
   weeks: readonly { monday: IsoDate; isoWeek: number; empty: EmptyWeek | null; sessions: readonly WidgetSession[] }[];
-  /** Every open deadline Heute's tile may name (`matters`) and every exam of the chosen sittings, interim tests flagged. */
+  /** Every open deadline and exam of the chosen sittings, interim tests flagged. */
   due: readonly WidgetDue[];
 }
 
@@ -119,9 +118,7 @@ export function widgetSnapshot(data: StudyData, timetable: Timetable, clock: Clo
     return { monday: grid.monday, isoWeek: grid.isoWeek, empty: grid.empty, sessions };
   });
   const due = [
-    ...deadlines(data, today)
-      .filter(matters)
-      .map((deadline) => dueRow(data, "deadline", deadline.event, deadline.end, false)),
+    ...deadlines(data, today).map((deadline) => dueRow(data, "deadline", deadline.event, deadline.end, false)),
     ...examsInChosenSitting(data, today)
       .filter((exam) => exam.open)
       .map((exam) =>

@@ -2,7 +2,7 @@
  * University of Tübingen endpoints and the limits this package applies to them. Everything host- or path-specific lives here,
  * so a second university would be a second table rather than a fork.
  */
-import type { MailServer, MainFolder } from "./mail/types";
+import type { MailFolder, MailServer } from "./mail/types";
 
 /** A service the Uni-Login signs in to; "mail" is IMAP and SMTP. */
 export type ServiceId = "ilias" | "alma" | "mail";
@@ -62,14 +62,11 @@ export const MAIL_SERVERS: Readonly<Record<MailServer, { host: string; port: num
  * Folder names when the server marks none with SPECIAL-USE (\Sent, \Drafts); the university's Cyrus marks none and keeps
  * them under "Mail/" (measured 11.11.2026).
  */
-export const MAIL_FOLDERS: Readonly<Record<MainFolder, string>> = {
+export const MAIL_FOLDERS: Readonly<Record<MailFolder, string>> = {
   inbox: "INBOX",
   sent: "Mail/sent",
   drafts: "Mail/drafts",
 };
-
-/** The trash where the server marks none with \Trash; used only when the server lists it. */
-export const MAIL_TRASH = "Mail/trash";
 
 /** The right-hand side of the Message-IDs the app writes. */
 export const MAIL_MESSAGE_ID_DOMAIN = "uni-tuebingen.de";
@@ -164,12 +161,6 @@ export const MAIL_LIMITS = {
   idleCheckMs: 60_000,
   /** The text part of a mail is read up to this many bytes. */
   bodyMaxBytes: 2 * 1024 * 1024,
-  /** What a list reads of each mail's text for its preview line; an HTML mail begins with styles. */
-  previewBytes: 600,
-  previewHtmlBytes: 6_000,
-  previewChars: 160,
-  /** Mails of one conversation read per folder. */
-  conversationMax: 30,
   /** Characters of readable text kept from one mail, and blocks; the rest is cut (`MailMessage.truncated`). */
   textMaxChars: 200_000,
   blocksMax: 5_000,

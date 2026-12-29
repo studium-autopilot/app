@@ -5,11 +5,10 @@
  */
 import type { Connection, DeckNote } from "@studium-autopilot/connector/client";
 import type { DeckId, KeptLineCode, ModuleCode } from "@studium-autopilot/core";
-import type { ConnectorProblem, PackProblem } from "../data/deviceRepo";
+import type { ConnectorProblem, DocumentTextProblem } from "../data/deviceRepo";
 import type { ApprovalAnswered, ApprovalLook } from "../services/connector/approval";
 import type { CodeOutcome } from "../services/connector/link";
 import type { AssistantReminder } from "./assistantReminder";
-import type { AssistantSetup } from "./assistantSetup";
 
 export interface ConnectorSnapshot {
   /** This device can link (App Attest, and a connector in this build); false on the Simulator, a Mac, an old binary. */
@@ -42,12 +41,8 @@ export interface ConnectorSnapshot {
    * next from going. Null while not linked or before the student saw consent 5 (the app sends none then).
    */
   text: DocumentTextView | null;
-  /** The flashcards on the server, likewise; null before the student saw consent 8. */
-  cards: CardPackView | null;
   /** Heute's card asking to link an assistant (`state/assistantReminder.ts`); null where it never shows now. */
   reminder: AssistantReminder | null;
-  /** The setup guide as the student left it; `setupToResume` (`state/assistantSetup.ts`) says whether it still counts. */
-  setup: AssistantSetup | null;
 }
 
 export interface DocumentTextView {
@@ -56,15 +51,7 @@ export interface DocumentTextView {
   documents: number;
   /** Left out of it for the cap (the oldest). */
   left: number;
-  problem: PackProblem | null;
-}
-
-export interface CardPackView {
-  at: number | null;
-  /** Decks in it with their cards, and left out of it for the cap. */
-  decks: number;
-  left: number;
-  problem: PackProblem | null;
+  problem: DocumentTextProblem | null;
 }
 
 export interface SentDeckRow {
@@ -116,6 +103,4 @@ export interface ConnectorActions {
   consentNoticeSeen(): Promise<void>;
   /** Heute's card asking to link an assistant was put away (Später, or the linking opened from it): it comes back in 14 days. */
   putAwayAssistantReminder(): Promise<void>;
-  /** Where the setup guide stands now; null: finished or put away. */
-  keepAssistantSetup(setup: AssistantSetup | null): Promise<void>;
 }

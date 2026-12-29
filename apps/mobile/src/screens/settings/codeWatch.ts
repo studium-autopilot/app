@@ -15,11 +15,6 @@ export interface CodeWatch {
   expiresAt: number;
   /** The connections there were when the code came: any other one came with it (`pairingLine`). */
   before: ReadonlySet<string>;
-  /**
-   * Asked right away, not after `POLL_MS`, and also when the code ran out meanwhile: the student comes back from the assistant and
-   * may have used it there.
-   */
-  atOnce?: boolean;
   now(): number;
   /** The connections as the server lists them now (the last ones heard when it doesn't answer). */
   poll(): Promise<readonly Connection[]>;
@@ -29,22 +24,19 @@ export interface CodeWatch {
 
 /** Starts the watch; what it returns stops it (the sheet closes, the app goes to the background). */
 export function watchCode(watch: CodeWatch): () => void {
-  if (watch.now() >= watch.expiresAt) {
-    if (watch.atOnce) void watch.poll().catch(() => undefined);
-    return () => undefined;
-  }
+  if (watch.now() >= watch.expiresAt) return () => undefined;
   const stop = () => {
     clearInterval(every);
     clearTimeout(end);
   };
-  const ask = () =>
+  const every = setInterval(() => {
     void watch.poll().then(
       (connections) => {
         if (pairingLine(connections, watch.before).connected) stop();
       },
       () => undefined,
     );
-  const every = setInterval(ask, POLL_MS);
+  }, POLL_MS);
   const end = setTimeout(
     () => {
       stop();
@@ -52,6 +44,5 @@ export function watchCode(watch: CodeWatch): () => void {
     },
     watch.expiresAt - watch.now() + AFTER_EXPIRY_MS,
   );
-  if (watch.atOnce) ask();
   return stop;
 }

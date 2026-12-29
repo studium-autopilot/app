@@ -12,16 +12,20 @@ import {
   type PlanEntry,
   type SentDeckEntry,
 } from "@studium-autopilot/connector/client";
-import { INITIAL_LOGIN_STATE, type FeedId, type LoginState } from "@studium-autopilot/uni";
+import {
+  DEFAULT_CANTEEN,
+  INITIAL_LOGIN_STATE,
+  type CanteenId,
+  type FeedId,
+  type LoginState,
+} from "@studium-autopilot/uni";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
 import type { AssistantChange } from "../state/assistantChanges";
-import type { AssistantSetup } from "../state/assistantSetup";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
-import { MENSA_DEFAULTS, type MensaValues } from "./mensaValues";
-import type { DatesView, SyncProblem } from "../state/store";
+import type { DatesView, MensaPlanState, ModulePart, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -162,6 +166,13 @@ export const NO_CARRIED = {
   lackingSince: {},
 } as const satisfies Partial<SyncValues>;
 
+export interface MensaValues {
+  /** The canteen the page shows: the one picked last. */
+  canteen: CanteenId;
+  /** Each canteen's plan as last fetched (`services/mensa.ts`). */
+  plans: Partial<Record<CanteenId, MensaPlanState>>;
+}
+
 export interface DeviceValues {
   deviceId: string;
   /**
@@ -233,6 +244,8 @@ export interface DeviceValues {
   remindedDates: { reader: number; marks: readonly RemindedMark[] } | null;
   /** The ≡ list's "Module" row is unfolded. */
   menuModulesOpen: boolean;
+  /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
+  modulePart: ModulePart;
   /** Termine's switch "Pflicht | Alles". */
   datesView: DatesView;
   /**
@@ -247,8 +260,6 @@ export interface DeviceValues {
    * of `connector`, so "Alle trennen und löschen" doesn't bring the card back at once.
    */
   assistantReminder: number | null;
-  /** Where the student stands in "KI-Assistent verbinden" (`state/assistantSetup.ts`); null: nothing begun. */
-  assistantSetup: AssistantSetup | null;
   /** The student put away Heute's card asking for the Uni-Login (`LoginCard`): it stays away on this device. */
   loginCardPutAway: boolean;
   /**
@@ -322,7 +333,7 @@ export interface ConnectorValues {
    * sent has 1: the app tells that student once what an assistant can now send.
    */
   consentVersion: number | null;
-  /** The Lernplan changes an assistant sent, as the server last listed them (oldest first); applied ones as `decks`. */
+  /** The Lernplan changes an assistant sent, as the server last listed them (oldest first, at most 5); applied ones as `decks`. */
   plan: readonly PlanEntry[];
   /**
    * Changes applied (or found broken): never applied again, also while their `DELETE` waits; an id goes as a deck's does
@@ -341,56 +352,44 @@ export interface ConnectorValues {
   appliedSent: number | null;
   /** The documents' text for the assistant (`services/connector/documentText.ts`); goes with the link. */
   text: DocumentTextValues;
-  /** The flashcards for the assistant (`services/connector/cardPack.ts`); goes with the link. */
-  cards: CardPackValues;
 }
 
 /**
- * A pack on the connector beside the snapshot (docs/connector.md): the last one the server took, by its content hash, and the
- * app's own spacing and daily cap.
+ * The documents' text on the connector (docs/connector.md), part of the link from consent 5: the last pack the
+ * server took, by its content hash, and the app's own spacing and daily cap.
  */
-export interface PackValues {
-  /** The content hash of the last pack the server took, when the app sent it, and the server's time of it. */
+export interface DocumentTextValues {
+  /** The content hash of the documents in the last pack the server took, when the app sent it, and the server's time of it. */
   hash: string | null;
   sentAt: number | null;
   at: number | null;
-  /** Uploads on `day` (Berlin), against the app's own daily cap. */
-  day: IsoDate | null;
-  uploads: number;
-  /** No upload before this (a 429's `retry-after`, or a server that keeps no such pack yet). */
-  waitUntil: number | null;
-  problem: PackProblem | null;
-}
-
-/** `off`: this server keeps none (yet); `too-large`: not even the first document or the decks' names fit; `app`: building or sealing threw. */
-export type PackProblem = "offline" | "server" | "off" | "too-large" | "app";
-
-/** The documents' text, part of the link from consent 5. */
-export interface DocumentTextValues extends PackValues {
   /** In that pack, and left out of it for its cap (the oldest). */
   documents: number;
   left: number;
   bytes: number;
+  /** Uploads on `day` (Berlin), against the app's own daily cap. */
+  day: IsoDate | null;
+  uploads: number;
+  /** No upload before this (a 429's `retry-after`, or a server that keeps no text yet). */
+  waitUntil: number | null;
+  problem: DocumentTextProblem | null;
 }
 
-/** The flashcards, part of the link from consent 8. */
-export interface CardPackValues extends PackValues {
-  /** Decks in that pack with their cards, and left out of it for its cap. */
-  decks: number;
-  left: number;
-}
+/** `off`: this server keeps no text (yet); `too-large`: not even the newest document fits; `app`: building or sealing threw. */
+export type DocumentTextProblem = "offline" | "server" | "off" | "too-large" | "app";
 
-const NO_PACK: PackValues = {
+export const NO_DOCUMENT_TEXT: DocumentTextValues = {
   hash: null,
   sentAt: null,
   at: null,
+  documents: 0,
+  left: 0,
+  bytes: 0,
   day: null,
   uploads: 0,
   waitUntil: null,
   problem: null,
 };
-export const NO_DOCUMENT_TEXT: DocumentTextValues = { ...NO_PACK, documents: 0, left: 0, bytes: 0 };
-export const NO_CARD_PACK: CardPackValues = { ...NO_PACK, decks: 0, left: 0 };
 
 /** `app`: building or sealing the snapshot threw on this device (`send.ts`), so nothing reaches the assistant until it works. */
 export type ConnectorProblem = "offline" | "server" | "too-large" | "app";
@@ -423,7 +422,6 @@ export const NO_CONNECTOR: ConnectorValues = {
   appliedAt: null,
   appliedSent: null,
   text: NO_DOCUMENT_TEXT,
-  cards: NO_CARD_PACK,
 };
 
 export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
@@ -450,17 +448,17 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   centralReader: 0,
   sourceGroupsReader: 0,
   enrollments: null,
-  mensa: MENSA_DEFAULTS,
+  mensa: { canteen: DEFAULT_CANTEEN, plans: {} },
   sessionChanges: [],
   almaReader: 0,
   changeNotifications: { timetable: true, ilias: true, documents: true },
   remindedDates: null,
   menuModulesOpen: false,
+  modulePart: "files",
   datesView: "required",
   programmeRequest: null,
   connector: NO_CONNECTOR,
   assistantReminder: null,
-  assistantSetup: null,
   loginCardPutAway: false,
   assistantChanges: [],
   sync: SYNC_DEFAULTS,

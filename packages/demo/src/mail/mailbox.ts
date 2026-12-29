@@ -1,44 +1,21 @@
 /**
  * The demo Postfach: the `Mailbox` contract over the invented mails in `mails.ts`, in memory. Opening a mail marks it read, a
- * sent mail lands in "sent" (and marks the mail it answers), a moved one gets a new number in its folder and can be taken back,
- * as on the server; attachments are small real files. Nothing leaves the device. The web harness's `saMail` (`MailScenario`) sets
- * other mails or makes an action slow or fail.
+ * sent mail lands in "sent" (and marks the mail it answers), attachments are small real PDFs. Nothing leaves the device. The web
+ * harness's `saMail` (`MailScenario`) empties it, adds the edge mail, or makes sending slow, lose its copy or fail.
  */
-import type { Clock } from "@studium-autopilot/core";
-import type {
-  DraftMail,
-  Mailbox,
-  MailFailure,
-  MailFolder,
-  MailListPage,
-  MailPageOptions,
-  MailRef,
-  MailResult,
-} from "@studium-autopilot/uni";
-import { firstWords } from "@studium-autopilot/uni";
-import { EDGE_MAILS } from "../edge/mail";
+import { addDays, berlinToday, berlinToUtc, type Clock } from "@studium-autopilot/core";
+import type { Mailbox, MailBlock, MailFolder, MailMessage, MailResult, MailSummary } from "@studium-autopilot/uni";
+import { pdfDocument } from "../documents/pdf";
+import { EDGE_MAIL } from "../edge/mail";
 import type { MailScenario } from "../scenario";
-import { DEMO_FOLDER, DEMO_MAILS, DEMO_STUDENT, type DemoMail } from "./mails";
-import { manyMails } from "./many";
-import {
-  filesOf,
-  GENERATION,
-  messageOf,
-  passes,
-  plainText,
-  refOf,
-  storedFrom,
-  summaryOf,
-  typedBlocks,
-  type Stored,
-} from "./stored";
+import { DEMO_MAILS, DEMO_STUDENT, type DemoMail } from "./mails";
 
 /** How long `slow` takes to send: long enough for a shot of the sheet saying "Sendet …". */
 export const SLOW_SEND_MS = 3_000;
 
 export interface DemoMailboxDeps {
   clock: Clock;
-  /** Web harness only (`saMail`); default the demo's own mails, sending at once. */
+  /** Web harness only (`saMail`); default the demo's eight mails, sending at once. */
   scenario?: MailScenario;
   /** Waits for `slow`'s send; without it `slow` sends at once. */
   sleep?: (ms: number) => Promise<void>;
@@ -46,169 +23,108 @@ export interface DemoMailboxDeps {
 
 function mailsOf(scenario: MailScenario | undefined): readonly DemoMail[] {
   if (scenario === "empty") return [];
-  if (scenario === "one") return DEMO_MAILS.slice(0, 1);
-  if (scenario === "many") return manyMails(500);
-  return scenario === "edge" ? [...DEMO_MAILS, ...EDGE_MAILS] : DEMO_MAILS;
+  return scenario === "edge" ? [...DEMO_MAILS, EDGE_MAIL] : DEMO_MAILS;
 }
 
 const ok = <T>(value: T): MailResult<T> => ({ kind: "ok", value });
-const OFFLINE: MailFailure = { kind: "unavailable", error: "network" };
-const NOT_FOUND: MailFailure = { kind: "not-found" };
+
+/** Today's mails arrive at their minute, but never later than ten minutes before now. */
+function receivedAt(mail: DemoMail, clock: Clock): number {
+  const at = berlinToUtc(addDays(berlinToday(clock), -mail.daysAgo), mail.minute);
+  return mail.daysAgo === 0 ? Math.min(at, clock.now() - 10 * 60_000) : at;
+}
+
+function plainText(blocks: readonly MailBlock[]): string {
+  return blocks
+    .map((block) => {
+      if (block.kind === "rule") return "---";
+      const text = block.spans.map((span) => span.text).join("");
+      if (block.kind === "quote") return `${"> ".repeat(block.depth)}${text}`;
+      if (block.kind === "item") return `${block.ordinal === null ? "-" : `${block.ordinal}.`} ${text}`;
+      return text;
+    })
+    .join("\n\n");
+}
+
+interface Stored {
+  mail: DemoMail;
+  receivedAt: number;
+  seen: boolean;
+  answered: boolean;
+}
 
 export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
   const { clock, scenario } = deps;
-  const offline = scenario === "offline";
-  const stored: Stored[] = mailsOf(scenario).map((mail) => storedFrom(mail, clock));
-  for (const s of stored) {
-    const first = stored.find((other) => s.mail.answers !== undefined && other.mail.uid === s.mail.answers);
-    if (first) Object.assign(s, { inReplyTo: first.id, references: [first.id] });
-  }
-  let nextUid = 2000;
+  const stored: Stored[] = mailsOf(scenario).map((mail) => ({
+    mail,
+    receivedAt: receivedAt(mail, clock),
+    seen: mail.seen,
+    answered: mail.answered ?? false,
+  }));
+  let nextUid = 200;
 
-  const find = ({ folder, uid }: Pick<MailRef, "folder" | "uid">) =>
-    stored.find((s) => s.place === folder && s.uid === uid) ?? null;
-  const findAll = (mails: readonly Pick<MailRef, "folder" | "uid">[]) => mails.flatMap((mail) => find(mail) ?? []);
-  const inFolder = (folder: MailFolder) => stored.filter((s) => s.place === folder).sort((a, b) => b.uid - a.uid);
-  const unseenIn = (folder: MailFolder) => inFolder(folder).filter((s) => !s.seen).length;
-  /** The newest `count` below `before`, as the server's pages. */
-  const pageOf = (folder: MailFolder, mails: readonly Stored[], unseen: number | null, options: MailPageOptions) => {
-    const { before, count } = options;
-    const older = mails.filter((s) => before == null || s.uid < before);
-    const page = older.slice(0, Math.max(1, count));
-    const last = page[page.length - 1];
-    return ok<MailListPage>({
-      folder,
-      total: mails.length,
-      unseen,
-      mails: page.map(summaryOf),
-      older: page.length < older.length && last ? last.uid : null,
-    });
-  };
-  const move = (s: Stored, place: MailFolder) => {
-    const was = s.uid;
-    s.place = place;
-    s.uid = nextUid++;
-    return { was, uid: s.uid };
-  };
-  /** A mail the student wrote, in Gesendet or Entwürfe. */
-  const write = (mail: DraftMail, place: "sent" | "drafts"): Stored => {
-    const uid = nextUid++;
-    const written: DemoMail = {
-      uid,
-      folder: place,
-      from: mail.from,
-      to: mail.to,
-      cc: mail.cc,
-      subject: mail.subject,
-      daysAgo: 0,
-      minute: 0,
-      seen: true,
-      blocks: typedBlocks(mail.text),
-    };
-    const { inReplyTo, references, attachments: files, bcc } = mail;
-    const entry = { ...storedFrom(written, clock), receivedAt: clock.now(), inReplyTo, references, files, bcc };
-    stored.push(entry);
-    return entry;
+  const summary = (s: Stored): MailSummary => ({
+    uid: s.mail.uid,
+    folder: s.mail.folder,
+    from: s.mail.from,
+    to: s.mail.to,
+    subject: s.mail.subject,
+    receivedAt: s.receivedAt,
+    seen: s.seen,
+    answered: s.answered,
+    flagged: s.mail.flagged ?? false,
+    hasAttachments: (s.mail.attachments?.length ?? 0) > 0,
+    size: 2_000 + plainText(s.mail.blocks).length + (s.mail.attachments?.length ?? 0) * 40_000,
+  });
+  const find = (folder: MailFolder, uid: number) =>
+    stored.find((s) => s.mail.folder === folder && s.mail.uid === uid) ?? null;
+  const pdfOf = (s: Stored, index: number) => {
+    const attachment = s.mail.attachments?.[index];
+    return attachment ? pdfDocument(attachment.pages, { landscape: false, header: attachment.header }) : null;
   };
 
   return {
-    async folders() {
-      if (offline) return OFFLINE;
-      return ok([
-        { folder: "inbox", path: ["INBOX"] },
-        { folder: "drafts", path: ["Mail", "drafts"] },
-        { folder: DEMO_FOLDER, path: ["Mail", "Praktikum"] },
-        { folder: "sent", path: ["Mail", "sent"] },
-        ...(scenario === "no-trash" ? [] : [{ folder: "trash" as const, path: ["Mail", "trash"] }]),
-      ]);
-    },
-
-    async list(folder, options) {
-      const mails = inFolder(folder).filter((s) => passes(s, options.filter));
-      return pageOf(folder, mails, unseenIn(folder), options);
-    },
-
-    async search(folder, text, options) {
-      if (offline) return OFFLINE;
-      const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-      const hits = inFolder(folder).filter((s) => {
-        const people = [s.mail.from, ...s.mail.to].flatMap((a) => (a ? [a.name ?? "", a.address] : []));
-        const all = [...people, s.mail.subject, plainText(s.mail.blocks)].join("\n").toLowerCase();
-        return passes(s, options.filter) && words.every((word) => all.includes(word));
+    async list(folder, { before, count }) {
+      const inFolder = stored.filter((s) => s.mail.folder === folder).sort((a, b) => b.mail.uid - a.mail.uid);
+      const older = inFolder.filter((s) => before == null || s.mail.uid < before);
+      const page = older.slice(0, Math.max(1, count));
+      const last = page[page.length - 1];
+      return ok({
+        folder,
+        total: inFolder.length,
+        unseen: inFolder.filter((s) => !s.seen).length,
+        mails: page.map(summary),
+        older: page.length < older.length && last ? last.mail.uid : null,
       });
-      return pageOf(folder, hits, null, options);
-    },
-
-    async previews(mails) {
-      return ok(new Map(findAll(mails).map((s) => [s.uid, firstWords(s.mail.blocks)])));
-    },
-
-    async unread() {
-      return offline ? OFFLINE : ok(unseenIn("inbox"));
-    },
-
-    async move(mails, to) {
-      if (offline) return OFFLINE;
-      if (scenario === "no-trash" && to === "trash") return { kind: "no-trash" };
-      const [first] = mails;
-      const found = findAll(mails);
-      if (!first || !found.length) return NOT_FOUND;
-      const moved = found.map((s) => move(s, to));
-      if (scenario === "lost") return { kind: "interrupted" };
-      if (scenario === "gone") return NOT_FOUND;
-      return ok({ from: first.folder, at: to, generation: GENERATION, mails: moved });
-    },
-
-    async takeBack(undo) {
-      const back = undo.mails.flatMap(({ was, uid }) => {
-        const s = find({ folder: undo.at, uid });
-        return s ? [{ was, uid: move(s, undo.from).uid }] : [];
-      });
-      return back.length ? ok({ from: undo.at, at: undo.from, generation: GENERATION, mails: back }) : NOT_FOUND;
-    },
-
-    async mark(mails, flag, on) {
-      if (offline) return OFFLINE;
-      const found = findAll(mails);
-      for (const s of found) s[flag] = on;
-      return found.length ? ok(null) : NOT_FOUND;
-    },
-
-    async markAllSeen(folder) {
-      if (offline) return OFFLINE;
-      const unread = inFolder(folder).filter((s) => !s.seen);
-      for (const s of unread) s.seen = true;
-      return ok(unread.map(refOf));
-    },
-
-    async markAnswered(messageId) {
-      const s = stored.find((entry) => entry.id === messageId);
-      if (s) s.answered = true;
-      return ok(null);
-    },
-
-    async conversation(mail) {
-      const root = mail.references[0] ?? mail.inReplyTo ?? mail.messageId ?? "";
-      const others = stored.filter(
-        (s) =>
-          (s.place === "inbox" || s.place === "sent") &&
-          s.id !== mail.messageId &&
-          [s.id, s.inReplyTo, ...s.references].includes(root),
-      );
-      return ok(others.sort((a, b) => a.receivedAt - b.receivedAt).map(summaryOf));
     },
 
     async open(folder, uid) {
-      const s = find({ folder, uid });
-      if (!s) return NOT_FOUND;
-      if (folder !== "sent" && folder !== "drafts") s.seen = true;
-      return ok(messageOf(s));
+      const s = find(folder, uid);
+      if (!s) return { kind: "not-found" };
+      if (folder === "inbox") s.seen = true;
+      const message: MailMessage = {
+        summary: summary(s),
+        cc: s.mail.cc ?? [],
+        replyTo: [],
+        messageId: `<demo-${folder}-${uid}@example.org>`,
+        references: [],
+        source: "plain",
+        blocks: s.mail.blocks,
+        text: plainText(s.mail.blocks),
+        attachments: (s.mail.attachments ?? []).map((a, i) => ({
+          part: String(i + 2),
+          fileName: a.fileName,
+          mimeType: "application/pdf",
+          encodedSize: Math.ceil(((pdfOf(s, i)?.length ?? 0) * 4) / 3),
+        })),
+      };
+      return ok(message);
     },
 
     async attachment(folder, uid, part) {
-      const s = find({ folder, uid });
-      const file = s ? filesOf(s)[Number(part) - 2] : undefined;
-      return file ? ok(file.bytes) : NOT_FOUND;
+      const s = find(folder, uid);
+      const bytes = s ? pdfOf(s, Number(part) - 2) : null;
+      return bytes ? ok(bytes) : { kind: "not-found" };
     },
 
     async senderAddresses() {
@@ -217,25 +133,38 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
 
     async send(mail) {
       if (scenario === "slow") await deps.sleep?.(SLOW_SEND_MS);
-      // Nothing is sent, nothing lands in Gesendet: the server refuses the message, a recipient or its size, or isn't reached.
+      // The server refuses the message: nothing is sent, nothing lands in Gesendet.
       if (scenario === "fails") return { kind: "refused", code: "554" };
-      if (scenario === "wrong-recipient")
-        return { kind: "recipients-refused", addresses: mail.to.map((recipient) => recipient.address) };
-      if (scenario === "too-large") return { kind: "too-large", bytes: 61_000_000 };
-      if (offline) return OFFLINE;
+      const uid = nextUid++;
+      const replied = stored.find(
+        (s) => mail.inReplyTo !== null && `<demo-${s.mail.folder}-${s.mail.uid}@example.org>` === mail.inReplyTo,
+      );
+      if (replied) replied.answered = true;
+      const blocks: MailBlock[] = mail.text
+        .split(/\n{2,}/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => ({ kind: "paragraph", spans: [{ text: part }] }));
       // Sent, but the copy didn't reach Gesendet (the real IMAP APPEND failed after SMTP took the mail).
       if (scenario === "no-copy") return ok({ savedToSent: false });
-      write(mail, "sent");
+      stored.push({
+        mail: {
+          uid,
+          folder: "sent",
+          from: mail.from,
+          to: mail.to,
+          cc: mail.cc,
+          subject: mail.subject,
+          daysAgo: 0,
+          minute: 0,
+          seen: true,
+          blocks,
+        },
+        receivedAt: clock.now(),
+        seen: true,
+        answered: false,
+      });
       return ok({ savedToSent: true });
-    },
-
-    async saveDraft(mail, replaces) {
-      if (offline) return OFFLINE;
-      const draft = write(mail, "drafts");
-      const old = replaces && find(replaces);
-      // Without a trash the old version stays, as on the server.
-      if (old && scenario !== "no-trash") move(old, "trash");
-      return ok(refOf(draft));
     },
 
     async close() {},

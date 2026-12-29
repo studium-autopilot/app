@@ -5,7 +5,6 @@
 import { daysBetween, type IsoDate } from "../../time/isoDate";
 import { deadlines, type Deadline } from "../exams/deadlines";
 import { upcomingExams, type Exam } from "../exams/exams";
-import { isMandatory } from "../exams/reminders";
 import type { StudyData } from "../data";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
 import { overallGrade, type OverallGrade } from "../rules/grade";
@@ -30,11 +29,9 @@ export interface DashboardTiles {
   targetGrade: number | null;
 }
 
-/**
- * At first glance, Heute and the widgets show the next deadline a student can't skip, never an optional offer (Philip,
- * 09.11.2026): the rule of the notifications and of Termine's "Pflicht".
- */
-export const matters = (deadline: Deadline) => isMandatory(deadline.event);
+/** At first glance, Heute shows the next deadline a student can't skip, never an optional offer (Philip, 09.11.2026). */
+const matters = (deadline: Deadline) =>
+  !deadline.event.optional && (deadline.event.topic === undefined || deadline.event.topic === "required");
 
 export function dashboardTiles(data: StudyData, today: IsoDate): DashboardTiles {
   const timeline = studyTimeline(

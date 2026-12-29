@@ -21,36 +21,18 @@ import { todayJourneys } from "./journeys/today.mjs";
 import { todayDataJourneys } from "./journeys/todayData.mjs";
 import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
-import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
-import { campusJourneys } from "./journeys/campus.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
-import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
-import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
-import { navigationJourneys } from "./journeys/navigation.mjs";
-import { postfachJourneys } from "./journeys/postfach.mjs";
-import { postfachMailJourneys } from "./journeys/postfachMail.mjs";
-import { postfachMoreJourneys } from "./journeys/postfachMore.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
-import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
 
 export const JOURNEYS = [
   ...todayJourneys,
   ...todayDataJourneys,
   ...onboardingTodayJourneys,
   ...datesStudyJourneys,
-  ...studyJourneys,
-  ...postfachJourneys,
-  ...postfachMoreJourneys,
-  ...postfachMailJourneys,
-  ...assistantLineJourneys,
   ...learningDocsJourneys,
-  ...campusJourneys,
   ...mailSettingsJourneys,
-  ...assistantGuideJourneys,
-  ...navigationJourneys,
   ...firstStartJourneys,
-  ...programmeSearchJourneys,
   ...EDGE_JOURNEYS,
   ...DONE_JOURNEYS,
   ...SCENARIO_JOURNEYS,
@@ -62,16 +44,16 @@ export const SMOKE_JOURNEYS = [
   "termine-day",
   "pruefungen",
   "unterlagen-tree",
+  "studium-overview",
   "lernplan",
   "karten-session",
-  "studium-overview",
   "postfach",
-  "einstellungen",
   "kontakte",
   "mensa",
+  "einstellungen",
+  "nav",
   "widgets-today",
   "ui-gallery",
-  "nav",
   "einrichtung-demo-login",
 ];
 

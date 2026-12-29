@@ -4,14 +4,11 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import { Alert } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { setupToResume } from "../../state/assistantSetup";
 import { useNow } from "../model/useNow";
-import { choiceNamed, GUIDES } from "./assistantGuide";
 import {
   connectionDetail,
   connectionName,
   deletionDay,
-  cardPackLine,
   documentTextLine,
   failureText,
   placesFull,
@@ -85,25 +82,16 @@ export function AssistantSettings() {
     );
 
   const full = placesFull(connector.connections, connector.maxConnections);
-  const begun = choiceNamed(setupToResume(connector, ms)?.choice ?? "");
   const connect = (
     <SettingRow
       symbol="plus.circle"
-      title={
-        begun
-          ? `${GUIDES[begun].name} weiter verbinden`
-          : connector.connections.length
-            ? "Weiteren Assistenten verbinden"
-            : "Assistenten verbinden"
-      }
+      title={connector.connections.length ? "Weiteren Assistenten verbinden" : "Assistenten verbinden"}
       detail={
         !connector.available
           ? "Auf diesem Gerät nicht möglich"
           : full
             ? placesFullLine(connector.maxConnections)
-            : begun
-              ? "Geht dort weiter, wo du aufgehört hast"
-              : "Claude, ChatGPT oder einen anderen"
+            : "Claude, ChatGPT oder einen anderen"
       }
       tone="accent"
       disabled={!connector.available || full}
@@ -137,7 +125,6 @@ export function AssistantSettings() {
   }
   const transfer = transferLine(connector, ms, today);
   const text = connector.text ? documentTextLine(connector.text, today) : null;
-  const cards = connector.cards ? cardPackLine(connector.cards, today) : null;
   return (
     <>
       <RowGroup label="Verbindungen">
@@ -168,15 +155,6 @@ export function AssistantSettings() {
             title={text.title}
             detail={text.detail}
             tone={text.warn ? "warn" : "muted"}
-            chevron={false}
-          />
-        ) : null}
-        {cards ? (
-          <SettingRow
-            symbol="rectangle.stack"
-            title={cards.title}
-            detail={cards.detail}
-            tone={cards.warn ? "warn" : "muted"}
             chevron={false}
           />
         ) : null}

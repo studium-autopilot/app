@@ -12,7 +12,6 @@ import * as connector from "../services/connector/link";
 import { setConnector } from "../services/connector/common";
 import { discardSentDeck, takeSentDeck } from "../services/sentDecks";
 import { applyPlanChanges, checkPlanChanges } from "../services/connector/planChanges";
-import { sendCardPack } from "../services/connector/cardPack";
 import { sendDocumentText } from "../services/connector/documentText";
 import { sendSnapshot, sendWhenSpaced } from "../services/connector/send";
 import { setDevice, type Runtime } from "../services/runtime";
@@ -33,10 +32,8 @@ const afterListing = (snapshotOf: (r: Runtime) => AppSnapshot) => {
     await arriveDecks(r);
     if (!(applied ?? (await applyPlanChanges(r))) || !r.connector.linked) return;
     await sendSnapshot(r, snapshotOf(r));
-    await sendCardPack(r);
     sendWhenSpaced(r, async (later) => {
       await sendSnapshot(later, snapshotOf(later));
-      await sendCardPack(later);
       await follow(later);
       later.changed();
     });
@@ -59,20 +56,13 @@ export function connectorWork(
   const follow = afterListing(snapshotOf);
   return {
     upload: (r: Runtime) =>
-      r.connector.linked
-        ? after(
-            sendSnapshot(r, snapshotOf(r))
-              .then(() => follow(r))
-              .then(() => sendCardPack(r)),
-          )
-        : Promise.resolve(),
+      r.connector.linked ? after(sendSnapshot(r, snapshotOf(r)).then(() => follow(r))) : Promise.resolve(),
     // The documents' text goes at the check-in and once the search index took new downloads (`documentText.ts`).
     checkIn: (r: Runtime) =>
       after(
         connector
           .checkIn(r)
           .then(() => follow(r))
-          .then(() => sendCardPack(r))
           .then(() => sendDocumentText(r)),
       ),
     text: (r: Runtime) => (r.connector.linked ? sendDocumentText(r) : Promise.resolve()),
@@ -94,8 +84,8 @@ export function connectorActions(
   return {
     connectAssistant: act(async (r) => {
       const outcome = await connector.connectAssistant(r, snapshotOf(r));
-      // The code shows at once; the cards and the documents' text follow on their own.
-      void sendCardPack(r).then(() => sendDocumentText(r));
+      // The code shows at once; the documents' text follows on its own.
+      void sendDocumentText(r);
       return outcome;
     }),
     newPairingCode: act((r) => connector.newPairingCode(r)),
@@ -112,14 +102,13 @@ export function connectorActions(
     consentNoticeSeen: listening(async (r) => {
       await setConnector(r, { consentVersion: CONSENT_VERSION });
       if (r.connector.linked) await connector.refreshConnections(r);
-      void sendCardPack(r).then(() => sendDocumentText(r));
+      void sendDocumentText(r);
     }),
     checkPlanChanges: act(async (r) => follow(r, await checkPlanChanges(r))),
     undoAssistantChanges: act((r) => undoAssistantChanges(r)),
     dismissAssistantChanges: act((r) => dismissAssistantChanges(r)),
     putAwayAssistantReminder: act((r) => setDevice(r, "assistantReminder", r.deps.clock.now())),
-    keepAssistantSetup: act((r, setup) => setDevice(r, "assistantSetup", setup)),
-    undoDeckArrivals: act((r, shown, agreed) => undoDeckArrivals(r, shown, agreed)),
-    dismissDeckArrivals: act((r, shown) => dismissDeckArrivals(r, shown)),
+    undoDeckArrivals: act((r) => undoDeckArrivals(r)),
+    dismissDeckArrivals: act((r) => dismissDeckArrivals(r)),
   };
 }

@@ -55,7 +55,7 @@ export const SCENARIO_JOURNEYS = [
     ],
   },
   {
-    // The first start with central data: six steps, the fifth the interests with the groups.
+    // The first start with central data: seven steps, the fifth the interests with the groups.
     id: "scenario-interests",
     area: "einrichtung",
     covers: ["einr-interests"],
@@ -66,7 +66,7 @@ export const SCENARIO_JOURNEYS = [
       ...monday("14:00"),
       ...IPHONE,
       ...tap("Los geht"),
-      ...aria('progressbar "Schritt 1 von 6"'),
+      ...aria('progressbar "Schritt 1 von 7"'),
       ...ecoba,
       ...next(4),
       ...aria('heading "Was interessiert dich?" [level=1]', 'checkbox "Fachbereich Wirtschaftswissenschaft" [checked]'),
@@ -101,18 +101,6 @@ export const SCENARIO_JOURNEYS = [
     area: "mensa",
     covers: ["mensa-offline"],
     args: ["--mensa", "partial", ...MENSA, ...expect("Aktualisiert 12:00", "2 Einträge des Speiseplans nicht lesbar")],
-  },
-  {
-    // Monday to Wednesday lie in the closure although the feed lists them: the page opens on Thursday.
-    id: "scenario-mensa-break",
-    area: "mensa",
-    covers: ["mensa-closure"],
-    args: [
-      "--mensa",
-      "break",
-      ...MENSA,
-      ...expect("Geschlossen bis Mi 18.11., wieder Do 19.11. um 11:30", "Donnerstag, 19. November"),
-    ],
   },
   {
     // The sheet while the send takes its 3 s.
@@ -152,9 +140,7 @@ export const SCENARIO_JOURNEYS = [
       "--route",
       "/mail-neu",
       ...SEND,
-      ...expect("Die Mail ist nicht verschickt: Der Mailserver hat sie abgelehnt"),
-      "--expect-not",
-      "554",
+      ...expect("Der Mailserver hat die Mail abgelehnt (554). Sie ist nicht verschickt."),
       ...aria('button "Senden"'),
     ],
   },
