@@ -81,7 +81,7 @@ describe("Studium of a Staatsexamen", () => {
   it("counts Leistungen in the summary as the app's own count, with both exams under them", () => {
     const { summary } = screens(passed("OP GL", "FB ZR I"));
     expect(summary).toContain("Leistungen2 / 26");
-    expect(summary).toContain("Zählung der App");
+    expect(summary).toContain("App-Zählung");
     expect(summary).toContain("Orientierungsprüfung1 / 3Zwischenprüfung0 / 3");
     expect(screens(passed("ZP ZR", "ZP StR", "ZP ÖR")).summary).toContain("Zwischenprüfungbestanden");
   });

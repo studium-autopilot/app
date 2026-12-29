@@ -116,7 +116,7 @@ export function StudySummary({
     planned > earned ? `${decimal(planned)} geplant` : null,
     additional ? `+ ${decimal(additional)} Zusatz` : null,
     // No ordinance names a number of Leistungen: the total is the app's own count.
-    unit === "proof" ? "Zählung der App" : null,
+    unit === "proof" ? "App-Zählung" : null,
   );
   const Rest = columns ? Fact : Line;
   const forecastName = forecast?.state === "done" ? "Abschluss" : "Prognose";
