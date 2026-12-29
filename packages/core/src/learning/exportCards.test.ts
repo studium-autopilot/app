@@ -66,15 +66,23 @@ describe("a deck for someone else", () => {
     const rows = ankiFile("REWE", NOTES).trimEnd().split("\n");
     expect(rows.slice(0, 4)).toEqual(["#separator:tab", "#html:true", "#guid column:1", "#deck column:2"]);
     expect(rows).toHaveLength(4 + 8);
-    expect(rows[4]).toBe(
+    expect(rows[8]).toBe(
       '"k000001"\t"REWE::Kapitel 1"\t"Was heißt ""Soll""?"\t"die linke Seite<br><br>und <b>nicht</b> das Ziel"',
     );
-    expect(rows[6]).toBe('"k000002-r"\t"REWE"\t"Mittelverwendung links"\t"Aktiva"');
-    expect(rows[7]).toBe(
+    expect(rows[5]).toBe('"k000002-r"\t"REWE"\t"Mittelverwendung links"\t"Aktiva"');
+    expect(rows[9]).toBe(
       '"k000003-c1"\t"REWE::Kapitel 2"\t"Es gilt \\(\\frac{[…]}{b} &lt; 1\\) für alle b."\t"Es gilt \\(\\frac{a}{b} &lt; 1\\) für alle b.<br>Zusatz &amp; mehr"',
     );
-    expect(rows[8]).toContain("für [wie viele?] b.");
-    expect(rows[10]).toContain('"\\[x^2\\]"');
+    expect(rows[10]).toContain("für [wie viele?] b.");
+    expect(rows[7]).toContain('"\\[x^2\\]"');
+  });
+
+  it("names the deck itself before its sub-decks, or Anki makes a second one for the cards without a chapter", () => {
+    const decks = ankiFile("REWE", NOTES)
+      .split("\n")
+      .flatMap((row) => /\t"(REWE[^"]*)"\t/.exec(row)?.[1] ?? []);
+    expect(decks.lastIndexOf("REWE")).toBeLessThan(decks.findIndex((name) => name !== "REWE"));
+    expect(decks).toHaveLength(8);
   });
 
   it("gives Quizlet one line per card, formulas readable, a reversed note once", () => {

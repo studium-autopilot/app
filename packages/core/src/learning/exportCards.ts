@@ -31,9 +31,12 @@ export function deckFile(notes: readonly ExportNote[]): string {
 }
 
 export function ankiFile(title: string, notes: readonly ExportNote[]): string {
+  // The deck's own cards before its sub-decks': Anki makes the deck along with its first sub-deck, doesn't know it for the cards
+  // that come after, and puts each of them into a new one ("Statistik+", "Statistik++").
+  const ordered = [...notes.filter((note) => !note.chapter), ...notes.filter((note) => note.chapter)];
   return file(
     ["#separator:tab", "#html:true", "#guid column:1", "#deck column:2"],
-    notes.flatMap((note) =>
+    ordered.flatMap((note) =>
       cardsOfNote(note).map((card) => {
         const { front, back } = sides(note, card.ord);
         return row([card.id, deckPath(title, note.chapter), html(front), html(back)]);
