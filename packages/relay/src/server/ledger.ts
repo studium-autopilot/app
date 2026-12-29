@@ -32,6 +32,7 @@ export interface Batch {
   openRowsRead: number;
   openRowsWritten: number;
   openR2Reads: number;
+  openR2Puts: number;
 }
 
 /** The day as D1 last told this isolate: the day row, the PUTs and bytes of the totals row. */
@@ -72,6 +73,7 @@ const zero = (): Batch => ({
   openRowsRead: 0,
   openRowsWritten: 0,
   openR2Reads: 0,
+  openR2Puts: 0,
 });
 const KEYS = Object.keys(zero()) as (keyof Batch)[];
 
@@ -111,6 +113,7 @@ export const openCounts = (totals: DayTotals): OpenCounts => ({
   requests: totals.openRequests,
   rowsRead: totals.openRowsRead,
   rowsWritten: totals.openRowsWritten,
+  classA: totals.openR2Puts,
   classB: totals.openR2Reads,
 });
 
@@ -266,7 +269,7 @@ export function createLedger(deps: RelayDeps): Ledger {
       if (inForce(now) < 3 && now - readAt >= BRAKE_READ_MS) await read();
       const sum = totals();
       return {
-        step: Math.max(inForce(now), brakeStep(budgetCounts(sum)).step) as Step,
+        step: Math.max(inForce(now), brakeStep(budgetCounts(sum), openCounts(sum)).step) as Step,
         until: Math.max(brake.until, nextUtcMidnight(deps)),
         totals: sum,
       };
@@ -278,7 +281,8 @@ export function createLedger(deps: RelayDeps): Ledger {
       try {
         const now = deps.clock.now();
         if (inForce(now) === 3) return;
-        const { step, reasons } = brakeStep(budgetCounts(totals()));
+        const sum = totals();
+        const { step, reasons } = brakeStep(budgetCounts(sum), openCounts(sum));
         if (step > inForce(now)) await raise(step, reasonNames(reasons), nextUtcMidnight(deps));
         if (flushing === null && (batch.requests >= FLUSH_EVERY.requests || now - flushedAt >= FLUSH_EVERY.ms)) {
           flushing = flush();

@@ -29,15 +29,16 @@ export const DEVICE_BUDGETS = { requests: 400, rowsRead: 20_000 } as const;
 
 /**
  * What spaces of class `open` may use of the day together, of each budget a request spends. Anyone with a processor can make one
- * (`limits.ts`), so without a share of their own one script could turn the relay off for every student. Far enough below
- * `NEW_DEVICES_AT` that `open` spaces alone never brake the others.
+ * (`limits.ts`), so without a share of their own one script could turn the relay off for every student. Past it they wait, and
+ * what they still use (requests on their way when it ran out, a device that leaves) counts for nothing against the budgets
+ * (`chargedCounts`). Far enough below `NEW_DEVICES_AT` that `open` spaces alone never brake the others.
  */
 export const OPEN_SHARE = 1 / 3;
 
 /** What `open` spaces used of the UTC day, as the budgets name it. */
-export type OpenCounts = Pick<BudgetCounts, "requests" | "rowsRead" | "rowsWritten" | "classB">;
+export type OpenCounts = Pick<BudgetCounts, "requests" | "rowsRead" | "rowsWritten" | "classA" | "classB">;
 
-const OPEN_NAMES = ["requests", "rowsRead", "rowsWritten", "classB"] as const;
+const OPEN_NAMES = ["requests", "rowsRead", "rowsWritten", "classA", "classB"] as const;
 
 /** Whether `open` spaces used up their share of any budget: they wait until 00:00 UTC. */
 export const openShareUsed = (counts: OpenCounts): boolean =>
@@ -73,8 +74,16 @@ const NAMES: readonly BudgetName[] = ["requests", "rowsWritten", "rowsRead", "cl
 /** Step 1 comes at this share of any budget but the creations, which stop new devices when used up. */
 export const NEW_DEVICES_AT = 0.8;
 
+/** The counts the brake judges: of what `open` spaces used, a part of `counts`, never more than their share. */
+export function chargedCounts(counts: BudgetCounts, open: OpenCounts): BudgetCounts {
+  const charged = { ...counts };
+  for (const name of OPEN_NAMES) charged[name] -= Math.max(0, open[name] - BUDGETS[name] * OPEN_SHARE);
+  return charged;
+}
+
 /** The step the counts call for, and the budgets that call for it (the highest step's only). */
-export function brakeStep(counts: BudgetCounts): { step: Step; reasons: BudgetName[] } {
+export function brakeStep(all: BudgetCounts, open: OpenCounts): { step: Step; reasons: BudgetName[] } {
+  const counts = chargedCounts(all, open);
   const share = (name: BudgetName) => counts[name] / BUDGETS[name];
   const off = (["requests", "rowsRead", "classB"] as const).filter((name) => share(name) >= 1);
   if (off.length > 0) return { step: 3, reasons: off };

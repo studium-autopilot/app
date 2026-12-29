@@ -19,8 +19,8 @@ export interface Device {
   slot: string;
   /** The space's `list_seq`, read with the device. */
   listSeq: number;
-  /** Its space is of class `open` and their share of the day is used up: this request only lets it leave. */
-  waits: boolean;
+  /** Its space is of class `open`. */
+  open: boolean;
 }
 
 export type Auth = { kind: "device"; device: Device } | { kind: "refused"; response: RelayResponse };
@@ -77,11 +77,11 @@ export async function authenticate(
   const [row] = await rowsOf<Row>(deps.db.prepare(DEVICE).bind(space, slot));
   if (!row) return { kind: "refused", response: refusal(401, "removed") };
   if (!sameText(row.token_hash, await tokenHash(deps.platform, space, slot, token))) return unauthorized();
-  const waits = row.class === "open" && deps.usage?.openPaused === true;
-  if (row.class === "open") {
+  const open = row.class === "open";
+  if (open) {
     const leaves = options.leaving === "space" || options.leaving?.slot === slot;
     // Before it counts as the device's: refused, it is one of the requests that can't use up the devices' share (`relay.ts`).
-    if (waits && !leaves) {
+    if (deps.usage?.openPaused && !leaves) {
       const retry = { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) };
       return { kind: "refused", response: refusal(503, "relay_paused", {}, retry) };
     }
@@ -115,5 +115,5 @@ export async function authenticate(
       .run();
     deps.usage?.written(space, slot, held);
   }
-  return { kind: "device", device: { space, slot, listSeq: row.list_seq, waits } };
+  return { kind: "device", device: { space, slot, listSeq: row.list_seq, open } };
 }

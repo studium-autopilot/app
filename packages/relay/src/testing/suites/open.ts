@@ -16,7 +16,7 @@ import {
   shortWork,
   type Member,
 } from "../fake/client";
-import { BRAKE_READ_MS, BUDGETS, OPEN_SHARE } from "../../server";
+import { BRAKE_READ_MS, BUDGETS } from "../../server";
 import { DAY_MS, MINUTE_MS, type StartWorld, type World } from "./world";
 
 const HOUR_MS = 60 * MINUTE_MS;
@@ -101,6 +101,62 @@ export function openSuite(name: string, start: StartWorld): void {
       expect((await listFiles(world.fetch, world.origin, alone)).status).toBe(401);
     }, 120_000);
 
+    it("ends a deleted open space for its devices at once, asked once or often, and leaves its files to the janitor", async () => {
+      world.advance(DAY_MS);
+      const ended = [await openSpace(world.fetch, world.origin), await openSpace(world.fetch, world.origin)] as const;
+      for (const member of ended) expect((await put(member, sealedBytes(1))).status).toBe(200);
+      const [whole, last] = ended;
+      const remove = (member: Member, path: string) =>
+        world.fetch(`${world.origin}/v1/sync/${path}`, {
+          method: "DELETE",
+          headers: { authorization: member.authorization },
+        });
+      const seq = async () =>
+        (await world.rows<{ list_seq: number }>("SELECT list_seq FROM relay_space WHERE id = ?1", whole.space))[0]!
+          .list_seq;
+      const before = await seq();
+      const burst = await Promise.all(Array.from({ length: 5 }, () => remove(whole, "space")));
+      expect(burst.map((one) => one.status)).toContain(204);
+      expect(await seq()).toBe(before + 1);
+      expect((await remove(last, `devices/${last.slot}`)).status).toBe(204);
+
+      const files = async (member: Member) =>
+        (await world.rows("SELECT path FROM relay_file WHERE space = ?1", member.space)).length +
+        (await world.objects()).filter((key) => key.startsWith(`${member.space}/`)).length;
+      for (const member of ended) {
+        expect((await listFiles(world.fetch, world.origin, member)).status).toBe(401);
+        expect(await files(member)).toBe(2);
+      }
+      await world.cron(false, ROOMY);
+      for (const member of ended) {
+        expect(await files(member)).toBe(0);
+        expect(await world.rows("SELECT id FROM relay_space WHERE id = ?1", member.space)).toEqual([]);
+      }
+    }, 120_000);
+
+    it("counts an aborted upload into the open spaces' share with what its release writes", async () => {
+      world.advance(DAY_MS);
+      const member = await openSpace(world.fetch, world.origin);
+      expect((await put(member, sealedBytes(1))).status).toBe(200);
+      const open = async () => {
+        await world.settled();
+        await world.flush();
+        const [row] = await world.rows<{ rows: number; puts: number }>(
+          "SELECT open_rows_written AS rows, open_r2_puts AS puts FROM relay_day ORDER BY day DESC LIMIT 1",
+        );
+        return row!;
+      };
+      const start = await open();
+      expect((await put(member, sealedBytes(1))).status).toBe(200);
+      const whole = await open();
+      const bytes = sealedBytes(1);
+      const cut = await putFile(world.fetch, world.origin, member, newPathId(), bytes.slice(1), bytes.length);
+      expect(cut.status).toBe(400);
+      const aborted = await open();
+      expect([whole.puts - start.puts, aborted.puts - whole.puts]).toEqual([1, 1]);
+      expect(aborted.rows - whole.rows).toBeGreaterThanOrEqual(whole.rows - start.rows);
+    }, 120_000);
+
     it("past the open spaces' share of the day only they wait; they may still leave, and an attested join lifts one out", async () => {
       world.advance(DAY_MS);
       const attested = await inviteSpace(world.fetch, world.origin, world.invite);
@@ -134,9 +190,11 @@ export function openSuite(name: string, start: StartWorld): void {
         body: JSON.stringify({ lookup, blob: newSealedLabel() }),
       });
       expect(issued.status).toBe(201);
+      // A burst went past the share before any isolate saw it used up, and past what turns the relay off.
       await world.rows(
-        "UPDATE relay_day SET open_requests = ?1 WHERE day = ?2",
-        Math.ceil(BUDGETS.requests * OPEN_SHARE),
+        "UPDATE relay_day SET open_requests = ?1, requests = ?1, open_rows_written = ?2, rows_written = ?2 WHERE day = ?3",
+        BUDGETS.requests * 2,
+        BUDGETS.rowsWritten * 2,
         after.day,
       );
       world.advance(BRAKE_READ_MS);
@@ -145,6 +203,8 @@ export function openSuite(name: string, start: StartWorld): void {
       expect(await answer(waits)).toEqual({ status: 503, error: "relay_paused" });
       expect((await put(stays, sealedBytes(1))).status).toBe(503);
       expect((await list(attested)).status).toBe(200);
+      expect((await put(attested, sealedBytes(1))).status).toBe(200);
+      expect(await world.rows("SELECT step FROM relay_brake")).toEqual([{ step: 0 }]);
       expect(world.alerts.filter((one) => one.kind === "relay_open_share_used")).toHaveLength(1);
 
       const gone = await world.fetch(`${world.origin}/v1/sync/space`, {
@@ -153,15 +213,6 @@ export function openSuite(name: string, start: StartWorld): void {
       });
       expect(gone.status).toBe(204);
       expect((await list(leaves)).status).toBe(401);
-      // Its files go with the janitor, not in one burst with every other space's.
-      const files = async () =>
-        (await world.rows("SELECT path FROM relay_file WHERE space = ?1", leaves.space)).length +
-        (await world.objects()).filter((key) => key.startsWith(`${leaves.space}/`)).length;
-      expect(await files()).toBe(2);
-      await world.cron(false, ROOMY);
-      expect(await files()).toBe(0);
-      expect(await world.rows("SELECT id FROM relay_space WHERE id = ?1", leaves.space)).toEqual([]);
-
       // Only its own removal goes through, which it can ask for once; anything else could be asked over and over.
       const remove = async (slot: string) =>
         (

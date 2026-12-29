@@ -36,6 +36,7 @@ const DATABASE = "studium-autopilot-connector";
 const RELAY_DATABASE = "studium-autopilot-relay";
 /** The relay's UTC day as its Worker counts it (`ledger.ts`), with the PUTs and bytes of its totals row and the brake. */
 const RELAY_SQL = `SELECT d.requests, d.unauthenticated, d.rows_read, d.rows_written, d.r2_reads, d.r2_lists, d.creations, t.bytes,
+  d.open_requests, d.open_rows_read, d.open_rows_written, d.open_r2_reads, d.open_r2_puts,
   CASE WHEN t.put_day = strftime('%Y-%m-%d', 'now') THEN t.puts ELSE 0 END AS puts, b.step, b.until, b.reasons
   FROM relay_totals t JOIN relay_brake b ON b.id = 1 LEFT JOIN relay_day d ON d.day = strftime('%Y-%m-%d', 'now') WHERE t.id = 1`;
 const LIMITS = {
@@ -65,7 +66,14 @@ function relayFindings(row) {
     bytes: row.bytes ?? 0,
     creations: row.creations ?? 0,
   };
-  const own = brakeStep(counts);
+  const open = {
+    requests: row.open_requests ?? 0,
+    rowsWritten: row.open_rows_written ?? 0,
+    rowsRead: row.open_rows_read ?? 0,
+    classA: row.open_r2_puts ?? 0,
+    classB: row.open_r2_reads ?? 0,
+  };
+  const own = brakeStep(counts, open);
   const held = row.until > now ? row.step : 0;
   const [step, reasons] = held >= own.step ? [held, row.reasons] : [own.step, own.reasons.join(",")];
   const findings = judgeRelay({

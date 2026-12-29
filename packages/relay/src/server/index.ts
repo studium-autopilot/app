@@ -4,7 +4,7 @@
  */
 export { createRelay, relayRoutes, type CronBudget, type Relay, type RelayReading } from "./relay";
 export { BUDGETS, DEVICE_BUDGETS, OPEN_SHARE, brakeStep, type Step } from "./budgets";
-export { BRAKE_READ_MS, budgetCounts } from "./ledger";
+export { BRAKE_READ_MS, budgetCounts, openCounts } from "./ledger";
 export { SYNC_PREFIX } from "../protocol";
 export type { RelayDeps } from "./deps";
 export type { RelayRequest, RelayResponse } from "./http";
