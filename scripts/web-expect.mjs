@@ -56,41 +56,76 @@ export const holds = (check, texts) =>
     return check.source === "view" ? read === check.needle : read.includes(check.needle);
   }) === check.present;
 
-/** Whether `box` lies whole inside every one of `frames` (the window and what clips it), give or take a point. */
-export const wholeIn = (box, frames) =>
+/** Whether `box` lies whole inside `frame` (what the window and every container that clips it leave), give or take a point. */
+export const wholeIn = (box, frame) =>
   box.right > box.left &&
   box.bottom > box.top &&
-  frames.every(
-    (frame) =>
-      box.left >= frame.left - 1 &&
-      box.right <= frame.right + 1 &&
-      box.top >= frame.top - 1 &&
-      box.bottom <= frame.bottom + 1,
-  );
+  box.left >= frame.left - 1 &&
+  box.right <= frame.right + 1 &&
+  box.top >= frame.top - 1 &&
+  box.bottom <= frame.bottom + 1;
+
+/** A text longer than this is no needle: a whole page's isn't put together for every element round it. */
+const LONGEST = 300;
 
 /**
- * The names and texts on the screen, each with its box and the boxes that clip it: the window, and every container that scrolls
- * or hides what overflows. A page beside the one in sight, or a line under a clipped edge, is in the text and the tree all the same.
+ * The names and texts on the screen, each with the parts it is drawn as: a name with its element's box, a text with the box of
+ * each run of letters in it, however many elements it is set in. A part's `frame` is what the window and every container that
+ * scrolls or hides what overflows leave of it, the text's own element too. A page beside the one in sight, a line under a clipped
+ * edge and a name cut with "…" are in the text and the tree all the same; something transparent or hidden is on no screen.
  */
-async function inView(page) {
-  const found = await page.evaluate(() => {
-    const { document, getComputedStyle, innerWidth, innerHeight } = globalThis;
-    const boxOf = (element) => {
-      const { left, right, top, bottom } = element.getBoundingClientRect();
-      return { left, right, top, bottom };
+export async function inView(page) {
+  const found = await page.evaluate((longest) => {
+    const { document, getComputedStyle, innerWidth, innerHeight, NodeFilter } = globalThis;
+    const plain = ({ left, right, top, bottom }) => ({ left, right, top, bottom });
+    const frames = new Map();
+    const frameIn = (element) => {
+      if (!element) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      const known = frames.get(element);
+      if (known) return known;
+      let frame = frameIn(element.parentElement);
+      if (getComputedStyle(element).overflow !== "visible") {
+        const box = element.getBoundingClientRect();
+        frame = {
+          left: Math.max(frame.left, box.left),
+          top: Math.max(frame.top, box.top),
+          right: Math.min(frame.right, box.right),
+          bottom: Math.min(frame.bottom, box.bottom),
+        };
+      }
+      frames.set(element, frame);
+      return frame;
     };
+    const drawn = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const out = [];
-    for (const element of document.body.querySelectorAll("*")) {
-      const text = element.getAttribute("aria-label") ?? (element.childElementCount ? null : element.textContent);
-      if (!text?.trim() || !element.getClientRects().length) continue;
-      const frames = [{ left: 0, top: 0, right: innerWidth, bottom: innerHeight }];
-      for (let up = element.parentElement; up; up = up.parentElement)
-        if (getComputedStyle(up).overflow !== "visible") frames.push(boxOf(up));
-      out.push({ text, box: boxOf(element), frames });
+    for (const element of document.body.querySelectorAll("[aria-label]"))
+      if (drawn(element))
+        out.push({
+          text: element.getAttribute("aria-label"),
+          parts: [{ box: plain(element.getBoundingClientRect()), frame: frameIn(element.parentElement) }],
+        });
+    const texts = new Map();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const element = node.parentElement;
+      if (!element || !drawn(element)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      // Between two elements, white space takes no room and has no box.
+      const part = node.data.trim() ? { box: plain(range.getBoundingClientRect()), frame: frameIn(element) } : null;
+      for (let up = element; up; up = up.parentElement) {
+        const held = texts.get(up) ?? { text: "", parts: [] };
+        texts.set(up, held);
+        if (held.text.length > longest) break;
+        held.text += node.data;
+        if (part) held.parts.push(part);
+      }
     }
+    for (const held of texts.values()) if (held.parts.length && held.text.length <= longest) out.push(held);
     return out;
-  });
-  return found.filter(({ box, frames }) => wholeIn(box, frames)).map(({ text }) => text);
+  }, LONGEST);
+  return found.filter(({ parts }) => parts.every(({ box, frame }) => wholeIn(box, frame))).map(({ text }) => text);
 }
 
 /** The failure line's reason: what was missing or still there, where, how long it was waited for. */

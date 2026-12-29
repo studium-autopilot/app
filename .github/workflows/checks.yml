@@ -129,6 +129,10 @@ jobs:
             pnpm exec playwright install --with-deps chromium
           fi
 
+      - name: What the journeys see
+        if: steps.changes.outputs.journeys == 'true'
+        run: pnpm exec vitest run scripts/web-expect.test.mjs
+
       - name: Playwright journeys
         if: steps.changes.outputs.journeys == 'true'
         run: |
