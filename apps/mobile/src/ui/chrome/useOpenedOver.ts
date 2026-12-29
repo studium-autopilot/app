@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 
 /** The parameter a link inside another page opens a page of ≡ with. */
-export const FROM_LINK = "von";
+const FROM_LINK = "von";
 
 /**
  * Whether a link inside another page opened this one (Prüfungen at an exam, from Heute). Its head then has the way back, and a

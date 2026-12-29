@@ -154,6 +154,31 @@ export const navigationJourneys = [
       ...aria(HEUTE),
     ],
   ),
+  // Kontakte's tile "Postfach" and Lernplan's row for the cards open a page of ≡ too, each with its way back to where it was tapped.
+  journey(
+    "nav-page-links",
+    ["nav-links"],
+    [
+      "--route",
+      "/kontakte",
+      ...tap("Postfach"),
+      ...aria('heading "Postfach"', 'button "Zurück"'),
+      ...row("Zurück"),
+      ...aria('heading "Kontakte & Orte"'),
+    ],
+  ),
+  journey(
+    "nav-plan-cards",
+    ["nav-links"],
+    [
+      "--route",
+      "/lernplan",
+      ...tap("Karteikarten"),
+      ...aria('heading "Karteikarten"', 'button "Zurück"'),
+      ...row("Zurück"),
+      ...aria('heading "Lernplan"'),
+    ],
+  ),
   // Turning the device or making the window narrow keeps the page and the way back.
   journey(
     "nav-resize",

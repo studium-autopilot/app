@@ -15,7 +15,7 @@ export function sideBySide(width: number): boolean {
  * is where a last row ends above the screen's bottom (`useNavBar`), `safeBottom` the safe area's inset; the rest ends
  * `REST_GAP` above it.
  */
-export function navClearance(clear: number, safeBottom: number): number {
+function navClearance(clear: number, safeBottom: number): number {
   return Math.max(0, clear - (safeBottom + REST_GAP));
 }
 
