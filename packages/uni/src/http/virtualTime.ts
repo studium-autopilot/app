@@ -11,9 +11,15 @@ export interface VirtualTime {
   run<T>(work: Promise<T>): Promise<T>;
 }
 
-const timers = globalThis as unknown as { setTimeout(run: () => void, ms: number): unknown };
-/** Real time's next turn: every reaction already queued has run. */
-const settle = () => new Promise<void>((resolve) => void timers.setTimeout(resolve, 0));
+const timers = globalThis as unknown as {
+  setImmediate(run: () => void): unknown;
+  setTimeout(run: () => void, ms: number): unknown;
+};
+/** Real time's next turn: every reaction already queued has run. Not a timer, whose shortest wait on Windows is some 15 ms. */
+const settle = () => new Promise<void>((resolve) => void timers.setImmediate(resolve));
+
+/** Real waits in a row, 5 ms each, before work that waits for nothing virtual counts as stuck: a real timer or file may end them. */
+const REAL_WAITS = 400;
 
 export function createVirtualTime(start: number): VirtualTime {
   let now = start;
@@ -28,6 +34,7 @@ export function createVirtualTime(start: number): VirtualTime {
         (value) => Object.assign(end, { settled: true, value }),
         (cause: unknown) => Object.assign(end, { settled: true, error: { cause } }),
       );
+      let idle = 0;
       for (;;) {
         await settle();
         if (end.settled) {
@@ -36,7 +43,12 @@ export function createVirtualTime(start: number): VirtualTime {
         }
         waiting.sort((a, b) => a.at - b.at || a.order - b.order);
         const next = waiting.shift();
-        if (!next) throw new Error("virtual time: the work waits for nothing that will come");
+        if (!next) {
+          if (++idle > REAL_WAITS) throw new Error("virtual time: the work waits for nothing that will come");
+          await new Promise<void>((resolve) => void timers.setTimeout(resolve, 5));
+          continue;
+        }
+        idle = 0;
         now = Math.max(now, next.at);
         next.wake();
       }
