@@ -58,6 +58,10 @@ jurisdiction = "eu"
 name = "LIVE"
 class_name = "SyncSpace"
 
+# Taking the line out and deploying switches the relay off and keeps its data (docs/relay.md › Disabling).
+[vars]
+SYNC_RELAY = "on"
+
 # A Durable Object migration can't be rolled back with the Worker's version: never edit one that was deployed, add the next.
 [[migrations]]
 tag = "live-1"
