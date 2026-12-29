@@ -68,15 +68,20 @@ const seenKey = (change: SessionChange) => seenAs(change, change.after);
 const GONE = "gone";
 
 /**
- * The states of `known` (seen, or open here) that the `found` changes end: a session that left the state the student saw is news again when it comes back to it (a
- * cancelled lecture that took place after all and is cancelled once more). One no longer listed comes back as an added one.
+ * The states of `known` (seen, or open here) that the `found` changes end: a session that left the state the student saw is news
+ * again when it comes back to it (a cancelled lecture that took place after all and is cancelled once more). One no longer listed
+ * comes back as an added one. A cancellation ends always: this device may have read it with its first timetable, as no change,
+ * while another one saw it as such. Not every state does: a new room for the whole term would write each of its days.
  */
 function endedBy(found: readonly SessionChange[], known: ReadonlySet<string>): string[] {
-  const left = new Set(found.flatMap((change) => (change.before ? [seenAs(change, change.before)] : [])));
+  const left = found.flatMap((change) => (change.before ? [{ change, slot: change.before }] : []));
+  const states = new Set(left.map(({ change, slot }) => seenAs(change, slot)));
+  const cancelled = left.filter(({ slot }) => slot.cancelled).map(({ change, slot }) => seenAs(change, slot));
   const back = found.filter((change) => !change.before).map(({ date, seriesId }) => `${date}|${seriesId}|`);
-  return [...known].filter(
-    (key) => left.has(key) || (key.endsWith(`|${GONE}`) && back.some((session) => key.startsWith(session))),
+  const ended = [...known].filter(
+    (key) => states.has(key) || (key.endsWith(`|${GONE}`) && back.some((session) => key.startsWith(session))),
   );
+  return [...new Set([...ended, ...cancelled])];
 }
 
 async function setSeen(rt: Runtime, keys: readonly string[], seen: boolean, today: IsoDate): Promise<void> {
