@@ -136,7 +136,7 @@ describe("campusDirectory", () => {
     expect(about("jura-landesjustizpruefungsamt")).toContain("Staatsprüfung");
     // The map leads to the building of the Sprechstunde, not to the postal address.
     const fachschaft = law.contacts.find((contact) => contact.id === "jura-staatsexamen-fachschaft");
-    expect(fachschaft?.address).toBe("Gmelinstraße 6, 72076 Tübingen");
+    expect(fachschaft?.address?.street).toBe("Gmelinstraße 6");
     expect(fachschaft?.hours[0]?.room).toContain("Alte Physik");
   });
 
