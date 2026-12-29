@@ -1,20 +1,18 @@
 /** Landscape two-column layout and central-data notice line for Heute. */
 import type { ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import { mondayOf, type DashboardTiles, type IsoDate, type SemesterWeeks } from "@studium-autopilot/core";
+import { mondayOf, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
 import type { ConnectionsSnapshot } from "../../state/connections";
 import { hourAtSize, SPACE } from "../../ui";
 import { LearningToday } from "../learning/LearningToday";
 import { WeekCard } from "../shared/WeekCard";
-import { SemesterStripCard } from "./SemesterStripCard";
 import { TodayAgenda } from "./TodayAgenda";
 import { TodayTiles } from "./TodayTiles";
 import { WEEK_FLEX } from "./todayLayout";
 
 export interface TodayLandscapeProps {
   tiles: DashboardTiles;
-  wideTiles: readonly number[];
-  semester: SemesterWeeks;
+  river: ReactNode;
   today: IsoDate;
   monday: IsoDate;
   weekLabel: string;
@@ -43,13 +41,12 @@ export interface TodayLandscapeProps {
 export function TodayLandscape(p: TodayLandscapeProps) {
   return (
     <>
-      <TodayTiles tiles={p.tiles} today={p.today} columns={p.wideTiles.length} weights={p.wideTiles} semester={false} />
-      <SemesterStripCard
-        weeks={p.semester}
-        position={p.tiles.week}
-        studySemester={p.tiles.studySemester}
-        today={p.today}
-      />
+      <View style={styles.lead}>
+        <View style={styles.river}>{p.river}</View>
+        <View style={styles.side}>
+          <TodayTiles tiles={p.tiles} column />
+        </View>
+      </View>
       <View style={styles.main} onLayout={p.onMeasureMain}>
         <View
           style={[
@@ -108,6 +105,9 @@ export function centralLine(central: ConnectionsSnapshot["central"]): string | n
 }
 
 const styles = StyleSheet.create({
+  // The river over the week and the tiles over the lists: one column line runs down the page.
+  lead: { flexDirection: "row", alignItems: "stretch", gap: SPACE.m },
+  river: { flex: WEEK_FLEX, minWidth: 0 },
   // 12 pt, not the other pages' 24: Heute fits an iPad landscape screen without scrolling (Philip, 13.12.).
   main: { flexDirection: "row", alignItems: "stretch", gap: SPACE.m },
   // The week keeps its own height when the opened lists make the row taller, unless its card grows with them (`level`).

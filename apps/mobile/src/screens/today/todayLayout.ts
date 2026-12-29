@@ -85,18 +85,8 @@ export function weekGridWidth(input: {
   return Math.max(0, Math.floor(card - 2 * input.pad - 1));
 }
 
-const WIDE_TILE_WEIGHTS = [1.6, 1, 1, 1, 1] as const;
-/** With larger text: "Mo 07.12." and "2 Std. 35 Min." keep their one line. */
-const NARROW_TILE_WEIGHTS = [1.2, 1, 1, 1, 1] as const;
-const NARROW_ROW = 1000;
-/** The same row for a programme the app doesn't have yet: the deadline and the cards (`TodayTiles`). */
-const OTHER_TILE_WEIGHTS = [1.6, 1] as const;
-
-/**
- * The shares of the tiles standing in one row on a page `width` wide, whose words grow with the text size: the deadline carries a
- * title, the others a number (five tiles, the semester strip below says what the semester tile would).
- */
-export function tileWeights(other: boolean, width: number, fontScale: number): readonly number[] {
-  if (other) return OTHER_TILE_WEIGHTS;
-  return width < NARROW_ROW * fontScale ? NARROW_TILE_WEIGHTS : WIDE_TILE_WEIGHTS;
+/** The width of the river's card, as the week under it: the page's, or in landscape the column beside the lists. */
+export function leadWidth(input: { width: number; margin: number; gap: number; landscape: boolean }): number {
+  const row = input.width - 2 * input.margin;
+  return Math.floor(input.landscape ? ((row - input.gap) * WEEK_FLEX) / (WEEK_FLEX + 1) : row);
 }

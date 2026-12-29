@@ -1,79 +1,29 @@
-import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
-import { router } from "expo-router";
+import { isOtherProgramme, type DashboardTiles } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import { cardsTile } from "../learning/todayModel";
-import { learnTile, noDeadline, noExam } from "./emptyTiles";
-import { examTileTime } from "./examTile";
+import { learnTile } from "./emptyTiles";
 import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { MiniTile, TilePair } from "./MiniTile";
 import { useMissingData } from "./useDataState";
-import { deadlineWhen, eventHref, eventTitle } from "../model/events";
-import { useOpenExam } from "../dates/useOpenExam";
-import { distance, endsSoon, guessWord, joinParts, orientationLine, shortDate, SPACE } from "../../ui";
+import { orientationLine, SPACE } from "../../ui";
 
 /**
- * Heute on an iPhone, at a glance, at Obsidian's density (Philip, 11.11., his iPhone's Obsidian dashboard beside the app: "Bei
- * Obsidian bekomme ich auf einer Seite alle wichtigen Infos"): the next deadline across the width, then two tiles a row, the
- * next exam and Lernen, ECTS with the Orientierungsprüfung and the Gesamtnote. The semester is in the title line and the
- * strip. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit, on two lines
- * where it must: "2 Std. / 35 Min."), words in the dense rows' title at most two lines (each tile opens the whole).
+ * Heute's tiles on an iPhone, under the river: Lernen across the width, then ECTS with the Orientierungsprüfung and the
+ * Gesamtnote. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit), words in
+ * the dense rows' title at most two lines (each tile opens the whole).
  */
-export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
+export function TodayGlance({ tiles }: { tiles: DashboardTiles }) {
   const study = useSnapshotSelector((s) => s.study);
-  const openExam = useOpenExam();
-  const other = isOtherProgramme(study.profile);
-  const deadline = tiles.nextDeadline;
-  const exam = tiles.nextExams[0];
+  // A programme the app doesn't have yet: no ECTS or grade (only its regulations fill them), the cards in Lernen's place.
+  if (isOtherProgramme(study.profile)) return <CardsTile />;
   const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
-  const missing = useMissingData();
-  const none = noDeadline(missing);
-  const soon = deadline ? endsSoon(deadline.keyDate, today) : false;
-  const deadlineTile = (
-    <MiniTile
-      label="Nächste Frist"
-      category="deadline"
-      warn={soon}
-      onPress={deadline ? () => router.push(eventHref(deadline.event.id)) : undefined}
-      title={deadline ? eventTitle(deadline.event) : none.value}
-      sub={deadline ? deadlineWhen(deadline, today) : none.sub}
-    />
-  );
-  // A programme the app doesn't have yet: no exam, ECTS or grade (only its regulations fill them), the cards in Lernen's place.
-  if (other) {
-    return (
-      <View style={styles.glance}>
-        {deadlineTile}
-        <CardsTile />
-      </View>
-    );
-  }
   return (
     <View style={styles.glance}>
-      {deadlineTile}
-      <TilePair>
-        <MiniTile
-          label="Nächste Prüfung"
-          half
-          category="exam"
-          onPress={exam ? () => openExam(exam.event.id) : () => openPage("/pruefungen")}
-          title={exam ? eventTitle(exam.event) : noExam(missing)}
-          sub={
-            exam
-              ? joinParts(
-                  shortDate(exam.date, today),
-                  distance(exam.date, today),
-                  examTileTime(exam, today),
-                  guessWord(exam),
-                )
-              : undefined
-          }
-        />
-        <LearnTile />
-      </TilePair>
+      <LearnTile />
       <TilePair>
         <MiniTile
           label="ECTS"
@@ -122,7 +72,6 @@ function LearnTile() {
     <MiniTile
       label="Lernen"
       category="learning"
-      half
       {...learnTileText(learn.value)}
       sub={learn.sub}
       onPress={() => openPage("/lernplan")}

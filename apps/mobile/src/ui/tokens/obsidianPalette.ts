@@ -164,9 +164,3 @@ export const OBSIDIAN_ROOM_SHARE: Readonly<Record<Scheme, number>> = { light: 0.
 
 /** A calendar chip's label: its kind's colour with 18 % of the text colour (`.eba-kal-ev`). */
 export const OBSIDIAN_CHIP_TEXT_SHARE = 0.82;
-
-/**
- * The semester strip's weeks, each a share of a colour on the card (`.eba-wochen i`): lecture weeks the accent's text tone,
- * exam weeks `bad`, the break `info`, lecture-free weeks the text colour. Weeks behind keep 38 % of that (`opacity: .38`).
- */
-export const OBSIDIAN_STRIP = { lecture: 0.48, exam: 0.3, break: 0.3, free: 0.07, past: 0.38 } as const;

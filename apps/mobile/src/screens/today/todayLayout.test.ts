@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_BUTTON, navBar, pageEnd, REST_GAP, SPACE } from "../../ui/tokens";
-import { landscapeEnds, listsFoot, tileWeights } from "./todayLayout";
+import { landscapeEnds, leadWidth, listsFoot, weekGridWidth } from "./todayLayout";
 
 /** Heute's ends on an iPad in landscape `width` points wide, with the home indicator's 20 pt and the page's 20 pt margin. */
 function ipad(width: number) {
@@ -71,15 +71,16 @@ describe("pageEnd", () => {
   });
 });
 
-describe("tileWeights", () => {
-  /** The narrowest tile's width in a row of five, 12 pt apart, on a page with margins of 20. */
-  const narrowest = (page: number, fontScale: number) => {
-    const weights = tileWeights(false, page, fontScale);
-    return (page - 40 - 4 * SPACE.m) / weights.reduce((sum, weight) => sum + weight, 0);
-  };
-
-  it("gives the deadline the larger share, and with larger text leaves the exam's day its line", () => {
-    expect(tileWeights(false, 1032, 1)[0]).toBe(1.6);
-    expect(narrowest(1150, 1.35)).toBeGreaterThan(200);
+describe("leadWidth", () => {
+  it("is the river's as wide as the week under it, in either orientation", () => {
+    for (const [width, landscape] of [
+      [1366, true],
+      [1032, false],
+      [393, false],
+    ] as const) {
+      const card = leadWidth({ width, margin: 16, gap: SPACE.m, landscape });
+      const grid = weekGridWidth({ width, margin: 16, pad: 16, gap: SPACE.m, landscape });
+      expect(card - 2 * 16 - 1 - grid).toBeLessThanOrEqual(1);
+    }
   });
 });

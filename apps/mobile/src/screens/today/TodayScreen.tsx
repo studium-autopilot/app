@@ -5,7 +5,6 @@ import {
   dashboardTiles,
   daysBetween,
   examsInChosenSitting,
-  isOtherProgramme,
   isoWeek,
   lectureFreeDays,
   planWeek,
@@ -43,7 +42,7 @@ import { DataAgeLine } from "./DataAgeLine";
 import { ExamTimeCard } from "./ExamTimeCard";
 import { LoginCard } from "./LoginCard";
 import { RegistrationDueRows } from "./RegistrationDueRows";
-import { SemesterStripCard } from "./SemesterStripCard";
+import { RiverCard } from "./river/RiverCard";
 import { StoreUpdateCard } from "./StoreUpdateCard";
 import { TodayAgenda } from "./TodayAgenda";
 import { TodayGreeting } from "./TodayGreeting";
@@ -51,7 +50,7 @@ import { TodayNotices } from "./TodayNotices";
 import { TodayPhone } from "./TodayPhone";
 import { TodayTiles } from "./TodayTiles";
 import { noticeRows } from "./notices";
-import { landscapeEnds, listsFoot, sideBySide, tileWeights, weekGridWidth } from "./todayLayout";
+import { landscapeEnds, leadWidth, listsFoot, sideBySide, weekGridWidth } from "./todayLayout";
 import { semesterForms } from "./todayHead";
 import { useMissingData } from "./useDataState";
 
@@ -69,12 +68,11 @@ export function TodayScreen() {
   );
   const pull = useRefresh();
   const { today, now } = useNow();
-  const { width, wide, regular, margin, pad } = useLayout();
+  const { width, regular, margin, pad } = useLayout();
   const { fontScale } = useWindowDimensions();
   // The week's hours grow with its boxes' text, so a box holds as many lines at every text size (`hourAtSize`).
   const boxText = textScale("small", fontScale);
   const tiles = useMemo(() => dashboardTiles(study, today), [study, today]);
-  const wideTiles = tileWeights(isOtherProgramme(study.profile), width, fontScale);
   const semester = useMemo(
     () => semesterWeeks(study.calendar, tiles.week.semester.name),
     [study.calendar, tiles.week.semester.name],
@@ -170,6 +168,16 @@ export function TodayScreen() {
       }
     />
   ) : null;
+  const river = (
+    <RiverCard
+      semester={semester}
+      position={tiles.week}
+      studySemester={tiles.studySemester}
+      today={today}
+      width={leadWidth({ width, margin, gap: SPACE.m, landscape })}
+      low={landscape}
+    />
+  );
   const notices = {
     groups: changes,
     ilias: iliasChanges,
@@ -215,8 +223,7 @@ export function TodayScreen() {
         {landscape ? (
           <TodayLandscape
             tiles={tiles}
-            wideTiles={wideTiles}
-            semester={semester}
+            river={river}
             today={today}
             monday={monday}
             weekLabel={weekLabel}
@@ -244,25 +251,8 @@ export function TodayScreen() {
         ) : regular ? (
           <Section sections>
             <Section>
-              {wide ? (
-                <>
-                  <TodayTiles
-                    tiles={tiles}
-                    today={today}
-                    columns={wideTiles.length}
-                    weights={wideTiles}
-                    semester={false}
-                  />
-                  <SemesterStripCard
-                    weeks={semester}
-                    position={tiles.week}
-                    studySemester={tiles.studySemester}
-                    today={today}
-                  />
-                </>
-              ) : (
-                <TodayTiles tiles={tiles} today={today} columns={3} />
-              )}
+              {river}
+              <TodayTiles tiles={tiles} />
               {above ? examCard : null}
               {replaced ? (
                 <>
@@ -285,7 +275,7 @@ export function TodayScreen() {
         ) : (
           <TodayPhone
             tiles={tiles}
-            semester={semester}
+            river={river}
             today={today}
             examCard={examCard}
             replaced={replaced}
