@@ -1,7 +1,7 @@
 {
   "name": "studium-autopilot",
   "private": true,
-  "description": "Studium Autopilot: course documents, dates, grades and learning for Wirtschaftswissenschaft students at the University of Tübingen",
+  "description": "Studium Autopilot: course documents, dates, grades and learning for students at the University of Tübingen",
   "license": "MIT",
   "engines": {
     "node": ">=24"

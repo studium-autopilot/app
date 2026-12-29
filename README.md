@@ -19,8 +19,8 @@ university too.
   app, GoodNotes or Explorer open them in place. New files and new versions are marked, down to the pages that changed.
 - **Dates:** deadlines, exams, events and the timetable from Alma, the ILIAS calendar and the central data, with
   cancellations, room changes, notifications and widgets.
-- **Study:** module catalogs with examination-regulation areas, grades, ECTS and target-grade calculation for 50+
-  programmes, plus generic support for every other programme in Tübingen.
+- **Study:** module catalogs with examination-regulation areas, grades, ECTS and target-grade calculation for the
+  bundled programmes, plus generic support for every other programme in Tübingen.
 - **Learning:** flashcards scheduled with FSRS-6 and a study plan per module that says what is due today.
 - **Mail & campus:** the university mailbox (read, write, reply, forward and open attachments directly over IMAP/SMTP),
   Studierendenwerk Mensa menus, and campus offices and links.
