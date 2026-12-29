@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   challengeOf,
+  heldBody,
   inviteSpace,
   joinAttestation,
   joinSpace,
@@ -134,27 +135,43 @@ export function openSuite(name: string, start: StartWorld): void {
       }
     }, 120_000);
 
-    it("counts an aborted upload into the open spaces' share with what its release writes", async () => {
+    it("counts an open space's upload into the share while it runs, and an aborted one with what its release writes", async () => {
       world.advance(DAY_MS);
       const member = await openSpace(world.fetch, world.origin);
       expect((await put(member, sealedBytes(1))).status).toBe(200);
-      const open = async () => {
-        await world.settled();
+      const counts = async () => {
         await world.flush();
-        const [row] = await world.rows<{ rows: number; puts: number }>(
-          "SELECT open_rows_written AS rows, open_r2_puts AS puts FROM relay_day ORDER BY day DESC LIMIT 1",
+        const [row] = await world.rows<{ rows: number; puts: number; all: number }>(
+          "SELECT d.open_rows_written AS rows, t.open_puts AS puts, t.puts AS 'all' FROM relay_day d JOIN relay_totals t ORDER BY d.day DESC LIMIT 1",
         );
         return row!;
       };
-      const start = await open();
+      await world.settled();
+      const start = await counts();
       expect((await put(member, sealedBytes(1))).status).toBe(200);
-      const whole = await open();
+      await world.settled();
+      const whole = await counts();
       const bytes = sealedBytes(1);
+      const slow = heldBody(bytes, 10);
+      const upload = putFile(world.fetch, world.origin, member, newPathId(), slow.stream, bytes.length);
+      await slow.taken;
+      const running = await counts();
+      slow.release();
+      expect((await upload).status).toBe(200);
+      await world.settled();
+      const done = await counts();
       const cut = await putFile(world.fetch, world.origin, member, newPathId(), bytes.slice(1), bytes.length);
       expect(cut.status).toBe(400);
-      const aborted = await open();
-      expect([whole.puts - start.puts, aborted.puts - whole.puts]).toEqual([1, 1]);
-      expect(aborted.rows - whole.rows).toBeGreaterThanOrEqual(whole.rows - start.rows);
+      await world.settled();
+      const aborted = await counts();
+      const steps = [start, whole, done, aborted];
+      expect(steps.map((one) => one.puts - start.puts)).toEqual([0, 1, 2, 3]);
+      expect(steps.map((one) => one.all - start.all)).toEqual([0, 1, 2, 3]);
+      if (!world.countsRows) return;
+      const one = whole.rows - start.rows;
+      expect(running.rows - whole.rows).toBeGreaterThanOrEqual(4);
+      expect(done.rows - whole.rows).toBe(one);
+      expect(aborted.rows - done.rows).toBeGreaterThanOrEqual(one);
     }, 120_000);
 
     it("past the open spaces' share of the day only they wait; they may still leave, and an attested join lifts one out", async () => {

@@ -9,7 +9,7 @@ import { addDays } from "@studium-autopilot/core";
 import { SYNC_PREFIX } from "../protocol";
 import { admit, credentialKey, offRefusal, UNAUTHENTICATED_ROUTES } from "./admission";
 import { BUDGETS, chargedCounts, openShareNumbers, openShareUsed, type Step } from "./budgets";
-import { secondsUntil, utcDay, type RelayDeps, type RequestContext } from "./deps";
+import { secondsUntil, utcDay, type RelayDeps, type RequestContext, type RequestUsage } from "./deps";
 import { deviceUse } from "./deviceUse";
 import { getRoute, listRoute } from "./files";
 import { refusal, type RelayRequest, type RelayResponse } from "./http";
@@ -146,7 +146,7 @@ export function createRelay(deps: RelayDeps): Relay {
       );
     }
 
-    const meter = metered(ledger.db);
+    const meter = metered(ledger.db, () => countOpenRows());
     const day = utcDay(deps);
     const open = openCounts(standing.totals);
     const openPaused = openShareUsed(open);
@@ -156,13 +156,9 @@ export function createRelay(deps: RelayDeps): Relay {
     }
     const scope = devices.forRequest(day, openPaused);
     let r2Reads = 0;
-    let r2Puts = 0;
-    const bucket: RelayBucket = {
-      ...deps.bucket,
-      get: (objectKey) => (r2Reads++, deps.bucket.get(objectKey)),
-      put: (...body) => (r2Puts++, deps.bucket.put(...body)),
-    };
-    // Also what the request writes after its answer (an aborted upload's claim released).
+    const bucket: RelayBucket = { ...deps.bucket, get: (objectKey) => (r2Reads++, deps.bucket.get(objectKey)) };
+    // As soon as D1 answers, as the day's rows are (`ledger.db`), never at the request's end: an upload may take minutes, and
+    // until then its rows would count as the attested spaces', or past midnight on the wrong day.
     const taken = { rowsRead: 0, rowsWritten: 0 };
     const countOpenRows = () => {
       if (!scope.open()) return;
@@ -170,16 +166,21 @@ export function createRelay(deps: RelayDeps): Relay {
       ledger.add({ openRowsRead: rowsRead - taken.rowsRead, openRowsWritten: rowsWritten - taken.rowsWritten });
       Object.assign(taken, { rowsRead, rowsWritten });
     };
-    const counted: RequestContext = { waitUntil: (work) => context.waitUntil(work.finally(countOpenRows)) };
+    const usage: RequestUsage = {
+      ...scope.usage,
+      open() {
+        scope.usage.open();
+        countOpenRows();
+      },
+    };
     let response: RelayResponse;
     try {
-      response = await handle({ ...deps, db: meter.db, bucket, usage: scope.usage }, request, counted, route.part);
+      response = await handle({ ...deps, db: meter.db, bucket, usage }, request, context, route.part);
     } catch {
       response = refusal(500, "server_error");
     }
     ledger.add({ r2Reads });
-    countOpenRows();
-    if (scope.open()) ledger.add({ openRequests: 1, openR2Reads: r2Reads, openR2Puts: r2Puts });
+    if (scope.open()) ledger.add({ openRequests: 1, openR2Reads: r2Reads });
     const device = scope.device();
     if (device !== null) devices.addRowsRead(device, day, meter.usage.rowsRead);
     if (credential !== null && (device !== null || probing)) probes.settled(credential, device !== null, now);

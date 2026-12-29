@@ -32,13 +32,14 @@ export interface Batch {
   openRowsRead: number;
   openRowsWritten: number;
   openR2Reads: number;
-  openR2Puts: number;
 }
 
 /** The day as D1 last told this isolate: the day row, the PUTs and bytes of the totals row. */
 export interface DayTotals extends Batch {
   creations: number;
   puts: number;
+  /** Of those, `open` spaces'. */
+  openPuts: number;
   bytes: number;
 }
 
@@ -73,7 +74,6 @@ const zero = (): Batch => ({
   openRowsRead: 0,
   openRowsWritten: 0,
   openR2Reads: 0,
-  openR2Puts: 0,
 });
 const KEYS = Object.keys(zero()) as (keyof Batch)[];
 
@@ -83,6 +83,7 @@ const FLUSH = `INSERT INTO relay_day (day, ${COLUMNS.join(", ")}) VALUES (?1, ${
   ON CONFLICT (day) DO UPDATE SET ${COLUMNS.map((column) => `${column} = ${column} + excluded.${column}`).join(", ")}
   RETURNING ${COLUMNS.join(", ")}, creations`;
 const READ = `SELECT b.step, b.until, b.reasons, t.bytes, CASE WHEN t.put_day = ?1 THEN t.puts ELSE 0 END AS puts,
+    CASE WHEN t.put_day = ?1 THEN t.open_puts ELSE 0 END AS open_puts,
     ${COLUMNS.map((column) => `d.${column}`).join(", ")}, d.creations
   FROM relay_totals t JOIN relay_brake b ON b.id = 1 LEFT JOIN relay_day d ON d.day = ?1 WHERE t.id = 1`;
 const RAISE =
@@ -113,7 +114,7 @@ export const openCounts = (totals: DayTotals): OpenCounts => ({
   requests: totals.openRequests,
   rowsRead: totals.openRowsRead,
   rowsWritten: totals.openRowsWritten,
-  classA: totals.openR2Puts,
+  classA: totals.openPuts,
   classB: totals.openR2Reads,
 });
 
@@ -124,7 +125,7 @@ export function createLedger(deps: RelayDeps): Ledger {
   const meter = metered(deps.db);
   let day = utcDay(deps);
   let batch = zero();
-  let known: DayTotals = { ...zero(), creations: 0, puts: 0, bytes: 0 };
+  let known: DayTotals = { ...zero(), creations: 0, puts: 0, openPuts: 0, bytes: 0 };
   let brake: BrakeRow = { step: 0, until: 0, reasons: "" };
   let readAt = Number.NEGATIVE_INFINITY;
   /** How often this isolate raised the brake: a brake read that a raise overtook keeps the raise. */
@@ -172,7 +173,7 @@ export function createLedger(deps: RelayDeps): Ledger {
     const last = { day, batch };
     day = today;
     batch = zero();
-    known = { ...zero(), creations: 0, puts: 0, bytes: known.bytes };
+    known = { ...zero(), creations: 0, puts: 0, openPuts: 0, bytes: known.bytes };
     readAt = Number.NEGATIVE_INFINITY;
     await write(last.day, last.batch).catch(() => deps.log({ relay_flush: "failed" }));
   };
@@ -188,7 +189,7 @@ export function createLedger(deps: RelayDeps): Ledger {
     const raisesBefore = raises;
     try {
       const [row] = await rowsOf<
-        DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number }
+        DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number; open_puts: number }
       >(meter.db.prepare(READ).bind(on));
       if (!row) return;
       const stored: BrakeRow = {
@@ -206,7 +207,10 @@ export function createLedger(deps: RelayDeps): Ledger {
       )
         brake = stored;
       known.bytes = row.bytes;
-      if (on === day) known.puts = Math.max(known.puts, row.puts);
+      if (on === day) {
+        known.puts = Math.max(known.puts, row.puts);
+        known.openPuts = Math.max(known.openPuts, row.open_puts);
+      }
       takeDay(on, row);
     } catch {
       deps.log({ relay_brake_read: "failed" });

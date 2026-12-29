@@ -51,7 +51,8 @@ const CLAIM_SPACE = `UPDATE relay_space SET seq = seq + 1, claim = ?6,
 const CLAIM_DEVICE = `UPDATE relay_device SET puts = CASE WHEN put_day = ?5 THEN puts + 1 ELSE 1 END, put_day = ?5, seen_day = ?5,
     requests = CASE WHEN use_day = ?15 THEN requests + ?17 ELSE ?17 END, rows_read = CASE WHEN use_day = ?15 THEN rows_read + ?18 ELSE ?18 END, use_day = ?15
   WHERE space = ?1 AND slot = ?3 AND ${MARKED} RETURNING puts`;
-const CLAIM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ${GROWTH}, puts = CASE WHEN put_day = ?15 THEN puts + 1 ELSE 1 END, put_day = ?15
+const CLAIM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ${GROWTH}, puts = CASE WHEN put_day = ?15 THEN puts + 1 ELSE 1 END,
+    open_puts = CASE WHEN put_day = ?15 THEN open_puts ELSE 0 END + (SELECT class = 'open' FROM relay_space WHERE id = ?1), put_day = ?15
   WHERE id = 1 AND ${MARKED}`;
 const CLAIM_FILE = `INSERT INTO relay_file (space, path, booked, pending_seq, pending_size, pending_until)
   SELECT ?1, ?2, ?4, seq, ?4, ?14 FROM relay_space WHERE id = ?1 AND claim = ?6
