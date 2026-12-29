@@ -24,8 +24,8 @@ export const testEnv = {
   backed: 0,
   haptics: 0,
   announced: [] as string[],
-  /** The route the page is on (`navigation`); "own" is the tab's own page. */
-  page: "own",
+  /** The parameters of the route the page is on. */
+  params: {} as Record<string, string>,
 };
 
 export const capture = {
@@ -142,12 +142,6 @@ export const rnMocks = {
     SafeAreaInsetsContext: Insets,
     useSafeAreaInsets: () => useContext(Insets),
   },
-  /** `expo-router/react-navigation`: the page stands in a tab's stack, by default as the tab's own page. */
-  navigation: {
-    useRoute: () => ({ key: testEnv.page, name: testEnv.page }),
-    useNavigationState: <T>(read: (state: object) => T) =>
-      read({ routeNames: ["own"], routes: [{ key: "own", name: "own" }] }),
-  },
   expoSymbols: {
     SymbolView: hostComponent("Icon"),
   },
@@ -163,5 +157,6 @@ export const rnMocks = {
       back: () => testEnv.backed++,
       canGoBack: () => true,
     },
+    useLocalSearchParams: () => testEnv.params,
   },
 };

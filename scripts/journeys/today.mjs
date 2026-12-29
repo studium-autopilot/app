@@ -17,11 +17,7 @@ export const todayJourneys = [
         "Mi 18.11. · in 2 Tagen · 12:00",
         "Woche 6 / 16 · noch 82 Tage",
       ),
-      // ECTS, grade and strip close the page since the next class leads it.
-      ...aria(
-        'tab "Fristen',
-        'weitere Fristen" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0"',
-      ),
+      ...aria('button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0"', 'tab "Fristen'),
     ],
   },
   {
@@ -36,93 +32,34 @@ export const todayJourneys = [
     ],
   },
   {
-    // The class that runs, a second one beside it, then the rest of the day, then the changes: the order is the point.
-    id: "heute-next",
+    // The dashboard's order: the deadline, exam and Lernen, ECTS and grade, the semester, the week, the lists, then the notices.
+    id: "heute-order",
     area: "heute",
-    covers: ["heute-next", "heute-day", "heute-changes"],
+    covers: ["heute-glance", "heute-strip", "heute-week", "heute-changes"],
     args: [
-      ...monday("10:30"),
+      ...monday("14:00"),
       ...IPHONE,
       ...aria(
-        'heading "Als Nächstes" [level=1] - button "Mo 16.11. Mathe · Vorlesung läuft bis 12:00 · Kupferbau, Hörsaal 21" - button "Mo 16.11. Mikro II · Vorlesung läuft bis 12:45 · Kupferbau, Hörsaal 24" - button "14:00 Global Strategy · Seminar bis 16:00 · Brechtbau, Raum 037"',
-        'button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Nächste Frist',
+        'button "Nächste Frist Abgabe Übungsblatt 4 Mi 18.11. · in 2 Tagen · 12:00" - button "Nächste Prüfung Klausur Global Strategy Mo 07.12. · in 21 Tagen" - button "Lernen 2 Std. 35 Min. noch nichts abgehakt · 13 Karten" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0" - text: Semesterverlauf',
+        'frei jetzt Woche - button "Übungsgruppe wählen (3)"',
+        'button "6 weitere Fristen" - button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Seiten und Einstellungen"',
       ),
-      ...tap("Mathe · Vorlesung"),
-      ...expect("Montag, 16. November · heute", "Zum Modul"),
+      "--expect-not",
+      "Als Nächstes",
     ],
   },
   {
-    id: "heute-next-cancelled",
+    // Exams not registered stand where notices do, above the tiles.
+    id: "heute-registration",
     area: "heute",
-    covers: ["heute-next"],
-    args: [
-      "--date",
-      "2026-11-17",
-      "--time",
-      "07:30",
-      ...IPHONE,
-      ...aria(
-        'heading "Als Nächstes" [level=1] - button "08:00 Jahresabschluss · Vorlesung fällt aus · heute · bis 10:00" - button "Di 17.11. Makro II · Vorlesung heute · 12:15–13:45 · Kupferbau, Hörsaal 24"',
-      ),
-    ],
-  },
-  {
-    id: "heute-next-moved",
-    area: "heute",
-    covers: ["heute-next"],
-    args: [
-      "--date",
-      "2026-11-18",
-      "--time",
-      "09:00",
-      ...IPHONE,
-      ...expect(
-        "Makro II · Vorlesung Raum geändert · heute · 10:00–12:00 · Kupferbau, Hörsaal 25 statt Neue Aula, Hörsaal 10",
-        "12:15 Makro II · Vorlesung fällt aus · bis 13:45",
-      ),
-    ],
-  },
-  {
-    // Friday evening: the next class is Monday's, and says so.
-    id: "heute-next-weekend",
-    area: "heute",
-    covers: ["heute-next"],
-    args: [
-      "--date",
-      "2026-11-20",
-      "--time",
-      "20:00",
-      ...IPHONE,
-      ...expect("Als Nächstes Mo 23.11. Mathe · Vorlesung in 3 Tagen · 10:00–12:00"),
-    ],
-  },
-  {
-    id: "heute-next-exam",
-    area: "heute",
-    covers: ["heute-next"],
-    args: [
-      "--date",
-      "2027-02-08",
-      "--time",
-      "08:30",
-      ...IPHONE,
-      ...expect("Als Nächstes Mo 08.02. Klausur S100 Mathe heute · 12:00–13:30"),
-    ],
-  },
-  {
-    // Exams not registered stay above what comes next.
-    id: "heute-next-registration",
-    area: "heute",
-    covers: ["heute-registration", "heute-next"],
+    covers: ["heute-registration"],
     args: [
       "--date",
       "2027-01-14",
       "--time",
       "10:00",
       ...IPHONE,
-      ...aria(
-        'button "4 Prüfungen nicht angemeldet noch 4 Tage" - heading "Als Nächstes" [level=1] - button "Do 14.01. Jahresabschluss · Übung läuft bis 12:00',
-      ),
+      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - button "Nächste Frist'),
     ],
   },
   {
@@ -131,7 +68,8 @@ export const todayJourneys = [
     covers: ["heute-search"],
     args: [
       ...monday("14:00"),
-      ...IPHONE,
+      "--viewport",
+      "iphone,ipad",
       ...aria('button "Suchen"'),
       "--tap-exact",
       "Suchen",

@@ -18,7 +18,7 @@ export function mailTextColumn(contentWidth: number, gap: number, fontScale: num
   return contentWidth - measure - gap >= SIDE_MIN ? measure : null;
 }
 
-/** The narrowest panes at the default text size: an 11" iPad in portrait beside the app's sidebar. */
+/** The narrowest panes at the default text size. */
 const LIST_MIN = 300;
 const MAIL_MIN = 440;
 const LIST_MAX = 400;
@@ -32,7 +32,7 @@ export const mayStandSideBySide = (window: { width: number; height: number }, de
 
 /**
  * The width of the Postfach's list where the mail stands beside it (Philip, 23.12.: "The list on the left, the mail on the right"),
- * for a page `width` points wide: about a third, so 372 beside 788 pt on a 13" iPad with the sidebar and 300 beside 444 upright.
+ * for a page `width` points wide: about a third, so 400 beside 976 pt on a 13" iPad and 300 beside 520 on an 11" one upright.
  * Null where both don't fit; they need more room at larger text sizes.
  */
 export function mailListWidth(width: number, fontScale: number): number | null {

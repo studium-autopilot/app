@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { headTop, layoutFor } from "./layout";
+import { headTop, layoutFor, paneLayout } from "./layout";
 import { SPACE } from "./theme";
 
 describe("headTop", () => {
@@ -17,12 +17,12 @@ describe("headTop", () => {
   });
 });
 
-describe("layoutFor", () => {
-  it("measures the columns on the page beside a sidebar, and an iPad's look on the window", () => {
-    // A 12.9" iPad in portrait beside a narrow sidebar keeps its columns.
-    expect(layoutFor(1024, 1, 0, 948)).toMatchObject({ width: 948, wide: true, regular: true });
-    // An iPad mini's page is narrower than 700 pt there, and still no phone's.
-    expect(layoutFor(744, 1, 0, 668)).toMatchObject({ width: 668, wide: false, regular: true, margin: 20 });
-    expect(layoutFor(1366, 1)).toMatchObject({ width: 1366, wide: true });
+describe("paneLayout", () => {
+  it("measures the columns on the pane, and an iPad's look on the window", () => {
+    const window = layoutFor(1376, 1);
+    expect(window).toMatchObject({ width: 1376, wide: true });
+    expect(paneLayout(window, 992)).toMatchObject({ width: 992, wide: false, regular: true, margin: 20 });
+    // A narrow list leaves the room to its text, and its head still stands on one line with the other pane's.
+    expect(paneLayout(window, 376)).toMatchObject({ width: 376, wide: false, regular: true, margin: SPACE.m });
   });
 });
