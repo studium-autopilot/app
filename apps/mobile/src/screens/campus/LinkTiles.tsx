@@ -44,30 +44,10 @@ export function useLinkColumns(groups: readonly (readonly LinkTile[])[]): number
 }
 
 /**
- * Links as tiles, as Obsidian's "Portale & Werkzeuge": a symbol for what the link is, its name and what one finds there, never
- * cut; on an iPad `columns` to a row (`useLinkColumns`). On a phone, where two to a row broke every title, a row each, the symbol
- * in front.
+ * Links as tiles on an iPad, as Obsidian's "Portale & Werkzeuge": a symbol for what the link is, its name and what one finds
+ * there, never cut; `columns` to a row (`useLinkColumns`).
  */
 export function LinkTiles({ label, tiles, columns }: { label: string; tiles: readonly LinkTile[]; columns: number }) {
-  const { colors } = useTheme();
-  const { regular } = useLayout();
-  if (!regular) {
-    return (
-      <RowGroup label={label}>
-        {tiles.map((tile) => (
-          <DenseRow
-            key={tile.id}
-            title={tile.name}
-            meta={tile.about}
-            block={{ symbol: tile.symbol, color: colors.accentText }}
-            end={{ kind: tile.browser ? "safari" : "chevron" }}
-            onPress={tile.onPress}
-            accessibilityLabel={`${tile.name}, ${tile.about}, ${tile.hint}`}
-          />
-        ))}
-      </RowGroup>
-    );
-  }
   return (
     <RowGroup label={label} bare>
       <TileGrid columns={columns}>
@@ -75,6 +55,27 @@ export function LinkTiles({ label, tiles, columns }: { label: string; tiles: rea
           <Tile key={tile.id} tile={tile} />
         ))}
       </TileGrid>
+    </RowGroup>
+  );
+}
+
+/**
+ * Links as rows on a phone, for pages known by what they say rather than by a symbol: without one, name and line start at the
+ * row's edge and most lines stay whole.
+ */
+export function LinkRows({ label, tiles }: { label: string; tiles: readonly LinkTile[] }) {
+  return (
+    <RowGroup label={label}>
+      {tiles.map((tile) => (
+        <DenseRow
+          key={tile.id}
+          title={tile.name}
+          meta={tile.about}
+          end={{ kind: tile.browser ? "safari" : "chevron" }}
+          onPress={tile.onPress}
+          accessibilityLabel={`${tile.name}, ${tile.about}, ${tile.hint}`}
+        />
+      ))}
     </RowGroup>
   );
 }

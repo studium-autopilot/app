@@ -91,6 +91,18 @@ const SYMBOL: Readonly<Record<string, SFSymbol>> = {
   "career-service": "briefcase",
 };
 
+/** The portals used every day: they lead the phone's grid, larger and tinted. */
+export const EVERYDAY_PORTALS: ReadonlySet<string> = new Set(["alma", "ilias", "postfach"]);
+
+/** A phone tile has a third of the page and no line under its name: a name too long for it, or that says too little alone. */
+const TILE_NAME: Readonly<Record<string, string>> = {
+  bibliothek: "Unibibliothek",
+  zdv: "Drucken & IT (ZDV)",
+  fremdsprachenzentrum: "Sprachkurse",
+};
+
+export const tileName = (link: { id: string; name: string }): string => TILE_NAME[link.id] ?? link.name;
+
 // Multi-segment suffixes precede single-segment ones so shorter suffixes (like "-lehramt") never shadow longer ones.
 const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-studienbeginn-lehramt", "flag"],
