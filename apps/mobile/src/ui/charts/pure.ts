@@ -20,4 +20,4 @@ export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./Se
 export { parallelEntries, roomStyleFor } from "./weekBoxes";
 export type { WeekLook } from "./WeekBox";
 export { sessionStyle, styleLegend } from "./weekLegend";
-export { hourAtSize } from "./weekPlacement";
+export { hourAtSize, hourAxis } from "./weekPlacement";

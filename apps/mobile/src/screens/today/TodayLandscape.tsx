@@ -16,7 +16,7 @@ export interface TodayLandscapeProps {
   today: IsoDate;
   monday: IsoDate;
   weekLabel: string;
-  weekRange: ReactNode;
+  weekSwitches: (ink: string) => ReactNode;
   boxText: number;
   weekCardHeight: number | null;
   fullWeek: number | null;
@@ -67,7 +67,7 @@ export function TodayLandscape(p: TodayLandscapeProps) {
               <WeekCard
                 monday={p.monday}
                 label={p.weekLabel}
-                accessory={p.weekRange}
+                switches={p.weekSwitches}
                 hourHeight={hourAtSize(44, p.boxText)}
                 cardHeight={p.weekCardHeight ?? undefined}
                 fill={p.level}

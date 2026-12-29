@@ -1,5 +1,5 @@
 import type { GridItem, IsoDate, Session, WeekGrid } from "@studium-autopilot/core";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { dayOfMonth, weekdayShort } from "../text/format";
 import { GridBox } from "./GridBox";
@@ -22,6 +22,17 @@ import {
   scaleHeight,
   scaleY,
 } from "./weekPlacement";
+
+/** Where the grid has its columns and hours, for what a caller draws behind or over the sessions. */
+export interface GridPlace {
+  /** The hours' gutter left of the first column. */
+  axis: number;
+  columnWidth: number;
+  /** Where the last hour ends. */
+  bottom: number;
+  /** A minute of the day on the grid. */
+  y: (minute: number) => number;
+}
 
 export interface WeekGridViewProps {
   grid: WeekGrid;
@@ -54,6 +65,10 @@ export interface WeekGridViewProps {
    * and hours without a session (the iPad shot under ≡, review o2).
    */
   initialWidth?: number;
+  /** Drawn behind the sessions in place of the days' names and today's tint: the caller heads the columns itself. */
+  behind?: (place: GridPlace) => ReactNode;
+  /** Drawn over the sessions. */
+  over?: (place: GridPlace) => ReactNode;
 }
 
 /** Monday to Friday (plus weekend days with sessions) as a grid, always; today's column tinted, "jetzt" as a ring. */
@@ -71,6 +86,8 @@ export function WeekGridView({
   onPressItem,
   onPressGroup,
   initialWidth = 0,
+  behind,
+  over,
 }: WeekGridViewProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -99,25 +116,32 @@ export function WeekGridView({
         : evenScale(grid, hourHeight);
   const bodyHeight = scaleHeight(scale);
   const drawn = columnWidth > 0 ? place(grid, columnWidth, scale, axis, grow) : [];
+  const spot: GridPlace | null =
+    columnWidth > 0
+      ? { axis, columnWidth, bottom: bodyHeight + LINE_TOP, y: (minute) => scaleY(scale, minute) + LINE_TOP }
+      : null;
   const usual = (item: GridItem) => usualOf?.(item) ?? null;
   const step = compact && hourHeight < 36 ? 2 : 1;
 
   return (
     <View style={styles.wrap}>
       <View onLayout={onLayout}>
-        <View style={[styles.header, { marginLeft: axis }]}>
-          {grid.days.map((day) => {
-            const isToday = day === today;
-            return (
-              <View key={day} style={[styles.dayHead, isToday ? { backgroundColor: colors.todaySoft } : null]}>
-                <Txt variant="caps" tone={isToday ? "accentText" : "muted"} numberOfLines={1}>
-                  {weekdayShort(day)} {dayOfMonth(day)}.
-                </Txt>
-              </View>
-            );
-          })}
-        </View>
+        {behind ? null : (
+          <View style={[styles.header, { marginLeft: axis }]}>
+            {grid.days.map((day) => {
+              const isToday = day === today;
+              return (
+                <View key={day} style={[styles.dayHead, isToday ? { backgroundColor: colors.todaySoft } : null]}>
+                  <Txt variant="caps" tone={isToday ? "accentText" : "muted"} numberOfLines={1}>
+                    {weekdayShort(day)} {dayOfMonth(day)}.
+                  </Txt>
+                </View>
+              );
+            })}
+          </View>
+        )}
         <View style={{ height: bodyHeight + 8 }}>
+          {spot && behind ? behind(spot) : null}
           {hours.map((m) => (
             <View
               key={m}
@@ -143,7 +167,7 @@ export function WeekGridView({
             ) : null,
           )}
           {grid.days.map((day, i) =>
-            day === today ? (
+            day === today && !behind ? (
               <View
                 key={day}
                 style={[
@@ -195,6 +219,7 @@ export function WeekGridView({
               />
             );
           })}
+          {spot && over ? over(spot) : null}
         </View>
       </View>
     </View>

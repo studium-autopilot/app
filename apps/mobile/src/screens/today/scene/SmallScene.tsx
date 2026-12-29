@@ -94,7 +94,7 @@ export interface SmallSceneProps {
   frame: SceneFrame;
   sky: SkyNow;
   /** Where the sun or the moon and the cloud stand. */
-  orb: { x: number; y: number };
+  orb: { x: number; y: number } | null;
   cloud: { x: number; y: number };
   /** How far the words reach where they are longer than on the other cards: no star behind them. */
   words?: number;
