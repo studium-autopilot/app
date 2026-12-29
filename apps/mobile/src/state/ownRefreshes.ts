@@ -63,7 +63,7 @@ export function ownRefreshes(
     // quarter of an hour of half the data; two in a row keep dying (a crash) and wait like any other.
     const killed = r.device.unfinishedRefreshes === 1;
     if (last !== null && !killed && deps.clock.now() < ownRefreshDueAt(last, r.device.refreshRuns, returning)) return;
-    await start(r, { scope: "all", kind: "auto" });
+    await start(r, { scope: "all", kind: "auto", ...(returning ? {} : { silent: true }) });
   }
 
   return {

@@ -39,6 +39,8 @@ export interface RefreshRequest {
   scope: "all" | "documents" | "central";
   /** "user" may retry a paused login; "background" gets one budget for everything and notifies new documents. */
   kind: RefreshKind;
+  /** Started while the student uses the app (`ConnectionsSnapshot.refresh.silent`). */
+  silent?: true;
   /** Fires when iOS ends the background task early. */
   expired?: AbortSignal;
   /** A later round of the background task: the documents alone (`scope` "documents"), logged into the task's line. */

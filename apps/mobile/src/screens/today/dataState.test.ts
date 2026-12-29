@@ -25,6 +25,7 @@ const connections = ({ stored = true, central = {}, refresh = {} }: Given = {}):
     runs: 1,
     counted: false,
     watched: false,
+    silent: false,
     outcome: "done",
     lastSuccessAt: NOON,
     feedsReadAt: { ilias: NOON, alma: NOON },
@@ -102,6 +103,8 @@ describe("dataAge", () => {
     });
     expect(dataAge(connections({ refresh: { problem: "server" } }), NOON, TODAY)?.text).toBe("Stand 12:00");
     expect(dataAge(connections({ refresh: { ...failed, running: true } }), NOON, TODAY)).toBeNull();
+    // The open app's own check: the line would blink at every try without a connection.
+    expect(dataAge(connections({ refresh: { ...failed, running: true, silent: true } }), NOON, TODAY)).not.toBeNull();
   });
 
   it("is as old as its oldest part, so a refresh of the documents alone makes nothing newer", () => {

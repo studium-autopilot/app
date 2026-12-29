@@ -17,6 +17,7 @@ const running = (progress: Refresh["progress"]): Refresh => ({
   runs: 1,
   counted: false,
   watched: true,
+  silent: false,
   outcome: null,
   lastSuccessAt: null,
   feedsReadAt: { ilias: null, alma: null },

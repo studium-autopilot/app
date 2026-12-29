@@ -189,6 +189,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       runs: r.uni.refresh.runs + 1,
       counted: false,
       watched,
+      silent: !watched && request.silent === true,
       outcome: null,
     };
     emit();

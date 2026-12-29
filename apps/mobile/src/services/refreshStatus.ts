@@ -39,7 +39,7 @@ export function feedRead(rt: Runtime, log: FeedLog): void {
 /** The student asked for the running refresh too (a pull joined it): the sync note shows it from now on. */
 export function watch(rt: Runtime): void {
   if (rt.uni.refresh.watched) return;
-  rt.uni.refresh = { ...rt.uni.refresh, watched: true };
+  rt.uni.refresh = { ...rt.uni.refresh, watched: true, silent: false };
   rt.changed();
 }
 

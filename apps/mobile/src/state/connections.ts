@@ -133,6 +133,11 @@ export interface ConnectionsSnapshot {
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
     /**
+     * The running refresh started from the check while the app is open: nothing on the screen says so, and what the last one found
+     * (no connection, a closed network) stays till this one knows better, or it would blink at every try.
+     */
+    silent: boolean;
+    /**
      * How the last refresh ended; null while one runs or before the first. "threw": it ended before it asked anything (a storage
      * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.
      */

@@ -46,7 +46,7 @@ export function dataAge(
   const read = [central.checkedAt, ...(uniLogin.stored ? [ilias, alma] : [])].filter((time) => time !== null);
   if (!read.length) return null;
   const at = Math.min(...read);
-  const failed = !refresh.running && refresh.problem !== null;
+  const failed = (!refresh.running || refresh.silent) && refresh.problem !== null;
   if (!failed && now - at < OLD_AFTER_MS) return null;
   return {
     text: joinParts(failed && refresh.problem === "offline" ? "Keine Verbindung" : null, asOf(at, today)),

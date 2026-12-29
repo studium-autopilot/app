@@ -66,6 +66,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
         runs: 0,
         counted: false,
         watched: false,
+        silent: false,
         outcome: null,
         lastSuccessAt: null,
         feedsReadAt: NEVER_READ,

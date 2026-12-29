@@ -107,6 +107,7 @@ export async function openRuntime(
         runs: 0,
         counted: false,
         watched: false,
+        silent: false,
         outcome: null,
         lastSuccessAt: device.lastSuccessAt,
         feedsReadAt: device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt),
