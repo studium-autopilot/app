@@ -72,23 +72,42 @@ export function sendFailureText(failure: MailFailure): string {
   }
 }
 
-/** A forwarded mail's attachment couldn't be loaded, so nothing was sent. */
+/** An attachment of the original (a forward's, a draft's) couldn't be loaded, so nothing was sent or kept. */
 export const attachmentLostText = (fileName: string): string =>
-  `${NOT_SENT} Der Anhang ${fileName} ließ sich nicht laden. Sende sie noch einmal oder entferne ihn.`;
+  `Der Anhang ${fileName} ließ sich nicht laden. Versuch es noch einmal oder entferne ihn.`;
 
-export const deleteFailureText = (failure: MailFailure): string =>
-  failure.kind === "interrupted"
-    ? "Die Verbindung ist beim Löschen abgebrochen. Ob die Mail im Papierkorb liegt, siehst du, wenn du das Postfach neu lädst."
-    : failure.kind === "not-found"
-      ? "Diese Mail war schon nicht mehr im Postfach."
-      : `Nicht gelöscht. ${failureText(failure) ?? LOGIN_REFUSED}`;
+/** `place`: the folder's name where the mails were to go; null for the trash ("Löschen"). `mails`: how many. */
+export function moveFailureText(failure: MailFailure, place: string | null, mails: number): string {
+  const many = mails > 1;
+  if (failure.kind === "interrupted") {
+    const where = place === null ? "im Papierkorb" : `in „${place}“`;
+    return `Die Verbindung ist beim ${place === null ? "Löschen" : "Verschieben"} abgebrochen. Ob die ${many ? "Mails" : "Mail"} ${where} ${many ? "liegen" : "liegt"}, siehst du, wenn du das Postfach neu lädst.`;
+  }
+  if (failure.kind === "not-found")
+    return many ? "Diese Mails waren schon nicht mehr hier." : "Diese Mail war schon nicht mehr im Postfach.";
+  // The folder is gone since the app listed it: only for the trash does the general sentence say so.
+  if (failure.kind === "no-trash" && place !== null)
+    return `Nicht verschoben. Der Mailserver findet „${place}“ nicht mehr oder nimmt dort nichts an.`;
+  return `Nicht ${place === null ? "gelöscht" : "verschoben"}. ${failureText(failure) ?? LOGIN_REFUSED}`;
+}
 
-export const restoreFailureText = (failure: MailFailure): string =>
-  failure.kind === "not-found"
-    ? "Die Mail liegt nicht mehr im Papierkorb."
-    : `Nicht zurückgeholt, die Mail liegt im Papierkorb deines Uni-Postfachs. ${failureText(failure) ?? LOGIN_REFUSED}`;
+/** `place`: the name of the folder the mails lie in now. */
+export function restoreFailureText(failure: MailFailure, place: string, mails: number): string {
+  const [mail, lie] = mails > 1 ? ["Mails", "liegen"] : ["Mail", "liegt"];
+  if (failure.kind === "no-trash")
+    return `Nicht zurückgeholt, die ${mail} ${lie} in „${place}“. Der Mailserver findet den Ordner von vorher nicht mehr oder nimmt dort nichts an.`;
+  return failure.kind === "not-found"
+    ? `Die ${mail} ${lie} nicht mehr in „${place}“.`
+    : `Nicht zurückgeholt, die ${mail} ${lie} in „${place}“. ${failureText(failure) ?? LOGIN_REFUSED}`;
+}
 
 export const markFailureText = (failure: MailFailure): string =>
   failure.kind === "not-found"
     ? "Diese Mail ist nicht mehr im Postfach."
     : `Nicht geändert. ${failureText(failure) ?? LOGIN_REFUSED}`;
+
+/** A draft that didn't reach the drafts folder; the sheet stays open with what was typed. */
+export const draftFailureText = (failure: MailFailure): string =>
+  failure.kind === "interrupted"
+    ? "Die Verbindung ist beim Sichern abgebrochen. Vielleicht liegt der Entwurf trotzdem in Entwürfe: Sieh dort nach, bevor du ihn noch einmal sicherst."
+    : `Der Entwurf ist nicht gesichert. ${failureText(failure) ?? LOGIN_REFUSED}`;

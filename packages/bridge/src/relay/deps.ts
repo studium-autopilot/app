@@ -55,8 +55,10 @@ function selfCheck(platform: RelayPlatform, log: (line: string) => void): Checke
 
 /** The sync through a platform that failed: nothing is listed, read or written, so no file goes out and no mark moves. */
 function checkedBackend(backend: SyncBackend, checked: Checked): SyncBackend {
+  const { live } = backend;
   return {
     ...backend,
+    ...(live ? { live: (on: boolean) => void checked.works().then((works) => live(on && works)) } : {}),
     availability: async () => ((await checked.works()) ? backend.availability() : { kind: "unavailable" }),
     list: async (since) => ((await checked.works()) ? backend.list(since) : { kind: "unavailable" }),
     read: async (file, timeoutMs) => ((await checked.works()) ? backend.read(file, timeoutMs) : { kind: "pending" }),

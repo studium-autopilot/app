@@ -13,6 +13,7 @@ import { Card } from "./Card";
 import { ChoiceChips } from "./ChoiceChips";
 import { CopyButton, CopyProvider } from "./CopyButton";
 import { EmptyState } from "./EmptyState";
+import { IconButton } from "./IconButton";
 import { LockCard } from "./LockCard";
 import { SearchField } from "./SearchField";
 import { Segmented } from "./Segmented";
@@ -240,5 +241,22 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     );
     expect(toastTree.text()).toBe("Bereit");
     expect(typeof trigger).toBe("function");
+  });
+
+  it("IconButton names itself, takes a 44 pt touch and ends at the margin where asked", () => {
+    let pressed = 0;
+    const tree = renderUi(
+      <IconButton
+        icon="line.3.horizontal.decrease.circle"
+        label="Filtern"
+        flush="trailing"
+        onPress={() => void pressed++}
+      />,
+    );
+    const button = tree.findByLabel("Filtern");
+    press(button);
+    expect(pressed).toBe(1);
+    expect(button.props.accessibilityRole).toBe("button");
+    expect(button.style).toMatchObject({ width: TAP, height: TAP, marginRight: -SPACE.s });
   });
 });

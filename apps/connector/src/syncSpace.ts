@@ -131,13 +131,23 @@ export interface SpaceHubs {
 /** A hub that hasn't answered within this counts as failed: the janitor's next deletion and the sweep wait behind it. */
 export const HUB_MS = 2_000;
 
-async function inTime(answer: Promise<unknown>): Promise<void> {
+/** An answer the hub didn't mean: Cloudflare's own error, once the day's free Durable Objects are used up, comes as one too. */
+async function refused(answer: Response): Promise<never> {
+  await answer.body?.cancel();
+  throw new Error(`the space's hub answered ${answer.status}`);
+}
+
+/** Rings the hub: rejects without its 204 in time. */
+async function inTime(answer: Promise<Response>): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, fail) => {
     timer = setTimeout(() => fail(new Error("the space's hub didn't answer")), HUB_MS);
   });
+  // One that fails after the time is up was given up on already.
+  answer.catch(() => undefined);
   try {
-    await Promise.race([answer, late]);
+    const rung = await Promise.race([answer, late]);
+    if (rung.status !== 204) await refused(rung);
   } finally {
     clearTimeout(timer);
   }
@@ -145,12 +155,18 @@ async function inTime(answer: Promise<unknown>): Promise<void> {
 
 /** The relay's live channel over the spaces' hubs, each in the EU as the relay's database and bucket are. */
 export function relayLive(hubs: SpaceHubs, inEu: boolean): RelayLive {
-  const namespace = inEu && hubs.jurisdiction ? hubs.jurisdiction("eu") : hubs;
-  const ask = (space: string, path: string, query: Record<string, string>, init?: RequestInit) =>
-    namespace.get(namespace.idFromName(space)).fetch(`https://space/${path}?${new URLSearchParams(query)}`, init);
+  const ask = async (space: string, path: string, query: Record<string, string>, init?: RequestInit) => {
+    const namespace = inEu ? hubs.jurisdiction?.("eu") : hubs;
+    if (!namespace) throw new Error("the hubs can't be kept in the EU");
+    return namespace
+      .get(namespace.idFromName(space))
+      .fetch(`https://space/${path}?${new URLSearchParams(query)}`, init);
+  };
   return {
-    connect: (space, slot, seq) =>
-      ask(space, "connect", { slot, seq: String(seq) }, { headers: { upgrade: "websocket" } }),
+    async connect(space, slot, seq) {
+      const answer = await ask(space, "connect", { slot, seq: String(seq) }, { headers: { upgrade: "websocket" } });
+      return answer.status === 101 ? answer : refused(answer);
+    },
     changed: (space, slot, seq) => inTime(ask(space, "changed", { slot, seq: String(seq) })),
     removed: (space, slot) => inTime(ask(space, "removed", slot === null ? {} : { slot })),
   };

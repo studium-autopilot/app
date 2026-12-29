@@ -2,7 +2,8 @@ import type { Mailbox } from "@studium-autopilot/uni";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeMail, fakeMailbox } from "../../../../../packages/uni/src/mail/testing";
 import { moreHits, searchFor, TYPING_MS } from "./mailSearch";
-import { followMailbox, loadFolder, searchState } from "./mailSession";
+import { followMailbox, loadFolder } from "./mailSession";
+import { searchState } from "./mailStore";
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => {

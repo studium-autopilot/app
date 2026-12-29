@@ -1,4 +1,4 @@
-/** Journey definitions (Postfach: search, delete, unread, side by side, what fails) for scripts/journeys.mjs. */
+/** Journey definitions (Postfach: search, delete, unread, side by side, what fails; more in postfachMore.mjs) for scripts/journeys.mjs. */
 import { aria, expect, IPHONE, monday, tap } from "../journeys-args.mjs";
 
 const MONDAY = monday("10:00");
@@ -157,8 +157,10 @@ export const postfachJourneys = [
       ...expect("Liebe Studierende", "Tutorium B180"),
       "--resize",
       "ipad-narrow",
+      // The mail alone: the row under it is only named by the way on to it.
       ...expect("Liebe Studierende"),
-      ...not("Tutorium B180"),
+      "--expect-aria-not",
+      'button "Lena Muster, Tutorium B180',
       "--resize",
       "ipad",
       ...expect("Liebe Studierende", "Tutorium B180"),
@@ -166,7 +168,8 @@ export const postfachJourneys = [
       "ipad-narrow",
       ...tap("Zurück"),
       ...expect("Tutorium B180"),
-      ...not("Liebe Studierende"),
+      "--expect-aria-not",
+      `heading "Prüfungsanmeldung`,
     ],
   },
   {
@@ -226,7 +229,9 @@ export const postfachJourneys = [
       "lost",
       ...PHONE,
       ...DELETE,
-      ...expect("Die Verbindung ist beim Löschen abgebrochen.", ILIAS_MAIL),
+      ...expect("Die Verbindung ist beim Löschen abgebrochen."),
+      // The list asks the server at once what became of the mail: it had been moved.
+      ...not(ILIAS_MAIL),
     ],
   },
   {

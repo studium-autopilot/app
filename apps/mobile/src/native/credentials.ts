@@ -10,6 +10,7 @@ export { memorySecretStore, type SecretStore };
 const USER_NAME = "uni.username";
 const PASSWORD = "uni.password";
 const MAIL_FROM = "mail.from";
+const MAIL_SIGNATURE = "mail.signature";
 const feedKey = (feed: FeedId) => `feed.${feed}`;
 
 export interface Credentials {
@@ -22,7 +23,10 @@ export interface Credentials {
   /** The address the Postfach sends from, as the student chose it on this device. */
   mailFrom(): Promise<string | null>;
   setMailFrom(address: string): Promise<void>;
-  /** Signing out: user name, password, feed links and the sending address. */
+  /** The lines under the student's mails: a name, often a matriculation number or a phone number, so it lies here too. */
+  mailSignature(): Promise<string | null>;
+  setMailSignature(text: string): Promise<void>;
+  /** Signing out: user name, password, feed links, the sending address and the signature. */
   clear(): Promise<void>;
 }
 
@@ -41,9 +45,11 @@ export function createCredentials(store: SecretStore): Credentials {
     },
     mailFrom: () => store.get(MAIL_FROM),
     setMailFrom: (address) => store.set(MAIL_FROM, address),
+    mailSignature: () => store.get(MAIL_SIGNATURE),
+    setMailSignature: (text) => (text ? store.set(MAIL_SIGNATURE, text) : store.delete(MAIL_SIGNATURE)),
     async clear() {
-      for (const key of [USER_NAME, PASSWORD, feedKey("ilias-calendar"), feedKey("alma-timetable"), MAIL_FROM])
-        await store.delete(key);
+      const feeds = [feedKey("ilias-calendar"), feedKey("alma-timetable")];
+      for (const key of [USER_NAME, PASSWORD, ...feeds, MAIL_FROM, MAIL_SIGNATURE]) await store.delete(key);
     },
   };
 }

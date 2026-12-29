@@ -11,7 +11,7 @@ import { refusal, type RelayRequest, type RelayResponse } from "./http";
 
 /** A space's hub, by the space's id. */
 export interface RelayLive {
-  /** Opens a socket for the device in `slot`, `seq` the space's `list_seq` now; the platform's own 101 answer. */
+  /** Opens a socket for the device in `slot`, `seq` the space's `list_seq` now; the platform's own 101 answer. Rejects without one. */
   connect(space: string, slot: string, seq: number): Promise<unknown>;
   /** The files changed: every open device but the one in `slot`, which changed them, hears of `seq`. */
   changed(space: string, slot: string, seq: number): Promise<void>;
@@ -86,12 +86,17 @@ export function liveHub(sockets: () => readonly LiveSocket[]): LiveHub {
 export async function liveRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
   if ((request.header("upgrade") ?? "").toLowerCase() !== "websocket")
     return refusal(426, "upgrade_required", {}, { upgrade: "websocket" });
-  const auth = await authenticate(deps, request, { listSeq: true });
+  const auth = await authenticate(deps, request);
   if (auth.kind === "refused") return auth.response;
   // After the credential: a refusal before it would count as a stranger's, and those have a cap for all devices together.
   if (!deps.live) return refusal(404, "no_live");
   const { space, slot, listSeq } = auth.device;
-  return { status: 101, headers: {}, body: null, upgraded: await deps.live.connect(space, slot, listSeq) };
+  try {
+    return { status: 101, headers: {}, body: null, upgraded: await deps.live.connect(space, slot, listSeq) };
+  } catch {
+    deps.log({ relay: "live_failed" });
+    return refusal(503, "live_failed");
+  }
 }
 
 /** Rings the hub after an answer, never holding it up or failing it: a device that misses it looks at its next sync. */

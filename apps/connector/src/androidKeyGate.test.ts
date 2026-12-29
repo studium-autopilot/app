@@ -3,8 +3,9 @@ import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { linkClientData } from "@studium-autopilot/connector/client";
 import { spaceClientData } from "@studium-autopilot/relay";
-import { newToken } from "@studium-autopilot/relay/testing";
+import { inviteSpace, newSealedLabel, newToken } from "@studium-autopilot/relay/testing";
 import { androidAuthority, androidChain, type AndroidAuthority } from "../../../packages/connector/src/attest/testing";
+import { joinClientData } from "../../../packages/relay/src/creation";
 import { createWorker, type Env, type Sources } from "./app";
 import { androidKeyKind, APP_ATTEST } from "./attesters";
 import type { D1Database } from "./d1Store";
@@ -131,5 +132,39 @@ describe("android-key gate", () => {
     expect(
       await post(env, "/v1/link", { ...(await linkBody(otherLc)), attestation: { ...proof, challenge: otherLc } }),
     ).toEqual({ status: 403, body: { error: "device_not_verified" } });
+  });
+
+  it("lifts an open space by a join that is the first request its isolate sees", async () => {
+    await listCheckedAgo(DAY_MS);
+    const env = envWith({ ANDROID_KEY_APP: SWITCH });
+    const { space, authorization } = await inviteSpace(
+      (url, init) => worker.fetch(new Request(url, init), env, { waitUntil: () => undefined }),
+      RELAY_ORIGIN,
+      INVITE,
+    );
+    await relay.db.prepare("UPDATE relay_space SET class = 'open' WHERE id = ?1").bind(space).run();
+    const lookup = newToken();
+    const issued = await worker.fetch(
+      new Request(`${RELAY_ORIGIN}/v1/sync/join`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization },
+        body: JSON.stringify({ lookup, blob: newSealedLabel() }),
+      }),
+      env,
+      { waitUntil: () => undefined },
+    );
+    expect(issued.status).toBe(201);
+    const challenge = await challengeOf(env, "/v1/sync/challenge");
+    const token = newToken();
+    const chain = await chainOver(await joinClientData(platform, challenge, token));
+    // An environment of its own is a new isolate's: it hasn't read the status list yet.
+    const claimed = await post(envWith({ ANDROID_KEY_APP: SWITCH }), "/v1/sync/join/claim", {
+      lookup,
+      token,
+      attestation: { challenge, proof: { kind: "android-key", chain } },
+    });
+    expect(claimed.status).toBe(201);
+    const row = await relay.db.prepare("SELECT class FROM relay_space WHERE id = ?1").bind(space).all();
+    expect(row.results).toEqual([{ class: "attested" }]);
   });
 });

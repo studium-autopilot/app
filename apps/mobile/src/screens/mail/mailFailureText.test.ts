@@ -1,6 +1,6 @@
 import type { MailFailure } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
-import { sendFailureText } from "./mailFailureText";
+import { moveFailureText, restoreFailureText, sendFailureText } from "./mailFailureText";
 
 describe("why a mail wasn't sent", () => {
   it("says what to do and never shows a server's code", () => {
@@ -20,6 +20,15 @@ describe("why a mail wasn't sent", () => {
       expect(text).toContain("Die Mail ist nicht verschickt");
       expect(text).not.toMatch(/\b5\d\d\b|\d\.\d\.\d/);
     }
+  });
+
+  it("names the folder that is gone, and the trash only where the mail was to go there", () => {
+    const gone = { kind: "no-trash" } as const;
+    expect(moveFailureText(gone, "Praktikum", 1)).toContain("„Praktikum“");
+    expect(moveFailureText(gone, "Praktikum", 1)).not.toContain("Papierkorb");
+    expect(moveFailureText(gone, null, 1)).toContain("Papierkorb");
+    expect(restoreFailureText(gone, "Praktikum", 2)).toMatch(/^Nicht zurückgeholt, die Mails liegen in „Praktikum“\./);
+    expect(restoreFailureText(gone, "Praktikum", 2)).not.toContain("Papierkorb");
   });
 
   it("doesn't claim a mail wasn't sent when nobody knows", () => {
