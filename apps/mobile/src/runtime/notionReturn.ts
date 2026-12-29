@@ -26,7 +26,7 @@ export function takeNotionReturn(): NotionReturn | null {
   return back;
 }
 
-/** Einstellungen › Notion is on the screen, until the returned function runs. */
+/** Einstellungen › Notion is on the screen with no other page over it, until the returned function runs. */
 export function notionPageOpen(): () => void {
   open++;
   return () => void open--;

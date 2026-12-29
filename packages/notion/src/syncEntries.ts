@@ -1,8 +1,8 @@
 /** The lessons and dates: ticks come back, everything else is the app's to know. */
 import { byKey, ticksFrom } from "./incoming";
-import type { EntryRow } from "./model";
+import type { EntryRow, NotionWords } from "./model";
 import type { Part } from "./part";
-import { read, titleOf, value } from "./properties";
+import { optionOf, read, titleOf, value } from "./properties";
 import { remoteRows, type RemoteRow } from "./remote";
 import { changed, entryValues } from "./rowValues";
 
@@ -30,7 +30,7 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
     if (before?.page === null) continue;
     const found = there.get(row.id);
     const all = entryValues(row, words);
-    if (!before && found && sameFacts(row, found)) {
+    if (!before && found && sameFacts(row, found, words)) {
       mark(row.id, { page: found.page, row });
       continue;
     }
@@ -56,9 +56,12 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
 }
 
 /** What the app shows of a row found again is already there: no write needed. */
-function sameFacts(row: EntryRow, there: RemoteRow): boolean {
+function sameFacts(row: EntryRow, there: RemoteRow, words: NotionWords): boolean {
   return (
     there.span === read.span(value.date(row.when)) &&
+    there.module === (row.module === undefined ? undefined : optionOf(row.module)) &&
+    there.kind === words.kinds[row.kind].name &&
+    there.link === value.url(row.link).url &&
     there.place === (row.place ?? "") &&
     there.hint === (row.hint ?? "") &&
     (!row.tickable || there.done === row.done)

@@ -48,7 +48,7 @@ function world(
     if (returned?.kind !== "ticket") throw new Error("no ticket");
     return returned.ticket;
   };
-  return { asked, lines, get, post, back, ticket, later: (ms: number) => void (now += ms) };
+  return { asked, lines, deps, get, post, back, ticket, later: (ms: number) => void (now += ms) };
 }
 
 describe("signing in to Notion", () => {
@@ -120,9 +120,21 @@ describe("signing in to Notion", () => {
     [401, { code: "invalid_client" }, 503],
     [429, {}, 502],
     [500, {}, 502],
+    [200, {}, 502],
   ])("tells an ended access from trouble of ours or Notion's: %i", async (status, body, ours) => {
     const { post } = world(() => Response.json(body, { status }));
     expect((await post(REFRESH_PATH, { refreshToken: "nrt_r" })).status).toBe(ours);
+  });
+
+  it("takes a yes that isn't JSON for trouble of Notion's, and logs no word of the caller's", async () => {
+    const { deps, lines, post } = world(() => new Response("<html>"));
+    expect((await post(REFRESH_PATH, { refreshToken: "nrt_r" })).status).toBe(502);
+    const odd = new Request(`${ORIGIN}${TOKEN_PATH}`, { method: "INVENTED-MEMO" });
+    expect((await notionRoute(odd, ENV, deps)).status).toBe(405);
+    expect(lines).toEqual([
+      { notion: REFRESH_PATH, status: 502 },
+      { notion: TOKEN_PATH, status: 405 },
+    ]);
   });
 
   it("is off without the client's secrets", async () => {

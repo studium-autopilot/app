@@ -116,6 +116,8 @@ function accessAnswer(answer: { status: number; body: unknown } | null): Respons
   if (answer === null || answer.status === 429 || answer.status >= 500)
     return json(502, { error: "notion_unreachable" });
   const body = (answer.body ?? {}) as Record<string, unknown>;
+  // A yes without an access is Notion's trouble, not the end of the student's: the app asks again later.
+  if (answer.status === 200 && !isToken(body.access_token)) return json(502, { error: "notion_unreachable" });
   if (answer.status !== 200 || !isToken(body.access_token)) {
     // The app's own mistake (a wrong secret here) must not read as the student's access having ended.
     return body.code === "invalid_client" || answer.status === 401
@@ -146,7 +148,7 @@ async function bodyOf(request: Request): Promise<Record<string, unknown> | null>
 export async function notionRoute(request: Request, env: NotionEnv, deps: NotionDeps): Promise<Response> {
   const url = new URL(request.url);
   const answer = await route(request, url, env, deps);
-  deps.log({ notion: url.pathname, method: request.method, status: answer.status });
+  deps.log({ notion: url.pathname, status: answer.status });
   return answer;
 }
 

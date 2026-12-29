@@ -133,7 +133,7 @@ export interface NotionWords {
   /** The hint on a row with the student's notes whose lesson or date is no longer in the app. */
   removed: string;
   /**
-   * The hint on a file that is only linked: over the workspace's limit, a kind Notion doesn't take, one the app doesn't hold, or
+   * The hint on a file that is only linked: over the workspace's limit, a kind that doesn't go there, one the app doesn't hold, or
    * one Notion refused all the same.
    */
   tooLarge: string;

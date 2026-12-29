@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Linking, StyleSheet, View } from "react-native";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
@@ -31,21 +31,32 @@ export function NotionSettings() {
   const [failure, setFailure] = useState<string | null>(null);
   const back = useNotionReturn();
 
-  useEffect(notionPageOpen, []);
+  // Covered by another page, this one leaves the answer to the one the link opens.
+  const [shown, setShown] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setShown(true);
+      const close = notionPageOpen();
+      return () => {
+        setShown(false);
+        close();
+      };
+    }, []),
+  );
   const connect = useCallback(async () => {
     setFailure(null);
     const done = await run("start", () => actions.notion.startConnect());
     if (done.ran && alive() && done.value.kind === "failed") setFailure(NOTION_FAILURE[done.value.reason]);
   }, [actions, alive, run]);
   useEffect(() => {
-    if (back === null || busy !== null) return;
+    if (!shown || back === null || busy !== null) return;
     const answer = takeNotionReturn();
     if (answer === null) return;
     void run("finish", () => actions.notion.finishConnect(answer)).then((done) => {
       if (!done.ran || !alive() || done.value.kind === "ignored") return;
       setFailure(done.value.kind === "failed" ? NOTION_FAILURE[done.value.reason] : null);
     });
-  }, [back, busy, actions, alive, run]);
+  }, [shown, back, busy, actions, alive, run]);
 
   if (!notion.available)
     return (

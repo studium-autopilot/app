@@ -105,6 +105,24 @@ describe("a later sync", () => {
     await phone.sync();
     expect(notion.rows("Calendar")).toHaveLength(3);
   });
+
+  it("writes a change Notion refused once it takes it", async () => {
+    const { notion, phone } = await synced();
+    notion.refuse = "Renamed";
+    phone.set({ tasks: [task("a", { title: "Renamed" })] });
+    await phone.sync();
+    expect(notion.rows("Tasks").map((page) => textOf(page, "Task"))).toEqual(["Task a"]);
+    notion.refuse = null;
+    await phone.sync();
+    expect(notion.rows("Tasks").map((page) => textOf(page, "Task"))).toEqual(["Renamed"]);
+  });
+
+  it("takes no row for deleted that Notion left out of too long a list", async () => {
+    const { notion, phone } = await synced({ tasks: [task("a"), task("b")] });
+    notion.queryLimit = 1;
+    expect(await phone.sync()).toMatchObject({ kind: "stopped", reason: "refused", code: "incomplete_query" });
+    expect(phone.app.tasks).toHaveLength(2);
+  });
 });
 
 describe("what leaves the app", () => {
@@ -161,6 +179,16 @@ describe("another device, or this one connected again", () => {
     const tablet = device(notion, { entries: [lecture("2026-11-12", { when: { ...WHEN, end: 800 } })] });
     await tablet.sync();
     expect(JSON.stringify(notion.rows("Calendar")[0]?.properties.Date)).toContain("T13:20:00");
+  });
+
+  it.each([
+    ["module", { module: "M2 Law" }, "M2 Law"],
+    ["link", { link: "https://alma.example.org/2" }, "https://alma.example.org/2"],
+    ["kind", { kind: "seminar" }, "Seminar"],
+  ] as const)("corrects a lesson whose %s is another one since", async (_what, patch, said) => {
+    const { notion } = await synced({ entries: [lecture("2026-11-12")] });
+    await device(notion, { entries: [lecture("2026-11-12", patch)] }).sync();
+    expect(JSON.stringify(notion.rows("Calendar")[0]?.properties)).toContain(`"${said}"`);
   });
 
   it("takes the databases over: no second one, no second row, titles and ticks of the student's stay", async () => {

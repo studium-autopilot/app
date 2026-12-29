@@ -23,8 +23,8 @@ import { NO_NOTION, NOTION_CONSENT_VERSION } from "./values";
 
 /** Why connecting stopped: said no in Notion, took too long or came from elsewhere, or our server or Notion can't be reached. */
 export type ConnectFailure = "denied" | "expired" | "unreachable" | "off" | "signed-out";
-export type ConnectStart = { kind: "opened" } | { kind: "failed"; reason: ConnectFailure };
-/** `ignored`: the answer to a sign-in that no longer counts, as another was started or the link ended since. */
+/** `ignored`: a sign-in, or the answer to one, that no longer counts, as another was started or the link ended since. */
+export type ConnectStart = { kind: "opened" } | { kind: "ignored" } | { kind: "failed"; reason: ConnectFailure };
 export type ConnectEnd = { kind: "connected" } | { kind: "ignored" } | { kind: "failed"; reason: ConnectFailure };
 
 const failed = (reason: ConnectFailure) => ({ kind: "failed" as const, reason });
@@ -44,12 +44,20 @@ const hexBytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (pair)
 export async function startConnect(rt: Runtime): Promise<ConnectStart> {
   const deps = rt.deps.notion;
   if (!deps || !mayUseNotion(rt)) return failed(deps ? "signed-out" : "off");
+  let { signIn } = rt.notion;
+  const wanted = () => rt.notion.signIn === signIn && mayUseNotion(rt);
   const refused = await ready(rt);
   if (refused) return failed(refused);
   const verifier = base64url(Uint8Array.from({ length: 32 }, () => Math.floor(rt.deps.random() * 256)));
   const challenge = base64url(hexBytes(await rt.deps.sha256(new TextEncoder().encode(verifier))));
-  rt.notion.signIn++;
-  await notionKeychain(rt.deps.secrets).savePending({ verifier, startedAt: rt.deps.clock.now() });
+  if (!wanted()) return { kind: "ignored" };
+  signIn = ++rt.notion.signIn;
+  const keychain = notionKeychain(rt.deps.secrets);
+  await keychain.savePending({ verifier, startedAt: rt.deps.clock.now() });
+  if (!wanted()) {
+    if ((await keychain.pending())?.verifier === verifier) await keychain.forgetPending();
+    return { kind: "ignored" };
+  }
   await deps.open(`${deps.origin}${CONNECT_PATH}?c=${challenge}`);
   return { kind: "opened" };
 }

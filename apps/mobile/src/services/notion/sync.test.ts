@@ -97,6 +97,30 @@ it("starts nothing while the account's data goes, however it is asked for", asyn
   await stopNotion(rt);
 });
 
+it("leaves nobody without a sync who asks for one while the last is ending", async () => {
+  // Each step of the last one's end, the one between its loop and its clearing up among them.
+  for (let steps = 0; steps < 40; steps++) {
+    const { rt, asked } = stalled(async (url) => said(url, 500));
+    let late: Promise<void> | undefined;
+    const save = rt.db.run;
+    rt.db.run = async (...given: Parameters<typeof save>) => {
+      const saved = save(...given);
+      if (late === undefined && rt.device.notion.problem === null && asked() > 0) {
+        late = (async () => {
+          for (let step = 0; step < steps; step++) await null;
+          await runNotion(rt, work, { deadline: 600_000 });
+        })();
+      }
+      return saved;
+    };
+    await runNotion(rt, work, { deadline: 600_000 });
+    const once = asked();
+    await late;
+    await expect.poll(() => rt.notion.running).toBeNull();
+    expect([steps, asked() >= 2, once > 0]).toEqual([steps, true, true]);
+  }
+});
+
 describe("an access that ran out", () => {
   /** Notion refuses `ntn_x`; our server answers the renewal once `release` runs. */
   const refusing = () => {

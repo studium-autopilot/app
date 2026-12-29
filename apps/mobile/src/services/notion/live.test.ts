@@ -58,8 +58,13 @@ function live(accessToken: string) {
     async empty(): Promise<boolean> {
       const keys = Object.values(NOTION_WORDS.notes).map((notes) => notes.key ?? "");
       const body = { filter: { property: "object", value: "data_source" }, page_size: 100 };
-      const found = JSON.stringify(await ask("POST", "search", body));
-      return !keys.some((key) => found.includes(key));
+      for (let from = {}; ;) {
+        const answer = await ask("POST", "search", { ...body, ...from });
+        const found = JSON.stringify(answer);
+        if (keys.some((key) => found.includes(key))) return false;
+        if (answer.has_more !== true) return true;
+        from = { start_cursor: answer.next_cursor };
+      }
     },
     async clear(): Promise<void> {
       for (const id of made) await ask("PATCH", `databases/${id}`, { in_trash: true });

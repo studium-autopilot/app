@@ -90,6 +90,42 @@ describe("ILIAS's documents in Notion", () => {
     expect(said(notion.attached(page("Slides a")))).toBe("a v2");
   });
 
+  it("knows another device's viewer by who made the page, and leaves a PDF of someone else's alone", async () => {
+    const { notion, phone, page } = await only([file("a"), file("b")]);
+    const tablet = { object: "user", id: "tablet" };
+    for (const name of ["Slides a", "Slides b"]) page(name).created_by = tablet;
+    page("Slides a").blocks = [notion.ownPdf("tablet's", tablet)];
+    page("Slides b").blocks = [notion.ownPdf("a friend's", { object: "user", id: "friend" })];
+    const friends = structuredClone(page("Slides b").blocks);
+    const before = structuredClone(page("Slides a").blocks);
+    phone.files = phone.files.map((one) => ({ ...one, version: "v2" }));
+    await phone.sync();
+    expect(page("Slides b").blocks).toEqual(friends);
+    expect(page("Slides a").blocks).toHaveLength(1);
+    expect(page("Slides a").blocks).not.toEqual(before);
+  });
+
+  it("puts a viewer of the new kind in the old one's place, and none where the new version has none", async () => {
+    const { notion, phone, page } = await only([file("a"), file("b"), file("c")]);
+    const note = { type: "paragraph", id: "note" };
+    page("Slides a").blocks = [
+      { type: "column_list", id: "columns", children: [...page("Slides a").blocks, { type: "divider", id: "line" }] },
+    ];
+    page("Slides b").blocks.push(note);
+    page("Slides c").blocks = [note];
+    phone.files = [
+      file("a", { version: "v2", name: "Slides.png" }),
+      file("b", { version: "v2", name: "Slides.docx" }),
+      file("c", { version: "v2", name: "Slides.png" }),
+    ];
+    await phone.sync();
+    expect(said(notion.shown(page("Slides a")))).toBe("a v2");
+    const [columns] = page("Slides a").blocks as { children: { type: string }[] }[];
+    expect(columns?.children.map(({ type }) => type)).toEqual(["image", "divider"]);
+    expect([page("Slides b").blocks, page("Slides c").blocks]).toEqual([[note], [note]]);
+    expect(said(notion.attached(page("Slides b")))).toBe("b v2");
+  });
+
   it("links a file whose annotations took it over the limit, and one Notion refuses all the same", async () => {
     const notion = createFakeNotion();
     notion.limit = 5000;
@@ -144,13 +180,26 @@ describe("ILIAS's documents in Notion", () => {
 
   it("goes on where it was cut off, without uploading again what is there", async () => {
     const notion = createFakeNotion();
+    const ids = ["a", "b", "c", "d"];
     const phone = device(
       notion,
       { entries: [], tasks: [] },
-      ["a", "b", "c", "d"].map((id) => file(id)),
+      ids.map((id) => file(id)),
     );
-    for (let limit = 30; (await phone.sync(limit)).kind !== "done"; limit += 6) expect(limit).toBeLessThan(200);
-    expect(notion.rows("Documents")).toHaveLength(4);
+    const { content } = phone;
+    phone.content = (id) => {
+      if (id === "c") notion.state = "offline";
+      return content(id);
+    };
+    expect((await phone.sync()).kind).toBe("stopped");
+    expect(notion.rows("Documents")).toHaveLength(2);
+    notion.state = "up";
+    phone.content = content;
+    expect((await phone.sync()).kind).toBe("done");
+    expect(notion.requests.filter((request) => request.endsWith("/send"))).toHaveLength(4);
+    expect(ids.map((id) => said(notion.attached(notion.row("Documents", `Slides ${id}`))))).toEqual(
+      ids.map((id) => `${id} v1`),
+    );
   });
 
   it("never deletes a page or makes one again: gone from ILIAS it stays, deleted by the student it stays away", async () => {
@@ -166,4 +215,11 @@ it("sends code as text, and knows what Notion doesn't take", () => {
   expect(sendAs("Lab 1.R")).toEqual({ name: "Lab 1.R.txt", type: "text/plain" });
   expect(sendAs("Slides.PDF")).toEqual({ name: "Slides.PDF", type: "application/pdf" });
   expect(["Survey.dta", "README", "Talk.mp4", "x.constructor", "x.__proto__"].map(sendAs)).toEqual(Array(5).fill(null));
+});
+
+it("attaches every kind it says Notion takes", async () => {
+  const kinds = ["json", "svg", "py", "ics", "7z", "tiff", "ogg", "htm", "yml", "potx", "heic", "ipynb"];
+  const { notion, phone } = await only(kinds.map((kind) => file(kind, { name: `Data.${kind}` })));
+  expect(phone.refused).toEqual([]);
+  expect(notion.rows("Documents").filter((page) => notion.attached(page))).toHaveLength(kinds.length);
 });

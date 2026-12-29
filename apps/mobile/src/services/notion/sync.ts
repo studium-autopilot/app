@@ -109,27 +109,37 @@ export function runNotion(rt: Runtime, work: NotionWork, turn: NotionTurn): Prom
     if (notion.next === null || turn.deadline > notion.next.deadline) notion.next = turn;
     return waited(notion.running);
   }
-  const abort = new AbortController();
   const inTime = (one: NotionTurn) => !one.cut?.aborted && rt.deps.clock.now() < one.deadline;
-  const run: Promise<void> = (async () => {
-    for (let one: NotionTurn | null = turn; one !== null && !abort.signal.aborted && inTime(one); one = notion.next) {
-      notion.next = null;
-      await once(rt, work, one, abort.signal);
-    }
-  })()
-    .catch(async (error: unknown) => {
-      if (error instanceof Ended) return;
-      rt.deps.onError?.(error, "notion");
-      if (!abort.signal.aborted) await save(rt, { problem: "app" }).catch(() => undefined);
-    })
-    .finally(() => {
-      if (notion.running !== run) return;
-      Object.assign(notion, { running: null, abort: null, progress: null, next: null });
-      rt.changed();
-    });
+  if (!inTime(turn)) return Promise.resolve();
+  const abort = new AbortController();
+  const run = turns(rt, work, turn, inTime, abort.signal);
   Object.assign(notion, { running: run, abort });
   rt.changed();
   return waited(run);
+}
+
+/** `first` and whatever is asked for until it is through. */
+async function turns(
+  rt: Runtime,
+  work: NotionWork,
+  first: NotionTurn,
+  inTime: (one: NotionTurn) => boolean,
+  ended: AbortSignal,
+): Promise<void> {
+  const { notion } = rt;
+  for (let one: NotionTurn | null = first; one !== null && !ended.aborted && inTime(one); one = notion.next) {
+    notion.next = null;
+    try {
+      await once(rt, work, one, ended);
+    } catch (error) {
+      if (error instanceof Ended) break;
+      rt.deps.onError?.(error, "notion");
+      if (!ended.aborted) await save(rt, { problem: "app" }).catch(() => undefined);
+    }
+  }
+  // In one step with the loop's end: whoever asks from here on starts a sync instead of joining one that is through.
+  Object.assign(notion, { running: null, abort: null, progress: null, next: null });
+  rt.changed();
 }
 
 /** Ends a running sync and waits for it; what it wrote stays, and the next one goes on from there. */

@@ -1,6 +1,6 @@
 /** The rows as they stand in Notion now, read page by page with only the properties the sync compares. */
 import type { IsoDate } from "@studium-autopilot/core";
-import { isJson, type Json, type NotionClient } from "./client";
+import { isJson, NotionStop, type Json, type NotionClient } from "./client";
 import type { PropName } from "./model";
 import { read } from "./properties";
 import type { PropNames } from "./structure";
@@ -18,11 +18,13 @@ export interface RemoteRow {
   span: string;
   /** Null: a word the app doesn't know, the student's own. */
   module: string | null | undefined;
+  kind: string | undefined;
   place: string;
   hint: string;
+  link: string | null;
 }
 
-const READ: readonly PropName[] = ["title", "key", "done", "when", "module", "place", "hint"];
+const READ: readonly PropName[] = ["title", "key", "done", "when", "module", "kind", "place", "hint", "link"];
 
 export async function remoteRows(client: NotionClient, source: string, names: PropNames): Promise<RemoteRow[]> {
   const wanted = READ.flatMap((prop) => (names[prop] === undefined ? [] : [names[prop]]));
@@ -36,6 +38,9 @@ export async function remoteRows(client: NotionClient, source: string, names: Pr
       sorts: [{ timestamp: "created_time", direction: "ascending" }],
       ...(cursor === null ? {} : { start_cursor: cursor }),
     });
+    // Notion ends a very long list early and says so only here: the rows it left out would look deleted.
+    if (isJson(answer.request_status) && answer.request_status.type === "incomplete")
+      throw new NotionStop("refused", "incomplete_query");
     for (const page of Array.isArray(answer.results) ? answer.results.filter(isJson) : []) {
       if (typeof page.id !== "string" || !isJson(page.properties) || page.in_trash === true) continue;
       const properties = page.properties;
@@ -54,8 +59,10 @@ export async function remoteRows(client: NotionClient, source: string, names: Pr
         day: read.day(of("when")),
         span: read.span(of("when")),
         module: read.option(of("module")),
+        kind: read.option(of("kind")),
         place: read.text(of("place")),
         hint: read.text(of("hint")),
+        link: read.url(of("link")),
       });
     }
     cursor = answer.has_more === true && typeof answer.next_cursor === "string" ? answer.next_cursor : null;

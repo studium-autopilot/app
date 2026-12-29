@@ -11,7 +11,14 @@ export interface FakeFile {
 }
 
 const MB = 1024 * 1024;
-const TAKEN = /\.(?:pdf|txt|csv|md|docx?|xlsx?|pptx?|zip|png|jpe?g|gif|webp|mp3|wav)$/i;
+/** Of its list of supported types (developers.notion.com › Working with files and media), those a course may have. */
+const TAKEN = new RegExp(
+  `\\.(?:${[
+    "pdf|txt|csv|tsv|md|json|xml|html?|css|js|py|ya?ml|ics|rtf|epub|docx?|dotx?|xlsx?|xltx?|pptx?|pps|potx?|od[tsp]",
+    "zip|7z|rar|tar|gz|bz2|png|jpe?g|gif|webp|svg|heic|tiff?|bmp|avif|mp3|m4a|wav|ogg|aac|flac|wma|mp4|mov|webm",
+  ].join("|")})$`,
+  "i",
+);
 
 /** A block's own blocks, as in a column or a toggle. */
 const inside = (block: Json) => (block.children ?? []) as Json[];
@@ -52,11 +59,11 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
         [type]: { type: "file", file: { url: `https://files.example.org/${id}` } },
       };
     },
-    /** A file the student put on a page themselves. */
-    own(name: string): Json {
+    /** A file the student, or `by`, put on a page themselves. */
+    own(name: string, by: Json = STUDENT): Json {
       const id = newId();
       files.set(id, { name, type: "application/pdf", bytes: new TextEncoder().encode(name) });
-      return { ...self.block({ type: "pdf", pdf: { file_upload: { id } } }), created_by: STUDENT };
+      return { ...self.block({ type: "pdf", pdf: { file_upload: { id } } }), created_by: by };
     },
     /** The answer to a request about files and blocks; undefined when it is about something else. */
     answer({ method, path, file }: NotionRequest, sent: Json): Json | null | undefined {
@@ -76,8 +83,10 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
         if (method === "PATCH") {
           only(sent, ["children", "position"], "children");
           const made = (sent.children as Json[]).map(self.block);
-          if ((sent.position as Json | undefined)?.type === "start") list.unshift(...made);
-          else list.push(...made);
+          const position = (sent.position ?? { type: "end" }) as Json;
+          const after = list.findIndex(({ id: one }) => one === (position.after_block as Json | undefined)?.id);
+          if (position.type === "after_block" && after < 0) refuse("children: no such block");
+          list.splice(position.type === "start" ? 0 : position.type === "end" ? list.length : after + 1, 0, ...made);
           return { results: made };
         }
         const query = new URLSearchParams(path.split("?")[1]);
@@ -139,6 +148,10 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
           if (at < 0) continue;
           const old = blocks[at] as Json;
           const type = String(old.type);
+          if (sent.in_trash === true) {
+            only(sent, ["in_trash"], "block");
+            return blocks.splice(at, 1)[0] ?? null;
+          }
           only(sent, [type], "block");
           return (blocks[at] = { ...old, [type]: self.block({ type, ...sent })[type] });
         }

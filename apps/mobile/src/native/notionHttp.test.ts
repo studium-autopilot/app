@@ -74,6 +74,23 @@ describe("HTTP to Notion", () => {
     expect(await asked).toBeNull();
   });
 
+  it("counts the wait for the Keychain towards the time, and lets go of it when the sync ends", async () => {
+    const { sent, send } = recording();
+    let release = () => undefined as void;
+    const slow = () => new Promise<string>((resolve) => (release = () => resolve("ntn_x")));
+    expect(await notionHttp(send, slow)({ method: "GET", path: "pages/1" }, 20)).toBeNull();
+    release();
+    const end = new AbortController();
+    const asked = notionHttp(send, slow, [end.signal])({ method: "GET", path: "pages/1" }, Infinity);
+    end.abort();
+    expect(await asked).toBeNull();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sent).toEqual([]);
+    const locked = () => Promise.reject(new Error("keychain"));
+    await expect(notionHttp(send, locked)({ method: "GET", path: "pages/1" }, 1000)).rejects.toThrow("keychain");
+  });
+
   it("counts an answer from another address as none, and sends nothing without an access", async () => {
     const other = recording("https://example.org/");
     expect(await notionHttp(other.send, token)({ method: "GET", path: "pages/1" }, 1000)).toBeNull();

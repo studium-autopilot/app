@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { synced, task, title } from "./testing/device";
+import { synced, task, textOf, title } from "./testing/device";
 import type { FakePage } from "./testing/fakeNotion";
 import { newTasks } from "./incoming";
 import type { RemoteRow } from "./remote";
@@ -84,8 +84,10 @@ describe("what the student does in Notion", () => {
       day: undefined,
       span: "|",
       module: undefined,
+      kind: undefined,
       place: "",
       hint: "",
+      link: null,
     });
     const first = row("first", "app");
     const later = "2026-11-11T11:00:00.000Z";
@@ -93,6 +95,54 @@ describe("what the student does in Notion", () => {
       newTasks([first, ...copies], copies, new Map([["a", first]]), { id: "app", owner: null }).map(({ page }) => page);
     expect(pagesOf(row("theirs", "someone"), row("ours", "app", later))).toEqual(["theirs"]);
     expect(pagesOf(row("soon", null), row("late", null, later))).toEqual(["late"]);
+  });
+
+  it("keeps what the student changed there after a sync that took the task in but couldn't write its key", async () => {
+    const { notion, phone } = await synced();
+    const page = notion.write("Tasks", { Task: title("Original") });
+    for (const [change, stored] of [
+      ["Changed once", true],
+      ["Changed again", false],
+    ] as const) {
+      notion.failAt = `PATCH pages/${page.id}`;
+      expect((await phone.sync()).kind).toBe("stopped");
+      // Cut off a moment earlier, not even the device knows what it took in.
+      if (!stored) phone.state = { ...phone.state, tasks: {} };
+      notion.failAt = null;
+      notion.edit(page, { Task: title(change), Key: { rich_text: [] } });
+      await phone.sync();
+      expect(phone.app.tasks.map((row) => row.title)).toEqual(["Task a", change]);
+      expect(textOf(page, "Task")).toBe(change);
+      expect(notion.rows("Tasks")).toHaveLength(2);
+      notion.edit(page, { Key: { rich_text: [] } });
+    }
+  });
+
+  it("deletes a task there that was deleted in the app before its key was written", async () => {
+    const { notion, phone } = await synced();
+    const page = notion.write("Tasks", { Task: title("Never mind") });
+    notion.failAt = `PATCH pages/${page.id}`;
+    await phone.sync();
+    notion.failAt = null;
+    phone.set({ tasks: phone.app.tasks.filter((row) => row.title !== "Never mind") });
+    await phone.sync();
+    await phone.sync();
+    expect(phone.app.tasks.map((row) => row.title)).toEqual(["Task a"]);
+    expect(notion.rows("Tasks").map((one) => textOf(one, "Task"))).toEqual(["Task a"]);
+  });
+
+  it("reads nothing out of a column the student made another type, and goes on with the others", async () => {
+    const { notion, phone } = await synced();
+    notion.edit(notion.row("Tasks", "Task a"), { Done: { checkbox: true } });
+    await phone.sync();
+    notion.retype("Tasks", "Done");
+    notion.edit(notion.row("Tasks", "Task a"), { Task: title("Renamed") });
+    expect((await phone.sync()).kind).toBe("done");
+    expect(phone.app.tasks).toMatchObject([{ title: "Renamed", done: true }]);
+    phone.set({ tasks: phone.app.tasks.map((row) => ({ ...row, title: "From the app" })) });
+    await phone.sync();
+    expect(notion.rows("Tasks").map((page) => textOf(page, "Task"))).toEqual(["From the app"]);
+    expect(phone.refused).toEqual([]);
   });
 
   it("deletes every task deleted there, also when the sync was cut off between two of them", async () => {

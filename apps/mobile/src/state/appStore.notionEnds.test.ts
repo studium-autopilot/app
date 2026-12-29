@@ -1,6 +1,6 @@
 /** The Notion link when something ends it or crosses it: another sign-in, disconnecting, signing out, the background's time. */
 import { describe, expect, it, vi } from "vitest";
-import { TOKEN_PATH, type NotionReturn } from "@studium-autopilot/notion";
+import { READY_PATH, TOKEN_PATH, type NotionReturn } from "@studium-autopilot/notion";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
 import { notionWorld, settled, stores } from "./testing/notionStore";
 
@@ -51,6 +51,18 @@ describe("signing in to Notion", () => {
     expect(web.accessToken).toBe("revoked");
   });
 
+  it("opens no browser for a student who disconnected while our server was asked", async () => {
+    const { store, env, hooks, returns } = await notionWorld();
+    const { arrived, release } = held(hooks, (url) => url.endsWith(READY_PATH));
+    const start = store.actions.notion.startConnect();
+    await arrived;
+    await store.actions.notion.disconnect();
+    release();
+    expect(await start).toEqual({ kind: "ignored" });
+    expect(returns).toEqual([]);
+    expect(await env.secrets.get("notion.pending")).toBeNull();
+  });
+
   it("starts anew in another workspace of the same name", async () => {
     const { store, web, connect } = await notionWorld("up", { all: false });
     await connect();
@@ -86,6 +98,7 @@ describe("a sync that has to end", () => {
     await arrived;
     const adding = store.actions.study.addTodo({ text: "Beim Schließen" });
     await stores.pop()?.close();
+    expect(store.getSnapshot().notion.running).toBe(false);
     await adding.catch(() => undefined);
     const asked = web.requests.length;
     // Longer than a change waits for its sync.

@@ -21,7 +21,11 @@ export async function syncNotion(deps: NotionSyncDeps, stored: NotionState): Pro
   let state = { ...stored };
   const memory: Memory = {
     current: () => state,
-    keep: (next = {}) => deps.keep((state = { ...state, ...next })),
+    keep(next = {}) {
+      state = { ...state, ...next };
+      const { entries, tasks, files } = state;
+      return deps.keep({ ...state, entries: { ...entries }, tasks: { ...tasks }, files: { ...files } });
+    },
   };
   const client = notionClient(deps);
   try {

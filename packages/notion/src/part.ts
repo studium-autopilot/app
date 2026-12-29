@@ -33,6 +33,7 @@ export interface NotionSyncDeps extends NotionClientDeps {
 /** The state in memory, and when it is stored. */
 export interface Memory {
   current(): NotionState;
+  /** Hands over a copy: what is stored doesn't change with the rows written after it. */
   keep(next?: Partial<NotionState>): Promise<void>;
 }
 
@@ -52,14 +53,15 @@ export function partOf<N extends SourceName>(
   let writes = 0;
   let total = 0;
   let me: Promise<Me> | null = null;
+  // This turn's own, changed in place: a copy for each row would take seconds with a few thousand.
+  Object.assign(memory.current(), { [name]: { ...memory.current()[name] } });
   const known = (): Readonly<Record<string, KnownIn<N>>> =>
     memory.current()[name] as unknown as Readonly<Record<string, KnownIn<N>>>;
   /** In memory alone; `wrote` and the end store it. */
   const mark = (id: string, row: KnownIn<N> | null) => {
-    const next: Record<string, KnownIn<N>> = { ...known() };
-    if (row === null) delete next[id];
-    else next[id] = row;
-    Object.assign(memory.current(), { [name]: next });
+    const rows = known() as Record<string, KnownIn<N>>;
+    if (row === null) delete rows[id];
+    else rows[id] = row;
   };
   const wrote = async () => {
     writes++;

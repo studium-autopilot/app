@@ -66,7 +66,7 @@ export const NOTION_WORDS: NotionWords = {
   },
   removed: "Nicht mehr in der App",
   tooLarge: "Nur in ILIAS: zu groß für deinen Notion-Tarif",
-  notTaken: "Nur in ILIAS: Notion nimmt diese Dateiart nicht",
+  notTaken: "Nur in ILIAS: Diese Dateiart kommt nicht nach Notion",
   notHere: "Nur in ILIAS: über 50 MB",
   refused: "Nur in ILIAS: Notion hat die Datei nicht angenommen",
   notes: {

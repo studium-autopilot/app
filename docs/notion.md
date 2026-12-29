@@ -37,5 +37,6 @@ The tests run against a stand-in. After a change to what goes to Notion, or to t
 
 ## When it fails
 - **"Notion nimmt nichts Neues an":** the workspace is full (Which plan) or the student may not write there.
-- **Many "Notion lässt die App nicht mehr zu":** the connection was changed or suspended in the portal, or the secret is wrong.
+- **Many "Notion lässt die App nicht mehr zu":** the connection was changed or suspended in the portal.
+- **"Notion ist gerade nicht verfügbar" when connecting, and "Notion nicht erreichbar" on linked devices once their access runs out:** a secret is missing or Notion refuses it (the Worker answers 503). Set it again as in Switching it on, step 3.
 - **Notion changes its API:** the version is pinned (`NOTION_VERSION`). Raise it with the stand-in (`packages/notion/src/testing`) and repeat step 5.

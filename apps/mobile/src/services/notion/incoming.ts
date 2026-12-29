@@ -42,8 +42,10 @@ export async function applyIncoming(rt: Runtime, changes: readonly Incoming[]): 
       const stored = new Map((await loadUserState(tx)).todos.map((todo) => [todo.id, todo]));
       for (const change of tasks) {
         if (change.kind === "task-delete") await deleteTodo(tx, change.id, at);
-        else if (change.kind === "task-add") await putTodo(tx, todoOf(change.task, labels), at);
-        else {
+        else if (change.kind === "task-add") {
+          // Another device's sync may have brought it meanwhile, and a tick made there since.
+          if (!stored.has(change.task.id)) await putTodo(tx, todoOf(change.task, labels), at);
+        } else {
           // Deleted in the app while the sync ran: it stays so.
           const todo = stored.get(change.id);
           if (todo) await putTodo(tx, edited(todo, change.change, labels), at);

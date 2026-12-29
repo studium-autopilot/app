@@ -42,14 +42,23 @@ function schemaOf(name: SourceName, words: NotionWords): Json {
   return schema;
 }
 
+interface Column {
+  id: string;
+  type: unknown;
+  description: string | null;
+}
+/** Whether a column still holds what the app puts there: Notion keeps its id and its note when the student gives it another type. */
+const holds = (prop: PropName, { type }: Column): boolean => typeof type === "string" && type in TYPES[prop];
+
 /** A data source's properties by name, as Notion has them now. */
-function propertiesOf(source: Json): Map<string, { id: string; description: string | null }> {
-  const found = new Map<string, { id: string; description: string | null }>();
+function propertiesOf(source: Json): Map<string, Column> {
+  const found = new Map<string, Column>();
   if (isJson(source.properties))
     for (const [name, property] of Object.entries(source.properties))
       if (isJson(property) && typeof property.id === "string")
         found.set(name, {
           id: property.id,
+          type: property.type,
           description: typeof property.description === "string" ? property.description : null,
         });
   return found;
@@ -58,9 +67,11 @@ function propertiesOf(source: Json): Map<string, { id: string; description: stri
 /** The key's column: its note says whose database it is, and whether its views are made. */
 function keyOf(source: Json, name: SourceName, words: NotionWords): { id: string; ready: boolean } | null {
   const note = words.notes[name].key;
-  for (const { id, description } of propertiesOf(source).values())
-    if (note !== undefined && (description === note || description === note + words.settingUp))
+  for (const column of propertiesOf(source).values()) {
+    const { id, description } = column;
+    if (note !== undefined && holds("key", column) && (description === note || description === note + words.settingUp))
       return { id, ready: description === note };
+  }
   return null;
 }
 
@@ -77,7 +88,8 @@ function refOf(database: Json, source: Json, name: SourceName, words: NotionWord
       ({ description }) => description !== null && description === notes[prop],
     );
     const called = properties.get(wordOf(words, name, prop));
-    const id = noted?.id ?? (called && !known.has(called.description ?? "") ? called.id : undefined);
+    const id =
+      noted?.id ?? (called && holds(prop, called) && !known.has(called.description ?? "") ? called.id : undefined);
     if (id !== undefined) props[prop] = id;
   }
   const key = keyOf(source, name, words);
@@ -152,7 +164,7 @@ export async function ensureSource(
   return ready;
 }
 
-/** Each property's name now, by what it means; one the student deleted is absent, and the sync goes on without it. */
+/** Each property's name now, by what it means; one the student deleted or gave another type is absent, and the sync goes on without it. */
 export type PropNames = Partial<Record<PropName, string>>;
 
 /** The database as it is now; null when the student deleted it, or the column the rows are known by. */
@@ -161,11 +173,11 @@ export async function currentNames(client: NotionClient, ref: SourceRef): Promis
   if (database === null || database.in_trash === true) return null;
   const source = await client.find(`data_sources/${ref.source}`);
   if (source === null || source.in_trash === true) return null;
-  const byId = new Map([...propertiesOf(source)].map(([word, { id }]) => [id, word]));
+  const byId = new Map([...propertiesOf(source)].map(([word, column]) => [column.id, { word, column }]));
   const names: PropNames = {};
   for (const [prop, id] of Object.entries(ref.props) as [PropName, string][]) {
-    const word = byId.get(id);
-    if (word !== undefined) names[prop] = word;
+    const found = byId.get(id);
+    if (found && holds(prop, found.column)) names[prop] = found.word;
   }
   return names.key === undefined || names.title === undefined ? null : names;
 }

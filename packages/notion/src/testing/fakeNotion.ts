@@ -46,8 +46,8 @@ export interface FakeNotion {
   shown(page: FakePage): FakeFile | undefined;
   /** Refuses every file. */
   refusesFiles: boolean;
-  /** A PDF of the student's own as a block, to put on a page. */
-  ownPdf(name: string): Json;
+  /** A PDF of the student's own as a block, or of `by`'s, to put on a page. */
+  ownPdf(name: string, by?: Json): Json;
   /** The request, as method and path, that gets no answer. */
   failAt: string | null;
   /** Refuses writes whose title holds this. */
@@ -60,6 +60,10 @@ export interface FakeNotion {
   duplicate(page: FakePage): FakePage;
   rename(title: string, from: string, to: string): void;
   dropProperty(title: string, name: string): void;
+  /** Makes a column a number: its values go, its id and its note stay. */
+  retype(title: string, name: string): void;
+  /** How many rows one query finds at most, as at Notion's 10,000. */
+  queryLimit: number;
   /** A text column of the student's own. */
   addColumn(title: string, name: string): void;
   /** Gives the database another name. */
@@ -138,7 +142,8 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       only(sent, ["page_size", "sorts", "start_cursor", "filter"], "query");
       const wanted = new URLSearchParams(query).getAll("filter_properties");
       for (const name of wanted) if (!source.properties[name]) refuse(`${name} is unknown`);
-      const all = [...pages.values()].filter((page) => page.parent.data_source_id === id && !page.in_trash);
+      const found = [...pages.values()].filter((page) => page.parent.data_source_id === id && !page.in_trash);
+      const all = found.slice(0, api.queryLimit);
       const from = Number(sent.start_cursor ?? 0);
       return {
         results: all.slice(from, from + perPage).map((page) => ({
@@ -147,6 +152,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
         })),
         has_more: from + perPage < all.length,
         next_cursor: from + perPage < all.length ? String(from + perPage) : null,
+        request_status: { type: all.length < found.length ? "incomplete" : "complete" },
       };
     }
     if (method === "PATCH" && kind === "data_sources") {
@@ -205,6 +211,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     refuse: null,
     failAt: null,
     viewsLeft: Infinity,
+    queryLimit: Infinity,
     get limit() {
       return store.limit;
     },
@@ -294,6 +301,13 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       const source = sourceBy(title);
       delete source.properties[name];
       for (const page of pages.values()) if (page.parent.data_source_id === source.id) delete page.properties[name];
+    },
+    retype: (title, name) => {
+      const source = sourceBy(title);
+      source.properties[name] = { ...(source.properties[name] as FakeProperty), type: "number" };
+      for (const page of pages.values())
+        if (page.parent.data_source_id === source.id)
+          page.properties[name] = { id: source.properties[name].id, type: "number", number: null };
     },
     addColumn: (title, name) => {
       const source = sourceBy(title);

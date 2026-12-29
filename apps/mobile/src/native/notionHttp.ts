@@ -39,11 +39,13 @@ export interface NotionDeps {
 }
 
 type Answer = { status: number; body: unknown; retryAfter: number | null };
+type Init = { method: string; headers: Record<string, string>; body?: string | Uint8Array<ArrayBuffer> };
 
+/** `prepare` counts towards the time too, as it may wait for the Keychain; null from it is an access that is gone. */
 async function ask(
   send: NotionFetch,
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string | Uint8Array<ArrayBuffer> },
+  prepare: () => Promise<Init | null>,
   timeout = TIMEOUT_MS,
   ends: readonly AbortSignal[] = [],
 ): Promise<Answer | null> {
@@ -51,8 +53,12 @@ async function ask(
   const stop = () => controller.abort();
   const timer = setTimeout(stop, timeout);
   for (const end of ends) end.addEventListener("abort", stop);
+  let prepared = false;
   try {
     if (ends.some((end) => end.aborted)) return null;
+    const init = await untilAborted(prepare(), controller.signal);
+    prepared = true;
+    if (init === null) return { status: 401, body: null, retryAfter: null };
     const request = send(url, { ...init, credentials: "omit", redirect: "error", signal: controller.signal });
     const response = await untilAborted(request, controller.signal);
     if (response.url && response.url !== url) return null;
@@ -65,7 +71,9 @@ async function ask(
       // Not JSON: the status alone says what it was.
     }
     return { status: response.status, body, retryAfter: Number.isFinite(retry) && retry > 0 ? retry : null };
-  } catch {
+  } catch (error) {
+    // A Keychain that can't be read is the app's trouble, not a Notion that can't be reached.
+    if (!prepared && !controller.signal.aborted) throw error;
     return null;
   } finally {
     clearTimeout(timer);
@@ -107,13 +115,11 @@ export function notionHttp(
 ): NotionHttp {
   return async ({ method, path, body, file }, ms) => {
     if (!API_PATH.test(path)) return null;
-    const access = await token();
-    if (access === null) return { status: 401, body: null, retryAfter: null };
-    const form = file && formOf(file);
-    return ask(
-      send,
-      `${API}${path}`,
-      {
+    const prepare = async () => {
+      const access = await token();
+      if (access === null) return null;
+      const form = file && formOf(file);
+      return {
         method,
         headers: {
           authorization: `Bearer ${access}`,
@@ -121,10 +127,9 @@ export function notionHttp(
           ...(form ? { "content-type": form.type } : body === undefined ? {} : { "content-type": "application/json" }),
         },
         ...(form ? { body: form.body } : body === undefined ? {} : { body: JSON.stringify(body) }),
-      },
-      Math.min(form ? UPLOAD_MS : TIMEOUT_MS, ms),
-      ends,
-    );
+      };
+    };
+    return ask(send, `${API}${path}`, prepare, Math.min(file ? UPLOAD_MS : TIMEOUT_MS, ms), ends);
   };
 }
 
@@ -134,10 +139,10 @@ export type NotionBroker = (path: string, body: Readonly<Record<string, string>>
 export function notionBroker(origin: string, send: NotionFetch): NotionBroker {
   return async (path, body) =>
     BROKER_PATH.test(path)
-      ? ask(send, `${origin}${path}`, {
+      ? ask(send, `${origin}${path}`, async (): Promise<Init> => ({
           method: body === null ? "GET" : "POST",
-          headers: body === null ? {} : { "content-type": "application/json" },
+          headers: { ...(body === null ? {} : { "content-type": "application/json" }) },
           ...(body === null ? {} : { body: JSON.stringify(body) }),
-        })
+        }))
       : null;
 }

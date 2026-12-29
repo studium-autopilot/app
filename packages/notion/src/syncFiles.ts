@@ -138,15 +138,8 @@ export async function syncFiles(part: Part<"files">): Promise<void> {
       if (made === undefined) made = await part.create(values, shown ? [viewerBlock(shown.viewer, shown.upload)] : []);
       else {
         // The view first: `sent` and the key say that all of it is there, so a sync cut off in between does it again.
-        if (shown)
-          await showOn(
-            client,
-            me,
-            { id: made, made: onPage.get(made)?.createdAt },
-            shown.viewer,
-            shown.upload,
-            sent === null,
-          );
+        if (upload !== null && (shown || sent !== null))
+          await showOn(client, me, { id: made, madeBy: onPage.get(made)?.createdBy ?? null }, shown, sent === null);
         await part.update(made, values);
       }
       mark(file.id, { page: made, ...next });

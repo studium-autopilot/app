@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
+import { publishedCalendar } from "@studium-autopilot/core";
 import type { EntryRow, StudyRows } from "@studium-autopilot/notion";
+import { putTodo } from "../../data/userRepo";
 import { createAppStore } from "../../state/appStore";
 import { cloneSeededDemoEnv, DEMO_REFRESH_TEST_MS } from "../../state/testing/connectorStore";
+import { openRuntime } from "../openRuntime";
+import { writeRows } from "../rowWrite";
+import { closeRuntime } from "../sync/testing/hookedRuntime";
+import { createTestEnvironment } from "../testing/nodeDeps";
+import { applyIncoming } from "./incoming";
 import { eventIdOf, notionRows } from "./rows";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS });
@@ -84,4 +91,20 @@ describe("the rows the student reads in Notion", () => {
     ]);
     expect(keys(rows.tasks)).toEqual(["done", "due", "id", "module", "title"]);
   });
+});
+
+it("adds a to-do from Notion once, and keeps the one another device brought meanwhile as it is", async () => {
+  const env = createTestEnvironment();
+  const rt = await openRuntime(env.deps({ now: () => NOON }), publishedCalendar(), () => undefined);
+  const task = { id: "todo-n1", title: "Buch leihen", done: false };
+  await writeRows(rt, (tx, at) => putTodo(tx, { id: "todo-n1", text: "Buch leihen", done: true }, at));
+  await applyIncoming(rt, [
+    { kind: "task-add", task },
+    { kind: "task-add", task: { ...task, id: "todo-n2" } },
+  ]);
+  expect(rt.user.todos.map(({ id, done }) => [id, done])).toEqual([
+    ["todo-n1", true],
+    ["todo-n2", false],
+  ]);
+  await closeRuntime(rt);
 });

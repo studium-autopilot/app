@@ -13,18 +13,16 @@ export function fakePages(newId: () => string, uploaded: (file: string) => boole
     return `${day}T${two(Math.floor(clock / 60) % 24)}:${two(clock % 60)}:00.000Z`;
   };
   const setProperties = (page: FakePage, source: FakeSource, sent: Json) => {
+    const next = { ...page.properties };
     for (const [name, value] of Object.entries(sent)) {
       const property = source.properties[name];
       if (!property) return refuse(`${name} is not a property that exists`);
-      page.properties[name] = {
-        id: property.id,
-        type: property.type,
-        ...stored(property.type, value as Json, name, uploaded),
-      };
+      next[name] = { id: property.id, type: property.type, ...stored(property.type, value as Json, name, uploaded) };
     }
     const word = refused();
-    const title = plainText(Object.values(page.properties).find((p) => p.type === "title"));
+    const title = plainText(Object.values(next).find((p) => p.type === "title"));
     if (word !== null && title.includes(word)) refuse("refused for the test");
+    page.properties = next;
   };
   const addPage = (parent: Json, sent: Json, source: FakeSource, by: Json, blocks: Json[] = []): FakePage => {
     const id = newId();

@@ -1,4 +1,7 @@
-/** The kinds of files Notion takes, by extension, with the type it expects; everything else it refuses, and the row links to ILIAS. */
+/**
+ * The kinds of documents Notion takes, by extension, with the type it expects; everything else it refuses, and the row links to
+ * ILIAS. Videos it would take too, but the app holds none (`mirrorCandidates`).
+ */
 import type { Viewer } from "./viewer";
 
 const OFFICE = "application/vnd.openxmlformats-officedocument";
@@ -12,18 +15,34 @@ const TYPES = new Map(
     json: "application/json",
     xml: "application/xml",
     html: "text/html",
+    htm: "text/html",
+    css: "text/css",
+    js: "text/javascript",
+    py: "text/x-python",
+    yaml: "text/yaml",
+    yml: "text/yaml",
+    ics: "text/calendar",
     rtf: "application/rtf",
     doc: "application/msword",
     docx: `${OFFICE}.wordprocessingml.document`,
+    dotx: `${OFFICE}.wordprocessingml.template`,
     xls: "application/vnd.ms-excel",
     xlsx: `${OFFICE}.spreadsheetml.sheet`,
+    xltx: `${OFFICE}.spreadsheetml.template`,
     ppt: "application/vnd.ms-powerpoint",
+    pps: "application/vnd.ms-powerpoint",
     pptx: `${OFFICE}.presentationml.presentation`,
+    potx: `${OFFICE}.presentationml.template`,
     odt: "application/vnd.oasis.opendocument.text",
     ods: "application/vnd.oasis.opendocument.spreadsheet",
     odp: "application/vnd.oasis.opendocument.presentation",
     epub: "application/epub+zip",
     zip: "application/zip",
+    "7z": "application/x-7z-compressed",
+    rar: "application/vnd.rar",
+    tar: "application/x-tar",
+    gz: "application/gzip",
+    bz2: "application/x-bzip2",
     png: "image/png",
     jpg: "image/jpeg",
     jpeg: "image/jpeg",
@@ -31,9 +50,17 @@ const TYPES = new Map(
     webp: "image/webp",
     svg: "image/svg+xml",
     heic: "image/heic",
+    tif: "image/tiff",
+    tiff: "image/tiff",
+    bmp: "image/bmp",
+    avif: "image/avif",
     mp3: "audio/mpeg",
     m4a: "audio/mp4",
     wav: "audio/wav",
+    ogg: "audio/ogg",
+    aac: "audio/aac",
+    flac: "audio/x-flac",
+    wma: "audio/x-ms-wma",
   }),
 );
 /** Plain text under a name Notion doesn't know: code and notebooks of the statistics courses. */

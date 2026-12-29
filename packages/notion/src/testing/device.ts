@@ -175,7 +175,11 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
           },
           refused: (code) => self.refused.push(code),
           progress: () => undefined,
-          keep: async (state) => void (self.state = JSON.parse(JSON.stringify(state)) as NotionState),
+          keep: async (state) => {
+            // What was stored stays as it was, however the sync goes on.
+            for (const rows of [state.tasks, state.entries, state.files]) Object.freeze(rows);
+            self.state = JSON.parse(JSON.stringify(state)) as NotionState;
+          },
           apply: async (changes) => {
             self.beforeApply();
             self.changes.push(...changes);

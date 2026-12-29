@@ -1,5 +1,5 @@
 /** The to-dos, both ways: what the student wrote, changed, ticked or deleted there comes first, then what changed in the app. */
-import { byKey, changeOf, newTasks, sameTask, taskFrom, type Incoming } from "./incoming";
+import { byKey, changeOf, newTasks, sameTask, taskFrom, taskIdOf, type Incoming } from "./incoming";
 import type { TaskRow } from "./model";
 import type { Part } from "./part";
 import { optionOf, titleOf, value } from "./properties";
@@ -17,12 +17,21 @@ const asThere = (task: TaskRow): TaskRow => ({
 export async function syncTasks(part: Part<"tasks">): Promise<void> {
   const { client, deps, names, known, mark } = part;
   const ours = new Set(deps.rows().modules.map(optionOf));
-  const list = (await remoteRows(client, part.source, names)).map((row): RemoteRow =>
-    row.module == null || ours.has(row.module) ? row : { ...row, module: null },
-  );
+  const inApp = new Map(deps.rows().tasks.map((task) => [task.id, asThere(task)]));
+  /** Pages whose to-do the app has already, taken in by another device or a sync cut off before it wrote the key. */
+  const unkeyed = new Map<string, string>();
+  const list = (await remoteRows(client, part.source, names)).map((row): RemoteRow => {
+    const id = taskIdOf(row.page);
+    const taken = inApp.has(id) || known()[id]?.page === row.page;
+    if (taken && row.key !== id) unkeyed.set(row.page, id);
+    return {
+      ...row,
+      ...(taken ? { key: id } : {}),
+      ...(row.module == null || ours.has(row.module) ? {} : { module: null }),
+    };
+  });
   const there = byKey(list, (key) => known()[key]?.page);
   await part.dropDeleted(there.rows);
-  const inApp = new Map(deps.rows().tasks.map((task) => [task.id, asThere(task)]));
   // Every one marked as deleted that the app still has, not only those found now: an earlier sync may have ended in between.
   const incoming: Incoming[] = [...inApp.keys()]
     .filter((id) => known()[id]?.page === null)
@@ -52,15 +61,18 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
   }
   const me = there.copies.length ? await part.me() : { id: null, owner: null };
   const written = newTasks(list, there.copies, there.rows, me);
-  for (const { task } of written) if (!inApp.has(task.id)) incoming.push({ kind: "task-add", task });
+  for (const { task } of written) incoming.push({ kind: "task-add", task });
   if (incoming.length) await deps.apply(incoming);
   for (const row of agreed) mark(row.row.id, row);
+  // Known before its key is there: whatever the student changes until that is written still counts as their change.
+  for (const { page, task } of written) {
+    mark(task.id, { page, row: task });
+    unkeyed.set(page, task.id);
+  }
   await part.keep();
-  for (const { page, task } of written)
-    await part.attempt(async () => {
-      await part.update(page, { key: value.text(task.id) });
-      mark(task.id, { page, row: task });
-    });
+  for (const [page, id] of unkeyed)
+    if (known()[id]?.page === page)
+      await part.attempt(async () => void (await part.update(page, { key: value.text(id) })));
 
   const wanted = deps.rows().tasks.map(asThere);
   part.expect(wanted.filter((row) => !row.done && !known()[row.id]).length);
