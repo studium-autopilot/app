@@ -177,6 +177,7 @@ export { quietWeek, type QuietWeek } from "./timetable/quietWeek";
 export { dashboardTiles, type DashboardTiles } from "./view/dashboard";
 export { dueSoon, upcomingEvents, type AgendaRow } from "./view/agenda";
 export { weekAgenda } from "./view/weekAgenda";
+export { milestoneDeadline } from "./view/milestones";
 export {
   studyProgress,
   type Forecast,
@@ -195,7 +196,6 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
-export { milestoneDeadline } from "./view/milestones";
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
   certificateDeadline,
