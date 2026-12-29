@@ -8,7 +8,7 @@ import { CardFaceView } from "./CardFaceView";
 import { CardPlace } from "./CardPlace";
 import { CardProgress } from "./CardProgress";
 import { goBack } from "../../runtime/navigation";
-import { editedCard, shownFront, storedFront } from "./cardInput";
+import { cardToEdit, editedCard, shownFront, storedFront } from "./cardInput";
 import type { NoteInput } from "../../state/learning";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 
@@ -31,7 +31,7 @@ export function CardFormSheet() {
   const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const toast = useToast();
-  const existing = deckId && noteId ? learning.notes(deckId).find((n) => n.id === noteId) : undefined;
+  const existing = deckId && noteId ? cardToEdit(learning, deckId, noteId) : undefined;
   const [opened] = useState(existing);
   const [kind, setKind] = useState<NoteKind>(existing?.kind ?? "basic");
   const [front, setFront] = useState(() => shownFront(existing));

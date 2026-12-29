@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { editedCard, shownFront, storedFront } from "./cardInput";
+import type { LearningSnapshot } from "../../state/learning";
+import { cardToEdit, editedCard, shownFront, storedFront } from "./cardInput";
 
 const opened = { kind: "basic", front: "Frage", back: "Antwort" } as const;
 
@@ -8,6 +9,24 @@ it("saves the card as the form shows it once the student edited it, never their 
   const cloze = { kind: "cloze", front: "{{c1::Wort}}", back: "" } as const;
   expect(editedCard(typed, opened, cloze)).toEqual(typed);
   expect(editedCard(typed, opened, { ...opened, back: "Vom Handy" })).toEqual(typed);
+});
+
+it("keeps the chapter another device chose beside the student's new text, and its text beside the student's new chapter", () => {
+  const was = { ...opened, chapter: "Alt" };
+  const typed = { ...was, back: "Getippt" };
+  expect(editedCard(typed, was, { ...was, chapter: "Vom Handy" })).toEqual({ ...typed, chapter: "Vom Handy" });
+  const now = { ...was, back: "Vom Handy" };
+  expect(editedCard({ ...was, chapter: null }, was, now)).toEqual({ ...now, chapter: null });
+});
+
+it("finds the card in the deck another device moved it to while the form was open", () => {
+  const moved = { ...opened, id: "n1", chapter: null };
+  const learning = {
+    decks: [{ deck: { id: "alt" } }, { deck: { id: "neu" } }],
+    notes: (deckId: string) => (deckId === "neu" ? [moved] : []),
+  } as unknown as LearningSnapshot;
+  expect(cardToEdit(learning, "alt", "n1")).toBe(moved);
+  expect(cardToEdit(learning, "alt", "weg")).toBeUndefined();
 });
 
 it("leaves the card as it is now where the student changed nothing", () => {

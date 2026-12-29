@@ -3,7 +3,8 @@
  * the student typed is read against the card the form `opened` with, never against the card as it is now.
  */
 import { onlyEdited } from "../../runtime/formEdit";
-import type { NoteInput } from "../../state/learning";
+import type { DeckId, Note } from "@studium-autopilot/core";
+import type { LearningSnapshot, NoteInput } from "../../state/learning";
 import { numberGaps, plainGaps } from "./gapText";
 
 /**
@@ -15,6 +16,19 @@ const TEXTS: readonly (keyof NoteInput)[] = ["kind", "front", "back"];
 
 export const editedCard = (typed: NoteInput, opened: NoteInput, now: NoteInput): NoteInput =>
   onlyEdited(typed, opened, now, [TEXTS]);
+
+/** The card the form edits, in whichever deck it is now: one moved on another device meanwhile would otherwise be added a second time. */
+export function cardToEdit(
+  learning: Pick<LearningSnapshot, "decks" | "notes">,
+  deckId: DeckId,
+  noteId: string,
+): Note | undefined {
+  for (const id of [deckId, ...learning.decks.map((row) => row.deck.id)]) {
+    const note = learning.notes(id).find((n) => n.id === noteId);
+    if (note) return note;
+  }
+  return undefined;
+}
 
 const gapsOf = (card: NoteInput | undefined) => (card?.kind === "cloze" ? card.front : "");
 
