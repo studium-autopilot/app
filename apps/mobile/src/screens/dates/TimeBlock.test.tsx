@@ -43,7 +43,12 @@ const lines = (one: TimedItem, size: { width: number; height: number }) =>
     />,
   )
     .findAllByType("Text")
-    .map((node) => ({ said: cleanText(textOf(node)), colour: node.style.color, lines: node.props.numberOfLines }));
+    .map((node) => ({
+      said: cleanText(textOf(node)),
+      colour: node.style.color,
+      lines: node.props.numberOfLines,
+      tall: node.style.lineHeight,
+    }));
 
 it("an exam ticked off says so in a colour that shows on its card, wide and narrow", () => {
   const states = [{ label: "erledigt", tone: "good" as const }];
@@ -60,4 +65,12 @@ it("a wide block whose title takes two lines leaves out the time it has no room 
   const size = { width: 200, height: 2 * 19 + 8 + 4 };
   expect(lines(long, size).map((line) => [line.said, line.lines])).toEqual([[long.title, 2]]);
   expect(lines(item({}), size).map((line) => line.said)).toEqual(["Mathe", "10:00–11:00"]);
+});
+
+it("a block as low as one line has its name alone, in letters that stand in it, wide and narrow", () => {
+  for (const width of [90, 300]) {
+    const shown = lines(item({}), { width, height: 18 });
+    expect(shown).toMatchObject([{ said: "Mathe", lines: 1 }]);
+    expect(shown[0]?.tall).toBeLessThanOrEqual(18 - 2);
+  }
 });

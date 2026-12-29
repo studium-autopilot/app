@@ -20,6 +20,8 @@ export interface ElasticAxis {
   height: number;
   /** Points from the axis' top; a minute before or after it at its end. */
   y: (minute: number) => number;
+  /** Points per minute, outside the folds. */
+  perMinute: number;
   hours: readonly { minute: number; y: number }[];
   gaps: readonly AxisGap[];
 }
@@ -100,6 +102,7 @@ export function elasticAxis(
   return {
     height,
     y,
+    perMinute: scale / HOUR,
     hours: placed.flatMap((one) =>
       Array.from({ length: (one.to - one.from) / HOUR + 1 }, (_, i) => {
         const minute = one.from + i * HOUR;

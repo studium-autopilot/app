@@ -37,6 +37,14 @@ describe("phaseNameDays", () => {
     ]);
   });
 
+  it("keeps the estimate of days beside published ones of the same name", () => {
+    const partly = (day: string): DayPhase => ({ ...exams, estimated: day === "2027-01-28" });
+    expect([...phaseNameDays(days, partly, () => true)]).toEqual([
+      ["2027-01-28", "Prüfungsphase (geschätzt)"],
+      ["2027-01-29", "Prüfungsphase"],
+    ]);
+  });
+
   it("goes on to the next free day where an exam stands on the first", () => {
     const free = (day: string) => day !== "2027-01-29";
     expect([...phaseNameDays(days, phaseOn, short, free)]).toEqual([

@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactElement } from "react";
 import { Animated, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useReduceMotion } from "../tokens/useReduceMotion";
+import { pagerTurns } from "./pagerTurns";
 
-/** Without a new scroll event for this long the pages have come to rest: web and Windows send no event for it. */
-const RESTS_MS = 120;
 const GROWS_MS = 180;
 
 export interface PagerProps {
   count: number;
   index: number;
+  /** Grows whenever the parent asks for `index` itself, the same one too: a swipe on its way no longer counts. */
+  asked?: number;
   onIndex: (index: number) => void;
   /** A page's, as the parent measured it. */
   width: number;
@@ -42,46 +43,40 @@ export function Pager(props: PagerProps) {
  * rest with one wide spacer, and a browser snaps to that as to a page: after a jump from February to today the weeks ran back to
  * the first one by themselves.
  */
-function Pages({ count, index, onIndex, width, heightOf, renderPage, reduce }: PagerProps & { reduce: boolean }) {
+function Pages({
+  count,
+  index,
+  asked = 0,
+  onIndex,
+  width,
+  heightOf,
+  renderPage,
+  reduce,
+}: PagerProps & { reduce: boolean }) {
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const [start] = useState(() => ({ x: index * width, y: 0 }));
   /** The page under the finger, whose neighbours a quick second swipe reaches before the first has come to rest. */
   const [near, setNear] = useState(index);
-  const shown = useRef(index);
-  const dragging = useRef(false);
-  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** The web reports a last scroll 100 ms after the pages were taken away, at 0: laid out anew, the month went to its first page. */
-  const gone = useRef(false);
+  const [turns] = useState(() => pagerTurns(index));
+  const heard = useRef(asked);
 
   // The web's scroll view knows no `contentOffset`.
   useLayoutEffect(() => {
     list.current?.scrollTo({ ...start, animated: false });
   }, [start]);
   useEffect(() => {
-    if (shown.current === index) return;
-    const beside = Math.abs(shown.current - index) === 1;
-    shown.current = index;
+    if (turns.shows(index) && heard.current === asked) return;
+    heard.current = asked;
+    const beside = turns.ask(index) <= 1;
     list.current?.scrollTo({ x: index * width, y: 0, animated: beside && !reduce });
-  }, [index, width, reduce]);
+  }, [turns, index, asked, width, reduce]);
   useEffect(() => {
-    gone.current = false;
-    return () => {
-      gone.current = true;
-      if (rest.current) clearTimeout(rest.current);
-    };
-  }, []);
+    turns.arrive();
+    return turns.leave;
+  }, [turns]);
 
   const pageAt = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     Math.min(count - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)));
-  const settle = (page: number) => {
-    if (gone.current) return;
-    if (rest.current) clearTimeout(rest.current);
-    rest.current = setTimeout(() => {
-      if (dragging.current || page === shown.current) return;
-      shown.current = page;
-      onIndex(page);
-    }, RESTS_MS);
-  };
 
   return (
     <ScrollView
@@ -91,18 +86,14 @@ function Pages({ count, index, onIndex, width, heightOf, renderPage, reduce }: P
       contentOffset={start}
       showsHorizontalScrollIndicator={false}
       scrollEventThrottle={16}
-      onScrollBeginDrag={() => {
-        dragging.current = true;
-      }}
+      onScrollBeginDrag={() => turns.drag(true)}
       onScrollEndDrag={(e) => {
-        dragging.current = false;
-        settle(pageAt(e));
+        turns.drag(false);
+        turns.stands(pageAt(e), onIndex);
       }}
       onScroll={(e) => {
-        if (gone.current) return;
         const page = pageAt(e);
-        if (page !== near) setNear(page);
-        settle(page);
+        if (turns.stands(page, onIndex) && page !== near) setNear(page);
       }}
     >
       {Array.from({ length: count }, (_, page) => (

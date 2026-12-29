@@ -16,7 +16,9 @@ import {
   weekdayShort,
   weekLanes,
 } from "../../ui";
+import { drawnEnd, leastBlock } from "./blockHeight";
 import { CrowdBox } from "./CrowdBox";
+import { MIDNIGHT } from "./dayItems";
 import { newDateOn } from "./openItem";
 import { TimeBlock } from "./TimeBlock";
 import type { Calendar } from "./useCalendar";
@@ -161,7 +163,11 @@ export function WeekCanvas({
           ))}
         </View>
         {axis ? (
-          <ScrollView scrollEnabled={scrolls} nestedScrollEnabled contentContainerStyle={{ paddingVertical: line / 2 }}>
+          <ScrollView
+            scrollEnabled={scrolls}
+            nestedScrollEnabled
+            contentContainerStyle={{ paddingTop: line / 2, paddingBottom: line }}
+          >
             <View style={{ height: axis.height }}>
               {axis.hours.map(({ minute: at, y }) => (
                 <View key={at} style={[styles.hour, { top: y }]} pointerEvents="none">
@@ -208,11 +214,13 @@ export function WeekCanvas({
                   style={{ position: "absolute", left: gutter + i * cell, width: cell, height: axis.height }}
                 >
                   <FreePlaces day={day} axis={axis} />
-                  {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE))).map((piece) => {
+                  {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE)), (item) =>
+                    drawnEnd(item, axis.perMinute, fontScale),
+                  ).map((piece) => {
                     const start = piece.kind === "one" ? piece.item.start : piece.start;
                     const end = piece.kind === "one" ? piece.item.end : piece.end;
                     const top = axis.y(start) + 1;
-                    const box = { top, height: axis.y(end) - top - 1 };
+                    const box = { top, height: Math.max(leastBlock(fontScale), axis.y(end) - top - 1) };
                     const past = day < today ? false : day === today && end <= minute;
                     if (piece.kind === "many")
                       return <CrowdBox key={`many-${start}`} items={piece.items} {...box} width={cell - 4} />;
@@ -253,7 +261,7 @@ function FreePlaces({ day, axis }: { day: IsoDate; axis: NonNullable<ReturnType<
       importantForAccessibility="no"
       onLongPress={(e) => {
         const y = e.nativeEvent.locationY;
-        const hour = [...axis.hours].reverse().find((one) => one.y <= y);
+        const hour = [...axis.hours].reverse().find((one) => one.y <= y && one.minute < MIDNIGHT);
         newDateOn(day, hour?.minute);
       }}
     />

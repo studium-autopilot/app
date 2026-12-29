@@ -14,6 +14,8 @@ import { lectureWords, type DayLecture } from "./dayLectures";
 
 /** How long a date without an end is drawn: "ab 20:15". */
 const OPEN_LENGTH = 60;
+/** Where a day's axis ends: an earlier version saved own events until 24:30, which drew an hour of the next day. */
+export const MIDNIGHT = 24 * 60;
 
 export interface TimedItem {
   key: string;
@@ -83,7 +85,10 @@ function dateItem(date: CalendarDate, day: IsoDate, done: boolean): TimedItem {
     key: dateKey(date),
     day,
     start,
-    end: date.endMinute !== undefined && date.endMinute > start ? date.endMinute : Math.min(start + OPEN_LENGTH, 1440),
+    end: Math.min(
+      date.endMinute !== undefined && date.endMinute > start ? date.endMinute : start + OPEN_LENGTH,
+      MIDNIGHT,
+    ),
     times: timeRange(date.startMinute, date.endMinute),
     title,
     short: title,

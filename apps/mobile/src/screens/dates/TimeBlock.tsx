@@ -31,7 +31,8 @@ const PAD_X = 4;
 
 /**
  * One thing that takes time, as tall as it lasts: what, when, where. Each line shows only where the block has room for it, the
- * name first; a tap has the rest. `narrow` columns name the module without its code and the room without its building.
+ * name first; a tap has the rest. `narrow` columns name the module without its code and the room without its building. One
+ * lower than a line with its paddings (`leastBlock`) has its name alone, in the middle.
  */
 export function TimeBlock({
   item,
@@ -62,7 +63,9 @@ export function TimeBlock({
   // How wide it is for its text, which grows with the system's.
   const wide = width / textScale("small", fontScale);
   const roomy = wide >= ROOMY;
-  const titleLine = textLine(roomy ? "denseTitle" : "label", fontScale);
+  const low = height - 2 * PAD_Y < textLine(roomy ? "denseTitle" : "label", fontScale);
+  const titleVariant = roomy && !low ? "denseTitle" : "label";
+  const titleLine = textLine(titleVariant, fontScale);
   const small = textLine(roomy ? "meta" : "small", fontScale);
   const room = height - 2 * PAD_Y;
   const state = item.states[0];
@@ -75,7 +78,7 @@ export function TimeBlock({
   const timesAndWord = `${item.times}  ${word}`;
   // A column too narrow for the name even at its syllables says the module's code; a date's title says more than its code, so
   // it is cut before it gives way.
-  const holds = linesHold(item.short, line, item.date ? Number.POSITIVE_INFINITY : 3);
+  const holds = linesHold(item.short, line, item.date ? Number.POSITIVE_INFINITY : low ? 1 : 3);
   const name = roomy || !item.moduleCode || holds ? item.short : item.moduleCode;
   const facts = [
     state && !roomy
@@ -131,6 +134,7 @@ export function TimeBlock({
           opacity: pressed ? PRESSED_OPACITY : past ? PAST_OPACITY : 1,
         },
         roomy ? styles.roomy : null,
+        low ? styles.low : null,
       ]}
     >
       {gone !== undefined ? (
@@ -138,7 +142,7 @@ export function TimeBlock({
       ) : null}
       <View style={styles.head}>
         <Txt
-          variant={roomy ? "denseTitle" : "label"}
+          variant={titleVariant}
           strike={item.struck}
           numberOfLines={titleLines}
           style={[styles.title, { color: colours.text }]}
@@ -189,6 +193,7 @@ const styles = StyleSheet.create({
   },
   gone: { position: "absolute", top: 0, left: 0, right: 0 },
   roomy: { paddingHorizontal: SPACE.s },
+  low: { paddingVertical: 0, justifyContent: "center" },
   head: { flexDirection: "row", gap: SPACE.s },
   title: { flex: 1, minWidth: 0 },
   state: { flexShrink: 0 },

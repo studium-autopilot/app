@@ -18,13 +18,24 @@ export const CROWD_GAP = 2;
 /** A crowd's box loses this to its frame and padding, above and below. */
 export const CROWD_PAD = 4;
 
-export function columnPieces(items: readonly TimedItem[], mostLanes: number): ColumnPiece[] {
-  const lanes = layoutLanes(items.map((i) => ({ day: i.day, start: i.start, end: i.end, placeholder: false })));
+/** `endOf`: where an item's block ends, later than the item where that is lower than a line (`drawnEnd`). */
+export function columnPieces(
+  items: readonly TimedItem[],
+  mostLanes: number,
+  endOf: (item: TimedItem) => number = (item) => item.end,
+): ColumnPiece[] {
+  const lanes = layoutLanes(items.map((i) => ({ day: i.day, start: i.start, end: endOf(i), placeholder: false })));
   const pieces: ColumnPiece[] = [];
   let crowd: TimedItem[] = [];
   let end = -1;
   const close = () => {
-    if (crowd.length) pieces.push({ kind: "many", items: crowd, start: Math.min(...crowd.map((i) => i.start)), end });
+    if (crowd.length)
+      pieces.push({
+        kind: "many",
+        items: crowd,
+        start: Math.min(...crowd.map((i) => i.start)),
+        end: Math.max(...crowd.map((i) => i.end)),
+      });
     crowd = [];
     end = -1;
   };
@@ -36,7 +47,7 @@ export function columnPieces(items: readonly TimedItem[], mostLanes: number): Co
       return;
     }
     crowd.push(item);
-    end = Math.max(end, item.end);
+    end = Math.max(end, endOf(item));
   });
   close();
   return pieces;

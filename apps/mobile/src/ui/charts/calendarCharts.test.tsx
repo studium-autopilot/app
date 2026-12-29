@@ -70,14 +70,40 @@ it("counts a deadline's frame in a canvas' cell: four framed lines don't stand i
   const lanes = (height: number) => lanesIn("2026-11-16", four, { cell: 140, height, fontScale: 1 });
   expect(
     lanes(80)
-      .flat()
+      .rows.flat()
       .some((piece) => piece.kind === "more"),
   ).toBe(true);
   expect(
     lanes(90)
-      .flat()
+      .rows.flat()
       .some((piece) => piece.kind === "more"),
   ).toBe(false);
+});
+
+it("a week too low for a name in two lines at large text gives it one, so no line stands cut in half", () => {
+  const long = [entry("a", "2026-11-18", { label: "Abgabe Hausarbeit" })];
+  const at = (height: number) => lanesIn("2026-11-16", long, { cell: 140, height, fontScale: 1.6 });
+  expect(at(60)).toMatchObject({ lines: 2 });
+  expect(at(48)).toMatchObject({ lines: 1 });
+  expect(at(48).rows).toHaveLength(1);
+  // The lowest canvas an iPad has, over six weeks.
+  const grid = renderUi(
+    <MonthGrid
+      year={2026}
+      month={8}
+      today="2026-08-03"
+      selected="2026-08-03"
+      entries={[entry("a", "2026-08-19", { label: "Abgabe Hausarbeit" })]}
+      onSelect={() => undefined}
+      dayLabel={(day) => day}
+      phaseOn={() => null}
+      width={980}
+      height={560}
+    />,
+    { width: 1366, fontScale: 1.6 },
+  );
+  const name = grid.findAllByType("Text").find((text) => cleanText(textOf(text)).startsWith("Abgabe"));
+  expect(name?.props.numberOfLines).toBe(1);
 });
 
 describe("the semester's sheet", () => {

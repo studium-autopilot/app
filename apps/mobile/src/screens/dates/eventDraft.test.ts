@@ -67,3 +67,12 @@ describe("Neuer Termin", () => {
     expect(editedInput({ ...late, title: "Neu" }, late, late)).toMatchObject({ startMinute: 1380, endMinute: 1439 });
   });
 });
+
+it("an event at 23:59 has no end, which the form could only reject", () => {
+  expect(newDraft(TODAY, 1439)).toMatchObject({ from: 1439, to: null });
+  const late = draftOf(event({ startMinute: 1439, endMinute: 1529 }), "", TODAY);
+  expect(late.to).toBeNull();
+  const saved = editedInput({ ...late, title: "Neu" }, late, late);
+  expect(saved.startMinute).toBe(1439);
+  expect(saved.endMinute).toBeUndefined();
+});

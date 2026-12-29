@@ -52,3 +52,12 @@ describe("columnPieces", () => {
     expect(columnPieces([...crowd(480), ...crowd(600)], 2).map((piece) => piece.kind)).toEqual(["many", "many"]);
   });
 });
+
+it("a block drawn past its end stands beside the next, and a crowd still ends when its last does", () => {
+  const drawn = (one: TimedItem) => Math.max(one.end, one.start + 30);
+  const lanes = (items: TimedItem[], most: number) => columnPieces(items, most, drawn);
+  const quarters = [item("a", 600, 615), item("b", 615, 630)];
+  expect(columnPieces(quarters, 2)[1]).toMatchObject({ lanes: 1 });
+  expect(lanes(quarters, 2)[1]).toMatchObject({ item: { key: "b" }, lane: 1, lanes: 2 });
+  expect(lanes(quarters, 1)).toMatchObject([{ kind: "many", start: 600, end: 630 }]);
+});

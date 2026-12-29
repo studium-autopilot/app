@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { renderUi, type UiNode } from "../../ui/testing/renderUi";
+import { renderUi, testEnv, type UiNode } from "../../ui/testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
 vi.mock("react-native-safe-area-context", async () => (await import("../../ui/testing/rnMocks")).rnMocks.safeArea);
@@ -17,11 +17,11 @@ import type { Calendar } from "./useCalendar";
 import { WeekCanvas } from "./WeekCanvas";
 
 const MONDAY = "2026-11-16";
-const item = (start: number): TimedItem => ({
+const item = (start: number, length = 60): TimedItem => ({
   key: String(start),
   day: MONDAY,
   start,
-  end: start + 60,
+  end: start + length,
   times: "",
   title: `Kurs ${start / 60}`,
   short: `Kurs ${start / 60}`,
@@ -35,29 +35,33 @@ const item = (start: number): TimedItem => ({
   unsure: false,
 });
 const timed = Array.from({ length: 14 }, (_, i) => item((8 + i) * 60));
-const calendar = {
-  today: "2026-11-10",
-  minute: 600,
-  entries: [],
-  itemsOn: (day: string) => ({ day, timed: day === MONDAY ? timed : [], due: [], allDay: [] }),
-  phases: { phaseOn: () => null, lectureFree: () => null },
-  settled: () => false,
-} as unknown as Calendar;
+const calendarOf = (monday: readonly TimedItem[]) =>
+  ({
+    today: "2026-11-10",
+    minute: 600,
+    entries: [],
+    itemsOn: (day: string) => ({ day, timed: day === MONDAY ? monday : [], due: [], allDay: [] }),
+    phases: { phaseOn: () => null, lectureFree: () => null },
+    settled: () => false,
+  }) as unknown as Calendar;
 
-/** Where the last course ends, how high the hours' content is, and the scroll view that shows it. */
-function week(height: number) {
-  const ui = renderUi(
+const canvas = (items: readonly TimedItem[], height: number, fontScale = 1) =>
+  renderUi(
     <WeekCanvas
       monday={MONDAY}
-      calendar={calendar}
+      calendar={calendarOf(items)}
       selected={MONDAY}
       onSelect={() => undefined}
       labelOf={(day) => day}
       width={960}
       height={height}
     />,
-    { width: 1366, height: 1024 },
+    { width: 1366, height: 1024, fontScale },
   );
+
+/** Where the last course ends, how high the hours' content is, and the scroll view that shows it. */
+function week(height: number) {
+  const ui = canvas(timed, height);
   const last = ui.findByLabel("Kurs 21, 21:00 bis 22:00").style as { top: number; height: number };
   const scroll = ui.findByType("ScrollView");
   const content = (scroll.children[0] as UiNode).style.height;
@@ -70,4 +74,26 @@ it("a week from 8 to 22 scrolls to its last hour in a low window, and stands sti
   expect(low.end).toBeGreaterThan(560 - 46);
   expect(low.content).toBeGreaterThanOrEqual(low.end);
   expect(week(1000).scrolls).toBe(false);
+});
+
+it("a quarter of an hour holds its name on a whole line, beside what comes right after it", () => {
+  for (const fontScale of [1, 1.6]) {
+    const blocks = canvas([item(600, 15), item(615, 15), item(660)], 560, fontScale)
+      .findAllByRole("button")
+      .filter((node) => String(node.props.accessibilityLabel).startsWith("Kurs"))
+      .map((node) => node.style as { top: number; left: number; height: number; width: number });
+    const [first, second, third] = blocks;
+    if (!first || !second || !third) throw new Error("a block is missing");
+    expect(first.height).toBeGreaterThanOrEqual(16 * fontScale + 2);
+    expect(second.left).toBeGreaterThanOrEqual(first.left + first.width);
+    expect(third.top).toBeGreaterThanOrEqual(first.top + first.height);
+  }
+});
+
+it("a long press at the day's very end starts a date at 23:00, not at 24:00, which is no time", () => {
+  const ui = canvas([item(1380)], 560);
+  const free = ui.all().find((node) => typeof node.props.onLongPress === "function");
+  if (!free) throw new Error("no free ground");
+  (free.props.onLongPress as (e: unknown) => void)({ nativeEvent: { locationY: 9999 } });
+  expect(testEnv.pushed).toEqual([{ pathname: "/termin-neu", params: { datum: MONDAY, um: "1380" } }]);
 });

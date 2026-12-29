@@ -29,12 +29,15 @@ function chipLabel({ entry, span }: EntryPiece, cell: number, lines: number, sca
   return { label, lines: Math.min(lines, chipLines(label, room)) };
 }
 
-/** As many lanes of a week as stand in `height`, each as tall as its longest name in two lines; a fuller day's rest is "+n". */
+/**
+ * As many lanes of a week as stand in `height`, each as tall as its longest name in two lines (`lines`); a fuller day's rest is
+ * "+n". Where not even one does, at large text in a low window, its names take one line: the second stood cut in half.
+ */
 export function lanesIn(
   monday: string,
   entries: readonly MonthEntry[],
   { cell, height, fontScale }: { cell: number; height: number; fontScale: number },
-): LanePiece[][] {
+): { rows: LanePiece[][]; lines: number } {
   const scale = textScale("small", fontScale);
   const sizes = {
     chip: (piece: EntryPiece) =>
@@ -42,11 +45,11 @@ export function lanesIn(
     least: laneHeight(fontScale) - GAP,
     gap: GAP,
   };
-  for (let lanes = MOST_LANES; lanes > 1; lanes--) {
+  for (let lanes = MOST_LANES; lanes > 0; lanes--) {
     const { rows } = weekLanes(monday, entries, lanes);
-    if (lanesHeight(rows, sizes) <= height) return rows;
+    if (lanesHeight(rows, sizes) <= height) return { rows, lines: 2 };
   }
-  return weekLanes(monday, entries, 1).rows;
+  return { rows: weekLanes(monday, entries, 1).rows, lines: 1 };
 }
 
 const MOST_LANES = 8;

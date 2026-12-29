@@ -2,6 +2,7 @@ import { layoutLanes, type IsoDate } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { elasticAxis, minutes, RADIUS, SPACE, textLine, textScale, time, Txt, useTheme } from "../../ui";
+import { drawnEnd, leastBlock } from "./blockHeight";
 import type { TimedItem } from "./dayItems";
 import { newDateOn } from "./openItem";
 import { TimeBlock } from "./TimeBlock";
@@ -37,7 +38,9 @@ export function DayTimeline({
   const grow = Math.min(fontScale, 1.6);
   const axis = elasticAxis(items, { hour: HOUR * grow, gap: GAP * grow });
   if (!axis) return null;
-  const lanes = layoutLanes(items.map((i) => ({ day, start: i.start, end: i.end, placeholder: false })));
+  const lanes = layoutLanes(
+    items.map((i) => ({ day, start: i.start, end: drawnEnd(i, axis.perMinute, fontScale), placeholder: false })),
+  );
   const gutter = Math.ceil(GUTTER * textScale("small", fontScale));
   const column = Math.max(0, width - gutter);
   const isToday = day === today;
@@ -99,7 +102,7 @@ export function DayTimeline({
                   top={top + 1}
                   left={gutter + lane * (each + LANE_GAP)}
                   width={each}
-                  height={axis.y(item.end) - top - 2}
+                  height={Math.max(leastBlock(fontScale), axis.y(item.end) - top - 2)}
                   past={isToday && item.end <= minute}
                   {...(showNow && item.start < minute && minute < item.end ? { gone: nowY - top } : {})}
                 />

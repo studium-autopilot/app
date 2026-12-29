@@ -113,7 +113,8 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
             key={scale}
             count={pageCount(scale, today)}
             index={page.page}
-            onIndex={page.turn}
+            asked={page.asked}
+            onIndex={page.swiped}
             width={width}
             heightOf={heightOf}
             renderPage={render}

@@ -113,7 +113,7 @@ export function NewEventSheet() {
         <DateRow label="Datum" value={date} onChange={setDate} />
         <SwitchRow title="Uhrzeit" value={timed} onChange={setTimed} />
         {timed ? <TimeRow label={ranged ? "Von" : "Um"} minute={from} onChange={setFrom} /> : null}
-        {ranged ? <TimeRow label="Bis" minute={to ?? defaultEnd(from ?? DEFAULT_START)} onChange={setTo} /> : null}
+        {ranged ? <TimeRow label="Bis" minute={to ?? defaultEnd(from) ?? from} onChange={setTo} /> : null}
       </RowGroup>
       {timeProblem ? (
         <Txt variant="meta" tone="warn">

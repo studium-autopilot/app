@@ -11,8 +11,16 @@ const DEFAULT_LENGTH = 90;
 /** 23:59: an own event ends on its day. */
 const DAY_END = 24 * 60 - 1;
 
-/** When an event from `start` ends at first: an hour and a half later, at the latest at the end of its day (23:00 gave 24:30). */
-export const defaultEnd = (start: number): number => Math.min(start + DEFAULT_LENGTH, DAY_END);
+/**
+ * When an event from `start` ends at first: an hour and a half later, at the latest at the end of its day (23:00 gave 24:30).
+ * One from 23:59 has no end: there is none after it, and an end at its start can't be saved.
+ */
+export const defaultEnd = (start: number): number | null =>
+  start < DAY_END ? Math.min(start + DEFAULT_LENGTH, DAY_END) : null;
+
+/** A stored end as the form shows it: an earlier version saved 24:30 for an event from 23:00. */
+const endOf = (end: number, from: number | null): number | null =>
+  end <= DAY_END ? end : from === null || from < DAY_END ? DAY_END : null;
 
 export interface EventDraft {
   title: string;
@@ -33,8 +41,7 @@ export function draftOf(event: StudyEvent | undefined, note: string | undefined,
     moduleCode: event?.moduleCode ?? NO_MODULE,
     date: event?.start ?? today,
     from,
-    // An earlier version saved 24:30 for an event from 23:00.
-    to: event?.endMinute !== undefined ? Math.min(event.endMinute, DAY_END) : from !== null ? defaultEnd(from) : null,
+    to: event?.endMinute !== undefined ? endOf(event.endMinute, from) : from !== null ? defaultEnd(from) : null,
     place: event?.place ?? "",
     note: note ?? "",
   };

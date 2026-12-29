@@ -23,12 +23,20 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     setLinked(ab);
     if (ab && scale === "semester") setScale("week");
   }
-  const [selected, setSelected] = useState<IsoDate>(today);
+  const [chosen, setChosen] = useState<IsoDate>(today);
+  // The reach moves with today: a day it left behind gives way to the nearest, whose page is in sight.
+  const selected = withinReach(chosen, today);
+  /** How often a day was chosen other than by a swipe, which then no longer counts (`Pager`). */
+  const [asked, setAsked] = useState(0);
   /** Where the shown day or zoom came from: 1 later or closer, -1 earlier or wider. */
   const [towards, setTowards] = useState(0);
-  const select = (day: IsoDate) => {
+  const go = (day: IsoDate) => {
     setTowards(day < selected ? -1 : 1);
-    setSelected(withinReach(day, today));
+    setChosen(withinReach(day, today));
+  };
+  const select = (day: IsoDate) => {
+    setAsked((n) => n + 1);
+    go(day);
   };
   const zoom = (next: DatesScale) => {
     setTowards(ZOOM[scale] - ZOOM[next]);
@@ -36,9 +44,9 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     void actions.settings.setDatesScale(next);
   };
   const page = pageOf(scale, selected, today);
-  const turn = (to: number) => {
+  const turn = (to: number, by: (day: IsoDate) => void) => {
     const there = Math.min(pageCount(scale, today) - 1, Math.max(0, to));
-    if (there !== page) select(dayOnPage(scale, there, { selected, today, calendar }));
+    if (there !== page) by(dayOnPage(scale, there, { selected, today, calendar }));
   };
   const { year, month } = parseIsoDate(selected) ?? { year: 2026, month: 1 };
   return {
@@ -48,11 +56,12 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     select,
     towards,
     page,
-    turn,
+    asked,
+    swiped: (to: number) => turn(to, go),
     year,
     month,
     semester: semesterOfDate(selected),
-    step: (by: -1 | 1) => turn(page + by),
+    step: (by: -1 | 1) => turn(page + by, select),
     stepDay: (by: -1 | 1) => select(addDays(selected, by)),
     title: (full: boolean) => scaleTitle(scale, selected, today, full),
     place: scale === "semester" ? lecturePeriod(calendar, selected, today) : semesterPlace(calendar, selected),
@@ -60,7 +69,7 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     toToday: () => select(today),
     /** A day of the semester's sheet opens in its week. */
     open: (day: IsoDate) => {
-      setSelected(withinReach(day, today));
+      setChosen(withinReach(day, today));
       zoom("week");
     },
   };

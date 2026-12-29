@@ -35,6 +35,12 @@ describe("a day of the calendar", () => {
     expect(on("2026-11-20").due).toEqual([]);
   });
 
+  it("an event an earlier version saved until 24:30 ends with its day", () => {
+    const late = event("late", { title: "Feier", category: "event", startMinute: 1380, endMinute: 1470 });
+    const dates = calendarDates(registrationStudy([running("S100")], [late]), DAY);
+    expect(dayItems(DAY, dates, [], catalog, () => false).timed.map((item) => item.end)).toEqual([1440]);
+  });
+
   it("spans what takes place, not what is ticked off", () => {
     expect(daySpan(on(DAY))).toEqual({ start: 600, end: 1275 });
     expect(daySpan(on(DAY, ["talk"]))).toEqual({ start: 600, end: 690 });

@@ -35,6 +35,10 @@ export function phaseNames(phase: DayPhase, fits: (text: string) => boolean, alo
   return alone ? [`gesch. ${short}`, ""] : [short, "(geschätzt)"];
 }
 
+/** Estimated days beside published ones of the same name are two: one name for both took the published word for the estimate. */
+const samePhase = (a: DayPhase, b: DayPhase | null) =>
+  b !== null && a.kind === b.kind && a.label === b.label && a.estimated === b.estimated;
+
 /**
  * Which of `days` (a week, a month's sheet) writes what of the phases they lie in. `free`: the day has room for a name; an exam
  * on the phase's first day took it, and the whole phase stood unnamed.
@@ -52,7 +56,7 @@ export function phaseNameDays(
     if (!phase) return;
     run.push(day);
     const next = days[i + 1];
-    if (next !== undefined && phaseOn(next)?.label === phase.label) return;
+    if (next !== undefined && samePhase(phase, phaseOn(next))) return;
     const [first, second] = run.filter(free);
     const [name, rest] = phaseNames(phase, fits, second === undefined);
     if (first !== undefined) names.set(first, name);

@@ -172,11 +172,7 @@ function Week({
       </View>
       {titled ? (
         <View style={[styles.lanes, { top: number }]} pointerEvents="none">
-          <LaneRows
-            rows={lanesIn(monday, entries, { cell, height: weekHeight - number - 2, fontScale })}
-            cell={cell}
-            lines={2}
-          />
+          <LaneRows {...lanesIn(monday, entries, { cell, height: weekHeight - number - 2, fontScale })} cell={cell} />
         </View>
       ) : null}
     </>
