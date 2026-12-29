@@ -1,51 +1,38 @@
-import type { MailFolder, MailRef, MailSummary } from "@studium-autopilot/uni";
-import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import type { MailFilter, MailFolder, MailSummary } from "@studium-autopilot/uni";
+import { router, Stack } from "expo-router";
+import { useState } from "react";
 import type { MailAccess } from "../../services/mail";
 import { useSnapshotSelector } from "../../state/store";
-import {
-  Button,
-  count,
-  DenseRow,
-  EmptyState,
-  LockCard,
-  RowGroup,
-  type RowState,
-  Screen,
-  SearchField,
-  Segmented,
-  SPACE,
-  Txt,
-  useTheme,
-} from "../../ui";
-import { useNow } from "../model/useNow";
-import { failureText } from "./mailFailureText";
+import { count, EmptyState, LockCard, type PageAction, Screen, showActionSheet, Txt } from "../../ui";
+import { ListTools } from "./ListTools";
+import { folderName, furtherFolders, isMainFolder } from "./mailFolders";
+import { MailList, type Chosen } from "./MailList";
+import { narrowedAnew } from "./mailLists";
 import { moreHits, searchAgain, searchFor } from "./mailSearch";
-import { loadFolder, useFolder, useSearch, type FolderView } from "./mailSession";
-import { FOLDER_LABEL, NO_SUBJECT, listTime, rowPerson } from "./mailText";
+import { loadFolder } from "./mailSession";
+import { useFolder, useFolders, useSearch } from "./mailStore";
+import { PickedBar } from "./PickedBar";
+import { SignatureSheet } from "./SignatureSheet";
+import { useMailActions } from "./useMailActions";
+import { useMailboxLoad } from "./useMailboxLoad";
+import { useRowActions } from "./useRowActions";
 
-const FOLDERS: readonly MailFolder[] = ["inbox", "sent", "drafts"];
-
-const EMPTY_TEXT: Readonly<Record<MailFolder, string>> = {
+const EMPTY_TEXT: Readonly<Record<string, string>> = {
   inbox: "Keine Mails im Eingang.",
   sent: "Noch keine gesendeten Mails.",
   drafts: "Keine Entwürfe.",
+  trash: "Der Papierkorb ist leer.",
+  junk: "Kein Spam.",
 };
-
-/** What the field searches: the folder shown, all of it. */
-const SEARCH_LABEL: Readonly<Record<MailFolder, string>> = {
-  inbox: "Eingang durchsuchen",
-  sent: "Gesendet durchsuchen",
-  drafts: "Entwürfe durchsuchen",
+const FILTERED_EMPTY: Readonly<Record<MailFilter, string>> = {
+  unread: "Alles gelesen.",
+  flagged: "Keine markierten Mails.",
 };
-
-/** Which mail is open beside the list. */
-type Chosen = Pick<MailRef, "folder" | "uid"> | null;
 
 /**
- * Postfach's list: the uni mailbox, loaded when the page opens and on pull (no background fetching). Eingang, Gesendet and
- * Entwürfe as one list each, newest first, 50 at a time; a search takes the list's place with what the server found in the whole
+ * Postfach's list: the uni mailbox, loaded when the page opens, on pull and while it stays open (no background fetching).
+ * Eingang, Gesendet and Entwürfe stand side by side, every other folder behind the folder button, whose list has the way back to
+ * Eingang; newest first, 50 at a time. A search or a filter takes the list's place with what the server found in the whole
  * folder. Without the native module (an older binary) the page says the Postfach comes with the next app version; without a
  * login, or after the university refused it, the lock card.
  */
@@ -53,61 +40,133 @@ export function MailboxPage({
   access,
   folder,
   onFolder,
+  filter,
+  onFilter,
   chosen,
   split,
   ownRoute,
   onOpen,
+  onClose,
 }: {
   access: MailAccess | null;
   folder: MailFolder;
   onFolder: (folder: MailFolder) => void;
+  filter: MailFilter | null;
+  onFilter: (filter: MailFilter | null) => void;
   chosen: Chosen;
   /** The mail stands beside the list: its row is marked, and no row points to another page. */
   split: boolean;
   /** The list's own address; beside a mail opened by the mail's address it is the same page, and the head has no way back. */
   ownRoute: boolean;
   onOpen: (mail: MailSummary) => void;
+  /** Closes the mail beside the list. */
+  onClose: () => void;
 }) {
   const mailbox = access?.kind === "ready" ? access.mailbox : null;
   const clock = useSnapshotSelector((s) => s.clock);
-  const inbox = useFolder("inbox");
-  const view = useFolder(folder);
+  const folders = useFolders();
+  const view = useFolder(folder, filter);
   const search = useSearch();
+  const actions = useMailActions(mailbox);
+  const [picked, setPicked] = useState<ReadonlySet<number> | null>(null);
+  const [signature, setSignature] = useState(false);
+  useMailboxLoad(mailbox, folder, filter);
 
-  // Every time the page comes into view or the folder changes; a list loaded under a minute ago stays as it is.
-  useFocusEffect(
-    useCallback(() => {
-      if (mailbox) void loadFolder(mailbox, folder, "first", clock.now());
-    }, [mailbox, folder, clock]),
-  );
+  const shown = search.hits?.mails ?? view.mails;
+  const pickedMails = picked ? shown.filter((mail) => picked.has(mail.uid)) : [];
+  const rowActions = useRowActions({
+    actions,
+    open: onOpen,
+    toggle: (mail) =>
+      setPicked((uids) => {
+        const next = new Set(uids);
+        if (!next.delete(mail.uid)) next.add(mail.uid);
+        return next;
+      }),
+    pick: (mail) => setPicked(new Set([mail.uid])),
+    close: (mail) => {
+      if (chosen?.uid === mail.uid && chosen.folder === mail.folder) onClose();
+    },
+  });
 
-  const compose = () => router.push("/mail-neu");
-  const change = (next: MailFolder) => {
-    onFolder(next);
-    if (mailbox && search.text) searchFor(mailbox, next, search.text);
+  const change = (to: { folder?: MailFolder; filter?: MailFilter | null }) => {
+    const next = { folder: to.folder ?? folder, filter: to.filter === undefined ? filter : to.filter };
+    // The picked mails are of the list left behind.
+    setPicked(null);
+    if (next.folder !== folder) onFolder(next.folder);
+    if (next.filter !== filter) {
+      if (next.filter) narrowedAnew(next.folder, next.filter);
+      onFilter(next.filter);
+    }
+    if (mailbox && search.text) searchFor(mailbox, next.folder, search.text, next.filter);
   };
+
+  const chooseFolder = () => {
+    const further = furtherFolders(folders).filter((other) => other !== folder);
+    const all: MailFolder[] = isMainFolder(folder) ? further : ["inbox", ...further];
+    showActionSheet(
+      {
+        title: "Ordner",
+        options: [...all.map((other) => folderName(other, folders)), "Abbrechen"],
+        cancelButtonIndex: all.length,
+      },
+      (index) => {
+        const next = all[index];
+        if (next) change({ folder: next, filter: null });
+      },
+    );
+  };
+  const more = () => {
+    const entries: [string, () => void][] = [
+      ...(shown.length ? [["Auswählen", () => setPicked(new Set())] as [string, () => void]] : []),
+      ...(view.unseen && folder !== "sent" && folder !== "drafts"
+        ? [["Alle als gelesen markieren", () => void actions.allSeen(folder, shown)] as [string, () => void]]
+        : []),
+      ["Signatur", () => setSignature(true)],
+    ];
+    showActionSheet(
+      { options: [...entries.map(([label]) => label), "Abbrechen"], cancelButtonIndex: entries.length },
+      (index) => entries[index]?.[1](),
+    );
+  };
+  const headActions: PageAction[] = !mailbox
+    ? []
+    : picked
+      ? [{ text: "Fertig", label: "Fertig", onPress: () => setPicked(null) }]
+      : [
+          ...(furtherFolders(folders).length
+            ? [{ icon: "folder" as const, label: "Ordner", onPress: chooseFolder }]
+            : []),
+          { icon: "ellipsis.circle", label: "Mehr", onPress: more },
+          { icon: "square.and.pencil", label: "Neue Mail", onPress: () => router.push("/mail-neu") },
+        ];
+  const main = isMainFolder(folder);
   const head = {
-    title: "Postfach",
-    back: ownRoute ? undefined : false,
-    actions: mailbox ? [{ icon: "square.and.pencil" as const, label: "Neue Mail", onPress: compose }] : [],
-    below: mailbox ? (
-      <View style={styles.tools}>
-        <Segmented
-          options={FOLDERS.map((key) => ({
-            key,
-            label: FOLDER_LABEL[key],
-            news: key === "inbox" ? (inbox.unseen ?? 0) : 0,
-          }))}
-          value={folder}
-          onChange={change}
-        />
-        <SearchField
-          value={search.text}
-          onChange={(text) => searchFor(mailbox, folder, text)}
-          placeholder={SEARCH_LABEL[folder]}
-        />
-      </View>
-    ) : undefined,
+    title: main ? "Postfach" : folderName(folder, folders),
+    back: main ? (ownRoute ? undefined : false) : true,
+    ...(main ? {} : { onBack: () => change({ folder: "inbox", filter: null }) }),
+    actions: headActions,
+    below: !mailbox ? undefined : picked ? (
+      <PickedBar
+        picked={pickedMails}
+        shown={shown}
+        actions={actions}
+        onPick={setPicked}
+        onDone={() => {
+          setPicked(null);
+          if (chosen && picked.has(chosen.uid) && shown[0]?.folder === chosen.folder) onClose();
+        }}
+      />
+    ) : (
+      <ListTools
+        folder={folder}
+        onFolder={(next) => change({ folder: next })}
+        search={search.text}
+        onSearch={(text) => mailbox && searchFor(mailbox, folder, text, filter)}
+        filter={filter}
+        onFilter={(next) => change({ filter: next })}
+      />
+    ),
   };
 
   if (!access) return <Screen head={head}>{null}</Screen>;
@@ -129,147 +188,58 @@ export function MailboxPage({
       </Screen>
     );
   }
-  const row = { chosen, split, onOpen };
+  const rows = { chosen, split, picked, actions: rowActions };
   const { hits } = search;
-  if (hits) {
-    return (
+  const refresh = () => loadFolder(mailbox, folder, "refresh", clock.now(), filter);
+  return (
+    <>
+      {/* From iOS 26 on a swipe anywhere on the page goes back, which would take the rows' swipe to the right; the one from the
+          left edge stays. */}
+      <Stack.Screen options={{ fullScreenGestureEnabled: false }} />
       <Screen
         head={head}
+        // The bar of what to do with the picked mails stays in sight while the student looks for more.
+        pinned={picked !== null}
         onRefresh={async () => {
-          const loaded = await loadFolder(mailbox, folder, "refresh", clock.now());
-          await searchAgain(mailbox);
+          const loaded = await refresh();
+          if (hits) await searchAgain(mailbox);
           return loaded;
         }}
       >
-        {search.loadedOnly ? (
+        {hits && search.loadedOnly ? (
           <Txt variant="meta" tone="warn">
             Der Mailserver der Uni ist gerade nicht erreichbar. Durchsucht sind nur die geladenen Mails, ohne ihren
             Text.
           </Txt>
         ) : null}
-        <MailList
-          view={hits}
-          waiting="Sucht …"
-          empty={`${search.loadedOnly ? "Keine geladene Mail" : "Keine Mail"} mit „${search.text.trim()}“ gefunden.`}
-          label={hits.total === null ? undefined : count(hits.total, "Treffer", "Treffer")}
-          onMore={() => void moreHits(mailbox)}
-          row={row}
-        />
+        {hits ? (
+          <MailList
+            view={hits}
+            waiting="Sucht …"
+            empty={`${search.loadedOnly ? "Keine geladene Mail" : "Keine Mail"} mit „${search.text.trim()}“ gefunden.`}
+            hits={count(hits.total ?? hits.mails.length, "Treffer", "Treffer")}
+            onMore={() => void moreHits(mailbox)}
+            onRetry={() => void searchAgain(mailbox)}
+            rows={rows}
+          />
+        ) : (
+          <MailList
+            view={view}
+            waiting="Lädt …"
+            empty={
+              view.loadedAt === null
+                ? null
+                : filter
+                  ? FILTERED_EMPTY[filter]
+                  : (EMPTY_TEXT[folder] ?? "Keine Mails hier.")
+            }
+            onMore={() => void loadFolder(mailbox, folder, "more", clock.now(), filter)}
+            onRetry={() => void refresh()}
+            rows={rows}
+          />
+        )}
       </Screen>
-    );
-  }
-  return (
-    <Screen head={head} onRefresh={() => loadFolder(mailbox, folder, "refresh", clock.now())}>
-      <MailList
-        view={view}
-        waiting="Lädt …"
-        empty={view.loadedAt === null ? null : EMPTY_TEXT[folder]}
-        onMore={() => void loadFolder(mailbox, folder, "more", clock.now())}
-        row={row}
-      />
-    </Screen>
+      <SignatureSheet visible={signature} onClose={() => setSignature(false)} />
+    </>
   );
 }
-
-interface RowProps {
-  chosen: Chosen;
-  split: boolean;
-  onOpen: (mail: MailSummary) => void;
-}
-
-/** A folder's mails or a search's hits: what went wrong, the rows, and the way to older ones. */
-function MailList({
-  view,
-  waiting,
-  empty,
-  label,
-  onMore,
-  row,
-}: {
-  view: FolderView;
-  waiting: string;
-  /** Said when there is none; null before anything was asked. */
-  empty: string | null;
-  label?: string;
-  onMore: () => void;
-  row: RowProps;
-}) {
-  const { today } = useNow();
-  const problem = view.failure ? failureText(view.failure) : null;
-  const refused = view.failure?.kind === "login-failed" && problem === null;
-  return (
-    <View style={styles.list}>
-      {refused ? <LockCard title="Uni-Postfach" text="" lock="refused" /> : null}
-      {problem ? (
-        <Txt variant="meta" tone="warn">
-          {problem}
-        </Txt>
-      ) : null}
-      {view.mails.length ? (
-        <RowGroup label={label}>
-          {view.mails.map((mail) => (
-            <MailRow key={mail.uid} mail={mail} today={today} {...row} />
-          ))}
-        </RowGroup>
-      ) : view.loading === "first" ? (
-        <Txt tone="muted">{waiting}</Txt>
-      ) : empty && !view.failure ? (
-        <EmptyState text={empty} />
-      ) : null}
-      {view.older !== null && view.mails.length ? (
-        <Button label="Ältere laden" busy={view.loading === "more"} onPress={onMore} />
-      ) : null}
-    </View>
-  );
-}
-
-/**
- * A mail as Mail and Obsidian's Postfach list it: who wrote (the recipients in Gesendet and Entwürfe) with the time at the end of
- * that line, "markiert" and "Anhang" as words, the subject under it in the text's colour (review o2 #9: the time took a line of
- * its own on a phone, and the muted subject was the weakest text of a row it is the point of). Unread: a dot in front, name and
- * subject in semibold; read: no dot, the regular weight. The mail open beside the list stands on the accent's tint.
- */
-function MailRow({ mail, today, chosen, split, onOpen }: { mail: MailSummary; today: string } & RowProps) {
-  const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const states: RowState[] = [];
-  if (mail.flagged) states.push({ label: "markiert", tone: "warn" });
-  if (mail.hasAttachments) states.push({ label: "Anhang" });
-  const person = rowPerson(mail.folder, mail.from, mail.to);
-  const subject = mail.subject || NO_SUBJECT;
-  const time = listTime(mail.receivedAt, today);
-  // The dot stands on the name's line (19 pt, scaled with the text), not in the middle of a two-line row.
-  const dot = {
-    marginTop: ((19 - DOT) / 2) * Math.min(fontScale, 2),
-    backgroundColor: mail.seen ? "transparent" : colors.info,
-  };
-  return (
-    <DenseRow
-      title={person}
-      seen={mail.seen}
-      states={states}
-      aside={time}
-      leading={<View style={[styles.dot, dot]} />}
-      below={
-        <Txt variant="denseTitle" weight={mail.seen ? "regular" : undefined}>
-          {subject}
-        </Txt>
-      }
-      inline
-      selected={chosen?.uid === mail.uid && chosen.folder === mail.folder}
-      end={split ? undefined : { kind: "chevron" }}
-      onPress={() => onOpen(mail)}
-      accessibilityLabel={[mail.seen ? null : "Ungelesen", person, subject, time, ...states.map((s) => s.label)]
-        .filter(Boolean)
-        .join(", ")}
-    />
-  );
-}
-
-const DOT = 9;
-
-const styles = StyleSheet.create({
-  tools: { gap: SPACE.s },
-  list: { gap: SPACE.m },
-  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, alignSelf: "flex-start", marginRight: -SPACE.xs },
-});

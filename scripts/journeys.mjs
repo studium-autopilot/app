@@ -29,6 +29,7 @@ import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
 import { navigationJourneys } from "./journeys/navigation.mjs";
 import { sidebarJourneys } from "./journeys/sidebar.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
+import { postfachMoreJourneys } from "./journeys/postfachMore.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
 import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
 
@@ -39,6 +40,7 @@ export const JOURNEYS = [
   ...datesStudyJourneys,
   ...studyJourneys,
   ...postfachJourneys,
+  ...postfachMoreJourneys,
   ...assistantLineJourneys,
   ...learningDocsJourneys,
   ...mailSettingsJourneys,

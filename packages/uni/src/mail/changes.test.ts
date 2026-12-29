@@ -22,14 +22,19 @@ describe("deleting a mail", () => {
   it("moves exactly the shown mail to the trash and takes it back under its new number", async () => {
     const { mailbox, folders, writes } = setup({ folders: withTrash(), generations: { "Mail/trash": 11 } });
     const [shown] = ok(await mailbox.list("inbox", { count: 5 })).mails.filter((mail) => mail.uid === 5);
-    const undo = ok(await mailbox.remove(shown!));
-    expect(undo).toEqual({ from: "inbox", uid: 41, generation: 11 });
+    const undo = ok(await mailbox.move([shown!], "trash"));
+    expect(undo).toEqual({ from: "inbox", at: "trash", generation: 11, mails: [{ was: 5, uid: 41 }] });
     expect(uids(folders.INBOX)).toEqual([3, 9]);
     expect(uids(folders["Mail/trash"])).toEqual([40, 41]);
     // The list counts right although no EXISTS came for the mail that left.
     expect(ok(await mailbox.list("inbox", { count: 5 })).total).toBe(2);
 
-    expect(ok(await mailbox.takeBack(undo!))).toEqual({ folder: "inbox", uid: 10, generation: 7 });
+    expect(ok(await mailbox.takeBack(undo!))).toEqual({
+      from: "trash",
+      at: "inbox",
+      generation: 7,
+      mails: [{ was: 5, uid: 10 }],
+    });
     expect(uids(folders.INBOX)).toEqual([3, 9, 10]);
     expect(uids(folders["Mail/trash"])).toEqual([40]);
     expect(commands(writes()).filter((c) => /EXPUNGE|Deleted|CREATE|DELETE/.test(c))).toEqual([]);
@@ -37,10 +42,12 @@ describe("deleting a mail", () => {
 
   it("touches nothing when the folder was made anew or another device took the mail first", async () => {
     const { mailbox, folders, writes } = setup({ folders: withTrash() });
-    expect(await mailbox.remove(ref(5, { generation: 6 }))).toEqual({ kind: "not-found" });
-    expect(await mailbox.remove(ref(4))).toEqual({ kind: "not-found" });
-    expect(await mailbox.mark(ref(5, { generation: 6 }), "seen", true)).toEqual({ kind: "not-found" });
-    expect(await mailbox.takeBack({ from: "inbox", uid: 40, generation: 6 })).toEqual({ kind: "not-found" });
+    expect(await mailbox.move([ref(5, { generation: 6 })], "trash")).toEqual({ kind: "not-found" });
+    expect(await mailbox.move([ref(4)], "trash")).toEqual({ kind: "not-found" });
+    expect(await mailbox.mark([ref(5, { generation: 6 })], "seen", true)).toEqual({ kind: "not-found" });
+    expect(await mailbox.takeBack({ from: "inbox", at: "trash", generation: 6, mails: [{ was: 5, uid: 40 }] })).toEqual(
+      { kind: "not-found" },
+    );
     expect(uids(folders.INBOX)).toEqual([3, 5, 9]);
     expect(uids(folders["Mail/trash"])).toEqual([40]);
     expect(commands(writes()).filter((c) => /MOVE|COPY|STORE/.test(c))).toEqual([]);
@@ -52,7 +59,12 @@ describe("deleting a mail", () => {
       folders: withTrash([other, fakeMail(5)]),
       loggedInCapabilities: "IMAP4rev1 UIDPLUS",
     });
-    expect(ok(await mailbox.remove(ref(5)))).toEqual({ from: "inbox", uid: 41, generation: 7 });
+    expect(ok(await mailbox.move([ref(5)], "trash"))).toEqual({
+      from: "inbox",
+      at: "trash",
+      generation: 7,
+      mails: [{ was: 5, uid: 41 }],
+    });
     expect(uids(folders.INBOX)).toEqual([3]);
     expect(folders["Mail/trash"]?.at(-1)?.flags).toEqual([]);
     expect(commands(writes()).slice(-3)).toEqual([
@@ -66,7 +78,10 @@ describe("deleting a mail", () => {
       loggedInCapabilities: "IMAP4rev1 UIDPLUS",
       intercept: (line, tag) => (line.includes("UID COPY") ? `${tag} NO [OVERQUOTA] full\r\n` : null),
     });
-    expect(await failing.mailbox.remove(ref(5))).toEqual({ kind: "unknown", signature: "UID COPY NO OVERQUOTA" });
+    expect(await failing.mailbox.move([ref(5)], "trash")).toEqual({
+      kind: "unknown",
+      signature: "UID COPY NO OVERQUOTA",
+    });
     expect(failing.folders.INBOX?.find((mail) => mail.uid === 5)?.flags).toEqual([]);
   });
 
@@ -74,7 +89,7 @@ describe("deleting a mail", () => {
     const { "Mail/trash": _trash, ...noTrash } = withTrash();
     for (const options of [{ folders: noTrash }, { folders: withTrash(), loggedInCapabilities: "IMAP4rev1" }]) {
       const { mailbox, folders } = setup(options);
-      expect(await mailbox.remove(ref(5))).toEqual({ kind: "no-trash" });
+      expect(await mailbox.move([ref(5)], "trash")).toEqual({ kind: "no-trash" });
       expect(uids(folders.INBOX)).toEqual([3, 5, 9]);
     }
   });
@@ -86,7 +101,7 @@ describe("deleting a mail", () => {
       attributes: { Papierkorb: "\\HasNoChildren \\Trash" },
       tellCapabilities: false,
     });
-    ok(await mailbox.remove(ref(5)));
+    ok(await mailbox.move([ref(5)], "trash"));
     expect(uids(folders.Papierkorb)).toEqual([1]);
     expect(commands(writes())).toContain("CAPABILITY");
   });
@@ -96,15 +111,15 @@ describe("deleting a mail", () => {
       folders: withTrash(),
       intercept: (line) => (line.includes("UID MOVE") ? { reply: "* BYE\r\n", close: true } : null),
     });
-    expect(await lost.mailbox.remove(ref(5))).toEqual({ kind: "interrupted" });
+    expect(await lost.mailbox.move([ref(5)], "trash")).toEqual({ kind: "interrupted" });
     const before = setup({
       folders: withTrash(),
       intercept: (line) => (line.includes("UID FETCH") ? { reply: "", close: true } : null),
     });
-    expect(await before.mailbox.remove(ref(5))).toEqual({ kind: "unavailable", error: null });
+    expect(await before.mailbox.move([ref(5)], "trash")).toEqual({ kind: "unavailable", error: null });
     const offline = setup({ folders: withTrash() });
     offline.sockets.failNextOpen("imap");
-    expect(await offline.mailbox.remove(ref(5))).toEqual({ kind: "unavailable", error: "network" });
+    expect(await offline.mailbox.move([ref(5)], "trash")).toEqual({ kind: "unavailable", error: "network" });
   });
 });
 
@@ -112,14 +127,14 @@ describe("marking a mail", () => {
   it("makes an opened mail unread again and sets and clears its flag, in read-only folders too", async () => {
     const { mailbox, folders } = setup({ folders: withTrash() });
     const opened = ok(await mailbox.open("inbox", 5)).summary;
-    ok(await mailbox.mark(opened, "seen", false));
+    ok(await mailbox.mark([opened], "seen", false));
     expect(ok(await mailbox.list("inbox", { count: 5 })).mails.find((mail) => mail.uid === 5)?.seen).toBe(false);
-    ok(await mailbox.mark(opened, "flagged", true));
+    ok(await mailbox.mark([opened], "flagged", true));
     expect(folders.INBOX?.[1]?.flags).toEqual(["\\Flagged"]);
-    ok(await mailbox.mark(opened, "flagged", false));
+    ok(await mailbox.mark([opened], "flagged", false));
     expect(folders.INBOX?.[1]?.flags).toEqual([]);
     const sent = ok(await mailbox.list("sent", { count: 5 })).mails[0]!;
-    ok(await mailbox.mark(sent, "flagged", true));
+    ok(await mailbox.mark([sent], "flagged", true));
     expect(folders["Mail/sent"]?.[0]?.flags).toEqual(["\\Flagged"]);
   });
 });

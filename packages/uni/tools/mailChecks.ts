@@ -15,7 +15,10 @@ import { createThrottle, type Sleep } from "../src/http/throttle";
 import { attemptWithPolicy, type LoginAttempt, type LoginStateStore } from "../src/login/attempt";
 import type { Credentials } from "../src/login/types";
 import { openImap, type ImapConnection } from "../src/mail/imapConnection";
-import { listPage, readMessage, recentSenders, resolveFolders } from "../src/mail/imapOps";
+import { folderList, resolveFolders } from "../src/mail/imapFolders";
+import { listPage, recentSenders } from "../src/mail/imapLists";
+import { readMessage } from "../src/mail/imapRead";
+import { readConversation, readPreviews } from "../src/mail/imapThreads";
 import { closeSmtp, openSmtp, smtpCommand, type SmtpReply } from "../src/mail/smtp";
 import type { MailListPage, MailResult, MailSockets } from "../src/mail/types";
 
@@ -94,6 +97,11 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
     const origin = (folder: "sent" | "drafts") =>
       folders[folder] === MAIL_FOLDERS[folder] ? "configured name" : "special-use";
     deps.report(`folders: sent by ${origin("sent")}, drafts by ${origin("drafts")}`);
+    // Roles and a count: the names of a student's own folders are theirs.
+    const kinds = folderList(folders).map((entry) => (entry.folder.startsWith("box:") ? "own" : entry.folder));
+    deps.report(
+      `folder list: ${kinds.filter((kind) => kind !== "own").join(", ")}, own ${kinds.filter((kind) => kind === "own").length}`,
+    );
 
     const before = await listPage(open, folders, "inbox", { before: null, count: 5, readOnly: true });
     if (before.kind !== "ok") {
@@ -109,6 +117,13 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
           `attachments ${yes(mail.hasAttachments)}, size ${sizeBucket(mail.size)}, seen ${yes(mail.seen)}`,
       );
     });
+
+    const previews = await readPreviews(open, folders, before.value.mails);
+    deps.report(
+      previews.kind === "ok"
+        ? `previews: ${before.value.mails.map((mail) => previews.value.get(mail.uid)?.length ?? "-").join(", ")} chars`
+        : `previews: ${previews.kind}`,
+    );
 
     const newest = before.value.mails[0];
     if (newest) {
@@ -126,6 +141,8 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
             `text ${message.value.text.length} chars, truncated ${yes(message.value.truncated === true)}, ` +
             `attachments ${message.value.attachments.length} (${types}), cc ${message.value.cc.length}, references ${message.value.references.length}`,
         );
+        const thread = await readConversation(open, folders, message.value);
+        deps.report(`conversation: ${thread.kind === "ok" ? `${thread.value.length} other mails` : thread.kind}`);
       } else deps.report(`open newest: ${message.kind}${message.kind === "unknown" ? ` (${message.signature})` : ""}`);
       const after = await listPage(open, folders, "inbox", { before: null, count: 5, readOnly: true });
       const seen = (page: MailResult<MailListPage>) =>

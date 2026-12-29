@@ -1,15 +1,23 @@
 import type { Mailbox, MailMessage, MailSummary } from "@studium-autopilot/uni";
-import { describe, expect, it } from "vitest";
-import { followMailbox, knownMail, loadFolder, openedMail, rememberOpened } from "./mailSession";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fakeMail, fakeMailbox as serverMailbox, ok } from "../../../../../packages/uni/src/mail/testing";
+import { neighbours } from "./mailLists";
+import { followMailbox, knownMail, loadFolder, openedMail, openMail, rememberOpened } from "./mailSession";
+import { folderView, mailKey, mailStore } from "./mailStore";
 
+afterEach(() => followMailbox(null));
+
+const AT = { folder: "inbox", uid: 7 } as const;
 const summary = (uid: number): MailSummary =>
-  ({ uid, folder: "inbox", subject: `Betreff ${uid}`, seen: false }) as unknown as MailSummary;
+  ({ uid, folder: "inbox", generation: 1, subject: `Betreff ${uid}`, seen: false }) as unknown as MailSummary;
 const message = (uid: number): MailMessage => ({ summary: summary(uid) }) as unknown as MailMessage;
 
 /** A mailbox whose list answers with the given mails, or throws. */
 function fakeMailbox(answer: "ok" | "throws"): Mailbox {
   return {
     close: () => Promise.resolve(),
+    folders: async () => ({ kind: "ok", value: [] }),
+    previews: async () => ({ kind: "ok", value: new Map() }),
     list: () =>
       answer === "throws"
         ? Promise.reject(new Error("connection reset"))
@@ -22,17 +30,18 @@ describe("the Postfach's session", () => {
     const first = fakeMailbox("ok");
     expect(await loadFolder(first, "inbox", "first", 0)).toBe("done");
     rememberOpened(first, message(7));
-    expect(knownMail(first, "inbox", 7)?.uid).toBe(7);
+    expect(knownMail(first, AT)?.uid).toBe(7);
     expect(openedMail(first, "inbox", 7)).not.toBeNull();
 
     const second = fakeMailbox("ok");
-    expect(knownMail(second, "inbox", 7)).toBeNull();
+    expect(knownMail(second, AT)).toBeNull();
     expect(openedMail(second, "inbox", 7)).toBeNull();
-    expect(knownMail(null, "inbox", 7)).toBeNull();
+    expect(knownMail(null, AT)).toBeNull();
 
     followMailbox(null);
-    expect(knownMail(first, "inbox", 7)).toBeNull();
+    expect(knownMail(first, AT)).toBeNull();
     expect(openedMail(first, "inbox", 7)).toBeNull();
+    expect([mailStore().previews.size, mailStore().folders]).toEqual([0, null]);
   });
 
   it("stops loading when the list throws, so a pull can try again", async () => {
@@ -40,6 +49,65 @@ describe("the Postfach's session", () => {
     expect(await loadFolder(mailbox, "sent", "first", 0)).toBe("failed");
     // Loading again runs a new load instead of joining one that never ends.
     expect(await loadFolder(mailbox, "sent", "refresh", 1)).toBe("failed");
+  });
+});
+
+/** An inbox of 60 mails; the newest 50 are one page. */
+async function inbox() {
+  const mails = Array.from({ length: 60 }, (_, i) => fakeMail(i + 1, { date: "09-Nov-2026 09:00:00 +0100" }));
+  const fake = serverMailbox({ folders: { INBOX: mails, "Mail/sent": [], "Mail/drafts": [] } });
+  await loadFolder(fake.mailbox, "inbox", "first", 0);
+  return { ...fake, inbox: fake.folders.INBOX! };
+}
+const uids = () => folderView("inbox").mails.map((mail) => mail.uid);
+
+describe("looking for new mail while the list is open", () => {
+  it("puts new mails on top, drops moved ones and keeps the older ones loaded before", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    await loadFolder(mailbox, "inbox", "more", 0);
+    expect(uids()).toHaveLength(60);
+    mails.push(fakeMail(61, { date: "10-Nov-2026 09:00:00 +0100" }));
+    // Another device moved mail 40.
+    mails.splice(39, 1);
+    expect(await loadFolder(mailbox, "inbox", "quiet", 1)).toBe("done");
+    expect([uids()[0], uids().includes(40), uids().at(-1), uids().length]).toEqual([61, false, 1, 60]);
+    expect(folderView("inbox").older).toBeNull();
+  });
+
+  it("shows neither a wait nor a failure", async () => {
+    const { mailbox } = await inbox();
+    const offline: Mailbox = { ...mailbox, list: async () => ({ kind: "unavailable", error: "network" }) };
     followMailbox(null);
+    await loadFolder(mailbox, "inbox", "first", 0);
+    // The same mailbox as far as the lists are concerned: only its answer changed.
+    const list = vi.spyOn(mailbox, "list").mockImplementation(offline.list);
+    const looking = loadFolder(mailbox, "inbox", "quiet", 1);
+    expect(folderView("inbox").loading).toBeNull();
+    expect(await looking).toBe("failed");
+    expect([folderView("inbox").failure, uids().length]).toEqual([null, 50]);
+    list.mockRestore();
+  });
+});
+
+describe("what comes with the list", () => {
+  it("reads the first words after the list and marks nothing as read by it", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    const newest = folderView("inbox").mails[0]!;
+    await expect.poll(() => mailStore().previews.get(mailKey(newest))).toBe("Hallo Max, Grüße");
+    await expect.poll(() => mailStore().previews.size).toBe(50);
+    expect(mails.some((mail) => mail.flags.includes("\\Seen"))).toBe(false);
+    await expect.poll(() => mailStore().folders?.map((info) => info.folder)).toContain("sent");
+    expect(knownMail(mailbox, newest)?.seen).toBe(false);
+  });
+
+  it("knows the mails before and after the open one", async () => {
+    const { mailbox } = await inbox();
+    ok(await openMail(mailbox, "inbox", 60));
+    expect(neighbours({ folder: "inbox", uid: 60 }, null)).toMatchObject({ newer: null, older: { uid: 59 } });
+    expect(neighbours({ folder: "inbox", uid: 30 }, "unread")).toMatchObject({
+      newer: { uid: 31 },
+      older: { uid: 29 },
+    });
+    expect(neighbours({ folder: "sent", uid: 1 }, null)).toEqual({ newer: null, older: null });
   });
 });

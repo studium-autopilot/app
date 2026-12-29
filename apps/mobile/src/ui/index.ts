@@ -74,6 +74,7 @@ export {
   type SettingRowProps,
   type SettingTone,
 } from "./rows/SettingRow";
+export { SwipeRow, type SwipeAction } from "./rows/SwipeRow";
 export { SwitchRow } from "./rows/SwitchRow";
 
 // Chrome, sheets, and dialogs

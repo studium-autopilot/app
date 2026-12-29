@@ -10,6 +10,9 @@ import { safeFileName } from "../ilias/fileName";
 import type { BodyPart } from "./imapFetch";
 import type { MailAttachment } from "./types";
 
+/** A plain alternative under this many bytes holds a line break or nothing. */
+const PLAIN_MIN_BYTES = 5;
+
 export type BodySource = "plain" | "html" | "none";
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
@@ -55,7 +58,13 @@ export function chooseBody(root: BodyPart): { part: BodyPart | null; source: Bod
       .map((child) => pick(child, depth + 1))
       .filter((found): found is BodyPart => found !== null);
     if (node.type === "multipart/alternative")
-      return candidates.find((found) => found.type === "text/plain") ?? candidates[0] ?? null;
+      // Some newsletters send an empty plain alternative beside their HTML.
+      return (
+        candidates.find((found) => found.type === "text/plain" && found.size >= PLAIN_MIN_BYTES) ??
+        candidates.find((found) => found.type === "text/html") ??
+        candidates[0] ??
+        null
+      );
     return candidates[0] ?? null;
   };
   const part = pick(root, 0);
@@ -85,6 +94,12 @@ function mimeTypeOf(part: BodyPart): string {
   return /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(part.type) ? part.type : "application/octet-stream";
 }
 
+/** A picture of the text itself: not sent as an attachment, and marked inline or named by the HTML (Content-ID). */
+const isInline = (part: BodyPart): boolean =>
+  part.type.startsWith("image/") &&
+  part.disposition !== "attachment" &&
+  (part.disposition === "inline" || part.contentId !== null);
+
 /** Every attachment, in the order of the mail. */
 export function attachmentsOf(root: BodyPart, body: BodyPart | null): MailAttachment[] {
   const out: MailAttachment[] = [];
@@ -100,11 +115,17 @@ export function attachmentsOf(root: BodyPart, body: BodyPart | null): MailAttach
       continue;
     }
     if (node === body || (inAlternative && isTextBody(node))) continue;
-    out.push({ part: node.part, fileName: fileNameOf(node), mimeType: mimeTypeOf(node), encodedSize: node.size });
+    out.push({
+      part: node.part,
+      fileName: fileNameOf(node),
+      mimeType: mimeTypeOf(node),
+      encodedSize: node.size,
+      inline: isInline(node),
+    });
   }
   return out;
 }
 
 export function hasAttachments(root: BodyPart): boolean {
-  return attachmentsOf(root, chooseBody(root).part).length > 0;
+  return attachmentsOf(root, chooseBody(root).part).some((attachment) => !attachment.inline);
 }

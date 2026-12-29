@@ -2,7 +2,7 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
 import { memo, type ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
-import { endAction, endState } from "./endAction";
+import { endAction, endState, rowActions, type RowAction } from "./endAction";
 import { breakJoints, dayMonth, keepParts, partRuns, weekdayShort, type Part } from "../text/format";
 import { Icon } from "../primitives/Icon";
 import { ICON } from "../tokens/iconSize";
@@ -92,6 +92,8 @@ export interface DenseRowProps {
   lead?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** What a swipe or a long press does, for VoiceOver's and TalkBack's actions on a row that can be pressed. */
+  actions?: readonly RowAction[] | undefined;
   accessibilityLabel?: string;
 }
 
@@ -153,6 +155,7 @@ export const DenseRow = memo(function DenseRow({
   lead,
   onPress,
   onLongPress,
+  actions,
   accessibilityLabel,
 }: DenseRowProps) {
   const theme = useTheme();
@@ -324,15 +327,15 @@ export const DenseRow = memo(function DenseRow({
     </View>
   );
   if (!onPress && !onLongPress) return content;
-  const toggle = end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null;
+  const spoken = rowActions(end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null, actions);
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityActions={toggle?.accessibilityActions}
-      onAccessibilityAction={toggle?.onAccessibilityAction}
+      accessibilityActions={spoken?.accessibilityActions}
+      onAccessibilityAction={spoken?.onAccessibilityAction}
       accessibilityState={endState(end, selected)}
       style={({ pressed }) =>
         pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null
