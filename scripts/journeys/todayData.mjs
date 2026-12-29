@@ -86,7 +86,7 @@ export const todayDataJourneys = [
       ...expect("Keine Verbindung · Stand 18:00"),
       "--clock",
       "50400000",
-      ...expect("Dienstag, 17. November 2026", "Keine Verbindung · Stand gestern, 18:00"),
+      ...expect("Di, 17. November", "Keine Verbindung · Stand gestern, 18:00"),
     ],
   },
   {

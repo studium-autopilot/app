@@ -132,7 +132,7 @@ export const navigationJourneys = [
       ...linked("/lernplan", "Lernplan"),
       ...linked("/unterlagen/neu", "Neue Unterlagen"),
       ...linked("/aenderungen", "Änderungen"),
-      ...linked("/einstellungen/ki", "KI-Assistent"),
+      ...linked("/einstellungen/ki", "KI-Assistenten"),
       ...aria(HEUTE),
     ],
   ),

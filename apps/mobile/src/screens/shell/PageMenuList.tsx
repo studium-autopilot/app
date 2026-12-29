@@ -2,13 +2,13 @@ import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { usePathname } from "expo-router";
 import type { SFSymbol } from "expo-symbols";
 import { useMemo, useRef, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { MENU_PADDING, type RowSpan } from "./menuHeight";
+import { MENU_PADDING, moduleLabel, numberRoom, pageRoom, type RowSpan } from "./menuHeight";
 import { pageCount, spokenModule, spokenPage, useNavCounts } from "./navCounts";
 
 const LEAD = 24;
@@ -27,10 +27,13 @@ export interface DrawnMenuMetrics {
  */
 export function PageMenuList({
   container,
+  width,
   onOpen,
   onMeasure,
 }: {
   container: number;
+  /** The list's width in points. */
+  width: number;
   onOpen: (href: string) => void;
   onMeasure?: (metrics: DrawnMenuMetrics) => void;
 }) {
@@ -42,6 +45,7 @@ export function PageMenuList({
   const actions = useActions();
   const { today } = useNow();
   const active = openInMenu(usePathname());
+  const { fontScale } = useWindowDimensions();
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const unfolded = settings.menuModulesOpen;
   const pages = menuPages(isOtherProgramme(study.profile));
@@ -185,12 +189,12 @@ export function PageMenuList({
           )}
           {unfolded
             ? modules.map((code) => {
-                const name = `${code} ${moduleShort(study.catalog, code)}`.trim();
+                const name = moduleShort(study.catalog, code);
                 const files = counts.modules.get(code) ?? 0;
                 return row(
                   code,
-                  name,
-                  spokenModule(name, files),
+                  moduleLabel(code, name, pageRoom(width) - numberRoom(files, fontScale), fontScale),
+                  spokenModule(`${code} ${name}`.trim(), files),
                   active.module === code,
                   () => onOpen(`/studium/${encodeURIComponent(code)}`),
                   <View style={[styles.square, { backgroundColor: colourOf(code) }]} />,

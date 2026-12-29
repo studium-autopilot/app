@@ -121,7 +121,7 @@ export function NavControls() {
               accessibilityViewIsModal
               style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + SPACE.s }]}
             >
-              <PageMenuList container={SYSTEM_RADIUS.sheet} onOpen={go} />
+              <PageMenuList container={SYSTEM_RADIUS.sheet} width={screen.width} onOpen={go} />
             </View>
           </View>
         </Modal>
@@ -209,7 +209,7 @@ function FloatingPanel({
             },
           ]}
         >
-          <PageMenuList container={RADIUS.menu} onOpen={onOpen} onMeasure={setDrawn} />
+          <PageMenuList container={RADIUS.menu} width={placed.width} onOpen={onOpen} onMeasure={setDrawn} />
         </View>
       </View>
     </Modal>
