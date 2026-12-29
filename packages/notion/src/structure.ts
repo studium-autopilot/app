@@ -34,11 +34,11 @@ function schemaOf(name: SourceName, words: NotionWords): Json {
   const schema: Json = {};
   for (const prop of PROPS[name] as readonly PropName[])
     schema[wordOf(words, name, prop)] =
-      prop === "kind"
-        ? { select: { options: ENTRY_KINDS.map((kind) => words.kinds[kind]) } }
-        : prop === "key"
-          ? { ...TYPES.key, description: words.keyNotes[name] }
-          : TYPES[prop];
+      prop === "kind" ? { select: { options: ENTRY_KINDS.map((kind) => words.kinds[kind]) } } : { ...TYPES[prop] };
+  for (const [prop, note] of Object.entries(words.notes[name]) as [PropName, string][])
+    Object.assign(schema[wordOf(words, name, prop)] as Json, {
+      description: prop === "key" ? note + words.settingUp : note,
+    });
   return schema;
 }
 
@@ -55,19 +55,35 @@ function propertiesOf(source: Json): Map<string, { id: string; description: stri
   return found;
 }
 
-function refOf(database: Json, source: Json, name: SourceName, words: NotionWords, ready: boolean): SourceRef {
+/** The key's column: its note says whose database it is, and whether its views are made. */
+function keyOf(source: Json, name: SourceName, words: NotionWords): { id: string; ready: boolean } | null {
+  const note = words.notes[name].key;
+  for (const { id, description } of propertiesOf(source).values())
+    if (note !== undefined && (description === note || description === note + words.settingUp))
+      return { id, ready: description === note };
+  return null;
+}
+
+function refOf(database: Json, source: Json, name: SourceName, words: NotionWords): SourceRef {
   const properties = propertiesOf(source);
-  const props: SourceRef["props"] = {};
+  const notes = words.notes[name];
+  const known = new Set(Object.values(notes));
+  // Notion's own id, whatever the title's column is called.
+  const props: SourceRef["props"] = { title: "title" };
   for (const prop of PROPS[name] as readonly PropName[]) {
-    const id = properties.get(wordOf(words, name, prop))?.id;
+    if (prop === "title" || prop === "key") continue;
+    // By its note under any name; by its name only where the student emptied the note.
+    const noted = [...properties.values()].find(
+      ({ description }) => description !== null && description === notes[prop],
+    );
+    const called = properties.get(wordOf(words, name, prop));
+    const id = noted?.id ?? (called && !known.has(called.description ?? "") ? called.id : undefined);
     if (id !== undefined) props[prop] = id;
   }
-  // These two are known under any name: the title is Notion's own, the key carries its note.
-  props.title = "title";
-  const key = [...properties.values()].find(({ description }) => description === words.keyNotes[name])?.id;
-  if (key !== undefined) props.key = key;
+  const key = keyOf(source, name, words);
+  if (key !== null) props.key = key.id;
   const url = typeof database.url === "string" ? database.url : "";
-  return { database: idOf(database), source: idOf(source), url, props, ready };
+  return { database: idOf(database), source: idOf(source), url, props, ready: key?.ready === true };
 }
 
 const text = (content: string) => [{ type: "text", text: { content } }];
@@ -83,19 +99,17 @@ async function makeSource(client: NotionClient, name: SourceName, words: NotionW
   if (!isJson(first)) throw new NotionStop("refused", "no_data_source");
   const source = await client.find(`data_sources/${idOf(first)}`);
   if (source === null) throw new NotionStop("later");
-  return refOf(database, source, name, words, false);
+  return refOf(database, source, name, words);
 }
-
-/** A workspace with more databases than this is asked no further: 1000. */
-const MAX_PAGES = 10;
 
 /**
  * The part's database the app made before, known by the note on its key alone, wherever the student has put it and whatever they
- * call it. Never searched by name: Notion's search also returns what only sounds alike.
+ * call it. Never searched by name: Notion's search also returns what only sounds alike. Null only after the last page of the
+ * search: one that ends before could make a second database.
  */
 async function findExisting(client: NotionClient, name: SourceName, words: NotionWords): Promise<SourceRef | null> {
   let cursor: string | null = null;
-  for (let page = 0; page < MAX_PAGES; page++) {
+  for (;;) {
     const answer: Json = await client.send("POST", "search", {
       filter: { property: "object", value: "data_source" },
       sort: { timestamp: "last_edited_time", direction: "descending" },
@@ -105,14 +119,15 @@ async function findExisting(client: NotionClient, name: SourceName, words: Notio
     for (const source of Array.isArray(answer.results) ? answer.results.filter(isJson) : []) {
       const id = isJson(source.parent) ? source.parent.database_id : undefined;
       if (source.in_trash === true || typeof id !== "string") continue;
-      if (![...propertiesOf(source).values()].some(({ description }) => description === words.keyNotes[name])) continue;
+      if (keyOf(source, name, words) === null) continue;
       const database = await client.find(`databases/${id}`);
-      if (database !== null && database.in_trash !== true) return refOf(database, source, name, words, true);
+      if (database !== null && database.in_trash !== true) return refOf(database, source, name, words);
     }
-    if (answer.has_more !== true || typeof answer.next_cursor !== "string") return null;
+    if (answer.has_more !== true) return null;
+    if (typeof answer.next_cursor !== "string" || answer.next_cursor === cursor)
+      throw new NotionStop("later", "search");
     cursor = answer.next_cursor;
   }
-  return null;
 }
 
 /** The part's database, made or finished where needed; `keep` stores each step, so a setup cut off goes on where it stopped. */
@@ -127,6 +142,11 @@ export async function ensureSource(
   if (ref !== stored) await keep(ref);
   if (ref.ready) return ref;
   await makeViews(client, ref, name, words);
+  // Said in Notion too: another device that finds the database finishes one without this, and leaves a finished one alone.
+  if (ref.props.key !== undefined)
+    await client.send("PATCH", `data_sources/${ref.source}`, {
+      properties: { [ref.props.key]: { ...TYPES.key, description: words.notes[name].key } },
+    });
   const ready = { ...ref, ready: true };
   await keep(ready);
   return ready;

@@ -4,6 +4,7 @@
  * refresh. It never fails anything else: what goes wrong is reported and stays the link's problem.
  */
 import { REFRESH_PATH, readAccess, syncNotion, type NotionHttp, type SourceName } from "@studium-autopilot/notion";
+import { untilAborted } from "../../native/abortable";
 import { notionBroker, notionHttp } from "../../native/notionHttp";
 import type { AppSnapshot } from "../../state/store";
 import { setDevice, setDevices, sleepFor, type Runtime } from "../runtime";
@@ -23,6 +24,12 @@ export interface NotionWork {
   datesChanged(rt: Runtime): Promise<void>;
 }
 
+/** How long a sync has: until `deadline` on the clock, and no longer than until `cut` fires (a background task's end). */
+export interface NotionTurn {
+  deadline: number;
+  cut?: AbortSignal;
+}
+
 /** Ended from outside: switched off, disconnected, signed out, the demo. */
 class Ended extends Error {}
 
@@ -37,43 +44,49 @@ const save = (rt: Runtime, values: Partial<NotionValues>) =>
   setDevice(rt, "notion", { ...rt.device.notion, ...values });
 
 /** Notion's API with the stored access; a refused one is renewed once, and both halves of the new one are stored before use. */
-function apiOf(rt: Runtime, ended: AbortSignal): NotionHttp {
+function apiOf(rt: Runtime, ends: readonly AbortSignal[]): NotionHttp {
   const { fetch, origin } = rt.deps.notion as NonNullable<Runtime["deps"]["notion"]>;
   const keychain = notionKeychain(rt.deps.secrets);
-  const http = notionHttp(fetch, async () => (await keychain.access())?.accessToken ?? null, ended);
+  const http = notionHttp(fetch, async () => (await keychain.access())?.accessToken ?? null, ends);
   let renewed = false;
-  return async (request) => {
-    const answer = await http(request);
+  return async (request, ms) => {
+    const answer = await http(request, ms);
     if (answer?.status !== 401 || renewed) return answer;
     const refreshToken = (await keychain.access())?.refreshToken;
     if (!refreshToken) return answer;
+    const { signIn } = rt.notion;
+    // Never cut short: Notion may have ended the old access already, and the new one would be lost on its way.
     const fresh = await notionBroker(origin, fetch)(REFRESH_PATH, { refreshToken });
     // Our server or Notion can't be asked now: no reason to send the student through the sign-in again.
     if (fresh === null || fresh.status >= 500) return null;
     const access = fresh.status === 200 ? readAccess(fresh.body) : null;
     if (access === null) return answer;
     // Disconnected meanwhile: the new access must not come back into the Keychain.
-    if (ended.aborted) return null;
+    if (rt.notion.signIn !== signIn) return null;
     // Notion may leave the refresh token out where it still holds.
     await keychain.saveAccess({ ...access, refreshToken: access.refreshToken ?? refreshToken });
     renewed = true;
-    return http(request);
+    return http(request, ms);
   };
 }
 
-export function runNotion(rt: Runtime, work: NotionWork, deadline: number): Promise<void> {
+/** A sync, or one more after the one that runs. Resolves when it is through, for the caller at the latest when `turn.cut` fires. */
+export function runNotion(rt: Runtime, work: NotionWork, turn: NotionTurn): Promise<void> {
   const { notion } = rt;
-  if (rt.device.notion.consentedAt === null || !partsOf(rt).length || !mayUseNotion(rt)) return Promise.resolve();
+  if (notion.held > 0 || rt.device.notion.consentedAt === null || !partsOf(rt).length || !mayUseNotion(rt))
+    return Promise.resolve();
+  const waited = (run: Promise<void>) => (turn.cut ? untilAborted(run, turn.cut).catch(() => undefined) : run);
   if (notion.running) {
-    notion.again = true;
-    return notion.running;
+    if (notion.next === null || turn.deadline > notion.next.deadline) notion.next = turn;
+    return waited(notion.running);
   }
   const abort = new AbortController();
+  const inTime = (one: NotionTurn) => !one.cut?.aborted && rt.deps.clock.now() < one.deadline;
   const run: Promise<void> = (async () => {
-    do {
-      notion.again = false;
-      await once(rt, work, deadline, abort.signal);
-    } while (notion.again && !abort.signal.aborted && rt.deps.clock.now() < deadline);
+    for (let one: NotionTurn | null = turn; one !== null && !abort.signal.aborted && inTime(one); one = notion.next) {
+      notion.next = null;
+      await once(rt, work, one, abort.signal);
+    }
   })()
     .catch(async (error: unknown) => {
       if (error instanceof Ended) return;
@@ -82,12 +95,12 @@ export function runNotion(rt: Runtime, work: NotionWork, deadline: number): Prom
     })
     .finally(() => {
       if (notion.running !== run) return;
-      Object.assign(notion, { running: null, abort: null, progress: null, again: false });
+      Object.assign(notion, { running: null, abort: null, progress: null, next: null });
       rt.changed();
     });
   Object.assign(notion, { running: run, abort });
   rt.changed();
-  return run;
+  return waited(run);
 }
 
 /** Ends a running sync and waits for it; what it wrote stays, and the next one goes on from there. */
@@ -96,17 +109,31 @@ export async function stopNotion(rt: Runtime): Promise<void> {
   await rt.notion.running;
 }
 
-async function once(rt: Runtime, work: NotionWork, deadline: number, ended: AbortSignal): Promise<void> {
+/** `work` with no sync running, nor starting however one is asked for meanwhile. */
+export async function withoutNotion<T>(rt: Runtime, work: () => Promise<T>): Promise<T> {
+  rt.notion.held++;
+  try {
+    await stopNotion(rt);
+    return await work();
+  } finally {
+    rt.notion.held--;
+  }
+}
+
+async function once(rt: Runtime, work: NotionWork, { deadline, cut }: NotionTurn, ended: AbortSignal): Promise<void> {
+  const ends = cut ? [ended, cut] : [ended];
   const live = () => {
     if (ended.aborted) throw new Ended();
   };
   let shown = 0;
   const end = await syncNotion(
     {
-      http: apiOf(rt, ended),
-      sleep: sleepFor(rt),
+      http: apiOf(rt, ends),
+      sleep: (ms) => ends.reduce(untilAborted, sleepFor(rt)(ms)).catch(() => undefined),
       now: () => rt.deps.clock.now(),
-      deadline,
+      get deadline() {
+        return cut?.aborted ? -Infinity : deadline;
+      },
       live,
       words: NOTION_WORDS,
       parts: partsOf(rt),
@@ -114,10 +141,11 @@ async function once(rt: Runtime, work: NotionWork, deadline: number, ended: Abor
       // While the files move between the device and iCloud Drive their paths change: the next sync has them.
       files: async () => (rt.device.documentStorage.moving || rt.docs.storageSettling ? [] : notionFiles(rt)),
       content: (id) => notionContent(rt, id),
-      async gone(name) {
+      async gone(name, state) {
         live();
         const { parts, deleted } = rt.device.notion;
-        await save(rt, { parts: { ...parts, [name]: false }, deleted: [...deleted, name] });
+        const notion = { ...rt.device.notion, parts: { ...parts, [name]: false }, deleted: [...deleted, name] };
+        await setDevices(rt, { notion, notionRows: state });
         rt.changed();
       },
       async apply(changes) {

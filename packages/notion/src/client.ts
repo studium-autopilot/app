@@ -18,9 +18,10 @@ export interface NotionRequest {
   file?: { name: string; type: string; bytes: Uint8Array; part?: number };
 }
 
-/** Notion's answer; null when there was none (offline, a timeout). `retryAfter` in seconds. */
+/** Notion's answer within `ms`; null when there was none (offline, a timeout). `retryAfter` in seconds. */
 export type NotionHttp = (
   request: NotionRequest,
+  ms: number,
 ) => Promise<{ status: number; body: unknown; retryAfter: number | null } | null>;
 
 /**
@@ -43,10 +44,11 @@ export class NotionStop extends Error {
 
 export interface NotionClientDeps {
   http: NotionHttp;
+  /** Returns early when the sync was ended meanwhile. */
   sleep(ms: number): Promise<void>;
   now(): number;
-  /** The sync ends by then (ms on `now`'s clock); a wait that would pass it stops at once. */
-  deadline: number;
+  /** The sync ends by then (ms on `now`'s clock), a request under way too; read again each time, as it may move closer. */
+  readonly deadline: number;
   /** Throws when the sync was ended from outside (switched off, signed out). */
   live(): void;
 }
@@ -62,6 +64,8 @@ export interface NotionClient {
 }
 
 const MAX_TRIES = 5;
+/** A request's own time limit may fire this much before the clock says so. */
+const TIMER_SLACK_MS = 50;
 /** Notion takes a file up to here in one piece, and a larger one in parts of 5 to 20 MB. */
 const ONE_PIECE = 20 * 1024 * 1024;
 const PART = 10 * 1024 * 1024;
@@ -83,10 +87,11 @@ export function notionClient(deps: NotionClientDeps): NotionClient {
   async function ask(request: NotionRequest): Promise<{ status: number; body: unknown }> {
     for (let tries = 1; ; tries++) {
       deps.live();
-      if (deps.now() >= deps.deadline) throw new NotionStop("later");
-      const answer = await deps.http(request);
+      const left = deps.deadline - deps.now();
+      if (left <= 0) throw new NotionStop("later");
+      const answer = await deps.http(request, left);
       deps.live();
-      if (answer === null) throw new NotionStop(deps.now() >= deps.deadline ? "later" : "unreachable");
+      if (answer === null) throw new NotionStop(deps.now() + TIMER_SLACK_MS >= deps.deadline ? "later" : "unreachable");
       if (answer.status !== 429 && answer.status !== 529) return answer;
       const wait = Math.max(1, answer.retryAfter ?? 2 ** tries) * 1000;
       if (tries >= MAX_TRIES || deps.now() + wait >= deps.deadline) throw new NotionStop("later", codeOf(answer.body));

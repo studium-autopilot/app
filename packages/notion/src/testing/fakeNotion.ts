@@ -3,16 +3,14 @@
  * (known fields only, values of the property's type, a parent that exists), so a request Notion would refuse fails here too.
  * `state` sets how it behaves; the helpers do what a student does in Notion.
  */
-import { addDays, type IsoDate } from "@studium-autopilot/core";
 import type { NotionHttp, NotionRequest } from "../client";
 import {
-  empty,
+  APP,
   only,
   plainText,
   Refused,
   refuse,
-  stored,
-  TYPES,
+  STUDENT,
   type FakePage,
   type FakeProperty,
   type FakeSource,
@@ -20,6 +18,7 @@ import {
   type Json,
 } from "./fakeValues";
 import { fakeFiles, type FakeFile } from "./fakeFiles";
+import { fakePages } from "./fakePages";
 import { fakeViews } from "./fakeViews";
 
 export { plainText, type FakePage } from "./fakeValues";
@@ -31,16 +30,26 @@ export type FakeNotionState = "up" | "offline" | "login" | "limited" | "blocked"
 export interface FakeNotion {
   http: NotionHttp;
   state: FakeNotionState;
+  /** How long "limited" asks to wait. */
+  pauseSeconds: number;
   /** Every request that got an answer, as method and path. */
   readonly requests: string[];
   readonly pages: Map<string, FakePage>;
   readonly sources: Map<string, FakeSource>;
   readonly views: FakeView[];
+  /** How many more times a view is made or named before the connection fails. */
+  viewsLeft: number;
   /** The largest file it takes, in bytes: the Education Plan's until a test sets another. */
   limit: number;
   /** The file a page has attached, and the one its viewer shows. */
   attached(page: FakePage): FakeFile | undefined;
   shown(page: FakePage): FakeFile | undefined;
+  /** Refuses every file. */
+  refusesFiles: boolean;
+  /** A PDF of the student's own as a block, to put on a page. */
+  ownPdf(name: string): Json;
+  /** The request, as method and path, that gets no answer. */
+  failAt: string | null;
   /** Refuses writes whose title holds this. */
   refuse: string | null;
   /** The pages of the database titled `title`, not deleted. */
@@ -51,6 +60,8 @@ export interface FakeNotion {
   duplicate(page: FakePage): FakePage;
   rename(title: string, from: string, to: string): void;
   dropProperty(title: string, name: string): void;
+  /** A text column of the student's own. */
+  addColumn(title: string, name: string): void;
   /** Gives the database another name. */
   retitle(title: string, to: string): void;
   /** Puts the database in the trash. */
@@ -62,68 +73,19 @@ export interface FakeNotion {
 /** `perPage`: how many rows one answer to a query holds. */
 export function createFakeNotion(perPage = 100): FakeNotion {
   let count = 0;
-  /** Minutes since the first page could be made. */
-  let clock = 0;
-  const createdAt = () => {
-    const two = (n: number) => String(n).padStart(2, "0");
-    const day = addDays("2026-11-11" as IsoDate, Math.floor(clock / 1440));
-    return `${day}T${two(Math.floor(clock / 60) % 24)}:${two(clock % 60)}:00.000Z`;
-  };
   const newId = () => `00000000-0000-4000-8000-${String(++count).padStart(12, "0")}`;
-  const pages = new Map<string, FakePage>();
-  const store = fakeFiles(newId, pages);
+  const pageStore = fakePages(
+    newId,
+    (file) => store.has(file),
+    () => api.refuse,
+  );
+  const { pages, createdAt, setProperties, addPage, addProperties } = pageStore;
+  const store = fakeFiles(newId, pages, createdAt);
   const sources = new Map<string, FakeSource>();
   const viewStore = fakeViews(newId, sources);
   const { views } = viewStore;
   const requests: string[] = [];
 
-  const setProperties = (page: FakePage, source: FakeSource, sent: Json) => {
-    for (const [name, value] of Object.entries(sent)) {
-      const property = source.properties[name];
-      if (!property) return refuse(`${name} is not a property that exists`);
-      page.properties[name] = {
-        id: property.id,
-        type: property.type,
-        ...stored(property.type, value as Json, name, store.has),
-      };
-    }
-    if (
-      api.refuse !== null &&
-      plainText(Object.values(page.properties).find((p) => p.type === "title")).includes(api.refuse)
-    )
-      refuse("refused for the test");
-  };
-  const addPage = (parent: Json, sent: Json, source: FakeSource | null, blocks: Json[] = []): FakePage => {
-    const id = newId();
-    const page: FakePage = {
-      id,
-      parent,
-      created_time: createdAt(),
-      in_trash: false,
-      properties: {},
-      blocks,
-      url: `https://app.notion.com/p/${id.replace(/-/g, "")}`,
-    };
-    if (source) {
-      for (const [name, { id: property, type }] of Object.entries(source.properties))
-        page.properties[name] = { id: property, type, ...empty[type] };
-      setProperties(page, source, sent);
-    }
-    pages.set(id, page);
-    return page;
-  };
-  const addProperties = (source: FakeSource, sent: Json) => {
-    for (const [name, raw] of Object.entries(sent)) {
-      const config = raw as Json;
-      const type = TYPES.find((known) => known in config) ?? refuse(`${name} has no type`);
-      only(config, [type, "type", "description"], name);
-      source.properties[name] = {
-        id: type === "title" ? "title" : `p${++count}`,
-        type,
-        description: typeof config.description === "string" ? config.description : null,
-      };
-    }
-  };
   const sourceObject = (source: FakeSource): Json => ({
     object: "data_source",
     id: source.id,
@@ -155,10 +117,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
         const source = [...sources.values()].find((one) => one.database === id);
         return source ? databaseObject(source) : null;
       }
-      if (kind === "blocks" && rest === "children")
-        return pages.has(id)
-          ? { results: (pages.get(id) as FakePage).blocks.slice(0, Number(/page_size=(\d+)/.exec(query)?.[1] ?? 100)) }
-          : null;
+      if (kind === "views" && id) return viewStore.get(id);
       if (kind === "views") return viewStore.list(new URLSearchParams(query).get("database_id"));
     }
     if (method === "POST" && kind === "search") {
@@ -190,13 +149,25 @@ export function createFakeNotion(perPage = 100): FakeNotion {
         next_cursor: from + perPage < all.length ? String(from + perPage) : null,
       };
     }
+    if (method === "PATCH" && kind === "data_sources") {
+      const source = sources.get(id);
+      if (!source) return null;
+      only(sent, ["properties"], "data source");
+      for (const [key, raw] of Object.entries(sent.properties as Json)) {
+        const property = Object.values(source.properties).find((one) => one.id === key) ?? refuse(`${key} is unknown`);
+        // Notion takes a description only together with the column's type.
+        if (!(property.type in (raw as Json))) refuse(`${key}: no type`);
+        property.description = String((raw as Json).description);
+      }
+      return sourceObject(source);
+    }
     if (method === "POST" && kind === "pages") {
       only(sent, ["parent", "properties", "icon", "children", "notifications"], "page");
       const parent = sent.parent as Json;
       const source = sources.get(String(parent.data_source_id));
       if (!source) return null;
       const blocks = ((sent.children ?? []) as Json[]).map(store.block);
-      return pageObject(addPage(parent, sent.properties as Json, source, blocks));
+      return pageObject(addPage(parent, sent.properties as Json, source, APP, blocks));
     }
     if (method === "PATCH" && kind === "pages") {
       only(sent, ["properties", "in_trash", "notifications"], "page");
@@ -226,28 +197,42 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     [...sources.values()].reverse().find((source) => source.title === title) ?? refuse(`no database ${title}`);
   const api: FakeNotion = {
     state: "up",
+    pauseSeconds: 2,
     requests,
     pages,
     sources,
     views,
     refuse: null,
+    failAt: null,
+    viewsLeft: Infinity,
     get limit() {
       return store.limit;
     },
     set limit(bytes) {
       store.limit = bytes;
     },
+    get refusesFiles() {
+      return store.refuses;
+    },
+    set refusesFiles(on) {
+      store.refuses = on;
+    },
+    ownPdf: store.own,
     attached: (page) => {
       const files = Object.values(page.properties).find((p) => p.type === "files")?.files as Json[] | undefined;
       return store.at((files?.[0]?.file as Json | undefined)?.url);
     },
     shown: (page) => {
-      const block = page.blocks.find((one) => one.type === "pdf" || one.type === "image");
+      const blocks = page.blocks.flatMap((one) => [one, ...((one.children ?? []) as Json[])]);
+      const block = blocks.find((one) => (one.type === "pdf" || one.type === "image") && one.created_by === APP);
       return store.at(((block?.[String(block.type)] as Json | undefined)?.file as Json | undefined)?.url);
     },
     async http(request): Promise<Answer | null> {
       if (api.state === "offline") return null;
-      requests.push(`${request.method} ${request.path.split("?")[0] ?? ""}`);
+      const asked = `${request.method} ${request.path.split("?")[0] ?? ""}`;
+      if (api.failAt === asked) return null;
+      if (/^(?:POST|PATCH) views/.test(asked) && --api.viewsLeft < 0) return null;
+      requests.push(asked);
       const error = (status: number, code: string, retryAfter: number | null = null) => ({
         status,
         body: { object: "error", status, code },
@@ -258,7 +243,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
         return error(403, "restricted_resource");
       if (api.state === "limited") {
         api.state = "up";
-        return error(429, "rate_limited", 2);
+        return error(429, "rate_limited", api.pauseSeconds);
       }
       try {
         // As over the network: what isn't JSON is lost.
@@ -283,13 +268,14 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       setProperties(page, sources.get(String(page.parent.data_source_id)) as FakeSource, properties),
     write: (title, properties) => {
       const source = sourceBy(title);
-      return addPage({ type: "data_source_id", data_source_id: source.id }, properties, source);
+      return addPage({ type: "data_source_id", data_source_id: source.id }, properties, source, STUDENT);
     },
     duplicate: (page) => {
       const copy: FakePage = {
         ...structuredClone(page),
         id: newId(),
         created_time: createdAt(),
+        created_by: STUDENT,
       };
       pages.set(copy.id, copy);
       return copy;
@@ -309,9 +295,16 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       delete source.properties[name];
       for (const page of pages.values()) if (page.parent.data_source_id === source.id) delete page.properties[name];
     },
+    addColumn: (title, name) => {
+      const source = sourceBy(title);
+      addProperties(source, { [name]: { rich_text: {} } });
+      for (const page of pages.values())
+        if (page.parent.data_source_id === source.id)
+          page.properties[name] = { id: source.properties[name]?.id, type: "rich_text", rich_text: [] };
+    },
     retitle: (title, to) => void (sourceBy(title).title = to),
     trash: (title) => void (sourceBy(title).in_trash = true),
-    wait: (minutes) => void (clock += minutes),
+    wait: pageStore.wait,
   };
   return api;
 }

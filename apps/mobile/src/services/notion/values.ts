@@ -18,6 +18,8 @@ export interface NotionValues {
   consent: number | null;
   /** The workspace's name as Notion gave it. */
   workspace: string | null;
+  /** The workspace the rows are known of; its name alone may be another one's too. */
+  workspaceId: string | null;
   /** The last sync that ended with both sides the same. */
   syncedAt: number | null;
   /** `app`: a sync threw here. */
@@ -30,6 +32,7 @@ export const NO_NOTION: NotionValues = {
   consentedAt: null,
   consent: null,
   workspace: null,
+  workspaceId: null,
   syncedAt: null,
   problem: null,
 };

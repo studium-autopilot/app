@@ -2,7 +2,8 @@
 import { NotionStop, type Json, type NotionClient, type NotionClientDeps } from "./client";
 import type { Incoming } from "./incoming";
 import type { FileRow, NotionWords, SourceName, StudyRows } from "./model";
-import type { RemoteRow } from "./remote";
+import { readMe, type Me } from "./me";
+import { hasOwnValues, titleNow, type RemoteRow } from "./remote";
 import { named, type Values } from "./rowValues";
 import type { NotionState, SourceRef } from "./state";
 import type { PropNames } from "./structure";
@@ -19,8 +20,11 @@ export interface NotionSyncDeps extends NotionClientDeps {
   /** Takes the student's changes into the app; `rows` then says what the app wants after them. */
   apply(changes: readonly Incoming[]): Promise<void>;
   keep(state: NotionState): Promise<void>;
-  /** The student deleted this part's database in Notion: it is switched off, not made again. */
-  gone(name: SourceName): Promise<void>;
+  /**
+   * The student deleted this part's database in Notion: it is switched off, not made again. Stored with `state`, which no longer
+   * knows the database, in one step: with only one of them stored, the next sync would make the database anew.
+   */
+  gone(name: SourceName, state: NotionState): Promise<void>;
   progress(name: SourceName, done: number, total: number): void;
   /** Notion refused one row's values: it is left out, the others go on. For the log: Notion's code only. */
   refused(code: string | null): void;
@@ -47,6 +51,7 @@ export function partOf<N extends SourceName>(
 ) {
   let writes = 0;
   let total = 0;
+  let me: Promise<Me> | null = null;
   const known = (): Readonly<Record<string, KnownIn<N>>> =>
     memory.current()[name] as unknown as Readonly<Record<string, KnownIn<N>>>;
   /** In memory alone; `wrote` and the end store it. */
@@ -66,6 +71,8 @@ export function partOf<N extends SourceName>(
     deps,
     names,
     source: ref.source,
+    /** Who the app is in this workspace, asked once and only where it matters. */
+    me: () => (me ??= readMe(client)),
     known,
     mark,
     keep: () => memory.keep(),
@@ -114,13 +121,15 @@ export function partOf<N extends SourceName>(
       return deleted;
     },
     /**
-     * A row the app no longer has. An empty page goes to Notion's trash; one with something written in it stays, with `values`
-     * saying so.
+     * A row the app no longer has. A page as the app made it goes to Notion's trash; one with something of the student's (text
+     * on it, a value in a column of their own, another title than `title`) stays, with `values` saying so.
      */
-    async clear(page: string, values: Values | null): Promise<void> {
-      const blocks = await client.find(`blocks/${page}/children?page_size=1`);
-      if (blocks === null) return;
-      if (Array.isArray(blocks.results) && blocks.results.length === 0)
+    async clear(page: string, title: string, values: Values | null): Promise<void> {
+      const now = await client.find(`pages/${page}`);
+      const blocks = now === null ? null : await client.find(`blocks/${page}/children?page_size=1`);
+      if (now === null || blocks === null || now.in_trash === true) return;
+      const empty = Array.isArray(blocks.results) && blocks.results.length === 0;
+      if (empty && !hasOwnValues(now, names) && titleNow(now, names) === title)
         await client.send("PATCH", `pages/${page}`, { in_trash: true });
       else if (values !== null) await this.update(page, values);
       await wrote();

@@ -1,6 +1,6 @@
 /** A device for the sync's tests: what its app holds, what it knows of Notion, and a sync of the two. */
 import type { IsoDate } from "@studium-autopilot/core";
-import type { Incoming } from "../incoming";
+import type { Incoming, TaskChange } from "../incoming";
 import type { EntryRow, FileRow, NotionWords, SourceName, StudyRows, TaskRow } from "../model";
 import { EMPTY_STATE, type NotionState } from "../state";
 import { syncNotion, type SyncEnd } from "../sync";
@@ -63,11 +63,30 @@ export const WORDS: NotionWords = {
   tooLarge: "Only in ILIAS: too large",
   notTaken: "Only in ILIAS: kind of file",
   notHere: "Only in ILIAS: not in the app",
-  keyNotes: {
-    entries: "Links this date to the app",
-    tasks: "Links this task to the app",
-    files: "Links this document to the app",
+  refused: "Only in ILIAS: refused",
+  notes: {
+    entries: {
+      when: "App: date",
+      kind: "App: kind",
+      module: "App: module",
+      place: "App: place",
+      hint: "App: hint",
+      done: "App: done",
+      link: "App: link",
+      key: "Links this date to the app",
+    },
+    tasks: { done: "App: done", when: "App: due", module: "App: module", key: "Links this task to the app" },
+    files: {
+      module: "App: module",
+      folder: "App: folder",
+      file: "App: file",
+      changed: "App: changed",
+      hint: "App: hint",
+      link: "App: link",
+      key: "Links this document to the app",
+    },
   },
+  settingUp: " (setting up)",
 };
 
 export const lecture = (date: string, patch: Partial<EntryRow> = {}): EntryRow => ({
@@ -127,6 +146,8 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
     changes: [] as Incoming[],
     refused: [] as (string | null)[],
     slept: 0,
+    /** Something the student does in the app right before the sync's changes land there. */
+    beforeApply: (): void => undefined,
     async content(id: string): Promise<Uint8Array> {
       const { version, size } = self.files.find((one) => one.id === id) as FileRow;
       const bytes = new Uint8Array(size);
@@ -147,11 +168,15 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
           rows: () => self.app,
           files: async () => self.files,
           content: (id) => self.content(id),
-          gone: async (name) => void (self.parts = self.parts.filter((part) => part !== name)),
+          gone: async (name, state) => {
+            self.parts = self.parts.filter((part) => part !== name);
+            self.state = state;
+          },
           refused: (code) => self.refused.push(code),
           progress: () => undefined,
           keep: async (state) => void (self.state = JSON.parse(JSON.stringify(state)) as NotionState),
           apply: async (changes) => {
+            self.beforeApply();
             self.changes.push(...changes);
             for (const change of changes) apply(change);
           },
@@ -170,9 +195,20 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
       self.set({ entries: entries.map((row) => (row.id === change.id ? { ...row, done: change.done } : row)) });
     else if (change.kind === "task-add") self.set({ tasks: [...tasks, change.task] });
     else if (change.kind === "task-delete") self.set({ tasks: tasks.filter((row) => row.id !== change.id) });
-    else self.set({ tasks: tasks.map((row) => (row.id === change.task.id ? change.task : row)) });
+    else self.set({ tasks: tasks.map((row) => (row.id === change.id ? patched(row, change.change) : row)) });
   };
   return self;
+}
+function patched({ due: hadDue, module: hadModule, ...row }: TaskRow, change: TaskChange): TaskRow {
+  const due = change.due === undefined ? hadDue : change.due;
+  const module = change.module === undefined ? hadModule : change.module;
+  return {
+    ...row,
+    ...(change.title === undefined ? {} : { title: change.title }),
+    ...(change.done === undefined ? {} : { done: change.done }),
+    ...(due == null ? {} : { due }),
+    ...(module == null ? {} : { module }),
+  };
 }
 export const writes = (notion: FakeNotion) =>
   notion.requests.filter((r) => /^(?:PATCH|POST (?:pages|databases|views|file_uploads))/.test(r)).length;

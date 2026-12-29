@@ -18,13 +18,14 @@ import {
 import { notionBroker } from "../../native/notionHttp";
 import { setDevice, setDevices, type Runtime } from "../runtime";
 import { notionKeychain } from "./keychain";
-import { mayUseNotion, stopNotion } from "./sync";
+import { mayUseNotion, withoutNotion } from "./sync";
 import { NO_NOTION, NOTION_CONSENT_VERSION } from "./values";
 
 /** Why connecting stopped: said no in Notion, took too long or came from elsewhere, or our server or Notion can't be reached. */
 export type ConnectFailure = "denied" | "expired" | "unreachable" | "off" | "signed-out";
 export type ConnectStart = { kind: "opened" } | { kind: "failed"; reason: ConnectFailure };
-export type ConnectEnd = { kind: "connected" } | { kind: "failed"; reason: ConnectFailure };
+/** `ignored`: the answer to a sign-in that no longer counts, as another was started or the link ended since. */
+export type ConnectEnd = { kind: "connected" } | { kind: "ignored" } | { kind: "failed"; reason: ConnectFailure };
 
 const failed = (reason: ConnectFailure) => ({ kind: "failed" as const, reason });
 
@@ -47,23 +48,33 @@ export async function startConnect(rt: Runtime): Promise<ConnectStart> {
   if (refused) return failed(refused);
   const verifier = base64url(Uint8Array.from({ length: 32 }, () => Math.floor(rt.deps.random() * 256)));
   const challenge = base64url(hexBytes(await rt.deps.sha256(new TextEncoder().encode(verifier))));
+  rt.notion.signIn++;
   await notionKeychain(rt.deps.secrets).savePending({ verifier, startedAt: rt.deps.clock.now() });
   await deps.open(`${deps.origin}${CONNECT_PATH}?c=${challenge}`);
   return { kind: "opened" };
+}
+
+/** Notion forgets an access; whether it said so. */
+async function revoke(rt: Runtime, accessToken: string): Promise<boolean> {
+  const deps = rt.deps.notion;
+  const answer = deps ? await notionBroker(deps.origin, deps.fetch)(REVOKE_PATH, { accessToken }) : null;
+  return answer?.status === 204;
 }
 
 /** The way back from the browser: the access for the ticket, if this app started the sign-in and it is still the same one. */
 export async function finishConnect(rt: Runtime, back: NotionReturn): Promise<ConnectEnd> {
   const deps = rt.deps.notion;
   const keychain = notionKeychain(rt.deps.secrets);
+  const { signIn } = rt.notion;
   const pending = await keychain.pending();
+  const challenge = pending && base64url(hexBytes(await rt.deps.sha256(new TextEncoder().encode(pending.verifier))));
   if (back.kind === "denied") {
-    await keychain.forgetPending();
+    if (challenge !== null && back.challenge !== null && back.challenge !== challenge) return { kind: "ignored" };
+    if (back.challenge === challenge) await keychain.forgetPending();
     return failed("denied");
   }
   if (!deps || !mayUseNotion(rt)) return failed(deps ? "signed-out" : "off");
   if (!pending || rt.deps.clock.now() - pending.startedAt > SIGN_IN_MS) return failed("expired");
-  const challenge = base64url(hexBytes(await rt.deps.sha256(new TextEncoder().encode(pending.verifier))));
   if (challenge !== back.challenge) return failed("expired");
   const answer = await notionBroker(deps.origin, deps.fetch)(TOKEN_PATH, {
     ticket: back.ticket,
@@ -72,55 +83,63 @@ export async function finishConnect(rt: Runtime, back: NotionReturn): Promise<Co
   if (answer === null || answer.status === 502) return failed("unreachable");
   const access = answer.status === 200 ? readAccess(answer.body) : null;
   if (!access) return failed(answer.status === 503 ? "off" : "expired");
-  await stopNotion(rt);
-  await keychain.saveAccess(access);
-  await keychain.forgetPending();
-  const before = rt.device.notion;
-  // Connected again after Notion ended the access: the same databases go on. Those of another workspace aren't found and
-  // made anew.
-  const same = before.consentedAt !== null && before.workspace === access.workspace;
-  await setDevices(rt, {
-    notion: {
-      ...NO_NOTION,
-      parts: before.parts,
-      consentedAt: rt.deps.clock.now(),
-      consent: NOTION_CONSENT_VERSION,
-      workspace: access.workspace,
-      syncedAt: same ? before.syncedAt : null,
-    },
-    ...(same ? {} : { notionRows: EMPTY_STATE }),
+  // Disconnected, signed out or started over while Notion answered: the access must not bring the link back.
+  const wanted = () => rt.notion.signIn === signIn && mayUseNotion(rt);
+  const saved = await withoutNotion(rt, async () => {
+    if (!wanted()) return false;
+    await keychain.forgetPending();
+    if (!wanted()) return false;
+    await keychain.saveAccess(access);
+    if (!wanted()) {
+      await keychain.forgetAccess();
+      return false;
+    }
+    const before = rt.device.notion;
+    // Connected again after Notion ended the access: the same databases go on. Those of another workspace aren't found and
+    // made anew.
+    const same =
+      before.consentedAt !== null && access.workspaceId !== null && before.workspaceId === access.workspaceId;
+    await setDevices(rt, {
+      notion: {
+        ...NO_NOTION,
+        parts: before.parts,
+        consentedAt: rt.deps.clock.now(),
+        consent: NOTION_CONSENT_VERSION,
+        workspace: access.workspace,
+        workspaceId: access.workspaceId,
+        syncedAt: same ? before.syncedAt : null,
+      },
+      ...(same ? {} : { notionRows: EMPTY_STATE }),
+    });
+    return true;
   });
-  return { kind: "connected" };
+  if (saved) return { kind: "connected" };
+  await revoke(rt, access.accessToken);
+  return { kind: "ignored" };
 }
 
 /** A part's switch: off stops it and leaves its database as it is; on again, the same one goes on. */
 export async function setNotionPart(rt: Runtime, part: SourceName, on: boolean): Promise<void> {
-  await stopNotion(rt);
-  const now = rt.device.notion;
-  await setDevice(rt, "notion", {
-    ...now,
-    parts: { ...now.parts, [part]: on },
-    deleted: now.deleted.filter((name) => name !== part),
-    problem: null,
+  await withoutNotion(rt, async () => {
+    const now = rt.device.notion;
+    await setDevice(rt, "notion", {
+      ...now,
+      parts: { ...now.parts, [part]: on },
+      deleted: now.deleted.filter((name) => name !== part),
+      problem: null,
+    });
   });
-}
-
-/** Everything of the link on this device; what is in Notion is the student's and stays. */
-export async function forgetNotion(rt: Runtime): Promise<void> {
-  await stopNotion(rt);
-  await notionKeychain(rt.deps.secrets).forget();
-  await setDevices(rt, { notion: NO_NOTION, notionRows: EMPTY_STATE });
 }
 
 /** "Verbindung trennen": Notion forgets the access too. Offline it goes from this device all the same, and `false` says so. */
 export async function disconnect(rt: Runtime): Promise<boolean> {
-  await stopNotion(rt);
-  const deps = rt.deps.notion;
-  const access = await notionKeychain(rt.deps.secrets).access();
-  const answer =
-    deps && access
-      ? await notionBroker(deps.origin, deps.fetch)(REVOKE_PATH, { accessToken: access.accessToken })
-      : null;
-  await forgetNotion(rt);
-  return access === null || answer?.status === 204;
+  rt.notion.signIn++;
+  return withoutNotion(rt, async () => {
+    const keychain = notionKeychain(rt.deps.secrets);
+    const access = await keychain.access();
+    const revoked = access === null || (await revoke(rt, access.accessToken));
+    await keychain.forget();
+    await setDevices(rt, { notion: NO_NOTION, notionRows: EMPTY_STATE });
+    return revoked;
+  });
 }

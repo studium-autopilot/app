@@ -7,16 +7,27 @@ import type { StudyRows, TaskRow } from "./model";
 import type { RemoteRow } from "./remote";
 import type { NotionState } from "./state";
 
+/** Only the fields the student changed in Notion, null for one they emptied: the app may have others newer than this sync knows. */
+export interface TaskChange {
+  title?: string;
+  due?: IsoDate | null;
+  module?: string | null;
+  done?: boolean;
+}
+
 export type Incoming =
   | { kind: "tick"; id: string; done: boolean }
   | { kind: "task-add"; task: TaskRow }
-  | { kind: "task-change"; task: TaskRow }
+  | { kind: "task-change"; id: string; change: TaskChange }
   | { kind: "task-delete"; id: string };
 
 /** A to-do written in Notion gets its id from its page, so two devices that both find it add one, not two. */
 export const taskIdOf = (page: string): string => `todo-n${page.replace(/-/g, "")}`;
 
-/** A copy the student made of a row carries its key too; one made this much later is theirs, not a second device's. */
+/**
+ * A copy the student made of a row carries its key too, as does the second row of two devices that made one at the same time.
+ * Notion says who made a page; where it doesn't name the student, one made this much later is still theirs.
+ */
 const COPY_AFTER_MINUTES = 10;
 
 /** Minutes from one of Notion's times ("2026-11-11T10:15:00.000Z", always UTC) to a later one. */
@@ -61,20 +72,35 @@ export function taskFrom(id: string, remote: RemoteRow, before?: TaskRow): TaskR
   };
 }
 
+/** What Notion changed since `before` and the app doesn't have yet; null where that is nothing. */
+export function changeOf(before: TaskRow, app: TaskRow, notion: TaskRow): TaskChange | null {
+  const differs = (field: "title" | "due" | "module" | "done") =>
+    notion[field] !== before[field] && notion[field] !== app[field];
+  const change: TaskChange = {
+    ...(differs("title") ? { title: notion.title } : {}),
+    ...(differs("due") ? { due: notion.due ?? null } : {}),
+    ...(differs("module") ? { module: notion.module ?? null } : {}),
+    ...(differs("done") ? { done: notion.done } : {}),
+  };
+  return Object.keys(change).length ? change : null;
+}
+
 export const sameTask = (a: TaskRow, b: TaskRow): boolean =>
   a.title === b.title && a.due === b.due && a.module === b.module && a.done === b.done;
 
-/** The to-dos the student wrote in Notion: rows without a key, and later copies of one with it. */
+/** The to-dos the student (`owner`) wrote in Notion: rows without a key, and their copies of one with it. */
 export function newTasks(
   rows: readonly RemoteRow[],
   copies: readonly RemoteRow[],
   originals: ReadonlyMap<string, RemoteRow>,
+  owner: string | null,
 ): NewTask[] {
-  const later = copies.filter((copy) => {
+  const theirs = copies.filter((copy) => {
+    if (owner !== null && copy.createdBy === owner) return true;
     const original = originals.get(copy.key);
     return original !== undefined && minutesBetween(original.createdAt, copy.createdAt) > COPY_AFTER_MINUTES;
   });
-  return [...rows.filter((row) => row.key === ""), ...later]
+  return [...rows.filter((row) => row.key === ""), ...theirs]
     .filter((row) => row.title !== "")
     .map((row) => ({ page: row.page, task: taskFrom(taskIdOf(row.page), row) }));
 }

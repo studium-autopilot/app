@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mergeTask } from "./syncTasks";
+import { changeOf } from "./incoming";
 import { day, deadline, device, file, lecture, synced, task, textOf, title, WORDS, writes } from "./testing/device";
 import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
+
+const WHEN = { date: day("2026-11-12"), start: 615 };
 
 describe("the first sync", () => {
   it("makes a private database of its own for each part, and no page around them", async () => {
@@ -122,7 +124,33 @@ describe("what leaves the app", () => {
   });
 });
 
+it("keeps a page whose only note is in a column of the student's own, or in its title", async () => {
+  const { notion, phone } = await synced({ tasks: [task("a"), task("b")], entries: [lecture("2026-11-12")] });
+  notion.addColumn("Tasks", "Notes");
+  notion.edit(notion.row("Tasks", "Task a"), { Notes: { rich_text: [{ type: "text", text: { content: "p. 12" } }] } });
+  notion.edit(notion.rows("Calendar")[0] as FakePage, { Name: title("Elasticity") });
+  phone.set({ entries: [], tasks: [] });
+  await phone.sync();
+  expect(notion.rows("Tasks").map((page) => textOf(page, "Notes"))).toEqual(["p. 12"]);
+  expect(notion.rows("Calendar").map((page) => textOf(page, "Hint"))).toEqual([WORDS.removed]);
+});
+
+it("brings a very long title there and back whole", async () => {
+  const long = `${"a".repeat(1999)}😀${"b".repeat(3000)}`;
+  const { notion, phone } = await synced({ tasks: [task("a", { title: long })] });
+  await phone.sync();
+  expect(phone.changes).toEqual([]);
+  expect(textOf(notion.rows("Tasks")[0] as FakePage, "Task")).toBe(long);
+});
+
 describe("another device, or this one connected again", () => {
+  it("corrects a lesson that ends at another time since", async () => {
+    const { notion } = await synced({ entries: [lecture("2026-11-12")] });
+    const tablet = device(notion, { entries: [lecture("2026-11-12", { when: { ...WHEN, end: 800 } })] });
+    await tablet.sync();
+    expect(JSON.stringify(notion.rows("Calendar")[0]?.properties.Date)).toContain("T13:20:00");
+  });
+
   it("takes the databases over: no second one, no second row, titles and ticks of the student's stay", async () => {
     const { notion } = await synced();
     notion.edit(notion.rows("Calendar")[0] as FakePage, { Name: title("My lecture") });
@@ -183,6 +211,8 @@ describe("when Notion doesn't answer as wished", () => {
     expect(phone.parts).toEqual(["entries", "files"]);
     expect(notion.rows("Calendar")).toHaveLength(4);
     expect(phone.app.tasks).toHaveLength(1);
+    // Cut off right there, it knows the database or the switch is off: never neither, which would make a new one.
+    expect(phone.state.sources.tasks).toBeUndefined();
     // Switched on again, it starts anew.
     phone.parts.push("tasks");
     await phone.sync();
@@ -191,12 +221,21 @@ describe("when Notion doesn't answer as wished", () => {
 });
 
 describe("a task changed on both sides", () => {
-  it("keeps both sides' changes to one task, field by field", () => {
+  it("takes over only the fields Notion changed, so a tick made meanwhile in the app stays", () => {
     const before = task("a", { due: day("2026-11-12") });
-    expect(mergeTask(before, { ...before, done: true }, task("a", { title: "New" }))).toEqual({
-      id: "a",
+    expect(changeOf(before, { ...before, done: true }, task("a", { title: "New" }))).toEqual({
       title: "New",
-      done: true,
+      due: null,
     });
+    expect(changeOf(before, { ...before, title: "New" }, { ...before, title: "New" })).toBeNull();
+  });
+
+  it("keeps a tick that lands between the sync's look at the app and its write", async () => {
+    const { notion, phone } = await synced();
+    notion.edit(notion.row("Tasks", "Task a"), { Task: title("Renamed") });
+    phone.beforeApply = () => phone.set({ tasks: phone.app.tasks.map((row) => ({ ...row, done: true })) });
+    await phone.sync();
+    expect(phone.app.tasks).toMatchObject([{ title: "Renamed", done: true }]);
+    expect(notion.row("Tasks", "Renamed").properties.Done).toMatchObject({ checkbox: true });
   });
 });

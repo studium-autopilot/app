@@ -43,6 +43,7 @@ import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
 import type { NotionDeps } from "./notion/deps";
+import type { NotionTurn } from "./notion/sync";
 import type { NotionProgress } from "./notion/view";
 import type { RelayKeeper } from "./relay/keeper";
 import type { SyncBackend } from "./sync/backend";
@@ -183,9 +184,13 @@ export interface MirrorRuntime {
 export interface NotionRuntime {
   running: Promise<void> | null;
   abort: AbortController | null;
-  /** Something changed while a sync ran: one more follows. */
-  again: boolean;
+  /** Something changed while a sync ran: one more follows, with the most time any who asked for it has. */
+  next: NotionTurn | null;
   progress: NotionProgress | null;
+  /** Above 0 no sync starts, whoever asks: the account's data is going, or the store closed (`withoutNotion`). */
+  held: number;
+  /** Counts the sign-ins started and the links ended: an access that comes for an earlier one is thrown away. */
+  signIn: number;
 }
 
 /** Multi-device sync running flags and live learning sessions notified on merge. */

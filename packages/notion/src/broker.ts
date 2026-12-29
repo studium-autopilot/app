@@ -34,6 +34,8 @@ export interface NotionAccess {
   refreshToken: string | null;
   /** The workspace's name, for the settings; null where Notion names none. */
   workspace: string | null;
+  /** The workspace itself: two may have one name. */
+  workspaceId: string | null;
 }
 
 /** Header-safe and short enough: anything else is no token. */
@@ -43,24 +45,28 @@ export const isToken = (text: unknown): text is string =>
 /** The server's answer read strictly, null when it isn't one. */
 export function readAccess(body: unknown): NotionAccess | null {
   if (typeof body !== "object" || body === null) return null;
-  const { accessToken, refreshToken, workspace } = body as Record<string, unknown>;
+  const { accessToken, refreshToken, workspace, workspaceId } = body as Record<string, unknown>;
   if (!isToken(accessToken)) return null;
   return {
     accessToken,
     refreshToken: isToken(refreshToken) ? refreshToken : null,
     workspace: typeof workspace === "string" && workspace !== "" ? workspace.slice(0, 200) : null,
+    workspaceId: typeof workspaceId === "string" && /^[A-Za-z0-9-]{1,64}$/.test(workspaceId) ? workspaceId : null,
   };
 }
 
-export type NotionReturn = { kind: "ticket"; ticket: string; challenge: string } | { kind: "denied" };
+/** `challenge` names the sign-in it answers; null where Notion's no doesn't say. */
+export type NotionReturn =
+  | { kind: "ticket"; ticket: string; challenge: string }
+  | { kind: "denied"; challenge: string | null };
 
 /** The link the server's page opened the app with, or null for any other. */
 export function readReturn(link: string): NotionReturn | null {
   const match = /^(?:studiumautopilot:\/{2,3}|\/)notion\/?\?([A-Za-z0-9_\-=&]+)$/.exec(link);
   if (!match) return null;
   const params = new Map((match[1] ?? "").split("&").map((pair) => pair.split("=", 2) as [string, string | undefined]));
-  if (params.get("denied") === "1") return { kind: "denied" };
-  const ticket = params.get("ticket");
   const challenge = params.get("c");
+  if (params.get("denied") === "1") return { kind: "denied", challenge: isSecret(challenge) ? challenge : null };
+  const ticket = params.get("ticket");
   return isTicket(ticket) && isSecret(challenge) ? { kind: "ticket", ticket, challenge } : null;
 }

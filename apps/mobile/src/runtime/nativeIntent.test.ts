@@ -107,7 +107,7 @@ describe("the way back from Notion's sign-in", () => {
   it("knows a refusal, and takes no link without a whole answer", () => {
     platform.OS = "ios";
     redirectSystemPath({ path: "studiumautopilot://notion?denied=1", initial: false });
-    expect(notionReturn.takeNotionReturn()).toEqual({ kind: "denied" });
+    expect(notionReturn.takeNotionReturn()).toEqual({ kind: "denied", challenge: null });
     redirectSystemPath({ path: `studiumautopilot://notion?ticket=${ticket}`, initial: false });
     expect(notionReturn.takeNotionReturn()).toBeNull();
   });

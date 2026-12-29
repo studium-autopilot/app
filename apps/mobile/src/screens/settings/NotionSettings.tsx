@@ -42,7 +42,7 @@ export function NotionSettings() {
     const answer = takeNotionReturn();
     if (answer === null) return;
     void run("finish", () => actions.notion.finishConnect(answer)).then((done) => {
-      if (!done.ran || !alive()) return;
+      if (!done.ran || !alive() || done.value.kind === "ignored") return;
       setFailure(done.value.kind === "failed" ? NOTION_FAILURE[done.value.reason] : null);
     });
   }, [back, busy, actions, alive, run]);

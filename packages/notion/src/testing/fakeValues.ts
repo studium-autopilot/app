@@ -5,6 +5,7 @@ export interface FakePage {
   id: string;
   parent: Json;
   created_time: string;
+  created_by: Json;
   in_trash: boolean;
   properties: Record<string, Json>;
   blocks: Json[];
@@ -29,6 +30,10 @@ export interface FakeView {
   body: Json;
 }
 
+/** Who made a page or a block: the app, or the student who connected it. */
+export const APP = { object: "user", id: "app" };
+export const STUDENT = { object: "user", id: "student" };
+
 export const TYPES = ["title", "date", "select", "rich_text", "checkbox", "url", "files"];
 export class Refused extends Error {}
 export const refuse = (why: string): never => {
@@ -44,6 +49,8 @@ export const plainText = (property: Json | undefined): string =>
 export const stored = (type: string, sent: Json, where: string, uploaded: (file: string) => boolean): Json => {
   only(sent, [type, "type"], where);
   const value = sent[type];
+  if ((type === "title" || type === "rich_text") && (value as Json[]).length > 100)
+    refuse(`${where} has too many pieces`);
   if (value === undefined) refuse(`${where} is a ${type}`);
   if (type === "title" || type === "rich_text")
     return {

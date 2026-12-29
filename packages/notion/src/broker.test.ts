@@ -11,7 +11,8 @@ describe("the way back from Notion", () => {
       ticket: TICKET,
       challenge: CHALLENGE,
     });
-    expect(readReturn(`${link}?denied=1`)).toEqual({ kind: "denied" });
+    expect(readReturn(`${link}?denied=1`)).toEqual({ kind: "denied", challenge: null });
+    expect(readReturn(`${link}?denied=1&c=${"c".repeat(43)}`)).toEqual({ kind: "denied", challenge: "c".repeat(43) });
   });
 
   it.each([
@@ -23,11 +24,14 @@ describe("the way back from Notion", () => {
   ])("refuses %s", (link) => expect(readReturn(link)).toBeNull());
 
   it("takes only an access with a token that fits a header", () => {
-    expect(readAccess({ accessToken: "ntn_1", refreshToken: "nrt_1", workspace: "Home" })).toEqual({
-      accessToken: "ntn_1",
-      refreshToken: "nrt_1",
-      workspace: "Home",
-    });
+    expect(readAccess({ accessToken: "ntn_1", refreshToken: "nrt_1", workspace: "Home", workspaceId: "1f-2" })).toEqual(
+      {
+        accessToken: "ntn_1",
+        refreshToken: "nrt_1",
+        workspace: "Home",
+        workspaceId: "1f-2",
+      },
+    );
     expect(readAccess({ accessToken: "a\r\nb" })).toBeNull();
     expect(readAccess({ error: "x" })).toBeNull();
   });

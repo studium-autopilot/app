@@ -18,7 +18,7 @@ import { forgetMensaLoads } from "./mensa";
 import { mirrorKeychain } from "./mirror/keychain";
 import { stopMirrorPush } from "./mirror/push";
 import { notionKeychain } from "./notion/keychain";
-import { stopNotion } from "./notion/sync";
+import { withoutNotion } from "./notion/sync";
 import { resetTransport, type Runtime } from "./runtime";
 import { newDeviceId } from "./sync/deviceId";
 
@@ -54,11 +54,16 @@ export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Pr
   await rt.deps.files.removeTree(TEMP_DIR);
 }
 
-export async function wipeAll(rt: Runtime): Promise<void> {
+export function wipeAll(rt: Runtime): Promise<void> {
+  // An access Notion is still sending belongs to nobody here any more.
+  rt.notion.signIn++;
+  return withoutNotion(rt, () => wipe(rt));
+}
+
+async function wipe(rt: Runtime): Promise<void> {
   forgetMensaLoads(rt);
   // A push reads the rows and files this empties.
   await stopMirrorPush(rt);
-  await stopNotion(rt);
   // The files first, while the rows still say which are downloads: a kill after the rows went would leave them looking like the
   // student's own.
   await removeDocumentFiles(rt);

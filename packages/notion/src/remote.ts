@@ -9,11 +9,13 @@ export interface RemoteRow {
   page: string;
   key: string;
   createdAt: string;
+  /** The user or connection that made the page. */
+  createdBy: string | null;
   title: string;
   done: boolean;
   day: IsoDate | undefined;
-  /** "10:15" where the row has an hour. */
-  hour: string | undefined;
+  /** Its start and end (`read.span`). */
+  span: string;
   /** Null: a word the app doesn't know, the student's own. */
   module: string | null | undefined;
   place: string;
@@ -42,16 +44,15 @@ export async function remoteRows(client: NotionClient, source: string, names: Pr
         const property = name === undefined ? undefined : properties[name];
         return isJson(property) ? property : undefined;
       };
-      const date = of("when")?.date;
-      const start = isJson(date) ? date.start : undefined;
       rows.push({
         page: page.id,
         key: read.text(of("key")),
         createdAt: typeof page.created_time === "string" ? page.created_time : "",
+        createdBy: isJson(page.created_by) && typeof page.created_by.id === "string" ? page.created_by.id : null,
         title: read.text(of("title")),
         done: read.checkbox(of("done")),
         day: read.day(of("when")),
-        hour: typeof start === "string" && start.length > 10 ? start.slice(11, 16) : undefined,
+        span: read.span(of("when")),
         module: read.option(of("module")),
         place: read.text(of("place")),
         hint: read.text(of("hint")),
@@ -60,4 +61,33 @@ export async function remoteRows(client: NotionClient, source: string, names: Pr
     cursor = answer.has_more === true && typeof answer.next_cursor === "string" ? answer.next_cursor : null;
   } while (cursor !== null);
   return rows;
+}
+
+/** What Notion fills in by itself: no work of the student's. */
+const COMPUTED = new Set([
+  "formula",
+  "rollup",
+  "created_time",
+  "created_by",
+  "last_edited_time",
+  "last_edited_by",
+  "unique_id",
+  "button",
+  "verification",
+]);
+
+/** Whether a column of the student's own holds something on this page. */
+export function hasOwnValues(page: Json, names: PropNames): boolean {
+  const ours = new Set<string>(Object.values(names));
+  return Object.entries(isJson(page.properties) ? page.properties : {}).some(([name, property]) => {
+    if (ours.has(name) || !isJson(property) || COMPUTED.has(String(property.type))) return false;
+    const held = property[String(property.type)];
+    return Array.isArray(held) ? held.length > 0 : held !== null && held !== undefined && held !== "" && held !== false;
+  });
+}
+
+/** The page's title now. */
+export function titleNow(page: Json, names: PropNames): string {
+  const title = isJson(page.properties) && names.title !== undefined ? page.properties[names.title] : undefined;
+  return read.text(isJson(title) ? title : undefined);
 }

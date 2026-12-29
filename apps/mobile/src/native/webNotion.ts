@@ -25,6 +25,7 @@ export interface WebNotion {
   /** The access Notion takes now; another one is refused, as after it ran out. */
   accessToken: string;
   refreshToken: string;
+  workspaceId: string;
   /** Every request, as method and address. */
   requests: string[];
   start: WebNotionStart;
@@ -63,6 +64,7 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
     accessToken: world.accessToken,
     refreshToken: world.refreshToken,
     workspace: "Mein Notion",
+    workspaceId: world.workspaceId,
   });
   const fetch: NotionFetch = async (url, init) => {
     world.requests.push(`${init.method} ${url}`);
@@ -71,7 +73,7 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
     if (url.startsWith("https://api.notion.com/v1/")) {
       if (init.headers.authorization !== `Bearer ${world.accessToken}`)
         return answer(url, 401, { code: "unauthorized" });
-      const said = await notion.http({
+      const request: NotionRequest = {
         method: init.method as "GET" | "POST" | "PATCH",
         path: url.slice("https://api.notion.com/v1/".length),
         ...(init.body === undefined
@@ -79,7 +81,8 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
           : typeof init.body === "string"
             ? { body: JSON.parse(init.body) as unknown }
             : { file: fileOf(init.body) }),
-      });
+      };
+      const said = await notion.http(request, Infinity);
       if (said === null) throw new TypeError("Network request failed");
       return answer(url, said.status, said.body, said.retryAfter);
     }
@@ -107,18 +110,19 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
     notion,
     accessToken: "ntn_stand-in",
     refreshToken: "nrt_stand-in",
+    workspaceId: "stand-in-1",
     requests: [],
     start,
     deps: {
       origin: ORIGIN,
       fetch,
       standIn: true,
-      open: async (url) =>
+      open: async (url) => {
+        const challenge = new URL(url).searchParams.get("c") ?? "";
         comeBack(
-          world.start === "denied"
-            ? { kind: "denied" }
-            : { kind: "ticket", ticket: TICKET, challenge: new URL(url).searchParams.get("c") ?? "" },
-        ),
+          world.start === "denied" ? { kind: "denied", challenge } : { kind: "ticket", ticket: TICKET, challenge },
+        );
+      },
     },
   };
   return world;

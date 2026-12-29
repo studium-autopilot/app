@@ -8,6 +8,10 @@ export function fakeViews(newId: () => string, sources: ReadonlyMap<string, Fake
     list: (database: string | null): Json => ({
       results: views.filter((view) => view.database === database).map((view) => ({ object: "view", id: view.id })),
     }),
+    get: (id: string): Json | null => {
+      const view = views.find((one) => one.id === id);
+      return view ? { object: "view", id, name: view.body.name } : null;
+    },
     /** Makes a view, or changes the one with this id. */
     write(id: string, sent: Json): Json | null {
       only(

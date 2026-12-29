@@ -18,7 +18,7 @@ export {
   type TaskRow,
   type When,
 } from "./model";
-export { type Incoming } from "./incoming";
+export { type Incoming, type TaskChange } from "./incoming";
 export { EMPTY_STATE, type NotionState } from "./state";
 export { type NotionSyncDeps } from "./part";
 export { syncNotion, type SyncEnd } from "./sync";

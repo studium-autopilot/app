@@ -3,8 +3,9 @@ import type { IsoDate } from "@studium-autopilot/core";
 import { isJson, type Json } from "./client";
 import type { When } from "./model";
 
-/** Notion's limit for one text; a longer title is cut, never refused. */
+/** Notion's limits: one piece of a text, and how many pieces a text may have. */
 const MAX_TEXT = 2000;
+const MAX_PIECES = 100;
 const MAX_URL = 2000;
 
 const MAX_OPTION = 100;
@@ -12,8 +13,20 @@ const MAX_OPTION = 100;
 /** An option's name as Notion takes it: no comma, 100 characters. */
 export const optionOf = (name: string): string => name.replace(/\s*,\s*/g, " ").slice(0, MAX_OPTION);
 
-const text = (content: string) =>
-  content === "" ? [] : [{ type: "text", text: { content: content.slice(0, MAX_TEXT) } }];
+/** A text in as many pieces as Notion needs; a sign outside the basic plane (an emoji) is never cut in two. */
+function text(content: string): Json[] {
+  const pieces: Json[] = [];
+  for (let from = 0; from < content.length && pieces.length < MAX_PIECES;) {
+    let to = Math.min(from + MAX_TEXT, content.length);
+    if (to < content.length && /[\uD800-\uDBFF]/.test(content.charAt(to - 1))) to--;
+    pieces.push({ type: "text", text: { content: content.slice(from, to) } });
+    from = to;
+  }
+  return pieces;
+}
+/** A title as Notion gives it back: without space around it, and no longer than it can hold. */
+export const titleOf = (title: string): string => title.slice(0, (MAX_TEXT - 1) * MAX_PIECES).trim();
+
 const clock = (minute: number) =>
   `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}:00`;
 
@@ -53,6 +66,11 @@ const plain = (list: unknown): string =>
 
 /** What a page's property holds, read from Notion's answer; undefined where it isn't there. */
 export const read = {
+  /** "2026-11-12T10:15|2026-11-12T11:45": when a date starts and ends, to the minute and without its time zone. */
+  span: (property: Json | undefined): string => {
+    const date = isJson(property?.date) ? property.date : {};
+    return [date.start, date.end].map((at) => (typeof at === "string" ? at.slice(0, 16) : "")).join("|");
+  },
   text: (property: Json | undefined): string => plain(property?.title ?? property?.rich_text).trim(),
   checkbox: (property: Json | undefined): boolean => property?.checkbox === true,
   day: (property: Json | undefined): IsoDate | undefined => {

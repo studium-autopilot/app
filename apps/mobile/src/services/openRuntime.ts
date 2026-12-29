@@ -143,8 +143,10 @@ export async function openRuntime(
     notion: {
       running: null,
       abort: null,
-      again: false,
+      next: null,
       progress: null,
+      held: 0,
+      signIn: 0,
     },
     sync: {
       running: { sync: false, relay: false },

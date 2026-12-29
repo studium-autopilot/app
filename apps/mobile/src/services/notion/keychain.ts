@@ -20,6 +20,7 @@ export interface NotionKeychain {
   pending(): Promise<PendingSignIn | null>;
   savePending(pending: PendingSignIn): Promise<void>;
   forgetPending(): Promise<void>;
+  forgetAccess(): Promise<void>;
   forget(): Promise<void>;
 }
 
@@ -44,6 +45,7 @@ export function notionKeychain(store: SecretStore): NotionKeychain {
     },
     savePending: (pending) => store.set(PENDING, JSON.stringify(pending)),
     forgetPending: () => store.delete(PENDING),
+    forgetAccess: () => store.delete(ACCESS),
     async forget() {
       await store.delete(ACCESS);
       await store.delete(PENDING);

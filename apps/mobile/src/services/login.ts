@@ -18,7 +18,7 @@ import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
-import { stopNotion } from "./notion/sync";
+import { withoutNotion } from "./notion/sync";
 import { removeDocumentFiles } from "./reset";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
@@ -80,8 +80,10 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
       if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
-        await rt.credentials.clear();
-        await forgetAccountData(rt);
+        await withoutNotion(rt, async () => {
+          await rt.credentials.clear();
+          await forgetAccountData(rt);
+        });
       } else if (name !== rt.uni.login.userName) {
         await rt.credentials
           .setFeedUrl("ilias-calendar", null)
@@ -103,11 +105,10 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
 /**
  * The account's data on this device: its push to the student's server, its mailbox and cached attachments, its ILIAS and Alma
  * dates, the timetable's open changes, the enrolment check, the refresh's marks and the downloaded documents with their search
- * index. Central data stays.
+ * index. Central data stays. No sync with Notion may run meanwhile (`withoutNotion`): it would take what is gone here out of there.
  */
 async function forgetAccountData(rt: Runtime): Promise<void> {
   await stopMirrorPush(rt);
-  await stopNotion(rt);
   await closeMailbox(rt);
   await clearAttachments(rt).catch(() => undefined);
   await setDevices(rt, {
@@ -136,13 +137,15 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
 export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   const access = accessOf(rt, "user");
   await access?.client.logOut().catch(() => undefined);
-  try {
-    await rt.credentials.clear();
-    await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);
-    await forgetAccountData(rt);
-  } finally {
-    // Signed out in memory too, whatever failed on the way: nothing may go on as the old account.
-    rt.uni.login = { userName: null, stored: false, checking: false };
-  }
+  await withoutNotion(rt, async () => {
+    try {
+      await rt.credentials.clear();
+      await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);
+      await forgetAccountData(rt);
+    } finally {
+      // Signed out in memory too, whatever failed on the way: nothing may go on as the old account.
+      rt.uni.login = { userName: null, stored: false, checking: false };
+    }
+  });
   await refreshDocumentsView(rt);
 }

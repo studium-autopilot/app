@@ -1,15 +1,18 @@
 /** The to-dos, both ways: what the student wrote, changed, ticked or deleted there comes first, then what changed in the app. */
-import { byKey, newTasks, sameTask, taskFrom, type Incoming } from "./incoming";
+import { byKey, changeOf, newTasks, sameTask, taskFrom, type Incoming } from "./incoming";
 import type { TaskRow } from "./model";
 import type { Part } from "./part";
-import { optionOf, value } from "./properties";
+import { optionOf, titleOf, value } from "./properties";
 import { remoteRows, type RemoteRow } from "./remote";
 import { changed, taskValues } from "./rowValues";
 import type { Known } from "./state";
 
-/** As Notion keeps it: a module's name there may have lost a comma. */
-const asThere = (task: TaskRow): TaskRow =>
-  task.module === undefined ? task : { ...task, module: optionOf(task.module) };
+/** As Notion keeps it: a module's name there may have lost a comma, a title the space around it. */
+const asThere = (task: TaskRow): TaskRow => ({
+  ...task,
+  title: titleOf(task.title),
+  ...(task.module === undefined ? {} : { module: optionOf(task.module) }),
+});
 
 export async function syncTasks(part: Part<"tasks">): Promise<void> {
   const { client, deps, names, known, mark } = part;
@@ -18,8 +21,12 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
     row.module == null || ours.has(row.module) ? row : { ...row, module: null },
   );
   const there = byKey(list, (key) => known()[key]?.page);
-  const incoming: Incoming[] = (await part.dropDeleted(there.rows)).map((id) => ({ kind: "task-delete", id }));
+  await part.dropDeleted(there.rows);
   const inApp = new Map(deps.rows().tasks.map((task) => [task.id, asThere(task)]));
+  // Every one marked as deleted that the app still has, not only those found now: an earlier sync may have ended in between.
+  const incoming: Incoming[] = [...inApp.keys()]
+    .filter((id) => known()[id]?.page === null)
+    .map((id) => ({ kind: "task-delete", id }));
   const agreed: Known<TaskRow>[] = [];
   for (const [id, remote] of there.rows) {
     const mine = inApp.get(id);
@@ -39,11 +46,11 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
       continue;
     }
     // Field by field: a tick in the app and a new date in Notion both count.
-    const merged = mergeTask(before, mine, now);
-    if (!sameTask(merged, mine)) incoming.push({ kind: "task-change", task: merged });
+    const change = changeOf(before, mine, now);
+    if (change) incoming.push({ kind: "task-change", id, change });
     agreed.push({ page: remote.page, row: now });
   }
-  const written = newTasks(list, there.copies, there.rows);
+  const written = newTasks(list, there.copies, there.rows, there.copies.length ? (await part.me()).owner : null);
   for (const { task } of written) if (!inApp.has(task.id)) incoming.push({ kind: "task-add", task });
   if (incoming.length) await deps.apply(incoming);
   for (const row of agreed) mark(row.row.id, row);
@@ -68,22 +75,9 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
     });
   }
   const kept = new Set(wanted.map((row) => row.id));
-  for (const [id, { page }] of Object.entries(known())) {
+  for (const [id, { page, row }] of Object.entries(known())) {
     if (kept.has(id)) continue;
-    if (page !== null) await part.clear(page, null);
+    if (page !== null) await part.clear(page, row.title, null);
     mark(id, null);
   }
-}
-
-/** Each field from the side that changed it; where both did, Notion's, the one the student typed. */
-export function mergeTask(before: TaskRow, app: TaskRow, notion: TaskRow): TaskRow {
-  const due = notion.due !== before.due ? notion.due : app.due;
-  const module = notion.module !== before.module ? notion.module : app.module;
-  return {
-    id: app.id,
-    title: notion.title !== before.title ? notion.title : app.title,
-    ...(due !== undefined ? { due } : {}),
-    ...(module !== undefined ? { module } : {}),
-    done: notion.done !== before.done ? notion.done : app.done,
-  };
 }

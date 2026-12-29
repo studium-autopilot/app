@@ -1,4 +1,4 @@
-/** The views a part's database starts with: made once, the student's from then on. */
+/** The views a part's database starts with: made once, the student's from then on. A setup cut off makes only those missing. */
 import { isJson, NotionStop, type Json, type NotionClient } from "./client";
 import { PROPS, type NotionWords, type PropName, type SourceName } from "./model";
 import type { SourceRef } from "./state";
@@ -16,9 +16,20 @@ export async function makeViews(
     configuration: { type: "table", properties: shown(props), ...more },
   });
   const by = (prop: PropName, direction: "ascending" | "descending") => [{ property: idOf(prop), direction }];
-  // Each goes first, so the last one made is the view that opens, and a setup cut off here still finds Notion's own table last.
-  const add = (view: string, type: string, body: Json) =>
-    client.send("POST", "views", {
+  const list = await client.find(`views?database_id=${ref.database}`);
+  const ids = (Array.isArray(list?.results) ? list.results.filter(isJson) : []).map((view) => view.id);
+  const first = ids[0];
+  if (typeof first !== "string") throw new NotionStop("refused", "no_view");
+  const there = new Set<unknown>();
+  if (ids.length > 1) for (const id of ids) there.add((await client.find(`views/${String(id)}`))?.name);
+  /** The table Notion makes by itself becomes the view of everything, before any other is made. */
+  const nameDefault = async (view: string, body: Json) => {
+    if (ids.length === 1) await client.send("PATCH", `views/${first}`, { name: view, ...body });
+  };
+  // Each goes first, so the last one made is the view that opens.
+  const add = async (view: string, type: string, body: Json) => {
+    if (there.has(view)) return;
+    await client.send("POST", "views", {
       database_id: ref.database,
       data_source_id: ref.source,
       name: view,
@@ -26,44 +37,34 @@ export async function makeViews(
       position: { type: "start" },
       ...body,
     });
-
-  const list = await client.find(`views?database_id=${ref.database}`);
-  const views = Array.isArray(list?.results) ? list.results.filter(isJson) : [];
-  const last = views.at(-1)?.id;
-  if (typeof last !== "string") throw new NotionStop("refused", "no_view");
-  /** The table Notion makes by itself becomes the view of everything. */
-  const nameDefault = (view: string, body: Json) => client.send("PATCH", `views/${last}`, { name: view, ...body });
-  const fresh = views.length === 1;
+  };
 
   if (name === "files") {
     const columns: readonly PropName[] = ["title", "module", "folder", "file", "changed", "hint"];
     await nameDefault(words.views.newest, { sorts: by("changed", "descending"), ...table(columns) });
-    if (fresh)
-      await add(words.views.byModule, "table", {
-        sorts: by("folder", "ascending"),
-        ...table(
-          columns.filter((prop) => prop !== "module"),
-          { group_by: { type: "select", property_id: idOf("module"), sort: { type: "ascending" } } },
-        ),
-      });
+    await add(words.views.byModule, "table", {
+      sorts: by("folder", "ascending"),
+      ...table(
+        columns.filter((prop) => prop !== "module"),
+        { group_by: { type: "select", property_id: idOf("module"), sort: { type: "ascending" } } },
+      ),
+    });
     return;
   }
   if (name === "tasks") {
     const columns: readonly PropName[] = ["title", "done", "when", "module"];
     await nameDefault(words.views.allTasks, table(columns));
-    if (fresh)
-      await add(words.views.open, "table", {
-        filter: { property: idOf("done"), checkbox: { equals: false } },
-        sorts: by("when", "ascending"),
-        ...table(columns),
-      });
+    await add(words.views.open, "table", {
+      filter: { property: idOf("done"), checkbox: { equals: false } },
+      sorts: by("when", "ascending"),
+      ...table(columns),
+    });
     return;
   }
   await nameDefault(words.views.all, {
     sorts: by("when", "ascending"),
     ...table(["title", "when", "kind", "module", "place", "hint", "done"]),
   });
-  if (!fresh) return;
   const calendar = (range: "month" | "week"): Json => ({
     configuration: {
       type: "calendar",

@@ -61,6 +61,27 @@ describe("what the student does in Notion", () => {
     expect(phone.app.tasks.map((row) => row.title)).toEqual(["Task a", "Task a again"]);
   });
 
+  it("takes a copy made right away too, but not the second row of two devices that made one at once", async () => {
+    const { notion, phone } = await synced({ tasks: [task("a"), task("b")] });
+    notion.edit(notion.duplicate(notion.row("Tasks", "Task a")), { Task: title("Task a again") });
+    notion.duplicate(notion.row("Tasks", "Task b")).created_by = { object: "user", id: "app" };
+    await phone.sync();
+    await phone.sync();
+    expect(phone.app.tasks.map((row) => row.title)).toEqual(["Task a", "Task b", "Task a again"]);
+  });
+
+  it("deletes every task deleted there, also when the sync was cut off between two of them", async () => {
+    const { notion, phone } = await synced({ tasks: [task("a"), task("b")] });
+    const [a, b] = [notion.row("Tasks", "Task a"), notion.row("Tasks", "Task b")];
+    a.in_trash = true;
+    b.in_trash = true;
+    notion.failAt = `GET pages/${b.id}`;
+    expect((await phone.sync()).kind).toBe("stopped");
+    notion.failAt = null;
+    await phone.sync();
+    expect(phone.app.tasks).toEqual([]);
+  });
+
   it("deletes a task deleted there; a date deleted there stays in the app and is not made again", async () => {
     const { notion, phone } = await synced();
     notion.row("Tasks", "Task a").in_trash = true;

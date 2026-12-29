@@ -33,8 +33,9 @@ export async function syncNotion(deps: NotionSyncDeps, stored: NotionState): Pro
       let names = known === undefined ? null : await currentNames(client, known);
       if (known !== undefined && names === null) {
         const { [name]: _gone, ...sources } = state.sources;
-        await memory.keep({ sources, [name]: {} });
-        await deps.gone(name);
+        const without = { ...state, sources, [name]: {} };
+        await deps.gone(name, without);
+        state = without;
         continue;
       }
       const ref = await ensureSource(client, known, name, deps.words, keepSource);

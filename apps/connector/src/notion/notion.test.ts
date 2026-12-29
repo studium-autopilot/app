@@ -24,7 +24,7 @@ const hashed = async (text: string) =>
 /** The routes against a Notion that answers `answer`; `asked` is what went to it, `lines` what was logged. */
 function world(
   answer: () => Response = () =>
-    Response.json({ access_token: "ntn_a", refresh_token: "nrt_r", workspace_name: "Zuhause" }),
+    Response.json({ access_token: "ntn_a", refresh_token: "nrt_r", workspace_name: "Zuhause", workspace_id: "1f-2" }),
 ) {
   const asked: { url: string; init: RequestInit }[] = [];
   const lines: unknown[] = [];
@@ -73,7 +73,12 @@ describe("signing in to Notion", () => {
     expect(returned).toMatchObject({ kind: "ticket", challenge: await hashed(VERIFIER) });
     expect(JSON.stringify(returned)).not.toContain("c0de");
     const answer = await post(TOKEN_PATH, { ticket: (returned as { ticket: string }).ticket, verifier: VERIFIER });
-    expect(await answer.json()).toEqual({ accessToken: "ntn_a", refreshToken: "nrt_r", workspace: "Zuhause" });
+    expect(await answer.json()).toEqual({
+      accessToken: "ntn_a",
+      refreshToken: "nrt_r",
+      workspace: "Zuhause",
+      workspaceId: "1f-2",
+    });
     expect(asked[0]?.url).toBe("https://api.notion.com/v1/oauth/token");
     expect(asked[0]?.init.headers).toMatchObject({ authorization: `Basic ${btoa("client:s3cret")}` });
     expect(JSON.parse(String(asked[0]?.init.body))).toEqual({
@@ -97,8 +102,9 @@ describe("signing in to Notion", () => {
     expect(asked).toEqual([]);
   });
 
-  it("brings a student who said no back to the app", async () => {
-    expect(await world().back("error=access_denied")).toEqual({ kind: "denied" });
+  it("brings a student who said no back to the app, with the sign-in it answers", async () => {
+    const challenge = await hashed(VERIFIER);
+    expect(await world().back("error=access_denied")).toEqual({ kind: "denied", challenge });
   });
 
   it("renews and ends an access", async () => {

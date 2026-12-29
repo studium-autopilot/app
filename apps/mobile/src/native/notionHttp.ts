@@ -33,16 +33,17 @@ async function ask(
   send: NotionFetch,
   url: string,
   init: { method: string; headers: Record<string, string>; body?: string | Uint8Array<ArrayBuffer> },
-  ended?: AbortSignal,
   timeout = TIMEOUT_MS,
+  ends: readonly AbortSignal[] = [],
 ): Promise<Answer | null> {
   const controller = new AbortController();
   const stop = () => controller.abort();
   const timer = setTimeout(stop, timeout);
-  ended?.addEventListener("abort", stop);
+  for (const end of ends) end.addEventListener("abort", stop);
   try {
-    if (ended?.aborted) return null;
-    const response = await send(url, { ...init, credentials: "omit", redirect: "error", signal: controller.signal });
+    if (ends.some((end) => end.aborted)) return null;
+    const request = send(url, { ...init, credentials: "omit", redirect: "error", signal: controller.signal });
+    const response = await untilAborted(request, controller.signal);
     if (response.url && response.url !== url) return null;
     const text = await untilAborted(response.text(), controller.signal);
     const retry = Number(response.headers.get("retry-after"));
@@ -57,14 +58,17 @@ async function ask(
     return null;
   } finally {
     clearTimeout(timer);
-    ended?.removeEventListener("abort", stop);
+    for (const end of ends) end.removeEventListener("abort", stop);
   }
 }
+
+const nonce = () => Math.random().toString(36).slice(2).padEnd(12, "0");
 
 /** One file as a form, built by hand: the platforms' `FormData` take a file's bytes each in their own way. */
 export function formOf(file: NonNullable<NotionRequest["file"]>): { type: string; body: Uint8Array<ArrayBuffer> } {
   const text = new TextEncoder();
-  const boundary = "studium-autopilot-7d1f0c5a9e3b4826";
+  // New each time: a file that holds the last one, as a saved request does, would end there.
+  const boundary = `studium-autopilot-${nonce()}${nonce()}`;
   const name = file.name.replace(/["\\\r\n]/g, "_");
   const part =
     file.part === undefined
@@ -81,9 +85,16 @@ export function formOf(file: NonNullable<NotionRequest["file"]>): { type: string
   return { type: `multipart/form-data; boundary=${boundary}`, body };
 }
 
-/** Notion's API with the access `token` reads right before each request; null (it is gone) sends nothing. */
-export function notionHttp(send: NotionFetch, token: () => Promise<string | null>, ended?: AbortSignal): NotionHttp {
-  return async ({ method, path, body, file }) => {
+/**
+ * Notion's API with the access `token` reads right before each request; null (it is gone) sends nothing. A request ends with the
+ * time it is given, and when one of `ends` fires.
+ */
+export function notionHttp(
+  send: NotionFetch,
+  token: () => Promise<string | null>,
+  ends: readonly AbortSignal[] = [],
+): NotionHttp {
+  return async ({ method, path, body, file }, ms) => {
     if (!API_PATH.test(path)) return null;
     const access = await token();
     if (access === null) return { status: 401, body: null, retryAfter: null };
@@ -100,8 +111,8 @@ export function notionHttp(send: NotionFetch, token: () => Promise<string | null
         },
         ...(form ? { body: form.body } : body === undefined ? {} : { body: JSON.stringify(body) }),
       },
-      ended,
-      form ? UPLOAD_MS : TIMEOUT_MS,
+      Math.min(form ? UPLOAD_MS : TIMEOUT_MS, ms),
+      ends,
     );
   };
 }

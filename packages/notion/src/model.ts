@@ -130,10 +130,19 @@ export interface NotionWords {
   };
   /** The hint on a row with the student's notes whose lesson or date is no longer in the app. */
   removed: string;
-  /** The hint on a file that is only linked: over the workspace's limit, a kind Notion doesn't take, or one the app doesn't hold. */
+  /**
+   * The hint on a file that is only linked: over the workspace's limit, a kind Notion doesn't take, one the app doesn't hold, or
+   * one Notion refused all the same.
+   */
   tooLarge: string;
   notTaken: string;
   notHere: string;
-  /** What each part's key says it is for. The app knows its database by it, so the three differ and never change. */
-  keyNotes: Record<SourceName, string>;
+  refused: string;
+  /**
+   * What each column but the title says it is for. The app knows its columns by these whatever the student calls them, and its
+   * database by the key's: within a database they differ, the three keys' differ too, and none ever changes.
+   */
+  notes: Record<SourceName, Partial<Record<PropName, string>>>;
+  /** Follows the key's note until the database's views are made. */
+  settingUp: string;
 }

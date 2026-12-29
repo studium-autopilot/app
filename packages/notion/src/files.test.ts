@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sendAs } from "./fileKinds";
-import { device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
+import { day, device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
 import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
 
 const MB = 1024 * 1024;
@@ -63,7 +63,58 @@ describe("ILIAS's documents in Notion", () => {
     notion.limit = 5 * 1024 * MB;
     await phone.sync();
     expect(said(notion.attached(page("Slides big")))).toBe("big v1");
+    expect(said(notion.shown(page("Slides big")))).toBe("big v1");
     expect(textOf(page("Slides big"), "Hint")).toBe("");
+  });
+
+  it("shows a new version only in its own viewer, wherever the student has moved it", async () => {
+    const { notion, phone, page } = await only([file("a"), file("b"), file("c")]);
+    // Before it a PDF of the student's own; below more notes than one answer holds; in a column.
+    page("Slides a").blocks.unshift(notion.ownPdf("mine"));
+    page("Slides b").blocks.unshift(...Array.from({ length: 100 }, (_, at) => ({ type: "paragraph", id: `b${at}` })));
+    const c = page("Slides c");
+    c.blocks = [{ type: "column_list", id: "columns", children: c.blocks }];
+    phone.files = phone.files.map((one) => ({ ...one, version: "v2" }));
+    await phone.sync();
+    expect(["a", "b", "c"].map((id) => said(notion.shown(page(`Slides ${id}`))))).toEqual(["a v2", "b v2", "c v2"]);
+    expect(page("Slides a").blocks[0]).toMatchObject({ created_by: { id: "student" } });
+  });
+
+  it("leaves the student's own PDF alone after they took the app's viewer away", async () => {
+    const { notion, phone, page } = await only([file("a")]);
+    page("Slides a").blocks = [notion.ownPdf("mine")];
+    const mine = structuredClone(page("Slides a").blocks);
+    phone.files = [file("a", { version: "v2" })];
+    await phone.sync();
+    expect(page("Slides a").blocks).toEqual(mine);
+    expect(said(notion.attached(page("Slides a")))).toBe("a v2");
+  });
+
+  it("links a file whose annotations took it over the limit, and one Notion refuses all the same", async () => {
+    const notion = createFakeNotion();
+    notion.limit = 5000;
+    const phone = device(notion, { entries: [], tasks: [] }, [file("a")]);
+    const content = phone.content;
+    phone.content = async () => new Uint8Array(6000).fill(1);
+    await phone.sync();
+    const page = () => notion.row("Documents", "Slides a");
+    expect(textOf(page(), "Hint")).toBe(WORDS.tooLarge);
+    phone.content = content;
+    notion.refusesFiles = true;
+    await phone.sync();
+    expect(textOf(page(), "Hint")).toBe(WORDS.refused);
+    expect(phone.refused).toEqual(["validation_error"]);
+    notion.refusesFiles = false;
+    const before = writes(notion);
+    await phone.sync();
+    expect(writes(notion)).toBe(before);
+    phone.set({ today: day("2026-11-12") });
+    await phone.sync();
+    expect([said(notion.attached(page())), said(notion.shown(page())), textOf(page(), "Hint")]).toEqual([
+      "a v1",
+      "a v1",
+      "",
+    ]);
   });
 
   it("sends a large file in parts and every byte in its place", async () => {
@@ -114,5 +165,5 @@ describe("ILIAS's documents in Notion", () => {
 it("sends code as text, and knows what Notion doesn't take", () => {
   expect(sendAs("Lab 1.R")).toEqual({ name: "Lab 1.R.txt", type: "text/plain" });
   expect(sendAs("Slides.PDF")).toEqual({ name: "Slides.PDF", type: "application/pdf" });
-  expect(["Survey.dta", "README", "Talk.mp4"].map(sendAs)).toEqual([null, null, null]);
+  expect(["Survey.dta", "README", "Talk.mp4", "x.constructor", "x.__proto__"].map(sendAs)).toEqual(Array(5).fill(null));
 });

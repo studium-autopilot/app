@@ -126,6 +126,7 @@ function accessAnswer(answer: { status: number; body: unknown } | null): Respons
     accessToken: body.access_token,
     refreshToken: isToken(body.refresh_token) ? body.refresh_token : null,
     workspace: typeof body.workspace_name === "string" ? body.workspace_name : null,
+    workspaceId: typeof body.workspace_id === "string" ? body.workspace_id : null,
   };
   return json(200, access);
 }
@@ -182,7 +183,11 @@ async function route(request: Request, url: URL, env: NotionEnv, deps: NotionDep
     const challenge = url.searchParams.get("state");
     const code = url.searchParams.get("code");
     if (url.searchParams.has("error"))
-      return backToApp("Nicht verbunden", "Du hast Notion den Zugriff nicht erlaubt.", "denied=1");
+      return backToApp(
+        "Nicht verbunden",
+        "Du hast Notion den Zugriff nicht erlaubt.",
+        isSecret(challenge) ? `denied=1&c=${challenge}` : "denied=1",
+      );
     if (!isSecret(challenge) || code === null || !CODE.test(code))
       return stopped(400, "Tippe in der App noch einmal auf „Zustimmen und verbinden“.");
     const ticket = await sealTicket(pepper, code, challenge, deps.now());

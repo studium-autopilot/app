@@ -2,7 +2,7 @@
 import { byKey, ticksFrom } from "./incoming";
 import type { EntryRow } from "./model";
 import type { Part } from "./part";
-import { value } from "./properties";
+import { read, titleOf, value } from "./properties";
 import { remoteRows, type RemoteRow } from "./remote";
 import { changed, entryValues } from "./rowValues";
 
@@ -48,21 +48,15 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
   const kept = new Set(entries.map((row) => row.id));
   for (const [id, { page, row }] of Object.entries(known())) {
     if (kept.has(id)) continue;
-    if (page !== null && ahead(row)) await part.clear(page, { hint: value.text(words.removed) });
+    if (page !== null && ahead(row)) await part.clear(page, titleOf(row.title), { hint: value.text(words.removed) });
     mark(id, null);
   }
 }
 
 /** What the app shows of a row found again is already there: no write needed. */
 function sameFacts(row: EntryRow, there: RemoteRow): boolean {
-  const { date, start } = row.when;
-  const hour =
-    start === undefined
-      ? undefined
-      : `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`;
   return (
-    there.day === date &&
-    there.hour === hour &&
+    there.span === read.span(value.date(row.when)) &&
     there.place === (row.place ?? "") &&
     there.hint === (row.hint ?? "") &&
     (!row.tickable || there.done === row.done)

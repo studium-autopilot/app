@@ -15,7 +15,9 @@ describe("HTTP to Notion", () => {
   it("carries the access only to Notion's API, without cookies or redirects", async () => {
     const { sent, send } = recording();
     const path = "data_sources/1f-2/query?filter_properties=F%C3%A4llig";
-    expect(await notionHttp(send, token)({ method: "POST", path, body: {} })).toMatchObject({ body: { ok: true } });
+    expect(await notionHttp(send, token)({ method: "POST", path, body: {} }, 1000)).toMatchObject({
+      body: { ok: true },
+    });
     expect(sent[0]?.url).toBe(`https://api.notion.com/v1/${path}`);
     expect(sent[0]?.init).toMatchObject({ credentials: "omit", redirect: "error" });
     expect(sent[0]?.init.headers.authorization).toBe("Bearer ntn_x");
@@ -25,7 +27,7 @@ describe("HTTP to Notion", () => {
     "never sends to %s",
     async (path) => {
       const { sent, send } = recording();
-      expect(await notionHttp(send, token)({ method: "GET", path })).toBeNull();
+      expect(await notionHttp(send, token)({ method: "GET", path }, 1000)).toBeNull();
       expect(sent).toEqual([]);
     },
   );
@@ -34,7 +36,7 @@ describe("HTTP to Notion", () => {
     const { sent, send } = recording();
     const bytes = Uint8Array.from([0, 255, 13, 10, 45, 45]);
     const file = { name: 'Übung "1".pdf', type: "application/pdf", bytes };
-    await notionHttp(send, token)({ method: "POST", path: "file_uploads/1f-2/send", file });
+    await notionHttp(send, token)({ method: "POST", path: "file_uploads/1f-2/send", file }, 1000);
     const { headers, body } = sent[0]?.init ?? {};
     // React Native's type of a form has no `get`; this runs on Node's.
     const form = (await new Response(body, { headers }).formData()) as unknown as Map<string, File>;
@@ -50,11 +52,32 @@ describe("HTTP to Notion", () => {
     expect(new Uint8Array(await (third.get("file") as File).arrayBuffer())).toEqual(bytes);
   });
 
+  it("sends a file whole that holds the mark of another request", async () => {
+    const mark = /boundary=(.+)/.exec(formOf({ name: "a.txt", type: "text/plain", bytes: new Uint8Array() }).type)?.[1];
+    const bytes = new TextEncoder().encode(`before\r\n--${mark}--\r\nafter`);
+    const form = formOf({ name: "a.txt", type: "text/plain", bytes });
+    const got = (await new Response(form.body, {
+      headers: { "content-type": form.type },
+    }).formData()) as unknown as Map<string, File>;
+    expect(new Uint8Array(await (got.get("file") as File).arrayBuffer())).toEqual(bytes);
+  });
+
+  it("ends a request with the time it is given, also where the platform lets it run on", async () => {
+    const never: NotionFetch = () => new Promise(() => undefined);
+    expect(await notionHttp(never, token)({ method: "GET", path: "pages/1" }, 20)).toBeNull();
+    const end = new AbortController();
+    const asked = notionHttp(never, token, [end.signal])({ method: "GET", path: "pages/1" }, Infinity);
+    end.abort();
+    expect(await asked).toBeNull();
+  });
+
   it("counts an answer from another address as none, and sends nothing without an access", async () => {
     const other = recording("https://example.org/");
-    expect(await notionHttp(other.send, token)({ method: "GET", path: "pages/1" })).toBeNull();
+    expect(await notionHttp(other.send, token)({ method: "GET", path: "pages/1" }, 1000)).toBeNull();
     const { sent, send } = recording();
-    expect(await notionHttp(send, async () => null)({ method: "GET", path: "pages/1" })).toMatchObject({ status: 401 });
+    expect(await notionHttp(send, async () => null)({ method: "GET", path: "pages/1" }, 1000)).toMatchObject({
+      status: 401,
+    });
     expect(sent).toEqual([]);
   });
 

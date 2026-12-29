@@ -1,6 +1,6 @@
 /** The stand-in's files: taken as Notion takes them, by extension and up to the workspace's limit, and shown by a block on a page. */
 import type { NotionRequest } from "../client";
-import { only, refuse, type FakePage, type Json } from "./fakeValues";
+import { APP, only, refuse, STUDENT, type FakePage, type Json } from "./fakeValues";
 
 export interface FakeFile {
   name: string;
@@ -13,12 +13,27 @@ export interface FakeFile {
 const MB = 1024 * 1024;
 const TAKEN = /\.(?:pdf|txt|csv|md|docx?|xlsx?|pptx?|zip|png|jpe?g|gif|webp|mp3|wav)$/i;
 
-export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePage>) {
+/** A block's own blocks, as in a column or a toggle. */
+const inside = (block: Json) => (block.children ?? []) as Json[];
+
+export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePage>, now: () => string) {
   const files = new Map<string, FakeFile>();
+  /** Every list of blocks: a page's, and those inside a block. */
+  const lists = function* (): Generator<{ of: string; blocks: Json[] }> {
+    for (const page of pages.values()) {
+      const open = [{ of: page.id, blocks: page.blocks }];
+      for (let list = open.shift(); list; list = open.shift()) {
+        yield list;
+        open.push(...list.blocks.map((one) => ({ of: String(one.id), blocks: inside(one) })));
+      }
+    }
+  };
   const self = {
     files,
     /** The Education Plan's. */
     limit: 5 * 1024 * MB,
+    /** Refuses every upload. */
+    refuses: false,
     has: (id: string) => files.get(id)?.bytes != null,
     /** The file a property's or a block's address stands for. */
     at: (url: unknown) => files.get(String(url).split("/").at(-1) ?? ""),
@@ -31,15 +46,49 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
       return {
         object: "block",
         id: newId(),
+        created_time: now(),
+        created_by: APP,
         type,
         [type]: { type: "file", file: { url: `https://files.example.org/${id}` } },
       };
+    },
+    /** A file the student put on a page themselves. */
+    own(name: string): Json {
+      const id = newId();
+      files.set(id, { name, type: "application/pdf", bytes: new TextEncoder().encode(name) });
+      return { ...self.block({ type: "pdf", pdf: { file_upload: { id } } }), created_by: STUDENT };
     },
     /** The answer to a request about files and blocks; undefined when it is about something else. */
     answer({ method, path, file }: NotionRequest, sent: Json): Json | null | undefined {
       const [kind = "", id = "", rest = ""] = (path.split("?")[0] ?? "").split("/");
       if (method === "GET" && path === "users/me")
-        return { object: "user", bot: { workspace_limits: { max_file_upload_size_in_bytes: self.limit } } };
+        return {
+          object: "user",
+          id: APP.id,
+          bot: {
+            owner: { type: "user", user: { id: STUDENT.id } },
+            workspace_limits: { max_file_upload_size_in_bytes: self.limit },
+          },
+        };
+      if (kind === "blocks" && rest === "children") {
+        const list = [...lists()].find(({ of }) => of === id)?.blocks;
+        if (!list) return null;
+        if (method === "PATCH") {
+          only(sent, ["children", "position"], "children");
+          const made = (sent.children as Json[]).map(self.block);
+          if ((sent.position as Json | undefined)?.type === "start") list.unshift(...made);
+          else list.push(...made);
+          return { results: made };
+        }
+        const query = new URLSearchParams(path.split("?")[1]);
+        const from = Number(query.get("start_cursor") ?? 0);
+        const to = from + Math.min(Number(query.get("page_size") ?? 100), 100);
+        return {
+          results: list.slice(from, to).map((one) => ({ ...one, has_children: inside(one).length > 0 })),
+          has_more: to < list.length,
+          next_cursor: to < list.length ? String(to) : null,
+        };
+      }
       if (method === "POST" && kind === "file_uploads" && rest === "send") {
         const made = files.get(id);
         if (!made) return null;
@@ -73,6 +122,7 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
       }
       if (method === "POST" && kind === "file_uploads") {
         only(sent, ["mode", "filename", "content_type", "number_of_parts"], "file upload");
+        if (self.refuses) refuse("file upload: refused for the test");
         if (!TAKEN.test(String(sent.filename))) refuse("file upload: an extension that is not supported");
         const upload = newId();
         files.set(upload, {
@@ -84,13 +134,13 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
         return { object: "file_upload", id: upload, status: "pending" };
       }
       if (method === "PATCH" && kind === "blocks") {
-        for (const page of pages.values()) {
-          const at = page.blocks.findIndex((one) => one.id === id);
+        for (const { blocks } of lists()) {
+          const at = blocks.findIndex((one) => one.id === id);
           if (at < 0) continue;
-          const old = page.blocks[at] as Json;
-          only(sent, [String(old.type)], "block");
-          page.blocks[at] = { ...self.block({ type: old.type, ...sent }), id };
-          return page.blocks[at] as Json;
+          const old = blocks[at] as Json;
+          const type = String(old.type);
+          only(sent, [type], "block");
+          return (blocks[at] = { ...old, [type]: self.block({ type, ...sent })[type] });
         }
         return null;
       }
