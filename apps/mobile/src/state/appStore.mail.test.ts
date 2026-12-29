@@ -54,14 +54,17 @@ describe("the Postfach's access", () => {
     expect(await store.actions.mail.mailAccess()).toEqual({ kind: "no-login" });
   });
 
-  it("remembers the sending address in the Keychain and forgets it on signing out", async () => {
+  it("remembers the sending address and the signature in the Keychain and forgets them on signing out", async () => {
     const env = createTestEnvironment();
     const store = createAppStore(env.deps(MONDAY));
     stores.push(store);
     await store.actions.account.saveUniLogin("demo", "x");
     await store.actions.mail.setMailFrom("Alex Beispiel <alex.beispiel@student.example.org>");
     expect(await store.actions.mail.mailFrom()).toBe("Alex Beispiel <alex.beispiel@student.example.org>");
+    await store.actions.mail.setMailSignature("Alex Beispiel");
+    expect(await store.actions.mail.mailSignature()).toBe("Alex Beispiel");
     await store.actions.account.removeUniLogin();
     expect(await store.actions.mail.mailFrom()).toBeNull();
+    expect(await store.actions.mail.mailSignature()).toBeNull();
   });
 });

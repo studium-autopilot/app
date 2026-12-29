@@ -77,21 +77,26 @@ describe("composeMail and replies", () => {
         receivedAt: START,
         seen: true,
         answered: false,
+        forwarded: false,
         flagged: false,
         hasAttachments: false,
         size: 1,
+        textPart: null,
       },
       cc: [
         { name: null, address: "tutor@example.org" },
         { name: null, address: "MAX@example.com" },
       ],
+      bcc: [],
       replyTo: [],
       messageId: "<m1@example.org>",
+      inReplyTo: null,
       references: [],
       source: "plain",
       blocks: [],
       text: "",
       attachments: [],
+      unsubscribe: null,
     };
     expect(replyRecipients(msg, "reply", [MAX])).toEqual({ to: [ERIKA], cc: [] });
     expect(replyRecipients(msg, "reply-all", [MAX])).toEqual({

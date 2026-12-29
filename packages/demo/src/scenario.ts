@@ -10,9 +10,10 @@ export type CentralScenario = (typeof CENTRAL_SCENARIOS)[number];
 
 /**
  * The Studierendenwerk's feed: HTTP 503 for every canteen (`down`), a body that isn't the feed (`broken`), or the plan with two
- * entries the reader can't read (`partial`).
+ * entries the reader can't read (`partial`). `break`: the overview of opening hours closes every canteen from two days ago until
+ * the day after tomorrow, while the feed still lists those days, as over Christmas 2026.
  */
-export const MENSA_SCENARIOS = ["down", "broken", "partial"] as const;
+export const MENSA_SCENARIOS = ["down", "broken", "partial", "break"] as const;
 export type MensaScenario = (typeof MENSA_SCENARIOS)[number];
 
 /**

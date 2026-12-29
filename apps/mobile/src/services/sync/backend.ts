@@ -1,4 +1,5 @@
 export type {
+  LiveState,
   SyncAvailability,
   SyncBackend,
   SyncFile,

@@ -19,7 +19,6 @@ import { adoptContainer, indexForSearch, refreshDocumentsView } from "../service
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
-import { chooseCanteen, loadMensa } from "../services/mensa";
 import { askSystem } from "../services/notificationAnswer";
 import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
@@ -35,6 +34,7 @@ import type { RefreshOutcome } from "./connections";
 import { connectorActions, connectorWork } from "./connectorActions";
 import { learningActions, type Act } from "./learningActions";
 import { loginActions } from "./loginActions";
+import { mensaActions } from "./mensaActions";
 import { mirrorActions, pushAfterRefresh } from "./mirrorActions";
 import { ownRefreshes } from "./ownRefreshes";
 import { relayActions } from "./relayActions";
@@ -316,10 +316,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       },
       unawaited,
     }),
-    mensa: {
-      loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? r.device.mensa.canteen, force)),
-      chooseCanteen: act((r, canteen) => chooseCanteen(r, canteen)),
-    },
+    mensa: mensaActions(act),
     settings: settingsActions(act, {
       emit,
       writeWidgets,
@@ -351,6 +348,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       const r = await runtime();
       // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
       await syncs.flush(r);
+      // Unless the student is back already. The Windows window counts as in front while it is open, minimised too.
+      if (!deps.inForeground()) syncs.rest();
       if (!r.user.onboarded) return;
       writeWidgets(r);
       // What was ticked or entered since the last refresh reaches the assistant (`contactPlan.ts` decides whether it goes now).

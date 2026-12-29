@@ -2,6 +2,7 @@ import { ectsSummary, parseDecimalGrade, trackRules, type Block, type OwnCourse 
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
+import { onlyEdited } from "../../runtime/formEdit";
 import { useNow } from "../model/useNow";
 import {
   Button,
@@ -37,7 +38,8 @@ export function OwnCourses({ block }: { block: Block }) {
   const actions = useActions();
   const { pad } = useLayout();
   const { today } = useNow();
-  const [editing, setEditing] = useState<string | null>(null);
+  /** The course being changed, as it was when that began. */
+  const [editing, setEditing] = useState<OwnCourse | null>(null);
   const [title, setTitle] = useState("");
   const [ectsText, setEctsText] = useState("");
   const [gradeText, setGradeText] = useState("");
@@ -66,6 +68,7 @@ export function OwnCourses({ block }: { block: Block }) {
     const { id, ...rest } = course;
     void actions.study.saveOwnCourse(id, { ...rest, block: block.id, ...patch });
   };
+  const fieldsOf = ({ id: _id, ...rest }: OwnCourse) => ({ ...rest, block: block.id });
   const reset = () => {
     setEditing(null);
     setTitle("");
@@ -74,14 +77,19 @@ export function OwnCourses({ block }: { block: Block }) {
   };
   const submit = () => {
     if (!ready || value === null) return;
-    const passed = study.courses.find((course) => course.id === editing)?.passed ?? false;
-    void actions.study.saveOwnCourse(editing, {
-      title,
+    const typed = {
+      title: title.trim(),
       ects: value,
-      passed,
+      passed: editing?.passed ?? false,
       block: block.id,
       ...(grade.kind === "grade" ? { grade: grade.value } : {}),
-    });
+    };
+    // Another device may have changed the course meanwhile: what the student left alone stays as it is now.
+    const now = editing && study.courses.find((course) => course.id === editing.id);
+    void actions.study.saveOwnCourse(
+      editing?.id ?? null,
+      editing && now ? onlyEdited<Omit<OwnCourse, "id">>(typed, fieldsOf(editing), fieldsOf(now)) : typed,
+    );
     reset();
   };
   const longPress = (course: OwnCourse) =>
@@ -94,7 +102,7 @@ export function OwnCourses({ block }: { block: Block }) {
       },
       (index) => {
         if (index === 0) {
-          setEditing(course.id);
+          setEditing(course);
           setTitle(course.title);
           setEctsText(decimal(course.ects));
           setGradeText(course.grade !== undefined ? gradeDraft(course.grade, scale) : "");

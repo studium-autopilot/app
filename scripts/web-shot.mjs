@@ -13,10 +13,10 @@
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
- *                             [--central paused|stale|bundled] [--mensa down|broken|partial]
+ *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
  *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
- *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label"]... [--back]... [--link /path]...
+ *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
  *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
@@ -75,7 +75,7 @@
  * web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
  * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
- * that isn't the feed (`broken`) or a plan with two unreadable entries (`partial`). --mail (`saMail`) the demo Postfach sends in
+ * that isn't the feed (`broken`), a plan with two unreadable entries (`partial`) or a closure over days the feed lists (`break`). --mail (`saMail`) the demo Postfach sends in
  * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`, `wrong-recipient`,
  * `too-large`), has no mail (`empty`), one (`one`), 500 (`many`), or one more without a sender and with a mailto link (`edge`, uid
  * 109); or searching, changing and sending find no network (`offline`), or deleting loses the connection (`lost`), finds the mail
@@ -98,6 +98,8 @@
  *                   whose text does (any case), in page order; in a dialog those roles before its text. --tap-exact L: the
  *                   first of those roles whose whole name is L (case too), else the first element whose whole text is L.
  *   --long-press L  the --tap target, held for 800 ms; one without a long-press action takes it as a tap.
+ *   --swipe-left L, --swipe-right L   draws the --tap target 150 px sideways and lets go, as a finger does with a row that has
+ *                   an action behind it (the Postfach's).
  *                   A target that something else still lies over after the 10 s (the month's "+3", in a view that lets taps
  *                   through to its day) is pressed at the middle of its own box, as a finger would, logged with what lay over
  *                   it (`web-tap.mjs`); never anywhere else: nothing found, or no box, still fails.

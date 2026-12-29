@@ -112,16 +112,22 @@ export function emittingOnLogin(mailbox: Mailbox, changed: () => void): Mailbox 
       return r;
     });
   const wrapper: Mailbox = {
+    folders: () => after(mailbox.folders()),
     list: (folder, options) => after(mailbox.list(folder, options)),
     search: (folder, text, options) => after(mailbox.search(folder, text, options)),
+    previews: (mails) => after(mailbox.previews(mails)),
     unread: () => after(mailbox.unread()),
-    remove: (mail) => after(mailbox.remove(mail)),
+    move: (mails, to) => after(mailbox.move(mails, to)),
     takeBack: (undo) => after(mailbox.takeBack(undo)),
-    mark: (mail, flag, on) => after(mailbox.mark(mail, flag, on)),
+    mark: (mails, flag, on) => after(mailbox.mark(mails, flag, on)),
+    markAllSeen: (folder) => after(mailbox.markAllSeen(folder)),
+    markAnswered: (messageId) => after(mailbox.markAnswered(messageId)),
+    conversation: (mail) => after(mailbox.conversation(mail)),
     open: (folder, uid) => after(mailbox.open(folder, uid)),
     attachment: (folder, uid, part) => after(mailbox.attachment(folder, uid, part)),
     senderAddresses: () => after(mailbox.senderAddresses()),
     send: (mail) => after(mailbox.send(mail)),
+    saveDraft: (mail, replaces) => after(mailbox.saveDraft(mail, replaces)),
     close: () => mailbox.close(),
   };
   wrapped.set(mailbox, wrapper);

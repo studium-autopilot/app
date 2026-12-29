@@ -21,6 +21,7 @@ import {
   Segmented,
   SPACE,
   StatusMark,
+  IconButton,
   StepButton,
   Swatch,
   TextField,
@@ -92,6 +93,7 @@ export function PrimitivesSection() {
           <Button label="Gesperrt" disabled onPress={() => setTaps((n) => n + 1)} />
           <Button label="Lädt" busy onPress={() => setTaps((n) => n + 1)} />
           <CopyButton text="SA-DEMO-42" />
+          <IconButton icon="line.3.horizontal.decrease.circle" label="Filtern" onPress={() => setTaps((n) => n + 1)} />
         </View>
         <View style={styles.wrap}>
           <Button label="Bündig links" variant="quiet" flush="leading" onPress={() => setTaps((n) => n + 1)} />

@@ -9,6 +9,7 @@ import { press } from "./web-tap.mjs";
  * wait as long for theirs.
  */
 const STEP_TIMEOUT = 10_000;
+const SWIPE = 150;
 const TAPPABLE = ["button", "link", "tab", "checkbox", "radio", "switch", "option", "menuitem"];
 const DIALOGS = "[role=dialog], [role=alertdialog], [aria-modal=true]";
 
@@ -17,6 +18,8 @@ export const STEP_KINDS = [
   "tap",
   "tap-exact",
   "long-press",
+  "swipe-left",
+  "swipe-right",
   "type",
   "key",
   "scroll",
@@ -91,6 +94,17 @@ const fillable =
     return [fields(field, true).or(labelled(true)), fields(field, false).or(labelled(false))];
   };
 
+/** Draws the element sideways as a finger does, far enough for the action behind a row (`ui/rows/swipe.ts`), and lets go. */
+async function swipe(page, target, direction) {
+  await target.scrollIntoViewIfNeeded({ timeout: STEP_TIMEOUT });
+  const { x, y, width, height } = await target.boundingBox();
+  const from = { x: x + width / 2, y: y + height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + direction * SWIPE, from.y, { steps: 12 });
+  await page.mouse.up();
+}
+
 /** `tap "Label"`, with the step's --role or --field, for the failure line. */
 const describe = ({ kind, value, role, field, files }) =>
   `${kind}${value === "" ? "" : ` "${value}"`}${role ? ` (role ${role})` : ""}${field !== undefined ? ` (field "${field}")` : ""}${files ? ` (files ${files})` : ""}`;
@@ -148,6 +162,8 @@ export async function runSteps(
         timeout: STEP_TIMEOUT,
         info: (line) => info(`  ${label}: ${describe({ kind, value, ...step })}: ${line}`),
       });
+    } else if (kind === "swipe-left" || kind === "swipe-right") {
+      await swipe(page, await find(page, pressable({ kind, value, ...step })), kind === "swipe-left" ? -1 : 1);
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.

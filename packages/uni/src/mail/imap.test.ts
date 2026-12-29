@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { attachmentsOf, chooseBody, findPart } from "./bodyParts";
-import { byteStringToBytes, bytesToByteString, utf8Encode } from "./bytes";
+import { byteStringToBytes, bytesToByteString } from "./bytes";
 import { MailProtocolError } from "./failure";
 import { bodyStructureOf, fetchedMail, referencesOf } from "./imapFetch";
 import { parseResponse, parseValues, type ImapValue } from "./imapParse";
@@ -78,9 +78,6 @@ describe("IMAP framing and parsing", () => {
     );
     expect(attachmentsOf(hostile, null)[0]?.fileName).toBe("-..-etc-pass-wd.pdf");
     expect(() => structure('("text" "plain" NIL NIL NIL "7bit")')).toThrow(MailProtocolError);
-    expect(referencesOf(utf8Encode("References: <a@example.org> <b@example.org>\r\n\r\n"))).toEqual([
-      "<a@example.org>",
-      "<b@example.org>",
-    ]);
+    expect(referencesOf("<a@example.org> <b@example.org>")).toEqual(["<a@example.org>", "<b@example.org>"]);
   });
 });

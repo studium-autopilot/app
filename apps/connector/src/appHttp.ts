@@ -24,7 +24,14 @@ import { readCapped } from "./outbound";
 
 /** The connector's bindings, and the sync relay's (`relayMount.ts`), whose switch `SYNC_RELAY` is off unless set to `on`. */
 
-export const GATE_PATHS = new Set(["/v1/link/challenge", "/v1/link", `${SYNC_PREFIX}challenge`, `${SYNC_PREFIX}space`]);
+/** The paths that ask a gate for its verdict, a join too: its attestation lifts an `open` space. */
+export const GATE_PATHS = new Set([
+  "/v1/link/challenge",
+  "/v1/link",
+  `${SYNC_PREFIX}challenge`,
+  `${SYNC_PREFIX}space`,
+  `${SYNC_PREFIX}join/claim`,
+]);
 
 /** An answer written in parts (one that carries a file, `rpcFileResult`): each part as it is, never joined into one string. */
 export function partsBody(parts: readonly (string | Uint8Array)[]): ReadableStream<Uint8Array> {

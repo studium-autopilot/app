@@ -36,7 +36,30 @@ export interface MailSockets {
   open(server: MailServer): Promise<MailSocket>;
 }
 
-export type MailFolder = "inbox" | "sent" | "drafts";
+/** The folders every uni mailbox has. */
+export type MainFolder = "inbox" | "sent" | "drafts";
+
+/**
+ * A folder as the app names it. Trash, spam and archive exist only where the server has one; every other folder is the
+ * student's own, by the server's name for it (`Mailbox.folders` lists them all).
+ */
+export type MailFolder = MainFolder | "trash" | "junk" | "archive" | `box:${string}`;
+
+export interface MailFolderInfo {
+  folder: MailFolder;
+  /** The folder's decoded name, with the folders it lies in before it ("Mail", "Projekte", "Bachelorarbeit"). */
+  path: readonly string[];
+}
+
+/** What a list or a search is narrowed to, by the server, so it covers the whole folder. */
+export type MailFilter = "unread" | "flagged";
+
+export interface MailPageOptions {
+  /** Mails older than this UID; the newest when absent. */
+  before?: number | null;
+  count: number;
+  filter?: MailFilter | null;
+}
 
 export interface MailAddress {
   /** The display name, decoded; null when the header has only the address. */
@@ -62,11 +85,26 @@ export interface MailSummary extends MailRef {
   receivedAt: number;
   seen: boolean;
   answered: boolean;
+  /** Passed on by a mail program that says so ($Forwarded). */
+  forwarded: boolean;
   flagged: boolean;
   /** At least one part is an attachment (BODYSTRUCTURE: disposition "attachment", or a named non-text part). */
   hasAttachments: boolean;
   /** RFC822.SIZE in bytes. */
   size: number;
+  /** Where the readable text lies, for `Mailbox.previews`; null when the mail has none. */
+  textPart: MailTextPart | null;
+}
+
+/** The part of a mail its readable text comes from, and how it is encoded. */
+export interface MailTextPart {
+  part: string;
+  html: boolean;
+  encoding: string;
+  charset: string | null;
+  /** Lines the sender's program wrapped, to be joined again (RFC 3676): `format=flowed`, and `delsp=yes`. */
+  flowed: boolean;
+  delSp: boolean;
 }
 
 export interface MailListPage {
@@ -110,14 +148,20 @@ export interface MailAttachment {
   mimeType: string;
   /** Size of the encoded part in bytes (base64 is about 4/3 of the file). */
   encodedSize: number;
+  /** Part of the text itself (a pasted screenshot, a logo) rather than a file sent along. */
+  inline: boolean;
 }
 
 export interface MailMessage {
   summary: MailSummary;
   cc: readonly MailAddress[];
+  /** Only the student's own drafts and sent mails carry one. */
+  bcc: readonly MailAddress[];
   replyTo: readonly MailAddress[];
   /** The Message-ID header with its angle brackets, for replies. */
   messageId: string | null;
+  /** The mail this one answers, by its Message-ID. */
+  inReplyTo: string | null;
   references: readonly string[];
   /** Which part the blocks came from: the text/plain part, the text/html part (when there is no plain one), or none. */
   source: "plain" | "html" | "none";
@@ -127,6 +171,8 @@ export interface MailMessage {
   /** True when the body was longer than the app reads (`MAIL_LIMITS`) and `blocks` and `text` end early. */
   truncated?: boolean;
   attachments: readonly MailAttachment[];
+  /** A mailing list's way out (List-Unsubscribe): an https page, else a mailto address; null when it names none. */
+  unsubscribe: string | null;
 }
 
 export interface OutgoingAttachment {
@@ -148,6 +194,9 @@ export interface OutgoingMail {
   references: readonly string[];
   attachments: readonly OutgoingAttachment[];
 }
+
+/** An unfinished mail: it may lack a sender, recipients and everything else. */
+export type DraftMail = Omit<OutgoingMail, "from"> & { from: MailAddress | null };
 
 /** A mail action that didn't give its value. */
 export type MailFailure =
@@ -177,40 +226,57 @@ export interface MailSendResult {
   savedToSent: boolean;
 }
 
-/** A mail in the trash, for taking it back: where it came from and where it lies now. */
+/** Mails that were moved, for taking them back: where they came from and where they lie now. */
 export interface MailUndo {
   from: MailFolder;
-  uid: number;
+  at: MailFolder;
+  /** The UIDVALIDITY of the folder they lie in now. */
   generation: number;
+  /** Each mail's UID before the move and now. */
+  mails: readonly MovedMail[];
 }
 
-export type MailFlag = "seen" | "flagged";
+export interface MovedMail {
+  was: number;
+  uid: number;
+}
+
+export type MailFlag = "seen" | "flagged" | "answered" | "forwarded";
 
 /**
  * The student's mailbox. One IMAP connection, opened on the first call and kept until `close`; commands run one at a time
  * through the mail throttle. Calls may come concurrently; they queue.
  */
 export interface Mailbox {
-  /** Newest first, `count` mails older than UID `before` (or the newest). */
-  list(folder: MailFolder, options: { before?: number | null; count: number }): Promise<MailResult<MailListPage>>;
+  /** Every folder of the mailbox that holds mails, in the server's order. */
+  folders(): Promise<MailResult<readonly MailFolderInfo[]>>;
+  /** Newest first, `count` mails older than UID `before` (or the newest). With a filter, `total` counts what passes it. */
+  list(folder: MailFolder, options: MailPageOptions): Promise<MailResult<MailListPage>>;
   /**
    * The server's search through the whole folder: mails that hold every word of `text` in the sender, the recipients, the
    * subject or the text. A page as `list` gives it, `total` being all the hits and `unseen` null.
    */
-  search(
-    folder: MailFolder,
-    text: string,
-    options: { before?: number | null; count: number },
-  ): Promise<MailResult<MailListPage>>;
+  search(folder: MailFolder, text: string, options: MailPageOptions): Promise<MailResult<MailListPage>>;
+  /** The first words of these mails' texts by UID, all of one folder; marks nothing as read. */
+  previews(mails: readonly MailSummary[]): Promise<MailResult<ReadonlyMap<number, string>>>;
   /** Unread mails in the inbox and nothing else (STATUS). A login it needs counts as a background one and ends soon after. */
   unread(): Promise<MailResult<number>>;
-  /** Moves the mail to the server's trash, never erasing it; null when the server doesn't say where it lies there. */
-  remove(mail: MailRef): Promise<MailResult<MailUndo | null>>;
-  /** Moves a removed mail back; its new place, or null when the server doesn't say. */
-  takeBack(undo: MailUndo): Promise<MailResult<MailRef | null>>;
-  /** Sets or clears a flag of the mail. */
-  mark(mail: MailRef, flag: MailFlag, on: boolean): Promise<MailResult<null>>;
-  /** Headers, readable body and attachment list; marks the mail as read in the inbox, as a mail program does. */
+  /**
+   * Moves mails of one folder to another (the trash included), never erasing one. Mails another device moved first are left
+   * out; `not-found` when none is there any more. Null when the server doesn't say where they lie now.
+   */
+  move(mails: readonly MailRef[], to: MailFolder): Promise<MailResult<MailUndo | null>>;
+  /** Moves mails back; their new places (`was`: the number before the first move), or null when the server doesn't say. */
+  takeBack(undo: MailUndo): Promise<MailResult<MailUndo | null>>;
+  /** Sets or clears a flag of mails of one folder. */
+  mark(mails: readonly MailRef[], flag: MailFlag, on: boolean): Promise<MailResult<null>>;
+  /** Marks every unread mail of the folder as read; the mails it changed. */
+  markAllSeen(folder: MailFolder): Promise<MailResult<readonly MailRef[]>>;
+  /** Marks the inbox's mail with this Message-ID as answered; nothing when it isn't there. */
+  markAnswered(messageId: string): Promise<MailResult<null>>;
+  /** The other mails of the conversation this one belongs to, from the inbox and the sent folder, oldest first. */
+  conversation(mail: MailMessage): Promise<MailResult<readonly MailSummary[]>>;
+  /** Headers, readable body and attachment list; marks a received mail as read, as a mail program does. */
   open(folder: MailFolder, uid: number): Promise<MailResult<MailMessage>>;
   /** The decoded bytes of one attachment, at most `MAIL_LIMITS.attachmentMaxBytes`. */
   attachment(folder: MailFolder, uid: number, part: string): Promise<MailResult<Uint8Array>>;
@@ -218,6 +284,11 @@ export interface Mailbox {
   senderAddresses(): Promise<MailResult<readonly MailAddress[]>>;
   /** SMTP submission (STARTTLS, AUTH PLAIN), then the same bytes into the sent folder, as the webmail did. */
   send(mail: OutgoingMail): Promise<MailResult<MailSendResult>>;
+  /**
+   * Puts an unfinished mail into the drafts folder, its Bcc included. The version it `replaces` goes to the trash only once
+   * the new one is stored. Null when the server doesn't say where it lies.
+   */
+  saveDraft(mail: DraftMail, replaces: MailRef | null): Promise<MailResult<MailRef | null>>;
   /** LOGOUT and close; the next call connects again. */
   close(): Promise<void>;
 }

@@ -17,7 +17,7 @@ type FileRow = { path: string; name: string; version: number; size: number };
 type DeviceRow = { slot: string; label: string | null; seen_day: string };
 
 export async function listRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { listSeq: true });
+  const auth = await authenticate(deps, request);
   if (auth.kind === "refused") return auth.response;
   const { space, listSeq } = auth.device;
   if (matches(request, listSeq)) return empty(304, { etag: etagOf(listSeq) });

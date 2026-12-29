@@ -66,6 +66,16 @@ describe("an assistant's change to the cards of a deck", () => {
     expect((await m.deckNow())?.title).toBe("Mein Mathe");
   });
 
+  it("still says that the deck's module stayed the student's after an earlier change renamed the deck beside it", async () => {
+    const m = await mathe();
+    m.later();
+    await updateDeck(m.rt, m.deck, { moduleCode: "B110" });
+    m.later();
+    expect(recordOf(await m.apply(m.change({ title: "Analysis" }), NOON))).toMatchObject({ title: "Analysis" });
+    expect(await m.apply(m.change({ module: "S100" }), NOON + 1)).toMatchObject({ record: null, deck: "kept" });
+    expect(await m.deckNow()).toMatchObject({ title: "Analysis", moduleCode: "B110" });
+  });
+
   it("counts cards the deck no longer has, says when the deck itself is gone, and touches no other deck", async () => {
     const m = await mathe();
     const other = await addDeck(m.rt, { title: "Statistik", moduleCode: null });

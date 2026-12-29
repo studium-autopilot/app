@@ -15,8 +15,12 @@ export const LIMITS = {
   relayBytes: BUDGETS.bytes,
   files: 400,
   devices: 8,
-  devicePuts: 40,
-  spacePuts: 100,
+  /**
+   * Uploads a day. A heavy day alone is about 10; the rest is for two devices open side by side, where a change goes at once. The
+   * relay's own day (`BUDGETS`) binds long before many devices use theirs up.
+   */
+  devicePuts: 100,
+  spacePuts: 240,
   joinsPerDay: 20,
   /** A join blob, decoded: S wrapped under the code with the member's slot and sealed label. */
   joinBlobBytes: 512,
@@ -26,14 +30,17 @@ export const LIMITS = {
 
 /**
  * Spaces of class `open` (design §3b, R8): made by a proof of work, which anyone with a processor can give, so they come from a
- * pool of their own and are limited until an attested device joins. The pool's worst case (`atOnce` spaces at `spaceBytes` and
- * `spacePuts`) fits inside the relay's budgets (`relayBudgets.test.ts`). An `open` space is deleted after `loneMs` with one
+ * pool of their own and are limited until an attested device joins. The bytes of a full pool stay below where the brake stops new
+ * devices, and the day's use has a share of its own (`OPEN_SHARE`; both in `budgets.test.ts`), so they can't stop the others. An `open` space is deleted after `loneMs` with one
  * device, or `idleDays` without a PUT.
  */
 export const OPEN = {
   perDay: 20,
   atOnce: 200,
-  spaceBytes: 4_000_000,
+  /** A heavy two-device space after a year is 1.14 MB. */
+  spaceBytes: 2_000_000,
+  /** Two devices' months of four years; each is a row more for the janitor to delete. */
+  files: 100,
   spacePuts: 30,
   loneMs: 24 * 60 * 60_000,
   idleDays: 14,

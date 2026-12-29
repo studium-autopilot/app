@@ -11,7 +11,7 @@
  * when D1 committed a flush but answered with an error, or when a flush sent before midnight fails after it (the new day's row
  * then holds that batch): the batch is kept and sent again, so the relay brakes early, never late.
  */
-import { brakeStep, type BudgetCounts, type BudgetName, type Step } from "./budgets";
+import { brakeStep, type BudgetCounts, type BudgetName, type OpenCounts, type Step } from "./budgets";
 import { nextUtcMidnight, utcDay, type RelayDeps } from "./deps";
 import { metered, type Usage } from "./meter";
 import { rowsOf } from "./storage";
@@ -27,12 +27,19 @@ export interface Batch {
   rowsWritten: number;
   r2Reads: number;
   r2Lists: number;
+  /** Of those, what requests for `open` spaces used (`OPEN_SHARE`). */
+  openRequests: number;
+  openRowsRead: number;
+  openRowsWritten: number;
+  openR2Reads: number;
 }
 
 /** The day as D1 last told this isolate: the day row, the PUTs and bytes of the totals row. */
 export interface DayTotals extends Batch {
   creations: number;
   puts: number;
+  /** Of those, `open` spaces'. */
+  openPuts: number;
   bytes: number;
 }
 
@@ -56,39 +63,40 @@ export interface Ledger {
   raise(step: Step, reasons: string, until: number): Promise<boolean>;
 }
 
-const zero = (): Batch => ({ requests: 0, unauthenticated: 0, rowsRead: 0, rowsWritten: 0, r2Reads: 0, r2Lists: 0 });
+const zero = (): Batch => ({
+  requests: 0,
+  unauthenticated: 0,
+  rowsRead: 0,
+  rowsWritten: 0,
+  r2Reads: 0,
+  r2Lists: 0,
+  openRequests: 0,
+  openRowsRead: 0,
+  openRowsWritten: 0,
+  openR2Reads: 0,
+});
 const KEYS = Object.keys(zero()) as (keyof Batch)[];
 
-const FLUSH = `INSERT INTO relay_day (day, requests, unauthenticated, rows_read, rows_written, r2_reads, r2_lists) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-  ON CONFLICT (day) DO UPDATE SET requests = requests + excluded.requests, unauthenticated = unauthenticated + excluded.unauthenticated,
-    rows_read = rows_read + excluded.rows_read, rows_written = rows_written + excluded.rows_written, r2_reads = r2_reads + excluded.r2_reads,
-    r2_lists = r2_lists + excluded.r2_lists
-  RETURNING requests, unauthenticated, rows_read, rows_written, r2_reads, r2_lists, creations`;
-const READ = `SELECT b.step, b.until, b.reasons, t.bytes, CASE WHEN t.put_day = ?1 THEN t.puts ELSE 0 END AS puts, d.requests, d.unauthenticated,
-    d.rows_read, d.rows_written, d.r2_reads, d.r2_lists, d.creations
+/** The day row's columns, each `KEYS` one's in its order. */
+const COLUMNS = KEYS.map((key) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`));
+const FLUSH = `INSERT INTO relay_day (day, ${COLUMNS.join(", ")}) VALUES (?1, ${COLUMNS.map((_, at) => `?${at + 2}`).join(", ")})
+  ON CONFLICT (day) DO UPDATE SET ${COLUMNS.map((column) => `${column} = ${column} + excluded.${column}`).join(", ")}
+  RETURNING ${COLUMNS.join(", ")}, creations`;
+const READ = `SELECT b.step, b.until, b.reasons, t.bytes, CASE WHEN t.put_day = ?1 THEN t.puts ELSE 0 END AS puts,
+    CASE WHEN t.put_day = ?1 THEN t.open_puts ELSE 0 END AS open_puts,
+    ${COLUMNS.map((column) => `d.${column}`).join(", ")}, d.creations
   FROM relay_totals t JOIN relay_brake b ON b.id = 1 LEFT JOIN relay_day d ON d.day = ?1 WHERE t.id = 1`;
 const RAISE =
   "UPDATE relay_brake SET step = ?2, until = ?3, reasons = ?4 WHERE id = 1 AND (until <= ?1 OR step < ?2) RETURNING step";
 
-type DayRow = {
-  requests: number | null;
-  unauthenticated: number | null;
-  rows_read: number | null;
-  rows_written: number | null;
-  r2_reads: number | null;
-  r2_lists: number | null;
-  creations: number | null;
-};
+/** The day row by its columns; null where the day has no row yet. */
+type DayRow = Record<string, unknown> & { creations: number | null };
 
-const batchOf = (row: DayRow): Batch & { creations: number } => ({
-  requests: row.requests ?? 0,
-  unauthenticated: row.unauthenticated ?? 0,
-  rowsRead: row.rows_read ?? 0,
-  rowsWritten: row.rows_written ?? 0,
-  r2Reads: row.r2_reads ?? 0,
-  r2Lists: row.r2_lists ?? 0,
-  creations: row.creations ?? 0,
-});
+function batchOf(row: DayRow): Batch & { creations: number } {
+  const counts = zero();
+  KEYS.forEach((key, at) => (counts[key] = Number(row[COLUMNS[at] as string] ?? 0)));
+  return { ...counts, creations: row.creations ?? 0 };
+}
 
 /** The relay's counts against its budgets: Class A is the day's PUTs and lists, Class B its reads. */
 export const budgetCounts = (totals: DayTotals): BudgetCounts => ({
@@ -101,6 +109,15 @@ export const budgetCounts = (totals: DayTotals): BudgetCounts => ({
   creations: totals.creations,
 });
 
+/** What the `open` spaces used of the day, against their share. */
+export const openCounts = (totals: DayTotals): OpenCounts => ({
+  requests: totals.openRequests,
+  rowsRead: totals.openRowsRead,
+  rowsWritten: totals.openRowsWritten,
+  classA: totals.openPuts,
+  classB: totals.openR2Reads,
+});
+
 /** The names a step's reasons are stored and mailed under. */
 export const reasonNames = (reasons: readonly BudgetName[]): string => reasons.join(",");
 
@@ -108,7 +125,7 @@ export function createLedger(deps: RelayDeps): Ledger {
   const meter = metered(deps.db);
   let day = utcDay(deps);
   let batch = zero();
-  let known: DayTotals = { ...zero(), creations: 0, puts: 0, bytes: 0 };
+  let known: DayTotals = { ...zero(), creations: 0, puts: 0, openPuts: 0, bytes: 0 };
   let brake: BrakeRow = { step: 0, until: 0, reasons: "" };
   let readAt = Number.NEGATIVE_INFINITY;
   /** How often this isolate raised the brake: a brake read that a raise overtook keeps the raise. */
@@ -156,7 +173,7 @@ export function createLedger(deps: RelayDeps): Ledger {
     const last = { day, batch };
     day = today;
     batch = zero();
-    known = { ...zero(), creations: 0, puts: 0, bytes: known.bytes };
+    known = { ...zero(), creations: 0, puts: 0, openPuts: 0, bytes: known.bytes };
     readAt = Number.NEGATIVE_INFINITY;
     await write(last.day, last.batch).catch(() => deps.log({ relay_flush: "failed" }));
   };
@@ -172,7 +189,7 @@ export function createLedger(deps: RelayDeps): Ledger {
     const raisesBefore = raises;
     try {
       const [row] = await rowsOf<
-        DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number }
+        DayRow & { step: number; until: number; reasons: string; bytes: number; puts: number; open_puts: number }
       >(meter.db.prepare(READ).bind(on));
       if (!row) return;
       const stored: BrakeRow = {
@@ -190,7 +207,10 @@ export function createLedger(deps: RelayDeps): Ledger {
       )
         brake = stored;
       known.bytes = row.bytes;
-      if (on === day) known.puts = Math.max(known.puts, row.puts);
+      if (on === day) {
+        known.puts = Math.max(known.puts, row.puts);
+        known.openPuts = Math.max(known.openPuts, row.open_puts);
+      }
       takeDay(on, row);
     } catch {
       deps.log({ relay_brake_read: "failed" });
@@ -253,7 +273,7 @@ export function createLedger(deps: RelayDeps): Ledger {
       if (inForce(now) < 3 && now - readAt >= BRAKE_READ_MS) await read();
       const sum = totals();
       return {
-        step: Math.max(inForce(now), brakeStep(budgetCounts(sum)).step) as Step,
+        step: Math.max(inForce(now), brakeStep(budgetCounts(sum), openCounts(sum)).step) as Step,
         until: Math.max(brake.until, nextUtcMidnight(deps)),
         totals: sum,
       };
@@ -265,7 +285,8 @@ export function createLedger(deps: RelayDeps): Ledger {
       try {
         const now = deps.clock.now();
         if (inForce(now) === 3) return;
-        const { step, reasons } = brakeStep(budgetCounts(totals()));
+        const sum = totals();
+        const { step, reasons } = brakeStep(budgetCounts(sum), openCounts(sum));
         if (step > inForce(now)) await raise(step, reasonNames(reasons), nextUtcMidnight(deps));
         if (flushing === null && (batch.requests >= FLUSH_EVERY.requests || now - flushedAt >= FLUSH_EVERY.ms)) {
           flushing = flush();

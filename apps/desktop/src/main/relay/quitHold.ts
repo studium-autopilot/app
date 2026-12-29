@@ -55,8 +55,11 @@ export interface ClosingWindow {
   isDestroyed(): boolean;
 }
 
-/** Holds the window's first close until `hold` ends, then closes it; a close while it holds waits for the same. */
-export function holdClose(window: ClosingWindow, hold: () => Promise<void>): void {
+/**
+ * Holds the window's first close until `hold` ends, then closes it; a close while it holds waits for the same. The answer is for a
+ * window that stayed open after all: the next close is held again.
+ */
+export function holdClose(window: ClosingWindow, hold: () => Promise<void>): { stayedOpen(): void } {
   let state: "open" | "holding" | "closing" = "open";
   window.on("close", (event) => {
     if (state === "closing") return;
@@ -69,4 +72,5 @@ export function holdClose(window: ClosingWindow, hold: () => Promise<void>): voi
       if (!window.isDestroyed()) window.close();
     });
   });
+  return { stayedOpen: () => void (state = "open") };
 }

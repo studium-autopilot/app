@@ -3,15 +3,12 @@
  * script), D1's rows read and written today and its stored bytes (every database), R2's stored bytes and its operations of the
  * last 31 days (every bucket), Class A and B told apart by their action. One request an hour from the hourly cron, with a
  * read-only token Philip makes (D492): the Worker secret `CF_ANALYTICS_TOKEN`, beside the account's id in `CF_ACCOUNT_ID`.
- * Without either, nothing is asked. The query names the datasets as Cloudflare documents them; that they answer as read here is
- * unverified until the token exists (docs/relay.md › Going live), so any other answer is `failed`, never a guess.
+ * Without either, nothing is asked. Cloudflare answers the query as it stands, `r2StorageAdaptiveGroups` by `date` (its docs show
+ * only `datetime_geq`) and R2's operations over 31 days included (asked with the real token, 29.12.2026). Any other answer is
+ * `failed`, never a guess, and an action name this file doesn't know counts as Class A.
  *
- * What the first answer with the token must settle (R7, docs/relay.md › Going live):
- * 1. `r2StorageAdaptiveGroups` is filtered by `date` here like D1's datasets; R2's docs filter it by `datetime_geq`/`datetime_leq`.
- * 2. R2's operations are asked over 31 days, which may be past the range Cloudflare keeps or allows for that dataset.
- * 3. `DeleteObjects` (a multi-delete, which the relay's deletions send) counts as free; R2's pricing page names only `DeleteObject`.
- *    If it is Class A, the relay's share of Class A is undercounted here (its own count in `relay_day` doesn't include deletes).
- * 4. Each action name in `CLASS_B` and `FREE` is as the dataset reports it (an unknown one counts as Class A).
+ * Open: `DeleteObjects` (a multi-delete, which the relay's deletions send) counts as free, though R2's pricing page names only
+ * `DeleteObject`. If it is Class A, the relay's share of Class A is undercounted here (`relay_day` doesn't count deletes either).
  */
 import type { AccountUsage } from "./healthRules";
 import { readCapped } from "./outbound";

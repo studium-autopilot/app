@@ -37,6 +37,7 @@ import { replayAll } from "./learningLog";
 import { disconnectAll } from "./connector/link";
 import { writeDemoOwnFiles } from "./demoOwnFiles";
 import { clearAttachments, closeMailbox } from "./mail";
+import { forgetMensaLoads } from "./mensa";
 import { reloadAll, wipeAll } from "./reset";
 import { writeRows } from "./rowWrite";
 import { accessOf, loginStoreOf, resetTransport, setDevice, setDevices, type Runtime } from "./runtime";
@@ -86,7 +87,7 @@ async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Prom
     for (const group of rt.user.follows.keys()) await deleteFollowedGroup(tx, group, at);
     for (const state of data.moduleStates) await putModuleState(tx, state, at);
     for (const course of data.courses) await putOwnCourse(tx, course, at);
-    for (const [position, todo] of data.todos.entries()) await putTodo(tx, todo, position, at);
+    for (const todo of data.todos) await putTodo(tx, todo, at);
     for (const event of data.events) await putOwnEvent(tx, event, at);
     for (const state of data.eventStates) await putEventState(tx, { ...state, updatedAt: at.at }, at);
     for (const choice of data.groupChoices) await putGroupChoice(tx, choice.course, choice.seriesId, at);
@@ -125,13 +126,14 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
   // Again while `demoSettingUp`: an app killed before the demo student was stored is in demo mode without one, and the next
   // sign-in sets it up instead of finding the first start. Every step here may run twice.
   if (!rt.device.demo || rt.device.demoSettingUp) {
+    forgetMensaLoads(rt);
     await setDevices(rt, {
       demo: true,
       demoSettingUp: true,
       demoPublished: false,
       demoTimetableCompared: false,
       // The demo's invented canteens replace the plans fetched before; the chosen canteen stays.
-      mensa: { canteen: rt.device.mensa.canteen, plans: {} },
+      mensa: { ...rt.device.mensa, plans: {}, openings: {} },
     });
     resetTransport(rt);
     // The central snapshot first: the student's ticks are matched against its chapter lists.

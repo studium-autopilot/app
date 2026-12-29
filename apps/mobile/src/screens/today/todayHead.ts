@@ -71,7 +71,7 @@ export function dateForms(date: IsoDate): string[] {
   ];
 }
 
-/** The study semester under the date, longest first: "1. FS · WS 2026/27", "1. FS · WS 26/27". */
+/** The study semester beside the date under the greeting, longest first: "1. FS · WS 2026/27", "1. FS · WS 26/27". */
 export function semesterForms(studySemester: number | null, semester: string): string[] {
   const forms = [semester, semester.replace(/\b20(\d\d)\/(\d\d)\b/, "$1/$2")].map((name) =>
     joinParts(studySemester ? `${studySemester}. FS` : null, name),
@@ -84,7 +84,10 @@ export interface HeadInput {
   /** Berlin minutes after midnight. */
   minute: number;
   name?: string;
-  /** A second line under the date, its forms longest first (the study semester on an iPhone, where nothing else says it). */
+  /**
+   * The study semester's forms, longest first, on an iPhone, where nothing else says it. With it the date leaves the greeting's
+   * line and shares the line under it with the semester.
+   */
   second?: readonly string[];
   /** The line's width in points. */
   width: number;
@@ -105,18 +108,20 @@ export interface Head {
   greetingSize: number;
   date: string;
   second: string | null;
+  /** The date and the semester share one line; at the largest text sizes each has its own. */
+  oneLine: boolean;
   /**
-   * How many of the greeting's lines stand beside the date, the rest under that row across the whole line: the first, also where
-   * the date and the semester are taller than it (the accessibility text sizes on an iPhone: the row grows to their height);
-   * none where they stand under the greeting.
+   * How many of the greeting's lines stand beside the date, the rest under that row across the whole line: the first on an
+   * iPad, none on an iPhone and where the date finds no room there.
    */
   beside: 0 | 1;
 }
 
 /**
- * Heute's head, as Obsidian's: the greeting left in the display serif, the date right in the longest form that fits beside it
- * (Philip, 11.11.: "Begrüßung mit Namen nach oben links … Datum nach oben rechts"). Only the greeting's first line stands beside
- * it, as a row; the name's lines under that row have the whole line. Where the greeting with the name leaves no room for the
+ * Heute's head: the greeting left in the display serif. On an iPhone it shares its line with the search button alone and the date
+ * stands under it, the study semester at that line's end (Philip, 29.12.: beside the date and the button the greeting broke before
+ * the name and the head took three lines). On an iPad the date stands right of the greeting in the longest form that fits; only
+ * the greeting's first line stands beside it, the name's lines under that row have the whole line. Where the greeting with the name leaves no room for the
  * date, it shrinks as far as the eye doesn't see, then the name moves under the greeting's words, and a name wider than the
  * line there breaks between its words or after its hyphen; where even the greeting's words leave the date no room (the largest
  * text sizes), the date moves under the greeting. The name always stays: it is the student's own. The estimate decides the plan;
@@ -127,15 +132,23 @@ export function todayHead(input: HeadInput): Head {
   const dates = dateForms(input.date);
   const seconds = input.second?.length ? input.second : null;
   const dateWidth = (form: string) => textWidth(form, "semibold", input.dateSize) * WORD_SLACK;
-  const secondWidth = (form: string) => textWidth(form, "regular", input.secondSize);
-  /** The date and the line under it in their longest forms within `room`, or null where the shortest don't fit. */
-  const side = (room: number) => {
-    const date = dates.find((form) => dateWidth(form) <= room);
-    const second = seconds?.find((form) => secondWidth(form) <= room);
-    return date === undefined || (seconds && second === undefined) ? null : { date, second: second ?? null };
+  const secondWidth = (form: string) => textWidth(form, "regular", input.secondSize) * WORD_SLACK;
+  const shortest = dates[dates.length - 1] ?? "";
+  /** The date in its longest form within `room`. */
+  const dateIn = (room: number) => dates.find((form) => dateWidth(form) <= room) ?? shortest;
+  /** What stands under the greeting: the semester names the year, so the date beside it doesn't; its form shortens before the date's. */
+  const below = (): Pick<Head, "date" | "second" | "oneLine"> => {
+    if (!seconds) return { date: dateIn(input.width), second: null, oneLine: true };
+    const days = dates.slice(1);
+    for (const date of days)
+      for (const second of seconds)
+        if (dateWidth(date) + GAP + secondWidth(second) <= input.width) return { date, second, oneLine: true };
+    return {
+      date: days.find((form) => dateWidth(form) <= input.width) ?? shortest,
+      second: seconds.find((form) => secondWidth(form) <= input.width) ?? seconds[seconds.length - 1] ?? null,
+      oneLine: false,
+    };
   };
-  const shortest = { date: dates[dates.length - 1] ?? "", second: seconds?.[seconds.length - 1] ?? null };
-  const narrowest = Math.max(dateWidth(shortest.date), shortest.second === null ? 0 : secondWidth(shortest.second));
   const words = salutation(input.minute);
   const name = nameWords(input.name);
   const full = input.greetingSize;
@@ -143,13 +156,8 @@ export function todayHead(input: HeadInput): Head {
   const sizes = [full];
   for (let size = Math.ceil(full * 2) / 2 - 0.5; size >= full * SHRINK; size -= 0.5) sizes.push(size);
   const first = input.width - input.aside;
-  const nextToDate = first - GAP - narrowest;
-  /**
-   * Each greeting line's room: the first beside the date's shortest forms, the rest the whole line, also where the date and the
-   * semester reach below the first (from AX1 on an iPhone, by 3.75 to 7.6 pt beside the 42-pt serif's line). Standing beside
-   * them, the name's first line broke with room to spare ("Marie-" over "Christine", review 22.11.), so the row grows to their
-   * height instead (Philip, 22.11.).
-   */
+  const nextToDate = first - GAP - dateWidth(shortest);
+  /** Each greeting line's room: the first beside the date's shortest form, the rest the whole line. */
   const beside = (line: number) => (line === 0 ? nextToDate : input.width);
   const whole = (line: number) => (line === 0 ? first : input.width);
   /** The room `line` needs at `size`: a word on its own (no space, no hyphen inside) with `WORD_SLACK`. */
@@ -179,22 +187,25 @@ export function todayHead(input: HeadInput): Head {
     }
     return null;
   };
-  const head = (lines: string[], size: number, at: { date: string; second: string | null }, next: 0 | 1): Head => ({
+  const head = (lines: string[], size: number, at: Pick<Head, "date" | "second" | "oneLine">, next: 0 | 1): Head => ({
     greeting: lines.join("\n"),
     greetingSize: size,
     ...at,
     beside: next,
   });
 
-  // Beside the date: the largest size at which the first line fits beside its shortest forms, with the longest that fit.
-  const next = plan(beside);
-  if (next)
-    return head(next.lines, next.size, side(first - needs(next.lines[0] ?? words, next.size) - GAP) ?? shortest, 1);
+  // Beside the date: the largest size at which the first line fits beside its shortest form, with the longest that fits.
+  const next = seconds ? null : plan(beside);
+  if (next) {
+    const date = dateIn(first - needs(next.lines[0] ?? words, next.size) - GAP);
+    return head(next.lines, next.size, { date, second: null, oneLine: true }, 1);
+  }
   // Under the greeting, which then has the whole line.
-  const under = side(input.width) ?? shortest;
+  const under = below();
   const stacked = plan(whole);
   if (stacked) return head(stacked.lines, stacked.size, under, 0);
-  // Only a piece of the name wider than the whole line even shrunk gets here: it shrinks as far as it must rather than break.
+  // A greeting or a piece of the name wider than its line even shrunk (the largest text sizes on a narrow iPhone, a very long name):
+  // it shrinks as far as it must rather than break.
   const all = forms(whole, full);
   const last = all[all.length - 1] ?? [words];
   const fitting = Math.min(...last.map((line, i) => whole(i) / needs(line, 1)));

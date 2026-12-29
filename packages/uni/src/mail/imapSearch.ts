@@ -44,3 +44,8 @@ export function searchCriteria(text: string): string[] | null {
   parts.push(part);
   return parts;
 }
+
+/** A search key for an id in a header, as a quoted string; null for an id that isn't plain ASCII (nothing can match it safely). */
+export function headerKey(header: "MESSAGE-ID" | "REFERENCES" | "IN-REPLY-TO", id: string): string | null {
+  return /^<[\x21-\x7e]+>$/.test(id) ? `HEADER ${header} "${id.replace(/["\\]/g, "\\$&")}"` : null;
+}

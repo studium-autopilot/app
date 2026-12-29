@@ -26,12 +26,14 @@ import type { Db } from "./db";
 import { decodeProfile } from "./profileRow";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
-import { moduleStateOf, ownEventOf } from "./rowShapes";
+import { canteenIdOf, moduleStateOf, ownEventOf, todoOf } from "./rowShapes";
+import { seenChangesOf } from "./seenChanges";
 import {
   deleteRow,
   isRecord,
   liveRows,
   liveRowsByKind,
+  placeInList,
   putRow,
   type RowEntry,
   type RowKind,
@@ -86,6 +88,10 @@ export interface UserState {
   planSettings: PlanSettings | null;
   /** Today's own study minutes ("Lernzeit heute"); a record of another day counts as none. */
   planDay: PlanDay | null;
+  /** The canteen picked last on any of the student's devices, by its id; null: never picked. */
+  canteen: string | null;
+  /** The timetable's changes seen on any device: the change's id → how the session was then (`services/changes.ts`). */
+  seenChanges: ReadonlySet<string>;
 }
 
 export { EMPTY_PROFILE } from "./profileRow";
@@ -203,18 +209,7 @@ export async function loadUserState(db: Db): Promise<UserState> {
     groupChoices: new Map(
       (choices ?? []).flatMap((row) => (typeof row.value === "string" ? [[row.key, row.value] as const] : [])),
     ),
-    todos: byPosition(
-      records(todos ?? []).map((t) => ({
-        item: {
-          id: String(t.id),
-          text: String(t.text),
-          ...optional("moduleCode", t.moduleCode as string | null),
-          ...optional("due", t.due as string | null),
-          done: t.done === true,
-        } satisfies Todo,
-        position: Number(t.position ?? 0),
-      })),
-    ),
+    todos: byPosition((todos ?? []).flatMap((row) => todoOf(row.value) ?? [])),
     ticks: (ticks ?? []).flatMap(tickRow),
     ownLists: (lists ?? []).flatMap((row) => {
       const list = normalizeOwnList(row.value);
@@ -227,6 +222,8 @@ export async function loadUserState(db: Db): Promise<UserState> {
         ? normalizePlanSettings({ minutes: Array.from({ length: 7 }, () => oldMinutes) })
         : null,
     planDay: normalizePlanDay(setting.get("planDay")),
+    canteen: canteenIdOf(setting.get("canteen")),
+    seenChanges: seenChangesOf(setting.get("seenChanges")),
   };
 }
 
@@ -254,8 +251,20 @@ export async function putEventState(db: SyncedTx, state: EventState, at: Stamp):
   );
 }
 
+/**
+ * An own event. One that only became a deadline keeps the end it had in its row, where `ownEventOf` leaves it out: taking it away
+ * would be an edit of the times, over another device's that moved it.
+ */
 export async function putOwnEvent(db: SyncedTx, event: StudyEvent, at: Stamp): Promise<void> {
-  await putRow(db, "ownEvent", event.id, event, at);
+  const held = event.category === "deadline" && event.endMinute === undefined ? await ownEventRow(db, event.id) : null;
+  const same = held !== null && held.start === event.start && held.startMinute === event.startMinute;
+  const value = same && typeof held.endMinute === "number" ? { ...event, endMinute: held.endMinute } : event;
+  await putRow(db, "ownEvent", event.id, value, at);
+}
+
+async function ownEventRow(db: Db, id: string): Promise<Record<string, unknown> | null> {
+  const value = (await liveRows(db, "ownEvent")).find((row) => row.key === id)?.value;
+  return isRecord(value) ? value : null;
 }
 
 export async function deleteOwnEvent(db: SyncedTx, id: string, at: Stamp): Promise<void> {
@@ -287,8 +296,9 @@ export async function deleteGroupChoice(db: SyncedTx, courseKey: string, at: Sta
   await deleteRow(db, "groupChoice", courseKey, at);
 }
 
-export async function putTodo(db: SyncedTx, todo: Todo, position: number, at: Stamp): Promise<void> {
-  await putRow(db, "todo", todo.id, { ...todo, position }, at);
+/** A to-do as it is now: one in the list keeps its place, a new one goes last (`placeInList`). */
+export async function putTodo(db: SyncedTx, todo: Todo, at: Stamp): Promise<void> {
+  await putRow(db, "todo", todo.id, { ...todo, position: await placeInList(db, "todo", todo.id) }, at);
 }
 
 export async function deleteTodo(db: SyncedTx, id: string, at: Stamp): Promise<void> {
@@ -321,7 +331,7 @@ export async function deleteOwnList(
 /** Returns whether it wrote (`putRow`). */
 export function putUserSetting(
   db: SyncedTx,
-  key: "studyPlan" | "planDay",
+  key: "studyPlan" | "planDay" | "canteen",
   value: unknown,
   at: Stamp,
   write: Write,

@@ -3,8 +3,10 @@ import type { Canteen, CanteenId } from "./types";
 
 const PAGES = "https://www.my-stuwe.de/mensa";
 const HOURS = "https://www.my-stuwe.de/oeffnungszeiten/?location=tubingen&facility=";
-const MENSEN = { url: `${HOURS}mensen`, checked: "2026-11-12" };
-const CAFETERIEN = { url: `${HOURS}cafeterien`, checked: "2026-11-16" };
+const MENSEN = { url: `${HOURS}mensen`, checked: "2026-12-29" };
+const CAFETERIEN = { url: `${HOURS}cafeterien`, checked: "2026-12-29" };
+/** The day the pages' "Ansprechpersonen" were read. */
+const PEOPLE_CHECKED = "2026-12-29";
 
 /** "11:30" → minutes after midnight. */
 const at = (clock: string): number => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
@@ -26,6 +28,28 @@ export const CANTEENS: readonly Canteen[] = [
     page: `${PAGES}/mensa-morgenstelle-tuebingen/`,
     hours: days([1, 2, 3, 4, 5], "11:30", "14:00"),
     hoursSource: MENSEN,
+    hoursTitle: "Morgenstelle",
+    people: [
+      {
+        name: "Steffen Wöhrwag",
+        role: "Mensaleitung",
+        phone: "+49 7071 29-73873",
+        email: "steffen.woehrwag@sw-tuebingen-hohenheim.de",
+      },
+      {
+        name: "Carolin Schnoor",
+        role: "Hauswirtschaftsleitung",
+        phone: "+49 7071 29-73896",
+        email: "carolin.schnoor@sw-tuebingen-hohenheim.de",
+      },
+      {
+        name: "Claudia Ergenzinger",
+        role: "Hauswirtschaftsleitung",
+        phone: "+49 7071 29-73896",
+        email: "claudia.ergenzinger@sw-tuebingen-hohenheim.de",
+      },
+    ],
+    peopleChecked: PEOPLE_CHECKED,
   },
   {
     id: "wilhelmstrasse",
@@ -36,6 +60,22 @@ export const CANTEENS: readonly Canteen[] = [
     // The overview gives the serving time without days; the plan has Monday to Friday.
     hours: days([1, 2, 3, 4, 5], "11:15", "14:00"),
     hoursSource: MENSEN,
+    hoursTitle: "Mensa Wilhelmstraße",
+    people: [
+      {
+        name: "Philipp Fritz",
+        role: "Mensaleitung",
+        phone: "+49 7071 29-73880",
+        email: "philipp.fritz@sw-tuebingen-hohenheim.de",
+      },
+      {
+        name: "Elena Lupo",
+        role: "Hauswirtschaftsleitung",
+        phone: "+49 7071 29-73881",
+        email: "elena.lupo@sw-tuebingen-hohenheim.de",
+      },
+    ],
+    peopleChecked: PEOPLE_CHECKED,
   },
   {
     id: "cafeteria-morgenstelle",
@@ -46,6 +86,9 @@ export const CANTEENS: readonly Canteen[] = [
     hours: [...days([1, 2, 3, 4], "08:00", "17:00"), ...days([5], "08:00", "16:00")],
     meals: { start: at("11:00"), end: at("14:30") },
     hoursSource: CAFETERIEN,
+    hoursTitle: "Cafeteria Morgenstelle",
+    people: [],
+    peopleChecked: PEOPLE_CHECKED,
   },
   {
     id: "cafeteria-wilhelmstrasse",
@@ -59,6 +102,16 @@ export const CANTEENS: readonly Canteen[] = [
     hours: [...days([1, 2, 3, 4], "08:00", "18:00"), ...days([5], "08:00", "17:00"), ...days([6], "10:00", "15:00")],
     meals: { end: at("16:00") },
     hoursSource: CAFETERIEN,
+    hoursTitle: "Cafeteria Wilhelmstraße",
+    people: [
+      {
+        name: "Alban Tahiri",
+        role: "Cafeterialeitung",
+        phone: "+49 7071 29-73848",
+        email: "alban.tahiri@sw-tuebingen-hohenheim.de",
+      },
+    ],
+    peopleChecked: PEOPLE_CHECKED,
   },
   {
     id: "prinz-karl",
@@ -69,6 +122,16 @@ export const CANTEENS: readonly Canteen[] = [
     hours: [],
     closed: true,
     hoursSource: MENSEN,
+    hoursTitle: "Prinz Karl",
+    people: [
+      {
+        name: "Martin Textor",
+        role: "Mensaleitung",
+        phone: "+49 7071 256814",
+        email: "mensa-prinzkarl@sw-tuebingen-hohenheim.de",
+      },
+    ],
+    peopleChecked: PEOPLE_CHECKED,
   },
 ];
 
