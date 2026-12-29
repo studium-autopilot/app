@@ -10,6 +10,7 @@ import { BACHELOR } from "./bundled/bachelor";
 import type { Programme, ProgrammeId } from "./bundled/entry";
 import { MASTER } from "./bundled/master";
 import { MINOR } from "./bundled/minor";
+import { STATE_EXAM } from "./bundled/stateExam";
 import { TEACHING } from "./bundled/teaching";
 import { parseCatalog } from "./load";
 import { OTHER_CATALOG_SOURCE, OTHER_PROGRAMME } from "./other";
@@ -19,7 +20,7 @@ export type { Degree, Programme, ProgrammeId } from "./bundled/entry";
 export const DEFAULT_PROGRAMME: ProgrammeId = "ecoba-po2023";
 
 // In picker order: by degree, then by name. Each degree's catalogs are in a file of its own (`bundled/`), where a new one goes.
-const BUNDLED = [...BACHELOR, ...MASTER, ...TEACHING, ...MINOR];
+const BUNDLED = [...BACHELOR, ...MASTER, ...TEACHING, ...STATE_EXAM, ...MINOR];
 
 /** Every programme the app has a catalog for, grouped by degree and by name within a group. */
 export const PROGRAMMES: readonly Programme[] = BUNDLED.map(({ json: _json, ...programme }) => programme);

@@ -1,0 +1,2374 @@
+{
+  "id": "stex-rechtswissenschaft-po2019",
+  "programme": "Staatsexamen Rechtswissenschaft / Jura",
+  "university": "Universität Tübingen",
+  "department": "jura",
+  "faculty": "jura",
+  "unit": "proof",
+  "sources": [
+    {
+      "id": "studpro",
+      "title": "StudPrO Rechtswissenschaft 2019 (Erste juristische Prüfung), Lesefassung vom 16.12.2024",
+      "url": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/studienfachberatung/studien-und-pruefungsordnungen-und-weitere-ausbildungsvorschriften/"
+    },
+    {
+      "id": "plan",
+      "title": "Studienplan Rechtswissenschaft (ab WS 2024/25)",
+      "url": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/studienfachberatung/studien-und-pruefungsordnungen-und-weitere-ausbildungsvorschriften/"
+    },
+    {
+      "id": "spb",
+      "title": "Studienplan Schwerpunktbereich (ab WS 2026/27)",
+      "url": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/studienfachberatung/studien-und-pruefungsordnungen-und-weitere-ausbildungsvorschriften/"
+    },
+    {
+      "id": "japro",
+      "title": "Juristenausbildungs- und Prüfungsordnung (JAPrO)",
+      "url": "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/ausbildungs-und-pruefungsrecht"
+    },
+    {
+      "id": "ljpa",
+      "title": "Hinweisblätter des Landesjustizprüfungsamts (Zulassung, Freiversuch, praktische Studienzeit)",
+      "url": "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/hinweise-fuer-studierende-der-rechtswissenschaft"
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "winter",
+      "name": "Studienbeginn im Wintersemester",
+      "start": "winter"
+    },
+    {
+      "id": "summer",
+      "name": "Studienbeginn im Sommersemester",
+      "start": "summer"
+    }
+  ],
+  "undecidedTrack": "winter",
+  "grades": {
+    "kind": "points",
+    "max": 18,
+    "passedFrom": 4,
+    "decimals": 2,
+    "toGrade": [
+      {
+        "from": 12.5,
+        "grade": 1.0
+      },
+      {
+        "from": 10.5,
+        "grade": 1.3
+      },
+      {
+        "from": 9,
+        "grade": 1.7
+      },
+      {
+        "from": 8.1,
+        "grade": 2.0
+      },
+      {
+        "from": 7.3,
+        "grade": 2.3
+      },
+      {
+        "from": 6.5,
+        "grade": 2.7
+      },
+      {
+        "from": 5.8,
+        "grade": 3.0
+      },
+      {
+        "from": 5.2,
+        "grade": 3.3
+      },
+      {
+        "from": 4.5,
+        "grade": 3.7
+      },
+      {
+        "from": 4,
+        "grade": 4.0
+      },
+      {
+        "from": 0,
+        "grade": 5.0
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "id": "proofCount",
+      "modules": [],
+      "note": "Neither StudPrO nor JAPrO counts credit points or proofs. The 26 is this catalog's own count: what §§ 2 to 8 StudPrO ask for up to the Übungen für Fortgeschrittene, § 9 JAPrO asks for admission to the Staatsprüfung, and the two exams. The app never calls it the ordinance's."
+    },
+    {
+      "id": "ownCodes",
+      "modules": [],
+      "note": "No document prints codes for these proofs and lectures. The catalog's are the abbreviations law students write (ÜA, ÜF, ZP, FB with ZR, StR, ÖR), so they read as words wherever the app shows a code."
+    },
+    {
+      "id": "threeResults",
+      "modules": [
+        "OP ZR",
+        "ZP ZR",
+        "ÜA ZR",
+        "OP StR",
+        "ZP StR",
+        "ÜA StR",
+        "OP ÖR",
+        "ZP ÖR",
+        "ÜA ÖR"
+      ],
+      "note": "The Orientierungsprüfung (§ 2 (2)), the Zwischenprüfung (§ 5 (2)) and the Übung (§ 4 (4)) each read the same two Klausuren in their own way: one passed, both written with 4 points on average, one passed together with a Hausarbeit. Each can be met while another isn't, so each is a proof."
+    },
+    {
+      "id": "planPlacement",
+      "modules": [
+        "SQ-Schein",
+        "FS-Schein",
+        "Sem-Schein",
+        "PSZ",
+        "SPB",
+        "UP SPB",
+        "StP"
+      ],
+      "note": "The Studienplan names no semester for these. The four further proofs stand as an open block in study semester 6, by whose end the LJPA recommends the practical time; the Schwerpunkt from 5 with its exam in 6 (the faculty's slides: from 4 on, two semesters); the Staatsprüfung in 8, the last semester of a Freiversuch (§ 22 (1) JAPrO)."
+    },
+    {
+      "id": "retakeUebungen",
+      "modules": [
+        "ÜA ZR",
+        "ÜA StR",
+        "ÜA ÖR",
+        "ÜF ZR",
+        "ÜF StR",
+        "ÜF ÖR"
+      ],
+      "note": "Neither ordinance limits how often an Übung may be tried; the app says nothing about it."
+    },
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "The faculty publishes no English names for these proofs, so titleEn repeats the German title."
+    },
+    {
+      "id": "gradeTable",
+      "modules": [],
+      "note": "Neither ordinance converts Punkte to German grades. toGrade is the table of the faculty's LL.B.-Satzung 2026 § 4 (4), read only for the Lernplan's share by target grade."
+    }
+  ],
+  "modules": [
+    {
+      "code": "OP GL",
+      "title": "Grundlagenfach (Grundlagenschein)",
+      "titleEn": "Grundlagenfach (Grundlagenschein)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur in einem Grundlagenfach; im Rahmen der Orientierungsprüfung höchstens drei Klausuren",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB ZR I",
+      "title": "Fallbesprechung zum Grundkurs Zivilrecht I",
+      "titleEn": "Fallbesprechung zum Grundkurs Zivilrecht I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB StR I",
+      "title": "Fallbesprechung zum Grundkurs Strafrecht I",
+      "titleEn": "Fallbesprechung zum Grundkurs Strafrecht I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB ÖR I",
+      "title": "Fallbesprechung zum Grundkurs Öffentliches Recht I",
+      "titleEn": "Fallbesprechung zum Grundkurs Öffentliches Recht I",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OP ZR",
+      "title": "Bestandene Klausur in der Anfängerübung (Zivilrecht)",
+      "titleEn": "Bestandene Klausur in der Anfängerübung (Zivilrecht)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine der beiden Klausuren der Übung (120 Min.) mindestens ausreichend (4 Punkte)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZP ZR",
+      "title": "Zwischenprüfung: Zivilrecht",
+      "titleEn": "Zwischenprüfung: Zivilrecht",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Beide Klausuren der Anfängerübung mitgeschrieben, im Durchschnitt mindestens 4 Punkte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜA ZR",
+      "title": "Übung im Zivilrecht für Anfänger (mit Grundkurs Zivilrecht II)",
+      "titleEn": "Übung im Zivilrecht für Anfänger (mit Grundkurs Zivilrecht II)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OP StR",
+      "title": "Bestandene Klausur in der Anfängerübung (Strafrecht)",
+      "titleEn": "Bestandene Klausur in der Anfängerübung (Strafrecht)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine der beiden Klausuren der Übung (120 Min.) mindestens ausreichend (4 Punkte)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZP StR",
+      "title": "Zwischenprüfung: Strafrecht",
+      "titleEn": "Zwischenprüfung: Strafrecht",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Beide Klausuren der Anfängerübung mitgeschrieben, im Durchschnitt mindestens 4 Punkte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜA StR",
+      "title": "Übung im Strafrecht für Anfänger",
+      "titleEn": "Übung im Strafrecht für Anfänger",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "OP ÖR",
+      "title": "Bestandene Klausur in der Anfängerübung (Öffentliches Recht)",
+      "titleEn": "Bestandene Klausur in der Anfängerübung (Öffentliches Recht)",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine der beiden Klausuren der Übung (120 Min.) mindestens ausreichend (4 Punkte)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ZP ÖR",
+      "title": "Zwischenprüfung: Öffentliches Recht",
+      "titleEn": "Zwischenprüfung: Öffentliches Recht",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Beide Klausuren der Anfängerübung mitgeschrieben, im Durchschnitt mindestens 4 Punkte",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜA ÖR",
+      "title": "Übung im Öffentlichen Recht für Anfänger",
+      "titleEn": "Übung im Öffentlichen Recht für Anfänger",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB ZR II",
+      "title": "Fallbesprechung zum Grundkurs Zivilrecht II",
+      "titleEn": "Fallbesprechung zum Grundkurs Zivilrecht II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB StR II",
+      "title": "Fallbesprechung zum Grundkurs Strafrecht II",
+      "titleEn": "Fallbesprechung zum Grundkurs Strafrecht II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme (ein Teil reicht: Besonderer Teil 1 oder 2)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FB ÖR II",
+      "title": "Fallbesprechung zum Grundkurs Öffentliches Recht II",
+      "titleEn": "Fallbesprechung zum Grundkurs Öffentliches Recht II",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Aktive Teilnahme",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜF ZR",
+      "title": "Übung im Zivilrecht für Fortgeschrittene",
+      "titleEn": "Übung im Zivilrecht für Fortgeschrittene",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur (180 Min.) und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜF StR",
+      "title": "Übung im Strafrecht für Fortgeschrittene",
+      "titleEn": "Übung im Strafrecht für Fortgeschrittene",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur (180 Min.) und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ÜF ÖR",
+      "title": "Übung im Öffentlichen Recht für Fortgeschrittene",
+      "titleEn": "Übung im Öffentlichen Recht für Fortgeschrittene",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Eine Klausur (180 Min.) und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SQ-Schein",
+      "title": "Schlüsselqualifikation",
+      "titleEn": "Schlüsselqualifikation",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vortrag oder vergleichbare Prüfungsleistung, mindestens ausreichend",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FS-Schein",
+      "title": "Fremdsprachige rechtswissenschaftliche Veranstaltung oder Sprachkurs",
+      "titleEn": "Fremdsprachige rechtswissenschaftliche Veranstaltung oder Sprachkurs",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Regelmäßige Teilnahme, sofern die Fremdsprachenkompetenz nicht anderweitig nachgewiesen ist",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "Sem-Schein",
+      "title": "Seminar",
+      "titleEn": "Seminar",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Schriftlich ausgearbeitetes und mündlich vorgetragenes Referat, mindestens ausreichend",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PSZ",
+      "title": "Praktische Studienzeit",
+      "titleEn": "Praktische Studienzeit",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens drei Monate in der vorlesungsfreien Zeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPB",
+      "title": "Studium im Schwerpunktbereich",
+      "titleEn": "Studium im Schwerpunktbereich",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mindestens 16 SWS einschließlich der Pflichtfächer des Schwerpunktbereichs, nachgewiesen mit dem Belegbogen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "UP SPB",
+      "title": "Universitätsprüfung im Schwerpunktbereich",
+      "titleEn": "Universitätsprüfung im Schwerpunktbereich",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Studienarbeit oder Klausur und mündliche Prüfung (3 : 2)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "StP",
+      "title": "Staatsprüfung",
+      "titleEn": "Staatsprüfung",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Sechs Klausuren von je fünf Stunden und mündliche Prüfung (70 : 30) beim Landesjustizprüfungsamt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GK ZR I",
+      "title": "Grundkurs Zivilrecht I",
+      "titleEn": "Grundkurs Zivilrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "GK StR I",
+      "title": "Grundkurs Strafrecht I",
+      "titleEn": "Grundkurs Strafrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "GK ÖR I",
+      "title": "Grundkurs Öffentliches Recht I",
+      "titleEn": "Grundkurs Öffentliches Recht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "GK StR BT 1",
+      "title": "Grundkurs Strafrecht II: Besonderer Teil 1",
+      "titleEn": "Grundkurs Strafrecht II: Besonderer Teil 1",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "GK StR BT 2",
+      "title": "Grundkurs Strafrecht II: Besonderer Teil 2",
+      "titleEn": "Grundkurs Strafrecht II: Besonderer Teil 2",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "GK ÖR II",
+      "title": "Grundkurs Öffentliches Recht II",
+      "titleEn": "Grundkurs Öffentliches Recht II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VerfProzR",
+      "title": "Verfassungsprozessrecht",
+      "titleEn": "Verfassungsprozessrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VertrSchV",
+      "title": "Vertragliche Schuldverhältnisse",
+      "titleEn": "Vertragliche Schuldverhältnisse",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V SachenR",
+      "title": "Sachenrecht",
+      "titleEn": "Sachenrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V AllgVerwR",
+      "title": "Allgemeines Verwaltungsrecht",
+      "titleEn": "Allgemeines Verwaltungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V EuropaR I",
+      "title": "Europarecht I",
+      "titleEn": "Europarecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V AußervSchR",
+      "title": "Außervertragliches Schuldrecht",
+      "titleEn": "Außervertragliches Schuldrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V KreditSichR",
+      "title": "Kreditsicherungsrecht",
+      "titleEn": "Kreditsicherungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V FamR",
+      "title": "Familienrecht",
+      "titleEn": "Familienrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V HandelsR",
+      "title": "Handelsrecht",
+      "titleEn": "Handelsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ZPR I",
+      "title": "Zivilprozessrecht I",
+      "titleEn": "Zivilprozessrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V PolizeiR",
+      "title": "Polizeirecht",
+      "titleEn": "Polizeirecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VerwProzR",
+      "title": "Verwaltungsprozessrecht",
+      "titleEn": "Verwaltungsprozessrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB BesVerwR",
+      "title": "Fallbesprechung Besonderes Verwaltungsrecht",
+      "titleEn": "Fallbesprechung Besonderes Verwaltungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ErbR",
+      "title": "Erbrecht",
+      "titleEn": "Erbrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ZPR II",
+      "title": "Zivilprozessrecht II",
+      "titleEn": "Zivilprozessrecht II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GesR I",
+      "title": "Gesellschaftsrecht I",
+      "titleEn": "Gesellschaftsrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ArbR I",
+      "title": "Arbeitsrecht I",
+      "titleEn": "Arbeitsrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V IPR I",
+      "title": "Internationales Privatrecht I",
+      "titleEn": "Internationales Privatrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V StrafProzR",
+      "title": "Strafprozessrecht",
+      "titleEn": "Strafprozessrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V KommunalR",
+      "title": "Kommunalrecht",
+      "titleEn": "Kommunalrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V BauR",
+      "title": "Baurecht",
+      "titleEn": "Baurecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "WVK ZR",
+      "title": "Wiederholungs- und Vertiefungskurs Zivilrecht",
+      "titleEn": "Wiederholungs- und Vertiefungskurs Zivilrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VerfGesch",
+      "title": "Verfassungsgeschichte",
+      "titleEn": "Verfassungsgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausur (Grundlagenschein)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RömRGesch",
+      "title": "Römische Rechtsgeschichte",
+      "titleEn": "Römische Rechtsgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausur (Grundlagenschein)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RPhil",
+      "title": "Rechtsphilosophie",
+      "titleEn": "Rechtsphilosophie",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausur (Grundlagenschein)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V DtRGesch",
+      "title": "Deutsche Rechtsgeschichte",
+      "titleEn": "Deutsche Rechtsgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausur (Grundlagenschein)",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex ZR",
+      "title": "Examinatorium Zivilrecht",
+      "titleEn": "Examinatorium Zivilrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex SchuldR",
+      "title": "Examinatorium Zivilrecht: Schuldrecht",
+      "titleEn": "Examinatorium Zivilrecht: Schuldrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex StR I",
+      "title": "Examinatorium Strafrecht I",
+      "titleEn": "Examinatorium Strafrecht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex StR II",
+      "title": "Examinatorium Strafrecht II",
+      "titleEn": "Examinatorium Strafrecht II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex ÖR I",
+      "title": "Examinatorium Öffentliches Recht I",
+      "titleEn": "Examinatorium Öffentliches Recht I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex ÖR II",
+      "title": "Examinatorium Öffentliches Recht II",
+      "titleEn": "Examinatorium Öffentliches Recht II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex ZVR",
+      "title": "Examinatorium Zivilverfahrensrecht",
+      "titleEn": "Examinatorium Zivilverfahrensrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RömPersErbR",
+      "title": "Römisches Personen- und Erbrecht",
+      "titleEn": "Römisches Personen- und Erbrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RömSchuldSR",
+      "title": "Römisches Schuld- und Sachenrecht",
+      "titleEn": "Römisches Schuld- und Sachenrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V JugendStrR",
+      "title": "Jugendstrafrecht",
+      "titleEn": "Jugendstrafrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    }
+  ],
+  "rules": {
+    "winter": {
+      "totalEcts": 26,
+      "regularStudySemesters": 10,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "beginners",
+          "name": "Orientierungs- und Zwischenprüfung, Übungen für Anfänger",
+          "ects": {
+            "min": 13,
+            "max": 13
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "OP GL",
+              "FB ZR I",
+              "FB StR I",
+              "FB ÖR I",
+              "OP ZR",
+              "ZP ZR",
+              "ÜA ZR",
+              "OP StR",
+              "ZP StR",
+              "ÜA StR",
+              "OP ÖR",
+              "ZP ÖR",
+              "ÜA ÖR"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Übungen für Fortgeschrittene",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FB ZR II",
+              "FB StR II",
+              "FB ÖR II",
+              "ÜF ZR",
+              "ÜF StR",
+              "ÜF ÖR"
+            ]
+          }
+        },
+        {
+          "id": "proofs",
+          "name": "Weitere Nachweise",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SQ-Schein",
+              "FS-Schein",
+              "Sem-Schein",
+              "PSZ"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktstudium",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPB"
+            ]
+          }
+        },
+        {
+          "id": "university",
+          "name": "Universitätsprüfung",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "UP SPB"
+            ]
+          }
+        },
+        {
+          "id": "state",
+          "name": "Staatsprüfung",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "StP"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "state"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "university"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "OP GL",
+          "OP ZR",
+          "OP StR",
+          "OP ÖR"
+        ],
+        "requiredEcts": 3,
+        "deadlineStudySemester": 3,
+        "dueStudySemester": 2,
+        "groups": [
+          {
+            "modules": [
+              "OP GL"
+            ],
+            "requiredEcts": 1
+          },
+          {
+            "modules": [
+              "OP ZR",
+              "OP StR",
+              "OP ÖR"
+            ],
+            "requiredEcts": 2
+          }
+        ]
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "intermediateExam",
+          "modules": [
+            "ZP ZR",
+            "ZP StR",
+            "ZP ÖR"
+          ],
+          "requiredEcts": 3,
+          "deadlineStudySemester": 6,
+          "dueStudySemester": 4
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "OP GL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB ZR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK ZR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "V VerfGesch"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "V RömRGesch"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "V RPhil"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB ZR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB StR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "OP ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZP ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ÜA ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "OP StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZP StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ÜA StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "GK StR BT 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "GK ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "V VerfProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "OP ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ZP ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ÜA ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V VertrSchV"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V SachenR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "GK StR BT 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V AllgVerwR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V EuropaR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ÜF StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V AußervSchR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V KreditSichR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V FamR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V HandelsR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V ZPR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V PolizeiR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V VerwProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "FB BesVerwR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ÜF ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "SPB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V ErbR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V ZPR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V GesR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V ArbR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V IPR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V StrafProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V KommunalR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V BauR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ÜF ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "UP SPB"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "proofs"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "WVK ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "StP"
+        }
+      ]
+    },
+    "summer": {
+      "totalEcts": 26,
+      "regularStudySemesters": 10,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "beginners",
+          "name": "Orientierungs- und Zwischenprüfung, Übungen für Anfänger",
+          "ects": {
+            "min": 13,
+            "max": 13
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "OP GL",
+              "FB ZR I",
+              "FB StR I",
+              "FB ÖR I",
+              "OP ZR",
+              "ZP ZR",
+              "ÜA ZR",
+              "OP StR",
+              "ZP StR",
+              "ÜA StR",
+              "OP ÖR",
+              "ZP ÖR",
+              "ÜA ÖR"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Übungen für Fortgeschrittene",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FB ZR II",
+              "FB StR II",
+              "FB ÖR II",
+              "ÜF ZR",
+              "ÜF StR",
+              "ÜF ÖR"
+            ]
+          }
+        },
+        {
+          "id": "proofs",
+          "name": "Weitere Nachweise",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SQ-Schein",
+              "FS-Schein",
+              "Sem-Schein",
+              "PSZ"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktstudium",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPB"
+            ]
+          }
+        },
+        {
+          "id": "university",
+          "name": "Universitätsprüfung",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "UP SPB"
+            ]
+          }
+        },
+        {
+          "id": "state",
+          "name": "Staatsprüfung",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "StP"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "state"
+            ],
+            "weight": 0.7
+          },
+          {
+            "blocks": [
+              "university"
+            ],
+            "weight": 0.3
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "OP GL",
+          "OP ZR",
+          "OP StR",
+          "OP ÖR"
+        ],
+        "requiredEcts": 3,
+        "deadlineStudySemester": 3,
+        "dueStudySemester": 2,
+        "groups": [
+          {
+            "modules": [
+              "OP GL"
+            ],
+            "requiredEcts": 1
+          },
+          {
+            "modules": [
+              "OP ZR",
+              "OP StR",
+              "OP ÖR"
+            ],
+            "requiredEcts": 2
+          }
+        ]
+      },
+      "furtherDeadlines": [
+        {
+          "kind": "intermediateExam",
+          "modules": [
+            "ZP ZR",
+            "ZP StR",
+            "ZP ÖR"
+          ],
+          "requiredEcts": 3,
+          "deadlineStudySemester": 6,
+          "dueStudySemester": 4
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "OP GL"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB ZR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "FB ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK ZR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "GK ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "V VerfProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "V DtRGesch"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB ZR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB StR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "FB ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "OP ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZP ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ÜA ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "OP StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ZP StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "ÜA StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "V SachenR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "GK StR BT 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "GK ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "OP ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ZP ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "ÜA ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V AußervSchR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V KreditSichR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "GK StR BT 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "V AllgVerwR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "ÜF StR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V VertrSchV"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V ErbR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V GesR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V IPR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V StrafProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V KommunalR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V BauR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "FB BesVerwR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 0,
+          "code": "V EuropaR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "ÜF ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "SPB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V FamR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V HandelsR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V ZPR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "WVK ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V PolizeiR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 0,
+          "code": "V VerwProzR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "ÜF ÖR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "UP SPB"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 4,
+          "blocks": [
+            "proofs"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "V ArbR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "V ZPR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "StP"
+        }
+      ]
+    }
+  },
+  "unchecked": [
+    {
+      "note": "A Fallbesprechung zum Grundkurs I has to come before the exams of the Übung für Anfänger in the same field; the Übung für Fortgeschrittene asks for the Übung für Anfänger in an earlier semester, the field's part of the Zwischenprüfung and the Fallbesprechung zum Grundkurs II (for those who began from SS 2020).",
+      "source": "StudPrO § 4 (1) S. 2, § 7 S. 1, § 34 (7), (8)"
+    },
+    {
+      "note": "An Übung needs its Klausur and its Hausarbeit within one semester, the lecture-free weeks before it included; a Hausarbeit handed out after the lectures counts for the ending semester on application.",
+      "source": "StudPrO § 4 (4), § 8 (1)"
+    },
+    {
+      "note": "A failed part of the Orientierungsprüfung can be repeated once, in the next study semester; at most three Klausuren in the Grundlagenfach.",
+      "source": "StudPrO § 3 (1)"
+    },
+    {
+      "note": "The Universitätsprüfung weighs its written and oral part 3 : 2, the Staatsprüfung 70 : 30. The student enters each exam's official Endpunktzahl; the app never forms it from the parts, since the board may deviate by up to one point.",
+      "source": "StudPrO § 20 (3); JAPrO § 19 (2)"
+    },
+    {
+      "note": "Freiversuch by the end of semester 8 and Notenverbesserung by the end of semester 10 count most leave semesters, unlike the app's study semesters, so the app gives no date for them.",
+      "source": "JAPrO § 22 (1), (2), § 23 (1)"
+    },
+    {
+      "note": "SS 2020 to SS 2021 don't count for the Zwischenprüfung's deadline, for some beginners WS 2021/22 neither; every such student is past it.",
+      "source": "JAPrO § 67 (3)"
+    },
+    {
+      "note": "The Fremdsprachennachweis is met by a semester of law studied abroad in a foreign language, as a rule.",
+      "source": "JAPrO § 9 (5)"
+    }
+  ]
+}

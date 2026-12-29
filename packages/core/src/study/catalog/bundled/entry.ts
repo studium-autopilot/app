@@ -4,8 +4,8 @@ import type { PoValidity } from "../../regulations/types";
 import { FACULTIES, PART_ROLES, type CatalogPart, type Faculty } from "../../rules/types";
 
 export type ProgrammeId = string;
-/** How the picker groups programmes: Lehramt (`teaching`) is B.Ed. and M.Ed., `minor` a Nebenfach of a Bachelor. */
-export type Degree = "bachelor" | "master" | "teaching" | "minor";
+/** How the picker groups programmes: Lehramt (`teaching`) is B.Ed. and M.Ed., `stateExam` a Staatsexamen, `minor` a Nebenfach of a Bachelor. */
+export type Degree = "bachelor" | "master" | "teaching" | "stateExam" | "minor";
 
 export interface Programme {
   id: ProgrammeId;
