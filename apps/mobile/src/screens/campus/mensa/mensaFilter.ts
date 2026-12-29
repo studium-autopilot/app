@@ -4,7 +4,7 @@
  * reason: the marks are the kitchen's and can be wrong or missing. Where a meal carries no mark of the kind the student asks
  * about, the page says so instead of letting silence pass for "contains none" (the feed lists a "Hähnchengeschnetzeltes" without [G]).
  */
-import { ALLERGEN_KINDS, type AllergenKind, type Meal } from "@studium-autopilot/uni";
+import { ALLERGEN_KINDS, allergenGroup, type AllergenKind, type Meal, type MealDay } from "@studium-autopilot/uni";
 import type { MealCode, MensaPrefs } from "../../../state/store";
 import { codeWord } from "./codeWords";
 
@@ -14,12 +14,17 @@ export function dietOf(meal: Meal): { vegan: boolean; vegetarian: boolean } {
   return { vegan, vegetarian: meal.vegan || meal.vegetarian };
 }
 
-/** Everything the meal's marks say it contains. "Gluten" without its grain may be any of them, "Schalenfrüchte" any nut. */
+/**
+ * Everything the meal's marks say it contains. "Gluten" without its grain may be any of them, "Schalenfrüchte" any nut; so may a
+ * sub-code the app doesn't know, also beside a grain it knows ("Gl-a", "Gl-z").
+ */
 export function codesOf(meal: Meal): ReadonlySet<MealCode> {
   const kinds = (Object.keys(ALLERGEN_KINDS) as AllergenKind[]).filter((kind) => {
     const group = ALLERGEN_KINDS[kind];
     if (!meal.allergens.includes(group)) return false;
-    return meal.allergenKinds.includes(kind) || !meal.allergenKinds.some((named) => ALLERGEN_KINDS[named] === group);
+    const named = meal.allergenKinds.some((other) => ALLERGEN_KINDS[other] === group);
+    const unknown = meal.otherAllergens.some((code) => allergenGroup(code) === group);
+    return meal.allergenKinds.includes(kind) || !named || unknown;
   });
   return new Set<MealCode>([
     ...meal.meats.map((meat) => `meat:${meat}` as const),
@@ -44,15 +49,38 @@ export function misfits(meal: Meal, prefs: MensaPrefs): string[] {
   return [...(wrongDiet ? [wrongDiet] : []), ...(found.length ? [`Enthält ${found.join(", ")}`] : [])];
 }
 
-/** What the feed leaves open of what the student asked about, on a meal that otherwise fits. */
+/**
+ * What the feed leaves open of what the student asked about, on a meal that otherwise fits. No additive beside marked allergens
+ * means none (half of the feed's meals): only a meal without any mark ("Steakhouse Pommes") leaves its additives open.
+ */
 export function unknowns(meal: Meal, prefs: MensaPrefs): string[] {
   const asks = (kind: string) => prefs.without.some((code) => code.startsWith(kind));
   const noMeat = !meal.meats.length && !dietOf(meal).vegetarian;
   const noAllergens = !meal.allergens.length && !meal.otherAllergens.length;
+  const noMarks = noAllergens && !meal.additives.length && !meal.otherAdditives.length;
   return [
     ...(asks("meat:") && noMeat ? ["Fleischart nicht angegeben"] : []),
     ...((asks("allergen:") || asks("kind:")) && noAllergens ? ["Allergene nicht angegeben"] : []),
+    ...(asks("additive:") && noMarks ? ["Zusatzstoffe nicht angegeben"] : []),
   ];
+}
+
+export interface DayRow {
+  /** The meal's place in the day's plan: a row that is open stays the same meal's when the filter takes one before it away. */
+  key: number;
+  meal: Meal;
+}
+
+/** The day's meals that fit, what goes with them, and what the filter leaves out. */
+export function sortDay(day: MealDay, prefs: MensaPrefs): Record<"mains" | "sides" | "others", DayRow[]> {
+  const rows = day.meals.map((meal, key) => ({ key, meal, fits: misfits(meal, prefs).length === 0 }));
+  const pick = (wanted: (row: (typeof rows)[number]) => boolean) =>
+    rows.filter(wanted).map(({ key, meal }) => ({ key, meal }));
+  return {
+    mains: pick((row) => row.fits && !row.meal.side),
+    sides: pick((row) => row.fits && row.meal.side),
+    others: pick((row) => !row.fits),
+  };
 }
 
 export function filters(prefs: MensaPrefs): boolean {

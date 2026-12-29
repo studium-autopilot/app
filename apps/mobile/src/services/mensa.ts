@@ -2,7 +2,8 @@
  * The Mensa page's plans: fetched only while the page is open, never in a refresh, so the app contacts the
  * Studierendenwerk only for a student who looks. One canteen per fetch, at most every 30 minutes and anew each day unless the
  * student pulls; a failed fetch keeps the last plan and says why. With a plan comes the overview of opening hours, for its
- * closures, at most every six hours; without it the page falls back to the hours the app brings.
+ * closures: again after six hours, and after a failed read with the next plan, since a closure missed for six hours sends someone
+ * to a closed door. Without it the page falls back to the hours the app brings.
  */
 import { berlinToday, toBerlin, type IsoDate } from "@studium-autopilot/core";
 import {
@@ -13,12 +14,13 @@ import {
   type Canteen,
   type CanteenId,
   type MealPlanResult,
+  type Session,
 } from "@studium-autopilot/uni";
 import { MEAL_PLAN_READER } from "../data/mensaValues";
 import { putUserSetting } from "../data/userRepo";
 import { byStudent } from "../data/userRows";
 import type { RefreshOutcome } from "../state/connections";
-import type { MensaPlanState, MensaPrefs, StoredOpening } from "../state/store";
+import type { MealCode, MensaPlanState, MensaPrefs, StoredOpening } from "../state/store";
 import { writeRows } from "./rowWrite";
 import { mensaSession, setDevice, type Runtime } from "./runtime";
 
@@ -65,15 +67,27 @@ export function nextPlanState(
 }
 
 /** The overview names every canteen of its kind, so one read serves them all. A failed one keeps what was read before. */
-async function loadOpenings(rt: Runtime, canteen: Canteen, force: boolean): Promise<void> {
+async function loadOpenings(
+  rt: Runtime,
+  session: Session,
+  canteen: Canteen,
+  force: boolean,
+  replaced: () => boolean,
+): Promise<void> {
   const { clock } = rt.deps;
   if (!force && !openingsDue(rt.device.mensa.openings[canteen.id], clock.now())) return;
-  const result = await fetchOpenings(mensaSession(rt), canteen);
-  if (result.kind !== "openings") return;
+  const result = await fetchOpenings(session, canteen);
+  if (result.kind !== "openings" || replaced()) return;
   const readAt = clock.now();
   const read = Object.fromEntries(Object.entries(result.canteens).map(([id, opening]) => [id, { ...opening, readAt }]));
   const { mensa } = rt.device;
   await setDevice(rt, "mensa", { ...mensa, openings: { ...mensa.openings, ...read } });
+}
+
+/** The demo and the real canteens never mix: a fetch still running when one replaces the other stores nothing (`replaced`). */
+export function forgetMensaLoads(rt: Runtime): void {
+  rt.mensa.loading = new Set();
+  rt.mensa.loads = new Map();
 }
 
 /**
@@ -92,21 +106,26 @@ export function loadMensa(rt: Runtime, id: CanteenId, force: boolean): Promise<R
   const settled = () => {
     rt.mensa.loading = new Set([...rt.mensa.loading].filter((loading) => loading !== canteen.id));
   };
-  const load = (async (): Promise<RefreshOutcome> => {
+  const session = mensaSession(rt);
+  const replaced = () => rt.mensa.loads.get(canteen.id) !== load;
+  const load: Promise<RefreshOutcome> = (async (): Promise<RefreshOutcome> => {
     try {
       // One after the other, the plan first: the throttle would hold the second back anyway.
-      const result = await fetchMealPlan(mensaSession(rt), canteen, clock);
+      const result = await fetchMealPlan(session, canteen, clock);
+      if (replaced()) return "done";
       const { mensa } = rt.device;
       const next = nextPlanState(mensa.plans[canteen.id], result, clock.now(), berlinToday(clock));
       await setDevice(rt, "mensa", { ...mensa, plans: { ...mensa.plans, [canteen.id]: next } });
       settled();
       // The plan shows while the hours are read. Offline, a second request would only wait for its time limit.
       rt.changed();
-      if (result.kind !== "offline") await loadOpenings(rt, canteen, force);
+      if (result.kind !== "offline") await loadOpenings(rt, session, canteen, force, replaced);
       return result.kind === "plan" ? "done" : "failed";
     } finally {
-      settled();
-      rt.mensa.loads = new Map([...rt.mensa.loads].filter(([loading]) => loading !== canteen.id));
+      if (!replaced()) {
+        settled();
+        rt.mensa.loads = new Map([...rt.mensa.loads].filter(([loading]) => loading !== canteen.id));
+      }
     }
   })();
   rt.mensa.loads = new Map([...rt.mensa.loads, [canteen.id, load]]);
@@ -131,4 +150,10 @@ export async function setMensaPrefs(rt: Runtime, prefs: Partial<MensaPrefs>): Pr
   const { mensa } = rt.device;
   await setDevice(rt, "mensa", { ...mensa, prefs: { ...mensa.prefs, ...prefs } });
   rt.changed();
+}
+
+/** One more code to leave out, or one less, on top of what is chosen now: two quick taps both count. */
+export async function leaveOut(rt: Runtime, code: MealCode, on: boolean): Promise<void> {
+  const others = rt.device.mensa.prefs.without.filter((other) => other !== code);
+  await setMensaPrefs(rt, { without: on ? [...others, code] : others });
 }

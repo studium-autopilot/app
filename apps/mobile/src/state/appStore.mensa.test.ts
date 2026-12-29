@@ -23,13 +23,13 @@ const HOURS = `<div class="opening_hours"><div class="title">Morgenstelle</div>
   <div class="opening_hours--time"><div>23.12.26.-06.01.27</div><div>geschlossen</div></div></div>`;
 
 /** The Studierendenwerk's site; `hours` null: its overview answers 503. */
-function site(hours: () => string | null) {
+function site(hours: () => string | null | Promise<string | null>) {
   const asked: string[] = [];
   const transport: Transport = {
     text: async (request) => {
       const path = new URL(request.url).pathname;
       asked.push(path);
-      const body = path.startsWith("/wp-json/") ? FEED : hours();
+      const body = path.startsWith("/wp-json/") ? FEED : await hours();
       return { status: body === null ? 503 : 200, url: request.url, headers: {}, body: body ?? "" };
     },
     download: async () => {
@@ -69,6 +69,46 @@ describe("the Mensa page's data", () => {
     expect(await store.actions.mensa.loadMensa("morgenstelle")).toBe("done");
     expect(asked.filter((path) => path === "/oeffnungszeiten/")).toHaveLength(2);
     expect(store.getSnapshot().mensa.openings.morgenstelle?.closures).toHaveLength(1);
+  });
+
+  it("reads the hours again with the next plan when the last read failed", async () => {
+    let hours: string | null = null;
+    const { transport } = site(() => hours);
+    const { store, wait } = openStore(transport);
+    await store.ready;
+    await store.actions.mensa.loadMensa("morgenstelle");
+    expect(store.getSnapshot().mensa.openings).toEqual({});
+    hours = HOURS;
+    wait(31 * 60_000);
+    await store.actions.mensa.loadMensa("morgenstelle");
+    expect(store.getSnapshot().mensa.openings.morgenstelle?.closures).toHaveLength(1);
+  });
+
+  it("keeps an answer that arrives after the demo began out of the demo", async () => {
+    let asked = () => {};
+    const waiting = new Promise<void>((resolve) => (asked = resolve));
+    let answer = (_: string) => {};
+    const late = new Promise<string>((resolve) => (answer = resolve));
+    const { transport } = site(() => (asked(), late));
+    const { store } = openStore(transport);
+    await store.ready;
+    const load = store.actions.mensa.loadMensa("morgenstelle");
+    await waiting;
+    expect(await store.actions.account.saveUniLogin("demo", "demo")).toBe("demo");
+    answer(HOURS);
+    await load;
+    const { plans, openings, loading } = store.getSnapshot().mensa;
+    expect({ plans, openings, loading: loading.size }).toEqual({ plans: {}, openings: {}, loading: 0 });
+  });
+
+  it("keeps both of two filters tapped before the first is stored", async () => {
+    const { store } = openStore(site(() => HOURS).transport);
+    await store.ready;
+    const { leaveOut } = store.actions.mensa;
+    await Promise.all([leaveOut("allergen:milk", true), leaveOut("kind:wheat", true)]);
+    expect(store.getSnapshot().mensa.prefs.without).toEqual(["allergen:milk", "kind:wheat"]);
+    await leaveOut("allergen:milk", false);
+    expect(store.getSnapshot().mensa.prefs.without).toEqual(["kind:wheat"]);
   });
 
   it("keeps the filter and the price group over a restart", async () => {

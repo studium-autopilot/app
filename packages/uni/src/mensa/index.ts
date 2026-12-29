@@ -1,4 +1,5 @@
 export { CANTEENS, canteenOf, DEFAULT_CANTEEN } from "./canteens";
+export { allergenGroup } from "./codes";
 export { fetchMealPlan, MEAL_PLAN_MAX_BYTES, mealPlanUrl } from "./fetch";
 export { fetchOpenings } from "./openings";
 export {

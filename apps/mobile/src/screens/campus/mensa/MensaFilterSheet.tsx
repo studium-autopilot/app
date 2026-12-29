@@ -31,18 +31,20 @@ export function MensaFilterSheet({
   visible,
   prefs,
   onChange,
+  onLeaveOut,
   onClose,
 }: {
   visible: boolean;
   prefs: MensaPrefs;
   onChange: (prefs: Partial<MensaPrefs>) => void;
+  /** One code, not the new list: a second tap before the first is stored would carry the old list and drop it. */
+  onLeaveOut: (code: MealCode, on: boolean) => void;
   onClose: () => void;
 }) {
   const chosen = new Set<string>(prefs.without);
   const toggle = (codes: readonly MealCode[]) => (key: string, on: boolean) => {
     const code = codes.find((candidate) => candidate === key);
-    if (!code) return;
-    onChange({ without: on ? [...prefs.without, code] : prefs.without.filter((other) => other !== code) });
+    if (code) onLeaveOut(code, on);
   };
   return (
     <Sheet visible={visible} title="Filter und Preise" onClose={onClose}>

@@ -129,7 +129,7 @@ function DayCell({
         >
           {isToday ? "Heute" : weekdayShort(day.date)}
         </Txt>
-        <Txt variant="metric" tone={selected ? "onSelection" : "text"} style={dishes ? styles.wideNumber : null}>
+        <Txt variant={dishes ? "area" : "metric"} tone={selected ? "onSelection" : "text"}>
           {dayOfMonth(day.date)}
         </Txt>
         <Txt variant="small" tone={tone}>
@@ -160,6 +160,5 @@ const styles = StyleSheet.create({
   slimDate: { alignItems: "center" },
   wideCell: { padding: SPACE.m, gap: SPACE.s },
   wideDate: { flexDirection: "row", alignItems: "baseline", gap: SPACE.xs + LINE_GAP },
-  wideNumber: { fontSize: 22, lineHeight: 28 },
   dishes: { gap: SPACE.xs },
 });

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { NO_MENSA_PREFS } from "../../../data/mensaValues";
 import type { MensaPrefs } from "../../../state/store";
 import { closureAhead, openDays, openingToday, tidyDays, tidyHours } from "./canteenHours";
-import { filterText, misfits, unknowns } from "./mensaFilter";
+import { filterText, misfits, sortDay, unknowns } from "./mensaFilter";
 import { choiceText, counterOf, dayToShow, lineLabel, mealFacts, mealNames, mealTags } from "./mensaText";
 
 const meal = (fields: Partial<Meal> = {}): Meal => ({
@@ -51,6 +51,31 @@ describe("the filter", () => {
 
   it("takes gluten without its grain for any grain", () => {
     expect(misfits(meal({ allergens: ["gluten"] }), prefs({ without: ["kind:wheat"] }))).toEqual(["Enthält Weizen"]);
+  });
+
+  it("takes a sub-code nobody knows for any grain or nut, also beside one it knows", () => {
+    const bread = meal({ allergens: ["gluten", "nuts"], allergenKinds: ["wheat", "almond"], otherAllergens: ["Gl-z"] });
+    expect(misfits(bread, prefs({ without: ["kind:rye"] }))).toEqual(["Enthält Roggen"]);
+    expect(misfits(bread, prefs({ without: ["kind:cashew"] }))).toEqual([]);
+    expect(misfits({ ...bread, otherAllergens: ["Nu-z"] }, prefs({ without: ["kind:cashew"] }))).toEqual([
+      "Enthält Cashewnüsse",
+    ]);
+  });
+
+  it("leaves the additives open on a meal without any mark, not on one whose allergens are marked", () => {
+    const without = prefs({ without: ["additive:1"] });
+    expect(unknowns(meal({ vegan: true }), without)).toEqual(["Zusatzstoffe nicht angegeben"]);
+    expect(unknowns(meal({ vegan: true, allergens: ["soy"] }), without)).toEqual([]);
+  });
+
+  it("keeps each meal's key when the filter takes an earlier one out, so an open row stays that meal's", () => {
+    const [a, b, side] = [meal({ meats: ["pork"] }), meal({ vegan: true }), meal({ vegan: true, side: true })];
+    const day: MealDay = { date: "2026-11-09", meals: [a, b, side] };
+    const keys = (rows: readonly { key: number }[]) => rows.map((row) => row.key);
+    const all = sortDay(day, NO_MENSA_PREFS);
+    const vegan = sortDay(day, prefs({ diet: "vegan" }));
+    expect([keys(all.mains), keys(all.sides), keys(all.others)]).toEqual([[0, 1], [2], []]);
+    expect([keys(vegan.mains), keys(vegan.sides), keys(vegan.others)]).toEqual([[1], [2], [0]]);
   });
 
   it("never lets a missing mark pass for 'contains none'", () => {
@@ -178,6 +203,23 @@ describe("hours with closures", () => {
       state: null,
       closedToday: false,
     });
+  });
+
+  it("says a closure also where it doesn't know the canteen's hours", () => {
+    const today = openingToday(canteenOf("prinz-karl")!, at("2026-12-29"), christmas);
+    expect({ ...today, text: plain(today.text) }).toEqual({
+      text: "Geschlossen bis Mi 06.01.",
+      state: null,
+      closedToday: true,
+    });
+  });
+
+  it("shows no day to eat at a canteen the overview calls closed for now", () => {
+    const days: MealDay[] = [{ date: "2026-11-10", meals: [meal()] }];
+    for (const id of ["wilhelmstrasse", "prinz-karl"] as const) {
+      expect(openDays(canteenOf(id)!, days, opening({}))).toHaveLength(1);
+      expect(openDays(canteenOf(id)!, days, opening({ closed: true }))).toEqual([]);
+    }
   });
 
   it("sets the overview's lines as the app writes hours, and leaves days alone", () => {

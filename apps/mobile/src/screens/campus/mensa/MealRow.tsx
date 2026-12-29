@@ -63,7 +63,7 @@ export function MealRow({ meal, prefs }: { meal: Meal; prefs: MensaPrefs }) {
             {wholeWords(names.dish, WHOLE_WORD)}
           </Txt>
           {names.with ? (
-            <Txt variant={meal.side ? "meta" : "body"} tone="muted" style={meal.side ? null : styles.with}>
+            <Txt variant={meal.side ? "meta" : "denseTitle"} weight="regular" tone="muted">
               {wholeWords(names.with, WHOLE_WORD)}
             </Txt>
           ) : null}
@@ -142,7 +142,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: SPACE.m, paddingVertical: SPACE.m },
   sideRow: { paddingVertical: SPACE.s },
   words: { flex: 1, minWidth: 0, gap: LINE_GAP },
-  with: { fontSize: 15, lineHeight: 20 },
   tags: {
     flexDirection: "row",
     flexWrap: "wrap",

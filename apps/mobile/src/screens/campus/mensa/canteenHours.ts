@@ -102,7 +102,7 @@ function closedUntil(canteen: Canteen, opening: Opening, today: IsoDate): string
  */
 export function openingToday(canteen: Canteen, now: BerlinTime, opening?: Opening): OpeningToday {
   if (opening ? opening.closed : canteen.closed) return { text: "Derzeit geschlossen", state: null, closedToday: true };
-  if (!canteen.hours.length) return { text: "", state: null, closedToday: false };
+  if (!canteen.hours.length && !closureOn(opening, now.date)) return { text: "", state: null, closedToday: false };
   const slot = slotOn(canteen, opening, now.date);
   if (!slot || now.minute >= (slot.end ?? 24 * 60))
     return { text: closedUntil(canteen, opening, now.date), state: null, closedToday: true };
@@ -130,10 +130,11 @@ export function closureAhead(opening: Opening, today: IsoDate): string | null {
 /**
  * The plan's days the canteen opens on: the feed of the Cafeteria Wilhelmstraße lists "Steakhouse Pommes" every Sunday, a day it is
  * closed, and over Christmas 2026 the Mensa Wilhelmstraße's listed a salad buffet on closed days; the page showed them as days to
- * eat there under "Geschlossen, wieder Mo …". A canteen without hours (closed for now) keeps every day outside a closure, so its
- * plan shows once it reopens.
+ * eat there under "Geschlossen, wieder Mo …". None while the overview calls it closed for now; one whose hours the app doesn't
+ * know keeps every day outside a closure, so its plan shows once it reopens.
  */
 export function openDays(canteen: Canteen, days: readonly MealDay[], opening?: Opening): readonly MealDay[] {
+  if (opening?.closed) return [];
   return days.filter((day) =>
     canteen.hours.length ? slotOn(canteen, opening, day.date) : !closureOn(opening, day.date),
   );

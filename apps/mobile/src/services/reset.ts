@@ -16,6 +16,7 @@ import { refreshDocumentsView } from "./documents";
 import { openStorage } from "./documentStorage";
 import { mirrorKeychain } from "./mirror/keychain";
 import { stopMirrorPush } from "./mirror/push";
+import { forgetMensaLoads } from "./mensa";
 import { resetTransport, type Runtime } from "./runtime";
 import { newDeviceId } from "./sync/deviceId";
 
@@ -52,6 +53,7 @@ export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Pr
 }
 
 export async function wipeAll(rt: Runtime): Promise<void> {
+  forgetMensaLoads(rt);
   // A push reads the rows and files this empties.
   await stopMirrorPush(rt);
   // The files first, while the rows still say which are downloads: a kill after the rows went would leave them looking like the
@@ -71,8 +73,6 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   resetTransport(rt);
   rt.uni.login = { userName: null, stored: false, checking: false };
   rt.docs.downloading = new Set();
-  rt.mensa.loading = new Set();
-  rt.mensa.loads = new Map();
   rt.uni.refresh = {
     running: false,
     step: null,

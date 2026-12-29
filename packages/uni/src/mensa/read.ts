@@ -63,6 +63,18 @@ function addMark(marks: Marks, token: string): void {
   }
 }
 
+/**
+ * The diet and the meats a mark names, the same for "[S/R]" and "[R|S]"; "" for one that names neither: "Gratin [V] [bio]" is one
+ * dish, not a choice of two.
+ */
+function choiceKey(mark: string): string {
+  const named = tokens(mark).flatMap((token) => {
+    if (/^veg(an)?$/i.test(token)) return ["vegan"];
+    return token === "V" || MEAT[token] ? [token] : [];
+  });
+  return [...new Set(named)].sort().join("/");
+}
+
 /** "3,70" → 370; anything else ("-", "") → null. */
 function cents(value: unknown): number | null {
   const match = typeof value === "string" ? /^\s*(\d{1,3}),(\d{2})\s*€?\s*$/.exec(value) : null;
@@ -84,7 +96,8 @@ function readMeal(entry: unknown): { date: string; meal: Meal } | null {
   for (const raw of strings(entry.menu).slice(0, MAX_PARTS)) {
     for (const [, mark = ""] of raw.matchAll(MARK)) {
       tokens(mark).forEach((token) => addMark(marks, token));
-      seen.add(tokens(mark).join("/").toLowerCase());
+      const key = choiceKey(mark);
+      if (key) seen.add(key);
     }
     const part = cleanLine(raw.replace(MARK, " ")).replace(/^[\s,;]+|[\s,;]+$/g, "");
     if (!part) continue;

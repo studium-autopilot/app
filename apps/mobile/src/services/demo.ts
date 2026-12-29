@@ -37,6 +37,7 @@ import { replayAll } from "./learningLog";
 import { disconnectAll } from "./connector/link";
 import { writeDemoOwnFiles } from "./demoOwnFiles";
 import { clearAttachments, closeMailbox } from "./mail";
+import { forgetMensaLoads } from "./mensa";
 import { reloadAll, wipeAll } from "./reset";
 import { writeRows } from "./rowWrite";
 import { accessOf, loginStoreOf, resetTransport, setDevice, setDevices, type Runtime } from "./runtime";
@@ -125,6 +126,7 @@ export async function enterDemo(rt: Runtime, chapterLists: (rt: Runtime) => read
   // Again while `demoSettingUp`: an app killed before the demo student was stored is in demo mode without one, and the next
   // sign-in sets it up instead of finding the first start. Every step here may run twice.
   if (!rt.device.demo || rt.device.demoSettingUp) {
+    forgetMensaLoads(rt);
     await setDevices(rt, {
       demo: true,
       demoSettingUp: true,

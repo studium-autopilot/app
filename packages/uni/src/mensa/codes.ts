@@ -52,6 +52,9 @@ const KIND: ReadonlyMap<string, AllergenKind> = new Map(
   } as const),
 );
 
+/** The group a code belongs to, also one with a sub-code no table knows ("Gl-g"); undefined for a code of no known group. */
+export const allergenGroup = (code: string): Allergen | undefined => ALLERGEN.get(code.split("-")[0] ?? "");
+
 /** Room for a code nobody knows; two long ones that cut to the same text are one entry. */
 const CODE_MAX = 12;
 
@@ -69,7 +72,7 @@ export function readAllergens(
       alcohol = true;
       continue;
     }
-    const group = ALLERGEN.get(code.split("-")[0] ?? "");
+    const group = allergenGroup(code);
     const kind = KIND.get(code);
     if (group) groups.add(group);
     if (kind) kinds.add(kind);

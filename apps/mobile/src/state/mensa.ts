@@ -62,4 +62,6 @@ export interface MensaActions {
   /** The canteen the Mensa page shows, kept for the next visit; loads its plan when due. */
   chooseCanteen(canteen: CanteenId): Promise<void>;
   setPrefs(prefs: Partial<MensaPrefs>): Promise<void>;
+  /** Adds one code to what the filter leaves out, or takes it back. */
+  leaveOut(code: MealCode, on: boolean): Promise<void>;
 }

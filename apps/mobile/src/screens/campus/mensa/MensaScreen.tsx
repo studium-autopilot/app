@@ -1,5 +1,5 @@
 import type { IsoDate } from "@studium-autopilot/core";
-import { CANTEENS, canteenOf, type Canteen, type Meal, type MealDay } from "@studium-autopilot/uni";
+import { CANTEENS, canteenOf, type Canteen, type MealDay } from "@studium-autopilot/uni";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -27,7 +27,7 @@ import { CanteenCard } from "./CanteenCard";
 import { closureAhead, openDays, openingToday, servingOver, type OpeningToday } from "./canteenHours";
 import { DayStrip } from "./DayStrip";
 import { MealRow } from "./MealRow";
-import { filters, filterText, misfits } from "./mensaFilter";
+import { filters, filterText, sortDay, type DayRow } from "./mensaFilter";
 import { MensaFilterSheet } from "./MensaFilterSheet";
 import { dayTitle, dayToShow, mensaStatus, shownDays } from "./mensaText";
 
@@ -125,6 +125,7 @@ export function MensaScreen() {
         visible={filtering}
         prefs={mensa.prefs}
         onChange={setPrefs}
+        onLeaveOut={(code, on) => void actions.mensa.leaveOut(code, on)}
         onClose={() => setFiltering(false)}
       />
     </Screen>
@@ -213,13 +214,10 @@ function DayCard({
   prefs: MensaPrefs;
   onReset: (prefs: Partial<MensaPrefs>) => void;
 }) {
-  const fits = (meal: Meal) => misfits(meal, prefs).length === 0;
-  const mains = day.meals.filter((meal) => !meal.side && fits(meal));
-  const sides = day.meals.filter((meal) => meal.side && fits(meal));
-  const others = day.meals.filter((meal) => !fits(meal));
-  const rows = (meals: readonly Meal[]) =>
-    meals.map((meal, index) => <MealRow key={index} meal={meal} prefs={prefs} />);
-  const hidden = others.some((meal) => !meal.side);
+  const { mains, sides, others } = sortDay(day, prefs);
+  const rows = (group: readonly DayRow[]) =>
+    group.map(({ key, meal }) => <MealRow key={key} meal={meal} prefs={prefs} />);
+  const hidden = others.some(({ meal }) => !meal.side);
   return (
     <>
       {mains.length ? <RowGroup>{rows(mains)}</RowGroup> : null}

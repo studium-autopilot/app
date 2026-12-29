@@ -144,6 +144,16 @@ describe("readMealPlan", () => {
     expect(one?.choices).toBeNull();
   });
 
+  it("doesn't take a kitchen's label beside the diet for a second choice", () => {
+    const choices = (...menu: string[]) => {
+      const read = readMealPlan(JSON.stringify({ "621": { menus: [entry({ menu })] } }), "621");
+      return read.kind === "plan" ? read.days[0]?.meals[0]?.choices : undefined;
+    };
+    expect(choices("Gratin [V] [bio]")).toBeNull();
+    expect(choices("Gulasch [S/R]", "Soße [R|S]")).toBeNull();
+    expect(choices("Bolognese [R]", "Tomatensoße [V] [bio]")).toEqual(["Bolognese [R]", "Tomatensoße [V] [bio]"]);
+  });
+
   it("lists two long unknown codes that cut to the same text once", () => {
     const feed = JSON.stringify({
       "621": {
