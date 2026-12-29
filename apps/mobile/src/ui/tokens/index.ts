@@ -7,14 +7,15 @@ export { CLEAR_COLOUR, SHADOW_BLACK, atLuminance, contrast, mix, over, withAlpha
 export { ICON } from "./iconSize";
 export {
   BAND_FADE,
-  FLOAT_HEIGHT,
+  NAV_BUTTON,
+  NAV_FOOTPRINT,
   REGULAR_WIDTH,
   REST_GAP,
   headTop,
   heldHeight,
   layoutFor,
+  navBar,
   pageEnd,
-  sheetFloat,
   partHold,
   releasedHeight,
   screenRest,

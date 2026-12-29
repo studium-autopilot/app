@@ -6,7 +6,7 @@ import { SheetBar } from "./SheetBar";
 import { dismissedByHand } from "./sheetDismiss";
 import { useSheetCover } from "./sheetCover";
 import { useSheetFloat } from "./sheetFloat";
-import { WindowFrame } from "../tokens/pageFrame";
+import { PaneWidthProvider } from "../tokens/paneWidth";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
@@ -25,9 +25,9 @@ export interface SheetProps {
 /** A small native page sheet for filters and steps that aren't a route of their own. It lies over the window, not in the page. */
 export function Sheet(props: SheetProps) {
   return (
-    <WindowFrame>
+    <PaneWidthProvider value={null}>
       <WindowSheet {...props} />
-    </WindowFrame>
+    </PaneWidthProvider>
   );
 }
 

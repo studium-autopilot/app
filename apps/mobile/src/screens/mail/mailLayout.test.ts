@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mailListWidth, mayStandSideBySide } from "./mailLayout";
 
 describe("list and mail side by side", () => {
-  it("fits beside the sidebar in both directions of an iPad, and on the whole window without it", () => {
+  it("fits in both directions of an iPad, down to the narrowest panes", () => {
     expect(mailListWidth(372 + 788, 1)).toBe(372);
     expect(mailListWidth(300 + 444, 1)).toBe(300);
     expect(mailListWidth(820, 1)).toBe(300);

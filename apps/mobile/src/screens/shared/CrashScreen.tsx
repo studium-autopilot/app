@@ -3,7 +3,6 @@ import * as SplashScreen from "expo-splash-screen";
 import { Component, useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, RADIUS, SPACE, Txt, useTheme } from "../../ui";
-import { HOME } from "../../runtime/pages";
 import { crashState, CRASH_TEXT, NO_CRASH, type CrashState } from "./crashState";
 
 /**
@@ -18,7 +17,7 @@ export function CrashScreen({ onRetry }: { onRetry: () => void }) {
   const home = () => {
     onRetry();
     try {
-      router.replace(HOME);
+      router.replace("/");
     } catch {
       // No navigator yet (the root itself threw): the retry draws Heute anyway.
     }

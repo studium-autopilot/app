@@ -1,5 +1,5 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, monday, nav, next, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, IPHONE, MENU, monday, next, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
@@ -91,8 +91,12 @@ export const onboardingTodayJourneys = [
       ...expect("Fachschaftssitzung", "Athene Mentoring: Anmeldung für Studentinnen"),
       "--expect-not",
       "freiwillige Termine ausgeblendet",
-      ...nav("Studium"),
-      ...nav("Termine"),
+      ...MENU,
+      "--tap-exact",
+      "Studium",
+      ...MENU,
+      "--tap-exact",
+      "Termine",
       ...aria('tab "Alles" [selected]'),
       ...tap("Themen und Gruppen"),
       ...expect("Karriere", "Quellen"),
@@ -134,7 +138,9 @@ export const onboardingTodayJourneys = [
       ...next(4),
       ...tap("Später"),
       ...expect("1. FS · WS 2026/27"),
-      ...nav("Termine"),
+      ...MENU,
+      "--tap-exact",
+      "Termine",
       ...expect("Abgaben aus ILIAS", "Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."),
       ...aria('button "Uni-Login eintragen"'),
     ],

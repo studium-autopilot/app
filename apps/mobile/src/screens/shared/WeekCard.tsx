@@ -63,7 +63,7 @@ export interface WeekCardProps {
  * is a button in the card's header, "Übungsgruppe wählen (5)" (on a line of its own where the header has no room,
  * `groupsInHead`), which opens the courses right under it (under the grid they opened off the screen, UI review 22.12.), and the
  * boxes carry the module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed
- * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and under the grid on a phone.
+ * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and over the grid on a phone.
  */
 export function WeekCard({
   monday,
@@ -202,6 +202,7 @@ export function WeekCard({
         <QuietWeek key={monday} monday={monday} empty={grid.empty} today={today} onShowWeek={onShowWeek} />
       ) : (
         <>
+          {compact ? <StyleLegend entries={boxStyles} /> : null}
           <WeekGridView
             grid={grid}
             today={today}
@@ -239,7 +240,6 @@ export function WeekCard({
                 });
             }}
           />
-          {compact ? <StyleLegend entries={boxStyles} /> : null}
         </>
       )}
     </Card>
