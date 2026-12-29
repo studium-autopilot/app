@@ -18,14 +18,27 @@ import type { DatesScale } from "../../state/settings";
 import { count, dateRange, monthName, monthYear } from "../../ui/text";
 import { breakName } from "../model/calendarNames";
 
-/** How far back and ahead of today the pages go. */
-const REACH: Readonly<Record<DatesScale, { back: number; ahead: number }>> = {
-  week: { back: 60, ahead: 80 },
-  month: { back: 14, ahead: 20 },
-  semester: { back: 2, ahead: 3 },
-};
+/** How many semesters the calendar goes back and ahead of today's. */
+const BACK = 2;
+const AHEAD = 3;
 
-export const pageCount = (scale: DatesScale) => REACH[scale].back + REACH[scale].ahead + 1;
+/**
+ * The days the calendar reaches, the same at every zoom, so a day chosen on one has its page on the others: with a reach of
+ * its own per zoom, July 2028 stood in the month and in no week.
+ */
+export function calendarReach(today: IsoDate): { first: IsoDate; last: IsoDate } {
+  const semester = semesterOfDate(today);
+  const start = (steps: number) => semesterMonths(nextSemester(semester, steps))[0] ?? today;
+  return { first: start(-BACK), last: addDays(start(AHEAD + 1), -1) };
+}
+
+/** `day`, or the nearest one the calendar reaches. */
+export function withinReach(day: IsoDate, today: IsoDate): IsoDate {
+  const { first, last } = calendarReach(today);
+  return day < first ? first : day > last ? last : day;
+}
+
+export const pageCount = (scale: DatesScale, today: IsoDate) => pageOf(scale, calendarReach(today).last, today) + 1;
 
 const monthIndex = (day: IsoDate) => {
   const { year, month } = parseIsoDate(day) ?? { year: 2026, month: 1 };
@@ -42,26 +55,23 @@ function semesterSteps(from: IsoDate, to: IsoDate): number {
   return 0;
 }
 
-/** The page `day` lies on, clamped to the pages there are. */
+/** The page `day` lies on; a day out of reach has the first or the last. */
 export function pageOf(scale: DatesScale, day: IsoDate, today: IsoDate): number {
-  const steps =
-    scale === "week"
-      ? Math.round(daysBetween(mondayOf(today), mondayOf(day)) / 7)
-      : scale === "month"
-        ? monthIndex(day) - monthIndex(today)
-        : semesterSteps(today, day);
-  return Math.min(pageCount(scale) - 1, Math.max(0, steps + REACH[scale].back));
+  const { first } = calendarReach(today);
+  const at = withinReach(day, today);
+  if (scale === "week") return Math.round(daysBetween(mondayOf(first), mondayOf(at)) / 7);
+  return scale === "month" ? monthIndex(at) - monthIndex(first) : semesterSteps(first, at);
 }
 
 /** A page's first day: its Monday, its month's or semester's first. */
 export function pageStart(scale: DatesScale, page: number, today: IsoDate): IsoDate {
-  const steps = page - REACH[scale].back;
-  if (scale === "week") return addDays(mondayOf(today), steps * 7);
+  const { first } = calendarReach(today);
+  if (scale === "week") return addDays(mondayOf(first), page * 7);
   if (scale === "month") {
-    const index = monthIndex(today) + steps;
+    const index = monthIndex(first) + page;
     return isoFromParts(Math.floor(index / 12), (index % 12) + 1, 1);
   }
-  return semesterMonths(nextSemester(semesterOfDate(today), steps))[0] ?? today;
+  return semesterMonths(nextSemester(semesterOfDate(first), page))[0] ?? today;
 }
 
 /**
@@ -118,9 +128,9 @@ export function lectureWeek(calendar: SemesterCalendar): (monday: IsoDate) => st
 
 /** Where the day's week lies in the semester, in the student's own count: "Vorlesungswoche 6 von 16", "Weihnachtspause". */
 export function semesterPlace(calendar: SemesterCalendar, day: IsoDate): string {
-  // Core counts a weekend to the coming week; the week in sight is the one the weekend ends.
-  const at = weekday(day) > 5 ? addDays(mondayOf(day), 4) : day;
-  const place = weekPosition(calendar, at);
+  const own = weekPosition(calendar, day);
+  // Core counts a Sunday to the coming lecture week; the week in sight is the one it ends. A countdown and a phase go by the day.
+  const place = own.kind === "lectures" && weekday(day) > 5 ? weekPosition(calendar, addDays(mondayOf(day), 4)) : own;
   if (place.kind === "lectures") return `Vorlesungswoche ${place.week} von ${place.total}`;
   if (place.kind === "break") return breakName(place.break) ?? "Vorlesungspause";
   if (place.kind === "examPeriod") return "Prüfungsphase";

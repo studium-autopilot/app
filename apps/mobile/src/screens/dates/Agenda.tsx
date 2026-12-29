@@ -1,4 +1,4 @@
-import type { IsoDate } from "@studium-autopilot/core";
+import { lastDay, type IsoDate } from "@studium-autopilot/core";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View, type HostInstance } from "react-native";
 import { loginLock } from "../../runtime/loginLock";
@@ -16,9 +16,9 @@ import {
   useTheme,
   weekdayShort,
 } from "../../ui";
-import { agendaWeeks, type AgendaDay } from "./agendaWeeks";
+import { agendaAfter, agendaWeeks, type AgendaDay } from "./agendaWeeks";
 import { dateKey } from "./calendarDates";
-import { eventsAfter, eventsBefore, openWindows } from "./calendarModel";
+import { comingDates, comingDay, eventsBefore, eventsOn, openWindows } from "./calendarModel";
 import { DateLine } from "./DateLine";
 import type { Calendar } from "./useCalendar";
 
@@ -26,17 +26,19 @@ import type { Calendar } from "./useCalendar";
 const FIRST = 10;
 
 /**
- * What the calendar's day doesn't show: every window open now by its closing day ("Läuft"), then what comes after `after`, week
+ * What the calendar's day doesn't show: every window open now by its closing day ("Läuft"), then what comes after the chosen day, week
  * by week, and the semester's past, folded. A day's dates hang under its number, so the eye runs down one column of days.
  */
 export function Agenda({
   calendar,
-  after,
+  selected,
+  panel,
   windowPlace,
 }: {
   calendar: Calendar;
-  /** The selected day, whose own dates stand above. */
-  after: IsoDate;
+  selected: IsoDate;
+  /** The chosen day's own dates stand in a panel beside this list; without one it holds them too (`agendaAfter`). */
+  panel: boolean;
   /** Where a link to the registrations leads (`useWindowFocus`). */
   windowPlace?: { ref: (view: HostInstance | null) => void; onLayout: () => void };
 }) {
@@ -45,10 +47,11 @@ export function Agenda({
   const uniLogin = useSnapshotSelector((s) => s.connections.uniLogin);
   const [allLater, setAllLater] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
-  const running = openWindows(events, today, after, settled, semesterStart);
-  const coming = eventsAfter(events, after).filter((event) => !running.includes(event));
+  const after = agendaAfter(selected, panel);
+  const running = openWindows(events, today, panel ? selected : null, settled, semesterStart);
+  const coming = comingDates(events, after, new Set([...running, ...(panel ? eventsOn(events, selected) : [])]));
   const past = useMemo(() => eventsBefore(events, today, semesterStart), [events, today, semesterStart]);
-  const weeks = agendaWeeks(allLater ? coming : coming.slice(0, FIRST), today);
+  const weeks = agendaWeeks(allLater ? coming : coming.slice(0, FIRST), today, (date) => comingDay(date, after));
   const lock = loginLock(uniLogin);
   const days = (list: readonly AgendaDay[], ended = false) =>
     list.map(({ day, dates }) => (
@@ -103,7 +106,7 @@ export function Agenda({
             </Txt>
           </Pressable>
           {pastOpen
-            ? agendaWeeks(past, today, true).map((week) => (
+            ? agendaWeeks(past, today, lastDay).map((week) => (
                 <View key={week.monday}>
                   <Head title={week.label} />
                   {days(week.days, true)}

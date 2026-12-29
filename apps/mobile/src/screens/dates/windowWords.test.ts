@@ -1,7 +1,6 @@
-import type { Registration, StudyEvent } from "@studium-autopilot/core";
+import { lastDay, type Registration, type StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { calendarDates } from "./calendarDates";
-import { rowDay } from "./calendarModel";
 import { examWindow, registrationStudy } from "./testing/registrationStudy";
 import { closesSoon, windowLine, windowStates, windowWhen } from "./windowWords";
 
@@ -14,7 +13,7 @@ function row(from: string, until?: string, patch: Partial<StudyEvent> = {}, minu
   });
   const date = calendarDates(registrationStudy([], [event]), TODAY)[0];
   if (!date?.window) throw new Error("expected a window");
-  return { window: date.window, day: rowDay(date, true) };
+  return { window: date.window, day: lastDay(date) };
 }
 
 describe("a registration's row", () => {

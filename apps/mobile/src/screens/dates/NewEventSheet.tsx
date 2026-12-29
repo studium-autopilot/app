@@ -16,6 +16,7 @@ import {
   useToast,
 } from "../../ui";
 import { useNow } from "../model/useNow";
+import { defaultEnd } from "./eventTimes";
 import { dateParam, startParam } from "./sessionRoute";
 import { goBack } from "../../runtime/navigation";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
@@ -25,7 +26,6 @@ const NO_MODULE = "–";
 
 /** First suggestion when the student switches the time on. */
 const DEFAULT_START = 10 * 60;
-const DEFAULT_LENGTH = 90;
 
 /**
  * Neuer Termin (and editing an own one with `?id=`; `?datum=&um=` the day and free time it was started from): title, kind, module, day, optional time (one time for a deadline, from/to
@@ -52,9 +52,9 @@ export function NewEventSheet() {
   const [to, setTo] = useState<number | null>(
     existing?.endMinute ??
       (existing?.startMinute !== undefined
-        ? existing.startMinute + DEFAULT_LENGTH
+        ? defaultEnd(existing.startMinute)
         : free !== undefined
-          ? free + DEFAULT_LENGTH
+          ? defaultEnd(free)
           : null),
   );
   const [place, setPlace] = useState(existing?.place ?? "");
@@ -67,7 +67,7 @@ export function NewEventSheet() {
   const ready = title.trim().length > 0 && !timeProblem;
   const setTimed = (on: boolean) => {
     setFrom(on ? DEFAULT_START : null);
-    setTo(on ? DEFAULT_START + DEFAULT_LENGTH : null);
+    setTo(on ? defaultEnd(DEFAULT_START) : null);
   };
 
   const { busy, run, alive } = useAsyncAction();
@@ -132,7 +132,7 @@ export function NewEventSheet() {
         <DateRow label="Datum" value={date} onChange={setDate} />
         <SwitchRow title="Uhrzeit" value={timed} onChange={setTimed} />
         {timed ? <TimeRow label={ranged ? "Von" : "Um"} minute={from} onChange={setFrom} /> : null}
-        {ranged ? <TimeRow label="Bis" minute={to ?? from + DEFAULT_LENGTH} onChange={setTo} /> : null}
+        {ranged ? <TimeRow label="Bis" minute={to ?? defaultEnd(from)} onChange={setTo} /> : null}
       </RowGroup>
       {timeProblem ? (
         <Txt variant="meta" tone="warn">

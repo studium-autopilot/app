@@ -122,38 +122,21 @@ export function weekLanes(monday: IsoDate, entries: readonly MonthEntry[], lanes
   return { rows };
 }
 
-/** A week's sizes in points as the month grid draws them. */
-export interface WeekSizes {
-  /** The day's number above the lanes. */
-  top: number;
-  /** A line of a chip's text. */
-  line: number;
-  /** What a chip adds to its lines: padding and frame. */
-  chipPad: number;
-  /** The gap under every lane. */
-  gap: number;
-  /** Under the last lane. */
-  bottom: number;
-  /** A quiet week's height. */
-  minHeight: number;
-}
-
 /**
- * A week's height as the grid draws it: the day's number, then each lane up to the last with something in it, as tall as its
- * tallest chip (`linesOf`; "+n" one line) with the gap under it; at least `minHeight`.
+ * The height of a week's lanes as the grid draws them, up to the last with something in it: each as tall as its tallest chip
+ * (`chip`; "+n" and a gap as `least`), with `gap` between two.
  */
-export function weekHeight(
+export function lanesHeight(
   rows: readonly LanePiece[][],
-  linesOf: (piece: Extract<LanePiece, { kind: "entry" }>) => number,
-  sizes: WeekSizes,
+  { chip, least, gap }: { chip: (piece: Extract<LanePiece, { kind: "entry" }>) => number; least: number; gap: number },
 ): number {
   const used = rows.reduce((n, row, i) => (row.some((piece) => piece.kind !== "gap") ? i + 1 : n), 0);
-  let height = sizes.top + sizes.bottom;
-  for (const row of rows.slice(0, used)) {
-    const lines = Math.max(1, ...row.map((piece) => (piece.kind === "entry" ? linesOf(piece) : 1)));
-    height += lines * sizes.line + sizes.chipPad + sizes.gap;
-  }
-  return Math.max(sizes.minHeight, height);
+  return rows
+    .slice(0, used)
+    .reduce(
+      (sum, row, i) => sum + (i ? gap : 0) + Math.max(least, ...row.map((p) => (p.kind === "entry" ? chip(p) : least))),
+      0,
+    );
 }
 
 /** The Mondays of a month's grid: from the week of the 1st, four to six weeks, as far as the month's days reach. */

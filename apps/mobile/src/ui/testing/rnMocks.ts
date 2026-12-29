@@ -85,6 +85,23 @@ export function hostComponent(type: string) {
   };
 }
 
+const FlatListHost = hostComponent("FlatList");
+
+/** The item a list starts on and its neighbours, as a list of pages one screen wide draws them. */
+function MockFlatList(props: {
+  data: readonly unknown[];
+  initialScrollIndex?: number;
+  renderItem: (row: { item: unknown; index: number }) => ReactNode;
+}) {
+  const at = props.initialScrollIndex ?? 0;
+  const from = Math.max(0, at - 1);
+  const rows = props.data.slice(from, at + 2).map((item, i) => {
+    const index = from + i;
+    return createElement(Fragment, { key: index }, props.renderItem({ item, index }));
+  });
+  return createElement(FlatListHost, props as unknown as Record<string, unknown>, ...rows);
+}
+
 const Insets = createContext({ top: 47, bottom: 34, left: 0, right: 0 });
 
 /** Shared React Native / Expo mock host modules for `vi.mock` in `src/ui/**\/*.test.tsx`. */
@@ -97,6 +114,7 @@ export const rnMocks = {
     Switch: hostComponent("Switch"),
     ActivityIndicator: hostComponent("ActivityIndicator"),
     ScrollView: hostComponent("ScrollView"),
+    FlatList: MockFlatList,
     KeyboardAvoidingView: hostComponent("KeyboardAvoidingView"),
     Modal: hostComponent("Modal"),
     RefreshControl: hostComponent("RefreshControl"),

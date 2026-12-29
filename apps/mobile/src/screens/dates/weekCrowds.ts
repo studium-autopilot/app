@@ -9,6 +9,15 @@ export type ColumnPiece =
   | { kind: "one"; item: TimedItem; lane: number; lanes: number }
   | { kind: "many"; items: readonly TimedItem[]; start: number; end: number };
 
+/** Whether a box `height` high names each of `count` things on a line of its own (`line` high), with `CROWD_GAP` between two. */
+export function crowdHolds(count: number, height: number, line: number): boolean {
+  return count * line + (count - 1) * CROWD_GAP <= height - 2 * CROWD_PAD;
+}
+
+export const CROWD_GAP = 2;
+/** A crowd's box loses this to its frame and padding, above and below. */
+export const CROWD_PAD = 4;
+
 export function columnPieces(items: readonly TimedItem[], mostLanes: number): ColumnPiece[] {
   const lanes = layoutLanes(items.map((i) => ({ day: i.day, start: i.start, end: i.end, placeholder: false })));
   const pieces: ColumnPiece[] = [];

@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useActions, useSnapshotSelector, type DatesScale } from "../../state/store";
 import { useNow } from "../model/useNow";
-import { dayOnPage, lecturePeriod, pageOf, scaleTitle, semesterPlace } from "./calendarScale";
+import { dayOnPage, lecturePeriod, pageCount, pageOf, scaleTitle, semesterPlace, withinReach } from "./calendarScale";
 
 const ZOOM: Readonly<Record<DatesScale, number>> = { week: 0, month: 1, semester: 2 };
 
@@ -28,7 +28,7 @@ export function useCalendarPage(calendar: SemesterCalendar) {
   const [towards, setTowards] = useState(0);
   const select = (day: IsoDate) => {
     setTowards(day < selected ? -1 : 1);
-    setSelected(day);
+    setSelected(withinReach(day, today));
   };
   const zoom = (next: DatesScale) => {
     setTowards(ZOOM[scale] - ZOOM[next]);
@@ -36,7 +36,10 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     void actions.settings.setDatesScale(next);
   };
   const page = pageOf(scale, selected, today);
-  const turn = (to: number) => select(dayOnPage(scale, to, { selected, today, calendar }));
+  const turn = (to: number) => {
+    const there = Math.min(pageCount(scale, today) - 1, Math.max(0, to));
+    if (there !== page) select(dayOnPage(scale, there, { selected, today, calendar }));
+  };
   const { year, month } = parseIsoDate(selected) ?? { year: 2026, month: 1 };
   return {
     scale,
@@ -57,7 +60,7 @@ export function useCalendarPage(calendar: SemesterCalendar) {
     toToday: () => select(today),
     /** A day of the semester's sheet opens in its week. */
     open: (day: IsoDate) => {
-      setSelected(day);
+      setSelected(withinReach(day, today));
       zoom("week");
     },
   };

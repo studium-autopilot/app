@@ -2,7 +2,7 @@ import { bundledCatalog, type StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { agendaAfter, agendaWeeks } from "./agendaWeeks";
 import { calendarDates } from "./calendarDates";
-import { eventsAfter } from "./calendarModel";
+import { comingDates } from "./calendarModel";
 import { clockOn, countdown, lasting, moduleWord } from "./dateFacts";
 import { dayItems, daySpan } from "./dayItems";
 import { examOn, examWindow, registrationStudy, running } from "./testing/registrationStudy";
@@ -57,7 +57,7 @@ describe("the agenda", () => {
       ),
       DAY,
     );
-    const weeks = agendaWeeks(later, "2026-11-16");
+    const weeks = agendaWeeks(later, "2026-11-16", (one) => one.start);
     expect(weeks.map((week) => week.days.map((day) => [day.day, day.dates.length]))).toEqual([
       [[DAY, 2]],
       [["2026-11-25", 1]],
@@ -71,8 +71,8 @@ describe("the agenda", () => {
   it("holds the chosen day's own dates where no panel shows them, as in an iPad's week", () => {
     const three = ["a", "b", "c"].map((id) => event(id, { title: `Abgabe ${id}`, category: "deadline" }));
     const dates = calendarDates(registrationStudy([running("S100")], three), DAY);
-    expect(eventsAfter(dates, agendaAfter(DAY, true))).toHaveLength(3);
-    expect(eventsAfter(dates, agendaAfter(DAY, false))).toEqual([]);
+    expect(comingDates(dates, agendaAfter(DAY, false), new Set())).toHaveLength(3);
+    expect(comingDates(dates, agendaAfter(DAY, true), new Set())).toEqual([]);
   });
 
   it("counts the days while they are few", () => {
@@ -84,6 +84,7 @@ describe("the agenda", () => {
   it("says a deadline's time, a talk's start and how long the rest lasts", () => {
     expect(clockOn(date("sheet"), DAY)).toBe("12:00");
     expect(clockOn(date("talk"), DAY)).toBe("20:15");
+    expect(clockOn({ ...date("sheet"), startMinute: 540, endMinute: 720 }, DAY)).toBe("12:00");
     expect(lasting(date("exam"), DAY, DAY)).toBe("bis 11:30");
     expect(lasting(date("festival"), DAY, DAY)).toContain("19.11.");
   });

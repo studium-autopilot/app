@@ -10,6 +10,7 @@ import {
   grade,
   GradeScale,
   moduleColour,
+  Pager,
   ProgressBar,
   RADIUS,
   RangeBar,
@@ -42,6 +43,8 @@ export function ChromeChartsSection() {
   const { colors, look } = theme;
   const toast = useToast();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const [pagerWidth, setPagerWidth] = useState(0);
   const [sheetNote, setSheetNote] = useState("Beispieltext im Sheet");
   const [lastAction, setLastAction] = useState("Keine Aktion ausgelöst.");
 
@@ -178,6 +181,25 @@ export function ChromeChartsSection() {
           <WeekBox look={{ outline: colors.borderStrong, hatch: colors.borderStrong }} style={styles.weekBox} />
           <WeekBox look={{ rule: colors.borderStrong }} style={styles.weekBox} />
           <StyleLegend entries={STYLE_ENTRIES} />
+        </View>
+      </Card>
+
+      <Card label="Seiten zum Wischen">
+        <View style={styles.wrap}>
+          <Button label="Zurück" variant="quiet" onPress={() => setPage((n) => Math.max(0, n - 1))} />
+          <Button label="Weiter" variant="quiet" onPress={() => setPage((n) => Math.min(2, n + 1))} />
+        </View>
+        <View onLayout={(e) => setPagerWidth(e.nativeEvent.layout.width)}>
+          {pagerWidth > 0 ? (
+            <Pager
+              count={3}
+              index={page}
+              onIndex={setPage}
+              width={pagerWidth}
+              heightOf={(index) => 40 + index * 30}
+              renderPage={(index) => <Txt variant="body">{`Seite ${index + 1} von 3, jede höher als die davor`}</Txt>}
+            />
+          ) : null}
         </View>
       </Card>
 

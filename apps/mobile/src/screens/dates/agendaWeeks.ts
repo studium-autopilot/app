@@ -2,7 +2,6 @@
 import { addDays, daysBetween, mondayOf, type IsoDate } from "@studium-autopilot/core";
 import { dateRange, joinParts } from "../../ui/text";
 import type { CalendarDate } from "./calendarDates";
-import { rowDay } from "./calendarModel";
 
 export interface AgendaDay {
   day: IsoDate;
@@ -22,11 +21,15 @@ function weekLabel(monday: IsoDate, today: IsoDate): string {
   return near ? joinParts(near, range) : range;
 }
 
-/** `dates` in their own order, grouped by the day each stands under (`rowDay`) and that day's week. */
-export function agendaWeeks(dates: readonly CalendarDate[], today: IsoDate, ended = false): AgendaWeek[] {
+/** `dates` in their own order, grouped by the day each stands under (`dayOf`) and that day's week. */
+export function agendaWeeks(
+  dates: readonly CalendarDate[],
+  today: IsoDate,
+  dayOf: (date: CalendarDate) => IsoDate,
+): AgendaWeek[] {
   const weeks: { monday: IsoDate; label: string; days: { day: IsoDate; dates: CalendarDate[] }[] }[] = [];
   for (const date of dates) {
-    const day = rowDay(date, ended);
+    const day = dayOf(date);
     const monday = mondayOf(day);
     let week = weeks[weeks.length - 1];
     if (week?.monday !== monday) {
@@ -41,9 +44,9 @@ export function agendaWeeks(dates: readonly CalendarDate[], today: IsoDate, ende
 }
 
 /**
- * The day after which the agenda begins: the chosen one, whose own dates stand whole above it. An iPad's week has no such panel
- * and shows two of a day's deadlines, so there the agenda holds the chosen day too: the third stood nowhere.
+ * The day after which the agenda begins: the chosen one, whose own dates stand whole in its `panel`. An iPad's week has none and
+ * shows two of a day's deadlines, so there the agenda holds the chosen day too: the third stood nowhere.
  */
-export function agendaAfter(selected: IsoDate, withoutPanel: boolean): IsoDate {
-  return withoutPanel ? addDays(selected, -1) : selected;
+export function agendaAfter(selected: IsoDate, panel: boolean): IsoDate {
+  return panel ? selected : addDays(selected, -1);
 }

@@ -1,6 +1,16 @@
-import { publishedCalendar, weekday } from "@studium-autopilot/core";
+import { addDays, publishedCalendar, weekday } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { dayOnPage, pageCount, pageOf, pageStart, scaleTitle, semesterMonths, semesterPlace } from "./calendarScale";
+import {
+  calendarReach,
+  dayOnPage,
+  pageCount,
+  pageOf,
+  pageStart,
+  scaleTitle,
+  semesterMonths,
+  semesterPlace,
+  withinReach,
+} from "./calendarScale";
 
 const TODAY = "2026-11-16";
 const calendar = publishedCalendar();
@@ -24,7 +34,18 @@ describe("Termine's pages", () => {
 
   it("stays on the pages there are for a day out of reach", () => {
     expect(pageOf("month", "2001-01-01", TODAY)).toBe(0);
-    expect(pageOf("month", "2050-01-01", TODAY)).toBe(pageCount("month") - 1);
+    expect(pageOf("month", "2050-01-01", TODAY)).toBe(pageCount("month", TODAY) - 1);
+  });
+
+  it("reaches the same days at every zoom, so a day of the last month has its week", () => {
+    const { first, last } = calendarReach(TODAY);
+    expect([first, last]).toEqual(["2025-10-01", "2028-09-30"]);
+    for (const day of [first, "2028-07-15", last]) {
+      const monday = pageStart("week", pageOf("week", day, TODAY), TODAY);
+      expect(monday <= day && day <= addDays(monday, 6)).toBe(true);
+    }
+    expect(withinReach("2028-10-01", TODAY)).toBe(last);
+    expect(withinReach("2020-01-01", TODAY)).toBe(first);
   });
 
   it("chooses today on today's page, else the same weekday, the month's first or the first lecture day", () => {
@@ -58,5 +79,10 @@ describe("Termine's pages", () => {
   it("a weekend belongs to the lecture week it ends", () => {
     expect(semesterPlace(calendar, "2026-11-22")).toBe(semesterPlace(calendar, "2026-11-20"));
     expect(semesterPlace(calendar, "2026-11-23")).not.toBe(semesterPlace(calendar, "2026-11-22"));
+  });
+
+  it("the weekend before the lectures counts down from itself", () => {
+    expect(semesterPlace(calendar, "2026-10-11")).toBe("1 Tag bis Vorlesungsbeginn");
+    expect(semesterPlace(calendar, "2026-10-09")).toBe("3 Tage bis Vorlesungsbeginn");
   });
 });

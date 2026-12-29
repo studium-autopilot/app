@@ -11,7 +11,7 @@ import { DayNumber } from "./DayNumber";
 import { KindDot } from "./EventChip";
 import { lanesIn, LaneRows } from "./LaneRows";
 import { monthWeeks, type MonthEntry } from "./monthLanes";
-import { phaseNames, type DayPhase } from "./monthPhases";
+import { phaseNameDays, type DayPhase } from "./monthPhases";
 import { PhaseGround, usePhaseInk } from "./PhaseGround";
 
 export interface MonthGridProps {
@@ -32,16 +32,17 @@ export interface MonthGridProps {
   height?: number;
 }
 
-/** Cells this wide hold titles; narrower ones, a phone's, hold module codes. */
+/** A canvas' cells this wide hold titles; narrower ones, and a phone's at any width (they are lower), hold module codes. */
 const TITLED = 84;
-const NUMBER = 30;
 const CODES = 2;
 /** What the day's number and the paddings take of a titled cell's first line. */
 const BESIDE = 38;
 
 const headHeight = (fontScale: number) => Math.ceil(textLine("caps", fontScale)) + SPACE.s;
+/** The day's number's own line, as tall as its text grows. */
+const numberHeight = (fontScale: number) => Math.max(30, Math.ceil(textLine("denseTitle", fontScale)) + 6);
 const phoneCell = (fontScale: number) =>
-  NUMBER + CODES * (Math.ceil(textLine("mini", Math.min(fontScale, 1.4))) + 3) + 1;
+  numberHeight(fontScale) + CODES * (Math.ceil(textLine("mini", Math.min(fontScale, 1.4))) + 3) + 1;
 
 /** A phone's month: as tall as its weeks. */
 export function monthGridHeight(year: number, month: number, fontScale: number): number {
@@ -92,28 +93,26 @@ function Week({
   dayLabel,
   phaseOn,
   weekName,
+  height,
 }: MonthGridProps & { monday: IsoDate; cell: number; weekHeight: number }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const phaseInk = usePhaseInk();
-  const titled = cell >= TITLED;
+  const titled = height !== undefined && cell >= TITLED;
+  const number = numberHeight(fontScale);
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
   const room = { width: cell - BESIDE, size: TYPE.small * textScale("small", fontScale) };
-  const fits = (text: string) => linesHold(text, room, 1);
+  const names = phaseNameDays(days, phaseOn, (text) => linesHold(text, room, 1));
   return (
     <>
       <View style={[StyleSheet.absoluteFill, styles.row]}>
         {days.map((day, i) => {
           const phase = phaseOn(day);
           const inMonth = Number(day.slice(5, 7)) === month && Number(day.slice(0, 4)) === year;
-          const begins = (at: number) =>
-            at >= 0 && phase && phaseOn(days[at] ?? day)?.label === phase.label
-              ? at === 0 || phaseOn(addDays(monday, at - 1))?.label !== phase.label
-              : false;
-          const names = phase ? phaseNames(phase, fits) : null;
-          const named = begins(i) ? names?.[0] : begins(i - 1) ? names?.[1] : null;
+          const named = names.get(day);
           const own = titled ? [] : entries.filter((e) => e.first <= day && day <= e.last);
           const codes = own.filter((e) => e.kind !== "event");
+          const optional = own.length > codes.length;
           return (
             <Pressable
               key={day}
@@ -127,7 +126,7 @@ function Week({
               {day === selected ? (
                 <View style={[styles.chosen, { borderColor: colors.accentText, backgroundColor: colors.todaySoft }]} />
               ) : null}
-              <View style={[styles.number, titled ? styles.leading : styles.centred]}>
+              <View style={[styles.number, { height: number }, titled ? styles.leading : styles.centred]}>
                 <DayNumber
                   label={dayOfMonth(day).replace(".", "")}
                   today={day === today}
@@ -143,6 +142,12 @@ function Week({
                     {weekName?.(monday) ?? ""}
                   </Txt>
                 ) : null}
+                {/* Two codes fill the cell: what is on besides them shows beside the number. */}
+                {optional && codes.length === CODES ? (
+                  <View style={styles.corner}>
+                    <KindDot kind="event" />
+                  </View>
+                ) : null}
               </View>
               {titled ? null : (
                 <View style={[styles.codes, inMonth ? null : styles.outside]}>
@@ -151,10 +156,10 @@ function Week({
                   ))}
                   {codes.length > CODES ? (
                     <Txt variant="mini" tone="muted" center>
-                      {`+${codes.length - CODES + 1}`}
+                      {`+${own.length - CODES + 1}`}
                     </Txt>
                   ) : null}
-                  {codes.length < CODES && own.length > codes.length ? (
+                  {codes.length < CODES && optional ? (
                     <View style={styles.dot}>
                       <KindDot kind="event" />
                     </View>
@@ -166,9 +171,9 @@ function Week({
         })}
       </View>
       {titled ? (
-        <View style={styles.lanes} pointerEvents="none">
+        <View style={[styles.lanes, { top: number }]} pointerEvents="none">
           <LaneRows
-            rows={lanesIn(monday, entries, { cell, height: weekHeight - NUMBER - 2, fontScale })}
+            rows={lanesIn(monday, entries, { cell, height: weekHeight - number - 2, fontScale })}
             cell={cell}
             lines={2}
           />
@@ -194,12 +199,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: concentric(RADIUS.card, CHOSEN_INSET),
   },
-  number: { height: NUMBER, paddingTop: 3, flexDirection: "row", alignItems: "center", gap: 2 },
+  number: { paddingTop: 3, flexDirection: "row", alignItems: "center", gap: 2 },
   leading: { paddingHorizontal: 3 },
   centred: { justifyContent: "center" },
   phase: { flex: 1, minWidth: 0 },
   weekName: { flex: 1, minWidth: 0, textAlign: "right", paddingRight: 3 },
-  lanes: { position: "absolute", top: NUMBER, left: 0, right: 0 },
+  lanes: { position: "absolute", left: 0, right: 0 },
+  corner: { position: "absolute", right: 4, top: 6 },
   codes: { gap: 1, paddingHorizontal: 3 },
   outside: { opacity: 0.5 },
   dot: { alignItems: "center", paddingTop: 3 },

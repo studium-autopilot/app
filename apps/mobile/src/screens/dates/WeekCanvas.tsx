@@ -1,5 +1,5 @@
 import { addDays, type IsoDate } from "@studium-autopilot/core";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   DayNumber,
   dayOfMonth,
@@ -36,7 +36,8 @@ const MOST_ROWS = 3;
 
 /**
  * An iPad's week: the days' heads, under each what is due that day, then all seven on one time axis that fills the canvas. Hours
- * no day uses fold together, so a talk on Monday evening doesn't push the week off the screen. A free place starts a new date.
+ * no day uses fold together, so a talk on Monday evening doesn't push the week off the screen; a week still too full for a low
+ * window scrolls under its heads. A free place starts a new date.
  */
 export function WeekCanvas({
   monday,
@@ -89,6 +90,7 @@ export function WeekCanvas({
     gap: GAP,
     fill: height - head - due - 2 * line,
   });
+  const scrolls = axis !== null && axis.height + 2 * line > height - head - due;
   /** A free day's name, on the first of a run only: five times "Vorlesungsfrei" side by side said it once. */
   const freeName = (i: number) => {
     const day = days[i];
@@ -159,80 +161,82 @@ export function WeekCanvas({
           ))}
         </View>
         {axis ? (
-          <View style={{ marginTop: line / 2, height: axis.height }}>
-            {axis.hours.map(({ minute: at, y }) => (
-              <View key={at} style={[styles.hour, { top: y }]} pointerEvents="none">
-                <Txt
-                  variant="small"
-                  tone="faint"
-                  tabular
-                  style={{ width: gutter - 6, marginTop: -line / 2, paddingLeft: 6 }}
-                >
-                  {inside !== null && Math.abs(inside - y) < line ? "" : time(at)}
-                </Txt>
-                <View style={[styles.rule, { backgroundColor: colors.border }]} />
-              </View>
-            ))}
-            {axis.gaps.map((gap) => (
-              <View
-                key={gap.from}
-                style={[
-                  styles.fold,
-                  { top: gap.top, height: gap.height, left: gutter, backgroundColor: colors.surface2 },
-                ]}
-                pointerEvents="none"
-              />
-            ))}
-            {inside !== null ? (
-              <View style={[styles.now, { top: inside }]} pointerEvents="none">
-                <View style={[styles.nowTime, { backgroundColor: colors.accentText, marginTop: -line / 2 }]}>
-                  <Txt variant="label" tabular style={{ color: colors.bg }}>
-                    {time(minute)}
+          <ScrollView scrollEnabled={scrolls} nestedScrollEnabled contentContainerStyle={{ paddingVertical: line / 2 }}>
+            <View style={{ height: axis.height }}>
+              {axis.hours.map(({ minute: at, y }) => (
+                <View key={at} style={[styles.hour, { top: y }]} pointerEvents="none">
+                  <Txt
+                    variant="small"
+                    tone="faint"
+                    tabular
+                    style={{ width: gutter - 6, marginTop: -line / 2, paddingLeft: 6 }}
+                  >
+                    {inside !== null && Math.abs(inside - y) < line ? "" : time(at)}
                   </Txt>
+                  <View style={[styles.rule, { backgroundColor: colors.border }]} />
                 </View>
-                <View style={[styles.nowRule, { backgroundColor: colors.accentText }]} />
+              ))}
+              {axis.gaps.map((gap) => (
                 <View
+                  key={gap.from}
                   style={[
-                    styles.nowDay,
-                    { left: gutter + nowDay * cell, width: cell, backgroundColor: colors.accentText },
+                    styles.fold,
+                    { top: gap.top, height: gap.height, left: gutter, backgroundColor: colors.surface2 },
                   ]}
+                  pointerEvents="none"
                 />
-              </View>
-            ) : null}
-            {days.map((day, i) => (
-              <View
-                key={day}
-                style={{ position: "absolute", left: gutter + i * cell, width: cell, height: axis.height }}
-              >
-                <FreePlaces day={day} axis={axis} />
-                {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE))).map((piece) => {
-                  const start = piece.kind === "one" ? piece.item.start : piece.start;
-                  const end = piece.kind === "one" ? piece.item.end : piece.end;
-                  const top = axis.y(start) + 1;
-                  const box = { top, height: axis.y(end) - top - 1 };
-                  const past = day < today ? false : day === today && end <= minute;
-                  if (piece.kind === "many")
-                    return <CrowdBox key={`many-${start}`} items={piece.items} {...box} width={cell - 4} />;
-                  const each = (cell - 4 - LANE_GAP * (piece.lanes - 1)) / piece.lanes;
-                  return (
-                    <TimeBlock
-                      key={piece.item.key}
-                      item={piece.item}
-                      colours={colourOf(piece.item)}
-                      {...box}
-                      left={2 + piece.lane * (each + LANE_GAP)}
-                      width={each}
-                      past={past}
-                      {...(day === today && start < minute && minute < end && nowY !== null
-                        ? { gone: nowY - top }
-                        : {})}
-                      timed={false}
-                    />
-                  );
-                })}
-              </View>
-            ))}
-          </View>
+              ))}
+              {inside !== null ? (
+                <View style={[styles.now, { top: inside }]} pointerEvents="none">
+                  <View style={[styles.nowTime, { backgroundColor: colors.accentText, marginTop: -line / 2 }]}>
+                    <Txt variant="label" tabular style={{ color: colors.bg }}>
+                      {time(minute)}
+                    </Txt>
+                  </View>
+                  <View style={[styles.nowRule, { backgroundColor: colors.accentText }]} />
+                  <View
+                    style={[
+                      styles.nowDay,
+                      { left: gutter + nowDay * cell, width: cell, backgroundColor: colors.accentText },
+                    ]}
+                  />
+                </View>
+              ) : null}
+              {days.map((day, i) => (
+                <View
+                  key={day}
+                  style={{ position: "absolute", left: gutter + i * cell, width: cell, height: axis.height }}
+                >
+                  <FreePlaces day={day} axis={axis} />
+                  {columnPieces(items[i] ?? [], Math.max(1, Math.floor(cell / LEAST_LANE))).map((piece) => {
+                    const start = piece.kind === "one" ? piece.item.start : piece.start;
+                    const end = piece.kind === "one" ? piece.item.end : piece.end;
+                    const top = axis.y(start) + 1;
+                    const box = { top, height: axis.y(end) - top - 1 };
+                    const past = day < today ? false : day === today && end <= minute;
+                    if (piece.kind === "many")
+                      return <CrowdBox key={`many-${start}`} items={piece.items} {...box} width={cell - 4} />;
+                    const each = (cell - 4 - LANE_GAP * (piece.lanes - 1)) / piece.lanes;
+                    return (
+                      <TimeBlock
+                        key={piece.item.key}
+                        item={piece.item}
+                        colours={colourOf(piece.item)}
+                        {...box}
+                        left={2 + piece.lane * (each + LANE_GAP)}
+                        width={each}
+                        past={past}
+                        {...(day === today && start < minute && minute < end && nowY !== null
+                          ? { gone: nowY - top }
+                          : {})}
+                        timed={false}
+                      />
+                    );
+                  })}
+                </View>
+              ))}
+            </View>
+          </ScrollView>
         ) : null}
       </View>
     </View>

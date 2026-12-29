@@ -55,7 +55,7 @@ export function monthEntries(events: readonly CalendarDate[], study: StudyData, 
         const opens = isWindow(event) && end > event.start && day === event.start;
         // A window's opening matters until it is open; from then on only its closing day asks something of the student.
         if (opens && day < today) continue;
-        const minute = day === event.start ? event.startMinute : event.endMinute;
+        const minute = clockMinute(event, day);
         entries.push({
           id: `${dateKey(event)}@${day}`,
           ...named,
@@ -138,9 +138,18 @@ function closingBracket(text: string, open: number): number {
   return -1;
 }
 
-/** An event's time on `day`, for the day's order: when it begins, or when a window closes that opened before; -1 without one. */
+/**
+ * The clock time that counts on `day`: when a window closes, on its last day, also where it opened that same morning (a course's
+ * registration from 09:00 to 12:00 is due at 12:00); else when the event begins. A deadline without an end has its time there.
+ */
+export function clockMinute(event: StudyEvent, day: IsoDate): number | undefined {
+  const closes = isWindow(event) && day === lastDay(event) && (day > event.start || event.endMinute !== undefined);
+  return closes ? event.endMinute : event.startMinute;
+}
+
+/** An event's time on `day`, for the day's order: `clockMinute`, or when a window closes that opened before; -1 without one. */
 export function minuteOn(event: StudyEvent, day: IsoDate): number {
-  return (isWindow(event) && event.start < day ? event.endMinute : event.startMinute) ?? -1;
+  return (isWindow(event) && event.start < day ? event.endMinute : clockMinute(event, day)) ?? -1;
 }
 
 /** A day's events: what the month draws on it, and a window of up to a week on each of its days. */
@@ -188,26 +197,47 @@ const byEnd = (a: StudyEvent, b: StudyEvent) =>
 const byClosing = (a: StudyEvent, b: StudyEvent) =>
   lastDay(a) === lastDay(b) ? (a.endMinute ?? 1440) - (b.endMinute ?? 1440) || byStart(a, b) : byEnd(a, b);
 
-/** What comes after the selected day, for the "Später" rows. */
-export function eventsAfter<T extends StudyEvent>(events: readonly T[], day: IsoDate): T[] {
-  return events.filter((event) => event.start > day).sort(byStart);
+/**
+ * The agenda's dates to come after `after`: what begins then, and what began by then and runs on past it, less what stands
+ * elsewhere on the page (`elsewhere`: under "Läuft", in the chosen day's panel). A window from 05.01. to 10.01. stood nowhere
+ * once a day between was chosen. The semester's phases are the ground of the calendar, not rows that end.
+ */
+export function comingDates(
+  dates: readonly CalendarDate[],
+  after: IsoDate,
+  elsewhere: ReadonlySet<CalendarDate>,
+): CalendarDate[] {
+  const under = (date: CalendarDate) => comingDay(date, after);
+  return dates
+    .filter(
+      (date) => !elsewhere.has(date) && under(date) > after && (date.start > after || !isPhaseKind(eventKindOf(date))),
+    )
+    .sort((a, b) => {
+      const [first, second] = [under(a), under(b)];
+      return first < second ? -1 : first > second ? 1 : minuteOn(a, first) - minuteOn(b, second);
+    });
+}
+
+/** The day such a date stands under: the one it begins on, or its last where it began before the list does. */
+export function comingDay(date: StudyEvent, after: IsoDate): IsoDate {
+  return date.start > after ? date.start : lastDay(date);
 }
 
 /**
  * "Läuft": every window open today, the next to close first and one without an end last (from the semester's start on, `since`:
  * in April the tutorials of the winter ask nobody to sign up), below them all what asks nothing of the
- * student any more (`settled`: they are in or ticked it), less what the selected day's own list holds. Between its opening and
+ * student any more (`settled`: they are in or ticked it), less what the panel of `day` holds (null: there is none). Between its opening and
  * its closing day a window stood in no list, so on 14.01. the exam registration closing on 18.01. was nowhere on the page (UI
  * review 22.12.).
  */
 export function openWindows(
   dates: readonly CalendarDate[],
   today: IsoDate,
-  day: IsoDate,
+  day: IsoDate | null,
   settled: (date: CalendarDate) => boolean,
   since: IsoDate,
 ): CalendarDate[] {
-  const listed = new Set(eventsOn(dates, day));
+  const listed = new Set(day === null ? [] : eventsOn(dates, day));
   return dates
     .filter((date) => runs(date, today) && !listed.has(date) && (!openEnded(date) || since <= date.start))
     .sort(
@@ -217,18 +247,9 @@ export function openWindows(
 }
 
 /**
- * The day a row hangs under: "Später" by the day each date begins, "Vergangen" and "Läuft" (`ended`) by the day it ends, as
- * they are ordered, so a period over stands once under its last day (Philip, 16.11.: under its first day "Mi 14.10." stood
- * between "02.11." and "29.10.", and twice).
- */
-export function rowDay(event: StudyEvent, ended = false): IsoDate {
-  return ended ? lastDay(event) : event.start;
-}
-
-/**
  * What ended before `day` since `since` (the semester's start), the latest end first: Obsidian's "Vergangen · 55 Termine". A
- * period over counts from its end ("Fr 23.10. – Do 29.10. · vor 18 Tagen"), so it stands where it ended, under that day's block
- * (`rowDay`), and the distances and the blocks read in order (by start the list read "vor 22, 18, 25 Tagen"). A window that
+ * period over counts from its end ("Fr 23.10. – Do 29.10. · vor 18 Tagen"), so it stands once, where it ended (Philip, 16.11.),
+ * and the distances and the blocks read in order (by start the list read "vor 22, 18, 25 Tagen"). A window that
  * opened without a closing day never ends (`openEnded`), unless it is a talk's.
  */
 export function eventsBefore<T extends StudyEvent>(events: readonly T[], day: IsoDate, since: IsoDate): T[] {

@@ -1,7 +1,19 @@
 import { parseIsoDate, semesterOfDate, type IsoDate } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { Card, longDay, MonthGrid, monthGridHeight, Pager, plannerHeight, SemesterPlanner, useLayout } from "../../ui";
+import {
+  Card,
+  longDay,
+  MonthGrid,
+  monthGridHeight,
+  Pager,
+  plannerHeight,
+  PlannerKey,
+  plannerNames,
+  SemesterPlanner,
+  SPACE,
+  useLayout,
+} from "../../ui";
 import { Arrive } from "./Arrive";
 import { dayLabel } from "./calendarModel";
 import { lectureWeek, pageCount, pageStart, semesterMonths } from "./calendarScale";
@@ -14,8 +26,6 @@ import { WeekStrip, weekStripHeight } from "./WeekStrip";
 const PHONE_ROW = 19;
 const LEAST_ROW = 20;
 const MARGIN = 1;
-/** The line under a phone's sheet that explains its grounds. */
-const KEY = 32;
 
 /** The calendar at its zoom, a page per week, month or semester, turned by a swipe. `height`: the canvas' on an iPad. */
 export function CalendarPages({ calendar, page, height }: { calendar: Calendar; page: CalendarPage; height?: number }) {
@@ -38,7 +48,7 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
   const plannerRow =
     height === undefined ? row : Math.max(LEAST_ROW, Math.floor((height - plannerHeight(0, fontScale)) / 31));
   const heightOf = (index: number) => {
-    if (scale === "semester") return plannerHeight(plannerRow, fontScale) + (height === undefined ? KEY : 2);
+    if (scale === "semester") return plannerHeight(plannerRow, fontScale) + 2;
     if (height !== undefined) return height;
     if (scale === "week") return weekStripHeight(fontScale);
     const { year, month } = monthOf(index);
@@ -101,7 +111,7 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
         <Arrive id={scale} towards={page.towards} how="zoom">
           <Pager
             key={scale}
-            count={pageCount(scale)}
+            count={pageCount(scale, today)}
             index={page.page}
             onIndex={page.turn}
             width={width}
@@ -110,6 +120,8 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
           />
         </Arrive>
       ) : null}
+      {/* Under the pages, as tall as its lines are at the student's text size: it says the same of every semester. */}
+      {scale === "semester" && width > 0 && !plannerNames(width) ? <PlannerKey /> : null}
     </View>
   );
   // The semester's sheet and a phone's week bring their own ground; the month and an iPad's week lie on a card.
@@ -122,6 +134,6 @@ export function CalendarPages({ calendar, page, height }: { calendar: Calendar; 
 }
 
 const styles = StyleSheet.create({
-  pages: { minHeight: MARGIN },
+  pages: { minHeight: MARGIN, gap: SPACE.s },
   card: { flex: 1 },
 });

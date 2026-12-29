@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from "vitest";
+import { cleanText, renderUi, textOf, type UiNode } from "../testing/renderUi";
+
+vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
+vi.mock("react-native-safe-area-context", async () => (await import("../testing/rnMocks")).rnMocks.safeArea);
+vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks.expoSymbols);
+
+import { lanesIn } from "./LaneRows";
+import { MonthGrid, monthGridHeight } from "./MonthGrid";
+import type { MonthEntry } from "./monthLanes";
+import { plannerDays } from "./plannerDays";
+import { plannerNames, SemesterPlanner } from "./SemesterPlanner";
+
+const entry = (id: string, day: string, patch: Partial<MonthEntry> = {}): MonthEntry => ({
+  id,
+  kind: "deadline",
+  label: `Abgabe ${id}`,
+  code: id,
+  first: day,
+  last: day,
+  ...patch,
+});
+const month = (entries: readonly MonthEntry[], options: { width?: number; fontScale?: number } = {}) =>
+  renderUi(
+    <MonthGrid
+      year={2026}
+      month={11}
+      today="2026-11-02"
+      selected="2026-11-02"
+      entries={entries}
+      onSelect={() => undefined}
+      dayLabel={(day) => day}
+      phaseOn={() => null}
+      width={options.width ?? 360}
+    />,
+    options,
+  );
+
+describe("MonthGrid on a phone", () => {
+  const codes = [entry("S100", "2026-11-18"), entry("B180", "2026-11-18")];
+  const talk = entry("talk", "2026-11-18", { kind: "event" });
+  const diamonds = (entries: readonly MonthEntry[]) =>
+    month(entries)
+      .all()
+      .filter((node) => JSON.stringify(node.style.transform ?? "").includes("rotate")).length;
+
+  it("still marks an optional date beside two codes, and counts it in the rest of a fuller day", () => {
+    expect(diamonds(codes)).toBe(0);
+    expect(diamonds([...codes, talk])).toBe(1);
+    const cell = month([...codes, entry("E210", "2026-11-18"), talk]).findByLabel("2026-11-18");
+    expect(cleanText(textOf(cell))).toContain("+3");
+  });
+
+  it("keeps its low cells at any width: they have no room for titles", () => {
+    expect(month(codes, { width: 640 }).text()).not.toContain("Abgabe");
+  });
+
+  it("grows the number's line with large text, and the grid with it", () => {
+    const number = (fontScale: number) =>
+      (month([], { fontScale }).findByLabel("2026-11-18").children[0] as UiNode).style.height;
+    expect(number(1)).toBe(30);
+    expect(number(2)).toBeGreaterThanOrEqual(38);
+    expect(monthGridHeight(2026, 11, 2)).toBeGreaterThan(monthGridHeight(2026, 11, 1));
+  });
+});
+
+it("counts a deadline's frame in a canvas' cell: four framed lines don't stand in 80 points", () => {
+  const four = ["a", "b", "c", "d"].map((id) => entry(id, "2026-11-18", { label: "Blatt" }));
+  const lanes = (height: number) => lanesIn("2026-11-16", four, { cell: 140, height, fontScale: 1 });
+  expect(
+    lanes(80)
+      .flat()
+      .some((piece) => piece.kind === "more"),
+  ).toBe(true);
+  expect(
+    lanes(90)
+      .flat()
+      .some((piece) => piece.kind === "more"),
+  ).toBe(false);
+});
+
+describe("the semester's sheet", () => {
+  it("a date over several days stands on each, after what counts more", () => {
+    const exam = entry("S100", "2027-01-28", { kind: "exam", last: "2027-01-30" });
+    const days = plannerDays([entry("B180", "2027-01-29"), exam], "2026-10-01", "2027-03-31");
+    expect([...days].map(([day, dates]) => [day, dates.map((date) => date.id)]).sort()).toEqual([
+      ["2027-01-28", ["S100"]],
+      ["2027-01-29", ["S100", "B180"]],
+      ["2027-01-30", ["S100"]],
+    ]);
+    expect(plannerDays([exam], "2027-01-30", "2027-03-31").size).toBe(1);
+  });
+
+  it("names a date over several days once, and again below what stood between", () => {
+    const weeks = entry("ow", "2026-10-05", { kind: "uni", label: "Orientierungswochen", last: "2026-10-16" });
+    const sheet = (entries: readonly MonthEntry[]) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={entries}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(day) => day}
+          width={1300}
+          row={24}
+        />,
+        { width: 1366 },
+      )
+        .text()
+        .match(/Orientierungswochen/g);
+    expect(sheet([weeks])).toHaveLength(1);
+    expect(sheet([weeks, entry("S100", "2026-10-12")])).toHaveLength(2);
+  });
+
+  it("an upright iPad's column still says that an exam period is estimated", () => {
+    const width = 728;
+    expect(plannerNames(width)).toBe(true);
+    expect(plannerNames(377)).toBe(false);
+    const text = renderUi(
+      <SemesterPlanner
+        months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+        entries={[entry("S100", "2027-01-29", { kind: "exam" })]}
+        today="2026-11-16"
+        phaseOn={(day) =>
+          day >= "2027-01-29" && day <= "2027-02-12"
+            ? { kind: "examPeriod", label: "Haupttermin", estimated: true }
+            : null
+        }
+        onSelect={() => undefined}
+        dayLabel={(day) => day}
+        width={width}
+        row={24}
+      />,
+      { width: 768 },
+    ).text();
+    // January's two free days and February's first two.
+    expect(text.match(/\(geschätzt\)/g)).toHaveLength(2);
+  });
+});

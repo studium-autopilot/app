@@ -8,6 +8,7 @@ import {
   SPACE,
   textLine,
   textScale,
+  textWidth,
   TONE_TEXT,
   Txt,
   TYPE,
@@ -23,6 +24,8 @@ const ROOMY = 150;
 /** From this width it writes the whole room with its building. */
 const WHOLE_ROOM = 240;
 const EDGE = 3;
+/** The title's letters are this much wider than the regular ones `linesHold` measures. */
+const SEMIBOLD = 1.04;
 const PAD_Y = 4;
 const PAD_X = 4;
 
@@ -63,6 +66,8 @@ export function TimeBlock({
   const small = textLine(roomy ? "meta" : "small", fontScale);
   const room = height - 2 * PAD_Y;
   const state = item.states[0];
+  // White on an exam's red; one ticked off has lost its red (`useItemColour`).
+  const stateTone = item.kind === "exam" && !item.struck ? "onAccent" : TONE_TEXT[state?.tone ?? "neutral"];
   const size = roomy ? TYPE.meta * textScale("meta", fontScale) : TYPE.small * textScale("small", fontScale);
   const line = { width: width - EDGE - 2 * (roomy ? SPACE.s : PAD_X), size };
   const place = roomFor(item.room, wide, (text) => linesHold(text, line, 1));
@@ -77,7 +82,7 @@ export function TimeBlock({
       ? {
           key: "state",
           text: shortState(state.label, (text) => linesHold(text, line, 3)),
-          tone: item.kind === "exam" ? ("onAccent" as const) : TONE_TEXT[state.tone],
+          tone: stateTone,
         }
       : null,
     timed
@@ -92,9 +97,13 @@ export function TimeBlock({
   // The name first, in as many lines as it needs; then the facts, as long as each fits whole.
   const need = (text: string, most: number) =>
     Array.from({ length: most }, (_, i) => i + 1).find((lines) => linesHold(text, line, lines)) ?? most;
-  const titleLines = Math.max(1, Math.min(roomy ? 2 : need(name, 4), Math.floor(room / titleLine)));
+  // A roomy block's title shares its first line with the state.
+  const beside = state ? textWidth(state.label, "semibold", TYPE.small * textScale("label", fontScale)) + SPACE.s : 0;
+  const titleRoom = { width: line.width - beside, size: TYPE.dense * textScale("denseTitle", fontScale) * SEMIBOLD };
+  const wanted = roomy ? (linesHold(item.title, titleRoom, 1) ? 1 : 2) : need(name, 4);
+  const titleLines = Math.max(1, Math.min(wanted, Math.floor(room / titleLine)));
   const shown: { fact: (typeof facts)[number]; lines: number }[] = [];
-  let free = room - (roomy ? 1 : titleLines) * titleLine;
+  let free = room - titleLines * titleLine;
   for (const fact of facts) {
     const lines = fact.key === "state" ? Math.min(need(fact.text, 3), Math.floor(free / small)) : 1;
     if (lines < 1 || free < lines * small) break;
@@ -137,12 +146,7 @@ export function TimeBlock({
           {roomy ? item.title : name}
         </Txt>
         {roomy && state ? (
-          <Txt
-            variant="label"
-            tone={item.kind === "exam" ? "onAccent" : TONE_TEXT[state.tone]}
-            numberOfLines={1}
-            style={styles.state}
-          >
+          <Txt variant="label" tone={stateTone} numberOfLines={1} style={styles.state}>
             {state.label}
           </Txt>
         ) : null}

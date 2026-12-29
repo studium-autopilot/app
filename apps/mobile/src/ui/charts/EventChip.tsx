@@ -27,6 +27,14 @@ export function useKindColour(): (kind: DateKind) => string {
 /** A frame's and an edge's width. */
 const FRAME = 1.5;
 const EDGE = 3;
+const PAD_Y = 1;
+const LEAST = 18;
+
+/** A chip's height with `text` points of label: a deadline's frame comes on top of it. */
+export function chipHeight(kind: ChipKind, text: number): number {
+  return Math.max(LEAST, text + 2 * PAD_Y + (kind === "deadline" ? 2 * FRAME : 0));
+}
+
 /** The event's diamond in a chip, centred on the label's first line (small text: 16 pt, growing up to 1.6 times). */
 const CHIP_DOT = 6;
 /** A diamond's side: its diagonal fills the box. */
@@ -123,8 +131,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     borderRadius: RADIUS.chip,
     paddingHorizontal: 4,
-    paddingVertical: 1,
-    minHeight: 18,
+    paddingVertical: PAD_Y,
+    minHeight: LEAST,
     overflow: "hidden",
   },
   label: { flexShrink: 1 },

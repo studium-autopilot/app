@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TimedItem } from "./dayItems";
-import { columnPieces } from "./weekCrowds";
+import { columnPieces, crowdHolds } from "./weekCrowds";
 
 const item = (key: string, start: number, end: number): TimedItem => ({
   key,
@@ -18,6 +18,13 @@ const item = (key: string, start: number, end: number): TimedItem => ({
   struck: false,
   kind: "lecture",
   unsure: false,
+});
+
+describe("crowdHolds", () => {
+  it("names each only where each has a whole line", () => {
+    expect(crowdHolds(3, 37, 16)).toBe(false);
+    expect(crowdHolds(3, 60, 16)).toBe(true);
+  });
 });
 
 describe("columnPieces", () => {

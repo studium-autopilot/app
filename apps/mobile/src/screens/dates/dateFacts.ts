@@ -4,6 +4,7 @@ import { distance, eventKindOf, shortDate, time } from "../../ui/text";
 import { eventTitle } from "../model/events";
 import { moduleShort } from "../model/moduleNames";
 import type { CalendarDate } from "./calendarDates";
+import { clockMinute } from "./calendarModel";
 
 /** How far ahead a row counts the days: later, the week's head says when. */
 const COUNTS_DAYS = 14;
@@ -16,8 +17,7 @@ export function countdown(day: IsoDate, today: IsoDate): string | null {
 
 /** The clock time that counts on `day`, for the row's end: a deadline's, a talk's start. */
 export function clockOn(date: CalendarDate, day: IsoDate): string | null {
-  const closes = eventKindOf(date) === "deadline" && day === lastDay(date) && day > date.start;
-  const minute = closes ? date.endMinute : date.startMinute;
+  const minute = clockMinute(date, day);
   return minute === undefined ? null : time(minute);
 }
 

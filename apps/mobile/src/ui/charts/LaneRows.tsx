@@ -3,8 +3,8 @@ import { textLine, textScale, Txt } from "../primitives/Text";
 import { time } from "../text/format";
 import { TYPE } from "../tokens/theme";
 import { chipLines, chipText, linesHold } from "./chipText";
-import { EventChip } from "./EventChip";
-import { weekHeight, weekLanes, type LanePiece, type MonthEntry } from "./monthLanes";
+import { chipHeight, EventChip } from "./EventChip";
+import { lanesHeight, weekLanes, type LanePiece, type MonthEntry } from "./monthLanes";
 
 const GAP = 2;
 /** What a chip's text loses to the slot's and its own padding, its frame and its mark. */
@@ -12,7 +12,7 @@ const INSET = 20;
 /** Cells this wide put a date's time in front of its name. */
 const TIMED = 100;
 
-/** A lane's height with the gap under it. */
+/** The height of a lane of periods, a line each, with the gap under it. A deadline's frame is taller, and never a period. */
 export function laneHeight(fontScale: number): number {
   return Math.ceil(textLine("small", fontScale)) + 2 + GAP;
 }
@@ -36,10 +36,15 @@ export function lanesIn(
   { cell, height, fontScale }: { cell: number; height: number; fontScale: number },
 ): LanePiece[][] {
   const scale = textScale("small", fontScale);
-  const sizes = { top: 0, line: textLine("small", fontScale), chipPad: 2, gap: GAP, bottom: 0, minHeight: 0 };
+  const sizes = {
+    chip: (piece: EntryPiece) =>
+      chipHeight(piece.entry.kind, chipLabel(piece, cell, 2, scale).lines * textLine("small", fontScale)),
+    least: laneHeight(fontScale) - GAP,
+    gap: GAP,
+  };
   for (let lanes = MOST_LANES; lanes > 1; lanes--) {
     const { rows } = weekLanes(monday, entries, lanes);
-    if (weekHeight(rows, (piece) => chipLabel(piece, cell, 2, scale).lines, sizes) <= height) return rows;
+    if (lanesHeight(rows, sizes) <= height) return rows;
   }
   return weekLanes(monday, entries, 1).rows;
 }

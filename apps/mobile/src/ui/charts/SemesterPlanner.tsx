@@ -3,21 +3,28 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { textLine, textScale, Txt } from "../primitives/Text";
 import { monthName, monthShort, weekdayShort } from "../text/format";
 import { concentric, RADIUS } from "../tokens/radius";
-import { SPACE, TYPE } from "../tokens/theme";
+import { TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 import { chipText, linesHold } from "./chipText";
 import { CodeChip } from "./CodeChip";
 import { KindDot } from "./EventChip";
 import type { MonthEntry } from "./monthLanes";
-import { phaseName, type DayPhase } from "./monthPhases";
+import { phaseNameDays, type DayPhase } from "./monthPhases";
 import { PhaseGround, usePhaseInk } from "./PhaseGround";
-import { PlannerKey } from "./PlannerKey";
+import { leadOf, plannerDays } from "./plannerDays";
 
 const ROWS = 31;
 const GAP = 3;
 /** From this column width on a day has its weekday and its date's name; narrower, the module's code. */
 const NAMED = 100;
-const ORDER = { exam: 0, deadline: 1, uni: 2, event: 3 } as const;
+const MONTHS = 6;
+/** What the day's number, its weekday and the paddings take of a named column. */
+const BESIDE = 53;
+
+const columnOf = (width: number) => (width - GAP * (MONTHS - 1)) / MONTHS;
+
+/** Whether a sheet `width` wide names its dates and grounds; a phone's needs the key (`PlannerKey`) under it. */
+export const plannerNames = (width: number) => columnOf(width) >= NAMED;
 
 export function plannerHeight(row: number, fontScale: number): number {
   return Math.ceil(textLine("section", fontScale)) + 8 + ROWS * row;
@@ -51,15 +58,23 @@ export function SemesterPlanner({
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const column = (width - GAP * (months.length - 1)) / months.length;
-  const named = column >= NAMED;
-  const byDay = new Map<IsoDate, MonthEntry[]>();
-  for (const entry of entries) byDay.set(entry.last, [...(byDay.get(entry.last) ?? []), entry]);
-  const sheet = (
+  const column = columnOf(width);
+  const named = plannerNames(width);
+  const room = named ? column - BESIDE : null;
+  const line = { width: column - BESIDE, size: TYPE.small * textScale("small", fontScale) };
+  const last = months[months.length - 1] ?? today;
+  const byDay = plannerDays(entries, months[0] ?? today, addDays(last, 30));
+  return (
     <View style={styles.months}>
       {months.map((first) => {
         const { year, month } = parseIsoDate(first) ?? { year: 2026, month: 1 };
         const days = Array.from({ length: daysInMonth(year, month) }, (_, i) => addDays(first, i));
+        const names = phaseNameDays(
+          days,
+          phaseOn,
+          (text) => linesHold(text, line, 1),
+          (day) => !byDay.has(day),
+        );
         return (
           <View key={first} style={{ width: column }}>
             <View style={[styles.head, { height: Math.ceil(textLine("section", fontScale)) + 8 }]}>
@@ -84,11 +99,12 @@ export function SemesterPlanner({
                 >
                   <DayLine
                     day={day}
-                    dates={(byDay.get(day) ?? []).sort((a, b) => ORDER[a.kind] - ORDER[b.kind])}
+                    dates={byDay.get(day) ?? []}
                     phase={phaseOn(day)}
-                    starts={phaseOn(addDays(day, -1))?.label !== phaseOn(day)?.label || day === first}
+                    phaseName={names.get(day)}
+                    goesOn={day !== first && isPeriodFrom(byDay, addDays(day, -1), day, named)}
                     today={day === today}
-                    room={named ? column - 53 : null}
+                    room={room}
                   />
                 </Pressable>
               ))}
@@ -98,30 +114,37 @@ export function SemesterPlanner({
       })}
     </View>
   );
-  // A phone's day has no room to name the ground it stands on.
-  return named ? (
-    sheet
-  ) : (
-    <View style={styles.keyed}>
-      {sheet}
-      <PlannerKey />
-    </View>
-  );
 }
+
+/** Whether `day` draws the same date as the day before it. */
+function isPeriodFrom(
+  byDay: ReadonlyMap<IsoDate, readonly MonthEntry[]>,
+  before: IsoDate,
+  day: IsoDate,
+  named: boolean,
+): boolean {
+  const lead = leadOf(byDay.get(day) ?? [], named);
+  return lead !== undefined && leadOf(byDay.get(before) ?? [], named)?.id === lead.id;
+}
+
+const NO_BREAK_SPACE = String.fromCharCode(0xa0);
 
 function DayLine({
   day,
   dates,
   phase,
-  starts,
+  phaseName,
+  goesOn,
   today,
   room,
 }: {
   day: IsoDate;
   dates: readonly MonthEntry[];
   phase: DayPhase | null;
-  /** The phase begins here, or its month does: the day that names it. */
-  starts: boolean;
+  /** What this day writes of its phase's name (`phaseNameDays`). */
+  phaseName: string | undefined;
+  /** Its date is the one of the day above, whose line names it: "Orientierungswochen" stood eleven times under itself. */
+  goesOn: boolean;
   today: boolean;
   /** For a date's name; null where only a code fits. */
   room: number | null;
@@ -130,14 +153,15 @@ function DayLine({
   const { fontScale } = useWindowDimensions();
   const phaseInk = usePhaseInk();
   const must = dates.filter((date) => date.kind !== "event");
-  // An optional date gives way to what is due; alone on its day it has its name where there is room for one.
-  const [first] = must.length || room === null ? must : dates;
+  const first = leadOf(dates, room !== null);
   const more = must.length - 1;
   const variant = room === null ? "mini" : "small";
   const size = TYPE[variant] * textScale(variant, fontScale);
   const name =
     first && room !== null
-      ? chipText(first, null, (text) => linesHold(text, { width: room - 12 - (more ? 16 : 0), size }, 1))
+      ? goesOn
+        ? NO_BREAK_SPACE
+        : chipText(first, null, (text) => linesHold(text, { width: room - 12 - (more ? 16 : 0), size }, 1))
       : undefined;
   return (
     <>
@@ -162,9 +186,9 @@ function DayLine({
       <View style={styles.dates}>
         {first ? (
           <CodeChip entry={first} {...(name ? { name } : {})} />
-        ) : phase && starts && room !== null ? (
+        ) : phase && phaseName && room !== null ? (
           <Txt variant="small" numberOfLines={1} style={{ color: phaseInk(phase) }}>
-            {phaseName(phase)}
+            {phaseName}
           </Txt>
         ) : dates.length ? (
           <View style={styles.dot}>
@@ -182,7 +206,6 @@ function DayLine({
 }
 
 const styles = StyleSheet.create({
-  keyed: { gap: SPACE.s },
   months: { flexDirection: "row", gap: GAP },
   head: { justifyContent: "center" },
   sheet: { borderWidth: StyleSheet.hairlineWidth, borderRadius: RADIUS.control, overflow: "hidden" },

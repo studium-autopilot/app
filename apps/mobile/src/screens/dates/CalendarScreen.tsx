@@ -6,7 +6,6 @@ import { count, pageEnd, Screen, showActionSheet, SPACE, useLayout, useScreenRes
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
 import { Agenda } from "./Agenda";
-import { agendaAfter } from "./agendaWeeks";
 import { Arrive } from "./Arrive";
 import { hiddenCount } from "./calendarDates";
 import { CalendarHead } from "./CalendarHead";
@@ -85,7 +84,7 @@ export function CalendarScreen() {
     </View>
   );
   const agenda = (
-    <Agenda calendar={calendar} after={agendaAfter(selected, regular && scale === "week")} windowPlace={focus.place} />
+    <Agenda calendar={calendar} selected={selected} panel={!(regular && scale === "week")} windowPlace={focus.place} />
   );
   // ≡ floats over the lower right corner. The planner ends above it, so no day of the last month lies under the button at rest;
   // beside a week or a month the rail keeps the room itself, and the page doesn't scroll by it.
