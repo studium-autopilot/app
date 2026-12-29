@@ -4,7 +4,7 @@ import { fakeMail, fakeMailbox, ok, type FakeMailboxOptions } from "../../../../
 import { markAllSeen, markMails, moveMails, restoreMails } from "./mailChanges";
 import { markSeen, narrowedAnew, replaceMail } from "./mailLists";
 import { followMailbox, knownMail, loadFolder, openMail } from "./mailSession";
-import { folderView, mailKey, mailStore } from "./mailStore";
+import { EMPTY_VIEW, folderView, mailKey, mailStore, NO_SEARCH, searchState, setSearch, setView } from "./mailStore";
 
 afterEach(() => followMailbox(null));
 
@@ -97,6 +97,77 @@ describe("deleting in the lists", () => {
     expect(list()).toEqual(ALL);
   });
 
+  it("brings a mail back as it is now, read in the trash meanwhile", async () => {
+    const { mailbox, mail } = await shown();
+    const moved = ok(await moveMails(mailbox, [mail(3)], "trash"));
+    await loadFolder(mailbox, "trash", "first", 0);
+    ok(await openMail(mailbox, "trash", moved!.undo.mails[0]!.uid));
+    ok(await restoreMails(mailbox, moved!));
+    expect(list()).toEqual({ ...ALL, unseen: 1 });
+  });
+
+  it("counts a mail once, also when an earlier answer brought it back into one of the lists", async () => {
+    const { mailbox, mail } = await shown();
+    await loadFolder(mailbox, "inbox", "first", 0, "unread");
+    const before = folderView("inbox");
+    const slow: Mailbox = {
+      ...mailbox,
+      move: async (mails, to) => {
+        // What a list asked for before the move answers now.
+        setView("inbox", null, before);
+        return mailbox.move(mails, to);
+      },
+    };
+    await loadFolder(slow, "inbox", "first", 0);
+    await loadFolder(slow, "inbox", "first", 0, "unread");
+    ok(await moveMails(slow, [mail(4) ?? knownMail(slow, { folder: "inbox", uid: 4 })], "trash"));
+    expect(list("unread")).toEqual({ days: [3], total: 1, unseen: 1 });
+    expect(list()).toEqual({ days: [3, 2, 1], total: 3, unseen: 1 });
+  });
+
+  it("asks what is left where the server moved only some, and offers those back", async () => {
+    const { mailbox, mail } = await shown({
+      intercept: (line, tag) =>
+        line.includes("UID MOVE")
+          ? `* OK [COPYUID 7 3 30] moved\r\n* 3 EXPUNGE\r\n${tag} NO [LIMIT] stopped\r\n`
+          : null,
+    });
+    const moved = ok(await moveMails(mailbox, [mail(3), mail(4)], "trash"));
+    expect(moved?.mails.map((entry) => entry.mail.uid)).toEqual([3]);
+    expect(folderView("inbox").loadedAt).toBeNull();
+  });
+
+  it("asks both folders anew when the server refused half-way without a word about which", async () => {
+    const { mailbox, mail } = await shown({
+      intercept: (line, tag) => (line.includes("UID MOVE") ? `${tag} NO stopped\r\n` : null),
+    });
+    await loadFolder(mailbox, "trash", "first", 0);
+    expect((await moveMails(mailbox, [mail(3)], "trash")).kind).toBe("unknown");
+    expect([list(), folderView("inbox").loadedAt, folderView("trash").loadedAt]).toEqual([ALL, null, null]);
+  });
+
+  it("puts a hit back only into the search it was found by", async () => {
+    const { mailbox, mail } = await shown();
+    const hits = (filter: MailFilter, ...uids: number[]) =>
+      setSearch({
+        ...NO_SEARCH,
+        text: "erika",
+        filter,
+        hits: { ...EMPTY_VIEW, mails: uids.map(mail), total: uids.length },
+      });
+    const found = () => searchState().hits?.mails.length;
+    hits("unread", 4, 3);
+    const first = ok(await moveMails(mailbox, [mail(3)], "trash"));
+    hits("flagged");
+    ok(await restoreMails(mailbox, first!));
+    expect([found(), searchState().hits?.total]).toEqual([0, 0]);
+    hits("unread", 4);
+    const second = ok(await moveMails(mailbox, [mail(4)], "trash"));
+    expect(found()).toBe(0);
+    ok(await restoreMails(mailbox, second!));
+    expect([found(), searchState().hits?.total]).toEqual([1, 1]);
+  });
+
   it("loads the folder the mails went to again the next time it opens", async () => {
     const { mailbox, mail } = await shown();
     await loadFolder(mailbox, "trash", "first", 0);
@@ -139,6 +210,37 @@ describe("marking in the lists", () => {
     await loadFolder(mailbox, "inbox", "refresh", 1, "unread");
     expect(list("unread").days).toEqual([3]);
     expect(folders.INBOX?.[3]?.flags).toEqual(["\\Seen"]);
+  });
+
+  it("counts what is unread, not the read one still standing there", async () => {
+    const { mailbox, mail } = await shown();
+    await loadFolder(mailbox, "inbox", "first", 0, "unread");
+    ok(await markMails(mailbox, [mail(4)], "seen", true));
+    await loadFolder(mailbox, "inbox", "quiet", 1, "unread");
+    expect(list("unread")).toEqual({ days: [4, 3], total: 1, unseen: 1 });
+    ok(await moveMails(mailbox, [mail(4)], "trash"));
+    expect(list("unread")).toEqual({ days: [3], total: 1, unseen: 1 });
+  });
+
+  it("keeps a mail read that was opened while marking failed", async () => {
+    const { mailbox, mail } = await shown();
+    const failing: Mailbox = {
+      ...mailbox,
+      markAllSeen: async () => {
+        ok(await openMail(failing, "inbox", 4));
+        return { kind: "unavailable", error: "network" };
+      },
+      mark: async () => {
+        ok(await openMail(failing, "inbox", 3));
+        return { kind: "unavailable", error: "network" };
+      },
+    };
+    await loadFolder(failing, "inbox", "first", 0);
+    const at = (uid: number) => knownMail(failing, { folder: "inbox", uid }) ?? mail(uid);
+    await markAllSeen(failing, "inbox", folderView("inbox").mails);
+    expect([at(4).seen, at(3).seen, list().unseen]).toEqual([true, false, 1]);
+    await markMails(failing, [at(3)], "seen", true);
+    expect([at(3).seen, list().unseen]).toEqual([true, 0]);
   });
 
   it("drops it when the student chooses the unread ones again, and asks for new ones at once", async () => {

@@ -2,7 +2,7 @@
  * The mailbox's folders in the student's words: the three every mailbox has stand in the list's head, the rest (archive, their own,
  * spam, trash) behind the folder button. A server's name never shows as it is.
  */
-import type { MailFolder, MailFolderInfo, MainFolder } from "@studium-autopilot/uni";
+import type { MailFilter, MailFolder, MailFolderInfo, MainFolder } from "@studium-autopilot/uni";
 
 export const MAIN_FOLDERS: readonly MainFolder[] = ["inbox", "sent", "drafts"];
 
@@ -37,6 +37,10 @@ export function folderOf(name: string | undefined): MailFolder {
   if (name && (Object.hasOwn(LABEL, name) || name.startsWith("box:"))) return name as MailFolder;
   return "inbox";
 }
+
+/** What a mail's own address says about the list it was opened from; null for all mails. */
+export const filterOf = (name: string | undefined): MailFilter | null =>
+  name === "unread" || name === "flagged" ? name : null;
 
 /** Whether the mailbox has the folder. */
 export const hasFolder = (folder: MailFolder, folders: Folders): boolean =>

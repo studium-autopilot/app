@@ -59,6 +59,10 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
   const { clock, scenario } = deps;
   const offline = scenario === "offline";
   const stored: Stored[] = mailsOf(scenario).map((mail) => storedFrom(mail, clock));
+  for (const s of stored) {
+    const first = stored.find((other) => s.mail.answers !== undefined && other.mail.uid === s.mail.answers);
+    if (first) Object.assign(s, { inReplyTo: first.id, references: [first.id] });
+  }
   let nextUid = 2000;
 
   const find = ({ folder, uid }: Pick<MailRef, "folder" | "uid">) =>
@@ -86,13 +90,9 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
     s.uid = nextUid++;
     return { was, uid: s.uid };
   };
-  /** The Message-ID of the mail this one answers. */
-  const answeredBy = (s: Stored): string | null =>
-    stored.find((other) => s.mail.answers !== undefined && other.mail.uid === s.mail.answers)?.id ?? null;
   /** A mail the student wrote, in Gesendet or Entwürfe. */
   const write = (mail: DraftMail, place: "sent" | "drafts"): Stored => {
     const uid = nextUid++;
-    const answers = stored.find((s) => mail.inReplyTo !== null && s.id === mail.inReplyTo)?.mail.uid;
     const written: DemoMail = {
       uid,
       folder: place,
@@ -104,9 +104,9 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
       minute: 0,
       seen: true,
       blocks: typedBlocks(mail.text),
-      ...(answers !== undefined ? { answers } : {}),
     };
-    const entry = { ...storedFrom(written, clock), receivedAt: clock.now(), files: mail.attachments, bcc: mail.bcc };
+    const { inReplyTo, references, attachments: files, bcc } = mail;
+    const entry = { ...storedFrom(written, clock), receivedAt: clock.now(), inReplyTo, references, files, bcc };
     stored.push(entry);
     return entry;
   };
@@ -188,12 +188,12 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
     },
 
     async conversation(mail) {
-      const root = mail.references[0] ?? mail.messageId;
+      const root = mail.references[0] ?? mail.inReplyTo ?? mail.messageId ?? "";
       const others = stored.filter(
         (s) =>
           (s.place === "inbox" || s.place === "sent") &&
           s.id !== mail.messageId &&
-          [s.id, answeredBy(s)].includes(root),
+          [s.id, s.inReplyTo, ...s.references].includes(root),
       );
       return ok(others.sort((a, b) => a.receivedAt - b.receivedAt).map(summaryOf));
     },
@@ -202,7 +202,7 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
       const s = find({ folder, uid });
       if (!s) return NOT_FOUND;
       if (folder !== "sent" && folder !== "drafts") s.seen = true;
-      return ok(messageOf(s, answeredBy(s)));
+      return ok(messageOf(s));
     },
 
     async attachment(folder, uid, part) {
@@ -233,7 +233,8 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
       if (offline) return OFFLINE;
       const draft = write(mail, "drafts");
       const old = replaces && find(replaces);
-      if (old) move(old, "trash");
+      // Without a trash the old version stays, as on the server.
+      if (old && scenario !== "no-trash") move(old, "trash");
       return ok(refOf(draft));
     },
 

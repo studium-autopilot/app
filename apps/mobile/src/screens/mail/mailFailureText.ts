@@ -85,12 +85,17 @@ export function moveFailureText(failure: MailFailure, place: string | null, mail
   }
   if (failure.kind === "not-found")
     return many ? "Diese Mails waren schon nicht mehr hier." : "Diese Mail war schon nicht mehr im Postfach.";
+  // The folder is gone since the app listed it: only for the trash does the general sentence say so.
+  if (failure.kind === "no-trash" && place !== null)
+    return `Nicht verschoben. Der Mailserver findet „${place}“ nicht mehr oder nimmt dort nichts an.`;
   return `Nicht ${place === null ? "gelöscht" : "verschoben"}. ${failureText(failure) ?? LOGIN_REFUSED}`;
 }
 
 /** `place`: the name of the folder the mails lie in now. */
 export function restoreFailureText(failure: MailFailure, place: string, mails: number): string {
   const [mail, lie] = mails > 1 ? ["Mails", "liegen"] : ["Mail", "liegt"];
+  if (failure.kind === "no-trash")
+    return `Nicht zurückgeholt, die ${mail} ${lie} in „${place}“. Der Mailserver findet den Ordner von vorher nicht mehr oder nimmt dort nichts an.`;
   return failure.kind === "not-found"
     ? `Die ${mail} ${lie} nicht mehr in „${place}“.`
     : `Nicht zurückgeholt, die ${mail} ${lie} in „${place}“. ${failureText(failure) ?? LOGIN_REFUSED}`;

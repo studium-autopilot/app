@@ -31,6 +31,9 @@ export interface Stored {
   flagged: boolean;
   /** Its Message-ID, the same wherever it is moved. */
   id: string;
+  /** The Message-IDs of the mail it answers and of the whole conversation before it, first mail first. */
+  inReplyTo: string | null;
+  references: readonly string[];
   /** Files of a mail the student wrote. */
   files: readonly OutgoingAttachment[];
   bcc: readonly MailAddress[];
@@ -55,6 +58,8 @@ export const storedFrom = (mail: DemoMail, clock: Clock): Stored => ({
   forwarded: false,
   flagged: mail.flagged ?? false,
   id: idOf(mail),
+  inReplyTo: null,
+  references: [],
   files: [],
   bcc: [],
 });
@@ -71,6 +76,9 @@ export function plainText(blocks: readonly MailBlock[]): string {
     .join("\n\n");
 }
 
+/** The marks of a quoted line, one ">" per depth: ">> " or "> > ". */
+const QUOTED = /^(?:> ?)+/;
+
 /** What the student typed as the blocks a reader makes of it: paragraphs at blank lines, "> " lines as quotes. */
 export function typedBlocks(text: string): MailBlock[] {
   return text
@@ -79,7 +87,11 @@ export function typedBlocks(text: string): MailBlock[] {
     .filter(Boolean)
     .map((part): MailBlock =>
       part.startsWith(">")
-        ? { kind: "quote", spans: [{ text: part.replace(/^>+ ?/gm, "") }], depth: 1 }
+        ? {
+            kind: "quote",
+            spans: [{ text: part.replace(QUOTED, "") }],
+            depth: (QUOTED.exec(part)?.[0] ?? "").replaceAll(" ", "").length,
+          }
         : { kind: "paragraph", spans: [{ text: part }] },
     );
 }
@@ -119,19 +131,19 @@ export function summaryOf(s: Stored): MailSummary {
     flagged: s.flagged,
     hasAttachments: (s.mail.attachments?.length ?? 0) + s.files.length > 0,
     size: 2_000 + plainText(s.mail.blocks).length + (s.mail.attachments?.length ?? 0) * 40_000,
-    textPart: { part: "1", html: false, encoding: "quoted-printable", charset: "utf-8" },
+    textPart: { part: "1", html: false, encoding: "quoted-printable", charset: "utf-8", flowed: false, delSp: false },
   };
 }
 
-export function messageOf(s: Stored, answered: string | null): MailMessage {
+export function messageOf(s: Stored): MailMessage {
   return {
     summary: summaryOf(s),
     cc: s.mail.cc ?? [],
     bcc: s.bcc,
     replyTo: [],
     messageId: s.id,
-    inReplyTo: answered,
-    references: answered ? [answered] : [],
+    inReplyTo: s.inReplyTo,
+    references: s.references,
     source: "plain",
     blocks: s.mail.blocks,
     text: plainText(s.mail.blocks),

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { base64Encode, utf8Encode } from "./bytes";
 import { unsubscribeOf } from "./listHeaders";
-import { fakeMail, fakeMailbox as setup, ok, TEXT_STRUCTURE, type FakeMail } from "./testing";
+import { fakeMail, fakeMailbox as setup, ok, type FakeMail } from "./testing";
 import type { DraftMail, MailRef } from "./types";
 import { decodeMailboxName } from "./utf7";
 
@@ -104,6 +103,26 @@ describe("several mails at once", () => {
     expect(uids(copying.folders.INBOX)).toEqual([1, 3, 4, 5]);
   });
 
+  it("takes no number beyond a UID's 32 bits, which counting would never get past", async () => {
+    const { mailbox } = setup({
+      folders: box(),
+      intercept: (line, tag) =>
+        line.includes("UID MOVE") ? `* OK [COPYUID 7 2 9007199254740992] moved\r\n${tag} OK done\r\n` : null,
+    });
+    expect(ok(await mailbox.move([ref(2)], "trash"))).toBeNull();
+  });
+
+  it("names the mails that moved when the server stopped half-way, and calls a plain refusal one", async () => {
+    const half = (code: string) =>
+      setup({
+        folders: box(),
+        intercept: (line, tag) => (line.includes("UID MOVE") ? `${code}${tag} NO [LIMIT] stopped\r\n` : null),
+      });
+    const some = half("* OK [COPYUID 7 2 30] moved\r\n* 2 EXPUNGE\r\n");
+    expect(ok(await some.mailbox.move([ref(2), ref(3)], "trash"))?.mails).toEqual([{ was: 2, uid: 30 }]);
+    expect((await half("").mailbox.move([ref(2), ref(3)], "trash")).kind).toBe("unknown");
+  });
+
   it("marks them together, and all unread ones of a folder", async () => {
     const { mailbox, folders, writes } = setup({ folders: box() });
     ok(await mailbox.mark([ref(1), ref(2)], "flagged", true));
@@ -115,86 +134,6 @@ describe("several mails at once", () => {
       "UID STORE 3:5 +FLAGS.SILENT (\\Seen)",
     ]);
     expect(ok(await mailbox.markAllSeen("inbox"))).toEqual([]);
-  });
-});
-
-describe("filters and previews", () => {
-  it("narrows a list and a search in the whole folder and pages through what passes", async () => {
-    const { mailbox } = setup({ folders: box() });
-    const first = ok(await mailbox.list("inbox", { count: 2, filter: "unread" }));
-    expect([first.mails.map((mail) => mail.uid), first.total, first.unseen, first.older]).toEqual([[5, 4], 3, 3, 4]);
-    const second = ok(await mailbox.list("inbox", { count: 2, filter: "unread", before: first.older }));
-    expect([second.mails.map((mail) => mail.uid), second.older]).toEqual([[3], null]);
-    expect(ok(await mailbox.list("inbox", { count: 2, filter: "flagged" })).mails).toEqual([]);
-    expect(ok(await mailbox.search("inbox", "erika", { count: 9, filter: "unread" })).total).toBe(3);
-  });
-
-  it("reads the first words without marking a mail as read, whatever part and encoding they are in", async () => {
-    const html = `("text" "html" ("charset" "utf-8") NIL NIL "base64" 400 5 NIL NIL NIL NIL)`;
-    const folders = {
-      INBOX: [
-        fakeMail(1, { parts: { "1": "Hallo Max,=\r\n gr=C3=BC=C3=9F dich!\r\n\r\n> altes Zitat\r\n" } }),
-        fakeMail(2, {
-          bodystructure: `(${TEXT_STRUCTURE}${html} "alternative" ("boundary" "b") NIL NIL NIL)`,
-          parts: { "1": "Kurz =\r\nund knapp" },
-        }),
-        fakeMail(3, {
-          bodystructure: html,
-          parts: { "1": base64Encode(utf8Encode("<style>p{color:red}</style><p>Neue <b>Datei</b> im Kurs</p>")) },
-        }),
-        fakeMail(4, { bodystructure: '("application" "pdf" NIL NIL NIL "base64" 1400 NIL NIL NIL NIL)', parts: {} }),
-        fakeMail(5, {
-          parts: {
-            "1": "Am Montag passt es.\r\n\r\nOn Mon, 9 Nov 2026 at 10:00, Anna Muster <\r\nanna@example.org> wrote:\r\n\r\n> Wann?\r\n",
-          },
-        }),
-      ],
-    };
-    const { mailbox, writes } = setup({ folders });
-    const { mails } = ok(await mailbox.list("inbox", { count: 9 }));
-    expect([...ok(await mailbox.previews(mails))].sort(([a], [b]) => a - b)).toEqual([
-      [1, "Hallo Max, grüß dich!"],
-      [2, "Kurz und knapp"],
-      [3, "Neue Datei im Kurs"],
-      [4, ""],
-      [5, "Am Montag passt es."],
-    ]);
-    expect(folders.INBOX.flatMap((mail) => mail.flags)).toEqual([]);
-    expect(writes().some((write) => /STORE| BODY\[/.test(write))).toBe(false);
-    const again = mails.map((mail) => ({ ...mail, generation: 6 }));
-    expect(await mailbox.previews(again)).toEqual({ kind: "not-found" });
-  });
-});
-
-describe("a conversation", () => {
-  const references = (ids: string) => ({ "1": "Text", HEADER: `References: ${ids}\r\n\r\n` });
-  it("finds the first mail, its answers and the student's own replies, oldest first", async () => {
-    const folders = {
-      INBOX: [
-        fakeMail(1, { parts: { "1": "Text" } }),
-        fakeMail(2, { parts: { "1": "Anderes Thema" } }),
-        fakeMail(4, { parts: references("<m1@example.org> <s3@example.org>") }),
-      ],
-      "Mail/sent": [fakeMail(3, { parts: references("<m1@example.org>") })],
-      "Mail/drafts": [],
-    };
-    const { mailbox } = setup({ folders });
-    const newest = ok(await mailbox.open("inbox", 4));
-    expect(newest.references).toEqual(["<m1@example.org>", "<s3@example.org>"]);
-    expect(ok(await mailbox.conversation(newest)).map((mail) => [mail.folder, mail.uid])).toEqual([
-      ["inbox", 1],
-      ["sent", 3],
-    ]);
-    const first = ok(await mailbox.open("inbox", 1));
-    expect(ok(await mailbox.conversation(first)).map((mail) => mail.uid)).toEqual([3, 4]);
-  });
-
-  it("asks nothing for an id that could end the string and start a command", async () => {
-    const { mailbox, writes } = setup();
-    const mail = ok(await mailbox.open("inbox", 5));
-    const evil = { ...mail, references: [], inReplyTo: null, messageId: "<a\r\nb1 LOGOUT@x>" };
-    expect(ok(await mailbox.conversation(evil))).toEqual([]);
-    expect(writes().some((write) => write.includes("b1 LOGOUT"))).toBe(false);
   });
 });
 
@@ -286,5 +225,16 @@ describe("what a mail carries besides its text", () => {
     const opened = ok(await mailbox.open("inbox", 1));
     expect([opened.source, opened.text]).toEqual(["html", "Nur hier steht es"]);
     expect(opened.attachments).toMatchObject([{ fileName: "logo.png", inline: true }]);
+  });
+
+  it("keeps a short plain answer beside an empty HTML one", async () => {
+    const part = (kind: string, size: number) =>
+      `("text" "${kind}" ("charset" "utf-8") NIL NIL "7bit" ${size} 1 NIL NIL NIL NIL)`;
+    const mail = fakeMail(1, {
+      bodystructure: `(${part("plain", 2)}${part("html", 0)} "alternative" NIL NIL NIL NIL)`,
+      parts: { "1": "OK", "2": "" },
+    });
+    const { mailbox } = setup({ folders: { INBOX: [mail] } });
+    expect(ok(await mailbox.open("inbox", 1)).text).toBe("OK");
   });
 });

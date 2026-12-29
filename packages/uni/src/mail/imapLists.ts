@@ -11,6 +11,7 @@ import type { FetchedMail } from "./imapFetch";
 import { quoteMailbox, type ImapConnection } from "./imapConnection";
 import { isOwnWriting, serverName, type FolderNames } from "./imapFolders";
 import { numberOf, stringOf } from "./imapParse";
+import { flowOf } from "./messageBody";
 import type { MailAddress, MailFilter, MailFolder, MailListPage, MailResult, MailSummary } from "./types";
 
 export const SUMMARY_ITEMS = "UID FLAGS INTERNALDATE RFC822.SIZE ENVELOPE BODYSTRUCTURE";
@@ -42,6 +43,7 @@ export function summaryOf(connection: ImapConnection, mail: FetchedMail, folder:
       html: text.source === "html",
       encoding: text.part.encoding,
       charset: text.part.params.get("charset") ?? null,
+      ...flowOf(text.part),
     },
   };
 }

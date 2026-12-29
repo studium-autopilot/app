@@ -14,6 +14,7 @@ export function RecipientField({
   onLeave,
   people,
   chosen,
+  editable,
   autoFocus,
 }: {
   label: string;
@@ -24,11 +25,13 @@ export function RecipientField({
   people: readonly MailAddress[];
   /** Every recipient the mail has already. */
   chosen: readonly string[];
+  /** Not while the mail is on its way. */
+  editable: boolean;
   autoFocus?: boolean;
 }) {
   // Not for what a reply filled in: only what the student types asks for people.
   const [typing, setTyping] = useState(false);
-  const offered = typing ? suggestions(people, typedLast(value), chosen) : [];
+  const offered = typing && editable ? suggestions(people, typedLast(value), chosen) : [];
   return (
     <View style={styles.field}>
       <TextField
@@ -41,6 +44,7 @@ export function RecipientField({
         problem={offered.length ? null : problem}
         onBlur={onLeave}
         autoFocus={autoFocus}
+        editable={editable}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="off"

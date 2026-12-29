@@ -1,17 +1,22 @@
 import type { Contact } from "@studium-autopilot/core";
-import type { MailBlock, MailFolderInfo, MailSummary } from "@studium-autopilot/uni";
+import type { MailAttachment, MailBlock, MailFolderInfo, MailSummary } from "@studium-autopilot/uni";
 import { describe, expect, it, vi } from "vitest";
+import type { PageKeyPress } from "../../runtime/pageKeys";
 import { knownPeople, suggestions, typedLast, withPerson } from "./mailContacts";
 import { byDays } from "./mailDays";
-import { folderName, folderOf, furtherFolders, moveTargets } from "./mailFolders";
+import { filterOf, folderName, folderOf, furtherFolders, moveTargets } from "./mailFolders";
 import { bodyParts } from "./mailQuotes";
+import { listKey, picksIn } from "./mailPicks";
+import { mailKey } from "./mailStore";
 import { groupedTime, movedText, peopleLine } from "./mailText";
+import { hasContent, onceEach, splitPictures } from "./pictureLoads";
 
 vi.mock("expo-router", () => ({ router: {}, useFocusEffect: () => undefined }));
 vi.mock("react-native", () => ({ Linking: {}, Platform: { OS: "ios" } }));
 vi.mock("../../ui", () => ({ showActionSheet: () => undefined }));
 vi.mock("../../platform/copyText", () => ({ copyText: async () => true }));
-const { claimedHost, targetHost } = await import("./mailLink");
+const { claimedHost, linkText, targetHost } = await import("./mailLink");
+const { isSendKey } = await import("./mailKeys");
 
 /** Wednesday, 11.11.2026. */
 const TODAY = "2026-11-11";
@@ -76,6 +81,12 @@ describe("the folders", () => {
   });
 
   it("reads a link's folder and takes Eingang for nonsense", () => {
+    expect([filterOf("unread"), filterOf("flagged"), filterOf("toString"), filterOf(undefined)]).toEqual([
+      "unread",
+      "flagged",
+      null,
+      null,
+    ]);
     expect([folderOf("trash"), folderOf("box:Mail/Verein"), folderOf("toString"), folderOf(undefined)]).toEqual([
       "trash",
       "box:Mail/Verein",
@@ -166,6 +177,91 @@ describe("a mail's text", () => {
     );
     // Node's own reading of an address is a browser's.
     for (const href of forged) expect(targetHost(href)).toBe(new URL(href).hostname.replace(/\.$/, ""));
+  });
+});
+
+describe("a link in a mail", () => {
+  it("is judged by all of its text, however much of it is bold", () => {
+    const href = "https://login.example.net/";
+    const spans = [
+      { text: "Hier: " },
+      { text: "https://uni-", href },
+      { text: "tuebingen", href, bold: true },
+      { text: ".de", href },
+      { text: " oder", href: "https://example.org/" },
+    ];
+    expect([1, 2, 3].map((i) => claimedHost(linkText(spans, i), href))).toEqual(
+      [1, 2, 3].map(() => "uni-tuebingen.de"),
+    );
+    expect(linkText(spans, 4)).toBe(" oder");
+  });
+
+  it("may name an international address or a number, but a version is neither", () => {
+    const names = [
+      "https://portal.xn--p1ai/",
+      "http://192.0.2.7/login",
+      "http://[2001:db8::1]/",
+      "www.xn--mller-kva.de",
+    ];
+    expect(names.map((name) => claimedHost(name, "https://login.example.net/"))).toEqual([
+      "portal.xn--p1ai",
+      "192.0.2.7",
+      "[2001:db8::1]",
+      "xn--mller-kva.de",
+    ]);
+    expect(claimedHost("http://192.0.2.7/login", "http://192.0.2.7/")).toBeNull();
+    expect(claimedHost("1.2.3.4", "https://example.org/")).toBeNull();
+  });
+});
+
+describe("the pictures in a mail", () => {
+  const picture = (part: string): MailAttachment => ({
+    part,
+    fileName: `${part}.png`,
+    mimeType: "image/png",
+    encodedSize: 900,
+    inline: true,
+  });
+
+  it("load once each, also when one that failed starts the others over", async () => {
+    const asked: string[] = [];
+    const load = onceEach(async (attachment) => {
+      asked.push(attachment.part);
+      return attachment.part === "2" ? null : { attachment, uri: "data:", width: 90, height: 90 };
+    });
+    const all = ["1", "2", "3"].map(picture);
+    const first = await Promise.all(all.map(load));
+    const { pictures, files } = splitPictures(all, new Set(["2"]));
+    await Promise.all(pictures.map(load));
+    expect([asked, first.map((loaded) => loaded !== null), files.map((file) => file.part)]).toEqual([
+      ["1", "2", "3"],
+      [true, false, true],
+      ["2"],
+    ]);
+  });
+
+  it("show a narrow one; only a line or a counting pixel has nothing to see", () => {
+    expect([hasContent({ width: 20, height: 200 }), hasContent({ width: 16, height: 16 })]).toEqual([true, true]);
+    expect([hasContent({ width: 600, height: 1 }), hasContent({ width: 1, height: 1 })]).toEqual([false, false]);
+  });
+});
+
+describe("picking mails", () => {
+  it("ends when the list becomes another one, so a number never means another folder's mail", () => {
+    const own = listKey("box:Mail/Verein", null, "");
+    const picks = { list: own, mails: new Set(["7:7\nbox:Mail/Verein"]) };
+    expect(picksIn(picks, own)?.size).toBe(1);
+    expect(picksIn(picks, listKey("inbox", null, "anna@example.org"))).toBeNull();
+    expect(picksIn(picks, listKey("box:Mail/Verein", "unread", ""))).toBeNull();
+    expect(mailKey({ folder: "inbox", uid: 7, generation: 7 })).not.toBe([...picks.mails][0]);
+  });
+});
+
+describe("the keys", () => {
+  const press = { key: "Enter", ctrlKey: true, altKey: false, shiftKey: false, metaKey: false, repeat: false };
+  it("send with Ctrl and Enter, but not in the middle of a word an input method composes", () => {
+    expect(isSendKey({ ...press, isComposing: false } as PageKeyPress)).toBe(true);
+    expect(isSendKey({ ...press, isComposing: true } as PageKeyPress)).toBe(false);
   });
 });
 

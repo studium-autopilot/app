@@ -8,7 +8,17 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useActions } from "../../state/store";
 import { fileSize, useToast } from "../../ui";
-import { changed, fileSizeOf, threadOf, type ComposeFields, type ComposeMode } from "./composeFields";
+import {
+  changed,
+  fileSizeOf,
+  senderChanged,
+  threadOf,
+  withFiles,
+  withoutFile,
+  type ComposeFields,
+  type ComposeFile,
+  type ComposeMode,
+} from "./composeFields";
 import { markMails, moveMails } from "./mailChanges";
 import { attachmentLostText, draftFailureText, sendFailureText } from "./mailFailureText";
 import { outdated, replaceMail } from "./mailLists";
@@ -42,6 +52,8 @@ export function useCompose(start: {
   const [initial, setInitial] = useState(start.fields);
   const [fields, setFields] = useState(start.fields);
   const [from, setFrom] = useState(start.from ?? "");
+  /** The address the app filled in. */
+  const [filledFrom, setFilledFrom] = useState(start.from ?? "");
   /** Null while the sent mails are asked for the address. */
   const [fromKnown, setFromKnown] = useState<boolean | null>(start.from ? true : null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -60,7 +72,10 @@ export function useCompose(start: {
       .then((known) => {
         if (!current) return;
         const first = known?.kind === "ok" ? known.value[0] : undefined;
-        if (first) setFrom((typed) => typed || addressField([first]));
+        if (first) {
+          setFrom((typed) => typed || addressField([first]));
+          setFilledFrom(addressField([first]));
+        }
         setFromKnown(first !== undefined);
       });
     return () => {
@@ -207,10 +222,22 @@ export function useCompose(start: {
       return true;
     });
 
+  /**
+   * What is on its way is the mail as it was when it left, and the sheet closes behind it: a change meanwhile would be lost without
+   * a word, so there is none. False when it came too late.
+   */
+  const change = (next: (all: ComposeFields) => ComposeFields): boolean => {
+    if (busy.current || done) return false;
+    setFields(next);
+    return true;
+  };
+
   return {
     fields,
-    set: (patch: Partial<ComposeFields>) => setFields((all) => ({ ...all, ...patch })),
-    from: { value: from, set: setFrom, known: fromKnown },
+    set: (patch: Partial<Omit<ComposeFields, "files">>) => change((all) => ({ ...all, ...patch })),
+    attach: (files: readonly ComposeFile[]) => change((all) => withFiles(all, files)),
+    detach: (file: ComposeFile) => change((all) => withoutFile(all, file)),
+    from: { value: from, set: (typed: string) => busy.current || setFrom(typed), known: fromKnown },
     recipients: {
       problem: (key: RecipientKey) => (recipients[key].invalid.length ? notAddresses(recipients[key].invalid) : null),
       chosen: keys.flatMap((key) => recipients[key].addresses.map((a) => a.address)),
@@ -218,7 +245,7 @@ export function useCompose(start: {
       own: own.map((a) => a.address),
     },
     room: ATTACHMENTS_MAX_BYTES - total,
-    dirty: !done && changed(initial, fields),
+    dirty: !done && (changed(initial, fields) || senderChanged(mode, filledFrom, from)),
     done,
     problem,
     working,

@@ -1,4 +1,4 @@
-import type { Mailbox, MailMessage, MailSummary } from "@studium-autopilot/uni";
+import type { Mailbox, MailFailure, MailMessage, MailSummary } from "@studium-autopilot/uni";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeMail, fakeMailbox as serverMailbox, ok } from "../../../../../packages/uni/src/mail/testing";
 import { neighbours, outdated } from "./mailLists";
@@ -82,6 +82,25 @@ describe("looking for new mail while the list is open", () => {
     expect([uids()[0], folderView("inbox").loadedAt]).toEqual([59, 1]);
   });
 
+  it("leaves no gap when more came than one page holds", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    for (let uid = 61; uid <= 111; uid++) mails.push(fakeMail(uid, { date: "10-Nov-2026 09:00:00 +0100" }));
+    await loadFolder(mailbox, "inbox", "quiet", 1);
+    expect([uids()[0], uids().at(-1), uids().length]).toEqual([111, 62, 50]);
+    await loadFolder(mailbox, "inbox", "more", 1);
+    expect(uids()).toContain(61);
+  });
+
+  it("drops a moved mail from below the newest page once the list is doubtful", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    await loadFolder(mailbox, "inbox", "more", 0);
+    outdated("inbox");
+    mails.shift();
+    await loadFolder(mailbox, "inbox", "quiet", 1);
+    expect([uids().length, uids().at(-1)]).toEqual([59, 2]);
+    expect(folderView("inbox")).toMatchObject({ older: null, loadedAt: 1 });
+  });
+
   it("shows neither a wait nor a failure", async () => {
     const { mailbox } = await inbox();
     const offline: Mailbox = { ...mailbox, list: async () => ({ kind: "unavailable", error: "network" }) };
@@ -114,6 +133,41 @@ describe("what comes with the list", () => {
     folders["Mail/Praktikum"] = [];
     await loadFolder(mailbox, "inbox", "refresh", 1);
     await expect.poll(() => mailStore().folders?.map((info) => info.folder)).toContain("box:Mail/Praktikum");
+  });
+
+  it("asks for the next login's folders while the last one's are still on their way", async () => {
+    let answer = () => {};
+    const slow = {
+      ...fakeMailbox("ok"),
+      folders: () => new Promise((done) => (answer = () => done({ kind: "ok", value: [] }))),
+    };
+    await loadFolder(slow as unknown as Mailbox, "inbox", "first", 0);
+    const next: Mailbox = {
+      ...fakeMailbox("ok"),
+      folders: async () => ({ kind: "ok", value: [{ folder: "inbox", path: ["INBOX"] }] }),
+    };
+    await loadFolder(next, "inbox", "first", 0);
+    await expect.poll(() => mailStore().folders?.length).toBe(1);
+    answer();
+  });
+
+  it("tries the login again when the student asks for the mail once more, and not while it pauses", async () => {
+    let limited = true;
+    const { mailbox, time, writes } = serverMailbox({
+      intercept: (line, tag) =>
+        limited && line.includes("AUTHENTICATE") ? `${tag} NO [ALERT] Service temporarily limited\r\n` : null,
+    });
+    const logins = () => writes().filter((write) => write.includes("AUTHENTICATE")).length;
+    const failed = await openMail(mailbox, "inbox", 5);
+    expect([failed.kind, logins()]).toEqual(["login-failed", 1]);
+    limited = false;
+    time.now += 60_000;
+    const pausing = await openMail(mailbox, "inbox", 5, failed as MailFailure);
+    expect([pausing.kind, logins()]).toEqual(["login-failed", 1]);
+    time.now += 25 * 60 * 60_000;
+    expect((await openMail(mailbox, "inbox", 5)).kind).toBe("login-failed");
+    ok(await openMail(mailbox, "inbox", 5, pausing as MailFailure));
+    expect(logins()).toBe(2);
   });
 
   it("knows the mails before and after the open one", async () => {

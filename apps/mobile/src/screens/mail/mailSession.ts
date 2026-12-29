@@ -5,6 +5,7 @@
  */
 import type {
   Mailbox,
+  MailFailure,
   MailFilter,
   MailFolder,
   MailMessage,
@@ -19,6 +20,8 @@ import { folderView, mailStore, resetStore, setView, updateStore, viewKey, type 
 
 /** Mails per page, in the lists and the search. */
 export const PAGE = 50;
+/** The most a mailbox gives at once: a list that may be wrong is asked for as far as it is shown. */
+const PAGE_MAX = 200;
 const IDLE_MS = 5 * 60_000;
 /** Opening the page again within a minute shows what is there instead of asking the server. */
 const FRESH_MS = 60_000;
@@ -94,7 +97,9 @@ async function list(
   touch(mailbox);
   // A failed login sticks to the mailbox until it closes; pulling is the student's tap to try again.
   if (kind === "refresh" && view.failure?.kind === "login-failed") await mailbox.close();
-  const result = await mailbox.list(folder, { before: kind === "more" ? view.older : null, count: PAGE, filter });
+  const doubtful = kind === "quiet" && view.loadedAt === null;
+  const count = doubtful ? Math.min(PAGE_MAX, Math.max(PAGE, view.mails.length)) : PAGE;
+  const result = await mailbox.list(folder, { before: kind === "more" ? view.older : null, count, filter });
   if (!isCurrent(mailbox)) return "done";
   if (result.kind !== "ok") {
     if (kind !== "quiet") setView(folder, filter, { loading: null, failure: result });
@@ -106,7 +111,7 @@ async function list(
   if (kind === "quiet" && shown.loading) return "done";
   const mails =
     kind === "quiet"
-      ? underNewest(shown, page.mails, page.older, filter !== null)
+      ? underNewest(shown, page.mails, page.older, filter, doubtful)
       : { mails: merged(kind === "more" ? shown.mails : [], page.mails), older: page.older };
   setView(folder, filter, {
     ...mails,
@@ -121,28 +126,36 @@ async function list(
   return "done";
 }
 
-let asking = false;
+/** Whose folders are being asked for: another login's mailbox asks for its own meanwhile. */
+let asking: Mailbox | null = null;
 
 /** The mailbox's folders, once per session and with every pull; a failure leaves them to the next list. */
 async function loadFolders(mailbox: Mailbox, again: boolean): Promise<void> {
-  if (asking || (mailStore().folders && !again)) return;
-  asking = true;
+  if (asking === mailbox || (mailStore().folders && !again)) return;
+  asking = mailbox;
   try {
     const result = await mailbox.folders();
     if (isCurrent(mailbox) && result.kind === "ok") updateStore({ folders: result.value });
   } catch {
     // The connection went: the next list asks again.
   } finally {
-    asking = false;
+    if (asking === mailbox) asking = null;
   }
 }
 
 /**
  * Reads a mail and tells the lists what the server has now, also when the student went on to the next mail before this one
- * came: the server marked it read all the same.
+ * came: the server marked it read all the same. `failed`: why it didn't come before, when the student asks once more.
  */
-export async function openMail(mailbox: Mailbox, folder: MailFolder, uid: number): Promise<MailResult<MailMessage>> {
+export async function openMail(
+  mailbox: Mailbox,
+  folder: MailFolder,
+  uid: number,
+  failed: MailFailure | null = null,
+): Promise<MailResult<MailMessage>> {
   touch(mailbox);
+  // As a pull does (`list`): a failed login sticks to the mailbox until it closes.
+  if (failed?.kind === "login-failed") await mailbox.close();
   const result = await mailbox.open(folder, uid);
   if (isCurrent(mailbox)) {
     if (result.kind === "not-found") mailGone({ folder, uid });

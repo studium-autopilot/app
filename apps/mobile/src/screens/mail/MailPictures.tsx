@@ -1,43 +1,9 @@
 import { base64Encode, type Mailbox, type MailAttachment, type MailMessage } from "@studium-autopilot/uni";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { RADIUS, SPACE, useTheme } from "../../ui";
+import { hasContent, onceEach, type Picture } from "./pictureLoads";
 import { touch } from "./mailSession";
-
-/** What every platform's image view can draw. */
-const DRAWN = /^image\/(?:png|jpe?g|gif|webp)$/;
-/** Loaded without a tap, so all of a mail's pictures together stay small (encoded size); larger ones wait among the attachments. */
-const PICTURES_MAX_BYTES = 3_000_000;
-/** A line or a dot of a mail's layout, or a counting pixel: nothing to look at. */
-const TINY = 24;
-
-/** The pictures that belong to the text, as many as may load by themselves; the rest and the `missing` ones are attachments like any other. */
-export function splitPictures(
-  attachments: readonly MailAttachment[],
-  missing: ReadonlySet<string>,
-): {
-  pictures: MailAttachment[];
-  files: MailAttachment[];
-} {
-  const pictures: MailAttachment[] = [];
-  const files: MailAttachment[] = [];
-  let bytes = 0;
-  for (const attachment of attachments) {
-    const fits = bytes + attachment.encodedSize <= PICTURES_MAX_BYTES;
-    if (attachment.inline && !missing.has(attachment.part) && DRAWN.test(attachment.mimeType) && fits) {
-      bytes += attachment.encodedSize;
-      pictures.push(attachment);
-    } else files.push(attachment);
-  }
-  return { pictures, files };
-}
-
-interface Picture {
-  attachment: MailAttachment;
-  uri: string;
-  width: number;
-  height: number;
-}
 
 const sizeOf = (uri: string): Promise<{ width: number; height: number } | null> =>
   new Promise((resolve) =>
@@ -73,28 +39,33 @@ export function MailPictures({
   const parts = pictures.map((picture) => picture.part).join();
   const latest = useRef({ pictures, onMissing });
   latest.current = { pictures, onMissing };
+  const load = useMemo(
+    () =>
+      onceEach(async (attachment) => {
+        touch(mailbox);
+        const result = await mailbox.attachment(folder, uid, attachment.part).catch(() => null);
+        if (result?.kind !== "ok") return null;
+        const uri = `data:${attachment.mimeType};base64,${base64Encode(result.value)}`;
+        const size = await sizeOf(uri);
+        return size && { attachment, uri, ...size };
+      }),
+    [mailbox, folder, uid],
+  );
   useEffect(() => {
     let current = true;
     void (async () => {
       for (const attachment of latest.current.pictures) {
+        const picture = await load(attachment);
         if (!current) return;
-        touch(mailbox);
-        const result = await mailbox.attachment(folder, uid, attachment.part).catch(() => null);
-        const uri = result?.kind === "ok" ? `data:${attachment.mimeType};base64,${base64Encode(result.value)}` : null;
-        const size = uri && (await sizeOf(uri));
-        if (!current) return;
-        if (!uri || !size) {
-          latest.current.onMissing(attachment);
-          continue;
-        }
-        if (Math.min(size.width, size.height) < TINY) continue;
-        setShown((all) => [...all.filter((p) => p.attachment.part !== attachment.part), { attachment, uri, ...size }]);
+        if (!picture) latest.current.onMissing(attachment);
+        else if (hasContent(picture))
+          setShown((all) => [...all.filter((p) => p.attachment.part !== attachment.part), picture]);
       }
     })();
     return () => {
       current = false;
     };
-  }, [mailbox, folder, uid, parts]);
+  }, [load, parts]);
   if (!shown.length) return null;
   return (
     <View style={styles.pictures}>

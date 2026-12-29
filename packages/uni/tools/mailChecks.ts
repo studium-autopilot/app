@@ -118,7 +118,7 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
       );
     });
 
-    const previews = await readPreviews(open, folders, before.value.mails);
+    const previews = await readPreviews(open, folders, before.value.mails, { readOnly: true });
     deps.report(
       previews.kind === "ok"
         ? `previews: ${before.value.mails.map((mail) => previews.value.get(mail.uid)?.length ?? "-").join(", ")} chars`
@@ -141,7 +141,7 @@ export async function probeImap(deps: ProbeDeps): Promise<string | null> {
             `text ${message.value.text.length} chars, truncated ${yes(message.value.truncated === true)}, ` +
             `attachments ${message.value.attachments.length} (${types}), cc ${message.value.cc.length}, references ${message.value.references.length}`,
         );
-        const thread = await readConversation(open, folders, message.value);
+        const thread = await readConversation(open, folders, message.value, { readOnly: true });
         deps.report(`conversation: ${thread.kind === "ok" ? `${thread.value.length} other mails` : thread.kind}`);
       } else deps.report(`open newest: ${message.kind}${message.kind === "unknown" ? ` (${message.signature})` : ""}`);
       const after = await listPage(open, folders, "inbox", { before: null, count: 5, readOnly: true });

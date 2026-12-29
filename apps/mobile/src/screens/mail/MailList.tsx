@@ -5,7 +5,7 @@ import { useNow } from "../model/useNow";
 import { byDays } from "./mailDays";
 import { failureText } from "./mailFailureText";
 import { MailRow, type RowActions } from "./MailRow";
-import type { FolderView } from "./mailStore";
+import { mailKey, type FolderView } from "./mailStore";
 
 /** Which mail is open beside the list. */
 export type Chosen = Pick<MailRef, "folder" | "uid"> | null;
@@ -13,8 +13,8 @@ export type Chosen = Pick<MailRef, "folder" | "uid"> | null;
 export interface RowSetup {
   chosen: Chosen;
   split: boolean;
-  /** Null outside "Auswählen". */
-  picked: ReadonlySet<number> | null;
+  /** By `mailKey`; null outside "Auswählen". */
+  picked: ReadonlySet<string> | null;
   actions: RowActions;
 }
 
@@ -64,7 +64,7 @@ export function MailList({
                 today={today}
                 grouped={hits === undefined}
                 chosen={rows.chosen?.uid === mail.uid && rows.chosen.folder === mail.folder}
-                picked={rows.picked ? rows.picked.has(mail.uid) : null}
+                picked={rows.picked ? rows.picked.has(mailKey(mail)) : null}
                 split={rows.split}
                 actions={rows.actions}
               />

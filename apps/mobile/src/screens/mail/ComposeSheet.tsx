@@ -1,11 +1,11 @@
 import type { Mailbox, MailMessage } from "@studium-autopilot/uni";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import type { MailAccess } from "../../services/mail";
 import { useActions } from "../../state/store";
 import { SheetScreen, Txt } from "../../ui";
 import { ComposeForm } from "./ComposeForm";
 import { composeMode, startFields, type ComposeMode } from "./composeFields";
+import { composeView } from "./composeView";
 import { failureText } from "./mailFailureText";
 import { folderOf } from "./mailFolders";
 import { openedMail, openMail } from "./mailSession";
@@ -92,18 +92,12 @@ export function ComposeSheet() {
       ),
     [ready, mode, an, kopie, blindkopie, betreff, text],
   );
-  // Once there is a form it stays, also when the university refuses the login meanwhile: what was typed must not go with it.
-  if (ready && fields)
-    return <ComposeForm {...ready} mailbox={mailbox ?? ready.mailbox} title={TITLE[mode]} mode={mode} start={fields} />;
+  const view = composeView(ready, access, problem);
+  if (view.kind === "form" && ready && fields)
+    return <ComposeForm {...ready} mailbox={view.mailbox} title={TITLE[mode]} mode={mode} start={fields} />;
   return (
     <SheetScreen title={TITLE[mode]} closeLabel="Abbrechen">
-      <Txt tone={problem ? "warn" : "muted"}>{problem ?? waitingText(access)}</Txt>
+      <Txt tone={view.kind === "problem" ? "warn" : "muted"}>{view.kind === "form" ? "" : view.text}</Txt>
     </SheetScreen>
   );
-}
-
-function waitingText(access: MailAccess | null): string {
-  if (access?.kind === "no-module") return "Das Postfach kommt mit der nächsten App-Version.";
-  if (access && access.kind !== "ready") return "Zum Schreiben braucht die App deinen Uni-Login.";
-  return "Lädt …";
 }

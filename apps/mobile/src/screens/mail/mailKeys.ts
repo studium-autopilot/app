@@ -26,9 +26,11 @@ export function mailKeyOf(press: PageKeyPress, place: KeyPlace): MailKey | null 
   return KEYS[press.key.toLowerCase()] ?? null;
 }
 
-/** Ctrl + Enter sends, also from the text. */
+/** Ctrl + Enter sends, also from the text, but not while an input method still composes a word: the text lacks it. */
 export const isSendKey = (press: PageKeyPress): boolean =>
-  press.key === "Enter" && press.ctrlKey && !press.altKey && !press.shiftKey && !press.metaKey && !press.repeat;
+  press.key === "Enter" &&
+  press.ctrlKey &&
+  !(press.altKey || press.shiftKey || press.metaKey || press.repeat || press.isComposing);
 
 /** Runs the handlers while their page is in view; a key without one goes on to the page's other listeners. */
 export function useMailKeys(handlers: Partial<Record<MailKey, (() => void) | undefined>>): void {

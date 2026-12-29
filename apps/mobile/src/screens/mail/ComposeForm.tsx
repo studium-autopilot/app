@@ -93,7 +93,8 @@ export function ComposeForm({
       kind: "picked",
       file: { fileName: name, mimeType, bytes },
     }));
-    if (picked.length) set({ files: [...fields.files, ...picked] });
+    if (picked.length && !compose.attach(picked))
+      toast({ text: `Zu spät angehängt, nicht dabei: ${files.map(({ name }) => name).join(", ")}.` });
     if (tooLarge.length) toast({ text: `Zu groß für eine Mail: ${tooLarge.join(", ")}.` });
   };
   const canSend = !working && recipients.any;
@@ -123,6 +124,7 @@ export function ComposeForm({
   const reply = mode === "antworten" || mode === "allen";
   const [cursor, setCursor] = useState<{ start: number; end: number } | undefined>({ start: 0, end: 0 });
 
+  const editable = working === null;
   const recipientField = (key: RecipientKey) => ({
     value: fields[key],
     onChange: (value: string) => set({ [key]: value }),
@@ -130,6 +132,7 @@ export function ComposeForm({
     onLeave: () => setLeft((keys) => new Set([...keys, key])),
     people,
     chosen: recipients.chosen,
+    editable,
   });
   const showFrom = compose.from.known === false;
   // The text takes the room the other fields leave of the window: about 24 lines' height goes to them and the bar.
@@ -151,6 +154,7 @@ export function ComposeForm({
             label="Von"
             value={compose.from.value}
             onChangeText={compose.from.set}
+            editable={editable}
             placeholder="vorname.nachname@student.uni-tuebingen.de"
             autoCapitalize="none"
             autoCorrect={false}
@@ -175,11 +179,17 @@ export function ComposeForm({
             onPress={() => setCopies(true)}
           />
         )}
-        <TextField label="Betreff" value={fields.subject} onChangeText={(subject) => set({ subject })} />
+        <TextField
+          label="Betreff"
+          value={fields.subject}
+          onChangeText={(subject) => set({ subject })}
+          editable={editable}
+        />
         <TextField
           label="Text"
           value={fields.text}
           onChangeText={(text) => set({ text })}
+          editable={editable}
           multiline
           lines={lines}
           autoFocus={reply}
@@ -214,7 +224,8 @@ export function ComposeForm({
                       variant="quiet"
                       small
                       accessibilityLabel={`${fileName} entfernen`}
-                      onPress={() => set({ files: fields.files.filter((_, j) => j !== i) })}
+                      disabled={!editable}
+                      onPress={() => compose.detach(file)}
                     />
                   ),
                 }}
@@ -222,7 +233,7 @@ export function ComposeForm({
             );
           })}
         </RowGroup>
-        <Button label="Anhang hinzufügen" icon="paperclip" onPress={() => void add()} />
+        <Button label="Anhang hinzufügen" icon="paperclip" disabled={!editable} onPress={() => void add()} />
       </View>
       {mode === "entwurf" && original ? (
         <Button

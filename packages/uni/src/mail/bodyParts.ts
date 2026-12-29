@@ -58,10 +58,10 @@ export function chooseBody(root: BodyPart): { part: BodyPart | null; source: Bod
       .map((child) => pick(child, depth + 1))
       .filter((found): found is BodyPart => found !== null);
     if (node.type === "multipart/alternative")
-      // Some newsletters send an empty plain alternative beside their HTML.
+      // Some newsletters send an empty plain alternative beside their HTML; a short "OK" beside an empty HTML is the answer.
       return (
         candidates.find((found) => found.type === "text/plain" && found.size >= PLAIN_MIN_BYTES) ??
-        candidates.find((found) => found.type === "text/html") ??
+        candidates.find((found) => found.type === "text/html" && found.size > 0) ??
         candidates[0] ??
         null
       );

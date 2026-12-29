@@ -102,6 +102,9 @@ export interface MailTextPart {
   html: boolean;
   encoding: string;
   charset: string | null;
+  /** Lines the sender's program wrapped, to be joined again (RFC 3676): `format=flowed`, and `delsp=yes`. */
+  flowed: boolean;
+  delSp: boolean;
 }
 
 export interface MailListPage {

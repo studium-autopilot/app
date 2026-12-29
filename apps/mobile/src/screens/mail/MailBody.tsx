@@ -2,7 +2,7 @@ import type { MailBlock, MailSpan } from "@studium-autopilot/uni";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button, SPACE, Txt, useTheme } from "../../ui";
-import { openMailLink, showMailLink } from "./mailLink";
+import { linkText, openMailLink, showMailLink } from "./mailLink";
 import { bodyParts } from "./mailQuotes";
 
 /**
@@ -111,7 +111,7 @@ function Spans({ spans }: { spans: readonly MailSpan[] }) {
           <Text
             key={i}
             style={[style, { color: colors.accentText, textDecorationLine: "underline" }]}
-            onPress={() => openMailLink(href, span.text)}
+            onPress={() => openMailLink(href, linkText(spans, i))}
             onLongPress={() => showMailLink(href)}
             accessibilityRole="link"
           >

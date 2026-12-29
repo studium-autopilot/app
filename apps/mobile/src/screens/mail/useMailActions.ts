@@ -30,7 +30,7 @@ export function useMailActions(mailbox: Mailbox | null) {
       if (result.kind !== "ok") return toast({ text: moveFailureText(result, place, mails.length) });
       const moved = result.value;
       toast({
-        text: movedText(mails.length, place),
+        text: movedText(moved?.mails.length ?? mails.length, place),
         ...(moved ? { action: { label: "Rückgängig", onPress: () => void takeBack(moved) } } : {}),
       });
     };

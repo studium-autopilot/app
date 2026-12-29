@@ -108,6 +108,24 @@ export function changed(start: ComposeFields, now: ComposeFields): boolean {
   return texts || start.files.length !== now.files.length || start.files.some((file, i) => file !== now.files[i]);
 }
 
+/** The attachments with the picked ones after them; the mail may have changed since the choice began. */
+export const withFiles = (fields: ComposeFields, picked: readonly ComposeFile[]): ComposeFields => ({
+  ...fields,
+  files: [...fields.files, ...picked],
+});
+
+export const withoutFile = (fields: ComposeFields, file: ComposeFile): ComposeFields => ({
+  ...fields,
+  files: fields.files.filter((other) => other !== file),
+});
+
+/**
+ * Whether the student wrote another address at Von into a draft, which keeps its own. A new mail with nothing else in it is not
+ * worth a question for that. `known`: the one the app filled in.
+ */
+export const senderChanged = (mode: ComposeMode, known: string, now: string): boolean =>
+  mode === "entwurf" && known.trim() !== now.trim();
+
 /** What the student wrote themself: without quoted lines, the forwarded mail and the signature. */
 export function ownWords(text: string): string {
   const [before = ""] = text.split(FORWARD_LINE);

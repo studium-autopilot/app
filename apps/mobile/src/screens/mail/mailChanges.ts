@@ -5,8 +5,8 @@
  */
 import type { Mailbox, MailFlag, MailFolder, MailResult, MailSummary, MailUndo } from "@studium-autopilot/uni";
 import { insertMail, known, outdated, replaceMail, type Places } from "./mailLists";
-import { forgetOpened, isCurrent, touch } from "./mailSession";
-import { setView, viewsOf } from "./mailStore";
+import { forgetOpened, isCurrent, openedMail, touch } from "./mailSession";
+import { mailKey, setView, viewsOf } from "./mailStore";
 
 /** Moved mails as "Rückgängig" needs them: where they lie now, themselves, and the lists they stood in. */
 export interface Moved {
@@ -17,6 +17,17 @@ export interface Moved {
 /** The mailbox's answer; a throw (the connection gone mid-answer) reads as an outage. */
 const answer = <T>(work: Promise<MailResult<T>>): Promise<MailResult<T>> =>
   work.catch(() => ({ kind: "unavailable", error: null }));
+
+/**
+ * Tells, once a change failed, which of the mails were opened while it ran: the server marked those read, whatever the lists
+ * said before.
+ */
+function openedSince(mailbox: Mailbox, mails: readonly MailSummary[]): () => ReadonlySet<string> {
+  const read = (mail: MailSummary) => openedMail(mailbox, mail.folder, mail.uid);
+  const before = new Map(mails.map((mail) => [mail, read(mail)]));
+  return () =>
+    new Set(mails.filter((mail) => read(mail)?.summary.seen && read(mail) !== before.get(mail)).map(mailKey));
+}
 
 /** The mails, all of one folder, into another; `Moved` for taking them back, null where the server doesn't say where they lie. */
 export async function moveMails(
@@ -33,24 +44,41 @@ export async function moveMails(
   if (!isCurrent(mailbox)) return result.kind === "ok" ? { kind: "ok", value: null } : result;
   if (result.kind === "ok" || result.kind === "not-found") {
     // Again: a list the server answered before the mails left may have brought them back.
-    for (const mail of mails) replaceMail(mail, null);
+    for (const mail of mails) replaceMail(mail, null, true);
     if (result.kind === "not-found") {
       outdated(first.folder);
       return result;
     }
     outdated(to);
-    return { kind: "ok", value: result.value && { undo: result.value, mails: taken } };
+    if (!result.value) return { kind: "ok", value: null };
+    const went = new Set(result.value.mails.map((mail) => mail.was));
+    // The server stopped half-way, or another device was faster: it knows which are still here.
+    if (went.size < mails.length) outdated(first.folder);
+    return { kind: "ok", value: { undo: result.value, mails: taken.filter(({ mail }) => went.has(mail.uid)) } };
   }
   for (const { mail, places } of taken) if (places.mail) insertMail({ ...mail, ...places.mail }, places);
-  if (result.kind === "interrupted") outdated(first.folder);
+  // Some may have gone before it broke off.
+  if (result.kind === "interrupted" || result.kind === "unknown") {
+    outdated(first.folder);
+    outdated(to);
+  }
   return result;
 }
+
+/** What may have changed on a mail while it lay in the other folder. */
+const marksOf = ({ seen, flagged, answered, forwarded }: MailSummary) => ({ seen, flagged, answered, forwarded });
 
 export async function restoreMails(mailbox: Mailbox, moved: Moved): Promise<MailResult<null>> {
   const { undo } = moved;
   touch(mailbox);
   const result = await answer(mailbox.takeBack(undo));
   if (!isCurrent(mailbox)) return result.kind === "ok" ? { kind: "ok", value: null } : result;
+  const marks = new Map(
+    undo.mails.map(({ was, uid }) => {
+      const there = known({ folder: undo.at, uid });
+      return [was, there && marksOf(there)];
+    }),
+  );
   // The list they were moved to may be the one in view.
   if (result.kind === "ok") for (const { uid } of undo.mails) replaceMail({ folder: undo.at, uid }, null);
   outdated(undo.at);
@@ -63,7 +91,10 @@ export async function restoreMails(mailbox: Mailbox, moved: Moved): Promise<Mail
   for (const { mail, places } of back ? moved.mails : []) {
     const uid = back?.mails.find((m) => m.was === mail.uid)?.uid;
     if (back && uid !== undefined)
-      insertMail({ ...mail, folder: back.at, generation: back.generation, uid }, { ...places, mail });
+      insertMail(
+        { ...mail, ...marks.get(mail.uid), folder: back.at, generation: back.generation, uid },
+        { ...places, mail },
+      );
     else outdated(undo.from);
   }
   return { kind: "ok", value: null };
@@ -79,6 +110,7 @@ export async function markMails(
   const [first] = changed;
   if (!first) return { kind: "ok", value: null };
   touch(mailbox);
+  const readSince = openedSince(mailbox, changed);
   for (const mail of changed) replaceMail(mail, { ...mail, [flag]: on });
   const result = await answer(mailbox.mark(changed, flag, on));
   if (!isCurrent(mailbox)) return result;
@@ -88,10 +120,12 @@ export async function markMails(
     return result;
   }
   // Also when it worked: a mail, read anew when its page opened, may have come meanwhile and counted as read.
+  const done = result.kind === "ok";
+  const opened = readSince();
   for (const mail of changed) {
     const now = known(mail);
-    const right = result.kind === "ok" ? on : !on;
-    if (now && now[flag] !== right) replaceMail(now, { ...now, [flag]: right });
+    const right = done ? on : !on || (flag === "seen" && opened.has(mailKey(mail)));
+    if (now) replaceMail(now, { ...now, [flag]: right }, done);
   }
   return result;
 }
@@ -100,6 +134,7 @@ export async function markMails(
 export async function markAllSeen(mailbox: Mailbox, folder: MailFolder, shown: readonly MailSummary[]) {
   const unread = shown.filter((mail) => !mail.seen);
   touch(mailbox);
+  const readSince = openedSince(mailbox, unread);
   for (const mail of unread) replaceMail(mail, { ...mail, seen: true });
   const result = await answer(mailbox.markAllSeen(folder));
   if (!isCurrent(mailbox)) return result;
@@ -107,13 +142,14 @@ export async function markAllSeen(mailbox: Mailbox, folder: MailFolder, shown: r
     // A list that came meanwhile may have brought them back as unread; those no list had loaded are read now as well.
     for (const mail of result.value) {
       const now = known(mail);
-      if (now && !now.seen) replaceMail(now, { ...now, seen: true });
+      if (now) replaceMail(now, { ...now, seen: true }, true);
     }
     for (const { filter } of viewsOf(folder))
       setView(folder, filter, { unseen: 0, ...(filter === "unread" ? { mails: [], total: 0, older: null } : {}) });
     return result;
   }
-  for (const mail of unread) replaceMail(mail, mail);
+  const opened = readSince();
+  for (const mail of unread) if (!opened.has(mailKey(mail))) replaceMail(mail, mail);
   if (result.kind === "interrupted") outdated(folder);
   return result;
 }

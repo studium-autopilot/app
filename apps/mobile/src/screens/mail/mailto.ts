@@ -18,8 +18,9 @@ export function readMailto(href: string): MailLink {
   for (const pair of query.split("&")) {
     const [name = "", value = ""] = pair.split(/=(.*)/s);
     const decoded = decodeComponent(value);
-    const key = name.toLowerCase();
-    if (decoded) fields.set(key, [...(fields.get(key) ?? []), decoded]);
+    // A field's name may be escaped as well.
+    const key = decodeComponent(name)?.toLowerCase();
+    if (key && decoded) fields.set(key, [...(fields.get(key) ?? []), decoded]);
   }
   const list = (key: string) => (fields.get(key) ?? []).join(", ");
   const line = (key: string) => (fields.get(key)?.[0] ?? "").replace(/\s+/g, " ").trim();

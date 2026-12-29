@@ -1,5 +1,5 @@
 import type { Mailbox, MailFailure, MailFilter, MailFolder, MailMessage, MailSummary } from "@studium-autopilot/uni";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   Button,
@@ -21,7 +21,8 @@ import { useMailKeys } from "./mailKeys";
 import { mailMeasure, mailTextColumn } from "./mailLayout";
 import { openMailLink } from "./mailLink";
 import { neighbours } from "./mailLists";
-import { MailPictures, splitPictures } from "./MailPictures";
+import { MailPictures } from "./MailPictures";
+import { splitPictures } from "./pictureLoads";
 import { knownMail, openedMail, openMail, rememberOpened } from "./mailSession";
 import { useMailStore } from "./mailStore";
 import { NO_SUBJECT } from "./mailText";
@@ -59,6 +60,8 @@ export function MailPage(props: MailPageProps) {
   const [message, setMessage] = useState<MailMessage | null>(() => openedMail(mailbox, folder, uid));
   const [failure, setFailure] = useState<MailFailure | null>(null);
   const [asked, setAsked] = useState(0);
+  /** What "Noch einmal" was pressed for. */
+  const failed = useRef<MailFailure | null>(null);
   const summary = message?.summary ?? knownMail(mailbox, { folder, uid });
   /** The parts of pictures that couldn't be shown in the text. */
   const [missing, setMissing] = useState<ReadonlySet<string>>(new Set());
@@ -70,10 +73,11 @@ export function MailPage(props: MailPageProps) {
   useEffect(() => {
     if (uid <= 0) return;
     let current = true;
-    void openMail(mailbox, folder, uid)
+    void openMail(mailbox, folder, uid, failed.current)
       .catch((): MailFailure => ({ kind: "unavailable", error: null }))
       .then((result) => {
         if (!current) return;
+        failed.current = null;
         if (result.kind !== "ok") return setFailure(result);
         setFailure(null);
         setMessage(result.value);
@@ -177,7 +181,15 @@ export function MailPage(props: MailPageProps) {
       <>
         <Txt tone="warn">{sentence}</Txt>
         {problem.kind === "not-found" ? null : (
-          <Button label="Noch einmal" small style={styles.start} onPress={() => setAsked((n) => n + 1)} />
+          <Button
+            label="Noch einmal"
+            small
+            style={styles.start}
+            onPress={() => {
+              failed.current = problem;
+              setAsked((n) => n + 1);
+            }}
+          />
         )}
       </>
     ) : (

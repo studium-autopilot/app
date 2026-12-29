@@ -8,17 +8,11 @@ import { listTime, rowPerson } from "./mailText";
 
 /** The student first reads: leafing through mails asks for no conversation. */
 const WAIT_MS = 700;
-const ANSWER = /^\s*(?:re|aw|antw|fwd?|wg)\s*(?:\[\d+\])?:/i;
 
-/** Whether the mail looks like part of a conversation; asking costs the server a search in two folders. */
-const mayHaveMore = (message: MailMessage): boolean =>
-  message.references.length > 0 ||
-  message.inReplyTo !== null ||
-  message.summary.answered ||
-  message.summary.folder === "sent" ||
-  ANSWER.test(message.summary.subject);
-
-/** The other mails of the conversation, from Eingang and Gesendet, oldest first; nothing until there are any. */
+/**
+ * The other mails of the conversation, from Eingang and Gesendet, oldest first; nothing until there are any. Every mail asks: the
+ * first of a conversation doesn't show that an answer came.
+ */
 export function MailConversation({
   mailbox,
   message,
@@ -35,7 +29,6 @@ export function MailConversation({
   const latest = useRef(message);
   latest.current = message;
   useEffect(() => {
-    if (!mayHaveMore(latest.current)) return;
     let current = true;
     const timer = setTimeout(async () => {
       touch(mailbox);

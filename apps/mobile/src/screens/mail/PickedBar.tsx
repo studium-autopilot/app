@@ -1,6 +1,7 @@
 import type { MailSummary } from "@studium-autopilot/uni";
 import { StyleSheet, View } from "react-native";
 import { Button, SPACE, Txt } from "../../ui";
+import { mailKey } from "./mailStore";
 import type { MailActions } from "./useMailActions";
 
 /** Under the head while mails are being picked: how many, all of them at once, and what to do with them. */
@@ -15,7 +16,8 @@ export function PickedBar({
   /** The mails in the list now. */
   shown: readonly MailSummary[];
   actions: MailActions;
-  onPick: (uids: ReadonlySet<number>) => void;
+  /** By `mailKey`. */
+  onPick: (mails: ReadonlySet<string>) => void;
   /** The mails went or were marked: picking ends. */
   onDone: () => void;
 }) {
@@ -41,7 +43,7 @@ export function PickedBar({
           small
           flush="trailing"
           disabled={!shown.length}
-          onPress={() => onPick(new Set(all ? [] : shown.map((mail) => mail.uid)))}
+          onPress={() => onPick(new Set(all ? [] : shown.map(mailKey)))}
         />
       </View>
       <View style={styles.actions}>

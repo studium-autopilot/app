@@ -28,6 +28,7 @@ export { EmptyState } from "./primitives/EmptyState";
 export { FitRows } from "./primitives/FitRows";
 export { Footnote } from "./primitives/Footnote";
 export { Icon, type IconProps } from "./primitives/Icon";
+export { IconButton, type IconButtonProps } from "./primitives/IconButton";
 export { LinkCard, type LinkCardProps } from "./primitives/LinkCard";
 export { LockCard, type LoginLock } from "./primitives/LockCard";
 export { Swatch } from "./primitives/ModuleTag";

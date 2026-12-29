@@ -1,6 +1,17 @@
 import type { MailMessage } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
-import { changed, forgotten, ownWords, startFields, threadOf, type ComposeFields } from "./composeFields";
+import {
+  changed,
+  forgotten,
+  ownWords,
+  senderChanged,
+  startFields,
+  threadOf,
+  withFiles,
+  withoutFile,
+  type ComposeFields,
+  type ComposeFile,
+} from "./composeFields";
 import { readMailto } from "./mailto";
 
 const NO_LINK = readMailto("");
@@ -88,5 +99,34 @@ describe("closing and sending", () => {
     expect(forgotten(fields({ text: reply }))).toEqual([]);
     const { text } = startFields("weiterleiten", { ...original, text: "Anbei der Plan." }, NO_LINK, null);
     expect(ownWords(text).trim()).toBe("");
+  });
+});
+
+describe("changes while something else runs", () => {
+  const file = (fileName: string): ComposeFile => ({
+    kind: "picked",
+    file: { fileName, mimeType: "application/pdf", bytes: new Uint8Array(1) },
+  });
+
+  it("adds picked files to the attachments there are now, not to those when the choice began", () => {
+    const [plan, sheet] = [file("Plan.pdf"), file("Blatt.pdf")];
+    const removed = withoutFile(fields({ files: [plan] }), plan);
+    expect(withFiles(removed, [sheet]).files).toEqual([sheet]);
+  });
+
+  it("asks before another sender written into a draft is lost, not for an empty new mail", () => {
+    expect(senderChanged("entwurf", "alex@example.org", "a.beispiel@example.org")).toBe(true);
+    expect(senderChanged("entwurf", "alex@example.org", "alex@example.org ")).toBe(false);
+    expect(senderChanged("neu", "alex@example.org", "a.beispiel@example.org")).toBe(false);
+  });
+});
+
+describe("a mailto link", () => {
+  it("may escape its fields' names too", () => {
+    expect(readMailto("mailto:a@example.org?%73ubject=Test&%62ody=Hallo&%E0%A4%A=x")).toMatchObject({
+      to: "a@example.org",
+      subject: "Test",
+      text: "Hallo",
+    });
   });
 });

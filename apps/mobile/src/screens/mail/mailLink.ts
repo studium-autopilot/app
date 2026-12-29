@@ -2,6 +2,7 @@
  * Links in a mail: http(s) in the browser, mailto as a new mail here; the mail package lets no other scheme through. The sender
  * wrote the link, so one whose text names another address than it leads to asks first: that is how a forged mail gets a login.
  */
+import type { MailSpan } from "@studium-autopilot/uni";
 import { router } from "expo-router";
 import { Linking } from "react-native";
 import { copyText } from "../../platform/copyText";
@@ -10,11 +11,28 @@ import { readMailto } from "./mailto";
 
 const WEB = /^https?:\/\//i;
 
+/** All of a link's text: a bold word in it makes several spans of one link, and none of them alone names the address. */
+export function linkText(spans: readonly MailSpan[], at: number): string {
+  const href = spans[at]?.href;
+  let [from, to] = [at, at];
+  while (from > 0 && spans[from - 1]?.href === href) from--;
+  while (to + 1 < spans.length && spans[to + 1]?.href === href) to++;
+  return spans
+    .slice(from, to + 1)
+    .map((span) => span.text)
+    .join("");
+}
+
+/** What a name ends with: letters, or an international ending as browsers write it. */
+const NAME = String.raw`(?:[\p{L}\d-]+\.)+(?:xn--[a-z\d-]+|\p{L}{2,})`;
+/** Four numbers alone may be a chapter or a version; after "https://" they are an address. */
+const HOST = String.raw`(?:https?:\/\/(?:[^\s/?#@]*@)?(\d{1,3}(?:\.\d{1,3}){3}|\[[\da-f:.]+\]|${NAME})|(?:[^\s/?#@]*@)?(${NAME}))`;
+const ADDRESS = new RegExp(String.raw`^\s*${HOST}(?::\d+)?(?:[/?#]\S*)?\s*$`, "iu");
+
 /** The host a web address names, without "www."; null for any other text. */
 export function hostOf(text: string): string | null {
-  const host = /^\s*(?:https?:\/\/)?(?:[^\s/?#@]*@)?((?:[\p{L}\d-]+\.)+\p{L}{2,})(?::\d+)?(?:[/?#]\S*)?\s*$/iu.exec(
-    text,
-  )?.[1];
+  const [, linked, bare] = ADDRESS.exec(text) ?? [];
+  const host = linked ?? bare;
   return host ? host.toLowerCase().replace(/^www\./, "") : null;
 }
 

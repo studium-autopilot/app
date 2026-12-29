@@ -46,12 +46,16 @@ function oneFolder(mails: readonly MailRef[]): { folder: MailFolder; generation:
   return { folder: first.folder, generation: first.generation, uids: mails.map((mail) => mail.uid) };
 }
 
+/** The largest UID there is (RFC 9051 §2.3.1.1: 32 bits). Counting past a larger number may not change it, and never ends. */
+const UID_MAX = 4_294_967_295;
+const isUid = (value: number): boolean => Number.isInteger(value) && value >= 1 && value <= UID_MAX;
+
 /** "3,5:7" as single numbers, at most `max` of them; null for anything else. */
 function expandSet(set: string, max: number): number[] | null {
   const out: number[] = [];
   for (const range of set.split(",")) {
     const [from = NaN, to = from] = range.split(":").map(Number);
-    if (!Number.isInteger(from) || !Number.isInteger(to) || Math.abs(to - from) >= max) return null;
+    if (!isUid(from) || !isUid(to) || Math.abs(to - from) >= max) return null;
     for (let uid = from; from <= to ? uid <= to : uid >= to; uid += from <= to ? 1 : -1) out.push(uid);
     if (out.length > max) return null;
   }
@@ -76,7 +80,10 @@ function newPlaces(reply: ImapReply, count: number): { generation: number; mails
 
 type Moved = { kind: "ok"; value: ReturnType<typeof newPlaces> } | typeof NO_TRASH;
 
-/** Moves mails of the selected folder. The target missing after all is `no-trash`; any other refusal is `unknown`. */
+/**
+ * Moves mails of the selected folder. The target missing after all is `no-trash`; any other refusal is `unknown`, unless the server
+ * named mails it had moved before it stopped (RFC 6851 §3.3): those are the answer.
+ */
 async function transfer(connection: ImapConnection, uids: readonly number[], target: string): Promise<Moved> {
   // The answer to the login may list no capabilities; before it the server doesn't name these two.
   if (!connection.capabilities.has("MOVE") && !connection.capabilities.has("UIDPLUS"))
@@ -88,8 +95,8 @@ async function transfer(connection: ImapConnection, uids: readonly number[], tar
   const word = moves ? "UID MOVE" : "UID COPY";
   const reply = await orInterrupted(() => connection.command(`${word} ${set} ${quoteMailbox(target)}`, word));
   if (reply.status === "NO" && ["TRYCREATE", "NONEXISTENT"].includes(codeWord(reply.code) ?? "")) return NO_TRASH;
-  expectOk(reply, word);
   const places = newPlaces(reply, uids.length);
+  if (!(moves && reply.status === "NO" && places)) expectOk(reply, word);
   if (moves) return { kind: "ok", value: places };
   // The originals go only once the copies' places are known, and only those that were copied.
   if (!places) throw new MailProtocolError("UID COPY without COPYUID");

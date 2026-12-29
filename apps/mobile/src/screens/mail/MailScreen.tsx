@@ -9,7 +9,7 @@ import { LockCard, PaneWidthProvider, Screen, SPACE, Txt, useTheme } from "../..
 import { MailboxPage } from "./MailboxPage";
 import { mailListWidth, mayStandSideBySide } from "./mailLayout";
 import { MailPage } from "./MailPage";
-import { folderOf } from "./mailFolders";
+import { filterOf, folderOf } from "./mailFolders";
 import { useMailKeys } from "./mailKeys";
 import { searchFor } from "./mailSearch";
 import { clearSearch, folderView, searchState, useFolder, useSearch } from "./mailStore";
@@ -34,7 +34,7 @@ export function MailScreen() {
  * keeps one column, each mail on its own page.
  */
 function Mail({ mailRoute }: { mailRoute: boolean }) {
-  const params = useLocalSearchParams<{ uid?: string; ordner?: string }>();
+  const params = useLocalSearchParams<{ uid?: string; ordner?: string; filter?: string }>();
   const access = useMailAccess();
   const actions = useActions();
   const { colors } = useTheme();
@@ -51,7 +51,8 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
           uid: Number.isInteger(uid) && uid > 0 ? uid : 0,
         };
   const [folder, setFolder] = useState<MailFolder>(chosen?.folder ?? "inbox");
-  const [filter, setFilter] = useState<MailFilter | null>(null);
+  // A mail opened from a narrowed list leafs through that list, on a page of its own too.
+  const [filter, setFilter] = useState<MailFilter | null>(() => filterOf(params.filter));
 
   // A search can start on a mail's page, for its folder and unfiltered: the list shows the folder the hits are from.
   const search = useSearch();
@@ -71,7 +72,8 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
   const mailbox = access?.kind === "ready" ? access.mailbox : null;
   const paramsOf = (next: Pick<MailSummary, "folder" | "uid">) => ({ uid: String(next.uid), ordner: next.folder });
   const turn = (next: MailSummary) => router.setParams(paramsOf(next));
-  const open = (next: MailSummary) => router.push({ pathname: "/postfach/[uid]", params: paramsOf(next) });
+  const open = (next: MailSummary) =>
+    router.push({ pathname: "/postfach/[uid]", params: { ...paramsOf(next), ...(filter ? { filter } : {}) } });
   /** Every mail with an address, in the list: beside the mail, or on the way back from it. */
   const find = (address: string, split: boolean) => {
     if (!mailbox) return;

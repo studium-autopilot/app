@@ -1,18 +1,6 @@
 import type { MailFilter, MailFolder } from "@studium-autopilot/uni";
-import { Pressable, StyleSheet, View } from "react-native";
-import {
-  Button,
-  Icon,
-  ICON,
-  PRESSED_OPACITY,
-  SearchField,
-  Segmented,
-  showActionSheet,
-  SPACE,
-  TAP,
-  Txt,
-  useTheme,
-} from "../../ui";
+import { StyleSheet, View } from "react-native";
+import { Button, IconButton, SearchField, Segmented, showActionSheet, SPACE, Txt } from "../../ui";
 import { folderName, isMainFolder, MAIN_FOLDERS } from "./mailFolders";
 import { useFolder, useFolders } from "./mailStore";
 
@@ -34,7 +22,6 @@ export function ListTools({
   filter: MailFilter | null;
   onFilter: (filter: MailFilter | null) => void;
 }) {
-  const { colors } = useTheme();
   const inbox = useFolder("inbox");
   const folders = useFolders();
   const choose = () => {
@@ -68,18 +55,12 @@ export function ListTools({
         <View style={styles.search}>
           <SearchField value={search} onChange={onSearch} placeholder={`${folderName(folder, folders)} durchsuchen`} />
         </View>
-        <Pressable
+        <IconButton
+          icon={filter ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"}
+          label={filter ? `Filter: ${FILTER_LABEL[filter]}` : "Filtern"}
+          flush="trailing"
           onPress={choose}
-          accessibilityRole="button"
-          accessibilityLabel={filter ? `Filter: ${FILTER_LABEL[filter]}` : "Filtern"}
-          style={({ pressed }) => [styles.filter, pressed ? { opacity: PRESSED_OPACITY } : null]}
-        >
-          <Icon
-            name={filter ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"}
-            size={ICON.bar}
-            color={colors.accentText}
-          />
-        </Pressable>
+        />
       </View>
       {filter ? (
         <View style={styles.line}>
@@ -97,5 +78,4 @@ const styles = StyleSheet.create({
   tools: { gap: SPACE.s },
   line: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
   search: { flex: 1, minWidth: 0 },
-  filter: { width: TAP, height: TAP, alignItems: "center", justifyContent: "center", marginRight: -SPACE.s },
 });

@@ -15,6 +15,8 @@ export function SignatureSheet({ visible, onClose }: { visible: boolean; onClose
   useEffect(() => {
     if (!visible) return;
     let current = true;
+    // Opened again, the field waits for what is stored: what is typed before that came would be replaced by it.
+    setText(null);
     void actions.mail.mailSignature().then((signature) => {
       if (!current) return;
       setSaved(signature ?? "");

@@ -10,7 +10,8 @@ import { MailList, type Chosen } from "./MailList";
 import { narrowedAnew } from "./mailLists";
 import { moreHits, searchAgain, searchFor } from "./mailSearch";
 import { loadFolder } from "./mailSession";
-import { useFolder, useFolders, useSearch } from "./mailStore";
+import { listKey, picksIn, type Picks } from "./mailPicks";
+import { mailKey, useFolder, useFolders, useSearch } from "./mailStore";
 import { PickedBar } from "./PickedBar";
 import { SignatureSheet } from "./SignatureSheet";
 import { useMailActions } from "./useMailActions";
@@ -68,22 +69,26 @@ export function MailboxPage({
   const view = useFolder(folder, filter);
   const search = useSearch();
   const actions = useMailActions(mailbox);
-  const [picked, setPicked] = useState<ReadonlySet<number> | null>(null);
+  const list = listKey(folder, filter, search.hits ? search.text : "");
+  const [picks, setPicks] = useState<Picks | null>(null);
+  const picked = picksIn(picks, list);
+  if (picks && !picked) setPicks(null);
+  const setPicked = (mails: ReadonlySet<string> | null) => setPicks(mails && { list, mails });
   const [signature, setSignature] = useState(false);
   useMailboxLoad(mailbox, folder, filter);
 
   const shown = search.hits?.mails ?? view.mails;
-  const pickedMails = picked ? shown.filter((mail) => picked.has(mail.uid)) : [];
+  const pickedMails = picked ? shown.filter((mail) => picked.has(mailKey(mail))) : [];
   const rowActions = useRowActions({
     actions,
     open: onOpen,
     toggle: (mail) =>
-      setPicked((uids) => {
-        const next = new Set(uids);
-        if (!next.delete(mail.uid)) next.add(mail.uid);
-        return next;
+      setPicks((before) => {
+        const mails = new Set(picksIn(before, list));
+        if (!mails.delete(mailKey(mail))) mails.add(mailKey(mail));
+        return { list, mails };
       }),
-    pick: (mail) => setPicked(new Set([mail.uid])),
+    pick: (mail) => setPicked(new Set([mailKey(mail)])),
     close: (mail) => {
       if (chosen?.uid === mail.uid && chosen.folder === mail.folder) onClose();
     },
@@ -155,7 +160,7 @@ export function MailboxPage({
         onPick={setPicked}
         onDone={() => {
           setPicked(null);
-          if (chosen && picked.has(chosen.uid) && shown[0]?.folder === chosen.folder) onClose();
+          if (pickedMails.some((mail) => mail.uid === chosen?.uid && mail.folder === chosen.folder)) onClose();
         }}
       />
     ) : (

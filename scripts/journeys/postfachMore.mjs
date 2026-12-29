@@ -54,6 +54,26 @@ export const postfachMoreJourneys = [
     ],
   },
   {
+    // Picked in one folder, then a search from the open mail shows another: nothing there is picked, and picking has ended.
+    id: "postfach-pick-search",
+    area: "postfach",
+    covers: ["postfach-select", "postfach-person"],
+    args: [
+      ...at("/postfach", "--viewport", "ipad"),
+      ...tap(LENA),
+      ...expect("Hi Alex,"),
+      ...exact("Ordner", "Praktikum"),
+      "--long-press",
+      "Praktikum im Frühjahr",
+      ...exact("Auswählen"),
+      ...expect("1 ausgewählt"),
+      ...tap("Absender: Lena Muster"),
+      ...exact("Mails mit dieser Person suchen"),
+      ...expect("TREFFER", LENA),
+      ...not("ausgewählt", "Mails auswählen"),
+    ],
+  },
+  {
     // A swipe to the left deletes, one to the right turns read and unread around.
     id: "postfach-swipe",
     area: "postfach",
@@ -95,6 +115,23 @@ export const postfachMoreJourneys = [
       ...aria('tab "Eingang"'),
       ...exact("Filtern", "Ungelesene"),
       ...expect("Alles gelesen."),
+    ],
+  },
+  {
+    // From a narrowed list on a phone: the mail's page leafs through that list, past the mails it leaves out.
+    id: "postfach-filter-turn",
+    area: "postfach",
+    covers: ["postfach-filter", "postfach-turn"],
+    args: [
+      ...PHONE,
+      "--long-press",
+      LIBRARY,
+      ...exact("Markieren", "Filtern", "Markierte"),
+      ...expect("Nur markierte Mails"),
+      ...not(LENA),
+      ...tap("Prüfungsanmeldung"),
+      ...tap("Ältere Mail: Universitätsbibliothek"),
+      ...aria(`heading "${LIBRARY}: 1 Medium"`),
     ],
   },
   {
@@ -140,6 +177,20 @@ export const postfachMoreJourneys = [
       ...aria('heading "Postfach"'),
       ...tap("Entwürfe"),
       ...not("Doch nicht"),
+    ],
+  },
+  {
+    // Another sender is a change of the draft like any other.
+    id: "postfach-draft-sender",
+    area: "postfach",
+    covers: ["postfach-draft"],
+    args: [
+      ...PHONE,
+      ...tap("Entwürfe", "Frage zu Aufgabe 2"),
+      ...exact("Kopie, Blindkopie, Von"),
+      ...type("Von", "a.beispiel@student.example.org"),
+      ...exact("Abbrechen"),
+      ...expect("Du hast den Entwurf geändert."),
     ],
   },
   {
