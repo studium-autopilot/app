@@ -4,11 +4,17 @@
  * `PROGRESS_MS`.
  */
 import type { SyncProgress } from "@studium-autopilot/uni";
-import type { RefreshStep } from "../state/connections";
+import type { FeedLog, RefreshStep } from "../state/connections";
+import { feedsReadNow } from "./feedsRead";
 import type { Runtime } from "./runtime";
+
+/** The order the steps show in. They run side by side, so the furthest one begun shows and an earlier one never takes its place. */
+const ORDER: readonly RefreshStep[] = ["central", "timetable", "calendar", "enrollments", "documents"];
 
 /** The run's step; the documents' progress stays through the steps after them (a second read of the calendar), so every place keeps the count. */
 export function step(rt: Runtime, current: RefreshStep): void {
+  const shown = rt.uni.refresh.running ? rt.uni.refresh.step : null;
+  if (shown && ORDER.indexOf(current) <= ORDER.indexOf(shown)) return;
   rt.uni.refresh = { ...rt.uni.refresh, running: true, step: current };
   rt.changed();
 }
@@ -20,6 +26,13 @@ export function step(rt: Runtime, current: RefreshStep): void {
 export function reach(rt: Runtime): void {
   if (rt.uni.refresh.connected || !rt.uni.refresh.running) return;
   rt.uni.refresh = { ...rt.uni.refresh, connected: true };
+  rt.changed();
+}
+
+/** A feed was read and stored: the screens show it, and its "Stand", at once instead of when the whole refresh ends. */
+export function feedRead(rt: Runtime, log: FeedLog): void {
+  const { feedsReadAt } = rt.uni.refresh;
+  rt.uni.refresh = { ...rt.uni.refresh, feedsReadAt: feedsReadNow(feedsReadAt, log, rt.deps.clock.now()) };
   rt.changed();
 }
 

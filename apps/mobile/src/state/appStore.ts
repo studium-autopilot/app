@@ -5,9 +5,9 @@ import { documentActions } from "./documentActions";
  * migrates the database, loads every table into memory and then serves snapshots from memory. Every action waits for that, so a
  * screen may call one right at launch (the `-saDemo` launch argument calls `saveUniLogin("demo", "demo")`).
  *
- * Refresh is single-flight: on app start in the foreground and when the app comes to the foreground (at most every 15 minutes,
- * once more at the launch after one killed on the way), on pull-to-refresh and the button, from the background task with a
- * 25 s budget and rounds of the documents after it, and in the Windows app every 15 minutes while it runs. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
+ * Refresh is single-flight: on its own at a launch, on a return and while the app is open, every 15 minutes and sooner after one
+ * that had no connection (`ownRefreshes.ts`), on pull-to-refresh and the button, and from the background task with a 25 s budget
+ * and rounds of the documents after it. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
  * it: at launch (a fresh install waits a little for it before the first start, so a student with another device skips that), in
  * the foreground, after own writes, in the background task and on another device's change.
  */
@@ -257,7 +257,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     unawaited,
     checkIn,
     syncForeground: (r) => syncs.foreground(r),
-    autoRefresh: () => own.auto(),
+    autoRefresh: () => own.auto(true),
     runtime,
   });
 

@@ -16,6 +16,7 @@ import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
 import { createRunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
 
+import type { Sleep } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import { type IliasClient } from "../ilias/client";
 
@@ -23,6 +24,7 @@ import { atOnce, createTurns } from "./atOnce";
 import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
 import { DOWNLOAD_LEASE_MS } from "./download";
+import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
@@ -62,6 +64,10 @@ export interface SyncDeps {
   catalog: ProgrammeCatalog;
   budget: SyncBudget;
   signal?: AbortSignalLike | null;
+  /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */
+  sleep?: Sleep;
+  /** Downloads running anywhere in the app, by document: a tap joins the sync's, and the sync leaves a tap's alone. */
+  transfers?: Transfers;
   onProgress?: (progress: SyncProgress) => void;
   /** Pages and files fetched at once; default the ILIAS throttle's `parallel`. */
   parallel?: number;

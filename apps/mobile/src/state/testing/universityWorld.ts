@@ -99,24 +99,24 @@ export const addToFeed = (feed: string, uid: string, summary: string, day: strin
     ].join("\r\n"),
   );
 
-const COURSES = Array.from({ length: Number(process.env.SA_COURSES ?? 9) }, (_, index) => 1000 + index * 1000);
 const DATE = "12. Okt 2026, 09:31";
 const FILE_BYTES = 800_000;
+const CHUNK_BYTES = 200_000;
 
 interface Folder {
   type: string;
   items: PageItem[];
 }
 
-/** 9 courses of 6 folders with a folder each and 6 sessions: 172 pages with "Meine Kurse und Gruppen", 756 files. */
-function semester(): { folders: Map<string, Folder>; files: string[] } {
+/** Courses of 6 folders with a folder each and 6 sessions: 19 pages and 84 files a course. */
+function semester(courses: readonly number[]): { folders: Map<string, Folder>; files: string[] } {
   const folders = new Map<string, Folder>();
   const files: string[] = [];
   const file = (ref: string): PageItem => {
     files.push(ref);
     return { ref, type: "file", title: `Unterlage ${ref}`, props: ["pdf", "800 KB", DATE] };
   };
-  for (const course of COURSES) {
+  for (const course of courses) {
     const root: PageItem[] = [];
     for (let f = 0; f < 6; f++) {
       const folder = String(course + 10 + f);
@@ -142,8 +142,14 @@ function semester(): { folders: Map<string, Folder>; files: string[] } {
 }
 
 /** `files`: where the app keeps its downloads; `time`: the clock the store runs on. */
-export function universityWorld(time: VirtualTime, files: AppFileSystem, network: Network = WIFI): UniversityWorld {
-  const { folders, files: refs } = semester();
+export function universityWorld(
+  time: VirtualTime,
+  files: AppFileSystem,
+  network: Network,
+  courses: number,
+): UniversityWorld {
+  const roots = Array.from({ length: courses }, (_, index) => 1000 + index * 1000);
+  const { folders, files: refs } = semester(roots);
   const sizes = new Map(refs.map((ref) => [ref, FILE_BYTES]));
   const ilias: FakeIlias = { pages: new Map(), files: new Map(), intercept: null, latencyMs: 0 };
   const draw = (id: string) => {
@@ -152,7 +158,7 @@ export function universityWorld(time: VirtualTime, files: AppFileSystem, network
   };
   ilias.pages.set(
     "memberships",
-    membershipsPage(COURSES.map((ref, i) => ({ ref: String(ref), type: "crs", title: `B1${i}0 Kurs ${i}` }))),
+    membershipsPage(roots.map((ref, i) => ({ ref: String(ref), type: "crs", title: `B1${i}0 Kurs ${i}` }))),
   );
   for (const id of folders.keys()) draw(id);
   for (const ref of refs) ilias.files.set(ref, `%PDF|${ref}`);
@@ -179,14 +185,22 @@ export function universityWorld(time: VirtualTime, files: AppFileSystem, network
       const at = time.clock.now();
       await answer(world.network.central, 2_000);
       world.asked.push({ at, done: time.clock.now(), host: "central", kind: "central", ref: "" });
-      return { status: 200, bytes: new TextEncoder().encode(JSON.stringify({ schema: 1, erstellt: "2026-11-09", dateien: {}, pause: false })) };
+      return {
+        status: 200,
+        bytes: new TextEncoder().encode(
+          JSON.stringify({ schema: 1, erstellt: "2026-11-09", dateien: {}, pause: false }),
+        ),
+      };
     },
   };
-  /** One answer: its server's time, then its bytes over the link every answer shares. */
+  /** One answer: its server's time, then its bytes over the link, chunk by chunk in turn with every other running answer. */
   const answer = async (latency: number, bytes: number) => {
     await time.sleep(latency);
-    linkFreeAt = Math.max(linkFreeAt, time.clock.now()) + (bytes / world.network.bytesPerSecond) * 1000;
-    await time.sleep(linkFreeAt - time.clock.now());
+    for (let left = bytes; left > 0; left -= CHUNK_BYTES) {
+      const took = (Math.min(left, CHUNK_BYTES) / world.network.bytesPerSecond) * 1000;
+      linkFreeAt = Math.max(linkFreeAt, time.clock.now()) + took;
+      await time.sleep(linkFreeAt - time.clock.now());
+    }
   };
 
   const login = (request: SentRequest, path: string): FakeReply | null => {

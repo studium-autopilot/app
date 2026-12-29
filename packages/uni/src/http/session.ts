@@ -17,7 +17,7 @@
 import { COOKIELESS_SERVICES, LIMITS, SERVICE_HOSTS, type SessionService } from "../config";
 import { UniError, isUniError } from "../errors";
 import type { HostContact } from "./hostContact";
-import type { Throttle } from "./throttle";
+import type { Lane, Throttle } from "./throttle";
 import type { TimeoutProbe } from "./timeoutProbe";
 import type { AbortSignalLike, DownloadResponse, Transport, TransportRequest } from "./transport";
 import { assertAllowedUrl, encodeForm, hostOf, isAllowedUrl, toRequestUrl, type FormField } from "./url";
@@ -30,6 +30,8 @@ export interface SessionDeps {
   transport: Transport;
   /** The throttle shared by every session of this service. */
   throttle: Throttle;
+  /** The lane of every request of this session: "now" for what the student waits for. Default: each request's own, else "page". */
+  lane?: Lane;
   userAgent: string;
   /** Tells a timeout from a closed university network (ILIAS and Alma); without it a timeout stays a timeout. */
   probe?: TimeoutProbe | null;
@@ -61,6 +63,8 @@ export interface Page {
 }
 
 export interface FileRequest {
+  /** "file" or "bulk" for one loaded ahead; the session's own lane wins. */
+  lane?: Lane;
   url: string;
   /** Opaque file reference the transport streams to (see `DownloadRequest`). */
   destination: string;
@@ -200,7 +204,7 @@ export function createSession(deps: SessionDeps): Session {
       const timeoutMs = request.timeoutMs ?? LIMITS.pageTimeoutMs;
       const track = tracking(request.url, request.onAnswer);
       try {
-        const release = await deps.throttle.acquire();
+        const release = await deps.throttle.acquire(deps.lane ?? "page");
         try {
           // Taken once the slot is ours: a request that waited in the throttle behind one that just answered gets the whole limit.
           const answerMs = answerLimit(request.url, timeoutMs);
@@ -241,7 +245,7 @@ export function createSession(deps: SessionDeps): Session {
       const signal = request.signal ?? null;
       const track = tracking(request.url, request.onAnswer);
       try {
-        const release = await deps.throttle.acquire();
+        const release = await deps.throttle.acquire(deps.lane ?? request.lane ?? "page");
         try {
           const response = await guarded(request.url, signal, () =>
             deps.transport.download({

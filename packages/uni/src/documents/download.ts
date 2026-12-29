@@ -17,6 +17,8 @@ import type { AbortSignalLike } from "../http/transport";
 import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
 import type { LoginAttempt } from "../login/attempt";
+import { again, type AgainDeps } from "./again";
+import { once, type Transfers } from "./transfers";
 import { joinPath, parentPath, TEMP_DIR, tempPathOf, type PageTexts } from "./fileSystem";
 import {
   documentFileName,
@@ -51,6 +53,10 @@ export interface DownloadDeps extends RelocateDeps {
   local?: RunQueue;
   /** Downloads at once in one run: see `DownloadHalt`. */
   halt?: DownloadHalt;
+  /** Tries a broken connection again (`again.ts`); without it the download fails at the first one. */
+  again?: AgainDeps;
+  /** The app's running downloads (`Transfers`); without it a second one of the same document answers "busy". */
+  transfers?: Transfers;
 }
 
 /**
@@ -263,7 +269,11 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
 }
 
 /** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
-export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
+export function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
+  return once(deps.transfers, id, () => transfer(deps, id, maxBytes));
+}
+
+async function transfer(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
   const local: RunQueue = deps.local ?? ((work) => work());
   const now = deps.clock.now();
   const begun = await local(async (): Promise<Begun> => {
@@ -283,11 +293,9 @@ export async function downloadFile(deps: DownloadDeps, id: string, maxBytes: num
   if (stop) return fail({ kind: "stopped", stop });
   let outcome: DownloadOutcome;
   try {
-    outcome = await deps.client.download(itemOf(started), {
-      destination: tempPathOf(id),
-      maxBytes,
-      signal: deps.signal,
-    });
+    const target = { destination: tempPathOf(id), maxBytes, signal: deps.signal };
+    const download = () => deps.client.download(itemOf(started), target);
+    outcome = await (deps.again ? again(deps.again, download) : download());
   } catch (error) {
     return endWith(thrownFailure(error));
   }

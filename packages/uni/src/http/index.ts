@@ -9,7 +9,7 @@ export type {
 export { createCookieJar } from "./cookieJar";
 export { createFetchTransport, type ByteWriter, type FetchLike, type FetchTransport } from "./fetchTransport";
 export { createHostContact, type HostContact } from "./hostContact";
-export { createThrottle, type Sleep, type Throttle } from "./throttle";
+export { createThrottle, type Lane, type Sleep, type Throttle } from "./throttle";
 export { createTimeoutProbe, type TimeoutProbe } from "./timeoutProbe";
 export { createSession, type Page, type Session } from "./session";
 export { hostOf, isAllowedUrl, parseUrl, queryParam, resolveUrl, type FormField, type ParsedUrl } from "./url";

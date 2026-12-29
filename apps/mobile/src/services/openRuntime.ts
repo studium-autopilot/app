@@ -91,6 +91,7 @@ export async function openRuntime(
       iliasGroups: [],
       iliasMemberships: [],
       downloading: new Set(),
+      transfers: new Map(),
       indexing: null,
       storageSettling: null,
       containerUnchecked: false,

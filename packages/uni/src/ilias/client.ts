@@ -102,6 +102,9 @@ function statusProblem(
   return status >= 400 ? readFailed("unknown", `status=${status}`) : null;
 }
 
+/** A file this small gives its place back within seconds, even on a slow connection: a tap can wait for it (`Lane`). */
+const SMALL_FILE_BYTES = 2_000_000;
+
 /** The file name a download announces: RFC 6266 `filename*=UTF-8''…` first, then `filename="…"`; null without either. */
 export function dispositionFileName(header: string): string | null {
   const extended = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header)?.[1]?.trim();
@@ -241,6 +244,7 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
         const seen = generation;
         const response = await session.download({
           url,
+          lane: item.size !== null && item.size <= SMALL_FILE_BYTES ? "file" : "bulk",
           destination: target.destination,
           maxBytes: target.maxBytes,
           signal,

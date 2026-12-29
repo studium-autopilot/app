@@ -22,7 +22,7 @@ import { berlinToday, catalogOf, type ProgrammeCatalog } from "@studium-autopilo
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
-import { setDevice, type Runtime } from "./runtime";
+import { setDevice, sleepFor, type Runtime } from "./runtime";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
 
 import { buildDocumentsSnapshot, pageTextsOf } from "./documentsView";
@@ -173,6 +173,8 @@ export async function runSync(
     clock: rt.deps.clock,
     catalog: rt.catalog,
     budget: { ms: budgetMs },
+    sleep: sleepFor(rt),
+    transfers: rt.docs.transfers,
     ...(onProgress ? { onProgress } : {}),
   });
 }
@@ -192,6 +194,7 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
         pageTexts: pageTextsOf(rt),
         clock: rt.deps.clock,
         catalog: rt.catalog,
+        transfers: rt.docs.transfers,
       }),
     );
   } finally {
@@ -199,6 +202,8 @@ export async function downloadOne(rt: Runtime, client: IliasClient, id: string):
     rest.delete(id);
     rt.docs.downloading = rest;
     await refreshDocumentsView(rt);
+    // A newer build (the running sync's) took this one's place: the tap opens the file from the view, so it waits for that one.
+    await rt.docs.building?.done;
     rt.changed();
   }
 }

@@ -1,17 +1,4 @@
 /** Calendar/timetable feed steps and closed-service tracking for refresh runs. */
-/**
- * One refresh, in this order: central data → the Alma timetable feed and the ILIAS calendar feed, asked at once (its sessions are
- * matched against the fresh timetable, so it is read once that is there) → documents, and beside them Alma's page "Belegungen"
- * (once a day, not in the background task; each service has its own throttle, and their logins take turns, `uniAccess.ts`) → the
- * ILIAS calendar again when the sync taught it new modules (not in the background task). Each
- * step keeps the old state when it fails and reports a `RefreshProblem`; the most urgent one is shown. A service that answered
- * `vpn-required` (outside the university network without eduVPN) or `offline` is left out for the rest of the run, its next step
- * would only wait out the same limit, and the run notes the closed ones, so the hint names them (`ClosedServices`). The run
- * ends with its `RefreshOutcome`: whether anything came from ILIAS or Alma. The caller (`createAppStore`) keeps it single-flight. A
- * background run gets one budget for everything and spends what is left on the documents; later rounds of the background task
- * continue them (`services/backgroundRounds.ts`), and the next refresh goes on from where the last one stopped. Each timetable a step replaces is compared with the stored one; at the end the changes not told yet ring with what
- * changed in ILIAS (`services/changes.ts`), after the mandatory dates the refresh moved (`services/dateChanges.ts`).
- */
 import {
   berlinToday,
   nextSemester,
@@ -21,7 +8,7 @@ import {
   type ModuleCode,
   type Timetable,
 } from "@studium-autopilot/core";
-import { ALMA_TIMETABLE_READER, objectModules, type Trigger } from "@studium-autopilot/uni";
+import { ALMA_TIMETABLE_READER, objectModules, type RunQueue } from "@studium-autopilot/uni";
 import { saveDeviceValues, type DeviceValues } from "../data/deviceRepo";
 import { loadReference, replaceEvents, replaceTimetable, upsertEvents } from "../data/referenceRepo";
 import type { ClosedServices, FeedLog, RefreshProblem } from "../state/connections";
@@ -38,8 +25,21 @@ import {
 } from "./feeds";
 
 import { closedServices, type Service } from "./problems";
-import { reach, step } from "./refreshStatus";
-import { accessOf, type Runtime } from "./runtime";
+import { feedRead, reach, step } from "./refreshStatus";
+import type { Runtime } from "./runtime";
+import type { UniAccess } from "./uniAccess";
+
+/** What the steps of one refresh share. */
+export interface RunContext {
+  /** One access for the whole run: one ILIAS login serves the calendar and the documents. Null without a login. */
+  access: UniAccess | null;
+  background: boolean;
+  /**
+   * Storing what a step read, one step at a time: central data, Alma and the calendar are asked at once and each replaces its part
+   * of `rt.reference`, so two that stored at the same moment would lose one's part on the screens.
+   */
+  storing: RunQueue;
+}
 
 export interface FeedSteps {
   problems: RefreshProblem[];
@@ -87,7 +87,7 @@ type Timetables = readonly Timetable[] | Promise<readonly Timetable[]>;
 /** `timetables` (Alma's and the central one) as a promise while the Alma step runs beside it, whose label stays till then. */
 async function calendarStep(
   rt: Runtime,
-  deps: FeedDeps,
+  { access, storing }: RunContext & { access: UniAccess },
   until: IsoDate,
   timetables: Timetables,
   modules: ReadonlyMap<string, ModuleCode>,
@@ -98,14 +98,25 @@ async function calendarStep(
     () => undefined,
   );
   try {
-    const calendar = await refreshIliasCalendar(deps, until, rt.catalog, modules, timetables);
+    const calendar = await refreshIliasCalendar(
+      { access, credentials: rt.credentials },
+      until,
+      rt.catalog,
+      modules,
+      timetables,
+    );
     if (calendar.kind !== "ok") return { problem: calendar.kind === "problem" ? calendar.problem : null };
     const { events, complete } = calendar.value;
     reach(rt);
-    await rt.db.transaction((tx) =>
-      complete ? replaceEvents(tx, "ilias", events) : upsertEvents(tx, "ilias", events),
-    );
-    return { problem: null, log: calendar.value.log };
+    await storing(async () => {
+      await rt.db.transaction((tx) =>
+        complete ? replaceEvents(tx, "ilias", events) : upsertEvents(tx, "ilias", events),
+      );
+      rt.reference = await loadReference(rt.db);
+    });
+    const { log } = calendar.value;
+    feedRead(rt, { ilias: log });
+    return { problem: null, log };
   } finally {
     done = true;
   }
@@ -126,17 +137,15 @@ async function both<A, B>(a: Promise<A>, b: Promise<B>): Promise<[A, B]> {
  */
 export async function calendarAgain(
   rt: Runtime,
-  trigger: Trigger,
+  run: RunContext,
   known: number,
 ): Promise<{ problem: RefreshProblem | null; log?: FeedLog["ilias"] }> {
-  const access = accessOf(rt, trigger);
+  const { access } = run;
   const modules = await iliasModules(rt);
   if (!access || modules.size <= known) return { problem: null };
   const until = feedHorizon(berlinToday(rt.deps.clock));
   const timetables = [rt.reference.timetables.alma, rt.reference.timetables.central];
-  const calendar = await calendarStep(rt, { access, credentials: rt.credentials }, until, timetables, modules);
-  if (calendar.log) rt.reference = await loadReference(rt.db);
-  return calendar;
+  return calendarStep(rt, { ...run, access }, until, timetables, modules);
 }
 
 /**
@@ -158,12 +167,22 @@ export const comparesAlma = (rt: Runtime): boolean =>
  * baseline. The timetable and what it changed are stored in one transaction: killed between them, the next read would compare the
  * new timetable with itself and lose the changes.
  */
-export async function almaStep(rt: Runtime, deps: FeedDeps, until: IsoDate): Promise<FeedResult<AlmaTimetableRead>> {
+export async function almaStep(
+  rt: Runtime,
+  deps: FeedDeps,
+  storing: RunQueue,
+  until: IsoDate,
+): Promise<FeedResult<AlmaTimetableRead>> {
   step(rt, "timetable");
   const before = rt.reference.timetables.alma;
   const timetable = await refreshAlmaTimetable(deps, until, rt.catalog, before);
   if (timetable.kind !== "ok") return timetable;
-  const after = timetable.value.timetable;
+  await storing(() => storeAlma(rt, before, timetable.value.timetable));
+  feedRead(rt, { alma: timetable.value.log });
+  return timetable;
+}
+
+async function storeAlma(rt: Runtime, before: Timetable, after: Timetable): Promise<void> {
   const baseline = rt.device.almaReader !== ALMA_TIMETABLE_READER;
   const compares = !baseline && comparesAlma(rt);
   const open = compares ? await openChangesWith(rt, before, after) : null;
@@ -178,11 +197,11 @@ export async function almaStep(rt: Runtime, deps: FeedDeps, until: IsoDate): Pro
   });
   rt.device = { ...rt.device, ...values };
   rt.reference = { ...rt.reference, timetables: { ...rt.reference.timetables, alma: after } };
-  return timetable;
 }
 
-export async function feedSteps(rt: Runtime, trigger: Trigger, background: boolean): Promise<FeedSteps> {
-  const access = accessOf(rt, trigger);
+/** `central`: the central data's step, whose timetable the calendar's sessions are matched against too. */
+export async function feedSteps(rt: Runtime, run: RunContext, central: Promise<unknown>): Promise<FeedSteps> {
+  const { access, background, storing } = run;
   if (!access) return { problems: [], log: {}, modules: null, closed: OPEN, reached: 0, enrollments: null };
   const deps = { access, credentials: rt.credentials };
   const today = berlinToday(rt.deps.clock);
@@ -193,19 +212,21 @@ export async function feedSteps(rt: Runtime, trigger: Trigger, background: boole
   // Both feeds at once, each through its own service's session and throttle: a closed network costs one wait, not one per
   // service. The calendar is read, and its link's renewal logs in, only after the Alma step (one login at a time).
   const modules = await iliasModules(rt);
-  const almaRead = almaStep(rt, deps, until).then((read) => {
+  const almaRead = almaStep(rt, deps, storing, until).then((read) => {
     if (read.kind === "ok") reach(rt);
     return read;
   });
-  const timetables = almaRead.then(() => [rt.reference.timetables.alma, rt.reference.timetables.central]);
-  const [timetable, calendar] = await both(almaRead, calendarStep(rt, deps, until, timetables, modules));
+  const timetables = Promise.all([almaRead, central]).then(() => [
+    rt.reference.timetables.alma,
+    rt.reference.timetables.central,
+  ]);
+  const [timetable, calendar] = await both(almaRead, calendarStep(rt, { ...run, access }, until, timetables, modules));
   if (timetable.kind === "ok") log.alma = timetable.value.log;
   else if (timetable.kind === "problem") problems.push(timetable.problem);
   if (calendar.log) log.ilias = calendar.log;
   if (calendar.problem) problems.push(calendar.problem);
   const reached = (timetable.kind === "ok" ? 1 : 0) + (calendar.log ? 1 : 0);
 
-  if (calendar.log || timetable.kind === "ok") rt.reference = await loadReference(rt.db);
   const closed = closing(
     closing(OPEN, "ilias", calendar.problem),
     "alma",

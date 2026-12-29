@@ -7,6 +7,7 @@ import { isUniError, noAnswerOf } from "../errors";
 import type { AbortSignalLike } from "../http/transport";
 import type { IliasClient } from "../ilias/client";
 import { downloadFile, TAP_DOWNLOAD_MAX_BYTES, type RunStop } from "./download";
+import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import type { NamingCatalog } from "./names";
 import { applyListing } from "./reconcile";
@@ -25,6 +26,8 @@ export interface DownloadDocumentDeps {
   /** The student's catalog, for the names of files the tap lists or downloads (`documentFileName`). */
   catalog: NamingCatalog;
   signal?: AbortSignalLike | null;
+  /** The app's running downloads: one of this document is waited for instead of answered as "busy". */
+  transfers?: Transfers;
 }
 
 export type DownloadDocumentResult =
@@ -75,6 +78,12 @@ async function refreshVideo(
 }
 
 export async function downloadDocument(id: string, deps: DownloadDocumentDeps): Promise<DownloadDocumentResult> {
+  // The sync is loading it already: its end is this tap's, unless it ended without the file (the run's budget, a broken connection).
+  const joined = await deps.transfers?.get(id)?.catch(() => null);
+  if (joined?.kind === "downloaded" || joined?.kind === "unchanged") {
+    const path = documentPath(await loadTree(deps.store), id);
+    if (path !== null) return { kind: "ok", path, newVersion: joined.kind === "downloaded" ? joined.newVersion : null };
+  }
   const tree = await loadTree(deps.store);
   const document = tree.documents.get(id);
   if (!document) return { kind: "unknown-document" };

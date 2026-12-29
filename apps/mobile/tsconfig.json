@@ -9,5 +9,12 @@
     "tsBuildInfoFile": "../../node_modules/.cache/tsc/mobile.tsbuildinfo",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "../../packages/relay/src/testing/fake/modules.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    "../../packages/relay/src/testing/fake/modules.d.ts",
+    "../../packages/uni/src/html/raw.d.ts",
+    "../../packages/uni/src/ics/raw.d.ts"
+  ]
 }

@@ -2,8 +2,9 @@
  * Background refresh through expo-background-task. On iOS it submits a BGProcessingTask; on Android it queues one WorkManager job
  * that needs a network, starts no sooner than the interval and is queued again after each run. The system decides when it runs and
  * for how long; the refresh log in Einstellungen shows each run. The store gives the first refresh a 25 s budget, then rounds of
- * the documents that are left until the task's limit (`services/backgroundRounds.ts`), and an expiry from iOS aborts what is still
- * running (Android sends none: WorkManager gives a job 10 minutes, the limit stays below). Refreshing on app start and foreground
+ * the documents that are left until the task's limit (`services/backgroundRounds.ts`). An expiry from iOS would abort what is still
+ * running, but expo-background-task 58.0.12 never tells JavaScript of one (58.0.16 does): until then iOS suspends the run, and the
+ * next refresh goes on from there. Android sends none: WorkManager gives a job 10 minutes, the limit stays below. Refreshing on app start and foreground
  * stays the reliable path.
  *
  * `defineBackgroundRefresh` must run when the bundle loads, before the task's run arrives: iOS may launch the app in the background

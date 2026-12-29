@@ -21,6 +21,7 @@ import type {
   PageTexts,
   Sleep,
   TimeoutProbe,
+  Transfers,
   Transport,
 } from "@studium-autopilot/uni";
 import type { Db } from "../data/db";
@@ -83,7 +84,7 @@ export interface AppStoreDeps {
   inForeground(): boolean;
   /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
-  /** Where the app stays open without a background task (the Windows app): poll interval for due refreshes. */
+  /** How often the open app looks whether a refresh is due; absent in tests. */
   refreshWhileOpenEveryMs?: number;
   /** Minimum interval between foreground relay syncs on platforms with frequent focus changes (Windows). */
   relayForegroundEveryMs?: number;
@@ -129,6 +130,8 @@ export interface DocumentsRuntime {
   iliasMemberships: readonly CourseMembership[];
   /** Downloads started by a tap, shown as "downloading" until they end. */
   downloading: ReadonlySet<string>;
+  /** Every download that runs, the sync's and the taps': a tap on a file the sync is loading waits for that one. */
+  readonly transfers: Transfers;
   /** The running pass that reads new downloads into the search index, if any. */
   indexing: Promise<void> | null;
   /** The running `settleStorage`, if any: the files move to the folder the student chose. */

@@ -23,6 +23,7 @@ import {
   type FeedRead,
   type FeedRenewalStore,
   type HostContact,
+  type Lane,
   type IliasClient,
   type Login,
   type LoginStateStore,
@@ -79,6 +80,8 @@ export interface UniAccessDeps {
   renewalStore: FeedRenewalStore;
   /** "user" for a tap (may retry a paused login), "background" for automatic refreshes. */
   trigger: Trigger;
+  /** "now" while the student waits for this work (a tapped file): it passes everything the app loads on its own. */
+  lane?: Lane;
   /** The app's one probe of the university's website, asked after an ILIAS or Alma timeout without an answer. */
   probe: TimeoutProbe;
   /** When each host last answered: a host silent for a while gets a short wait for its first answer. */
@@ -105,6 +108,7 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
       transport: deps.transport,
       throttle: deps.throttles[service],
       userAgent: deps.userAgent,
+      ...(deps.lane ? { lane: deps.lane } : {}),
       probe: deps.probe,
       contact: deps.contact,
     });

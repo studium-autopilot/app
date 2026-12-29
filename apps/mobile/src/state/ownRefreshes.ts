@@ -1,7 +1,6 @@
 /**
- * The refreshes the store starts on its own, never asked by the student: at a launch and in the foreground when the last one is
- * 15 minutes old (once more after one killed on the way), in the Windows app the same check every minute while it runs
- * (`refreshWhileOpenEveryMs`), and the background task's: its first refresh, then rounds of the documents that are left
+ * The refreshes the store starts on its own, never asked by the student: at a launch, on a return and, checked every minute
+ * (`refreshWhileOpenEveryMs`), while the app is open, when one is due (`ownRefreshDueAt`), and the background task's: its first refresh, then rounds of the documents that are left
  * (`services/backgroundRounds.ts`).
  */
 import { nextRound } from "../services/backgroundRounds";
@@ -10,15 +9,37 @@ import type { AppStoreDeps, Runtime } from "../services/runtime";
 import type { RefreshOutcome, RefreshRun } from "./connections";
 
 const AUTO_REFRESH_INTERVAL_MS = 15 * 60_000;
+/** After a refresh that reached nothing (a tunnel, the campus Wi-Fi's sign-in page, eduVPN off): 1, 2, 4, 8, then 15 minutes. */
+const UNREACHED_FIRST_MS = 60_000;
+/** The student comes back, maybe from switching on Wi-Fi or eduVPN; still not at every flick between two apps. */
+const UNREACHED_ON_RETURN_MS = 20_000;
+
+/** The run read nothing because there was no way to the university: it spares its servers nothing to wait the 15 minutes. */
+const unreached = (run: RefreshRun): boolean =>
+  (run.problem === "offline" || run.problem === "vpn-required") && !run.feeds && run.downloads === 0;
+
+/** When the store may refresh on its own again after a refresh begun at `last`; `runs` newest first. */
+export function ownRefreshDueAt(last: number, runs: readonly RefreshRun[], returning: boolean): number {
+  // A run that threw logs nothing: the newest logged one is then an older one, and the 15 minutes hold.
+  if (runs[0]?.startedAt !== last) return last + AUTO_REFRESH_INTERVAL_MS;
+  const reachedAt = runs.findIndex((run) => !unreached(run));
+  const failures = reachedAt < 0 ? runs.length : reachedAt;
+  if (failures === 0) return last + AUTO_REFRESH_INTERVAL_MS;
+  if (returning) return last + UNREACHED_ON_RETURN_MS;
+  return last + Math.min(AUTO_REFRESH_INTERVAL_MS, UNREACHED_FIRST_MS * 2 ** (failures - 1));
+}
 
 export interface OwnRefreshes {
-  /** A refresh when the last one is 15 minutes old (or was killed on the way); nothing before the first start is done. */
-  auto(): Promise<void>;
-  /** After the launch: starts the Windows app's check while it runs. */
+  /**
+   * A refresh when one is due (or the last was killed on the way); nothing before the first start is done. `returning`: the app
+   * was launched or came to the front, not the check while it is open.
+   */
+  auto(returning: boolean): Promise<void>;
+  /** After the launch: starts the check while the app is open. */
   watch(): void;
   /** The expo-background-task run; `expired` fires when iOS ends the task early. */
   background(expired?: AbortSignal): Promise<void>;
-  /** The store closes: the Windows app's check stops and no further round starts. */
+  /** The store closes: the check stops and no further round starts. */
   stop(): void;
 }
 
@@ -34,14 +55,14 @@ export function ownRefreshes(
   /** The store is closing: no round starts on a database about to close. */
   let closed = false;
 
-  async function auto(): Promise<void> {
+  async function auto(returning: boolean): Promise<void> {
     const r = await runtime();
     if (deps.autoRefresh === false || !r.user.onboarded) return;
     const last = r.device.lastRefreshAt;
     // One refresh killed on the way (the app swiped away during the demo's first refresh) is done again at once, not after a
     // quarter of an hour of half the data; two in a row keep dying (a crash) and wait like any other.
     const killed = r.device.unfinishedRefreshes === 1;
-    if (last !== null && deps.clock.now() - last < AUTO_REFRESH_INTERVAL_MS && !killed) return;
+    if (last !== null && !killed && deps.clock.now() < ownRefreshDueAt(last, r.device.refreshRuns, returning)) return;
     await start(r, { scope: "all", kind: "auto" });
   }
 
@@ -49,10 +70,10 @@ export function ownRefreshes(
     auto,
     watch() {
       if (!deps.refreshWhileOpenEveryMs || dueCheck !== undefined) return;
-      dueCheck = setInterval(
-        () => void auto().catch((error: unknown) => deps.onError?.(error, "refresh")),
-        deps.refreshWhileOpenEveryMs,
-      );
+      dueCheck = setInterval(() => {
+        // In the background the platform's task refreshes, with its own budget.
+        if (deps.inForeground()) void auto(false).catch((error: unknown) => deps.onError?.(error, "refresh"));
+      }, deps.refreshWhileOpenEveryMs);
     },
     async background(expired) {
       const r = await runtime();

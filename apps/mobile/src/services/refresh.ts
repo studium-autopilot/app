@@ -1,35 +1,38 @@
 /**
- * One refresh, in this order: central data → the Alma timetable feed and the ILIAS calendar feed, asked at once (its sessions are
- * matched against the fresh timetable, so it is read once that is there) → documents, and beside them Alma's page "Belegungen"
- * (once a day, not in the background task; each service has its own throttle, and their logins take turns, `uniAccess.ts`) → the
- * ILIAS calendar again when the sync taught it new modules (not in the background task). Each
- * step keeps the old state when it fails and reports a `RefreshProblem`; the most urgent one is shown. A service that answered
- * `vpn-required` (outside the university network without eduVPN) or `offline` is left out for the rest of the run, its next step
- * would only wait out the same limit, and the run notes the closed ones, so the hint names them (`ClosedServices`). The run
- * ends with its `RefreshOutcome`: whether anything came from ILIAS or Alma. The caller (`createAppStore`) keeps it single-flight. A
- * background run gets one budget for everything and spends what is left on the documents; later rounds of the background task
- * continue them (`services/backgroundRounds.ts`), and the next refresh goes on from where the last one stopped. Each timetable a step replaces is compared with the stored one; at the end the changes not told yet ring with what
+ * One refresh. Its parts run side by side, and each shows what it brought as soon as it is stored: the central data, the Alma
+ * timetable feed and the ILIAS calendar feed (its sessions are matched against both timetables, so it is read once those are
+ * there), the documents, and Alma's page "Belegungen" (once a day, not in the background task). Each service has its own throttle,
+ * and logins take turns (`uniAccess.ts`). Only then the ILIAS calendar is read again, when the sync taught it new modules (not in
+ * the background task). The demo runs them in turn: its second sync publishes what its feeds then compare.
+ *
+ * Each part keeps the old state when it fails and reports a `RefreshProblem`; the most urgent one is shown. The run notes the
+ * services that answered `vpn-required` (outside the university network without eduVPN), so the hint names them
+ * (`ClosedServices`), and asks none of them again. The run ends with its `RefreshOutcome`: whether anything came from ILIAS or
+ * Alma. The caller (`createAppStore`) keeps it single-flight. A background run gets one budget for everything; later rounds of the
+ * background task continue the documents (`services/backgroundRounds.ts`), and the next refresh goes on from where the last one
+ * stopped. Each timetable a step replaces is compared with the stored one; at the end the changes not told yet ring with what
  * changed in ILIAS (`services/changes.ts`), after the mandatory dates the refresh moved (`services/dateChanges.ts`).
  */
 import { berlinToday, CENTRAL_READER_VERSION, type StudyData, type Timetable } from "@studium-autopilot/core";
-import { type SyncProgress, type SyncReport, type Trigger } from "@studium-autopilot/uni";
+import { createRunQueue, type RunQueue, type SyncProgress, type SyncReport } from "@studium-autopilot/uni";
 
 import { loadReference } from "../data/referenceRepo";
 import type { FeedLog, RefreshKind, RefreshOutcome, RefreshProblem, RefreshRun } from "../state/connections";
-import { feedsReadNow } from "./feedsRead";
 import { backgroundBudget, backgroundStop, leftFor, logRun, RUNS_KEPT, type BackgroundRound } from "./backgroundRounds";
 import { applyCentral, centralStatus, forgetOtherReader, liveCentralSource } from "./central";
 import { noteTimetableChanges, tellChanges } from "./changes";
 import { demoCentralSourceOf } from "./demoCentral";
 import { publishDemoVersion } from "./demo";
 import { refreshDocumentsView, runSync } from "./documents";
-import { NO_ENROLLMENTS, type EnrollmentStep } from "./enrollments";
+import { NO_ENROLLMENTS } from "./enrollments";
 
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
+import { countUnread } from "./mail";
 import { mostUrgent, problemOfCentral, problemOfSync } from "./problems";
 import { chainedCounts, showProgress, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
+import type { UniAccess } from "./uniAccess";
 
 export interface RefreshRequest {
   /** "central": only the central data, at the first start, so the interests step has the groups before the first full refresh. */
@@ -50,10 +53,13 @@ const FOREGROUND_DOCUMENT_BUDGET_MS = 5 * 60_000;
 const MIN_DOCUMENT_BUDGET_MS = 3_000;
 const VIEW_INTERVAL_MS = 3_000;
 
-async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
+async function centralStep(rt: Runtime, storing: RunQueue): Promise<RefreshProblem | null> {
   const { clock } = rt.deps;
-  const forgot = await forgetOtherReader(rt.db, rt.device.centralReader);
-  if (forgot) rt.reference = await loadReference(rt.db);
+  const forgot = await storing(async () => {
+    const other = await forgetOtherReader(rt.db, rt.device.centralReader);
+    if (other) rt.reference = await loadReference(rt.db);
+    return other;
+  });
   // Taken after a new reader forgot the old data: a reader's first read is a baseline, not a list of changes.
   const before = rt.reference.timetables.central;
   // The web harness's central scenario only once the demo student synced: paused at the start, the demo would have no data.
@@ -65,6 +71,17 @@ async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
       )
     : liveCentralSource({ get: rt.deps.centralGet, sha256: rt.deps.sha256, utf8: rt.deps.utf8, clock });
   const result = await source(rt.reference.checksums);
+  await storing(() => storeCentral(rt, result, forgot, before));
+  return problemOfCentral(result);
+}
+
+async function storeCentral(
+  rt: Runtime,
+  result: Parameters<typeof applyCentral>[1],
+  forgot: boolean,
+  before: Timetable,
+): Promise<void> {
+  const { clock } = rt.deps;
   const applied = await applyCentral(rt.db, result, clock.now());
   if (applied.updated.includes("quellen.json")) {
     rt.device = { ...rt.device, sourceGroupsReader: CENTRAL_READER_VERSION };
@@ -83,8 +100,8 @@ async function centralStep(rt: Runtime): Promise<RefreshProblem | null> {
     rt.reference = await loadReference(rt.db);
     await noteTimetableChanges(rt, before, rt.reference.timetables.central);
     await moveOldTicks(rt);
+    rt.changed();
   }
-  return problemOfCentral(result);
 }
 
 import {
@@ -97,6 +114,8 @@ import {
   feedSteps,
   OPEN,
   vpnClosed,
+  type FeedSteps,
+  type RunContext,
 } from "./refreshFeeds";
 
 const unknownItemsOf = (report: SyncReport) =>
@@ -109,24 +128,31 @@ interface DocumentStepResult {
   unknownItems: number;
 }
 
+const NOTHING = Promise.resolve(null);
+const NO_DOCUMENTS: DocumentStepResult = { problem: null, report: null, downloads: 0, unknownItems: 0 };
+const NO_FEEDS: FeedSteps = { problems: [], log: {}, modules: null, closed: OPEN, reached: 0, enrollments: null };
+
 async function documentStep(
   rt: Runtime,
-  trigger: Trigger,
+  access: UniAccess | null,
   budgetMs: number,
   signal: AbortSignal | null,
 ): Promise<DocumentStepResult> {
-  const access = accessOf(rt, trigger);
   // While the files move between the device and iCloud Drive, a sync would take moved files for deleted ones.
-  if (!access || rt.device.documentStorage.moving)
-    return { problem: null, report: null, downloads: 0, unknownItems: 0 };
+  if (!access || rt.device.documentStorage.moving) return NO_DOCUMENTS;
   step(rt, "documents");
   let shownAt = rt.deps.clock.now();
+  let files = 0;
   // The demo's second sync (`publishDemoVersion`) counts on from the first.
   const counts = chainedCounts();
   const onProgress = (p: SyncProgress) => {
     showProgress(rt, counts.of(p));
-    // A long first sync shows its files as they arrive, not only at the end.
-    if (rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
+    // ILIAS took the login: the mail server may be asked with it, too, while the documents still load.
+    if (p.listed > 0) void countUnread(rt, true);
+    // The first new file shows at once, a long first sync's as they arrive, never only at the end.
+    const first = files === 0 && p.downloaded > 0;
+    files = p.downloaded;
+    if (first || rt.deps.clock.now() - shownAt >= VIEW_INTERVAL_MS) {
       shownAt = rt.deps.clock.now();
       void refreshDocumentsView(rt).then(
         () => rt.changed(),
@@ -155,12 +181,12 @@ async function documentStep(
  * documents step published it, or a killed refresh did and this one read no timetable), the timetable is read again, so the
  * refresh shows them as changes, as it shows "neue Fassung".
  */
-async function demoTimetableAgain(rt: Runtime, trigger: Trigger): Promise<RefreshProblem | null> {
-  const access = accessOf(rt, trigger);
+async function demoTimetableAgain(rt: Runtime, { access, storing }: RunContext): Promise<RefreshProblem | null> {
   if (!rt.device.demo || !comparesAlma(rt) || !access) return null;
   const timetable = await almaStep(
     rt,
     { access, credentials: rt.credentials },
+    storing,
     feedHorizon(berlinToday(rt.deps.clock)),
   );
   return timetable.kind === "problem" ? timetable.problem : null;
@@ -176,7 +202,11 @@ export async function runRefresh(
   const { clock } = rt.deps;
   const startedAt = clock.now();
   const background = request.kind === "background";
-  const trigger: Trigger = request.kind === "user" ? "user" : "background";
+  const context: RunContext = {
+    access: accessOf(rt, request.kind === "user" ? "user" : "background"),
+    background,
+    storing: createRunQueue(),
+  };
   const deadline = startedAt + backgroundBudget(request.round);
   const problems: (RefreshProblem | null)[] = [];
   let failure: RefreshRun["failure"] = null;
@@ -198,70 +228,70 @@ export async function runRefresh(
       return fallback;
     }
   };
+  const syncDocumentsPart = (): Promise<DocumentStepResult> => {
+    const budget = background
+      ? Math.max(MIN_DOCUMENT_BUDGET_MS, deadline - clock.now())
+      : rt.deps.noBackgroundRefresh
+        ? Number.POSITIVE_INFINITY
+        : FOREGROUND_DOCUMENT_BUDGET_MS;
+    // In the background a download that runs past the budget, or past the end iOS sets, is aborted instead of cut off.
+    const stop = background ? backgroundStop(budget, request.expired) : null;
+    return guarded(
+      "documents",
+      () => documentStep(rt, context.access, budget, stop?.signal ?? null),
+      NO_DOCUMENTS,
+    ).finally(() => stop?.release());
+  };
   // Steps that read something new from ILIAS or Alma: none, with a problem, is the outcome "failed".
   let reached = 0;
-  let enrolled: Promise<EnrollmentStep> | null = null;
   let outcome: RefreshOutcome;
   try {
-    if (request.scope !== "documents") {
-      step(rt, "central");
-      problems.push(await guarded("central", () => centralStep(rt), null));
-    }
-    if (request.scope === "all") {
-      const fed = await guarded("feeds", () => feedSteps(rt, trigger, background), {
-        problems: [],
-        log: {},
-        modules: null,
-        closed: OPEN,
-        reached: 0,
-        enrollments: null,
-      });
-      if (fed.enrollments) enrolled = guarded("feeds", fed.enrollments, NO_ENROLLMENTS);
+    const central =
+      request.scope === "documents" ? null : guarded("central", () => centralStep(rt, context.storing), null);
+    if (central) step(rt, "central");
+    // The demo's parts run in turn, see above.
+    if (rt.device.demo) await central;
+    const feeding =
+      request.scope === "all" ? guarded("feeds", () => feedSteps(rt, context, central ?? NOTHING), NO_FEEDS) : null;
+    // Its own part, so a slow Alma login holds up nothing: the documents don't wait for it, nor does what the feeds brought.
+    const enrolling = feeding?.then((fed) =>
+      fed.enrollments ? guarded("feeds", fed.enrollments, NO_ENROLLMENTS) : null,
+    );
+    if (rt.device.demo) await feeding;
+    // The first start's fetch ends with the central data: the documents come with the full refresh after setup.
+    const syncing = request.scope === "central" ? null : syncDocumentsPart();
+    problems.push((await central) ?? null);
+    const fed = await feeding;
+    if (fed) {
       problems.push(...fed.problems);
       feeds = fed.log;
       knownModules = fed.modules;
       closed = fed.closed;
       reached += fed.reached;
     }
-    // The first start's fetch ends here: the documents come with the full refresh after setup.
-    if (request.scope !== "central") {
-      const budget = background
-        ? Math.max(MIN_DOCUMENT_BUDGET_MS, deadline - clock.now())
-        : rt.deps.noBackgroundRefresh
-          ? Number.POSITIVE_INFINITY
-          : FOREGROUND_DOCUMENT_BUDGET_MS;
-      // In the background a download that runs past the budget, or past the end iOS sets, is aborted instead of cut off.
-      const stop = background && !closed.ilias ? backgroundStop(budget, request.expired) : null;
-      const skipped: DocumentStepResult = { problem: null, report: null, downloads: 0, unknownItems: 0 };
-      const documents = closed.ilias
-        ? skipped
-        : await guarded("documents", () => documentStep(rt, trigger, budget, stop?.signal ?? null), skipped).finally(
-            () => stop?.release(),
-          );
+    const documents = await syncing;
+    if (documents) {
       downloads = documents.downloads;
       unknownItems = documents.unknownItems;
       left = leftFor(documents.report, request.expired);
       if (documents.report && documents.report.listed + documents.report.downloaded > 0) reached++;
       problems.push(documents.problem);
       closed = closing(closed, "ilias", documents.problem);
+      const enrolled = await enrolling;
       if (enrolled) {
-        // Shown only while the documents are done before Alma.
-        step(rt, "enrollments");
-        const read = await enrolled;
-        enrolled = null;
-        problems.push(read.problem);
-        feeds = { ...feeds, ...read.log };
-        reached += read.reached;
-        closed = closing(closed, "alma", read.problem);
+        problems.push(enrolled.problem);
+        feeds = { ...feeds, ...enrolled.log };
+        reached += enrolled.reached;
+        closed = closing(closed, "alma", enrolled.problem);
       }
       // Alma closed or out of reach in this run: asking again would only wait out the same limit.
-      const demoAgain = closed.alma ? null : await guarded("feeds", () => demoTimetableAgain(rt, trigger), null);
+      const demoAgain = closed.alma ? null : await guarded("feeds", () => demoTimetableAgain(rt, context), null);
       problems.push(demoAgain);
       closed = closing(closed, "alma", demoAgain);
       // In the background the documents had the rest of the budget; the next refresh reads the calendar with what they taught.
       if (!background && !closed.ilias && knownModules !== null) {
         const known = knownModules;
-        const again = await guarded("feeds", () => calendarAgain(rt, trigger, known), { problem: null });
+        const again = await guarded("feeds", () => calendarAgain(rt, context, known), { problem: null });
         problems.push(again.problem);
         closed = closing(closed, "ilias", again.problem);
         if (again.log) {
@@ -296,7 +326,7 @@ export async function runRefresh(
     const problem = told.problem;
     const shut = told.closed ?? null;
     // One write, kept in memory also when it fails (a full disk): the spinner ends and the reminders follow either way.
-    const feedsReadAt = feedsReadNow(rt.uni.refresh.feedsReadAt, feeds, clock.now());
+    const { feedsReadAt } = rt.uni.refresh;
     const marks = {
       feedsReadAt,
       ...(problem === null ? { lastSuccessAt: clock.now() } : {}),
@@ -314,7 +344,6 @@ export async function runRefresh(
       downloaded: downloads,
       outcome,
       lastSuccessAt: rt.device.lastSuccessAt,
-      feedsReadAt,
       problem,
       closed: shut,
     };
