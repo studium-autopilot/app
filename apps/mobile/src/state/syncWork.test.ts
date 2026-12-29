@@ -123,6 +123,19 @@ it("tries a failed upload again although a newer app's file can't be read", asyn
   await end();
 });
 
+it("leaving waits for a sync that runs already, which may not have sent anything yet", async () => {
+  const { rt, work, seen, edit, end } = await scheduler();
+  seen.writes = 0;
+  await edit("kurz vor dem Schließen");
+  const running = work.run(rt);
+  await Promise.resolve();
+  expect(seen.writes).toBe(0);
+  await work.flush(rt);
+  expect(seen.writes).toBeGreaterThan(0);
+  await running;
+  await end();
+});
+
 it("looks for changes itself where the platform opens no line at all", async () => {
   const { seen, pass, end } = await scheduler({ line: false });
   const before = seen.lists;

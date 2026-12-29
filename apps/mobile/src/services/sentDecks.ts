@@ -85,7 +85,7 @@ export async function addSentDeck(
 ): Promise<{ deck: Deck; notes: StoredNote[]; deckArrivals: readonly DeckArrival[] | null }> {
   const decks = await storedDecks(tx);
   const made = newDeck(random, sent, moduleCode, decks, await allNoteIds(tx));
-  await putDeck(tx, made.deck, decks.length, at);
+  await putDeck(tx, made.deck, null, at);
   for (const note of made.notes) await putNote(tx, note, at);
   if (!arrived) return { ...made, deckArrivals: null };
   const kept = await loadDeviceValue(tx, "deckArrivals", [] as readonly DeckArrival[]);

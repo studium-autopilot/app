@@ -251,8 +251,20 @@ export async function putEventState(db: SyncedTx, state: EventState, at: Stamp):
   );
 }
 
+/**
+ * An own event. One that only became a deadline keeps the end it had in its row, where `ownEventOf` leaves it out: taking it away
+ * would be an edit of the times, over another device's that moved it.
+ */
 export async function putOwnEvent(db: SyncedTx, event: StudyEvent, at: Stamp): Promise<void> {
-  await putRow(db, "ownEvent", event.id, event, at);
+  const held = event.category === "deadline" && event.endMinute === undefined ? await ownEventRow(db, event.id) : null;
+  const same = held !== null && held.start === event.start && held.startMinute === event.startMinute;
+  const value = same && typeof held.endMinute === "number" ? { ...event, endMinute: held.endMinute } : event;
+  await putRow(db, "ownEvent", event.id, value, at);
+}
+
+async function ownEventRow(db: Db, id: string): Promise<Record<string, unknown> | null> {
+  const value = (await liveRows(db, "ownEvent")).find((row) => row.key === id)?.value;
+  return isRecord(value) ? value : null;
 }
 
 export async function deleteOwnEvent(db: SyncedTx, id: string, at: Stamp): Promise<void> {

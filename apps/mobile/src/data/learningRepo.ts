@@ -184,10 +184,17 @@ const reviewOfRow = (r: ReviewRow): ReviewEntry => ({
 });
 
 /**
- * A deck as it is now: one in the list keeps its place, a new or restored one takes `position` where it is free (`placeInList`).
+ * A deck as it is now: one in the list keeps its place, a new one goes to the end (`position` null), a
+ * restored one takes `position` where it is free (`placeInList`).
  * `write`: who wrote it and from when it counts, the student now unless said otherwise; resolves whether it was stored (`putRow`).
  */
-export async function putDeck(db: SyncedTx, deck: Deck, position: number, at: Stamp, write?: Write): Promise<boolean> {
+export async function putDeck(
+  db: SyncedTx,
+  deck: Deck,
+  position: number | null,
+  at: Stamp,
+  write?: Write,
+): Promise<boolean> {
   const value = { ...deck, position: await placeInList(db, "deck", deck.id, position) };
   return putRow(db, "deck", deck.id, value, at, write);
 }

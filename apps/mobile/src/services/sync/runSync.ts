@@ -34,11 +34,14 @@ export interface Merged {
   renamed: boolean;
 }
 
-/** `complete`: everything there was to read and write was; false: the rest waits for the next sync, which should come soon. */
+/**
+ * `complete`: everything there was to read and write was; false: the rest waits for the next sync, which should come soon. `due`:
+ * when the next one should come at the latest although all is done now (`Carried.due`).
+ */
 export type SyncOutcome =
   | { kind: "skipped" }
   | { kind: "unavailable" }
-  | { kind: "synced"; merged: Merged; complete: boolean };
+  | { kind: "synced"; merged: Merged; complete: boolean; due: number | null };
 
 export { syncing } from "./syncFiles";
 
@@ -148,7 +151,7 @@ export async function runSync(
       ...(seen ? seen.values : {}),
     });
     // Its files under the new id are still to be written.
-    return { kind: "synced", merged, complete: false };
+    return { kind: "synced", merged, complete: false, due: null };
   }
   for (const path of lost) delete incoming.read[path];
   const own = {
@@ -168,7 +171,7 @@ export async function runSync(
   const refused = written?.refused ?? carried?.refused ?? null;
   const full = fullNow || refused === "full";
   // Every file was listed and read, and every file that had to be written was.
-  const carriedAll = carried === null || (carried.refused === null && !carried.failed);
+  const carriedAll = carried === null || (carried.refused === null && !carried.failed && carried.dropped.length === 0);
   const complete = listing.complete && !incoming.pending && written?.complete === true && carriedAll;
   // Demo mode entered or the switch turned off while writing: no marks over what that left.
   if (!syncing(rt, key)) return { kind: "skipped" };
@@ -191,7 +194,7 @@ export async function runSync(
   });
   // Left unwritten on purpose, it has got through once all is read.
   const through = complete || (!write && listing.complete && !incoming.pending && refused === null);
-  return { kind: "synced", merged, complete: through };
+  return { kind: "synced", merged, complete: through, due: carried?.due ?? null };
 }
 
 const ownVersions = (writes: readonly OwnWrite[]): Record<string, string> =>

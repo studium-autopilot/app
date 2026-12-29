@@ -11,14 +11,15 @@
  * Not the profile's form (`fields.ts`, `~`): apps up to 1.0.8 merge a tombstone in that form back into a live row without fields.
  * They don't know `~f`, so they keep such a row as it is, whole, and the later version wins there. Of two versions written at the
  * same time by the same device they take the larger text, and a merged row has its winner's time and device: so such a value starts
- * with `!`, a number that grows with every field merged into it (`rankOf`), and they too end with the row that has them all.
+ * with `|`, a number that grows with every field merged into it (`rankOf`), and they too end with the row that has them all;
+ * `|` comes after every letter, so it also wins over that winner's own row, which has only its own fields.
  */
 import { compareRows, effectiveAt, type SyncRow } from "./rowOrder";
 
 export const RECORD_STAMPS = "~f";
 const REST = "*";
-/** Sorts before every field's name, so it is the first thing two texts differ in. */
-export const RECORD_RANK = "!";
+/** The first key of the text, so it is the first thing two texts differ in; larger than any field's name (not `~`: `fields.ts`). */
+export const RECORD_RANK = "|";
 /** More fields than any kind has; each counts with its stamp, one that isn't named with the rest's. */
 const RANKED_FIELDS = 64;
 const RANK_DIGITS = 16;
@@ -246,7 +247,10 @@ export function editRecord(
     const newest = Math.max(there, ...[...changed].map((field) => versionIn(before, field).t));
     if (newest > countsFrom(at)) return null;
   }
-  const row = rowVersion(held, kind, key, at);
+  // Taken beside what was written after it: the row stays that later write's, by its writer and time, or this one would count as
+  // newer than it is, over a deletion made meanwhile too.
+  const stays = at.weighed && held && !held.deleted && effectiveAt(held) > countsFrom(at);
+  const row = stays ? held : rowVersion(held, kind, key, at);
   if (!held) {
     const whole: Version = { t: countsFrom(at), device: at.device };
     const untouched = UNTOUCHED[kind];

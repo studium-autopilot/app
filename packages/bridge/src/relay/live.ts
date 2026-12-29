@@ -10,7 +10,8 @@
  * - A line that breaks is made again after the waits of `RECONNECT_MS`, which start over only once a line stood long enough to
  *   answer a sign of life: each connection counts against the device's day of requests, and a network that lets one open and then
  *   kills it would else use that day up in minutes. One the server refuses waits the same way; the sync looks for changes itself
- *   meanwhile (`SyncWork`).
+ *   meanwhile (`SyncWork`). Once the relay answers a request again after one it didn't, the network is back: it opens at once
+ *   (`online`), not after the last wait, which is half an hour for a PC that slept.
  */
 import {
   authorizationOf,
@@ -117,6 +118,8 @@ export interface LiveChannelDeps {
 export interface LiveChannel {
   /** Whether the app is in front with the relay on. */
   set(on: boolean): void;
+  /** The relay can be reached again: a line that waits to be opened is opened now. */
+  online(): void;
 }
 
 export function liveChannel(deps: LiveChannelDeps): LiveChannel {
@@ -125,6 +128,8 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
   let current = 0;
   let line: LiveLine | null = null;
   let failures = 0;
+  /** Between two tries. */
+  let waits = false;
   let timers: ReturnType<typeof setTimeout>[] = [];
 
   const later = (work: () => void, ms: number) => void timers.push(setTimeout(work, ms));
@@ -132,6 +137,7 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
     current++;
     timers.forEach(clearTimeout);
     timers = [];
+    waits = false;
     line?.close();
     line = null;
   };
@@ -141,10 +147,12 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
     if (!on) return;
     later(() => void connect(), RECONNECT_MS[Math.min(failures, RECONNECT_MS.length - 1)] ?? 0);
     failures++;
+    waits = true;
   };
 
   async function connect(): Promise<void> {
     const mine = ++current;
+    waits = false;
     const live = () => on && current === mine;
     const credential = await deps.credential().catch(() => null);
     if (!live()) return;
@@ -167,7 +175,7 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
       if (code === LIVE_REMOVED) deps.changed();
       again();
     };
-    line = deps.dial(authorizationOf(credential), {
+    const handlers: LiveHandlers = {
       opened: () => undefined,
       message(text) {
         if (!live()) return;
@@ -192,7 +200,12 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
         if (message.seq !== undefined && message.seq !== deps.seq()) deps.changed();
       },
       closed: ended,
-    });
+    };
+    try {
+      line = deps.dial(authorizationOf(credential), handlers);
+    } catch {
+      again();
+    }
   }
 
   return {
@@ -203,6 +216,12 @@ export function liveChannel(deps: LiveChannelDeps): LiveChannel {
       if (on) return void connect();
       drop();
       deps.state({ connected: false, others: 0 });
+    },
+    online() {
+      if (!on || !waits) return;
+      failures = 0;
+      drop();
+      void connect();
     },
   };
 }

@@ -49,7 +49,10 @@ export interface SyncWork {
    * demo mode, deletes on the server what the backend deletes whatever its switch (`SyncBackend.cleanUp`).
    */
   foreground(r: Runtime): Promise<void>;
-  /** A scheduled sync runs now (the app goes to the background); nothing when none waits. */
+  /**
+   * A scheduled sync runs now (the app goes to the background, the Windows app closes); one that runs already is waited for, since
+   * it may not have sent anything yet. Nothing when there is neither.
+   */
   flush(r: Runtime): Promise<void>;
   /** The app left the front (after `flush`): the live line closes and nothing looks for changes. */
   rest(): void;
@@ -156,6 +159,21 @@ export function syncWork(
     }, wait);
   };
 
+  /** Set for what a sync that got through left for a later time (`SyncOutcome.due`). */
+  let left: ReturnType<typeof setTimeout> | null = null;
+  const leave = (r: Runtime, due: number | null) => {
+    if (left) clearTimeout(left);
+    left = null;
+    if (due === null || closed) return;
+    left = setTimeout(
+      () => {
+        left = null;
+        void work.run(r);
+      },
+      Math.max(0, due - r.deps.clock.now()),
+    );
+  };
+
   const clear = () => {
     if (timer) clearTimeout(timer);
     timer = null;
@@ -197,9 +215,11 @@ export function syncWork(
       r.sync.running = { ...r.sync.running, [key]: true };
       hooks.emit();
       let through = false;
+      let due: number | null = null;
       try {
         const outcome = await runSync(r, sync, readsEnd(r), key, { write });
         through = outcome.kind === "skipped" || (outcome.kind === "synced" && outcome.complete);
+        if (outcome.kind === "synced") due = outcome.due;
         if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents))
           await hooks.merged(r, outcome.merged);
       } catch (error) {
@@ -207,6 +227,7 @@ export function syncWork(
       } finally {
         r.sync.running = { ...r.sync.running, [key]: false };
         settle(r, through, write);
+        leave(r, due);
         watch(r);
         hooks.emit();
       }
@@ -276,6 +297,7 @@ export function syncWork(
     },
     async flush(r) {
       if (work.waiting()) await work.run(r);
+      else await running;
     },
     rest() {
       front = false;
@@ -333,6 +355,7 @@ export function syncWork(
     close() {
       closed = true;
       clear();
+      if (left) clearTimeout(left);
       clearRing();
       clearRetry();
       watch();
