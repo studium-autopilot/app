@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
-import { count, Screen, showActionSheet, SPACE, useLayout, useScreenRest } from "../../ui";
+import { count, pageEnd, Screen, showActionSheet, SPACE, useLayout, useScreenRest } from "../../ui";
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
 import { Agenda } from "./Agenda";
@@ -41,7 +42,8 @@ export function CalendarScreen() {
   const page = useCalendarPage(calendar.study.calendar);
   const focus = useWindowFocus();
   const refresh = useRefresh();
-  const { regular, wide, gap } = useLayout();
+  const { regular, wide, gap, edge } = useLayout();
+  const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
   const swipe = useDaySwipe(page.stepDay);
   const show = (next: DatesView) => {
@@ -85,13 +87,17 @@ export function CalendarScreen() {
   const agenda = (
     <Agenda calendar={calendar} after={agendaAfter(selected, regular && scale === "week")} windowPlace={focus.place} />
   );
-  const canvas = Math.max(LEAST_CANVAS, (rest.value ?? 0) - (wide || scale === "semester" ? 0 : PEEK));
+  // ≡ floats over the lower right corner. The planner ends above it, so no day of the last month lies under the button at rest;
+  // beside a week or a month the rail keeps the room itself, and the page doesn't scroll by it.
+  const menuRoom = pageEnd(insets.bottom, edge) - SPACE.l;
+  const kept = scale === "semester" ? menuRoom : wide ? 0 : PEEK;
+  const canvas = Math.max(LEAST_CANVAS, (rest.value ?? 0) - kept);
 
   return (
     <>
       <Screen
         {...refresh}
-        {...(rail ? {} : { scrollRef: focus.scroll })}
+        {...(rail ? { endInside: menuRoom } : { scrollRef: focus.scroll })}
         {...(regular
           ? { ownHead: true, gap: SPACE.m, onScrollBeginDrag: rest.freeze }
           : {
@@ -132,7 +138,7 @@ export function CalendarScreen() {
                   <ScrollView
                     ref={focus.scroll}
                     style={{ width: RAIL, flexGrow: 0, height: canvas }}
-                    contentContainerStyle={{ gap }}
+                    contentContainerStyle={{ gap, paddingBottom: menuRoom }}
                     nestedScrollEnabled
                   >
                     {scale === "month" ? day : null}
