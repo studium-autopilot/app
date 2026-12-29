@@ -21,13 +21,12 @@ type ReminderData = Pick<
 >;
 
 /**
- * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), the exams they are
- * registered for in Alma, Alma's enrollment windows of courses they take (`course`), and central dates marked Pflicht
- * (`required`) that aren't voluntary. A central date of another topic (career, scholarships, courses of the library or the
- * language centre, sport) or a voluntary one is an offer.
+ * Mandatory: the student's own entries, the deadlines of their ILIAS courses (submissions, peer feedback), Alma's enrollment
+ * windows of courses they take (`course`), and central dates marked Pflicht (`required`) that aren't voluntary. A central date of
+ * another topic (career, scholarships, courses of the library or the language centre, sport) or a voluntary one is an offer.
  */
 export function isMandatory(event: StudyEvent): boolean {
-  if (event.source !== "central" || event.course !== undefined) return true;
+  if (event.source === "own" || event.source === "ilias" || event.course !== undefined) return true;
   if (event.optional) return false;
   // An exam or a deadline whose `thema` is missing (or one the reader doesn't know) still counts: a slip in the data must not
   // silence a Klausur, nor take a Rückmeldung off Heute and Termine's "Pflicht".

@@ -12,7 +12,7 @@ import {
 } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
-import { almaLeftOver, seasonTargets } from "../screens/dates/almaEnrollments";
+import { almaExamState, almaLeftOver, examTarget, seasonTargets } from "../screens/dates/almaEnrollments";
 import { examsModel } from "../screens/dates/datesModel";
 import type { EnrollmentCheck } from "../state/connections";
 import { dateChanges } from "./dateChanges";
@@ -129,6 +129,10 @@ describe("an exam the student registered for in Alma, with the day Alma names", 
       planNotifications(data, TODAY, NOW).map((n) => ({ kind: n.kind, ...notificationText(n) }));
     const alma = rings(study({ enrollments: page([entry()]) }));
     expect(alma.map((n) => n.kind)).toEqual(["exam-week", "exam-eve"]);
+    expect(alma[0]?.body).toBe("Prüfung in GEO 14 in 7 Tagen · abmelden bis Di 09.02.");
+    // Also for a module of a later semester of the plan, which the student took early.
+    const early = page([entry({ title: "GEO 34 Geographische Informationssysteme" })]);
+    expect(rings(study({ enrollments: early, modules: [] })).map((n) => n.kind)).toEqual(["exam-week", "exam-eve"]);
     expect(alma[1]?.body).toBe("Prüfung in GEO 14 morgen");
     expect(alma.map((n) => n.body).join()).not.toContain("Wissenschaftstheorie");
     const both = study({ enrollments: page([entry()]), central: [exam("central", DAY, { topic: "required" })] });
@@ -215,7 +219,16 @@ describe("an exam the student registered for in Alma, with the day Alma names", 
     const data = study({ enrollments: check });
     expect(examsModel(data, "2027-04-08").past.map((e) => e.date)).toEqual(["2027-04-06"]);
     expect(leftOver(data, check, "2027-04-02")).toEqual([]);
-    expect(planExam(data, WS, "GEO 14", "2027-04-08")).toBeNull();
+    expect(examOverview(data, "2027-04-08").dateToFollow).not.toContain("GEO 14");
+    // Its retake counts from the winter; and it stays registered once the page shows the summer.
+    const failed = study({ enrollments: check, modules: [{ code: "GEO 14", status: "failed" }] });
+    const winter = study({ enrollments: page([entry()]), modules: [{ code: "GEO 14", status: "failed" }] });
+    const latest = examsModel(winter, "2027-02-20").retakeBy.get("GEO 14");
+    expect(latest).toBeDefined();
+    expect(examsModel(failed, "2027-04-08").retakeBy.get("GEO 14")).toBe(latest);
+    const summer = withEarlier(page([], { on: "2027-04-02", semester: "SS 2027" }), check);
+    const [ahead] = examsModel(study({ enrollments: summer }), "2027-04-02").overview.outsidePeriods;
+    expect(almaExamState(examTarget(ahead!, null)!, summer, geographie)).toEqual({ kind: "registered", on: TODAY });
   });
 });
 
@@ -232,6 +245,11 @@ describe("the next reading of Alma's page", () => {
     const { marks } = dateChanges(null, reminded(before), TODAY);
     const { changes } = dateChanges(marks, reminded(moved), "2026-11-10");
     expect(changes).toMatchObject([{ what: "moved", before: { from: DAY }, item: { from: "2027-02-15" } }]);
+    // Of a module's two exams only the one that moved.
+    const second = entry({ title: "GEO 14-2 Wissenschaftliches Arbeiten", dates: ["2027-02-24"] });
+    const both = dateChanges(null, reminded(page([entry(), second])), TODAY).marks;
+    const later = page([entry(), { ...second, dates: ["2027-02-25"] }]);
+    expect(dateChanges(both, reminded(later), TODAY).changes.map((c) => c.item.from)).toEqual(["2027-02-25"]);
     expect(after({ exams: [] })).toEqual([]);
     expect(after({ state: "none" })).toEqual([]);
     expect(after({ exams: [entry({ status: "other", statusText: "abgemeldet" })] })).toEqual([]);

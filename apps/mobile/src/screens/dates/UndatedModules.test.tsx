@@ -28,12 +28,13 @@ it("a Hausarbeit the student registered for says so, or Alma's word, and never t
     const study = registrationStudy([state(code)], [], { catalog });
     const tree = renderUi(<WithoutDateGroup codes={[code]} study={study} almaOf={() => alma} />);
     const label = tree.all().find((node) => String(node.props.accessibilityLabel).startsWith(code));
-    return cleanText(String(label?.props.accessibilityLabel));
+    return { said: cleanText(String(label?.props.accessibilityLabel)), seen: cleanText(tree.text()) };
   };
   const says = (...states: string[]) => joinParts(code, "ohne Prüfungstermin", ...states, "Hausarbeit (Essay");
   const on = "2027-01-18";
-  expect(row(running, null)).toContain(says());
-  expect(row(registered, null)).toContain(says("angemeldet"));
-  expect(row(running, { kind: "registered", on })).toContain(says("angemeldet"));
-  expect(row(running, { kind: "status", text: "nicht zugelassen", on })).toContain(says("nicht zugelassen"));
+  expect(row(running, null).said).toContain(says());
+  expect(row(registered, null).said).toContain(says("angemeldet"));
+  expect(row(registered, null).seen).toContain("angemeldet");
+  expect(row(running, { kind: "registered", on }).said).toContain(says("angemeldet"));
+  expect(row(running, { kind: "status", text: "nicht zugelassen", on }).said).toContain(says("nicht zugelassen"));
 });

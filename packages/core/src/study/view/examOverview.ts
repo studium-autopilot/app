@@ -16,6 +16,7 @@ import { isDone, stateOf } from "../plan/status";
 import { mayHaveExamDate } from "../regulations/examDates";
 import { inPlan, placement, trackRules } from "../rules/track";
 import type { ExamPeriod, ExamSitting } from "../semester/calendar";
+import { semesterOfDate } from "../semester/semesterName";
 import { studyTimeline } from "../semester/studySemesters";
 import { attemptsExhausted, resitDue } from "./resitDue";
 
@@ -94,7 +95,9 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   const within = (period: ExamPeriod) => (exam: Exam) => period.start <= exam.date && exam.date <= period.end;
   const due = periods.map((period) => resitDue(data, period, exams, exams.filter(within(period)), current, today));
   const dueSomewhere = new Set(due.flat());
-  // An exam of this semester already written is the module's exam: its result is open, not its date (bug: S100 on 20.02.).
+  // An exam of this semester already written is the module's exam: its result is open, not its date (bug: S100 on 20.02.). So is
+  // one Alma books for the winter and holds in April.
+  const written = ({ date, event }: Exam) => event.source === "alma" && semesterOfDate(date) === semester;
   const undated = [...current].filter(
     (code) =>
       !dueSomewhere.has(code) &&
@@ -102,7 +105,10 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
         (exam) =>
           exam.moduleCode === code &&
           !exam.interimTest &&
-          (periodOf(exam.date) || exam.date >= today || examSemester(exam, data.calendar) === semester),
+          (periodOf(exam.date) ||
+            exam.date >= today ||
+            examSemester(exam, data.calendar) === semester ||
+            written(exam)),
       ),
   );
   const horizon = periods[periods.length - 1]?.end;
