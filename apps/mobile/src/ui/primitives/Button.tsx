@@ -103,6 +103,8 @@ const styles = StyleSheet.create({
     minHeight: TAP,
     borderRadius: RADIUS.control,
     borderWidth: 1,
+    // Room above and below a label of two lines; one line stays at the minimum height.
+    paddingVertical: SPACE.s,
     paddingHorizontal: SPACE.l,
     justifyContent: "center",
     alignItems: "center",
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     // head) the button keeps its width and the text gives way, or its label is broken first.
     maxWidth: "100%",
   },
-  small: { minHeight: 32, paddingHorizontal: SPACE.m },
+  small: { minHeight: 32, paddingVertical: SPACE.xs, paddingHorizontal: SPACE.m },
   wide: { alignSelf: "stretch" },
   quiet: { paddingHorizontal: SPACE.s },
   flushLeading: { marginLeft: -SPACE.s },

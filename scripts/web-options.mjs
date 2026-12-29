@@ -113,6 +113,7 @@ const DEMO_CHOICES = [
   "worst-hebrew",
   "edge",
   "large",
+  "new",
   "done",
 ];
 
