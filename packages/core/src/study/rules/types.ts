@@ -12,6 +12,13 @@ export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso",
 export type Faculty = (typeof FACULTIES)[number];
 
 /**
+ * What a catalog's amounts (`ects`, `totalEcts`, a block's range) count. `proof`: the Leistungen a Staatsexamen asks for, each 1,
+ * where the ordinance sets no credit points; their total is the catalog's own count, never the ordinance's.
+ */
+export const AMOUNT_UNITS = ["ects", "proof"] as const;
+export type AmountUnit = (typeof AMOUNT_UNITS)[number];
+
+/**
  * What a part of a degree made of parts is: `major` Hauptfach (with its
  * überfachliche berufsfeldorientierte Kompetenzen, as its Besonderer Teil counts them), `minor` Nebenfach, `subject` a Lehramt
  * subject, `education` the Bildungswissenschaften.
@@ -181,21 +188,24 @@ export interface TrackMilestone {
  * What an `OrientationRule` is. `orientationExam`: the Orientierungsprüfung of a Prüfungsordnung. `moduleDeadline`: deadlines a
  * Besonderer Teil sets for single module exams without one (KRPO 2021 has no Orientierungsprüfung; its § 32 lets a part's BT
  * set such deadlines, and a missed one ends the Prüfungsanspruch in that part): the same arithmetic, never called an
- * Orientierungsprüfung, and never given the central department's Orientierungsprüfung dates.
+ * Orientierungsprüfung, and never given the central department's Orientierungsprüfung dates. `intermediateExam`: a Staatsexamen's
+ * Zwischenprüfung.
  */
-export const ORIENTATION_KINDS = ["orientationExam", "moduleDeadline"] as const;
+export const ORIENTATION_KINDS = ["orientationExam", "moduleDeadline", "intermediateExam"] as const;
 export type OrientationKind = (typeof ORIENTATION_KINDS)[number];
 
 /**
  * The Orientierungsprüfung: `requiredEcts` from `modules` by the end of a study semester. `groups`, where the ordinance asks for
  * some from each of several lists ("INFM1110 oder INFM1120 und INFM1010 oder INFM1020"): each group's ECTS from its modules
- * too, so the total alone never reads as met. `kind`: `orientationExam` where absent.
+ * too, so the total alone never reads as met. `kind`: `orientationExam` where absent. `dueStudySemester`: the earlier semester by
+ * whose end the ordinance says it should be passed ("soll bis zum Ende des zweiten Semesters"), before the last one.
  */
 export interface OrientationRule {
   kind?: OrientationKind;
   modules: readonly ModuleCode[];
   requiredEcts: number;
   deadlineStudySemester: number;
+  dueStudySemester?: number;
   groups?: readonly { modules: readonly ModuleCode[]; requiredEcts: number }[];
 }
 
@@ -224,6 +234,8 @@ export interface TrackRules {
    * part, so a reader of one rule never reads it as met early. Each part's own rule is in `parts`.
    */
   orientation?: OrientationRule;
+  /** Exams due by a study semester after the Orientierungsprüfung, in the order they fall due (Rechtswissenschaft's Zwischenprüfung). */
+  furtherDeadlines?: readonly OrientationRule[];
   /** A composed degree's parts in this track (`ProgrammeCatalog.composition`). */
   parts?: readonly TrackPart[];
   /** The thesis module; the Studienverlauf shows it in its planned semester, else in the last regular one. */
@@ -243,6 +255,8 @@ export interface ProgrammeCatalog {
   department: string | null;
   /** The faculty the department belongs to, which groups the programme picker; null with the department. */
   faculty: Faculty | null;
+  /** What the amounts count; ECTS where absent (`unitOf`). */
+  unit?: AmountUnit;
   /**
    * The prefix the catalog put before its handbook's codes because they are generic or another programme prints them too
    * (`MEW-` for `MA-01`, an older PO's `SOZ18-` for a `So-B1` the current PO prints for another module): a title naming the
@@ -256,7 +270,8 @@ export interface ProgrammeCatalog {
   sources: readonly { id: string; title: string; url: string }[];
   modules: readonly ModuleFacts[];
   areas: readonly Area[];
-  tracks: readonly { id: TrackId; name: string }[];
+  /** `start`: the plan of those who begin in that term. Such tracks follow from the study start, so nobody chooses one (`profileInCatalog`). */
+  tracks: readonly { id: TrackId; name: string; start?: Term }[];
   /** The track whose rules apply while the student hasn't chosen: the one that keeps every choice possible. */
   undecidedTrack: TrackId;
   /** With more than one track: the study semester by whose start the student chooses one (EcoBA: the 3rd). */

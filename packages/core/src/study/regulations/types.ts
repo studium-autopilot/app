@@ -34,11 +34,13 @@ export interface Sourced {
 
 /** How a general part counts working days and which ones a withdrawal needs. */
 export interface WithdrawalRule extends Sourced {
-  /** Withdrawal without a reason up to this many working days before a written exam (BRPO 2021: 1). */
-  writtenWorkingDays: number;
+  /** Withdrawal without a reason up to this many working days before a written exam (BRPO 2021: 1), null where `wording` says it. */
+  writtenWorkingDays: number | null;
   /** The same for an oral exam (BRPO 2021: 6), null where the ordinance has no own rule. */
   oralWorkingDays: number | null;
   saturdayCounts: boolean;
+  /** The rule in words where it holds for some exams only, so no exam gets a date from it. */
+  wording?: string;
 }
 
 /** Withdrawing for a good reason (illness): "unverzüglich", with a medical certificate, as the ordinance says. */
@@ -53,7 +55,8 @@ export interface IllnessRule extends Sourced {
 }
 
 export interface RetakeRule extends Sourced {
-  maxAttempts: number;
+  /** Null where the exams differ (a Staatsexamen's Zwischenprüfung and its Übungen): `wording` says each, and no exam counts as used up. */
+  maxAttempts: number | null;
   /**
    * Per retake (the 2nd attempt first): the latest semester it may fall in, counted in semesters after the failed exam
    * ("spätestens im zweiten Semester nach der betreffenden Prüfung"). Missing it fails the exam. Whether the second counts from
@@ -87,8 +90,8 @@ export interface ExamProcedure {
   name: string;
   withdrawal: WithdrawalRule;
   illness: IllnessRule;
-  /** No-show without withdrawal, cheating: graded 5.0 (0 Punkte on the points scale). */
-  noShow: Sourced;
+  /** No-show without withdrawal, cheating: graded 5.0 (0 Punkte on the points scale), or what `wording` says. */
+  noShow: Sourced & { wording?: string };
   retake: RetakeRule;
   /** The pass limit: up to a German grade (`passedUpTo`), or from a number of Punkte (`passedFrom`, `GradeScale` `points`). */
   passing: Sourced &
@@ -168,4 +171,6 @@ export interface StudyRules {
    * a limit; `byPart` in a composed degree whose parts carry their own limits; the rule null where no source says.
    */
   additional: (Sourced & { maxEcts: number | null; wording?: string; byPart?: readonly PartAdditional[] }) | null;
+  /** Rules of this programme no field above holds, in the order they matter in the study (the parts of a Staatsexamen, its admission). */
+  further?: readonly (Sourced & { title: string; wording: string })[];
 }

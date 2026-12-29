@@ -29,6 +29,8 @@ export interface OrientationStatus {
   required: number;
   passed: readonly ModuleCode[];
   met: boolean;
+  /** End of the study semester the ordinance says it should be passed by, before the last one (`dueStudySemester`). */
+  due?: IsoDate;
   /** End of the deadline's study semester (leave semesters skipped). Semester periods are fixed, so this is never an estimate. */
   deadline: IsoDate;
   /**
@@ -72,6 +74,8 @@ export interface EctsSummary {
   additionalMax: number | null;
   /** In a degree made of parts: every part's met, the earliest deadline, and its ECTS and modules together (`parts` has each). */
   orientation: OrientationStatus | null;
+  /** Later exams with a deadline of their own (Zwischenprüfung), in the track's order; absent without any. */
+  furtherDeadlines?: readonly OrientationStatus[];
   /** The end of the last study semester for all exams; null where the ordinance sets none. */
   finalDeadline: IsoDate | null;
   /** A degree made of parts: each part's ECTS and own Orientierungsprüfung, in `composition.parts`' order. */
@@ -170,6 +174,9 @@ export function ectsSummary(data: EctsData, today: IsoDate): EctsSummary {
       : rules.orientation
         ? orientation(data, codes, rules.orientation, today)
         : null,
+    ...(rules.furtherDeadlines
+      ? { furtherDeadlines: rules.furtherDeadlines.map((rule) => orientation(data, codes, rule, today)) }
+      : {}),
     finalDeadline: last === null ? null : nthStudySemester(profile, data.calendar, today, last).end,
     ...(parts ? { parts } : {}),
   };
@@ -213,14 +220,16 @@ function orientation(
     ),
   );
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
-  const semester = nthStudySemester(data.profile, data.calendar, today, rule.deadlineStudySemester);
+  const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
+  const deadline = endOf(rule.deadlineStudySemester);
   return {
     kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,
     met: ects >= rule.requiredEcts,
-    deadline: semester.end,
-    resitGraceUntil: addDays(semester.end, 28),
+    ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
+    deadline,
+    resitGraceUntil: addDays(deadline, 28),
   };
 }

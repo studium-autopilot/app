@@ -62,7 +62,7 @@ export function certificateDeadline(procedure: ExamProcedure, date: IsoDate): Is
  */
 export function retakeDeadline(procedure: ExamProcedure, failedIn: SemesterName, attempt = 1): SemesterName | null {
   const { maxAttempts, withinSemesters, fromPrevious } = procedure.retake;
-  if (!Number.isInteger(attempt) || attempt < 1 || attempt >= maxAttempts) return null;
+  if (maxAttempts === null || !Number.isInteger(attempt) || attempt < 1 || attempt >= maxAttempts) return null;
   if (attempt > 1 && !fromPrevious) return null;
   const within = withinSemesters[attempt - 1];
   return within === undefined ? null : nextSemester(failedIn, within);
