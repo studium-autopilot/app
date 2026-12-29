@@ -62,6 +62,7 @@ describe("the plan on the first start's stage", () => {
     const said = (code: string, width: number) =>
       law.filter((b) => b.code === code).flatMap((b) => blockLines(b, width, 1));
     expect(said("ÜF StR", 56)).toEqual(["ÜF StR"]);
+    expect(said("FB BesVerwR", 56)).toEqual(["BesVerwR"]);
     expect(said("ÜF StR", 300)).not.toEqual(["ÜF StR"]);
     expect(planOf(ecoba, "economics").flatMap((semester) => semester.blocks.filter((b) => b.brief))).toEqual([]);
   });

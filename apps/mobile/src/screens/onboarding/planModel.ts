@@ -136,8 +136,10 @@ export function stretches(plan: readonly PlanSemester[], now: number | null): Pl
 export function blockLines(block: Pick<PlanBlock, "name" | "brief">, width: number, max: number): string[] {
   const lines = nameHead(block.name, width, "regular", max);
   if (block.brief === null || lines.join(" ") === block.name) return lines;
-  const brief = nameHead(block.brief, width, "regular", max);
-  return brief.join(" ") === block.brief ? brief : lines;
+  // The code, else the code without its kind ahead: "FB BesVerwR", "BesVerwR".
+  const briefs = [block.brief, block.brief.slice(block.brief.indexOf(" ") + 1)];
+  const whole = briefs.find((brief) => nameHead(brief, width, "regular", 1).join(" ") === brief);
+  return whole ? [whole] : lines;
 }
 
 /** The tallest semester, in ECTS at least a full one's: what the stage's height stands for. */
