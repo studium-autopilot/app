@@ -25,8 +25,8 @@ import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "..
 import { useArrival } from "../src/runtime/arrival";
 import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
-import { goBack, openPage, useTabMoves } from "../src/runtime/navigation";
-import { HOME, startAddress } from "../src/runtime/pages";
+import { goBack, openPage } from "../src/runtime/navigation";
+import { deepLinkStack } from "../src/runtime/pages";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
 import { rootStackOptions } from "../src/runtime/stackOptions";
 import { statusBarStyle, windowColorScheme } from "../src/runtime/systemAppearance";
@@ -128,7 +128,6 @@ function AppStack() {
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
   useBackKeys(desktopScreens());
-  useTabMoves();
   // Read once: the launch arguments don't change while the app runs.
   const [args] = useState(readLaunchArgs);
   const demoStarted = useRef(false);
@@ -169,12 +168,12 @@ function AppStack() {
     const route = args.route;
     if (!fontsReady || !ready || !onboarded || !route || route === "/" || routed.current) return;
     routed.current = true;
-    const href = startAddress(route);
-    const ids = [
-      setTimeout(() => href !== null && router.push(href as never, { withAnchor: true }), 50),
-      // The page has animated in.
-      setTimeout(() => setRouteOpened(true), 700),
-    ];
+    // A detail screen opens the way taps do: its page first, then the detail. Pushed straight from launch, a screen's bar was
+    // not laid out yet and the large title sat a bar height too low.
+    const stack = deepLinkStack(route);
+    const ids = stack.map((href, i) => setTimeout(() => router.push(href as never), 50 + i * 650));
+    // The last push has animated in by the time the next one would start.
+    ids.push(setTimeout(() => setRouteOpened(true), 50 + stack.length * 650));
     return () => ids.forEach(clearTimeout);
   }, [fontsReady, ready, onboarded, args.route]);
 
@@ -286,11 +285,13 @@ function StartLinkOpener({ storeReady, onboarded }: { storeReady: boolean; onboa
   }, [storeReady, onboarded]);
   useEffect(() => {
     if (!storeReady || startLink === null) return;
-    const page = takeStartLink({ key: navigatorKey });
-    if (!page || !onboarded) return;
-    setTimeout(
-      () => (page.href === HOME ? openPage("/") : router.push(page.href as never, { withAnchor: page.withAnchor })),
-      50,
+    const pages = takeStartLink({ key: navigatorKey });
+    if (!pages || !onboarded) return;
+    // Spaced as a launch route is, each after the one before has animated in: pushed in the same moment the navigator is ready,
+    // a page under its detail was lost at a cold start, and Back from the detail led to Heute. Heute itself is never pushed: it
+    // would lie over the open page a second time.
+    pages.forEach((href, i) =>
+      setTimeout(() => (href === "/" ? openPage("/") : router.push(href as never)), 50 + i * 650),
     );
   }, [storeReady, onboarded, startLink, navigatorKey]);
   return null;

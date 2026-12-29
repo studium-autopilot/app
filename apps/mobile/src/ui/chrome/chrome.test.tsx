@@ -7,9 +7,8 @@ vi.mock("react-native-safe-area-context", async () => (await import("../testing/
 vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks.expoSymbols);
 vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
-vi.mock("expo-router/react-navigation", async () => (await import("../testing/rnMocks")).rnMocks.navigation);
 
-import { PageFrameProvider } from "../tokens/pageFrame";
+import { PaneWidthProvider } from "../tokens/paneWidth";
 import { DISABLED_OPACITY } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { Txt } from "../primitives/Text";
@@ -18,7 +17,6 @@ import { promptModel, sheetModel } from "./dialogModel";
 import { closeDialog, showDialog, shownDialog } from "./dialogQueue";
 import { PageHead } from "./PageHead";
 import { Sheet } from "./Sheet";
-import { TabHeadProvider, type TabHead } from "./tabHead";
 import { SheetBar } from "./SheetBar";
 import { SheetFloatProvider } from "./sheetFloat";
 import { SheetScreen } from "./SheetScreen";
@@ -55,57 +53,33 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(testEnv.backed).toBe(1);
   });
 
-  it("PageHead leads back from a page with a tab of its own opened over another one, and nowhere from a tab's own page", () => {
-    const back = (head: ReactElement, page?: string) =>
-      renderUi(head, page ? { page } : {})
+  it("PageHead leads back from a page of ≡ a link in another page opened, and nowhere from one ≡ opened", () => {
+    const back = (head: ReactElement, params = {}) =>
+      renderUi(head, { params })
         .findAllByRole("button")
         .filter((node) => node.props.accessibilityLabel === "Zurück").length;
     expect(back(<PageHead title="Prüfungen" />)).toBe(0);
-    expect(back(<PageHead title="Prüfungen" />, "pruefungen")).toBe(1);
+    expect(back(<PageHead title="Prüfungen" />, { von: "link" })).toBe(1);
     // Beside the open mail the list is the same page as its own address: no way back.
-    expect(back(<PageHead title="Postfach" back={false} />, "postfach/[uid]")).toBe(0);
+    expect(back(<PageHead title="Postfach" back={false} />, { von: "link" })).toBe(0);
   });
 
-  it("PageHead has both titles of a tab two pages share, on their own pages only, and the way back from a listed page", () => {
-    const turned: string[] = [];
-    const titles = ["Termine", "Prüfungen"].map((label) => ({
-      label,
-      open: label === "Termine",
-      onPress: () => turned.push(label),
-    }));
-    const head = (value: TabHead, props?: { back: boolean }) =>
-      renderUi(
-        <TabHeadProvider value={value}>
-          <PageHead title="Termine" {...props} />
-        </TabHeadProvider>,
-      );
-    const pair = head({ titles, listed: false });
-    expect(pair.findByRole("header")?.props.accessibilityLabel).toBe("Termine");
-    pair.findAllByRole("button").forEach(press);
-    expect(turned).toEqual(["Prüfungen"]);
-    expect(head({ titles, listed: false }, { back: true }).text()).not.toContain("Prüfungen");
-    const listed = head({ titles: null, listed: true });
-    expect(listed.findAllByRole("button").map((node) => node.props.accessibilityLabel)).toEqual(["Zurück"]);
-  });
-
-  it("Sheet has the window's room, also opened from a page beside a sidebar", () => {
+  it("Sheet has the window's room, also opened from a page in a pane", () => {
     const seen: string[] = [];
     const Probe = ({ of }: { of: string }) => {
-      const { width, side } = useLayout();
-      seen.push(`${of} ${width} ${side}`);
+      seen.push(`${of} ${useLayout().width}`);
       return null;
     };
-    const window = { top: 0, bottom: 21, left: 62, right: 62 };
     renderUi(
-      <PageFrameProvider frame={{ width: 736, insets: { ...window, left: 0, right: 0 }, clear: 0, window }}>
+      <PaneWidthProvider value={376}>
         <Probe of="page" />
         <Sheet visible title="Filter" onClose={() => {}}>
           <Probe of="sheet" />
         </Sheet>
-      </PageFrameProvider>,
-      { width: 874, height: 402 },
+      </PaneWidthProvider>,
+      { width: 1376, height: 1032 },
     );
-    expect(seen).toEqual(["page 736 0", "sheet 874 62"]);
+    expect(seen).toEqual(["page 376", "sheet 1376"]);
   });
 
   it("SheetBar handles close-only and form action bars including disabled actions", () => {

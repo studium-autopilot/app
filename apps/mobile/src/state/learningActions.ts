@@ -6,7 +6,6 @@ import * as cards from "../services/cardActions";
 import { chapterSuggestions } from "../services/chapterSuggestions";
 import { cardAction } from "../services/learningLog";
 import { createLearningSession } from "../services/learningSession";
-import { previewObsidianImport } from "../services/obsidianImport";
 import * as planActions from "../services/planActions";
 import type { Runtime } from "../services/runtime";
 import type { LearningActions } from "./learning";
@@ -28,7 +27,6 @@ export function learningActions(act: Act, runtime: () => Promise<Runtime>): Lear
     deleteNote: act((r, noteId) => cards.removeNote(r, noteId)),
     restoreNote: act((r, noteId) => cards.restoreNote(r, noteId)),
     previewImport: act((r, deckId, text) => cards.previewImport(r, deckId, text)),
-    previewObsidianImport: act((r, files) => previewObsidianImport(r, files)),
     startLearning: act(async (r, scope) => createLearningSession(r, scope)),
     setTick: act((r, moduleCode, chapterKey, done) => planActions.setTick(r, moduleCode, chapterKey, done)),
     setUnderstood: act((r, moduleCode, chapterKey, done) => planActions.setUnderstood(r, moduleCode, chapterKey, done)),
