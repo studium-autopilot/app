@@ -61,8 +61,14 @@ describe("todayHead", () => {
   });
 
   it("gives the date and the semester a line each where they don't fit beside each other", () => {
-    expect(todayHead(phone({ width: 288, dateSize: 28, secondSize: 26 })).oneLine).toBe(false);
+    const large = phone({ date: "2026-09-24", width: 304, dateSize: 30, secondSize: 28 });
+    expect(todayHead(large)).toMatchObject({ date: "Do, 24. September", second: "3. FS · WS 2026/27", oneLine: false });
     expect(todayHead(phone({ width: 288 })).oneLine).toBe(true);
+  });
+
+  it("shortens the semester before the date", () => {
+    const tight = phone({ date: "2026-09-24", width: 304, dateSize: 13, second: semesterForms(12, "WS 2026/27") });
+    expect(todayHead(tight)).toMatchObject({ date: "Donnerstag, 24. September", second: "12. FS · WS 26/27" });
   });
 
   it("keeps the date beside the greeting where the page names the semester elsewhere, as on an iPad", () => {

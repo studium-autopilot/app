@@ -58,17 +58,24 @@ export function TodayGreeting({ today, minute, name, second }: TodayGreetingProp
   /** A greeting line as drawn: `Txt` sets the unscaled size's line, and Dynamic Type grows it as far as the serif grows. */
   const line = displayLineHeight(size) * textScale("display", fontScale);
   const under = head.beside === 0;
+  const dateLine = under && head.oneLine && head.second !== null;
   const lines = head.greeting.split("\n");
   const rest = lines.slice(1);
   const slop = Math.max(0, (TAP - line) / 2);
   const date = (
     // Beside the greeting it is centred on its first line.
-    <View style={under ? (head.oneLine ? styles.dateLine : null) : [styles.side, { minHeight: line }]}>
-      <Txt variant="meta" tone="text" weight="semibold" fit={0.9} style={under ? null : styles.right}>
+    <View style={under ? (dateLine ? styles.dateLine : null) : [styles.side, { minHeight: line }]}>
+      <Txt
+        variant="meta"
+        tone="text"
+        weight="semibold"
+        fit={0.9}
+        style={under ? (dateLine ? styles.shrink : null) : styles.right}
+      >
         {head.date}
       </Txt>
       {head.second ? (
-        <Txt variant="small" tone="muted" fit={0.9} style={head.oneLine ? styles.right : null}>
+        <Txt variant="small" tone="muted" fit={0.9} style={dateLine ? [styles.shrink, styles.right] : null}>
           {head.second}
         </Txt>
       ) : null}
@@ -127,6 +134,8 @@ const styles = StyleSheet.create({
   end: { flexDirection: "row", alignItems: "flex-start", flexShrink: 0, marginRight: -SEARCH_OVER },
   search: { width: SEARCH, alignItems: "center", justifyContent: "center" },
   dateLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: SPACE.m },
+  // Native text in a row keeps its full width unless told otherwise: bold text ran over the edge instead of shrinking (`fit`).
+  shrink: { flexShrink: 1 },
   side: { flexShrink: 0, alignItems: "flex-end", justifyContent: "center" },
   right: { textAlign: "right" },
 });

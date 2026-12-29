@@ -71,7 +71,7 @@ export function dateForms(date: IsoDate): string[] {
   ];
 }
 
-/** The study semester under the date, longest first: "1. FS · WS 2026/27", "1. FS · WS 26/27". */
+/** The study semester beside the date under the greeting, longest first: "1. FS · WS 2026/27", "1. FS · WS 26/27". */
 export function semesterForms(studySemester: number | null, semester: string): string[] {
   const forms = [semester, semester.replace(/\b20(\d\d)\/(\d\d)\b/, "$1/$2")].map((name) =>
     joinParts(studySemester ? `${studySemester}. FS` : null, name),
@@ -204,7 +204,8 @@ export function todayHead(input: HeadInput): Head {
   const under = below();
   const stacked = plan(whole);
   if (stacked) return head(stacked.lines, stacked.size, under, 0);
-  // Only a piece of the name wider than the whole line even shrunk gets here: it shrinks as far as it must rather than break.
+  // A greeting or a piece of the name wider than its line even shrunk (the largest text sizes on a narrow iPhone, a very long name):
+  // it shrinks as far as it must rather than break.
   const all = forms(whole, full);
   const last = all[all.length - 1] ?? [words];
   const fitting = Math.min(...last.map((line, i) => whole(i) / needs(line, 1)));

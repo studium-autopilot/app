@@ -61,6 +61,27 @@ describe("TodayGreeting", () => {
           }
   });
 
+  const styleOf = (tree: ReturnType<typeof row>["tree"], words: string) =>
+    tree.findAllByType("Text").find((text) => textOf(text) === words)?.style;
+
+  it("lets the date and the semester shrink where a phone's font runs wider than the estimate", () => {
+    const { tree } = row(393, 1, { second: ["3. FS · WS 2026/27"] });
+    expect(styleOf(tree, "Montag, 16. November")).toMatchObject({ flexShrink: 1 });
+    expect(styleOf(tree, "3. FS · WS 2026/27")).toMatchObject({ flexShrink: 1, textAlign: "right" });
+  });
+
+  it("puts the semester at the left under the date where each has its own line", () => {
+    const { tree } = row(320, 2.35, { second: ["12. FS · WS 2026/27"] });
+    expect(tree.findAllByType("View").some((view) => view.style.justifyContent === "space-between")).toBe(false);
+    expect(styleOf(tree, "12. FS · WS 2026/27")?.textAlign).not.toBe("right");
+  });
+
+  it("reads a long name as one sentence, its lines under each other", () => {
+    const { tree, words } = row(393, 1, { name: "Maria Johanna Katharina", second: ["3. FS · WS 2026/27"] });
+    expect(words).toBe("Guten Morgen,");
+    expect(tree.findByLabel("Guten Morgen, Maria Johanna Katharina").props["accessibilityRole"]).toBe("header");
+  });
+
   it("opens the search Studium's magnifier opens", () => {
     const button = row(393, 1).tree.findByLabel("Suchen");
     (button.props["onPress"] as () => void)();
