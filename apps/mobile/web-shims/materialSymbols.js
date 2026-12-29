@@ -67,6 +67,8 @@ const MATERIAL = {
   "doc.text.magnifyingglass": "manage_search",
   "ellipsis.circle": "more_horiz",
   envelope: "mail",
+  "envelope.badge": "mark_email_unread",
+  "envelope.open": "drafts",
   "exclamationmark.triangle": "warning",
   "exclamationmark.triangle.fill": "warning",
   eye: "visibility",

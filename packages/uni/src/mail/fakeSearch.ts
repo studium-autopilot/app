@@ -1,10 +1,10 @@
 /**
- * Test support: which mails a SEARCH finds on the fake server (`fakeServers.ts`): ALL, UNSEEN, UID, OR, FROM, TO, SUBJECT and
+ * Test support: which mails a SEARCH finds on the fake server (`fakeServers.ts`): ALL, UNSEEN, FLAGGED, UID, OR, HEADER, FROM, TO, SUBJECT and
  * TEXT, one after another meaning "and". Strings match anywhere, without case, in the decoded header or text, as Cyrus' do. A key
  * it doesn't know throws, so a test sees a command the client shouldn't send.
  */
 import type { FakeMail } from "./fakeServers";
-import { fetchedMail, type Envelope } from "./imapFetch";
+import { fetchedMail, headerFields, type Envelope } from "./imapFetch";
 import { parseValues } from "./imapParse";
 import { byteStringToBytes, utf8Decode } from "./bytes";
 import { decodeTransfer } from "./transferEncoding";
@@ -31,6 +31,17 @@ export function matchesSearch(mail: FakeMail, criteria: string, inSet: (uid: num
     const word = tokens[at++] ?? "";
     if (word === "ALL") return true;
     if (word === "UNSEEN") return !mail.flags.includes("\\Seen");
+    if (word === "FLAGGED") return mail.flags.includes("\\Flagged");
+    if (word === "HEADER") {
+      const name = (tokens[at++] ?? "").toLowerCase();
+      const wanted = (tokens[at++] ?? "").slice(1, -1).replace(/\\(.)/g, "$1");
+      const ids: Record<string, string> = {
+        "message-id": envelope?.messageId ?? "",
+        "in-reply-to": envelope?.inReplyTo ?? "",
+        references: headerFields(byteStringToBytes(mail.parts.HEADER ?? "")).get("references") ?? "",
+      };
+      return (ids[name] ?? "").includes(wanted);
+    }
     if (word === "UID") return inSet(mail.uid, tokens[at++] ?? "");
     if (word === "OR") {
       const [one, other] = [key(), key()];

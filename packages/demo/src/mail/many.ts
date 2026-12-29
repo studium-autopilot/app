@@ -35,7 +35,11 @@ const KINDS: readonly { from: MailAddress; subject: (n: number) => string; text:
 
 /** The demo's mails with higher numbers, and invented ones below them until the inbox holds `inbox` mails. */
 export function manyMails(inbox: number): readonly DemoMail[] {
-  const own = DEMO_MAILS.map((mail) => ({ ...mail, uid: mail.uid + 1000 }));
+  const own = DEMO_MAILS.map((mail) => ({
+    ...mail,
+    uid: mail.uid + 1000,
+    ...(mail.answers !== undefined ? { answers: mail.answers + 1000 } : {}),
+  }));
   const missing = inbox - own.filter((mail) => mail.folder === "inbox").length;
   const older = Array.from({ length: missing }, (_, i): DemoMail => {
     const kind = KINDS[i % KINDS.length]!;

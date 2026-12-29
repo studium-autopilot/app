@@ -30,6 +30,31 @@ export function endAction(
   };
 }
 
+/** Something a row does besides opening ("Löschen"), by a name of its own within the row. */
+export interface RowAction {
+  name: string;
+  label: string;
+  run: () => void;
+}
+
+type Spoken = Pick<NonNullable<ReturnType<typeof endAction>>, "accessibilityActions" | "onAccessibilityAction">;
+
+/** The end's toggle and the row's own actions as one list. */
+export function rowActions(toggle: Spoken | null, actions: readonly RowAction[] | undefined): Spoken | null {
+  if (!actions?.length) return toggle;
+  return {
+    accessibilityActions: [
+      ...(toggle?.accessibilityActions ?? []),
+      ...actions.map(({ name, label }) => ({ name, label })),
+    ],
+    onAccessibilityAction: (event) => {
+      const action = actions.find(({ name }) => name === event.nativeEvent.actionName);
+      if (action) action.run();
+      else toggle?.onAccessibilityAction(event);
+    },
+  };
+}
+
 /** A row's end as the row's own state reads it. */
 type StateEnd =
   | { kind: "check" | "select"; checked: boolean; label?: string; onToggle?: () => void }

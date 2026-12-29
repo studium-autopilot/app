@@ -1,5 +1,5 @@
 /**
- * The Postfach's actions: the mailbox, its attachments' cache and the sending address. None is an `act`: the
+ * The Postfach's actions: the mailbox, its attachments' cache, the sending address and the signature. None is an `act`: the
  * mailbox keeps its own state, and only a login it carries out publishes a snapshot (`emittingOnLogin`).
  */
 import { cacheAttachment, clearAttachments, emittingOnLogin, mailAccess, noteUnread } from "../services/mail";
@@ -17,5 +17,7 @@ export function mailActions(runtime: () => Promise<Runtime>, emit: () => void): 
     clearMailAttachments: async (paths) => clearAttachments(await runtime(), paths),
     mailFrom: async () => (await runtime()).credentials.mailFrom(),
     setMailFrom: async (address) => (await runtime()).credentials.setMailFrom(address),
+    mailSignature: async () => (await runtime()).credentials.mailSignature(),
+    setMailSignature: async (text) => (await runtime()).credentials.setMailSignature(text),
   };
 }
