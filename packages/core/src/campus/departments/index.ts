@@ -3,6 +3,7 @@
  * Spread into `CONTACTS`, `STUDY_LINKS`, `PLACES` and `PORTALS`.
  */
 import type { Contact, Place, Portal } from "../types";
+import { JURA_STATE_EXAM_CONTACTS } from "./juraStateExamContacts";
 import { MATHNAT_BIO_PHY_CONTACTS } from "./mathnatBioPhyContacts";
 import { MATHNAT_CHEM_MATH_CONTACTS } from "./mathnatChemMathContacts";
 import { MATHNAT_GEO_BIOCHEM_CONTACTS } from "./mathnatGeoBiochemContacts";
@@ -33,6 +34,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...MATHNAT_GEO_BIOCHEM_CONTACTS,
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
+  ...JURA_STATE_EXAM_CONTACTS,
   ...WISO_THEOL_JURA_CONTACTS,
   ...PHIL_NEUPHIL_CONTACTS,
   ...PHIL_SPRACH_NEUPHIL_CONTACTS,

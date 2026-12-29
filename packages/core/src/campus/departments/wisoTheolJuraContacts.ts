@@ -180,9 +180,11 @@ export const WISO_THEOL_JURA_CONTACTS: readonly Contact[] = [
   },
 
   // ── Rechtswissenschaft (Jura) ──────────────────────────────────────────────
+  // The two offices with what a Nebenfach student comes for; a Staatsexamen's are in `juraStateExamContacts.ts`.
   {
     id: "jura-studienfachberatung",
     department: "jura",
+    for: ["minor"],
     name: "Studienfachberatung Jura",
     about: "Nebenfach Rechtswissenschaft, Studienaufbau, Anerkennung, Bescheinigungen",
     address: tuebingen("Geschwister-Scholl-Platz"),
@@ -222,6 +224,7 @@ export const WISO_THEOL_JURA_CONTACTS: readonly Contact[] = [
   {
     id: "jura-pruefungsamt",
     department: "jura",
+    for: ["minor"],
     name: "Prüfungsamt der Juristischen Fakultät",
     about: "Prüfungsangelegenheiten, Formulare, Atteste",
     address: tuebingen("Geschwister-Scholl-Platz"),

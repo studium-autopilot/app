@@ -104,6 +104,38 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("shows a Staatsexamen its own offices and pages in law, and a Nebenfach exactly its own", () => {
+    const jura = (id: string) => {
+      const { contacts, links, places } = campusDirectory(id);
+      return [contacts, links, places].map((list) => list.filter((e) => e.department === "jura").map((e) => e.id));
+    };
+    const [minorContacts, minorLinks, minorPlaces] = jura("nf-rechtswissenschaft-po2020");
+    expect(minorContacts).toEqual([
+      "jura-studienfachberatung",
+      "jura-pruefungsamt",
+      "jura-fachschaft",
+      "jura-auslandsbuero",
+    ]);
+    expect(minorLinks).toEqual(
+      ["studienbeginn", "minor", "faq", "ordnungen", "pruefungsamt", "aktuelles"].map((id) => `jura-${id}`),
+    );
+    expect(minorPlaces).toEqual(["jura-alte-physik"]);
+    const law = campusDirectory("stex-rechtswissenschaft-po2019");
+    const [contacts, links] = jura("stex-rechtswissenschaft-po2019");
+    expect(contacts).toEqual([
+      "jura-staatsexamen-studienfachberatung",
+      "jura-staatsexamen-pruefungsamt",
+      "jura-landesjustizpruefungsamt",
+      "jura-fachschaft",
+      "jura-auslandsbuero",
+    ]);
+    expect(links).not.toContain("jura-minor");
+    // Whoever answers for the Staatsprüfung is the state office, never the faculty's Prüfungsamt.
+    const about = (id: string) => law.contacts.find((contact) => contact.id === id)?.about;
+    expect(about("jura-staatsexamen-pruefungsamt")).not.toContain("Staatsprüfung");
+    expect(about("jura-landesjustizpruefungsamt")).toContain("Staatsprüfung");
+  });
+
   it("uses only department identifiers present in PROGRAMMES", () => {
     const knownDepartments = new Set(PROGRAMMES.map((programme) => programme.department));
     const all = [...CONTACTS, ...STUDY_LINKS, ...PLACES, ...PORTALS];
