@@ -195,9 +195,9 @@ export async function putDeck(db: SyncedTx, deck: Deck, position: number, at: St
 export const putNote = (db: SyncedTx, note: StoredNote, at: Stamp, write?: Write): Promise<boolean> =>
   putRow(db, "note", note.id, note, at, write);
 
-/** A tombstone: the deck leaves the list; its notes are deleted with it (`deleteNote`). */
-export async function deleteDeck(db: SyncedTx, id: string, at: Stamp): Promise<void> {
-  await deleteRow(db, "deck", id, at);
+/** A tombstone: the deck leaves the list; its notes are deleted with it (`deleteNote`). `write` as in `deleteRow`. */
+export async function deleteDeck(db: SyncedTx, id: string, at: Stamp, write?: Write): Promise<void> {
+  await deleteRow(db, "deck", id, at, write);
 }
 
 /** A tombstone: the note's cards leave the plan, their history stays in the log and returns with the same id. `write` as in `deleteRow`. */

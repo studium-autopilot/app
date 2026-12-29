@@ -96,7 +96,7 @@ export async function undoDeckArrivals(rt: Runtime, asked: readonly string[], ag
       if (learnt || changed)
         return { kind: "ask" as const, question: { ids, decks: decks.length, title, learnt, changed } };
     }
-    for (const deck of decks) await deleteDeckWithNotes(tx, at, deck.id, notes);
+    for (const deck of decks) await deleteDeckWithNotes(tx, at, deck.id, { stored: notes });
     const deckArrivals = all.filter((one) => !ids.includes(one.id));
     await saveDeviceValues(tx, { deckArrivals });
     return { kind: "done" as const, removed: new Set(decks.map((deck) => deck.id)), deckArrivals };

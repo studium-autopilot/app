@@ -160,6 +160,18 @@ describe("card pack API", () => {
     await db.prepare("DELETE FROM r2_writes").run();
   });
 
+  it("leaves no object of an upload that ends while its link is being deleted", async () => {
+    const store = d1Store(db, texts);
+    let upload = async () => {};
+    // After the objects went and before the row does: the upload still finds its link.
+    const slow = { ...store, deleteLink: async (id: string) => (await upload(), store.deleteLink(id)) };
+    const on = testServer(db, undefined, { store: slow });
+    const { link } = withCards(await planStudent(on));
+    upload = async () => void expect((await put(link, on)).status).toBe(200);
+    expect((await appCall(on, link, "DELETE", "/v1/link")).status).toBe(204);
+    expect(await object(link)).toBeNull();
+  });
+
   it("deletes the object before the link's row, and a night later any object whose row went without it", async () => {
     const failing = testServer(db, undefined, {
       store: d1Store(db, {
