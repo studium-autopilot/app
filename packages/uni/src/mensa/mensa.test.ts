@@ -62,6 +62,13 @@ const FEED = JSON.stringify({
   },
 });
 
+/** The meals of one day of a feed with `entries`. */
+function mealsOf(...entries: Record<string, unknown>[]) {
+  const read = readMealPlan(JSON.stringify({ "621": { menus: entries } }), "621");
+  if (read.kind !== "plan") throw new Error("not read");
+  return read.days[0]?.meals ?? [];
+}
+
 describe("readMealPlan", () => {
   const plan = readMealPlan(FEED, "621");
   if (plan.kind !== "plan") throw new Error("not read");
@@ -98,6 +105,53 @@ describe("readMealPlan", () => {
     const [vegan, goulash] = day("2026-11-12");
     expect(vegan).toMatchObject({ allergens: ["gluten", "sulphites"], alcohol: true, otherAllergens: [] });
     expect(goulash).toMatchObject({ allergens: ["gluten", "egg", "milk"], otherAllergens: ["Xy"], alcohol: false });
+  });
+
+  it("names the grain and the nut behind a sub-code, and keeps a sub-code it doesn't know beside its group", () => {
+    const [meal] = mealsOf(entry({ allergens: ["Gl-d", "Gl-a", "Nu-d", "Nu-z"] }));
+    expect(meal).toMatchObject({
+      allergens: ["gluten", "nuts"],
+      allergenKinds: ["wheat", "oats", "cashew"],
+      otherAllergens: ["Nu-z"],
+    });
+  });
+
+  it("reads the additives by their numbers and keeps an unknown one", () => {
+    const [meal] = mealsOf(entry({ additives: ["11", "4", "4", "12"] }));
+    expect(meal).toMatchObject({ additives: [4, 11], otherAdditives: ["12"] });
+  });
+
+  it("reads the guests' price, the CO₂ of a portion and the kitchen's labels", () => {
+    const [meal, bare] = mealsOf(
+      entry({ icons: ["top", "V", "mensaVital", "bio"] }),
+      entry({ guestPrice: "-", co2: null, menu: ["Anderes"] }),
+    );
+    expect(meal).toMatchObject({
+      guestPrice: 835,
+      co2: 400,
+      labels: ["recommended", "organic", "mensaVital"],
+      vegetarian: true,
+    });
+    expect(bare).toMatchObject({ guestPrice: null, co2: null, labels: [] });
+  });
+
+  it("keeps which part is meat and which vegetarian where a meal offers both, and nothing where one mark holds for all", () => {
+    const [both, one] = mealsOf(
+      entry({ menu: ["Penne mit Bolognese [R] oder Tomatensoße [V]", "Reibekäse"] }),
+      entry({ menu: ["Chili sin Carne [vegan]", "Reis"] }),
+    );
+    expect(both?.choices).toEqual(["Penne mit Bolognese [R] oder Tomatensoße [V]", "Reibekäse"]);
+    expect(one?.choices).toBeNull();
+  });
+
+  it("doesn't take a kitchen's label beside the diet for a second choice", () => {
+    const choices = (...menu: string[]) => {
+      const read = readMealPlan(JSON.stringify({ "621": { menus: [entry({ menu })] } }), "621");
+      return read.kind === "plan" ? read.days[0]?.meals[0]?.choices : undefined;
+    };
+    expect(choices("Gratin [V] [bio]")).toBeNull();
+    expect(choices("Gulasch [S/R]", "Soße [R|S]")).toBeNull();
+    expect(choices("Bolognese [R]", "Tomatensoße [V] [bio]")).toEqual(["Bolognese [R]", "Tomatensoße [V] [bio]"]);
   });
 
   it("lists two long unknown codes that cut to the same text once", () => {

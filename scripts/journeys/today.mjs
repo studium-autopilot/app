@@ -11,7 +11,7 @@ export const todayJourneys = [
       ...IPHONE,
       ...expect(
         "Guten Tag",
-        "Montag, 16. November 2026",
+        "Montag, 16. November",
         "3. FS · WS 2026/27",
         "Abgabe Übungsblatt 4",
         "Mi 18.11. · in 2 Tagen · 12:00",

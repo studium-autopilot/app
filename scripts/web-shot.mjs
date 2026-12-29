@@ -13,7 +13,7 @@
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
- *                             [--central paused|stale|bundled] [--mensa down|broken|partial]
+ *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
  *                             [--mail slow|no-copy|fails|wrong-recipient|too-large|empty|one|many|edge|offline|lost|gone|no-trash]
  *                             [--name RUN | --out DIR] [--url URL]
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
@@ -75,7 +75,7 @@
  * web only: --central (`saCentral`) `paused` the central data's emergency stop, `stale` its manifest unreadable, both
  * once the demo student synced, so a --pull (or a later refresh) shows them; `bundled` serves the first start (--no-demo only)
  * the bundled central data, so it asks the interests step. --mensa (`saMensa`) the Studierendenwerk answers 503 (`down`), a page
- * that isn't the feed (`broken`) or a plan with two unreadable entries (`partial`). --mail (`saMail`) the demo Postfach sends in
+ * that isn't the feed (`broken`), a plan with two unreadable entries (`partial`) or a closure over days the feed lists (`break`). --mail (`saMail`) the demo Postfach sends in
  * 3 s (`slow`, a --shot catches "Sendet …"), without its copy under Gesendet (`no-copy`), not at all (`fails`, `wrong-recipient`,
  * `too-large`), has no mail (`empty`), one (`one`), 500 (`many`), or one more without a sender and with a mailto link (`edge`, uid
  * 109); or searching, changing and sending find no network (`offline`), or deleting loses the connection (`lost`), finds the mail
