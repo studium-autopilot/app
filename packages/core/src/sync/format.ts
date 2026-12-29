@@ -5,4 +5,4 @@
  * raises it, and every device reads every file again once it updated. A file in which this app skipped a line or a row is read
  * at every sync anyway (`services/sync/syncFiles.ts`); this is for what the app before it read whole.
  */
-export const SYNC_FORMAT = 1;
+export const SYNC_FORMAT = 2;

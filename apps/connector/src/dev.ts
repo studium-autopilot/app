@@ -60,3 +60,5 @@ export default createWorker(
   () => devWorld().sources,
   async (request) => (isDemoCall(request.url, request.header("authorization")) ? devWorld().demo(request) : null),
 );
+/** The live channel's Durable Object, which workerd finds by its name here. */
+export { SyncSpace } from "./syncSpace";

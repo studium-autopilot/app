@@ -168,7 +168,7 @@ export const NO_CARRIED = {
 } as const satisfies Partial<SyncValues>;
 
 export interface MensaValues {
-  /** The canteen the page shows: the one picked last. */
+  /** The canteen picked last on this device; one picked on any device since it syncs comes first (`shownCanteen`). */
   canteen: CanteenId;
   /** Each canteen's plan as last fetched (`services/mensa.ts`). */
   plans: Partial<Record<CanteenId, MensaPlanState>>;

@@ -51,7 +51,7 @@ export async function addDeck(rt: Runtime, input: { title: string; moduleCode: M
     title: input.title.trim(),
     paused: false,
   };
-  await writeRows(rt, async (tx, at) => putDeck(tx, deck, (await storedDecks(tx)).length, at));
+  await writeRows(rt, (tx, at) => putDeck(tx, deck, null, at));
   rt.learning = { ...rt.learning, decks: [...rt.learning.decks, deck] };
   return deck.id;
 }

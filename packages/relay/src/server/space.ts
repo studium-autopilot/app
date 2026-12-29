@@ -10,10 +10,11 @@ import { spaceClientData } from "../creation";
 import { authenticate } from "./auth";
 import { issueChallenge, markUsed, readChallenge, UNUSED } from "./challenge";
 import { BUDGETS } from "./budgets";
-import { nextUtcMidnight, secondsUntil, today, utcDay, type RelayDeps } from "./deps";
+import { nextUtcMidnight, secondsUntil, today, utcDay, type RelayDeps, type RequestContext } from "./deps";
 import { empty, json, objectBody, refusal, type RelayRequest, type RelayResponse } from "./http";
 import { isToken, newId, tokenHash } from "./ids";
 import { OPEN } from "./limits";
+import { ring } from "./live";
 import { bound, objectKey, rowsOf, type RelayValue } from "./storage";
 
 const DELETE_BATCH = 1_000;
@@ -121,7 +122,8 @@ export interface SpaceGuard {
 /**
  * Deletes `space` where `guard` still holds: every row in one batch, its bytes taken off the relay's total, then its objects by the
  * keys its rows held. The rows go first, so a join, an upgrade or an upload that got its answer before is never wiped after it; an
- * object of a claim confirmed between the read and the batch is left to the sweep. True when the space went.
+ * object of a claim confirmed between the read and the batch is left to the sweep, and so are those R2 didn't delete now: the space
+ * is gone all the same, so its devices are told, and a second try would find no space to authorize it. True when the space went.
  */
 export async function removeSpace(
   deps: RelayDeps,
@@ -147,13 +149,20 @@ export async function removeSpace(
   const keys = files.flatMap(({ path, version, pending_seq }) =>
     [version, pending_seq].flatMap((one) => (one === null ? [] : [objectKey(space, path, one)])),
   );
-  for (let at = 0; at < keys.length; at += DELETE_BATCH) await deps.bucket.delete(keys.slice(at, at + DELETE_BATCH));
+  for (let at = 0; at < keys.length; at += DELETE_BATCH)
+    await deps.bucket.delete(keys.slice(at, at + DELETE_BATCH)).catch(() => deps.log({ relay: "drop_failed" }));
   return true;
 }
 
-export async function deleteSpaceRoute(deps: RelayDeps, request: RelayRequest): Promise<RelayResponse> {
+export async function deleteSpaceRoute(
+  deps: RelayDeps,
+  request: RelayRequest,
+  context: RequestContext,
+): Promise<RelayResponse> {
   const auth = await authenticate(deps, request, { touch: false });
   if (auth.kind === "refused") return auth.response;
-  await removeSpace(deps, auth.device.space);
+  const { space } = auth.device;
+  await removeSpace(deps, space);
+  ring(deps, context, (live) => live.removed(space, null));
   return empty(204);
 }

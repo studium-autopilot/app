@@ -62,6 +62,15 @@ const PER_FILE = 1;
  */
 const CHEAPEST = 2;
 
+/** Ends the live line of what was removed, as a removal by the student does; one that fails holds nothing up. */
+async function hangUp(deps: RelayDeps, space: string, slot: string | null): Promise<void> {
+  try {
+    await deps.live?.removed(space, slot);
+  } catch {
+    deps.log({ relay: "live_failed" });
+  }
+}
+
 export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<JanitorReport> {
   const { db, usage } = metered(deps.db);
   const own: RelayDeps = { ...deps, db };
@@ -105,7 +114,9 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
       report.stopped = true;
       continue;
     }
-    if (await removeDevice(own, device.space, device.slot)) report.devices++;
+    if (!(await removeDevice(own, device.space, device.slot))) continue;
+    report.devices++;
+    await hangUp(deps, device.space, device.slot);
   }
   const values = [addDays(day, -DAYS.lone), deps.clock.now() - OPEN.loneMs, addDays(day, -OPEN.idleDays)];
   // The same condition guards the deletion: a space a device joined or attested since the select stays.
@@ -123,6 +134,7 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
     }
     if (!(await removeSpace(own, space.id, { sql: due, values }))) continue;
     report.lone++;
+    await hangUp(deps, space.id, null);
     if (space.open) report.open++;
   }
   return report;

@@ -24,7 +24,7 @@ export async function checkFirstStartAndRelay({ executablePath, here, firstStart
     step(`page relay ${JSON.stringify(relay)}`);
     if (
       relay.calls !==
-      "availability,cleanUp,create,deleteSpace,deletionsWaiting,full,issueCode,join,leave,list,members,onQuitting,onSyncRequest,read,remove,write"
+      "availability,cleanUp,create,deleteSpace,deletionsWaiting,full,issueCode,join,leave,list,live,members,onLive,onQuitting,onSyncRequest,read,remove,write"
     ) {
       fail("the bridge's relay calls");
     }

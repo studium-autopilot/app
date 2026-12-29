@@ -57,6 +57,10 @@ describe("HTTPS enforcement and HSTS", () => {
     expect([ok.status, ok.headers.get("strict-transport-security")]).toEqual([200, HSTS]);
     expect(((await ok.json()) as { issuer: string }).issuer).toBe(`https://${HOST}`);
 
+    const socket = { "x-forwarded-proto": "wss", "cf-visitor": '{"scheme":"wss"}' };
+    const live = await production.fetch(new Request(`https://${HOST}${METADATA}`, { headers: socket }), env);
+    expect(live.status).toBe(200);
+
     for (const headers of [{ "x-forwarded-proto": "http" }, { "cf-visitor": '{"scheme":"http"}' }] as Record<
       string,
       string

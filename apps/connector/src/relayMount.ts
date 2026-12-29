@@ -31,12 +31,17 @@ import type { OpenEnv } from "./openSwitches";
 import { readCapped } from "./outbound";
 import { relayFindings } from "./relayHealth";
 import { r2SyncBucket, type R2SyncBucket } from "./relayBucket";
+import { relayLive, type SpaceHubs } from "./syncSpace";
 
 export interface RelayEnv extends OpenEnv {
   /** The relay's own D1 database (`--jurisdiction eu`), its index and counters. */
   RELAY?: RelayDb;
   /** The relay's bucket of sealed files (`--jurisdiction eu`). */
   SYNC?: R2SyncBucket;
+  /** The spaces' hubs for the live channel (`syncSpace.ts`); absent, devices look for changes now and then instead. */
+  LIVE?: SpaceHubs;
+  /** `local` where the hubs run in Miniflare, which knows no jurisdictions; anything else, or unset, keeps them in the EU. */
+  LIVE_IN?: string;
   /** `on` switches the relay's routes and crons on; anything else, or unset, leaves them off. */
   SYNC_RELAY?: string;
   /** Cloudflare's read-only analytics token (Account Analytics: Read), a Worker secret: layer 2 of the relay's brake. */
@@ -87,6 +92,7 @@ async function relayRequestOf(request: Request): Promise<RelayRequest | null> {
 }
 
 const responseOf = (answer: RelayResponse) =>
+  (answer.upgraded as Response | undefined) ??
   new Response(
     answer.body === null ? null : typeof answer.body === "string" ? answer.body : (answer.body.stream as BodyInit),
     { status: answer.status, headers: answer.headers },
@@ -133,6 +139,7 @@ export function relayMount<E extends RelayEnv & object>(config: MountConfig<E>) 
               clock,
               pepper,
               gates,
+              ...(env.LIVE ? { live: relayLive(env.LIVE, env.LIVE_IN !== "local") } : {}),
               log: config.log,
               alert,
             })

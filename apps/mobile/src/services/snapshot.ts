@@ -26,6 +26,7 @@ import type { LearningSnapshot } from "../state/learning";
 import type { MailSnapshot } from "../state/mail";
 import type { AppSnapshot, DeviceSettings, InterestsSnapshot, MensaSnapshot } from "../state/store";
 import { openTimetableChanges } from "./changes";
+import { shownCanteen } from "./mensa";
 import { emptySnapshot } from "./emptySnapshot";
 import { createLearningView } from "./learningView";
 import { memo } from "./memo";
@@ -130,8 +131,8 @@ export function createSnapshotBuilder(
   const relayStatus = memo(relayStatusOf);
   const settings = memo(deviceSettingsOf);
   const timetableChanges = memo(openTimetableChanges);
-  const mensa = memo((values: MensaValues, loading: ReadonlySet<CanteenId>): MensaSnapshot => ({
-    canteen: values.canteen,
+  const mensa = memo((values: MensaValues, canteen: CanteenId, loading: ReadonlySet<CanteenId>): MensaSnapshot => ({
+    canteen,
     plans: values.plans,
     loading,
   }));
@@ -230,7 +231,7 @@ export function createSnapshotBuilder(
         rt.device.demo,
         studyData,
         timetable,
-        timetableChanges(rt.device.sessionChanges, timetable, today),
+        timetableChanges(rt.device.sessionChanges, timetable, today, rt.user.seenChanges),
         courses,
         rt.device.enrollments,
         rt.user.todos,
@@ -264,7 +265,7 @@ export function createSnapshotBuilder(
         ),
         interestsOf(rt),
         rt.reference.literature,
-        mensa(rt.device.mensa, rt.mensa.loading),
+        mensa(rt.device.mensa, shownCanteen(rt), rt.mensa.loading),
         mail(rt.mail.unread),
         connector(
           rt.device.connector,

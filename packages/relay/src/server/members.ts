@@ -14,10 +14,11 @@ import { LABEL_BYTES } from "../labels";
 import { isRelayId } from "../parts";
 import { authenticate } from "./auth";
 import { markUsed, readChallenge } from "./challenge";
-import { today, untilTomorrow, type RelayDeps } from "./deps";
+import { today, untilTomorrow, type RelayDeps, type RequestContext } from "./deps";
 import { empty, json, objectBody, refusal, type RelayRequest, type RelayResponse } from "./http";
 import { isLookup, isToken, newId, tokenHash } from "./ids";
 import { LIMITS, TIMES } from "./limits";
+import { ring } from "./live";
 import { removeSpace } from "./space";
 import { rowsOf } from "./storage";
 
@@ -209,9 +210,17 @@ export async function removeDevice(deps: RelayDeps, space: string, slot: string)
   return true;
 }
 
-export async function removeDeviceRoute(deps: RelayDeps, request: RelayRequest, slot: string): Promise<RelayResponse> {
+export async function removeDeviceRoute(
+  deps: RelayDeps,
+  request: RelayRequest,
+  slot: string,
+  context: RequestContext,
+): Promise<RelayResponse> {
   const auth = await authenticate(deps, request, { touch: false });
   if (auth.kind === "refused") return auth.response;
   if (!isRelayId(slot)) return refusal(404, "no_device");
-  return (await removeDevice(deps, auth.device.space, slot)) ? empty(204) : refusal(404, "no_device");
+  const { space } = auth.device;
+  if (!(await removeDevice(deps, space, slot))) return refusal(404, "no_device");
+  ring(deps, context, (live) => live.removed(space, slot));
+  return empty(204);
 }

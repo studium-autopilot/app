@@ -101,8 +101,19 @@ migrations_dir = "migrations/relay"
 binding = "SYNC"
 bucket_name = "studium-autopilot-sync-dev"
 
+# Local only: the live channel's hubs (`src/syncSpace.ts`), one Durable Object a space. Production gets the same block with the
+# relay (docs/relay.md › Going live), without `LIVE_IN`, so its hubs run in the EU.
+[[env.dev.durable_objects.bindings]]
+name = "LIVE"
+class_name = "SyncSpace"
+
+[[env.dev.migrations]]
+tag = "live-1"
+new_sqlite_classes = ["SyncSpace"]
+
 # Dev only and not secrets: production's pepper, invite and alert recipient are Worker secrets and never in this file.
 [env.dev.vars]
 PEPPER = "ZGV2LW9ubHktcGVwcGVyLW5vdC1hLXNlY3JldC0wMDE"
 INVITE = "ZGV2LW9ubHktaW52aXRlLW5vdC1hLXNlY3JldC0wMDE"
 ALERT_TO = "connector-alerts-dev@example.com"
+LIVE_IN = "local"
