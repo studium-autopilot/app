@@ -3,7 +3,7 @@
  * Katholisch-Theologische Fakultät and Zentrum für Islamische Theologie, and Informatik's own advisers for Lehramt.
  */
 import type { Contact } from "../types";
-import { MNF, PHIL, ZPA_COUNTER_HOURS, ZPA_WISO, philPruefungsamt, slots, tuebingen } from "./helpers";
+import { MNF, PHIL, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, philPruefungsamt, slots, tuebingen } from "./helpers";
 
 const CHECKED = "2026-12-29";
 const KLASSPHIL = `${PHIL}/altertums-und-kunstwissenschaften/philologisches-seminar`;
@@ -136,9 +136,12 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
     web: `${KLASSPHIL}/studium/graecum/`,
     source: source(`${KLASSPHIL}/studium/fachstudienberatung/`),
   },
-  philPruefungsamt("klassische-philologie", [
-    { name: "Lisa-Marie van Wiele", role: "Latein", phone: "+49 7071 29-72573", room: "Raum 1.25" },
-  ]),
+  {
+    ...philPruefungsamt("klassische-philologie", [
+      { name: "Lisa-Marie van Wiele", role: "Latein", phone: "+49 7071 29-72573", room: "Raum 1.25" },
+    ]),
+    source: source(`${ZPA}/kontakt/`),
+  },
   {
     id: "klassische-philologie-fachschaft",
     department: "klassische-philologie",
