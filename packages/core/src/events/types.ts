@@ -103,6 +103,11 @@ export interface StudyEvent {
   sourceText?: string;
   checkedOn?: IsoDate;
   cancelled: boolean;
+  /**
+   * The central entries this event stands for, one per subject, where several of the student's subjects register for their exams
+   * in one window: one date everywhere, and each entry keeps its id, text and source. The app builds it (`sharedWindows.ts`).
+   */
+  sharedBy?: readonly { subject: string; event: StudyEvent }[];
 }
 
 /** The student's own state for any event, kept apart from the (replaceable) event row. */

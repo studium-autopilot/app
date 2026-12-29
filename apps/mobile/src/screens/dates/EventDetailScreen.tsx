@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { goBack, openPageLink } from "../../runtime/navigation";
+import { entryIds } from "../../services/sharedWindows";
 import {
   Button,
   Card,
@@ -35,6 +36,7 @@ import { examsModel, listsExam } from "./datesModel";
 import { registrationLine } from "./eventText";
 import { tickDetail } from "./eventTick";
 import { registrationChecklist } from "./registrationChecklist";
+import { SharedEntries } from "./SharedEntries";
 import { useEventActions } from "./useEventActions";
 import { WINDOW_LINK_LABEL, windowLink } from "./windowLink";
 
@@ -54,7 +56,8 @@ export function EventDetailScreen() {
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
   // Alma's window of a course is no event of the lists, but Termine's registrations and the sheets open it here.
-  const event = study.events.find((e) => e.id === id) ?? study.courseWindows?.find((e) => e.id === id);
+  // A link may name any entry of a window two subjects share.
+  const event = study.events.find((e) => entryIds(e).includes(id)) ?? study.courseWindows?.find((e) => e.id === id);
   const listed = useMemo(
     () => event?.category === "exam" && listsExam(examsModel(study, today), event.id),
     [event, study, today],
@@ -153,12 +156,13 @@ function EventDetail({ event }: { event: StudyEvent }) {
         {event.unofficial ? <UnofficialMark text="Inoffiziell" /> : null}
         {timePlace ? <Txt>{timePlace}</Txt> : null}
         {registration ? <Txt tone={registration.tone}>{registration.text}</Txt> : null}
-        {event.info ? (
+        {event.info && !event.sharedBy ? (
           <Txt tone="text" selectable>
             {event.info}
           </Txt>
         ) : null}
       </Card>
+      {event.sharedBy ? <SharedEntries entries={event.sharedBy} /> : null}
       {register ? (
         <View style={styles.actions}>
           {register.kind === "checklist" ? (

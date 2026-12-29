@@ -105,6 +105,17 @@ describe("agent snapshot", () => {
     expect(partial.omitted).toEqual(["plan", "cards", "documents"]);
   });
 
+  it("carries every subject's text of an exam registration they share, uncut", () => {
+    const text = "Geschichte: Es gilt der allgemeine Zeitraum. ".repeat(9);
+    const shared = deadline("2026-12-07", "Prüfungsanmeldung Geschichte und Sport WS 2026/27", {
+      registration: { kind: "exam", from: "2026-12-07", until: "2027-01-18" },
+      info: text,
+      sharedBy: [],
+    });
+    const { dates } = agentSnapshot(input({ study: studyData({ events: [shared] }) }), clockAt("2026-11-17", "14:02"));
+    expect(dates.map((date) => [date.kind, date.info])).toEqual([["registration", text]]);
+  });
+
   it("says which days its lessons and dates cover, and reads an older app's snapshot as the narrow ones", () => {
     const clock = clockAt("2026-11-17", "14:02");
     expect(snapshot.known).toEqual({
