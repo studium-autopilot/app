@@ -19,18 +19,19 @@ export function usePageTop(scroll: RefObject<ScrollViewInstance | null>, top: nu
   const tops = useContext(PageTopContext);
   const seen = useRef(tops);
   const navigation = useNavigation();
-  const [rising, setRising] = useState(false);
+  // The tap it scrolls for, 0 for none: a tap during the last one's scroll starts another.
+  const [rising, setRising] = useState(0);
   useEffect(() => {
     if (seen.current === tops) return;
     seen.current = tops;
-    if (navigation.isFocused()) setRising(true);
+    if (navigation.isFocused()) setRising(tops);
   }, [tops, navigation]);
   // Once the scroll view has the prop.
   useEffect(() => {
     if (!rising) return undefined;
     scroll.current?.scrollTo({ y: top, animated: true });
-    const id = setTimeout(() => setRising(false), RISE_MS);
+    const id = setTimeout(() => setRising(0), RISE_MS);
     return () => clearTimeout(id);
   }, [rising, scroll, top]);
-  return rising;
+  return rising !== 0;
 }

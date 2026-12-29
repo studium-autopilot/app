@@ -14,6 +14,7 @@ import { ChoiceChips } from "./ChoiceChips";
 import { CopyButton, CopyProvider } from "./CopyButton";
 import { EmptyState } from "./EmptyState";
 import { LockCard } from "./LockCard";
+import { NEWS_DOT, NewsDot } from "./NewsBadge";
 import { SearchField } from "./SearchField";
 import { Segmented } from "./Segmented";
 import { Txt } from "./Text";
@@ -127,6 +128,17 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     expect(clear.props.accessibilityRole).toBe("button");
     expect(press(clear)).toBe(true);
     expect(onChange).toHaveBeenCalledWith("");
+  });
+
+  it("NewsDot is a small round dot in the theme's info colour, silent for screen readers", () => {
+    for (const [scheme, palette] of [
+      ["light", PALETTES.obsidianLight],
+      ["dark", PALETTES.obsidianDark],
+    ] as const) {
+      const dot = renderUi(<NewsDot />, { scheme }).findByType("View");
+      expect(dot.style).toMatchObject({ width: NEWS_DOT, height: NEWS_DOT, backgroundColor: palette.info });
+      expect(dot.props["aria-hidden"]).toBe(true);
+    }
   });
 
   it("Segmented exposes tablist/tab roles, news badge label, ignores active re-tap, and switches on tap", () => {

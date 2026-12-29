@@ -15,6 +15,15 @@ export function openPage(href: string) {
 }
 
 /**
+ * ≡'s row of the page that is open, which goes to its top (`usePageTop`). A page a link opened is opened anew, as ≡'s own, without
+ * the way back; so is any page on iOS and the web, where that keeps the page and only drops the link's parameters. Android would
+ * build it again and lose what the student set on it, Termine's month.
+ */
+export function openAgain(href: string, fromLink: boolean) {
+  if (Platform.OS !== "android" || fromLink) openPage(href);
+}
+
+/**
  * Opens a ≡ page from a link inside another page (Prüfungen's "Prüfungsamt und Hörsäle" to Kontakte & Orte). On Android a plain
  * push, as every content link there: back returns to the page the link is on, not to Heute (A120). iOS and the web open it as
  * from ≡, where back leads there too. `von=link` gives its head the way back (`useOpenedOver`).

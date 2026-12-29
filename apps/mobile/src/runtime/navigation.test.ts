@@ -13,7 +13,7 @@ const router = vi.hoisted(() => ({
 vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-router", () => ({ router }));
 
-const { goBack, openPage, openPageLink } = await import("./navigation");
+const { goBack, openAgain, openPage, openPageLink } = await import("./navigation");
 
 beforeEach(() => {
   calls.length = 0;
@@ -40,6 +40,27 @@ describe("navigation", () => {
     openPageLink("/kontakte");
     openPage("/");
     expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte?von=link", "dismissAll"]);
+  });
+
+  it("on Android leaves the open page as it is, and opens one from a link anew as ≡'s own", () => {
+    platform.OS = "android";
+    openAgain("/termine", false);
+    expect(calls).toEqual([]);
+    openAgain("/kontakte", true);
+    expect(calls).toEqual(["dismissAll", "push /kontakte"]);
+  });
+
+  it("on iOS and web opens the open page again, which keeps it and drops a link's parameters", () => {
+    for (const os of ["ios", "web"]) {
+      platform.OS = os;
+      calls.length = 0;
+      openAgain("/termine", false);
+      openAgain("/kontakte", true);
+      expect(calls, os).toEqual([
+        'push /termine {"dangerouslySingular":true}',
+        'push /kontakte {"dangerouslySingular":true}',
+      ]);
+    }
   });
 
   it("on iOS and web uses dangerouslySingular for both, and a link says that it was one", () => {
