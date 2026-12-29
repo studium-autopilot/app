@@ -202,6 +202,34 @@ describe("time limits", () => {
   });
 });
 
+describe("the day's uploads", () => {
+  it("are said with their day, start anew after midnight, and are forgotten with the slot they were counted for", async () => {
+    const world = await relayWorld();
+    const secrets = memorySecretStore();
+    await world.connect(secrets);
+    const backend = world.backend(secrets);
+    const heard: { left: number | null; leftOn: string | null }[] = [];
+    backend.onLive?.(({ left, leftOn }) => void heard.push({ left, leftOn }));
+    const upload = async (text: string) => {
+      expect(await backend.write(PHONE, "state.json", text)).toMatchObject({ kind: "ok" });
+      return heard.at(-1)!;
+    };
+    const first = await upload(TEXT);
+    expect((await upload(`${TEXT} `)).left).toBe(first.left! - 1);
+    world.clock.advance(24 * 60 * 60_000);
+    // As many left as after the first of the day before: said again, since they are another day's.
+    const next = await upload(`${TEXT}  `);
+    expect(next.left).toBe(first.left);
+    expect(next.leftOn! > first.leftOn!).toBe(true);
+    // The device comes back to the same space with a new slot, whose uploads nobody counted yet.
+    await world.connect(secrets);
+    await backend.list(null);
+    backend.live?.(true);
+    expect(heard.at(-1)).toEqual({ left: null, leftOn: null });
+    backend.live?.(false);
+  });
+});
+
 describe("a device an earlier install left", () => {
   it("is deleted on the server, without S; without an answer it waits for the next time", async () => {
     const { world, pad } = await twoDevices();

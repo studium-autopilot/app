@@ -4,7 +4,8 @@
  * back byte for byte. Each call is noted as `<METHOD> <route>`; the smoke compares them with the server's route list, so a route
  * added without a call here fails it.
  */
-import { LIMITS } from "@studium-autopilot/relay/server";
+import { liveMessageOf } from "@studium-autopilot/relay";
+import { LIMITS, LIVE_REMOVED, LIVE_REPLACED } from "@studium-autopilot/relay/server";
 import { linkClientData, solveWork, type WorkTerms } from "@studium-autopilot/connector/client";
 import {
   challengeOf,
@@ -62,6 +63,7 @@ export async function smokeRelay(fetch: Fetch, origin: string, invite: string): 
     problems.push("GET 4 MB: not the bytes or version the PUT stored");
   const listed = await expectStatus("list", await listFiles(counting, origin, second), 200);
   await expectStatus("list 304", await listFiles(counting, origin, second, listed.headers.get("etag") ?? ""), 304);
+  problems.push(...(await smokeLive(counting, origin, first, second)));
   const third: Member = await joinSpace(counting, origin, first);
   await expectStatus(
     "remove",
@@ -88,6 +90,101 @@ export async function smokeRelay(fetch: Fetch, origin: string, invite: string): 
     404,
   );
   return { called, problems };
+}
+
+/** What of a WebSocket in workerd's hands the smoke uses. */
+interface LiveEnd {
+  accept(): void;
+  send(text: string): void;
+  close(): void;
+  addEventListener(type: "message" | "close", listener: (event: { data?: unknown; code?: number }) => void): void;
+}
+
+/** Two devices on the live channel, in a real Durable Object: one's upload reaches the other, and a sign of life is answered. */
+async function smokeLive(fetch: Fetch, origin: string, first: Member, second: Member): Promise<string[]> {
+  const problems: string[] = [];
+  const listen = async (member: Member) => {
+    const response = await fetch(`${origin}/v1/sync/live`, {
+      headers: { authorization: member.authorization, upgrade: "websocket", origin },
+    });
+    const socket = (response as unknown as { webSocket: LiveEnd | null }).webSocket;
+    if (response.status !== 101 || !socket) problems.push(`live: HTTP ${response.status}`);
+    const heard: string[] = [];
+    socket?.addEventListener("message", (event) => void heard.push(String(event.data)));
+    socket?.accept();
+    return { socket, heard };
+  };
+  const hears = async (what: string, heard: readonly string[], text: string) => {
+    for (const end = Date.now() + 5_000; Date.now() < end; await new Promise((resume) => setTimeout(resume, 20)))
+      if (heard.some((one) => one.includes(text))) return;
+    problems.push(`live: ${what} never came, only ${JSON.stringify(heard)}`);
+  };
+  const [phone, pc] = [await listen(first), await listen(second)];
+  await hears("the other device", phone.heard, '"others":1');
+  const put = await putFile(fetch, origin, first, newPathId(), sealedBytes(1), 29 + 4096);
+  const { list_seq } = (await put.json()) as { list_seq: number };
+  await hears("the upload", pc.heard, `"seq":${list_seq}`);
+  if (phone.heard.some((one) => one.includes(`"seq":${list_seq}`)))
+    problems.push("live: a device heard its own upload");
+  pc.socket?.send("ping");
+  await hears("the answer to a sign of life", pc.heard, "pong");
+  // Only what comes from here on: the phone's first message said nobody else is open, too.
+  phone.heard.length = 0;
+  pc.socket?.close();
+  await hears("the other device's leaving", phone.heard, '"others":0}');
+  phone.socket?.close();
+  return problems;
+}
+
+/** Node's own WebSocket, as the Windows app opens the line with. */
+type LineSocket = new (url: string, options: { headers: Record<string, string> }) => WebSocket;
+
+/**
+ * How the server ends a line, over a connection of its own to `address`: a device that opens a second one loses the first, and one
+ * taken out of the space loses its line, each told why.
+ */
+export async function smokeLineEnds(fetch: Fetch, origin: string, invite: string, address: URL): Promise<string[]> {
+  const first = await inviteSpace(fetch, origin, invite);
+  const second = await joinSpace(fetch, origin, first);
+  const problems: string[] = [];
+  /** An open line, and the code it ends with (0: not within 5 s). */
+  const open = async () => {
+    const socket = new (WebSocket as unknown as LineSocket)(`ws://${address.host}/v1/sync/live`, {
+      headers: { authorization: second.authorization },
+    });
+    let end: (code: number) => void = () => undefined;
+    const ended = new Promise<number>((resolve) => (end = resolve));
+    socket.addEventListener("close", (event) => end(event.code));
+    const spoke = new Promise<null>((resolve) =>
+      socket.addEventListener("message", (event) => {
+        const word = liveMessageOf(String(event.data));
+        const code = word.kind === "message" ? word.message.end : undefined;
+        if (code !== undefined) end(code);
+        else resolve(null);
+      }),
+    );
+    if ((await Promise.race([ended, spoke])) !== null) problems.push("line ends: a line never opened");
+    return async () => {
+      const code = await Promise.race([ended, new Promise<number>((resolve) => setTimeout(() => resolve(0), 5_000))]);
+      // The word alone isn't the end: the server closes the socket too. Node says so in its state; its `close` event waits for the
+      // connection under it, which workerd here leaves open.
+      for (let i = 0; i < 100 && socket.readyState === WebSocket.OPEN; i++)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      if (socket.readyState === WebSocket.OPEN) problems.push(`line ends: told ${code}, but the socket stays open`);
+      return code;
+    };
+  };
+  const before = await open();
+  const now = await open();
+  const replaced = await before();
+  if (replaced !== LIVE_REPLACED) problems.push(`line ends: replaced by the same device with ${replaced}`);
+  await fetch(`${origin}/v1/sync/devices/${second.slot}`, {
+    method: "DELETE",
+    headers: { authorization: first.authorization },
+  });
+  const removed = await now();
+  if (removed !== LIVE_REMOVED) problems.push(`line ends: removed with ${removed}`);
+  return problems;
 }
 
 /**

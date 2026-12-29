@@ -86,7 +86,7 @@ async function loadDemoStudent(rt: Runtime, lists: readonly ChapterList[]): Prom
     for (const group of rt.user.follows.keys()) await deleteFollowedGroup(tx, group, at);
     for (const state of data.moduleStates) await putModuleState(tx, state, at);
     for (const course of data.courses) await putOwnCourse(tx, course, at);
-    for (const [position, todo] of data.todos.entries()) await putTodo(tx, todo, position, at);
+    for (const todo of data.todos) await putTodo(tx, todo, at);
     for (const event of data.events) await putOwnEvent(tx, event, at);
     for (const state of data.eventStates) await putEventState(tx, { ...state, updatedAt: at.at }, at);
     for (const choice of data.groupChoices) await putGroupChoice(tx, choice.course, choice.seriesId, at);

@@ -18,6 +18,7 @@ import {
   useToast,
 } from "../../ui";
 import { weekModuleName } from "../model/modules";
+import { openTodos } from "./openTodos";
 
 /**
  * Open to-dos with a tick each, and a text field to add one. `fit`: in the panel beside Heute's week, the rows that fit and one
@@ -38,7 +39,7 @@ export function TodoList({
   const { regular, pad } = useLayout();
   const [text, setText] = useState("");
   const [fieldHeight, setFieldHeight] = useState(0);
-  const open = todos.filter((t) => !t.done).sort((a, b) => ((a.due ?? "9999") < (b.due ?? "9999") ? -1 : 1));
+  const open = openTodos(todos);
   const add = () => {
     const value = text.trim();
     if (!value) return;

@@ -6,7 +6,7 @@
  * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
-import type { DesktopBridge } from "@studium-autopilot/bridge";
+import type { DesktopBridge, LiveState } from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { IpcInput, IpcResult } from "../main/ipcSchemas";
 
@@ -25,6 +25,14 @@ function listen(channel: string, run: () => void): () => void {
   const listener = () => run();
   ipcRenderer.on(channel, listener);
   return () => void ipcRenderer.removeListener(channel, listener);
+}
+
+/** As `listen`, for the one message that carries a value: the live line's state. */
+function listenLive(run: (state: LiveState) => void): () => void {
+  const listener = (_event: unknown, state: LiveState) =>
+    run({ connected: state.connected, others: state.others, left: state.left, leftOn: state.leftOn });
+  ipcRenderer.on(CHANNELS.relayLiveState, listener);
+  return () => void ipcRenderer.removeListener(CHANNELS.relayLiveState, listener);
 }
 
 const bridge: DesktopBridge = {
@@ -111,6 +119,8 @@ const bridge: DesktopBridge = {
     leave: call(CHANNELS.relayLeave),
     deletionsWaiting: call(CHANNELS.relayDeletionsWaiting),
     deleteSpace: call(CHANNELS.relayDeleteSpace),
+    live: call(CHANNELS.relayLive),
+    onLive: listenLive,
     onSyncRequest: (listener) => listen(CHANNELS.relaySyncRequest, listener),
     onQuitting: (flush) =>
       listen(CHANNELS.relayQuitting, () => {

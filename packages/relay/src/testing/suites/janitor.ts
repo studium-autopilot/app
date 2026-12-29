@@ -63,6 +63,15 @@ export function janitorSuite(name: string, start: StartWorld): void {
       await upload;
     });
 
+    it("deletes a space whose last device left while the space's own deletion failed, at the next run", async () => {
+      const [stranded, stands] = [await space(), await space()];
+      await world.rows("DELETE FROM relay_device WHERE space = ?1", stranded.space);
+      await world.rows("UPDATE relay_space SET devices = 0 WHERE id = ?1", stranded.space);
+      expect((await world.cron(false, ROOMY)).janitor).toMatchObject({ lone: 1, open: 0 });
+      expect(await world.rows("SELECT id FROM relay_space WHERE id = ?1", stranded.space)).toEqual([]);
+      expect(await removed(stands)).toBe(false);
+    });
+
     it("deletes a space with all its R2 objects (never another space's), plus 7-day lone spaces and 90-day unseen devices", async () => {
       const keep = await space();
       await join(keep);

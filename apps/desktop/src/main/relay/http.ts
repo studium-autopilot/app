@@ -6,7 +6,14 @@
  * keeps no cookies and never reads Chromium's proxy settings; with `redirect: "error"` it fails the request at a redirect, which
  * `relayHttp` answers as none.
  */
-import { relayHttp, type RelayFetch, type RelayHttp } from "@studium-autopilot/bridge/relay";
+import {
+  relayHttp,
+  relayLiveDial,
+  type LiveDial,
+  type PlatformSocket,
+  type RelayFetch,
+  type RelayHttp,
+} from "@studium-autopilot/bridge/relay";
 import { RELAY_ORIGIN } from "@studium-autopilot/bridge/relay";
 
 /** What of Node's fetch this uses. */
@@ -32,3 +39,10 @@ export function mainRelayHttp(fetch: NodeFetch): RelayHttp {
   };
   return relayHttp(RELAY_ORIGIN, send);
 }
+
+/** Node's WebSocket, which takes the upgrade's headers beside the address. */
+export type NodeSocket = new (url: string, options: { headers: Readonly<Record<string, string>> }) => PlatformSocket;
+
+/** The live channel from the main process, to the relay's one address; Node's socket follows no redirect and keeps no cookies. */
+export const mainRelayDial = (Socket: NodeSocket): LiveDial =>
+  relayLiveDial(RELAY_ORIGIN, (url, headers) => new Socket(url, { headers }));

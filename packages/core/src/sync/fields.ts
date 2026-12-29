@@ -8,7 +8,7 @@
  * newer app writes passes through with its own stamp. One field goes one way only: a first start done (`onboarded: true`) stays
  * done whatever the stamps, so no version from before it, an older app's included, can send a device back to the first start.
  */
-import type { SyncRow } from "./rows";
+import type { SyncRow } from "./rowOrder";
 
 export const FIELD_STAMPS = "~";
 /** In `~`: when every field the map doesn't name was cleared. */

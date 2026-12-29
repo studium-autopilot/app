@@ -14,10 +14,11 @@ import { LABEL_BYTES } from "../labels";
 import { isRelayId } from "../parts";
 import { authenticate } from "./auth";
 import { markUsed, readChallenge } from "./challenge";
-import { today, untilTomorrow, type RelayDeps } from "./deps";
+import { today, untilTomorrow, type RelayDeps, type RequestContext } from "./deps";
 import { empty, json, objectBody, refusal, type RelayRequest, type RelayResponse } from "./http";
 import { isLookup, isToken, newId, tokenHash } from "./ids";
 import { LIMITS, TIMES } from "./limits";
+import { ring } from "./live";
 import { removeSpace } from "./space";
 import { rowsOf } from "./storage";
 
@@ -110,12 +111,14 @@ export async function claimJoinRoute(deps: RelayDeps, request: RelayRequest): Pr
   if (!isLookup(body?.lookup) || !isToken(body?.token)) return refusal(400, "invalid_request");
   const lookup = body.lookup as string;
   const now = deps.clock.now();
-  const [open] = await rowsOf<{ id: string; join_blob: string }>(
+  const [open] = await rowsOf<{ id: string; join_blob: string; class: string }>(
     deps.db
-      .prepare("SELECT id, join_blob FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2")
+      .prepare("SELECT id, join_blob, class FROM relay_space WHERE join_lookup = ?1 AND join_until > ?2")
       .bind(lookup, now),
   );
   if (!open) return refusal(404, "no_join");
+  // Counted, never refused: the join may be the attested one that lifts the space out of the share.
+  if (open.class === "open") deps.usage?.open();
   const upgrade = await attestsJoin(deps, body?.attestation, body.token as string);
   const slot = newId(deps.platform);
   const hash = await tokenHash(deps.platform, open.id, slot, body.token as string);
@@ -186,10 +189,15 @@ export async function clearExpiredJoins(deps: RelayDeps, max: number): Promise<n
 
 /**
  * Removes the device in `slot` of `space`, the caller's own or another's. Its credential ends at once. The last device's removal
- * clears the space's open join and deletes the space; a removal that leaves one device starts its lone days. False when the slot
+ * clears the space's open join and deletes the space (`later`: the janitor does, as for an `open` space deleted whole); a removal that leaves one device starts its lone days. False when the slot
  * isn't there.
  */
-export async function removeDevice(deps: RelayDeps, space: string, slot: string): Promise<boolean> {
+export async function removeDevice(
+  deps: RelayDeps,
+  space: string,
+  slot: string,
+  { later = false }: { later?: boolean } = {},
+): Promise<boolean> {
   const [counted] = await deps.db.batch([
     deps.db
       .prepare(
@@ -205,13 +213,21 @@ export async function removeDevice(deps: RelayDeps, space: string, slot: string)
   const left = (counted?.results?.[0] as { devices?: number } | undefined)?.devices;
   if (left === undefined) return false;
   // The space goes only while it has no device: its open join was cleared with the last one, so none can come in between.
-  if (left === 0) await removeSpace(deps, space, { sql: "devices = 0", values: [] });
+  if (left === 0 && !later) await removeSpace(deps, space, { sql: "devices = 0", values: [] });
   return true;
 }
 
-export async function removeDeviceRoute(deps: RelayDeps, request: RelayRequest, slot: string): Promise<RelayResponse> {
-  const auth = await authenticate(deps, request, { touch: false });
+export async function removeDeviceRoute(
+  deps: RelayDeps,
+  request: RelayRequest,
+  slot: string,
+  context: RequestContext,
+): Promise<RelayResponse> {
+  const auth = await authenticate(deps, request, { touch: false, leaving: { slot } });
   if (auth.kind === "refused") return auth.response;
   if (!isRelayId(slot)) return refusal(404, "no_device");
-  return (await removeDevice(deps, auth.device.space, slot)) ? empty(204) : refusal(404, "no_device");
+  const { space, open } = auth.device;
+  if (!(await removeDevice(deps, space, slot, { later: open }))) return refusal(404, "no_device");
+  ring(deps, context, (live) => live.removed(space, slot));
+  return empty(204);
 }

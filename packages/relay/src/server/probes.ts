@@ -10,7 +10,7 @@ export const AUTH_PROBES = { perMinute: 60, windowMs: 60_000, known: 10_000 } as
 export interface AuthProbes {
   /** Whether a request with credential `key` may be checked in D1 now, past the budget. */
   allowed(key: string, now: number): boolean;
-  /** What its check found: a device's credential is known from now on, another one counts as a miss of this minute. */
+  /** What its check found: a device's credential is known from now on, another one is forgotten and counts as a miss of this minute. */
   settled(key: string, authenticated: boolean, now: number): void;
   /** When the current minute of misses ends. */
   windowEnds(): number;
@@ -38,6 +38,8 @@ export function authProbes(): AuthProbes {
         known.add(key);
         return;
       }
+      // Removed since, or its space deleted: it no longer goes past the cap below.
+      known.delete(key);
       roll(now);
       misses++;
     },

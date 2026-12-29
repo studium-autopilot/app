@@ -18,19 +18,16 @@ export async function addTodo(
     ...(input.due ? { due: input.due } : {}),
     done: false,
   };
-  // Last in the list as stored: a to-do another device added a moment ago keeps its place.
-  await writeRows(rt, async (tx, at) => putTodo(tx, todo, (await loadUserState(tx)).todos.length, at));
+  await writeRows(rt, (tx, at) => putTodo(tx, todo, at));
   rt.user = { ...rt.user, todos: [...rt.user.todos.filter((t) => t.id !== todo.id), todo] };
 }
 
 /** A to-do as stored, done or not, inside the caller's transaction; null when there is none. */
 export async function writeTodoDone(tx: SyncedTx, at: Stamp, id: string, done: boolean): Promise<Todo | null> {
-  const todos = (await loadUserState(tx)).todos;
-  const index = todos.findIndex((t) => t.id === id);
-  const todo = todos[index];
+  const todo = (await loadUserState(tx)).todos.find((t) => t.id === id);
   if (!todo) return null;
   const changed = { ...todo, done };
-  await putTodo(tx, changed, index, at);
+  await putTodo(tx, changed, at);
   return changed;
 }
 

@@ -10,6 +10,7 @@ import {
   BUDGETS,
   brakeStep,
   budgetCounts,
+  openCounts,
   type Relay,
   type RelayReading,
   type Step,
@@ -63,7 +64,7 @@ export async function relayFindings(input: RelayHealthInput): Promise<Finding[]>
   }
   if (reading) {
     const counts = budgetCounts(reading.totals);
-    const own = brakeStep(counts);
+    const own = brakeStep(counts, openCounts(reading.totals));
     const held = reading.brake.until > input.now ? reading.brake : { step: 0, reasons: "" };
     // The highest of the three in force now, with the reasons that set it.
     const [step, reasons] = [

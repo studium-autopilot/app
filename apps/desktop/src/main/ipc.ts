@@ -156,6 +156,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.relayWrite, (device, name, text) => relay.write(device, name, text));
   handle(CHANNELS.relayFull, (device) => relay.full(device));
   handle(CHANNELS.relayCleanUp, () => relay.cleanUp());
+  handle(CHANNELS.relayLive, (on) => relay.live(on));
   // Consent is checked by `IPC_ARG_SCHEMAS` before this runs, so a join/create the student didn't agree to sends nothing.
   handle(CHANNELS.relayJoin, (code, label, switchedOn, _consent) => relay.keeper.join(code, label, switchedOn));
   handle(CHANNELS.relayCreate, (label, switchedOn, _consent) => relay.keeper.create(label, switchedOn));

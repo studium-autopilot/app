@@ -70,6 +70,7 @@ export function mainPc(
         asked.push(url);
         return (await toFake(url.replace(RELAY_ORIGIN, FAKE_ORIGIN), init as never)) as unknown as Response;
       }),
+    dial: world.dial(() => pc.online),
     platform: options.platform ?? relayPlatformForTests,
     clock: world.clock,
     newDatabase: options.newDatabase ?? false,
@@ -118,7 +119,10 @@ export function mainPc(
     leave: invoke(CHANNELS.relayLeave),
     deletionsWaiting: invoke(CHANNELS.relayDeletionsWaiting),
     deleteSpace: invoke(CHANNELS.relayDeleteSpace),
-    onSyncRequest: () => () => undefined,
+    live: invoke(CHANNELS.relayLive),
+    // As `main.ts` passes the live line on to the page.
+    onLive: (listener) => relay.onLive((state) => listener(structuredClone(state))),
+    onSyncRequest: (listener) => relay.onChange(listener),
     onQuitting: () => () => undefined,
   };
   const bridgeSecrets: DesktopSecrets = {

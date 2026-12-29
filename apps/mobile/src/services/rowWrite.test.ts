@@ -49,7 +49,7 @@ describe("a synced write", () => {
     runtimes.push(rt);
     await writeRows(rt, async () => undefined);
     expect(asked).toBe(0);
-    await writeRows(rt, (tx, at) => putTodo(tx, { id: "t1", text: "Heute notiert", done: false }, 0, at));
+    await writeRows(rt, (tx, at) => putTodo(tx, { id: "t1", text: "Heute notiert", done: false }, at));
     expect(asked).toBe(1);
   });
 

@@ -10,8 +10,8 @@ import type { DeviceCounts, RequestUsage } from "./deps";
 const MAX_DEVICES = 10_000;
 
 export interface DeviceUse {
-  /** A request's view: the device it authenticates as, once it does. */
-  forRequest(day: string): { usage: RequestUsage; device(): string | null };
+  /** A request's view: the device it authenticates as, once it does, and whether its space is of class `open`. */
+  forRequest(day: string, openPaused: boolean): { usage: RequestUsage; device(): string | null; open(): boolean };
   /** The request's rows read, added to its device. */
   addRowsRead(key: string, day: string, rows: number): void;
   /** The cap this isolate refuses `key` (`<space>.<slot>`) for before D1 now, or null. */
@@ -36,9 +36,12 @@ export function deviceUse(): DeviceUse {
     return fresh;
   };
   return {
-    forRequest(day) {
+    forRequest(day, openPaused) {
       let device: string | null = null;
+      let open = false;
       const usage: RequestUsage = {
+        openPaused,
+        open: () => void (open = true),
         authenticated(space, slot) {
           device = deviceKey(space, slot);
           const counts = of(device, day);
@@ -56,7 +59,7 @@ export function deviceUse(): DeviceUse {
           capped.set(deviceKey(space, slot), { error, until });
         },
       };
-      return { usage, device: () => device };
+      return { usage, device: () => device, open: () => open };
     },
     addRowsRead(key, day, rows) {
       of(key, day).rowsRead += rows;

@@ -16,17 +16,18 @@ process, before either seals or opens anything (docs/relay.md).
 import type { Clock } from "@studium-autopilot/core";
 import type { RelayPlatform } from "@studium-autopilot/relay";
 import { desktopCreation } from "@studium-autopilot/bridge";
-import type { RelayHttp } from "@studium-autopilot/bridge/relay";
+import type { LiveDial, RelayHttp } from "@studium-autopilot/bridge/relay";
 import { relayDeps } from "@studium-autopilot/bridge/relay";
 import { failedWith, type RelayKeeper } from "@studium-autopilot/bridge/relay";
 import { relayKeychain } from "@studium-autopilot/bridge/relay";
-import type { SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "@studium-autopilot/bridge";
+import type { LiveState, SyncAvailability, SyncFile, SyncList, SyncRead, SyncWrite } from "@studium-autopilot/bridge";
 import type { Vault } from "../store/secrets";
 
 export interface MainRelayDeps {
   /** The main process's own vault, the relay's items included (never `rendererSecrets`). */
   vault: Vault;
   http: RelayHttp;
+  dial: LiveDial;
   platform: RelayPlatform;
   clock: Clock;
   /** The app's database was new when the app started (`isNewAppDatabase`). */
@@ -45,6 +46,10 @@ export interface MainRelay {
   write(device: string, name: string, text: string): Promise<SyncWrite>;
   full(device: string): Promise<boolean>;
   cleanUp(): Promise<void>;
+  /** Opens or closes the live line; what it says goes to `onChange` and `onLive`. */
+  live(on: boolean): Promise<void>;
+  onChange(listener: () => void): () => void;
+  onLive(listener: (state: LiveState) => void): () => void;
   /** The setup steps (`canCreate` is the page's: always, through `open`). */
   keeper: Omit<RelayKeeper, "canCreate">;
   /** This PC is in a space: only then is there anything to sync or to send before the window closes. */
@@ -82,9 +87,10 @@ export function createMainRelay(deps: MainRelayDeps): MainRelay {
     delete: (key) => deps.vault.delete(key),
   };
   const keychain = relayKeychain(secrets);
-  const { http, platform, clock, onError, log } = deps;
+  const { http, dial, platform, clock, onError, log } = deps;
   const { relay: backend, relaySetup: keeper } = relayDeps({
     http,
+    dial,
     platform,
     secrets,
     clock,
@@ -115,6 +121,9 @@ export function createMainRelay(deps: MainRelayDeps): MainRelay {
     cleanUp: after(async () => {
       await backend.cleanUp?.();
     }),
+    live: after(async (on: boolean) => backend.live?.(on)),
+    onChange: (listener) => backend.onChange(() => listener()),
+    onLive: (listener) => backend.onLive?.(listener) ?? (() => undefined),
     keeper: {
       // As a join: a leftover not cleared yet would be cleared over the space just made.
       create: after(async (label: string, switchedOn: boolean) =>
