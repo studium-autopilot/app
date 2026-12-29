@@ -32,7 +32,7 @@ describe("external links and connector approval routing", () => {
     expect(takeStartLink(READY)).toEqual(["/"]);
   });
 
-  it("passes Obsidian onboarding links straight to the router on Android", () => {
+  it("passes the Obsidian plugin's old link to the router on Android, whose guard opens Heute or the first start", () => {
     const link = "studiumautopilot://einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&vorname=Kim";
     expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
     expect(takeStartLink(READY)).toBeNull();
