@@ -31,10 +31,10 @@ const call = (env: WorkerEnv, path: string, init?: RequestInit) =>
 const answer = async (res: Response) => ({ status: res.status, body: await res.text() });
 
 describe("sync relay switch", () => {
-  it("is unset in wrangler.toml (along with SYNC_OPEN and LINK_OPEN) and top-level binds no relay D1/R2", async () => {
+  it("is unset in wrangler.toml (along with SYNC_OPEN and LINK_OPEN), whose top level binds the relay's own D1 and bucket", async () => {
     const top = await topLevelBindings();
     for (const name of ["SYNC_RELAY", "SYNC_OPEN", "LINK_OPEN"]) {
-      expect(top).toEqual({ d1: ["DB"], r2: ["TEXT"], vars: expect.not.arrayContaining([name]) });
+      expect(top).toEqual({ d1: ["DB", "RELAY"], r2: ["SYNC", "TEXT"], vars: expect.not.arrayContaining([name]) });
       expect(wranglerToml).not.toMatch(new RegExp(`^\\s*${name}\\s*=`, "m"));
     }
   }, 120_000);

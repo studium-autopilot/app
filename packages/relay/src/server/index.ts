@@ -3,8 +3,8 @@
  * the sweep, over a D1-like database and a bucket passed in. Devices never import this entry; theirs is the package's root.
  */
 export { createRelay, relayRoutes, type CronBudget, type Relay, type RelayReading } from "./relay";
-export { BUDGETS, DEVICE_BUDGETS, brakeStep, type Step } from "./budgets";
-export { BRAKE_READ_MS, budgetCounts } from "./ledger";
+export { BUDGETS, DEVICE_BUDGETS, OPEN_SHARE, brakeStep, type Step } from "./budgets";
+export { BRAKE_READ_MS, budgetCounts, openCounts } from "./ledger";
 export { SYNC_PREFIX } from "../protocol";
 export type { RelayDeps } from "./deps";
 export type { RelayRequest, RelayResponse } from "./http";

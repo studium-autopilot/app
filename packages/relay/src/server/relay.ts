@@ -8,13 +8,13 @@
 import { addDays } from "@studium-autopilot/core";
 import { SYNC_PREFIX } from "../protocol";
 import { admit, credentialKey, offRefusal, UNAUTHENTICATED_ROUTES } from "./admission";
-import { BUDGETS, type Step } from "./budgets";
-import { secondsUntil, utcDay, type RelayDeps, type RequestContext } from "./deps";
+import { BUDGETS, chargedCounts, openShareNumbers, openShareUsed, type Step } from "./budgets";
+import { secondsUntil, utcDay, type RelayDeps, type RequestContext, type RequestUsage } from "./deps";
 import { deviceUse } from "./deviceUse";
 import { getRoute, listRoute } from "./files";
 import { refusal, type RelayRequest, type RelayResponse } from "./http";
 import { JOINS, runJanitor, type Budget, type JanitorReport } from "./janitor";
-import { budgetCounts, createLedger, type BrakeRow, type DayTotals, type Ledger } from "./ledger";
+import { budgetCounts, createLedger, openCounts, type BrakeRow, type DayTotals, type Ledger } from "./ledger";
 import { claimJoinRoute, clearExpiredJoins, labelRoute, openJoinRoute, removeDeviceRoute } from "./members";
 import { LIVE_ROUTE } from "../live";
 import { liveRoute } from "./live";
@@ -105,6 +105,8 @@ export function createRelay(deps: RelayDeps): Relay {
   const ledger = createLedger(deps);
   const devices = deviceUse();
   const probes = authProbes();
+  /** The UTC day this isolate announced the `open` spaces' share as used up. */
+  let announced = "";
   const without = (name: string, response: RelayResponse): Answered => ({ name, response, authenticated: false });
 
   async function answer(standing: Standing, request: RelayRequest, context: RequestContext): Promise<Answered> {
@@ -144,18 +146,41 @@ export function createRelay(deps: RelayDeps): Relay {
       );
     }
 
-    const meter = metered(ledger.db);
+    const meter = metered(ledger.db, () => countOpenRows());
     const day = utcDay(deps);
-    const scope = devices.forRequest(day);
+    const open = openCounts(standing.totals);
+    const openPaused = openShareUsed(open);
+    if (openPaused && announced !== day) {
+      announced = day;
+      deps.alert?.("relay_open_share_used", openShareNumbers(open));
+    }
+    const scope = devices.forRequest(day, openPaused);
     let r2Reads = 0;
     const bucket: RelayBucket = { ...deps.bucket, get: (objectKey) => (r2Reads++, deps.bucket.get(objectKey)) };
+    // As soon as D1 answers, as the day's rows are (`ledger.db`), never at the request's end: an upload may take minutes, and
+    // until then its rows would count as the attested spaces', or past midnight on the wrong day.
+    const taken = { rowsRead: 0, rowsWritten: 0 };
+    const countOpenRows = () => {
+      if (!scope.open()) return;
+      const { rowsRead, rowsWritten } = meter.usage;
+      ledger.add({ openRowsRead: rowsRead - taken.rowsRead, openRowsWritten: rowsWritten - taken.rowsWritten });
+      Object.assign(taken, { rowsRead, rowsWritten });
+    };
+    const usage: RequestUsage = {
+      ...scope.usage,
+      open() {
+        scope.usage.open();
+        countOpenRows();
+      },
+    };
     let response: RelayResponse;
     try {
-      response = await handle({ ...deps, db: meter.db, bucket, usage: scope.usage }, request, context, route.part);
+      response = await handle({ ...deps, db: meter.db, bucket, usage }, request, context, route.part);
     } catch {
       response = refusal(500, "server_error");
     }
     ledger.add({ r2Reads });
+    if (scope.open()) ledger.add({ openRequests: 1, openR2Reads: r2Reads });
     const device = scope.device();
     if (device !== null) devices.addRowsRead(device, day, meter.usage.rowsRead);
     if (credential !== null && (device !== null || probing)) probes.settled(credential, device !== null, now);
@@ -192,7 +217,8 @@ export function createRelay(deps: RelayDeps): Relay {
       const meter = metered(ledger.db);
       const own: RelayDeps = { ...deps, db: meter.db };
       // The janitor stops at what is left of the relay's rows written: it goes on tomorrow rather than take the connector's share.
-      const left = Math.max(0, BUDGETS.rowsWritten - budgetCounts(standing.totals).rowsWritten);
+      const charged = chargedCounts(budgetCounts(standing.totals), openCounts(standing.totals));
+      const left = Math.max(0, BUDGETS.rowsWritten - charged.rowsWritten);
       const rowsWritten = Math.min(budget.rowsWritten, left);
       const janitor = await runJanitor(own, { ...budget, rowsWritten });
       // The sweep comes after the janitor, also after one that stopped at its statements (the tally counts both at their most), and

@@ -2,7 +2,7 @@
  * What the brake refuses before a route runs (design §3a), in memory and before D1. Each step refuses its routes only, and a
  * route outside `/v1/sync/` never reaches the relay at all:
  * - step 1, no new devices: `POST /space` and `POST /join/claim`, 503 `relay_full` with the scope `new_devices`;
- * - step 2, no writes: file PUTs as well, 503 `relay_paused` with the scope `writes`; lists and reads go on;
+ * - step 2, no writes: file PUTs, labels and new codes as well, 503 `relay_paused` with the scope `writes`; lists, reads and removals go on;
  * - step 3, off: every relay path, 503 `relay_paused` without a scope, answered before the path is even looked up.
  * Apart from the steps, the routes no device's credential carries (`challenge`, `space`, `join/claim`) stop alone at their own
  * budget (every request without a valid credential stops counting into the day's requests there, `relay.ts`), so a flood can't
@@ -18,7 +18,7 @@ export const UNAUTHENTICATED_ROUTES: ReadonlySet<string> = new Set(["challenge",
 /** Step 1's. */
 export const NEW_DEVICE_ROUTES: ReadonlySet<string> = new Set(["space", "join_claim"]);
 /** Step 2's, beside step 1's. */
-export const WRITE_ROUTES: ReadonlySet<string> = new Set(["put"]);
+export const WRITE_ROUTES: ReadonlySet<string> = new Set(["put", "label", "join"]);
 
 export interface Standing {
   step: Step;
