@@ -14,6 +14,16 @@ export { newJoinCode, readJoinCode } from "./joinCode";
 export { openJoin, sealJoin } from "./join";
 export { spaceClientData } from "./creation";
 export { NAME_HEADER, SYNC_PREFIX } from "./protocol";
+export {
+  LIVE_PING,
+  LIVE_PONG,
+  LIVE_REMOVED,
+  LIVE_REPLACED,
+  LIVE_ROUTE,
+  liveMessageOf,
+  type LiveMessage,
+  type LiveWord,
+} from "./live";
 // Whether the device's own crypto seals and opens every format as every other device kind does, before the relay uses it.
 export { checkPlatform } from "./selfCheck";
 // A device's steps to start, join, list and leave a space, over HTTP the device brings (`client/`): the same on every device kind.

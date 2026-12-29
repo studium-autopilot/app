@@ -104,10 +104,15 @@ export const rnMocks = {
       View: hostComponent("Animated.View"),
       Value: class {
         constructor(public value: number) {}
+        setValue(value: number) {
+          this.value = value;
+        }
         interpolate = ({ outputRange }: { outputRange: readonly unknown[] }) => outputRange[0];
       },
       timing: () => ({ start: () => undefined }),
     },
+    /** Its handlers stand on the node as the row gave them, for a test to call. */
+    PanResponder: { create: (handlers: Record<string, unknown>) => ({ panHandlers: handlers }) },
     Platform: {
       get OS() {
         return testEnv.os;
@@ -146,6 +151,10 @@ export const rnMocks = {
     SymbolView: hostComponent("Icon"),
   },
   expoHaptics: {
+    ImpactFeedbackStyle: { Light: "light" },
+    impactAsync: async () => {
+      testEnv.haptics++;
+    },
     selectionAsync: async () => {
       testEnv.haptics++;
     },

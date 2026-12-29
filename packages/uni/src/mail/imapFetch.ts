@@ -19,6 +19,7 @@ export interface Envelope {
   replyTo: MailAddress[];
   to: MailAddress[];
   cc: MailAddress[];
+  bcc: MailAddress[];
   inReplyTo: string | null;
   messageId: string | null;
 }
@@ -36,6 +37,8 @@ export interface BodyPart {
   disposition: string | null;
   dispositionParams: ReadonlyMap<string, string>;
   children: readonly BodyPart[];
+  /** Content-ID: the HTML text can show the part in its place. */
+  contentId: string | null;
   /** message/rfc822: the attached mail's subject. */
   innerSubject: string | null;
 }
@@ -100,6 +103,7 @@ function envelopeOf(value: ImapValue | undefined): Envelope {
     replyTo,
     to: addresses(fields[5]),
     cc: addresses(fields[6]),
+    bcc: addresses(fields[7]),
     inReplyTo: messageIdOf(stringOf(fields[8])),
     messageId: messageIdOf(stringOf(fields[9])),
   };
@@ -144,6 +148,7 @@ export function bodyStructureOf(value: ImapValue | undefined): BodyPart {
         size: children.reduce((sum, child) => sum + child.size, 0),
         ...dispositionOf(rest[2]),
         children,
+        contentId: null,
         innerSubject: null,
       };
     }
@@ -161,6 +166,7 @@ export function bodyStructureOf(value: ImapValue | undefined): BodyPart {
       size,
       ...dispositionOf(fields[extension + 1]),
       children: [],
+      contentId: stringOf(fields[3]),
       innerSubject: isMessage && Array.isArray(fields[7]) ? envelopeOf(fields[7]).subject : null,
     };
   };
@@ -206,9 +212,17 @@ export function fetchedMail(sequence: number, values: readonly ImapValue[]): Fet
   return { ...mail, sections };
 }
 
-/** Message-IDs in a References header (from a "BODY[HEADER.FIELDS (REFERENCES)]" section), at most 50. */
-export function referencesOf(header: Uint8Array | null): string[] {
-  if (!header) return [];
-  const text = stringOf(header) ?? "";
-  return (text.match(/<[^<>\s]{1,250}>/g) ?? []).slice(0, 50);
+/** Header lines by lower-case name, folded lines joined (from a "BODY[HEADER.FIELDS (…)]" section). */
+export function headerFields(section: Uint8Array | null): ReadonlyMap<string, string> {
+  const fields = new Map<string, string>();
+  for (const line of (stringOf(section) ?? "").replace(/\r?\n[ \t]+/g, " ").split(/\r?\n/)) {
+    const colon = line.indexOf(":");
+    if (colon > 0) fields.set(line.slice(0, colon).trim().toLowerCase(), line.slice(colon + 1).trim());
+  }
+  return fields;
+}
+
+/** Message-IDs in a References header, at most 50. */
+export function referencesOf(header: string): string[] {
+  return (header.match(/<[^<>\s]{1,250}>/g) ?? []).slice(0, 50);
 }

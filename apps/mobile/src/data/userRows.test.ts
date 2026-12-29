@@ -8,7 +8,7 @@ describe("user rows", () => {
   it("stamps a write with its device and keeps a deletion as a tombstone", async () => {
     const db = openNodeDb();
     await migrate(db);
-    await putTodo(syncedTx(db), { id: "t1", text: "Folien drucken", done: false }, 0, { at: 100, by: "dpad" });
+    await putTodo(syncedTx(db), { id: "t1", text: "Folien drucken", done: false }, { at: 100, by: "dpad" });
     expect((await loadUserState(db)).todos.map((t) => t.id)).toEqual(["t1"]);
     await deleteTodo(syncedTx(db), "t1", { at: 101, by: "dphone" });
     expect((await loadUserState(db)).todos).toEqual([]);

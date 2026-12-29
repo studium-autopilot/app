@@ -15,6 +15,7 @@ import {
   type DeviceValues,
   type SyncValues,
 } from "./deviceTypes";
+import { storedMensa, type MensaValues } from "./mensaValues";
 export * from "./deviceTypes";
 
 export async function loadDeviceValues(db: Db, newDeviceId: () => string): Promise<DeviceValues> {
@@ -43,6 +44,7 @@ export async function loadDeviceValues(db: Db, newDeviceId: () => string): Promi
   values.relay = { ...RELAY_DEFAULTS, ...(values.relay as Partial<SyncValues>) };
   values.mirror = { ...NO_MIRROR, ...(values.mirror as Partial<MirrorValues>) };
   values.notion = { ...NO_NOTION, ...(values.notion as Partial<NotionValues>) };
+  values.mensa = storedMensa(values.mensa as Partial<MensaValues>);
   let deviceId = parseJson<string | null>(stored.get("deviceId") ?? null, null);
   if (!deviceId) {
     deviceId = newDeviceId();

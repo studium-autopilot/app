@@ -1,4 +1,4 @@
-/** Rule 10: Sync relay switch is off in wrangler.toml; off => 404 & crons skip relay; on => serves routes (503 without bindings). */
+/** Rule 10: Sync relay switch is on in wrangler.toml (Philip, 28.12.); off => 404 & crons skip relay; on => serves routes (503 without bindings). */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { inviteSpace, listFiles } from "@studium-autopilot/relay/testing";
 import wranglerToml from "../wrangler.toml?raw";
@@ -31,12 +31,11 @@ const call = (env: WorkerEnv, path: string, init?: RequestInit) =>
 const answer = async (res: Response) => ({ status: res.status, body: await res.text() });
 
 describe("sync relay switch", () => {
-  it("is unset in wrangler.toml (along with SYNC_OPEN and LINK_OPEN) and top-level binds no relay D1/R2", async () => {
-    const top = await topLevelBindings();
-    for (const name of ["SYNC_RELAY", "SYNC_OPEN", "LINK_OPEN"]) {
-      expect(top).toEqual({ d1: ["DB"], r2: ["TEXT"], vars: expect.not.arrayContaining([name]) });
+  it("is on in wrangler.toml, over the relay's own D1 and bucket; the open gates SYNC_OPEN and LINK_OPEN stay out of it", async () => {
+    expect(await topLevelBindings()).toMatchObject({ d1: ["DB", "RELAY"], r2: ["SYNC", "TEXT"], vars: ["SYNC_RELAY"] });
+    expect(wranglerToml.match(/^\s*SYNC_RELAY\s*=.*$/gm)).toEqual(['SYNC_RELAY = "on"']);
+    for (const name of ["SYNC_OPEN", "LINK_OPEN"])
       expect(wranglerToml).not.toMatch(new RegExp(`^\\s*${name}\\s*=`, "m"));
-    }
   }, 120_000);
 
   it("off => /v1/sync/* gets the connector's 404 and relay sees nothing; on => serves routes (503 without bindings)", async () => {

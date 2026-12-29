@@ -11,6 +11,7 @@ import {
   type ModuleState,
   type NoteKind,
   type StudyEvent,
+  type Todo,
 } from "@studium-autopilot/core";
 import type { StoredNote } from "./learningRepo";
 import { isRecord } from "./userRows";
@@ -72,7 +73,8 @@ export function ownEventOf(row: unknown): StudyEvent | null {
     start: row.start,
     ...kept("startMinute", row.startMinute, number),
     ...kept("end", row.end, isIsoDate),
-    ...kept("endMinute", row.endMinute, number),
+    // One device made it a deadline, another moved it with its times: a deadline has one time.
+    ...(row.category === "deadline" ? {} : kept("endMinute", row.endMinute, number)),
     ...kept("moduleCode", row.moduleCode, filled),
     ...kept("place", row.place, filled),
     ...kept("info", row.info, filled),
@@ -81,6 +83,21 @@ export function ownEventOf(row: unknown): StudyEvent | null {
     resit: row.resit === true,
     interimTest: row.interimTest === true,
     cancelled: row.cancelled === true,
+  };
+}
+
+/** A to-do with its place in the list: its id and its text at least. */
+export function todoOf(row: unknown): { item: Todo; position: number } | null {
+  if (!isRecord(row) || !filled(row.id) || !text(row.text)) return null;
+  return {
+    item: {
+      id: row.id,
+      text: row.text,
+      ...kept("moduleCode", row.moduleCode, filled),
+      ...kept("due", row.due, filled),
+      done: row.done === true,
+    },
+    position: number(row.position) ? row.position : 0,
   };
 }
 
@@ -100,3 +117,5 @@ export function noteOf(row: unknown): StoredNote | null {
     sourceKey: text(row.sourceKey) ? row.sourceKey : null,
   };
 }
+
+export const canteenIdOf = (row: unknown): string | null => (filled(row) ? row : null);

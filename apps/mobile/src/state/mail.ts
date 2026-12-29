@@ -23,4 +23,8 @@ export interface MailActions {
   /** The address the student's mails go out from on this device, once chosen. */
   mailFrom(): Promise<string | null>;
   setMailFrom(address: string): Promise<void>;
+  /** The lines the student ends their mails with on this device; null when they set none. */
+  mailSignature(): Promise<string | null>;
+  /** "" removes it. */
+  setMailSignature(text: string): Promise<void>;
 }

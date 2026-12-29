@@ -16,7 +16,7 @@ export interface FakeMail {
   /** ENVELOPE and BODYSTRUCTURE in IMAP syntax. */
   envelope: string;
   bodystructure: string;
-  /** Body sections by part number ("1", "2"); "HEADER.FIELDS (REFERENCES)" for the References header. */
+  /** Body sections by part number ("1", "2"); "HEADER" for the header lines a "HEADER.FIELDS (…)" asks for. */
   parts: Record<string, string>;
   size?: number;
 }
@@ -57,16 +57,20 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
     const nextUid = (folder: FakeMail[]) => Math.max(0, ...folder.map((mail) => mail.uid)) + 1;
     /** Highest UID a folder ever gave: a UID is never used twice, also after its mail left. */
     const used = new Map<string, number>();
-    /** Copies one mail of the selected folder; its COPYUID code, "" when it isn't there, null without the target. */
-    const copy = (uid: number, target: string): string | null => {
+    /** Copies mails of the selected folder; their COPYUID code, "" when none is there, null without the target. */
+    const copy = (set: string, target: string): string | null => {
       const folder = options.folders[target];
       if (!folder) return null;
-      const mail = mails().find((entry) => entry.uid === uid);
-      if (!mail) return "";
-      const at = Math.max(nextUid(folder), (used.get(target) ?? 0) + 1);
-      used.set(target, at);
-      folder.push({ ...mail, flags: [...mail.flags], uid: at });
-      return can("UIDPLUS") ? `[COPYUID ${generation(target)} ${uid} ${at}] ` : "";
+      const chosen = mails().filter((entry) => inSet(entry.uid, set));
+      const places = chosen.map((mail) => {
+        const at = Math.max(nextUid(folder), (used.get(target) ?? 0) + 1);
+        used.set(target, at);
+        folder.push({ ...mail, flags: [...mail.flags], uid: at });
+        return at;
+      });
+      return can("UIDPLUS") && chosen.length
+        ? `[COPYUID ${generation(target)} ${chosen.map((mail) => mail.uid).join(",")} ${places.join(",")}] `
+        : "";
     };
     const erase = (uid: number): string => {
       const at = mails().findIndex((entry) => entry.uid === uid);
@@ -85,7 +89,7 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
       if (/BODYSTRUCTURE/.test(items)) out.push(`BODYSTRUCTURE ${mail.bodystructure}`);
       for (const match of items.matchAll(/BODY\.PEEK\[([^\]]*)\](?:<(\d+)\.(\d+)>)?/g)) {
         const section = match[1] ?? "";
-        const content = mail.parts[section];
+        const content = mail.parts[section.startsWith("HEADER.FIELDS") ? "HEADER" : section];
         const sliced =
           content === undefined
             ? null
@@ -178,30 +182,31 @@ export function fakeImapServer(options: FakeImapOptions): () => ScriptedServer {
             .map(({ mail, sequence }) => fetchItems(mail, sequence, fetch[3] ?? ""));
           return lines.join("") + ok();
         }
-        const store = /^UID STORE (\d+) ([+-])FLAGS\.SILENT \((\\\w+)\)$/i.exec(command);
+        const store = /^UID STORE ([\d,:]+) ([+-])FLAGS\.SILENT \(([\\$]\w+)\)$/i.exec(command);
         if (store) {
           if (selected?.readOnly) return `${tag} NO read-only\r\n`;
           const flag = store[3] ?? "";
-          const mail = mails().find((entry) => entry.uid === Number(store[1]));
-          if (mail) mail.flags = [...mail.flags.filter((set) => set !== flag), ...(store[2] === "+" ? [flag] : [])];
+          for (const mail of mails().filter((entry) => inSet(entry.uid, store[1] ?? "")))
+            mail.flags = [...mail.flags.filter((set) => set !== flag), ...(store[2] === "+" ? [flag] : [])];
           return ok();
         }
-        const transfer = /^UID (MOVE|COPY) (\d+) "([^"]+)"$/i.exec(command);
+        const transfer = /^UID (MOVE|COPY) ([\d,:]+) "([^"]+)"$/i.exec(command);
         if (transfer) {
           const moves = (transfer[1] ?? "").toUpperCase() === "MOVE";
           if (moves && !can("MOVE")) return `${tag} BAD unknown command\r\n`;
           if (moves && selected?.readOnly) return `${tag} NO read-only\r\n`;
-          const uid = Number(transfer[2]);
-          const code = copy(uid, transfer[3] ?? "");
+          const set = transfer[2] ?? "";
+          const uids = mails().flatMap((mail) => (inSet(mail.uid, set) ? [mail.uid] : []));
+          const code = copy(set, transfer[3] ?? "");
           if (code === null) return `${tag} NO [TRYCREATE] no such mailbox\r\n`;
           // As RFC 6851 has it: a MOVE's COPYUID comes untagged, before the EXPUNGE.
-          return moves ? `${code ? `* OK ${code}moved\r\n` : ""}${erase(uid)}${ok()}` : ok(`${code}done`);
+          return moves ? `${code ? `* OK ${code}moved\r\n` : ""}${uids.map(erase).join("")}${ok()}` : ok(`${code}done`);
         }
-        const expunge = /^UID EXPUNGE (\d+)$/i.exec(command);
+        const expunge = /^UID EXPUNGE ([\d,:]+)$/i.exec(command);
         if (expunge && can("UIDPLUS")) {
           if (selected?.readOnly) return `${tag} NO read-only\r\n`;
-          const mail = mails().find((entry) => entry.uid === Number(expunge[1]));
-          return (mail?.flags.includes("\\Deleted") ? erase(mail.uid) : "") + ok();
+          const gone = mails().filter((mail) => inSet(mail.uid, expunge[1] ?? "") && mail.flags.includes("\\Deleted"));
+          return gone.map((mail) => erase(mail.uid)).join("") + ok();
         }
         const append = /^APPEND "([^"]+)" \(([^)]*)\) \{(\d+)\}$/i.exec(command);
         if (append) {

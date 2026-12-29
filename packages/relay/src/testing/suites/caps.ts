@@ -1,6 +1,7 @@
 /** Test support: core per-device and per-space caps (storage 1 MB lone / 8 MB paired, daily PUT limit). */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { inviteSpace, joinSpace, newPathId, putFile, sealedBytes, type Member } from "../fake/client";
+import { LIMITS } from "../../server";
 import { DAY_MS, type StartWorld, type World } from "./world";
 
 export function capSuite(name: string, start: StartWorld): void {
@@ -41,13 +42,14 @@ export function capSuite(name: string, start: StartWorld): void {
       expect((await put(member, big[0]!, sealedBytes(975))).status).toBe(200);
     }, 120_000);
 
-    it("enforces 40 PUTs per device per Berlin day and resets the next day", async () => {
+    it("enforces the PUTs a device has per Berlin day and resets the next day", async () => {
       const member = await space();
       await join(member);
-      for (let i = 0; i < 40; i++) expect((await put(member, newPathId(), sealedBytes(1))).status).toBe(200);
+      for (let i = 0; i < LIMITS.devicePuts; i++)
+        expect((await put(member, newPathId(), sealedBytes(1))).status).toBe(200);
       const refused = await put(member, newPathId(), sealedBytes(1));
       expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
-      expect(await answer(refused)).toEqual({ status: 429, error: "device_puts", max: 40 });
+      expect(await answer(refused)).toEqual({ status: 429, error: "device_puts", max: LIMITS.devicePuts });
       world.advance(DAY_MS);
       expect((await put(member, newPathId(), sealedBytes(1))).status).toBe(200);
     }, 120_000);

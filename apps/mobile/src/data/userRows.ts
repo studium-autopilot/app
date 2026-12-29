@@ -3,7 +3,15 @@
  * a deletion is a tombstone, and every write carries a stamp (`stamp.ts`) and who made it (`RowOrigin`). That is the shape sync needs: one table to exchange,
  * merged row by row by the higher stamp, and rows written by a newer app (unknown kinds or fields) stay as they are.
  */
-import { canonicalRow, compareRows, type SyncRow } from "@studium-autopilot/core";
+import {
+  canonicalRow,
+  compareRows,
+  deleteRecord,
+  editRecord,
+  isRecordKind,
+  type RecordWrite,
+  type SyncRow,
+} from "@studium-autopilot/core";
 import { parseJson, type Db, type SqlParams } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
@@ -56,6 +64,15 @@ export const byStudent = (stamp: Stamp): Write => ({ origin: "student", at: stam
 /** Housekeeping or an assistant's change, as `written` says. */
 export const weighed = (written: Written): Write => ({ ...written, edit: false });
 
+/** The same for a thing whose parts merge apart (core `records.ts`). */
+const recordWrite = (stamp: Stamp, write: Write): RecordWrite => ({
+  t: stamp.at,
+  device: stamp.by,
+  from: write.at,
+  origin: write.origin,
+  weighed: !write.edit,
+});
+
 export interface RowEntry {
   key: string;
   value: unknown;
@@ -80,6 +97,9 @@ const originOf = (value: unknown): RowOrigin => ORIGINS.find((origin) => origin 
  * show what none of them does. The student's edit counts from just after a held version that counts from later (another device's
  * clock runs ahead), so it wins on every device; this device's clock stays where it is, since the stamp
  * is unchanged. Housekeeping and an assistant's change that would lose leave the row as it is. Returns whether it wrote.
+ *
+ * A thing whose parts merge apart (core `isRecordKind`) stamps only the parts that changed, so what another device changed
+ * meanwhile stays, and nothing is written when none did.
  */
 export async function putRow(
   db: SyncedTx,
@@ -89,8 +109,13 @@ export async function putRow(
   stamp: Stamp,
   write: Write = byStudent(stamp),
 ): Promise<boolean> {
-  const text = JSON.stringify(value);
   const held = await syncRow(db, kind, key);
+  if (isRecordKind(kind) && isRecord(value)) {
+    const edited = editRecord(held, kind, key, value, recordWrite(stamp, write));
+    if (edited) await putSyncedRows(db, [edited]);
+    return edited !== null;
+  }
+  const text = JSON.stringify(value);
   const heldFrom = held ? (held.effectiveAt ?? held.t) : 0;
   if (
     held &&
@@ -136,6 +161,12 @@ export async function deleteRow(
   stamp: Stamp,
   write: Write = byStudent(stamp),
 ): Promise<void> {
+  if (isRecordKind(kind)) {
+    const held = await syncRow(db, kind, key);
+    const deleted = held && !held.deleted ? deleteRecord(held, recordWrite(stamp, write)) : null;
+    if (deleted) await putSyncedRows(db, [deleted]);
+    return;
+  }
   await db.run(
     `UPDATE user_row SET deleted = 1, updated_at = ?, updated_by = ?, origin = ?,
        effective_at = CASE WHEN COALESCE(effective_at, updated_at) >= ? THEN COALESCE(effective_at, updated_at) + 1 ELSE ? END
@@ -225,6 +256,23 @@ export async function liveRowsByKind(db: Db): Promise<ReadonlyMap<string, RowEnt
     else byKind.set(row.kind, [entry]);
   }
   return byKind;
+}
+
+/** The place in a list a row holds (`position`), null for none. */
+const positionIn = (row: RowEntry | undefined): number | null =>
+  isRecord(row?.value) && typeof row.value.position === "number" ? row.value.position : null;
+
+/**
+ * Where a row of a list goes: a row there keeps its place, whatever the caller's copy of the list counts, and a new one takes
+ * `wanted` when it is free (a deletion undone), else the end. A place is never the index in the list: after a deletion two rows
+ * would share one, and each device would order them its own way.
+ */
+export async function placeInList(db: Db, kind: RowKind, key: string, wanted: number | null = null): Promise<number> {
+  const rows = await liveRows(db, kind);
+  const held = positionIn(rows.find((row) => row.key === key));
+  if (held !== null) return held;
+  const taken = rows.flatMap((row) => positionIn(row) ?? []);
+  return wanted !== null && !taken.includes(wanted) ? wanted : Math.max(-1, ...taken) + 1;
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>

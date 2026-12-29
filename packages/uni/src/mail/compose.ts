@@ -12,7 +12,7 @@ import { encodeHeaderWords, needsEncoding } from "./encodedWords";
 import { MailProtocolError } from "./failure";
 import { encodeParam } from "./headerParams";
 import { encodeQuotedPrintable } from "./transferEncoding";
-import type { MailAddress, OutgoingAttachment, OutgoingMail } from "./types";
+import type { DraftMail, MailAddress, OutgoingAttachment, OutgoingMail } from "./types";
 
 export interface ComposeDeps {
   clock: Clock;
@@ -130,10 +130,24 @@ const TEXT_HEADERS = "Content-Type: text/plain; charset=utf-8\r\nContent-Transfe
 
 /** The mail as it goes to the server and into the sent folder. */
 export function composeMail(mail: OutgoingMail, deps: ComposeDeps): Uint8Array {
-  const headers = [`Date: ${rfc5322Date(deps.clock.now())}`, listHeader("From", [formatAddress(mail.from)])];
+  return compose(mail, [], deps);
+}
+
+/** A draft as it goes into the drafts folder: the only mail that carries its Bcc, or it would be lost until the draft is sent. */
+export function composeDraft(mail: DraftMail, deps: ComposeDeps): Uint8Array {
+  return compose(mail, mail.bcc.length ? [listHeader("Bcc", mail.bcc.map(formatAddress))] : [], deps);
+}
+
+function compose(mail: DraftMail, bcc: readonly string[], deps: ComposeDeps): Uint8Array {
+  const headers = [`Date: ${rfc5322Date(deps.clock.now())}`];
+  if (mail.from) headers.push(listHeader("From", [formatAddress(mail.from)]));
   if (mail.to.length) headers.push(listHeader("To", mail.to.map(formatAddress)));
   if (mail.cc.length) headers.push(listHeader("Cc", mail.cc.map(formatAddress)));
-  headers.push(subjectHeader(mail.subject), `Message-ID: <${randomHex(deps.random, 4)}@${MAIL_MESSAGE_ID_DOMAIN}>`);
+  headers.push(
+    ...bcc,
+    subjectHeader(mail.subject),
+    `Message-ID: <${randomHex(deps.random, 4)}@${MAIL_MESSAGE_ID_DOMAIN}>`,
+  );
   const inReplyTo = mail.inReplyTo && /^<[^<>\s]+>$/.test(mail.inReplyTo) ? mail.inReplyTo : null;
   if (inReplyTo) headers.push(`In-Reply-To: ${inReplyTo}`);
   const references = mail.references.filter((id) => /^<[^<>\s]+>$/.test(id));

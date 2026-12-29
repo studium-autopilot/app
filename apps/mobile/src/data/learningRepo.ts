@@ -23,7 +23,16 @@ import { parseJson, type Db } from "./db";
 import type { Stamp } from "./stamp";
 import type { SyncedTx } from "./syncedTx";
 import { noteOf } from "./rowShapes";
-import { deleteRow, isRecord, liveRows, putRow, rowVersions, type RowVersion, type Write } from "./userRows";
+import {
+  deleteRow,
+  isRecord,
+  liveRows,
+  placeInList,
+  putRow,
+  rowVersions,
+  type RowVersion,
+  type Write,
+} from "./userRows";
 
 export interface StoredNote extends Note {
   sourceKey: string | null;
@@ -174,9 +183,21 @@ const reviewOfRow = (r: ReviewRow): ReviewEntry => ({
   durationMs: r.duration_ms,
 });
 
-/** `write`: who wrote it and from when it counts, the student now unless said otherwise; resolves whether it was stored (`putRow`). */
-export const putDeck = (db: SyncedTx, deck: Deck, position: number, at: Stamp, write?: Write): Promise<boolean> =>
-  putRow(db, "deck", deck.id, { ...deck, position }, at, write);
+/**
+ * A deck as it is now: one in the list keeps its place, a new one goes to the end (`position` null), a
+ * restored one takes `position` where it is free (`placeInList`).
+ * `write`: who wrote it and from when it counts, the student now unless said otherwise; resolves whether it was stored (`putRow`).
+ */
+export async function putDeck(
+  db: SyncedTx,
+  deck: Deck,
+  position: number | null,
+  at: Stamp,
+  write?: Write,
+): Promise<boolean> {
+  const value = { ...deck, position: await placeInList(db, "deck", deck.id, position) };
+  return putRow(db, "deck", deck.id, value, at, write);
+}
 
 export const putNote = (db: SyncedTx, note: StoredNote, at: Stamp, write?: Write): Promise<boolean> =>
   putRow(db, "note", note.id, note, at, write);

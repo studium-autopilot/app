@@ -14,6 +14,7 @@ import { removeDownloads, TEMP_DIR } from "@studium-autopilot/uni";
 import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { openStorage } from "./documentStorage";
+import { forgetMensaLoads } from "./mensa";
 import { mirrorKeychain } from "./mirror/keychain";
 import { stopMirrorPush } from "./mirror/push";
 import { notionKeychain } from "./notion/keychain";
@@ -54,6 +55,7 @@ export async function removeDocumentFiles(rt: Runtime, keepInICloud = false): Pr
 }
 
 export async function wipeAll(rt: Runtime): Promise<void> {
+  forgetMensaLoads(rt);
   // A push reads the rows and files this empties.
   await stopMirrorPush(rt);
   await stopNotion(rt);
@@ -75,8 +77,6 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   resetTransport(rt);
   rt.uni.login = { userName: null, stored: false, checking: false };
   rt.docs.downloading = new Set();
-  rt.mensa.loading = new Set();
-  rt.mensa.loads = new Map();
   rt.uni.refresh = {
     running: false,
     step: null,

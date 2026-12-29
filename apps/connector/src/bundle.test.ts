@@ -1,7 +1,7 @@
 /**
  * Production can't serve the demo because the demo isn't in its bundle: no flag, no token, no code path. Built as wrangler builds
  * it (esbuild, ESM, workers conditions), the production entry's inputs hold nothing of `packages/demo`, the connector's demo
- * entry or dev mode; the dev entry's do, so the check can fail. And each entry exports `default` alone: workerd reads every named
+ * entry or dev mode; the dev entry's do, so the check can fail. And each entry exports `default` and the class `SyncSpace` alone: workerd reads every named
  * export of the main module as an entrypoint, so a string exported there (`MENSA_USER_AGENT`, 23.11.2026) stops the Worker
  * from starting at all ("Incorrect type for map entry"), which Node never notices.
  */
@@ -44,9 +44,9 @@ describe("the production bundle", () => {
   }, 60_000);
 
   it.each(["./worker.ts", "./dev.ts"])(
-    "%s exports default and nothing else, or workerd won't start it",
+    "%s exports default and the Durable Object alone, or workerd won't start it",
     async (entry) => {
-      expect((await bundleOf(entry)).exports).toEqual(["default"]);
+      expect((await bundleOf(entry)).exports.sort()).toEqual(["SyncSpace", "default"]);
     },
     60_000,
   );

@@ -32,7 +32,7 @@ import { useSelectedSnapshot, type Equality } from "./selector";
 import type { DeviceSettings, SettingsActions } from "./settings";
 import type { StudyActions } from "./study";
 
-export type { MensaActions, MensaPlanState, MensaSnapshot } from "./mensa";
+export type { MealCode, MensaActions, MensaPlanState, MensaPrefs, MensaSnapshot, StoredOpening } from "./mensa";
 export type {
   DeviceSettings,
   DocumentStorageStatus,

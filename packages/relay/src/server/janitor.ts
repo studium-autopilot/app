@@ -49,7 +49,7 @@ const LONE_STATEMENTS = 5;
  * Expired joins a run clears at most. A space has one open join, and 100 spaces opening a code within one hour is far beyond the
  * relay's scale; past it, the rest waits an hour. They go before the run's rows-written budget, and the relay clears them also
  * at the brake's step 3 (`relay.ts`): the privacy policy keeps a code's wrapped key up to about an hour after its 10 minutes, also on a day whose
- * rows ran out, when codes can still be opened but not claimed. Each writes its space row (1, pinned in relayRows.test.ts; 2 if
+ * rows ran out. Each writes its space row (1, pinned in relayRows.test.ts; 2 if
  * D1 counts the partial index's entry going out), so a run writes at most 200 rows for them, at the relay's scale a few.
  */
 export const JOINS = { perRun: 100 };
@@ -61,6 +61,15 @@ const PER_FILE = 1;
  * exactly when work is left.
  */
 const CHEAPEST = 2;
+
+/** Ends the live line of what was removed, as a removal by the student does; one that fails holds nothing up. */
+async function hangUp(deps: RelayDeps, space: string, slot: string | null): Promise<void> {
+  try {
+    await deps.live?.removed(space, slot);
+  } catch {
+    deps.log({ relay: "live_failed" });
+  }
+}
 
 export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<JanitorReport> {
   const { db, usage } = metered(deps.db);
@@ -105,15 +114,20 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
       report.stopped = true;
       continue;
     }
-    if (await removeDevice(own, device.space, device.slot)) report.devices++;
+    if (!(await removeDevice(own, device.space, device.slot))) continue;
+    report.devices++;
+    await hangUp(deps, device.space, device.slot);
   }
   const values = [addDays(day, -DAYS.lone), deps.clock.now() - OPEN.loneMs, addDays(day, -OPEN.idleDays)];
-  // The same condition guards the deletion: a space a device joined or attested since the select stays.
+  // The same condition guards the deletion: a space a device joined or attested since the select stays. One without a device is
+  // what a last device's removal left when the space's own deletion failed after it, or left here on purpose (`emptySpace`).
   const due =
-    "devices < 2 AND lone_day < ?2 OR class = 'open' AND (devices < 2 AND lone_at < ?3 OR coalesce(put_day, created_day) < ?4)";
+    "devices = 0 OR devices < 2 AND lone_day < ?2 OR class = 'open' AND (devices < 2 AND lone_at < ?3 OR coalesce(put_day, created_day) < ?4)";
   const lone = await rowsOf<{ id: string; files: number; open: number }>(
     db
-      .prepare(`SELECT id, files, NOT (devices < 2 AND lone_day < ?2) AS open FROM relay_space WHERE ${due} LIMIT ?1`)
+      .prepare(
+        `SELECT id, files, devices > 0 AND NOT (devices < 2 AND lone_day < ?2) AS open FROM relay_space WHERE ${due} LIMIT ?1`,
+      )
       .bind(room() + 1, ...values),
   );
   for (const space of lone) {
@@ -123,6 +137,7 @@ export async function runJanitor(deps: RelayDeps, budget: Budget): Promise<Janit
     }
     if (!(await removeSpace(own, space.id, { sql: due, values }))) continue;
     report.lone++;
+    await hangUp(deps, space.id, null);
     if (space.open) report.open++;
   }
   return report;

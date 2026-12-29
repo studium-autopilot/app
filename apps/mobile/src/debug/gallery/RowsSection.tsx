@@ -13,6 +13,7 @@ import {
   RowGroup,
   SettingRow,
   SPACE,
+  SwipeRow,
   SwitchRow,
   useTheme,
 } from "../../ui";
@@ -21,6 +22,7 @@ export function RowsSection() {
   const { colors, look } = useTheme();
   const [chapterDone, setChapterDone] = useState(false);
   const [picked, setPicked] = useState(true);
+  const [read, setRead] = useState(false);
   const [notify, setNotify] = useState(true);
   const [beforeLecture, setBeforeLecture] = useState(false);
   const [appearance, setAppearance] = useState<"light" | "dark">("light");
@@ -68,6 +70,19 @@ export function RowsSection() {
           end={{ kind: "check", checked: true, label: "Laut Alma angemeldet" }}
           seen
         />
+      </RowGroup>
+
+      <RowGroup label="SwipeRow">
+        <SwipeRow
+          right={{
+            label: read ? "Ungelesen" : "Gelesen",
+            icon: read ? "envelope.badge" : "envelope.open",
+            onSwipe: () => setRead((v) => !v),
+          }}
+          left={{ label: "Löschen", icon: "trash", destructive: true, onSwipe: () => undefined }}
+        >
+          <DenseRow title="Nach rechts oder links wischen" meta={read ? "gelesen" : "ungelesen"} seen={read} />
+        </SwipeRow>
       </RowGroup>
 
       <RowGroup label="Row & CompactRow">

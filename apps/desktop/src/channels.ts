@@ -55,6 +55,7 @@ export const CHANNELS = {
   relayWrite: "relay:write",
   relayFull: "relay:full",
   relayCleanUp: "relay:clean-up",
+  relayLive: "relay:live",
   // The setup steps (`RelayKeeper`): outcomes, the device list and, to `relayIssueCode` alone, a code.
   relayJoin: "relay:join",
   relayCreate: "relay:create",
@@ -66,6 +67,8 @@ export const CHANNELS = {
   relayDeleteSpace: "relay:delete-space",
   /** The renderer's answer to `relayQuitting`: what waited is sent. */
   relayFlushed: "relay:flushed",
+  /** Main process to renderer: the live line's state (`DesktopRelay.onLive`), a yes or no and two numbers. */
+  relayLiveState: "relay:live-state",
   /** Main process to renderer, without arguments: sync now (`DesktopRelay.onSyncRequest`). */
   relaySyncRequest: "relay:sync-request",
   /** Main process to renderer, without arguments: the window closes, send what waits (`DesktopRelay.onQuitting`). */
@@ -81,6 +84,7 @@ export interface DesktopInfo {
 /** Channels the main process sends to the page (one-way, never invoked). */
 export type PushChannel =
   | typeof CHANNELS.uniAnswered
+  | typeof CHANNELS.relayLiveState
   | typeof CHANNELS.relaySyncRequest
   | typeof CHANNELS.relayQuitting;
 
@@ -93,6 +97,7 @@ export type InvokeChannel = Exclude<(typeof CHANNELS)[keyof typeof CHANNELS], Pu
 const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
   CHANNELS.info,
   CHANNELS.uniAnswered,
+  CHANNELS.relayLiveState,
   CHANNELS.relaySyncRequest,
   CHANNELS.relayQuitting,
 ]);
