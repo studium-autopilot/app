@@ -12,6 +12,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   {
     id: "informatik-studienfachberatung",
     department: "informatik",
+    for: ["bachelor", "master"],
     name: "Studienberatung Informatik",
     about: "Studienfachliche & studentische Beratung für Informatik, Bio-, Medieninformatik, KogWis, ML",
     address: tuebingen("Sand 14", "72076"),
@@ -65,15 +66,25 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
       },
       {
         kind: "appointment",
+        for: ["bachelor", "master"],
         slots: slots([4], "14:00", "16:00"),
         room: "Raum 1.28",
         who: "KogWis & ML (Döring)",
       },
       {
         kind: "phone",
+        for: ["bachelor", "master"],
         slots: [...slots([1], "11:00", "12:00"), ...slots([3], "13:00", "14:00")],
         who: "Bio-/Medieninformatik (Mischorr)",
         phone: "+49 7071 29-75991",
+      },
+      {
+        kind: "appointment",
+        for: ["teaching"],
+        audience: "teaching",
+        slots: slots([2], "09:00", "11:00"),
+        room: "Raum 1.15",
+        who: "Lehramt Informatik (Mader)",
       },
     ],
     people: [
@@ -99,6 +110,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         email: "pruefungsamt.bioinformatik@uni-tuebingen.de",
         phone: "+49 7071 29-75991",
         room: "Raum 1.17",
+        for: ["bachelor", "master"],
       },
       {
         name: "Claudia Döring",
@@ -106,6 +118,15 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         email: "pruefungsamt.kognitionswissenschaft@uni-tuebingen.de",
         phone: "+49 7071 29-77349",
         room: "Raum 1.28",
+        for: ["bachelor", "master"],
+      },
+      {
+        name: "Tanja Mader",
+        role: "B.Ed. & M.Ed. Informatik",
+        email: "pruefungsamt.lehramt@mnf.uni-tuebingen.de",
+        phone: "+49 7071 29-76167",
+        room: "Raum 1.15",
+        for: ["teaching"],
       },
     ],
     web: `${INF}/studium/studierende/personen-und-kontakte/pruefungssekretariate/`,
@@ -126,6 +147,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   {
     id: "informatik-fachschaft-kogni",
     department: "informatik",
+    for: ["bachelor", "master"],
     name: "Fachschaft Kognitionswissenschaft (FSK)",
     about: "Studierendenvertretung Kognitionswissenschaft",
     address: tuebingen("Sand 14", "72076"),

@@ -1,5 +1,5 @@
 /**
- * Shared helpers, URL bases and cross-department builders for the 28 non-WiWi departments under `campus/departments/`.
+ * Shared helpers, URL bases and cross-department builders for the 31 non-WiWi departments under `campus/departments/`.
  * Every URL and fact here was checked live on `CHECKED` (`2026-12-22`).
  */
 import type { Address, Contact, OfficeHours, Person, Place, Portal, WeeklySlot } from "../types";
@@ -98,7 +98,7 @@ export const deptPortal = (
   source: { url, checked: CHECKED },
 });
 
-/** ZPA Geisteswissenschaftliche Fächer contact shared by all 13 Philosophische Fakultät departments. */
+/** ZPA Geisteswissenschaftliche Fächer contact shared by all 14 Philosophische Fakultät departments. */
 export const philPruefungsamt = (department: string, people: readonly Person[]): Contact => ({
   id: `${department}-pruefungsamt`,
   department,

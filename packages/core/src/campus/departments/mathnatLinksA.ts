@@ -32,6 +32,7 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
     "FAQ Kognitionswissenschaft",
     "Fragen zu Studium, Anerkennung und Prüfungen",
     `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/kognitionswissenschaft/faq/`,
+    ["bachelor", "master"],
   ),
   deptLink(
     "informatik",

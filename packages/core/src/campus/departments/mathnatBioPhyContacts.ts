@@ -148,7 +148,7 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
       },
       {
         name: "Tanja Mader",
-        role: "B.Ed. & M.Ed. Physik",
+        role: "B.Ed. & M.Ed. Physik, NwT",
         email: "pruefungsamt.lehramt@mnf.uni-tuebingen.de",
         phone: "+49 7071 29-76167",
         room: "Raum 1.15",
