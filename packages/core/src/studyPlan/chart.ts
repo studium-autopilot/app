@@ -79,26 +79,29 @@ export interface SemesterChart {
   expected: number;
 }
 
-/** Where the plan stands on `date`, in weight: last week's target plus this week's part, spread evenly over its days. */
+/**
+ * The understood weight the plan expects on `date`: what was known before it, last week's part and this week's, spread evenly over
+ * its days. Counted as `plan.done` is, so the two compare also where known chapters stand between those to learn.
+ */
 export function expectedWeight(plan: StudyPlan, date: IsoDate): number {
-  const weeks = plan.weeks;
-  let before = plan.base;
-  for (const week of weeks) {
+  let before = 0;
+  for (const week of plan.weeks) {
     const day = daysBetween(week.monday, date);
-    if (day < 0) return before;
-    if (day < 7) return before + ((week.target - before) * (day + 0.5)) / 7;
-    before = week.target;
+    if (day < 0) return plan.known + before;
+    if (day < 7) return plan.known + before + ((week.learnt - before) * (day + 0.5)) / 7;
+    before = week.learnt;
   }
   return plan.total;
 }
 
-/** The day (as days after the plan's first Monday) on which the plan reaches `weight`. */
-function dayOfWeight(plan: StudyPlan, weight: number): number {
-  let before = plan.base;
+/** The day (as days after the plan's first Monday) on which the plan has what the student learned since it began. */
+function dayOfProgress(plan: StudyPlan): number {
+  const learned = plan.done - plan.known;
+  let before = 0;
   for (const [i, week] of plan.weeks.entries()) {
-    if (week.target > before + EPS && week.target >= weight - EPS)
-      return 7 * i + (7 * Math.max(0, weight - before)) / (week.target - before);
-    before = week.target;
+    if (week.learnt > before + EPS && week.learnt >= learned - EPS)
+      return 7 * i + (7 * Math.max(0, learned - before)) / (week.learnt - before);
+    before = week.learnt;
   }
   return 7 * plan.weeks.length;
 }
@@ -159,7 +162,7 @@ export function semesterChart(
     }
     const first = m.plan.weeks[0]!.monday;
     const target = x(m.target, 1);
-    const progress = m.plan.done >= m.plan.total - EPS ? target : x(first, dayOfWeight(m.plan, m.plan.done));
+    const progress = m.plan.done >= m.plan.total - EPS ? target : x(first, dayOfProgress(m.plan));
     const now = x(today, 0.5);
     return {
       moduleCode: m.moduleCode,

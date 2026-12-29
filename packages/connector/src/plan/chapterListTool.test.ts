@@ -1,6 +1,6 @@
 /** `add_chapter_list`: chapters only for a module the snapshot says has none, read as the app reads them; the change's reader. */
 import { beforeEach, describe, expect, it } from "vitest";
-import type { AgentSnapshot } from "@studium-autopilot/core";
+import { normalizeOwnList, parseChapterText, type AgentSnapshot } from "@studium-autopilot/core";
 import { CARD_QUEUE } from "../client/contract";
 import {
   callTool,
@@ -126,4 +126,47 @@ describe("a chapter list's change", () => {
       expect(read(value), what).toBeNull();
     expect(read(list, { share: 60 })).toBeNull();
   });
+});
+
+const ends = (line: string) => parseChapterText(line).map((c) => [c.title, c.pages, c.minutes]);
+
+describe("a chapter line's end", () => {
+  it("loses a contents page's page number, and keeps a number that is the title's", () => {
+    for (const line of ["Märkte ........ 12", "Märkte … 12", "Märkte    12", "Märkte.....12"])
+      expect(ends(line), line).toEqual([["Märkte", null, null]]);
+    for (const title of ["Industrie 4", "Krise 2008", "Teil. 3"])
+      expect(ends(title), title).toEqual([[title, null, null]]);
+  });
+
+  it("gives its amounts in any order and brackets", () => {
+    for (const line of ["Märkte · 28 S. · 90 Min.", "Märkte (1,5 Std.) – 28 Seiten", "Märkte 90 min, (28 Folien)"])
+      expect(ends(line), line).toEqual([["Märkte", 28, 90]]);
+  });
+
+  // An assistant's text of 12,000 bytes is read on the server, which has 10 ms for it; before, 400 spaces took seconds.
+  it("is read in the time of its length, whatever stands there", () => {
+    const n = 11_000;
+    const lines = ["1 X" + " ".repeat(n) + "X", "1 X" + ".".repeat(n) + "X", "1 X" + " -".repeat(n / 2) + "X"];
+    lines.push(
+      "1 X 5 s." + " ".repeat(n) + "X",
+      "1 X " + "1 s. ".repeat(n / 5),
+      "1 X 5" + " ".repeat(n) + "min",
+      "1 ".repeat(n / 2),
+    );
+    const began = performance.now();
+    for (const line of lines) parseChapterText(line);
+    expect(performance.now() - began).toBeLessThan(1000);
+  });
+});
+
+it("sums sub-chapters up to what a stored chapter holds, so a restart changes nothing", () => {
+  const parts = Array.from({ length: 10 }, (_, i) => `  1.${i + 1} Teil ${i} · 300 S. · 200 Min.`);
+  const [chapter] = parseChapterText(["1 Spiele", ...parts].join("\n"));
+  expect([chapter!.pages, chapter!.minutes]).toEqual([2000, 1200]);
+  const stored = normalizeOwnList({
+    moduleCode: "E210",
+    semester: "WS 2026/27",
+    chapters: [{ ...chapter, id: "k1", parts: [] }],
+  });
+  expect([stored?.chapters[0]?.pages, stored?.chapters[0]?.minutes]).toEqual([2000, 1200]);
 });

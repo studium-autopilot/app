@@ -41,7 +41,7 @@ import { keepTicks } from "./planActions";
 import { asWritten, planOutcome, shareOf, type ReceivedChange, type StoredPlan } from "./planOutcome";
 import { writeRows } from "./rowWrite";
 import type { Runtime } from "./runtime";
-import { addSentList, undoSentLists, type AddedChapters } from "./sentChapterLists";
+import { addSentList, noteWork, undoSentLists, type AddedChapters } from "./sentChapterLists";
 import { addSentDeck, deckCards, deckModule } from "./sentDecks";
 
 export type { ReceivedChange } from "./planOutcome";
@@ -90,7 +90,8 @@ export async function applyPlanChange(
     const assistant: Written = { origin: "assistant", at: Math.min(received.sent, at.at) };
     const { ownLists: own } = await loadUserState(tx);
     const lists = planLists(central, own);
-    const outcome = planOutcome(received, lists, await storedState(tx), now);
+    const stored = await storedState(tx);
+    const outcome = planOutcome(received, lists, stored, now);
     // What loses to the row held (on a clock behind the student's other devices) stays as held, here as on every device.
     const ticks: TickWrite[] = [];
     for (const tick of outcome.ticks) if (await putTick(tx, tick, at, weighed(assistant))) ticks.push(tick);
@@ -121,7 +122,7 @@ export async function applyPlanChange(
     const record = chapterList
       ? listRecord(received, now, chapterList.module, sentList)
       : withCards(withDecks(written.record, received, now, decks), received, now, cards);
-    const kept = await records(tx);
+    const kept = noteWork(await records(tx), stored.ticks);
     // Never before the newest kept, on a clock set back since; its 7 days count from `now` all the same.
     const order = kept[0] ? orderOf(kept[0]) : now;
     const placed = record && order > now ? { ...record, order } : record;
@@ -227,7 +228,7 @@ function withDecks(
 
 /**
  * Rückgängig: every record shown, newest first, sets back what the line showed where it still holds the change's value. What
- * the student changed since stays and is named; what a newer change wrote stays without a word; a row a change wrote as it was
+ * the student decided since stays and is named, also where they came to the same; what a newer change wrote stays without a word; a row a change wrote as it was
  * (before = after) keeps its writer and time. A deck a change deleted comes back with its notes, unless it is back already, and
  * changed cards as they were (`undoCards`); a chapter list a change made goes, unless the student worked in it (`undoSentLists`).
  * What it writes is the student's, counting from now: a change sent before the undo that still waits doesn't overrule it. The
@@ -249,10 +250,11 @@ export async function undoAssistantChanges(rt: Runtime): Promise<UndoOutcome> {
       const moduleCode = record.module;
       for (const [key, before, after] of moduleCode ? [...record.rows].reverse() : []) {
         if (before === after) continue;
-        if ((current.get(key) ?? 0) !== after) {
-          if (byWhom.get(key) === "student") kept.add(key);
+        if (byWhom.get(key) === "student") {
+          kept.add(key);
           continue;
         }
+        if ((current.get(key) ?? 0) !== after) continue;
         current.set(key, before);
         writes.set(key, { key, moduleCode: moduleCode!, done: before === 1 });
       }

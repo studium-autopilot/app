@@ -6,7 +6,7 @@ import { copyText } from "../../platform/copyText";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, SPACE, Txt, useToast } from "../../ui";
 import { useNow } from "../model/useNow";
-import { linkedAssistants, setupTask, type LinkedAssistant } from "./assistantHandoff";
+import { handOver, linkedAssistants, setupTask, type LinkedAssistant } from "./assistantHandoff";
 import { chooseFrom } from "./deckMenus";
 
 /** While the student talks to the assistant, how often the page asks the server for what it wrote, and for how long. */
@@ -41,18 +41,15 @@ function Linked({ assistants, without }: { assistants: readonly LinkedAssistant[
   useAnswers(asked?.at ?? null);
   const task = setupTask(without);
   const open = async (assistant: LinkedAssistant) => {
-    const copied = await copyText(task);
-    setAsked({ assistant, at: ms });
-    if (assistant.chat) {
-      const opened = await Linking.openURL(assistant.chat(task)).then(
-        () => true,
-        () => false,
-      );
-      if (opened) return;
-    }
-    toast({
-      text: copied ? "Auftrag kopiert. Füg ihn in deinem Assistenten ein." : "Der Auftrag ließ sich nicht kopieren.",
-    });
+    const how = await handOver(task, assistant.chat, { copy: copyText, open: (url) => Linking.openURL(url) });
+    if (how !== "failed") setAsked({ assistant, at: ms });
+    if (how !== "chat")
+      toast({
+        text:
+          how === "copied"
+            ? "Auftrag kopiert. Füg ihn in deinem Assistenten ein."
+            : "Der Auftrag ließ sich nicht kopieren.",
+      });
   };
   const [first] = assistants;
   const start = () =>

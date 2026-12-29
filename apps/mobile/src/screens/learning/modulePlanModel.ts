@@ -72,8 +72,7 @@ export function planSections(module: PlanModule, today: IsoDate, unfolded: boole
       chapters: week.chapters,
     });
   });
-  const inWeeks = new Set(module.weeks.flatMap((week) => week.chapters));
-  const known = module.chapters.flatMap((chapter, i) => (chapter.share >= 1 && !inWeeks.has(i) ? [i] : []));
+  const known = module.chapters.flatMap((chapter, i) => (chapter.known ? [i] : []));
   return [
     ...(known.length ? [{ kind: "known" as const, chapters: known }] : []),
     ...(folded.weeks ? [folded] : []),

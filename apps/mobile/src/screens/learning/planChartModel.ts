@@ -64,17 +64,13 @@ export function weekChapters(
   const due = chaptersDue(modules, week.monday).flatMap(({ module, chapters }) =>
     chapters.map((chapter) => ({ moduleCode: module.moduleCode, chapter })),
   );
+  const chapterOf = (r: { moduleCode: ModuleCode; chapter: number }) =>
+    modules.find((m) => m.moduleCode === r.moduleCode)?.chapters[r.chapter];
   const worked = week.modules
-    .flatMap((load) => {
-      const module = modules.find((m) => m.moduleCode === load.moduleCode);
-      return load.chapters.map((chapter) => ({
-        moduleCode: load.moduleCode,
-        chapter,
-        due: module?.chapters[chapter]?.due ?? "",
-        ahead: module?.chapters[chapter] ? lectureAhead(module.chapters[chapter], sunday) : false,
-      }));
-    })
-    .filter((r) => r.due > sunday && !r.ahead)
+    .flatMap(({ moduleCode, chapters }) =>
+      chapters.map((chapter) => ({ moduleCode, chapter, due: chapterOf({ moduleCode, chapter })?.due ?? "" })),
+    )
+    .filter((r) => r.due > sunday)
     .sort((a, b) => a.due.localeCompare(b.due))
     .map(({ moduleCode, chapter }) => ({ moduleCode, chapter }));
   const seen = new Set<string>();
@@ -83,6 +79,9 @@ export function weekChapters(
     ...due.map((r) => ({ ...r, later: false })),
     ...worked.map((r) => ({ ...r, later: true })),
   ].filter((r) => {
+    const chapter = chapterOf(r);
+    // Also one due by then: the exam can move the due date of a lecture before the lecture.
+    if (chapter && lectureAhead(chapter, sunday)) return false;
     const key = `${r.moduleCode}:${r.chapter}`;
     if (seen.has(key)) return false;
     seen.add(key);

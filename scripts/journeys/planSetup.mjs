@@ -35,7 +35,8 @@ export const planSetupJourneys = [
     ],
   },
   {
-    // Its bars one by one, a module left out and taken back, and the page again later from the settings.
+    // Its bars one by one, a module left out and taken back, and the page again later from the settings, where Abbrechen keeps
+    // nothing of it, the study time included.
     id: "lernplan-first-bars",
     area: "lernplan",
     covers: ["lp-setup", "lp-setup-again"],
@@ -54,10 +55,19 @@ export const planSetupJourneys = [
       ...expect("16 Vorlesungswochen", "Lieber im Gespräch?"),
       ...tap("Mehr Lernzeit"),
       ...expect("2 Std. 30 Min. am Tag"),
+      ...tap("Tage einzeln einstellen"),
+      ...expect("Vor der Vorlesung lernen"),
+      "--expect-not",
+      "Plan beginnt",
+      ...tap("Fertig"),
       ...tap("Lernplan erstellen"),
       ...expect("2 von 6"),
       ...tap("Einstellungen des Lernplans", "Stand neu angeben"),
       ...expect("Wo stehst du jetzt?", "Bis II Finanzbuchhaltung"),
+      ...tap("Mehr Lernzeit"),
+      ...expect("3 Std. am Tag"),
+      ...tap("Abbrechen", "Einstellungen des Lernplans", "Stand neu angeben"),
+      ...expect("2 Std. 30 Min. am Tag"),
       ...tap("B180: ein Kapitel weniger", "Plan anpassen"),
       ...expect("Lernplan angepasst.", "1 von 6"),
     ],

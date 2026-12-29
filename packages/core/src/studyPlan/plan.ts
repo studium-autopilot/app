@@ -48,6 +48,8 @@ export interface StudyPlanWeek {
   fullCapacity: number;
   /** Cumulative chapter weight that should be understood by this week's Sunday. */
   target: number;
+  /** The same over the chapters to learn alone, without those known before the plan. */
+  learnt: number;
 }
 
 export interface StudyPlan {
@@ -59,6 +61,8 @@ export interface StudyPlan {
   total: number;
   /** Understood weight. */
   done: number;
+  /** The part of `done` known before the plan began, wherever in the list it stands. */
+  known: number;
   /** Index of today's week; -1 before the plan, weeks.length after it. */
   currentWeek: number;
 }
@@ -88,9 +92,10 @@ function buildWeeks(input: PlanInput): StudyPlanWeek[] {
       capacity: weekCapacity(monday, input.breaks, input.daysOff, factors[monday] ?? 1),
       fullCapacity: weekCapacity(monday, input.breaks, input.daysOff),
       target: 0,
+      learnt: 0,
     });
   }
-  if (!weeks.length) weeks.push({ monday: end, capacity: 1, fullCapacity: 1, target: 0 });
+  if (!weeks.length) weeks.push({ monday: end, capacity: 1, fullCapacity: 1, target: 0, learnt: 0 });
   return weeks;
 }
 
@@ -200,13 +205,17 @@ export function plan(input: PlanInput): StudyPlan {
     }
     if (current < last) distribute(weeks, markers, own, current, current >= 0 ? out[current]! : 0, out);
   }
-  weeks.forEach((w, i) => (w.target = onWholeList(input.chapters, out[i]!)));
+  weeks.forEach((w, i) => {
+    w.learnt = out[i]!;
+    w.target = onWholeList(input.chapters, out[i]!);
+  });
   return {
     weeks,
     due: dueDates(weeks, input.chapters),
     base: onWholeList(input.chapters, 0),
     total,
     done: input.chapters.reduce((sum, c) => sum + c.weight * Math.min(1, Math.max(0, c.share)), 0),
+    known: input.chapters.reduce((sum, c) => sum + (c.known ? c.weight : 0), 0),
     currentWeek: current,
   };
 }

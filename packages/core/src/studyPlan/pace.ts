@@ -19,8 +19,11 @@ export interface PaceInput {
   factors?: WeekFactors;
 }
 
-/** Minutes a full week takes, and the day everything is understood by; null when nothing is left to learn. */
-export function weeklyPace(input: PaceInput): { minutes: number; until: IsoDate } | null {
+/**
+ * Minutes a full week takes, and the day everything is understood by (null: the exams are too close for one before them); null
+ * when nothing is left to learn.
+ */
+export function weeklyPace(input: PaceInput): { minutes: number; until: IsoDate | null } | null {
   let minutes = 0;
   let until: IsoDate | null = null;
   for (const module of input.modules) {
@@ -33,5 +36,5 @@ export function weeklyPace(input: PaceInput): { minutes: number; until: IsoDate 
     minutes += module.minutes / (capacity || 1);
     if (until === null || target > until) until = target;
   }
-  return until === null ? null : { minutes, until };
+  return until === null ? null : { minutes, until: until < input.start ? null : until };
 }

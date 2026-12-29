@@ -17,10 +17,13 @@ import {
   type IsoDate,
   type ListSuggestion,
   type ModuleCode,
+  type PlanSettings,
+  type SemesterName,
   type StudyData,
 } from "@studium-autopilot/core";
 import type { ModuleAnswer } from "../../services/planSetup";
 import type { PlanSnapshot } from "../../services/planView";
+import type { AssistantChange } from "../../state/assistantChanges";
 import { count, joinParts, minutes, shortDate } from "../../ui/text";
 import { sheetStart, withSuggestions } from "./chapterListModel";
 
@@ -95,6 +98,34 @@ export function setupModules(
     ];
   });
   return [...planned, ...proposed];
+}
+
+/**
+ * Whether the device still looks for chapters to propose (`found` has no answer for a module yet, not even that there are none):
+ * a plan made now would leave that module out, and the question would not come back.
+ */
+export const stillProposing = (
+  without: readonly { moduleCode: ModuleCode }[],
+  found: ReadonlyMap<ModuleCode, unknown>,
+): boolean => without.some((module) => !found.has(module.moduleCode));
+
+/** The modules whose stored stand an assistant's changes set; not those whose chapters it brought and the student's stayed. */
+export const standsSetBy = (
+  changes: readonly Pick<AssistantChange, "module" | "listKept">[],
+): ReadonlySet<ModuleCode> =>
+  new Set(changes.flatMap((change) => (change.module && !change.listKept ? [change.module] : [])));
+
+/** "Plan beginnt" as chosen: with the lectures, or in the week it began in this semester, else in this one. */
+export function planStart(
+  choice: "start" | "week",
+  held: PlanSettings["start"],
+  now: { semester: SemesterName; monday: IsoDate; ms: number },
+): NonNullable<PlanSettings["start"]> {
+  const { semester, monday, ms } = now;
+  if (choice === "start") return { semester, from: null };
+  // Another semester's answer says nothing about what was known before this one's plan.
+  const start = held?.semester === semester ? held : null;
+  return { ...start, semester, from: start?.from ?? monday, at: start?.at ?? ms };
 }
 
 /** How many chapters from the first are understood without a gap: where the bar's handle stands. */
@@ -182,15 +213,18 @@ export function setupPace(
   });
   if (!pace) return { headline: "Alles verstanden", text: "Bis zu den Prüfungen bleibt Zeit zum Wiederholen." };
   const time = settings.minutes.reduce((sum, m) => sum + m, 0);
+  const headline = `Etwa ${about(pace.minutes)} ${pace.until ? "je Woche" : "bis zur Prüfung"}`;
+  // Before the comparison: next to nothing left would "fit" into no time at all.
+  if (!time) return { headline, text: "Ohne Lernzeit plant Heute nichts davon ein." };
+  if (!pace.until)
+    return { headline, text: "Sie ist schon bald. Heute zeigt dir jeden Tag zuerst, was am dringendsten ist." };
   const until = `Dann hast du bis ${shortDate(pace.until, today)} alles verstanden.`;
   const fits = pace.minutes - time <= 15;
   return {
-    headline: `Etwa ${about(pace.minutes)} je Woche`,
+    headline,
     text: fits
       ? `${until} Das passt in deine Lernzeit.`
-      : time > 0
-        ? `Deine Lernzeit reicht für ${minutes(time)} davon. Heute zeigt dir jeden Tag zuerst, was am dringendsten ist.`
-        : "Ohne Lernzeit plant Heute nichts davon ein.",
+      : `Deine Lernzeit reicht für ${minutes(time)} davon. Heute zeigt dir jeden Tag zuerst, was am dringendsten ist.`,
   };
 }
 
@@ -211,8 +245,9 @@ const isEven = (week: readonly number[]) => evenWeek(week[0] ?? 0).every((m, i) 
 
 /** The week's study time a step (half an hour a day) longer or shorter; days set one by one move together, free days stay free. */
 export function stepWeek(week: readonly number[], direction: 1 | -1, max: number): number[] {
-  const step = (m: number) => Math.min(max, Math.max(SCALE, m + direction * SCALE));
-  if (isEven(week) || week.every((m) => m === 0)) return evenWeek(step(week[0] ?? 0));
+  // The shortest day is half an hour; one that is shorter or free already stays as it is.
+  const step = (m: number) => (direction > 0 ? Math.min(max, m + SCALE) : Math.min(m, Math.max(SCALE, m - SCALE)));
+  if (isEven(week)) return evenWeek(step(week[0] ?? 0));
   return week.map((m) => (m ? step(m) : 0));
 }
 

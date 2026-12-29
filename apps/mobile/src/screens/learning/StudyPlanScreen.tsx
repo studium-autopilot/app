@@ -15,6 +15,8 @@ import { useMissingData } from "../today/useDataState";
 export function StudyPlanScreen() {
   const [settings, setSettings] = useState(false);
   const [again, setAgain] = useState(false);
+  /** The study time changed on the question's page, kept with its answer; null: as stored. */
+  const [minutes, setMinutes] = useState<readonly number[] | null>(null);
   const plan = useSnapshotSelector((s) => s.plan);
   const first = asksForStand(plan, useMissingData().central);
   const asks = first || (again && plan.modules.length > 0);
@@ -31,7 +33,16 @@ export function StudyPlanScreen() {
         }}
       >
         {asks ? (
-          <PlanSetup again={!first} onClose={() => setAgain(false)} onDays={() => setSettings(true)} />
+          <PlanSetup
+            again={!first}
+            minutes={minutes}
+            onMinutes={setMinutes}
+            onClose={() => {
+              setAgain(false);
+              setMinutes(null);
+            }}
+            onDays={() => setSettings(true)}
+          />
         ) : (
           <PlanOverview onUpdate={() => setAgain(true)} />
         )}
@@ -40,6 +51,7 @@ export function StudyPlanScreen() {
         visible={settings}
         onClose={() => setSettings(false)}
         onUpdate={asks ? undefined : () => setAgain(true)}
+        setup={asks ? { first, minutes: minutes ?? plan.settings.minutes, onMinutes: setMinutes } : undefined}
       />
     </>
   );

@@ -55,8 +55,8 @@ export function lectureBounds(
 }
 
 /**
- * How many chapters, from the first, the lecture has covered by the start of today's week: by their dates, and past the last date
- * by the same estimate as above (`estimated` when one of them counts only by that).
+ * How many chapters, from the first, the lecture has covered: by their dates (one it skipped with the next that has a date), and
+ * past the last date by the same estimate as above, up to the start of today's week (`estimated` when one counts only by that).
  */
 export function lectureStand(
   chapters: readonly { weight: number; lectureDate: IsoDate | null }[],
@@ -67,9 +67,10 @@ export function lectureStand(
   if (today < lectureStart) return { count: 0, estimated: false };
   const over = lectureEnd !== null && today > lectureEnd;
   const bounds = lectureBounds(chapters, lectureStart, lectureEnd);
-  const covered = chapters.map(({ lectureDate }, i) =>
-    lectureDate ? lectureDate <= today : over || bounds[i]!.earliest < sundayAfterWeekOf(today),
-  );
+  const covered = chapters.map((_, i) => {
+    const date = chapters.slice(i).find((c) => c.lectureDate)?.lectureDate;
+    return date ? date <= today : over || bounds[i]!.earliest < sundayAfterWeekOf(today);
+  });
   const open = covered.indexOf(false);
   const count = open < 0 ? chapters.length : open;
   return { count, estimated: !over && bounds.slice(0, count).some((bound) => bound.estimated) };

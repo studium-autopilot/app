@@ -15,6 +15,7 @@ import {
   entriesBetween,
   fillToday,
   minutesOn,
+  mondayOf,
   plannedModules,
   planLists,
   semesterDates,
@@ -52,6 +53,8 @@ export interface PlanChapter {
   share: number;
   /** The chapter itself is ticked (then every sub-chapter counts as done). */
   ticked: boolean;
+  /** Understood before the plan began: no work of it. */
+  known: boolean;
   due: IsoDate;
   minutes: number;
   flags: ChapterFlags;
@@ -145,6 +148,17 @@ export const EMPTY_PLAN: PlanSnapshot = {
   lists: { central: [], own: [] },
 };
 
+/**
+ * The plan's weeks, and past them those in which a chapter that waits for its lecture falls due: the lecture can hold it back beyond
+ * the day everything should be understood, and in no week it would be missing from the page.
+ */
+function weeksShown(planned: readonly { monday: IsoDate }[], chapters: readonly { due: IsoDate }[]): IsoDate[] {
+  const mondays = planned.map((week) => week.monday);
+  const last = chapters.reduce((latest, { due }) => (due > latest ? due : latest), "");
+  for (let next = addDays(mondays.at(-1)!, 7); next <= last; next = addDays(next, 7)) mondays.push(next);
+  return mondays;
+}
+
 export function buildPlans(
   study: StudyData,
   timetable: Timetable,
@@ -175,7 +189,9 @@ export function buildPlans(
   const known =
     answered === undefined
       ? undefined
-      : new Set<ChapterKey>(ticks.filter((t) => t.done && t.effectiveAt <= answered).map((t) => t.key));
+      : new Set<ChapterKey>(
+          ticks.filter((t) => t.done && (t.effectiveAt <= answered || start?.known?.includes(t.key))).map((t) => t.key),
+        );
   for (const { list, exam, examEstimated } of plannedModules(study, lists, today, timetable)) {
     const same = (l: { moduleCode: ModuleCode; semester: SemesterName }) =>
       l.moduleCode === list.moduleCode && l.semester === list.semester;
@@ -208,6 +224,7 @@ export function buildPlans(
       title: c.title,
       share: plan.shares[i] ?? 0,
       ticked: ticked.has(c.key),
+      known: plan.known[i] ?? false,
       due: plan.due[i] ?? exam,
       minutes: plan.minutes[i] ?? 45,
       flags: plan.flags[i]!,
@@ -239,6 +256,7 @@ export function buildPlans(
       behind: plan.status.kind === "behind" || (plan.status.kind === "preparation" && plan.status.count > 0),
     };
     charted.push(chartModule);
+    const mondays = weeksShown(plan.plan.weeks, chapters);
     modules.push({
       moduleCode: list.moduleCode,
       semester: list.semester,
@@ -251,15 +269,12 @@ export function buildPlans(
       provisional: list.provisional,
       pastExams: list.pastExams,
       timeByPastExams,
-      weeks: plan.plan.weeks.map((week) => {
-        const sunday = addDays(week.monday, 6);
-        return {
-          monday: week.monday,
-          factor: settings.weekFactors[week.monday] ?? 1,
-          chapters: chapters.flatMap((c, i) => (c.due === sunday ? [i] : [])),
-        };
-      }),
-      currentWeek: plan.plan.currentWeek,
+      weeks: mondays.map((monday) => ({
+        monday,
+        factor: settings.weekFactors[monday] ?? 1,
+        chapters: chapters.flatMap((c, i) => (c.due === addDays(monday, 6) ? [i] : [])),
+      })),
+      currentWeek: today < mondays[0]! ? -1 : mondays.filter((monday) => monday < mondayOf(today)).length,
       chapters,
       chart: semesterChart([chartModule], semesterBreaks, today),
       own: list.own === true,

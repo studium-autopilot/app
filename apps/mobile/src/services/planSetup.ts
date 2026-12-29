@@ -23,6 +23,7 @@ import type { SyncedTx } from "../data/syncedTx";
 import {
   byStudent,
   deleteOwnList,
+  deleteTick,
   loadUserState,
   putOwnList,
   putTick,
@@ -30,7 +31,6 @@ import {
   storedPlanSettings,
   storedTicks,
   type TickRow,
-  type TickWrite,
 } from "../data/userRepo";
 import { newChapterId } from "./ownListActions";
 import { keepTicks } from "./planActions";
@@ -48,13 +48,18 @@ export interface ModuleAnswer {
 
 export interface PlanAnswer {
   modules: readonly ModuleAnswer[];
+  /** The study minutes per weekday, where the student changed them on the way. */
+  minutes?: readonly number[];
 }
 
 /** What the setup replaced, for "Rückgängig". */
 export interface PlanBefore {
   semester: SemesterName;
-  ticks: readonly TickWrite[];
+  /** Each tick it wrote, as it was; null where there was none. */
+  ticks: readonly { key: ChapterKey; row: TickRow | null }[];
   start: PlanSettings["start"];
+  /** The study minutes it changed. */
+  minutes: { from: readonly number[]; to: readonly number[] } | null;
   /** Each own list it wrote: as it was, or null for one it made. */
   lists: readonly { moduleCode: ModuleCode; list: OwnList | null }[];
 }
@@ -103,7 +108,6 @@ export async function setUpPlan(rt: Runtime, answer: PlanAnswer): Promise<PlanBe
     }
     const rows = await storedTicks(tx);
     const ticked = new Set<ChapterKey>(rows.filter((t) => t.done).map((t) => t.key));
-    const before = new Set(ticked);
     const applying = planLists(central, [
       ...user.ownLists.filter((l) => !written.some((w) => w.moduleCode === l.moduleCode && w.semester === l.semester)),
       ...written,
@@ -115,38 +119,70 @@ export async function setUpPlan(rt: Runtime, answer: PlanAnswer): Promise<PlanBe
     for (const tick of ticks) await putTick(tx, tick, at, byStudent(at));
     const next = normalizePlanSettings({
       ...settings,
+      minutes: answer.minutes ?? settings.minutes,
       // The ticks above count from this stamp, so all of them are "known before the plan began".
       start: { semester, from: monday, at: at.at },
     });
     await putSettings(tx, at, next);
     const undo: PlanBefore = {
       semester,
-      ticks: ticks.map((tick) => ({ ...tick, done: before.has(tick.key) })),
+      ticks: ticks.map(({ key }) => ({ key, row: rows.find((row) => row.key === key) ?? null })),
       start: settings.start,
+      minutes: answer.minutes ? { from: settings.minutes, to: next.minutes } : null,
       lists,
     };
-    return { undo, ticks, written, settings: next, at };
+    const rowsNow = ticks.map((t): TickRow => ({ ...t, updatedAt: at.at, origin: "student", effectiveAt: at.at }));
+    return { undo, ticks: rowsNow, written, settings: next };
   });
   show(rt, done);
   return done.undo;
 }
 
+const sameMinutes = (a: readonly number[], b: readonly number[]) => a.every((minutes, i) => minutes === b[i]);
+
+/**
+ * The plan's start as it was. A tick set again counts from now, or it would lose to the setup's on another device, so its time no
+ * longer says that the student knew the chapter before that start: `known` does.
+ */
+function startBefore({ start, ticks }: PlanBefore): PlanSettings["start"] {
+  const at = start?.at;
+  if (!start || at === undefined) return start;
+  const again = ticks.flatMap(({ key, row }) => (row?.done && row.effectiveAt <= at ? [key] : []));
+  const known = [...new Set([...(start.known ?? []), ...again])];
+  return known.length ? { ...start, known } : start;
+}
+
 export async function undoPlanSetup(rt: Runtime, before: PlanBefore): Promise<void> {
   const done = await writeRows(rt, async (tx, at) => {
-    for (const tick of before.ticks) await putTick(tx, tick, at, byStudent(at));
-    // Only the start goes back: share and study time may have changed since.
-    const settings = normalizePlanSettings({ ...(await settingsOf(tx)), start: before.start });
+    const ticks: TickRow[] = [];
+    for (const { key, row } of before.ticks) {
+      if (row) {
+        // An assistant's tick is one again: the question it helps with stays open, and its own Rückgängig still finds it.
+        await putTick(tx, row, at, { ...byStudent(at), origin: row.origin });
+        ticks.push({ ...row, updatedAt: at.at, effectiveAt: at.at });
+      } else await deleteTick(tx, key, at);
+    }
+    // Only what the setup set goes back: the share, and study time changed again, may be newer.
+    const held = await settingsOf(tx);
+    const { minutes } = before;
+    const settings = normalizePlanSettings({
+      ...held,
+      start: startBefore(before),
+      minutes: minutes && sameMinutes(held.minutes, minutes.to) ? minutes.from : held.minutes,
+    });
     await putSettings(tx, at, settings);
     for (const { moduleCode, list } of before.lists)
       if (list) await putOwnList(tx, list, at);
       else await deleteOwnList(tx, moduleCode, before.semester, at);
-    return { settings, at };
+    return { settings, ticks };
   });
+  const untouched = new Set(before.ticks.flatMap(({ key, row }) => (row ? [] : [key])));
   const gone = before.lists.filter((l) => l.list === null).map((l) => l.moduleCode);
   const written = before.lists.flatMap((l) => (l.list ? [l.list] : []));
-  show(rt, { ...done, ticks: before.ticks, written });
+  show(rt, { ...done, written });
   rt.user = {
     ...rt.user,
+    ticks: rt.user.ticks.filter((tick) => !untouched.has(tick.key)),
     ownLists: rt.user.ownLists.filter((l) => l.semester !== before.semester || !gone.includes(l.moduleCode)),
   };
 }
@@ -154,13 +190,9 @@ export async function undoPlanSetup(rt: Runtime, before: PlanBefore): Promise<vo
 /** The copies in memory follow what the transaction wrote. */
 function show(
   rt: Runtime,
-  done: { ticks: readonly TickWrite[]; written: readonly OwnList[]; settings: PlanSettings; at: Stamp },
+  done: { ticks: readonly TickRow[]; written: readonly OwnList[]; settings: PlanSettings },
 ): void {
-  const { at } = done.at;
-  keepTicks(
-    rt,
-    done.ticks.map((tick): TickRow => ({ ...tick, updatedAt: at, origin: "student", effectiveAt: at })),
-  );
+  keepTicks(rt, done.ticks);
   const replaced = (l: OwnList) => done.written.some((w) => w.moduleCode === l.moduleCode && w.semester === l.semester);
   rt.user = {
     ...rt.user,

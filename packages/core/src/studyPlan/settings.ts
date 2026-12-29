@@ -14,7 +14,7 @@ import {
   normalizeDailyMinutes,
   type TodayPick,
 } from "./today";
-import type { WeekFactors } from "./types";
+import type { ChapterKey, WeekFactors } from "./types";
 
 /** "Zeit in dieser Woche": full, ¾, half, ¼ or no time. */
 export const WEEK_FACTORS: readonly number[] = [1, 0.75, 0.5, 0.25, 0];
@@ -30,9 +30,10 @@ export interface PlanSettings {
   weekFactors: WeekFactors;
   /**
    * "Wo stehst du?" answered for this semester; `from`: the plan starts in that week, null: with the lectures. `at`: when it was
-   * answered (ms): what was ticked by then the student knew before the plan began. Answers of older versions have none.
+   * answered (ms): what was ticked by then the student knew before the plan began. Answers of older versions have none. `known`:
+   * chapters known by then whose tick was written again later (an undone "Wo stehst du?"), so its time no longer says it.
    */
-  start: { semester: SemesterName; from: IsoDate | null; at?: number } | null;
+  start: { semester: SemesterName; from: IsoDate | null; at?: number; known?: readonly ChapterKey[] } | null;
   /** Modules whose chapters get time by how often past exams asked for them ("Zeit je Kapitel"). */
   timeByPastExams: readonly ModuleCode[];
 }
@@ -78,6 +79,7 @@ export function normalizePlanSettings(raw: unknown): PlanSettings {
             semester: start.semester,
             from: start.from === null ? null : mondayOf(start.from as IsoDate),
             ...(typeof start.at === "number" && Number.isFinite(start.at) ? { at: start.at } : {}),
+            ...(Array.isArray(start.known) && start.known.some(isText) ? { known: start.known.filter(isText) } : {}),
           }
         : null,
     timeByPastExams: Array.isArray(value.timeByPastExams) ? value.timeByPastExams.filter(isStoredModuleCode) : [],

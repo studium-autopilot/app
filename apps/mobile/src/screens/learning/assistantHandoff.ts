@@ -32,6 +32,25 @@ export function linkedAssistants(connections: readonly Connection[]): LinkedAssi
   return [...found.values()].sort((a, b) => Number(b.chat !== null) - Number(a.chat !== null));
 }
 
+/**
+ * Hands `task` over: copied, and the chat opened with it where the assistant has one. "failed": neither worked, so the assistant
+ * has nothing to do and the page must not wait for it.
+ */
+export async function handOver(
+  task: string,
+  chat: LinkedAssistant["chat"],
+  by: { copy: (text: string) => Promise<boolean>; open: (url: string) => Promise<unknown> },
+): Promise<"chat" | "copied" | "failed"> {
+  const copied = await by.copy(task);
+  const opened =
+    chat !== null &&
+    (await by.open(chat(task)).then(
+      () => true,
+      () => false,
+    ));
+  return opened ? "chat" : copied ? "copied" : "failed";
+}
+
 /** The task: read, ask module by module, check a doubt with questions from the student's own material, then write. */
 export function setupTask(without: readonly ModuleCode[]): string {
   return [

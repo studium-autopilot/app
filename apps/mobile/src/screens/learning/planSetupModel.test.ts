@@ -6,13 +6,16 @@ import {
   answerOf,
   asksForStand,
   atLecture,
+  planStart,
   proposalLine,
   setupModules,
   setupPace,
   sharesOf,
   standLine,
   standOf,
+  standsSetBy,
   stepWeek,
+  stillProposing,
   weekTimeText,
   type Stands,
 } from "./planSetupModel";
@@ -50,6 +53,34 @@ describe("when the Lernplan asks where the student stands", () => {
     expect(asksForStand(open, true), "the central data is still loading").toBe(false);
     expect(asksForStand({ ...open, without: [] }, false), "no module with an exam").toBe(false);
     expect(asksForStand({ ...open, setup: null }, false), "answered").toBe(false);
+  });
+});
+
+describe("before the plan is made", () => {
+  it("waits until the device looked for chapters in every module without any", () => {
+    expect(stillProposing([E210], new Map()), "E210 would stay without a plan").toBe(true);
+    expect(stillProposing([E210], found)).toBe(false);
+    expect(stillProposing([E210], new Map([["E210", []]])), "nothing to propose is an answer").toBe(false);
+    expect(stillProposing([], new Map())).toBe(false);
+  });
+
+  it("gives way to what an assistant set, not to chapters of its that the student's own kept out", () => {
+    const changes = [{ module: "S100" }, { module: "E210", listKept: true as const }, { module: null }];
+    expect([...standsSetBy(changes)]).toEqual(["S100"]);
+  });
+});
+
+describe("when the plan begins", () => {
+  const now = { semester: "SS 2027" as const, monday: "2027-04-19", ms: 900 };
+  it("keeps this semester's answer, never another one's", () => {
+    const held = { semester: "SS 2027" as const, from: "2027-04-12", at: 500, known: ["a"] };
+    expect(planStart("week", held, now)).toEqual(held);
+    expect(planStart("week", { semester: "WS 2026/27", from: "2026-12-28", at: 100 }, now)).toEqual({
+      semester: "SS 2027",
+      from: "2027-04-19",
+      at: 900,
+    });
+    expect(planStart("start", held, now)).toEqual({ semester: "SS 2027", from: null });
   });
 });
 
@@ -124,6 +155,19 @@ describe("what the bars cost", () => {
     expect(pace(new Map([["E210", 1]]), [0, 0, 0, 0, 0, 0, 0]).text).toContain("Ohne Lernzeit");
     expect(pace(new Map([["E210", 3]])).headline).toBe("Alles verstanden");
   });
+
+  it("fits nothing into no study time, however little is left", () => {
+    // One hour over eleven weeks: within the quarter hour's tolerance of any week.
+    const text = pace(new Map([["E210", 2]]), [0, 0, 0, 0, 0, 0, 0]).text;
+    expect(text).toBe("Ohne Lernzeit plant Heute nichts davon ein.");
+  });
+
+  it("names no day before today when the exam is this week", () => {
+    const soon = { ...e210, exam: "2026-11-18" };
+    const { headline, text } = setupPace([soon], new Map([["E210", 1]]), study, EMPTY_PLAN.settings, TODAY);
+    expect(headline).toMatch(/bis zur Prüfung$/);
+    expect(text).not.toContain("alles verstanden");
+  });
 });
 
 describe("the study time", () => {
@@ -136,6 +180,16 @@ describe("the study time", () => {
 
   it("moves days set one by one together and leaves free days free", () => {
     expect(stepWeek([60, 0, 180, 0, 60, 0, 0], 1, 600)).toEqual([90, 0, 210, 0, 90, 0, 0]);
+  });
+
+  it("never grows when it is made shorter", () => {
+    for (const week of [
+      [0, 0, 0, 0, 0, 0, 0],
+      [15, 0, 0, 0, 0, 0, 0],
+      [15, 90, 0, 0, 0, 0, 0],
+      [45, 45, 45, 45, 45, 30, 0],
+    ])
+      stepWeek(week, -1, 720).forEach((m, i) => expect(m, week.join()).toBeLessThanOrEqual(week[i]!));
   });
 
   it("says the day where the days are alike, else the week", () => {

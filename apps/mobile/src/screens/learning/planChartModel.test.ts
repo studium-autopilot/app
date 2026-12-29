@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chapterCounts, heldToday, restLine, restOfWeek, standing, understoodOf } from "./planChartModel";
-import { chapterMeta } from "./modulePlanModel";
+import { chapterMeta, planSections } from "./modulePlanModel";
 import { MONDAY, SUNDAY, testChapter, testChart, testModule, testPick } from "./planTesting";
 
 const ticked = testChapter("S100", "2", SUNDAY, { share: 1 });
@@ -43,6 +43,18 @@ describe("a module planned by the weeks of its lecture", () => {
     const rows = restOfWeek([e210], testChart([e210]), []);
     expect(rows.map((r) => e210.chapters[r.chapter]!.title)).toContain("Vorlesung ab 16.11.");
     expect(rows.map((r) => e210.chapters[r.chapter]!.title)).not.toContain("Vorlesung ab 23.11.");
+  });
+
+  it("has none either that the exam makes due before it takes place", () => {
+    const capped = testModule("E210", [testChapter("E210", "7", SUNDAY, { lecture: "2026-11-23" })]);
+    expect(restOfWeek([capped], testChart([capped]), [])).toEqual([]);
+  });
+
+  it("calls known only what the plan does, not every understood chapter due in no week", () => {
+    const late = testChapter("E210", "9", "2027-01-24", { share: 1, lecture: "2027-01-11" });
+    const kinds = (module: typeof e210) => planSections(module, MONDAY, false).map((section) => section.kind);
+    expect(kinds(testModule("E210", [late]))).not.toContain("known");
+    expect(kinds(testModule("E210", [{ ...late, known: true }]))).toContain("known");
   });
 
   it("misses no slides of a lecture still to come, as a chapter does", () => {

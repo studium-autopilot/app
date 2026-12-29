@@ -19,6 +19,7 @@ export function testChapter(
     title: lecture ? `Vorlesung ab ${lecture.slice(8)}.${lecture.slice(5, 7)}.` : `Kapitel ${moduleCode}`,
     share,
     ticked: share >= 1,
+    known: false,
     due,
     minutes: 60,
     flags: { overdue, pastDue: false, notAvailable: false, lecture: null, interimTest: null, estimated: false },

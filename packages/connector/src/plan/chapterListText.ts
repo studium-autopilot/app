@@ -27,7 +27,8 @@ export const LIST_ERRORS = {
   unsupported: {
     message: "The student's app doesn't take chapter lists yet.",
     hint:
-      `${NOTHING} The student updates Studium Autopilot and opens it once, or types the chapters there (Lernen, Lernplan). ` +
+      `${NOTHING} If the student agreed to it in the app just now, try once more in half an hour: the app tells the server then. ` +
+      "Else the student updates Studium Autopilot and opens it once, or types the chapters there (Lernen, Lernplan). " +
       "update_study_plan still ticks chapters of the modules that have some.",
   },
   hasChapters: (code: string) => ({

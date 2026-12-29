@@ -1,6 +1,6 @@
 import { MAX_DAILY_MINUTES, type ListSuggestion, type ModuleCode } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, SPACE, StepButton, Txt, useLayout, useToast } from "../../ui";
@@ -11,7 +11,17 @@ import { linkedAssistants } from "./assistantHandoff";
 import { ModuleStand } from "./ModuleStand";
 import { PlanHeadline } from "./PlanHeadline";
 import { PlanSetupAssistant } from "./PlanSetupAssistant";
-import { answerOf, atLecture, setupModules, setupPace, stepWeek, weekTimeText, type Stands } from "./planSetupModel";
+import {
+  answerOf,
+  atLecture,
+  setupModules,
+  setupPace,
+  standsSetBy,
+  stepWeek,
+  stillProposing,
+  weekTimeText,
+  type Stands,
+} from "./planSetupModel";
 
 /**
  * "Wo stehst du?": the Lernplan before it knows the student, once per semester, in place of a page that called everything overdue
@@ -23,10 +33,15 @@ import { answerOf, atLecture, setupModules, setupPace, stepWeek, weekTimeText, t
  */
 export function PlanSetup({
   again = false,
+  minutes,
+  onMinutes,
   onClose,
   onDays,
 }: {
   again?: boolean;
+  /** The study time as changed here or day by day in the settings, kept only with the answer; null: as stored. */
+  minutes: readonly number[] | null;
+  onMinutes: (minutes: readonly number[]) => void;
   onClose?: () => void;
   onDays: () => void;
 }) {
@@ -38,19 +53,19 @@ export function PlanSetup({
   const toast = useToast();
   const { today } = useNow();
   const { wide, gap, stack } = useLayout();
-  const found = useSuggestions(again ? NONE : plan.without.map((m) => m.moduleCode));
-  const [stands, setStands] = useStands();
+  const without = again ? NONE : plan.without;
+  const found = useSuggestions(without.map((m) => m.moduleCode));
+  const { stands, setStands, guessed, setGuessed } = useStands();
   const [leftOut, setLeftOut] = useState<readonly ModuleCode[]>([]);
-  /** The bars "Stand der Vorlesung" set by an estimate, until the student moves them. */
-  const [guessed, setGuessed] = useState<readonly ModuleCode[]>([]);
   const [busy, setBusy] = useState(false);
   const all = useMemo(
     () => setupModules(again ? { ...plan, without: [] } : plan, found, study.calendar, today),
     [again, plan, found, study.calendar, today],
   );
   const modules = all.filter((m) => !leftOut.includes(m.moduleCode));
-  const pace = setupPace(modules, stands, study, plan.settings, today);
-  const time = weekTimeText(plan.settings.minutes);
+  const week = minutes ?? plan.settings.minutes;
+  const pace = setupPace(modules, stands, study, { ...plan.settings, minutes: week }, today);
+  const time = weekTimeText(week);
 
   const move = (code: ModuleCode, stand: number) => {
     setStands((held) => new Map(held).set(code, stand));
@@ -71,7 +86,10 @@ export function PlanSetup({
   const finish = async () => {
     setBusy(true);
     try {
-      const before = await actions.learning.setUpPlan({ modules: answerOf(modules, stands) });
+      const before = await actions.learning.setUpPlan({
+        modules: answerOf(modules, stands),
+        ...(minutes ? { minutes } : {}),
+      });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast({
         text: again ? "Lernplan angepasst." : "Dein Lernplan steht.",
@@ -113,14 +131,8 @@ export function PlanSetup({
             key={direction}
             icon={direction > 0 ? "plus" : "minus"}
             label={direction > 0 ? "Mehr Lernzeit" : "Weniger Lernzeit"}
-            disabled={stepWeek(plan.settings.minutes, direction, MAX_DAILY_MINUTES).every(
-              (m, i) => m === plan.settings.minutes[i],
-            )}
-            onPress={() =>
-              void actions.learning.setPlanSettings({
-                minutes: stepWeek(plan.settings.minutes, direction, MAX_DAILY_MINUTES),
-              })
-            }
+            disabled={stepWeek(week, direction, MAX_DAILY_MINUTES).every((m, i) => m === week[i])}
+            onPress={() => onMinutes(stepWeek(week, direction, MAX_DAILY_MINUTES))}
           />
         ))}
       </View>
@@ -134,7 +146,7 @@ export function PlanSetup({
         <Button
           label={again ? "Plan anpassen" : "Lernplan erstellen"}
           variant="main"
-          busy={busy}
+          busy={busy || stillProposing(without, found)}
           onPress={() => void finish()}
         />
         {again ? <Button label="Abbrechen" variant="quiet" onPress={() => onClose?.()} /> : null}
@@ -142,7 +154,7 @@ export function PlanSetup({
     </View>
   );
   const linked = connector.linked && linkedAssistants(connector.connections).length > 0;
-  const assistant = <PlanSetupAssistant without={again ? NONE : plan.without.map((m) => m.moduleCode)} />;
+  const assistant = <PlanSetupAssistant without={without.map((m) => m.moduleCode)} />;
   const intro = (
     <View style={styles.result}>
       <PlanHeadline
@@ -188,23 +200,28 @@ export function PlanSetup({
   );
 }
 
-const NONE: readonly ModuleCode[] = [];
+const NONE: readonly { moduleCode: ModuleCode }[] = [];
 
-/** The chapters the device can propose per module without a list, read when the modules or their documents change. */
+/**
+ * The chapters the device can propose per module without a list, read when the modules or their documents change. A module it was
+ * asked about is in the map, also with nothing to propose (`stillProposing`). While a first refresh brings one document after the
+ * other, each reading still counts unless a later one was faster: waiting for the last would keep the page waiting as long.
+ */
 function useSuggestions(codes: readonly ModuleCode[]): ReadonlyMap<ModuleCode, readonly ListSuggestion[]> {
   const documents = useSnapshotSelector((s) => s.documents);
   const actions = useActions();
   const [found, setFound] = useState<ReadonlyMap<ModuleCode, readonly ListSuggestion[]>>(new Map());
   const key = codes.join("\n");
+  const reading = useRef({ begun: 0, shown: 0 });
   useEffect(() => {
-    let open = true;
+    const mine = ++reading.current.begun;
+    const suggest = (code: ModuleCode) => actions.learning.chapterSuggestions(code).catch(() => []);
     const asked = key.split("\n").filter(Boolean);
-    void Promise.all(asked.map(async (code) => [code, await actions.learning.chapterSuggestions(code)] as const)).then(
-      (pairs) => open && setFound(new Map(pairs)),
-    );
-    return () => {
-      open = false;
-    };
+    void Promise.all(asked.map(async (code) => [code, await suggest(code)] as const)).then((pairs) => {
+      if (mine < reading.current.shown) return;
+      reading.current.shown = mine;
+      setFound(new Map(pairs));
+    });
   }, [actions, key, documents]);
   return found;
 }
@@ -216,14 +233,17 @@ function useSuggestions(codes: readonly ModuleCode[]): ReadonlyMap<ModuleCode, r
 function useStands() {
   const changes = useSnapshotSelector((s) => s.assistantChanges);
   const [stands, setStands] = useState<Stands>(new Map());
+  /** The bars "Stand der Vorlesung" set by an estimate, until the student moves them. */
+  const [guessed, setGuessed] = useState<readonly ModuleCode[]>([]);
   const [seen, setSeen] = useState<readonly string[]>(() => changes.map((c) => c.id));
   const fresh = changes.filter((c) => !seen.includes(c.id));
   if (fresh.length) {
     setSeen(changes.map((c) => c.id));
-    const touched = new Set(fresh.map((c) => c.module));
-    setStands(new Map([...stands].filter(([code]) => !touched.has(code))));
+    const stored = standsSetBy(fresh);
+    setStands(new Map([...stands].filter(([code]) => !stored.has(code))));
+    setGuessed(guessed.filter((code) => !stored.has(code)));
   }
-  return [stands, setStands] as const;
+  return { stands, setStands, guessed, setGuessed };
 }
 
 const styles = StyleSheet.create({

@@ -13,7 +13,7 @@ vi.mock("../../state/store", () => ({
   useActions: () => ({ learning: { chapterSuggestions: async () => [] } }),
   useSnapshotSelector: <T,>(select: (s: typeof state.snapshot) => T) => select(state.snapshot),
 }));
-vi.mock("../model/useNow", () => ({ useNow: () => ({ today: "2026-11-16" }) }));
+vi.mock("../model/useNow", () => ({ useNow: () => ({ today: "2026-11-16", ms: 0 }) }));
 vi.mock("../model/modules", () => ({
   moduleShort: (_: unknown, code: string) => `Modul ${code}`,
   useModuleColour: () => () => "#336699",
@@ -21,7 +21,9 @@ vi.mock("../model/modules", () => ({
 const data = vi.hoisted(() => ({ missing: false }));
 vi.mock("../today/useDataState", () => ({ useMissingData: () => ({ central: data.missing }) }));
 
+import { EMPTY_PLAN } from "../../services/planView";
 import { PlanList } from "./PlanList";
+import { PlanSettingsSheet } from "./PlanSettingsSheet";
 import { testChapter, testModule } from "./planTesting";
 
 const show = (codes: string[], planned: string[] = []) => {
@@ -53,5 +55,24 @@ describe("the modules without a Lernplan", () => {
     } finally {
       data.missing = false;
     }
+  });
+});
+
+describe("the Lernplan's settings", () => {
+  const sheet = (first?: boolean) => {
+    const study = { catalog: { grades: { steps: [], passed: 4 } }, profile: { targetGrade: null } };
+    state.snapshot = { plan: EMPTY_PLAN, study };
+    const setup =
+      first === undefined ? undefined : { first, minutes: [15, 0, 0, 0, 0, 0, 0], onMinutes: () => undefined };
+    return renderUi(<PlanSettingsSheet visible onClose={() => undefined} {...(setup ? { setup } : {})} />).text();
+  };
+  it("don't offer the plan's start while its first question is open: choosing one would close it unanswered", () => {
+    expect(sheet(true)).not.toContain("Plan beginnt");
+    expect(sheet(false)).toContain("Plan beginnt");
+    expect(sheet()).toContain("Plan beginnt");
+  });
+  it("show the study time the question's page has, not yet stored", () => {
+    expect(sheet(true)).toContain("15 Min.");
+    expect(sheet()).not.toContain("15 Min.");
   });
 });

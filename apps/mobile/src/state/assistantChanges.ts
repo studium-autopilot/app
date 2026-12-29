@@ -56,6 +56,8 @@ export interface ChangedCards {
 /** A chapter list a change made for a module without one, as it was then: for the line and for Rückgängig (`services/sentChapterLists.ts`). */
 export interface AddedList {
   list: OwnList;
+  /** The student had ticked in it before a later change wrote over that (`noteWork`). */
+  worked?: true;
 }
 
 /** A tick as the change found it and left it: the key, then 1 for ticked and 0 for not (no row reads as not). */
