@@ -1,5 +1,5 @@
 import { CAMPUS_PAGES, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
-import { syllables, textWidth } from "../../ui/text";
+import { syllables, textWidth, unbreakable } from "../../ui/text";
 import { SPACE, TAP } from "../../ui/tokens";
 import { nameLines } from "./nameLines";
 
@@ -69,6 +69,11 @@ export function moduleRoom(listWidth: number, codes = CODE_COLUMN): number {
   return listWidth - NAME_INSET - codes;
 }
 
+/** What a number at a row's end (`navCounts`) takes of its label's room: its digits and the gap before them; none for 0. */
+export function numberRoom(n: number, scale = 1): number {
+  return n ? SPACE.m + Math.ceil(textWidth(String(n), "regular", BODY * scale)) : 0;
+}
+
 /**
  * A row's label as the ≡ list sets it: a word wider than the row's `room` at the text size gets soft hyphens at its syllables,
  * so it breaks inside the row ("Anmeldungen" ran past an iPhone's edge at AX5, where the sheet is the screen's width). Every other
@@ -80,6 +85,16 @@ export function rowLabel(label: string, room: number, scale = 1): string {
     .split(" ")
     .map((word) => (wide(word) ? syllables(word).join("\u00AD") : word))
     .join(" ");
+}
+
+/**
+ * A module's name after its code, as one label (off iOS, where the codes have a column of their own): the code keeps a line of its
+ * own once it and the word bound to it (`typeset`) are wider than the row's `room` ("E210 Mikro I / I" beside a number, at 200 %).
+ */
+export function moduleLabel(code: string, name: string, room: number, scale = 1): string {
+  const label = `${code} ${name}`.trim();
+  const bound = Math.max(...unbreakable(label).map((piece) => textWidth(piece, "semibold", BODY * scale)));
+  return bound > room ? label.replace(" ", "\n") : label;
 }
 
 /** A row of the ≡ list: where it starts and where it ends, from the list's top. A divider lies between two rows, in neither. */

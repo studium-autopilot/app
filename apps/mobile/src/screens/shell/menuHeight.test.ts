@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawnRows, menuHeight, type RowSpan } from "./menuHeight";
+import { drawnRows, menuHeight, moduleLabel, numberRoom, pageRoom, type RowSpan } from "./menuHeight";
 
 /** Rows a tap high from the list's inset (8 pt), one after the other. */
 const rowsOf = (count: number): RowSpan[] =>
@@ -28,5 +28,23 @@ describe("drawnRows", () => {
   it("keeps the rows before the list was measured", () => {
     const rows = rowsOf(10);
     expect(drawnRows(rows, null)).toBe(rows);
+  });
+});
+
+describe("moduleLabel", () => {
+  const PANEL = 300;
+
+  it("keeps a module's code beside its name at the default text size, also before a number", () => {
+    expect(moduleLabel("E210", "Mikro II", pageRoom(PANEL) - numberRoom(12))).toBe("E210 Mikro II");
+  });
+
+  it("gives the code a line of its own where a large text and the number leave the name no room", () => {
+    expect(moduleLabel("E210", "Mikro II", pageRoom(PANEL) - numberRoom(1, 2), 2)).toBe("E210\nMikro II");
+    // Without a number the same row has the room.
+    const tight = 320;
+    expect(moduleLabel("E210", "Mikro II", pageRoom(tight) - numberRoom(0, 2), 2)).toBe("E210 Mikro II");
+    expect(moduleLabel("E210", "Mikro II", pageRoom(tight) - numberRoom(1, 2), 2)).toBe("E210\nMikro II");
+    // A name that breaks at its own spaces needs no line for the code.
+    expect(moduleLabel("B290", "Global Strategy", pageRoom(420), 2)).toBe("B290 Global Strategy");
   });
 });

@@ -14,6 +14,9 @@ const demoLogin = [
   "Verbinden",
 ];
 
+const OLD_LINK =
+  "/einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&beginn=WS%202025%2F26&vorname=Kim&zielnote=1%2C7";
+
 export const firstStartJourneys = [
   {
     // Nothing is preselected: Weiter waits for the programme.
@@ -153,21 +156,37 @@ export const firstStartJourneys = [
     ],
   },
   {
-    // Answers from Obsidian without a programme: a row of "Deine Angaben" past the open programme leads to it first.
-    id: "einrichtung-obsidian-no-programme",
+    // The Obsidian plugin's old link opens the first start as it is, and none of its answers is taken.
+    id: "einrichtung-old-link",
     area: "einrichtung",
-    covers: ["einr-programme"],
+    covers: ["einr-welcome"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
       "--no-demo",
       "--route",
-      "/einrichtung?von=obsidian&v=1&beginn=WS%202025%2F26",
-      ...expect("Karteikarten holst du danach unter Einstellungen › Unterlagen und Daten."),
-      ...expect("WS 2025/26"),
-      ...tap("Studienbeginn"),
+      OLD_LINK,
+      ...expect("Stundenplan, Fristen und Unterlagen an einem Ort", "Sag kurz, was du in Tübingen studierst."),
+      ...tap("Los geht"),
       ...expect("Was studierst du?"),
       ...aria('button "Weiter" [disabled]'),
+    ],
+  },
+  {
+    // The same link with a student who is set up: Heute, unchanged.
+    id: "einrichtung-old-link-set-up",
+    area: "einrichtung",
+    covers: ["einr-welcome"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/mensa",
+      "--link",
+      OLD_LINK,
+      ...aria('heading "Guten Tag"'),
+      "--expect-not",
+      "Kim",
     ],
   },
   {

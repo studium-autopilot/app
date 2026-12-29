@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_BUTTON, navBar, pageEnd, REST_GAP, SPACE } from "../../ui/tokens";
-import { landscapeEnds, listsFoot } from "./todayLayout";
+import { landscapeEnds, listsFoot, tileWeights } from "./todayLayout";
 
 /** Heute's ends on an iPad in landscape `width` points wide, with the home indicator's 20 pt and the page's 20 pt margin. */
 function ipad(width: number) {
@@ -68,5 +68,18 @@ describe("pageEnd", () => {
     expect(pageEnd(20, 20)).toBe(room);
     expect(pageEnd(20, 20, 50)).toBe(room - 50);
     expect(pageEnd(20, 20, room + 10)).toBe(0);
+  });
+});
+
+describe("tileWeights", () => {
+  /** The narrowest tile's width in a row of five, 12 pt apart, on a page with margins of 20. */
+  const narrowest = (page: number, fontScale: number) => {
+    const weights = tileWeights(false, page, fontScale);
+    return (page - 40 - 4 * SPACE.m) / weights.reduce((sum, weight) => sum + weight, 0);
+  };
+
+  it("gives the deadline the larger share, and with larger text leaves the exam's day its line", () => {
+    expect(tileWeights(false, 1032, 1)[0]).toBe(1.6);
+    expect(narrowest(1150, 1.35)).toBeGreaterThan(200);
   });
 });

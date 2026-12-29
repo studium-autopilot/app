@@ -15,14 +15,17 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import { desktopScreens, onWindowClosing, setWindowAppearance } from "../src/native/desktopPlatform";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
+import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
 import { SheetSyncNote } from "../src/screens/shell/SyncNote";
 import { CrashScreen, RenderGuard } from "../src/screens/shared/CrashScreen";
 import { StartFailure } from "../src/screens/shared/StartFailure";
 import { registerBackgroundRefresh } from "../src/services/backgroundTask";
 import { store } from "../src/state/current";
 import { shallowEqual, StoreProvider, useActions, useSnapshotSelector } from "../src/state/store";
+import { useArrival } from "../src/runtime/arrival";
 import { copyText } from "../src/platform/copyText";
 import { readLaunchArgs } from "../src/runtime/launchArgs";
+import { goBack, openPage } from "../src/runtime/navigation";
 import { deepLinkStack } from "../src/runtime/pages";
 import { startLinkShown, takeStartLink, useStartLink } from "../src/runtime/startLink";
 import { rootStackOptions } from "../src/runtime/stackOptions";
@@ -37,10 +40,14 @@ import {
   useAppFonts,
   useLayout,
   useTheme,
+  WayBackProvider,
   WebChrome,
 } from "../src/ui";
 
 void SplashScreen.preventAutoHideAsync();
+
+/** A chevron's and a sheet's way back; a press hands its event over, which is no page to go to. */
+const goToWhereItBelongs = () => goBack();
 
 /** The splash stays at most this long, even if the store never reports ready (the screen then shows the page colour). */
 const SPLASH_LIMIT_MS = 12_000;
@@ -77,7 +84,9 @@ export default function RootLayout() {
               <SheetFloatProvider value={desktopScreens() ? SheetSyncNote : null}>
                 {/* A screen that throws while drawing shows the crash screen in the app's colours, never a blank app. */}
                 <RenderGuard>
-                  <AppStack />
+                  <WayBackProvider value={goToWhereItBelongs}>
+                    <AppStack />
+                  </WayBackProvider>
                 </RenderGuard>
               </SheetFloatProvider>
               {/* Android's action sheets and prompts (`ui/actionSheet`, `ui/prompt`), and the Windows app's alerts too; iOS shows the system's. */}
@@ -114,6 +123,7 @@ function AppStack() {
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
+  const arrival = useArrival() !== null;
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
@@ -209,7 +219,7 @@ function AppStack() {
       {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
           controller (asked when no screen is) and a full-screen `Modal` use it. A `Sheet` is a page sheet: the page under it decides. */}
       <StatusBar style={statusBarStyle(theme.scheme)} />
-      <Stack screenOptions={rootStackOptions(theme, regular)}>
+      <Stack screenOptions={rootStackOptions(theme, regular, arrival)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
         <Stack.Protected guard={onboarded} redirectTo="/einrichtung">
@@ -239,8 +249,11 @@ function AppStack() {
           <Stack.Screen name="abgleich" options={{ ...sheet, title: "Über unseren Server" }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
-          {/* Its own bar: progress dots and the way back, one step per screen. */}
-          <Stack.Screen name="einrichtung" options={{ headerShown: false, title: "Willkommen" }} />
+          {/* Its own bar: the progress and the way back, on the dark stage, so the system's bar is light on it in both schemes. */}
+          <Stack.Screen
+            name="einrichtung"
+            options={{ headerShown: false, title: "Willkommen", statusBarStyle: "light" }}
+          />
           {/* The Windows app's welcome only ("Ich nutze die App schon auf einem anderen Gerät"): a link can't open it on iOS. */}
           <Stack.Protected guard={desktopScreens()} redirectTo="/">
             <Stack.Screen name="verbinden" options={{ ...sheet, title: "Mit deinen Geräten verbinden" }} />
@@ -251,6 +264,7 @@ function AppStack() {
         <Stack.Screen name="wunsch" options={{ ...sheet, title: "Fehlt etwas?" }} />
       </Stack>
       <StartLinkOpener storeReady={ready} onboarded={onboarded} />
+      <ArrivalCover />
       {failed ? <StartFailure kind={failed} /> : null}
       {waiting ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} /> : null}
     </ThemeProvider>
@@ -274,8 +288,11 @@ function StartLinkOpener({ storeReady, onboarded }: { storeReady: boolean; onboa
     const pages = takeStartLink({ key: navigatorKey });
     if (!pages || !onboarded) return;
     // Spaced as a launch route is, each after the one before has animated in: pushed in the same moment the navigator is ready,
-    // a page under its detail was lost at a cold start, and Back from the detail led to Heute.
-    pages.forEach((href, i) => setTimeout(() => router.push(href as never), 50 + i * 650));
+    // a page under its detail was lost at a cold start, and Back from the detail led to Heute. Heute itself is never pushed: it
+    // would lie over the open page a second time.
+    pages.forEach((href, i) =>
+      setTimeout(() => (href === "/" ? openPage("/") : router.push(href as never)), 50 + i * 650),
+    );
   }, [storeReady, onboarded, startLink, navigatorKey]);
   return null;
 }

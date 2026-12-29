@@ -14,13 +14,22 @@ enum Gestures {
     return XCUIDevice.shared.orientation == target ? nil : "the device did not turn to \(orientation)"
   }
 
-  /// Taps the controls in turn, e.g. "Seiten" for the ≡ menu. A label names a button exactly, else the first button whose label
-  /// contains it (a row reads all its texts, a symbol's name too).
+  /// Taps the controls in turn, e.g. "Seiten" for ≡. A label names a button exactly, else a tab (React Native gives that role
+  /// no trait, so it is no button here; its label may go on, "Eingang, 3 neu"), else the first button
+  /// whose label contains it (a row reads all its texts, a symbol's name too). "swipe-back" among them is the finger's way back.
   static func tap(_ labels: [String]) -> String? {
     app.activate()
     for label in labels {
+      if label == "swipe-back" {
+        swipeBack()
+        continue
+      }
       var control = app.buttons[label].firstMatch
       if !control.waitForExistence(timeout: 5) {
+        let named = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", label, label + ",")
+        control = app.otherElements.matching(named).firstMatch
+      }
+      if !control.exists {
         control = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
       }
       guard control.waitForExistence(timeout: 5) else { return "no button labelled \(label)" }
@@ -29,6 +38,15 @@ enum Gestures {
     }
     Thread.sleep(forTimeInterval: 0.5)
     return nil
+  }
+
+  /// Drags from the screen's left edge across it, which leads to the page before.
+  static func swipeBack() {
+    let window = app.windows.firstMatch
+    let edge = window.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+    let across = window.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+    edge.press(forDuration: 0.05, thenDragTo: across, withVelocity: .fast, thenHoldForDuration: 0)
+    Thread.sleep(forTimeInterval: 1.5)
   }
 
   /// Types into the page's search field and presses Return, which closes the keyboard so the shot shows the results. The pages
@@ -48,7 +66,7 @@ enum Gestures {
 
   /// Scrolls like a finger: up, back down, a pull past the top as for refreshing, then to the end of the page. The shot after it
   /// shows whether a screen kept its shape while scrolling (Heute's week card changed height, 09.11.2026) and how a long list
-  /// ends: its last rows clear of the ≡ and gear capsule.
+  /// ends: its last rows clear of ≡.
   static func scroll() -> String? {
     app.activate()
     Thread.sleep(forTimeInterval: 1)
@@ -69,7 +87,7 @@ enum Gestures {
   }
 
   /// Pulls the open sheet up from the middle of the screen toward the status bar and lets go: the shot after it shows where the
-  /// sheet settled (Philip, 11.11.2026: pulled up, the ≡ list turned large and solid white).
+  /// sheet settled.
   static func pullUp() -> String? {
     app.activate()
     Thread.sleep(forTimeInterval: 1)

@@ -29,10 +29,9 @@ export const todayDataJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect(
-        "Als Nächstes Noch nicht geladen",
         "Mit der Uni verbinden",
         "NÄCHSTE FRIST Noch nicht geladen",
         "NÄCHSTE PRÜFUNG Noch nicht geladen",
@@ -61,7 +60,7 @@ export const todayDataJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect(
         "Änderungen noch nicht geladen",
@@ -87,7 +86,7 @@ export const todayDataJourneys = [
       ...expect("Keine Verbindung · Stand 18:00"),
       "--clock",
       "50400000",
-      ...expect("Keine Verbindung · Stand gestern, 18:00", "Als Nächstes Di 17.11."),
+      ...expect("Di, 17. November", "Keine Verbindung · Stand gestern, 18:00"),
     ],
   },
   {

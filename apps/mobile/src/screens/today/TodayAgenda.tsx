@@ -37,10 +37,7 @@ export interface TodayAgendaProps {
    * card lies over it until opened, so it never makes the row taller).
    */
   panel?: boolean;
-  /**
-   * Under the lists: the notices, on an iPhone where the studies stand (not the panel's: beside the week the notices stand at the
-   * column's foot, `listsFoot`). What the lists hold beyond their rows stays under it, at the page's end.
-   */
+  /** Under the lists (not the panel's: beside the week the notices stand at the column's foot, `listsFoot`). */
   footer?: ReactNode;
   /** Where the panel's card ends, short of its column's end: over the notices and above ≡ (`listsFoot`). */
   endInset?: number;

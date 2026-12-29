@@ -39,18 +39,20 @@ describe("navigation", () => {
     openPage("/termine");
     openPageLink("/kontakte");
     openPage("/");
-    expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte", "dismissAll"]);
+    expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte?von=link", "dismissAll"]);
   });
 
-  it("on iOS and web uses dangerouslySingular for both", () => {
+  it("on iOS and web uses dangerouslySingular for both, and a link says that it was one", () => {
     for (const os of ["ios", "web"]) {
       platform.OS = os;
       calls.length = 0;
       openPage("/termine");
       openPageLink("/kontakte");
+      openPageLink("/pruefungen?pruefung=1");
       expect(calls, os).toEqual([
         'push /termine {"dangerouslySingular":true}',
-        'push /kontakte {"dangerouslySingular":true}',
+        'push /kontakte?von=link {"dangerouslySingular":true}',
+        'push /pruefungen?pruefung=1&von=link {"dangerouslySingular":true}',
       ]);
     }
   });

@@ -17,11 +17,12 @@ export function openPage(href: string) {
 /**
  * Opens a ≡ page from a link inside another page (Prüfungen's "Prüfungsamt und Hörsäle" to Kontakte & Orte). On Android a plain
  * push, as every content link there: back returns to the page the link is on, not to Heute (A120). iOS and the web open it as
- * from ≡, where back leads there too.
+ * from ≡, where back leads there too. `von=link` gives its head the way back (`useOpenedOver`).
  */
 export function openPageLink(href: string) {
-  if (Platform.OS === "android") router.push(href as Href);
-  else openPage(href);
+  const link = `${href}${href.includes("?") ? "&" : "?"}von=link`;
+  if (Platform.OS === "android") router.push(link as Href);
+  else openPage(link);
 }
 
 /**

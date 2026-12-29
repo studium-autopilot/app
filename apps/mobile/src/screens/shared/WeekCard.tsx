@@ -29,7 +29,7 @@ import { missingGroups } from "../dates/groups";
 import { moduleShort, weekModuleName } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { QuietWeek } from "./QuietWeek";
-import { weekFill } from "./weekFill";
+import { MISSING_LINE, weekFill } from "./weekFill";
 import { groupsInHead } from "./weekHead";
 
 /**
@@ -63,7 +63,7 @@ export interface WeekCardProps {
  * is a button in the card's header, "Übungsgruppe wählen (5)" (on a line of its own where the header has no room,
  * `groupsInHead`), which opens the courses right under it (under the grid they opened off the screen, UI review 22.12.), and the
  * boxes carry the module's short name and room instead of its code, as Obsidian's week does. What filled, outlined and dashed
- * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and under the grid on a phone.
+ * boxes mean (`StyleLegend`) stands in the card's head on an iPad, where it takes no room, and over the grid on a phone.
  */
 export function WeekCard({
   monday,
@@ -98,6 +98,7 @@ export function WeekCard({
     [grid, courseGroups, today],
   );
   const [missingOpen, setMissingOpen] = useState(false);
+  const [missingHeight, setMissingHeight] = useState(MISSING_LINE);
   const { colors } = useTheme();
   const boxStyles = useMemo(() => styleLegend(grid.items), [grid.items]);
   // The hours fill the card where each keeps its usual height at least, else the page scrolls (`weekFill`).
@@ -105,7 +106,7 @@ export function WeekCard({
     cardHeight,
     hours: (grid.endMinute - grid.startMinute) / 60,
     hourHeight,
-    missing: missing.length > 0,
+    missing: missing.length > 0 ? missingHeight : 0,
   });
   const nameOf = (item: GridItem) => (item.moduleCode ? moduleShort(study.catalog, item.moduleCode) : item.title);
   // A course as the week's boxes name its module: "Jahresabschluss Tutorium" on an iPhone, "B180 Jahresabschluss Tutorium"
@@ -115,7 +116,7 @@ export function WeekCard({
   // Above the grid; on an iPhone once opened from the header.
   const missingView =
     missing.length && (!compact || missingOpen) ? (
-      <View style={styles.missing}>
+      <View style={styles.missing} onLayout={(e) => setMissingHeight(e.nativeEvent.layout.height)}>
         {compact ? null : (
           <Txt variant="label" tone="muted">
             Übungsgruppe fehlt
@@ -201,6 +202,7 @@ export function WeekCard({
         <QuietWeek key={monday} monday={monday} empty={grid.empty} today={today} onShowWeek={onShowWeek} />
       ) : (
         <>
+          {compact ? <StyleLegend entries={boxStyles} /> : null}
           <WeekGridView
             grid={grid}
             today={today}
@@ -238,7 +240,6 @@ export function WeekCard({
                 });
             }}
           />
-          {compact ? <StyleLegend entries={boxStyles} /> : null}
         </>
       )}
     </Card>

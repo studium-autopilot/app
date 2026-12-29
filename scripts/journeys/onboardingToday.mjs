@@ -43,6 +43,8 @@ export const onboardingTodayJourneys = [
       "--route",
       "/pruefungen",
       ...expect("B290 Global Strategy", "TERMIN FOLGT", "29.01. – 13.02. · in 74 Tagen"),
+      // No month is left out where "heute" stands close to its name.
+      ...expect("Nov Dez Jan Feb Mär Apr heute"),
     ],
   },
   {
@@ -133,7 +135,7 @@ export const onboardingTodayJourneys = [
       "--no-demo",
       ...tap("Los geht"),
       ...ecoba,
-      ...next(5),
+      ...next(4),
       ...tap("Später"),
       ...expect("1. FS · WS 2026/27"),
       ...MENU,

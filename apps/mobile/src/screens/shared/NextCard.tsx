@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { RADIUS, SPACE, useTheme } from "../../ui";
 
 /**
- * The one next thing of a page in a card of its own ("Als Nächstes" on a module's page and on Heute; review 13.11.: three equal
+ * The one next thing of a page in a card of its own ("Als Nächstes" on a module's page; review 13.11.: three equal
  * rows left it to reading): lead rows (`DenseRow lead`) with a 4 pt edge in the thing's colour; `urgent` (a deadline or an exam
  * within a week) tinted in it and framed, as Heute's tile for the next deadline is, its date block then on the card's fill. Dark
  * tints a deadline in a lifted slate (`WARN_FILL`), so it takes a stronger step there: at the soft one it stood 1.2 : 1 from the
