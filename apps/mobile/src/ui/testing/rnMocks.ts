@@ -158,5 +158,6 @@ export const rnMocks = {
       canGoBack: () => true,
     },
     useLocalSearchParams: () => testEnv.params,
+    useNavigation: () => ({ isFocused: () => true }),
   },
 };

@@ -2,7 +2,6 @@ import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
@@ -40,7 +39,7 @@ export function useNavBar() {
  * Adapts by viewport width (`useLayout().regular`): opens a floating anchored panel right above ≡ on regular/wide windows
  * (Windows, iPad-width web, Android tablets) and a height-fitted bottom sheet on compact/phone widths.
  */
-export function NavControls() {
+export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
   const theme = useTheme();
   const { colors } = theme;
   const { regular } = useLayout();
@@ -60,7 +59,7 @@ export function NavControls() {
   };
   const go = (href: string) => {
     close();
-    openPage(href);
+    onOpen(href);
   };
   useEscape(close, open);
 

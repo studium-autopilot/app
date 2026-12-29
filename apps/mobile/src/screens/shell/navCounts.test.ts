@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppSnapshot } from "../../state/store";
-import { navCounts, pageCount, spokenModule, spokenPage } from "./navCounts";
+import { navCounts, newsFolded, pageCount, spokenModule, spokenModules, spokenPage } from "./navCounts";
 
 const POSTFACH = { href: "/postfach", label: "Postfach" };
 const CARDS = { href: "/karteikarten", label: "Karteikarten" };
@@ -28,6 +28,16 @@ describe("navCounts", () => {
     ]);
     expect(spokenModule("B180 Jahresabschluss", 2)).toBe("B180 Jahresabschluss, 2 neue Dateien");
     expect(spokenModule("B180 Jahresabschluss", 0)).toBe("B180 Jahresabschluss");
+  });
+
+  it("says that new files are folded away with the modules, and nothing once they are unfolded or there are none", () => {
+    const news = navCounts(snapshot(NO_MAIL, ["b180"]));
+    expect(newsFolded(["S100", "B180"], news, false)).toBe(true);
+    expect(newsFolded(["S100", "B180"], news, true)).toBe(false);
+    // A module of another semester isn't in the list.
+    expect(newsFolded(["S100"], news, false)).toBe(false);
+    expect(spokenModules(6, true)).toBe("Module 6, neue Dateien");
+    expect(spokenModules(6, false)).toBe("Module 6");
   });
 
   it("says how many mails are unread at Postfach only, and nothing while their number is unknown or none", () => {

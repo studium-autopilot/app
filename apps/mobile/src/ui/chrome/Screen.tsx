@@ -18,6 +18,7 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl, type PullOutcome } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
+import { usePageTop } from "./pageTop";
 import { useSheetFloat } from "./sheetFloat";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
@@ -125,6 +126,8 @@ export function Screen({
   const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
+  // iOS rests a page at minus its inset, which UIKit's adjustment doesn't add to a given offset.
+  usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -insets.top : 0);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;

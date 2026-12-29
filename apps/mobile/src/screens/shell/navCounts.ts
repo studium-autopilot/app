@@ -58,3 +58,11 @@ export function spokenPage(page: { href: string; label: string }, counts: NavCou
 export function spokenModule(name: string, files: number): string {
   return files ? `${name}, ${count(files, "neue Datei", "neue Dateien")}` : name;
 }
+
+/** Whether the "Module" row folds new files away; unfolded, each module's own row says how many. */
+export const newsFolded = (modules: readonly string[], counts: NavCounts, unfolded: boolean): boolean =>
+  !unfolded && modules.some((code) => counts.modules.has(code));
+
+/** The "Module" row with how many it holds: "Module 6, neue Dateien" (`newsFolded`). */
+export const spokenModules = (modules: number, news: boolean): string =>
+  `Module ${modules}${news ? ", neue Dateien" : ""}`;
