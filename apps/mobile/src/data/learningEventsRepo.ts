@@ -67,10 +67,6 @@ export async function allEvents(db: Db): Promise<LearningEvent[]> {
   return (await db.all<EventRow>("SELECT * FROM learning_event")).map(eventOfRow);
 }
 
-export async function allEventIds(db: Db): Promise<Set<string>> {
-  return new Set((await db.all<{ id: string }>("SELECT id FROM learning_event")).map((r) => r.id));
-}
-
 /** Before a full replay writes them again. */
 export async function clearCaches(db: Db): Promise<void> {
   await db.run("DELETE FROM card_state");

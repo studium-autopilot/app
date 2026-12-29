@@ -3,7 +3,7 @@
  * - rating, undo (an `undo` event naming the rating), suspend, unsuspend, reset, bury: in one transaction, stamp the event
  *   (`writeEvent`), store it and `replay` that card from its history as the transaction sees it → overwrite its state and review
  *   rows;
- * - after an import of older events (from Obsidian): every card replayed from the whole log.
+ * - after older events came in (another device's, by sync): every card replayed from the whole log.
  * Every event is scheduled with the options version of its time (`optionsAt`), so a live step and a replay agree. The
  * in-memory tables are replaced afterwards, so the snapshot sees the change.
  */
@@ -88,8 +88,8 @@ export async function cardAction(rt: Runtime, cardId: CardId, kind: CardAction):
 }
 
 /**
- * Rewrites both caches from the whole log, inside the caller's transaction; the caller reloads the in-memory tables. After an
- * import of older events, and when another device's options change how events already applied here are scheduled (sync).
+ * Rewrites both caches from the whole log, inside the caller's transaction; the caller reloads the in-memory tables. After
+ * older events came in, and when another device's options change how events already applied here are scheduled (sync).
  */
 export async function replayAll(db: Db): Promise<void> {
   const { states, reviews } = replay(await allEvents(db), undefined, await loadOptionVersions(db));

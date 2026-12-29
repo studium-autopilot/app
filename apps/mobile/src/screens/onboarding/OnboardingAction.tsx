@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import type { RelayStatus } from "../../state/relay";
 import { Button, SPACE } from "../../ui";
-import { welcomeOffersJoin, welcomeOffersObsidian } from "./joinText";
+import { welcomeOffersJoin } from "./joinText";
 import type { OnboardingStep } from "./onboardingSteps";
 
 /** The step's button on an iPad: a clear target, not a bar across the column. */
@@ -13,27 +13,23 @@ const REGULAR_BUTTON = 240;
 export interface OnboardingActionProps {
   step: OnboardingStep;
   regular: boolean;
-  fromObsidian: unknown;
   relay: RelayStatus;
   loginConnect: { onPress: () => void; disabled?: boolean; loading?: boolean };
   folder: { state: { kind: string } | null; pick: () => Promise<unknown> } | null;
   continueDisabled: boolean;
   onGo: (delta: 1 | -1) => void;
   onFinish: () => void;
-  onPullObsidian: () => void;
 }
 
 export function OnboardingAction({
   step,
   regular,
-  fromObsidian,
   relay,
   loginConnect,
   folder,
   continueDisabled,
   onGo,
   onFinish,
-  onPullObsidian,
 }: OnboardingActionProps) {
   const buttonStyle = regular ? styles.regularButton : undefined;
   if (step === "login") {
@@ -44,16 +40,10 @@ export function OnboardingAction({
       </View>
     );
   }
-  if (step === "welcome" && fromObsidian === null) {
-    // A third button takes a line of its own under the row: beside the two it ran out of a wide window.
+  if (step === "welcome") {
     return (
       <View style={regular ? styles.welcomeButtons : styles.stackedButtons}>
-        <View style={regular ? styles.besideButtons : styles.stackedButtons}>
-          <Button label="Los geht’s" variant="main" wide={!regular} style={buttonStyle} onPress={() => onGo(1)} />
-          {welcomeOffersObsidian(desktopScreens()) ? (
-            <Button label="Von Obsidian umsteigen" variant="quiet" wide={!regular} onPress={onPullObsidian} />
-          ) : null}
-        </View>
+        <Button label="Los geht’s" variant="main" wide={!regular} style={buttonStyle} onPress={() => onGo(1)} />
         {welcomeOffersJoin(desktopScreens(), relay) ? (
           <Button
             label="Ich nutze die App schon auf einem anderen Gerät"
@@ -80,7 +70,7 @@ export function OnboardingAction({
   }
   return (
     <Button
-      label={step === "welcome" ? "Los geht’s" : "Weiter"}
+      label="Weiter"
       variant="main"
       wide={!regular}
       style={buttonStyle}
@@ -92,9 +82,9 @@ export function OnboardingAction({
 
 const styles = StyleSheet.create({
   regularButton: { minWidth: REGULAR_BUTTON },
-  // Side by side while they fit, the next one under where it doesn't (large text on an iPad: "Von Obsidian umsteigen" beside
-  // "Los geht’s"). Across the column, so the wrap and a label's second line measure against its width, not the row's own.
+  // Side by side while they fit, the next one under where it doesn't (large text on an iPad). Across the column, so the wrap
+  // and a label's second line measure against its width, not the row's own.
   besideButtons: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
   stackedButtons: { alignSelf: "stretch", gap: SPACE.xs },
-  welcomeButtons: { gap: SPACE.xs },
+  welcomeButtons: { alignItems: "flex-start", gap: SPACE.xs },
 });
