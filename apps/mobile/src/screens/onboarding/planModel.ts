@@ -12,7 +12,7 @@ import {
   type StudyProfile,
   type TrackChoice,
 } from "@studium-autopilot/core";
-import { nameHead } from "../../ui/charts/boxLines";
+import { nameHead } from "../../ui/charts/pure";
 
 /** What stands where the plan depends on the Variante. */
 export const OPEN_LABEL = "je nach Variante";
