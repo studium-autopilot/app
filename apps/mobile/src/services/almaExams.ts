@@ -21,6 +21,7 @@ import {
   type StudyEvent,
 } from "@studium-autopilot/core";
 import { ALMA_ORIGIN, ALMA_PATHS, type AlmaExamEntry } from "@studium-autopilot/uni";
+import { moduleLabel } from "../screens/model/moduleNames";
 import type { EnrollmentCheck, EnrollmentPage } from "../state/connections";
 
 /**
@@ -77,8 +78,8 @@ function datedExam(
   return {
     id: `alma:${semester}/${titleKey(entry.title)}/${day}`,
     source: "alma",
-    title: `Prüfung ${entry.title}`,
-    // Prüfungen's row names the module; opened, it says which of its exams this is.
+    title: `Prüfung ${moduleLabel(catalog, module.code)}`,
+    // As Alma names it: which of a module's exams this is, once its row is opened.
     info: entry.title,
     category: "exam",
     start: day,

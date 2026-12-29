@@ -113,7 +113,11 @@ describe("an exam the student registered for in Alma, with the day Alma names", 
     expect(examOverview(data, TODAY).dateToFollow).not.toContain("GEO 14");
     expect(leftOver(data, check)).toEqual([]);
     expect(planExam(data, WS, "GEO 14", TODAY)).toEqual({ date: DAY, estimated: false });
-    expect(data.events[0]).toMatchObject({ title: "Prüfung GEO 14 Wissenschaftstheorie", checkedOn: TODAY });
+    expect(data.events[0]).toMatchObject({
+      title: "Prüfung GEO 14 Wiss. Arbeiten",
+      info: "GEO 14 Wissenschaftstheorie",
+      checkedOn: TODAY,
+    });
     expect(data.events[0]?.sourceUrl).toMatch(/^https:\/\/alma\.uni-tuebingen\.de\//);
     const { due } = widgetSnapshot(data, { series: [], sessions: [] } as never, { now: () => NOW });
     expect(due).toMatchObject([{ kind: "exam", start: DAY, moduleCode: "GEO 14" }]);

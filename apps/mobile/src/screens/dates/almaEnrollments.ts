@@ -45,7 +45,7 @@ export interface AlmaLeftOver {
   title: string;
   /** Alma's word for the status; null for a unit the app doesn't know. */
   status: string | null;
-  date: IsoDate | null;
+  dates: readonly IsoDate[];
 }
 
 /** An exam's target, in its period where it has one; null for an interim test or an exam of no module. */
@@ -153,8 +153,8 @@ export function almaLeftOver(
   const { semester } = enrollments;
   const exams = (enrollments.exams ?? []).filter((e) => !targets.some((t) => applies(e, t, semester, catalog)));
   return [
-    ...exams.map((e) => ({ title: e.title, status: e.statusText, date: e.dates[0] ?? null })),
-    ...(enrollments.others ?? []).map((o) => ({ title: o.title, status: null, date: null })),
+    ...exams.map((e) => ({ title: e.title, status: e.statusText, dates: [...new Set(e.dates)] })),
+    ...(enrollments.others ?? []).map((o) => ({ title: o.title, status: null, dates: [] })),
   ];
 }
 

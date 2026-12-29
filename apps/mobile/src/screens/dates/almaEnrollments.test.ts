@@ -97,10 +97,10 @@ describe("almaEnrollments", () => {
   });
 
   it("preserves unmatched Alma exams and unknown units in almaLeftOver", () => {
-    const other = entry({ title: "S220-1 Ökonometrie", moduleCode: "S220", dates: ["2027-02-12"] });
+    const other = entry({ title: "S220-1 Ökonometrie", moduleCode: "S220", dates: ["2027-02-12", "2027-02-19"] });
     expect(almaLeftOver([b180], page([entry(), other], [{ title: "Veranstaltung: Kolloquium" }]), ecoba)).toEqual([
-      { title: "S220-1 Ökonometrie", status: "zugelassen", date: "2027-02-12" },
-      { title: "Veranstaltung: Kolloquium", status: null, date: null },
+      { title: "S220-1 Ökonometrie", status: "zugelassen", dates: ["2027-02-12", "2027-02-19"] },
+      { title: "Veranstaltung: Kolloquium", status: null, dates: [] },
     ]);
   });
 });
