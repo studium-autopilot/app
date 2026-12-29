@@ -4,6 +4,7 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import { isUniError, noAnswerOf } from "../errors";
+import { raise } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import type { IliasClient } from "../ilias/client";
 import { downloadFile, TAP_DOWNLOAD_MAX_BYTES, type RunStop } from "./download";
@@ -79,7 +80,9 @@ async function refreshVideo(
 
 export async function downloadDocument(id: string, deps: DownloadDocumentDeps): Promise<DownloadDocumentResult> {
   // The sync is loading it already: its end is this tap's, unless it ended without the file (the run's budget, a broken connection).
-  const joined = await deps.transfers?.get(id)?.catch(() => null);
+  const running = deps.transfers?.get(id);
+  if (running) raise(running.urgency);
+  const joined = await running?.end.catch(() => null);
   if (joined?.kind === "downloaded" || joined?.kind === "unchanged") {
     const path = documentPath(await loadTree(deps.store), id);
     if (path !== null) return { kind: "ok", path, newVersion: joined.kind === "downloaded" ? joined.newVersion : null };

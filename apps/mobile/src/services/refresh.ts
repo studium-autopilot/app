@@ -149,8 +149,8 @@ async function documentStep(
   const counts = chainedCounts();
   const onProgress = (p: SyncProgress) => {
     showProgress(rt, counts.of(p));
-    // ILIAS took the login: the mail server may be asked with it, too, while the documents still load.
-    if (p.listed > 0) void countUnread(rt, true);
+    // The university took the password just now: the mail server may be asked with it, too, while the documents still load.
+    if (access.passwordTaken()) void countUnread(rt, true);
     // The first new file shows at once, a long first sync's as they arrive, never only at the end.
     const first = files === 0 && p.downloaded > 0;
     files = p.downloaded;
@@ -194,15 +194,18 @@ async function demoTimetableAgain(rt: Runtime, { access, storing }: RunContext):
   return timetable.kind === "problem" ? timetable.problem : null;
 }
 
-/** `timetable`: the student's merged timetable as the screens show it, for telling the changes that concern it. */
+/**
+ * `startedAt`: the time the caller counts the refresh from; the log's line carries the same, or `ownRefreshDueAt` wouldn't know the
+ * run. `timetable`: the student's merged timetable as the screens show it, for telling the changes that concern it.
+ */
 export async function runRefresh(
   rt: Runtime,
   request: RefreshRequest,
+  startedAt: number,
   study: () => StudyData,
   timetable: () => Timetable,
 ): Promise<RefreshOutcome> {
   const { clock } = rt.deps;
-  const startedAt = clock.now();
   const background = request.kind === "background";
   const context: RunContext = {
     access: accessOf(rt, request.kind === "user" ? "user" : "background"),

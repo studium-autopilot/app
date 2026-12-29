@@ -197,6 +197,7 @@ export async function downloadOne(run: Run, document: DocumentRow): Promise<RunS
     run.downloading.delete(document.id);
   }
   if (result.kind === "stopped") return result.stop;
+  if (result.kind === "busy") run.elsewhere.add(document.id);
   if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
   if (result.kind === "downloaded") {
     run.report.downloaded++;

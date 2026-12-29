@@ -197,6 +197,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         outcome = await runRefresh(
           r,
           request,
+          startedAt,
           () => builder.study(r),
           () => builder.snapshot(r).timetable,
         );

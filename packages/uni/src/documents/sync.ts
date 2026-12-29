@@ -234,6 +234,7 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)),
     downloading: new Set(),
+    elsewhere: new Set(),
     listing: 0,
     rootsClosed: new Set(),
     groupsAhead: true,

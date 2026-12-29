@@ -13,6 +13,7 @@ import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
 import { isUniError, noAnswerOf, type NoAnswer } from "../errors";
 import type { RunQueue } from "../alma/session";
+import type { Urgency } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import type { DownloadOutcome, IliasClient } from "../ilias/client";
 import type { ContainerItem } from "../ilias/items";
@@ -270,10 +271,15 @@ async function begin(deps: DownloadDeps, id: string, now: number): Promise<Begun
 
 /** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
 export function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
-  return once(deps.transfers, id, () => transfer(deps, id, maxBytes));
+  return once(deps.transfers, id, (urgency) => transfer(deps, id, maxBytes, urgency));
 }
 
-async function transfer(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
+async function transfer(
+  deps: DownloadDeps,
+  id: string,
+  maxBytes: number,
+  urgency: Urgency | undefined,
+): Promise<DownloadResult> {
   const local: RunQueue = deps.local ?? ((work) => work());
   const now = deps.clock.now();
   const begun = await local(async (): Promise<Begun> => {
@@ -293,7 +299,7 @@ async function transfer(deps: DownloadDeps, id: string, maxBytes: number): Promi
   if (stop) return fail({ kind: "stopped", stop });
   let outcome: DownloadOutcome;
   try {
-    const target = { destination: tempPathOf(id), maxBytes, signal: deps.signal };
+    const target = { destination: tempPathOf(id), maxBytes, signal: deps.signal, urgency };
     const download = () => deps.client.download(itemOf(started), target);
     outcome = await (deps.again ? again(deps.again, download) : download());
   } catch (error) {

@@ -79,7 +79,57 @@ describe("a connection that breaks off in a run", () => {
   });
 });
 
+describe("a tap on a file the sync will load", () => {
+  it("keeps the file: the sync goes on without it instead of asking for it over and over", async () => {
+    const { h, requested, sync, tap } = world();
+    h.ilias.latencyMs = (request) => (FILE.test(request.url) ? 60 * SECOND : 0);
+    const first = sync();
+    await h.pass(90 * SECOND);
+    await first;
+    h.ilias.files.set("1002", pdf("Blatt"));
+    oneCourse(h, [
+      { ref: "1001", type: "file", title: "Skript", props: ["pdf", "1.3 MB", "13. Okt 2026, 09:31"] },
+      { ref: "1002", type: "file", title: "Blatt" },
+    ]);
+    h.clock.advance(3_600_000);
+    const before = requested(FILE);
+    const tapped = tap();
+    await h.pass(2 * SECOND);
+    const second = sync();
+    await h.pass(30 * SECOND);
+    expect(await second).toMatchObject({ downloaded: 1, stop: null });
+    await h.pass(90 * SECOND);
+    expect(await tapped).toMatchObject({ kind: "ok" });
+    expect(requested(FILE) - before).toBe(1);
+  });
+});
+
 describe("a tap on a file the sync is loading", () => {
+  it("goes next when that download still waits behind big ones", async () => {
+    const { h, sync, tap } = world();
+    const big = ["1002", "1003", "1004"].map((ref) => ({
+      ref,
+      type: "file" as const,
+      title: `Aufzeichnung ${ref}`,
+      props: ["mp4", "30 MB", "12. Okt 2026, 09:31"],
+    }));
+    oneCourse(h, [
+      ...big,
+      { ref: "1001", type: "file", title: "Skript", props: ["pdf", "30 MB", "12. Okt 2026, 09:31"] },
+    ]);
+    for (const { ref } of big) h.ilias.files.set(ref, pdf(ref));
+    h.ilias.latencyMs = (request) => (/100[1-4]/.test(request.url) ? 120 * SECOND : SECOND);
+    const run = sync();
+    await h.pass(20 * SECOND);
+    let done = false;
+    const tapped = tap().finally(() => void (done = true));
+    await h.pass(125 * SECOND);
+    expect(done).toBe(true);
+    expect(await tapped).toMatchObject({ kind: "ok" });
+    await h.pass(300 * SECOND);
+    await run;
+  });
+
   it("waits for that download instead of answering busy or loading it twice", async () => {
     const { h, requested, sync, tap } = world();
     h.ilias.latencyMs = (request) => (FILE.test(request.url) ? 20 * SECOND : SECOND);

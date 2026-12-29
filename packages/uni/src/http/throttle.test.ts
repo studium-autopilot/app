@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { THROTTLE } from "../config";
-import { createThrottle, type Lane } from "./throttle";
+import { createThrottle, notUrgent, raise, type Lane } from "./throttle";
 import { createVirtualTime } from "./virtualTime";
 
 /** Requests of `lanes`, all asked for at once, each running `ms`; returns the order and time they started in. */
@@ -72,6 +72,37 @@ describe("the throttle's lanes", () => {
     now = 0;
     await throttle.acquire();
     expect(waits).toEqual([THROTTLE.ilias.spacingMs, THROTTLE.ilias.spacingMs]);
+  });
+
+  it("starts a waiting file at once when the student starts to wait for it, also in the place big files leave free", async () => {
+    const time = createVirtualTime(0);
+    const throttle = createThrottle(THROTTLE.ilias, time);
+    const urgency = notUrgent();
+    for (let i = 0; i < 3; i++) await time.run(throttle.acquire("bulk"));
+    const fourth = throttle.acquire("bulk", { urgency });
+    raise(urgency);
+    (await time.run(fourth))();
+    expect(time.clock.now()).toBeLessThan(5 * THROTTLE.ilias.spacingMs);
+  });
+
+  it("lets go of a request given up while it waits, and of nothing else", async () => {
+    const time = createVirtualTime(0);
+    const throttle = createThrottle(THROTTLE.alma, time);
+    const release = await time.run(throttle.acquire());
+    const listeners: (() => void)[] = [];
+    const signal = {
+      aborted: false,
+      addEventListener: (_: "abort", run: () => void) => void listeners.push(run),
+      removeEventListener: () => undefined,
+    };
+    const up = throttle.acquire("page", { signal });
+    const next = throttle.acquire();
+    signal.aborted = true;
+    for (const run of listeners) run();
+    await expect(up).rejects.toThrow("aborted");
+    release();
+    (await time.run(next))();
+    await expect(throttle.acquire("page", { signal })).rejects.toThrow("aborted");
   });
 
   it("gives a service with one place to files too, or none would ever load", async () => {

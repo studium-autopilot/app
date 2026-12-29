@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { createTestEnvironment } from "../services/testing/nodeDeps";
+import { createAppStore } from "./appStore";
 import type { RefreshRun } from "./connections";
 import { ownRefreshDueAt } from "./ownRefreshes";
+import { until } from "./testing/until";
 
 const MINUTE = 60_000;
 const run = (startedAt: number, more: Partial<RefreshRun> = {}): RefreshRun => ({
@@ -42,4 +45,27 @@ describe("when a refresh of the app's own is due", () => {
   it("is 15 minutes after a refresh that threw, which logged nothing", () => {
     expect(ownRefreshDueAt(MINUTE, [lost(0)], true)).toBe(16 * MINUTE);
   });
+});
+
+it("tries again on a return soon after a refresh without a connection, on a clock that runs", async () => {
+  const env = createTestEnvironment();
+  let now = Date.UTC(2026, 10, 9, 9, 0);
+  // Every reading is a little later than the one before, as on a device: the refresh's own start is read once.
+  const clock = { now: () => now++ };
+  const setUp = createAppStore({ ...env.deps(clock), autoRefresh: false });
+  await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
+  await setUp.close();
+  await env.secrets.set("uni.username", "student");
+  await env.secrets.set("uni.password", "geheim");
+  now += 60 * MINUTE;
+  const store = createAppStore({ ...env.deps(clock), autoRefresh: true });
+  const refresh = () => store.getSnapshot().connections.refresh;
+  const ended = (runs: number) => until(() => expect([refresh().runs, refresh().running]).toEqual([runs, false]));
+  await store.ready;
+  await ended(1);
+  expect(refresh().problem).toBe("offline");
+  now += MINUTE;
+  await store.foreground();
+  await ended(2);
+  await store.close();
 });
