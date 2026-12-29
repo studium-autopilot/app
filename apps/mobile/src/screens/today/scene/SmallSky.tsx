@@ -1,27 +1,38 @@
 import { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { RIVER } from "../../../ui/tokens";
-import { cloudPath, dot, moonPath, n, steady } from "../scene/pen";
-import type { SkyNow } from "../scene/useSky";
-import type { ChurchFrame } from "./churchFrame";
+import type { SceneFrame } from "./drawing";
+import { cloudPath, dot, moonPath, n, steady } from "./pen";
+import type { SkyNow } from "./useSky";
 
 const STARS = 30;
 
 /** The corner the words stand in: no star behind a letter. */
 const WORDS = { width: 124, height: 84 };
 
-/** The sky over the church: the sun or the moon between the choir's roof and the tower, clear of the words at the top left. */
-export function ChurchSky({ id, frame, sky }: { id: string; frame: ChurchFrame; sky: SkyNow }) {
-  const { width, height, s, ground, left } = frame;
-  const { light, sun, moon } = sky;
-  const x = n(left + 109 * s);
-  const y = n(ground - (light.night ? 67 : 60 + 6 * Math.min(1, Math.max(0, sun.altitude) / 15)) * s);
+/** The sky of a small picture: the sun or the moon and a cloud at the places given, clear of the words at the top left. */
+export function SmallSky({
+  id,
+  frame,
+  sky,
+  orb,
+  cloud,
+}: {
+  id: string;
+  frame: SceneFrame;
+  sky: SkyNow;
+  orb: { x: number; y: number };
+  cloud: { x: number; y: number };
+}) {
+  const { width, height, s } = frame;
+  const { light, moon } = sky;
+  const [x, y] = [n(orb.x), n(orb.y)];
   // A new moon is no moon: a thin crescent stays, as over the river.
   const phase = Math.min(0.92, Math.max(0.08, moon));
   const stars = Array.from({ length: STARS }, (_, i) => ({
     sx: steady(i, 1) * width,
     sy: steady(i, 2) * height * 0.55,
     r: (0.4 + steady(i, 3) * 0.5) * s,
-  })).filter(({ sx, sy }) => sx > WORDS.width || sy > WORDS.height);
+  })).filter(({ sx, sy }) => (sx > WORDS.width || sy > WORDS.height) && Math.hypot(sx - x, sy - y) > 16 * s);
   return (
     <>
       <Defs>
@@ -45,7 +56,7 @@ export function ChurchSky({ id, frame, sky }: { id: string; frame: ChurchFrame; 
         <Circle cx={x} cy={y} r={n(5.6 * s)} fill={light.orb} />
       )}
       <Path
-        d={cloudPath(left + 168 * s, 30 * s, 13 * s, 4.4 * s, 9, 3)}
+        d={cloudPath(cloud.x, cloud.y, 13 * s, 4.4 * s, 9, 3)}
         fill={RIVER.cloud}
         opacity={light.dark ? 0.12 : 0.6}
       />

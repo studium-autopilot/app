@@ -4,43 +4,30 @@ import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import { cardsTile } from "../learning/todayModel";
 import { learnTile } from "./emptyTiles";
-import { gradeTile } from "./gradeTile";
+import { HillCard } from "./hill/HillCard";
 import { learnTileText } from "./learnTileText";
 import { MiniTile, TilePair } from "./MiniTile";
 import { useMissingData } from "./useDataState";
 import { ChurchCard } from "./church/ChurchCard";
-import { CHURCH_HEIGHT, churchWidth } from "./todayLayout";
+import { PICTURE_HEIGHT, pictureWidth } from "./todayLayout";
 import { SPACE, useLayout } from "../../ui";
 
 /**
  * Heute's tiles on an iPhone, under the river: Lernen across the width, then ECTS as the Stiftskirche (`ChurchCard`) and the
- * Gesamtnote. Small capitals, values in the serif at section size (a number with its unit), words in
- * the dense rows' title at most two lines (each tile opens the whole).
+ * Gesamtnote as a path up the Österberg (`HillCard`).
  */
 export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
   const study = useSnapshotSelector((s) => s.study);
   const { width, margin, regular } = useLayout();
   // A programme the app doesn't have yet: no ECTS or grade (only its regulations fill them), the cards in Lernen's place.
   if (isOtherProgramme(study.profile)) return <CardsTile />;
-  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
+  const first = { width: pictureWidth({ width, margin, regular, landscape: false }), height: PICTURE_HEIGHT.phone };
   return (
     <View style={styles.glance}>
       <LearnTile />
       <TilePair>
-        <ChurchCard
-          ects={tiles.ects}
-          today={today}
-          width={churchWidth({ width, margin, regular, landscape: false })}
-          height={CHURCH_HEIGHT.phone}
-        />
-        <MiniTile
-          label="Gesamtnote"
-          half
-          title={overall.words ? overall.value : undefined}
-          value={overall.words ? undefined : overall.value}
-          sub={overall.sub}
-          onPress={() => openPage("/studium")}
-        />
+        <ChurchCard ects={tiles.ects} today={today} first={first} />
+        <HillCard grade={tiles.grade} target={tiles.targetGrade} today={today} first={first} />
       </TilePair>
     </View>
   );

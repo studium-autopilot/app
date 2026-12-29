@@ -2,7 +2,8 @@
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
 import { box, dot, n } from "../scene/pen";
-import { chisel, type ChurchFacts, type ChurchFrame, type Shape } from "./churchFrame";
+import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
+import type { ChurchFacts } from "./churchFrame";
 import { isTall, PARTS, STONES, wallOf, type Stone } from "./stones";
 
 /** Where the waiting blocks lie, in the order they came. */
@@ -16,7 +17,7 @@ const PILE = [
 ] as const;
 
 export function yardShapes(
-  frame: ChurchFrame,
+  frame: SceneFrame,
   light: Light,
   { laid, waiting }: ChurchFacts,
 ): { behind: readonly Shape[]; before: readonly Shape[] } {
@@ -32,7 +33,7 @@ export function yardShapes(
 }
 
 /** It stands behind the wall it serves, on its treadwheel; on the tower it rides on top. */
-function crane(frame: ChurchFrame, light: Light, next: Stone, stands: number): readonly Shape[] {
+function crane(frame: SceneFrame, light: Light, next: Stone, stands: number): readonly Shape[] {
   const { s } = frame;
   const { X, Y, line, rect } = chisel(frame);
   const tall = isTall(next.part);
@@ -73,7 +74,7 @@ function crane(frame: ChurchFrame, light: Light, next: Stone, stands: number): r
 }
 
 /** Poles, planks and a ladder round the wall in work, and the mason on them. */
-function scaffold(frame: ChurchFrame, light: Light, next: Stone, stands: number): readonly Shape[] {
+function scaffold(frame: SceneFrame, light: Light, next: Stone, stands: number): readonly Shape[] {
   const { s } = frame;
   const { X, Y, at, line } = chisel(frame);
   const { from, to } = PARTS[next.part];
@@ -143,7 +144,7 @@ function scaffold(frame: ChurchFrame, light: Light, next: Stone, stands: number)
   ];
 }
 
-function square({ width, height, ground, s }: ChurchFrame, light: Light): readonly Shape[] {
+function square({ width, height, ground, s }: SceneFrame, light: Light): readonly Shape[] {
   const cobbles = Array.from({ length: Math.ceil(width / (8 * s)) }, (_, i) =>
     box(i * 8 * s + (i % 2) * 3 * s, ground + (4.4 + (i % 3) * 2.7) * s, 4.4 * s, 0.6 * s),
   );
@@ -155,7 +156,7 @@ function square({ width, height, ground, s }: ChurchFrame, light: Light): readon
 }
 
 /** A hewn block with its mason's mark for every module of the semester. */
-function pile(frame: ChurchFrame, light: Light, waiting: number): readonly Shape[] {
+function pile(frame: SceneFrame, light: Light, waiting: number): readonly Shape[] {
   const spots = PILE.slice(0, waiting);
   if (!spots.length) return [];
   const { line, rect } = chisel(frame);

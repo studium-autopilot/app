@@ -2,7 +2,8 @@
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
 import { dot, n } from "../scene/pen";
-import { chisel, type ChurchFacts, type ChurchFrame, type Shape } from "./churchFrame";
+import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
+import type { ChurchFacts } from "./churchFrame";
 import { isBuilt, STONES, toneOf, wallOf, type Part, type Stone } from "./stones";
 import { yardShapes } from "./yardShapes";
 
@@ -14,7 +15,7 @@ const DORMERS = [56, 71, 86, 101];
 export const stonePaints = (light: Light): readonly string[] =>
   [RIVER.church, RIVER.stoneLight, RIVER.stone].map((colour, i) => light.paint(colour, 0.06 + i * 0.03));
 
-export function churchShapes(frame: ChurchFrame, light: Light, facts: ChurchFacts): readonly Shape[] {
+export function churchShapes(frame: SceneFrame, light: Light, facts: ChurchFacts): readonly Shape[] {
   const { laid, minute } = facts;
   const { s } = frame;
   const { X, Y, at, line, poly, rect } = chisel(frame);

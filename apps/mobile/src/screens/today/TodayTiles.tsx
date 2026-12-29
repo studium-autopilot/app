@@ -6,8 +6,8 @@ import { SPACE, Tile, TileGrid, useLayout } from "../../ui";
 import { cardsTile } from "../learning/todayModel";
 import { ChurchCard } from "./church/ChurchCard";
 import { learnTile } from "./emptyTiles";
-import { gradeTile } from "./gradeTile";
-import { CHURCH_HEIGHT, churchWidth } from "./todayLayout";
+import { HillCard } from "./hill/HillCard";
+import { PICTURE_HEIGHT, pictureWidth } from "./todayLayout";
 import { useMissingData } from "./useDataState";
 
 /**
@@ -32,7 +32,10 @@ export function TodayTiles({
   );
   const missing = useMissingData();
   const due = learning.due.new + learning.due.review + learning.due.learning;
-  const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
+  const first = {
+    width: pictureWidth({ width, margin, regular, landscape: column }),
+    height: column ? PICTURE_HEIGHT.column : PICTURE_HEIGHT.upright,
+  };
   const learn = learnTile(plan, due, missing);
   const cards = cardsTile(due);
   const shown = isOtherProgramme(study.profile)
@@ -57,21 +60,8 @@ export function TodayTiles({
           sub={learn.sub}
           onPress={() => openPage("/lernplan")}
         />,
-        <ChurchCard
-          key="ects"
-          ects={tiles.ects}
-          today={today}
-          width={churchWidth({ width, margin, regular, landscape: column })}
-          height={column ? CHURCH_HEIGHT.column : CHURCH_HEIGHT.upright}
-        />,
-        <Tile
-          key="grade"
-          label="Gesamtnote"
-          value={overall.value}
-          valueSmall={overall.words}
-          sub={overall.sub}
-          onPress={() => openPage("/studium")}
-        />,
+        <ChurchCard key="ects" ects={tiles.ects} today={today} first={first} />,
+        <HillCard key="grade" grade={tiles.grade} target={tiles.targetGrade} today={today} first={first} />,
       ];
   if (column) {
     // A tile only grows: equal halves need a cell each.
@@ -93,7 +83,7 @@ export function TodayTiles({
 const styles = StyleSheet.create({
   column: { flex: 1, gap: SPACE.m },
   row: { flex: 1, flexDirection: "row", gap: SPACE.m },
-  // The church needs the height; Lernen says its two lines in less.
+  // The pictures need the height; Lernen says its two lines in less.
   pictures: { flex: 1.4 },
   cell: { flex: 1, minWidth: 0 },
 });

@@ -2,7 +2,7 @@
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
 import { box, n, steady } from "../scene/pen";
-import type { ChurchFrame, Shape } from "./churchFrame";
+import type { SceneFrame, Shape } from "../scene/drawing";
 
 interface House {
   x: number;
@@ -29,7 +29,7 @@ function row(units: number): readonly House[] {
 /** Every third house turns its long side to the square, the others their gable. */
 const isLong = ({ i }: House) => i % 3 === 0;
 
-export function backdropShapes({ width, s, ground }: ChurchFrame, light: Light): readonly Shape[] {
+export function backdropShapes({ width, s, ground }: SceneFrame, light: Light): readonly Shape[] {
   const houses = row(width / s);
   const at = (x: number, h: number) => `${n(x * s)} ${n(ground - h * s)}`;
   const poly = (...points: readonly (readonly [number, number])[]) => `M${points.map(([x, h]) => at(x, h)).join("L")}Z`;

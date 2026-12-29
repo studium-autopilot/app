@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Platform, StyleSheet } from "react-native";
 import type { Light } from "../scene/light";
-import { chisel, type ChurchFrame } from "./churchFrame";
+import { chisel, type SceneFrame } from "../scene/drawing";
 import { stonePaints } from "./churchShapes";
 import { toneOf, type Stone } from "./stones";
 
@@ -28,7 +28,7 @@ export function FallingStones({
   stones,
   onLanded,
 }: {
-  frame: ChurchFrame;
+  frame: SceneFrame;
   light: Light;
   stones: readonly Stone[];
   onLanded: () => void;

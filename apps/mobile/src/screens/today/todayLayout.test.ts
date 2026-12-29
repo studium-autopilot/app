@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_BUTTON, navBar, pageEnd, REST_GAP, SPACE } from "../../ui/tokens";
-import { churchWidth, landscapeEnds, leadWidth, listsFoot, weekGridWidth } from "./todayLayout";
+import { pictureWidth, landscapeEnds, leadWidth, listsFoot, weekGridWidth } from "./todayLayout";
 
 /** Heute's ends on an iPad in landscape `width` points wide, with the home indicator's 20 pt and the page's 20 pt margin. */
 function ipad(width: number) {
@@ -85,13 +85,13 @@ describe("leadWidth", () => {
   });
 });
 
-describe("churchWidth", () => {
+describe("pictureWidth", () => {
   it("is the tile's in each layout, so the picture stands right in its first frame", () => {
-    expect(churchWidth({ width: 393, margin: 8, regular: false, landscape: false })).toBe(184);
-    expect(churchWidth({ width: 1032, margin: 20, regular: true, landscape: false })).toBe(322);
+    expect(pictureWidth({ width: 393, margin: 8, regular: false, landscape: false })).toBe(184);
+    expect(pictureWidth({ width: 1032, margin: 20, regular: true, landscape: false })).toBe(322);
     const { width, margin } = { width: 1366, margin: 20 };
     const river = leadWidth({ width, margin, gap: SPACE.m, landscape: true });
     const column = width - 2 * margin - SPACE.m - river;
-    expect(churchWidth({ width, margin, regular: true, landscape: true })).toBe(Math.floor((column - SPACE.m) / 2));
+    expect(pictureWidth({ width, margin, regular: true, landscape: true })).toBe(Math.floor((column - SPACE.m) / 2));
   });
 });

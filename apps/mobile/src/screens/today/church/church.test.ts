@@ -2,7 +2,8 @@ import { bundledCatalog, publishedCalendar, type ModuleState, type StudyData } f
 import { describe, expect, it } from "vitest";
 import { lightAt } from "../scene/light";
 import { backdropShapes } from "./backdrop";
-import { churchFrame, layersOf } from "./churchFrame";
+import { layersOf } from "../scene/drawing";
+import { churchFrame } from "./churchFrame";
 import { churchShapes } from "./churchShapes";
 import { isBuilt, laidStones, PARTS, STONES, wallOf } from "./stones";
 import { newStones } from "./useNewStones";
