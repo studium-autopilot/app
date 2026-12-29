@@ -56,15 +56,15 @@ export async function putRoute(
     );
     return refusal(400, "upload_failed");
   }
-  const confirmed = await confirmClaim(deps, space, pathId, claim.version, length, name);
+  const confirmed = await confirmClaim(deps, space, pathId, claim.version, length, name, slot);
   if (confirmed === null) {
     context.waitUntil(
       dropIfUnowned(deps, space, pathId, claim.version).catch(() => deps.log({ relay: "drop_failed" })),
     );
     return refusal(409, "claim_lost");
   }
-  const { listSeq, replaced, devices } = confirmed;
-  if (devices > 1) ring(deps, context, (live) => live.changed(space, slot, listSeq));
+  const { listSeq, replaced, others } = confirmed;
+  if (others > 0) ring(deps, context, (live) => live.changed(space, slot, listSeq));
   if (replaced !== null && replaced !== claim.version) {
     context.waitUntil(dropReplaced(deps, space, pathId, replaced).catch(() => deps.log({ relay: "drop_failed" })));
   }

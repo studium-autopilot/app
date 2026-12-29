@@ -38,17 +38,23 @@ export function fakeLive(): FakeLive {
         queueMicrotask(() => end.onclose?.(code));
         hub.left();
       };
-      // What came before the device listens waits for it, as a platform's socket keeps it.
-      const early: string[] = [];
+      // One queue, so what came before the device listens waits for it, as a platform's socket keeps it, and stays the first.
+      const waiting: string[] = [];
       let listener: FakeLiveEnd["onmessage"] = null;
-      const deliver = (text: string) => queueMicrotask(() => (listener ? listener(text) : void early.push(text)));
+      const flush = () => {
+        while (listener && waiting.length > 0) listener(waiting.shift()!);
+      };
+      const deliver = (text: string) => {
+        waiting.push(text);
+        queueMicrotask(flush);
+      };
       const end: FakeLiveEnd = {
         get onmessage() {
           return listener;
         },
         set onmessage(next) {
           listener = next;
-          for (const text of next ? early.splice(0) : []) deliver(text);
+          queueMicrotask(flush);
         },
         onclose: null,
         send: (text) => {

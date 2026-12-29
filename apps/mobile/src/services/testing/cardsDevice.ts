@@ -56,7 +56,8 @@ export async function mathe() {
         }),
       ),
     /** The assistant deletes the deck. */
-    drop: async (sent = now) => (await writeRows(rt, (tx, at) => deleteNamedDecks(tx, at, [deck], sent))).deleted,
+    drop: async (sent = now) =>
+      (await writeRows(rt, (tx, at) => deleteNamedDecks(tx, at, [deck], { origin: "assistant", at: sent }))).deleted,
     /** Rückgängig for `changes`, newest first, after the decks of `decks` came back. */
     undo: (changes: readonly ChangedCards[], decks: readonly DeletedDeck[] = []) =>
       writeRows(rt, async (tx, at) => undoCards(tx, at, changes, (await restoreDecks(tx, at, decks)).notes)),

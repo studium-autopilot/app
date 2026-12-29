@@ -96,6 +96,20 @@ describe("flashcards", () => {
     expect(out?.next).toContain("altered");
   });
 
+  it("says so too when only the chapter is cut or cleaned", async () => {
+    const [note] = CARDS.notes.filter((one) => one.kind === "basic");
+    for (const [chapter, altered] of [
+      ["Kapitel 1", undefined],
+      ["K".repeat(4_001), true],
+      ["<b>Kapitel</b> 1", true],
+    ] as const) {
+      const { call } = await handlerOf({ ...CARDS, notes: [{ ...note!, front: "Q", back: "A", chapter }] });
+      const [row] = rowsOf(await call({ query: "q" }));
+      expect(row, chapter.slice(0, 20)).toMatchObject({ front: "Q", back: "A" });
+      expect(row?.altered, chapter.slice(0, 20)).toBe(altered);
+    }
+  });
+
   it("goes through a long deck with its cursor: every note once, each answer under the cap, few reads a call", async () => {
     const { deck, notes } = longDeck("deck-lang", 900);
     const { call, reads } = await handlerOf({ ...CARDS, decks: [deck], notes, states: new Map(), reviews: [] });
@@ -136,6 +150,24 @@ describe("flashcards", () => {
     }
   });
 
+  it("opens no more than four segments with cards a call, whatever the ones before held", async () => {
+    const { deck, notes } = longDeck("deck-lang", 900);
+    const cards = { ...CARDS, decks: [deck], notes, states: new Map(), reviews: [] };
+    const loaded = await (await cardsLoad(cards)).load();
+    const segments = loaded.kind === "ok" ? loaded.pack.index.segments.map((one) => one.notes) : [];
+    expect(segments.length).toBeGreaterThan(6);
+    // The word is in one card of each segment but the first, so the first two opened hold one with cards.
+    const starts = new Set(segments.map((_, i) => segments.slice(0, i).reduce((sum, one) => sum + one, 0)));
+    starts.delete(0);
+    const marked = notes.map((note, i) =>
+      starts.has(i) ? { ...note, back: note.back.replace("Antwort", "Schatten") } : note,
+    );
+    const { call } = await handlerOf({ ...cards, notes: marked });
+    const out = await call({ query: "schatten" });
+    expect(rowsOf(out)).toHaveLength(4);
+    expect(out.structuredContent?.next_cursor).toMatch(/^5\.0\./);
+  });
+
   it("lists the first gaps of a note with hundreds, and how many more it has", async () => {
     const gaps = Array.from({ length: 400 }, (_, i) => `{{c${i + 1}::Wort}}`).join(" ");
     const [note] = CARDS.notes.filter((one) => one.kind === "cloze");
@@ -165,6 +197,9 @@ describe("flashcards", () => {
     const unknown = errorOf(await call({ deck: "deck-nope" }));
     expect(unknown.code).toBe("unknown_deck");
     expect(unknown.hint).toContain('"Spanisch" (deck-spanisch)');
+    const wordy = CARDS.decks.map((deck) => ({ ...deck, title: "Mathe ".repeat(2_000) }));
+    const named = errorOf(await (await handlerOf({ ...CARDS, decks: wordy })).call({ deck: "deck-nope" }));
+    expect(named.hint.length).toBeLessThan(600);
     const replaced = await handlerOf(CARDS, { replaced: true });
     expect(errorOf(await replaced.call({ deck: "deck-mathe" })).code).toBe("not_available");
   });

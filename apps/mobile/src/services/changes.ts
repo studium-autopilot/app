@@ -48,7 +48,9 @@ export async function openChangesWith(
   const today = berlinToday(rt.deps.clock);
   const diff = timetableChanges(before, after, { today, now: rt.deps.clock.now() });
   if (diff.kind === "baseline" || !diff.changes.length) return null;
-  const ended = endedBy(diff.changes, rt.user.seenChanges);
+  // An open change counts too: another device may have seen it without a connection, and what it saw arrives after this.
+  const known = new Set([...rt.user.seenChanges, ...rt.device.sessionChanges.map(seenKey)]);
+  const ended = endedBy(diff.changes, known);
   if (ended.length) await setSeen(rt, ended, false, today);
   return mergeChanges(rt.device.sessionChanges, diff.changes, today);
 }
@@ -66,13 +68,13 @@ const seenKey = (change: SessionChange) => seenAs(change, change.after);
 const GONE = "gone";
 
 /**
- * The seen states the `found` changes end: a session that left the state the student saw is news again when it comes back to it (a
+ * The states of `known` (seen, or open here) that the `found` changes end: a session that left the state the student saw is news again when it comes back to it (a
  * cancelled lecture that took place after all and is cancelled once more). One no longer listed comes back as an added one.
  */
-function endedBy(found: readonly SessionChange[], seen: ReadonlySet<string>): string[] {
+function endedBy(found: readonly SessionChange[], known: ReadonlySet<string>): string[] {
   const left = new Set(found.flatMap((change) => (change.before ? [seenAs(change, change.before)] : [])));
   const back = found.filter((change) => !change.before).map(({ date, seriesId }) => `${date}|${seriesId}|`);
-  return [...seen].filter(
+  return [...known].filter(
     (key) => left.has(key) || (key.endsWith(`|${GONE}`) && back.some((session) => key.startsWith(session))),
   );
 }

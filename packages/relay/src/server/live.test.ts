@@ -76,6 +76,52 @@ describe("the live channel", () => {
     expect(onPhone.closed).toEqual([LIVE_REMOVED]);
   });
 
+  it("ends the lines of a deleted space also when R2 didn't delete its files, which the sweep takes", async () => {
+    const relay = await fakeRelay();
+    const phone = await inviteSpace(relay.fetch, relay.origin, relay.invite);
+    await put(relay, phone);
+    const onPhone = await listen(relay, phone);
+    const remove = relay.bucket.delete;
+    relay.bucket.delete = () => Promise.reject(new Error("R2 is down"));
+    const headers = { authorization: phone.authorization };
+    const answer = await relay.fetch(`${relay.origin}/v1/sync/space`, { method: "DELETE", headers });
+    await relay.settled();
+    await Promise.resolve();
+    expect([answer.status, onPhone.closed]).toEqual([204, [LIVE_REMOVED]]);
+    expect(relay.logs).toContainEqual({ relay: "drop_failed" });
+    relay.bucket.delete = remove;
+    relay.advance(2 * 3_600_000);
+    await relay.cron(true, { statements: 45, rowsWritten: 1_000 });
+    expect(await relay.objects()).toEqual([]);
+  });
+
+  it("tells the last device of a file whose writer was removed while it went up", async () => {
+    const relay = await fakeRelay();
+    const phone = await inviteSpace(relay.fetch, relay.origin, relay.invite);
+    const pc = await joinSpace(relay.fetch, relay.origin, phone);
+    const onPhone = await listen(relay, phone);
+    const store = relay.bucket.put;
+    relay.bucket.put = async (...upload) => {
+      const headers = { authorization: phone.authorization };
+      await relay.fetch(`${relay.origin}/v1/sync/devices/${pc.slot}`, { method: "DELETE", headers });
+      return store(...upload);
+    };
+    const { list_seq } = await put(relay, pc);
+    expect(onPhone.last()).toEqual({ seq: list_seq });
+  });
+
+  it("is heard in order by a device that begins to listen while more is on its way", async () => {
+    const { live } = await fakeRelay();
+    const end = (await live.connect("space", "phone", 7)) as FakeLiveEnd;
+    await Promise.resolve();
+    const joined = live.connect("space", "pc", 7);
+    const heard: unknown[] = [];
+    end.onmessage = (text) => void heard.push(JSON.parse(text));
+    await joined;
+    await Promise.resolve();
+    expect(heard).toEqual([{ seq: 7, others: 0 }, { others: 1 }]);
+  });
+
   it("ends the lines of a space the janitor deletes", async () => {
     const relay = await fakeRelay();
     const lone = await listen(relay, await inviteSpace(relay.fetch, relay.origin, relay.invite));

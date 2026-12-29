@@ -168,7 +168,8 @@ export async function runSync(
   const refused = written?.refused ?? carried?.refused ?? null;
   const full = fullNow || refused === "full";
   // Every file was listed and read, and every file that had to be written was.
-  const complete = listing.complete && !incoming.pending && written?.complete === true && carried?.refused == null;
+  const carriedAll = carried === null || (carried.refused === null && !carried.failed);
+  const complete = listing.complete && !incoming.pending && written?.complete === true && carriedAll;
   // Demo mode entered or the switch turned off while writing: no marks over what that left.
   if (!syncing(rt, key)) return { kind: "skipped" };
   await set({
