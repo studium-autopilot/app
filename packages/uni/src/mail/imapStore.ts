@@ -1,5 +1,5 @@
 /** Mails the app writes into the mailbox itself: the copy of a sent mail, and drafts. */
-import { MailProtocolError } from "./failure";
+import { MailProtocolError, orInterrupted } from "./failure";
 import { moveMails } from "./imapChanges";
 import { quoteMailbox, type ImapConnection } from "./imapConnection";
 import type { FolderNames } from "./imapFolders";
@@ -25,7 +25,7 @@ export async function storeDraft(
   bytes: Uint8Array,
   replaces: MailRef | null,
 ): Promise<MailResult<MailRef | null>> {
-  const reply = await connection.append(quoteMailbox(folders.drafts), "(\\Draft \\Seen)", bytes);
+  const reply = await orInterrupted(() => connection.append(quoteMailbox(folders.drafts), "(\\Draft \\Seen)", bytes));
   if (reply.status !== "OK") throw new MailProtocolError(`APPEND ${reply.status}`);
   const place = /^APPENDUID (\d{1,10}) (\d{1,10})$/i.exec(reply.code ?? "");
   // The draft is stored: trouble with the old version must not read as if it weren't.

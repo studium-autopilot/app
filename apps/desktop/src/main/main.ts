@@ -12,6 +12,7 @@ import {
   BrowserWindow,
   Menu,
   app,
+  dialog,
   ipcMain,
   nativeTheme,
   net,
@@ -198,7 +199,21 @@ function start(profileFolder: string | null, query: string): void {
   toPage = (channel) => {
     if (!window.isDestroyed()) window.webContents.send(channel);
   };
-  holdClose(window, () => closing.hold());
+  const held = holdClose(window, () => closing.hold());
+  // The page keeps the window open while a mail is written (`ComposeForm`), which Electron does without a word: ask here.
+  window.webContents.on("will-prevent-unload", (event) => {
+    const answer = dialog.showMessageBoxSync(window, {
+      type: "warning",
+      message: "Deine Mail ist noch nicht gesendet.",
+      detail: "Schließt du das Fenster, geht verloren, was du geschrieben hast.",
+      buttons: ["Weiterschreiben", "Trotzdem schließen"],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    if (answer === 1) event.preventDefault();
+    else held.stayedOpen();
+  });
   const requestSync = () =>
     void relay.inSpace().then(
       (inSpace) => inSpace && toPage?.(CHANNELS.relaySyncRequest),

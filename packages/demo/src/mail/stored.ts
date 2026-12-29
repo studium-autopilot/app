@@ -84,17 +84,6 @@ export function typedBlocks(text: string): MailBlock[] {
     );
 }
 
-export function preview(blocks: readonly MailBlock[]): string {
-  return blocks
-    .flatMap((block) =>
-      block.kind === "quote" || block.kind === "rule" ? [] : [block.spans.map((s) => s.text).join("")],
-    )
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .slice(0, 160)
-    .trim();
-}
-
 export const passes = (s: Stored, filter: MailFilter | null | undefined): boolean =>
   filter === "unread" ? !s.seen : filter === "flagged" ? s.flagged : true;
 

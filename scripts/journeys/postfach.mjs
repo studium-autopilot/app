@@ -229,7 +229,9 @@ export const postfachJourneys = [
       "lost",
       ...PHONE,
       ...DELETE,
-      ...expect("Die Verbindung ist beim Löschen abgebrochen.", ILIAS_MAIL),
+      ...expect("Die Verbindung ist beim Löschen abgebrochen."),
+      // The list asks the server at once what became of the mail: it had been moved.
+      ...not(ILIAS_MAIL),
     ],
   },
   {

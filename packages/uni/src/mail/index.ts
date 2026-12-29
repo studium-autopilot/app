@@ -29,3 +29,4 @@ export { createImapMailbox } from "./mailbox";
 export { forwardSubject, replyRecipients, replyReferences, replySubject } from "./replies";
 export { parseAddressList } from "./addresses";
 export { base64Decode, base64Encode } from "./bytes";
+export { firstWords } from "./firstWords";

@@ -12,8 +12,9 @@ import { MailPage } from "./MailPage";
 import { folderOf } from "./mailFolders";
 import { useMailKeys } from "./mailKeys";
 import { searchFor } from "./mailSearch";
-import { clearSearch, folderView, useFolder } from "./mailStore";
+import { clearSearch, folderView, searchState, useFolder, useSearch } from "./mailStore";
 import { useMailAccess } from "./useMailAccess";
+import { editDraft } from "./useRowActions";
 
 /** Postfach (`/postfach`): the list, and beside it the chosen mail where both fit. */
 export function MailboxScreen() {
@@ -53,6 +54,13 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
   const [folder, setFolder] = useState<MailFolder>(chosen?.folder ?? "inbox");
   const [filter, setFilter] = useState<MailFilter | null>(null);
 
+  // A search can start on a mail's page, for its folder and unfiltered: the list shows the folder the hits are from.
+  const search = useSearch();
+  if (search.text && (search.folder !== folder || search.filter !== filter)) {
+    setFolder(search.folder);
+    setFilter(search.filter);
+  }
+
   const { unseen } = useFolder("inbox");
   useEffect(() => {
     if (unseen !== null) void actions.mail.noteUnread(unseen);
@@ -68,11 +76,11 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
   /** Every mail with an address, in the list: beside the mail, or on the way back from it. */
   const find = (address: string, split: boolean) => {
     if (!mailbox) return;
-    const at = chosen?.folder ?? folder;
-    setFolder(at);
-    setFilter(null);
-    searchFor(mailbox, at, address);
-    if (!split) close();
+    searchFor(mailbox, chosen?.folder ?? folder, address);
+    if (split) return;
+    // Straight to the list, also from a mail reached through another one's conversation.
+    if (mailRoute) router.dismissTo("/postfach");
+    else close();
   };
   const mail = (back: boolean) =>
     !chosen ? null : mailbox ? (
@@ -118,8 +126,8 @@ function Mail({ mailRoute }: { mailRoute: boolean }) {
     older: chosen
       ? undefined
       : () => {
-          const [first] = folderView(folder, filter).mails;
-          if (first) (sideBySide ? turn : open)(first);
+          const [first] = (searchState().hits ?? folderView(folder, filter)).mails;
+          if (first) (first.folder === "drafts" ? editDraft : sideBySide ? turn : open)(first);
         },
   });
 

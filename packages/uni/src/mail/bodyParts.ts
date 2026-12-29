@@ -126,6 +126,9 @@ export function attachmentsOf(root: BodyPart, body: BodyPart | null): MailAttach
   return out;
 }
 
+/** Whether the list says "Anhang": a photo sent inline counts, a picture the HTML names (a logo) doesn't. */
 export function hasAttachments(root: BodyPart): boolean {
-  return attachmentsOf(root, chooseBody(root).part).some((attachment) => !attachment.inline);
+  return attachmentsOf(root, chooseBody(root).part).some(
+    ({ inline, part }) => !inline || findPart(root, part)?.contentId === null,
+  );
 }

@@ -5,7 +5,7 @@
  */
 import type { Mailbox, MailFlag, MailFolder, MailResult, MailSummary, MailUndo } from "@studium-autopilot/uni";
 import { insertMail, known, outdated, replaceMail, type Places } from "./mailLists";
-import { isCurrent, touch } from "./mailSession";
+import { forgetOpened, isCurrent, touch } from "./mailSession";
 import { setView, viewsOf } from "./mailStore";
 
 /** Moved mails as "Rückgängig" needs them: where they lie now, themselves, and the lists they stood in. */
@@ -27,6 +27,7 @@ export async function moveMails(
   const [first] = mails;
   if (!first) return { kind: "not-found" };
   touch(mailbox);
+  for (const mail of mails) forgetOpened(mail);
   const taken = mails.map((mail) => ({ mail, places: replaceMail(mail, null) }));
   const result = await answer(mailbox.move(mails, to));
   if (!isCurrent(mailbox)) return result.kind === "ok" ? { kind: "ok", value: null } : result;
@@ -50,6 +51,8 @@ export async function restoreMails(mailbox: Mailbox, moved: Moved): Promise<Mail
   touch(mailbox);
   const result = await answer(mailbox.takeBack(undo));
   if (!isCurrent(mailbox)) return result.kind === "ok" ? { kind: "ok", value: null } : result;
+  // The list they were moved to may be the one in view.
+  if (result.kind === "ok") for (const { uid } of undo.mails) replaceMail({ folder: undo.at, uid }, null);
   outdated(undo.at);
   if (result.kind !== "ok") {
     outdated(undo.from);
@@ -101,7 +104,11 @@ export async function markAllSeen(mailbox: Mailbox, folder: MailFolder, shown: r
   const result = await answer(mailbox.markAllSeen(folder));
   if (!isCurrent(mailbox)) return result;
   if (result.kind === "ok") {
-    // The unread mails no list had loaded are read now as well.
+    // A list that came meanwhile may have brought them back as unread; those no list had loaded are read now as well.
+    for (const mail of result.value) {
+      const now = known(mail);
+      if (now && !now.seen) replaceMail(now, { ...now, seen: true });
+    }
     for (const { filter } of viewsOf(folder))
       setView(folder, filter, { unseen: 0, ...(filter === "unread" ? { mails: [], total: 0, older: null } : {}) });
     return result;

@@ -67,7 +67,7 @@ export function loadFolder(
     return Promise.resolve("done");
   if (kind === "more" && view.older === null) return Promise.resolve("done");
   // Nothing to look under yet, or a failure the student should clear: not without them.
-  if (kind === "quiet" && (view.loadedAt === null || view.failure)) return Promise.resolve("done");
+  if (kind === "quiet" && (view.total === null || view.failure)) return Promise.resolve("done");
   const load = list(mailbox, folder, filter, kind, now, view)
     .catch((): RefreshOutcome => {
       // A throw (the connection gone mid-answer) must not leave the list loading for good.
@@ -117,15 +117,15 @@ async function list(
     loadedAt: now,
   });
   void loadPreviews(mailbox, mails.mails);
-  void loadFolders(mailbox);
+  void loadFolders(mailbox, kind === "refresh");
   return "done";
 }
 
 let asking = false;
 
-/** The mailbox's folders, once per session; a failure leaves them to the next list. */
-async function loadFolders(mailbox: Mailbox): Promise<void> {
-  if (asking || mailStore().folders) return;
+/** The mailbox's folders, once per session and with every pull; a failure leaves them to the next list. */
+async function loadFolders(mailbox: Mailbox, again: boolean): Promise<void> {
+  if (asking || (mailStore().folders && !again)) return;
   asking = true;
   try {
     const result = await mailbox.folders();
@@ -168,6 +168,12 @@ export function rememberOpened(mailbox: Mailbox, message: MailMessage): void {
   if (at >= 0) opened.splice(at, 1);
   opened.unshift(message);
   opened.length = Math.min(opened.length, OPENED_KEEP);
+}
+
+/** The mail is another one now or gone (a draft kept anew, a move): opened again, it is read from the server. */
+export function forgetOpened(ref: Pick<MailRef, "folder" | "uid">): void {
+  const at = opened.findIndex((m) => m.summary.folder === ref.folder && m.summary.uid === ref.uid);
+  if (at >= 0) opened.splice(at, 1);
 }
 
 /** A mail opened from this mailbox; never one of another login's (null before the mailbox is known). */

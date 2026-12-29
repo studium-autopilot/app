@@ -12,7 +12,7 @@ import { changed, fileSizeOf, threadOf, type ComposeFields, type ComposeMode } f
 import { markMails, moveMails } from "./mailChanges";
 import { attachmentLostText, draftFailureText, sendFailureText } from "./mailFailureText";
 import { outdated, replaceMail } from "./mailLists";
-import { sentChanged, touch } from "./mailSession";
+import { forgetOpened, sentChanged, touch } from "./mailSession";
 import { addressField } from "./mailText";
 
 /** What a mail may carry in attachments, read into memory: well under the server's 60 MB once base64 adds a third. */
@@ -20,6 +20,8 @@ export const ATTACHMENTS_MAX_BYTES = 25_000_000;
 
 export type RecipientKey = "to" | "cc" | "bcc";
 
+const withoutText = (typed: readonly string[]) =>
+  `In Entwürfe gesichert, ohne ${typed.map((one) => `„${one}“`).join(", ")}: ${typed.length > 1 ? "Das sind keine Mail-Adressen" : "Das ist keine Mail-Adresse"}.`;
 const notAddresses = (typed: readonly string[]) => `Das ist keine Mail-Adresse: ${typed.join(", ")}.`;
 
 /**
@@ -122,7 +124,7 @@ export function useCompose(start: {
   /** Runs one of the sheet's two ways out; true when it may close. */
   const run = async (kind: "sending" | "saving", work: () => Promise<boolean>): Promise<boolean> => {
     if (busy.current) return false;
-    if (invalid.length) {
+    if (kind === "sending" && invalid.length) {
       setProblem(notAddresses(invalid));
       return false;
     }
@@ -195,9 +197,13 @@ export function useCompose(start: {
         setProblem(draftFailureText(result));
         return false;
       }
-      if (replaces) replaceMail(replaces, null);
+      if (replaces) {
+        replaceMail(replaces, null);
+        forgetOpened(replaces);
+      }
       outdated("drafts");
-      toast({ text: "In Entwürfe gesichert." });
+      // A draft may be unfinished, but half an address can't be stored as a recipient.
+      toast({ text: invalid.length ? withoutText(invalid) : "In Entwürfe gesichert." });
       return true;
     });
 

@@ -232,7 +232,12 @@ export function createImapMailbox(deps: ImapMailboxDeps): Mailbox {
   const listed = (folder: MailFolder): boolean => folder !== "inbox";
 
   return {
-    folders: () => withImap(true, async (_open, names) => ({ kind: "ok", value: folderList(names) })),
+    // Asked anew each time: the student may have made a folder elsewhere since.
+    folders: () =>
+      withImap(false, async (open) => {
+        folders = await resolveFolders(open);
+        return { kind: "ok", value: folderList(folders) };
+      }),
     unread: async () => {
       const count = await withImap(false, unreadCount, true);
       if (onlyCounted) void endCount();

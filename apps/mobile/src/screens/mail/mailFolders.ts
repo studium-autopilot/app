@@ -58,10 +58,12 @@ export const furtherFolders = (folders: Folders): MailFolder[] => [
 ];
 
 /**
- * Where a mail of `from` can go. Not into Gesendet or Entwürfe, which hold what the student wrote, and not into the trash, which
- * "Löschen" says.
+ * Where a mail of `from` can go. Into Gesendet and Entwürfe, which hold what the student wrote, only out of the trash, where it may
+ * have come from there; not into the trash, which "Löschen" says.
  */
 export const moveTargets = (from: MailFolder, folders: Folders): MailFolder[] =>
-  [...existing(["inbox", "archive"], folders), ...own(folders), ...existing(["junk"], folders)].filter(
-    (folder) => folder !== from,
-  );
+  [
+    ...existing(["inbox", ...(from === "trash" ? (["drafts", "sent"] as const) : []), "archive"], folders),
+    ...own(folders),
+    ...existing(["junk"], folders),
+  ].filter((folder) => folder !== from);

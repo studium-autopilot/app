@@ -70,8 +70,9 @@ export function ComposeSheet() {
         // Saved again, only its beginning would be left.
         if (mode === "entwurf" && original?.truncated)
           return setProblem("Dieser Entwurf ist zu lang für die App. Schreib ihn im Webmail der Uni weiter.");
+        // A draft goes out from the address it was written with.
         const stored = mode === "entwurf" && original?.summary.from ? original.summary.from.address : null;
-        setReady((before) => before ?? { mailbox, original, signature, from: from ?? stored });
+        setReady((before) => before ?? { mailbox, original, signature, from: stored ?? from });
       })
       .catch(() => current && setProblem("Der Mailserver der Uni ist gerade nicht erreichbar."));
     return () => {
@@ -91,7 +92,9 @@ export function ComposeSheet() {
       ),
     [ready, mode, an, kopie, blindkopie, betreff, text],
   );
-  if (ready && fields && mailbox) return <ComposeForm {...ready} title={TITLE[mode]} mode={mode} start={fields} />;
+  // Once there is a form it stays, also when the university refuses the login meanwhile: what was typed must not go with it.
+  if (ready && fields)
+    return <ComposeForm {...ready} mailbox={mailbox ?? ready.mailbox} title={TITLE[mode]} mode={mode} start={fields} />;
   return (
     <SheetScreen title={TITLE[mode]} closeLabel="Abbrechen">
       <Txt tone={problem ? "warn" : "muted"}>{problem ?? waitingText(access)}</Txt>

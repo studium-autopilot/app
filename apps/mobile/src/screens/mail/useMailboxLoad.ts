@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { AppState } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
 import { loadFolder } from "./mailSession";
+import { useFolder } from "./mailStore";
 
 /** How often an open list looks for new mail. */
 const LOOK_MS = 2 * 60_000;
@@ -15,6 +16,8 @@ const LOOK_MS = 2 * 60_000;
  */
 export function useMailboxLoad(mailbox: Mailbox | null, folder: MailFolder, filter: MailFilter | null): void {
   const clock = useSnapshotSelector((s) => s.clock);
+  const { loadedAt, total } = useFolder(folder, filter);
+  const doubtful = loadedAt === null && total !== null;
   useFocusEffect(
     useCallback(() => {
       if (!mailbox) return;
@@ -29,5 +32,11 @@ export function useMailboxLoad(mailbox: Mailbox | null, folder: MailFolder, filt
         returned.remove();
       };
     }, [mailbox, folder, filter, clock]),
+  );
+  // A list in view that may be wrong (a move nobody confirmed) is put right at once, not two minutes later.
+  useFocusEffect(
+    useCallback(() => {
+      if (mailbox && doubtful) void loadFolder(mailbox, folder, "quiet", clock.now(), filter);
+    }, [mailbox, folder, filter, clock, doubtful]),
   );
 }

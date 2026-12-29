@@ -60,6 +60,8 @@ export function MailPage(props: MailPageProps) {
   const [failure, setFailure] = useState<MailFailure | null>(null);
   const [asked, setAsked] = useState(0);
   const summary = message?.summary ?? knownMail(mailbox, { folder, uid });
+  /** The parts of pictures that couldn't be shown in the text. */
+  const [missing, setMissing] = useState<ReadonlySet<string>>(new Set());
   const files = useAttachmentFiles(mailbox, message);
   const mailActions = useMailActions(mailbox);
   const newer = useMailStore(() => neighbours({ folder, uid }, filter).newer);
@@ -169,7 +171,7 @@ export function MailPage(props: MailPageProps) {
     <MailHead summary={summary} cc={message?.cc ?? []} bcc={message?.bcc ?? []} onSearch={onSearch} />
   ) : null;
   const sentence = problem ? failureText(problem) : null;
-  const { pictures, files: attached } = splitPictures(message?.attachments ?? []);
+  const { pictures, files: attached } = splitPictures(message?.attachments ?? [], missing);
   const body = problem ? (
     sentence ? (
       <>
@@ -190,7 +192,13 @@ export function MailPage(props: MailPageProps) {
         </Txt>
       ) : null}
       {pictures.length ? (
-        <MailPictures mailbox={mailbox} message={message} pictures={pictures} onOpen={(p) => void files.open(p)} />
+        <MailPictures
+          mailbox={mailbox}
+          message={message}
+          pictures={pictures}
+          onOpen={(picture) => void files.open(picture)}
+          onMissing={({ part }) => setMissing((parts) => new Set([...parts, part]))}
+        />
       ) : null}
     </>
   ) : (

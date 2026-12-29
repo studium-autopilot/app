@@ -119,7 +119,8 @@ export function MailboxPage({
   const more = () => {
     const entries: [string, () => void][] = [
       ...(shown.length ? [["Auswählen", () => setPicked(new Set())] as [string, () => void]] : []),
-      ...(view.unseen && folder !== "sent" && folder !== "drafts"
+      // It means the whole folder, so only where the list shows the whole folder's unread mails.
+      ...(view.unseen && !search.hits && filter !== "flagged" && folder !== "sent" && folder !== "drafts"
         ? [["Alle als gelesen markieren", () => void actions.allSeen(folder, shown)] as [string, () => void]]
         : []),
       ["Signatur", () => setSignature(true)],

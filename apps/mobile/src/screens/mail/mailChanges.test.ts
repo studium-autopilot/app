@@ -2,7 +2,7 @@ import type { Mailbox, MailFilter } from "@studium-autopilot/uni";
 import { afterEach, describe, expect, it } from "vitest";
 import { fakeMail, fakeMailbox, ok, type FakeMailboxOptions } from "../../../../../packages/uni/src/mail/testing";
 import { markAllSeen, markMails, moveMails, restoreMails } from "./mailChanges";
-import { markSeen, narrowedAnew } from "./mailLists";
+import { markSeen, narrowedAnew, replaceMail } from "./mailLists";
 import { followMailbox, knownMail, loadFolder, openMail } from "./mailSession";
 import { folderView, mailKey, mailStore } from "./mailStore";
 
@@ -30,9 +30,13 @@ describe("deleting in the lists", () => {
     const deleting = moveMails(mailbox, [mail(3)], "trash");
     expect(list()).toEqual({ days: [4, 2, 1], total: 3, unseen: 1 });
     const deleted = ok(await deleting);
+    await loadFolder(mailbox, "trash", "first", 0);
+    expect(folderView("trash").mails).toHaveLength(2);
     expect(list()).toEqual({ days: [4, 2, 1], total: 3, unseen: 1 });
     ok(await restoreMails(mailbox, deleted!));
     expect(list()).toEqual(ALL);
+    // The trash may be the list in view.
+    expect(folderView("trash").mails).toHaveLength(1);
     // The number it has now is the one the next change goes to.
     ok(await moveMails(mailbox, [mail(5)], "trash"));
     expect(folders.INBOX?.map((m) => m.uid)).toEqual([1, 2, 4]);
@@ -148,11 +152,13 @@ describe("marking in the lists", () => {
     expect(list("unread").days).toContain(5);
   });
 
-  it("marks the whole folder as read, also what no list has loaded", async () => {
-    const { mailbox, folders } = await shown();
+  it("marks the whole folder as read, also what no list has loaded or brings back meanwhile", async () => {
+    const { mailbox, folders, mail } = await shown();
     await loadFolder(mailbox, "inbox", "first", 0, "unread");
-    ok(await markAllSeen(mailbox, "inbox", folderView("inbox").mails));
-    expect(list().unseen).toBe(0);
+    const marking = markAllSeen(mailbox, "inbox", folderView("inbox").mails);
+    replaceMail(mail(4), { ...mail(4), seen: false });
+    ok(await marking);
+    expect([list().unseen, mail(4).seen]).toEqual([0, true]);
     expect(folders.INBOX?.every((m) => m.flags.includes("\\Seen"))).toBe(true);
     expect(list("unread")).toEqual({ days: [], total: 0, unseen: 0 });
 

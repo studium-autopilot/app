@@ -15,6 +15,7 @@ import type {
   MailRef,
   MailResult,
 } from "@studium-autopilot/uni";
+import { firstWords } from "@studium-autopilot/uni";
 import { EDGE_MAIL } from "../edge/mail";
 import type { MailScenario } from "../scenario";
 import { DEMO_FOLDER, DEMO_MAILS, DEMO_STUDENT, type DemoMail } from "./mails";
@@ -25,7 +26,6 @@ import {
   messageOf,
   passes,
   plainText,
-  preview,
   refOf,
   storedFrom,
   summaryOf,
@@ -140,7 +140,7 @@ export function createDemoMailbox(deps: DemoMailboxDeps): Mailbox {
     },
 
     async previews(mails) {
-      return ok(new Map(findAll(mails).map((s) => [s.uid, preview(s.mail.blocks)])));
+      return ok(new Map(findAll(mails).map((s) => [s.uid, firstWords(s.mail.blocks)])));
     },
 
     async unread() {

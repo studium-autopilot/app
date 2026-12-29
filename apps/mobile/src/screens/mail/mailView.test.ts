@@ -11,7 +11,7 @@ vi.mock("expo-router", () => ({ router: {}, useFocusEffect: () => undefined }));
 vi.mock("react-native", () => ({ Linking: {}, Platform: { OS: "ios" } }));
 vi.mock("../../ui", () => ({ showActionSheet: () => undefined }));
 vi.mock("../../platform/copyText", () => ({ copyText: async () => true }));
-const { claimedHost, hostOf } = await import("./mailLink");
+const { claimedHost, targetHost } = await import("./mailLink");
 
 /** Wednesday, 11.11.2026. */
 const TODAY = "2026-11-11";
@@ -55,6 +55,7 @@ describe("the list's days", () => {
 const FOLDERS: MailFolderInfo[] = [
   { folder: "inbox", path: ["INBOX"] },
   { folder: "sent", path: ["Mail", "sent"] },
+  { folder: "drafts", path: ["Mail", "drafts"] },
   { folder: "trash", path: ["Mail", "trash"] },
   { folder: "box:Mail/Verein", path: ["Mail", "Verein"] },
   { folder: "box:Mail/Projekte/Arbeit", path: ["Mail", "Projekte", "Arbeit"] },
@@ -70,6 +71,8 @@ describe("the folders", () => {
   it("offers only folders that exist, not the one the mail is in, the trash or what the student wrote", () => {
     expect(moveTargets("box:Mail/Verein", FOLDERS)).toEqual(["inbox", "box:Mail/Projekte/Arbeit"]);
     expect(moveTargets("inbox", null)).toEqual([]);
+    // Deleted by mistake, a draft or a sent mail goes back to where it belongs.
+    expect(moveTargets("trash", FOLDERS)).toEqual(expect.arrayContaining(["inbox", "drafts", "sent"]));
   });
 
   it("reads a link's folder and takes Eingang for nonsense", () => {
@@ -147,7 +150,22 @@ describe("a mail's text", () => {
     expect(claimedHost("https://uni-tuebingen.de/pruefung", "https://alma.uni-tuebingen.de/x")).toBeNull();
     expect(claimedHost("Zur Anmeldung", "https://login.example.org")).toBeNull();
     // What stands before the @ is a user name, however much it looks like the university.
-    expect(hostOf("https://uni-tuebingen.de@login.example.org/")).toBe("login.example.org");
+    expect(targetHost("https://uni-tuebingen.de@login.example.org/")).toBe("login.example.org");
+    expect(targetHost("https://WWW.uni-tuebingen.de:443/a@b")).toBe("uni-tuebingen.de");
+    const forged = [
+      "http://192.0.2.7/login",
+      "https://login.example.org./",
+      "https://my_x.example.org/",
+      "https://a.xn--p1ai/",
+      "https://uni-tuebingen.de@x@example.org/",
+      "https://example.org\\@uni-tuebingen.de/",
+      "https:/\\example.org/uni-tuebingen.de",
+    ];
+    expect(forged.map((href) => claimedHost("www.uni-tuebingen.de", href))).toEqual(
+      forged.map(() => "uni-tuebingen.de"),
+    );
+    // Node's own reading of an address is a browser's.
+    for (const href of forged) expect(targetHost(href)).toBe(new URL(href).hostname.replace(/\.$/, ""));
   });
 });
 

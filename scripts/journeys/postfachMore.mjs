@@ -186,6 +186,25 @@ export const postfachMoreJourneys = [
     ],
   },
   {
+    // Everything of one person: from an unread mail in the narrowed list, and from an answer reached through the conversation.
+    id: "postfach-person",
+    area: "postfach",
+    covers: ["postfach-person", "postfach-search"],
+    args: [
+      ...PHONE,
+      ...exact("Filtern", "Ungelesene"),
+      ...tap("Prüfungsamt", "Absender: Prüfungsamt"),
+      ...exact("Mails mit dieser Person suchen"),
+      ...aria('heading "Postfach"', 'textbox "Eingang durchsuchen": pruefungsamt@wiwi.example.org'),
+      ...expect("TREFFER"),
+      ...not("Nur ungelesene Mails"),
+      ...tap("Suche leeren", LENA, "An Lena Muster", "Absender: Alex Beispiel"),
+      ...exact("Mails mit dieser Person suchen"),
+      ...aria('heading "Postfach"', 'tab "Gesendet" [selected]'),
+      ...expect("TREFFER"),
+    ],
+  },
+  {
     // The picture inside the mail shows by itself; the mailto link opens a new mail with its subject and text.
     id: "postfach-picture",
     area: "postfach",
@@ -201,6 +220,22 @@ export const postfachMoreJourneys = [
         'textbox "Betreff": Hausarbeit B110',
         'textbox "Text": Guten Tag,',
       ),
+    ],
+  },
+  {
+    // By keyboard through what a search found, not through the folder behind it.
+    id: "postfach-keys-search",
+    area: "postfach",
+    covers: ["postfach-keys", "postfach-search"],
+    args: [
+      "--desktop",
+      ...at("/postfach", "--viewport", "ipad"),
+      ...type("Eingang durchsuchen", "Leihfrist"),
+      ...expect("1 TREFFER"),
+      ...tap("1 Treffer"),
+      "--key",
+      "j",
+      ...aria(`heading "${LIBRARY}: 1 Medium"`),
     ],
   },
   {

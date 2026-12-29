@@ -239,6 +239,12 @@ describe("drafts", () => {
       intercept: (line) => (line.includes("UID MOVE") ? { reply: "", close: true } : null),
     });
     expect(ok(await lost.mailbox.saveDraft(draft(), old))).toMatchObject({ uid: 2 });
+    // The connection ends before the answer to the stored mail: nobody knows, and saying "not saved" would make a second one.
+    const unsure = setup({
+      folders: box(),
+      intercept: (line) => (line.includes("APPEND") ? { reply: "", close: true } : null),
+    });
+    expect(await unsure.mailbox.saveDraft(draft(), null)).toEqual({ kind: "interrupted" });
   });
 
   it("marks the answered mail by its id when the reply was a draft", async () => {
@@ -267,14 +273,16 @@ describe("what a mail carries besides its text", () => {
     const empty = '("text" "plain" ("charset" "utf-8") NIL NIL "7bit" 2 1 NIL NIL NIL NIL)';
     const logo = '("image" "png" ("name" "logo.png") "<logo@x>" NIL "base64" 900 NIL ("inline" NIL) NIL NIL)';
     const photo = '("image" "png" ("name" "foto.png") "<foto@x>" NIL "base64" 900 NIL ("attachment" NIL) NIL NIL)';
+    // Apple Mail sends photos inline, without a name for the HTML to call them by.
+    const inline = photo.replace('"<foto@x>"', "NIL").replace('"attachment"', '"inline"');
     const mail = (uid: number, second: string) =>
       fakeMail(uid, {
         bodystructure: `((${empty}${html} "alternative" NIL NIL NIL NIL)${second} "mixed" NIL NIL NIL NIL)`,
         parts: { "1.2": "<p>Nur hier steht es</p>" },
       });
-    const { mailbox } = setup({ folders: { INBOX: [mail(1, logo), mail(2, photo)] } });
+    const { mailbox } = setup({ folders: { INBOX: [mail(1, logo), mail(2, photo), mail(3, inline)] } });
     const { mails } = ok(await mailbox.list("inbox", { count: 5 }));
-    expect(mails.map((entry) => entry.hasAttachments)).toEqual([true, false]);
+    expect(mails.map((entry) => entry.hasAttachments)).toEqual([true, true, false]);
     const opened = ok(await mailbox.open("inbox", 1));
     expect([opened.source, opened.text]).toEqual(["html", "Nur hier steht es"]);
     expect(opened.attachments).toMatchObject([{ fileName: "logo.png", inline: true }]);

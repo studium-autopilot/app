@@ -1,7 +1,7 @@
 import type { Mailbox, MailMessage, MailSummary } from "@studium-autopilot/uni";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeMail, fakeMailbox as serverMailbox, ok } from "../../../../../packages/uni/src/mail/testing";
-import { neighbours } from "./mailLists";
+import { neighbours, outdated } from "./mailLists";
 import { followMailbox, knownMail, loadFolder, openedMail, openMail, rememberOpened } from "./mailSession";
 import { folderView, mailKey, mailStore } from "./mailStore";
 
@@ -74,6 +74,14 @@ describe("looking for new mail while the list is open", () => {
     expect(folderView("inbox").older).toBeNull();
   });
 
+  it("puts right a list whose last change nobody confirmed", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    outdated("inbox");
+    mails.pop();
+    expect(await loadFolder(mailbox, "inbox", "quiet", 1)).toBe("done");
+    expect([uids()[0], folderView("inbox").loadedAt]).toEqual([59, 1]);
+  });
+
   it("shows neither a wait nor a failure", async () => {
     const { mailbox } = await inbox();
     const offline: Mailbox = { ...mailbox, list: async () => ({ kind: "unavailable", error: "network" }) };
@@ -98,6 +106,14 @@ describe("what comes with the list", () => {
     expect(mails.some((mail) => mail.flags.includes("\\Seen"))).toBe(false);
     await expect.poll(() => mailStore().folders?.map((info) => info.folder)).toContain("sent");
     expect(knownMail(mailbox, newest)?.seen).toBe(false);
+  });
+
+  it("finds a folder made elsewhere with the next pull", async () => {
+    const { mailbox, folders } = await inbox();
+    await expect.poll(() => mailStore().folders?.length).toBe(3);
+    folders["Mail/Praktikum"] = [];
+    await loadFolder(mailbox, "inbox", "refresh", 1);
+    await expect.poll(() => mailStore().folders?.map((info) => info.folder)).toContain("box:Mail/Praktikum");
   });
 
   it("knows the mails before and after the open one", async () => {

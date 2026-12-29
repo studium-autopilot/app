@@ -11,8 +11,11 @@ const PICTURES_MAX_BYTES = 3_000_000;
 /** A line or a dot of a mail's layout, or a counting pixel: nothing to look at. */
 const TINY = 24;
 
-/** The pictures that belong to the text, as many as may load by themselves; the rest are attachments like any other. */
-export function splitPictures(attachments: readonly MailAttachment[]): {
+/** The pictures that belong to the text, as many as may load by themselves; the rest and the `missing` ones are attachments like any other. */
+export function splitPictures(
+  attachments: readonly MailAttachment[],
+  missing: ReadonlySet<string>,
+): {
   pictures: MailAttachment[];
   files: MailAttachment[];
 } {
@@ -21,7 +24,7 @@ export function splitPictures(attachments: readonly MailAttachment[]): {
   let bytes = 0;
   for (const attachment of attachments) {
     const fits = bytes + attachment.encodedSize <= PICTURES_MAX_BYTES;
-    if (attachment.inline && DRAWN.test(attachment.mimeType) && fits) {
+    if (attachment.inline && !missing.has(attachment.part) && DRAWN.test(attachment.mimeType) && fits) {
       bytes += attachment.encodedSize;
       pictures.push(attachment);
     } else files.push(attachment);
@@ -54,30 +57,37 @@ export function MailPictures({
   message,
   pictures,
   onOpen,
+  onMissing,
 }: {
   mailbox: Mailbox;
   message: MailMessage;
   pictures: readonly MailAttachment[];
   onOpen: (attachment: MailAttachment) => void;
+  /** The picture can't be shown (it didn't come, or nothing here can draw it): it belongs among the attachments then. */
+  onMissing: (attachment: MailAttachment) => void;
 }) {
   const { colors } = useTheme();
   const [shown, setShown] = useState<readonly Picture[]>([]);
   const { folder, uid } = message.summary;
   // The parts say which pictures; the array is a new one with every read of the same mail.
   const parts = pictures.map((picture) => picture.part).join();
-  const latest = useRef(pictures);
-  latest.current = pictures;
+  const latest = useRef({ pictures, onMissing });
+  latest.current = { pictures, onMissing };
   useEffect(() => {
     let current = true;
     void (async () => {
-      for (const attachment of latest.current) {
+      for (const attachment of latest.current.pictures) {
         if (!current) return;
         touch(mailbox);
         const result = await mailbox.attachment(folder, uid, attachment.part).catch(() => null);
-        if (result?.kind !== "ok") continue;
-        const uri = `data:${attachment.mimeType};base64,${base64Encode(result.value)}`;
-        const size = await sizeOf(uri);
-        if (!current || !size || Math.min(size.width, size.height) < TINY) continue;
+        const uri = result?.kind === "ok" ? `data:${attachment.mimeType};base64,${base64Encode(result.value)}` : null;
+        const size = uri && (await sizeOf(uri));
+        if (!current) return;
+        if (!uri || !size) {
+          latest.current.onMissing(attachment);
+          continue;
+        }
+        if (Math.min(size.width, size.height) < TINY) continue;
         setShown((all) => [...all.filter((p) => p.attachment.part !== attachment.part), { attachment, uri, ...size }]);
       }
     })();

@@ -18,12 +18,30 @@ export function hostOf(text: string): string | null {
   return host ? host.toLowerCase().replace(/^www\./, "") : null;
 }
 
+/**
+ * The host a browser goes to, read as browsers read an address and not as people do: a backslash ends the host like a slash, only
+ * what follows the last @ is the host, whatever it looks like (a bare number, a name with "_"). `URL` isn't the same on every
+ * platform the app runs on.
+ */
+export function targetHost(href: string): string {
+  const rest = href
+    .replace(/[\t\n\r]/g, "")
+    .trim()
+    .replace(/^https?:[/\\]*/i, "");
+  const authority = /^[^/\\?#]*/.exec(rest)?.[0] ?? "";
+  return authority
+    .slice(authority.lastIndexOf("@") + 1)
+    .replace(/:\d*$/, "")
+    .replace(/\.$/, "")
+    .toLowerCase()
+    .replace(/^www\./, "");
+}
+
 /** The host the link's text claims, where it leads to another one; a page of the claimed host's own is no other. */
 export function claimedHost(text: string, href: string): string | null {
   const claimed = hostOf(text);
-  const real = hostOf(href);
-  if (!claimed || !real || claimed === real || real.endsWith(`.${claimed}`)) return null;
-  return claimed;
+  const real = targetHost(href);
+  return !claimed || claimed === real || real.endsWith(`.${claimed}`) ? null : claimed;
 }
 
 export function openMailLink(href: string, text = ""): void {
@@ -40,7 +58,7 @@ export function openMailLink(href: string, text = ""): void {
   if (!claimed) return void Linking.openURL(href);
   showActionSheet(
     {
-      title: `Dieser Link führt nicht zu ${claimed}, sondern zu ${hostOf(href) ?? href}.`,
+      title: `Dieser Link führt nicht zu ${claimed}, sondern zu ${targetHost(href) || href}.`,
       options: ["Trotzdem öffnen", "Abbrechen"],
       cancelButtonIndex: 1,
       destructiveButtonIndex: 0,
