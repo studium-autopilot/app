@@ -9,7 +9,8 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import { router } from "expo-router";
-import { assessment, DenseRow, joinParts, RowGroup, type RowState } from "../../ui";
+import { assessment, DenseRow, EmptyState, joinParts, RowGroup, type RowState } from "../../ui";
+import { openPageLink } from "../../runtime/navigation";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
 import { isRegisteredFor } from "./almaRegistration";
 
@@ -76,6 +77,44 @@ export function ToFollowGroup({
         );
       })}
     </RowGroup>
+  );
+}
+
+/**
+ * "Ohne Prüfungstermin": this semester's modules examined in another way (Hausarbeit, portfolio) or not at all, each with the
+ * form its handbook names, so a student sees that no date is missing.
+ */
+export function WithoutDateGroup({ codes, study }: { codes: readonly ModuleCode[]; study: StudyData }) {
+  const colourOf = useModuleColour();
+  if (!codes.length) return null;
+  return (
+    <RowGroup label="Ohne Prüfungstermin">
+      {codes.map((code) => {
+        const form = assessment(catalogModule(study.catalog, code)?.assessment ?? "");
+        return (
+          <DenseRow
+            key={code}
+            title={moduleShort(study.catalog, code)}
+            block={{ code, color: colourOf(code) }}
+            meta={form}
+            end={{ kind: "chevron" }}
+            onPress={() => router.push({ pathname: "/studium/[code]", params: { code } })}
+            accessibilityLabel={joinParts(moduleLabel(study.catalog, code), "ohne Prüfungstermin", form)}
+          />
+        );
+      })}
+    </RowGroup>
+  );
+}
+
+/** No exam and no module of this semester to list; while none is planned (`unplanned`), the way to choose some. */
+export function NoExams({ unplanned }: { unplanned: boolean }) {
+  if (!unplanned) return <EmptyState text="Keine Prüfungen geplant." />;
+  return (
+    <EmptyState
+      text="Keine Prüfungen geplant. Wähle zuerst deine Module unter Studium."
+      action={{ label: "Module wählen", onPress: () => openPageLink("/studium") }}
+    />
   );
 }
 

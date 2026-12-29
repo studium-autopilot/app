@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deadline, exam, profile, state, studyData } from "../testFixtures";
+import { catalogWith, deadline, exam, focusModule, profile, state, studyData } from "../testFixtures";
+import { bundledCatalog } from "../catalog/registry";
 import { examOverview } from "./examOverview";
 
 describe("examOverview", () => {
@@ -57,5 +58,41 @@ describe("examOverview", () => {
     );
     expect(failed.periods[0]).toMatchObject({ period: { sitting: "resit" }, due: ["B180"] });
     expect(failed.dateToFollow).not.toContain("B180");
+  });
+
+  it("lets only an exam wait for its date, keeps the other modules listed, and a registered one whatever its form", () => {
+    const forms = {
+      X901: "Hausarbeit",
+      X902: "Portfolio",
+      X903: "Klausur oder Hausarbeit",
+      X904: "Mündliche Prüfung (20 Min.)",
+      X905: "",
+      X906: "Hausarbeit",
+    };
+    const catalog = catalogWith(
+      ...Object.entries(forms).map(([code, assessment]) => focusModule(code, [], 6, { assessment })),
+    );
+    const modules = Object.keys(forms).map((code) =>
+      state(code, { status: code === "X906" ? "registered" : "running" }),
+    );
+    const overview = examOverview(studyData({ catalog, modules }), "2026-12-06");
+    const own = (codes: readonly string[]) => codes.filter((code) => code in forms);
+    expect(own(overview.undated)).toEqual(Object.keys(forms));
+    expect(own(overview.dateToFollow)).toEqual(["X903", "X904", "X905", "X906"]);
+    // A dated one leaves both lists, a Hausarbeit's too.
+    const dated = examOverview(studyData({ catalog, modules, events: [exam("2027-02-02", "X901")] }), "2026-12-06");
+    expect(dated.periods[0]?.exams.map((e) => e.moduleCode)).toContain("X901");
+    expect(dated.undated).not.toContain("X901");
+  });
+
+  it("tells a plan without modules from a semester whose modules are done", () => {
+    const today = "2026-12-06";
+    const informatik = bundledCatalog("msc-informatik-po2021");
+    const track = Object.keys(informatik.rules)[0] ?? "";
+    const empty = studyData({ catalog: informatik, profile: profile({ track }) });
+    expect(examOverview(empty, today)).toMatchObject({ nonePlanned: true, undated: [] });
+    const code = informatik.modules[0]?.code ?? "";
+    const done = [state(code, { status: "passed", plannedSemester: "WS 2026/27" })];
+    expect(examOverview({ ...empty, modules: done }, today)).toMatchObject({ nonePlanned: false, undated: [] });
   });
 });

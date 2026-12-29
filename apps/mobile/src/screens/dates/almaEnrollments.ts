@@ -53,14 +53,14 @@ export function examTarget(exam: Exam, period: ExamPeriod | null): AlmaTarget | 
 
 /**
  * Every exam and module still without a date whose row on Prüfungen shows what Alma says, for `almaLeftOver`: the exams of the
- * periods, "Demnächst" and "Vergangen", a period's modules due there and "Termin folgt" (`almaRegisteredIn`). Not the other
+ * periods, "Demnächst" and "Vergangen", a period's modules due there and the undated ones (`almaRegisteredIn`). Not the other
  * sitting's exams, which no row lists with a state: Alma's entry for one shows as an item.
  */
 export function seasonTargets(overview: ExamOverview, past: readonly Exam[]): AlmaTarget[] {
   const targets: (AlmaTarget | null)[] = [];
   for (const entry of overview.periods) {
     targets.push(...entry.exams.map((e) => examTarget(e, entry.period)));
-    const undated = entry.period.sitting === "main" ? [...entry.due, ...overview.dateToFollow] : entry.due;
+    const undated = entry.period.sitting === "main" ? [...entry.due, ...overview.undated] : entry.due;
     targets.push(
       ...undated.map((code) => ({ code, semester: entry.period.semester, date: null, period: entry.period })),
     );
@@ -79,6 +79,40 @@ export function almaRegisteredIn(
   return (
     almaExamState({ code, semester: period.semester, date: null, period }, enrollments, catalog)?.kind === "registered"
   );
+}
+
+/** Alma's page of the current semester lists the module, under whatever status or day. */
+export function almaLists(
+  code: ModuleCode,
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+  today: IsoDate,
+): boolean {
+  if (enrollments?.state !== "entries" || enrollments.semester !== semesterOfDate(today)) return false;
+  const { semester, exams = [] } = enrollments;
+  return exams.some((e) => (e.semester ?? semester) === semester && entryModule(e, catalog) === code);
+}
+
+export interface UndatedModules {
+  /** "Termin folgt": the exam gets a date, the student registered, or Alma lists the module whatever its form of assessment. */
+  toFollow: readonly ModuleCode[];
+  /** Examined without an exam date (Hausarbeit, portfolio), or not at all. */
+  withoutDate: readonly ModuleCode[];
+}
+
+/** The modules of `ExamOverview.undated` as Prüfungen groups them. */
+export function undatedModules(
+  overview: ExamOverview,
+  enrollments: EnrollmentCheck | null,
+  catalog: ProgrammeCatalog,
+  today: IsoDate,
+): UndatedModules {
+  const waits = (code: ModuleCode) =>
+    overview.dateToFollow.includes(code) || almaLists(code, enrollments, catalog, today);
+  return {
+    toFollow: overview.undated.filter(waits),
+    withoutDate: overview.undated.filter((code) => !waits(code)),
+  };
 }
 
 export function almaExamState(

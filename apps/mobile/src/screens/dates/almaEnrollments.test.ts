@@ -1,8 +1,8 @@
-import { bundledCatalog, type ExamPeriod } from "@studium-autopilot/core";
+import { bundledCatalog, type ExamOverview, type ExamPeriod } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, almaLeftOver, almaRegisteredIn, type AlmaTarget } from "./almaEnrollments";
+import { almaExamState, almaLeftOver, almaRegisteredIn, undatedModules, type AlmaTarget } from "./almaEnrollments";
 
 const ON = "2026-12-10";
 const MAIN: ExamPeriod = {
@@ -40,6 +40,15 @@ const ecoba = bundledCatalog();
 const b180: AlmaTarget = { code: "B180", semester: "WS 2026/27", date: "2027-01-30", period: MAIN };
 
 describe("almaEnrollments", () => {
+  it("lets a module without an exam wait for its date once Alma lists it this semester, under any status", () => {
+    const overview = { undated: ["B110", "B180", "S100"], dateToFollow: ["B110"] } as unknown as ExamOverview;
+    const groups = (exams: AlmaExamEntry[]) => undatedModules(overview, page(exams), ecoba, ON);
+    expect(groups([])).toEqual({ toFollow: ["B110"], withoutDate: ["B180", "S100"] });
+    const refused = entry({ status: "other", statusText: "nicht zugelassen", dates: [] });
+    expect(groups([refused])).toEqual({ toFollow: ["B110", "B180"], withoutDate: ["S100"] });
+    expect(groups([entry({ semester: "SS 2026" })]).toFollow).toEqual(["B110"]);
+  });
+
   it("matches registration by day or period, isolates sittings, and ignores other semesters or unknown pages", () => {
     expect(almaExamState(b180, page([entry()]), ecoba)).toEqual({ kind: "registered", on: ON });
     expect(almaExamState(b180, page([entry({ status: "other", statusText: "nicht zugelassen" })]), ecoba)).toEqual({

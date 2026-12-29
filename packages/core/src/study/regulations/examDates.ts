@@ -31,6 +31,18 @@ export function examForm(assessment: string): ExamForm {
 }
 
 /**
+ * What still leads to an exam among the wordings `examForm` calls "other": an exam named beside another form ("Hausarbeit oder
+ * mündliche Prüfung"), or a form the handbook leaves open ("je nach Veranstaltung", "Wird noch bekannt gegeben").
+ */
+const EXAM_POSSIBLE =
+  /mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrprobe|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
+
+/** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
+export function mayHaveExamDate(assessment: string): boolean {
+  return examForm(assessment) !== "other" || EXAM_POSSIBLE.test(assessment.trim());
+}
+
+/**
  * The last day to withdraw without a reason ("bis einschließlich einen Werktag vor dem ersten Tag des Prüfungstermins"); null
  * where the rule has no number for the form, the form is `"other"`, or the rule isn't confirmed for the student's exams.
  */

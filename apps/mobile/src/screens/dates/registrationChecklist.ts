@@ -3,7 +3,7 @@
  * coming up or open, the student's modules of that sitting, each with whether they said they registered in Alma. The exams the
  * period lists, one before it whose window is the period's or a chair's own that hasn't closed (B441 closing 12.01., six days
  * before the general one, was in no count; E364 closes four days after it), and the modules still waiting for a date: the
- * Haupttermin's "Termin folgt", the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
+ * Haupttermin's undated ones (a Hausarbeit is registered in Alma too), the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
  * page's (`almaRegistration`), so the same module is offered and changed the same way there and here. Where Alma's page
  * "Belegungen" lists the registration (`almaExamState`), the item is on whatever the switch says.
  */
@@ -21,13 +21,15 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, examTarget, type AlmaExamState } from "./almaEnrollments";
+import { almaExamState, examTarget, undatedModules, type AlmaExamState } from "./almaEnrollments";
 import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
 
 export interface ChecklistItem {
   code: ModuleCode;
-  /** The exam the item registers for; null while its date is still to follow. */
+  /** The exam the item registers for; null while it has no date. */
   exam: Exam | null;
+  /** Without an exam: its date is still to follow. False for a Hausarbeit or portfolio, registered in the same window. */
+  dateToFollow: boolean;
   sitting: ExamSitting;
   /** Registered for this sitting: the student said so, or Alma's page lists it. */
   on: boolean;
@@ -97,12 +99,17 @@ export function registrationChecklist(
 ): RegistrationChecklist | null {
   const closed = (entry: OverviewPeriod) => entry.registration?.phase === "closed";
   const running = overview.periods.filter((entry) => !closed(entry));
+  const { withoutDate } = undatedModules(overview, enrollments, study.catalog, today);
   for (const entry of [...running, ...overview.periods.filter(closed).reverse()]) {
     const window = entry.registration;
     if (!window) continue;
     const items = checklistItems(study, overview, entry, window, today)
       .filter((item) => !closed(entry) || (item.ownWindow !== null && item.ownWindow.phase !== "closed"))
-      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog));
+      .map((item) => withAlma(item, overview, entry, enrollments, study.catalog))
+      .map((item) => ({
+        ...item,
+        dateToFollow: item.dateToFollow && !withoutDate.includes(item.code),
+      }));
     if (items.length) return { entry, window, items };
   }
   return null;
@@ -146,6 +153,7 @@ function checklistItems(
     items.push({
       code: registration.code,
       exam,
+      dateToFollow: false,
       sitting: registration.sitting,
       on: registration.on,
       alma: null,
@@ -154,8 +162,8 @@ function checklistItems(
     });
   }
   const { sitting, semester } = entry.period;
-  // "Termin folgt" is this semester's modules: its Haupttermin's, never a later semester's.
-  const undated = sitting === "resit" ? entry.due : semester === semesterOfDate(today) ? overview.dateToFollow : [];
+  // The undated are this semester's modules: its Haupttermin's, never a later semester's.
+  const undated = sitting === "resit" ? entry.due : semester === semesterOfDate(today) ? overview.undated : [];
   for (const code of undated) {
     if (seen.has(code)) continue;
     seen.add(code);
@@ -163,6 +171,7 @@ function checklistItems(
     items.push({
       code,
       exam: null,
+      dateToFollow: true,
       sitting,
       on,
       alma: null,

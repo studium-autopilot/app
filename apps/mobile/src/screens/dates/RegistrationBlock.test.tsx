@@ -1,4 +1,4 @@
-import { examOverview, type ModuleState } from "@studium-autopilot/core";
+import { bundledCatalog, examOverview, type ModuleState } from "@studium-autopilot/core";
 import { describe, expect, it, vi } from "vitest";
 import type { EnrollmentCheck } from "../../state/connections";
 import { cleanText, renderUi } from "../../ui/testing/renderUi";
@@ -36,6 +36,28 @@ function block(modules: readonly ModuleState[], today: string, enrollments: Enro
   const circles = tree.findAllByRole("checkbox").map((node) => node.props.accessibilityLabel);
   return { text: cleanText(tree.text()), circles };
 }
+
+describe("a module examined without a date", () => {
+  it("stays in the checklist and its count, with its form of assessment in place of a promised date", () => {
+    const today = "2027-01-14";
+    const at = (assessment: string) => {
+      const ecoba = bundledCatalog();
+      const catalog = { ...ecoba, modules: ecoba.modules.map((m) => (m.code === "B180" ? { ...m, assessment } : m)) };
+      const study = registrationStudy([running("B180")], [GENERAL], { catalog });
+      const checklist = registrationChecklist(study, examOverview(study, today), today, null)!;
+      const tree = renderUi(
+        <RegistrationBlock checklist={checklist} catalog={catalog} today={today} onOpenExam={() => undefined} />,
+      );
+      const row = tree.all().find((node) => String(node.props.accessibilityLabel).startsWith("B180 ·"));
+      return { count: checklist.items.length, row: cleanText(String(row?.props.accessibilityLabel)) };
+    };
+    const paper = at("Hausarbeit (15 Seiten)");
+    const written = at("Klausur 60 min");
+    expect(paper.row).toBe("B180 · noch anmelden · Hausarbeit (15 Seiten)");
+    expect(written.row).toBe("B180 · noch anmelden · Termin folgt");
+    expect(paper.count).toBe(written.count);
+  });
+});
 
 describe("the checklist's circle", () => {
   it("says before the tap that it registers nobody, and after it whose word it is", () => {

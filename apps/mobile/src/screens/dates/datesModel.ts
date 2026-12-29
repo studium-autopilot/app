@@ -6,6 +6,7 @@ import {
   partProcedures,
   examSemester,
   examsInChosenSitting,
+  isOtherProgramme,
   retakeDeadline,
   semesterDates,
   semesterOfDate,
@@ -19,6 +20,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import { examSeason, type ExamSeason } from "../../ui/charts/pure";
+import type { UndatedModules } from "./almaEnrollments";
 import { examResults, type ExamResult } from "./examState";
 import { examPath } from "../model/events";
 
@@ -72,6 +74,21 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
     procedures: partProcedures(study.catalog),
     retakeBy,
   };
+}
+
+/**
+ * Why no exam with a date lies ahead, the same for Heute and Prüfungen: an exam's date is to follow (also the next semester's,
+ * once this one's exams are written), the semester's modules have none, no module is planned yet, or everything is done.
+ */
+export type NoExamReason = "toFollow" | "withoutDate" | "unplanned" | "done";
+
+export function noExamReason(model: ExamsModel, undated: UndatedModules, study: StudyData): NoExamReason {
+  const { overview, past } = model;
+  const dated =
+    past.length + overview.outsidePeriods.length + overview.periods.flatMap((p) => [...p.exams, ...p.due]).length;
+  if (dated || undated.toFollow.length) return "toFollow";
+  if (undated.withoutDate.length) return "withoutDate";
+  return overview.nonePlanned && !isOtherProgramme(study.profile) ? "unplanned" : "done";
 }
 
 /** Whether Prüfungen lists the event as an exam row (Demnächst, a period's card, Vergangen), where its details open. */

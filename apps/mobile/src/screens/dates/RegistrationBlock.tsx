@@ -1,7 +1,8 @@
-import { type IsoDate, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
+import { catalogModule, type IsoDate, type ProgrammeCatalog, type Registration } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import {
+  assessment,
   Button,
   dayMonth,
   DenseRow,
@@ -123,7 +124,7 @@ const maySay = (item: ChecklistItem, checklist: RegistrationChecklist) =>
 
 /**
  * One module: still to register while the window is open, or "von dir eingetragen" once the student said so; its exam's day or
- * "Termin folgt"; the tap to say it. Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
+ * "Termin folgt", or the form of assessment of a module without one; the tap to say it. Where Alma's page lists the registration, "laut Alma" (with the day of the read when it isn't today's) and a check the tap
  * can't undo: what Alma says isn't the student's switch. Another status Alma gives stands in Alma's word.
  */
 function ChecklistRow({
@@ -161,7 +162,11 @@ function ChecklistRow({
             ? [{ label: "noch anmelden", tone: soon ? "warn" : "neutral" }]
             : [];
   const meta = joinParts(
-    exam ? joinParts(shortDate(exam.date, today), distance(exam.date, today)) : "Termin folgt",
+    exam
+      ? joinParts(shortDate(exam.date, today), distance(exam.date, today))
+      : item.dateToFollow
+        ? "Termin folgt"
+        : assessment(catalogModule(catalog, code)?.assessment ?? ""),
     own?.meta,
   );
   return (

@@ -12,8 +12,10 @@ import type { StudyData } from "../data";
 import { allExams, examSemester, examsInChosenSitting, notStudentsExam, type Exam } from "../exams/exams";
 import { closingDay, phaseOf, type Registration } from "../exams/registrations";
 import { visibleEvents } from "../exams/relevance";
-import { isDone, stateOf } from "../plan/status";
+import { isDone, stateOf, type ModuleState } from "../plan/status";
+import { mayHaveExamDate } from "../regulations/examDates";
 import { inPlan, placement, trackRules } from "../rules/track";
+import type { ModuleFacts } from "../rules/types";
 import type { ExamPeriod, ExamSitting } from "../semester/calendar";
 import { studyTimeline } from "../semester/studySemesters";
 import { attemptsExhausted, resitDue } from "./resitDue";
@@ -36,7 +38,11 @@ export interface ExamOverview {
    * Planned modules of the current semester (or registered or running) with no exam in a shown period, none ahead and none this
    * semester already written, not done and not due in a shown Nachholtermin.
    */
+  undated: readonly ModuleCode[];
+  /** Those of `undated` whose exam will get a date (`examDateExpected`); the others are examined in another way, or not at all. */
   dateToFollow: readonly ModuleCode[];
+  /** No module of the catalog is planned for the current semester, nor registered or running, done ones counted too. */
+  nonePlanned: boolean;
   /** Exams and interim tests of this time that fall outside the shown periods (Prüfungen: "Demnächst"). */
   outsidePeriods: readonly Exam[];
   /** Exam registration windows from the first of this month to the end of the last shown period, by opening day; one per span of days. */
@@ -54,6 +60,11 @@ const WINDOW_LEAD_DAYS = 90;
 /** Without exam periods the timeline's windows reach this far ahead. */
 const WINDOW_HORIZON_DAYS = 120;
 
+/** Whether the module waits for an exam date: its form of assessment may be an exam, or the student registered for it. */
+export function examDateExpected(module: ModuleFacts, state: ModuleState | undefined): boolean {
+  return state?.status === "registered" || mayHaveExamDate(module.assessment);
+}
+
 export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   const periods = [...data.calendar.examPeriods]
     .filter((period) => period.end >= today)
@@ -69,25 +80,26 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   );
   const semester = timeline.current.semester.name;
   const current = new Set<ModuleCode>();
+  const expected = new Set<ModuleCode>();
+  let nonePlanned = true;
   for (const module of data.catalog.modules) {
     const state = stateOf(data.modules, module.code);
-    if (
-      !inPlan(data.catalog, module, state, data.profile.track) ||
-      (state && isDone(state.status)) ||
-      attemptsExhausted(data.catalog, module.code, state)
-    )
-      continue;
+    if (!inPlan(data.catalog, module, state, data.profile.track)) continue;
     const thisSemester =
       placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester ||
       state?.status === "registered" ||
       state?.status === "running";
-    if (thisSemester) current.add(module.code);
+    if (!thisSemester) continue;
+    nonePlanned = false;
+    if ((state && isDone(state.status)) || attemptsExhausted(data.catalog, module.code, state)) continue;
+    current.add(module.code);
+    if (examDateExpected(module, state)) expected.add(module.code);
   }
   const within = (period: ExamPeriod) => (exam: Exam) => period.start <= exam.date && exam.date <= period.end;
   const due = periods.map((period) => resitDue(data, period, exams, exams.filter(within(period)), current, today));
   const dueSomewhere = new Set(due.flat());
   // An exam of this semester already written is the module's exam: its result is open, not its date (bug: S100 on 20.02.).
-  const dateToFollow = [...current].filter(
+  const undated = [...current].filter(
     (code) =>
       !dueSomewhere.has(code) &&
       !exams.some(
@@ -127,7 +139,7 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   }
 
   // The modules this season is about: an exam date ahead or in a shown period, or still waiting for one.
-  const mine = new Set<ModuleCode>([...dateToFollow, ...dueSomewhere]);
+  const mine = new Set<ModuleCode>([...undated, ...dueSomewhere]);
   for (const exam of exams)
     if (exam.moduleCode !== undefined && !exam.interimTest && (periodOf(exam.date) || exam.date >= today))
       mine.add(exam.moduleCode);
@@ -153,7 +165,9 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
       registration: periodWindows[i] ?? null,
       due: due[i] ?? [],
     })),
-    dateToFollow,
+    undated,
+    dateToFollow: undated.filter((code) => expected.has(code)),
+    nonePlanned,
     outsidePeriods,
     windows,
     registrationOf,
