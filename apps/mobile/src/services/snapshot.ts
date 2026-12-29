@@ -252,7 +252,6 @@ export function createSnapshotBuilder(
           rt.device.sidebarModules,
           rt.device.sidebar,
           rt.device.barVersion,
-          rt.device.modulePart,
           rt.device.datesView,
           rt.device.loginCardPutAway,
           rt.device.programmeRequest,

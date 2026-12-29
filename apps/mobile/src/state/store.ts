@@ -36,7 +36,6 @@ export type {
   DeviceSettings,
   DocumentStorageStatus,
   DatesView,
-  ModulePart,
   SettingsActions,
   SyncProblem,
   SyncStatus,

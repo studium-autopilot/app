@@ -41,7 +41,6 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
     setSidebarModules: act((r, open) => setDevice(r, "sidebarModules", open)),
     setSidebar: act((r, sidebar) => setDevice(r, "sidebar", sidebar)),
     setBarVersion: act((r, version) => setDevice(r, "barVersion", version)),
-    setModulePart: act((r, part) => setDevice(r, "modulePart", part)),
     setDatesView: act((r, view) => setDevice(r, "datesView", view)),
     putAwayLoginCard: act((r) => setDevice(r, "loginCardPutAway", true)),
   };

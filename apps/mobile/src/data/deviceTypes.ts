@@ -27,7 +27,7 @@ import type { AssistantChange } from "../state/assistantChanges";
 import type { AssistantSetup } from "../state/assistantSetup";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
-import type { DatesView, MensaPlanState, ModulePart, SyncProblem } from "../state/store";
+import type { DatesView, MensaPlanState, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -250,8 +250,6 @@ export interface DeviceValues {
   sidebar: "wide" | "narrow" | null;
   /** The bar's version the student tries (`runtime/bars.ts`, `BAR_TRIAL`); null: the app's. */
   barVersion: BarVersion | null;
-  /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
-  modulePart: ModulePart;
   /** Termine's switch "Pflicht | Alles". */
   datesView: DatesView;
   /**
@@ -477,7 +475,6 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   sidebarModules: true,
   sidebar: null,
   barVersion: null,
-  modulePart: "files",
   datesView: "required",
   programmeRequest: null,
   connector: NO_CONNECTOR,

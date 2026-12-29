@@ -2,9 +2,6 @@
 import type { BarVersion } from "../runtime/bars";
 import type { RelayStatus } from "./relay";
 
-/** The module page's two parts in one column: "Überblick" and "Unterlagen". */
-export type ModulePart = "overview" | "files";
-
 /** Termine's switch "Pflicht | Alles": only what the student must do or attend, or the optional offers too. */
 export type DatesView = "required" | "all";
 
@@ -21,8 +18,6 @@ export interface DeviceSettings {
   sidebar: "wide" | "narrow" | null;
   /** The bar's version the student tries (`BAR_TRIAL`); null: the app's. */
   barVersion: BarVersion | null;
-  /** The module page's part in one column: the one the student used last, on any module; Unterlagen at first. */
-  modulePart: ModulePart;
   /** Termine's switch, as the student left it; Pflicht at first (Philip, 23.12.). */
   datesView: DatesView;
   /** The student put away Heute's card asking for the Uni-Login. */
@@ -84,8 +79,6 @@ export interface SettingsActions {
   setSidebar(sidebar: "wide" | "narrow"): Promise<void>;
   /** Which of the bar's versions this device tries (`bars.ts` › BAR_TRIAL). */
   setBarVersion(version: BarVersion): Promise<void>;
-  /** The module page's part chosen in one column; the next module page opens on it. */
-  setModulePart(part: ModulePart): Promise<void>;
   /** Termine's switch; the page opens on it next time. */
   setDatesView(view: DatesView): Promise<void>;
   /** "Später" on Heute's card asking for the Uni-Login: it doesn't come back on this device. */
