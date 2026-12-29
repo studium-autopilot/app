@@ -8,11 +8,11 @@ link here. The design is in the code and its tests.
 - **`open` (proof of work, `SYNC_OPEN`):** lets devices without an attestation (Windows, Mac, Simulator, unattested Android) sync without an iPhone. Its work bounds are tuned for slow Hermes phones (~15–20 s at `15x8`).
 - **Device fallback (`client/create.ts`):** falls back once to the next gate when one is unsupported, off or refused its proof, never on Apple, network or full errors. The UI names distinct causes; only App Attest failures mention Apple.
 
-## The live line (`packages/relay/src/live.ts`)
-- It says that another device changed the files, how many others are open, and why it ends a line, never a file, a name, a device id or a key. What it says is only a reason to sync, so a lost message costs time, never data.
-- **Uploads hurry only while another device is open** (`apps/mobile/src/state/syncTiming.ts`), since each counts against the relay's day. Alone, a device keeps the thrifty waits and hands over what waits when another opens or its own app closes.
-- **It may fail without harm** (blocked WebSockets, the binding missing, the account's Durable Object limit used up): devices then look for changes every minute at first, then every ten. To check it: with two devices open, a to-do added on one shows on the other within about 5 s; after a minute instead, the line is down. Then look for `live_failed` in the Worker's logs (`wrangler tail`) and at the account's Durable Object requests in Cloudflare's dashboard. Nothing needs repairing on the devices: they open the line again by themselves.
-- React Native sends an `Origin` on every WebSocket, so this one route takes requests with one; the device token still decides.
+## When changes arrive late: checking the live line
+Without the line nothing is lost and nothing needs repairing on the devices: they look for changes themselves and open it again.
+1. Check it only after an hour in which neither device changed anything, on a day with few changes: after many, uploads wait a minute or longer on purpose, with the line standing. Open the app on two devices and add a to-do on one. On the other within about 5 s: the line stands. After a minute or more: it is down.
+2. Down on one network only: that network blocks WebSockets. Nothing to do.
+3. Down everywhere: check that the deployed Worker has the `LIVE` binding (› Going live, step 6), look for `live_failed` in its logs (`wrangler tail --format json --env=""` in `apps/connector`), and in Cloudflare's dashboard whether the account's Durable Objects used up the free day. That limit resets at 00:00 UTC.
 
 ## Limits, Budgets and the Brake
 - **Budgets:** the relay takes 30 % of each shared Cloudflare Free limit, R2 by hard caps beside the connector's worst case. Counts flush per isolate, and failed flushes are retried, so the relay brakes early rather than late. Account-wide usage needs `CF_ANALYTICS_TOKEN` and `CF_ACCOUNT_ID`. `node apps/connector/scripts/health.mjs --relay` checks the same rules.
