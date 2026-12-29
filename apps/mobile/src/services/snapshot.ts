@@ -19,7 +19,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { CanteenId } from "@studium-autopilot/uni";
-import type { MensaValues } from "../data/deviceRepo";
+import type { MensaValues } from "../data/mensaValues";
 import type { ConnectionsSnapshot } from "../state/connections";
 import type { ConnectorSnapshot } from "../state/connector";
 import type { LearningSnapshot } from "../state/learning";
@@ -132,8 +132,8 @@ export function createSnapshotBuilder(
   const settings = memo(deviceSettingsOf);
   const timetableChanges = memo(openTimetableChanges);
   const mensa = memo((values: MensaValues, canteen: CanteenId, loading: ReadonlySet<CanteenId>): MensaSnapshot => ({
+    ...values,
     canteen,
-    plans: values.plans,
     loading,
   }));
   const mail = memo((unread: number | null): MailSnapshot => ({

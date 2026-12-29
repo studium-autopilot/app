@@ -23,6 +23,7 @@ import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
+import { campusJourneys } from "./journeys/campus.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
@@ -44,6 +45,7 @@ export const JOURNEYS = [
   ...postfachMailJourneys,
   ...assistantLineJourneys,
   ...learningDocsJourneys,
+  ...campusJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
   ...navigationJourneys,
@@ -64,9 +66,9 @@ export const SMOKE_JOURNEYS = [
   "karten-session",
   "studium-overview",
   "postfach",
+  "einstellungen",
   "kontakte",
   "mensa",
-  "einstellungen",
   "widgets-today",
   "ui-gallery",
   "nav",

@@ -19,7 +19,6 @@ import { adoptContainer, indexForSearch, refreshDocumentsView } from "../service
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
-import { chooseCanteen, loadMensa, shownCanteen } from "../services/mensa";
 import { askSystem } from "../services/notificationAnswer";
 import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
@@ -35,6 +34,7 @@ import type { RefreshOutcome } from "./connections";
 import { connectorActions, connectorWork } from "./connectorActions";
 import { learningActions, type Act } from "./learningActions";
 import { loginActions } from "./loginActions";
+import { mensaActions } from "./mensaActions";
 import { mirrorActions, pushAfterRefresh } from "./mirrorActions";
 import { ownRefreshes } from "./ownRefreshes";
 import { relayActions } from "./relayActions";
@@ -316,10 +316,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       },
       unawaited,
     }),
-    mensa: {
-      loadMensa: act((r, canteen, force = false) => loadMensa(r, canteen ?? shownCanteen(r), force)),
-      chooseCanteen: act((r, canteen) => chooseCanteen(r, canteen)),
-    },
+    mensa: mensaActions(act),
     settings: settingsActions(act, {
       emit,
       writeWidgets,

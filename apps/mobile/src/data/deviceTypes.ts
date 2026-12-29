@@ -12,13 +12,7 @@ import {
   type PlanEntry,
   type SentDeckEntry,
 } from "@studium-autopilot/connector/client";
-import {
-  DEFAULT_CANTEEN,
-  INITIAL_LOGIN_STATE,
-  type CanteenId,
-  type FeedId,
-  type LoginState,
-} from "@studium-autopilot/uni";
+import { INITIAL_LOGIN_STATE, type FeedId, type LoginState } from "@studium-autopilot/uni";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
@@ -26,7 +20,8 @@ import type { AssistantChange } from "../state/assistantChanges";
 import type { AssistantSetup } from "../state/assistantSetup";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
-import type { DatesScale, DatesView, MensaPlanState, SyncProblem } from "../state/store";
+import { MENSA_DEFAULTS, type MensaValues } from "./mensaValues";
+import type { DatesScale, DatesView, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -166,13 +161,6 @@ export const NO_CARRIED = {
   notWhole: [],
   lackingSince: {},
 } as const satisfies Partial<SyncValues>;
-
-export interface MensaValues {
-  /** The canteen picked last on this device; one picked on any device since it syncs comes first (`shownCanteen`). */
-  canteen: CanteenId;
-  /** Each canteen's plan as last fetched (`services/mensa.ts`). */
-  plans: Partial<Record<CanteenId, MensaPlanState>>;
-}
 
 export interface DeviceValues {
   deviceId: string;
@@ -464,7 +452,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   centralReader: 0,
   sourceGroupsReader: 0,
   enrollments: null,
-  mensa: { canteen: DEFAULT_CANTEEN, plans: {} },
+  mensa: MENSA_DEFAULTS,
   sessionChanges: [],
   almaReader: 0,
   changeNotifications: { timetable: true, ilias: true, documents: true },

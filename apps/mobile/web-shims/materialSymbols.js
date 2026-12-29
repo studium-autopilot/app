@@ -95,6 +95,7 @@ const MATERIAL = {
   laptopcomputer: "laptop_mac",
   "laptopcomputer.and.iphone": "devices",
   "line.3.horizontal": "menu",
+  leaf: "eco",
   "line.3.horizontal.decrease.circle": "filter_alt",
   "line.3.horizontal.decrease.circle.fill": "filter_alt",
   link: "link",
