@@ -39,8 +39,11 @@ what they can't: fix the code, never disable a rule or weaken a test to get gree
   `runtimeVersion` in `apps/mobile/app.config.ts` in the same commit.
 
 ## Needs Philip, or never
-- Changes reach `main` only by squash PR from a topic branch; Philip merges (or a full-send run he started). Answer every
-  CodeRabbit comment: fix it, or reply why not.
+- Changes reach `main` only by squash PR from a topic branch; Philip merges (or a full-send run he started).
+- Before you report a PR as ready to merge, get CodeRabbit's review of it (Philip, 29.12.): it doesn't start by itself. Once
+  the branch is final, comment `@coderabbitai review` on the PR; this needs no further OK. Answer every finding: fix it, or
+  reply why not. All PRs share a small hourly limit: when CodeRabbit names a wait, trigger again after it, not before. If it
+  can't review the PR (over 100 files), say so in the report; never call an unreviewed PR reviewed.
 - App Store Connect, TestFlight, Google Play, the Microsoft Store and every release need Philip's OK.
 - Never merge, rebase onto or push a commit from before `3b85b575` (the private archive).
 - `docs/datenschutz.md` is generated from Philip's private drafts: never edit it by hand or copy it to the website.
