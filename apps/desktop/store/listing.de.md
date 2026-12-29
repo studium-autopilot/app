@@ -21,8 +21,6 @@ and mail, on their PC). Privacy policy URL:
 https://studium-autopilot.github.io/datenschutz/
 ```
 
-The page must have its Windows section (unit U7) before the first submission: today it describes the iPhone app only.
-
 ## Properties › Support info
 
 Website
@@ -47,7 +45,7 @@ The reserved name, **Studium Autopilot** (Partner Center offers it in a drop-dow
 ## Store listing › Description <!-- limit: 10000 -->
 
 ```text
-Studium Autopilot bringt ILIAS, Alma und dein Semester auf deinen PC: Unterlagen, Stundenplan, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für die Studiengänge der Wirtschaftswissenschaft an der Universität Tübingen: Bachelor, Master, Lehramt und Nebenfach.
+Studium Autopilot bringt ILIAS, Alma und dein Semester auf deinen PC: Unterlagen, Stundenplan, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für Studierende der Universität Tübingen, mit den Studienregeln vieler Studiengänge: Wirtschaftswissenschaft, Informatik, Psychologie, die Naturwissenschaften und weitere, im Bachelor, Master, Lehramt und Nebenfach.
 
 HEUTE
 • Was heute ansteht: deine Woche mit Vorlesungen, Übungen und Räumen, die nächsten Fristen, Ausfälle und Raumwechsel, neue Unterlagen und was du heute lernst
@@ -131,7 +129,7 @@ Dein Uni-Postfach
 Shown at the top of the page; Microsoft shows the first 270 characters in some views, so this stays under that.
 
 ```text
-Unterlagen aus ILIAS, Stundenplan aus Alma, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für die Wirtschaftswissenschaft an der Universität Tübingen. Ein privates Projekt, keine App der Universität.
+Unterlagen aus ILIAS, Stundenplan aus Alma, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für viele Studiengänge an der Universität Tübingen. Ein privates Projekt, keine App der Universität.
 ```
 
 ## Store listing › Search terms <!-- limit: 40 per line, 7 lines -->

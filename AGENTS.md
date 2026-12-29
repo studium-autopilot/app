@@ -45,4 +45,5 @@ what they can't: fix the code, never disable a rule or weaken a test to get gree
 - Never merge, rebase onto or push a commit from before `3b85b575` (the private archive).
 - `docs/datenschutz.md` is generated from Philip's private drafts: never edit it by hand or copy it to the website.
 - Other agents may share this checkout: work in your own worktree, or commit only your own hunks through a temporary index.
+- A fact strangers read about the app changes (programmes, platforms, links): `docs/public-texts.md` lists every place.
 - A report Philip forwards usually comes from another student: reason from the code and public data, not his account.
