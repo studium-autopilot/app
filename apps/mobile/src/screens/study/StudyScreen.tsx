@@ -88,14 +88,14 @@ function ProgrammeStudy() {
   const sources = useMemo(() => officialSources(study.catalog), [study.catalog]);
   // A part's own milestone (each part's Orientierungsprüfung) carries the part's name: "Orientierungsprüfung Englisch".
   const milestoneName = useCallback<MilestoneName>(
-    (kind, part) => {
+    (kind, part, index) => {
       const own =
         kind === "orientation" && part !== undefined
           ? trackRules(study.catalog, study.profile.track).parts?.[part]?.orientation
           : undefined;
       const label = own
         ? ORIENTATION_LABEL[orientationKind(own)].name
-        : milestoneLabel(study.catalog, study.profile.track, kind);
+        : milestoneLabel(study.catalog, study.profile.track, kind, index);
       const name = part === undefined ? undefined : study.catalog.composition?.parts[part]?.name;
       return name ? `${label} ${name}` : label;
     },

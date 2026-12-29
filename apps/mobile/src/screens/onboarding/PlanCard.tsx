@@ -1,8 +1,14 @@
-import { isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
+import {
+  isOtherProgramme,
+  profileInCatalog,
+  semesterOfDate,
+  studySemesterNumber,
+  unitOf,
+} from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { count, ects, SPACE, Txt } from "../../ui";
+import { amount, count, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
@@ -33,7 +39,14 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  // Where the study start decides the plan, the one the student has just picked.
+  const { track } = profileInCatalog(study.catalog, {
+    ...study.profile,
+    studyStart: draft.studyStart,
+    track: draft.track,
+  });
+  const plan = useMemo(() => (known ? planOf(study, track) : null), [known, study, track]);
+  const unit = unitOf(study.catalog);
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },
@@ -41,12 +54,21 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
         semesterOfDate(today),
       )
     : null;
-  const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
+  const id = known ? `${study.catalog.id} ${typeof track === "string" ? track : ""}` : "none";
   const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
   if (size === "strip")
     return (
       <StageCard>
-        <PlanChart plan={plan} id={id} now={null} height={STRIP} names={false} numbered={false} empty={empty} />
+        <PlanChart
+          plan={plan}
+          id={id}
+          now={null}
+          height={STRIP}
+          names={false}
+          numbered={false}
+          empty={empty}
+          unit={unit}
+        />
       </StageCard>
     );
   const name = unanswered ? undefined : (programmeName(study.profile, draft.missingName) ?? undefined);
@@ -65,7 +87,13 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   return (
     <StageCard
       label={name}
-      end={plan ? (named ? `${count(plan.length, "Semester", "Semester")}, ${ects(total)}` : ects(total)) : undefined}
+      end={
+        plan
+          ? named
+            ? `${count(plan.length, "Semester", "Semester")}, ${amount(total, unit)}`
+            : amount(total, unit)
+          : undefined
+      }
       style={styles.fill}
     >
       <View style={styles.chart} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
@@ -78,6 +106,7 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
             names={named}
             numbered={plan !== null || unanswered}
             empty={empty}
+            unit={unit}
           />
         ) : null}
       </View>

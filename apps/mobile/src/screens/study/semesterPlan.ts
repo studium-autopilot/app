@@ -10,6 +10,8 @@ import {
   moduleScale,
   stateOf,
   trackRules,
+  unitOf,
+  type AmountUnit,
   type Milestone,
   type ModuleCode,
   type ModuleStatus,
@@ -21,7 +23,15 @@ import {
   type TrackId,
 } from "@studium-autopilot/core";
 import type { CellLook, ColumnMarker, MarkerState } from "../../ui/charts/pure";
-import { decimal, ects, markLabel, markValue, MODULE_STATUS_LABEL, ORIENTATION_LABEL } from "../../ui/text";
+import {
+  amount,
+  decimal,
+  markLabel,
+  markValue,
+  moduleAmount,
+  MODULE_STATUS_LABEL,
+  ORIENTATION_LABEL,
+} from "../../ui/text";
 import { milestoneSemester, type MilestoneName } from "./journeyModel";
 
 export interface PlanCell {
@@ -90,7 +100,7 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
     look,
     accessibilityLabel: [
       `${module.code} ${facts?.title ?? ""}`.trim(),
-      ects(module.ects),
+      moduleAmount(module.ects, unitOf(study.catalog)),
       what,
       graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
     ]
@@ -104,10 +114,16 @@ function markerState(milestone: Milestone): MarkerState {
   return milestone.done === false && milestone.past ? "missed" : "open";
 }
 
-function columnMeta(semester: ProgressSemester): string {
+function columnMeta(semester: ProgressSemester, unit: AmountUnit): string {
   if (semester.entry.leave) return "beurlaubt";
-  if (semester.when === "future") return ects(semester.plannedEcts);
-  return `${decimal(semester.earnedEcts)} / ${ects(semester.plannedEcts)}`;
+  if (semester.when === "future") return amount(semester.plannedEcts, unit);
+  return doneOfPlanned(semester, unit);
+}
+
+/** "6 / 30 ECTS"; "keine Leistung" where a Staatsexamen's plan has none in the semester. */
+export function doneOfPlanned({ earnedEcts, plannedEcts }: ProgressSemester, unit: AmountUnit): string {
+  const planned = amount(plannedEcts, unit);
+  return moduleAmount(plannedEcts, unit) === null ? planned : `${decimal(earnedEcts)} / ${planned}`;
 }
 
 /** The same for a narrow column: "6/30", "30", "–". */
@@ -122,6 +138,7 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
   const blockNames = (ids: readonly string[]) =>
     ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   const thesis = trackRules(study.catalog, study.profile.track).thesis;
+  const unit = unitOf(study.catalog);
   return progress.semesters.map((semester): PlanColumn => {
     const { entry } = semester;
     const name = entry.semester.name;
@@ -131,10 +148,10 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
         key: `open-${index}`,
         code: null,
         label: blockNames(open.blocks),
-        value: ects(open.ects),
+        value: amount(open.ects, unit),
         ects: open.ects,
         look: "open",
-        accessibilityLabel: `${blockNames(open.blocks)}, ${ects(open.ects)} offen`,
+        accessibilityLabel: `${blockNames(open.blocks)}, ${amount(open.ects, unit)} offen`,
       })),
     ];
     // Where the path draws them (`milestoneSemester`). The thesis is a cell of its semester already; its diamond would say it twice.
@@ -148,20 +165,20 @@ export function planColumns(study: StudyData, progress: StudyProgress, milestone
       key: name,
       title,
       sub: entry.studySemester || entry.leave ? name : "",
-      meta: columnMeta(semester),
+      meta: columnMeta(semester, unit),
       metaShort: columnMetaShort(semester),
       now: semester.when === "current",
       markers: milestones.map((m, index) => ({
         key: `${m.kind}-${m.part ?? ""}-${m.date}-${index}`,
-        label: milestoneName(m.kind, m.part),
+        label: milestoneName(m.kind, m.part, m.index),
         state: markerState(m),
       })),
       cells,
       accessibilityLabel: [
         title,
         entry.studySemester || entry.leave ? name : null,
-        columnMeta(semester),
-        ...milestones.map((m) => milestoneName(m.kind, m.part)),
+        columnMeta(semester, unit),
+        ...milestones.map((m) => milestoneName(m.kind, m.part, m.index)),
       ]
         .filter(Boolean)
         .join(", "),
@@ -184,6 +201,7 @@ export function planLooks(columns: readonly PlanColumn[]): CellLook[] {
  */
 export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyTimeline): PlanColumn[] {
   const blocks = study.catalog.rules[track]?.blocks ?? [];
+  const unit = unitOf(study.catalog);
   const blockNames = (ids: readonly string[]) =>
     ids.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" / ");
   return modelPlanColumns(study.catalog, track, study.modules).map((column): PlanColumn => {
@@ -196,10 +214,10 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
           key: `block-${index}`,
           code: null,
           label: name,
-          value: ects(cell.ects),
+          value: amount(cell.ects, unit),
           ects: cell.ects,
           look: "open",
-          accessibilityLabel: `${name}, ${ects(cell.ects)}`,
+          accessibilityLabel: `${name}, ${amount(cell.ects, unit)}`,
         };
       }
       const facts = catalogModule(study.catalog, cell.code);
@@ -217,7 +235,7 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
         look: LOOK[cell.status],
         accessibilityLabel: [
           `${cell.code} ${facts?.title ?? ""}`.trim(),
-          ects(cell.ects),
+          moduleAmount(cell.ects, unit),
           MODULE_STATUS_LABEL[cell.status],
           cell.orientation ? ORIENTATION_LABEL[cell.orientation].name : null,
           graded && state?.grade !== undefined ? markLabel(state.grade, scale) : null,
@@ -230,12 +248,12 @@ export function modelPlanGrid(study: StudyData, track: TrackId, timeline: StudyT
       key: title,
       title,
       sub: semester?.semester.name ?? "",
-      meta: ects(column.ects),
+      meta: amount(column.ects, unit),
       metaShort: decimal(column.ects),
       now: timeline.current.studySemester === column.studySemester && !timeline.beforeStart,
       markers: [],
       cells,
-      accessibilityLabel: [title, semester?.semester.name, ects(column.ects)].filter(Boolean).join(", "),
+      accessibilityLabel: [title, semester?.semester.name, amount(column.ects, unit)].filter(Boolean).join(", "),
     };
   });
 }

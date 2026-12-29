@@ -4,6 +4,7 @@ import {
   programmeOf,
   semesterOfDate,
   studySemesterNumber,
+  unitOf,
 } from "@studium-autopilot/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -153,6 +154,7 @@ function ArrivalPlan() {
         now={n}
         height={regular ? Math.min(420, height - WORDS) : 190}
         names={regular}
+        unit={unitOf(study.catalog)}
       />
       {line ? (
         <Txt variant="small" hyphens={false}>

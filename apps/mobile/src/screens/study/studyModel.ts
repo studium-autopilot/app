@@ -14,6 +14,7 @@ import {
   studyTimeline,
   titleKey,
   trackRules,
+  unitOf,
   visibleEvents,
   type CourseSeries,
   type EventData,
@@ -24,6 +25,7 @@ import {
   type ModuleState,
   type ModuleStatus,
   type OrientationRule,
+  type OrientationStatus,
   type ProgrammeCatalog,
   type ProgressSemester,
   type SemesterName,
@@ -73,11 +75,11 @@ export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleIt
 /**
  * The Orientierungsprüfung as slots of its smallest module (EcoBA: 24 ECTS = four 6-ECTS slots): each passed module fills as
  * many as its ECTS make, named by its code; the rest stay empty. Null where the track has none. `rule`: one part's own, in a
- * degree made of parts.
+ * degree made of parts. Leistungen fill no more slots than the rule counts (three Klausuren without the Grundlagenfach: two).
  */
 export function orientationSlots(
   study: StudyData,
-  passed: readonly ModuleCode[],
+  { passed, ects }: Pick<OrientationStatus, "passed" | "ects">,
   rule: OrientationRule | undefined = trackRules(study.catalog, study.profile.track).orientation,
 ): (ModuleCode | null)[] | null {
   if (!rule) return null;
@@ -90,7 +92,8 @@ export function orientationSlots(
     const size = study.catalog.modules.find((m) => m.code === code)?.ects ?? slot;
     return Array.from({ length: Math.max(1, Math.round(size / slot)) }, () => code);
   });
-  return Array.from({ length: count }, (_, i) => filled[i] ?? null);
+  const most = unitOf(study.catalog) === "ects" ? count : Math.floor(ects / slot);
+  return Array.from({ length: count }, (_, i) => (i < most ? (filled[i] ?? null) : null));
 }
 
 /**
@@ -169,12 +172,23 @@ export function semesterGroups(
     const outside = [...semester.choosable, ...semester.modules.filter((m) => !m.inPlan).map((m) => m.code)].filter(
       (code) => !listed.has(code),
     );
+    // A Staatsexamen's plan names lectures that count for no Leistung: listed after the semester's Leistungen.
+    const lectures = trackRules(study.catalog, study.profile.track).modelPlan.flatMap((entry) =>
+      entry.kind === "module" && entry.ects === 0 && entry.studySemester === semester.entry.studySemester
+        ? [entry.code]
+        : [],
+    );
     // As the grid has them: a module the model plan spreads (SQ100) belongs to both of its semesters.
     const here = new Set(semester.modules.map((m) => m.code));
     return {
       key: name,
       semester,
-      items: items.filter((i) => here.has(i.module.code)),
+      items: [
+        ...items.filter((i) => here.has(i.module.code)),
+        ...study.catalog.modules
+          .filter((m) => lectures.includes(m.code) && !listed.has(m.code))
+          .map((module) => itemOf(study, progress.timeline, module)),
+      ],
       choosable: study.catalog.modules
         .filter((m) => outside.includes(m.code))
         .map((module) => itemOf(study, progress.timeline, module)),

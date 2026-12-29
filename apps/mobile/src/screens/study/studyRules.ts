@@ -6,6 +6,8 @@
 import {
   studyRulesOf,
   thesisRulesOf,
+  trackByStart,
+  unitOf,
   type Milestone,
   type MilestoneKind,
   type PartAdditional,
@@ -60,7 +62,7 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
   const add = (title: string, text: string, rule: Sourced) => groups.push({ title, lines: [ruleLine(text, rule)] });
 
   const track = rules.trackChoice;
-  if (track && study.catalog.tracks.length > 1) {
+  if (track && study.catalog.tracks.length > 1 && !trackByStart(study.catalog)) {
     const text = track.wording ?? `Bis zum Beginn des ${track.studySemester}. Fachsemesters`;
     add(milestoneName("chooseTrack"), `${text}${when(milestone("chooseTrack"), false)}`, track);
   }
@@ -96,6 +98,13 @@ export function studyRuleGroups(study: StudyData, progress: StudyProgress, miles
       title: milestoneName("allExams"),
       lines: [baseLine, ...partExceptionLines(study.catalog, final.byPart)],
     });
+  }
+  // What the programme's own ordinance sets beyond these steps, each under its own title (a Staatsexamen's exams and admission).
+  for (const rule of rules.further ?? []) add(rule.title, rule.wording, rule);
+  if (unitOf(study.catalog) === "proof") {
+    const { total } = progress.ects;
+    const text = `Die App zählt ${total} Leistungen, jede als eine. Die Studienordnung selbst nennt keine Gesamtzahl`;
+    groups.push({ title: "Leistungen", lines: [{ text, basis: null, sources: "" }] });
   }
   const { grade, additional } = rules;
   const decimals =

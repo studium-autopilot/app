@@ -6,6 +6,8 @@ import {
   moduleShortCode,
   moduleShortName,
   sharedStudySemesters,
+  unitOf,
+  type AmountUnit,
   type ProgrammeCatalog,
   type StudyProfile,
   type TrackChoice,
@@ -25,6 +27,8 @@ export interface PlanBlock {
   /** Null: a block the student chooses modules for. */
   code: string | null;
   name: string;
+  /** Its share of the drawn height: its ECTS, or one for each module of a programme that counts none. */
+  size: number;
   /** Which of the app's module colours it takes. */
   colour: number;
   /** Differs between the Varianten while the choice is open. */
@@ -63,7 +67,8 @@ export function planOf(
     n: column.studySemester,
     blocks: column.cells.map((cell, i): PlanBlock => {
       const open = chosen === null && !later && !shared.has(column.studySemester);
-      const chosenLater = { key: `${column.studySemester}-${i}`, ects: cell.ects, code: null, colour: 0, open };
+      const size = unitOf(catalog) === "ects" ? cell.ects : Math.max(1, cell.ects);
+      const chosenLater = { key: `${column.studySemester}-${i}`, ects: cell.ects, size, code: null, colour: 0, open };
       if (cell.kind === "block") {
         const areas = cell.blocks.map((id) => blocks.find((b) => b.id === id)?.name ?? id).join(" oder ");
         return { ...chosenLater, name: cell.blocks.length > 1 && areas.length > AREAS ? FREE_LABEL : areas };
@@ -72,6 +77,7 @@ export function planOf(
       return {
         key: `${column.studySemester}-${i}`,
         ects: cell.ects,
+        size,
         code: moduleShortCode(catalog, cell.code),
         name: moduleShortName(catalog, cell.code),
         // By its place in the plan: another answer never recolours a module.
@@ -114,6 +120,9 @@ export function stretches(plan: readonly PlanSemester[], now: number | null): Pl
   return out;
 }
 
-/** The tallest semester's ECTS, at least a full one's: what the stage's height stands for. */
-export const planHeight = (plan: readonly PlanSemester[]): number =>
-  Math.max(30, ...plan.map((semester) => semester.blocks.reduce((sum, block) => sum + block.ects, 0)));
+/** The tallest semester, in ECTS at least a full one's: what the stage's height stands for. */
+export const planHeight = (plan: readonly PlanSemester[], unit: AmountUnit = "ects"): number =>
+  Math.max(
+    unit === "ects" ? 30 : 1,
+    ...plan.map((semester) => semester.blocks.reduce((sum, block) => sum + block.size, 0)),
+  );

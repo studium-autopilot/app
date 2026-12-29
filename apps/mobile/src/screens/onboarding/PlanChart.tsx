@@ -1,6 +1,7 @@
+import type { AmountUnit } from "@studium-autopilot/core";
 import { useEffect, useState } from "react";
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
-import { nameHead, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
+import { amount, nameHead, RADIUS, SHRINK, SPACE, Txt, useReduceMotion, useTheme } from "../../ui";
 import { OPEN_LABEL, planHeight, semesterLine, stretches, type PlanBlock, type PlanSemester } from "./planModel";
 
 const GAP = 3;
@@ -17,7 +18,8 @@ const LABEL = 20;
 const EMPTY: readonly PlanSemester[] = [1, 2, 3, 4, 5, 6].map((n) => ({ n, blocks: [] }));
 
 /**
- * A model plan drawn to scale: a column per semester, a block per module as high as its ECTS, in the app's module colours; what
+ * A model plan drawn to scale: a column per semester, a block per module as high as its ECTS (in a
+ * Staatsexamen all alike), in the app's module colours; what
  * the student still chooses is dashed, and semesters that wait for the Variante are one quiet area. Once their semester is
  * known, it alone keeps its colours. A new plan is laid down semester by semester. `plan` null: the area it will fill, on an iPad
  * its columns.
@@ -30,6 +32,7 @@ export function PlanChart({
   names,
   numbered = true,
   empty = "",
+  unit: counted = "ects",
 }: {
   plan: readonly PlanSemester[] | null;
   /** Another id is another plan, and drawn anew. */
@@ -43,6 +46,8 @@ export function PlanChart({
   numbered?: boolean;
   /** What the area says while there is no plan. */
   empty?: string;
+  /** What the programme counts (`unitOf`). */
+  unit?: AmountUnit;
 }) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -60,7 +65,7 @@ export function PlanChart({
   }, [id, reduce, drawn]);
   const columns = plan ?? EMPTY;
   const area = height - (numbered ? LABEL : 0);
-  const unit = area / planHeight(columns);
+  const unit = area / planHeight(columns, counted);
   const inside = width / columns.length - GAP - BLOCK_SIDES;
   const inPlan = columns.some((column) => column.n === now);
   const total = columns.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b.ects, 0), 0);
@@ -71,7 +76,7 @@ export function PlanChart({
       accessibilityLabel={
         plan
           ? [
-              `Musterstudienplan: ${columns.length} Semester, ${total} ECTS`,
+              `Musterstudienplan: ${columns.length} Semester, ${amount(total, counted)}`,
               names ? semesterLine(plan, now ?? 1) : null,
             ]
               .filter(Boolean)
@@ -122,7 +127,7 @@ export function PlanChart({
                     <Block
                       key={block.key}
                       block={block}
-                      height={Math.max(4, block.ects * unit - GAP)}
+                      height={Math.max(4, block.size * unit - GAP)}
                       room={names ? inside : 0}
                       quiet={inPlan && now !== first.n}
                     />

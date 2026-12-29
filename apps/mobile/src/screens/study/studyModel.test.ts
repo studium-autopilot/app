@@ -134,9 +134,13 @@ describe("orientationSlots", () => {
 
   it("fills a part's own rule, not the track's", () => {
     const study = studyOf(ecoba, "economics");
-    expect(orientationSlots(study, ["B110"])).toEqual(["B110", null, null, null]);
+    expect(orientationSlots(study, { passed: ["B110"], ects: 6 })).toEqual(["B110", null, null, null]);
     expect(
-      orientationSlots(study, ["B110"], { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 }),
+      orientationSlots(
+        study,
+        { passed: ["B110"], ects: 6 },
+        { modules: ["B110", "S100"], requiredEcts: 12, deadlineStudySemester: 2 },
+      ),
     ).toEqual(["B110", null]);
   });
 });

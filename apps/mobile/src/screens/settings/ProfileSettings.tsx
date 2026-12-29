@@ -8,6 +8,7 @@ import {
   partSlot,
   poChoices,
   programmeOf,
+  trackByStart,
   PROGRAMMES,
   targetOn,
   type ProgrammeId,
@@ -31,7 +32,7 @@ function leaveWord(leave: readonly string[]): string {
  * Deine Angaben: the Vorname on its own, then the study: Studiengang with its Prüfungsordnung (only where the study start leaves
  * a choice), the second part of a degree made of parts (Nebenfach, zweites Fach: its name, "Noch nicht in der App" where the app
  * has none, "Wählen" for a profile from before parts, which stays a single programme until the student chooses), and its Variante
- * under it (a Variante the programme decides alone is greyed there; where the Lehramt degree's only choice is the subject that
+ * under it (a Variante the programme decides alone is greyed there, one the Studienbeginn decides has no row; where the Lehramt degree's only choice is the subject that
  * carries the thesis, "Abschlussarbeit"), Studienbeginn, Urlaubssemester and
  * Zielnote; for a programme the app doesn't have yet its name in the student's words (`programmeName`), without Variante and
  * Zielnote. Each row changes only its own setting, in a pull-down where there are a few choices, else in a sheet with that one
@@ -136,7 +137,7 @@ export function ProfileSettings() {
             onChange={(choice) => void actions.study.updateProfile({ track: choice })}
             detail={thesis ? "Das Fach, in dem du sie schreibst" : "Deine Spezialisierung im Studiengang"}
           />
-        ) : (
+        ) : trackByStart(study.catalog) ? null : (
           // The programme has one Variante: nothing to choose, so the row is greyed under the Studiengang that decides it.
           <SettingRow
             symbol="arrow.triangle.branch"
