@@ -85,8 +85,9 @@ export function weekGridWidth(input: {
   return Math.max(0, Math.floor(card - 2 * input.pad - 1));
 }
 
-/** The small pictures' height at least (ECTS, Gesamtnote): an iPhone's, an upright iPad's, and in landscape, where the row beside the river gives them more. */
-export const PICTURE_HEIGHT = { phone: 156, upright: 176, column: 150 } as const;
+/** The small pictures' height at least (ECTS, Gesamtnote): an iPhone's, an upright iPad's, and in landscape, where the row beside the river gives
+ * them more; and the desk's (Lernen) where it has a row of its own. */
+export const PICTURE_HEIGHT = { phone: 156, upright: 176, column: 150, desk: 116 } as const;
 
 /** A small picture's width in its first frame: half an iPhone, a third of an upright iPad, half the lists' column in landscape. */
 export function pictureWidth(input: { width: number; margin: number; regular: boolean; landscape: boolean }): number {

@@ -4,8 +4,9 @@ import { PRESSED_OPACITY, RADIUS, SPACE, Txt, useLayout, useTheme } from "../../
 
 /** Up to this text size the words fit into the sky; larger ones stand under the picture. */
 const SKY_TEXT = 1.15;
-/** Narrower, an iPad's large number would run into what stands at the right. */
+/** Narrower or lower, an iPad's large number would run into what stands at the right or under it. */
 const NARROW = 220;
+const LOW = 130;
 
 export interface Size {
   width: number;
@@ -36,7 +37,7 @@ export function PictureCard({ first, title, inWords, lines, ink, label, picture,
   const [size, setSize] = useState(first);
   const inSky = fontScale <= SKY_TEXT;
   const colour = inSky ? ink : colors.text;
-  const variant = inWords ? "section" : regular && size.width < NARROW ? "area" : "metric";
+  const variant = inWords ? "section" : regular && (size.width < NARROW || size.height < LOW) ? "area" : "metric";
   return (
     <Pressable
       onPress={onPress}

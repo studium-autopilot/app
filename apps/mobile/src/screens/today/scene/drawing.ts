@@ -3,7 +3,7 @@ import { box, n } from "./pen";
 
 /** What moves about its point (`SmallScene` says how); `mirrored`, the other way round. */
 export interface Move {
-  kind: "rope" | "arm" | "flag" | "birds";
+  kind: "rope" | "arm" | "flag" | "birds" | "pen" | "steam" | "breath";
   x: number;
   y: number;
   mirrored?: boolean;
@@ -19,6 +19,17 @@ export interface Shape {
   dash?: string;
   opacity?: number;
   move?: Move;
+}
+
+/** A word in the picture, around its middle. */
+export interface Label {
+  key: string;
+  text: string;
+  x: number;
+  y: number;
+  ink: string;
+  /** Its size in the drawing's measure. */
+  size: number;
 }
 
 /** The shapes in their order, parted wherever one moves: each part is a layer of its own. */

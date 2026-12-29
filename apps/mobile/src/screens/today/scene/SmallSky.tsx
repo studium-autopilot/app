@@ -16,12 +16,15 @@ export function SmallSky({
   sky,
   orb,
   cloud,
+  words = WORDS.width,
 }: {
   id: string;
   frame: SceneFrame;
   sky: SkyNow;
   orb: { x: number; y: number };
   cloud: { x: number; y: number };
+  /** How far the words reach. */
+  words?: number;
 }) {
   const { width, height, s } = frame;
   const { light, moon } = sky;
@@ -32,7 +35,7 @@ export function SmallSky({
     sx: steady(i, 1) * width,
     sy: steady(i, 2) * height * 0.55,
     r: (0.4 + steady(i, 3) * 0.5) * s,
-  })).filter(({ sx, sy }) => (sx > WORDS.width || sy > WORDS.height) && Math.hypot(sx - x, sy - y) > 16 * s);
+  })).filter(({ sx, sy }) => (sx > words || sy > WORDS.height) && Math.hypot(sx - x, sy - y) > 16 * s);
   return (
     <>
       <Defs>

@@ -2,9 +2,9 @@
  * The scale on the hill: a signpost at either end, a stone at every grade between, the flag at the
  * Zielnote and the student at their grade.
  */
-import { contrast, mix, RIVER } from "../../../ui/tokens";
-import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
-import type { Light } from "../scene/light";
+import { mix, RIVER } from "../../../ui/tokens";
+import { chisel, type Label, type SceneFrame, type Shape } from "../scene/drawing";
+import { inkOn, type Light } from "../scene/light";
 import { dot } from "../scene/pen";
 import { seasonOf } from "./landShapes";
 import { heightAt, trailBand } from "./trail";
@@ -19,15 +19,6 @@ export interface WalkFacts {
   /** The scale's grades; the first and the last have a signpost with their number. */
   signs: readonly { place: number; text: string }[];
   month: number;
-}
-
-/** A word in the picture, around its middle. */
-export interface Label {
-  key: string;
-  text: string;
-  x: number;
-  y: number;
-  ink: string;
 }
 
 /** The path's depth, seen from the side. */
@@ -65,10 +56,6 @@ export function walkShapes(
     labels: drawn.flatMap(({ labels }) => labels),
   };
 }
-
-/** The ink that reads on a ground. */
-const inkOn = (ground: string) =>
-  contrast(RIVER.inkDark, ground) >= contrast(RIVER.inkLight, ground) ? RIVER.inkDark : RIVER.inkLight;
 
 /** A board at either end of the scale, lit by its own lamp in the dark; the grades between are milestones at the path. */
 function signShapes(frame: SceneFrame, light: Light, signs: WalkFacts["signs"]) {
@@ -108,6 +95,7 @@ function signShapes(frame: SceneFrame, light: Light, signs: WalkFacts["signs"]) 
     x: X(place),
     y: Y(heightAt(place) - 6 - tall / 2),
     ink: inkOn(board),
+    size: 9.8,
   }));
   return { shapes, labels };
 }

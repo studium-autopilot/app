@@ -1,20 +1,17 @@
 import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { shallowEqual, useSnapshotSelector } from "../../state/store";
-import { openPage } from "../../runtime/navigation";
-import { SPACE, Tile, TileGrid, useLayout } from "../../ui";
-import { cardsTile } from "../learning/todayModel";
+import { useSnapshotSelector } from "../../state/store";
+import { SPACE, TileGrid, useLayout } from "../../ui";
 import { ChurchCard } from "./church/ChurchCard";
-import { learnTile } from "./emptyTiles";
+import { DeskCard } from "./desk/DeskCard";
 import { HillCard } from "./hill/HillCard";
 import { PICTURE_HEIGHT, pictureWidth } from "./todayLayout";
-import { useMissingData } from "./useDataState";
 
 /**
  * Heute's tiles beside or under the river, which says the deadline, the exam and the semester: Lernen, ECTS and the Gesamtnote,
  * side by side, or as a `column` as tall as the river: Lernen over the other two, as on an iPhone (`TodayGlance`). A programme
- * the app doesn't have yet has no ECTS or grade (only its regulations fill them), and Karteikarten counts the cards due in place
- * of Lernen.
+ * the app doesn't have yet has no ECTS or grade (only its regulations fill them), and the desk has only
+ * the cards due.
  */
 export function TodayTiles({
   tiles,
@@ -26,40 +23,18 @@ export function TodayTiles({
   column?: boolean;
 }) {
   const { width, margin, regular } = useLayout();
-  const { learning, plan, study } = useSnapshotSelector(
-    (s) => ({ learning: s.learning, plan: s.plan, study: s.study }),
-    shallowEqual,
-  );
-  const missing = useMissingData();
-  const due = learning.due.new + learning.due.review + learning.due.learning;
+  const study = useSnapshotSelector((s) => s.study);
   const first = {
     width: pictureWidth({ width, margin, regular, landscape: column }),
     height: column ? PICTURE_HEIGHT.column : PICTURE_HEIGHT.upright,
   };
-  const learn = learnTile(plan, due, missing);
-  const cards = cardsTile(due);
-  const shown = isOtherProgramme(study.profile)
-    ? [
-        <Tile
-          key="cards"
-          label="Karteikarten"
-          category="learning"
-          value={cards.value}
-          valueSmall
-          sub={cards.sub}
-          onPress={() => openPage("/karteikarten")}
-        />,
-      ]
+  const other = isOtherProgramme(study.profile);
+  const wide = other || column ? 2 * first.width + SPACE.m : first.width;
+  const desk = <DeskCard key="learn" first={{ width: wide, height: column ? PICTURE_HEIGHT.desk : first.height }} />;
+  const shown = other
+    ? [desk]
     : [
-        <Tile
-          key="learn"
-          label="Lernen"
-          category="learning"
-          value={learn.value}
-          valueSmall={learn.value.length > 10}
-          sub={learn.sub}
-          onPress={() => openPage("/lernplan")}
-        />,
+        desk,
         <ChurchCard key="ects" ects={tiles.ects} today={today} first={first} />,
         <HillCard key="grade" grade={tiles.grade} target={tiles.targetGrade} today={today} first={first} />,
       ];
@@ -83,7 +58,7 @@ export function TodayTiles({
 const styles = StyleSheet.create({
   column: { flex: 1, gap: SPACE.m },
   row: { flex: 1, flexDirection: "row", gap: SPACE.m },
-  // The pictures need the height; Lernen says its two lines in less.
+  // The church and the hill need more height than the desk.
   pictures: { flex: 1.4 },
   cell: { flex: 1, minWidth: 0 },
 });

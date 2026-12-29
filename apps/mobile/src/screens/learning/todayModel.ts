@@ -1,6 +1,6 @@
 import type { IsoDate, Todo, TodayPick } from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule, PlanSnapshot } from "../../services/planView";
-import { count, joinParts, minutes, shortDate } from "../../ui/text";
+import { joinParts, minutes, shortDate } from "../../ui/text";
 import { restOfWeek, restSummary } from "./planChartModel";
 
 export interface TodayRow {
@@ -106,28 +106,4 @@ export function todayProgress(plan: PlanTotals): { text: string; done: boolean }
   if (plan.spent > 0 && !plan.today.length) return { text: "Für heute geschafft", done: true };
   if (plan.spent > 0) return { text: `${minutes(plan.spent)} geschafft`, done: false };
   return { text: plan.today.length ? "noch nichts abgehakt" : "nichts eingeplant", done: false };
-}
-
-/**
- * Heute's "Lernen" tile in the Lernplan's own words: the time today's open rows still need, with what is done and the cards due;
- * else the cards due; else that the day is done or nothing is planned. Cards alone never call the day done while chapters wait,
- * and checked chapters never do while cards are due: the line under the cards then says what is checked.
- */
-export function learningTile(plan: PlanTotals, cards: number): { value: string; sub?: string } {
-  const open = plan.today.reduce((sum, pick) => sum + pick.minutes, 0);
-  const due = cards > 0 ? count(cards, "Karte", "Karten") : null;
-  const progress = todayProgress(plan).text;
-  if (open > 0) return { value: minutes(open), sub: joinParts(progress, due) };
-  if (due) return plan.spent > 0 ? { value: due, sub: `${minutes(plan.spent)} abgehakt` } : { value: due };
-  return plan.spent > 0
-    ? { value: "geschafft", sub: `${minutes(plan.spent)} abgehakt` }
-    : { value: "nichts eingeplant" };
-}
-
-/**
- * Heute's tile for a programme the app doesn't have yet, whose Lernplan (by module) stays away: the cards due, opening
- * Karteikarten.
- */
-export function cardsTile(cards: number): { value: string; sub: string } {
-  return { value: cards > 0 ? count(cards, "Karte", "Karten") : "keine", sub: "fällig" };
 }
