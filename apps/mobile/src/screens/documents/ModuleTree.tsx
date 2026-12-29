@@ -20,6 +20,7 @@ import { LinkRow, NoteRow, SessionsRow, TreeLine } from "./TreeRows";
 import { useFileActions } from "./useFileActions";
 import { useSeenOnLeave } from "./useSeenOnLeave";
 import { useTreeMemory, useTreeOpen, type TreeMemory } from "./useTreeOpen";
+import { useVisit } from "./useVisit";
 
 /**
  * The module's Unterlagen as ILIAS's folder tree (Philip, 06.12.: students who only know ILIAS find their files there), one list:
@@ -44,12 +45,13 @@ export function ModuleTree({
   memory?: TreeMemory;
 }) {
   const documents = useSnapshotSelector((s) => s.documents);
-  const { markChangesSeen } = useActions().documents;
+  const { markChangesSeen, visitFolders } = useActions().documents;
   const actions = useFileActions();
   const see = useSeenOnLeave();
   const fallback = useTreeMemory();
   const kept = memory ?? fallback;
   const id = contents.folder.id;
+  useVisit(id);
   const pages = documents.coursePages.filter((page) => page.folderId === id);
   // On the data only: `own` is a new element each render, and the tree and its news would be worked out again at every key
   // typed in the search.
@@ -168,7 +170,14 @@ export function ModuleTree({
             roomy={false}
             open={row.open}
             loose={row.depth > 0}
-            onPress={row.fixed ? undefined : () => toggle(row.key)}
+            onPress={
+              row.fixed
+                ? undefined
+                : () => {
+                    if (!row.open) void visitFolders([row.folder.id]);
+                    toggle(row.key);
+                  }
+            }
           />,
         );
       case "sessions":

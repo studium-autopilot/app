@@ -255,6 +255,8 @@ export type PreparedFile = "ready" | "pending" | "missing" | "failed";
 
 export interface DocumentActions {
   downloadDocument(id: string): Promise<DownloadOutcome>;
+  /** The student opened these folders (`FolderRow.id`): what they show is read again, quietly, unless that was just now. */
+  visitFolders(folders: readonly string[]): Promise<void>;
   markDocumentsSeen(ids: readonly string[]): Promise<void>;
   /** The student saw these changes (`ChangeInfo.id`): expanded the edit or opened the new thing. */
   markChangesSeen(ids: readonly string[]): Promise<void>;

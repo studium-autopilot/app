@@ -1,8 +1,8 @@
 /**
  * The order of a sync run's work (`sync.ts`): what to fetch next, the moment a place is free. Active courses' roots every run
  * (within 60 % of the budget), then groups' roots, the containers never listed yet, the download queue, then containers that are
- * due (the longest due first, active courses before quiet ones, quiet courses' roots included). A listing's page videos come
- * first, while their token holds.
+ * due (within that share those that keep changing, then the longest due, active courses before quiet ones, quiet courses' roots
+ * included). A listing's page videos come first, while their token holds, then the folders the student opened (`attention.ts`).
  *
  * Listings run at once with listings and downloads with downloads, never a listing beside a download: a listing can rename, move,
  * replace or remove the very document a download is about to place, or take its folder away. When the next piece is of the other
@@ -10,6 +10,7 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import type { AbortSignalLike } from "../http/transport";
+import { isLively, nextOpened, type Attention } from "./attention";
 import { AUTO_DOWNLOAD_MAX_BYTES, type RunStop } from "./download";
 import { isVisitable } from "./reconcile";
 import { REVISIT } from "./schedule";
@@ -22,6 +23,9 @@ export type CrawlEnd = { reason: "budget" } | { reason: "aborted" };
 /** What the order reads and keeps of a run. */
 export interface CrawlState {
   tree: DocumentTree;
+  attention?: Attention;
+  /** When the folders of today's modules are due (`dueForToday`), as the crawl began. */
+  dueToday: ReadonlyMap<string, number>;
   clock: Clock;
   signal: AbortSignalLike | null;
   budget: { ms: number };
@@ -60,9 +64,12 @@ export const PAGE_RESERVE_MS = 2_000;
 const DOWNLOAD_RESERVE_MS = 3_000;
 /** A cautious mobile rate, to start a download only when it can finish within the budget. */
 const ASSUMED_BYTES_PER_SECOND = 1_000_000;
+/** The part of the budget the active roots, then the folders that keep changing may go first in; the rest is the others'. */
 const ROOTS_SHARE = 0.6;
 
 export const remaining = (run: CrawlState) => run.deadline - run.clock.now();
+
+const shareLeft = (run: CrawlState) => run.clock.now() - run.startedAt <= ROOTS_SHARE * run.budget.ms;
 
 /**
  * The next root of an active course, every run: one request finds new sessions' material, new folders and files at the top. When
@@ -72,7 +79,7 @@ export const remaining = (run: CrawlState) => run.deadline - run.clock.now();
  */
 function nextRoot(run: CrawlState, type: "crs" | "grp"): ContainerRow | null {
   const roots = rootsToList(run, type);
-  if (roots.length > 0 && run.clock.now() - run.startedAt > ROOTS_SHARE * run.budget.ms) {
+  if (roots.length > 0 && !shareLeft(run)) {
     run.skippedRoots += roots.length;
     run.rootsClosed.add(type);
     return null;
@@ -127,13 +134,15 @@ export function downloadQueue(run: CrawlState, now = run.startedAt): DocumentRow
     );
 }
 
-/**
- * The next download that fits into the remaining budget (smaller files may still fit after a large one didn't); with `fresh`,
- * only page videos listed in this run.
- */
-function nextDownload(run: CrawlState, fresh: boolean): DocumentRow | null {
+/** Which files the next download may be: any, only page videos listed in this run, or only files of a folder it listed. */
+type Pick = "any" | "fresh video" | "listed now";
+
+/** The next download that fits into the remaining budget (smaller files may still fit after a large one didn't). */
+function nextDownload(run: CrawlState, pick: Pick): DocumentRow | null {
   for (const document of downloadQueue(run)) {
-    if (run.downloading.has(document.id) || (fresh && !run.freshVideos.has(document.id))) continue;
+    if (run.downloading.has(document.id)) continue;
+    if (pick === "fresh video" && !run.freshVideos.has(document.id)) continue;
+    if (pick === "listed now" && !run.visited.has(document.parentId)) continue;
     const expectedMs =
       DOWNLOAD_RESERVE_MS + ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) / ASSUMED_BYTES_PER_SECOND) * 1000;
     if (remaining(run) >= expectedMs) return document;
@@ -146,21 +155,22 @@ function nextDownload(run: CrawlState, fresh: boolean): DocumentRow | null {
  * a failing one waits for its retry, or once its last good listing is a day old it would be asked on every run.
  */
 function dueAt(run: CrawlState, row: ContainerRow): number {
-  const capped = run.active.has(row.courseId) && row.failures === 0;
-  return capped && row.listedAt !== null
-    ? Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs)
-    : row.nextVisitAt;
+  if (!run.active.has(row.courseId) || row.failures > 0 || row.listedAt === null) return row.nextVisitAt;
+  return Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs, run.dueToday.get(row.id) ?? row.nextVisitAt);
 }
 
 /**
  * Containers to list now; active courses' roots aren't among them, `nextRoot` takes those every run. Never listed first, then
- * the longest due, active courses before quiet ones: ordered by course, the revisits of the courses higher up in "Meine Kurse
+ * those that keep changing (the morning's new file is most likely in one), only within their share of the budget, then the longest due, active courses before quiet ones: ordered by course, the revisits of the courses higher up in "Meine Kurse
  * und Gruppen" take every short run, and a lower course's folders go unread for days (S110 showed 3 of its 58 files on
  * 12.11.2026).
  */
 export function dueContainers(run: CrawlState): ContainerRow[] {
   const priority = byCoursePriority(run);
-  const rank = (row: ContainerRow) => (row.listedAt === null ? 0 : 2) + (run.active.has(row.courseId) ? 0 : 1);
+  const now = run.clock.now();
+  const livelyFirst = shareLeft(run);
+  const rank = (row: ContainerRow) =>
+    (row.listedAt === null ? 0 : livelyFirst && isLively(row, now) ? 2 : 4) + (run.active.has(row.courseId) ? 0 : 1);
   return [...run.tree.containers.values()]
     .filter(isDue(run))
     .sort(
@@ -216,12 +226,18 @@ function listingOf(run: CrawlState, row: ContainerRow | null): Work | null {
 }
 
 /**
- * The next piece of work. "courses": active courses' roots (groups are placed only once those are read). "rest": active groups'
+ * What a run is at: "courses" and "rest" one after the other, or "opened" alone, for a folder opened while no sync runs.
+ */
+export type Phase = "courses" | "rest" | "opened";
+
+/**
+ * The next piece of work. "opened": the folders the student opened, before anything else in every phase, and their files.
+ * "courses": active courses' roots (groups are placed only once those are read). "rest": active groups'
  * roots, containers never listed, the download queue, then containers that are due. Containers never listed come before the
  * download queue: a row for every file ILIAS has matters more than a download (a tap fetches one), and a queue of lecture videos
  * must not keep the rest of the tree unread. A first sync lists the tree, then downloads.
  */
-export function take(run: CrawlState, phase: "courses" | "rest"): Work | null {
+export function take(run: CrawlState, phase: Phase): Work | null {
   if (run.ended || run.stopped) return null;
   if (run.signal?.aborted) {
     run.ended = { reason: "aborted" };
@@ -232,14 +248,20 @@ export function take(run: CrawlState, phase: "courses" | "rest"): Work | null {
   return work;
 }
 
-function next(run: CrawlState, phase: "courses" | "rest"): Work | null {
-  const video = nextDownload(run, true);
+function next(run: CrawlState, phase: Phase): Work | null {
+  const video = nextDownload(run, "fresh video");
   if (video) return { kind: "download", document: video };
+  const opened = run.attention && nextOpened(run.tree, run.attention.opened, run.visited, run.clock.now());
+  if (opened) return listingOf(run, opened);
+  if (phase === "opened") {
+    const file = nextDownload(run, "listed now");
+    return file && { kind: "download", document: file };
+  }
   if (phase === "courses") return listingOf(run, nextRoot(run, "crs"));
   const first = dueContainers(run)[0] ?? null;
   const unlisted = nextRoot(run, "grp") ?? (first?.listedAt === null ? first : null);
   if (unlisted) return listingOf(run, unlisted);
-  const document = nextDownload(run, false);
+  const document = nextDownload(run, "any");
   if (document) return { kind: "download", document };
   return listingOf(run, first);
 }

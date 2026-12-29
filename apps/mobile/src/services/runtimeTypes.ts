@@ -20,6 +20,7 @@ import type {
   MailSockets,
   PageTexts,
   Placing,
+  RunQueue,
   Sleep,
   TimeoutProbe,
   Transfers,
@@ -135,6 +136,10 @@ export interface DocumentsRuntime {
   readonly transfers: Transfers;
   /** Syncs and taps change the files' tree, the files and their rows one at a time, on one tree. */
   readonly placing: Placing;
+  /** The folders the student opened and no sync has read since (`Attention.opened`). */
+  readonly opened: Set<string>;
+  /** One document sync at a time: a refresh's, or the short one of an opened folder. */
+  readonly syncs: RunQueue;
   /** The running pass that reads new downloads into the search index, if any. */
   indexing: Promise<void> | null;
   /** The running `settleStorage`, if any: the files move to the folder the student chose. */

@@ -160,6 +160,13 @@ export async function applyRead(run: Run, id: string, listing: ContainerListing)
   const description = fresh.parentId === null ? fresh.description : ownListingDescription(fresh, pageDescription);
   const describes = container.listingVersion >= PAGE_DESCRIPTIONS_SINCE ? note : null;
   await noteText(describes, "description", fresh.id, fresh.courseId, fresh.description, description);
+  const text = (page: unknown, below: string | null) => JSON.stringify([page, below]);
+  if (
+    result.changed ||
+    fresh.listedAt === null ||
+    text(fresh.page, fresh.description) !== text(listing.page, description)
+  )
+    run.report.changed++;
   await saveContainer(run.store, run.tree, {
     ...fresh,
     ...schedule,

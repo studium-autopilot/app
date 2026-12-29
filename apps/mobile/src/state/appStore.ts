@@ -283,7 +283,10 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       waitUntilIdle: async () => {
         const r = await runtime();
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
+        // An opened folder's own short sync, too.
+        await r.docs.syncs(async () => undefined);
       },
+      addingDone: async () => adding,
       holdAdding: (run) => {
         const held: Promise<unknown> = run
           .catch(() => undefined)

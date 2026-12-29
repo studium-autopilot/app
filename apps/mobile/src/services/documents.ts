@@ -18,7 +18,7 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, catalogOf, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { berlinToday, catalogOf, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
 import { outcomeOfDownload } from "./problems";
@@ -164,20 +164,57 @@ export async function runSync(
   signal: AbortSignal | null = null,
 ): Promise<SyncReport> {
   await settleContainer(rt);
-  return syncDocuments({
-    signal,
+  return rt.docs.syncs(() =>
+    syncDocuments({ ...syncDeps(rt, client), budget: { ms: budgetMs }, signal, ...(onProgress ? { onProgress } : {}) }),
+  );
+}
+
+/** Long enough for an opened folder's page and the usual new file; anything bigger comes with the next refresh or a tap. */
+const OPENED_BUDGET_MS = 20_000;
+
+/**
+ * The student opened these folders: what they show is read again unless that was just now. A running sync reads them next;
+ * without one, or for what it left, a short sync of their own does. Nothing on the screen says so, and the screens are built again
+ * only when something is new.
+ */
+export async function visitFolders(rt: Runtime, client: IliasClient, folders: readonly string[]): Promise<void> {
+  for (const folder of folders) rt.docs.opened.add(folder);
+  const report = await rt.docs.syncs(async () =>
+    rt.docs.opened.size && !rt.device.documentStorage.moving
+      ? syncDocuments({ ...syncDeps(rt, client), budget: { ms: OPENED_BUDGET_MS }, openedOnly: true })
+      : null,
+  );
+  // Not read (no connection, a pause ILIAS asked for): the next refresh's own order holds again.
+  for (const folder of folders) rt.docs.opened.delete(folder);
+  if (!report || report.changed + report.downloaded === 0) return;
+  await refreshDocumentsView(rt);
+  rt.changed();
+}
+
+/** Modules with a class today, by the student's own timetable data. */
+function modulesToday(rt: Runtime): ReadonlySet<ModuleCode> {
+  const today = berlinToday(rt.deps.clock);
+  const codes = new Set<ModuleCode>();
+  for (const { series, sessions } of [rt.reference.timetables.alma, rt.reference.timetables.central]) {
+    const now = new Set(sessions.filter((session) => session.date === today).map((session) => session.seriesId));
+    for (const one of series) if (one.moduleCode && now.has(one.id)) codes.add(one.moduleCode);
+  }
+  return codes;
+}
+
+function syncDeps(rt: Runtime, client: IliasClient) {
+  return {
     client,
+    attention: { opened: rt.docs.opened, today: modulesToday(rt) },
     store: rt.docs.store,
     fs: rt.deps.files,
     pageTexts: pageTextsOf(rt),
     clock: rt.deps.clock,
     catalog: rt.catalog,
-    budget: { ms: budgetMs },
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
     placing: rt.docs.placing,
-    ...(onProgress ? { onProgress } : {}),
-  });
+  };
 }
 
 /** One file the student tapped; the outcome is for a toast. */

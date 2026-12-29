@@ -51,11 +51,11 @@ export async function chooseStorage(rt: Runtime, root: StorageRoot): Promise<voi
 
 /**
  * Brings the files to the chosen folder when they are elsewhere and iCloud Drive allows it, and updates the notice. One at a time,
- * each after the one running, so a call always sees the state from its own time; the caller makes sure no sync runs meanwhile
- * (`startRefresh` runs it first).
+ * each after the one running, so a call always sees the state from its own time, and in turn with the syncs: an opened folder may
+ * be loading its files.
  */
 export function settleStorage(rt: Runtime): Promise<void> {
-  const run = (rt.docs.storageSettling ?? Promise.resolve()).then(() => settle(rt));
+  const run = (rt.docs.storageSettling ?? Promise.resolve()).then(() => rt.docs.syncs(() => settle(rt)));
   const queued: Promise<void> = run
     .catch(() => undefined)
     .finally(() => {

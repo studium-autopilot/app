@@ -8,6 +8,7 @@ import {
   prepareFile,
   preparePath,
   searchFiles,
+  visitFolders,
 } from "../services/documents";
 import { addOwnFiles, listOwnFiles } from "../services/ownFiles";
 import { isRefreshProblem, withClosed } from "../services/problems";
@@ -19,6 +20,8 @@ export interface DocumentActionDeps {
   runtime(): Promise<Runtime>;
   downloads: Set<Promise<unknown>>;
   waitUntilIdle(): Promise<void>;
+  /** "Datei hinzufügen" has the files to itself while it runs. */
+  addingDone(): Promise<unknown>;
   holdAdding(run: Promise<unknown>): void;
   unawaited(work: Promise<unknown>, step: string): void;
 }
@@ -40,6 +43,19 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       deps.unawaited(indexForSearch(r), "search");
       return outcome;
     }),
+    visitFolders: async (folders) => {
+      const r = await deps.runtime();
+      // The demo's documents change by its script alone, and a network found closed is asked by the refreshes, which wait longer.
+      const closed = r.uni.refresh.problem === "vpn-required" || r.uni.refresh.problem === "offline";
+      const access = r.device.demo || closed ? null : accessOf(r, "background");
+      if (!access) return;
+      await deps.addingDone();
+      const running = visitFolders(r, access.client, folders).catch((error: unknown) =>
+        r.deps.onError?.(error, "documents"),
+      );
+      deps.downloads.add(running);
+      await running.finally(() => deps.downloads.delete(running));
+    },
     searchDocuments: async (query) => searchFiles(await deps.runtime(), query),
     prepareFile: async (id) => prepareFile(await deps.runtime(), id),
     ownFiles: async (code: ModuleCode) => listOwnFiles(await deps.runtime(), code),
