@@ -1,26 +1,37 @@
-import { isOtherProgramme, type DashboardTiles } from "@studium-autopilot/core";
+import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
-import { orientationLine, SPACE, Tile, TileGrid } from "../../ui";
+import { SPACE, Tile, TileGrid, useLayout } from "../../ui";
 import { cardsTile } from "../learning/todayModel";
+import { ChurchCard } from "./church/ChurchCard";
 import { learnTile } from "./emptyTiles";
 import { gradeTile } from "./gradeTile";
+import { CHURCH_HEIGHT, churchWidth } from "./todayLayout";
 import { useMissingData } from "./useDataState";
 
 /**
  * Heute's tiles beside or under the river, which says the deadline, the exam and the semester: Lernen, ECTS and the Gesamtnote,
- * side by side, or as a `column` as tall as the river: Lernen over the other two, as on an iPhone (`TodayGlance`). A programme the app doesn't have yet has no ECTS or grade (only its
- * regulations fill them), and Karteikarten counts the cards due in place of Lernen.
+ * side by side, or as a `column` as tall as the river: Lernen over the other two, as on an iPhone (`TodayGlance`). A programme
+ * the app doesn't have yet has no ECTS or grade (only its regulations fill them), and Karteikarten counts the cards due in place
+ * of Lernen.
  */
-export function TodayTiles({ tiles, column = false }: { tiles: DashboardTiles; column?: boolean }) {
+export function TodayTiles({
+  tiles,
+  today,
+  column = false,
+}: {
+  tiles: DashboardTiles;
+  today: IsoDate;
+  column?: boolean;
+}) {
+  const { width, margin, regular } = useLayout();
   const { learning, plan, study } = useSnapshotSelector(
     (s) => ({ learning: s.learning, plan: s.plan, study: s.study }),
     shallowEqual,
   );
   const missing = useMissingData();
   const due = learning.due.new + learning.due.review + learning.due.learning;
-  const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const learn = learnTile(plan, due, missing);
   const cards = cardsTile(due);
@@ -46,14 +57,12 @@ export function TodayTiles({ tiles, column = false }: { tiles: DashboardTiles; c
           sub={learn.sub}
           onPress={() => openPage("/lernplan")}
         />,
-        <Tile
+        <ChurchCard
           key="ects"
-          label="ECTS"
-          value={`${tiles.ects.earned} / ${tiles.ects.total}`}
-          bar={tiles.ects.earned / tiles.ects.total}
-          // As on the iPhone: "Orientierungsprüfung bestanden" took two lines and made the row's tallest tile (review o3).
-          sub={!orientation ? undefined : orientationLine(orientation)}
-          onPress={() => openPage("/studium")}
+          ects={tiles.ects}
+          today={today}
+          width={churchWidth({ width, margin, regular, landscape: column })}
+          height={column ? CHURCH_HEIGHT.column : CHURCH_HEIGHT.upright}
         />,
         <Tile
           key="grade"
@@ -74,7 +83,7 @@ export function TodayTiles({ tiles, column = false }: { tiles: DashboardTiles; c
     return (
       <View style={styles.column}>
         <View style={styles.row}>{cells.slice(0, 1)}</View>
-        {cells.length > 1 ? <View style={styles.row}>{cells.slice(1)}</View> : null}
+        {cells.length > 1 ? <View style={[styles.row, styles.pictures]}>{cells.slice(1)}</View> : null}
       </View>
     );
   }
@@ -84,5 +93,7 @@ export function TodayTiles({ tiles, column = false }: { tiles: DashboardTiles; c
 const styles = StyleSheet.create({
   column: { flex: 1, gap: SPACE.m },
   row: { flex: 1, flexDirection: "row", gap: SPACE.m },
+  // The church needs the height; Lernen says its two lines in less.
+  pictures: { flex: 1.4 },
   cell: { flex: 1, minWidth: 0 },
 });

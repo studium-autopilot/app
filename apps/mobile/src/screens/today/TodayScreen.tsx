@@ -252,7 +252,7 @@ export function TodayScreen() {
           <Section sections>
             <Section>
               {river}
-              <TodayTiles tiles={tiles} />
+              <TodayTiles tiles={tiles} today={today} />
               {above ? examCard : null}
               {replaced ? (
                 <>

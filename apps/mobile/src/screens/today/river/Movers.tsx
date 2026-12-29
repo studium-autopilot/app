@@ -6,9 +6,9 @@ import { Boat, BOAT, GRIP, Pole, Wake } from "./art/Boat";
 import { clothPath, poleOf, type FlagKind } from "./art/Marks";
 import { flagScale } from "./flags";
 import type { Frame } from "./frame";
-import type { Light } from "./light";
-import { steady } from "./pen";
-import { swing, useLoop } from "./useLoop";
+import type { Light } from "../scene/light";
+import { steady } from "../scene/pen";
+import { swing, useLoop } from "../scene/useLoop";
 
 const NATIVE = Platform.OS !== "web";
 /** The boat stands a little larger on a phone's picture, or its people would be specks. */

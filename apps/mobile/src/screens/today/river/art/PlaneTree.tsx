@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { Path } from "react-native-svg";
 import { mix, RIVER, TREE_YEAR, type TreePaint } from "../../../../ui/tokens";
-import type { Light } from "../light";
-import { cloudPath, dot, n, steady } from "../pen";
+import type { Light } from "../../scene/light";
+import { cloudPath, dot, n, steady } from "../../scene/pen";
 import type { RiverWeek } from "../riverModel";
 
 export interface PlaneTreeProps {

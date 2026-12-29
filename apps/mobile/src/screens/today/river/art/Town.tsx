@@ -1,7 +1,7 @@
 import { Path } from "react-native-svg";
 import type { Frame } from "../frame";
-import type { Light } from "../light";
-import { box, n, steady } from "../pen";
+import type { Light } from "../../scene/light";
+import { box, n, steady } from "../../scene/pen";
 import { RIVER } from "../../../../ui/tokens";
 
 /** How a house of the Neckarfront is built: its gable to the river, a stepped one, timber-framed, or its long side with dormers. */

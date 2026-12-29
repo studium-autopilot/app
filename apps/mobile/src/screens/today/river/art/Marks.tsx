@@ -1,6 +1,6 @@
 import { Circle, Ellipse, Path } from "react-native-svg";
-import type { Light } from "../light";
-import { n } from "../pen";
+import type { Light } from "../../scene/light";
+import { n } from "../../scene/pen";
 import { RIVER } from "../../../../ui/tokens";
 
 export type FlagKind = "deadline" | "exam";

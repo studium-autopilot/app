@@ -1,20 +1,11 @@
 import { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import type { Frame } from "../frame";
-import type { Light } from "../light";
-import { cloudPath, n, steady } from "../pen";
-import type { Sun } from "../sun";
+import type { Light } from "../../scene/light";
+import { cloudPath, moonPath, n, steady } from "../../scene/pen";
+import type { Sun } from "../../scene/sun";
 import { RIVER } from "../../../../ui/tokens";
 
 const STARS = 48;
-
-/** The lit part of the moon at `phase` (0 new, 0.5 full), `r` large, around 0/0. */
-export function moonPath(phase: number, r: number): string {
-  const waxing = phase < 0.5;
-  const terminator = Math.cos(phase * 2 * Math.PI) * r;
-  // The outer half circle on the lit side, then back along the edge of the shadow.
-  const crescent = terminator > 0;
-  return `M0 ${n(-r)}A${n(r)} ${n(r)} 0 0 ${waxing ? 1 : 0} 0 ${n(r)}A${n(Math.abs(terminator))} ${n(r)} 0 0 ${crescent === waxing ? 0 : 1} 0 ${n(-r)}Z`;
-}
 
 /** The sky with the sun or the moon, clear of the words at the top left and right. */
 export function Sky({

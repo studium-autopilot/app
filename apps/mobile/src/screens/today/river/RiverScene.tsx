@@ -8,11 +8,11 @@ import { Flag, Pole, WrittenLantern } from "./art/Marks";
 import { Clouds, Sky } from "./art/Sky";
 import { flagsOf } from "./flags";
 import type { Frame } from "./frame";
-import type { Light } from "./light";
+import type { Light } from "../scene/light";
 import { FlyingCloth, MovingBoat, Ripples } from "./Movers";
 import type { River } from "./riverModel";
-import type { Sun } from "./sun";
-import { swing, useLoop } from "./useLoop";
+import type { Sun } from "../scene/sun";
+import { swing, useLoop } from "../scene/useLoop";
 
 export interface RiverSceneProps {
   river: River;

@@ -1,6 +1,6 @@
 import { Circle, Ellipse, G, Path } from "react-native-svg";
-import type { Light } from "../light";
-import { box, dot, n } from "../pen";
+import type { Light } from "../../scene/light";
+import { box, dot, n } from "../../scene/pen";
 import { RIVER } from "../../../../ui/tokens";
 
 /** The Stocherkahn's length in units; its bow stands on the day shown. */

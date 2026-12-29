@@ -20,11 +20,10 @@ import { useNow } from "../../model/useNow";
 import { useMissingData } from "../useDataState";
 import { frameFor, WIDE } from "./frame";
 import { clothPath } from "./art/Marks";
-import { lightAt } from "./light";
 import { datesOfWeek, riverOf, type RiverDate } from "./riverModel";
 import { RiverScene } from "./RiverScene";
 import { allWritten, headOfWeek, headToday, portsAhead, portsOfWeek, type Port } from "./riverWords";
-import { moonPhase, sunAt } from "./sun";
+import { useSky } from "../scene/useSky";
 
 /** How long a week stays after the finger lifted, before the boat drifts back to today: long enough to read it and tap a date. */
 const STAY = 4000;
@@ -56,11 +55,7 @@ export function RiverCard({ semester, position, studySemester, today, width: fir
   const [width, setWidth] = useState(first);
   const river = useMemo(() => riverOf(study, semester, today), [study, semester, today]);
   const frame = useMemo(() => frameFor(width, river, low), [width, river, low]);
-  const minute = Math.floor(ms / 60_000);
-  const sky = useMemo(() => {
-    const sun = sunAt(minute * 60_000);
-    return { sun, light: lightAt(sun), moon: moonPhase(minute * 60_000) };
-  }, [minute]);
+  const sky = useSky(ms);
   const scrub = useScrub(river.weeks.length);
   const week = scrub.index === null ? null : (semester.weeks[scrub.index] ?? null);
   const { pick } = scrub;

@@ -1,4 +1,4 @@
-import { isOtherProgramme, type DashboardTiles } from "@studium-autopilot/core";
+import { isOtherProgramme, type DashboardTiles, type IsoDate } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
@@ -8,32 +8,30 @@ import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { MiniTile, TilePair } from "./MiniTile";
 import { useMissingData } from "./useDataState";
-import { orientationLine, SPACE } from "../../ui";
+import { ChurchCard } from "./church/ChurchCard";
+import { CHURCH_HEIGHT, churchWidth } from "./todayLayout";
+import { SPACE, useLayout } from "../../ui";
 
 /**
- * Heute's tiles on an iPhone, under the river: Lernen across the width, then ECTS with the Orientierungsprüfung and the
- * Gesamtnote. Small capitals, the bar beside the label, values in the serif at section size (a number with its unit), words in
+ * Heute's tiles on an iPhone, under the river: Lernen across the width, then ECTS as the Stiftskirche (`ChurchCard`) and the
+ * Gesamtnote. Small capitals, values in the serif at section size (a number with its unit), words in
  * the dense rows' title at most two lines (each tile opens the whole).
  */
-export function TodayGlance({ tiles }: { tiles: DashboardTiles }) {
+export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: IsoDate }) {
   const study = useSnapshotSelector((s) => s.study);
+  const { width, margin, regular } = useLayout();
   // A programme the app doesn't have yet: no ECTS or grade (only its regulations fill them), the cards in Lernen's place.
   if (isOtherProgramme(study.profile)) return <CardsTile />;
-  const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   return (
     <View style={styles.glance}>
       <LearnTile />
       <TilePair>
-        <MiniTile
-          label="ECTS"
-          half
-          bar={tiles.ects.earned / tiles.ects.total}
-          value={String(tiles.ects.earned)}
-          unit={`/ ${tiles.ects.total}`}
-          // "Orientierungsprüfung 0 / 24" took two lines of a half tile.
-          sub={!orientation ? undefined : orientationLine(orientation)}
-          onPress={() => openPage("/studium")}
+        <ChurchCard
+          ects={tiles.ects}
+          today={today}
+          width={churchWidth({ width, margin, regular, landscape: false })}
+          height={CHURCH_HEIGHT.phone}
         />
         <MiniTile
           label="Gesamtnote"

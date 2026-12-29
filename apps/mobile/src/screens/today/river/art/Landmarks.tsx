@@ -1,7 +1,7 @@
 import { Path } from "react-native-svg";
 import type { Frame } from "../frame";
-import type { Light } from "../light";
-import { box, dot, n } from "../pen";
+import type { Light } from "../../scene/light";
+import { box, dot, n } from "../../scene/pen";
 import { RIVER } from "../../../../ui/tokens";
 
 /** The Schlossberg with its terraces and Hohentübingen on top, and the Österberg behind the other end of the town. */

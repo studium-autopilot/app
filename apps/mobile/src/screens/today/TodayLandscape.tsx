@@ -44,7 +44,7 @@ export function TodayLandscape(p: TodayLandscapeProps) {
       <View style={styles.lead}>
         <View style={styles.river}>{p.river}</View>
         <View style={styles.side}>
-          <TodayTiles tiles={p.tiles} column />
+          <TodayTiles tiles={p.tiles} today={p.today} column />
         </View>
       </View>
       <View style={styles.main} onLayout={p.onMeasureMain}>

@@ -1,7 +1,7 @@
 import { Circle, Path } from "react-native-svg";
 import { deckOf, type Frame } from "../frame";
-import type { Light } from "../light";
-import { box, dot, n, steady } from "../pen";
+import type { Light } from "../../scene/light";
+import { box, dot, n, steady } from "../../scene/pen";
 import { RIVER } from "../../../../ui/tokens";
 
 export interface Span {

@@ -2,8 +2,8 @@ import { Animated, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { RADIUS, RIVER } from "../../../ui/tokens";
 import type { Frame } from "./frame";
-import { steady } from "./pen";
-import { useLoop } from "./useLoop";
+import { steady } from "../scene/pen";
+import { useLoop } from "../scene/useLoop";
 
 /** Two sheets of snowflakes at two speeds, each twice as tall as the sky, so a loop has no seam. Only while it moves. */
 export function Snowfall({ frame, moving }: { frame: Frame; moving: boolean }) {

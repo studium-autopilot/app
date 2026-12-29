@@ -24,7 +24,7 @@ export function TodayPhone({ tiles, river, today, examCard, replaced, week, foot
     <Section sections>
       <Section gap={SPACE.s}>
         {river}
-        <TodayGlance tiles={tiles} />
+        <TodayGlance tiles={tiles} today={today} />
         {examCard}
         {replaced ? <LearningToday /> : week}
       </Section>
