@@ -129,19 +129,30 @@ describe("a timetable change seen on one device", () => {
   });
 
   it("is news again too where another device saw it without a connection, and its row comes only after that", async () => {
-    for (const off of ["cancelled", "gone"] as const) {
+    // `first`: this device's first timetable has the lecture cancelled already, which is no change to it.
+    for (const [off, first] of [
+      ["cancelled", false],
+      ["gone", false],
+      ["cancelled", true],
+    ] as const) {
       let now = clock.now();
       const [{ rt: here }, { rt: offline }] = [
         await raceDevice(14, { now: () => now }),
         await raceDevice(15, { now: () => now }),
       ];
-      for (const rt of [here, offline]) await noteTimetableChanges(rt, feed("held"), feed(off));
+      for (const rt of first ? [offline] : [here, offline]) await noteTimetableChanges(rt, feed("held"), feed(off));
       await markTimetableChangesSeen(
         offline,
         offline.device.sessionChanges.map((one) => one.id),
       );
       now += 3_600_000;
       await noteTimetableChanges(here, feed(off), feed("held"));
+      // Unseen, a lecture that came back and went again is as this device first read it: no news.
+      if (first)
+        await markTimetableChangesSeen(
+          here,
+          here.device.sessionChanges.map((one) => one.id),
+        );
       await noteTimetableChanges(here, feed("held"), feed(off));
       const rows = [await seenRow(offline), await seenRow(here)];
       for (const order of [rows, [...rows].reverse()]) {
