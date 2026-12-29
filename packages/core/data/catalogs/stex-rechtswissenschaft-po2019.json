@@ -28,8 +28,8 @@
     },
     {
       "id": "ljpa",
-      "title": "Hinweisblätter des Landesjustizprüfungsamts (Zulassung, Freiversuch, praktische Studienzeit)",
-      "url": "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/hinweise-fuer-studierende-der-rechtswissenschaft"
+      "title": "Landesjustizprüfungsamt: Staatsprüfung in der Ersten juristischen Prüfung",
+      "url": "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung"
     }
   ],
   "areas": [],
@@ -1206,8 +1206,7 @@
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de"
@@ -1224,8 +1223,7 @@
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
-        "winter",
-        "summer"
+        "winter"
       ],
       "languages": [
         "de"
@@ -1242,7 +1240,6 @@
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -1278,7 +1275,6 @@
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
@@ -1296,13 +1292,30 @@
       "areas": [],
       "recommendedSemester": 7,
       "offered": [
-        "winter",
         "summer"
       ],
       "languages": [
         "de"
       ],
       "assessment": "Keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Ex Klausuren",
+      "title": "Ferien- und Semesterklausurenkurs",
+      "titleEn": "Ferien- und Semesterklausurenkurs",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungsklausuren, keine eigene Prüfung im Studium; Stoff der Staatsprüfung",
       "countsTowardDegree": false
     },
     {
@@ -1849,9 +1862,69 @@
         },
         {
           "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex SchuldR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex Klausuren"
+        },
+        {
+          "kind": "module",
           "studySemester": 8,
           "ects": 1,
           "code": "StP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex ZVR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex StR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex Klausuren"
         }
       ]
     },
@@ -2334,9 +2407,69 @@
         },
         {
           "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex ZVR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex StR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex ÖR II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "Ex Klausuren"
+        },
+        {
+          "kind": "module",
           "studySemester": 8,
           "ects": 1,
           "code": "StP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex SchuldR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex ZR"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex StR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex ÖR I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 0,
+          "code": "Ex Klausuren"
         }
       ]
     }
