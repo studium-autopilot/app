@@ -14,11 +14,11 @@ export const BUDGETS = {
   /** D1 rows: 30 % of 100,000 written (the janitor, the sweep and these counters included) and of 5,000,000 read. */
   rowsWritten: 30_000,
   rowsRead: 1_500_000,
-  /** R2 Class A (PUTs and lists): 248,000 in 31 days, beside the connector's worst case of 713,000, of the free 1 M a month. */
+  /** R2 Class A (PUTs and lists): 248,000 in 31 days, beside the connector's worst case of 558,000, of the free 1 M a month. */
   classA: 8_000,
   /** R2 Class B (reads): 465,000 in 31 days, beside the connector's 9.3 M, of the free 10 M a month. */
   classB: 15_000,
-  /** R2 stored, hard: beside the connector's 8.1 GB, of the free 10 GB. */
+  /** R2 stored, hard: beside the connector's 9 GB, of the free 10 GB. */
   bytes: 900_000_000,
   /** Spaces created. */
   creations: 50,
