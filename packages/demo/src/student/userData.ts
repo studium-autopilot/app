@@ -88,6 +88,7 @@ export function demoUserData(clock: Clock, variant: DemoVariant = NORMAL_DEMO): 
   if (variant.data === "worst") return worstUserData(data, day.today, variant.firstName);
   if (variant.data === "edge") return edgeUserData(data, day.today, clock.now());
   if (variant.data === "large") return largeUserData(data, day);
+  if (variant.data === "new") return { ...data, ticks: [] };
   return data;
 }
 

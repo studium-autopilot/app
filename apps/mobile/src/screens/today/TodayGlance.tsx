@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPage } from "../../runtime/navigation";
 import { cardsTile } from "../learning/todayModel";
+import { asksForStand } from "../learning/planSetupModel";
 import { learnTile, noDeadline, noExam } from "./emptyTiles";
 import { examTileTime } from "./examTile";
 import { gradeTile } from "./gradeTile";
@@ -117,7 +118,12 @@ function CardsTile() {
 function LearnTile() {
   const { learning, plan } = useSnapshotSelector((s) => ({ learning: s.learning, plan: s.plan }), shallowEqual);
   const missing = useMissingData();
-  const learn = learnTile(plan, learning.due.new + learning.due.review + learning.due.learning, missing);
+  const learn = learnTile(
+    plan,
+    learning.due.new + learning.due.review + learning.due.learning,
+    missing,
+    asksForStand(plan, missing.central),
+  );
   return (
     <MiniTile
       label="Lernen"

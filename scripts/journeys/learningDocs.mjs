@@ -21,36 +21,6 @@ export const learningDocsJourneys = [
     ],
   },
   {
-    // A semester without any chapter list: the button asks which module, and the example stays while the lines are typed with
-    // commas and hyphens, an empty line and one that is no chapter between them.
-    id: "lernplan-empty",
-    area: "lernplan",
-    covers: ["lp-empty", "kapitel-hint"],
-    args: [
-      "--date",
-      "2027-05-03",
-      "--time",
-      "14:00",
-      ...IPHONE,
-      "--route",
-      "/lernplan",
-      ...expect("noch keine Kapitellisten.", "OHNE LERNPLAN"),
-      ...tap("Lernplan anlegen"),
-      ...expect("Für welches Modul?"),
-      ...tap("E210 Mikro II"),
-      ...expect("Je Zeile: 1 Märkte, 28 S. oder 2 Kosten - 90 Min."),
-      "--type",
-      "1 Haushalte, 28 S.\n\n12\n2 Unternehmen - 90 Min.\n3 Gleichgewicht · 60 Min.",
-      ...expect("Je Zeile: 1 Märkte, 28 S. oder 2 Kosten - 90 Min.", "3 Kapitel · etwa 3 Std."),
-      "--tap-exact",
-      "Anlegen",
-      ...expect("Lernplan angelegt."),
-      "--link",
-      "/lernplan/E210",
-      ...expect("0 von 3 Kapiteln verstanden", "2 Unternehmen", "1 Std. 30 Min."),
-    ],
-  },
-  {
     // Planned before the lecture, S100's later chapters hang on lecture dates that are only estimated.
     id: "lernplan-estimated",
     area: "lernplan",

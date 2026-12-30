@@ -11,11 +11,39 @@ const NUMBER = /^(?:(\d{1,3}(?:\.\d{1,3})*)[.:)]?|([IVXLC]{1,6})[.:)]|([A-Z])[.)
 // After "Kapitel" any number counts ("Kapitel IV Märkte").
 const LABELLED = /^(?:(\d{1,3}(?:\.\d{1,3})*)|([IVXLC]{1,6})|([A-Z]))[.:)]?\s+/;
 const DASH = /^[-–—:]\s+/;
-// A contents page's page number behind dot leaders or a wide gap: where the chapter begins, not how long it is.
-const LEADER = /\s*(?:\.{2,}|…+|\s{3,})\s*\d{1,4}\s*$/;
 // "S" without its dot only after a space: "the 1970s" and "McKinsey 7S" are titles.
-const AMOUNT =
-  /[\s·,;|–—-]*\(?\s*(\d{1,4}(?:[.,]\d+)?)\s*(s\.|(?<=\s)s|seiten|folien|min\.?|minuten|std\.?|stunden|h)\s*\)?\s*$/i;
+const AMOUNT = /(\d{1,4}(?:[.,]\d+)?)\s*(s\.|(?<=\s)s|seiten|folien|min\.?|minuten|std\.?|stunden|h)$/i;
+/** Longer than any amount: only so much of a line's end is searched for one. */
+const AMOUNT_ROOM = 40;
+const SPACE = /\s/;
+const DIGIT = /\d/;
+const DOT = /\./;
+const ELLIPSIS = /…/;
+/** What may stand between a title and its amount. */
+const BETWEEN = /[\s·,;|–—-]/;
+
+/**
+ * Where the run of `kind` that ends at `end` begins. The ends of a line are read from behind, character by character: an
+ * assistant's text is read on the server too, and a pattern that looks for its end again from every space of a line took seconds
+ * for a few hundred of them.
+ */
+function runStart(text: string, end: number, kind: RegExp): number {
+  let at = end;
+  while (at > 0 && kind.test(text[at - 1]!)) at -= 1;
+  return at;
+}
+
+/** Without a contents page's page number behind dot leaders or a wide gap: where the chapter begins, not how long it is. */
+function withoutLeader(text: string): string {
+  const end = runStart(text, text.length, SPACE);
+  const digits = runStart(text, end, DIGIT);
+  if (digits === end || end - digits > 4) return text;
+  const gap = runStart(text, digits, SPACE);
+  const dots = runStart(text, gap, DOT);
+  const lead = gap - dots >= 2 ? dots : runStart(text, gap, ELLIPSIS);
+  if (lead === gap && digits - gap < 3) return text;
+  return text.slice(0, runStart(text, lead, SPACE));
+}
 
 interface Line {
   sub: boolean;
@@ -34,10 +62,16 @@ const isTitle = (text: string): boolean => text.trim() !== "" && !/^[\d.:)]+$/.t
  */
 function takeAmounts(line: string): { rest: string; pages: number | null; minutes: number | null } {
   const cuts: { text: string; value: number; unit: string }[] = [];
-  let before = line;
-  for (let amount = AMOUNT.exec(before); amount; amount = AMOUNT.exec(before)) {
+  let before = line.replace(/\s+/g, " ");
+  for (;;) {
+    let end = runStart(before, before.length, SPACE);
+    if (before[end - 1] === ")") end = runStart(before, end - 1, SPACE);
+    const amount = AMOUNT.exec(before.slice(Math.max(0, end - AMOUNT_ROOM), end));
+    if (!amount) break;
     cuts.push({ text: before, value: Number(amount[1]!.replace(",", ".")), unit: amount[2]!.toLowerCase() });
-    before = before.slice(0, amount.index);
+    let cut = runStart(before, end - amount[0].length, SPACE);
+    if (before[cut - 1] === "(") cut -= 1;
+    before = before.slice(0, runStart(before, cut, BETWEEN));
   }
   let rest = before;
   let pages: number | null = null;
@@ -64,8 +98,8 @@ function readLine(raw: string): Line | null {
   const number = (labelled ? LABELLED : NUMBER).exec(text);
   const found = number ? (number[1] ?? number[2] ?? number[3] ?? null) : null;
   if (number) text = text.slice(number[0].length);
-  text = text.replace(DASH, "").replace(LEADER, "");
-  const { rest, pages, minutes } = takeAmounts(text);
+  text = text.replace(DASH, "");
+  const { rest, pages, minutes } = takeAmounts(withoutLeader(text));
   const title = rest.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim();
   if (!isTitle(title)) return null;
   return {
@@ -79,7 +113,8 @@ function readLine(raw: string): Line | null {
 
 /**
  * The text as chapters: a line per chapter, sub-chapters indented or numbered under it; empty lines and lines without a title
- * left out. A sub-chapter's pages and minutes count for its chapter when the chapter line has none.
+ * left out. A sub-chapter's pages and minutes count for its chapter when the chapter line has none, up to what a stored chapter
+ * holds: more would be dropped with the next start (`normalizeOwnList`).
  */
 export function parseChapterText(text: string): DraftChapter[] {
   const chapters: {
@@ -99,13 +134,28 @@ export function parseChapterText(text: string): DraftChapter[] {
       chapter.parts.push({ number: line.number, title: line.title, pages: line.pages, minutes: line.minutes });
     else chapters.push({ number: line.number, title: line.title, pages: line.pages, minutes: line.minutes, parts: [] });
   }
-  const sum = (values: readonly (number | null)[]) =>
-    values.some((v) => v !== null) ? values.reduce<number>((s, v) => s + (v ?? 0), 0) : null;
+  const sum = (values: readonly (number | null)[], max: number) =>
+    values.some((v) => v !== null)
+      ? Math.min(
+          max,
+          values.reduce<number>((s, v) => s + (v ?? 0), 0),
+        )
+      : null;
   return chapters.map((c) => ({
     number: c.number,
     title: c.title,
-    pages: c.pages ?? sum(c.parts.map((p) => p.pages)),
-    minutes: c.minutes ?? sum(c.parts.map((p) => p.minutes)),
+    pages:
+      c.pages ??
+      sum(
+        c.parts.map((p) => p.pages),
+        MAX_PAGES,
+      ),
+    minutes:
+      c.minutes ??
+      sum(
+        c.parts.map((p) => p.minutes),
+        MAX_MINUTES,
+      ),
     parts: c.parts.map((p) => ({ number: p.number, title: p.title })),
   }));
 }

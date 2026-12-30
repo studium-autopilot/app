@@ -43,7 +43,7 @@ type ListId = { moduleCode: ModuleCode; semester: SemesterName };
 const sameList = (a: ListId) => (b: ListId) => a.moduleCode === b.moduleCode && a.semester === b.semester;
 
 /** A new chapter's id: a small letter first, so it never equals a central chapter number (`ownList.ts`). */
-const newChapterId = (random: () => number) => () =>
+export const newChapterId = (random: () => number) => () =>
   `${String.fromCharCode(97 + Math.floor(random() * 26))}${randomId(random, 4)}`;
 
 /**

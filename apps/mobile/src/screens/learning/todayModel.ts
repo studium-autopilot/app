@@ -99,6 +99,8 @@ export interface PlanTotals {
   today: readonly { minutes: number }[];
   /** Minutes of the rows checked that day. */
   spent: number;
+  /** The Lernplan still asks where the student stands (`asksForStand`), so its empty day says nothing. */
+  asks?: boolean;
 }
 
 /** The line under "Lernzeit heute": what is done of today's time, or that the day is done. */

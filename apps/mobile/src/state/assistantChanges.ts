@@ -5,7 +5,7 @@
  * so it outlives Trennen and a link the server forgot: the changes are the student's data by then.
  */
 import type { ClientKind } from "@studium-autopilot/connector/client";
-import type { AgentShare, ModuleCode } from "@studium-autopilot/core";
+import type { AgentShare, ModuleCode, OwnList } from "@studium-autopilot/core";
 import type { StoredNote } from "../data/learningRepo";
 import type { Stamp } from "../data/stamp";
 
@@ -53,6 +53,13 @@ export interface ChangedCards {
   by: string;
 }
 
+/** A chapter list a change made for a module without one, as it was then: for the line and for Rückgängig (`services/sentChapterLists.ts`). */
+export interface AddedList {
+  list: OwnList;
+  /** The student had ticked in it before a later change wrote over that (`noteWork`). */
+  worked?: true;
+}
+
 /** A tick as the change found it and left it: the key, then 1 for ticked and 0 for not (no row reads as not). */
 export type ChangedTick = readonly [key: string, before: 0 | 1, after: 0 | 1];
 
@@ -90,6 +97,10 @@ export interface AssistantChange {
   decksKept?: number;
   /** What it did to the cards of a deck; such a change does nothing else. */
   cards?: ChangedCards;
+  /** The chapter list it made; such a change does nothing else but tick that list's chapters (`rows`). */
+  added?: AddedList;
+  /** It brought chapters for `module`, which had some by then: those stay. */
+  listKept?: true;
   /** Cards it named that the deck no longer had, and those the student changed after it was sent, which stay. */
   cardsGone?: number;
   cardsKept?: number;
@@ -111,9 +122,11 @@ export const MAX_CARD_CHANGES = 20;
 
 const DAY_MS = 86_400_000;
 
-/** Whether a change moved something in the Lernplan: a tick or the share, not only written as it was. */
-export const movedPlan = ({ rows, share }: Pick<AssistantChange, "rows" | "share">): boolean =>
-  rows.some(([, before, after]) => before !== after) || (share !== undefined && share[0] !== share[1]);
+/** Whether a change moved something in the Lernplan: a tick, the share or a new chapter list, not only written as it was. */
+export const movedPlan = ({ rows, share, added }: Pick<AssistantChange, "rows" | "share" | "added">): boolean =>
+  added !== undefined ||
+  rows.some(([, before, after]) => before !== after) ||
+  (share !== undefined && share[0] !== share[1]);
 
 /** What is left of a record that moved the Lernplan and deleted decks once its place among the 10 is gone: the decks. */
 const onlyDecks = ({ share: _, ...record }: AssistantChange): AssistantChange => ({
@@ -150,7 +163,7 @@ export function shownChanges(records: readonly AssistantChange[], now: number): 
 
 /** What Rückgängig did: ticks set back, decks brought back, and what the student had changed since, which stays. */
 export interface UndoOutcome {
-  /** Ticks, the share, decks and cards set back. */
+  /** Ticks, the share, chapter lists, decks and cards set back. */
   undone: number;
   /** Chapters the student changed since, which stay. */
   kept: number;
@@ -159,6 +172,8 @@ export interface UndoOutcome {
   /** Cards the student changed or learnt since, and decks they renamed or moved, which stay; absent for none. */
   cardsKept?: number;
   decksKept?: number;
+  /** Chapter lists the student edited or ticked in since, which stay; absent for none. */
+  listsKept?: number;
 }
 
 export interface AssistantChangeActions {

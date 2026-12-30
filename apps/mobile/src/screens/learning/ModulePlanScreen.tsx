@@ -18,7 +18,8 @@ import { EmptyState, Screen } from "../../ui";
  * iPad too, each chapter's time beside its check. ⋯ on the title's line: Kapitel bearbeiten (the own list, No. 16), the switch between the own and the
  * central list, Eigene Liste löschen; when a central list came after the own one, a card offers the switch once.
  */
-import { ModuleCards, Overview, PlanSource, SwitchCard, useListMenu, Weeks } from "./ModulePlanSections";
+import { ModuleCards, Overview, PlanSource, SwitchCard, useListMenu } from "./ModulePlanSections";
+import { Weeks } from "./ModulePlanWeeks";
 
 export function ModulePlanScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
