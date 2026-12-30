@@ -149,6 +149,13 @@ export function isSeparated(text: string, separator: string): boolean {
   return rows.every((row) => row.fields.length > 1 || !row.fields[0]?.trim());
 }
 
+/** Whether it is a table as a spreadsheet saves one: as many fields in every row, the first two filled. */
+export function isTable(text: string, separator: string): boolean {
+  const rows = readRows(text.replace(/\r\n?/g, "\n").trim(), separator, 1).map((row) => row.fields);
+  const columns = rows[0]?.length ?? 0;
+  return columns > 1 && rows.every((fields) => fields.length === columns && fields[0]?.trim() && fields[1]?.trim());
+}
+
 export function parseTsv(input: string, separator = "\t"): TsvResult {
   const normalized = input
     .replace(/^\uFEFF/, "")

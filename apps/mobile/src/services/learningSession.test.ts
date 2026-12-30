@@ -186,6 +186,22 @@ describe("learning session", () => {
     expect(session.getSnapshot().canUndo).toBe(false);
   });
 
+  it("keeps the choice to go on past the goal when a card suspended before it comes back", async () => {
+    const { store, deckId } = await twoCards();
+    await store.actions.learning.addNote(deckId, { kind: "basic", front: "Modus", back: "häufigster Wert" });
+    await store.actions.learning.setLearningOptions({ dailyGoal: 1 });
+    const session = await store.actions.learning.startLearning({});
+    await session.setCard("suspend");
+    await session.answer(4, 1000);
+    expect(session.getSnapshot().checkpoint).toBe(true);
+    await session.keepGoing();
+    await session.undo();
+    await session.undo();
+    expect(session.getSnapshot()).toMatchObject({ remaining: 3, canUndo: false });
+    await session.answer(4, 1000);
+    expect(session.getSnapshot()).toMatchObject({ checkpoint: false, done: 1, remaining: 2 });
+  });
+
   it("practises one module's cards only", async () => {
     const { store } = await twoCards();
     const other = await store.actions.learning.addDeck({ title: "Mathe", moduleCode: "B110" });
@@ -248,6 +264,17 @@ describe("learning session", () => {
     expect(session.getSnapshot()).toMatchObject({ done: 1, remaining: 1, more: null });
     await session.answer(4, 1000);
     expect(session.getSnapshot()).toMatchObject({ card: null, done: 2, more: null });
+  });
+
+  it("brings one offer's cards for two taps on it", async () => {
+    const { store, deckId } = await twoCards();
+    const text = Array.from({ length: 28 }, (_, i) => `Frage ${i} :: Antwort ${i}`).join("\n\n");
+    await (await store.actions.learning.previewImport(deckId, text)).apply();
+    await store.actions.learning.setLearningOptions({ newPerModule: 0, newTotal: 0 });
+    const session = await store.actions.learning.startLearning({});
+    expect(session.getSnapshot()).toMatchObject({ card: null, more: { kind: "new", count: 10 } });
+    await Promise.all([session.goOn(), session.goOn()]);
+    expect(session.getSnapshot()).toMatchObject({ remaining: 10 });
   });
 
   it("names the next day with cards, new ones waiting behind today's limit among them", async () => {

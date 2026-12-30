@@ -16,7 +16,8 @@ export type FormulaNode =
   | { kind: "words"; text: string }
   /** In em. */
   | { kind: "space"; width: number }
-  | { kind: "group"; items: Formula }
+  /** `role`: what it is to its neighbours when not a plain part, for a name in pieces. */
+  | { kind: "group"; items: Formula; role?: SymbolRole }
   /** `bar` false: a binomial's two rows without the line. */
   | { kind: "fraction"; top: Formula; bottom: Formula; bar: boolean }
   | { kind: "root"; body: Formula; index: Formula | null }

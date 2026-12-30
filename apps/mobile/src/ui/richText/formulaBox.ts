@@ -55,7 +55,7 @@ export const isShort = (items: Formula) =>
   items.length === 1 && items[0]?.kind === "symbol" && SHORT.test(items[0].text);
 
 export function roleOf(node: FormulaNode | undefined): SymbolRole {
-  if (node?.kind === "symbol") return node.role;
+  if (node?.kind === "symbol" || node?.kind === "group") return node.role ?? "ord";
   return node?.kind === "script" ? roleOf(node.base[0]) : "ord";
 }
 
@@ -92,7 +92,7 @@ export function rowBox(items: Formula, style: FormulaStyle, small = false): Box 
   return box;
 }
 
-export const heightOf = (box: Box) => box.up + box.down;
+export const heightOf = (box: Pick<Box, "up" | "down">) => box.up + box.down;
 
 /** A box of `height` that stands centred on the axis. */
 const onAxis = (height: number, width: number, size: number): Box => ({
@@ -128,27 +128,23 @@ export const upperShift = (base: Formula, size: number) => (leansOver(base[base.
 export const lowerShift = (base: Formula, size: number) =>
   base[0]?.kind === "symbol" && /[∫∬∭∮]/.test(base[0].text) ? -0.3 * size : 0;
 
-export function rowBoxes(rows: Formula[][], style: FormulaStyle): { boxes: Box[]; gap: number } {
-  const boxes = rows.map((row) => {
-    const cells = row.map((cell) => rowBox(cell, style));
-    return {
-      up: Math.max(...cells.map((c) => c.up)),
-      down: Math.max(...cells.map((c) => c.down)),
-      width: cells.reduce((sum, c) => sum + c.width + style.size, 0),
-    };
-  });
-  return { boxes, gap: ROW_GAP * style.size };
-}
-
 /** Between two columns, in em: an equation's sides stand close to their sign. */
 export const columnGap = (align: Extract<FormulaNode, { kind: "table" }>["align"]) => (align === "equation" ? 0.28 : 1);
 
-/** Its columns, each as wide as its widest cell, as `FormulaView` sets them. */
-function tableWidth({ rows, align }: Extract<FormulaNode, { kind: "table" }>, style: FormulaStyle): number {
-  const columns = Math.max(...rows.map((row) => row.length));
+/**
+ * Its rows' heights, the gap between two, and its width: each column as wide as its widest cell, as `FormulaView` sets them. Every
+ * cell is measured once, or tables inside tables would take twice as long at each level.
+ */
+export function tablePlace({ rows, align }: Extract<FormulaNode, { kind: "table" }>, style: FormulaStyle) {
+  const cells = rows.map((row) => row.map((cell) => rowBox(cell, style)));
+  const columns = Math.max(...cells.map((row) => row.length));
   let width = (columns - 1) * columnGap(align) * style.size;
-  for (let i = 0; i < columns; i++) width += Math.max(...rows.map((row) => rowBox(row[i] ?? [], style).width));
-  return width;
+  for (let i = 0; i < columns; i++) width += Math.max(...cells.map((row) => row[i]?.width ?? 0));
+  const heights = cells.map((row) => ({
+    up: Math.max(...row.map((cell) => cell.up)),
+    down: Math.max(...row.map((cell) => cell.down)),
+  }));
+  return { heights, gap: ROW_GAP * style.size, width };
 }
 
 export const indexStyle = (style: FormulaStyle): FormulaStyle => ({
@@ -216,9 +212,9 @@ export function nodeBox(node: FormulaNode, style: FormulaStyle): Box {
       return onAxis(2 * half, body.width + size * 0.9, size);
     }
     case "table": {
-      const { boxes, gap } = rowBoxes(node.rows, style);
-      const height = boxes.reduce((sum, box) => sum + heightOf(box), gap * (boxes.length - 1));
-      return onAxis(height, tableWidth(node, style), size);
+      const { heights, gap, width } = tablePlace(node, style);
+      const height = heights.reduce((sum, row) => sum + heightOf(row), gap * (heights.length - 1));
+      return onAxis(height, width, size);
     }
   }
 }
@@ -238,9 +234,10 @@ function scriptBox(node: Extract<FormulaNode, { kind: "script" }>, style: Formul
     };
   }
   const { raise, drop } = scriptPlace(base, above, below, size);
+  // A tall lowered part reaches over the base too, a tall raised one under it.
   return {
-    up: Math.max(base.up, above ? raise + above.up : 0),
-    down: Math.max(base.down, below ? drop + below.down : 0),
+    up: Math.max(base.up, above ? raise + above.up : 0, below ? below.up - drop : 0),
+    down: Math.max(base.down, below ? drop + below.down : 0, above ? above.down - raise : 0),
     width: base.width + Math.max(above ? above.width + upperShift(node.base, size) : 0, below?.width ?? 0),
   };
 }

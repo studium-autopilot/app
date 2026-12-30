@@ -139,7 +139,8 @@ function scheduledEngine(rt: Runtime, index: CardIndex, scope: LearningScope): E
     hold() {
       const held = session;
       return () => {
-        session = held;
+        // The choice to go on past the goal stays; in a new learning day the held queues are yesterday's.
+        if (held.ends === session.ends) session = { ...held, pastGoal: session.pastGoal };
       };
     },
     more() {
@@ -304,7 +305,8 @@ export function createLearningSession(rt: Runtime, scope: LearningScope): Learni
         history.pop();
       }),
     keepGoing: () => enqueue(async () => engine.keepGoing()),
-    goOn: () => enqueue(() => engine.goOn()),
+    // A second tap finds the offer taken.
+    goOn: () => enqueue(async () => (snapshot.more ? engine.goOn() : undefined)),
     setCard: (action) =>
       enqueue(async () => {
         if (!shown) return;

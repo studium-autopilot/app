@@ -55,8 +55,23 @@ function markedBraces(c: Cursor): string {
 /** `\text{…}`; a cloze card's gap in it stays a gap. */
 export function parseWords(c: Cursor): FormulaNode {
   const text = markedBraces(c);
+  const items = pieces(text);
+  return items ? { kind: "group", items } : { kind: "words", text };
+}
+
+/** `\operatorname{…}`: a function's name, also with a cloze card's gap in it. */
+export function parseOperatorName(c: Cursor): FormulaNode {
+  const text = markedBraces(c)
+    .replace(/\\[,;: ]/g, " ")
+    .trim();
+  const items = pieces(text);
+  return items ? { kind: "group", items, role: "op" } : { kind: "symbol", text, role: "op", face: "upright" };
+}
+
+/** The words of `text` and the gaps between them, or null without a gap. */
+function pieces(text: string): Formula | null {
   const [before = "", ...marked] = text.split(/([\uE000-\uE002])/);
-  if (!marked.length) return { kind: "words", text };
+  if (!marked.length) return null;
   const items: Formula = before ? [{ kind: "words", text: before }] : [];
   // A mark, the words after it, the next mark …: each gap opens and closes in here.
   for (let i = 0; i < marked.length; i += 4) {
@@ -65,7 +80,7 @@ export function parseWords(c: Cursor): FormulaNode {
     items.push({ kind: "gap", items: [{ kind: "words", text: answer }], hidden: open === GAP_HIDDEN });
     if (after) items.push({ kind: "words", text: after });
   }
-  return { kind: "group", items };
+  return items;
 }
 
 /** The bracket after `\left` or `\right`: "." is none. */

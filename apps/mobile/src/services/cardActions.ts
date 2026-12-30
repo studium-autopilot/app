@@ -6,6 +6,7 @@
  */
 import {
   isSeparated,
+  isTable,
   currentOptions,
   learningDay,
   moreNew,
@@ -228,10 +229,15 @@ function parseImport(text: string): { notes: ImportNote[]; warnings: { line: num
     return { notes: parsed.notes, warnings: parsed.warnings.map((w) => ({ line: w.line, reason: w.code })) };
   }
   const parsed = parseCardText(text);
-  // No card in the card form, and a semicolon in every row: a German CSV, as Excel saves it.
-  if (!parsed.notes.length && isSeparated(text, ";")) {
+  // A semicolon in every row: a German CSV, as Excel saves it, unless the card form finds its cards. One "::" inside a field makes
+  // a card of the whole table; it shows by the semicolon left in the question and by most rows being no card.
+  if (isSeparated(text, ";") && (!parsed.notes.length || isTable(text, ";"))) {
     const list = parseTsv(text, ";");
-    if (list.notes.length)
+    if (
+      list.notes.length &&
+      list.notes.length >= 2 * parsed.notes.length &&
+      parsed.notes.every((note) => note.front.includes(";"))
+    )
       return { notes: list.notes, warnings: list.warnings.map((w) => ({ line: w.line, reason: w.code })) };
   }
   return { notes: parsed.notes, warnings: parsed.warnings.map((w) => ({ line: w.line, reason: w.code })) };

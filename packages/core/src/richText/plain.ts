@@ -41,7 +41,7 @@ export function plainFormula(items: Formula): string {
     if (spaced) out = `${out.trimEnd()} ${text} `;
     else if (node.kind === "symbol" && node.role === "punct") out += `${text} `;
     else if (isOperator(node)) out = `${/[\s([{|]$/.test(out) || !out ? out : `${out} `}${text} `;
-    else if (node.kind === "symbol" && node.role === "open") out = `${out.replace(/(\p{L}) $/u, "$1")}${text}`;
+    else if (node.kind === "symbol" && node.role === "open") out = `${out.replace(/([\p{L}\]]) $/u, "$1")}${text}`;
     else out += text;
   }
   return out.replace(/ {2,}/g, " ").trim();
@@ -50,7 +50,7 @@ export function plainFormula(items: Formula): string {
 const isBar = (node: FormulaNode | undefined) => node?.kind === "fraction" && node.bar;
 
 const isOperator = (node: FormulaNode): boolean =>
-  node.kind === "symbol"
+  node.kind === "symbol" || node.kind === "group"
     ? node.role === "op"
     : node.kind === "script" && node.base.length === 1 && node.base[0] !== undefined && isOperator(node.base[0]);
 
@@ -58,7 +58,7 @@ const isOperator = (node: FormulaNode): boolean =>
 function isOne(items: Formula): boolean {
   const [node] = items;
   if (items.length !== 1 || !node) return items.length === 0;
-  if (node.kind === "group" || node.kind === "gap") return isOne(node.items);
+  if (node.kind === "group" || node.kind === "gap") return isOperator(node) || isOne(node.items);
   if (node.kind === "script") return isOne(node.base);
   return node.kind === "symbol" || node.kind === "words" || node.kind === "fence" || node.kind === "accent";
 }
@@ -83,10 +83,23 @@ function numerator(items: Formula): string {
   return /[\s/]/.test(text) ? `(${text})` : text;
 }
 
+/** A space that was written, not one set round a sign: "\text{a b}", "\limsup". */
+function holdsSpace(items: Formula): boolean {
+  const written = (part: Formula): string =>
+    part
+      .map((node) => {
+        if (node.kind === "group" || node.kind === "gap") return written(node.items);
+        return node.kind === "fence" ? written(node.body) : plainNode(node);
+      })
+      .join("");
+  return /\S\s+\S/.test(written(items));
+}
+
 function scripted(items: Formula, letters: ReadonlyMap<string, string>, sign: string): string {
   const text = plainFormula(items);
   const chars = [...text.replace(/\s/g, "")];
-  if (chars.every((char) => letters.has(char))) return chars.map((char) => letters.get(char)).join("");
+  if (!holdsSpace(items) && chars.every((char) => letters.has(char)))
+    return chars.map((char) => letters.get(char)).join("");
   return `${sign}${chars.length > 1 ? `(${text})` : text}`;
 }
 

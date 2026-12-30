@@ -109,6 +109,29 @@ describe("formulas", () => {
     expect(parseFormula("x_i^2")?.[0]).toMatchObject({ kind: "script", limits: false });
   });
 
+  it("sets letters in another style wherever they stand, and leaves an exponent's number a number", () => {
+    expect(plain("\\mathbb{R^n}")).toBe("ℝⁿ");
+    expect(plain("\\mathbb{R^{n+1}}")).toBe("ℝⁿ⁺¹");
+    expect(plain("\\mathbb{1}_A")).toBe(plain("𝟙_A"));
+    expect(plain("\\mathcal{\\frac{L}{x_F}}")).toBe("ℒ/x_ℱ");
+    expect(parseFormula("\\mathbf{v_i}")).toMatchObject([
+      { items: [{ base: [{ text: "v", face: "bold" }], below: [{ text: "i", face: "bold" }] }] },
+    ]);
+  });
+
+  it("takes no name for a sign that only JavaScript knows", () => {
+    expect(plain("\\not{\\operatorname{constructor}}")).toBe("constructor\u0338");
+    expect(plain("\\mathbb{\\operatorname{constructor}}")).toBe("constructor");
+    expect(parseFormula("\\begin{constructor}x\\end{constructor}")).toBeNull();
+  });
+
+  it("keeps a written space in a script", () => {
+    expect(plain("x^{\\text{ab}}")).toBe("xᵃᵇ");
+    expect(plain("x^{\\text{a b}}")).toBe("x^(a b)");
+    expect(plain("x_{i\\ j}")).toBe("x_(i j)");
+    expect(plain("\\sum_{i = 1}^{\\text{ n }}")).toBe("∑ᵢ₌₁ⁿ");
+  });
+
   it("keeps an unknown command readable and lines of an equation together", () => {
     expect(plain("\\foo + 1")).toBe("\\foo + 1");
     expect(parseFormula("a &= b \\\\ &= c")).toMatchObject([
@@ -155,6 +178,16 @@ describe("a formula's tables", () => {
     expect(plainRichText(`$${sparse(600)}$`)).toBe(`$${sparse(600)}$`);
     // Several small ones add up.
     expect(parseFormula(sparse(10).repeat(5))).toBeNull();
+  });
+
+  it("draws up to 400 cells, in an environment and without one", () => {
+    const grid = (rows: number, columns: number) =>
+      Array.from({ length: rows }, () => Array.from({ length: columns }, () => "x").join("&")).join("\\\\");
+    const drawn = (source: string) =>
+      [source, `\\begin{matrix}${source}\\end{matrix}`].map((s) => parseFormula(s) !== null);
+    expect(drawn(grid(19, 21))).toEqual([true, true]);
+    expect(drawn(grid(20, 20))).toEqual([true, true]);
+    expect(drawn(grid(1, 401))).toEqual([false, false]);
   });
 });
 
@@ -268,6 +301,26 @@ describe("cloze text", () => {
     expect(gap(parseClozeText(text, 1, () => "[…]"))).toMatchObject({ kind: "gap", hidden: true });
     expect([shown(text, 1), hidden(text, 1)]).toEqual(["x ist gut so", "x ist […] so"]);
     expect(plainRichText("$x\\text{ ist gut so}$")).toBe("x ist gut so");
+  });
+
+  it("keeps a gap in a function's name a gap, and the name a function", () => {
+    const text = "$2\\operatorname{arc{{c1::sin}}}(x)$";
+    const name = (lines: ReturnType<typeof parseClozeText>) => {
+      const part = lines[0]?.kind === "line" ? lines[0].parts[0] : undefined;
+      return part?.kind === "formula" ? part.formula[1] : undefined;
+    };
+    expect(name(parseClozeText(text, 1, null))).toMatchObject({
+      role: "op",
+      items: [{ text: "arc" }, { kind: "gap", hidden: false, items: [{ text: "sin" }] }],
+    });
+    expect(name(parseClozeText(text, 1, () => "[…]"))).toMatchObject({ items: [{}, { kind: "gap", hidden: true }] });
+    expect([shown(text, 1), hidden(text, 1)]).toEqual(["2 arcsin(x)", "2 arc[…](x)"]);
+    expect(plainRichText("$2\\operatorname{arcsin}(x)$")).toBe("2 arcsin(x)");
+  });
+
+  it("sets a shown gap's letters in the style round it", () => {
+    expect(shown("$\\mathbb{{{c1::R}}}$", 1)).toBe("ℝ");
+    expect(hidden("$\\mathbb{{{c1::R}}}$", 1)).toBe("[…]");
   });
 
   it("marks a gap that holds a formula", () => {

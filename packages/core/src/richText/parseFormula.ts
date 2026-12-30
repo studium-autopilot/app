@@ -11,6 +11,7 @@ import {
   GAP_HIDDEN,
   GAP_OPEN,
   parseDelimiter,
+  parseOperatorName,
   parseWords,
   peekCommand,
   rawBraces,
@@ -18,6 +19,7 @@ import {
   type Cursor,
 } from "./formulaCursor";
 import { functionText, settleRoles, takesLimits } from "./formulaRoles";
+import { withFace, withLetters } from "./restyle";
 import {
   ACCENTS,
   BIG_OPERATORS,
@@ -46,7 +48,9 @@ export function parseFormula(source: string): Formula | null {
   try {
     const rows = parseRows(cursor, () => cursor.at >= cursor.text.length);
     const only = rows.length === 1 && rows[0]?.length === 1 ? rows[0][0] : undefined;
-    return only ?? [{ kind: "table", rows, align: "equation" }];
+    if (only) return only;
+    countCells(cursor, rows);
+    return [{ kind: "table", rows, align: "equation" }];
   } catch (error) {
     if (error instanceof FormulaError) return null;
     throw error;
@@ -75,9 +79,12 @@ function parseRows(c: Cursor, done: () => boolean): Formula[][] {
   }
   const last = rows[rows.length - 1];
   if (rows.length > 1 && last?.length === 1 && !last[0]?.length) rows.pop();
+  return rows;
+}
+
+function countCells(c: Cursor, rows: Formula[][]) {
   c.cells += rows.length * Math.max(...rows.map((row) => row.length));
   if (c.cells > MAX_CELLS) fail();
-  return rows;
 }
 
 function parseItems(c: Cursor, done: () => boolean): Formula {
@@ -198,18 +205,9 @@ function parseCommand(c: Cursor): FormulaNode | null {
   const mark = ACCENTS.get(name);
   if (mark) return { kind: "accent", mark, body: parseArgument(c) };
   const letters = LETTER_SETS.get(name);
-  if (letters) return { kind: "group", items: restyle(parseArgument(c), (text) => letters[text] ?? text, "upright") };
+  if (letters) return { kind: "group", items: withLetters(parseArgument(c), letters) };
   return parseStructure(c, name);
 }
-
-function restyle(items: Formula, letter: (text: string) => string, face: SymbolFace): Formula {
-  return items.map((node): FormulaNode => {
-    if (node.kind === "symbol") return { ...node, text: letter(node.text), face };
-    return node.kind === "group" ? { ...node, items: restyle(node.items, letter, face) } : node;
-  });
-}
-
-const same = (text: string) => text;
 
 function parseStructure(c: Cursor, name: string): FormulaNode | null {
   switch (name) {
@@ -243,22 +241,17 @@ function parseStructure(c: Cursor, name: string): FormulaNode | null {
       return parseWords(c);
     case "operatorname":
     case "operatorname*":
-      return symbol(
-        rawBraces(c)
-          .replace(/\\[,;: ]/g, " ")
-          .trim(),
-        "op",
-      );
+      return parseOperatorName(c);
     case "mathrm":
     case "mathsf":
     case "mathtt":
-      return { kind: "group", items: restyle(parseArgument(c), same, "upright") };
+      return { kind: "group", items: withFace(parseArgument(c), "upright") };
     case "mathbf":
     case "boldsymbol":
     case "bm":
-      return { kind: "group", items: restyle(parseArgument(c), same, "bold") };
+      return { kind: "group", items: withFace(parseArgument(c), "bold") };
     case "mathit":
-      return { kind: "group", items: restyle(parseArgument(c), same, "italic") };
+      return { kind: "group", items: withFace(parseArgument(c), "italic") };
     case "overset":
     case "stackrel": {
       const above = parseArgument(c);
@@ -309,11 +302,12 @@ function parseFence(c: Cursor): FormulaNode {
 
 function parseEnvironment(c: Cursor): FormulaNode {
   const name = rawBraces(c).replace(/\*$/, "");
-  const environment = ENVIRONMENTS[name];
+  const environment = ENVIRONMENTS.get(name);
   if (!environment) return fail();
   if (name === "array") rawBraces(c);
   if (++c.depth > MAX_DEPTH) fail();
   const rows = parseRows(c, () => peekCommand(c) === "end");
+  countCells(c, rows);
   c.depth--;
   c.at += "\\end".length;
   if (rawBraces(c).replace(/\*$/, "") !== name) fail();

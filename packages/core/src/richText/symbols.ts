@@ -105,54 +105,54 @@ export const IGNORED: ReadonlySet<string> = words(
   "displaystyle textstyle scriptstyle scriptscriptstyle limits nolimits nonumber notag big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr bigm middle hfill hline",
 );
 
-const DOUBLE: Readonly<Record<string, string>> = {
-  C: "ℂ",
-  H: "ℍ",
-  N: "ℕ",
-  P: "ℙ",
-  Q: "ℚ",
-  R: "ℝ",
-  Z: "ℤ",
-  E: "𝔼",
-  V: "𝕍",
-  1: "𝟙",
-};
-const SCRIPT: Readonly<Record<string, string>> = {
-  B: "ℬ",
-  E: "ℰ",
-  F: "ℱ",
-  H: "ℋ",
-  I: "ℐ",
-  L: "ℒ",
-  M: "ℳ",
-  N: "𝒩",
-  O: "𝒪",
-  P: "𝒫",
-  R: "ℛ",
-  U: "𝒰",
-};
+const DOUBLE: ReadonlyMap<string, string> = new Map([
+  ["C", "ℂ"],
+  ["H", "ℍ"],
+  ["N", "ℕ"],
+  ["P", "ℙ"],
+  ["Q", "ℚ"],
+  ["R", "ℝ"],
+  ["Z", "ℤ"],
+  ["E", "𝔼"],
+  ["V", "𝕍"],
+  ["1", "𝟙"],
+]);
+const SCRIPT: ReadonlyMap<string, string> = new Map([
+  ["B", "ℬ"],
+  ["E", "ℰ"],
+  ["F", "ℱ"],
+  ["H", "ℋ"],
+  ["I", "ℐ"],
+  ["L", "ℒ"],
+  ["M", "ℳ"],
+  ["N", "𝒩"],
+  ["O", "𝒪"],
+  ["P", "𝒫"],
+  ["R", "ℛ"],
+  ["U", "𝒰"],
+]);
 /** `\mathbb` and `\mathcal` letters; one without its own character stays the letter. */
-export const LETTER_SETS: ReadonlyMap<string, Readonly<Record<string, string>>> = new Map([
+export const LETTER_SETS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
   ["mathbb", DOUBLE],
   ["mathcal", SCRIPT],
   ["mathscr", SCRIPT],
 ]);
 
-const NEGATED: Readonly<Record<string, string>> = {
-  "=": "≠",
-  "∈": "∉",
-  "<": "≮",
-  ">": "≯",
-  "≤": "≰",
-  "≥": "≱",
-  "⊂": "⊄",
-  "⊆": "⊈",
-  "∃": "∄",
-  "≡": "≢",
-  "∼": "≁",
-  "≈": "≉",
-};
-export const negated = (text: string) => NEGATED[text] ?? `${text}\u0338`;
+const NEGATED: ReadonlyMap<string, string> = new Map([
+  ["=", "≠"],
+  ["∈", "∉"],
+  ["<", "≮"],
+  [">", "≯"],
+  ["≤", "≰"],
+  ["≥", "≱"],
+  ["⊂", "⊄"],
+  ["⊆", "⊈"],
+  ["∃", "∄"],
+  ["≡", "≢"],
+  ["∼", "≁"],
+  ["≈", "≉"],
+]);
+export const negated = (text: string) => NEGATED.get(text) ?? `${text}\u0338`;
 
 /** What a character typed as itself is in a formula, and how it is drawn when not as itself. */
 export const ROLES: Readonly<Record<string, SymbolRole>> = {
@@ -183,23 +183,26 @@ export const ROLES: Readonly<Record<string, SymbolRole>> = {
 };
 export const DRAWN: Readonly<Record<string, string>> = { "-": "−", "*": "∗" };
 
+interface Environment {
+  open: string;
+  close: string;
+  align: "center" | "left" | "equation";
+}
 /** `\begin{…}`: the brackets around its table and how the columns stand. */
-export const ENVIRONMENTS: Readonly<
-  Record<string, { open: string; close: string; align: "center" | "left" | "equation" }>
-> = {
-  matrix: { open: "", close: "", align: "center" },
-  smallmatrix: { open: "", close: "", align: "center" },
-  array: { open: "", close: "", align: "center" },
-  pmatrix: { open: "(", close: ")", align: "center" },
-  bmatrix: { open: "[", close: "]", align: "center" },
-  Bmatrix: { open: "{", close: "}", align: "center" },
-  vmatrix: { open: "|", close: "|", align: "center" },
-  Vmatrix: { open: "‖", close: "‖", align: "center" },
-  cases: { open: "{", close: "", align: "left" },
-  aligned: { open: "", close: "", align: "equation" },
-  align: { open: "", close: "", align: "equation" },
-  split: { open: "", close: "", align: "equation" },
-  gathered: { open: "", close: "", align: "center" },
-  gather: { open: "", close: "", align: "center" },
-  equation: { open: "", close: "", align: "center" },
-};
+export const ENVIRONMENTS: ReadonlyMap<string, Environment> = new Map<string, Environment>([
+  ["matrix", { open: "", close: "", align: "center" }],
+  ["smallmatrix", { open: "", close: "", align: "center" }],
+  ["array", { open: "", close: "", align: "center" }],
+  ["pmatrix", { open: "(", close: ")", align: "center" }],
+  ["bmatrix", { open: "[", close: "]", align: "center" }],
+  ["Bmatrix", { open: "{", close: "}", align: "center" }],
+  ["vmatrix", { open: "|", close: "|", align: "center" }],
+  ["Vmatrix", { open: "‖", close: "‖", align: "center" }],
+  ["cases", { open: "{", close: "", align: "left" }],
+  ["aligned", { open: "", close: "", align: "equation" }],
+  ["align", { open: "", close: "", align: "equation" }],
+  ["split", { open: "", close: "", align: "equation" }],
+  ["gathered", { open: "", close: "", align: "center" }],
+  ["gather", { open: "", close: "", align: "center" }],
+  ["equation", { open: "", close: "", align: "center" }],
+]);

@@ -19,11 +19,11 @@ import {
   operatorScale,
   ROOT,
   rowBox,
-  rowBoxes,
   rule,
   scriptPlace,
   scriptStyle,
   spaceBetween,
+  tablePlace,
   type FormulaStyle,
   upperShift,
 } from "./formulaBox";
@@ -258,7 +258,7 @@ function Script({ node, style, colours }: { node: Extract<FormulaNode, { kind: "
 /** Column by column, since a column's width is its widest cell's; every row's height is known beforehand. */
 function Table({ node, style, colours }: { node: Extract<FormulaNode, { kind: "table" }> } & Drawn) {
   const { size } = style;
-  const { boxes, gap } = rowBoxes(node.rows, style);
+  const { heights, gap } = tablePlace(node, style);
   const columns = Math.max(...node.rows.map((row) => row.length));
   const equation = node.align === "equation";
   return (
@@ -279,7 +279,7 @@ function Table({ node, style, colours }: { node: Extract<FormulaNode, { kind: "t
         >
           {node.rows.map((row, i) => {
             const cell = row[column] ?? [];
-            const box = boxes[i] ?? rowBox(cell, style);
+            const box = heights[i] ?? rowBox(cell, style);
             return (
               <View key={i} style={{ height: heightOf(box), paddingTop: box.up - rowBox(cell, style).up }}>
                 <FormulaRow items={cell} style={style} colours={colours} />

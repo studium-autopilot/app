@@ -7,7 +7,7 @@ export function settleRoles(items: Formula): Formula {
   let left: SymbolRole | null = null;
   return items.map((node) => {
     if (node.kind === "space") return node;
-    const role = node.kind === "symbol" ? node.role : "ord";
+    const role = node.kind === "symbol" || node.kind === "group" ? (node.role ?? "ord") : "ord";
     const sign =
       role === "bin" &&
       (left === null || left === "bin" || left === "rel" || left === "open" || left === "punct" || left === "op");

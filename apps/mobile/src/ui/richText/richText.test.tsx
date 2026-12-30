@@ -3,9 +3,9 @@ vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("react-native-safe-area-context", async () => (await import("../testing/rnMocks")).rnMocks.safeArea);
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
-import { parseRichText, type Formula, type RichPart } from "@studium-autopilot/core";
+import { parseClozeText, parseRichText, type Formula, type RichPart } from "@studium-autopilot/core";
 import { renderUi } from "../testing/renderUi";
-import { centredOn, heightOf, nodeBox, rowBox } from "./formulaBox";
+import { centredOn, heightOf, nodeBox, rowBox, scriptPlace, scriptStyle, spaceBetween } from "./formulaBox";
 import { RichText } from "./RichText";
 import { breakable, richUnits } from "./richUnits";
 
@@ -85,6 +85,52 @@ describe("a formula's boxes", () => {
   it("count a table's columns by their widest cell, whichever row it is in", () => {
     const wide = (source: string) => rowBox(formula(`\\begin{matrix} ${source} \\end{matrix}`), style).width;
     expect(wide("aaaa & b \\\\ a & bbbb")).toBeCloseTo(wide("aaaa & bbbb"));
+  });
+
+  it("hold a tall script whole, over the letter and under it", () => {
+    const beside = { size: 20, display: false };
+    const parts = (source: string) => {
+      const [node] = formula(source);
+      if (node?.kind !== "script") throw new Error(source);
+      const small = (items: Formula | null) => items && rowBox(items, scriptStyle(beside), true);
+      const [base, above, below] = [rowBox(node.base, beside), small(node.above), small(node.below)];
+      return { box: nodeBox(node, beside), above, below, ...scriptPlace(base, above, below, 20) };
+    };
+    const low = parts("x_{\\frac{\\frac{\\frac{a}{b}}{c}}{d}}");
+    expect(low.box.up).toBeCloseTo(low.below!.up - low.drop);
+    const high = parts("x^{\\frac{a}{\\frac{b}{\\frac{c}{d}}}}");
+    expect(high.box.down).toBeCloseTo(high.above!.down - high.raise);
+    // An ordinary one stands beside its letter as before.
+    const plain = parts("x_i");
+    expect(plain.box.up).toBeCloseTo(rowBox(formula("x"), beside).up);
+  });
+
+  it("measure a cell once, however deep its tables stand in each other", () => {
+    let reads = 0;
+    const letter = { kind: "symbol" as const, role: "ord" as const, face: "italic" as const };
+    let items: Formula = [
+      Object.defineProperty({ ...letter, text: "" }, "text", {
+        get: () => {
+          reads++;
+          return "x";
+        },
+      }),
+    ];
+    rowBox(items, style);
+    const once = reads;
+    for (let i = 0; i < 12; i++) items = [{ kind: "table", align: "center", rows: [[items]] }];
+    reads = 0;
+    rowBox(items, style);
+    expect(reads).toBe(once);
+  });
+
+  it("keep a function's name off its neighbour, also with a gap in it", () => {
+    const [line] = parseClozeText("$2\\operatorname{{{c1::sin}}}x$", 1, null);
+    const part = line?.kind === "line" ? line.parts[0] : undefined;
+    const [two, name, x] = part?.kind === "formula" ? part.formula : [];
+    const [, sin] = formula("2\\sin x");
+    expect(spaceBetween(two, name!, false)).toBe(spaceBetween(two, sin!, false));
+    expect(spaceBetween(name, x!, false)).toBe(spaceBetween(sin, x!, false));
   });
 
   it("centre on one line whatever their height", () => {

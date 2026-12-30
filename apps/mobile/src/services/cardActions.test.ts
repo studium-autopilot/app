@@ -144,4 +144,24 @@ describe("cards of a deck", () => {
     expect(await preview('Preis;"Geld\nfür ein Gut"\nMenge;Stück')).toMatchObject({ added: 2, warnings: [] });
     expect((await preview('"nur; ein Feld"\nund ein Satz')).added).toBe(0);
   });
+
+  it("imports a CSV with '::' in a field row by row, and card text that only looks like a table as cards", async () => {
+    const { store, deckId } = await twoCards();
+    const added = async (text: string) => {
+      const plan = await store.actions.learning.previewImport(deckId, text);
+      await plan.apply();
+      const notes = store.getSnapshot().learning.notes(deckId);
+      return notes.slice(notes.length - plan.added).map(({ front, back }) => [front, back]);
+    };
+    expect(await added("Preis;Verhältnis A :: B\nMenge;Stück")).toEqual([
+      ["Preis", "Verhältnis A :: B"],
+      ["Menge", "Stück"],
+    ]);
+    // An answer of two lines, each with a semicolon.
+    expect(await added("Zwei Pflichten :: zahlen; abnehmen\nliefern; übereignen")).toEqual([
+      ["Zwei Pflichten", "zahlen; abnehmen\nliefern; übereignen"],
+    ]);
+    // Most rows are cards.
+    expect(await added("Kauf; Miete :: Verträge\nEid; Ehe :: Bund\nund; so weiter")).toHaveLength(2);
+  });
 });
