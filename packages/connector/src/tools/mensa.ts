@@ -97,19 +97,13 @@ export const mensa: ToolDefinition = {
     }
     if (!opensOn(canteen, opening, date)) {
       const closure = closureOn(opening, date);
-      const next = nextOpenDay(canteen, opening, date);
-      return {
-        ok: false,
-        error: toolError(
-          "not_available",
-          ERRORS.canteenClosedOn(
-            canteen.name,
-            dayLabel(date),
-            closure ? `${closure.start} to ${closure.end}` : null,
-            next ? dayLabel(next.date) : null,
-          ),
-        ),
-      };
+      const nextDay = nextOpenDay(canteen, opening, date);
+      const day = dayLabel(date);
+      const next = nextDay ? dayLabel(nextDay.date) : null;
+      const text = opening
+        ? ERRORS.canteenClosedOn(canteen.name, day, closure ? `${closure.start} to ${closure.end}` : null, next)
+        : ERRORS.canteenClosedWeekday(canteen.name, day, next);
+      return { ok: false, error: toolError("not_available", text) };
     }
     if (plan.kind === "unavailable") return { ok: false, error: toolError("upstream_unavailable", ERRORS.mensaDown) };
     if (plan.kind === "busy") return { ok: false, error: toolError("upstream_unavailable", ERRORS.mensaBusy) };

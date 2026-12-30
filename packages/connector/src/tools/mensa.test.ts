@@ -67,6 +67,14 @@ describe("mensa and the opening hours", () => {
     expect(unread.note).toContain("may be closed");
   });
 
+  it("promises no day it opens again when the hours couldn't be read", async () => {
+    const site = world({ change: async (request, demo) => (isHours(request) ? down(request) : demo(request)) });
+    const sunday = errorOf(await ask(site.source, { canteen: "morgenstelle", date: "2026-12-27" }));
+    expect(sunday.message).toBe("Mensa Morgenstelle is closed on Sun 27 Dec.");
+    expect(sunday.hint).not.toContain("opens again");
+    expect(sunday.hint).toContain("may be closed longer");
+  });
+
   it("says so too when the overview doesn't name the canteen", async () => {
     const site = world({
       change: async (request, demo) =>

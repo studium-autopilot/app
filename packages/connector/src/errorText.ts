@@ -85,6 +85,13 @@ export const ERRORS = {
     message: `${name} is closed on ${day}${closure ? ` (closed ${closure})` : ""}.`,
     hint: next ? `It opens again on ${next}. Every canteen has its own days.` : "Every canteen has its own days.",
   }),
+  /** Its opening hours couldn't be read: the weekday is known to be closed, a holiday closure after it isn't. */
+  canteenClosedWeekday: (name: string, day: string, next: string | null) => ({
+    message: `${name} is closed on ${day}.`,
+    hint:
+      `${next ? `Its usual next day is ${next}, but its` : "Its"} opening hours couldn't be read: ` +
+      "say it may be closed longer, for example over holidays.",
+  }),
   noMeals: (name: string, day: string, covered: string | null) => ({
     message: `No meals published for ${day} at ${name}.`,
     hint: covered ? `The plan covers ${covered}.` : "The Studierendenwerk has published no plan for it.",

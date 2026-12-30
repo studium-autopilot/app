@@ -123,7 +123,7 @@ export const FIELD_TEXT = {
   kind: "Default all.",
   includeDone: "Also done ones.",
   canteen: "Default morgenstelle.",
-  mensaDate: "YYYY-MM-DD, today or tomorrow. Default today.",
+  mensaDate: "Any day: YYYY-MM-DD, today or tomorrow. Default today.",
   deckTitle: "Up to 60 characters. Required.",
   deckCards: "Up to 16,000 bytes and 400 lines. Required.",
   deckModule: "Module code (B110).",
