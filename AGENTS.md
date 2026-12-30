@@ -42,10 +42,10 @@ what they can't: fix the code, never disable a rule or weaken a test to get gree
 - Changes reach `main` only by squash PR from a topic branch; Philip merges (or a full-send run he started).
 - Before you report a PR as ready to merge, get CodeRabbit's review of it (Philip, 29.12.): it doesn't start by itself. Once
   the branch is final, comment `@coderabbitai review` on the PR, once; this needs no further OK. All PRs share one review an
-  hour, and a queue requests them in the order the PRs asked: after a refusal don't ask again and set no timer, the PR's turn
-  comes. Answer every finding: fix it, or reply why not. Commits that only fix its findings need no second review; any other
-  change after the review does. If it refuses the PR for having too many files, say so in the report; never call an
-  unreviewed PR reviewed.
+  hour, so a refusal is normal and is not a review: a scheduled job of Philip's, outside this repo, asks again for each PR in
+  the order they first asked. Don't ask again yourself and set no timer; the PR isn't ready until the review has run. Answer
+  every finding: fix it, or reply why not. Commits that only fix its findings need no second review; any other change after
+  the review does. If it refuses the PR for having too many files, say so in the report; never call an unreviewed PR reviewed.
 - App Store Connect, TestFlight, Google Play, the Microsoft Store and every release need Philip's OK.
 - Never merge, rebase onto or push a commit from before `3b85b575` (the private archive).
 - `docs/datenschutz.md` is generated from Philip's private drafts: never edit it by hand or copy it to the website.
