@@ -24,6 +24,7 @@ import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { campusJourneys } from "./journeys/campus.mjs";
+import { planSetupJourneys } from "./journeys/planSetup.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
@@ -47,6 +48,7 @@ export const JOURNEYS = [
   ...assistantLineJourneys,
   ...learningDocsJourneys,
   ...campusJourneys,
+  ...planSetupJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
   ...navigationJourneys,

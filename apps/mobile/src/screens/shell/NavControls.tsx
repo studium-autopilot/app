@@ -17,11 +17,12 @@ import {
   useDialogFocus,
   useEscape,
   useLayout,
+  usePosterUp,
   useTheme,
 } from "../../ui";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { floatShadow, floatSurface } from "./floatLook";
+import { floatShadow, floatSurface, POSTER_MENU } from "./floatLook";
 import { bodyLine, codeColumn, menuRows, menuWidth } from "./menuHeight";
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
 import { menuPlacement } from "./menuPlacement";
@@ -44,6 +45,7 @@ export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
   const { colors } = theme;
   const { regular } = useLayout();
   const bar = useNavBar();
+  const poster = usePosterUp();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const buttonRef = useRef<ComponentRef<typeof View>>(null);
@@ -86,8 +88,9 @@ export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
           {
             right: bar.right,
             bottom: bar.bottom,
-            backgroundColor: floatSurface(theme),
-            boxShadow: floatShadow(theme),
+            ...(poster
+              ? { backgroundColor: POSTER_MENU.surface }
+              : { backgroundColor: floatSurface(theme), boxShadow: floatShadow(theme) }),
           },
           pressed ? { opacity: PRESSED_OPACITY } : null,
         ]}
@@ -97,7 +100,7 @@ export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
         aria-expanded={open}
         onPress={toggle}
       >
-        <Icon name="line.3.horizontal" size={ICON.bar} color={colors.text} />
+        <Icon name="line.3.horizontal" size={ICON.bar} color={poster ? POSTER_MENU.mark : colors.text} />
       </Pressable>
       {!regular ? (
         <Modal

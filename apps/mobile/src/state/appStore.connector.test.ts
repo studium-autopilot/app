@@ -130,6 +130,33 @@ describe("the setup guide's place", () => {
   });
 });
 
+describe("the Lernplan's setup, handed to an assistant", () => {
+  it("is still its turn after the app was closed in the background, and over with the link", async () => {
+    const { store, env, server } = await linked();
+    await store.actions.connector.keepPlanHandoff({ choice: "claude", at: NOON });
+    await closeStore(store);
+    const { store: again } = await open({ env, server });
+    expect(again.getSnapshot().connector.handoff).toEqual({ choice: "claude", at: NOON });
+    await again.actions.connector.disconnectAll();
+    expect(again.getSnapshot().connector.handoff).toBeNull();
+  });
+
+  it("isn't back with the next link, whether the server could delete the old one at once or not", async () => {
+    for (const offline of [false, true]) {
+      const { store, server } = await linked();
+      // What follows the code on its own is through: an answer to the old link would end the new one.
+      await until(() => expect(server.routes()).toContain("PUT /v1/text"));
+      await store.actions.connector.keepPlanHandoff({ choice: "claude", at: NOON });
+      server.net.offline = offline;
+      await store.actions.connector.disconnectAll();
+      server.net.offline = false;
+      expect((await store.actions.connector.connectAssistant()).kind).toBe("code");
+      expect(store.getSnapshot().connector.linked).toBe(true);
+      expect(store.getSnapshot().connector.handoff, offline ? "deleted later" : "deleted at once").toBeNull();
+    }
+  });
+});
+
 describe("uploads", () => {
   it("sends a changed snapshot after a refresh at most every 30 minutes, else a heartbeat after 3 hours", async () => {
     const { store, server, advance } = await linked();

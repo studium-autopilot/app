@@ -8,7 +8,7 @@ import { SyncNoteView } from "../../src/screens/shell/SyncNote";
 import { pageStackOptions } from "../../src/runtime/stackOptions";
 import { usePageShortcuts } from "../../src/runtime/usePageKeys";
 import { useSnapshotSelector } from "../../src/state/store";
-import { PageTopProvider, SheetCoverProvider, StatusBand, useSheetCount, useTheme } from "../../src/ui";
+import { PageTopProvider, SheetCoverProvider, StatusBand, usePosterUp, useSheetCount, useTheme } from "../../src/ui";
 
 /** Heute is where the app starts and stays at the bottom of the history; a deep link to another page keeps it underneath. */
 export const unstable_settings = { initialRouteName: "index" };
@@ -28,6 +28,8 @@ export default function PagesLayout() {
   const other = useSnapshotSelector((s) => isOtherProgramme(s.study.profile));
   const { tops, open } = useOpenFromMenu();
   usePageShortcuts(desktopScreens() && !covered, other, open);
+  // A poster fills its page up to the clock: the band would lay the paper over it.
+  const poster = usePosterUp();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SheetCoverProvider value={reportSheet}>
@@ -35,7 +37,7 @@ export default function PagesLayout() {
           <Stack screenOptions={pageStackOptions(colors)} />
         </PageTopProvider>
       </SheetCoverProvider>
-      <StatusBand covered={covered} />
+      {poster ? null : <StatusBand covered={covered} />}
       <SyncNoteView />
       <NavControls onOpen={open} />
     </View>

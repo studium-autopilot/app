@@ -93,6 +93,8 @@ export { PageTopProvider } from "./chrome/pageTop";
 export { SheetCoverProvider, useSheetCount } from "./chrome/sheetCover";
 export { SheetFloatProvider } from "./chrome/sheetFloat";
 export { SheetScreen, type SheetScreenProps } from "./chrome/SheetScreen";
+export { Poster } from "./chrome/Poster";
+export { usePosterUp, useShowsPoster } from "./chrome/posterUp";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
 export { useEscape } from "./chrome/useEscape";

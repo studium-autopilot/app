@@ -54,6 +54,15 @@ export function learnProps(plan: PlanTotals, cards: number, colours: WidgetColou
       line: "Für heute geschafft",
       inline: "Lernen: geschafft",
     };
+  if (plan.asks)
+    return {
+      ...base,
+      value: "einrichten",
+      cards: "",
+      progress: "",
+      line: "Wo stehst du?",
+      inline: "Lernen: einrichten",
+    };
   return {
     ...base,
     value: "nichts eingeplant",

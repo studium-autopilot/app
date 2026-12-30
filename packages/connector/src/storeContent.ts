@@ -85,7 +85,7 @@ export interface PlanRecord {
   expiresAt: number;
   /** `sealPlanChange`'s blob. */
   sealed: Uint8Array;
-  /** It carries cards or a new deck, so only an app that takes them is shown it (`QueueCaps.cards`). */
+  /** It carries cards, a new deck or a chapter list, so only an app that takes them is shown it (`QueueCaps.cards`). */
   cards?: boolean;
 }
 

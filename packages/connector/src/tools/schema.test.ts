@@ -24,7 +24,15 @@ const SURFACES = [
     cap: 15_000,
     list: CARD_TOOLS,
     instructions: DECK_INSTRUCTIONS,
-    names: [...READING, "send_flashcards", "update_study_plan", "delete_flashcards", "flashcards", "update_flashcards"],
+    names: [
+      ...READING,
+      "send_flashcards",
+      "update_study_plan",
+      "delete_flashcards",
+      "flashcards",
+      "update_flashcards",
+      "add_chapter_list",
+    ],
   },
   {
     endpoint: "/mcp",
@@ -72,7 +80,7 @@ describe.each(SURFACES)("advertised tools ($endpoint, cap $cap)", ({ list, instr
       const changes = ["update_study_plan", "delete_flashcards", "update_flashcards"].includes(tool.name as string);
       expect(tool.annotations).toEqual({
         title: tool.title,
-        readOnlyHint: !sends && !changes,
+        readOnlyHint: !sends && !changes && tool.name !== "add_chapter_list",
         destructiveHint: changes,
         idempotentHint: !sends,
         openWorldHint: tool.name === "mensa",
