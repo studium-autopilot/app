@@ -11,6 +11,8 @@ public final class AppRefreshSubscriber: ExpoAppDelegateSubscriber {
   private static let identifier = "io.github.pdotwalt.studiumautopilot.refresh"
   /// The earliest start, not a schedule: iOS decides, by when and how often the student opens the app.
   private static let interval: TimeInterval = 30 * 60
+  /// What expo-background-task sends JavaScript as its expiry event. It posts this itself only for its own processing task.
+  private static let expired = Notification.Name("onTasksExpired")
   /// Read from JavaScript's thread, written on the main one.
   private static let lock = NSLock()
   private static var current = false
@@ -59,7 +61,14 @@ public final class AppRefreshSubscriber: ExpoAppDelegateSubscriber {
       set(running: false)
       task.setTaskCompleted(success: success)
     }
-    task.expirationHandler = { DispatchQueue.main.async { finish(false) } }
+    task.expirationHandler = {
+      DispatchQueue.main.async {
+        // The running refresh stops its downloads and starts nothing more; before the task is given back, after which iOS may
+        // suspend the app.
+        if !done { NotificationCenter.default.post(name: expired, object: nil) }
+        finish(false)
+      }
+    }
     guard let service = taskService() else { return finish(false) }
     set(running: true)
     service.runTasks(with: EXTaskLaunchReasonBackgroundTask, userInfo: nil) { _ in

@@ -36,9 +36,11 @@ public final class BackgroundTimeModule: Module {
     Function("isAppRefresh") { AppRefreshSubscriber.running }
 
     OnDestroy {
-      let left = Array(self.holds.values)
-      self.holds.removeAll()
-      DispatchQueue.main.async { left.forEach { UIApplication.shared.endBackgroundTask($0) } }
+      // A reload may release the module on another thread. The block keeps the module until its holds are given back.
+      DispatchQueue.main.async {
+        self.holds.values.forEach { UIApplication.shared.endBackgroundTask($0) }
+        self.holds.removeAll()
+      }
     }
   }
 

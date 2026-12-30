@@ -15,7 +15,8 @@ afterEach(async () => {
   while (stores.length) await stores.pop()?.close();
 });
 
-it("goes on at the next launch with a refresh that was stopped on leaving, and never calls it up to date", async () => {
+/** A student whose app iOS stops at once on leaving; `files` says what a download does, `asked` counts the requests to the university. */
+async function student() {
   const env = createTestEnvironment();
   const setUp = createAppStore({ ...env.deps(clock), autoRefresh: false });
   await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
@@ -27,11 +28,11 @@ it("goes on at the next launch with a refresh that was stopped on leaving, and n
     clock,
     writeFile: (destination, bytes) => env.deps(clock).files.writeBytes(destination, bytes),
   });
-  let loading = 0;
-  const start = (hang: boolean) => {
+  const world = { loading: 0, asked: 0 };
+  const start = (files: "hang" | "load" | Promise<void>, autoRefresh = true) => {
     const store = createAppStore({
       ...env.deps(clock),
-      autoRefresh: true,
+      autoRefresh,
       sleep: async () => undefined,
       centralGet: async () => ({
         status: 200,
@@ -41,16 +42,21 @@ it("goes on at the next launch with a refresh that was stopped on leaving, and n
       }),
       transport: {
         ...university,
-        text: (request) => university.text(request),
+        text: (request) => {
+          world.asked++;
+          return university.text(request);
+        },
         clearCookies: (hosts) => university.clearCookies(hosts),
-        // On the first launch every file takes longer than the time iOS gives the app after leaving.
-        download: (request) =>
-          hang
-            ? new Promise((_, fail) => {
-                loading++;
-                request.signal?.addEventListener("abort", () => fail(new Error("stopped")));
-              })
-            : university.download(request),
+        download: async (request) => {
+          world.loading++;
+          // Longer than the time iOS gives the app after leaving.
+          if (files === "hang")
+            return new Promise((_, fail) => {
+              request.signal?.addEventListener("abort", () => fail(new Error("stopped")));
+            });
+          if (files !== "load") await files;
+          return university.download(request);
+        },
       },
       // The app stops 5 s before the end of its time: here at once.
       backgroundTime: { begin: async () => 1, end: async () => undefined, remainingMs: async () => 5_000 },
@@ -58,11 +64,15 @@ it("goes on at the next launch with a refresh that was stopped on leaving, and n
     stores.push(store);
     return store;
   };
-  const refresh = (store: AppStoreHandle) => store.getSnapshot().connections.refresh;
+  return { start, world };
+}
+const refresh = (store: AppStoreHandle) => store.getSnapshot().connections.refresh;
 
-  const left = start(true);
+it("goes on at the next launch with a refresh that was stopped on leaving, and never calls it up to date", async () => {
+  const { start, world } = await student();
+  const left = start("hang");
   await left.ready;
-  await until(() => expect(loading).toBeGreaterThan(0));
+  await until(() => expect(world.loading).toBeGreaterThan(0));
   await left.background();
   await until(() => expect(refresh(left).running).toBe(false));
   expect(refresh(left)).toMatchObject({ problem: null, lastSuccessAt: null, outcome: "partial" });
@@ -70,8 +80,32 @@ it("goes on at the next launch with a refresh that was stopped on leaving, and n
 
   // iOS ended the app; the student opens it again three minutes later.
   now += 3 * 60_000;
-  const back = start(false);
+  const back = start("load");
   await back.ready;
   await until(() => expect(refresh(back)).toMatchObject({ running: false, lastSuccessAt: now }));
   expect(back.getSnapshot().documents.newFiles.length).toBeGreaterThan(0);
+});
+
+it("lets the background task's refresh end by itself when the student opens and leaves the app meanwhile, and starts none for it", async () => {
+  const { start, world } = await student();
+  let load = () => {};
+  const store = start(new Promise((resolve) => (load = resolve)), false);
+  const task = store.backgroundRefresh();
+  await until(() => expect(world.loading).toBeGreaterThan(0));
+  await store.foreground();
+  await store.background();
+  // Past the moment a refresh of the app's own would have been stopped.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  load();
+  await task;
+  expect(refresh(store)).toMatchObject({ running: false, lastSuccessAt: now });
+  await stores.pop()?.close();
+
+  now += 60_000;
+  const next = start("load");
+  await next.ready;
+  const before = world.asked;
+  await next.foreground();
+  expect(world.asked).toBe(before);
+  expect(refresh(next).running).toBe(false);
 });

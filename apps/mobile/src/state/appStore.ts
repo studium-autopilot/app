@@ -191,7 +191,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     // later round of the background task: its first refresh counted.
     const counts = request.scope !== "central" && !request.round;
     if (counts) cutOff = false;
-    const leaving = hold.signal();
+    // The background task's refresh has the task's own time and expiry: leaving the app stops only the others.
+    const leaving = request.kind === "background" ? undefined : hold.signal();
     refreshing = hold
       .during(async () => {
         await adding;
@@ -205,7 +206,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
           await settleStorage(r).catch((error: unknown) => deps.onError?.(error, "storage"));
           outcome = await runRefresh(
             r,
-            request.kind === "background" ? request : { ...request, leaving },
+            leaving ? { ...request, leaving } : request,
             startedAt,
             () => builder.study(r),
             () => builder.snapshot(r).timetable,
@@ -214,7 +215,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
           hold.settled();
           // Stopped on leaving, it stays the one unfinished refresh: due at the next launch too, when iOS ends the app meanwhile.
           if (counts)
-            await setDevice(r, "unfinishedRefreshes", leaving.aborted ? 1 : 0).catch((error: unknown) =>
+            await setDevice(r, "unfinishedRefreshes", leaving?.aborted ? 1 : 0).catch((error: unknown) =>
               deps.onError?.(error, "refresh"),
             );
         }
@@ -344,7 +345,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     },
     async background() {
       const r = await runtime();
-      unawaited(hold.left(refreshing !== null), "background");
+      unawaited(hold.left(), "background");
       await hold.during(async () => {
         // A write still waiting for its sync goes out now: iOS may not run the app again for a while.
         await syncs.flush(r);

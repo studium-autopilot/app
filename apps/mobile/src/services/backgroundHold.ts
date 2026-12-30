@@ -18,12 +18,15 @@ const STOP_BEFORE_MS = 5_000;
 export interface BackgroundHold {
   /** Runs `work` to its end also when the student leaves. */
   during<T>(work: () => Promise<T>): Promise<T>;
-  /** The signal for a refresh that starts now: fires when the time after leaving is nearly up. */
+  /**
+   * The signal for a refresh that starts now: fires when the time after leaving is nearly up, also for one that waited for
+   * another to end and starts with the student already gone.
+   */
   signal(): AbortSignal;
   /** The refresh ended: nothing is left to stop, whenever the student comes back. */
   settled(): void;
-  /** The app went to the background with (`busy`) or without a refresh running. */
-  left(busy: boolean): Promise<void>;
+  /** The app went to the background. */
+  left(): Promise<void>;
   /** The app is in front again; true when a refresh was stopped while it was away. */
   returned(): boolean;
 }
@@ -32,8 +35,21 @@ export function backgroundHold(time: BackgroundTime | null, report: (error: unkn
   let stop = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let away = false;
+  /** While the app is away: when a refresh has to stop. */
+  let stopAt: number | null = null;
   let over = true;
   let cut = false;
+  const arm = () => {
+    clearTimeout(timer);
+    if (over || stopAt === null) return;
+    timer = setTimeout(
+      () => {
+        cut = true;
+        stop.abort();
+      },
+      Math.max(0, stopAt - Date.now()),
+    );
+  };
   return {
     async during(work) {
       // Asked for at the start, as iOS wants it: on leaving, it may already be suspending the app.
@@ -47,28 +63,24 @@ export function backgroundHold(time: BackgroundTime | null, report: (error: unkn
     signal() {
       over = false;
       if (stop.signal.aborted) stop = new AbortController();
+      arm();
       return stop.signal;
     },
     settled() {
       over = true;
       clearTimeout(timer);
     },
-    async left(busy) {
+    async left() {
       away = true;
-      if (!time || !busy) return;
+      if (!time) return;
       const left = await time.remainingMs().catch(() => null);
-      if (left === null || !away || over) return;
-      clearTimeout(timer);
-      timer = setTimeout(
-        () => {
-          cut = true;
-          stop.abort();
-        },
-        Math.max(0, left - STOP_BEFORE_MS),
-      );
+      if (left === null || !away) return;
+      stopAt = Date.now() + left - STOP_BEFORE_MS;
+      arm();
     },
     returned() {
       away = false;
+      stopAt = null;
       clearTimeout(timer);
       const stopped = cut;
       cut = false;

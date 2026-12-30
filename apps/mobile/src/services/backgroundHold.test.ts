@@ -36,7 +36,7 @@ describe("the time after leaving the app", () => {
     const hold = backgroundHold(fake, report);
     const signal = hold.signal();
     leave();
-    await hold.left(true);
+    await hold.left();
     await vi.advanceTimersByTimeAsync(24_999);
     expect(signal.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
@@ -50,11 +50,31 @@ describe("the time after leaving the app", () => {
     const hold = backgroundHold(fake, report);
     const signal = hold.signal();
     leave();
-    await hold.left(true);
+    await hold.left();
     await vi.advanceTimersByTimeAsync(5_000);
     hold.settled();
     await vi.advanceTimersByTimeAsync(60_000);
     expect([signal.aborted, hold.returned()]).toEqual([false, false]);
+  });
+
+  it("stops a refresh that waited for another and starts with the student already gone, at the same time", async () => {
+    const { fake, leave } = time();
+    const hold = backgroundHold(fake, report);
+    hold.signal();
+    leave();
+    await hold.left();
+    await vi.advanceTimersByTimeAsync(10_000);
+    hold.settled();
+    const next = hold.signal();
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(next.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(next.aborted).toBe(true);
+    expect(hold.returned()).toBe(true);
+    // In front again no time runs out.
+    const back = hold.signal();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(back.aborted).toBe(false);
   });
 
   it("stops nothing when the student is back in time, when nothing runs, or without the module", async () => {
@@ -66,8 +86,9 @@ describe("the time after leaving the app", () => {
       const { fake, leave } = time();
       const hold = backgroundHold(there ? fake : null, report);
       const signal = hold.signal();
+      if (!busy) hold.settled();
       leave();
-      await hold.left(busy);
+      await hold.left();
       await vi.advanceTimersByTimeAsync(10_000);
       if (busy && there) expect(hold.returned()).toBe(false);
       await vi.advanceTimersByTimeAsync(60_000);
