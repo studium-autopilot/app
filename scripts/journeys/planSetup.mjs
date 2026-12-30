@@ -139,6 +139,28 @@ export const planSetupJourneys = [
     ],
   },
   {
+    // On a phone turned on its side the poster is higher than the page: ≡'s row of it leads to its top, as on every other page.
+    id: "lernplan-first-top",
+    area: "lernplan",
+    covers: ["lp-setup-offer", "nav-active"],
+    args: [
+      ...NEW,
+      ...IPHONE,
+      "--route",
+      "/lernplan",
+      "--resize",
+      "852x393",
+      "--scroll",
+      "300",
+      "--expect-not",
+      "# scrollTop: 0",
+      ...MENU,
+      "--tap-exact",
+      "Lernplan",
+      ...expect("# scrollTop: 0", "Dein Lernplan schreibt sich selbst."),
+    ],
+  },
+  {
     // With assistants linked the button asks which, hands the task over, and what one entered (the chapters it made for E210, with
     // its ticks) fills the bars also when it comes while the student already looks at them; Rückgängig takes it back, and the student creates the plan.
     id: "lernplan-first-assistant",
