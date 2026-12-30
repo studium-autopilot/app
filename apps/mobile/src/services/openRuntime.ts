@@ -151,7 +151,6 @@ export async function openRuntime(
       next: null,
       progress: null,
       held: 0,
-      signIn: 0,
       renewing: null,
     },
     sync: {

@@ -245,6 +245,7 @@ export function createWorker(
         const answer = await notionRoute(request, env, {
           fetch: (input, init) => fetch(input, init),
           now: () => systemClock.now(),
+          platform,
           pepper: pepperOf(env),
           log,
         });

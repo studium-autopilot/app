@@ -57,6 +57,8 @@ export { MAX_STORED, UPLOADS_PER_DAY } from "./file/fileRules";
 export { createMensaSource, type MensaSource } from "./mensa";
 export { centralFromFetch, centralFromFiles, type CentralSource } from "./open/central";
 export type { Platform } from "./crypto";
+export { base64url } from "./bytes";
+export { openText, sealText } from "./keys";
 export { webPlatform, type WebGlobals } from "./webPlatform";
 export { openSnapshot, sealSnapshot } from "./snapshotBlob";
 export { appAttester, type AppAttestConfig } from "./attest/appAttest";

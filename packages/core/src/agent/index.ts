@@ -3,7 +3,6 @@ export * from "./types";
 export { agentKnown, agentSnapshot, type AgentSnapshotInput } from "./build";
 export { agentDeckStats } from "./cards";
 export { agentDates } from "./dates";
-export { agentModules } from "./progress";
 export {
   isAgentChapterId,
   MAX_CHAPTER_IDS,

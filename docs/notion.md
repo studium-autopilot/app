@@ -10,7 +10,7 @@ The design assumes Notion's Education Plan (Philip, 29.12.), free for every stud
 
 ## Promises
 - Nothing goes to Notion before the student agreed on that device, and then only the parts they switched on, straight from the device to `https://api.notion.com`. Never grades, mail, cards, the study plan, notes written in the app, the student's own files or the uni login.
-- An ILIAS file goes as it lies on the device, with the student's annotations. One that Notion doesn't take still gets its page, with the reason and the link to ILIAS, so nothing is missing silently. The app sends what it downloads by itself, up to 50 MB.
+- An ILIAS file goes as it lies on the device, with the student's annotations. One that Notion doesn't take still gets its page, with the reason and the link to ILIAS, so nothing is missing silently; a version it refused isn't sent again, the next one is. The app sends what it downloads by itself, up to 50 MB.
 - A new version replaces the file on its page; the notes there stay. A file that disappears from ILIAS stays in Notion.
 - A database deleted in Notion switches off that part alone, and only the student's switch makes it again.
 - What the student wrote or changed in Notion stays: a page with content or with a value in a column they added is never deleted, a title they changed is never set back, a page they deleted is not made again.
@@ -18,11 +18,11 @@ The design assumes Notion's Education Plan (Philip, 29.12.), free for every stud
 - Raise `NOTION_CONSENT_VERSION` with anything more that goes to Notion, and change the consent's words and the privacy policy with it.
 
 ## Switching it on (Philip)
-Until step 3 the app says "Notion ist gerade nicht verfügbar", so a release may come first.
+Until step 3 the browser says "Notion ist gerade nicht verfügbar" when a student connects: release the app after it.
 1. In Notion's developer portal (`https://app.notion.com/developers/connections`) create a **public** connection: name "Studium Autopilot", sign-in by OAuth, installation scope **Any workspace** (it can't be changed later), redirect `https://mcp.studium-autopilot.de/notion/callback`, capabilities read, update and insert content, no user information, no comments. Notion's documentation says it works without their review; only a Marketplace listing needs one.
 2. Privacy policy: Notion Labs, Inc. (USA) as a recipient, on the student's consent, with the ILIAS documents and the student's annotations in them named.
 3. `cd apps/connector`, then `npx wrangler secret put NOTION_CLIENT_ID --env=""` and `npx wrangler secret put NOTION_CLIENT_SECRET --env=""` (on stdin, never as an argument), and deploy as in `docs/connector.md` › Deploy.
-4. `curl -s -o /dev/null -w "%{http_code}" https://mcp.studium-autopilot.de/v1/notion` answers 204 (503: a secret is missing).
+4. `curl -s -o /dev/null -w "%{http_code}" "https://mcp.studium-autopilot.de/notion/connect?c=$(printf 'x%.0s' {1..43})"` answers 302 (503: a secret is missing).
 5. Connect once with a real account before the release, on an iPhone and an Android device: the way back from the browser, connecting a second device (it must find the databases, not make others), connecting again after "Verbindung trennen", and a sync after moving a database into another page (a personal access token sees everything, so it can't show whether the connection keeps its access).
 
 ## Checking the sync against the real Notion
@@ -38,5 +38,5 @@ The tests run against a stand-in. After a change to what goes to Notion, or to t
 ## When it fails
 - **"Notion nimmt nichts Neues an":** the workspace is full (Which plan) or the student may not write there.
 - **Many "Notion lässt die App nicht mehr zu":** the connection was changed or suspended in the portal.
-- **"Notion ist gerade nicht verfügbar" when connecting, and "Notion nicht erreichbar" on linked devices once their access runs out:** a secret is missing or Notion refuses it (the Worker answers 503). Set it again as in Switching it on, step 3.
+- **"Notion ist gerade nicht verfügbar" in the browser when connecting, and "Notion nicht erreichbar" on linked devices once their access runs out:** a secret is missing or Notion refuses it (the Worker answers 503). Set it again as in Switching it on, step 3.
 - **Notion changes its API:** the version is pinned (`NOTION_VERSION`). Raise it with the stand-in (`packages/notion/src/testing`) and repeat step 5.

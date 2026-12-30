@@ -25,14 +25,7 @@ export interface LoginWork {
   chapterLists(r: Runtime): readonly ChapterList[];
 }
 
-/** `change` once nothing runs any more that reads or writes the data a change of mode replaces. */
-const quietly = <T>(r: Runtime, work: LoginWork, change: () => Promise<T>): Promise<T> =>
-  // Until it is through: a sync that starts halfway would bring the demo's rows into the student's Notion.
-  withoutNotion(r, async () => {
-    await quiet(r, work);
-    return change();
-  });
-
+/** Nothing runs any more that reads or writes the data a change of mode replaces. */
 async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   // A sync never writes the demo's invented data, nor merges into it.
   await work.syncs.idle();
@@ -41,22 +34,22 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
-export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+export function loginActions(run: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+  // No sync with Notion until it is through: one halfway would bring the demo's rows there, or take the leaving account's away.
+  const act: Act = (change) => run((r, ...args) => withoutNotion(r, () => change(r, ...args)));
   return {
     saveUniLogin: act(async (r, userName, password) => {
       if (isDemoUsername(userName)) {
-        const entered = await quietly(r, work, async () => {
-          if (!mayEnterDemo(r)) return false;
-          await enterDemo(r, work.chapterLists);
-          return true;
-        });
-        if (!entered) return "rejected";
+        await quiet(r, work);
+        if (!mayEnterDemo(r)) return "rejected";
+        await enterDemo(r, work.chapterLists);
         work.refresh(r);
         return "demo";
       }
       // Real credentials end the demo: its invented data must not mix with the student's.
       if (r.device.demo) {
-        await quietly(r, work, () => leaveDemo(r));
+        await quiet(r, work);
+        await leaveDemo(r);
         void work.syncs.run(r).catch(() => undefined);
       } else if (r.uni.login.userName !== null && userName.trim() !== r.uni.login.userName) {
         // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
@@ -72,7 +65,7 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
       await clearAttachments(r).catch(() => undefined);
       // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.
       if (r.device.demo) {
-        await withoutNotion(r, () => leaveDemo(r));
+        await leaveDemo(r);
         void work.syncs.run(r).catch(() => undefined);
       } else await disconnectUniLogin(r);
       // Reminders and widgets showed the signed-out dates until the next refresh.

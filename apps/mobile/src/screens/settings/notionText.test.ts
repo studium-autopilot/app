@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IsoDate } from "@studium-autopilot/core";
 import type { NotionPart, NotionSnapshot } from "../../state/notion";
-import { educationHint, NOTION_CONSENT, notionStatus, notionTopicState, partDetail } from "./notionText";
+import { educationHint, NOTION_CONSENT, notionStatus, notionTopicState, notionUrl, partDetail } from "./notionText";
 
 const TODAY = "2026-11-11" as IsoDate;
 /** 11 November 2026, 12:00 in Berlin. */
@@ -64,6 +64,15 @@ describe("Notion in the list of Einstellungen", () => {
     expect(notionTopicState(link({ parts: NONE, problem: "app" }))?.text).toBe("Aus");
     expect(notionTopicState(link({ paused: true, problem: "login" }))?.text).toBe("Pausiert");
   });
+});
+
+it("opens the first database that is on, and one that is off only where no other is there", () => {
+  const at = (on: boolean, url: string | null): NotionPart => ({ on, url, deleted: false });
+  expect(notionUrl(link())).toBeNull();
+  expect(notionUrl(link({ parts: { files: at(false, "f"), entries: at(true, "e"), tasks: at(true, "t") } }))).toBe("e");
+  expect(notionUrl(link({ parts: { files: at(false, "f"), entries: at(true, null), tasks: at(false, null) } }))).toBe(
+    "f",
+  );
 });
 
 describe("a part's row", () => {

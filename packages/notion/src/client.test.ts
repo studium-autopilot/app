@@ -12,7 +12,6 @@ const client = (http: NotionHttp, deadline = 1000) => {
       get deadline() {
         return world.deadline;
       },
-      live: () => undefined,
     }),
   };
 };

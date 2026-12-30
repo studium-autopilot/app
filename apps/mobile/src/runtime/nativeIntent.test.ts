@@ -84,8 +84,8 @@ describe("external links and connector approval routing", () => {
 describe("the way back from Notion's sign-in", () => {
   const ticket = "Ab3_-".repeat(20);
   const challenge = "Cd4-_".repeat(9).slice(0, 43);
-  const link = `studiumautopilot://notion?ticket=${ticket}&c=${challenge}`;
-  const answer = { kind: "ticket", ticket, challenge };
+  const link = `studiumautopilot://notion?c=${challenge}&ticket=${ticket}`;
+  const answer = { challenge, ticket };
 
   it.each(["ios", "android"])("hands the open page its answer and moves nothing on %s", (os) => {
     platform.OS = os;
@@ -106,8 +106,8 @@ describe("the way back from Notion's sign-in", () => {
 
   it("knows a refusal, and takes no link without a whole answer", () => {
     platform.OS = "ios";
-    redirectSystemPath({ path: "studiumautopilot://notion?denied=1", initial: false });
-    expect(notionReturn.takeNotionReturn()).toEqual({ kind: "denied", challenge: null });
+    redirectSystemPath({ path: `studiumautopilot://notion?c=${challenge}`, initial: false });
+    expect(notionReturn.takeNotionReturn()).toEqual({ challenge, ticket: null });
     redirectSystemPath({ path: `studiumautopilot://notion?ticket=${ticket}`, initial: false });
     expect(notionReturn.takeNotionReturn()).toBeNull();
   });

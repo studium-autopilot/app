@@ -53,8 +53,6 @@ export function partOf<N extends SourceName>(
   let writes = 0;
   let total = 0;
   let me: Promise<Me> | null = null;
-  // This turn's own, changed in place: a copy for each row would take seconds with a few thousand.
-  Object.assign(memory.current(), { [name]: { ...memory.current()[name] } });
   const known = (): Readonly<Record<string, KnownIn<N>>> =>
     memory.current()[name] as unknown as Readonly<Record<string, KnownIn<N>>>;
   /** In memory alone; `wrote` and the end store it. */
@@ -108,7 +106,7 @@ export function partOf<N extends SourceName>(
     },
     wrote,
     /** Rows this device knows that the student deleted in Notion: they stay so. Returns their ids. */
-    async dropDeleted(there: ReadonlyMap<string, RemoteRow>): Promise<string[]> {
+    async dropDeleted(there: ReadonlyMap<string, Pick<RemoteRow, "page">>): Promise<string[]> {
       const deleted: string[] = [];
       for (const [id, row] of Object.entries(known())) {
         if (row.page === null || there.get(id)?.page === row.page) continue;

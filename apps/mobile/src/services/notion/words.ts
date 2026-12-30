@@ -74,5 +74,4 @@ export const NOTION_WORDS: NotionWords = {
     entries: notesOf("entries", "Verbindet den Termin mit Studium Autopilot. Bitte nicht ändern."),
     tasks: notesOf("tasks", "Verbindet die Aufgabe mit Studium Autopilot. Bitte nicht ändern."),
   },
-  settingUp: " Wird noch eingerichtet.",
 };

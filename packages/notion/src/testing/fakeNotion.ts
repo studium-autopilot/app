@@ -62,16 +62,12 @@ export interface FakeNotion {
   dropProperty(title: string, name: string): void;
   /** Makes a column a number: its values go, its id and its note stay. */
   retype(title: string, name: string): void;
-  /** How many rows one query finds at most, as at Notion's 10,000. */
-  queryLimit: number;
   /** A text column of the student's own. */
   addColumn(title: string, name: string): void;
   /** Gives the database another name. */
   retitle(title: string, to: string): void;
   /** Puts the database in the trash. */
   trash(title: string): void;
-  /** Later pages are made this many minutes later. */
-  wait(minutes: number): void;
 }
 
 /** `perPage`: how many rows one answer to a query holds. */
@@ -83,8 +79,8 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     (file) => store.has(file),
     () => api.refuse,
   );
-  const { pages, createdAt, setProperties, addPage, addProperties } = pageStore;
-  const store = fakeFiles(newId, pages, createdAt);
+  const { pages, setProperties, addPage, addProperties } = pageStore;
+  const store = fakeFiles(newId, pages);
   const sources = new Map<string, FakeSource>();
   const viewStore = fakeViews(newId, sources);
   const { views } = viewStore;
@@ -142,8 +138,7 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       only(sent, ["page_size", "sorts", "start_cursor", "filter"], "query");
       const wanted = new URLSearchParams(query).getAll("filter_properties");
       for (const name of wanted) if (!source.properties[name]) refuse(`${name} is unknown`);
-      const found = [...pages.values()].filter((page) => page.parent.data_source_id === id && !page.in_trash);
-      const all = found.slice(0, api.queryLimit);
+      const all = [...pages.values()].filter((page) => page.parent.data_source_id === id && !page.in_trash);
       const from = Number(sent.start_cursor ?? 0);
       return {
         results: all.slice(from, from + perPage).map((page) => ({
@@ -152,7 +147,6 @@ export function createFakeNotion(perPage = 100): FakeNotion {
         })),
         has_more: from + perPage < all.length,
         next_cursor: from + perPage < all.length ? String(from + perPage) : null,
-        request_status: { type: all.length < found.length ? "incomplete" : "complete" },
       };
     }
     if (method === "PATCH" && kind === "data_sources") {
@@ -211,7 +205,6 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     refuse: null,
     failAt: null,
     viewsLeft: Infinity,
-    queryLimit: Infinity,
     get limit() {
       return store.limit;
     },
@@ -281,7 +274,6 @@ export function createFakeNotion(perPage = 100): FakeNotion {
       const copy: FakePage = {
         ...structuredClone(page),
         id: newId(),
-        created_time: createdAt(),
         created_by: STUDENT,
       };
       pages.set(copy.id, copy);
@@ -318,7 +310,6 @@ export function createFakeNotion(perPage = 100): FakeNotion {
     },
     retitle: (title, to) => void (sourceBy(title).title = to),
     trash: (title) => void (sourceBy(title).in_trash = true),
-    wait: pageStore.wait,
   };
   return api;
 }

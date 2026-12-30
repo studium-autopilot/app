@@ -145,6 +145,4 @@ export interface NotionWords {
    * database by the key's: within a database they differ, the three keys' differ too, and none ever changes.
    */
   notes: Record<SourceName, Partial<Record<PropName, string>>>;
-  /** Follows the key's note until the database's views are made. */
-  settingUp: string;
 }

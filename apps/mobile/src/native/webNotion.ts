@@ -1,11 +1,10 @@
 /**
  * Notion and our server's sign-in as one stand-in in memory (`packages/notion/src/testing/fakeNotion.ts`): what the web harness
  * shows and the app's tests sync with. Opening the sign-in answers at once, as a student who taps "Zugriff erlauben" would, or as
- * `saNotion` says: `denied`, `off` (our server has no Notion access), `offline`, `blocked` (the workspace takes no new pages),
+ * `saNotion` says: `denied`, `offline`, `blocked` (the workspace takes no new pages),
  * `small` (a plan that takes only small files, as the free one does).
  */
 import {
-  READY_PATH,
   REFRESH_PATH,
   REVOKE_PATH,
   TOKEN_PATH,
@@ -15,7 +14,7 @@ import {
 import { createFakeNotion, type FakeNotion } from "@studium-autopilot/notion/testing";
 import type { NotionDeps, NotionFetch } from "./notionHttp";
 
-export const WEB_NOTION_STARTS = ["up", "denied", "off", "offline", "blocked", "small"] as const;
+export const WEB_NOTION_STARTS = ["up", "denied", "offline", "blocked", "small"] as const;
 export type WebNotionStart = (typeof WEB_NOTION_STARTS)[number];
 
 export interface WebNotion {
@@ -85,11 +84,8 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
       if (said === null) throw new TypeError("Network request failed");
       return answer(url, said.status, said.body, said.retryAfter);
     }
-    if (world.start === "off") return answer(url, 503, { error: "notion_off" });
     const sent = JSON.parse(typeof init.body === "string" ? init.body : "{}") as Record<string, string>;
     switch (url.slice(ORIGIN.length)) {
-      case READY_PATH:
-        return answer(url, 204);
       case TOKEN_PATH:
         return sent.ticket === TICKET ? answer(url, 200, access()) : answer(url, 401, { error: "refused" });
       case REFRESH_PATH:
@@ -118,9 +114,7 @@ export function createWebNotion(start: WebNotionStart, comeBack: (back: NotionRe
       standIn: true,
       open: async (url) => {
         const challenge = new URL(url).searchParams.get("c") ?? "";
-        comeBack(
-          world.start === "denied" ? { kind: "denied", challenge } : { kind: "ticket", ticket: TICKET, challenge },
-        );
+        comeBack({ challenge, ticket: world.start === "denied" ? null : TICKET });
       },
     },
   };

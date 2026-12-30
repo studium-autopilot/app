@@ -85,7 +85,6 @@ async function device(name: string, notion: ReturnType<typeof live>) {
       standIn: true,
       open: async (url) =>
         void returns.push({
-          kind: "ticket",
           ticket: "live-ticket-".repeat(5),
           challenge: new URL(url).searchParams.get("c") ?? "",
         }),

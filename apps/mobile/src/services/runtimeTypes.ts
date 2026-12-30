@@ -190,13 +190,11 @@ export interface MirrorRuntime {
 export interface NotionRuntime {
   running: Promise<void> | null;
   abort: AbortController | null;
-  /** Something changed while a sync ran: one more follows, with the most time any who asked for it has. */
+  /** The sync asked for next, with the most time any who asked for it has. */
   next: NotionTurn | null;
   progress: NotionProgress | null;
   /** Above 0 no sync starts, whoever asks: the account's data is going, or the store closed (`withoutNotion`). */
   held: number;
-  /** Counts the sign-ins started and the links ended: an access that comes for an earlier one is thrown away. */
-  signIn: number;
   /** The access being renewed: whoever needs it waits for the same one. */
   renewing: Promise<"renewed" | "refused" | "unreachable"> | null;
 }

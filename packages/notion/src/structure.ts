@@ -37,7 +37,7 @@ function schemaOf(name: SourceName, words: NotionWords): Json {
       prop === "kind" ? { select: { options: ENTRY_KINDS.map((kind) => words.kinds[kind]) } } : { ...TYPES[prop] };
   for (const [prop, note] of Object.entries(words.notes[name]) as [PropName, string][])
     Object.assign(schema[wordOf(words, name, prop)] as Json, {
-      description: prop === "key" ? note + words.settingUp : note,
+      description: note,
     });
   return schema;
 }
@@ -64,39 +64,24 @@ function propertiesOf(source: Json): Map<string, Column> {
   return found;
 }
 
-/** The key's column: its note says whose database it is, and whether its views are made. */
-function keyOf(source: Json, name: SourceName, words: NotionWords): { id: string; ready: boolean } | null {
-  const note = words.notes[name].key;
-  for (const column of propertiesOf(source).values()) {
-    const { id, description } = column;
-    if (note !== undefined && holds("key", column) && (description === note || description === note + words.settingUp))
-      return { id, ready: description === note };
+/** The columns the app made, known by their notes whatever the student calls them; the title by Notion's own id. */
+function columnsOf(source: Json, name: SourceName, words: NotionWords): SourceRef["props"] {
+  const columns = [...propertiesOf(source).values()];
+  const props: SourceRef["props"] = { title: "title" };
+  for (const [prop, note] of Object.entries(words.notes[name]) as [PropName, string][]) {
+    const column = columns.find((one) => one.description === note && holds(prop, one));
+    if (column) props[prop] = column.id;
   }
-  return null;
+  return props;
 }
 
-function refOf(database: Json, source: Json, name: SourceName, words: NotionWords): SourceRef {
-  const properties = propertiesOf(source);
-  const notes = words.notes[name];
-  const known = new Set(Object.values(notes));
-  // Notion's own id, whatever the title's column is called.
-  const props: SourceRef["props"] = { title: "title" };
-  for (const prop of PROPS[name] as readonly PropName[]) {
-    if (prop === "title" || prop === "key") continue;
-    // By its note under any name; by its name only where the student emptied the note.
-    const noted = [...properties.values()].find(
-      ({ description }) => description !== null && description === notes[prop],
-    );
-    const called = properties.get(wordOf(words, name, prop));
-    const id =
-      noted?.id ?? (called && holds(prop, called) && !known.has(called.description ?? "") ? called.id : undefined);
-    if (id !== undefined) props[prop] = id;
-  }
-  const key = keyOf(source, name, words);
-  if (key !== null) props.key = key.id;
-  const url = typeof database.url === "string" ? database.url : "";
-  return { database: idOf(database), source: idOf(source), url, props, ready: key?.ready === true };
-}
+const refOf = (database: Json, source: Json, props: SourceRef["props"], ready: boolean): SourceRef => ({
+  database: idOf(database),
+  source: idOf(source),
+  url: typeof database.url === "string" ? database.url : "",
+  props,
+  ready,
+});
 
 const text = (content: string) => [{ type: "text", text: { content } }];
 
@@ -111,7 +96,7 @@ async function makeSource(client: NotionClient, name: SourceName, words: NotionW
   if (!isJson(first)) throw new NotionStop("refused", "no_data_source");
   const source = await client.find(`data_sources/${idOf(first)}`);
   if (source === null) throw new NotionStop("later");
-  return refOf(database, source, name, words);
+  return refOf(database, source, columnsOf(source, name, words), false);
 }
 
 /**
@@ -131,9 +116,10 @@ async function findExisting(client: NotionClient, name: SourceName, words: Notio
     for (const source of Array.isArray(answer.results) ? answer.results.filter(isJson) : []) {
       const id = isJson(source.parent) ? source.parent.database_id : undefined;
       if (source.in_trash === true || typeof id !== "string") continue;
-      if (keyOf(source, name, words) === null) continue;
+      const columns = columnsOf(source, name, words);
+      if (columns.key === undefined) continue;
       const database = await client.find(`databases/${id}`);
-      if (database !== null && database.in_trash !== true) return refOf(database, source, name, words);
+      if (database !== null && database.in_trash !== true) return refOf(database, source, columns, true);
     }
     if (answer.has_more !== true) return null;
     if (typeof answer.next_cursor !== "string" || answer.next_cursor === cursor)
@@ -154,11 +140,6 @@ export async function ensureSource(
   if (ref !== stored) await keep(ref);
   if (ref.ready) return ref;
   await makeViews(client, ref, name, words);
-  // Said in Notion too: another device that finds the database finishes one without this, and leaves a finished one alone.
-  if (ref.props.key !== undefined)
-    await client.send("PATCH", `data_sources/${ref.source}`, {
-      properties: { [ref.props.key]: { ...TYPES.key, description: words.notes[name].key } },
-    });
   const ready = { ...ref, ready: true };
   await keep(ready);
   return ready;

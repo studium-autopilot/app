@@ -69,7 +69,7 @@ describe("HTTP to Notion", () => {
     const upload = { method: "POST", path: "file_uploads/1f-2/send", file } as const;
     expect(await notionHttp(never, token)(upload, 20)).toBeNull();
     const end = new AbortController();
-    const asked = notionHttp(never, token, [end.signal])({ method: "GET", path: "pages/1" }, Infinity);
+    const asked = notionHttp(never, token, end.signal)({ method: "GET", path: "pages/1" }, Infinity);
     end.abort();
     expect(await asked).toBeNull();
   });
@@ -81,7 +81,7 @@ describe("HTTP to Notion", () => {
     expect(await notionHttp(send, slow)({ method: "GET", path: "pages/1" }, 20)).toBeNull();
     release();
     const end = new AbortController();
-    const asked = notionHttp(send, slow, [end.signal])({ method: "GET", path: "pages/1" }, Infinity);
+    const asked = notionHttp(send, slow, end.signal)({ method: "GET", path: "pages/1" }, Infinity);
     end.abort();
     expect(await asked).toBeNull();
     release();

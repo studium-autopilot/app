@@ -86,7 +86,6 @@ export const WORDS: NotionWords = {
       key: "Links this document to the app",
     },
   },
-  settingUp: " (setting up)",
 };
 
 export const lecture = (date: string, patch: Partial<EntryRow> = {}): EntryRow => ({
@@ -164,7 +163,6 @@ export function device(notion: FakeNotion, rows: Partial<StudyRows> = {}, files:
           sleep: async (ms) => void ((self.slept += ms), (clock += ms)),
           now: () => clock++,
           deadline: deadlineMs,
-          live: () => undefined,
           parts: self.parts,
           rows: () => self.app,
           files: async () => self.files,

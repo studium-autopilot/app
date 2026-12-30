@@ -36,8 +36,8 @@ export const NOTION_CONSENT: readonly ConsentGroup[] = [
     label: "Im Einzelnen",
     rows: [
       {
-        symbol: "arrow.up.circle",
-        title: "Nach Notion",
+        symbol: "arrow.triangle.2.circlepath",
+        title: "Was genau hin- und hergeht",
         detail: "Nur was du oben einschaltest",
         text: [
           "Unterlagen: die Dateien, die die App aus ILIAS geladen hat, mit Titel, Modul, Ordner, Stand und Link zu ILIAS. Sie gehen " +
@@ -46,46 +46,29 @@ export const NOTION_CONSENT: readonly ConsentGroup[] = [
           "Kalender: deine Lehrveranstaltungen mit Zeit, Raum, Gruppe, Link und Änderungen, deine Termine, Fristen, Anmeldungen und " +
             "Prüfungen mit Ort und Link, auch was du selbst eingetragen hast, und was du davon erledigt hast.",
           "Aufgaben: deine Liste mit Fälligkeit und Modul.",
-        ],
-      },
-      {
-        symbol: "arrow.triangle.2.circlepath",
-        title: "Zurück in die App",
-        detail: "Haken und Aufgaben",
-        text: [
-          "Haken im Kalender, und Aufgaben, die du in Notion schreibst, änderst, abhakst oder löschst. Was du sonst änderst, bleibt in " +
+          "Zurück in die App kommen Haken im Kalender, und Aufgaben, die du in Notion schreibst, änderst, abhakst oder löschst. Was du sonst änderst, bleibt in " +
             "Notion. Seiten, in denen du etwas geschrieben hast, löscht die App nie.",
         ],
       },
       {
         symbol: "lock",
-        title: "Nie",
+        title: "Was nie nach Notion geht",
         detail: "Noten, Mails, Karteikarten",
         text: [
           "Noten, Mails, Karteikarten, dein Lernplan, deine Notizen in der App, deine eigenen Dateien und dein Uni-Login gehen nicht " +
             "nach Notion.",
         ],
       },
-    ],
-  },
-  {
-    label: "Wo es liegt",
-    rows: [
       {
         symbol: "person",
-        title: "In deinem Notion-Konto",
+        title: "Wo es liegt",
         detail: "Bei Notion Labs, Inc. in den USA",
         text: [
           "Notion Labs, Inc. (USA) speichert alles in deinem Konto. Es ist privat, bis du es dort freigibst. Unterlagen deiner " +
             "Dozenten sind meist nur für den Kurs gedacht: Gib sie dort nicht an andere weiter.",
           "Die App schickt alles direkt an Notion. Nur die Anmeldung läuft über unseren Server, der nichts davon speichert.",
+          "„Verbindung trennen“ beendet den Zugriff jederzeit. Was in deinem Notion liegt, bleibt dort, bis du es löschst.",
         ],
-      },
-      {
-        symbol: "xmark.circle",
-        title: "Jederzeit beenden",
-        detail: "Was in Notion liegt, bleibt bei dir",
-        text: ["„Verbindung trennen“ beendet den Zugriff. Was in deinem Notion liegt, bleibt dort, bis du es löschst."],
       },
     ],
   },
@@ -104,9 +87,13 @@ export const NOTION_FAILURE: Readonly<Record<ConnectFailure, string>> = {
   denied: "Nicht verbunden: Du hast Notion den Zugriff nicht erlaubt.",
   expired: "Die Anmeldung ist abgelaufen. Verbinde noch einmal.",
   unreachable: "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
-  off: "Notion ist gerade nicht verfügbar. Versuch es später noch einmal.",
-  "signed-out": "Melde dich zuerst mit deinem Uni-Login an.",
 };
+
+/** The way into Notion: the first database there is, one that is on before others. They lie side by side in its sidebar. */
+export function notionUrl({ parts }: NotionSnapshot): string | null {
+  const there = NOTION_PARTS.map(({ name }) => parts[name]).filter(({ url }) => url !== null);
+  return (there.find(({ on }) => on) ?? there[0])?.url ?? null;
+}
 
 const anyPart = ({ parts }: NotionSnapshot) => Object.values(parts).some((part) => part.on);
 
@@ -149,7 +136,7 @@ export function notionStatus(
     case "unreachable":
       return fine("Notion nicht erreichbar, die App versucht es wieder");
     default:
-      return fine(last ? joinParts(last, notion.workspace) : "Noch nicht fertig, geht beim nächsten Öffnen weiter");
+      return fine(last ?? "Noch nicht fertig, geht beim nächsten Öffnen weiter");
   }
 }
 

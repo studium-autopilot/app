@@ -3,10 +3,10 @@
  * can do (`services/notion/`). The access never reaches the snapshot.
  */
 import type { NotionReturn, SourceName } from "@studium-autopilot/notion";
-import type { ConnectEnd, ConnectFailure, ConnectStart } from "../services/notion/setup";
+import type { ConnectEnd, ConnectFailure } from "../services/notion/setup";
 import type { NotionValues } from "../services/notion/values";
 
-export type { ConnectEnd, ConnectFailure, ConnectStart, SourceName as NotionPartName };
+export type { ConnectEnd, ConnectFailure, SourceName as NotionPartName };
 
 export interface NotionPart {
   on: boolean;
@@ -33,7 +33,8 @@ export interface NotionSnapshot {
 }
 
 export interface NotionActions {
-  startConnect(): Promise<ConnectStart>;
+  /** Opens the sign-in in the browser. */
+  startConnect(): Promise<void>;
   /** With the link the browser came back by; connected, the first sync starts. */
   finishConnect(back: NotionReturn): Promise<ConnectEnd>;
   /** Before connecting too: what it will bring. Off, the database stays in Notion as it is. */

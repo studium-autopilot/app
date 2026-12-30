@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { Alert, Linking, StyleSheet, View } from "react-native";
 import { useAsyncAction } from "../../runtime/useAsyncAction";
 import { notionPageOpen, takeNotionReturn, useNotionReturn } from "../../runtime/notionReturn";
@@ -14,6 +14,7 @@ import {
   NOTION_LEAD,
   NOTION_PARTS,
   notionStatus,
+  notionUrl,
   partDetail,
 } from "./notionText";
 import { Button, RowGroup, SettingRow, SPACE, Txt, useLayout, useToast } from "../../ui";
@@ -21,7 +22,7 @@ import { Button, RowGroup, SettingRow, SPACE, Txt, useLayout, useToast } from ".
 /**
  * Einstellungen › Notion. Not connected: what goes there, the documents alone unless the student adds more, what connecting means
  * and one button; the student allows the access in the browser and is back on this page, which takes the answer. Connected: the
- * same switches, the way into each database, how current they are with what mends a problem, and the way out.
+ * same switches, the way into Notion, how current both are with what mends a problem, and the way out.
  */
 export function NotionSettings() {
   const { notion, demo } = useSnapshotSelector((s) => ({ notion: s.notion, demo: s.demo }), shallowEqual);
@@ -31,32 +32,20 @@ export function NotionSettings() {
   const [failure, setFailure] = useState<string | null>(null);
   const back = useNotionReturn();
 
-  // Covered by another page, this one leaves the answer to the one the link opens.
-  const [shown, setShown] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setShown(true);
-      const close = notionPageOpen();
-      return () => {
-        setShown(false);
-        close();
-      };
-    }, []),
-  );
-  const connect = useCallback(async () => {
+  useEffect(notionPageOpen, []);
+  const connect = () => {
     setFailure(null);
-    const done = await run("start", () => actions.notion.startConnect());
-    if (done.ran && alive() && done.value.kind === "failed") setFailure(NOTION_FAILURE[done.value.reason]);
-  }, [actions, alive, run]);
+    void run("start", () => actions.notion.startConnect());
+  };
   useEffect(() => {
-    if (!shown || back === null || busy !== null) return;
+    if (back === null || busy !== null) return;
     const answer = takeNotionReturn();
     if (answer === null) return;
     void run("finish", () => actions.notion.finishConnect(answer)).then((done) => {
       if (!done.ran || !alive() || done.value.kind === "ignored") return;
       setFailure(done.value.kind === "failed" ? NOTION_FAILURE[done.value.reason] : null);
     });
-  }, [shown, back, busy, actions, alive, run]);
+  }, [back, busy, actions, alive, run]);
 
   if (!notion.available)
     return (
@@ -140,27 +129,20 @@ function Status({ failure, busy, onConnect }: { failure: string | null; busy: bo
   const status = notionStatus(notion, today);
   const { fix } = status;
   const education = educationHint(notion);
-  const there = NOTION_PARTS.flatMap(({ name, title, symbol }) => {
-    const { url } = notion.parts[name];
-    return url ? [{ name, title, symbol, url }] : [];
-  });
+  const url = notionUrl(notion);
   return (
     <>
       <Parts />
-      {there.length ? (
-        <RowGroup label="In Notion öffnen">
-          {there.map(({ name, title, url }) => (
-            <SettingRow
-              key={name}
-              symbol="arrow.up.forward.app"
-              title={title}
-              chevron={false}
-              onPress={() => void Linking.openURL(url)}
-            />
-          ))}
-        </RowGroup>
-      ) : null}
       <RowGroup>
+        {url ? (
+          <SettingRow
+            symbol="arrow.up.forward.app"
+            title="In Notion öffnen"
+            {...(notion.workspace ? { detail: notion.workspace } : {})}
+            chevron={false}
+            onPress={() => void Linking.openURL(url)}
+          />
+        ) : null}
         <SettingRow
           symbol={status.warn ? "exclamationmark.triangle" : "arrow.triangle.2.circlepath"}
           title="Abgleich"
@@ -219,7 +201,7 @@ function Connect({
         {paused ? (
           <>
             <Txt variant="body" tone="muted" style={{ paddingHorizontal: pad }}>
-              {demo ? "Nicht im Demo-Modus." : NOTION_FAILURE["signed-out"]}
+              {demo ? "Nicht im Demo-Modus." : "Melde dich zuerst mit deinem Uni-Login an."}
             </Txt>
             {demo ? null : <Button label="Uni-Login" wide onPress={() => router.push("/uni-login")} />}
           </>

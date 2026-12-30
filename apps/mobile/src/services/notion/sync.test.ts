@@ -24,6 +24,7 @@ function stalled(fetch: (url: string) => Promise<Said> = never) {
       secrets: {
         get: async (name: string) => secrets.get(name) ?? null,
         set: async (name: string, value: string) => void secrets.set(name, value),
+        delete: async (name: string) => void secrets.delete(name),
       },
       notion: {
         origin: "https://mcp.example.org",
@@ -38,7 +39,7 @@ function stalled(fetch: (url: string) => Promise<Said> = never) {
       notion: { ...NO_NOTION, consentedAt: 1 },
       notionRows: { sources: {}, entries: {}, tasks: {}, files: {} },
     },
-    notion: { running: null, abort: null, next: null, progress: null, held: 0, signIn: 0, renewing: null },
+    notion: { running: null, abort: null, next: null, progress: null, held: 0, renewing: null },
     changed: () => undefined,
   } as unknown as Runtime;
   return { rt, asked: () => asked, secrets, time };
@@ -170,11 +171,11 @@ describe("an access that ran out", () => {
     const { rt, urls, secrets, release } = refusing();
     void runNotion(rt, work, { deadline: 25_000 });
     await expect.poll(() => urls).toContain(BROKER);
-    rt.notion.signIn++;
     await stopNotion(rt);
+    secrets.delete("notion.access");
     release();
     await expect.poll(() => urls).toContain("/v1/notion/revoke");
-    expect(secrets.get("notion.access")).toContain("ntn_x");
+    expect(secrets.get("notion.access")).toBeUndefined();
   });
 });
 

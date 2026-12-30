@@ -9,18 +9,13 @@ import type { SecretStore } from "../../native/credentials";
 const ACCESS = "notion.access";
 const PENDING = "notion.pending";
 
-export interface PendingSignIn {
-  verifier: string;
-  startedAt: number;
-}
-
 export interface NotionKeychain {
   access(): Promise<Pick<NotionAccess, "accessToken" | "refreshToken"> | null>;
   saveAccess(access: NotionAccess): Promise<void>;
-  pending(): Promise<PendingSignIn | null>;
-  savePending(pending: PendingSignIn): Promise<void>;
+  /** The verifier of the sign-in under way; another one, or none, once it was started anew or the link ended. */
+  pending(): Promise<string | null>;
+  savePending(verifier: string): Promise<void>;
   forgetPending(): Promise<void>;
-  forgetAccess(): Promise<void>;
   forget(): Promise<void>;
 }
 
@@ -38,14 +33,11 @@ export function notionKeychain(store: SecretStore): NotionKeychain {
     saveAccess: ({ accessToken, refreshToken }) =>
       isToken(accessToken) ? store.set(ACCESS, JSON.stringify({ accessToken, refreshToken })) : Promise.resolve(),
     async pending() {
-      const value = parsed(await store.get(PENDING)) as Partial<PendingSignIn> | null;
-      return isSecret(value?.verifier) && typeof value.startedAt === "number"
-        ? { verifier: value.verifier, startedAt: value.startedAt }
-        : null;
+      const verifier = await store.get(PENDING);
+      return isSecret(verifier) ? verifier : null;
     },
-    savePending: (pending) => store.set(PENDING, JSON.stringify(pending)),
+    savePending: (verifier) => store.set(PENDING, verifier),
     forgetPending: () => store.delete(PENDING),
-    forgetAccess: () => store.delete(ACCESS),
     async forget() {
       await store.delete(ACCESS);
       await store.delete(PENDING);

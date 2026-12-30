@@ -9,8 +9,6 @@
 export const CONNECT_PATH = "/notion/connect";
 /** Where Notion sends the browser back to; registered with Notion as the only redirect. */
 export const CALLBACK_PATH = "/notion/callback";
-/** `GET`: 204 when the server can sign in to Notion, 503 while it can't. */
-export const READY_PATH = "/v1/notion";
 /** `POST {ticket, verifier}` → `NotionAccess`. */
 export const TOKEN_PATH = "/v1/notion/token";
 /** `POST {refreshToken}` → `NotionAccess`; 401 when Notion no longer takes it. */
@@ -20,9 +18,6 @@ export const REVOKE_PATH = "/v1/notion/revoke";
 
 /** The app's own link the server's page opens: `studiumautopilot://notion?…`. */
 export const RETURN_LINK = "studiumautopilot://notion";
-
-/** A sign-in that isn't finished by then starts again. */
-export const SIGN_IN_MS = 15 * 60_000;
 
 /** 32 bytes as base64url: a verifier, and the SHA-256 of one. */
 export const isSecret = (text: unknown): text is string => typeof text === "string" && /^[A-Za-z0-9_-]{43}$/.test(text);
@@ -55,18 +50,17 @@ export function readAccess(body: unknown): NotionAccess | null {
   };
 }
 
-/** `challenge` names the sign-in it answers; null where Notion's no doesn't say. */
-export type NotionReturn =
-  | { kind: "ticket"; ticket: string; challenge: string }
-  | { kind: "denied"; challenge: string | null };
+/** The answer to the sign-in `challenge` names; without a ticket the student said no. */
+export interface NotionReturn {
+  challenge: string;
+  ticket: string | null;
+}
 
 /** The link the server's page opened the app with, or null for any other. */
 export function readReturn(link: string): NotionReturn | null {
-  const match = /^(?:studiumautopilot:\/{2,3}|\/)notion\/?\?([A-Za-z0-9_\-=&]+)$/.exec(link);
-  if (!match) return null;
-  const params = new Map((match[1] ?? "").split("&").map((pair) => pair.split("=", 2) as [string, string | undefined]));
-  const challenge = params.get("c");
-  if (params.get("denied") === "1") return { kind: "denied", challenge: isSecret(challenge) ? challenge : null };
-  const ticket = params.get("ticket");
-  return isTicket(ticket) && isSecret(challenge) ? { kind: "ticket", ticket, challenge } : null;
+  const match = /^(?:studiumautopilot:\/{2,3}|\/)notion\/?\?c=([^&]+)(?:&ticket=([^&]+))?$/.exec(link);
+  const [, challenge, ticket] = match ?? [];
+  return isSecret(challenge) && (ticket === undefined || isTicket(ticket))
+    ? { challenge, ticket: ticket ?? null }
+    : null;
 }

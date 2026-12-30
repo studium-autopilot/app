@@ -23,7 +23,7 @@ const TAKEN = new RegExp(
 /** A block's own blocks, as in a column or a toggle. */
 const inside = (block: Json) => (block.children ?? []) as Json[];
 
-export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePage>, now: () => string) {
+export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePage>) {
   const files = new Map<string, FakeFile>();
   /** Every list of blocks: a page's, and those inside a block. */
   const lists = function* (): Generator<{ of: string; blocks: Json[] }> {
@@ -53,7 +53,6 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
       return {
         object: "block",
         id: newId(),
-        created_time: now(),
         created_by: APP,
         type,
         [type]: { type: "file", file: { url: `https://files.example.org/${id}` } },
@@ -83,10 +82,7 @@ export function fakeFiles(newId: () => string, pages: ReadonlyMap<string, FakePa
         if (method === "PATCH") {
           only(sent, ["children", "position"], "children");
           const made = (sent.children as Json[]).map(self.block);
-          const position = (sent.position ?? { type: "end" }) as Json;
-          const after = list.findIndex(({ id: one }) => one === (position.after_block as Json | undefined)?.id);
-          if (position.type === "after_block" && after < 0) refuse("children: no such block");
-          list.splice(position.type === "start" ? 0 : position.type === "end" ? list.length : after + 1, 0, ...made);
+          list.splice((sent.position as Json | undefined)?.type === "start" ? 0 : list.length, 0, ...made);
           return { results: made };
         }
         const query = new URLSearchParams(path.split("?")[1]);

@@ -4,7 +4,6 @@ export type Json = Record<string, unknown>;
 export interface FakePage {
   id: string;
   parent: Json;
-  created_time: string;
   created_by: Json;
   in_trash: boolean;
   properties: Record<string, Json>;

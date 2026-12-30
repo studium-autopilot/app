@@ -1,5 +1,4 @@
 /** What this device knows of the student's Notion between two syncs. No token and no text of a page: those stay out of it. */
-import type { IsoDate } from "@studium-autopilot/core";
 import type { EntryRow, FileRow, PropName, SourceName, TaskRow } from "./model";
 
 /** A part's database: its ids, and each property's id, which stays when the student renames it. */
@@ -8,7 +7,7 @@ export interface SourceRef {
   source: string;
   url: string;
   props: Partial<Record<PropName, string>>;
-  /** Its views are there: nothing of the setup is left. */
+  /** Its views are there: nothing of the setup is left. One found again counts as finished. */
   ready: boolean;
 }
 
@@ -23,8 +22,8 @@ export interface Known<Row> {
 export interface KnownFile extends Known<FileRow> {
   /** The version whose content is in Notion; null: only the link is. */
   sent: string | null;
-  /** A version Notion refused, and when: it is handed over again another day, not at every sync. */
-  refused?: { version: string; day: IsoDate };
+  /** The version Notion refused: only another one is handed over. */
+  refused?: string;
 }
 
 export interface NotionState {

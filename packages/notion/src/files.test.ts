@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sendAs } from "./fileKinds";
-import { day, device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
+import { device, file, said, synced, textOf, title, WORDS, writes } from "./testing/device";
 import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
 
 const MB = 1024 * 1024;
@@ -105,7 +105,7 @@ describe("ILIAS's documents in Notion", () => {
     expect(page("Slides a").blocks).not.toEqual(before);
   });
 
-  it("puts a viewer of the new kind in the old one's place, and none where the new version has none", async () => {
+  it("shows a new version of another kind instead of the old one, and nothing where that kind has no viewer", async () => {
     const { notion, phone, page } = await only([file("a"), file("b"), file("c")]);
     const note = { type: "paragraph", id: "note" };
     page("Slides a").blocks = [
@@ -120,8 +120,7 @@ describe("ILIAS's documents in Notion", () => {
     ];
     await phone.sync();
     expect(said(notion.shown(page("Slides a")))).toBe("a v2");
-    const [columns] = page("Slides a").blocks as { children: { type: string }[] }[];
-    expect(columns?.children.map(({ type }) => type)).toEqual(["image", "divider"]);
+    expect(page("Slides a").blocks).toMatchObject([{ type: "image" }, { children: [{ type: "divider" }] }]);
     expect([page("Slides b").blocks, page("Slides c").blocks]).toEqual([[note], [note]]);
     expect(said(notion.attached(page("Slides b")))).toBe("b v2");
   });
@@ -144,11 +143,11 @@ describe("ILIAS's documents in Notion", () => {
     const before = writes(notion);
     await phone.sync();
     expect(writes(notion)).toBe(before);
-    phone.set({ today: day("2026-11-12") });
+    phone.files = [file("a", { version: "v2" })];
     await phone.sync();
     expect([said(notion.attached(page())), said(notion.shown(page())), textOf(page(), "Hint")]).toEqual([
-      "a v1",
-      "a v1",
+      "a v2",
+      "a v2",
       "",
     ]);
   });

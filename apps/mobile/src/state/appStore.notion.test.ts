@@ -78,26 +78,27 @@ describe("connecting Notion", () => {
     expect(columns).not.toContain("Note");
   });
 
-  it.each([
-    ["off", "off"],
-    ["offline", "unreachable"],
-  ] as const)("says so before the browser opens when it can't work: %s", async (start, reason) => {
-    const { store, returns } = await world(start);
-    expect(await store.actions.notion.startConnect()).toEqual({ kind: "failed", reason });
-    expect(returns).toEqual([]);
+  it("says so when our server can't be reached", async () => {
+    const { store, returns } = await world("offline");
+    await store.actions.notion.startConnect();
+    expect(await store.actions.notion.finishConnect(returns.pop() as NotionReturn)).toEqual({
+      kind: "failed",
+      reason: "unreachable",
+    });
   });
 
-  it("ends with the student's no, and with an answer to a sign-in it didn't start or that took too long", async () => {
-    const { store, web, returns, later } = await world("denied");
-    await store.actions.notion.startConnect();
-    expect(await store.actions.notion.finishConnect(returns.pop() as NotionReturn)).toMatchObject({ reason: "denied" });
+  it("ends with the student's no and with a sign-in our server no longer takes, and ignores an answer to none of its own", async () => {
+    const { store, web, returns } = await world("denied");
+    const { notion } = store.actions;
+    await notion.startConnect();
+    expect(await notion.finishConnect(returns.pop() as NotionReturn)).toMatchObject({ reason: "denied" });
     web.start = "up";
-    await store.actions.notion.startConnect();
-    const back = returns.pop() as Extract<NotionReturn, { kind: "ticket" }>;
-    const foreign = { ...back, challenge: "x".repeat(43) };
-    expect(await store.actions.notion.finishConnect(foreign)).toMatchObject({ reason: "expired" });
-    later(16 * 60_000);
-    expect(await store.actions.notion.finishConnect(back)).toMatchObject({ reason: "expired" });
+    await notion.startConnect();
+    const back = returns.pop() as NotionReturn;
+    const before = web.requests.length;
+    expect(await notion.finishConnect({ ...back, challenge: "x".repeat(43) })).toEqual({ kind: "ignored" });
+    expect(web.requests).toHaveLength(before);
+    expect(await notion.finishConnect({ ...back, ticket: "late" })).toMatchObject({ reason: "expired" });
     expect(store.getSnapshot().notion.connected).toBe(false);
   });
 
@@ -111,9 +112,10 @@ describe("connecting Notion", () => {
   });
 
   it("never lets the demo's invented student into a real Notion", async () => {
-    const { store, web } = await world("up", { standIn: false });
+    const { store, web, returns } = await world("up", { standIn: false });
     expect(store.getSnapshot().notion.paused).toBe(true);
-    expect(await store.actions.notion.startConnect()).toMatchObject({ kind: "failed" });
+    await store.actions.notion.startConnect();
+    expect(returns).toEqual([]);
     expect(web.requests).toEqual([]);
   });
 });

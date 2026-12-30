@@ -66,18 +66,12 @@ const plain = (list: unknown): string =>
 
 /** What a page's property holds, read from Notion's answer; undefined where it isn't there. */
 export const read = {
-  /** "2026-11-12T10:15|2026-11-12T11:45": when a date starts and ends, to the minute and without its time zone. */
-  span: (property: Json | undefined): string => {
-    const date = isJson(property?.date) ? property.date : {};
-    return [date.start, date.end].map((at) => (typeof at === "string" ? at.slice(0, 16) : "")).join("|");
-  },
   text: (property: Json | undefined): string => plain(property?.title ?? property?.rich_text).trim(),
   checkbox: (property: Json | undefined): boolean => property?.checkbox === true,
   day: (property: Json | undefined): IsoDate | undefined => {
     const start = isJson(property?.date) ? property.date.start : undefined;
     return typeof start === "string" && /^\d{4}-\d{2}-\d{2}/.test(start) ? (start.slice(0, 10) as IsoDate) : undefined;
   },
-  url: (property: Json | undefined): string | null => (typeof property?.url === "string" ? property.url : null),
   option: (property: Json | undefined): string | undefined =>
     isJson(property?.select) && typeof property.select.name === "string" ? property.select.name : undefined,
 };

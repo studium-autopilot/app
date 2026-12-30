@@ -48,9 +48,7 @@ describe("a part's database found again", () => {
     notion.viewsLeft = made - 1;
     expect((await phone.sync()).kind).toBe("stopped");
     notion.viewsLeft = Infinity;
-    const tablet = device(notion);
-    tablet.parts = ["entries"];
-    await tablet.sync();
+    await phone.sync();
     expect(notion.views.map((view) => view.body.name)).toEqual(["Month", "Week", "Next", "All"]);
     // Finished, it is the student's: a view they took away isn't made again.
     notion.views.shift();

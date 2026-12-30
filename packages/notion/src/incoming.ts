@@ -2,8 +2,7 @@
  * What the student did in Notion since both sides last agreed: ticked or unticked, a to-do written, changed or deleted there.
  * A lesson's or date's other fields are the app's to know, so an edit there stays in Notion and is never sent back.
  */
-import { daysBetween, type IsoDate } from "@studium-autopilot/core";
-import type { Me } from "./me";
+import type { IsoDate } from "@studium-autopilot/core";
 import type { StudyRows, TaskRow } from "./model";
 import type { RemoteRow } from "./remote";
 import type { NotionState } from "./state";
@@ -25,37 +24,20 @@ export type Incoming =
 /** A to-do written in Notion gets its id from its page, so two devices that both find it add one, not two. */
 export const taskIdOf = (page: string): string => `todo-n${page.replace(/-/g, "")}`;
 
-/** Only where Notion doesn't say who made a copy: one made this much later is the student's, not a second device's. */
-const COPY_AFTER_MINUTES = 10;
-
-/** Minutes from one of Notion's times ("2026-11-11T10:15:00.000Z", always UTC) to a later one. */
-function minutesBetween(from: string, to: string): number {
-  const minute = (at: string) => Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16));
-  return daysBetween(from.slice(0, 10) as IsoDate, to.slice(0, 10) as IsoDate) * 1440 + minute(to) - minute(from);
-}
-
-export interface NewTask {
-  page: string;
-  task: TaskRow;
-}
-
-/** The rows by key: the page this device knows, else the oldest; the rest are copies. */
-export function byKey(
-  rows: readonly RemoteRow[],
-  pageOf: (key: string) => string | null | undefined,
-): { rows: Map<string, RemoteRow>; copies: RemoteRow[] } {
-  const found = new Map<string, RemoteRow>();
-  const copies: RemoteRow[] = [];
-  for (const row of rows) {
-    if (row.key === "") continue;
-    const other = found.get(row.key);
-    if (other === undefined) found.set(row.key, row);
-    else if (pageOf(row.key) === row.page) {
-      found.set(row.key, row);
-      copies.push(other);
-    } else copies.push(row);
+/** The rows by id: the page this device knows, else the oldest; the rest are copies. */
+export function byId<Row extends { id: string; page: string }>(
+  list: readonly Row[],
+  pageOf: (id: string) => string | null | undefined,
+): { rows: Map<string, Row>; copies: Row[] } {
+  const rows = new Map<string, Row>();
+  const copies: Row[] = [];
+  for (const row of list) {
+    if (row.id === "") continue;
+    const other = rows.get(row.id);
+    if (other === undefined || pageOf(row.id) === row.page) rows.set(row.id, row);
+    if (other !== undefined) copies.push(rows.get(row.id) === row ? other : row);
   }
-  return { rows: found, copies };
+  return { rows, copies };
 }
 
 export function taskFrom(id: string, remote: RemoteRow, before?: TaskRow): TaskRow {
@@ -85,27 +67,6 @@ export function changeOf(before: TaskRow, app: TaskRow, notion: TaskRow): TaskCh
 
 export const sameTask = (a: TaskRow, b: TaskRow): boolean =>
   a.title === b.title && a.due === b.due && a.module === b.module && a.done === b.done;
-
-/**
- * The to-dos the student wrote in Notion: rows without a key, and their copies of one, which carry its key too. So does the second
- * row of two devices that made one at the same time; the app's connection made that one, not the student, however much later.
- */
-export function newTasks(
-  rows: readonly RemoteRow[],
-  copies: readonly RemoteRow[],
-  originals: ReadonlyMap<string, RemoteRow>,
-  { id, owner }: Pick<Me, "id" | "owner">,
-): NewTask[] {
-  const theirs = copies.filter((copy) => {
-    if (copy.createdBy !== null && owner !== null) return copy.createdBy === owner;
-    if (copy.createdBy !== null && id !== null) return copy.createdBy !== id;
-    const original = originals.get(copy.key);
-    return original !== undefined && minutesBetween(original.createdAt, copy.createdAt) > COPY_AFTER_MINUTES;
-  });
-  return [...rows.filter((row) => row.key === ""), ...theirs]
-    .filter((row) => row.title !== "")
-    .map((row) => ({ page: row.page, task: taskFrom(taskIdOf(row.page), row) }));
-}
 
 /** Ticks in the calendar that differ from what both sides last agreed on; on a row just found again, only a tick set. */
 export function ticksFrom(

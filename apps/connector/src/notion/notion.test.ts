@@ -3,23 +3,22 @@ import {
   CALLBACK_PATH,
   CONNECT_PATH,
   isTicket,
-  READY_PATH,
   readReturn,
   REFRESH_PATH,
   REVOKE_PATH,
-  SIGN_IN_MS,
   TOKEN_PATH,
 } from "@studium-autopilot/notion";
-import { toBase64url } from "../base64";
+import { base64url } from "@studium-autopilot/connector";
+import { platform } from "../app";
 import production from "../worker";
-import { isNotionPath, notionRoute, type NotionDeps } from "./notionRoutes";
+import { isNotionPath, notionRoute, SIGN_IN_MS, type NotionDeps } from "./notionRoutes";
 
 const ORIGIN = "https://mcp.example.org";
 const ENV = { NOTION_CLIENT_ID: "client", NOTION_CLIENT_SECRET: "s3cret" };
 const PEPPER = new Uint8Array(32).fill(7);
 const VERIFIER = "v".repeat(43);
 const hashed = async (text: string) =>
-  toBase64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+  base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
 
 /** The routes against a Notion that answers `answer`; `asked` is what went to it, `lines` what was logged. */
 function world(
@@ -32,6 +31,7 @@ function world(
   const deps: NotionDeps = {
     fetch: async (url, init) => (asked.push({ url, init }), answer()),
     now: () => now,
+    platform,
     pepper: PEPPER,
     log: (line) => void lines.push(line),
   };
@@ -45,7 +45,7 @@ function world(
   };
   const ticket = async () => {
     const returned = await back();
-    if (returned?.kind !== "ticket") throw new Error("no ticket");
+    if (!returned?.ticket) throw new Error("no ticket");
     return returned.ticket;
   };
   return { asked, lines, deps, get, post, back, ticket, later: (ms: number) => void (now += ms) };
@@ -70,7 +70,7 @@ describe("signing in to Notion", () => {
   it("hands the access to the app that started it, and the code to nobody", async () => {
     const { asked, back, post, lines } = world();
     const returned = await back();
-    expect(returned).toMatchObject({ kind: "ticket", challenge: await hashed(VERIFIER) });
+    expect(returned).toMatchObject({ challenge: await hashed(VERIFIER) });
     expect(JSON.stringify(returned)).not.toContain("c0de");
     const answer = await post(TOKEN_PATH, { ticket: (returned as { ticket: string }).ticket, verifier: VERIFIER });
     expect(await answer.json()).toEqual({
@@ -104,7 +104,7 @@ describe("signing in to Notion", () => {
 
   it("brings a student who said no back to the app, with the sign-in it answers", async () => {
     const challenge = await hashed(VERIFIER);
-    expect(await world().back("error=access_denied")).toEqual({ kind: "denied", challenge });
+    expect(await world().back("error=access_denied")).toEqual({ challenge, ticket: null });
   });
 
   it("renews and ends an access", async () => {
@@ -139,15 +139,15 @@ describe("signing in to Notion", () => {
 
   it("is off without the client's secrets", async () => {
     const { get, post } = world();
-    expect((await get(READY_PATH)).status).toBe(204);
-    expect((await get(READY_PATH, {} as typeof ENV)).status).toBe(503);
+    expect((await get(`${CONNECT_PATH}?c=${VERIFIER}`)).status).toBe(302);
     expect((await get(`${CONNECT_PATH}?c=${VERIFIER}`, {} as typeof ENV)).status).toBe(503);
     expect((await post(REFRESH_PATH, { refreshToken: "r" }, {} as typeof ENV)).status).toBe(503);
   });
 
   it("is served by the Worker itself, and answers only its own paths and methods", async () => {
-    const env = { DB: null as never, PEPPER: toBase64url(PEPPER), ...ENV };
-    expect((await production.fetch(new Request(`${ORIGIN}${READY_PATH}`), env)).status).toBe(204);
+    const env = { DB: null as never, PEPPER: base64url(PEPPER), ...ENV };
+    const connect = new Request(`${ORIGIN}${CONNECT_PATH}?c=${VERIFIER}`);
+    expect((await production.fetch(connect, env)).status).toBe(302);
     expect((await production.fetch(new Request(`${ORIGIN}${TOKEN_PATH}`), env)).status).toBe(405);
     expect(isNotionPath("/v1/notion/other")).toBe(false);
   });

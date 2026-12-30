@@ -17,14 +17,21 @@ export type SyncEnd =
   | { kind: "done"; state: NotionState }
   | { kind: "stopped"; reason: StopReason; code: string | null; state: NotionState };
 
+const copyOf = (state: NotionState): NotionState => ({
+  ...state,
+  entries: { ...state.entries },
+  tasks: { ...state.tasks },
+  files: { ...state.files },
+});
+
 export async function syncNotion(deps: NotionSyncDeps, stored: NotionState): Promise<SyncEnd> {
-  let state = { ...stored };
+  // This sync's own, changed in place: a copy for each row would take seconds with a few thousand.
+  let state = copyOf(stored);
   const memory: Memory = {
     current: () => state,
     keep(next = {}) {
       state = { ...state, ...next };
-      const { entries, tasks, files } = state;
-      return deps.keep({ ...state, entries: { ...entries }, tasks: { ...tasks }, files: { ...files } });
+      return deps.keep(copyOf(state));
     },
   };
   const client = notionClient(deps);

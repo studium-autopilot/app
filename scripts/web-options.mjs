@@ -88,7 +88,7 @@ const RELAY_STARTS = [
   "unsupported",
 ];
 const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"];
-const NOTION_STARTS = ["up", "denied", "off", "offline", "blocked", "small"];
+const NOTION_STARTS = ["up", "denied", "offline", "blocked", "small"];
 /** The scenarios on top of the demo; `bundled` alone is for a page without the demo. */
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
 const MENSA_STARTS = ["down", "broken", "partial", "break"];

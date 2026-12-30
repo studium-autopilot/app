@@ -18,14 +18,11 @@ export const notionJourneys = [
       "Noten, Mails, Karteikarten",
       "Bei Notion Labs, Inc. in den USA",
     ),
-    ...tap("Zurück in die App"),
+    ...tap("Was genau hin- und hergeht"),
     ...expect("Seiten, in denen du etwas geschrieben hast, löscht die App nie."),
     ...CONNECT,
     ...expect("Mein Notion", "Zuletzt", "Dateien"),
-    "--role",
-    "button",
-    "--tap-exact",
-    "Unterlagen",
+    ...tap("In Notion öffnen"),
     ...expect("opened: https://app.notion.com/p/"),
   ]),
   // Another part is a switch away.
@@ -35,7 +32,7 @@ export const notionJourneys = [
     "--role",
     "switch",
     ...tap("Kalender"),
-    ...aria('button "Kalender"'),
+    ...aria('switch "Kalender" [checked]'),
   ]),
   // Leaving asks first and says what stays.
   journey("notion-leave", [

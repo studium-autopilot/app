@@ -52,7 +52,7 @@ export async function notionWorld(
   if (given.all !== false)
     for (const part of ["entries", "tasks"] as const) await store.actions.notion.setNotionPart(part, true);
   const connect = async (on = store) => {
-    expect(await on.actions.notion.startConnect()).toEqual({ kind: "opened" });
+    await on.actions.notion.startConnect();
     const end = await on.actions.notion.finishConnect(returns.pop() as NotionReturn);
     await settled(on);
     return end;

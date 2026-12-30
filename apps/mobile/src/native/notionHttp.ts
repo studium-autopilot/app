@@ -12,7 +12,7 @@ const TIMEOUT_MS = 30_000;
 const UPLOAD_MS = 180_000;
 /** Ids, the routes' words and an encoded query: no `..`, no second address, no fragment. */
 const API_PATH = /^[a-z_]+(?:\/[A-Za-z0-9-]+)*(?:\/[a-z]+)?(?:\?[A-Za-z0-9_\-.~%=&!'()*]*)?$/;
-const BROKER_PATH = /^\/v1\/notion(?:\/[a-z]+)?$/;
+const BROKER_PATH = /^\/v1\/notion\/[a-z]+$/;
 
 /** What of `fetch` this uses; the global one and expo/fetch both fit. */
 export type NotionFetch = (
@@ -47,15 +47,15 @@ async function ask(
   url: string,
   prepare: () => Promise<Init | null>,
   timeout = TIMEOUT_MS,
-  ends: readonly AbortSignal[] = [],
+  end?: AbortSignal,
 ): Promise<Answer | null> {
   const controller = new AbortController();
   const stop = () => controller.abort();
   const timer = setTimeout(stop, timeout);
-  for (const end of ends) end.addEventListener("abort", stop);
+  end?.addEventListener("abort", stop);
   let prepared = false;
   try {
-    if (ends.some((end) => end.aborted)) return null;
+    if (end?.aborted) return null;
     const init = await untilAborted(prepare(), controller.signal);
     prepared = true;
     if (init === null) return { status: 401, body: null, retryAfter: null };
@@ -77,7 +77,7 @@ async function ask(
     return null;
   } finally {
     clearTimeout(timer);
-    for (const end of ends) end.removeEventListener("abort", stop);
+    end?.removeEventListener("abort", stop);
   }
 }
 
@@ -106,13 +106,9 @@ export function formOf(file: NonNullable<NotionRequest["file"]>): { type: string
 
 /**
  * Notion's API with the access `token` reads right before each request; null (it is gone) sends nothing. A request ends with the
- * time it is given, and when one of `ends` fires.
+ * time it is given, and when `end` fires.
  */
-export function notionHttp(
-  send: NotionFetch,
-  token: () => Promise<string | null>,
-  ends: readonly AbortSignal[] = [],
-): NotionHttp {
+export function notionHttp(send: NotionFetch, token: () => Promise<string | null>, end?: AbortSignal): NotionHttp {
   return async ({ method, path, body, file }, ms) => {
     if (!API_PATH.test(path)) return null;
     const prepare = async () => {
@@ -129,20 +125,17 @@ export function notionHttp(
         ...(form ? { body: form.body } : body === undefined ? {} : { body: JSON.stringify(body) }),
       };
     };
-    return ask(send, `${API}${path}`, prepare, Math.min(file ? UPLOAD_MS : TIMEOUT_MS, ms), ends);
+    return ask(send, `${API}${path}`, prepare, Math.min(file ? UPLOAD_MS : TIMEOUT_MS, ms), end);
   };
 }
 
-/** Our server's part of the sign-in; `body` null asks with GET. */
-export type NotionBroker = (path: string, body: Readonly<Record<string, string>> | null) => Promise<Answer | null>;
+/** Our server's part of the sign-in. */
+export type NotionBroker = (path: string, body: Readonly<Record<string, string>>) => Promise<Answer | null>;
 
 export function notionBroker(origin: string, send: NotionFetch): NotionBroker {
   return async (path, body) => {
     if (!BROKER_PATH.test(path)) return null;
-    const init: Init =
-      body === null
-        ? { method: "GET", headers: {} }
-        : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
-    return ask(send, `${origin}${path}`, async () => init);
+    const headers = { "content-type": "application/json" };
+    return ask(send, `${origin}${path}`, async () => ({ method: "POST", headers, body: JSON.stringify(body) }));
   };
 }

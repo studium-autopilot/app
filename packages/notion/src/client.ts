@@ -49,8 +49,6 @@ export interface NotionClientDeps {
   now(): number;
   /** The sync ends by then (ms on `now`'s clock), a request under way too; read again each time, as it may move closer. */
   readonly deadline: number;
-  /** Throws when the sync was ended from outside (switched off, signed out). */
-  live(): void;
 }
 
 export type Json = Record<string, unknown>;
@@ -86,11 +84,9 @@ function reasonOf(status: number): StopReason {
 export function notionClient(deps: NotionClientDeps): NotionClient {
   async function ask(request: NotionRequest): Promise<{ status: number; body: unknown }> {
     for (let tries = 1; ; tries++) {
-      deps.live();
       const left = deps.deadline - deps.now();
       if (left <= 0) throw new NotionStop("later");
       const answer = await deps.http(request, left);
-      deps.live();
       if (answer === null) throw new NotionStop(deps.now() + TIMER_SLACK_MS >= deps.deadline ? "later" : "unreachable");
       if (answer.status !== 429 && answer.status !== 529) return answer;
       const wait = Math.max(1, answer.retryAfter ?? 2 ** tries) * 1000;

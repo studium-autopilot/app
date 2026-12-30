@@ -1,17 +1,9 @@
-/** The stand-in's pages: their columns' values, checked against the database they are in, and when and by whom they were made. */
-import { addDays, type IsoDate } from "@studium-autopilot/core";
+/** The stand-in's pages: their columns' values, checked against the database they are in, and by whom they were made. */
 import { empty, only, plainText, refuse, stored, TYPES, type FakePage, type FakeSource, type Json } from "./fakeValues";
 
 /** `uploaded`: whether a file is there; `refused`: writes whose title holds this are refused. */
 export function fakePages(newId: () => string, uploaded: (file: string) => boolean, refused: () => string | null) {
   const pages = new Map<string, FakePage>();
-  /** Minutes since the first page could be made. */
-  let clock = 0;
-  const createdAt = () => {
-    const two = (n: number) => String(n).padStart(2, "0");
-    const day = addDays("2026-11-11" as IsoDate, Math.floor(clock / 1440));
-    return `${day}T${two(Math.floor(clock / 60) % 24)}:${two(clock % 60)}:00.000Z`;
-  };
   const setProperties = (page: FakePage, source: FakeSource, sent: Json) => {
     const next = { ...page.properties };
     for (const [name, value] of Object.entries(sent)) {
@@ -29,7 +21,6 @@ export function fakePages(newId: () => string, uploaded: (file: string) => boole
     const page: FakePage = {
       id,
       parent,
-      created_time: createdAt(),
       created_by: by,
       in_trash: false,
       properties: {},
@@ -56,10 +47,8 @@ export function fakePages(newId: () => string, uploaded: (file: string) => boole
   };
   return {
     pages,
-    createdAt,
     setProperties,
     addPage,
     addProperties,
-    wait: (minutes: number) => void (clock += minutes),
   };
 }
