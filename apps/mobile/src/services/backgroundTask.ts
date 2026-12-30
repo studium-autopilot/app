@@ -1,10 +1,10 @@
 /**
- * Background refresh through expo-background-task. On iOS it submits a BGProcessingTask; on Android it queues one WorkManager job
+ * Background refresh through expo-background-task. On iOS it submits a BGProcessingTask, which runs while the device lies idle, and
+ * our own module a BGAppRefreshTask for the day (`modules/background-time`), both for this one task; on Android it queues one WorkManager job
  * that needs a network, starts no sooner than the interval and is queued again after each run. The system decides when it runs and
  * for how long; the refresh log in Einstellungen shows each run. The store gives the first refresh a 25 s budget, then rounds of
- * the documents that are left until the task's limit (`services/backgroundRounds.ts`). An expiry from iOS would abort what is still
- * running, but expo-background-task 58.0.12 never tells JavaScript of one (58.0.16 does): until then iOS suspends the run, and the
- * next refresh goes on from there. Android sends none: WorkManager gives a job 10 minutes, the limit stays below. Refreshing on app start and foreground
+ * the documents that are left until the task's limit (`services/backgroundRounds.ts`). An expiry from iOS aborts what is still
+ * running; iOS may suspend the app before that is done, and the next refresh goes on from there. Android sends none: WorkManager gives a job 10 minutes, the limit stays below. Refreshing on app start and foreground
  * stays the reliable path.
  *
  * `defineBackgroundRefresh` must run when the bundle loads, before the task's run arrives: iOS may launch the app in the background
@@ -13,6 +13,7 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import { AppRegistry, Platform } from "react-native";
+import { inAppRefresh } from "../native/backgroundTime";
 
 const BACKGROUND_REFRESH_TASK = "studium-autopilot-refresh";
 /** Minutes; the system treats it as a lower bound, not a schedule. */
@@ -26,8 +27,8 @@ const MINIMUM_INTERVAL_MINUTES = 60;
  */
 const KEEP_TIMERS_TASK = "expo-task-manager";
 
-/** `run` gets a signal that fires when iOS ends the task before it is done (never on Android). */
-export function defineBackgroundRefresh(run: (expired: AbortSignal) => Promise<void>): void {
+/** `run` gets a signal that fires when iOS ends the task before it is done (never on Android), and whether this is iOS's short app refresh. */
+export function defineBackgroundRefresh(run: (expired: AbortSignal, short: boolean) => Promise<void>): void {
   if (TaskManager.isTaskDefined(BACKGROUND_REFRESH_TASK)) return;
   if (Platform.OS === "android")
     AppRegistry.registerHeadlessTask(KEEP_TIMERS_TASK, () => () => new Promise<void>(() => undefined));
@@ -35,7 +36,7 @@ export function defineBackgroundRefresh(run: (expired: AbortSignal) => Promise<v
     const expired = new AbortController();
     const subscription = BackgroundTask.addExpirationListener(() => expired.abort());
     try {
-      await run(expired.signal);
+      await run(expired.signal, inAppRefresh());
       return BackgroundTask.BackgroundTaskResult.Success;
     } catch {
       return BackgroundTask.BackgroundTaskResult.Failed;

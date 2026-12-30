@@ -41,6 +41,7 @@ import type { Notifier } from "../native/notifier";
 import type { ConnectionsSnapshot, RefreshOutcome } from "../state/connections";
 import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
+import type { BackgroundTime } from "./backgroundHold";
 import type { ConnectorDeps } from "./connector/deps";
 import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
@@ -84,6 +85,8 @@ export interface AppStoreDeps {
   random(): number;
   /** False while iOS runs the app in the background only (to run the background task): no refresh at start then. */
   inForeground(): boolean;
+  /** iOS's time after leaving (`native/backgroundTime.ts`); null or absent where there is none. */
+  backgroundTime?: BackgroundTime | null;
   /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
   /** How often the open app looks whether a refresh is due; absent in tests. */
