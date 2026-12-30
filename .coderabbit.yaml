@@ -1,4 +1,4 @@
-# CodeRabbit's review of every pull request (AGENTS.md). Schema: https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit's review of every pull request, requested by who opens it (AGENTS.md). Schema: https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
 tone_instructions: "Be brief and concrete: name the file, the line and the input that goes wrong. Skip praise and style nits."
 early_access: false
