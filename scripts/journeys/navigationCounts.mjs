@@ -19,12 +19,12 @@ export const navigationCountJourneys = [
       ...aria('button "B180 Jahresabschluss"', 'button "S100 Mathe, 2 neue Dateien"'),
     ],
   ),
-  // The cards due stand at Karteikarten, as many as Heute's tile and the page say.
+  // The cards due stand at Karteikarten, as many as Heute's card and the page say.
   journey(
     "nav-counts-cards",
     ["nav-counts"],
     [
-      ...aria('noch nichts abgehakt · 13 Karten"'),
+      ...aria('heute lernen · 13 Karten"'),
       ...MENU,
       ...row("Karteikarten, 13 Karten fällig"),
       ...aria('heading "Karteikarten"'),
