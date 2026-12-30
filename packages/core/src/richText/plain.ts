@@ -83,16 +83,37 @@ function numerator(items: Formula): string {
   return /[\s/]/.test(text) ? `(${text})` : text;
 }
 
-/** A space that was written, not one set round a sign: "\text{a b}", "\limsup". */
-function holdsSpace(items: Formula): boolean {
-  const written = (part: Formula): string =>
-    part
-      .map((node) => {
-        if (node.kind === "group" || node.kind === "gap") return written(node.items);
-        return node.kind === "fence" ? written(node.body) : plainNode(node);
-      })
-      .join("");
-  return /\S\s+\S/.test(written(items));
+/**
+ * A space that was written, not one set round a sign: "\text{a b}", "\limsup". Read from the letters and never from a part's own
+ * text: working that out again here would take twice as long at each level of scripts in scripts.
+ */
+const holdsSpace = (items: Formula) => /\S\s+\S/.test(written(items));
+
+function written(items: Formula): string {
+  return items.map(writtenNode).join("");
+}
+
+function writtenNode(node: FormulaNode): string {
+  switch (node.kind) {
+    case "symbol":
+    case "words":
+      return node.text;
+    case "space":
+      return node.width > 0.2 ? " " : "";
+    case "group":
+    case "gap":
+      return written(node.items);
+    case "fence":
+    case "accent":
+    case "root":
+      return written(node.body);
+    case "script":
+      return written([...node.base, ...(node.below ?? []), ...(node.above ?? [])]);
+    case "fraction":
+      return written([...node.top, ...node.bottom]);
+    case "table":
+      return node.rows.map((row) => row.map(written).join(" ")).join(" ");
+  }
 }
 
 function scripted(items: Formula, letters: ReadonlyMap<string, string>, sign: string): string {
