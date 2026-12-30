@@ -90,8 +90,9 @@ export async function moreHits(mailbox: Mailbox): Promise<void> {
     .search(asked.folder, asked.text, { before: hits.older, count: PAGE, filter: asked.filter })
     .catch(() => ({ kind: "unavailable", error: null }) as const);
   const now = searchState();
-  if (!isCurrent(mailbox) || now.hits?.loading !== "more" || now.text !== asked.text || now.filter !== asked.filter)
-    return;
+  // A space typed meanwhile is the same search (`searchFor`), and its hits still wait for this answer.
+  const same = now.text.trim() === asked.text.trim() && now.filter === asked.filter;
+  if (!isCurrent(mailbox) || now.hits?.loading !== "more" || !same) return;
   if (result.kind !== "ok") return setSearch({ ...now, hits: { ...now.hits, loading: null, failure: result } });
   const { mails, total, older } = result.value;
   setSearch({

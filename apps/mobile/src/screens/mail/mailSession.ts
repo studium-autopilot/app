@@ -184,7 +184,7 @@ export async function openMail(
     if (result.kind === "ok") {
       if (result.value.summary.seen) {
         for (const reads of watching) reads.add(mailKey(result.value.summary));
-        markSeen({ folder, uid });
+        markSeen({ folder, uid }, result.value.summary.flagged);
       }
       rememberOpened(mailbox, result.value);
     }

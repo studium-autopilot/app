@@ -17,7 +17,8 @@ import { randomId } from "./randomId";
 import { inLoginTurn, loginStoreOf, sleepFor, type Runtime } from "./runtime";
 
 export type MailAccess =
-  | { kind: "ready"; mailbox: Mailbox }
+  /** `account`: whose mailbox it is; the same student logging in again gets another mailbox of the same account. */
+  | { kind: "ready"; mailbox: Mailbox; account: string }
   /** A binary without the mail module (runtime 2 and older): the Postfach comes with the next app version. */
   | { kind: "no-module" }
   | { kind: "no-login" }
@@ -37,7 +38,7 @@ export function mailAccess(rt: Runtime): MailAccess {
   if (!demo && !rt.deps.mailSockets) return closed(rt, { kind: "no-module" });
   const key = demo ? "demo" : `live:${userName}`;
   const current = open.get(rt);
-  if (current?.key === key) return { kind: "ready", mailbox: current.mailbox };
+  if (current?.key === key) return { kind: "ready", mailbox: current.mailbox, account: key };
   void current?.mailbox.close();
   forgetUnread(rt);
   const mailbox = demo
@@ -56,7 +57,7 @@ export function mailAccess(rt: Runtime): MailAccess {
         random: rt.deps.random,
       });
   open.set(rt, { key, mailbox });
-  return { kind: "ready", mailbox };
+  return { kind: "ready", mailbox, account: key };
 }
 
 /** Another login's number is no longer this one's; the next start or login asks again. */

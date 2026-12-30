@@ -62,7 +62,10 @@ export function MailPage(props: MailPageProps) {
   const [asked, setAsked] = useState(0);
   /** What "Noch einmal" was pressed for. */
   const failed = useRef<MailFailure | null>(null);
-  const summary = message?.summary ?? knownMail(mailbox, { folder, uid });
+  // Flagged in the list beside this page, the mail is flagged here too: where a list has it, the list's word counts.
+  const flagged = useMailStore(() => knownMail(mailbox, { folder, uid })?.flagged ?? null);
+  const opened = message && { ...message.summary, flagged: flagged ?? message.summary.flagged };
+  const summary = opened ?? knownMail(mailbox, { folder, uid });
   /** The parts of pictures that couldn't be shown in the text. */
   const [missing, setMissing] = useState<ReadonlySet<string>>(new Set());
   const files = useAttachmentFiles(mailbox, message);
@@ -89,21 +92,21 @@ export function MailPage(props: MailPageProps) {
 
   // What is shown already stays when reading it again fails, unless the mail is gone.
   const problem = failure && (!message || failure.kind === "not-found") ? failure : null;
-  const mail = message && !problem ? message.summary : null;
+  const mail = problem ? null : opened;
   const drafts = folder === "drafts";
   const written = drafts || folder === "sent";
   const trash = folder === "trash";
   const many = message ? message.summary.to.length + message.cc.length > 1 : false;
 
-  const setFlagged = (flagged: boolean) => {
-    if (!message) return;
-    const show = (on: boolean) => {
-      const next = { ...message, summary: { ...message.summary, flagged: on } };
+  const setFlagged = (on: boolean) => {
+    if (!message || !mail) return;
+    const show = (now: boolean) => {
+      const next = { ...message, summary: { ...message.summary, flagged: now } };
       setMessage(next);
       rememberOpened(mailbox, next);
     };
-    show(flagged);
-    void mailActions.mark([message.summary], "flagged", flagged).then((done) => done || show(!flagged));
+    show(on);
+    void mailActions.mark([mail], "flagged", on).then((done) => done || show(!on));
   };
   const reply = (modus: "antworten" | "allen" | "weiterleiten") => mail && answerMail(mail, modus);
   const markUnread = () => {
