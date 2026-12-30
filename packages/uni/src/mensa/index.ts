@@ -1,6 +1,7 @@
 export { CANTEENS, canteenOf, DEFAULT_CANTEEN } from "./canteens";
 export { allergenGroup } from "./codes";
 export { fetchMealPlan, MEAL_PLAN_MAX_BYTES, mealPlanUrl } from "./fetch";
+export { closedForNow, closureOn, nextOpenDay, opensOn, slotOn, type OpeningNow } from "./openDays";
 export { fetchOpenings } from "./openings";
 export {
   ADDITIVES,
