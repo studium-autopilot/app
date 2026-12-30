@@ -19,7 +19,7 @@
  *                             [[--role tab] [--files a.txt,b.pdf] (--tap | --tap-exact | --long-press) "Label" | (--swipe-left | --swipe-right) "Label"]... [--back]... [--link /path]...
  *                             [(--expect | --expect-not | --expect-aria | --expect-aria-not) "Text"]...
  *                             [[--field "An"] --type "Text"]... [--scroll 1500]... [--resize ipad-narrow]...
- *                             [--demo normal|worst|worst-<name>|edge|large|done] [--desktop] [--assistant-reminder] [--runtime N]
+ *                             [--demo normal|worst|worst-<name>|edge|large|done|new] [--desktop] [--assistant-reminder] [--runtime N]
  *
  * --build exports one at a time per checkout: a second --build in the same checkout waits for the first (a line every 15 s),
  * then exports itself; the export goes to `export.next` and replaces `export` only when it worked, so a run shooting the last
@@ -89,7 +89,8 @@
  * another first name. --demo edge loads the edge case (`saDemo=edge`): the rarer states the normal demo
  * never shows (a central notice, dates per tutorial group, a leech, a resit date, …), web only. --demo large loads a module at a
  * real course's size (`saDemo=large`), web only. --demo done gives the demo a
- * student who has finished (`saDemo=1&saStudent=done`), web only. Default `normal`, the demo App
+ * student who has finished (`saDemo=1&saStudent=done`), web only. --demo new gives it one who has just set the app up
+ * (`saDemo=new`): no chapter of the Lernplan ticked, web only. Default `normal`, the demo App
  * Review sees.
  *
  * Steps act on visible elements only, never on the screens hidden underneath, and in the topmost open dialog (an alert, an
