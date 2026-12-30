@@ -196,7 +196,7 @@ export const planSetupJourneys = [
       "--tap-exact",
       "Lernplan freischalten",
       ...expect("Dein Lernplan steht."),
-      ...expect("Lernplan erstellt.", "Im Plan", "E210", "Ohne Lernplan"),
+      ...expect("Lernplan erstellt.", "Im Plan", "E210", "Vorschlag: 6 Kapitel aus den ILIAS-Sitzungen"),
       "--expect-not",
       "Passt das so?",
     ],
