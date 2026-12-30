@@ -80,7 +80,14 @@ export function CalendarToolbar({
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: SPACE.l, rowGap: SPACE.s },
   name: { flexShrink: 1, minWidth: 190 },
-  group: { flexDirection: "row", flexShrink: 0, maxWidth: "100%", alignItems: "center", gap: SPACE.s },
+  group: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    flexShrink: 0,
+    maxWidth: "100%",
+    alignItems: "center",
+    gap: SPACE.s,
+  },
   middle: { alignSelf: "center" },
   grow: { flexGrow: 1 },
 });

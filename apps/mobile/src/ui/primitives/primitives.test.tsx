@@ -164,6 +164,19 @@ describe("ui/primitives component rendering, interactions & accessibility", () =
     expect(testEnv.haptics).toBe(1);
   });
 
+  it("a small Segmented is as wide as its labels: growing segments took an iPad's whole line", () => {
+    const options = [
+      { key: "a" as const, label: "Pflicht" },
+      { key: "b" as const, label: "Alles" },
+    ];
+    const grows = (small: boolean) =>
+      renderUi(<Segmented options={options} value="a" onChange={() => undefined} small={small} />)
+        .findAllByRole("tab")
+        .map((tab) => tab.style.flexGrow);
+    expect(grows(true)).toEqual([0, 0]);
+    expect(grows(false)).toEqual([1, 1]);
+  });
+
   it("ChoiceChips (radio) and ToggleChips (checkbox) report selection state and fire callbacks", () => {
     const onPick = vi.fn();
     const choice = renderUi(
