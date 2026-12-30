@@ -9,6 +9,7 @@ vi.mock("expo-haptics", async () => (await import("../../ui/testing/rnMocks")).r
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
+import { SHRINK } from "../../ui";
 import { PALETTES } from "../../ui/tokens";
 import type { TimedItem } from "./dayItems";
 import { TimeBlock } from "./TimeBlock";
@@ -47,6 +48,7 @@ const lines = (one: TimedItem, size: { width: number; height: number }) =>
       said: cleanText(textOf(node)),
       colour: node.style.color,
       lines: node.props.numberOfLines,
+      least: node.props.minimumFontScale,
       tall: node.style.lineHeight,
     }));
 
@@ -75,8 +77,8 @@ it("a block as low as one line has its name alone, in letters that stand in it, 
   }
 });
 
-it("a column too narrow for both times says when it starts, never half a time", () => {
-  const times = (width: number) => lines(item({}), { width, height: 80 }).map((line) => line.said)[1];
-  expect(times(83)).toBe("ab 10:00");
-  expect(times(110)).toBe("10:00–11:00");
+it("four at once on an iPhone keep both times by a smaller letter; narrower, a column says when it starts, never half a time", () => {
+  const times = (width: number) => lines(item({}), { width, height: 80 })[1];
+  expect(times(84)).toMatchObject({ said: "10:00–11:00", least: SHRINK });
+  expect(times(76)?.said).toBe("ab 10:00");
 });
