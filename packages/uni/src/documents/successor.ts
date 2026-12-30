@@ -6,7 +6,7 @@
 import { titleKey } from "@studium-autopilot/core";
 import { DAY_MS } from "./schedule";
 import type { DocumentStore } from "./store";
-import { deleteDocument, documentsIn, insertDocument, takenNames, type DocumentTree } from "./tree";
+import { deleteDocument, documentsIn, hasFile, insertDocument, takenNames, type DocumentTree } from "./tree";
 import { documentFileName, nameKey, uniqueName, type NamingCatalog } from "./names";
 import type { DocumentRow } from "./types";
 
@@ -41,7 +41,7 @@ export async function adoptPredecessor(
 ): Promise<void> {
   const taken = takenNames(deps.tree, row.parentId, predecessor.id);
   const moduleCode = deps.tree.courses.get(row.courseId)?.moduleCode ?? null;
-  const keepFile = predecessor.file === "local" && predecessor.sha256 !== null && !taken.has(nameKey(predecessor.name));
+  const keepFile = hasFile(predecessor) && !taken.has(nameKey(predecessor.name));
   await insertDocument(deps.store, deps.tree, {
     ...row,
     name: keepFile

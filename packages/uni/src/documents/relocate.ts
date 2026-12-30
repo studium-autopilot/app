@@ -20,7 +20,7 @@ import {
   containersIn,
   documentPath,
   documentsIn,
-  holdsName,
+  hasFile,
   rootPath,
   saveCourse,
   patchDocument,
@@ -120,8 +120,12 @@ export async function finishMove(deps: RelocateDeps): Promise<void> {
     else if (before) setContainer(deps.tree, before);
   } else {
     const before = deps.tree.documents.get(pending.row.id);
-    setDocument(deps.tree, pending.row);
-    if (await done(documentPath(deps.tree, pending.row.id))) await deps.store.putDocument(pending.row);
+    // Only a file on the device is moved. One that also loaded then has ended with its run, unless the row says it still loads.
+    const loads = before?.file === "downloading";
+    const downloadStartedAt = loads ? before.downloadStartedAt : null;
+    const row: DocumentRow = { ...pending.row, file: loads ? "downloading" : "local", downloadStartedAt };
+    setDocument(deps.tree, row);
+    if (await done(documentPath(deps.tree, row.id))) await deps.store.putDocument(row);
     else if (before) setDocument(deps.tree, before);
   }
   await setMoving(deps.store, null);
@@ -140,7 +144,7 @@ export async function moveContents(
     if ((await moveEntry(deps.fs, from, to)) === "occupied") await moveContents(deps, child.id, from, to);
   }
   for (const document of documentsIn(deps.tree, containerId)) {
-    if (document.file !== "local" || !holdsName(document)) continue;
+    if (!hasFile(document)) continue;
     const from = joinPath(fromDir, document.name);
     const to = joinPath(toDir, document.name);
     if ((await moveEntry(deps.fs, from, to)) !== "occupied") continue;
@@ -200,7 +204,7 @@ export async function relocateDocument(
   setDocument(deps.tree, { ...before, ...patch, name });
   try {
     const to = documentPath(deps.tree, id);
-    const moves = before.file === "local" && from !== null && to !== null && from !== to;
+    const moves = hasFile(before) && from !== null && to !== null && from !== to;
     if (moves) {
       const occupied = nameKey(from) !== nameKey(to) && (await deps.fs.exists(to));
       const duplicate = occupied && (await sameContent(deps.fs, from, to));

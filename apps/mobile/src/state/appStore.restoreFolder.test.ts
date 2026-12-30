@@ -14,6 +14,7 @@ import { createTestEnvironment, type TestEnvironment } from "../services/testing
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import type { FileRow, FolderContents } from "./documents";
 import type { AppSnapshot } from "./store";
+import { until } from "./testing/until";
 
 /** Monday 9 November 2026, 10:00 in Berlin. */
 const T0 = Date.UTC(2026, 10, 9, 9, 0);
@@ -157,7 +158,8 @@ describe("another folder picked on a phone whose marker is there", () => {
     expect(device.state.marker).toBe(true);
 
     // The new folder is empty: the files stay in the old one (here: moved out of the way).
-    renameSync(join(env.root, "Documents"), join(env.root, "Documents-A"));
+    // Windows moves no folder while the search index still reads a file in it.
+    await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-A")));
     device.state.tree = "content://tree/B";
     await store.actions.account.refresh();
     const db = openNodeDb(env.dbPath);
