@@ -47,6 +47,33 @@ it("remembers when the feeds were read though the app was ended before its refre
   expect(store.getSnapshot().connections.refresh.feedsReadAt).toEqual({ ilias: LATER, alma: LATER });
 });
 
+it("keeps a feed that was read when only its time can't be stored (bug: the refresh ended with a problem)", async () => {
+  const env = await installed();
+  const full = new Error("disk full");
+  let refused = 0;
+  const store = createAppStore({
+    ...env.deps({ now: () => LATER }),
+    autoRefresh: false,
+    openDb: async () =>
+      openNodeDb(env.dbPath, (sql, params) => {
+        // Each feed's own write; the refresh's end stores the time again.
+        if (sql.includes("INTO device_value") && params[0] === "feedsReadAt" && refused < 2) {
+          refused++;
+          throw full;
+        }
+        return true;
+      }),
+  });
+  stores.push(store);
+  expect(await store.actions.account.refresh()).toBe("done");
+  expect(refused).toBe(2);
+  expect(env.errors).toEqual([full, full]);
+  expect(store.getSnapshot().connections.refresh).toMatchObject({
+    problem: null,
+    feedsReadAt: { ilias: LATER, alma: LATER },
+  });
+});
+
 it("never shows the old date at a launch that refreshes, from the first page on", async () => {
   const env = await installed();
   const store = createAppStore({ ...env.deps({ now: () => LATER }), autoRefresh: true });

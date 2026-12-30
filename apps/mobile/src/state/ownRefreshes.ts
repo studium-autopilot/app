@@ -85,7 +85,7 @@ export function ownRefreshes(
     expect(r) {
       // One that runs already says itself what it still reads; it looks unfinished, as a killed one does.
       if (deps.inForeground() && !r.uni.refresh.running && due(r, true))
-        r.uni.refresh = { ...r.uni.refresh, reading: true };
+        r.uni.refresh = { ...r.uni.refresh, reading: true, silent: false };
     },
     watch() {
       if (!deps.refreshWhileOpenEveryMs || dueCheck !== undefined) return;

@@ -7,27 +7,25 @@ function taps() {
 }
 
 it("opens a file tapped twice while it loads once, and loads it once", () => {
-  const { tapped, ended, wait } = taps();
-  expect(tapped("skript")).toBe(true);
+  const { loads, ended, opens, wait } = taps();
+  expect(loads("skript")).toBe(true);
   wait(500);
-  expect(tapped("skript")).toBe(false);
-  expect(ended("skript")).toBe(true);
-  expect(tapped("skript")).toBe(true);
+  expect(loads("skript")).toBe(false);
+  ended("skript");
+  expect(opens("skript")).toBe(true);
+  expect(loads("skript")).toBe(true);
 });
 
 it("opens only the file tapped last, and none the student waited 10 seconds for or opened another one over", () => {
-  const { tapped, ended, opened, wait } = taps();
-  tapped("a");
-  tapped("b");
-  expect([ended("a"), ended("b")]).toEqual([false, true]);
-  tapped("a");
-  tapped("b");
-  tapped("a");
-  expect([ended("b"), ended("a")]).toEqual([false, true]);
-  tapped("a");
+  const { loads, opens, tapped, wait } = taps();
+  loads("a");
+  loads("b");
+  expect([opens("a"), opens("b")]).toEqual([false, true]);
+  loads("a");
+  expect([opens("b"), opens("a")]).toEqual([false, true]);
   wait(10_001);
-  expect(ended("a")).toBe(false);
-  tapped("a");
-  opened();
-  expect(ended("a")).toBe(false);
+  expect(opens("a")).toBe(false);
+  loads("a");
+  tapped("c");
+  expect([opens("a"), opens("c")]).toEqual([false, true]);
 });

@@ -46,6 +46,30 @@ describe("a tap that found the file's download running", () => {
 });
 
 describe("a tap while a sync runs", () => {
+  it("says how long ILIAS asked to wait, also when storing that takes a moment (bug: it said until now)", async () => {
+    const { h, sync, tap } = world([{ ...script, props: ["pdf", "1 MB", DATE] }], (url) =>
+      FILE.test(url) ? 5 * SECOND : 0,
+    );
+    h.ilias.intercept = (request) =>
+      FILE.test(request.url) ? { status: 429, body: "", headers: { "retry-after": "600" } } : null;
+    const update = h.store.updateSyncState.bind(h.store);
+    h.store.updateSyncState = async (change) => {
+      await h.sleep(3 * SECOND);
+      return update(change);
+    };
+    const run = sync();
+    // The sync's own first write, then the file is on its way.
+    await h.pass(4 * SECOND);
+    const asked = h.clock.now();
+    const tapped = tap().then(async (answer) => ({ answer, stored: (await h.store.syncState()).backoffUntil }));
+    await h.pass(60 * SECOND);
+    await run;
+    const { answer, stored } = await tapped;
+    expect(stored).toBeGreaterThan(asked + 600 * SECOND);
+    expect(answer).toEqual({ kind: "stopped", stop: { reason: "unavailable", status: 429, until: stored } });
+    expect((await h.store.syncState()).unavailableRuns).toBe(1);
+  });
+
   it("loads the file once: the sync that comes to it later finds it there", async () => {
     const big = ["1002", "1003", "1004", "1005"].map((ref) => ({
       ref,

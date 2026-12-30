@@ -72,13 +72,14 @@ export function reach(rt: Runtime): void {
 
 /**
  * A feed was read and stored: the screens show it, and its "Stand", at once instead of when the whole refresh ends. Its time is
- * stored at once too: an app opened for a moment and then ended by iOS never gets to that end, and called its data days old.
+ * stored at once too: an app opened for a moment and then ended by iOS never gets to that end, and called its data days old. The
+ * feed is stored already, so a time that can't be is no failure of it; the refresh's end stores it again.
  */
 export async function feedRead(rt: Runtime, log: FeedLog): Promise<void> {
   const feedsReadAt = feedsReadNow(rt.uni.refresh.feedsReadAt, log, rt.deps.clock.now());
   rt.uni.refresh = { ...rt.uni.refresh, feedsReadAt };
   rt.changed();
-  await setDevice(rt, "feedsReadAt", feedsReadAt);
+  await setDevice(rt, "feedsReadAt", feedsReadAt).catch((error: unknown) => rt.deps.onError?.(error, "feeds"));
 }
 
 /** The refresh about to start or running reads the feeds, or is done with them (`ConnectionsSnapshot.refresh.reading`). */

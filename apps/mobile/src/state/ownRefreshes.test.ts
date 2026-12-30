@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore } from "./appStore";
 import type { RefreshRun } from "./connections";
-import { ownRefreshDueAt } from "./ownRefreshes";
+import type { Runtime } from "../services/runtime";
+import { dataAge } from "../screens/today/dataState";
+import { ownRefreshDueAt, ownRefreshes } from "./ownRefreshes";
 import { until } from "./testing/until";
 
 const MINUTE = 60_000;
@@ -57,6 +59,35 @@ describe("when a refresh of the app's own is due", () => {
   it("is 15 minutes after a refresh that threw, which logged nothing", () => {
     expect(ownRefreshDueAt(MINUTE, [lost(0)], true)).toBe(16 * MINUTE);
   });
+});
+
+it("hides the old date from a return's first page on, also after a failed refresh of the open app's own (bug: it flashed)", async () => {
+  const env = createTestEnvironment();
+  const now = Date.UTC(2026, 10, 9, 9, 0);
+  const store = createAppStore({ ...env.deps({ now: () => now }), autoRefresh: false });
+  await store.ready;
+  const { connections } = store.getSnapshot();
+  await store.close();
+  const failed = { ...connections.refresh, problem: "offline" as const, silent: true };
+  const age = (refresh: typeof failed) =>
+    dataAge({ ...connections, central: { ...connections.central, checkedAt: 0 }, refresh }, now, "2026-11-09");
+  expect(age(failed)).not.toBeNull();
+  // Only what `expect` reads: a student set up, whose last refresh is long ago.
+  const r = {
+    user: { onboarded: true },
+    device: { lastRefreshAt: 0, unfinishedRefreshes: 0, refreshRuns: [] },
+    uni: { refresh: failed },
+  } as unknown as Runtime;
+  const nothing = async () => undefined;
+  const deps = { ...env.deps({ now: () => now }), inForeground: () => true, autoRefresh: true };
+  ownRefreshes(
+    deps,
+    async () => r,
+    async () => "done",
+    nothing,
+    () => false,
+  ).expect(r);
+  expect(age(r.uni.refresh as typeof failed)).toBeNull();
 });
 
 it("tries again on a return soon after a refresh without a connection, on a clock that runs", async () => {

@@ -116,4 +116,27 @@ describe("a tap on a file that isn't on the device yet", () => {
     await Promise.all(taps);
     expect(stub.openDocument.mock.calls).toEqual([["file:///c.pdf"]]);
   });
+
+  it("doesn't open one over the file its offer just opened (bug: the offer was no tap)", async () => {
+    takes(1_000);
+    takes(3_000);
+    const taps = [useFileActions().open(remote("a")), useFileActions().open(remote("b"))];
+    await vi.advanceTimersByTimeAsync(1_000);
+    stub.toast.mock.calls.at(-1)?.[0].action?.onPress();
+    await vi.advanceTimersByTimeAsync(2_000);
+    await Promise.all(taps);
+    expect(stub.openDocument.mock.calls).toEqual([["file:///a.pdf"]]);
+    expect(stub.toast.mock.calls.at(-1)?.[0].action?.label).toBe("Öffnen");
+  });
+
+  it("offers a file iOS fetches back from iCloud when another was opened meanwhile (bug: it opened over that one)", async () => {
+    stub.prepareFile.mockImplementationOnce(() => new Promise((done) => setTimeout(() => done("ready"), 5_000)));
+    const first = useFileActions().open(loaded("a"));
+    await vi.advanceTimersByTimeAsync(1_000);
+    await useFileActions().open(loaded("b"));
+    await vi.advanceTimersByTimeAsync(4_000);
+    await first;
+    expect(stub.openDocument.mock.calls).toEqual([["file:///b.pdf"]]);
+    expect(texts()).toEqual(["„Kapitel 3“ ist geladen."]);
+  });
 });

@@ -43,10 +43,18 @@ export function useFileActions() {
     return null;
   };
 
+  /** Opens a file on the device, or offers it when the student has gone on to something else by then. */
   const show = async (file: FileRow, uri: string) => {
     const problem = preparedText(await actions.documents.prepareFile(file.id));
     if (problem) {
       toast({ text: problem });
+      return;
+    }
+    if (!taps.opens(file.id)) {
+      toast({
+        text: `„${file.title}“ ist geladen.`,
+        action: { label: "Öffnen", onPress: () => void showTapped(file, uri) },
+      });
       return;
     }
     const opened = await openDocument(uri);
@@ -58,26 +66,21 @@ export function useFileActions() {
       await actions.documents.markDocumentsSeen([file.id]);
   };
 
+  const showTapped = (file: FileRow, uri: string) => {
+    taps.tapped(file.id);
+    return show(file, uri);
+  };
+
   return {
     async open(file: FileRow) {
-      if (file.uri) {
-        taps.opened();
-        return show(file, file.uri);
-      }
+      if (file.uri) return showTapped(file, file.uri);
       if (file.state !== "remote" && file.state !== "downloading") {
         toast({ text: "Die Datei ist noch nicht auf diesem Gerät." });
         return;
       }
-      if (!taps.tapped(file.id)) return;
-      let opens = false;
-      const loaded = await load(file).finally(() => (opens = taps.ended(file.id)));
-      const uri = loaded?.uri;
-      if (!loaded || !uri) return;
-      if (opens) return show(loaded, uri);
-      toast({
-        text: `„${loaded.title}“ ist geladen.`,
-        action: { label: "Öffnen", onPress: () => void show(loaded, uri) },
-      });
+      if (!taps.loads(file.id)) return;
+      const loaded = await load(file).finally(() => taps.ended(file.id));
+      if (loaded?.uri) return show(loaded, loaded.uri);
     },
     async share(files: readonly FileRow[]) {
       const local = files.filter((f) => f.uri !== null);

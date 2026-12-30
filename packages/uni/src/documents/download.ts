@@ -59,7 +59,8 @@ export type PlaceDeps = DownloadDeps & RelocateDeps;
  * starts no transfer.
  */
 export interface DownloadHalt {
-  note(stop: RunStop): void;
+  /** Ends once a pause ILIAS asked for is stored. */
+  note(stop: RunStop): Promise<void>;
   stopped(): RunStop | null;
 }
 
@@ -214,7 +215,12 @@ async function begin(deps: PlaceDeps, id: string, now: number): Promise<Begun> {
 
 /** Downloads `id` with at most `maxBytes`; on any failure the temporary file is deleted and the row is as before. */
 export function downloadFile(deps: DownloadDeps, id: string, maxBytes: number): Promise<DownloadResult> {
-  return once(deps.transfers, id, (urgency) => transfer(deps, id, maxBytes, urgency));
+  return once(deps.transfers, id, async (urgency) => {
+    const result = await transfer(deps, id, maxBytes, urgency);
+    // A tap that waited for this download reads the pause next.
+    if (result.kind === "stopped") await deps.halt?.note(result.stop);
+    return result;
+  });
 }
 
 async function transfer(
@@ -234,7 +240,7 @@ async function transfer(
   const { started } = begun;
   const endWith = (result: DownloadResult) => {
     // Before the cleanup waits its turn: a stop holds the next start at once.
-    if (result.kind === "stopped") deps.halt?.note(result.stop);
+    if (result.kind === "stopped") void deps.halt?.note(result.stop);
     return inPlace((here) => failed(here, started, now, result));
   };
   // Asked again: a stop can come while the lease and the temporary file are set up.

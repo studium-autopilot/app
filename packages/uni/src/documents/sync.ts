@@ -80,7 +80,7 @@ import { downloadOne, listOne, tell, thrownStop, type Run, type Stop } from "./s
 
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
-  if (stop) noteStop(run, stop);
+  if (stop) void noteStop(run, stop);
   if (stop?.reason === "unavailable") await run.holding;
   return stop;
 }
