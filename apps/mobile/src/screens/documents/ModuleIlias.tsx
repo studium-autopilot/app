@@ -67,12 +67,17 @@ export function ModuleFiles({
   ownRound?: number;
   tree?: TreeMemory;
 }) {
-  const { documents, uniLogin, settings, refreshRunning, refreshProblem, lastSuccessAt } = useSnapshotSelector(
+  const { documents, uniLogin, settings, refreshRunning, vpn, refreshProblem, lastSuccessAt } = useSnapshotSelector(
     (s) => ({
       documents: s.documents,
       uniLogin: s.connections.uniLogin,
       settings: s.settings,
-      refreshRunning: s.connections.refresh.running,
+      // One that started on its own shows nothing here: the line would push the files down under the student's eyes, and back up.
+      refreshRunning: s.connections.refresh.running && s.connections.refresh.watched,
+      // What the last one found is old news while a launch's or a return's runs (`vpnClosed`).
+      vpn:
+        s.connections.refresh.problem === "vpn-required" &&
+        (!s.connections.refresh.running || s.connections.refresh.silent),
       refreshProblem: s.connections.refresh.problem,
       lastSuccessAt: s.connections.refresh.lastSuccessAt,
     }),
@@ -88,8 +93,7 @@ export function ModuleFiles({
   const ilias = contents !== null || running;
   const note = storageProblem(settings.documentStorage, deviceWord());
   const add = useAddOwnFiles(code, own.reload);
-  // Outside the university without eduVPN the line says why; a running refresh shows its progress there again.
-  const vpn = refreshProblem === "vpn-required" && !refreshRunning;
+  // Outside the university without eduVPN the line says why; a refresh the student asked for shows its progress there again.
   const line = vpn ? (
     <VpnNotice scope="documents" short />
   ) : refreshRunning || refreshProblem || !lastSuccessAt ? (

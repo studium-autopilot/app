@@ -66,6 +66,8 @@ export function createExpoDeps(): AppStoreDeps {
     random: secureRandom,
     // "unknown" and "inactive" (a launch in progress) count as foreground; iOS reports "background" for a background launch.
     inForeground: () => AppState.currentState !== "background",
+    // An iPad beside a lecture stays open for hours without ever coming to the foreground again.
+    refreshWhileOpenEveryMs: 60_000,
     appVersion: Constants.expoConfig?.version ?? "0",
     connector: {
       origin: CONNECTOR_ORIGIN,

@@ -85,6 +85,14 @@ export function RowsSection() {
         </SwipeRow>
       </RowGroup>
 
+      <View>
+        <RowGroup label="RowGroup held" held>
+          <Row title="Neue Mail" />
+          <Row title="Die Mail, die gerade gelesen wird" />
+          <Row title="Ältere Mail" />
+        </RowGroup>
+      </View>
+
       <RowGroup label="Row & CompactRow">
         <Row
           symbol={{ name: "calendar", color: colors.accentText }}

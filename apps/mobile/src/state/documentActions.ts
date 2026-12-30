@@ -27,7 +27,7 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
   return {
     downloadDocument: act(async (r, id) => {
       await r.docs.storageSettling;
-      const access = accessOf(r, "user");
+      const access = accessOf(r, "user", undefined, "now");
       if (!access) return "no-login";
       const running = downloadOne(r, access.client, id);
       deps.downloads.add(running);

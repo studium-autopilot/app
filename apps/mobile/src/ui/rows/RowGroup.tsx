@@ -26,6 +26,13 @@ export interface RowGroupProps {
   columns?: 1 | 2;
   /** With two columns, the row the second begins at (a folder keeps a series of sessions in one card); else the half. */
   split?: number;
+  /**
+   * The label and each row are blocks of the page itself, so that `Screen` keeps the row being read where it is when a refresh
+   * adds rows above it (Postfach); it looks the same. The page has no gap of its own then (`gap={0}`), and nothing may lie
+   * between it and the group. Framed groups in one column, and only rows that never change places: the page would scroll after
+   * a row that moved.
+   */
+  held?: boolean;
   children: ReactNode;
 }
 
@@ -39,6 +46,7 @@ export function RowGroup({
   now = false,
   columns = 1,
   split,
+  held = false,
   children,
 }: RowGroupProps) {
   const { colors } = useTheme();
@@ -73,21 +81,43 @@ export function RowGroup({
       {now && framed && !bare ? <View style={[styles.edge, { backgroundColor: colors.accentText }]} /> : null}
     </View>
   );
+  const head =
+    label !== undefined || accessory ? (
+      // The label starts where the rows' text does (the layout's `pad`), one left edge with the cards' own labels.
+      <View style={[styles.labelLine, { paddingHorizontal: pad }, held ? styles.heldLabel : null]}>
+        {/* Breaks only between its parts ("Diese Woche · KW 46 · 09.–15.11."); a lead stays on its first line. */}
+        <View style={styles.label}>
+          {lead ? <View style={styles.lead}>{lead}</View> : null}
+          <Txt variant="caps" tone={now ? "accentText" : "muted"} style={styles.labelText}>
+            {keepParts(label ?? "")}
+          </Txt>
+        </View>
+        {accessory}
+      </View>
+    ) : null;
+  if (held)
+    return (
+      <>
+        {head}
+        {rows.map((row, index) => (
+          <View
+            key={row.key ?? index}
+            style={[
+              styles.heldRow,
+              { backgroundColor: colors.card, borderColor: colors.frame },
+              index === 0 ? styles.heldFirst : null,
+              index === rows.length - 1 ? styles.heldLast : null,
+            ]}
+          >
+            {index > 0 ? <View style={[styles.hairline, { backgroundColor: colors.border, marginLeft: pad }]} /> : null}
+            {row}
+          </View>
+        ))}
+      </>
+    );
   return (
     <View style={styles.group}>
-      {label !== undefined || accessory ? (
-        // The label starts where the rows' text does (the layout's `pad`), one left edge with the cards' own labels.
-        <View style={[styles.labelLine, { paddingHorizontal: pad }]}>
-          {/* Breaks only between its parts ("Diese Woche · KW 46 · 09.–15.11."); a lead stays on its first line. */}
-          <View style={styles.label}>
-            {lead ? <View style={styles.lead}>{lead}</View> : null}
-            <Txt variant="caps" tone={now ? "accentText" : "muted"} style={styles.labelText}>
-              {keepParts(label ?? "")}
-            </Txt>
-          </View>
-          {accessory}
-        </View>
-      ) : null}
+      {head}
       {/* A group without rows is its label alone (a week of a Lernplan with nothing due), never an empty frame. */}
       {rows.length && columns === 2 && rows.length > 1 ? (
         <View style={[styles.columns, { gap: stack }]}>
@@ -113,6 +143,23 @@ const styles = StyleSheet.create({
   labelText: { flex: 1 },
   frame: { borderRadius: RADIUS.card, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   frameless: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  heldLabel: { marginBottom: SPACE.xs },
+  // Each row draws its part of the frame.
+  heldRow: {
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+  },
+  heldFirst: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: RADIUS.card,
+    borderTopRightRadius: RADIUS.card,
+  },
+  heldLast: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomLeftRadius: RADIUS.card,
+    borderBottomRightRadius: RADIUS.card,
+  },
   hairline: { height: StyleSheet.hairlineWidth },
   columns: { flexDirection: "row", alignItems: "flex-start" },
   column: { flex: 1, minWidth: 0 },

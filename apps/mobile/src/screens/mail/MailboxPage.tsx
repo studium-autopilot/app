@@ -3,7 +3,7 @@ import { router, Stack } from "expo-router";
 import { useState } from "react";
 import type { MailAccess } from "../../services/mail";
 import { useSnapshotSelector } from "../../state/store";
-import { count, EmptyState, LockCard, type PageAction, Screen, showActionSheet, Txt } from "../../ui";
+import { count, EmptyState, LockCard, type PageAction, Screen, showActionSheet, Txt, useLayout } from "../../ui";
 import { ListTools } from "./ListTools";
 import { folderName, furtherFolders, isMainFolder } from "./mailFolders";
 import { MailList, type Chosen } from "./MailList";
@@ -63,6 +63,7 @@ export function MailboxPage({
   /** Closes the mail beside the list. */
   onClose: () => void;
 }) {
+  const { gap } = useLayout();
   const mailbox = access?.kind === "ready" ? access.mailbox : null;
   const clock = useSnapshotSelector((s) => s.clock);
   const folders = useFolders();
@@ -204,6 +205,8 @@ export function MailboxPage({
       <Stack.Screen options={{ fullScreenGestureEnabled: false }} />
       <Screen
         head={head}
+        // The list's rows are the page's blocks and stand without a gap (`MailList`).
+        gap={0}
         // The bar of what to do with the picked mails stays in sight while the student looks for more.
         pinned={picked !== null}
         onRefresh={async () => {
@@ -213,7 +216,7 @@ export function MailboxPage({
         }}
       >
         {hits && search.loadedOnly ? (
-          <Txt variant="meta" tone="warn">
+          <Txt variant="meta" tone="warn" style={{ marginBottom: gap }}>
             Der Mailserver der Uni ist gerade nicht erreichbar. Durchsucht sind nur die geladenen Mails, ohne ihren
             Text.
           </Txt>
