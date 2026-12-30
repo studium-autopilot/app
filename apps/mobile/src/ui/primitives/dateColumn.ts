@@ -1,6 +1,6 @@
-import { textScale } from "../../ui";
-import { textWidth } from "../../ui/text/textWidth";
-import { TYPE } from "../../ui/tokens/theme";
+import { textWidth } from "../text/textWidth";
+import { TYPE } from "../tokens/theme";
+import { textScale } from "./Text";
 
 /** Digits of one width run wider in SF Pro than its usual ones, which `textWidth` knows. */
 const TABULAR = 1.1;

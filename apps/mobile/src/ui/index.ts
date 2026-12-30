@@ -42,6 +42,7 @@ export { Segmented } from "./primitives/Segmented";
 export { SelectionRing } from "./primitives/SelectionRing";
 export { StatusMark, type StatusMarkProps } from "./primitives/StatusMark";
 export { StepButton } from "./primitives/StepButton";
+export { dateColumn } from "./primitives/dateColumn";
 export { Txt, textLine, textScale, type TextVariant, type TextWeight, type TxtProps } from "./primitives/Text";
 export { TextField, type TextFieldProps } from "./primitives/TextField";
 export { CategoryEdge, Tile, type TileProps } from "./primitives/Tile";
