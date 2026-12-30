@@ -20,20 +20,24 @@ export type DemoVariant =
   | { data: "worst"; firstName: string }
   | { data: "edge" }
   | { data: "large" }
+  | { data: "new" }
   | { data: "done"; student: (clock: Clock) => DemoUserData };
 
 export const NORMAL_DEMO: DemoVariant = { data: "normal" };
 export const EDGE_DEMO: DemoVariant = { data: "edge" };
 export const LARGE_DEMO: DemoVariant = { data: "large" };
+/** The normal student on their first day with the app: nothing of the Lernplan ticked, no plan setting made. */
+export const NEW_DEMO: DemoVariant = { data: "new" };
 
 /**
  * The demo a launch asks for (`saDemo`): "1" the normal one, "worst" the worst case with three first names, "worst-<name>" with
- * another of `WORST_FIRST_NAMES`, "edge" the edge case, "large" the real-size one; null for anything else (no demo).
+ * another of `WORST_FIRST_NAMES`, "edge" the edge case, "large" the real-size one, "new" the student who opens the Lernplan for the first time; null for anything else (no demo).
  */
 export function demoVariantOf(value: string | null | undefined): DemoVariant | null {
   if (value === "1") return NORMAL_DEMO;
   if (value === "edge") return EDGE_DEMO;
   if (value === "large") return LARGE_DEMO;
+  if (value === "new") return NEW_DEMO;
   const match = /^worst(?:-([a-z]+))?$/.exec(value ?? "");
   if (!match) return null;
   const key = (match[1] ?? "three") as keyof typeof WORST_FIRST_NAMES;

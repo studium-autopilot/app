@@ -36,6 +36,7 @@ export { sealSnapshot, type SealPlatform } from "../snapshotBlob";
 export { openDeck, sealDeck, type OpenPlatform } from "../inbox/deckBlob";
 export { DECK_DAYS, deckNotes, type DeckNote, type DeckPayload } from "../inbox/deckPayload";
 export { openPlanChange, sealPlanChange } from "../plan/changeBlob";
+export type { ChapterListChange } from "../plan/chapterListChange";
 export { PLAN_CHANGE_DAYS, type PlanChange } from "../plan/planChange";
 export { buildTextPack, type TextSource } from "../text/buildTextPack";
 export { MAX_TEXT_PACK_BYTES } from "../text/textBlob";

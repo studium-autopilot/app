@@ -2,7 +2,8 @@
  * The Worker's only outbound requests. Client metadata documents (CIMD) are fetched on a stranger's say-so, so the URL check in
  * the package (`isMetadataUrl`) is joined here by what only the fetch can enforce: redirects never followed (a public URL must not
  * bounce to a private one), at most `METADATA_MAX_BYTES` read, at most `METADATA_TIMEOUT_MS` in all, no cookies or credentials.
- * Central data is fetched only from its own host, the Studierendenwerk's meal plans only as exactly a canteen's feed URL.
+ * Central data is fetched only from its own host, the Studierendenwerk's meal plans and opening hours only as exactly a canteen's
+ * feed URL and its two overview pages.
  */
 import {
   METADATA_MAX_BYTES,
@@ -25,12 +26,13 @@ type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
 const CENTRAL_TIMEOUT_MS = 10_000;
 const CENTRAL_MAX_BYTES = 4 * 1024 * 1024;
-/** The feed answers within a second (about 80 KB). */
+/** The feed answers within a second (about 80 KB), an overview of opening hours too (about 140 KB). */
 export const MENSA_TIMEOUT_MS = 5_000;
 /**
  * How long the mensa source counts a fetch as running (`createMensaSource`'s `runningMs`). Longer than a fetch can take, its wait
- * for the start included, so a fetch that runs to its end is the only one; one still unsettled then was cut off with its request
- * and holds back no other canteen. Both inside the 30 s Cloudflare keeps a disconnected client's work alive (`mensaOutbound.test.ts`).
+ * for the start included (a plan and the opening hours start a second apart, `mensaStarts`), so a fetch that runs to its end is
+ * the only one; one still unsettled then was cut off with its request and holds back no other canteen. Both inside the 30 s
+ * Cloudflare keeps a disconnected client's work alive (`mensaOutbound.test.ts`).
  */
 export const MENSA_RUNNING_MS = 10_000;
 /**
@@ -129,20 +131,27 @@ export function isMensaFeedUrl(url: string): boolean {
   return feed !== undefined && FEEDS.has(feed);
 }
 
+const HOURS_URLS = new Set(CANTEENS.map((canteen) => canteen.hoursSource.url));
+
+/** Exactly one of the overviews of opening hours the canteens name (the Mensen, the Cafeterien). */
+export const isMensaHoursUrl = (url: string): boolean => HOURS_URLS.has(url);
+
 /**
- * The `mensa` session's transport in the Worker. Stricter than the app's: a GET of a feed URL and nothing else, a redirect never
- * followed (the 3xx comes back as it is, which `fetchMealPlan` reads as unavailable), at most `MENSA_MAX_BYTES` read while it
- * streams, `MENSA_TIMEOUT_MS` in all, no cookies (Workers keep none) and only the session's User-Agent. Failures are `UniError`s
- * with the host only, as the transport contract wants.
+ * The `mensa` session's transport in the Worker. Stricter than the app's: a GET of a feed or an overview of opening hours and
+ * nothing else, a redirect never followed (the 3xx comes back as it is, which the reader takes as unavailable), at most
+ * `MENSA_MAX_BYTES` read while it streams, `MENSA_TIMEOUT_MS` in all, no cookies (Workers keep none) and only the session's
+ * User-Agent. Failures are `UniError`s with the host only, as the transport contract wants.
  */
 export function mensaTransport(fetch: Fetch): Transport {
   return {
     async text(request) {
       const host = MENSA_HOST;
-      if (request.method !== "GET" || request.body !== null || !isMensaFeedUrl(request.url))
+      const hours = isMensaHoursUrl(request.url);
+      if (request.method !== "GET" || request.body !== null || !(hours || isMensaFeedUrl(request.url)))
         throw new UniError("blocked-host", { host });
       if (request.signal?.aborted) throw new UniError("aborted", { host });
-      const headers = { accept: "application/json", "user-agent": request.headers["user-agent"] ?? "" };
+      const accept = hours ? "text/html" : "application/json";
+      const headers = { accept, "user-agent": request.headers["user-agent"] ?? "" };
       const max = Math.min(request.maxBytes, MENSA_MAX_BYTES);
       let response: Response;
       let bytes: Uint8Array | null;

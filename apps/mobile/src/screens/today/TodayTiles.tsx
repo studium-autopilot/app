@@ -22,6 +22,7 @@ import {
 } from "../../ui";
 import { cardsTile } from "../learning/todayModel";
 import { examTileSub } from "./examTile";
+import { asksForStand } from "../learning/planSetupModel";
 import { learnTile, noDeadline, noExam } from "./emptyTiles";
 import { gradeTile } from "./gradeTile";
 import { useMissingData } from "./useDataState";
@@ -86,7 +87,12 @@ export function TodayTiles({
   const studySemester = tiles.studySemester;
   const missing = useMissingData();
   const none = noDeadline(missing);
-  const learn = learnTile(plan, learning.due.new + learning.due.review + learning.due.learning, missing);
+  const learn = learnTile(
+    plan,
+    learning.due.new + learning.due.review + learning.due.learning,
+    missing,
+    asksForStand(plan, missing.central),
+  );
   const orientation = tiles.ects.orientation;
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const grid = columns ?? (regular ? 3 : 2);

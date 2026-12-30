@@ -2,6 +2,8 @@
 export const WORLDS = [
   "plan",
   "reading",
+  "canteenClosed",
+  "canteenHoursUnread",
   "stale",
   "problem",
   "injection",
@@ -16,6 +18,7 @@ export const WORLDS = [
   "composedDegree",
   "cards",
   "cardsInjection",
+  "setup",
 ] as const;
 export type WorldName = (typeof WORLDS)[number];
 export type ArgsPattern = Readonly<Record<string, unknown>>;

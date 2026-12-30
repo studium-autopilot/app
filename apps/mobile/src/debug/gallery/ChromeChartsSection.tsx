@@ -11,6 +11,7 @@ import {
   GradeScale,
   moduleColour,
   Pager,
+  Poster,
   ProgressBar,
   RADIUS,
   RangeBar,
@@ -202,6 +203,22 @@ export function ChromeChartsSection() {
           ) : null}
         </View>
       </Card>
+      <View style={styles.poster}>
+        <Poster
+          headline="Ein Satz, ein Bild."
+          text="Bei großer Schrift gibt zuerst das Bild nach."
+          art={(size) => <View style={[styles.disc, { width: size, height: size, borderColor: colors.accent }]} />}
+          quiet={<Button label="Später" variant="quiet" wide onPress={() => setLastAction("Plakat: Später")} />}
+        >
+          <Button
+            label="Aufschließen"
+            variant="main"
+            large
+            wide
+            onPress={() => setLastAction("Plakat: Aufschließen")}
+          />
+        </Poster>
+      </View>
 
       <Sheet visible={sheetOpen} title="Beispiel-Sheet" onClose={() => setSheetOpen(false)}>
         <Txt variant="body">Dieses Sheet prüft Modal, SheetBar und Tastatur-Abstand isoliert.</Txt>
@@ -217,5 +234,7 @@ const styles = StyleSheet.create({
   gauges: { flexDirection: "row", alignItems: "center", gap: SPACE.l },
   gaugeMeta: { flex: 1, gap: SPACE.s },
   weeks: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
+  poster: { height: 620, borderRadius: RADIUS.card, overflow: "hidden" },
+  disc: { borderRadius: RADIUS.pill, borderWidth: SPACE.xl },
   weekBox: { width: 24, height: 18, borderRadius: RADIUS.cell, overflow: "hidden" },
 });

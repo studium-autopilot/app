@@ -56,10 +56,22 @@ function openingOf(lines: readonly OpeningLine[]): CanteenOpening {
   };
 }
 
+/** The start tag of a block, however its class is written; quoted values are stepped over whole, as they may hold a "<" or ">". */
+const BLOCK_TAG = /<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*?\sclass\s*=\s*(?:["'](?:[^"'<>]*\s)?)?opening_hours(?=[\s"'>])/i;
+
+/**
+ * The page from its first block on. The four fifths before it (head, menus) cost three times what the blocks do, too much beside a
+ * plan in the 10 ms of CPU the connector's Worker has.
+ */
+function fromFirstBlock(html: string): string {
+  const block = html.search(BLOCK_TAG);
+  return block < 0 ? html : html.slice(block);
+}
+
 /** The canteens of the overview the app knows. A page without a single one of them is `unrecognised`. */
 export function readOpenings(html: string): OpeningsRead {
   const canteens: Partial<Record<CanteenId, CanteenOpening>> = {};
-  for (const block of findAll(parseHtml(html), (element) => hasClass(element, "opening_hours"))) {
+  for (const block of findAll(parseHtml(fromFirstBlock(html)), (element) => hasClass(element, "opening_hours"))) {
     const title = cleanLine(textOf(findFirst(block, (element) => hasClass(element, "title"))));
     const known = CANTEENS.find((canteen) => canteen.hoursTitle === title);
     if (!known) continue;

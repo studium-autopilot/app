@@ -25,10 +25,12 @@ import { documentsLearningJourneys } from "./journeys/documentsLearning.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
 import { campusJourneys } from "./journeys/campus.mjs";
+import { planSetupJourneys } from "./journeys/planSetup.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
 import { navigationJourneys } from "./journeys/navigation.mjs";
+import { navigationCountJourneys } from "./journeys/navigationCounts.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
 import { postfachMailJourneys } from "./journeys/postfachMail.mjs";
 import { postfachMoreJourneys } from "./journeys/postfachMore.mjs";
@@ -48,9 +50,11 @@ export const JOURNEYS = [
   ...assistantLineJourneys,
   ...learningDocsJourneys,
   ...campusJourneys,
+  ...planSetupJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
   ...navigationJourneys,
+  ...navigationCountJourneys,
   ...firstStartJourneys,
   ...programmeSearchJourneys,
   ...EDGE_JOURNEYS,

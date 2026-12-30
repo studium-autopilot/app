@@ -278,6 +278,7 @@ export function createSnapshotBuilder(
           rt.deps.demoScenarios?.reminder === true,
           rt.docs.snapshot.modules.some((module) => module.fileCount > 0),
           rt.device.assistantSetup,
+          rt.device.planHandoff,
         ),
         rt.device.assistantChanges,
         rt.device.deckArrivals,

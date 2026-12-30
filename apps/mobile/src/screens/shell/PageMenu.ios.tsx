@@ -37,8 +37,8 @@ import {
 } from "./menuHeight";
 import { MenuPanel } from "./MenuPanel.ios";
 import { menuPlacement } from "./menuPlacement";
-import { pageCount, spokenModule, spokenPage, useNavCounts } from "./navCounts";
-import { MENU_LEAD, MenuRow, ModuleSwatches, RowNumber } from "./PageMenuRow.ios";
+import { newsFolded, pageCount, spokenModule, spokenModules, spokenPage, useNavCounts } from "./navCounts";
+import { MENU_LEAD, MenuRow, ModuleSwatches, RowDot, RowNumber } from "./PageMenuRow.ios";
 import { UNFOLD_MS } from "./panelHeight";
 import type { MeasuredRows } from "./useMeasuredRows.ios";
 
@@ -81,6 +81,7 @@ export function PageMenu({
   const open = openInMenu(usePathname());
   const modules = useMemo(() => semesterModules(study, today, timetable), [study, timetable, today]);
   const counts = useNavCounts();
+  const news = newsFolded(modules, counts, unfolded);
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pages = menuPages(isOtherProgramme(study.profile));
@@ -157,7 +158,7 @@ export function PageMenu({
             modifiers={[padding({ horizontal: SPACE.m, vertical: SPACE.s }), ...drawn.measure("divider:modules")]}
           />
           <MenuRow
-            label={`Module ${modules.length}`}
+            label={spokenModules(modules.length, news)}
             text="Module"
             active={!unfolded && open.module !== null}
             onPress={() => void actions.settings.setMenuModulesOpen(!unfolded)}
@@ -167,6 +168,7 @@ export function PageMenu({
             expanded={unfolded}
             trailing={
               <HStack spacing={SPACE.s}>
+                {news ? <RowDot /> : null}
                 <RowNumber>{modules.length}</RowNumber>
                 <Image
                   systemName={unfolded ? "chevron.down" : "chevron.right"}

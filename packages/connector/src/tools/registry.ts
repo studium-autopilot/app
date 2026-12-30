@@ -7,7 +7,7 @@
  * before the tool existed. A link whose app also applies Lernplan changes gets `update_study_plan` tenth and `study_plan`'s variant
  * in its place; a deck link without that keeps its nine tools byte for byte. A plan link whose app also deletes decks gets
  * `delete_flashcards` eleventh, the plan tier before it byte for byte. One whose app also uploads its cards gets `flashcards` and
- * `update_flashcards` after those, and a `send_flashcards` that takes longer decks and several at once. A link with a text pack
+ * `update_flashcards` after those, a `send_flashcards` that takes longer decks and several at once, and `add_chapter_list`. A link with a text pack
  * gets the two text tools last, whatever its tier, and one whose app also answers file requests `get_document` after them.
  */
 import { CARD_INSTRUCTIONS } from "../cards/cardText";
@@ -15,6 +15,7 @@ import { flashcards } from "../cards/readTool";
 import { updateFlashcards } from "../cards/updateTool";
 import { getDocument } from "../file/fileTool";
 import { sendFlashcards, sendFlashcardsQueued } from "../inbox/sendTool";
+import { addChapterList } from "../plan/chapterListTool";
 import { deleteFlashcards } from "../plan/deleteTool";
 import { updateStudyPlan } from "../plan/updateTool";
 import type { Access } from "../store";
@@ -52,6 +53,7 @@ export const CARD_TOOLS: readonly ToolDefinition[] = [
   ...DELETE_TOOLS.map((tool) => (tool === sendFlashcards ? sendFlashcardsQueued : tool)),
   flashcards,
   updateFlashcards,
+  addChapterList,
 ];
 
 export const TEXT_TOOLS: readonly ToolDefinition[] = [searchDocuments, readDocument];

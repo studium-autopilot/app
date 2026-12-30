@@ -17,6 +17,7 @@ export { elasticAxis, type ElasticAxis } from "./elasticAxis";
 export { monthWeeks, weekLanes, type MonthEntry } from "./monthLanes";
 export type { DayPhase } from "./monthPhases";
 export { moreLine, parallelSet } from "./parallelLines";
+export { TAP_SLOP } from "./scrub";
 export { openRegistrationAction, seasonAction } from "./seasonAction";
 export type { ColumnCell, ColumnMarker, MarkerState, SemesterColumn } from "./SemesterColumns";
 export { parallelEntries, roomStyleFor } from "./weekBoxes";
