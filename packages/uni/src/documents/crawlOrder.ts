@@ -108,7 +108,8 @@ const maxBytes = (run: CrawlState) =>
 function wantsDownload(run: CrawlState, document: DocumentRow, now: number, max: number): boolean {
   if (document.removedAt !== null || document.deletedAt !== null || document.oversize) return false;
   if (run.elsewhere.has(document.id)) return false;
-  if ((document.size ?? AUTO_DOWNLOAD_MAX_BYTES) > max) return false;
+  // None at all with a limit of 0, also none ILIAS lists as "0 B".
+  if (max <= 0 || (document.size ?? AUTO_DOWNLOAD_MAX_BYTES) > max) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;
   // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.

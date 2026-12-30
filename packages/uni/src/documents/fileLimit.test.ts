@@ -42,6 +42,19 @@ describe("the biggest file the network may load", () => {
     expect(local()).toEqual(["20", "21", "22"]);
   });
 
+  it("of 0 loads nothing, not even a file listed as empty", async () => {
+    const { h, run, local } = world();
+    oneCourse(h, [file("23", "pdf", "0 B")]);
+    h.ilias.files.set("23", pdf("23"));
+    const report = await run(() => 0);
+    expect(h.store.dump().documents.map((row) => [row.id, row.size])).toEqual([["23", 0]]);
+    expect(local()).toEqual([]);
+    expect(report.pending.downloads).toBe(0);
+    h.clock.advance(HOUR);
+    await run(() => 10_000_000);
+    expect(local()).toEqual(["23"]);
+  });
+
   it("follows the network while the run goes", async () => {
     const { h, local } = world();
     // The Wi-Fi ends once the first file is there.
