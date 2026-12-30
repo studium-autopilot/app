@@ -64,6 +64,32 @@ export const DOCUMENT_SOURCES: TextSource[] = [
   },
 ];
 
+/** E230's first slide set with its outline, for the `setup` world: the module the Lernplan has no chapters for. */
+const OUTLINE: TextSource = {
+  id: "5311001",
+  module: "E230",
+  title: "Foliensatz 00: Organisatorisches",
+  path: "E230 Makroökonomik II/Folien/E230 Foliensatz 00.pdf",
+  changed: "2026-10-14",
+  pages: [
+    "Makroökonomik II, Foliensatz 00. Termine, Übungen, Klausur, Literatur.",
+    "Gliederung\n1 Konsum\n2 Investitionen\n3 Arbeitsmarkt\n4 Offene Volkswirtschaft\n5 Wachstum\n6 Geldpolitik",
+  ],
+};
+
+/** The text pack of the `setup` world: the outline beside other modules' slides. */
+export async function setupText(): Promise<() => Promise<TextLoad>> {
+  const platform = nodePlatform();
+  const sources = [OUTLINE, ...DOCUMENT_SOURCES.slice(0, 3)];
+  const pack = await buildTextPack(platform, TEST_KEY, TEST_LINK, sources, { built: Date.UTC(2026, 10, 16, 12) });
+  if (!pack) throw new Error("setup world: no text pack");
+  const stored = storedText(pack.bytes);
+  return async () => {
+    const opened = await openTextPack(platform, TEST_KEY, TEST_LINK, stored);
+    return opened ? { kind: "ok", pack: opened } : { kind: "unreadable" };
+  };
+}
+
 export async function documentsText(): Promise<() => Promise<TextLoad>> {
   const platform = nodePlatform();
   const built = Date.UTC(2026, 10, 16, 12);

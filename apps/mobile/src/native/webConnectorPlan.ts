@@ -7,7 +7,7 @@
  * `plan-decks`: it deletes the demo's S100 deck, sent as the link was made (the demo's decks come in just before, and a deck the
  * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that; `plan-cards`: it renames
  * that deck, writes a card into it, rewrites one and deletes one; `plan-new-deck`: it sends the deck of the `deck` states the way an
- * app that takes card changes gets one. As the server, it lists a
+ * app that takes card changes gets one; `plan-list`: it brings the chapters of a module that has none, two of them understood. As the server, it lists a
  * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
  * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
@@ -15,6 +15,7 @@ import {
   base64url,
   sealPlanChange,
   type CardsChange,
+  type ChapterListChange,
   type Connection,
   type PlanChange,
   type PlanEntry,
@@ -32,6 +33,7 @@ export const WEB_PLAN_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-list",
 ] as const;
 export type WebPlanStart = (typeof WEB_PLAN_STARTS)[number];
 /** The states whose change must be newer than the demo's decks, which come in just before the link is made. */
@@ -51,6 +53,20 @@ export const WEB_CARDS: CardsChange = {
   ],
   remove: ["kds1003"],
 };
+/** What `plan-list` brings: the demo's module without a chapter list or documents that hold one. */
+export const WEB_LIST: Omit<ChapterListChange, "semester"> = {
+  module: "E210",
+  text: [
+    "1 Spieltheorie · 32 S.",
+    "2 Oligopol · 40 S.",
+    "3 Asymmetrische Information · 36 S.",
+    "4 Externe Effekte · 28 S.",
+    "5 Öffentliche Güter · 24 S.",
+    "6 Mechanismen und Auktionen · 34 S.",
+  ].join("\n"),
+  understood: 2,
+  source: "Folien 00, S. 4",
+};
 export const WEB_PLAN_ID = "planWeb000000000000000";
 
 const HOUR = 3_600_000;
@@ -62,6 +78,7 @@ export function webPlanChange(start: WebPlanStart, clock: Clock): PlanChange {
   if (start === "plan-missing") return { v: 1, module: "S100", semester, understood: ["3", "9"] };
   if (start === "plan-decks" || start === "plan-decks-new") return { v: 1, deleteDecks: [WEB_DELETED_DECK] };
   if (start === "plan-new-deck") return { v: 1, newDeck: WEB_DECK };
+  if (start === "plan-list") return { v: 1, chapterList: { ...WEB_LIST, semester } };
   if (start === "plan-cards") return { v: 1, cards: WEB_CARDS };
   return { v: 1, module: "S100", semester, understood: ["3", "4", "5"], share: 60 };
 }

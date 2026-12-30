@@ -4,11 +4,13 @@ import type { StudyPlan } from "./plan";
 import { checkKeys, fillToday, todayCandidates, type TodayModule, type TodayPick } from "./today";
 
 const studyPlan = (weeks: [IsoDate, number][], due: IsoDate[], total: number): StudyPlan => ({
-  weeks: weeks.map(([monday, target]) => ({ monday, capacity: 1, fullCapacity: 1, target })),
+  weeks: weeks.map(([monday, target]) => ({ monday, capacity: 1, fullCapacity: 1, target, learnt: target })),
   due,
   total,
   done: 0,
+  known: 0,
   currentWeek: 0,
+  base: 0,
 });
 type Over = Partial<{
   share: number;

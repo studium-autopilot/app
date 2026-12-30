@@ -11,11 +11,12 @@ export interface ModuleBar {
   understood: number;
   total: number;
   target: number;
+  weekly: boolean;
 }
 
 export function moduleBar(chapters: readonly PlanChapter[], today: IsoDate): ModuleBar {
-  const { understood, total } = chapterCounts(chapters);
-  return { understood, total, target: chapters.filter((c) => c.due < today).length };
+  const { understood, total, weekly } = chapterCounts(chapters);
+  return { understood, total, target: chapters.filter((c) => c.due < today).length, weekly };
 }
 
 /** The bar's words for VoiceOver: "4 von 12 Kapiteln verstanden, laut Plan 6". */

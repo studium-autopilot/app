@@ -178,7 +178,7 @@ describe("decks an assistant deletes", () => {
   });
 
   it("names deck deletion in the consent 5 notice", () => {
-    expect(consentNotice(5).title).toBe("Neu: Karten und Kartenstapel");
+    expect(consentNotice(5).title).toBe("Neu: Lernplan und Karten");
     expect(consentNotice(5).message).toContain("Was dein Assistent löschen kann:");
   });
 

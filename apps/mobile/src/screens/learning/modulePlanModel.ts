@@ -1,4 +1,4 @@
-import { addDays, isoWeek, type IsoDate } from "@studium-autopilot/core";
+import { addDays, isLectureWeek, isoWeek, type IsoDate } from "@studium-autopilot/core";
 import type { PlanChapter, PlanModule } from "../../services/planView";
 import { dateRange, joinParts, minutes, percent, shortDate } from "../../ui/text";
 
@@ -23,6 +23,8 @@ export function weekFactorsWith(
 }
 
 export type PlanSection =
+  /** Chapters understood before the plan began, in no week of it. */
+  | { kind: "known"; chapters: readonly number[] }
   /** Past weeks whose chapters are all understood, folded into one row. */
   | { kind: "past"; weeks: number; chapters: number }
   | {
@@ -38,7 +40,7 @@ export type PlanSection =
 /**
  * The module plan's weeks: past weeks with everything understood fold into one row (unless `unfolded`); past weeks with open
  * chapters stay. Of the rest, the current week always shows, a later one when chapters are due in it or the student gave it
- * less time (so it can be set back).
+ * less time (so it can be set back). Before them all, what the student knew when the plan began: no week holds it.
  */
 export function planSections(module: PlanModule, today: IsoDate, unfolded: boolean): PlanSection[] {
   const sections: PlanSection[] = [];
@@ -70,16 +72,24 @@ export function planSections(module: PlanModule, today: IsoDate, unfolded: boole
       chapters: week.chapters,
     });
   });
-  return folded.weeks ? [folded, ...sections] : sections;
+  const known = module.chapters.flatMap((chapter, i) => (chapter.known ? [i] : []));
+  return [
+    ...(known.length ? [{ kind: "known" as const, chapters: known }] : []),
+    ...(folded.weeks ? [folded] : []),
+    ...sections,
+  ];
 }
 
-/** A chapter row's meta line: time, what is understood, and why it is (not) due. "Überfällig" is the row's pill. */
+/**
+ * A chapter row's meta line: time, what is understood, and why it is (not) due. "Überfällig" is the row's pill. A week of the
+ * lecture that hasn't begun lacks no slides: its title says when it is.
+ */
 export function chapterMeta(chapter: PlanChapter, today: IsoDate): string {
   const { flags, share } = chapter;
   return joinParts(
     minutes(chapter.minutes),
     share > 0 && share < 1 ? `${percent(share)} verstanden` : null,
-    share < 1 && flags.notAvailable ? "Folien fehlen noch" : null,
+    share < 1 && flags.notAvailable && !isLectureWeek(chapter.title) ? "Folien fehlen noch" : null,
     share < 1 && flags.interimTest ? `Zwischentest ${shortDate(flags.interimTest, today)}` : null,
     share < 1 && flags.estimated ? "geschätzt" : null,
   );

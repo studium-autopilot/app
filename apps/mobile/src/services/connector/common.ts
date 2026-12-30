@@ -15,6 +15,7 @@ import { setDevice, type Runtime } from "../runtime";
 import {
   ARRIVING_DECKS_CONSENT_VERSION,
   CARDS_CONSENT_VERSION,
+  CHAPTER_LISTS_CONSENT_VERSION,
   DECK_DELETE_CONSENT_VERSION,
   DECKS_CONSENT_VERSION,
   PLAN_CONSENT_VERSION,
@@ -54,6 +55,13 @@ export const sawDeckDeletes = (rt: Runtime) => (rt.device.connector.consentVersi
  * uploads the cards (`cardPack.ts`) nor applies a change of them.
  */
 export const sawCards = (rt: Runtime) => (rt.device.connector.consentVersion ?? 0) >= CARDS_CONSENT_VERSION;
+
+/**
+ * The student saw what consent version 9 says: an assistant can make a missing chapter list. Until then the app neither names the
+ * modules without one (`agentPlan`) nor adds a list that was sent.
+ */
+export const sawChapterLists = (rt: Runtime) =>
+  (rt.device.connector.consentVersion ?? 0) >= CHAPTER_LISTS_CONSENT_VERSION;
 
 /**
  * The client, or null where there is no connector (tests, an old binary's web build). Its calls announce that the app shows sent

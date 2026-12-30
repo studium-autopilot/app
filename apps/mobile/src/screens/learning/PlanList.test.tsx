@@ -13,77 +13,66 @@ vi.mock("../../state/store", () => ({
   useActions: () => ({ learning: { chapterSuggestions: async () => [] } }),
   useSnapshotSelector: <T,>(select: (s: typeof state.snapshot) => T) => select(state.snapshot),
 }));
-vi.mock("../model/useNow", () => ({ useNow: () => ({ today: "2026-11-16" }) }));
+vi.mock("../model/useNow", () => ({ useNow: () => ({ today: "2026-11-16", ms: 0 }) }));
 vi.mock("../model/modules", () => ({
   moduleShort: (_: unknown, code: string) => `Modul ${code}`,
   useModuleColour: () => () => "#336699",
 }));
-const lists = vi.hoisted(() => ({ codes: [] as string[], asked: [] as string[][] }));
-vi.mock("@studium-autopilot/core", async (original) => ({
-  ...(await original<object>()),
-  semesterModules: () => lists.codes,
-  catalogModule: (_: unknown, code: string) => ({ code, ects: 6 }),
-  planExam: () => ({ date: "2027-02-08", estimated: false }),
-}));
-vi.mock("../study/studyModel", () => ({ hasExam: () => true }));
 const data = vi.hoisted(() => ({ missing: false }));
 vi.mock("../today/useDataState", () => ({ useMissingData: () => ({ central: data.missing }) }));
-vi.mock("./deckMenus", () => ({
-  chooseFrom: (_: string, options: { label: string; onPress: () => void }[]) => {
-    lists.asked.push(options.map((o) => o.label));
-    options.at(-1)?.onPress();
-  },
-}));
 
+import { EMPTY_PLAN } from "../../services/planView";
 import { PlanList } from "./PlanList";
+import { PlanSettingsSheet } from "./PlanSettingsSheet";
 import { testChapter, testModule } from "./planTesting";
 
 const show = (codes: string[], planned: string[] = []) => {
-  lists.codes = codes;
-  lists.asked = [];
   const modules = planned.map((code) => testModule(code, [testChapter(code, "1", "2026-11-22")]));
-  state.snapshot = { plan: { modules, lists: { central: [], own: [] } }, study: {}, timetable: {}, documents: {} };
+  const without = codes.map((moduleCode) => ({ moduleCode, exam: "2027-02-08", examEstimated: false }));
+  state.snapshot = { plan: { modules, without, lists: { central: [], own: [] } }, study: {}, documents: {} };
   return renderUi(<PlanList />);
 };
-const kapitel = (code: string) => ({ pathname: "/kapitel", params: { code } });
 
-describe("an empty Lernplan", () => {
-  it("leads straight to the chapters of the only module", () => {
-    press(show(["E210"]).findByLabel("Lernplan anlegen"));
-    expect(testEnv.pushed).toEqual([kapitel("E210")]);
-    expect(lists.asked).toEqual([]);
-  });
-
-  it("asks which module where there are several, and keeps their rows", () => {
-    const page = show(["E210", "E230"]);
+describe("the modules without a Lernplan", () => {
+  it("are a row each that leads to their chapters", () => {
+    const page = show(["E210", "E230"], ["B180"]);
     expect(page.text()).toContain("Ohne Lernplan");
-    press(page.findByLabel("Lernplan anlegen"));
-    expect(lists.asked).toEqual([["E210 Modul E210", "E230 Modul E230"]]);
-    expect(testEnv.pushed).toEqual([kapitel("E230")]);
+    press(page.all().find((n) => n.props.accessibilityRole === "button")!);
+    expect(testEnv.pushed).toEqual([{ pathname: "/kapitel", params: { code: "E210" } }]);
   });
 
-  it("without a module to plan says so and leads to Studium", () => {
+  it("say so when the semester has no exam to plan for, and lead to Studium", () => {
     const page = show([]);
     expect(page.text()).toContain("In diesem Semester steht für kein Modul eine Prüfung an.");
     press(page.findByLabel("Module ansehen"));
     expect(testEnv.pushed).toEqual(["/studium?von=link"]);
   });
 
-  it("claims nothing before the central data is loaded, and keeps the modules' rows", () => {
+  it("claim nothing before the central data is loaded", () => {
     data.missing = true;
     try {
       expect(show([]).text()).toBe("");
-      const text = show(["E210"]).text();
-      expect(text).toContain("Ohne Lernplan");
-      expect(text).not.toContain("noch keine Kapitellisten");
     } finally {
       data.missing = false;
     }
   });
+});
 
-  it("has no button once one module has a plan", () => {
-    const page = show(["B180", "E210"], ["B180"]);
-    expect(page.text()).toContain("Ohne Lernplan");
-    expect(page.text()).not.toContain("Lernplan anlegen");
+describe("the Lernplan's settings", () => {
+  const sheet = (first?: boolean) => {
+    const study = { catalog: { grades: { steps: [], passed: 4 } }, profile: { targetGrade: null } };
+    state.snapshot = { plan: EMPTY_PLAN, study };
+    const setup =
+      first === undefined ? undefined : { first, minutes: [15, 0, 0, 0, 0, 0, 0], onMinutes: () => undefined };
+    return renderUi(<PlanSettingsSheet visible onClose={() => undefined} {...(setup ? { setup } : {})} />).text();
+  };
+  it("don't offer the plan's start while its first question is open: choosing one would close it unanswered", () => {
+    expect(sheet(true)).not.toContain("Plan beginnt");
+    expect(sheet(false)).toContain("Plan beginnt");
+    expect(sheet()).toContain("Plan beginnt");
+  });
+  it("show the study time the question's page has, not yet stored", () => {
+    expect(sheet(true)).toContain("15 Min.");
+    expect(sheet()).not.toContain("15 Min.");
   });
 });

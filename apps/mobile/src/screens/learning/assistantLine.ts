@@ -54,8 +54,11 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   const decks = opened.flatMap((record) => record.decks ?? []);
   const decksGone = opened.reduce((sum, record) => sum + (record.decksGone ?? 0), 0);
   const decksKept = opened.reduce((sum, record) => sum + (record.decksKept ?? 0), 0);
+  const added = opened.flatMap((record) => (record.added && record.module ? [record.module] : []));
+  const listsKept = [...new Set(opened.flatMap((record) => (record.listKept && record.module ? [record.module] : [])))];
   const meta = joinParts(
     shown.length > 1 ? count(shown.length, "Änderung", "Änderungen") : null,
+    added.length ? `Kapitel für ${names(added)} angelegt` : null,
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
@@ -69,6 +72,9 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
     decksKept
       ? `${count(decksKept, "Stapel", "Stapel")} hattest du seitdem selbst geändert, ${plural(decksKept, "er bleibt", "sie bleiben")}`
       : null,
+    listsKept.length
+      ? `${names(listsKept)} ${plural(listsKept.length, "hatte", "hatten")} schon Kapitel, die bleiben`
+      : null,
     missing ? `${count(missing, "Kapitel", "Kapitel")} nicht mehr in deiner Liste` : null,
     kept ? `${count(kept, "Kapitel", "Kapitel")} hattest du selbst geändert` : null,
     opened.some((record) => record.shareKept) ? "„Alles verstanden nach“ hattest du selbst geändert" : null,
@@ -77,7 +83,12 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   return {
     title,
     meta,
-    undoable: rows.length > 0 || opened.some(moved) || decks.length > 0 || opened.some((record) => record.cards),
+    undoable:
+      rows.length > 0 ||
+      added.length > 0 ||
+      opened.some(moved) ||
+      decks.length > 0 ||
+      opened.some((record) => record.cards),
   };
 }
 
@@ -88,8 +99,9 @@ export const touchedCards = (records: readonly AssistantChange[], now: number): 
   );
 
 /** The toast after Rückgängig: what the student changed since stays, and says so; when that was all of it, nothing was undone. */
-export function undoToast({ undone, kept, shareKept, cardsKept = 0, decksKept = 0 }: UndoOutcome): string {
-  const items = kept + (shareKept ? 1 : 0) + cardsKept + decksKept;
+export function undoToast(outcome: UndoOutcome): string {
+  const { undone, kept, shareKept, cardsKept = 0, decksKept = 0, listsKept = 0 } = outcome;
+  const items = kept + (shareKept ? 1 : 0) + cardsKept + decksKept + listsKept;
   // A new card stays also when the student only learnt it.
   const did = cardsKept ? "geändert oder gelernt" : "geändert";
   if (!undone)
@@ -101,8 +113,10 @@ export function undoToast({ undone, kept, shareKept, cardsKept = 0, decksKept = 
     kept ? count(kept, "Kapitel", "Kapitel") : null,
     cardsKept ? count(cardsKept, "Karte", "Karten") : null,
     decksKept ? count(decksKept, "Stapel", "Stapel") : null,
+    listsKept ? count(listsKept, "Kapitelliste", "Kapitellisten") : null,
     shareKept ? "„Alles verstanden nach“" : null,
   ].filter((part): part is string => part !== null);
-  const stays = items > 1 ? "die bleiben" : cardsKept ? "die bleibt" : decksKept ? "der bleibt" : "das bleibt";
+  const stays =
+    items > 1 ? "die bleiben" : cardsKept || listsKept ? "die bleibt" : decksKept ? "der bleibt" : "das bleibt";
   return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.`;
 }
