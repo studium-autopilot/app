@@ -51,14 +51,16 @@ const SCREENS = [
     route: "/termine",
     prepare: (page) => page.getByLabel("Nächster Monat", { exact: true }).first().click(),
   },
-  {
-    name: "05-studium",
-    route: "/studium",
-    prepare: (page) => page.getByText("Semester als Spalten", { exact: true }).first().click(),
-  },
+  { name: "05-studium", route: "/studium" },
   { name: "06-lernplan", route: "/lernplan" },
   { name: "07-karteikarten", route: "/karteikarten" },
-  { name: "08-postfach", route: "/postfach" },
+  // A mail open beside the list. Its rows end a mail's first words with "…" on purpose; a subject is far shorter than those.
+  {
+    name: "08-postfach",
+    route: "/postfach",
+    prepare: (page) => page.getByText("Prüfungsanmeldung: Fristen und Hinweise", { exact: false }).first().click(),
+    shortened: (text) => text.length > 100,
+  },
 ];
 
 const arg = (name) => {
@@ -143,7 +145,9 @@ async function shootListing(app, page) {
       await canvas.screenshot({ path });
       console.log(path);
     };
-    for (const { name, route, prepare } of SCREENS.filter((screen) => !names.length || names.includes(screen.name))) {
+    for (const { name, route, prepare, shortened } of SCREENS.filter(
+      (screen) => !names.length || names.includes(screen.name),
+    )) {
       await page.evaluate(
         ([query, to]) => window.location.assign(`/${query}&saRoute=${encodeURIComponent(to)}`),
         [QUERY, route],
@@ -157,7 +161,7 @@ async function shootListing(app, page) {
         await page.mouse.move(0, 0);
         await page.waitForTimeout(1000);
       }
-      fits = (await reportProblems(page, name)) && fits;
+      fits = (await reportProblems(page, name, shortened)) && fits;
       const { data } = await cdp.send("Page.captureScreenshot", { format: "png" });
       const visible = await page.evaluate(quietEdge, PAGE);
       await draw(windowPage(Buffer.from(data, "base64"), readFileSync(icon), visible), join(out, `${name}.png`));
@@ -211,9 +215,14 @@ function morning() {
   };
 }
 
-/** Prints every text of the picture's part of the page that doesn't fit or lies under a floating control; true when none does. */
-async function reportProblems(page, name) {
-  const fit = (await page.evaluate(PROBE_SOURCE)).map((f) => `${f.kind} "${f.text}" (${f.marked ?? f.word})`);
+/**
+ * Prints every text of the picture's part of the page that doesn't fit or lies under a floating control; true when none does.
+ * `shortened` names the texts the screen cuts on purpose.
+ */
+async function reportProblems(page, name, shortened = () => false) {
+  const fit = (await page.evaluate(PROBE_SOURCE))
+    .filter((f) => !(f.kind === "cut" && shortened(f.text)))
+    .map((f) => `${f.kind} "${f.text}" (${f.marked ?? f.word})`);
   const covered = (await page.evaluate(FRAMING_SOURCE))
     .filter((f) => f.kind === "covered" && f.top < PAGE.visible)
     .map((f) => `covered "${f.text}" under "${f.control}"`);

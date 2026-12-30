@@ -126,7 +126,7 @@ Dein Tag auf einen Blick: nächste Frist, nächste Prüfung und deine Woche mit 
 Neue Folien sind schon geladen und liegen in den Ordnern, die du aus ILIAS kennst
 Alle Prüfungen: wann die Anmeldung läuft und wo du schon angemeldet bist
 Fristen, Uni-Termine und Veranstaltungen in einem Kalender
-Jedes Modul und jede Note, vom ersten Semester bis zum Abschluss
+Gesamtnote, ECTS und jedes Modul, vom ersten Semester bis zum Abschluss
 Dein Lernplan sagt dir, was heute dran ist
 Karteikarten, die im richtigen Abstand wiederkommen
 Dein Uni-Postfach, gleich neben allem anderen
