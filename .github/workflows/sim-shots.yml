@@ -61,7 +61,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sim-shots
+  group: sim-shots-termine-${{ github.run_id }}
   cancel-in-progress: false
 
 defaults:
@@ -236,7 +236,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sim-shots
-          path: ${{ runner.temp }}/shots
+          path: |
+            ${{ runner.temp }}/shots
+            /tmp/sa-dumps
           if-no-files-found: warn
           retention-days: 7
           compression-level: 0
