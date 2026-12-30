@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Txt } from "../primitives/Text";
 import { headTop, NAV_FOOTPRINT, navBar, pageEnd } from "../tokens/layout";
@@ -8,6 +8,7 @@ import { POSTER, SPACE, TYPE_COMPACT } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { PosterScope } from "../tokens/useTheme";
 import { PageHead } from "./PageHead";
+import { usePageTop } from "./pageTop";
 
 /** Under this height (a phone on its side) the sentence at full size would push the button off the page. */
 const SHORT = 500;
@@ -40,6 +41,8 @@ export function Poster({
   const window = useWindowDimensions();
   const { regular, margin, width, edge } = useLayout();
   const [room, setRoom] = useState({ width: 0, height: 0 });
+  const scroll = useRef<ScrollViewInstance>(null);
+  usePageTop(scroll, 0);
   const short = window.height < SHORT * Math.max(1, window.fontScale);
   const beside = width >= 600 && width > window.height * 0.9;
   const foot = Boolean(quiet) && !beside;
@@ -81,6 +84,7 @@ export function Poster({
     <PosterScope value>
       <View style={[styles.field, styles.fill]}>
         <ScrollView
+          ref={scroll}
           contentInsetAdjustmentBehavior="never"
           alwaysBounceVertical={false}
           contentContainerStyle={[

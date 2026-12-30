@@ -9,6 +9,7 @@ const router = vi.hoisted(() => ({
   canGoBack: (): boolean => true,
   back: () => {},
   replace: (_href: string) => {},
+  setParams: (_params: object) => {},
 }));
 vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-router", () => ({ router }));
@@ -23,6 +24,7 @@ beforeEach(() => {
   router.canGoBack = () => true;
   router.back = () => void calls.push("back");
   router.replace = (href) => void calls.push(`replace ${href}`);
+  router.setParams = (params) => void calls.push(`without ${Object.keys(params).join(" ")}`);
 });
 
 describe("navigation", () => {
@@ -42,10 +44,11 @@ describe("navigation", () => {
     expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte?von=link", "dismissAll"]);
   });
 
-  it("on Android leaves the open page as it is, and opens one from a link anew as ≡'s own", () => {
+  it("on Android keeps the open page without the topic or mail chosen on it, and opens one from a link anew as ≡'s own", () => {
     platform.OS = "android";
-    openAgain("/termine", false);
-    expect(calls).toEqual([]);
+    openAgain("/einstellungen", false);
+    expect(calls).toEqual(["without thema uid ordner"]);
+    calls.length = 0;
     openAgain("/kontakte", true);
     expect(calls).toEqual(["dismissAll", "push /kontakte"]);
   });
