@@ -35,21 +35,24 @@ const item = (start: number, length = 60): TimedItem => ({
   unsure: false,
 });
 const timed = Array.from({ length: 14 }, (_, i) => item((8 + i) * 60));
-const calendarOf = (monday: readonly TimedItem[]) =>
+const calendarOf = (monday: readonly TimedItem[], free: string | null = null) =>
   ({
     today: "2026-11-10",
     minute: 600,
     entries: [],
     itemsOn: (day: string) => ({ day, timed: day === MONDAY ? monday : [], due: [], allDay: [] }),
-    phases: { phaseOn: () => null, lectureFree: () => null },
+    phases: {
+      phaseOn: () => null,
+      lectureFree: (day: string) => (day === MONDAY && free ? { kind: "lectureFree", label: free } : null),
+    },
     settled: () => false,
   }) as unknown as Calendar;
 
-const canvas = (items: readonly TimedItem[], height: number, fontScale = 1) =>
+const canvas = (items: readonly TimedItem[], height: number, fontScale = 1, free: string | null = null) =>
   renderUi(
     <WeekCanvas
       monday={MONDAY}
-      calendar={calendarOf(items)}
+      calendar={calendarOf(items, free)}
       selected={MONDAY}
       onSelect={() => undefined}
       labelOf={(day) => day}
@@ -88,6 +91,11 @@ it("a quarter of an hour holds its name on a whole line, beside what comes right
     expect(second.left).toBeGreaterThanOrEqual(first.left + first.width);
     expect(third.top).toBeGreaterThanOrEqual(first.top + first.height);
   }
+});
+
+it("a day without lectures keeps its name when a date stands on it", () => {
+  expect(canvas([item(600)], 560, 1, "Fronleichnam").text()).toContain("Fronleichnam");
+  expect(canvas([], 560, 1, "Fronleichnam").text()).toContain("Fronleichnam");
 });
 
 it("a long press at the day's very end starts a date at 23:00, not at 24:00, which is no time", () => {

@@ -49,7 +49,10 @@ const SCREENS = [
   {
     name: "04-termine",
     route: "/termine",
-    prepare: (page) => page.getByLabel("Nächster Monat", { exact: true }).first().click(),
+    prepare: async (page) => {
+      await page.getByRole("tab", { name: "Monat", exact: true }).first().click();
+      await page.getByLabel("Nächster Monat", { exact: true }).first().click();
+    },
   },
   { name: "05-studium", route: "/studium" },
   { name: "06-lernplan", route: "/lernplan" },

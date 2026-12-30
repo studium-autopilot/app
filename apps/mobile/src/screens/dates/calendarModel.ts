@@ -140,11 +140,13 @@ function closingBracket(text: string, open: number): number {
 
 /**
  * The clock time that counts on `day`: when a window closes, on its last day, also where it opened that same morning (a course's
- * registration from 09:00 to 12:00 is due at 12:00); else when the event begins. A deadline without an end has its time there.
+ * registration from 09:00 to 12:00 is due at 12:00); else when the event begins, on the day it begins: a workshop "Fr 14:00–19:00,
+ * Sa 09:00–17:00" starts at another time on Saturday, which only its text says. A deadline without an end has its time there.
  */
 export function clockMinute(event: StudyEvent, day: IsoDate): number | undefined {
   const closes = isWindow(event) && day === lastDay(event) && (day > event.start || event.endMinute !== undefined);
-  return closes ? event.endMinute : event.startMinute;
+  if (closes) return event.endMinute;
+  return day === event.start ? event.startMinute : undefined;
 }
 
 /** An event's time on `day`, for the day's order: `clockMinute`, or when a window closes that opened before; -1 without one. */

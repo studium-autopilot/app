@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector, type DatesView } from "../../state/store";
 import { count, pageEnd, Screen, showActionSheet, SPACE, useLayout, useScreenRest } from "../../ui";
 import { useRefresh } from "../model/useRefresh";
@@ -149,7 +150,13 @@ export function CalendarScreen() {
           </View>
         ) : (
           <View style={{ gap: SPACE.s }}>
-            <CalendarHead title={page.title(false)} place={page.place} scale={scale} onScale={page.zoom} />
+            <CalendarHead
+              title={page.title(false)}
+              place={page.place}
+              scale={scale}
+              onScale={page.zoom}
+              {...(desktopScreens() ? { onStep: page.step } : {})}
+            />
             <CalendarPages calendar={calendar} page={page} />
           </View>
         )}

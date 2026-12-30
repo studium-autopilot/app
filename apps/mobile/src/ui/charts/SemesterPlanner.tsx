@@ -161,9 +161,9 @@ function DayLine({
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const phaseInk = usePhaseInk();
-  const must = dates.filter((date) => date.kind !== "event");
   const first = leadOf(dates, room !== null);
-  const more = must.length - 1;
+  // Whatever the day draws, a name, a code or an optional date's mark, stands for one of its dates.
+  const more = dates.length - 1;
   const variant = room === null ? "mini" : "small";
   const size = TYPE[variant] * textScale(variant, fontScale);
   const name =

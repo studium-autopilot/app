@@ -93,6 +93,10 @@ describe("the agenda", () => {
     expect(clockOn({ ...date("sheet"), startMinute: 540, endMinute: 720 }, DAY)).toBe("12:00");
     expect(lasting(date("exam"), DAY, DAY)).toBe("bis 11:30");
     expect(lasting(date("festival"), DAY, DAY)).toContain("19.11.");
+    // "Fr 14:00–19:00, Sa 09:00–17:00" said 14:00 on Saturday too.
+    const workshop = { ...date("festival"), start: DAY, end: "2026-11-19", startMinute: 840 };
+    expect(clockOn(workshop, DAY)).toBe("14:00");
+    expect(clockOn(workshop, "2026-11-19")).toBeNull();
   });
 
   it("names the module only where the title doesn't", () => {

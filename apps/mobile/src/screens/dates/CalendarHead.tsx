@@ -35,11 +35,14 @@ export function CalendarHead({
   place,
   scale,
   onScale,
+  onStep,
 }: {
   title: string;
   place: string;
   scale: DatesScale;
   onScale: (scale: DatesScale) => void;
+  /** Draws ‹ ›, where no finger turns the pages: a narrow window of the Windows app. */
+  onStep?: (by: -1 | 1) => void;
 }) {
   return (
     <View style={styles.head}>
@@ -51,6 +54,7 @@ export function CalendarHead({
           {place}
         </Txt>
       </View>
+      {onStep ? <Steps scale={scale} onStep={onStep} /> : null}
       <ScaleSwitch scale={scale} onScale={onScale} />
     </View>
   );

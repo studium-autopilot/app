@@ -25,6 +25,7 @@ import type { Calendar } from "./useCalendar";
 import { useItemColour } from "./useItemColour";
 import { dueOn, WeekDue, weekDueHeight } from "./WeekDue";
 import { columnPieces } from "./weekCrowds";
+import { freeNames } from "./weekFree";
 
 /** The hours' column and the days' heads at the default text size; both grow with their text. */
 const GUTTER = 50;
@@ -78,14 +79,20 @@ export function WeekCanvas({
   );
   const bars = rows.length ? rows.length * laneHeight(fontScale) + SPACE.xs : 0;
   const dues = days.map((day) => dueOn(calendar, day));
+  const line = textLine("small", fontScale);
+  const items = days.map((day) => itemsOn(day).timed);
+  const free = freeNames(
+    days.map((day) => phases.lectureFree(day)?.label ?? null),
+    items.map((list) => list.length > 0),
+  );
+  const names = free.above.some(Boolean) ? line + SPACE.xs : 0;
   const due =
+    names +
     bars +
     weekDueHeight(
       dues.map((dates) => dates.length),
       fontScale,
     );
-  const line = textLine("small", fontScale);
-  const items = days.map((day) => itemsOn(day).timed);
   const axis = elasticAxis(items.flat(), {
     hour: LEAST_HOUR,
     most: MOST_HOUR,
@@ -93,11 +100,6 @@ export function WeekCanvas({
     fill: height - head - due - 2 * line,
   });
   const scrolls = axis !== null && axis.height + 2 * line > height - head - due;
-  /** A free day's name, on the first of a run only: five times "Vorlesungsfrei" side by side said it once. */
-  const freeName = (i: number) => {
-    const day = days[i];
-    return day && !items[i]?.length ? (phases.lectureFree(day)?.label ?? null) : null;
-  };
   const nowDay = days.indexOf(today);
   const nowY = axis && nowDay >= 0 ? axis.y(minute) : null;
   const inside = nowY !== null && axis !== null && nowY > 0 && nowY < axis.height ? nowY : null;
@@ -122,6 +124,19 @@ export function WeekCanvas({
       </View>
       {due ? (
         <View style={{ height: due, marginLeft: gutter }}>
+          {names ? (
+            <View style={[styles.row, { height: names }]}>
+              {days.map((day, i) => (
+                <View key={day} style={styles.name}>
+                  {free.above[i] ? (
+                    <Txt variant="small" tone="muted" center fit>
+                      {free.above[i]}
+                    </Txt>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
           {bars ? (
             <View style={{ height: bars }}>
               <LaneRows rows={rows} cell={cell} />
@@ -154,9 +169,9 @@ export function WeekCanvas({
                 day === today ? { backgroundColor: colors.todaySoft } : i > 4 ? { backgroundColor: colors.bg } : null,
               ]}
             >
-              {freeName(i) && freeName(i) !== freeName(i - 1) ? (
+              {free.ground[i] ? (
                 <Txt variant="small" tone="muted" center style={styles.free}>
-                  {freeName(i)}
+                  {free.ground[i]}
                 </Txt>
               ) : null}
             </View>
@@ -279,6 +294,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: SPACE.s,
   },
+  name: { flex: 1, paddingHorizontal: 4 },
   column: { flex: 1 },
   grounds: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
   free: { marginTop: SPACE.xl, paddingHorizontal: 4 },

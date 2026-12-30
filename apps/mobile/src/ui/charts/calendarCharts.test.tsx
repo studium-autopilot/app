@@ -148,6 +148,30 @@ describe("the semester's sheet", () => {
     expect(sheet([weeks, entry("S100", "2026-10-12")])).toHaveLength(2);
   });
 
+  it("a day counts every date it doesn't draw, an optional one too", () => {
+    const day = "2026-12-04";
+    const talk = (id: string) => entry(id, day, { kind: "event" });
+    const text = (entries: readonly MonthEntry[], width: number) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={entries}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(date) => date}
+          width={width}
+          row={24}
+        />,
+        { width },
+      ).text();
+    for (const width of [386, 1300]) {
+      expect(text([entry("B290", day)], width)).not.toContain("+");
+      expect(text([entry("B290", day), talk("a")], width)).toContain("+1");
+      expect(text([talk("a"), talk("b"), talk("c")], width)).toContain("+2");
+    }
+  });
+
   it("a phone's day names a module only where its code can be read", () => {
     const two = [entry("B290", "2026-12-04"), entry("S100", "2026-12-04"), entry("B180", "2027-01-04")];
     const text = (fontScale: number) =>
