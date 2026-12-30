@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
-import type { LoginAttempt } from "@studium-autopilot/uni";
+import {
+  ILIAS_SESSION_SECRET,
+  createCookieJar,
+  createFetchTransport,
+  createKeptSession,
+  type LoginAttempt,
+  type SessionStore,
+  type Transport,
+} from "@studium-autopilot/uni";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createAppStore, type AppStoreHandle } from "../state/appStore";
 import { outcomeOf } from "./login";
@@ -54,6 +62,45 @@ describe("connecting the uni login", () => {
     now += 2 * 3_600_000;
     await store.foreground();
     expect(store.getSnapshot().connections.uniLogin.state).toBe("verified");
+  });
+});
+
+describe("the ILIAS session kept across starts", () => {
+  const SESSION = JSON.stringify([{ name: "PHPSESSID", value: "kept", path: "/", expiresAt: null, secure: true }]);
+
+  /** The device's transport off the network, over the environment's Keychain. */
+  function deviceTransport(store: SessionStore): Transport {
+    const jar = createCookieJar();
+    return createFetchTransport({
+      fetch: async () => Promise.reject(new TypeError("Network request failed")),
+      jar,
+      kept: createKeptSession({ jar, store, clock: MONDAY }),
+      clock: MONDAY,
+      openWriter: async () => ({ write: async () => undefined, close: async () => undefined }),
+    });
+  }
+
+  it("goes when the student signs out, also offline", async () => {
+    const env = createTestEnvironment();
+    await createAppStore({ ...env.deps(MONDAY), autoRefresh: false }).close();
+    await env.secrets.set("uni.username", "zxabc01");
+    await env.secrets.set("uni.password", "still-works");
+    await env.secrets.set(ILIAS_SESSION_SECRET, SESSION);
+    const store = createAppStore({ ...env.deps(MONDAY), transport: deviceTransport(env.secrets), autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    expect(await env.secrets.get(ILIAS_SESSION_SECRET)).toBe(SESSION);
+    await store.actions.account.removeUniLogin();
+    expect(await env.secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
+  });
+
+  it("goes when a new install finds an earlier one's: iOS keeps the Keychain of a deleted app", async () => {
+    const env = createTestEnvironment();
+    await env.secrets.set(ILIAS_SESSION_SECRET, SESSION);
+    const store = createAppStore({ ...env.deps(MONDAY), transport: deviceTransport(env.secrets), autoRefresh: false });
+    stores.push(store);
+    await store.ready;
+    expect(await env.secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
   });
 });
 

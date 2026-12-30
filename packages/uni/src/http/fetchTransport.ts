@@ -16,6 +16,7 @@ import type { Clock } from "@studium-autopilot/core";
 import { LIMITS } from "../config";
 import { UniError } from "../errors";
 import { splitSetCookie, type CookieJar } from "./cookieJar";
+import type { KeptSession } from "./keptSession";
 import type {
   AbortSignalLike,
   DownloadRequest,
@@ -65,6 +66,8 @@ export interface ByteWriter {
 export interface FetchTransportDeps {
   fetch: FetchLike;
   jar: CookieJar;
+  /** Keeps the ILIAS session in `jar` across app starts; without it the jar starts empty. */
+  kept?: KeptSession;
   clock: Clock;
   /** Opens the caller's download destination for writing (truncating it). */
   openWriter(destination: string): Promise<ByteWriter>;
@@ -121,12 +124,14 @@ export function createFetchTransport(deps: FetchTransportDeps): FetchTransport {
     let method = request.method;
     let body = request.body;
     const headers: Record<string, string> = { ...request.headers };
+    if (!request.anonymous) await deps.kept?.ready();
     for (let hop = 0; hop < MAX_HOPS; hop++) {
       await dropLate(run, url, null);
       checkHop(request, url);
       delete headers.cookie;
       const cookie = request.anonymous ? null : deps.jar.header(url, deps.clock.now());
       if (cookie) headers.cookie = cookie;
+      const sentAt = deps.jar.clears(url);
       const response = await deps.fetch(url, {
         method,
         headers: { ...headers },
@@ -138,7 +143,10 @@ export function createFetchTransport(deps: FetchTransportDeps): FetchTransport {
       await dropLate(run, url, response);
       run.answered(response.status);
       request.onAnswer?.(url);
-      if (!request.anonymous) deps.jar.store(url, setCookiesOf(response), deps.clock.now());
+      if (!request.anonymous) {
+        deps.jar.store(url, setCookiesOf(response), deps.clock.now(), sentAt);
+        deps.kept?.changed();
+      }
       const location = response.headers.get("location");
       if (request.redirect === "manual" || !REDIRECTS.has(response.status) || !location) return { response, url };
       await response.body?.cancel().catch(() => undefined);
@@ -224,7 +232,8 @@ export function createFetchTransport(deps: FetchTransportDeps): FetchTransport {
     },
 
     async clearCookies(hosts) {
-      deps.jar.clear(hosts);
+      if (deps.kept) await deps.kept.clear(hosts);
+      else deps.jar.clear(hosts);
     },
 
     async get(url, maxBytes) {

@@ -26,7 +26,7 @@ export const PASSWORD_KEY = "uni.password";
 export const USERNAME_KEY = "uni.username";
 export const SECRET_KEY_PATTERN = /^[A-Za-z0-9._:-]{1,100}$/;
 export const MAX_SECRET_VALUE = 64 * 1024;
-export const RELAY_SECRET_ERROR = "the relay's secrets stay in the main process: use the relay channels";
+export const MAIN_PROCESS_SECRET_ERROR = "the relay's secrets and the ILIAS session stay in the main process";
 
 export function checkKey(key: unknown): string {
   if (typeof key !== "string" || !SECRET_KEY_PATTERN.test(key)) throw new TypeError("bad secret key");
@@ -130,15 +130,16 @@ export function createVault(file: string, cipher: Cipher): Vault {
 
 /**
  * A key the renderer may name: any but the sync relay's (`relay.space` holds S and the device token T, docs/desktop.md › Sync
- * relay), which only `relay/mainRelay.ts` reads and writes, in either letter case.
+ * relay), which only `relay/mainRelay.ts` reads and writes, and the ILIAS session's, which only `uni/gate.ts` does; in either
+ * letter case.
  */
 function rendererKey(key: unknown): string {
   const checked = checkKey(key);
-  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError(RELAY_SECRET_ERROR);
+  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError(MAIN_PROCESS_SECRET_ERROR);
   return checked;
 }
 
-/** What the renderer gets: the vault without the relay's items, with the password behind its placeholder. */
+/** What the renderer gets: the vault without the main process's own items, with the password behind its placeholder. */
 export function rendererSecrets(vault: Vault, placeholder: string, onPasswordSaved: () => Promise<void>): Vault {
   return {
     async get(key) {

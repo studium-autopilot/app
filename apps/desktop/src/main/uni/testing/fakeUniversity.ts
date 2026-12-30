@@ -14,6 +14,7 @@ import {
   type FetchLike,
   type LoginState,
   type Session,
+  type SessionStore,
   type Transport,
 } from "@studium-autopilot/uni";
 import { createUniGate, type UniGate } from "../gate";
@@ -41,12 +42,14 @@ export interface Hop {
   method: string;
   body: string | null;
   redirect: string;
+  cookie: string | null;
 }
 
 export interface Reply {
   status?: number;
   body?: string;
   location?: string;
+  setCookie?: string;
 }
 
 export type Route = (hop: Hop) => Reply;
@@ -58,13 +61,15 @@ export const redirect = (location: string, status = 302): Reply => ({ status, lo
 /** A fake `fetch` answering by "METHOD host/path"; anything unknown is a 404. */
 export function fakeFetch(routes: Record<string, Route | Reply>, hops: Hop[]): FetchLike {
   return async (url, init) => {
-    hops.push({ url, method: init.method, body: init.body, redirect: init.redirect });
+    const cookie = init.headers.cookie ?? null;
+    hops.push({ url, method: init.method, body: init.body, redirect: init.redirect, cookie });
     const { host, pathname } = new URL(url);
     const route = routes[`${init.method} ${host}${pathname}`];
     const reply =
       typeof route === "function" ? route(hops[hops.length - 1] as Hop) : (route ?? { status: 404, body: "" });
     const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
     if (reply.location) headers.set("location", reply.location);
+    if (reply.setCookie) headers.set("set-cookie", reply.setCookie);
     return new Response(reply.body ?? "", { status: reply.status ?? 200, headers }) as unknown as Awaited<
       ReturnType<FetchLike>
     >;
@@ -99,7 +104,21 @@ export interface Rig {
   renderer: { transport: Transport; session: (service: "ilias" | "alma") => Session };
 }
 
-export function rig(routes: Record<string, Route | Reply>, stored: string | null = SECRET): Rig {
+/** The vault's part the gate keeps the ILIAS session in; pass one to two rigs for a restart of the app. */
+export function sessionVault(): SessionStore {
+  const values = new Map<string, string>();
+  return {
+    get: async (key) => values.get(key) ?? null,
+    set: async (key, value) => void values.set(key, value),
+    delete: async (key) => void values.delete(key),
+  };
+}
+
+export function rig(
+  routes: Record<string, Route | Reply>,
+  stored: string | null = SECRET,
+  sessionStore: SessionStore = sessionVault(),
+): Rig {
   const hops: Hop[] = [];
   const clock = fakeClock();
   const sleep = async (ms: number) => clock.advance(ms);
@@ -114,6 +133,7 @@ export function rig(routes: Record<string, Route | Reply>, stored: string | null
     sleep,
     userAgent: "test",
     openWriter: async () => ({ write: async () => undefined, close: async () => undefined }),
+    sessionStore,
     placeholder: PLACEHOLDER,
     readStoredPassword: async () => stored,
     watch,

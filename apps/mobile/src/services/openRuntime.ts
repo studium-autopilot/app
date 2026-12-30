@@ -21,6 +21,7 @@ import { relayKeychain } from "./relay/keychain";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { openAnswers } from "./notificationAnswer";
 import { randomId } from "./randomId";
+import { forgetUniSessions } from "./uniAccess";
 import type { AppStoreDeps, Runtime } from "./runtime";
 
 /**
@@ -46,6 +47,7 @@ export async function openRuntime(
   const keychain = connectorKeychain(deps.secrets);
   if (newInstall) {
     await credentials.clear();
+    await forgetUniSessions(deps.transport);
     const left = await keychain.link();
     if (left) await keychain.markForDeletion(left);
     // The mirror's settings went with the database; its password goes too.

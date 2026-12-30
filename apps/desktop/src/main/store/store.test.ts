@@ -53,5 +53,7 @@ describe("database confinement and secret vault", () => {
     expect(await createVault(file, testCipher()).get("uni.username")).toBeNull();
     expect(resets).toBe(1);
     await expect(renderer.get("../x")).rejects.toThrow();
+    await vault.set("uni.session", "[]");
+    for (const key of ["uni.session", "UNI.Session"]) await expect(renderer.get(key)).rejects.toThrow("main process");
   });
 });

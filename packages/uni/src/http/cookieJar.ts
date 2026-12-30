@@ -4,9 +4,8 @@
  * hop can't read a session; the one exception is plain http to the loopback address (the tools' local test servers), which never
  * leaves the machine and still never gets a `Secure` cookie. A domain cookie (`Domain=uni-tuebingen.de`) reaches only the hosts of the services its host belongs to
  * (`SERVICE_HOSTS`): the IdP's goes to ILIAS, never to Alma or the website, and clearing one service never clears another's.
- * In memory only: a session survives while the process lives (on the device, foreground and
- * background runs of one process share it) and a cold start logs in again, which keeps IdP session cookies out of every file and
- * backup.
+ * The jar itself is memory: foreground and background runs of one process share it. Only ILIAS's own cookies outlive the process,
+ * in the device's secret store (`keptSession.ts`); the IdP's and Alma's never leave memory.
  */
 import { SERVICE_HOSTS } from "../config";
 import { parseUrl } from "./url";
@@ -23,9 +22,21 @@ interface Cookie {
   reach: readonly string[];
 }
 
+/** A cookie only its own host gets, as it is kept across starts. */
+export type HostCookie = Pick<Cookie, "name" | "value" | "path" | "expiresAt" | "secure">;
+
 export interface CookieJar {
-  /** Stores the cookies of one response (also of a redirect). `setCookies` are the single Set-Cookie header values. */
-  store(url: string, setCookies: readonly string[], now: number): void;
+  /**
+   * Stores the cookies of one response (also of a redirect). `setCookies` are the single Set-Cookie header values; `sentAt` is
+   * the host's `clears` when the request went out: an answer to one from before a clear must not bring a session back.
+   */
+  store(url: string, setCookies: readonly string[], now: number, sentAt?: number): void;
+  /** How often the cookies of `url`'s host were cleared. */
+  clears(url: string): number;
+  /** The live cookies that only `host` gets. */
+  cookiesOf(host: string, now: number): HostCookie[];
+  /** Puts back what `cookiesOf(host)` gave. */
+  restore(host: string, cookies: readonly HostCookie[]): void;
   /** The `Cookie` header for a request to `url`, or null. */
   header(url: string, now: number): string | null;
   /** Forgets every cookie that would be sent to one of these hosts. */
@@ -129,18 +140,32 @@ function parse(url: string, line: string, now: number): Cookie | null {
 
 export function createCookieJar(): CookieJar {
   const cookies = new Map<string, Cookie>();
+  const cleared = new Map<string, number>();
+  const clearsOf = (url: string) => cleared.get(cookieHostOf(url).host) ?? 0;
   const keyOf = (c: Cookie) => `${c.domain}|${c.path}|${c.name}`;
   const live = (c: Cookie, now: number) => c.expiresAt === null || c.expiresAt > now;
   const reaches = (c: Cookie, host: string) =>
     host !== "" && (c.hostOnly ? c.domain === host : domainMatches(host, c.domain) && c.reach.includes(host));
 
   return {
-    store(url, setCookies, now) {
+    store(url, setCookies, now, sentAt) {
+      if (sentAt !== undefined && sentAt !== clearsOf(url)) return;
       for (const line of setCookies) {
         const cookie = parse(url, line, now);
         if (!cookie) continue;
         if (live(cookie, now)) cookies.set(keyOf(cookie), cookie);
         else cookies.delete(keyOf(cookie));
+      }
+    },
+    clears: clearsOf,
+    cookiesOf: (host, now) =>
+      [...cookies.values()]
+        .filter((c) => c.hostOnly && c.domain === host && live(c, now))
+        .map(({ name, value, path, expiresAt, secure }) => ({ name, value, path, expiresAt, secure })),
+    restore(host, kept) {
+      for (const { name, value, path, expiresAt, secure } of kept) {
+        const cookie = { name, value, path, expiresAt, secure, domain: host, hostOnly: true, reach: [host] };
+        cookies.set(keyOf(cookie), cookie);
       }
     },
     header(url, now) {
@@ -155,6 +180,7 @@ export function createCookieJar(): CookieJar {
       return matching.length ? matching.map((c) => `${c.name}=${c.value}`).join("; ") : null;
     },
     clear(hosts) {
+      for (const host of hosts) cleared.set(host.toLowerCase(), (cleared.get(host.toLowerCase()) ?? 0) + 1);
       for (const [key, cookie] of cookies) {
         if (hosts.some((host) => reaches(cookie, host.toLowerCase()))) cookies.delete(key);
       }

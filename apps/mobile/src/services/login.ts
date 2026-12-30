@@ -20,6 +20,7 @@ import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
 import { removeDocumentFiles } from "./reset";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
+import { forgetUniSessions } from "./uniAccess";
 
 /**
  * The package's result in the words the Uni-Login sheet needs. Only an error without an answer is `offline`, or `vpn-required`
@@ -136,6 +137,8 @@ export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   await access?.client.logOut().catch(() => undefined);
   try {
     await rt.credentials.clear();
+    // Again after `logOut`, whose failure is let go: a session that couldn't be deleted fails the sign-out like the password.
+    await forgetUniSessions(rt.deps.transport);
     await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);
     await forgetAccountData(rt);
   } finally {

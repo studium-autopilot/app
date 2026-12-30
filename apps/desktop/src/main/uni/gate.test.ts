@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UniError } from "@studium-autopilot/uni";
-import { DASHBOARD, ILIAS, get, html, redirect, rig } from "./testing/fakeUniversity";
+import { DASHBOARD, ILIAS, get, html, redirect, rig, sessionVault } from "./testing/fakeUniversity";
 
 const hostsReached = (hops: { url: string }[]) => hops.map((hop) => new URL(hop.url).host);
 
@@ -12,6 +12,23 @@ async function blocked(work: Promise<unknown>): Promise<string> {
   expect(error).toBeInstanceOf(UniError);
   return (error as UniError).kind;
 }
+
+describe("uni gate session", () => {
+  it("goes on in the ILIAS session of the last start, until the page clears ILIAS's cookies", async () => {
+    const routes = {
+      "GET ovidius.uni-tuebingen.de/ilias.php": { ...html(DASHBOARD), setCookie: "PHPSESSID=one; Path=/" },
+    };
+    const vault = sessionVault();
+    const dashboard = get(`${ILIAS}/ilias.php`);
+    const starts = [rig(routes, null, vault), rig(routes, null, vault), rig(routes, null, vault)] as const;
+    await starts[0].gate.text(dashboard, null);
+    await starts[1].gate.text(dashboard, null);
+    expect(starts[1].hops[0]?.cookie).toBe("PHPSESSID=one");
+    await starts[1].gate.clearCookies(["ovidius.uni-tuebingen.de"]);
+    await starts[2].gate.text(dashboard, null);
+    expect(starts[2].hops[0]?.cookie).toBeNull();
+  });
+});
 
 describe("uni gate host allowlist and throttling (rule 10)", () => {
   it("refuses non-allowlisted URLs and foreign/cross-service redirects before sending or following", async () => {

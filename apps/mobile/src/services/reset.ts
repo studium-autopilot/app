@@ -19,6 +19,7 @@ import { stopMirrorPush } from "./mirror/push";
 import { forgetMensaLoads } from "./mensa";
 import { resetTransport, type Runtime } from "./runtime";
 import { newDeviceId } from "./sync/deviceId";
+import { forgetUniSessions } from "./uniAccess";
 
 /** Reads the tables again into the runtime (after a bulk write such as entering or leaving demo mode). */
 export async function reloadAll(rt: Runtime): Promise<void> {
@@ -68,6 +69,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   });
   rt.stamper.rename(id);
   await rt.credentials.clear();
+  await forgetUniSessions(rt.deps.transport);
   // The mirror's settings went with the device values; its password goes too.
   await mirrorKeychain(rt.deps.secrets).forget();
   resetTransport(rt);
