@@ -94,6 +94,17 @@ describe("the ILIAS session kept across starts", () => {
     expect(await env.secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
   });
 
+  it("goes with everything else when the student leaves the demo", async () => {
+    const env = createTestEnvironment();
+    const store = createAppStore({ ...env.deps(MONDAY), transport: deviceTransport(env.secrets), autoRefresh: false });
+    stores.push(store);
+    await store.actions.account.saveUniLogin("demo", "x");
+    await env.secrets.set(ILIAS_SESSION_SECRET, SESSION);
+    await store.actions.account.removeUniLogin();
+    expect(store.getSnapshot().demo).toBe(false);
+    expect(await env.secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
+  });
+
   it("goes when a new install finds an earlier one's: iOS keeps the Keychain of a deleted app", async () => {
     const env = createTestEnvironment();
     await env.secrets.set(ILIAS_SESSION_SECRET, SESSION);
