@@ -3,11 +3,22 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View, type HostInstance } from "react-native";
 import { loginLock } from "../../runtime/loginLock";
 import { useSnapshotSelector } from "../../state/store";
-import { Button, count, dayMonth, dayOfMonth, LockCard, SPACE, Txt, useLayout, useTheme, weekdayShort } from "../../ui";
+import {
+  Button,
+  count,
+  dateColumn,
+  dayMonth,
+  dayOfMonth,
+  LockCard,
+  SPACE,
+  Txt,
+  useLayout,
+  useTheme,
+  weekdayShort,
+} from "../../ui";
 import { agendaAfter, agendaWeeks, type AgendaDay } from "./agendaWeeks";
 import { dateKey } from "./calendarDates";
 import { comingDates, comingDay, eventsBefore, eventsOn, openWindows } from "./calendarModel";
-import { dateColumn } from "./dateColumn";
 import { DateLine } from "./DateLine";
 import type { Calendar } from "./useCalendar";
 
