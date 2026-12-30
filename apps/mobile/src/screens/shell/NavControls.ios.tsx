@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
-import { openPage } from "../../runtime/navigation";
 import { listenKeys } from "../../runtime/usePageKeys";
 import { ICON, NAV_BUTTON, navBar, RADIUS, useLayout, usePosterUp, useReduceMotion, useTheme } from "../../ui";
 import { floatShadow, POSTER_MENU } from "./floatLook";
@@ -46,7 +45,7 @@ export function useNavBar() {
  * The list is open in the layout it was opened in: a window that turns from regular to compact width (or back) closes it,
  * rather than the other form, or the first again on the way back, popping up by itself (`menuOpenIn`).
  */
-export function NavControls() {
+export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
   const theme = useTheme();
   const { colors, scheme } = theme;
   const { regular } = useLayout();
@@ -74,7 +73,7 @@ export function NavControls() {
   const close = () => show(false);
   const go = (href: string) => {
     close();
-    openPage(href);
+    onOpen(href);
   };
   // A field's keyboard goes as the list comes: the panel stands above ≡, where an open keyboard would cover it, and choosing a
   // page leaves the field anyway.

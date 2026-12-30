@@ -1,7 +1,7 @@
 /**
- * The Windows app's keys for what a finger does on the iPhone (F10): Esc and Alt + Left go back as the back swipe does, and a
- * flashcard is shown with Space and rated with 1 to 4. Which press is which, apart from the DOM, so it is tested in Node; the
- * listeners are `usePageKeys.ts` (`useBackKeys`) and the learning session's (`LearningSessionScreen.tsx`).
+ * The Windows app's keys for what a finger does on the iPhone (F10): Esc and Alt + Left go back as the back swipe does, a
+ * flashcard is shown with Space and rated with 1 to 4, and Ctrl opens ≡'s pages and the search. Which press is which, apart from
+ * the DOM, so it is tested in Node; the listeners are `usePageKeys.ts` and the learning session's (`LearningSessionScreen.tsx`).
  */
 
 /** What a key press carries that these read (a DOM `KeyboardEvent` has it). */
@@ -41,6 +41,16 @@ export function isBackKey(press: PageKeyPress, place: KeyPlace): boolean {
   if (press.key === "Escape") return !modifiers(press) && !place.picker;
   if (press.key === "ArrowLeft") return press.altKey && !press.ctrlKey && !press.metaKey && !press.shiftKey;
   return false;
+}
+
+/** Ctrl + 1 to 9 for the pages in ≡'s order, Ctrl + K for the search. */
+export type PageShortcut = { kind: "page"; index: number } | { kind: "search" };
+
+/** The shortcut a press is. Ctrl + 0, plus and minus stay the window's zoom; AltGr (Ctrl + Alt) types characters. */
+export function pageShortcut(press: PageKeyPress, place: KeyPlace): PageShortcut | null {
+  if (!press.ctrlKey || press.altKey || press.shiftKey || press.metaKey || press.repeat || place.dialog) return null;
+  if (/^[1-9]$/.test(press.key)) return { kind: "page", index: Number(press.key) - 1 };
+  return press.key.toLowerCase() === "k" ? { kind: "search" } : null;
 }
 
 /** What a key does to the flashcard on screen: show its answer, or press the rating button at `button` (0 the first). */
