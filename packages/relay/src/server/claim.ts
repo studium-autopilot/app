@@ -8,7 +8,7 @@
  * A claim whose deadline passed more than a minute ago is taken over; a live one makes the next claim 409 `busy`.
  * The relay's PUTs of the UTC day stop exactly at its Class A budget (503 `relay_paused`, scope `writes`), and the device row
  * takes the device's counts this isolate held (design §3a), since the claim writes it anyway. A space of class `open` has its
- * own, lower caps of bytes and PUTs (`OPEN`) until an attested device joins; a lone space's 1 MB holds for every class.
+ * own, lower caps of files, bytes and PUTs (`OPEN`) until an attested device joins; a lone space's 1 MB holds for every class.
  */
 import { BUDGETS } from "./budgets";
 import { nextUtcMidnight, secondsUntil, today, untilTomorrow, utcDay, type RelayDeps } from "./deps";
@@ -24,7 +24,10 @@ export interface ClaimInput {
   size: number;
 }
 
-export type Claim = { kind: "claimed"; version: number; until: number } | { kind: "refused"; response: RelayResponse };
+/** `left`: the uploads this device may still make today, the space's share counted too. */
+export type Claim =
+  | { kind: "claimed"; version: number; until: number; left: number }
+  | { kind: "refused"; response: RelayResponse };
 
 const FILE = "SELECT %s FROM relay_file WHERE space = ?1 AND path = ?2";
 const file = (what: string) => FILE.replace("%s", what);
@@ -39,16 +42,17 @@ const CLAIM_SPACE = `UPDATE relay_space SET seq = seq + 1, claim = ?6,
   WHERE id = ?1
     AND (put_day IS NOT ?5 OR puts < CASE WHEN class = 'open' THEN ?19 ELSE ?11 END)
     AND NOT EXISTS (${file("1")} AND pending_seq IS NOT NULL AND pending_until >= ?7)
-    AND (files < ?13 OR EXISTS (${file("1")}))
+    AND (files < CASE WHEN class = 'open' THEN ?21 ELSE ?13 END OR EXISTS (${file("1")}))
     AND (${GROWTH} = 0 OR bytes + ${GROWTH} <= CASE WHEN devices < 2 THEN ?8 WHEN class = 'open' THEN ?20 ELSE ?9 END)
     AND (${GROWTH} = 0 OR (SELECT bytes FROM relay_totals WHERE id = 1) + ${GROWTH} <= ?10)
     AND EXISTS (SELECT 1 FROM relay_device WHERE space = ?1 AND slot = ?3 AND (put_day IS NOT ?5 OR puts < ?12))
     AND (SELECT CASE WHEN put_day = ?15 THEN puts ELSE 0 END FROM relay_totals WHERE id = 1) < ?16
-  RETURNING seq`;
+  RETURNING seq, puts, class`;
 const CLAIM_DEVICE = `UPDATE relay_device SET puts = CASE WHEN put_day = ?5 THEN puts + 1 ELSE 1 END, put_day = ?5, seen_day = ?5,
     requests = CASE WHEN use_day = ?15 THEN requests + ?17 ELSE ?17 END, rows_read = CASE WHEN use_day = ?15 THEN rows_read + ?18 ELSE ?18 END, use_day = ?15
-  WHERE space = ?1 AND slot = ?3 AND ${MARKED}`;
-const CLAIM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ${GROWTH}, puts = CASE WHEN put_day = ?15 THEN puts + 1 ELSE 1 END, put_day = ?15
+  WHERE space = ?1 AND slot = ?3 AND ${MARKED} RETURNING puts`;
+const CLAIM_TOTALS = `UPDATE relay_totals SET bytes = bytes + ${GROWTH}, puts = CASE WHEN put_day = ?15 THEN puts + 1 ELSE 1 END,
+    open_puts = CASE WHEN put_day = ?15 THEN open_puts ELSE 0 END + (SELECT class = 'open' FROM relay_space WHERE id = ?1), put_day = ?15
   WHERE id = 1 AND ${MARKED}`;
 const CLAIM_FILE = `INSERT INTO relay_file (space, path, booked, pending_seq, pending_size, pending_until)
   SELECT ?1, ?2, ?4, seq, ?4, ?14 FROM relay_space WHERE id = ?1 AND claim = ?6
@@ -82,14 +86,19 @@ export async function claimFile(deps: RelayDeps, input: ClaimInput): Promise<Cla
     counts.rowsRead,
     OPEN.spacePuts,
     OPEN.spaceBytes,
+    OPEN.files,
   ];
-  const [space] = await deps.db.batch(
+  const [space, device] = await deps.db.batch(
     [CLAIM_SPACE, CLAIM_DEVICE, CLAIM_TOTALS, CLAIM_FILE].map((sql) => bound(deps.db, sql, values)),
   );
-  const version = (space?.results?.[0] as { seq?: number } | undefined)?.seq;
+  const claimed = space?.results?.[0] as { seq?: number; puts?: number; class?: string } | undefined;
+  const version = claimed?.seq;
   if (version !== undefined) {
+    const own = (device?.results?.[0] as { puts?: number } | undefined)?.puts ?? 0;
+    const shared = claimed?.class === "open" ? OPEN.spacePuts : LIMITS.spacePuts;
+    const left = Math.max(0, Math.min(LIMITS.devicePuts - own, shared - (claimed?.puts ?? 0)));
     deps.usage?.written(input.space, input.slot, counts);
-    return { kind: "claimed", version, until };
+    return { kind: "claimed", version, until, left };
   }
   return { kind: "refused", response: await whyRefused(deps, input, now) };
 }
@@ -145,7 +154,8 @@ async function whyRefused(deps: RelayDeps, input: ClaimInput, now: number): Prom
   const spacePuts = open ? OPEN.spacePuts : LIMITS.spacePuts;
   if (state.put_day === day && state.puts >= spacePuts)
     return refusal(429, "space_puts", { max: spacePuts, ...which }, later);
-  if (!state.known && state.files >= LIMITS.files) return refusal(507, "too_many_files", { max: LIMITS.files });
+  const files = open ? OPEN.files : LIMITS.files;
+  if (!state.known && state.files >= files) return refusal(507, "too_many_files", { max: files, ...which });
   const growth = Math.max(0, input.size - (state.booked ?? 0));
   const lone = state.devices < 2;
   const cap = lone ? LIMITS.loneBytes : open ? OPEN.spaceBytes : LIMITS.spaceBytes;

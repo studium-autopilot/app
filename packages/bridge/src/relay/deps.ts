@@ -12,6 +12,7 @@
 import type { Clock } from "@studium-autopilot/core";
 import { checkPlatform, type CreationProof, type RelayPlatform } from "@studium-autopilot/relay";
 import type { SecretStore } from "../secretStore";
+import type { LiveDial } from "./live";
 import type { RelayHttp } from "./relayHttp";
 import type { SyncBackend } from "../syncBackend";
 import { failedWith, relayKeeper, type RelayKeeper } from "./keeper";
@@ -19,6 +20,8 @@ import { relayBackend } from "./relayBackend";
 
 export interface RelayParts {
   http: RelayHttp;
+  /** Opens the live channel by the platform's WebSocket (`relayLiveDial`). */
+  dial?: LiveDial;
   platform: RelayPlatform;
   /**
    * How this device proves it may start a space, its platform's (App Attest on iPhone and iPad, made in `native/`); one without a
@@ -52,8 +55,10 @@ function selfCheck(platform: RelayPlatform, log: (line: string) => void): Checke
 
 /** The sync through a platform that failed: nothing is listed, read or written, so no file goes out and no mark moves. */
 function checkedBackend(backend: SyncBackend, checked: Checked): SyncBackend {
+  const { live } = backend;
   return {
     ...backend,
+    ...(live ? { live: (on: boolean) => void checked.works().then((works) => live(on && works)) } : {}),
     availability: async () => ((await checked.works()) ? backend.availability() : { kind: "unavailable" }),
     list: async (since) => ((await checked.works()) ? backend.list(since) : { kind: "unavailable" }),
     read: async (file, timeoutMs) => ((await checked.works()) ? backend.read(file, timeoutMs) : { kind: "pending" }),
@@ -78,10 +83,10 @@ function checkedKeeper(keeper: RelayKeeper, checked: Checked): RelayKeeper {
 
 /** The relay's two deps for the store: the backend the sync runs and the setup steps (`AppStoreDeps.relaySetup`). */
 export function relayDeps(parts: RelayParts): { relay: SyncBackend; relaySetup: RelayKeeper } {
-  const { http, platform, creation, secrets, clock, onError, log } = parts;
+  const { http, dial, platform, creation, secrets, clock, onError, log } = parts;
   const checked = selfCheck(platform, log);
   return {
-    relay: checkedBackend(relayBackend({ http, platform, secrets, clock }), checked),
+    relay: checkedBackend(relayBackend({ http, platform, secrets, clock, ...(dial ? { dial } : {}) }), checked),
     relaySetup: checkedKeeper(relayKeeper({ http, platform, secrets, clock, creation, onError }), checked),
   };
 }

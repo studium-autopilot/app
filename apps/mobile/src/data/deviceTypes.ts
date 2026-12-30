@@ -12,14 +12,7 @@ import {
   type PlanEntry,
   type SentDeckEntry,
 } from "@studium-autopilot/connector/client";
-import {
-  DEFAULT_CANTEEN,
-  INITIAL_LOGIN_STATE,
-  type CanteenId,
-  type FeedId,
-  type LoginState,
-} from "@studium-autopilot/uni";
-import type { BarVersion } from "../runtime/bars";
+import { INITIAL_LOGIN_STATE, type FeedId, type LoginState } from "@studium-autopilot/uni";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
@@ -27,7 +20,8 @@ import type { AssistantChange } from "../state/assistantChanges";
 import type { AssistantSetup } from "../state/assistantSetup";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
-import type { DatesView, MensaPlanState, ModulePart, SyncProblem } from "../state/store";
+import { MENSA_DEFAULTS, type MensaValues } from "./mensaValues";
+import type { DatesView, SyncProblem } from "../state/store";
 
 export interface CentralStatus {
   state: "current" | "stale" | "failed" | "paused";
@@ -168,13 +162,6 @@ export const NO_CARRIED = {
   lackingSince: {},
 } as const satisfies Partial<SyncValues>;
 
-export interface MensaValues {
-  /** The canteen the page shows: the one picked last. */
-  canteen: CanteenId;
-  /** Each canteen's plan as last fetched (`services/mensa.ts`). */
-  plans: Partial<Record<CanteenId, MensaPlanState>>;
-}
-
 export interface DeviceValues {
   deviceId: string;
   /**
@@ -244,14 +231,8 @@ export interface DeviceValues {
    * with the central reader that read them: another reader's first read is a baseline. Null before the first.
    */
   remindedDates: { reader: number; marks: readonly RemindedMark[] } | null;
-  /** The sidebar shows the semester's modules under Studium. */
-  sidebarModules: boolean;
-  /** The sidebar the student chose; null: by the window's width. */
-  sidebar: "wide" | "narrow" | null;
-  /** The bar's version the student tries (`runtime/bars.ts`, `BAR_TRIAL`); null: the app's. */
-  barVersion: BarVersion | null;
-  /** The module page's part in one column, the one the student used last, on any module: "Überblick" or "Unterlagen". */
-  modulePart: ModulePart;
+  /** The ≡ list's "Module" row is unfolded. */
+  menuModulesOpen: boolean;
   /** Termine's switch "Pflicht | Alles". */
   datesView: DatesView;
   /**
@@ -469,15 +450,12 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   centralReader: 0,
   sourceGroupsReader: 0,
   enrollments: null,
-  mensa: { canteen: DEFAULT_CANTEEN, plans: {} },
+  mensa: MENSA_DEFAULTS,
   sessionChanges: [],
   almaReader: 0,
   changeNotifications: { timetable: true, ilias: true, documents: true },
   remindedDates: null,
-  sidebarModules: true,
-  sidebar: null,
-  barVersion: null,
-  modulePart: "files",
+  menuModulesOpen: false,
   datesView: "required",
   programmeRequest: null,
   connector: NO_CONNECTOR,

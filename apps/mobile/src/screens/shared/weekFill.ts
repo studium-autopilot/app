@@ -11,8 +11,8 @@ const MISSING_GAP = 8;
  * margin), or undefined: the hours fill the card only where each keeps its usual height (`hourHeight`) at least. A card shorter
  * than that would end the grid below the screen anyway (an iPad Air's 820 pt: filled at 44 pt an hour, its week still ran past
  * the card, review 17.11.), so the week takes its own scale (`crowdedScale`) and the page scrolls. `missing`: how tall the
- * missing exercise groups stand above the grid, 0 for none; beside the sidebar their buttons take two lines, and counted as one
- * they pushed the week past a 13" iPad's edge.
+ * missing exercise groups stand above the grid, 0 for none; their buttons may take two lines, and counted as one they
+ * pushed the week past a 13" iPad's edge.
  */
 export function weekFill(input: {
   cardHeight: number | undefined;

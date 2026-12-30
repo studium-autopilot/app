@@ -32,7 +32,7 @@ describe.runIf(STEP === "plan")("plan", () => {
     const state = readState();
     const linkId = state.credential.split(".")[0] ?? "";
     const key = new Uint8Array(Buffer.from(state.key, "base64url"));
-    const app = appCaller(state);
+    let app = appCaller(state);
     const { grant, mcp, tools } = await newConnection(state);
     const write = async (args: Record<string, unknown>) => {
       const result = (await mcp("tools/call", { name: "update_study_plan", arguments: args })) as {
@@ -56,7 +56,8 @@ describe.runIf(STEP === "plan")("plan", () => {
     expect(before).not.toContain("update_study_plan");
     expect(unknown.error).toMatchObject({ code: "invalid_argument", message: 'There is no tool "update_study_plan".' });
     expect(await changes()).toBeUndefined();
-    expect((await app("GET", "/v1/link", undefined, ANNOUNCED)).status).toBe(200);
+    app = appCaller(state, ANNOUNCED);
+    expect((await app("GET", "/v1/link")).status).toBe(200);
     const after = await tools();
     console.log(`after: ${after.length} tools, ${after.slice(-2).join(" and ")} last`);
     expect(after.slice(-2)).toEqual(["send_flashcards", "update_study_plan"]);
@@ -71,7 +72,11 @@ describe.runIf(STEP === "plan")("plan", () => {
     const upload = () =>
       fetch(`${BASE}/v1/snapshot`, {
         method: "PUT",
-        headers: { authorization: `Bearer ${state.credential}`, "content-type": "application/octet-stream" },
+        headers: {
+          authorization: `Bearer ${state.credential}`,
+          "content-type": "application/octet-stream",
+          ...ANNOUNCED,
+        },
         body: new Blob([new Uint8Array(sealed)]),
       });
     let uploaded = await upload();

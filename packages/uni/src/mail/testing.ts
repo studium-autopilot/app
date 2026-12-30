@@ -51,7 +51,7 @@ export function fakeMail(uid: number, options: Partial<FakeMail> & { subject?: s
     bodystructure: options.bodystructure ?? TEXT_STRUCTURE,
     parts: options.parts ?? {
       "1": "Hallo Max,\r\n\r\nGr=C3=BC=C3=9Fe\r\n",
-      "HEADER.FIELDS (REFERENCES)": "References: <r1@example.org>\r\n\r\n",
+      HEADER: "References: <r1@example.org>\r\n\r\n",
     },
     ...(options.size !== undefined ? { size: options.size } : {}),
   };

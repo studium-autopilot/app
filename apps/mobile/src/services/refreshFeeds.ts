@@ -166,7 +166,7 @@ export async function almaStep(rt: Runtime, deps: FeedDeps, until: IsoDate): Pro
   const after = timetable.value.timetable;
   const baseline = rt.device.almaReader !== ALMA_TIMETABLE_READER;
   const compares = !baseline && comparesAlma(rt);
-  const open = compares ? openChangesWith(rt, before, after) : null;
+  const open = compares ? await openChangesWith(rt, before, after) : null;
   const values: Partial<DeviceValues> = {
     ...(baseline ? { almaReader: ALMA_TIMETABLE_READER } : {}),
     ...(open ? { sessionChanges: open } : {}),

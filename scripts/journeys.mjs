@@ -23,12 +23,14 @@ import { onboardingTodayJourneys } from "./journeys/onboardingToday.mjs";
 import { datesStudyJourneys } from "./journeys/datesStudy.mjs";
 import { studyJourneys } from "./journeys/study.mjs";
 import { learningDocsJourneys } from "./journeys/learningDocs.mjs";
+import { campusJourneys } from "./journeys/campus.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
 import { navigationJourneys } from "./journeys/navigation.mjs";
-import { sidebarJourneys } from "./journeys/sidebar.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
+import { postfachMailJourneys } from "./journeys/postfachMail.mjs";
+import { postfachMoreJourneys } from "./journeys/postfachMore.mjs";
 import { firstStartJourneys } from "./journeys/firstStart.mjs";
 import { programmeSearchJourneys } from "./journeys/programmeSearch.mjs";
 
@@ -39,12 +41,14 @@ export const JOURNEYS = [
   ...datesStudyJourneys,
   ...studyJourneys,
   ...postfachJourneys,
+  ...postfachMoreJourneys,
+  ...postfachMailJourneys,
   ...assistantLineJourneys,
   ...learningDocsJourneys,
+  ...campusJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
   ...navigationJourneys,
-  ...sidebarJourneys,
   ...firstStartJourneys,
   ...programmeSearchJourneys,
   ...EDGE_JOURNEYS,
@@ -62,9 +66,9 @@ export const SMOKE_JOURNEYS = [
   "karten-session",
   "studium-overview",
   "postfach",
+  "einstellungen",
   "kontakte",
   "mensa",
-  "einstellungen",
   "widgets-today",
   "ui-gallery",
   "nav",

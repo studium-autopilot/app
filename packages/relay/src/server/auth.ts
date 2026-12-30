@@ -4,7 +4,8 @@
  * other mismatch is 401 `unauthorized`. Neither writes anything. A device seen on an earlier day gets its day written (once a
  * day), unless the request writes its row anyway (a PUT's claim); that write takes the device's counts this isolate held.
  * A device past its day's requests or rows read (`DEVICE_BUDGETS`, UTC day) is 429 until 00:00 UTC; the request that finds it so
- * writes its counts once, so every isolate refuses it from its row.
+ * writes its counts once, so every isolate refuses it from its row. A device of an `open` space is 503 `relay_paused` once those
+ * spaces used up their share of the day (`OPEN_SHARE`), but may still leave: it can remove itself or delete the space, each once.
  */
 import { isRelayId } from "../parts";
 import { DEVICE_BUDGETS } from "./budgets";
@@ -16,8 +17,10 @@ import { rowsOf } from "./storage";
 export interface Device {
   space: string;
   slot: string;
-  /** The space's `list_seq`, read with the device when the route asks for it. */
+  /** The space's `list_seq`, read with the device. */
   listSeq: number;
+  /** Its space is of class `open`. */
+  open: boolean;
 }
 
 export type Auth = { kind: "device"; device: Device } | { kind: "refused"; response: RelayResponse };
@@ -40,10 +43,12 @@ type Row = {
   use_day: string | null;
   requests: number;
   rows_read: number;
-  list_seq?: number;
+  list_seq: number;
+  class: string;
 };
 
-const COLUMNS = "token_hash, seen_day, use_day, requests, rows_read";
+const DEVICE = `SELECT d.token_hash, d.seen_day, d.use_day, d.requests, d.rows_read, s.list_seq, s.class
+  FROM relay_device d JOIN relay_space s ON s.id = d.space WHERE d.space = ?1 AND d.slot = ?2`;
 /** The device's counts of `?3` (a UTC day): this isolate's `?4`, `?5` added to what the row holds for that day. */
 export const ADD_COUNTS =
   "requests = CASE WHEN use_day = ?3 THEN requests + ?4 ELSE ?4 END, rows_read = CASE WHEN use_day = ?3 THEN rows_read + ?5 ELSE ?5 END, use_day = ?3";
@@ -57,23 +62,31 @@ function capOf(row: Row, held: DeviceCounts): string | null {
 }
 
 /**
- * The device behind the request's credential. `listSeq` reads the space's row too (a listing's 304 needs it); `touch: false`
- * leaves the last-seen day to the caller's own write.
+ * The device behind the request's credential. `touch: false` leaves the last-seen day to the caller's own write; `leaving` lets a
+ * device of an `open` space through although their share of the day is used up: to delete the space (`space`), or to remove the
+ * device in that slot, only where it is its own. Removing another, or none, could be asked over and over.
  */
 export async function authenticate(
   deps: RelayDeps,
   request: RelayRequest,
-  options: { listSeq?: boolean; touch?: boolean } = {},
+  options: { touch?: boolean; leaving?: "space" | { slot: string } } = {},
 ): Promise<Auth> {
   const credential = credentialOf(request);
   if (credential === null) return unauthorized();
   const { space, slot, token } = credential;
-  const sql = options.listSeq
-    ? `SELECT ${COLUMNS.replace(/(\w+)/g, "d.$1")}, s.list_seq FROM relay_device d JOIN relay_space s ON s.id = d.space WHERE d.space = ?1 AND d.slot = ?2`
-    : `SELECT ${COLUMNS} FROM relay_device WHERE space = ?1 AND slot = ?2`;
-  const [row] = await rowsOf<Row>(deps.db.prepare(sql).bind(space, slot));
+  const [row] = await rowsOf<Row>(deps.db.prepare(DEVICE).bind(space, slot));
   if (!row) return { kind: "refused", response: refusal(401, "removed") };
   if (!sameText(row.token_hash, await tokenHash(deps.platform, space, slot, token))) return unauthorized();
+  const open = row.class === "open";
+  if (open) {
+    const leaves = options.leaving === "space" || options.leaving?.slot === slot;
+    // Before it counts as the device's: refused, it is one of the requests that can't use up the devices' share (`relay.ts`).
+    if (deps.usage?.openPaused && !leaves) {
+      const retry = { "retry-after": secondsUntil(deps, nextUtcMidnight(deps)) };
+      return { kind: "refused", response: refusal(503, "relay_paused", {}, retry) };
+    }
+    deps.usage?.open();
+  }
   const held = deps.usage?.authenticated(space, slot) ?? { day: utcDay(deps), requests: 0, rowsRead: 0 };
   const cap = capOf(row, held);
   if (cap !== null) {
@@ -102,5 +115,5 @@ export async function authenticate(
       .run();
     deps.usage?.written(space, slot, held);
   }
-  return { kind: "device", device: { space, slot, listSeq: row.list_seq ?? 0 } };
+  return { kind: "device", device: { space, slot, listSeq: row.list_seq, open } };
 }

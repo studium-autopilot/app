@@ -1,8 +1,8 @@
 import type { IsoDate } from "@studium-autopilot/core";
 import type { SFSymbol } from "expo-symbols";
-import { memo, type ReactNode } from "react";
+import { memo, type ReactElement, type ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
-import { endAction, endState } from "./endAction";
+import { endAction, endState, rowActions, type RowAction } from "./endAction";
 import { breakJoints, dayMonth, keepParts, partRuns, weekdayShort, type Part } from "../text/format";
 import { Icon } from "../primitives/Icon";
 import { ICON } from "../tokens/iconSize";
@@ -74,8 +74,11 @@ export interface DenseRowProps {
   leading?: ReactNode;
   /** A short value at the right end ("6 ECTS", "2,3"). */
   value?: string;
-  /** A short fact at the end of the title's own line, in the meta's size (a mail's time, where Mail puts it). */
-  aside?: string;
+  /**
+   * A short fact at the end of the title's own line, in the meta's size (a mail's time, where Mail puts it), or a mark of its own
+   * (Kontakte's opening times, green while an office is open).
+   */
+  aside?: string | ReactElement;
   end?: DenseRowEnd;
   /** Under the meta line, in the text's column: a bar, what ILIAS writes under an entry, a search snippet. */
   below?: ReactNode;
@@ -92,6 +95,8 @@ export interface DenseRowProps {
   lead?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** What a swipe or a long press does, for VoiceOver's and TalkBack's actions on a row that can be pressed. */
+  actions?: readonly RowAction[] | undefined;
   accessibilityLabel?: string;
 }
 
@@ -153,6 +158,7 @@ export const DenseRow = memo(function DenseRow({
   lead,
   onPress,
   onLongPress,
+  actions,
   accessibilityLabel,
 }: DenseRowProps) {
   const theme = useTheme();
@@ -303,9 +309,13 @@ export const DenseRow = memo(function DenseRow({
         {aside ? (
           <View style={styles.titleLine}>
             {titleText}
-            <Txt variant="meta" tone="muted" tabular>
-              {aside}
-            </Txt>
+            {typeof aside === "string" ? (
+              <Txt variant="meta" tone="muted" tabular>
+                {aside}
+              </Txt>
+            ) : (
+              aside
+            )}
           </View>
         ) : (
           titleText
@@ -324,15 +334,15 @@ export const DenseRow = memo(function DenseRow({
     </View>
   );
   if (!onPress && !onLongPress) return content;
-  const toggle = end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null;
+  const spoken = rowActions(end?.kind === "check" || end?.kind === "select" ? endAction(end, true) : null, actions);
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityActions={toggle?.accessibilityActions}
-      onAccessibilityAction={toggle?.onAccessibilityAction}
+      accessibilityActions={spoken?.accessibilityActions}
+      onAccessibilityAction={spoken?.onAccessibilityAction}
       accessibilityState={endState(end, selected)}
       style={({ pressed }) =>
         pressed ? { backgroundColor: colors.surface2 } : selected ? { backgroundColor: colors.accentSoft } : null

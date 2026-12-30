@@ -49,7 +49,7 @@ Für Studierende der Universität Tübingen, mit den Studienregeln vieler Studie
 
 EIN LOGIN FÜR ALLES
 • Heute zeigt, was ansteht: Vorlesungen und Übungen mit Raum, Ausfälle und Raumwechsel, die nächsten Fristen, neue Unterlagen und was du heute lernst
-• Dein Uni-Postfach: lesen, Anhänge öffnen, schreiben, antworten und weiterleiten
+• Dein Uni-Postfach mit allen Ordnern: lesen, suchen, Anhänge öffnen, schreiben, antworten und weiterleiten
 • Der Speiseplan der Mensen des Studierendenwerks
 
 UNTERLAGEN
@@ -87,14 +87,16 @@ Studium Autopilot ist ein privates Projekt eines Studenten und kein offizielles 
 
 ## Store listing › What's new in this version <!-- limit: 1500 -->
 
-For 1.0.8, against 1.0.7 (the App Store's text without what only the iPad got):
+For 1.0.10, against 1.0.7, the version before it in the Store:
 
 ```text
-Version 1.0.8 macht das Aktualisieren schneller und übersichtlicher.
+Version 1.0.10 macht aus dem Postfach ein richtiges Mailprogramm und kennt viel mehr Studiengänge.
 
-• Unterlagen laden schneller: mehrere Dateien gleichzeitig, und deine Belegungen aus Alma kommen nebenher
-• Ein Hinweis zeigt den Abgleich von Anfang bis Ende, mit einem Balken, der nur noch vorwärts geht
-• Ordner klappen nur auf, wenn du sie anklickst; Neues bleibt mit „neu“ markiert
+• Postfach: alle Ordner, Suche, Entwürfe, Unterhaltungen am Stück, Bilder in Mails und „Rückgängig“ nach jedem Verschieben
+• Studienregeln für viele weitere Studiengänge, auch für Lehramt, Haupt- und Nebenfach
+• Heute sagt dir, wenn du für eine Prüfung noch nicht angemeldet bist
+• Module öffnen direkt mit ihren ILIAS-Ordnern, und Unterlagen laden schneller
+• Mensa: der ganze Speiseplan, auch mit Schließtagen
 • Viele kleine Verbesserungen und Fehlerbehebungen
 ```
 
@@ -109,7 +111,7 @@ Stundenplan aus Alma mit Ausfällen und Raumwechseln
 Abgabefristen, Prüfungen und Anmeldezeiträume an einem Ort
 Module, Noten und ECTS bis zum Abschluss
 Lernplan pro Modul und Karteikarten
-Uni-Postfach: lesen, schreiben, antworten, weiterleiten
+Uni-Postfach mit Ordnern, Suche und Entwürfen
 Speiseplan der Mensen
 Demo ohne Uni-Login: Benutzername „demo“
 ```

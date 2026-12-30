@@ -12,15 +12,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { withAlpha } from "../tokens/colour";
-import { headTop, pageEnd, sheetFloat } from "../tokens/layout";
-import { usePageFrame } from "../tokens/pageFrame";
+import { headTop, pageEnd } from "../tokens/layout";
 import { KeyboardPadding } from "./KeyboardPadding";
 import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl, type PullOutcome } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
 import { useSheetFloat } from "./sheetFloat";
-import { usePageTop } from "./tabHead";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
@@ -66,9 +64,9 @@ export interface ScreenProps {
   /** The page draws a head of its own as its first block (Heute's greeting): it begins where a `head` would. */
   ownHead?: boolean;
   /**
-   * How much of the room under the page's last block (`pageEnd`) the page doesn't need, because its last blocks keep it
-   * themselves: Heute in iPad landscape, whose week ends at the page's margin. With the room again under it, the page that fits
-   * the screen scrolled by it (review 17.11.).
+   * How much of the room for ≡ under the page's last block (`pageEnd`) the page doesn't need, because its last blocks keep ≡'s
+   * room themselves: Heute in iPad landscape, whose lists' card ends above ≡ beside a week that ends at the bottom margin. With
+   * the room again under it, the page that fits the screen scrolled by it (70 pt on the web's 1366×1024, review 17.11.).
    */
   endInside?: number;
   /** The page's scroll view, for a page that scrolls to one of its rows itself (Prüfungen opening the exam a link named). */
@@ -100,8 +98,7 @@ export function Screen({
   const { colors } = useTheme();
   const { margin, regular, gap: sectionGap, edge } = useLayout();
   const insets = useSafeAreaInsets();
-  const floats = useSheetFloat() !== null;
-  const frame = usePageFrame();
+  const sheetFloat = useSheetFloat();
   const pull = usePull(onRefresh, noted, noteUp, noteTold);
   const control = pullControl(pull.phase);
   const between = gap ?? sectionGap;
@@ -124,20 +121,10 @@ export function Screen({
   const room = useKeyboardRoom(Boolean(keyboard));
   // Without UIKit's adjustment, which only iOS has, the content keeps clear of the home indicator or Android's bar itself.
   const end = underBar || Platform.OS !== "ios" ? insets.bottom : 0;
-  // Over a page lies at most the bar (`PageFrame`); over a sheet only the Windows app's note (`SheetSyncNote`).
-  const clear = header ? (floats ? sheetFloat(insets.bottom, edge).clear : 0) : (frame?.clear ?? 0);
-  const bottom = pageEnd(insets.bottom, clear, endInside);
+  // A sheet has no ≡ and needs only a clean margin, but in the Windows app, where the sync note floats over it (`SheetSyncNote`).
+  const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
-  // The open tab tapped once more. iOS rests a page at minus its inset, which UIKit's adjustment doesn't add to a given offset.
-  const taps = usePageTop();
-  const seen = useRef(taps);
-  const rest = Platform.OS === "ios" && !fixedHead ? -insets.top : 0;
-  useEffect(() => {
-    if (seen.current === taps) return;
-    seen.current = taps;
-    barScroll.current?.scrollTo({ y: rest, animated: true });
-  }, [taps, barScroll, rest]);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;

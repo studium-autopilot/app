@@ -1,51 +1,26 @@
-import {
-  CAMPUS_LINK_DOMAINS,
-  isAllowedLink,
-  type BerlinTime,
-  type Contact,
-  type Person,
-} from "@studium-autopilot/core";
+import type { BerlinTime, Contact, Person } from "@studium-autopilot/core";
 import { useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
+import { ContactActionStrip, ContactButtons } from "./ContactActions";
 import {
   addressLine,
   caption,
-  contactActions,
   hoursDetail,
   hoursLabel,
-  mailUrl,
   mapsHint,
   openAddress,
   personActions,
   showsAudiences,
   SLOT_WORD,
   slotLines,
-  telUrl,
-  todayLabel,
 } from "./contactText";
-import {
-  Button,
-  Card,
-  DenseRow,
-  Icon,
-  ICON,
-  partRuns,
-  PRESSED_OPACITY,
-  SPACE,
-  TAP,
-  Txt,
-  useLayout,
-  useTheme,
-} from "../../ui";
-
-/** A link from the bundled directory opens only on its allowed hosts, as every link the app opens. */
-export function openCampusLink(url: string): void {
-  if (isAllowedLink(url, CAMPUS_LINK_DOMAINS)) void Linking.openURL(url);
-}
+import { OpeningMark, statusWord } from "./OpeningMark";
+import { contactStatus } from "./openingStatus";
+import { Card, DenseRow, Icon, ICON, partRuns, PRESSED_OPACITY, SPACE, TAP, Txt, useLayout, useTheme } from "../../ui";
 
 /**
  * One office: what it is for, its hours for the student's degree with today's line in the accent while it is to come ("heute")
- * or open ("jetzt"), the people to write to, the address (Apple Maps; on Android the student's map app) and its actions:
+ * and in green while it is open ("jetzt"), the people to write to, the address (Apple Maps; on Android the student's map app) and its actions:
  * "Termin buchen" where the office books online, E-Mail, Anrufen, its Webseite.
  */
 export function ContactCard({ contact, now }: { contact: Contact; now: BerlinTime }) {
@@ -57,45 +32,48 @@ export function ContactCard({ contact, now }: { contact: Contact; now: BerlinTim
           {contact.about}
         </Txt>
       </View>
-      <ContactDetails contact={contact} now={now} />
+      <ContactFacts contact={contact} now={now} />
+      <ContactButtons contact={contact} />
     </Card>
   );
 }
 
 /**
- * An office as one row on a phone, where seven open cards ran to four screens: its name, when it is open today in the accent
- * ("jetzt bis 12:00", "heute ab 14:30") and what one comes for; a tap opens the card's details under it.
+ * An office as one row on a phone: its name with when it is open at the line's end (`OpeningMark`), and what one comes for; a
+ * tap opens its details under it, the actions first, as iOS's contact card has them. At the accessibility text sizes the time
+ * leads the line under the name instead.
  */
 export function ContactRow({ contact, now }: { contact: Contact; now: BerlinTime }) {
-  const { pad } = useLayout();
+  const { pad, largeText } = useLayout();
   const [open, setOpen] = useState(false);
-  const today = todayLabel(contact, now);
+  const status = contactStatus(contact, now);
   return (
     <View>
       <DenseRow
         title={contact.name}
-        states={today ? [{ label: today, tone: "accent" }] : undefined}
+        aside={status && !largeText ? <OpeningMark status={status} /> : undefined}
+        states={status && largeText ? [statusWord(status)] : undefined}
         meta={caption(contact.about)}
         end={{ kind: "disclosure", open }}
         onPress={() => setOpen((was) => !was)}
-        accessibilityLabel={[contact.name, today, contact.about, open ? "Angaben schließen" : "Angaben öffnen"]
+        accessibilityLabel={[contact.name, status?.spoken, contact.about, open ? "Angaben schließen" : "Angaben öffnen"]
           .filter(Boolean)
           .join(", ")}
       />
       {open ? (
         <View style={[styles.details, { paddingHorizontal: pad, paddingBottom: pad }]}>
-          <ContactDetails contact={contact} now={now} />
+          <ContactActionStrip contact={contact} />
+          <ContactFacts contact={contact} now={now} />
         </View>
       ) : null}
     </View>
   );
 }
 
-/** The card's body: hours, people, address and buttons. */
-function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime }) {
+/** Hours, people and address. */
+function ContactFacts({ contact, now }: { contact: Contact; now: BerlinTime }) {
   const { colors } = useTheme();
   const audiences = showsAudiences(contact.hours);
-  const actions = contactActions(contact);
   return (
     <>
       {contact.hours.map((hours, index) => {
@@ -110,7 +88,7 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
                 <Txt
                   key={line.text}
                   variant="meta"
-                  tone={line.state ? "accentText" : "text"}
+                  tone={line.state === "now" ? "good" : line.state ? "accentText" : "text"}
                   weight={line.state ? "semibold" : undefined}
                   tabular
                 >
@@ -142,36 +120,12 @@ function ContactDetails({ contact, now }: { contact: Contact; now: BerlinTime })
         </Txt>
         <Icon name="map" size={ICON.symbol} color={colors.faint} />
       </Pressable>
-      <View style={styles.actions}>
-        {actions.booking ? (
-          <Button
-            label="Termin buchen"
-            icon="calendar.badge.plus"
-            variant="recommended"
-            small
-            onPress={() => openCampusLink(actions.booking!)}
-          />
-        ) : null}
-        {actions.email ? (
-          <Button label="E-Mail" icon="envelope" small onPress={() => void Linking.openURL(mailUrl(actions.email!))} />
-        ) : null}
-        {actions.phone ? (
-          <Button label="Anrufen" icon="phone" small onPress={() => void Linking.openURL(telUrl(actions.phone!))} />
-        ) : null}
-        <Button
-          label="Webseite"
-          icon="safari"
-          small
-          onPress={() => openCampusLink(contact.web)}
-          accessibilityLabel={`Webseite: ${contact.name}`}
-        />
-      </View>
     </>
   );
 }
 
 /** A person to contact: name, role and room; the line writes the mail and calls their phone where listed. */
-function PersonLine({ person }: { person: Person }) {
+export function PersonLine({ person }: { person: Person }) {
   const { colors } = useTheme();
   const actions = personActions(person);
   const text = (
@@ -231,5 +185,4 @@ const styles = StyleSheet.create({
   personPhone: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: 32 },
   address: { flexDirection: "row", alignItems: "center", gap: SPACE.s, minHeight: TAP - 8 },
   addressText: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
 });

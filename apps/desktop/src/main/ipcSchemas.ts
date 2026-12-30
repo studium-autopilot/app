@@ -109,6 +109,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.relayWrite]: args(relayDeviceSchema, relayNameSchema, relayTextSchema),
   [CHANNELS.relayFull]: args(relayDeviceSchema),
   [CHANNELS.relayCleanUp]: noArgs,
+  [CHANNELS.relayLive]: args(switchSchema),
   [CHANNELS.relayJoin]: args(relayCodeSchema, labelSchema, switchSchema, consentSchema),
   [CHANNELS.relayCreate]: args(labelSchema, switchSchema, consentSchema),
   [CHANNELS.relayIssueCode]: args(labelSchema),
@@ -181,6 +182,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.relayWrite]: SyncWrite;
   [CHANNELS.relayFull]: boolean;
   [CHANNELS.relayCleanUp]: void;
+  [CHANNELS.relayLive]: void;
   [CHANNELS.relayJoin]: JoinOutcome;
   [CHANNELS.relayCreate]: CreateOutcome;
   [CHANNELS.relayIssueCode]: CodeOutcome;

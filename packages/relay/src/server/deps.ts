@@ -6,6 +6,7 @@
 import type { Platform } from "@studium-autopilot/connector";
 import { berlinToday, berlinToUtc, addDays, fromDayNumber, type Clock, type IsoDate } from "@studium-autopilot/core";
 import type { SpaceGate } from "./gate/gate";
+import type { RelayLive } from "./live";
 import type { RelayBucket, RelayDb } from "./storage";
 
 export interface RelayDeps {
@@ -17,11 +18,13 @@ export interface RelayDeps {
   pepper: Uint8Array;
   /** The gates whose switch is on, by kind. */
   gates: readonly SpaceGate[];
+  /** The spaces' hubs for the live channel; absent: there is none, and devices look now and then. */
+  live?: RelayLive;
   /** Kinds and numbers only: never an id, label, name or token. */
   log(entry: Record<string, unknown>): void;
   /**
    * A brake step this isolate set (`relay_new_paused`, `relay_writes_paused`, `relay_off`), or an `open` creation the pool refused
-   * (`relay_open_pool_used`), with numbers only: the alert mail.
+   * (`relay_open_pool_used`), or the `open` spaces' share of the day used up (`relay_open_share_used`), with numbers only: the alert mail.
    */
   alert?(kind: string, numbers: Record<string, number>): void;
   /** Set by the relay for each request (`ledger.ts`); absent in the crons. */
@@ -39,6 +42,10 @@ export interface DeviceCounts {
 export interface RequestUsage {
   /** The request carried this device's valid credential: it counts as the device's, and its counts so far come back. */
   authenticated(space: string, slot: string): DeviceCounts;
+  /** The request is for a space of class `open`: what it uses counts into their share of the day (`OPEN_SHARE`). */
+  open(): void;
+  /** That share is used up: the spaces of class `open` wait until 00:00 UTC. */
+  readonly openPaused: boolean;
   /** The device's counts not yet in its row. */
   pending(space: string, slot: string): DeviceCounts;
   /** `counts` went into the device's row. */

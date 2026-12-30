@@ -7,83 +7,21 @@
  */
 import type { SyncKey } from "../data/deviceRepo";
 import { runSync, setSync, syncing, type Merged } from "../services/sync/runSync";
-import type { SyncBackend } from "../services/sync/backend";
+import type { LiveState, SyncBackend } from "../services/sync/backend";
 import type { Runtime } from "../services/runtime";
+import type { SyncLock } from "./syncLock";
+import {
+  foregroundDue,
+  HURRIED_WITHIN_MS,
+  hurriedTiming,
+  LOOK_MS,
+  lookDelay,
+  RETRY_MS,
+  STUDENTS_PROBLEMS,
+  syncDue,
+  type SyncTiming,
+} from "./syncTiming";
 
-/** When a backend's syncs run. */
-export interface SyncTiming {
-  /** After a synced write: the student may change more at once (a few ticks), so the files are written once for all of them. */
-  writeDelayMs: number;
-  /** Later writes move the wait, but not past this long after the first; null: no limit. */
-  maxWriteWaitMs: number | null;
-  /** Coming to the foreground syncs at most this often; 0: every time. */
-  foregroundEveryMs: number;
-  /**
-   * A sync's reads end within this from its start, and what is left is read at the next sync, as in the background task: a slow
-   * server that answers each read just inside its time limit would otherwise hold the one lock for every file's 20 s. Null: no
-   * such end (iCloud's reads wait for downloads, each at most 20 s, and only the background task ends them).
-   */
-  readsWithinMs: number | null;
-}
-
-/** iCloud: writes cost nothing, so a sync follows a few seconds after the last change. */
-export const ICLOUD_TIMING: SyncTiming = {
-  writeDelayMs: 3_000,
-  maxWriteWaitMs: null,
-  foregroundEveryMs: 0,
-  readsWithinMs: null,
-};
-/**
- * Our relay: every write counts against the free plan (R0's measurements), so it writes a minute after the last change and at
- * most 15 minutes after the first: a continuous learning session uploads every 15 minutes, and another device open meanwhile sees
- * its changes up to that late. Going to the background still writes at once. A sync's listing and reads end within 45 s of its
- * start, however slowly the relay answers; the uploads after them keep their own limits (`relayBackend.ts`).
- */
-export const RELAY_TIMING: SyncTiming = {
-  writeDelayMs: 60_000,
-  maxWriteWaitMs: 15 * 60_000,
-  foregroundEveryMs: 60_000,
-  readsWithinMs: 45_000,
-};
-
-/**
- * Whether coming to the foreground syncs, `last` the time of the last one it did (null: none yet): every time where the timing says
- * so, else once its interval has passed. A clock set back (by the student, or iOS correcting one that ran ahead) counts as due, so
- * no foreground sync waits until the clock passes the old time again.
- */
-function foregroundDue(timing: SyncTiming, now: number, last: number | null): boolean {
-  if (timing.foregroundEveryMs <= 0 || last === null) return true;
-  return now < last || now - last >= timing.foregroundEveryMs;
-}
-
-/** When a scheduled sync is due, asked `delay` after `now` with the first ask still waiting since `since` (null: none waits). */
-export function syncDue(timing: SyncTiming, now: number, since: number | null, delay: number): number {
-  const due = now + delay;
-  return timing.maxWriteWaitMs === null ? due : Math.min(due, (since ?? now) + timing.maxWriteWaitMs);
-}
-
-/**
- * One sync at a time across every backend: two syncs at once would write the same marks and device id. So a sync through one
- * backend waits while another's runs: every backend call must end within a bounded time (`SyncBackend`), or a relay request that
- * hangs would hold every iCloud sync back with it. The relay backend puts a time limit on each of its requests (listing, read,
- * write) and answers one that runs out as `unavailable`, `pending` or `failed` (`services/relay/relayBackend.ts`).
- */
-export interface SyncLock {
-  hold<T>(work: () => Promise<T>): Promise<T>;
-}
-
-export function syncLock(): SyncLock {
-  let tail: Promise<unknown> = Promise.resolve();
-  return {
-    hold(work) {
-      const result = tail.then(work);
-      tail = result.catch(() => undefined);
-      return result;
-    },
-  };
-}
-/** After another device's change: iCloud may announce one file after the other, and each one moves the wait. */
-const CHANGE_DELAY_MS = 1_000;
 /**
  * The background task's sync reads only what comes within this time from the task's start: the refresh before it may have used
  * its 25 s, and each read could wait 20 s for a file's bytes. What is left is read at the next sync.
@@ -104,15 +42,20 @@ export interface SyncWork {
   background(r: Runtime, startedAt: number): Promise<void>;
   /** Syncs after `delay` (the timing's `writeDelayMs`); a later call moves it, within the timing's `maxWriteWaitMs`. */
   schedule(r: Runtime, delay?: number): void;
-  /** A scheduled sync waits (a write not yet sent). */
+  /** A scheduled sync waits (a write not yet sent), or one that didn't get through waits to be tried again. */
   waiting(): boolean;
   /**
    * Coming to the foreground (at launch too): syncs, unless it did within the timing's `foregroundEveryMs`, and as often, outside
    * demo mode, deletes on the server what the backend deletes whatever its switch (`SyncBackend.cleanUp`).
    */
   foreground(r: Runtime): Promise<void>;
-  /** A scheduled sync runs now (the app goes to the background); nothing when none waits. */
+  /**
+   * A scheduled sync runs now (the app goes to the background, the Windows app closes); one that runs already is waited for, since
+   * it may not have sent anything yet. Nothing when there is neither.
+   */
   flush(r: Runtime): Promise<void>;
+  /** The app left the front (after `flush`): the live line closes and nothing looks for changes. */
+  rest(): void;
   /** Listens for other devices' changes while the app runs; this device's own uploads don't count. */
   listen(r: Runtime): void;
   /** Einstellungen' switch. On syncs at once; off stops reading and writing and deletes nothing. */
@@ -120,7 +63,7 @@ export interface SyncWork {
   /** Resolves once no sync and no clean-up runs. */
   idle(): Promise<void>;
   /**
-   * `step` while no sync of any backend runs (the one `SyncLock`), this backend's scheduled sync cleared and its clean-ups done:
+   * `step` while no sync of any backend runs (the one `SyncLock`), this backend's scheduled sync put off until after it and its clean-ups done:
    * the relay's setup steps, which change the space and the marks a sync writes. A sync asked for meanwhile runs after it.
    */
   exclusive<T>(step: () => Promise<T>): Promise<T>;
@@ -140,18 +83,106 @@ export function syncWork(
   { key, timing, lock }: SyncWorkOptions,
 ): SyncWork {
   let running: Promise<void> | null = null;
-  let again = false;
+  /** What runs once more after the sync running; "read": only what the others changed. */
+  let again: "read" | "full" | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  /** When the scheduled sync was first asked for; null: none waits. */
+  /** When the write that waits was first asked for, until a sync that writes starts; null: none waits. */
   let since: number | null = null;
   let lastForeground: number | null = null;
   let unlisten: (() => void) | null = null;
+  let unlive: (() => void) | null = null;
   let closed = false;
+  let front = false;
+  /** The runtime as last seen, for what the live line brings. */
+  let watched: Runtime | null = null;
+  let live: LiveState = { connected: false, others: 0, left: null, leftOn: null };
+  let hurried: number[] = [];
+  let look: ReturnType<typeof setTimeout> | null = null;
+  let looks: number[] = [];
+  /** Set for another device's change. */
+  let ring: ReturnType<typeof setTimeout> | null = null;
+  /** The relay's setup step runs: the line stays closed, whatever is heard meanwhile (`exclusive`). */
+  let stepping = false;
+
+  /** The live line stands while the app is in front with the switch on; without it, the next look is set. */
+  const watch = (r: Runtime | null = watched) => {
+    watched = r;
+    const on = r !== null && front && !closed && !stepping && syncing(r, key);
+    backend?.live?.(on);
+    if (look) clearTimeout(look);
+    look = null;
+    if (!on || !timing.looks || live.connected) return;
+    look = setTimeout(
+      () => {
+        look = null;
+        const now = r.deps.clock.now();
+        looks = [...looks.filter((at) => now - at < LOOK_MS.within), now];
+        // One that waits to be tried again looks as well.
+        if (retry === null) void take(r);
+        else watch();
+      },
+      lookDelay(looks, r.deps.clock.now()),
+    );
+  };
+  const heard = (next: LiveState) => {
+    const joined = next.others > live.others;
+    const changed = next.connected !== live.connected;
+    live = next;
+    if (changed) watch();
+    // Another device just opened, or the network is back: what waits here goes now, not in a minute.
+    if (watched && (joined || (changed && next.connected && retry !== null))) void work.flush(watched);
+  };
+  /** The wait after a sync that didn't get through, and how many in a row didn't. */
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let failures = 0;
+  /** The last sync that was to write didn't get through. */
+  let unsent = false;
+
+  const clearRetry = () => {
+    if (retry) clearTimeout(retry);
+    retry = null;
+  };
+  const settle = (r: Runtime, through: boolean, write: boolean) => {
+    clearRetry();
+    if (write) unsent = !through;
+    const { problem } = r.device[key];
+    if (through || closed || !syncing(r, key) || (problem !== null && STUDENTS_PROBLEMS.has(problem))) {
+      failures = 0;
+      return;
+    }
+    const wait = RETRY_MS[Math.min(failures, RETRY_MS.length - 1)] ?? 0;
+    failures++;
+    retry = setTimeout(() => {
+      retry = null;
+      // One that only read tries only that again: what was written here since waits for when it is due.
+      void (unsent ? work.run(r) : take(r));
+    }, wait);
+  };
+
+  /** Set for what a sync that got through left for a later time (`SyncOutcome.due`). */
+  let left: ReturnType<typeof setTimeout> | null = null;
+  const leave = (r: Runtime, due: number | null) => {
+    if (left) clearTimeout(left);
+    left = null;
+    if (due === null || closed) return;
+    left = setTimeout(
+      () => {
+        left = null;
+        void work.run(r);
+      },
+      Math.max(0, due - r.deps.clock.now()),
+    );
+  };
 
   const clear = () => {
     if (timer) clearTimeout(timer);
     timer = null;
     since = null;
+  };
+
+  const clearRing = () => {
+    if (ring) clearTimeout(ring);
+    ring = null;
   };
 
   /** The time the background task's sync's reads end by; null: none. */
@@ -172,42 +203,61 @@ export function syncWork(
     return cleaning;
   };
 
-  async function once(r: Runtime, sync: SyncBackend): Promise<void> {
+  async function once(r: Runtime, sync: SyncBackend, write: boolean): Promise<void> {
     await lock.hold(async () => {
       if (!syncing(r, key)) return;
+      // What waits goes with this one, a hurried upload if another device is open; a change from now on is asked for anew.
+      if (write && since !== null) {
+        const now = r.deps.clock.now();
+        if (live.others > 0) hurried = [...hurried.filter((at) => now - at < HURRIED_WITHIN_MS), now];
+        clear();
+      }
       r.sync.running = { ...r.sync.running, [key]: true };
       hooks.emit();
+      let through = false;
+      let due: number | null = null;
       try {
-        const outcome = await runSync(r, sync, readsEnd(r), key);
+        const outcome = await runSync(r, sync, readsEnd(r), key, { write });
+        through = outcome.kind === "skipped" || (outcome.kind === "synced" && outcome.complete);
+        if (outcome.kind === "synced") due = outcome.due;
         if (outcome.kind === "synced" && (outcome.merged.data || outcome.merged.documents))
           await hooks.merged(r, outcome.merged);
       } catch (error) {
         hooks.report(error);
       } finally {
         r.sync.running = { ...r.sync.running, [key]: false };
+        settle(r, through, write);
+        leave(r, due);
+        watch(r);
         hooks.emit();
       }
     });
   }
 
-  const work: SyncWork = {
-    run(r) {
-      if (!backend || closed) return Promise.resolve();
-      if (running) {
-        again = true;
-        return running;
-      }
-      const sync = backend;
-      running = (async () => {
-        do {
-          again = false;
-          await once(r, sync);
-        } while (again && !closed);
-      })().finally(() => {
-        running = null;
-      });
+  function start(r: Runtime, how: "read" | "full"): Promise<void> {
+    if (!backend || closed) return Promise.resolve();
+    if (running) {
+      if (again !== "full") again = how;
       return running;
-    },
+    }
+    const sync = backend;
+    running = (async () => {
+      let next: typeof again = how;
+      while (next !== null && !closed) {
+        again = null;
+        await once(r, sync, next === "full");
+        next = again;
+      }
+    })().finally(() => {
+      running = null;
+    });
+    return running;
+  }
+  /** Takes in what the others changed; this device's own writes that wait stay for when they are due (`changesOnlyRead`). */
+  const take = (r: Runtime) => start(r, timing.changesOnlyRead && since !== null ? "read" : "full");
+
+  const work: SyncWork = {
+    run: (r) => start(r, "full"),
     async background(r, startedAt) {
       until = startedAt + BACKGROUND_SYNC_MS;
       try {
@@ -216,62 +266,101 @@ export function syncWork(
         until = null;
       }
     },
-    schedule(r, delay = timing.writeDelayMs) {
+    schedule(r, given) {
       if (!backend || closed || !syncing(r, key)) return;
       const now = r.deps.clock.now();
-      const due = syncDue(timing, now, since, delay);
+      const own = hurriedTiming(timing, live, hurried, now);
+      const due = syncDue(own, now, since, given ?? own.writeDelayMs);
       const first = since ?? now;
       clear();
       since = first;
       timer = setTimeout(
         () => {
           timer = null;
-          since = null;
           void work.run(r);
         },
         Math.max(0, due - now),
       );
     },
-    waiting: () => timer !== null,
+    waiting: () => since !== null || retry !== null,
     async foreground(r) {
+      front = true;
+      watch(r);
       const now = r.deps.clock.now();
       if (!foregroundDue(timing, now, lastForeground)) return;
       lastForeground = now;
+      // The student is back: the waits between tries start over.
+      failures = 0;
       await Promise.all([cleanUp(r), work.run(r)]);
+      // One that didn't get through isn't the foreground's sync: the next return tries again at once.
+      if (retry !== null) lastForeground = null;
     },
     async flush(r) {
-      if (!timer) return;
-      clear();
-      await work.run(r);
+      if (work.waiting()) await work.run(r);
+      else await running;
+    },
+    rest() {
+      front = false;
+      watch();
     },
     listen(r) {
+      unlive ??= backend?.onLive?.(heard) ?? null;
       // iCloud reports this device's own uploads too, about once a second while one runs: they bring nothing to read.
       unlisten ??=
         backend?.onChange((devices) => {
           if (devices !== null && devices.every((device) => device === r.device.deviceId)) return;
-          work.schedule(r, CHANGE_DELAY_MS);
+          if (closed || !syncing(r, key)) return;
+          clearRing();
+          ring = setTimeout(() => {
+            ring = null;
+            void take(r);
+          }, timing.changeDelayMs);
         }) ?? null;
     },
     async setOn(r, on) {
       await setSync(r, key, { on, problem: null });
       if (on) await work.run(r);
-      else clear();
+      else {
+        clear();
+        clearRing();
+        clearRetry();
+        watch(r);
+      }
     },
     idle: async () => {
       await running;
       await cleaning;
     },
     exclusive(step) {
+      const waits = work.waiting();
       clear();
+      clearRing();
+      clearRetry();
       // Taken at once, so a sync asked for after the step runs after it; the clean-ups take no lock and are waited for inside.
       return lock.hold(async () => {
         await cleaning;
-        return step();
+        // The step may change the space or leave it: the line belongs to the one before.
+        stepping = true;
+        watch();
+        try {
+          return await step();
+        } finally {
+          stepping = false;
+          watch();
+          // What waited before the step still does where the space stands; a step that made another one syncs at once anyway.
+          if (waits && watched) work.schedule(watched);
+        }
       });
     },
     close() {
       closed = true;
       clear();
+      if (left) clearTimeout(left);
+      clearRing();
+      clearRetry();
+      watch();
+      unlive?.();
+      unlive = null;
       unlisten?.();
       unlisten = null;
     },

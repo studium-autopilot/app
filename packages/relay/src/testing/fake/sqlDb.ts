@@ -8,10 +8,17 @@ import relayMigration from "../../../../../apps/connector/migrations/relay/0001_
 import usageMigration from "../../../../../apps/connector/migrations/relay/0002_usage.sql?raw";
 import openMigration from "../../../../../apps/connector/migrations/relay/0003_open.sql?raw";
 import usedMigration from "../../../../../apps/connector/migrations/relay/0004_used_challenges.sql?raw";
+import shareMigration from "../../../../../apps/connector/migrations/relay/0005_open_share.sql?raw";
 import type { RelayDb, RelayStatement, RelayValue } from "../../server";
 
 /** Every relay migration in order, as `wrangler d1 migrations apply` runs them (`fake.test.ts` checks none is missing). */
-export const RELAY_MIGRATIONS: readonly string[] = [relayMigration, usageMigration, openMigration, usedMigration];
+export const RELAY_MIGRATIONS: readonly string[] = [
+  relayMigration,
+  usageMigration,
+  openMigration,
+  usedMigration,
+  shareMigration,
+];
 
 let engine: ReturnType<typeof initSqlJs> | null = null;
 

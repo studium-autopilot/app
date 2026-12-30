@@ -49,7 +49,8 @@ describe("the Worker", () => {
   it("runs worker.ts in production and dev.ts only in the dev environment; production's pepper is no var", () => {
     expect(/^main = "src\/worker\.ts"$/m.test(section(""))).toBe(true);
     expect(/^main = "src\/dev\.ts"$/m.test(section("env.dev"))).toBe(true);
-    expect(wranglerToml).not.toMatch(/^\[vars\]/m);
+    // The relay's switch and nothing else: a secret belongs in `wrangler secret`, never in this public file.
+    expect(section("vars").match(/^\s*[\w."-]+\s*=.*$/gm)).toEqual(['SYNC_RELAY = "on"']);
     expect(section("env.dev.vars")).toMatch(/^PEPPER = /m);
   });
 

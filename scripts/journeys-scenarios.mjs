@@ -103,6 +103,18 @@ export const SCENARIO_JOURNEYS = [
     args: ["--mensa", "partial", ...MENSA, ...expect("Aktualisiert 12:00", "2 Einträge des Speiseplans nicht lesbar")],
   },
   {
+    // Monday to Wednesday lie in the closure although the feed lists them: the page opens on Thursday.
+    id: "scenario-mensa-break",
+    area: "mensa",
+    covers: ["mensa-closure"],
+    args: [
+      "--mensa",
+      "break",
+      ...MENSA,
+      ...expect("Geschlossen bis Mi 18.11., wieder Do 19.11. um 11:30", "Donnerstag, 19. November"),
+    ],
+  },
+  {
     // The sheet while the send takes its 3 s.
     id: "scenario-mail-slow",
     area: "postfach",

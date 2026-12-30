@@ -5,7 +5,6 @@ import {
   Icon,
   ICON,
   PRESSED_OPACITY,
-  RADIUS,
   SPACE,
   TAP,
   textScale,
@@ -15,7 +14,7 @@ import {
   useLayout,
   useTheme,
 } from "../../ui";
-import { openPageLink } from "../../runtime/navigation";
+import { router } from "expo-router";
 import { todayHead } from "./todayHead";
 
 export interface TodayGreetingProps {
@@ -23,43 +22,33 @@ export interface TodayGreetingProps {
   /** Berlin minutes after midnight. */
   minute: number;
   name?: string;
-  /** The study semester's forms under the date, longest first; none where the page names it elsewhere (an iPad's strip). */
+  /** The study semester's forms, longest first, beside the date under the greeting; none where the page names it elsewhere (an iPad's strip). */
   second?: readonly string[];
-  /** The magnifier, on a phone: a sidebar has the search itself. */
-  search?: boolean;
-  /** The round button to Mensa, Kontakte & Orte and Einstellungen, where the bar has no tab for them. */
-  more?: boolean;
 }
 
-/** The search button as `PageHead` draws a page's action: 40 pt wide, its padding reaching past the margin where it stands last. */
+/** The search button as `PageHead` draws a page's action: 40 pt wide, its padding reaching past the margin. */
 const SEARCH = 40;
 const SEARCH_OVER = SPACE.xs;
-/** The round button and the gap before it. */
-const ROUND = 36;
-const ROUND_ROOM = ROUND + SPACE.xs;
 
 /**
- * Heute's head (`todayHead`): the greeting's first line with the date beside it as one row, the rest of the name under that row
- * across the whole line, so a name breaks only where it is wider than the line (broken at the date's column, it read "Maria" /
- * "Johanna" / "Katharina" with half the line empty beside it, review 22.11.). Where the date and the semester are taller than
- * the first line (the accessibility sizes on an iPhone), the row is as tall as they are and the name's lines start under it.
- * At the first line's end a phone's magnifier opens the app's search, the one Studium's head opens (UI review 22.12.: the page a
+ * Heute's head (`todayHead`): on an iPhone the greeting, and under it the date with the study semester at the line's end; on an
+ * iPad the greeting's first line with the date beside it as one row. The rest of a long name stands under the first line across the
+ * whole width, so a name breaks only where it is wider than the line (review 22.11.). At the first line's end the magnifier opens the app's search, the one Studium's head opens (UI review 22.12.: the page a
  * student starts on had no way to it). VoiceOver reads one heading, the whole sentence.
  */
-export function TodayGreeting({ today, minute, name, second, search, more }: TodayGreetingProps) {
+export function TodayGreeting({ today, minute, name, second }: TodayGreetingProps) {
   const { width, regular, margin } = useLayout();
   const { fontScale } = useWindowDimensions();
   const { colors } = useTheme();
   const displaySize = regular ? TYPE.display : TYPE_COMPACT.display;
   const titleSize = displaySize * textScale("display", fontScale);
-  const over = search && !more ? SEARCH_OVER : 0;
   const head = todayHead({
     date: today,
     minute,
     name,
     second,
     width: width - 2 * margin,
-    aside: (search ? SEARCH - over : 0) + (more ? ROUND_ROOM : 0),
+    aside: SEARCH - SEARCH_OVER,
     greetingSize: titleSize,
     dateSize: TYPE.meta * textScale("meta", fontScale),
     secondSize: TYPE.small * textScale("small", fontScale),
@@ -68,19 +57,25 @@ export function TodayGreeting({ today, minute, name, second, search, more }: Tod
   const type = size !== displaySize ? { fontSize: size, lineHeight: displayLineHeight(size) } : null;
   /** A greeting line as drawn: `Txt` sets the unscaled size's line, and Dynamic Type grows it as far as the serif grows. */
   const line = displayLineHeight(size) * textScale("display", fontScale);
-  // The largest text sizes: the date under the greeting, as a row's state goes under its title (`stateBeside`).
   const under = head.beside === 0;
+  const dateLine = under && head.oneLine && head.second !== null;
   const lines = head.greeting.split("\n");
   const rest = lines.slice(1);
   const slop = Math.max(0, (TAP - line) / 2);
   const date = (
-    // Centred on the greeting's first line; taller (the accessibility sizes on an iPhone), it makes the row as tall as itself.
-    <View style={under ? null : [styles.side, { minHeight: line }]}>
-      <Txt variant="meta" tone="text" weight="semibold" fit={0.9} style={under ? null : styles.right}>
+    // Beside the greeting it is centred on its first line.
+    <View style={under ? (dateLine ? styles.dateLine : null) : [styles.side, { minHeight: line }]}>
+      <Txt
+        variant="meta"
+        tone="text"
+        weight="semibold"
+        fit={0.9}
+        style={under ? (dateLine ? styles.shrink : null) : styles.right}
+      >
         {head.date}
       </Txt>
       {head.second ? (
-        <Txt variant="small" tone="muted" fit={0.9} style={under ? null : styles.right}>
+        <Txt variant="small" tone="muted" fit={0.9} style={dateLine ? [styles.shrink, styles.right] : null}>
           {head.second}
         </Txt>
       ) : null}
@@ -95,34 +90,17 @@ export function TodayGreeting({ today, minute, name, second, search, more }: Tod
             {lines[0]}
           </Txt>
         </View>
-        <View style={[styles.end, { marginRight: -over }]}>
+        <View style={styles.end}>
           {under ? null : date}
-          {search ? (
-            <Pressable
-              onPress={() => openPageLink("/studium/suche")}
-              accessibilityRole="button"
-              accessibilityLabel="Suchen"
-              hitSlop={{ top: slop, bottom: slop, left: SPACE.xs, right: SPACE.xs }}
-              style={({ pressed }) => [styles.search, { height: line }, pressed ? { opacity: PRESSED_OPACITY } : null]}
-            >
-              <Icon name="magnifyingglass" size={ICON.bar} color={colors.accentText} />
-            </Pressable>
-          ) : null}
-          {more ? (
-            <Pressable
-              onPress={() => openPageLink("/einstellungen")}
-              accessibilityRole="button"
-              accessibilityLabel="Campus und Einstellungen"
-              hitSlop={SPACE.xs}
-              style={({ pressed }) => [
-                styles.round,
-                { backgroundColor: colors.card, borderColor: colors.frame, marginVertical: (line - ROUND) / 2 },
-                pressed ? { opacity: PRESSED_OPACITY } : null,
-              ]}
-            >
-              <Icon name="person" size={ICON.row} color={colors.accentText} />
-            </Pressable>
-          ) : null}
+          <Pressable
+            onPress={() => router.push("/studium/suche")}
+            accessibilityRole="button"
+            accessibilityLabel="Suchen"
+            hitSlop={{ top: slop, bottom: slop, left: SPACE.xs, right: SPACE.xs }}
+            style={({ pressed }) => [styles.search, { height: line }, pressed ? { opacity: PRESSED_OPACITY } : null]}
+          >
+            <Icon name="magnifyingglass" size={ICON.bar} color={colors.accentText} />
+          </Pressable>
         </View>
       </View>
       {rest.length ? (
@@ -153,17 +131,11 @@ const styles = StyleSheet.create({
   // such a line took right to left as its direction too and drew "محمد علي Alexander" as "Alexander محمد علي". An Arabic or Hebrew
   // word's letters still run right to left.
   greeting: { textAlign: "left", writingDirection: "ltr" },
-  end: { flexDirection: "row", alignItems: "flex-start", flexShrink: 0 },
+  end: { flexDirection: "row", alignItems: "flex-start", flexShrink: 0, marginRight: -SEARCH_OVER },
   search: { width: SEARCH, alignItems: "center", justifyContent: "center" },
-  round: {
-    width: ROUND,
-    height: ROUND,
-    borderRadius: RADIUS.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginLeft: SPACE.xs,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  dateLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: SPACE.m },
+  // Native text in a row keeps its full width unless told otherwise: bold text ran over the edge instead of shrinking (`fit`).
+  shrink: { flexShrink: 1 },
   side: { flexShrink: 0, alignItems: "flex-end", justifyContent: "center" },
   right: { textAlign: "right" },
 });

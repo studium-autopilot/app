@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useActions, useSnapshotSelector } from "../../state/store";
-import { FLOAT_HEIGHT, Icon, ICON, PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
+import { Icon, ICON, NAV_FOOTPRINT, PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { floatShadow, floatSurface } from "./floatLook";
 import { isRefreshKey } from "./refreshKeys";
 
@@ -9,12 +9,12 @@ import { isRefreshKey } from "./refreshKeys";
 const SCOPE = "all";
 
 /**
- * The Windows app's way to refresh, where a mouse can't pull: "Aktualisieren" in the sync
- * note's place over the bar (`at`) and of its shape, so the note that follows grows out of the button that started it. Its own spinner shows
+ * The Windows app's way to refresh, where a mouse can't pull: "Aktualisieren" left of ≡, in the
+ * sync note's place and of its shape, so the note that follows grows out of the button that started it. Its own spinner shows
  * till the refresh reached ILIAS or Alma, or while one the app started runs; a click then joins it, and the note shows the rest.
  * Tab reaches it, Enter and Space press it; F5 and Ctrl+R do the same anywhere (`useRefreshKeys`).
  */
-export function RefreshButton({ at }: { at: ViewStyle }) {
+export function RefreshButton({ right, bottom }: { right: number; bottom: number }) {
   const running = useSnapshotSelector((s) => s.connections.refresh.running);
   const actions = useActions();
   const theme = useTheme();
@@ -34,9 +34,10 @@ export function RefreshButton({ at }: { at: ViewStyle }) {
       accessibilityState={{ busy: running }}
       style={({ pressed }) => [
         styles.button,
-        at,
         {
-          minHeight: FLOAT_HEIGHT,
+          right,
+          bottom,
+          minHeight: NAV_FOOTPRINT,
           backgroundColor: hovered ? colors.accentSoft : floatSurface(theme),
           boxShadow: floatShadow(theme),
         },
@@ -81,6 +82,7 @@ export function useRefreshKeys(active: boolean): void {
 
 const styles = StyleSheet.create({
   button: {
+    position: "absolute",
     flexDirection: "row",
     alignItems: "center",
     gap: SPACE.s,

@@ -11,6 +11,7 @@ import { androidKeyProof } from "../native/androidKeyProof";
 import type { SecretStore } from "../native/credentials";
 import { nativeKeyAttest } from "../native/keyAttest.android";
 import { relayHttp } from "../native/relayHttp";
+import { nativeRelayDial } from "../native/relayLive";
 import { relayPlatform } from "../native/sealing";
 import { relayDeps } from "../services/relay/deps";
 import { storeFailureName } from "../services/relay/keeper";
@@ -32,6 +33,7 @@ export function emulatorRelay({
     http: relayHttp(RELAY_ORIGIN, (url, init) =>
       fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
     ),
+    dial: nativeRelayDial,
     platform: relayPlatform,
     // Android's gate: its key attestation, `open` where the server refuses it (an emulator's software root).
     creation: androidKeyProof(relayPlatform, nativeKeyAttest()),

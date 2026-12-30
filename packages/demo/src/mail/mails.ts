@@ -13,6 +13,12 @@ export interface DemoAttachment {
   pages: readonly PdfPage[];
 }
 
+/** A picture in the text of a mail, as base64. */
+export interface DemoPicture {
+  fileName: string;
+  png: string;
+}
+
 export interface DemoMail {
   uid: number;
   folder: MailFolder;
@@ -29,6 +35,10 @@ export interface DemoMail {
   flagged?: boolean;
   blocks: readonly MailBlock[];
   attachments?: readonly DemoAttachment[];
+  picture?: DemoPicture;
+  /** The mail it answers, by number: both belong to one conversation. */
+  answers?: number;
+  unsubscribe?: string;
 }
 
 const p = (...spans: (string | MailSpan)[]): MailBlock => ({
@@ -42,6 +52,9 @@ const item = (text: string, ordinal: number | null = null): MailBlock => ({
   ordinal,
 });
 const quote = (text: string): MailBlock => ({ kind: "quote", spans: [{ text }], depth: 1 });
+
+/** The student's own folder in the demo, beside those every mailbox has. */
+export const DEMO_FOLDER: MailFolder = "box:Mail/Praktikum";
 
 const FACHSCHAFT: MailAddress = { name: "Fachschaft Wirtschaftswissenschaft", address: "fachschaft@wiwi.example.org" };
 const ILIAS: MailAddress = { name: "ILIAS Universität", address: "ilias-noreply@example.org" };
@@ -189,6 +202,7 @@ export const DEMO_MAILS: readonly DemoMail[] = [
     uid: 102,
     folder: "inbox",
     from: CAREER,
+    unsubscribe: "https://career.example.org/newsletter/abmelden",
     to: [DEMO_STUDENT],
     daysAgo: 9,
     minute: 9 * 60,
@@ -241,12 +255,14 @@ export const DEMO_MAILS: readonly DemoMail[] = [
     daysAgo: 2,
     minute: 19 * 60 + 3,
     seen: true,
+    answers: 105,
     subject: "Re: Tutorium B180 fällt am Freitag aus",
     blocks: [
       p("Hi Lena,"),
       p("danke für Bescheid, Montag passt mir."),
       p("Viele Grüße"),
       p("Alex"),
+      p("Am Samstag, 18:47 schrieb Lena Muster:"),
       quote("das Tutorium am Freitag fällt leider aus."),
     ],
   },
@@ -276,5 +292,21 @@ export const DEMO_MAILS: readonly DemoMail[] = [
     seen: true,
     subject: "Frage zu Aufgabe 2",
     blocks: [p("Sehr geehrter Herr Beispiel,"), p("bei Aufgabe 2 ist mir nicht klar, ob")],
+  },
+  {
+    uid: 2,
+    folder: DEMO_FOLDER,
+    from: { name: "Mara Beispiel", address: "mara.beispiel@firma.example.org" },
+    to: [DEMO_STUDENT],
+    daysAgo: 20,
+    minute: 13 * 60 + 25,
+    seen: true,
+    subject: "Praktikum im Frühjahr: nächste Schritte",
+    blocks: [
+      p("Hallo Alex,"),
+      p("danke für das gute Gespräch. Den Vertrag schicke ich dir in den nächsten Tagen zu."),
+      p("Viele Grüße"),
+      p("Mara"),
+    ],
   },
 ];

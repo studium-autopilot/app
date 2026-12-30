@@ -1,12 +1,14 @@
 /**
  * Reads the Studierendenwerk's meal-plan feed (`/wp-json/mealplans/v1/canteens/<feed>`): `{ "<feed>": { menus: [...] } }`, or
  * `[]` for a canteen without a plan. Each menu is one meal on one day: `menuDate`, `menuLine`, `menu` (its parts, marks in
- * brackets: "[vegan]", "[V]", "[S/R]"), `studentPrice` ("3,70", or "-"), `meats`, `icons`, `filtersInclude` and `allergens`
- * (codes: "Gl-a", "ML", "ALK"). The feed is undocumented, so the reader is lenient per entry and strict about the frame: a
- * frame it doesn't know is `unrecognised`, never an empty plan.
+ * brackets: "[vegan]", "[V]", "[S/R]"), `studentPrice` and `guestPrice` ("3,70", or "-"), `meats`, `icons`, `filtersInclude`,
+ * `allergens` and `additives` (codes: `codes.ts`) and `co2`. Its photos are the site's placeholder and its `pupilPrice` is the
+ * guests'; the site shows neither, nor does the app. The feed is undocumented, so the reader is lenient per entry and strict about
+ * the frame: a frame it doesn't know is `unrecognised`, never an empty plan.
  */
 import { cleanLine, isIsoDate, truncate } from "@studium-autopilot/core";
-import { ALLERGENS, type Allergen, type Meal, type MealDay, type MealPlanRead, type Meat } from "./types";
+import { readAdditives, readAllergens } from "./codes";
+import { MEAL_LABELS, type Meal, type MealDay, type MealLabel, type MealPlanRead, type Meat } from "./types";
 
 /** About 90 menus for three weeks of a large Mensa; far more is not this feed. */
 const MAX_MENUS = 1000;
@@ -24,24 +26,6 @@ const MEAT: Readonly<Record<string, Meat>> = {
   W: "game",
 };
 
-/** The legend of the Studierendenwerk's allergen codes (its page "Allergene & Zusatzstoffe"); sub-codes ("Gl-a") count as their group. */
-const ALLERGEN: Readonly<Record<string, Allergen>> = {
-  Gl: "gluten",
-  Kr: "crustaceans",
-  Ei: "egg",
-  Fi: "fish",
-  Er: "peanut",
-  So: "soy",
-  ML: "milk",
-  Nu: "nuts",
-  Se: "celery",
-  Sn: "mustard",
-  Sa: "sesame",
-  Sf: "sulphites",
-  Lu: "lupin",
-  We: "molluscs",
-};
-
 const UNRECOGNISED: MealPlanRead = { kind: "unrecognised" };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -54,10 +38,18 @@ const tokens = (mark: string): string[] => mark.split(/[\s/|,]+/).filter(Boolean
 
 const MARK = /\[([^[\]]*)\]/g;
 
+/** The marks of the site's own legend beside the diet and the meats, in lower case. */
+const LABEL: Readonly<Record<string, MealLabel>> = {
+  top: "recommended",
+  bio: "organic",
+  mensavital: "mensaVital",
+};
+
 interface Marks {
   vegan: boolean;
   vegetarian: boolean;
   meats: Set<Meat>;
+  labels: Set<MealLabel>;
 }
 
 function addMark(marks: Marks, token: string): void {
@@ -65,8 +57,22 @@ function addMark(marks: Marks, token: string): void {
   else if (token === "V") marks.vegetarian = true;
   else {
     const meat = MEAT[token];
+    const label = LABEL[token.toLowerCase()];
     if (meat) marks.meats.add(meat);
+    else if (label) marks.labels.add(label);
   }
+}
+
+/**
+ * The diet and the meats a mark names, the same for "[S/R]" and "[R|S]"; "" for one that names neither: "Gratin [V] [bio]" is one
+ * dish, not a choice of two.
+ */
+function choiceKey(mark: string): string {
+  const named = tokens(mark).flatMap((token) => {
+    if (/^veg(an)?$/i.test(token)) return ["vegan"];
+    return token === "V" || MEAT[token] ? [token] : [];
+  });
+  return [...new Set(named)].sort().join("/");
 }
 
 /** "3,70" → 370; anything else ("-", "") → null. */
@@ -75,36 +81,28 @@ function cents(value: unknown): number | null {
   return match ? Number(match[1]) * 100 + Number(match[2]) : null;
 }
 
-function readAllergens(codes: readonly string[]): Pick<Meal, "allergens" | "otherAllergens" | "alcohol"> {
-  const known = new Set<Allergen>();
-  const other: string[] = [];
-  let alcohol = false;
-  for (const raw of codes) {
-    const code = cleanLine(raw);
-    if (!code) continue;
-    if (code.toUpperCase() === "ALK") alcohol = true;
-    else {
-      const allergen = ALLERGEN[code.split("-")[0] ?? ""];
-      if (allergen) known.add(allergen);
-      else {
-        // Deduplicated as kept: two long codes that cut to the same text are one entry.
-        const kept = truncate(code, 12);
-        if (!other.includes(kept)) other.push(kept);
-      }
-    }
-  }
-  return { allergens: ALLERGENS.filter((a) => known.has(a)), otherAllergens: other, alcohol };
-}
-
 function readMeal(entry: unknown): { date: string; meal: Meal } | null {
   if (!isRecord(entry) || typeof entry.menuDate !== "string" || !isIsoDate(entry.menuDate)) return null;
   const line = truncate(cleanLine(typeof entry.menuLine === "string" ? entry.menuLine : ""), LINE_MAX);
-  const marks: Marks = { vegan: /vegan/i.test(line), vegetarian: /vegetarisch|veget\./i.test(line), meats: new Set() };
+  const marks: Marks = {
+    vegan: /vegan/i.test(line),
+    vegetarian: /vegetarisch|veget\./i.test(line),
+    meats: new Set(),
+    labels: new Set(),
+  };
   const parts: string[] = [];
+  const marked: string[] = [];
+  const seen = new Set<string>();
   for (const raw of strings(entry.menu).slice(0, MAX_PARTS)) {
-    for (const [, mark = ""] of raw.matchAll(MARK)) tokens(mark).forEach((token) => addMark(marks, token));
+    for (const [, mark = ""] of raw.matchAll(MARK)) {
+      tokens(mark).forEach((token) => addMark(marks, token));
+      const key = choiceKey(mark);
+      if (key) seen.add(key);
+    }
     const part = cleanLine(raw.replace(MARK, " ")).replace(/^[\s,;]+|[\s,;]+$/g, "");
-    if (part) parts.push(truncate(part, PART_MAX));
+    if (!part) continue;
+    parts.push(truncate(part, PART_MAX));
+    marked.push(truncate(cleanLine(raw), PART_MAX));
   }
   if (!parts.length) return null;
   for (const mark of [...strings(entry.icons), ...strings(entry.filtersInclude), ...strings(entry.meats)])
@@ -114,12 +112,17 @@ function readMeal(entry: unknown): { date: string; meal: Meal } | null {
     meal: {
       line,
       parts,
+      choices: seen.size > 1 ? marked : null,
       side: /buffet|beilage|dessert/i.test(line),
       vegan: marks.vegan,
       vegetarian: marks.vegetarian,
       meats: [...marks.meats],
       ...readAllergens(strings(entry.allergens)),
+      ...readAdditives(strings(entry.additives)),
+      labels: MEAL_LABELS.filter((label) => marks.labels.has(label)),
       studentPrice: cents(entry.studentPrice),
+      guestPrice: cents(entry.guestPrice),
+      co2: typeof entry.co2 === "number" && entry.co2 > 0 ? Math.round(entry.co2) : null,
     },
   };
 }

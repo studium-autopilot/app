@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
+  ActionTile,
   AreaHead,
   Button,
   Card,
@@ -10,6 +11,7 @@ import {
   DateBlock,
   EmptyState,
   joinParts,
+  LinkCard,
   LockCard,
   moduleColour,
   NoticeLine,
@@ -17,6 +19,8 @@ import {
   SearchField,
   Segmented,
   SPACE,
+  StatusMark,
+  IconButton,
   StepButton,
   Swatch,
   TextField,
@@ -45,6 +49,12 @@ const TAGS = [
   { key: "wahl" as const, label: "Wahl" },
   { key: "seminar" as const, label: "Seminar" },
 ];
+
+const LINKS = [
+  { name: "Portal", symbol: "building.columns", layout: "stacked", lead: true },
+  { name: "Bibliothek", symbol: "books.vertical", layout: "stacked" },
+  { name: "WLAN", about: "Einrichtung", symbol: "wifi", layout: "beside" },
+] as const;
 
 export function PrimitivesSection() {
   const { colors, look } = useTheme();
@@ -82,6 +92,7 @@ export function PrimitivesSection() {
           <Button label="Gesperrt" disabled onPress={() => setTaps((n) => n + 1)} />
           <Button label="Lädt" busy onPress={() => setTaps((n) => n + 1)} />
           <CopyButton text="SA-DEMO-42" />
+          <IconButton icon="line.3.horizontal.decrease.circle" label="Filtern" onPress={() => setTaps((n) => n + 1)} />
         </View>
         <View style={styles.wrap}>
           <Button label="Bündig links" variant="quiet" flush="leading" onPress={() => setTaps((n) => n + 1)} />
@@ -130,6 +141,33 @@ export function PrimitivesSection() {
           <Pill label="Inoffiziell" tone="info" symbol="info.circle" />
         </View>
         <View style={styles.wrap}>
+          <StatusMark text="jetzt bis 12:00" emphasis="now" />
+          <StatusMark text="heute ab 13:00" emphasis="soon" symbol="phone" />
+          <StatusMark text="morgen ab 10:00" emphasis="later" />
+        </View>
+        <View style={styles.actions}>
+          <ActionTile
+            label="Termin"
+            icon="calendar.badge.plus"
+            recommended
+            onPress={() => setTaps((n) => n + 1)}
+            accessibilityLabel="Termin buchen"
+          />
+          <ActionTile label="E-Mail" icon="envelope" onPress={() => setTaps((n) => n + 1)} />
+          <ActionTile label="Anrufen" icon="phone" onPress={() => setTaps((n) => n + 1)} />
+        </View>
+        <TileGrid columns={3}>
+          {LINKS.map((link) => (
+            <LinkCard
+              key={link.name}
+              {...link}
+              onPress={() => setTaps((n) => n + 1)}
+              accessibilityLabel={link.name}
+              accessibilityHint="Zählt einen Tipp"
+            />
+          ))}
+        </TileGrid>
+        <View style={styles.wrap}>
           <DateBlock date="2026-11-18" color={colors.warn} />
           <DateBlock date="2027-02-08" color={colors.bad} />
           <Swatch color={moduleColour(look, 1)} />
@@ -171,5 +209,6 @@ export function PrimitivesSection() {
 const styles = StyleSheet.create({
   section: { gap: SPACE.m },
   wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.s },
+  actions: { flexDirection: "row", gap: SPACE.s },
   stepper: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
 });

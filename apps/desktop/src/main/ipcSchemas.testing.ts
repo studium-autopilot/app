@@ -77,6 +77,7 @@ export function setupHarness() {
       write: rejectTouch,
       full: rejectTouch,
       cleanUp: rejectTouch,
+      live: rejectTouch,
       inSpace: rejectTouch,
       uploadsDone: rejectTouch,
       keeper: {

@@ -1,6 +1,6 @@
 /**
  * Einstellungen' device settings: appearance and colours, where the documents live, sync with the other devices, notifications,
- * and the sidebar's width and folded modules. `createAppStore` spreads them into its actions and passes what they set off.
+ * and the ≡ list's folded modules. `createAppStore` spreads them into its actions and passes what they set off.
  */
 import type { StudyData } from "@studium-autopilot/core";
 import { chooseStorage } from "../services/documentStorage";
@@ -38,10 +38,7 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
     setChangeNotifications: act((r, kind, on) =>
       setDevice(r, "changeNotifications", { ...r.device.changeNotifications, [kind]: on }),
     ),
-    setSidebarModules: act((r, open) => setDevice(r, "sidebarModules", open)),
-    setSidebar: act((r, sidebar) => setDevice(r, "sidebar", sidebar)),
-    setBarVersion: act((r, version) => setDevice(r, "barVersion", version)),
-    setModulePart: act((r, part) => setDevice(r, "modulePart", part)),
+    setMenuModulesOpen: act((r, open) => setDevice(r, "menuModulesOpen", open)),
     setDatesView: act((r, view) => setDevice(r, "datesView", view)),
     putAwayLoginCard: act((r) => setDevice(r, "loginCardPutAway", true)),
   };

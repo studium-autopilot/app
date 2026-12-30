@@ -24,8 +24,8 @@ export const testEnv = {
   backed: 0,
   haptics: 0,
   announced: [] as string[],
-  /** The route the page is on (`navigation`); "own" is the tab's own page. */
-  page: "own",
+  /** The parameters of the route the page is on. */
+  params: {} as Record<string, string>,
 };
 
 export const capture = {
@@ -104,10 +104,15 @@ export const rnMocks = {
       View: hostComponent("Animated.View"),
       Value: class {
         constructor(public value: number) {}
+        setValue(value: number) {
+          this.value = value;
+        }
         interpolate = ({ outputRange }: { outputRange: readonly unknown[] }) => outputRange[0];
       },
       timing: () => ({ start: () => undefined }),
     },
+    /** Its handlers stand on the node as the row gave them, for a test to call. */
+    PanResponder: { create: (handlers: Record<string, unknown>) => ({ panHandlers: handlers }) },
     Platform: {
       get OS() {
         return testEnv.os;
@@ -142,16 +147,14 @@ export const rnMocks = {
     SafeAreaInsetsContext: Insets,
     useSafeAreaInsets: () => useContext(Insets),
   },
-  /** `expo-router/react-navigation`: the page stands in a tab's stack, by default as the tab's own page. */
-  navigation: {
-    useRoute: () => ({ key: testEnv.page, name: testEnv.page }),
-    useNavigationState: <T>(read: (state: object) => T) =>
-      read({ routeNames: ["own"], routes: [{ key: "own", name: "own" }] }),
-  },
   expoSymbols: {
     SymbolView: hostComponent("Icon"),
   },
   expoHaptics: {
+    ImpactFeedbackStyle: { Light: "light" },
+    impactAsync: async () => {
+      testEnv.haptics++;
+    },
     selectionAsync: async () => {
       testEnv.haptics++;
     },
@@ -163,5 +166,6 @@ export const rnMocks = {
       back: () => testEnv.backed++,
       canGoBack: () => true,
     },
+    useLocalSearchParams: () => testEnv.params,
   },
 };

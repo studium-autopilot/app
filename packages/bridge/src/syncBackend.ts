@@ -5,6 +5,7 @@
  * know nothing of what is behind it: iCloud (`native/iCloudSync.ts`), and our relay, which encrypts each file on the device
  * before it leaves. A device may use both; each has its own marks (`SyncKey`).
  */
+import type { IsoDate } from "@studium-autopilot/core";
 
 export interface SyncFile {
   device: string;
@@ -93,9 +94,21 @@ export type SyncRead =
    */
   | { kind: "newer" };
 
+/** What a backend with a live line (the relay) knows of the student's other devices now. */
+export interface LiveState {
+  /** The line stands: another device's change is heard at once. False: the sync looks for changes itself now and then. */
+  connected: boolean;
+  /** How many of the student's other devices have the app open. */
+  others: number;
+  /** How many uploads this device may still make today, as the last one's answer said; null: not known yet. */
+  left: number | null;
+  /** The Berlin day `left` is of: the next one has its own. */
+  leftOn: IsoDate | null;
+}
+
 /**
  * Every call must end within a bounded time, answering `unavailable`, `failed` or `pending` when the cloud doesn't: syncs through
- * all backends run one after another (`SyncLock` in `state/syncWork.ts`), so one call that hangs would hold the other backend's
+ * all backends run one after another (`SyncLock` in `state/syncLock.ts`), so one call that hangs would hold the other backend's
  * syncs back too. iCloud's reads wait at most their `timeoutMs` and its listing falls back after 15 s; its writes and its
  * availability work on the device's own container. The relay puts a time limit on each of its requests (`services/relay/`).
  */
@@ -131,6 +144,13 @@ export interface SyncBackend {
    * the cloud didn't say. Returns the unsubscribe.
    */
   onChange(listener: (devices: readonly string[] | null) => void): () => void;
+  /**
+   * Opens or closes the live line, open while the app is in front and the switch is on; what comes over it is heard by `onChange`
+   * and `onLive`. Absent: the backend has none (iCloud, whose own query reports changes).
+   */
+  live?(on: boolean): void;
+  /** Hears each change of `LiveState`. Returns the unsubscribe. */
+  onLive?(listener: (state: LiveState) => void): () => void;
   /**
    * What the backend deletes on its server for this device whatever its switch says, at launch and in the foreground outside demo
    * mode: the relay's device that an earlier install left in the Keychain. Bounded like every call.

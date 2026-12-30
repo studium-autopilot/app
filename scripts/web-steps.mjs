@@ -9,6 +9,7 @@ import { press } from "./web-tap.mjs";
  * wait as long for theirs.
  */
 const STEP_TIMEOUT = 10_000;
+const SWIPE = 150;
 const TAPPABLE = ["button", "link", "tab", "checkbox", "radio", "switch", "option", "menuitem"];
 const DIALOGS = "[role=dialog], [role=alertdialog], [aria-modal=true]";
 
@@ -17,7 +18,8 @@ export const STEP_KINDS = [
   "tap",
   "tap-exact",
   "long-press",
-  "nav",
+  "swipe-left",
+  "swipe-right",
   "type",
   "key",
   "scroll",
@@ -77,17 +79,6 @@ const pressable =
   };
 
 /**
- * What --nav presses: an entry of the phone's bar or of the sidebar (both are the element named "Seiten"), whose name is the
- * page's or the tab's and may go on with what waits there ("Lernen, 13 Karten fällig").
- */
-const navEntry =
-  ({ value }) =>
-  (scope) => {
-    const name = JSON.stringify(value).slice(1, -1);
-    return [scope.locator(`[aria-label="Seiten"] :is([aria-label="${name}"], [aria-label^="${name},"])`)];
-  };
-
-/**
  * What --type fills: the first field, or with --field the one whose own name or own label (the text right before it: a
  * TextField's caption) is the label, else whose name or label contains it. Only a field's own label counts: a text that is the
  * label elsewhere on the page ("ECTS" over a table) never hands the step to the next field after it.
@@ -102,6 +93,17 @@ const fillable =
     const labelled = (exact) => scope.getByText(field, { exact }).locator(own);
     return [fields(field, true).or(labelled(true)), fields(field, false).or(labelled(false))];
   };
+
+/** Draws the element sideways as a finger does, far enough for the action behind a row (`ui/rows/swipe.ts`), and lets go. */
+async function swipe(page, target, direction) {
+  await target.scrollIntoViewIfNeeded({ timeout: STEP_TIMEOUT });
+  const { x, y, width, height } = await target.boundingBox();
+  const from = { x: x + width / 2, y: y + height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + direction * SWIPE, from.y, { steps: 12 });
+  await page.mouse.up();
+}
 
 /** `tap "Label"`, with the step's --role or --field, for the failure line. */
 const describe = ({ kind, value, role, field, files }) =>
@@ -160,8 +162,8 @@ export async function runSteps(
         timeout: STEP_TIMEOUT,
         info: (line) => info(`  ${label}: ${describe({ kind, value, ...step })}: ${line}`),
       });
-    } else if (kind === "nav") {
-      await press(page, await find(page, navEntry({ value })), { timeout: STEP_TIMEOUT, info });
+    } else if (kind === "swipe-left" || kind === "swipe-right") {
+      await swipe(page, await find(page, pressable({ kind, value, ...step })), kind === "swipe-left" ? -1 : 1);
     } else if (kind === "type") {
       const field = await find(page, fillable(step));
       // A date field (`DateTimeRow.web.tsx`) takes only `YYYY-MM-DD`; a step gives the day as the student reads it.

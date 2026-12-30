@@ -8,11 +8,12 @@ export function FirstNameSheet() {
   const study = useSnapshotSelector((s) => s.study);
   const actions = useActions();
   const toast = useToast();
-  const stored = study.profile.firstName;
-  const [name, setName] = useState(stored ?? "");
+  // What the sheet showed when it opened: a name synced in while it is open must not turn an untouched save into a write.
+  const [shown] = useState(study.profile.firstName);
+  const [name, setName] = useState(shown ?? "");
   const save = () => {
     const value = name.trim() || undefined;
-    if (value !== stored) {
+    if (value !== shown) {
       void actions.study.updateProfile({ firstName: value });
       toast({ text: value === undefined ? "Vorname entfernt." : "Vorname gesichert." });
     }

@@ -34,7 +34,14 @@ export interface Merged {
   renamed: boolean;
 }
 
-export type SyncOutcome = { kind: "skipped" } | { kind: "unavailable" } | { kind: "synced"; merged: Merged };
+/**
+ * `complete`: everything there was to read and write was; false: the rest waits for the next sync, which should come soon. `due`:
+ * when the next one should come at the latest although all is done now (`Carried.due`).
+ */
+export type SyncOutcome =
+  | { kind: "skipped" }
+  | { kind: "unavailable" }
+  | { kind: "synced"; merged: Merged; complete: boolean; due: number | null };
 
 export { syncing } from "./syncFiles";
 
@@ -48,14 +55,15 @@ export async function setSync(rt: Runtime, key: SyncKey, patch: Partial<SyncValu
 /**
  * `until`: no read ends after it (the background task's time); what is left is read at the next sync. `key`: the device value
  * holding this backend's switch and marks, `sync` for iCloud. `carry` false: the app before carrying, which writes no other
- * device's file (the tests' older app).
+ * device's file (the tests' older app). `write` false: only what the others changed is taken in, as when this device's own file
+ * didn't come; its own files wait for the sync that is due for them.
  */
 export async function runSync(
   rt: Runtime,
   backend: SyncBackend,
   until: number | null = null,
   key: SyncKey = "sync",
-  { carry = true }: { carry?: boolean } = {},
+  { carry = true, write = true }: { carry?: boolean; write?: boolean } = {},
 ): Promise<SyncOutcome> {
   if (!syncing(rt, key)) return { kind: "skipped" };
   const set = (patch: Partial<SyncValues>) => setSync(rt, key, patch);
@@ -142,7 +150,8 @@ export async function runSync(
       notWhole: notWholeAfter(stored.notWhole, incoming.months, me),
       ...(seen ? seen.values : {}),
     });
-    return { kind: "synced", merged };
+    // Its files under the new id are still to be written.
+    return { kind: "synced", merged, complete: false, due: null };
   }
   for (const path of lost) delete incoming.read[path];
   const own = {
@@ -154,7 +163,7 @@ export async function runSync(
     months: incoming.months,
     starting: (hash: string) => set({ writingState: hash }),
   };
-  const written = incoming.ownPending ? null : await writeOwnFiles(rt, backend, own, listing);
+  const written = incoming.ownPending || !write ? null : await writeOwnFiles(rt, backend, own, listing);
   const fullNow = written?.refused === "full" || (await backend.full(me));
   // The other devices' files only once every own file that had to be written was, and there is room.
   const carried = await observe(written?.complete === true && !fullNow);
@@ -162,7 +171,8 @@ export async function runSync(
   const refused = written?.refused ?? carried?.refused ?? null;
   const full = fullNow || refused === "full";
   // Every file was listed and read, and every file that had to be written was.
-  const complete = listing.complete && !incoming.pending && written?.complete === true && carried?.refused == null;
+  const carriedAll = carried === null || (carried.refused === null && !carried.failed && carried.dropped.length === 0);
+  const complete = listing.complete && !incoming.pending && written?.complete === true && carriedAll;
   // Demo mode entered or the switch turned off while writing: no marks over what that left.
   if (!syncing(rt, key)) return { kind: "skipped" };
   await set({
@@ -182,7 +192,9 @@ export async function runSync(
         ? refused
         : (incoming.refused ?? (full ? "full" : incoming.newer ? "newer-app" : null)),
   });
-  return { kind: "synced", merged };
+  // Left unwritten on purpose, it has got through once all is read.
+  const through = complete || (!write && listing.complete && !incoming.pending && refused === null);
+  return { kind: "synced", merged, complete: through, due: carried?.due ?? null };
 }
 
 const ownVersions = (writes: readonly OwnWrite[]): Record<string, string> =>

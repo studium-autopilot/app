@@ -1,5 +1,5 @@
 /** Journey definitions (Studium and a module's page) for scripts/journeys.mjs. */
-import { aria, expect, IPHONE, monday, nav, tap } from "../journeys-args.mjs";
+import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 export const studyJourneys = [
   {
@@ -84,7 +84,7 @@ export const studyJourneys = [
     ],
   },
   {
-    // Heute's tiles land where their fact is: at Studium's top, in its own tab, so one tap on Heute leads back.
+    // Heute's tiles land where their fact is: at Studium's top, and ≡ leads back to Heute.
     id: "heute-to-studium",
     area: "studium",
     covers: ["studium-balance"],
@@ -93,8 +93,9 @@ export const studyJourneys = [
       ...IPHONE,
       ...tap("Gesamtnote 2,16"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
-      ...nav("Heute"),
-      ...aria('heading "Als Nächstes"'),
+      ...MENU,
+      ...tap("Heute"),
+      ...aria('heading "Guten Tag'),
       ...tap("ECTS 51 / 180"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
     ],
@@ -151,7 +152,7 @@ export const studyJourneys = [
   },
   {
     // A passed module without files opens on Überblick and says what is true of its Unterlagen; one with an own file, and one
-    // with a course, open on the part used last.
+    // with a course, open on their Unterlagen.
     id: "studium-module-empty",
     area: "studium",
     covers: ["studium-module-parts", "unterlagen-own-files"],
@@ -181,7 +182,7 @@ export const studyJourneys = [
   },
   {
     // The Unterlagen's count is in the page's ⋯ sheet, not in its head (module page declutter, 30.11.). In one column the page
-    // opens on Unterlagen, Überblick one tap away (Philip, 06.12.).
+    // opens on Unterlagen, Überblick one tap away (Philip, 06.12.), and so does the next module after Überblick (Philip, 29.12.).
     id: "studium-module",
     area: "studium",
     covers: ["studium-module-head", "studium-module-parts", "studium-module-menu", "studium-module-files"],
@@ -194,6 +195,11 @@ export const studyJourneys = [
       ...aria('tab "Unterlagen, 4 neu" [selected]'),
       ...tap("Überblick"),
       ...expect("Als Nächstes", "Modulinfo"),
+      "--link",
+      "/studium/B180",
+      ...aria('heading "B180 Jahresabschluss"', 'tab "Unterlagen, 1 neu" [selected]'),
+      "--back",
+      ...aria('heading "S100 Mathe"'),
       "--tap-exact",
       "Mehr",
       ...expect("20 Unterlagen · Aktualisiert 10:00"),

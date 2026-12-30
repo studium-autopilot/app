@@ -104,8 +104,6 @@ export const learningDocsJourneys = [
       "/karteikarten",
       ...tap("Stapel hinzufügen"),
       ...expect("Neuer Stapel", "Karten importieren"),
-      "--expect-not",
-      "Obsidian",
       ...tap("Abbrechen"),
       "--link",
       "/karte?deck=demo-deck-b180",
@@ -129,7 +127,7 @@ export const learningDocsJourneys = [
     ],
   },
   {
-    // The import's own example, copied as it stands, gives its three cards.
+    // The import's own example, copied as it stands, gives its three entries: four cards beside the deck's 12, since ::: asks both ways.
     id: "karten-import-paste",
     area: "lernplan",
     covers: ["import-text"],
@@ -144,6 +142,10 @@ export const learningDocsJourneys = [
       "--type",
       "Frage :: Antwort\nBegriff ::: Erklärung\n\nDie {{c1::Lücke}} im Satz.",
       ...expect("3 neu · 0 aktualisiert · 0 unverändert"),
+      ...tap("Übernehmen"),
+      "--link",
+      "/karteikarten/demo-deck-b180",
+      ...expect("16 Karten", "Begriff"),
     ],
   },
   {
@@ -172,85 +174,6 @@ export const learningDocsJourneys = [
       ...expect("Setz {{ und }} um jedes Wort, das fehlen soll.", "Inventur ist die Bestandsaufnahme."),
       ...tap("Sichern"),
       ...expect("Inventur ist die Bestandsaufnahme."),
-    ],
-  },
-  // Kontakte, Mensa
-  {
-    id: "kontakte",
-    area: "kontakte",
-    covers: ["kontakte-order", "kontakte-rows", "kontakte-row-open"],
-    args: [
-      ...monday("10:30"),
-      ...IPHONE,
-      "--route",
-      "/kontakte",
-      ...expect("jetzt bis 12:00", "heute ab 20:15"),
-      ...tap("Studienfachberatung"),
-      ...expect("Di, Mi 10:00–12:00"),
-      ...aria('button "Studienfachberatung, Studienplan und Fragen zum Studium, Angaben schließen" [expanded]'),
-    ],
-  },
-  {
-    // The iPad keeps the phone's order: the offices, the links, the places.
-    id: "kontakte-ipad",
-    area: "kontakte",
-    covers: ["kontakte-order"],
-    args: [
-      ...monday("10:30"),
-      "--viewport",
-      "ipad",
-      "--route",
-      "/kontakte",
-      ...aria(
-        '- heading "Kontakte & Orte" [level=1] - text: Ansprechpersonen',
-        '- text: Portale - link "Alma, Prüfungsanmeldung, Noten, Bescheinigungen"',
-      ),
-    ],
-  },
-  {
-    id: "kontakte-mail",
-    area: "kontakte",
-    covers: ["kontakte-links"],
-    args: [
-      ...monday("10:30"),
-      ...IPHONE,
-      "--route",
-      "/kontakte",
-      ...tap("Prüfungsamt"),
-      ...tap("E-Mail an Rainer Bauer"),
-      ...expect("# opened: mailto:rainer.bauer@uni-tuebingen.de"),
-    ],
-  },
-  {
-    id: "mensa",
-    area: "mensa",
-    covers: ["mensa-head", "mensa-hours", "mensa-meal", "mensa-canteen"],
-    args: [
-      ...monday("12:10"),
-      ...IPHONE,
-      "--route",
-      "/mensa",
-      ...expect("Geöffnet bis 14:00", "Linsen-Dal mit Basmatireis"),
-      ...tap("Mensa Morgenstelle", "Mensa Wilhelmstraße"),
-      ...expect("Kichererbsen-Curry, Couscous"),
-    ],
-  },
-  {
-    // The fetch gives up after 15 s of the app's clock.
-    id: "mensa-offline",
-    area: "mensa",
-    covers: ["mensa-offline"],
-    args: [
-      ...monday("12:10"),
-      ...IPHONE,
-      "--route",
-      "/mensa",
-      "--network",
-      "offline",
-      "--clock",
-      "16000",
-      ...expect("Keine Verbindung", "Den Speiseplan konnte die App nicht laden."),
-      ...aria('button "Aktualisieren"'),
     ],
   },
   // Einstellungen
