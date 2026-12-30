@@ -81,7 +81,7 @@ start_driver() {
   TEST_RUNNER_SA_DRIVE_DIR=$drive_dir xcodebuild test-without-building -xctestrun "$xctestrun" -destination "id=$udid" \
     -only-testing:RotatorUITests/DriverTests > "$logs/driver.log" 2>&1 < /dev/null &
   driver_pid=$!
-  local until=$(( $(date +%s) + 120 ))
+  local until=$(( $(date +%s) + 420 ))
   while [ ! -f "$drive_dir/started" ]; do
     if [ "$(date +%s)" -ge "$until" ] || ! kill -0 "$driver_pid" 2> /dev/null; then
       echo "note the UI test driver didn't start (mac:~/Library/Logs/agents/studium-autopilot/driver.log)"
