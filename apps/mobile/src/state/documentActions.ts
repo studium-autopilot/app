@@ -8,8 +8,8 @@ import {
   prepareFile,
   preparePath,
   searchFiles,
-  visitFolders,
 } from "../services/documents";
+import { visitFolders } from "../services/openedFolders";
 import { addOwnFiles, listOwnFiles } from "../services/ownFiles";
 import { isRefreshProblem, withClosed } from "../services/problems";
 import { accessOf, type Runtime } from "../services/runtime";

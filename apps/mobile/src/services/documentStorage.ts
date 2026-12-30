@@ -65,6 +65,14 @@ export function settleStorage(rt: Runtime): Promise<void> {
   return run;
 }
 
+/** Whether the files are where the last `settle` left them: iCloud Drive can go, or its account change, while the app is open. */
+export async function storageInPlace(rt: Runtime): Promise<boolean> {
+  const { active, account, moving } = rt.device.documentStorage;
+  if (moving || active === "device") return !moving;
+  const cloud = (await rt.deps.iCloud?.folder()) ?? null;
+  return cloud !== null && cloud.account === account;
+}
+
 async function settle(rt: Runtime): Promise<void> {
   const want = rt.device.documentStorage.chosen ?? "device";
   let storage = rt.device.documentStorage;
