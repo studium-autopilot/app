@@ -33,6 +33,12 @@ describe("a deck for someone else", () => {
     expect(planImport(first.add, notes, newId)).toEqual({ add: [], update: [], unchanged: NOTES.length });
   });
 
+  it("keeps question and answer first for an app version that knows no chapters", () => {
+    const unknowing = deckFile(NOTES).replace(/^#(?:chapter column|app):.*\n/gm, "");
+    expect(parseTsv(unknowing).notes[1]).toMatchObject({ front: "Aktiva", back: "Mittelverwendung links" });
+    expect(parseTsv(unknowing).notes[0]).toMatchObject({ front: 'Was heißt "Soll"?', kind: "basic" });
+  });
+
   it("takes a card out of its chapter again, which other files can't mean", () => {
     const held = planImport(
       [],

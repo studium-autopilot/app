@@ -23,10 +23,11 @@ const deckPath = (title: string, chapter: string | null) =>
   [title, ...(chapter ? [chapter] : [])].map((name) => name.replace(/:{2,}/g, ":")).join("::");
 
 export function deckFile(notes: readonly ExportNote[]): string {
-  const columns = ["#guid column:1", "#notetype column:2", "#chapter column:3"];
+  // The chapter last: a version of the app that doesn't know its column takes the first two others for question and answer.
+  const columns = ["#guid column:1", "#notetype column:2", "#chapter column:5"];
   return file(
     ["#separator:tab", "#html:false", "#app:Studium Autopilot", ...columns],
-    notes.map((note) => row([note.id, note.kind, note.chapter ?? "", note.front, note.back])),
+    notes.map((note) => row([note.id, note.kind, note.front, note.back, note.chapter ?? ""])),
   );
 }
 

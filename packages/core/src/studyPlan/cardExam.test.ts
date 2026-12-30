@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { publishedCalendar } from "../study/semester/calendar";
-import { eventState, exam, state, studyData } from "../study/testFixtures";
+import { catalogWith, eventState, exam, focusModule, state, studyData } from "../study/testFixtures";
 import { cardExam } from "./cardExam";
 
 const TODAY = "2026-11-10";
@@ -20,6 +20,24 @@ describe("cardExam", () => {
     const data = study({ status: "running" });
     expect(cardExam(data, MODULE, TODAY, NOW)).toMatchObject({ over: false, estimated: true });
     expect(cardExam(data, MODULE, TODAY, new Set())).toBeNull();
+  });
+
+  it("estimates none for a module that ends in a Hausarbeit, and takes a published date all the same", () => {
+    const found = (assessment: string, events: ReturnType<typeof exam>[] = []) =>
+      cardExam(
+        studyData({
+          calendar,
+          catalog: catalogWith(focusModule("X900", [], 6, { assessment })),
+          modules: [state("X900", { status: "running" })],
+          events,
+        }),
+        "X900",
+        TODAY,
+        new Set(["X900"]),
+      );
+    expect(found("Hausarbeit")).toBeNull();
+    expect(found("Klausur")).toMatchObject({ over: false, estimated: true });
+    expect(found("Hausarbeit", [exam("2027-02-06", "X900")])).toMatchObject({ date: "2027-02-06", estimated: false });
   });
 
   it("is over once written or passed; a failed one waits for the next date", () => {
