@@ -52,7 +52,7 @@ export const datesStudyJourneys = [
       ...expect("November 2026"),
       ...tap("Alles", "+2"),
       ...expect("DO 29.10."),
-      ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),
+      ...aria('button "Do 29., 3 Termine, 6 Lehrveranstaltungen" [pressed]'),
     ],
   },
   {

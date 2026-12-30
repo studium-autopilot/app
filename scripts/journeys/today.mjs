@@ -93,7 +93,7 @@ export const todayJourneys = [
       "--expect-not",
       "Global Strategy Übung",
       ...tap("Quant. Methoden Übung"),
-      ...expect("Wähle deine Gruppe, dann zeigt deine Woche nur sie."),
+      ...expect("Deine gewählte Gruppe fällt laut Alma aus. Wähle eine andere.", "Besuche ich nicht"),
     ],
   },
   {

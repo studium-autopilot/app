@@ -361,20 +361,21 @@ function headOf(first: ParallelEntry, code: string | null, text: number, style: 
       used: name.length + (note?.length ?? 0),
     };
   }
-  for (let lines = 1; lines <= SHARED_NAME_LINES + 1 + ROOM_LINES; lines++) {
+  for (let lines = 1; lines <= SHARED_NAME_LINES + 1; lines++) {
     const content = boxContent({
       code,
       shortCode: code ? (first.shortCode ?? null) : null,
       name: first.name,
       room: null,
       style,
-      note: first.note ? [first.note.text] : [],
-      noteFace: first.note?.face ?? "regular",
+      note: [],
+      noteFace: "regular",
       kind: null,
       width: text,
       lines,
     });
-    if (whole(content, first.name) && (!code || content.code) && (!note || content.note)) return content;
+    if (whole(content, first.name) && (!code || content.code))
+      return note ? { ...content, note, used: content.used + note.length } : content;
   }
   return null;
 }
@@ -401,5 +402,8 @@ function noteSet(text: string, width: number, face: Face): string[] | null {
   if (lines.length === 1 && linesFit(lines, width, face)) return lines;
   const shrunk = boxLines(text, width / SHRINK, face);
   if (linesFit(shrunk, width / SHRINK, face)) return shrunk;
-  return linesFit(lines, width, face) ? lines : null;
+  if (linesFit(lines, width, face)) return lines;
+  // The chat's word on a time takes two lines ("ab", "14:30 ⓘ") before its class goes unnamed.
+  const apart = boxLines(text, width, face, false);
+  return linesFit(apart, width, face) ? apart : null;
 }
