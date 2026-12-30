@@ -75,8 +75,9 @@ export interface ScreenProps {
 
 /**
  * What a refresh brings above the block being read (a "Neu" section, a notice) pushes nothing away: iOS and Android keep the first
- * visible block of the page where it is, as the Windows app's Chromium does by itself. A sheet's pinned header would always be that
- * block.
+ * visible block of the page where it is, as the Windows app's Chromium does by itself. A block is what the page puts directly into
+ * `Screen`: a view around several makes them one, and rows added inside a group still push its other rows down unless the group is
+ * `held` (`RowGroup`). A sheet's pinned header would always be that block.
  */
 const HOLD = { minIndexForVisible: 0 };
 
