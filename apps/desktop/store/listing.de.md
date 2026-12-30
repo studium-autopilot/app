@@ -4,8 +4,9 @@ What Philip pastes into Partner Center, field by field, in the order the submiss
 block under its heading; the limit in the heading's comment is Microsoft's, and `node apps/desktop/store/limits.mjs` checks every
 block against it. Field names are Partner Center's (English UI).
 
-Every claim is about the Windows app as it is: where the iPhone app does more (notifications, widgets, search in documents, changed
-pages, AI assistants, sync), the text leaves it out or says the Windows app doesn't have it yet.
+The text follows the App Store's (same promise, same section names), but every claim is about the Windows app as it is: where the
+iPhone app does more (notifications, widgets, search in documents, changed pages, AI assistants, sync), the text leaves it out or
+says under GUT ZU WISSEN that the Windows app lacks it.
 
 ## Properties › Category
 
@@ -35,9 +36,6 @@ Support contact info (a URL or an e-mail address)
 https://studium-autopilot.github.io/hilfe/
 ```
 
-The help page answers for the iPhone (Dateien-App, Schlüsselbund); a Windows answer or two (where the documents are, eduVPN, the
-demo) would help testers.
-
 ## Store listing › Product name
 
 The reserved name, **Studium Autopilot** (Partner Center offers it in a drop-down; policy 10.1.1: no keywords in the name).
@@ -45,91 +43,109 @@ The reserved name, **Studium Autopilot** (Partner Center offers it in a drop-dow
 ## Store listing › Description <!-- limit: 10000 -->
 
 ```text
-Studium Autopilot bringt ILIAS, Alma und dein Semester auf deinen PC: Unterlagen, Stundenplan, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für Studierende der Universität Tübingen, mit den Studienregeln vieler Studiengänge: Wirtschaftswissenschaft, Informatik, Psychologie, die Naturwissenschaften und weitere, im Bachelor, Master, Lehramt und Nebenfach.
+Studium Autopilot holt ILIAS, Alma und dein Uni-Postfach in ein Fenster auf deinem PC, mit einem Login. Neue Folien liegen schon sortiert in deinem Ordner, und du siehst auf einen Blick, was heute ansteht, welche Frist als Nächstes kommt und was dir bis zum Abschluss fehlt.
 
-HEUTE
-• Was heute ansteht: deine Woche mit Vorlesungen, Übungen und Räumen, die nächsten Fristen, Ausfälle und Raumwechsel, neue Unterlagen und was du heute lernst
+Für Studierende der Universität Tübingen, mit den Studienregeln vieler Studiengänge: Wirtschaftswissenschaft, Informatik, Psychologie, die Naturwissenschaften und weitere, im Bachelor, Master, Lehramt und Nebenfach.
 
-UNTERLAGEN
-• Lädt die Dateien deiner ILIAS-Kurse in einen echten Ordner auf deinem PC (Dokumente › Studium Autopilot), in derselben Ordnerstruktur wie in ILIAS
-• Zeigt, was neu ist und wovon es eine neue Fassung gibt
-• Öffnet PDFs und Office-Dateien mit dem Programm, das Windows dafür hat. Was du dort an einer Datei änderst, bleibt erhalten.
-
-TERMINE
-• Abgabefristen aus ILIAS, Prüfungen, Anmeldezeiträume und dein Stundenplan aus Alma
-• Ein Monatskalender mit deinen Fristen, Uni-Terminen und Veranstaltungen
-
-STUDIUM
-• Module, Noten, ECTS und Orientierungsprüfung im Überblick
-• Dein Studienverlauf und was dir noch fehlt
-• Zielnote: welchen Schnitt du in den restlichen Modulen brauchst
-
-LERNEN
-• Karteikarten mit Wiederholung im richtigen Abstand
-• Ein Lernplan pro Modul, der dir sagt, was heute dran ist
-
-POSTFACH UND MENSA
-• Dein Uni-Postfach: lesen, Anhänge öffnen, schreiben, antworten und weiterleiten
+EIN LOGIN FÜR ALLES
+• Heute zeigt, was ansteht: Vorlesungen und Übungen mit Raum, Ausfälle und Raumwechsel, die nächsten Fristen, neue Unterlagen und was du heute lernst
+• Dein Uni-Postfach mit allen Ordnern: lesen, suchen, Anhänge öffnen, schreiben, antworten und weiterleiten
 • Der Speiseplan der Mensen des Studierendenwerks
 
-GUT ZU WISSEN
-• ILIAS und Alma erreicht die App nur im Netz der Universität oder über eduVPN.
-• Die Windows-App ist ein eigenes Gerät mit eigener Anmeldung und eigenen Daten. Mit der iPhone-App gleicht sie sich noch nicht ab; ein Abgleich ist geplant.
-• Noch nicht in der Windows-App: Mitteilungen und Erinnerungen, die Suche im Text deiner Unterlagen, welche Seiten sich in einer neuen Fassung geändert haben, KI-Assistenten und eigene Dateien zu einem Modul.
-• Ausprobieren ohne Uni-Login: Benutzername „demo“ mit einem beliebigen Passwort zeigt ein erfundenes Studium.
+UNTERLAGEN
+• Lädt die Dateien deiner ILIAS-Kurse in einen echten Ordner (Dokumente › Studium Autopilot), in derselben Ordnerstruktur wie in ILIAS
+• Zeigt, was neu ist und wovon es eine neue Fassung gibt
+• Öffnet PDFs und Office-Dateien in dem Programm, das du dafür nutzt. Was du dort änderst, bleibt erhalten.
+
+FRISTEN UND PRÜFUNGEN
+• Abgabefristen aus ILIAS, Prüfungen, Anmeldezeiträume und dein Stundenplan aus Alma
+• Alle Prüfungen des Semesters auf einer Seite: wann die Anmeldung läuft und wo du schon angemeldet bist
+• Ein Monatskalender mit Fristen, Uni-Terminen und Veranstaltungen
+
+STUDIUM UND LERNEN
+• Module, Noten, ECTS und Orientierungsprüfung im Überblick, bis zum Abschluss
+• Dein Studienverlauf, was dir noch fehlt und welchen Schnitt du in den restlichen Modulen brauchst
+• Ein Lernplan pro Modul, der dir sagt, was heute dran ist
+• Karteikarten mit Wiederholung im richtigen Abstand, auch ganz mit der Tastatur
+
+FACHSCHAFT, INITIATIVEN, UNI
+• Termine von Fachschaft, Initiativen, Career Service und weiteren Gruppen an einem Ort
+• Du wählst, wem du folgst
 
 DEINE DATEN
-• Die App speichert alles auf deinem PC und schickt nichts an uns: die Unterlagen im Ordner Dokumente, alles andere im Datenordner der App. Dein Uni-Passwort ist mit Windows verschlüsselt und nur für dein Windows-Konto lesbar.
-• Die App verbindet sich nur mit den Servern der Universität (Uni-Login, ILIAS, Alma, Mail), dem Speiseplan des Studierendenwerks und unserer Webseite auf GitHub, von der sie öffentliche Termine und Kursdaten lädt. Kein Server dazwischen.
-• Kein Konto bei uns, keine Werbung, kein Tracking.
+• Alles liegt auf deinem PC, nichts davon geht an uns. Dein Uni-Passwort ist mit Windows verschlüsselt und nur für dein Windows-Konto lesbar.
+• Die App meldet sich direkt bei der Universität an, ohne Server dazwischen. Sonst lädt sie nur den Speiseplan des Studierendenwerks und öffentliche Termine und Kursdaten von unserer Webseite.
+• Kein Konto, keine Werbung, kein Tracking.
+
+GUT ZU WISSEN
+• ILIAS und Alma sind nur im Netz der Universität oder über eduVPN erreichbar.
+• Ohne Uni-Login ausprobieren: Der Benutzername „demo“ mit einem beliebigen Passwort zeigt ein erfundenes Studium.
+• Mitteilungen, KI-Assistenten, die Suche im Text deiner Unterlagen und den Abgleich mit iPhone und iPad hat die Windows-App noch nicht.
 
 Studium Autopilot ist ein privates Projekt eines Studenten und kein offizielles Angebot der Eberhard Karls Universität Tübingen.
 ```
 
 ## Store listing › What's new in this version <!-- limit: 1500 -->
 
-Empty for the first submission: Microsoft says to leave it blank then (add-and-edit-store-listing-info, 2026-08-24).
+For 1.0.10, against 1.0.7, the version before it in the Store:
+
+```text
+Version 1.0.10 macht aus dem Postfach ein richtiges Mailprogramm und kennt viel mehr Studiengänge.
+
+• Postfach: alle Ordner, Suche, Entwürfe, Unterhaltungen am Stück, Bilder in Mails und „Rückgängig“ nach jedem Verschieben
+• Studienregeln für viele weitere Studiengänge, auch für Lehramt, Haupt- und Nebenfach
+• Heute sagt dir, wenn du für eine Prüfung noch nicht angemeldet bist
+• Module öffnen direkt mit ihren ILIAS-Ordnern, und Unterlagen laden schneller
+• Mensa: der ganze Speiseplan, auch mit Schließtagen
+• Viele kleine Verbesserungen und Fehlerbehebungen
+```
 
 ## Store listing › Product features <!-- limit: 200 per line, 20 lines -->
 
 One feature per line; the Store adds the bullets.
 
 ```text
-Deine ILIAS-Unterlagen als echte Dateien unter Dokumente › Studium Autopilot, in derselben Ordnerstruktur wie in ILIAS
+ILIAS-Unterlagen als echte Dateien, sortiert wie in ILIAS
 Neue Unterlagen und neue Fassungen auf einen Blick
-Deine Woche aus Alma mit Ausfällen und Raumwechseln
+Stundenplan aus Alma mit Ausfällen und Raumwechseln
 Abgabefristen, Prüfungen und Anmeldezeiträume an einem Ort
-Module, Noten, ECTS und Orientierungsprüfung
-Karteikarten mit Wiederholung im richtigen Abstand und ein Lernplan pro Modul
-Dein Uni-Postfach: lesen, schreiben, antworten und weiterleiten
-Der Speiseplan der Mensen
+Module, Noten und ECTS bis zum Abschluss
+Lernplan pro Modul und Karteikarten
+Uni-Postfach mit Ordnern, Suche und Entwürfen
+Speiseplan der Mensen
 Demo ohne Uni-Login: Benutzername „demo“
 ```
 
 ## Store listing › Screenshots <!-- limit: 200 per line, 10 lines -->
 
-Desktop, in this order (`screenshots/`, README.md says why); one caption per screenshot, each line below is the caption of the
-file with the same number:
+Desktop, in this order (`screenshots/`, made by `shoot.mjs`); one caption per screenshot, each line below is the caption of the file
+with the same number. The words belong here: Microsoft wants no marketing text inside the pictures (`frame.mjs`).
 
 ```text
-Dein Tag auf einen Blick: Fristen, Prüfung, ECTS, Note und deine Woche
-Jedes Modul mit seinen ILIAS-Ordnern und was neu ist
-Fristen, Uni-Termine und Veranstaltungen im Monat
-Dein Studienverlauf bis zum Abschluss
-Dein Lernplan für heute und die Woche
-Dein Uni-Postfach
+Dein Tag auf einen Blick: nächste Frist, nächste Prüfung und deine Woche mit Ausfällen und Raumwechseln
+Neue Folien sind schon geladen und liegen in den Ordnern, die du aus ILIAS kennst
+Alle Prüfungen: wann die Anmeldung läuft und wo du schon angemeldet bist
+Fristen, Uni-Termine und Veranstaltungen in einem Kalender
+Gesamtnote, ECTS und jedes Modul, vom ersten Semester bis zum Abschluss
+Dein Lernplan sagt dir, was heute dran ist
+Karteikarten, die im richtigen Abstand wiederkommen
+Dein Uni-Postfach, gleich neben allem anderen
 ```
 
 ## Store listing › Store logos › 1:1 App tile icon (300 × 300)
 
-`tile-300.png` (the app's icon at 300 × 300; README.md says how it is made).
+`tile-300.png` (the app's icon at 300 × 300). Poster and box art are for games only.
+
+## Store listing › Trailers and additional assets › 16:9 Super hero art
+
+`hero-3840x2160.png` (`frame.mjs` draws it). Without it the Store's featured layouts have no picture of the app.
 
 ## Store listing › Short description <!-- limit: 1000 -->
 
 Shown at the top of the page; Microsoft shows the first 270 characters in some views, so this stays under that.
 
 ```text
-Unterlagen aus ILIAS, Stundenplan aus Alma, Fristen, Noten, Lernen und dein Uni-Postfach in einem Fenster. Für viele Studiengänge an der Universität Tübingen. Ein privates Projekt, keine App der Universität.
+Neue Folien schon sortiert, jede Frist im Blick, jede Note bis zum Abschluss: ILIAS, Alma und dein Uni-Postfach in einem Fenster. Für Studierende der Universität Tübingen. Ein privates Projekt, keine App der Universität.
 ```
 
 ## Store listing › Search terms <!-- limit: 40 per line, 7 lines -->
@@ -140,12 +156,12 @@ information", as `limits.mjs` quotes; `limits.mjs` doesn't count them): these ar
 
 ```text
 Uni Tübingen
-Wirtschaftswissenschaft
+Studium
 Stundenplan
 Klausur
 Karteikarten
+Lernplan
 ECTS
-Vorlesungsfolien
 ```
 
 ## Store listing › Copyright and trademark info <!-- limit: 200 -->

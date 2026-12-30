@@ -7,6 +7,9 @@ vi.mock("expo-symbols", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks.expoHaptics);
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
 
+const pageTop = vi.hoisted(() => vi.fn((_scroll: unknown, _top: number) => false));
+vi.mock("./pageTop", () => ({ usePageTop: pageTop }));
+
 import { Button } from "../primitives/Button";
 import { Txt } from "../primitives/Text";
 import { POSTER } from "../tokens/theme";
@@ -47,6 +50,12 @@ describe("Poster", () => {
       !textOf(around(renderUi(poster, size).all(), "Los", "Später")).includes("Ein Satz.");
     expect(nextToButton(PHONE)).toBe(false);
     expect(nextToButton(PAD)).toBe(true);
+  });
+
+  it("scrolls to its top when ≡'s row of its page is tapped", () => {
+    const page = renderUi(poster, PHONE).findByType("ScrollView");
+    expect(pageTop).toHaveBeenLastCalledWith(page.props.ref, 0);
+    expect(page.props.ref).toBeDefined();
   });
 
   it("keeps the picture from a screen reader and heads the page with the sentence", () => {
