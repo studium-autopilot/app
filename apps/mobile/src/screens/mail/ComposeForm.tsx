@@ -27,6 +27,7 @@ import { useMailActions } from "./useMailActions";
  */
 export function ComposeForm({
   mailbox,
+  otherAccount,
   original,
   from,
   mode,
@@ -34,13 +35,15 @@ export function ComposeForm({
   title,
 }: {
   mailbox: Mailbox;
+  /** Another Uni-Login came meanwhile: the mail can be read and copied, not sent or kept. */
+  otherAccount: boolean;
   original: MailMessage | null;
   from: string | null;
   mode: ComposeMode;
   start: ComposeFields;
   title: string;
 }) {
-  const compose = useCompose({ mailbox, mode, original, fields: start, from });
+  const compose = useCompose({ mailbox, otherAccount, mode, original, fields: start, from });
   const { fields, set, recipients, working, dirty } = compose;
   const toast = useToast();
   const navigation = useNavigation();
@@ -97,7 +100,7 @@ export function ComposeForm({
       toast({ text: `Zu spät angehängt, nicht dabei: ${files.map(({ name }) => name).join(", ")}.` });
     if (tooLarge.length) toast({ text: `Zu groß für eine Mail: ${tooLarge.join(", ")}.` });
   };
-  const canSend = !working && recipients.any;
+  const canSend = !working && !otherAccount && recipients.any;
   const send = () => {
     if (!canSend) return;
     const question = forgottenText(forgotten(fields));
@@ -240,7 +243,7 @@ export function ComposeForm({
           label="Entwurf löschen"
           variant="quiet"
           destructive
-          disabled={working !== null}
+          disabled={working !== null || otherAccount}
           onPress={() => {
             void mailActions.remove([original.summary]);
             compose.leave();
