@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from "react-native";
-import { Button, Icon, ICON, SPACE, TAP, Txt, useTheme } from "../../ui";
+import { Icon, ICON, SPACE, TAP, Txt, useTheme } from "../../ui";
 
 /**
  * The week card's right end: the dates of the week shown (left out on an iPhone, whose day heads carry them), ‹ › to the
@@ -8,14 +8,11 @@ import { Button, Icon, ICON, SPACE, TAP, Txt, useTheme } from "../../ui";
 export function WeekSwitch({
   range,
   away,
-  ink,
   onStep,
   onHome,
 }: {
   range?: string;
   away: boolean;
-  /** Their colour on a picture. */
-  ink?: string;
   onStep: (by: -1 | 1) => void;
   onHome: () => void;
 }) {
@@ -23,18 +20,14 @@ export function WeekSwitch({
   return (
     <View style={styles.row}>
       {away ? (
-        ink === undefined ? (
-          <Button label="Heute" variant="quiet" small onPress={onHome} />
-        ) : (
-          <Pressable onPress={onHome} accessibilityRole="button" style={styles.home}>
-            <Txt variant="meta" weight="semibold" style={{ color: ink }}>
-              Heute
-            </Txt>
-          </Pressable>
-        )
+        <Pressable onPress={onHome} accessibilityRole="button" style={styles.home}>
+          <Txt variant="meta" tone="accentText" weight="semibold">
+            Heute
+          </Txt>
+        </Pressable>
       ) : null}
       {range ? (
-        <Txt variant="small" tone="muted" tabular numberOfLines={1} style={ink === undefined ? null : { color: ink }}>
+        <Txt variant="small" tone="muted" tabular numberOfLines={1}>
           {range}
         </Txt>
       ) : null}
@@ -44,7 +37,7 @@ export function WeekSwitch({
         accessibilityLabel="Vorige Woche"
         style={styles.step}
       >
-        <Icon name="chevron.left" size={ICON.bar} color={ink ?? colors.accentText} weight="semibold" />
+        <Icon name="chevron.left" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
       <Pressable
         onPress={() => onStep(1)}
@@ -52,7 +45,7 @@ export function WeekSwitch({
         accessibilityLabel="Nächste Woche"
         style={styles.step}
       >
-        <Icon name="chevron.right" size={ICON.bar} color={ink ?? colors.accentText} weight="semibold" />
+        <Icon name="chevron.right" size={ICON.bar} color={colors.accentText} weight="semibold" />
       </Pressable>
     </View>
   );

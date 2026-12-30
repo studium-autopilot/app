@@ -11,7 +11,6 @@ import {
   FitRows,
   joinParts,
   keepParts,
-  RowGroup,
   SPACE,
   TextField,
   useLayout,
@@ -21,8 +20,8 @@ import { weekModuleName } from "../model/modules";
 import { openTodos } from "./openTodos";
 
 /**
- * Open to-dos with a tick each, and a text field to add one. `fit`: in the panel beside Heute's week, the rows that fit and one
- * naming the rest (`FitRows`), the field under them, both within `fit.height`.
+ * Open to-dos with a tick each, and a text field to add one. `fit`: how many rows show (`FitRows`): beside Heute's week
+ * those that fit within `fit.height` with the field under them, under the week all of them (`limit`).
  */
 export function TodoList({
   todos,
@@ -31,7 +30,7 @@ export function TodoList({
 }: {
   todos: readonly Todo[];
   today: IsoDate;
-  fit?: { expanded: boolean; onExpand: (expanded: boolean) => void; height?: number };
+  fit: { expanded: boolean; onExpand: (expanded: boolean) => void; height?: number; limit?: number };
 }) {
   const actions = useActions();
   const toast = useToast();
@@ -74,7 +73,7 @@ export function TodoList({
     ),
   }));
   const field = (
-    <View style={[styles.add, fit ? [styles.addBare, { paddingHorizontal: pad }] : null]}>
+    <View style={[styles.add, { paddingHorizontal: pad }]}>
       <View style={styles.field}>
         <TextField
           value={text}
@@ -88,34 +87,26 @@ export function TodoList({
       <Button label="Hinzufügen" onPress={add} disabled={!text.trim()} />
     </View>
   );
-  if (fit) {
-    // The rows get the room `fit.height` leaves under the field and the gap before it.
-    const rowsRoom =
-      fit.height !== undefined && fieldHeight > 0 ? Math.max(0, fit.height - fieldHeight - SPACE.m) : undefined;
-    return (
-      <View style={styles.list}>
-        <FitRows
-          rows={rows}
-          expanded={fit.expanded}
-          onExpand={fit.onExpand}
-          moreLabel={(n) => count(n, "weiteres To-do", "weitere To-dos")}
-          height={rowsRoom}
-        />
-        <View onLayout={(e) => setFieldHeight(e.nativeEvent.layout.height)}>{field}</View>
-      </View>
-    );
-  }
+  // The rows get the room `fit.height` leaves under the field and the gap before it.
+  const rowsRoom =
+    fit.height !== undefined && fieldHeight > 0 ? Math.max(0, fit.height - fieldHeight - SPACE.m) : undefined;
   return (
     <View style={styles.list}>
-      {open.length ? <RowGroup>{rows.map((row) => row.node)}</RowGroup> : null}
-      {field}
+      <FitRows
+        rows={rows}
+        expanded={fit.expanded}
+        onExpand={fit.onExpand}
+        moreLabel={(n) => count(n, "weiteres To-do", "weitere To-dos")}
+        height={rowsRoom}
+        limit={fit.limit}
+      />
+      <View onLayout={(e) => setFieldHeight(e.nativeEvent.layout.height)}>{field}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   list: { gap: SPACE.m },
-  add: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.s },
-  addBare: { paddingBottom: SPACE.m },
+  add: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.s, paddingBottom: SPACE.m },
   field: { flex: 1 },
 });

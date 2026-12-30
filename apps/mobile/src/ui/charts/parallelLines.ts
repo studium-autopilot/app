@@ -3,20 +3,19 @@ import { boxLines, linesFit, nameForms, nameHead, roomFit, roomSet, type RoomSty
 import { SHRINK, textWidth, UNSEEN, type Face } from "../text/textWidth";
 import { count, partRuns, plural } from "../text/format";
 
-/** Height of one line in a shared box. */
-export const PARALLEL_LINE = 16;
-/** The box's padding above and below and its frame: counted without the frame, the last line sat on it (review 17.11.). */
-const PAD = 2 * 3 + 2 * 1;
+/** Height of one line in a shared box: a point under a box of its own, so three strips in two hours keep their rooms on an iPad. */
+export const PARALLEL_LINE = 15;
+/** What the strips of three sessions keep around their lines: 1 pt above and below each and between them. */
+const PAD = 3 * 2 + 2 * 1;
 /**
- * A shared box's padding beside its text and the gap after a session's colour bar: 2 and 3, in a phone's column (under 70 pt)
- * 1 and 2. With 12 pt of padding, frame, bar and gap a 393 pt iPhone's box held "abschluss" in no line, and its names broke
- * into "Jahres-", "ab-", "schluss" (review 17.11.).
+ * A strip's `gap` between its colour edge and the text and its `pad` after it: 5 and 2, in a phone's column (under 70 pt) 1 and
+ * none, so a 393 pt iPhone's strip holds "abschluss" on one line, as a box of its own does.
  */
 export function parallelFrame(width: number): { pad: number; gap: number; inset: number } {
-  const pad = width < 70 ? 1 : 2;
-  const gap = width < 70 ? 2 : 3;
-  // The frame on both sides and the 3 pt bar.
-  return { pad, gap, inset: 2 * pad + 2 + 3 + gap };
+  const pad = width < 70 ? 0 : 2;
+  const gap = width < 70 ? 1 : 5;
+  // With the 3 pt edge and the frame of an outlined strip on the other side.
+  return { pad, gap, inset: 3 + gap + pad + 1 };
 }
 /**
  * The most lines a module's name takes in a shared box ("Jahres-", "ab-", "schluss" in an iPhone SE's column); a longer title

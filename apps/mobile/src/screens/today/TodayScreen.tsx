@@ -147,11 +147,10 @@ export function TodayScreen() {
   // A week without sessions leads to the next one with (`QuietWeek`).
   const showWeek = (shown: IsoDate) => setAway(Math.round(daysBetween(week.monday, shown) / 7));
   const weekLabel = away !== 0 ? `KW ${isoWeek(monday).week}` : week.shifted ? "Nächste Woche" : "Diese Woche";
-  const weekSwitches = (ink: string) => (
+  const weekRange = (
     <WeekSwitch
       range={regular ? dateRange(monday, addDays(monday, 4), today) : undefined}
       away={away !== 0}
-      ink={ink}
       onStep={(by) => setAway(away + by)}
       onHome={() => setAway(0)}
     />
@@ -228,7 +227,7 @@ export function TodayScreen() {
             today={today}
             monday={monday}
             weekLabel={weekLabel}
-            weekSwitches={weekSwitches}
+            weekRange={weekRange}
             boxText={boxText}
             weekCardHeight={weekCardHeight}
             fullWeek={fullWeek}
@@ -264,7 +263,7 @@ export function TodayScreen() {
                 <WeekCard
                   monday={monday}
                   label={weekLabel}
-                  switches={weekSwitches}
+                  accessory={weekRange}
                   hourHeight={hourAtSize(44, boxText)}
                   gridWidth={gridWidth}
                   onShowWeek={showWeek}
@@ -286,7 +285,7 @@ export function TodayScreen() {
               <WeekCard
                 monday={monday}
                 label={weekLabel}
-                switches={weekSwitches}
+                accessory={weekRange}
                 hourHeight={hourAtSize(38, boxText)}
                 compact
                 gridWidth={gridWidth}

@@ -21,4 +21,4 @@ export { SlotMeter } from "./SlotMeter";
 export { StyleLegend, StyleSample } from "./StyleLegend";
 export { useScrub } from "./useScrub";
 export { WeekBox } from "./WeekBox";
-export { WeekGridView, type GridPlace } from "./WeekGridView";
+export { WeekGridView } from "./WeekGridView";
