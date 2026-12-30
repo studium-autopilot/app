@@ -1,9 +1,9 @@
 /** The demo student's ILIAS for one moment: the courses, the memberships and a ref-id index over every object. */
 import { shortSemester, type DemoDay } from "../dates";
 import type { DocumentRevision } from "../documents/files";
-import { b180Course, s100Course, s100Tutorial } from "./coursesBasics";
+import { b180Course, b180Tutorial, s100Course, s100Tutorial } from "./coursesBasics";
 import { largeCourse } from "../large/course";
-import { advisoryCourse, b290Course, e210Course, e230Course, s220Course } from "./coursesAdvanced";
+import { advisoryCourse, b290Course, b290Tutorial, e210Course, e230Course, s220Course } from "./coursesAdvanced";
 import { childrenOf, type CourseNode, type FolderNode, type TreeNode } from "./tree";
 
 export type Located =
@@ -45,7 +45,7 @@ export function iliasWorld(day: DemoDay, revision: DocumentRevision, large = fal
   }
   return {
     courses,
-    groups: [s100Tutorial()],
+    groups: [s100Tutorial(), b180Tutorial(), b290Tutorial()],
     find: (ref) => index.get(ref) ?? null,
     exercises: () =>
       [...index.values()].flatMap((entry) =>

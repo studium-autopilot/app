@@ -71,6 +71,27 @@ describe("myIliasGroups", () => {
     expect((await iliasMemberships(store, chemie)).map((m) => m.moduleCode)).toEqual(["AC1", "AC1"]);
   });
 
+  it("gives a group the dated sessions the crawl found inside it, not its neighbour's or removed ones", async () => {
+    const store = createMemoryDocumentStore();
+    const row = (
+      id: string,
+      parentId: string,
+      type: "grp" | "fold" | "sess",
+      title: string,
+      removedAt = null as number | null,
+    ) => store.putContainer({ ...rootContainer(id, "grp", title, 0), courseId: "100", parentId, type, removedAt });
+    await store.putCourse(course("100", "B110"));
+    await row("8", "100", "grp", "Gruppe 3");
+    await row("9", "8", "fold", "Termine");
+    await row("10", "9", "sess", "2026-10-20, 10:15 - 11:45: Übung 1");
+    await row("11", "8", "sess", "2026-10-27, 10:15 - 11:45: Übung 2", 5);
+    await row("12", "100", "sess", "2026-10-21, 08:15 - 09:45: Vorlesung");
+    await store.putGroups([group("8", "Gruppe 3")]);
+    expect((await myIliasGroups(store, bundledCatalog("ecoba-po2023")))[0]?.dates).toEqual([
+      { date: "2026-10-20", startMinute: 615, endMinute: 705 },
+    ]);
+  });
+
   it("re-resolves stored course titles against the current catalog after a switch of PO or programme", async () => {
     const store = createMemoryDocumentStore();
     await store.putCourse({ ...course("200", "PSYDIAG"), title: "PSYDIAG Basis Diagnostik (WS 2026/27)" });

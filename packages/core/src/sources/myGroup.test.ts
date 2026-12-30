@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { groupLabel, matchMyGroup, parseGroupSlot, slotOfDates, type GroupOffer } from "./myGroup";
+
+const SEMESTER = "WS 2026/27";
+const offer = (seriesId: string, weekday: number, startMinute: number, room?: string): GroupOffer => ({
+  seriesId,
+  moduleCode: "X100",
+  kind: "tutorial",
+  semester: SEMESTER,
+  weekday,
+  startMinute,
+  endMinute: startMinute + 90,
+  ...(room ? { room } : {}),
+});
+
+describe("parseGroupSlot", () => {
+  it.each([
+    [
+      "Gruppe 4 - Mi. 8:00 - 10:00 - Hörsaal 1 (Vorname Nachname)",
+      { weekday: 3, startMinute: 480, endMinute: 600, room: "1" },
+    ],
+    ["Tutorium 1 - Dienstag, 08:15 - 09: 45 Uhr", { weekday: 2, startMinute: 495, endMinute: 585 }],
+    ["Gruppe 9: Mittwoch 14 - 16, E02 (Beispielbau)", { weekday: 3, startMinute: 840, endMinute: 960, room: "E2" }],
+    ["Tutorial 2: Thursday 2 pm - 4 pm, Room 12", { weekday: 4, startMinute: 840, endMinute: 960 }],
+    ["Group 3, Tue 11 - 1 pm", { weekday: 2, startMinute: 660, endMinute: 780 }],
+    ["Group 1 (Monday's tutor): Friday 10:15 to 11:45", { weekday: 5, startMinute: 615, endMinute: 705 }],
+    ["Gruppe 2, Dienstag 10 Uhr, Hörsaal 11", { weekday: 2, startMinute: 600, room: "11" }],
+  ])("reads %s", (text, slot) => {
+    expect(parseGroupSlot(text)).toEqual(slot);
+  });
+
+  it.each([
+    "Gruppe 3",
+    "Gruppe Dienstag",
+    "Dienstag, 14.10 - 16.12",
+    "Dienstag, 20.10.",
+    "Dienstag 8 - 10 und Freitag 12 - 14",
+    "Dienstag 8 Uhr oder 10 Uhr",
+  ])("doesn't guess from %s", (text) => {
+    expect(parseGroupSlot(text)).toBeNull();
+  });
+});
+
+it("tells two groups at one time apart by a room without its word", () => {
+  const offers = [offer("a", 3, 855, "Hörsaal Beispielstr. 001"), offer("b", 3, 855, "Seminarraum E 02 (Beispielbau)")];
+  const slot = parseGroupSlot("Gruppe 9: Mittwoch 14 - 16, E02 (Beispielbau)");
+  expect(matchMyGroup(slot, "X100", SEMESTER, offers)).toEqual({ kind: "matched", seriesId: "b" });
+});
+
+it("takes the slot most of a group's sessions share, and none from a single or a split run", () => {
+  const at = (date: string, startMinute = 615) => ({ date, startMinute, endMinute: startMinute + 90 });
+  const slot = { weekday: 2, startMinute: 615, endMinute: 705 };
+  expect(slotOfDates([at("2026-10-20"), at("2026-10-27"), at("2026-11-04", 855)])).toEqual(slot);
+  expect(slotOfDates([at("2026-10-20")])).toBeNull();
+  expect(slotOfDates([at("2026-10-20"), at("2026-10-27"), at("2026-10-22"), at("2026-10-29")])).toBeNull();
+});
+
+it("names a group as ILIAS does, the number first or last", () => {
+  expect(["Gruppe 4: Dienstag", "04 - Tutorium: Donnerstag 8 - 10", "Tutorium", "10 - 12 Uhr"].map(groupLabel)).toEqual(
+    ["Gruppe 4", "Tutorium 4", null, null],
+  );
+});

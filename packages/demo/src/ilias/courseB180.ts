@@ -5,7 +5,7 @@
 import type { DemoDay } from "../dates";
 import { exerciseSheet, sheet, slides, type DocumentRevision } from "../documents/files";
 
-import type { CourseNode, FileNode } from "./tree";
+import type { CourseNode, FileNode, FolderNode } from "./tree";
 
 const B180_HEADER = "B180 Jahresabschluss";
 
@@ -164,6 +164,19 @@ export function b180Course(_day: DemoDay, semester: string, revision: DocumentRe
           },
         ],
       },
+      { title: "Gruppen", rows: "_other", items: [b180Tutorial()] },
     ],
+  };
+}
+
+/** Its title in ILIAS's spelling with a stray space in the time, as teachers type it. */
+export function b180Tutorial(): FolderNode {
+  return {
+    kind: "folder",
+    type: "grp",
+    ref: 5310250,
+    title: "Tutorium 4 - Donnerstag, 12:15 - 13: 45 Uhr",
+    member: true,
+    children: [],
   };
 }
