@@ -7,7 +7,8 @@
  * `plan-decks`: it deletes the demo's S100 deck, sent as the link was made (the demo's decks come in just before, and a deck the
  * student wrote after the deletion was sent stays); `plan-decks-new`: chatgpt.com, still new, sent that; `plan-cards`: it renames
  * that deck, writes a card into it, rewrites one and deletes one; `plan-new-deck`: it sends the deck of the `deck` states the way an
- * app that takes card changes gets one. As the server, it lists a
+ * app that takes card changes gets one; `plan-list`: it brings the chapters of a module that has none, two of them understood; `plan-list-late`: the same,
+ * but only after the student had the time to ask for it, so the Lernplan's lock lights while they look. As the server, it lists a
  * change only to an app that announced plan changes (`PLAN_HEADER`; a deletion too, whatever level, as the server can't tell),
  * from a confirmed connection, and seals it with `sealPlanChange` and the K the app linked with.
  */
@@ -15,6 +16,7 @@ import {
   base64url,
   sealPlanChange,
   type CardsChange,
+  type ChapterListChange,
   type Connection,
   type PlanChange,
   type PlanEntry,
@@ -32,6 +34,8 @@ export const WEB_PLAN_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-list",
+  "plan-list-late",
 ] as const;
 export type WebPlanStart = (typeof WEB_PLAN_STARTS)[number];
 /** The states whose change must be newer than the demo's decks, which come in just before the link is made. */
@@ -51,6 +55,20 @@ export const WEB_CARDS: CardsChange = {
   ],
   remove: ["kds1003"],
 };
+/** What `plan-list` brings: the demo's module without a chapter list or documents that hold one. */
+export const WEB_LIST: Omit<ChapterListChange, "semester"> = {
+  module: "E210",
+  text: [
+    "1 Spieltheorie · 32 S.",
+    "2 Oligopol · 40 S.",
+    "3 Asymmetrische Information · 36 S.",
+    "4 Externe Effekte · 28 S.",
+    "5 Öffentliche Güter · 24 S.",
+    "6 Mechanismen und Auktionen · 34 S.",
+  ].join("\n"),
+  understood: 2,
+  source: "Folien 00, S. 4",
+};
 export const WEB_PLAN_ID = "planWeb000000000000000";
 
 const HOUR = 3_600_000;
@@ -62,6 +80,7 @@ export function webPlanChange(start: WebPlanStart, clock: Clock): PlanChange {
   if (start === "plan-missing") return { v: 1, module: "S100", semester, understood: ["3", "9"] };
   if (start === "plan-decks" || start === "plan-decks-new") return { v: 1, deleteDecks: [WEB_DELETED_DECK] };
   if (start === "plan-new-deck") return { v: 1, newDeck: WEB_DECK };
+  if (start === "plan-list" || start === "plan-list-late") return { v: 1, chapterList: { ...WEB_LIST, semester } };
   if (start === "plan-cards") return { v: 1, cards: WEB_CARDS };
   return { v: 1, module: "S100", semester, understood: ["3", "4", "5"], share: 60 };
 }
@@ -81,18 +100,24 @@ const response = (status: number, body: unknown = null) => ({
   retryAfter: null,
 });
 
+/** How long after the link `plan-list-late` keeps its change back. */
+const LATE_MS = 11_000;
+
 export function webPlanInbox(start: WebPlanStart | null, clock: Clock, seal: ConnectorDeps["seal"]) {
   let waiting: { connection: string; sent: number; sealed: Uint8Array | null } | null = null;
+  let listedFrom = 0;
   const listed = (link: PlanLink): PlanEntry[] => {
-    const from =
+    if (clock.now() < listedFrom) return [];
+    const sender =
       waiting && link.plan ? link.connections.find((connection) => connection.id === waiting?.connection) : undefined;
-    return waiting && from && !from.new && from.ended === null
+    return waiting && sender && !sender.new && sender.ended === null
       ? [{ id: WEB_PLAN_ID, connection: waiting.connection, sent: waiting.sent, expires: waiting.sent + 7 * DAY }]
       : [];
   };
   return {
     /** A link made: the change waits from the state's sender. */
     linked() {
+      listedFrom = start === "plan-list-late" ? clock.now() + LATE_MS : 0;
       if (start)
         waiting = {
           connection: WEB_PLAN_NEW.includes(start) ? "grant-chatgpt.com" : "grant-claude.ai",

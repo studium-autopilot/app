@@ -5,6 +5,7 @@
  * writes again after every refresh and whenever it goes to the background, so a day of studying shows by the next glance.
  */
 import { addDays, learningDay, learningDayStart, type IsoDate } from "@studium-autopilot/core";
+import { asksForStand } from "../screens/learning/planSetupModel";
 import type { PlanTotals } from "../screens/learning/todayModel";
 import type { AppSnapshot } from "../state/store";
 import { cardIndex, planFor } from "./learningView";
@@ -34,6 +35,7 @@ export function learningToday(snapshot: AppSnapshot, today: IsoDate, now: number
         date: today,
         today: snapshot.plan.today.map((pick) => ({ minutes: pick.minutes })),
         spent: snapshot.plan.spent,
+        asks: asksForStand(snapshot.plan, false),
       },
     ],
     cards: [{ from: now, count: due.new + due.review + due.learning }],
@@ -60,7 +62,12 @@ export function widgetLearning(rt: Runtime, snapshot: AppSnapshot, today: IsoDat
       null,
       date,
     );
-    plan.push({ date, today: ahead.today.map((pick) => ({ minutes: pick.minutes })), spent: 0 });
+    plan.push({
+      date,
+      today: ahead.today.map((pick) => ({ minutes: pick.minutes })),
+      spent: 0,
+      asks: asksForStand(ahead, false),
+    });
     const from = learningDayStart(day + offset, options.dayStartHour);
     // "More new cards today" belongs to its day: `planFor` drops it for later ones.
     const due = planFor(index, rt.learning.states, [], rt.learning.extraNew, { kind: "all" }, from, options);

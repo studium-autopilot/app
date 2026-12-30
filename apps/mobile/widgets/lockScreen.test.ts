@@ -120,5 +120,6 @@ describe("lock-screen Lernen", () => {
     expect(props.inline).toBe("Lernen: 2:35 · 13 Karten");
     expect(props.inline.length).toBeLessThanOrEqual(25);
     expect(learnProps({ today: [], spent: 30 }, 0, colours).inline).toBe("Lernen: geschafft");
+    expect(learnProps({ today: [], spent: 0, asks: true }, 0, colours).inline).toBe("Lernen: einrichten");
   });
 });

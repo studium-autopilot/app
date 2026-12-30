@@ -272,3 +272,13 @@ export const WARN_MARK = "#f08c00";
 
 /** What dims the page under Android's own action sheet and prompt, as Material's scrim does, in light and dark alike. */
 export const SCRIM = "rgba(0, 0, 0, 0.32)";
+
+/** The poster's colours (`poster.ts`): the icon's cobalt turned up, the same in every look. */
+export const POSTER = {
+  /** The field from its top to its foot; words on it are checked against its lightest tone, the top. */
+  field: ["#2a5ff2", "#1a45d6", "#0f2ba4"],
+  text: "#ffffff",
+  muted: "#d3deff",
+  /** The rings of the Lernplan's lock (`PlanRings`), from the inside out: the icon's ivory between three loud colours. */
+  rings: ["#fffaf0", "#ffd23f", "#ff8fc4", "#7df0d2"],
+} as const;

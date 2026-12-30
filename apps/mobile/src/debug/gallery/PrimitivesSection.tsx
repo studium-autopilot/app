@@ -13,6 +13,7 @@ import {
   LinkCard,
   LockCard,
   moduleColour,
+  NewsDot,
   NoticeLine,
   Pill,
   SearchField,
@@ -159,6 +160,7 @@ export function PrimitivesSection() {
           <Swatch color={moduleColour(look, 1)} />
           <Swatch color={moduleColour(look, 2)} />
           <Swatch color={moduleColour(look, 3)} />
+          <NewsDot />
           <UnofficialMark text="Inoffiziell: ab 08:30" official="Laut Alma ab 08:15." />
         </View>
       </Card>

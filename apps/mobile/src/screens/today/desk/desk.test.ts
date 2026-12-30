@@ -10,6 +10,7 @@ const say = (more: Partial<DeskInput> & { open?: number[]; spent?: number }) =>
   deskView({
     cards: 0,
     unloaded: false,
+    asks: false,
     cardsOnly: false,
     ...more,
     plan: { today: (more.open ?? []).map((minutes) => ({ minutes })), spent: more.spent ?? 0 },
@@ -42,6 +43,12 @@ describe("the words", () => {
   it("don't claim an empty plan that was never loaded, but keep what the student has", () => {
     expect(say({ unloaded: true })).toMatchObject({ title: "Noch nicht geladen", line: null, idle: false });
     expect(words(say({ unloaded: true, cards: 13 }))[0]).toBe("13 Karten");
+  });
+
+  it("ask where the student stands while the Lernplan knows nothing of them, but not over what is there", () => {
+    expect(words(say({ asks: true }))).toEqual(["Wo stehst du?", "Lernplan einrichten", null]);
+    expect(say({ asks: true, cards: 13 }).line).toBe("heute lernen");
+    expect(say({ asks: true, unloaded: true }).title).toBe("Noch nicht geladen");
   });
 
   it("count the cards alone for a programme without a Lernplan", () => {

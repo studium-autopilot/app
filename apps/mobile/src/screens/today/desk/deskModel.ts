@@ -12,6 +12,8 @@ export interface DeskInput {
   cards: number;
   /** The chapter lists aren't there yet: nothing can be said to be planned or not. */
   unloaded: boolean;
+  /** The Lernplan still asks where the student stands (`asksForStand`), so its empty day says nothing. */
+  asks: boolean;
   /** A programme without a Lernplan in the app: the card counts its cards alone. */
   cardsOnly: boolean;
 }
@@ -38,7 +40,7 @@ const joined = (text: string) => text.replace(/(\d) /g, "$1\u00a0");
  * The time today's open rows still need; else the cards due; else that the day is done or nothing is planned. Cards alone never
  * call the day done while chapters wait, and checked chapters never do while cards are due.
  */
-export function deskView({ plan, cards, unloaded, cardsOnly }: DeskInput): DeskView {
+export function deskView({ plan, cards, unloaded, asks, cardsOnly }: DeskInput): DeskView {
   const open = cardsOnly ? 0 : plan.today.reduce((sum, pick) => sum + pick.minutes, 0);
   const spent = cardsOnly ? 0 : plan.spent;
   const due = cards > 0 ? count(cards, "Karte", "Karten") : null;
@@ -57,7 +59,9 @@ export function deskView({ plan, cards, unloaded, cardsOnly }: DeskInput): DeskV
   if (due) return say(due, left);
   if (cardsOnly) return say("keine Karten", "heute fällig", { idle: true });
   if (spent > 0) return say("geschafft", `${minutes(spent)} gelernt`);
-  return unloaded ? say(NOT_LOADED, null) : say("nichts eingeplant", "heute im Lernplan", { idle: true });
+  if (unloaded) return say(NOT_LOADED, null);
+  if (asks) return say("Wo stehst du?", "Lernplan einrichten", { idle: true });
+  return say("nichts eingeplant", "heute im Lernplan", { idle: true });
 }
 
 /** Today's rows as books: the open ones first, each in its module's colour; a to-do is a plain notebook. */

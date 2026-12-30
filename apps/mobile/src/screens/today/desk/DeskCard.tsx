@@ -5,6 +5,7 @@ import Svg, { Path } from "react-native-svg";
 import { openPage } from "../../../runtime/navigation";
 import { shallowEqual, useSnapshotSelector } from "../../../state/store";
 import { RIVER, useReduceMotion } from "../../../ui";
+import { asksForStand } from "../../learning/planSetupModel";
 import { useModuleColour } from "../../model/modules";
 import { useNow } from "../../model/useNow";
 import { PictureCard, type Size } from "../scene/PictureCard";
@@ -33,7 +34,8 @@ export function DeskCard({ first }: { first: Size }) {
   const still = useReduceMotion();
   const cardsOnly = isOtherProgramme(study.profile);
   const cards = learning.due.new + learning.due.review + learning.due.learning;
-  const view = deskView({ plan, cards, unloaded: missing.central, cardsOnly });
+  const asks = asksForStand(plan, missing.central);
+  const view = deskView({ plan, cards, unloaded: missing.central, asks, cardsOnly });
   const books = useMemo(
     () => booksOf(cardsOnly ? NO_BOOKS : plan, study.catalog, colourOf),
     [cardsOnly, plan, study.catalog, colourOf],

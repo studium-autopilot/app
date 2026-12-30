@@ -315,8 +315,9 @@ export async function deleteTick(db: SyncedTx, key: string, at: Stamp): Promise<
 }
 
 /** One own chapter list per module and semester, under "B200:SS 2027". */
-export async function putOwnList(db: SyncedTx, list: OwnList, at: Stamp): Promise<void> {
-  await putRow(db, "chapterList", ownListKey(list.moduleCode, list.semester), list, at);
+/** The student's own edit, unless `write` says otherwise (an assistant's). Returns whether it wrote (`putRow`). */
+export function putOwnList(db: SyncedTx, list: OwnList, at: Stamp, write?: Write): Promise<boolean> {
+  return putRow(db, "chapterList", ownListKey(list.moduleCode, list.semester), list, at, write);
 }
 
 export async function deleteOwnList(
