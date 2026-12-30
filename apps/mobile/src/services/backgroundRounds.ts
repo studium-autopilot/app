@@ -6,9 +6,8 @@
  * the task's limit: what iOS grants beyond the first seconds goes to the documents instead of waiting for the next launch. The
  * refresh log keeps one line per task.
  *
- * iOS's expiry doesn't reach JavaScript in expo-background-task 58 (its module drops the notification it posts), so the limit
- * here and each round's budget are what keep a round from running into the end iOS sets. Ended there, the app is suspended
- * mid-round and the round finishes at the next launch, by its clock-based budget at once.
+ * iOS ends the task when it likes. Its expiry aborts the round (`expired`), but expo-background-task gives the task back in the same
+ * moment, so the app may be suspended first: the round then finishes at the next launch, by its clock-based budget at once.
  */
 import type { SyncReport } from "@studium-autopilot/uni";
 import type { RefreshRun } from "../state/connections";
@@ -16,6 +15,11 @@ import { mostUrgent } from "./problems";
 
 /** The first refresh's budget, for everything it does. */
 export const BACKGROUND_BUDGET_MS = 25_000;
+/**
+ * The same in iOS's app refresh, which ends after 30 seconds, some of them spent on starting the app: the uploads and the
+ * notifications still have to fit, and no round follows.
+ */
+export const APP_REFRESH_BUDGET_MS = 15_000;
 /** A later round's budget, for the documents. */
 export const ROUND_BUDGET_MS = 60_000;
 /**
