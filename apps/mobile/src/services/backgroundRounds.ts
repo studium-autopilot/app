@@ -86,7 +86,7 @@ export function nextRound(
 
 /** A round's run folded into its task's line of the log: one line per task, from its start to the round's end. */
 export function foldRound(task: RefreshRun, round: RefreshRun): RefreshRun {
-  const { closed: _closed, left: _left, ...rest } = task;
+  const { closed: _closed, left: _left, unreached: _unreached, ...rest } = task;
   const problem = mostUrgent([task.problem, round.problem]);
   const closed = problem === "vpn-required" ? (round.closed ?? task.closed) : undefined;
   return {
@@ -99,6 +99,7 @@ export function foldRound(task: RefreshRun, round: RefreshRun): RefreshRun {
     failure: task.failure ?? round.failure,
     ...(closed ? { closed } : {}),
     ...(round.left ? { left: round.left } : {}),
+    ...(task.unreached && round.unreached ? { unreached: true } : {}),
   };
 }
 

@@ -18,6 +18,7 @@ import { type RunQueue } from "../alma/session";
 
 import { isUniError, noAnswerOf } from "../errors";
 import { readFailed } from "../html/read";
+import { again, type AgainDeps } from "./again";
 import type { AbortSignalLike } from "../http/transport";
 import { containerTarget, type IliasClient } from "../ilias/client";
 import type { ContainerListing } from "../ilias/listing";
@@ -30,6 +31,7 @@ import { AUTO_DOWNLOAD_MAX_BYTES, downloadFile, type DownloadResult, type RunSto
 import { applyLayout } from "./layout";
 
 import { ownListingDescription } from "./description";
+import type { Placing } from "./placing";
 import { applyListing, CHANGES_COMPARABLE_SINCE, LISTING_VERSION, PAGE_DESCRIPTIONS_SINCE } from "./reconcile";
 
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, type SyncReport } from "./report";
@@ -47,7 +49,8 @@ export type Stop = RunStop | CrawlEnd;
 export interface Run extends SyncDeps, CrawlState, RunStops {
   signal: AbortSignalLike | null;
   report: SyncReport;
-  /** The downloads' changes to the tree, the files and the store, one at a time. */
+  placing: Placing;
+  /** `placing.local`: the changes to the tree, the files and the store, one at a time. */
   local: RunQueue;
   /**
    * What each page says, applied in the order the pages were asked for: a slower answer asked first (a parent, or the folder a
@@ -98,6 +101,13 @@ export async function listOne(run: Run, container: ContainerRow): Promise<Stop |
   return turn(() => run.local(next.apply));
 }
 
+/** Trying again within this run: once ILIAS answered it, and until something ends it. */
+const retrying = (run: Run): AgainDeps => ({
+  ...(run.sleep ? { sleep: run.sleep } : {}),
+  signal: run.signal,
+  worthIt: () => run.report.listed > 0 && run.stopped === null && run.signal?.aborted !== true,
+});
+
 /** A page's outcome: a stop that ends the run, or what to do with the page in its turn. */
 export type Read = { stop: Stop } | { apply: () => Promise<null> };
 
@@ -105,7 +115,9 @@ export async function readOne(run: Run, container: ContainerRow): Promise<Read> 
   let read: Awaited<ReturnType<IliasClient["container"]>>;
   try {
     const target = containerTarget(container);
-    read = target ? await run.client.container(target, run.signal) : readFailed("unknown", "id");
+    read = target
+      ? await again(retrying(run), () => run.client.container(target, run.signal))
+      : readFailed("unknown", "id");
   } catch (error) {
     const stop = thrownStop(error);
     if (typeof stop !== "string") return { stop };
@@ -183,11 +195,12 @@ export async function downloadOne(run: Run, document: DocumentRow): Promise<RunS
   let result: DownloadResult;
   try {
     const halt = { note: (stop: RunStop) => noteStop(run, stop), stopped: () => run.stopped };
-    result = await downloadFile({ ...run, halt }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
+    result = await downloadFile({ ...run, halt, again: retrying(run) }, document.id, AUTO_DOWNLOAD_MAX_BYTES);
   } finally {
     run.downloading.delete(document.id);
   }
   if (result.kind === "stopped") return result.stop;
+  if (result.kind === "busy") run.elsewhere.add(document.id);
   if (result.kind === "failed") countProblem(run.report.problems.downloads, result.problem);
   if (result.kind === "downloaded") {
     run.report.downloaded++;
