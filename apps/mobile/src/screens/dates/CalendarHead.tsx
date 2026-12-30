@@ -47,7 +47,7 @@ export function CalendarHead({
         <Txt variant="section" numberOfLines={1}>
           {title}
         </Txt>
-        <Txt variant="small" tone="muted" numberOfLines={1}>
+        <Txt variant="small" tone="muted" numberOfLines={2}>
           {place}
         </Txt>
       </View>
