@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { NavControls } from "../../src/screens/shell/NavControls";
 import { SyncNoteView } from "../../src/screens/shell/SyncNote";
 import { pageStackOptions } from "../../src/runtime/stackOptions";
-import { SheetCoverProvider, StatusBand, useSheetCount, useTheme } from "../../src/ui";
+import { SheetCoverProvider, StatusBand, usePosterUp, useSheetCount, useTheme } from "../../src/ui";
 
 /** Heute is where the app starts and stays at the bottom of the history; a deep link to another page keeps it underneath. */
 export const unstable_settings = { initialRouteName: "index" };
@@ -19,12 +19,14 @@ export default function PagesLayout() {
   const { colors } = useTheme();
   const focused = useIsFocused();
   const [sheets, reportSheet] = useSheetCount();
+  // A poster fills its page up to the clock: the band would lay the paper over it.
+  const poster = usePosterUp();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <SheetCoverProvider value={reportSheet}>
         <Stack screenOptions={pageStackOptions(colors)} />
       </SheetCoverProvider>
-      <StatusBand covered={!focused || sheets > 0} />
+      {poster ? null : <StatusBand covered={!focused || sheets > 0} />}
       <SyncNoteView />
       <NavControls />
     </View>

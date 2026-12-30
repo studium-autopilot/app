@@ -1,41 +1,35 @@
-import { MAX_DAILY_MINUTES, type ListSuggestion, type ModuleCode } from "@studium-autopilot/core";
+import { MAX_DAILY_MINUTES, type ModuleCode } from "@studium-autopilot/core";
 import * as Haptics from "expo-haptics";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import type { PlanAnswer } from "../../services/planSetup";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { Button, Card, SPACE, StepButton, Txt, useLayout, useToast } from "../../ui";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { AssistantChangesLine } from "./AssistantChangesLine";
-import { linkedAssistants } from "./assistantHandoff";
 import { ModuleStand } from "./ModuleStand";
 import { PlanHeadline } from "./PlanHeadline";
 import { PlanSetupAssistant } from "./PlanSetupAssistant";
-import {
-  answerOf,
-  atLecture,
-  setupModules,
-  setupPace,
-  standsSetBy,
-  stepWeek,
-  stillProposing,
-  weekTimeText,
-  type Stands,
-} from "./planSetupModel";
+import { answerOf, atLecture, setupPace, standsSetBy, stepWeek, weekTimeText, type Stands } from "./planSetupModel";
+import { useHandoff } from "./useHandoff";
+import { useSetupModules } from "./useSetupModules";
 
 /**
  * "Wo stehst du?": the Lernplan before it knows the student, once per semester, in place of a page that called everything overdue
  * (Philip, 29.12.: a new student is overwhelmed and doesn't use it). One bar per module, which the student fills up to the last
  * chapter they understood: the bars the page shows from then on. Untouched, every bar says "nothing yet", so one tap on the button
- * is enough. Under them the hours a week that leaves, moving with every bar, against the study time. An assistant can do the same in a
- * conversation (`PlanSetupAssistant`): first where one is linked, last where not. `again`: the same page later, for a student whose
- * plan no longer knows where they stand; it asks only about modules with a plan.
+ * is enough. Under them the hours a week that leaves, moving with every bar, against the study time. It is also where the student has
+ * the last word on what an assistant filled in for them; before, the page offers that (`PlanSetupAssistant`). `onUnlock` makes the
+ * plan for the first time, under the lock that opens (`useUnlock`). `again`: the same page later, for a student whose plan no longer knows where they stand; it asks only
+ * about modules with a plan.
  */
 export function PlanSetup({
   again = false,
   minutes,
   onMinutes,
   onClose,
+  onUnlock,
   onDays,
 }: {
   again?: boolean;
@@ -43,25 +37,19 @@ export function PlanSetup({
   minutes: readonly number[] | null;
   onMinutes: (minutes: readonly number[]) => void;
   onClose?: () => void;
+  onUnlock?: (answer: PlanAnswer) => Promise<boolean>;
   onDays: () => void;
 }) {
-  const { plan, study, connector } = useSnapshotSelector(
-    (s) => ({ plan: s.plan, study: s.study, connector: s.connector }),
-    shallowEqual,
-  );
+  const { plan, study } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study }), shallowEqual);
+  const { linked, assistant: asked, end } = useHandoff();
   const actions = useActions();
   const toast = useToast();
   const { today } = useNow();
   const { wide, gap, stack } = useLayout();
-  const without = again ? NONE : plan.without;
-  const found = useSuggestions(without.map((m) => m.moduleCode));
   const { stands, setStands, guessed, setGuessed } = useStands();
   const [leftOut, setLeftOut] = useState<readonly ModuleCode[]>([]);
   const [busy, setBusy] = useState(false);
-  const all = useMemo(
-    () => setupModules(again ? { ...plan, without: [] } : plan, found, study.calendar, today),
-    [again, plan, found, study.calendar, today],
-  );
+  const { modules: all, ready } = useSetupModules(again);
   const modules = all.filter((m) => !leftOut.includes(m.moduleCode));
   const week = minutes ?? plan.settings.minutes;
   const pace = setupPace(modules, stands, study, { ...plan.settings, minutes: week }, today);
@@ -86,15 +74,18 @@ export function PlanSetup({
   const finish = async () => {
     setBusy(true);
     try {
-      const before = await actions.learning.setUpPlan({
-        modules: answerOf(modules, stands),
-        ...(minutes ? { minutes } : {}),
-      });
+      const answer = { modules: answerOf(modules, stands), ...(minutes ? { minutes } : {}) };
+      if (!again && onUnlock) {
+        await onUnlock(answer);
+        return;
+      }
+      const before = await actions.learning.setUpPlan(answer);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast({
-        text: again ? "Lernplan angepasst." : "Dein Lernplan steht.",
+        text: "Lernplan angepasst.",
         action: { label: "Rückgängig", onPress: () => void actions.learning.undoPlanSetup(before) },
       });
+      end();
       onClose?.();
     } finally {
       setBusy(false);
@@ -146,16 +137,28 @@ export function PlanSetup({
         <Button
           label={again ? "Plan anpassen" : "Lernplan erstellen"}
           variant="main"
-          busy={busy || stillProposing(without, found)}
+          busy={busy || !ready}
           onPress={() => void finish()}
         />
-        {again ? <Button label="Abbrechen" variant="quiet" onPress={() => onClose?.()} /> : null}
+        {again ? (
+          <Button
+            label="Abbrechen"
+            variant="quiet"
+            onPress={() => {
+              end();
+              onClose?.();
+            }}
+          />
+        ) : null}
       </View>
     </View>
   );
-  const linked = connector.linked && linkedAssistants(connector.connections).length > 0;
-  const assistant = <PlanSetupAssistant without={without.map((m) => m.moduleCode)} />;
-  const intro = (
+  // Asked again, a student who has no assistant chose the bars before: the offer steps back to the end.
+  const offerFirst = !again || linked.length > 0;
+  const offer = asked ? null : <PlanSetupAssistant />;
+  const intro = asked ? (
+    <PlanHeadline state={{ headline: "Passt das so?", lead: "Zieh eine Leiste, wenn etwas nicht stimmt." }} />
+  ) : (
     <View style={styles.result}>
       <PlanHeadline
         state={{
@@ -179,10 +182,10 @@ export function PlanSetup({
         <View style={[styles.columns, { gap }]}>
           <View style={styles.main}>{bars}</View>
           <View style={[styles.side, { gap: stack }]}>
-            {linked ? assistant : null}
+            {offerFirst ? offer : null}
             {studyTime}
             {result}
-            {linked ? null : assistant}
+            {offerFirst ? null : offer}
           </View>
         </View>
       </>
@@ -191,39 +194,13 @@ export function PlanSetup({
     <>
       {intro}
       <AssistantChangesLine inset />
-      {linked ? assistant : null}
+      {offerFirst ? offer : null}
       {bars}
       {studyTime}
       {result}
-      {linked ? null : assistant}
+      {offerFirst ? null : offer}
     </>
   );
-}
-
-const NONE: readonly { moduleCode: ModuleCode }[] = [];
-
-/**
- * The chapters the device can propose per module without a list, read when the modules or their documents change. A module it was
- * asked about is in the map, also with nothing to propose (`stillProposing`). While a first refresh brings one document after the
- * other, each reading still counts unless a later one was faster: waiting for the last would keep the page waiting as long.
- */
-function useSuggestions(codes: readonly ModuleCode[]): ReadonlyMap<ModuleCode, readonly ListSuggestion[]> {
-  const documents = useSnapshotSelector((s) => s.documents);
-  const actions = useActions();
-  const [found, setFound] = useState<ReadonlyMap<ModuleCode, readonly ListSuggestion[]>>(new Map());
-  const key = codes.join("\n");
-  const reading = useRef({ begun: 0, shown: 0 });
-  useEffect(() => {
-    const mine = ++reading.current.begun;
-    const suggest = (code: ModuleCode) => actions.learning.chapterSuggestions(code).catch(() => []);
-    const asked = key.split("\n").filter(Boolean);
-    void Promise.all(asked.map(async (code) => [code, await suggest(code)] as const)).then((pairs) => {
-      if (mine < reading.current.shown) return;
-      reading.current.shown = mine;
-      setFound(new Map(pairs));
-    });
-  }, [actions, key, documents]);
-  return found;
 }
 
 /**

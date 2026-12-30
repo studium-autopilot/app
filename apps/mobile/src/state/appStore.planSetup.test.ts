@@ -158,6 +158,21 @@ describe("chapters an assistant made", () => {
     expect(shares(store, "E210")).toEqual([1, 0, 0, 0, 0, 0]);
   });
 
+  it("leave a plan's own chapter as the student decided it again after the assistant ticked it", async () => {
+    const { store } = await linked("plan");
+    const before = module(store, "S100")!.chapters;
+    await store.actions.connector.checkPlanChanges();
+    const ticked = module(store, "S100")!.chapters.filter((c, i) => c.share === 1 && before[i]!.share < 1);
+    expect(ticked.length).toBeGreaterThan(1);
+    const [again, ...others] = ticked;
+    await store.actions.learning.setTick("S100", again!.key, false);
+    await store.actions.learning.setTick("S100", again!.key, true);
+    expect((await store.actions.connector.undoAssistantChanges()).kept).toBe(1);
+    const share = (key: string) => module(store, "S100")!.chapters.find((c) => c.key === key)?.share;
+    expect(share(again!.key)).toBe(1);
+    expect(others.map((c) => share(c.key))).toEqual(others.map(() => 0));
+  });
+
   it("stay once the student worked in them, also after an assistant confirmed that very tick", async () => {
     const { rt, later } = await mathe();
     const semester = "WS 2026/27" as const;

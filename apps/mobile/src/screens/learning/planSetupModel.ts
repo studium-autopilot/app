@@ -237,6 +237,13 @@ export function answerOf(modules: readonly SetupModule[], stands: Stands): Modul
   }));
 }
 
+/**
+ * The answer an assistant gave in the student's name: every module with chapters as it is stored. The device's own proposals aren't
+ * in it: the student saw them neither here nor in the chat (the bars show them, and "Ohne Lernplan" offers them later).
+ */
+export const answerAsStored = (plan: Pick<PlanSnapshot, "modules">): ModuleAnswer[] =>
+  plan.modules.map(({ moduleCode }) => ({ moduleCode, understood: null }));
+
 const SCALE = 30;
 const WEEKDAYS = 5;
 /** Monday to Friday the same, half of it on Saturday: the shape the defaults have. */

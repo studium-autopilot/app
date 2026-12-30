@@ -244,6 +244,8 @@ export const TYPE = {
   display: 34,
   /** The end of the first start: "Willkommen, Lena." (`ArrivalCover`). */
   hero: 56,
+  /** A poster's one sentence (`Poster`), in the system face at its heaviest. */
+  poster: 68,
   /** The native large title of a page. */
   largeTitle: 34,
 } as const;
@@ -263,6 +265,7 @@ export const TYPE_COMPACT = {
   largeTitle: 30,
   title: 24,
   hero: 44,
+  poster: 46,
 } as const;
 
 /** The display serif's line height: Vollkorn's ascenders and descenders need about 1.3 em. */

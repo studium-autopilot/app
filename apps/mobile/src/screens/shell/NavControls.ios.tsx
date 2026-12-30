@@ -16,8 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { openPage } from "../../runtime/navigation";
 import { listenKeys } from "../../runtime/usePageKeys";
-import { ICON, NAV_BUTTON, navBar, RADIUS, useLayout, useReduceMotion, useTheme } from "../../ui";
-import { floatShadow } from "./floatLook";
+import { ICON, NAV_BUTTON, navBar, RADIUS, useLayout, usePosterUp, useReduceMotion, useTheme } from "../../ui";
+import { floatShadow, POSTER_MENU } from "./floatLook";
 import { GLASS, glassTint } from "./glass";
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
 import { PageMenu } from "./PageMenu.ios";
@@ -51,6 +51,7 @@ export function NavControls() {
   const { colors, scheme } = theme;
   const { regular } = useLayout();
   const bar = useNavBar();
+  const poster = usePosterUp();
   const screen = useWindowDimensions();
   // Open only in the layout it was opened in (`menuOpenIn`): a change of layout closes it, during this render already.
   const [state, setState] = useState<MenuOpen>({ regular, open: false });
@@ -64,7 +65,10 @@ export function NavControls() {
   const [area, setArea] = useState<{ width: number; height: number } | null>(null);
   // Tinted glass: ≡ stands on its own disc and keeps the glass's rim and its response to a touch.
   const glass = GLASS
-    ? glassEffect({ glass: { variant: "regular", interactive: true, tint: glassTint(theme) }, shape: "capsule" })
+    ? glassEffect({
+        glass: { variant: "regular", interactive: true, tint: poster ? POSTER_MENU.surface : glassTint(theme) },
+        shape: "capsule",
+      })
     : background({ type: "material", material: "regular" }, shapes.capsule());
   const show = (shown: boolean) => setState({ regular, open: shown });
   const close = () => show(false);
@@ -78,7 +82,14 @@ export function NavControls() {
     Keyboard.dismiss();
     setState((was) => ({ regular, open: !menuOpenIn(was, regular).open }));
   };
-  const menuButton = <BarButton symbol="line.3.horizontal" label="Seiten und Einstellungen" onPress={toggle} />;
+  const menuButton = (
+    <BarButton
+      symbol="line.3.horizontal"
+      label="Seiten und Einstellungen"
+      colour={poster ? POSTER_MENU.mark : colors.text}
+      onPress={toggle}
+    />
+  );
   const panel = regular && open;
   // The Windows app: Esc closes the panel, as a tap beside it does; the back keys leave it alone while it is open (`usePageKeys`).
   useEffect(() => {
@@ -105,7 +116,7 @@ export function NavControls() {
           reduceMotion={reduceMotion}
         />
       ) : null}
-      <ButtonShadow right={bar.right} bottom={bar.bottom} />
+      {poster ? null : <ButtonShadow right={bar.right} bottom={bar.bottom} />}
       <Host
         matchContents
         colorScheme={scheme}
@@ -135,14 +146,23 @@ function ButtonShadow({ right, bottom }: { right: number; bottom: number }) {
   return <View pointerEvents="none" style={[styles.shadow, { right, bottom, boxShadow: floatShadow(useTheme()) }]} />;
 }
 
-function BarButton({ symbol, label, onPress }: { symbol: SFSymbol; label: string; onPress: () => void }) {
-  const { colors } = useTheme();
+function BarButton({
+  symbol,
+  label,
+  colour,
+  onPress,
+}: {
+  symbol: SFSymbol;
+  label: string;
+  colour: string;
+  onPress: () => void;
+}) {
   return (
     <Button onPress={onPress} modifiers={[buttonStyle("plain"), accessibilityLabel(label)]}>
       <Image
         systemName={symbol}
         size={ICON.bar}
-        color={colors.text}
+        color={colour}
         modifiers={[frame({ width: BUTTON, height: BUTTON }), contentShape(shapes.circle())]}
       />
     </Button>

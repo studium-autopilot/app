@@ -117,6 +117,11 @@ export function cancelSpaced(rt: Runtime): void {
   wait?.cancel();
 }
 
+/** What the Lernplan waits for from the link's assistant: with the link gone nobody answers, and a new link wasn't asked. */
+export async function dropHandoff(rt: Runtime): Promise<void> {
+  if (rt.device.planHandoff) await setDevice(rt, "planHandoff", null);
+}
+
 /** The link is gone on the server: its secrets and everything the app kept about it go too, a deck held in memory included. */
 export async function forgetLink(rt: Runtime): Promise<void> {
   cancelSpaced(rt);
@@ -125,6 +130,7 @@ export async function forgetLink(rt: Runtime): Promise<void> {
   rt.connector.sentDecks = new Map();
   rt.connector.doneAt = new Map();
   await setDevice(rt, "connector", NO_CONNECTOR);
+  await dropHandoff(rt);
 }
 
 /** Problems of the snapshot itself, which only an upload the server took ends (`afterUpload`), not any other answer. */

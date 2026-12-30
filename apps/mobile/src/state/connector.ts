@@ -10,6 +10,7 @@ import type { ApprovalAnswered, ApprovalLook } from "../services/connector/appro
 import type { CodeOutcome } from "../services/connector/link";
 import type { AssistantReminder } from "./assistantReminder";
 import type { AssistantSetup } from "./assistantSetup";
+import type { PlanHandoff } from "./planHandoff";
 
 export interface ConnectorSnapshot {
   /** This device can link (App Attest, and a connector in this build); false on the Simulator, a Mac, an old binary. */
@@ -48,6 +49,8 @@ export interface ConnectorSnapshot {
   reminder: AssistantReminder | null;
   /** The setup guide as the student left it; `setupToResume` (`state/assistantSetup.ts`) says whether it still counts. */
   setup: AssistantSetup | null;
+  /** The Lernplan's setup as last handed to an assistant; `openHandoff` (`state/planHandoff.ts`) says whether it still counts. */
+  handoff: PlanHandoff | null;
 }
 
 export interface DocumentTextView {
@@ -118,4 +121,6 @@ export interface ConnectorActions {
   putAwayAssistantReminder(): Promise<void>;
   /** Where the setup guide stands now; null: finished or put away. */
   keepAssistantSetup(setup: AssistantSetup | null): Promise<void>;
+  /** The Lernplan's setup went to an assistant; null: the student finished it. */
+  keepPlanHandoff(handoff: PlanHandoff | null): Promise<void>;
 }

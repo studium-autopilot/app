@@ -70,6 +70,7 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
   const rows = todayRows(plan, todos, today);
   const progress = todayProgress(plan);
   const asks = asksForStand(plan, missing.central);
+  const assisted = useSnapshotSelector((s) => s.connector.available);
   const check = ({ pick, done }: TodayRow) => {
     void actions.learning.checkToday(pick, !done);
     if (done) return;
@@ -118,9 +119,9 @@ function TodayCard({ heading = false, room, dated = false }: LearningTodayProps)
       ) : null}
       {asks ? (
         <DenseRow
-          title="Sag dem Lernplan, wo du stehst"
+          title={assisted ? "Schalt deinen Lernplan frei" : "Sag dem Lernplan, wo du stehst"}
           block={{ symbol: "flag", color: categories.learning }}
-          meta="Dann weißt du jeden Tag, was dran ist"
+          meta={assisted ? "Dein Assistent sieht nach und fragt dich" : "Dann weißt du jeden Tag, was dran ist"}
           end={{ kind: "chevron" }}
           onPress={() => openPage("/lernplan")}
         />
