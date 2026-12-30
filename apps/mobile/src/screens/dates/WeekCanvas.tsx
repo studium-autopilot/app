@@ -297,7 +297,8 @@ const styles = StyleSheet.create({
   name: { flex: 1, paddingHorizontal: 4 },
   column: { flex: 1 },
   grounds: { position: "absolute", top: 0, right: 0, bottom: 0, flexDirection: "row" },
-  free: { marginTop: SPACE.xl, paddingHorizontal: 4 },
+  // As wide as its day: 4 pt at either side broke "Weihnachtspau-se" on an 11" iPad.
+  free: { marginTop: SPACE.xl, paddingHorizontal: 1 },
   hour: { position: "absolute", left: 0, right: 0, flexDirection: "row" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   fold: { position: "absolute", right: 0 },
