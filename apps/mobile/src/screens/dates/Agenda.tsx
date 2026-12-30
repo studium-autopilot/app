@@ -3,22 +3,11 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View, type HostInstance } from "react-native";
 import { loginLock } from "../../runtime/loginLock";
 import { useSnapshotSelector } from "../../state/store";
-import {
-  Button,
-  count,
-  dayMonth,
-  dayOfMonth,
-  LockCard,
-  SPACE,
-  textScale,
-  Txt,
-  useLayout,
-  useTheme,
-  weekdayShort,
-} from "../../ui";
+import { Button, count, dayMonth, dayOfMonth, LockCard, SPACE, Txt, useLayout, useTheme, weekdayShort } from "../../ui";
 import { agendaAfter, agendaWeeks, type AgendaDay } from "./agendaWeeks";
 import { dateKey } from "./calendarDates";
 import { comingDates, comingDay, eventsBefore, eventsOn, openWindows } from "./calendarModel";
+import { dateColumn } from "./dateColumn";
 import { DateLine } from "./DateLine";
 import type { Calendar } from "./useCalendar";
 
@@ -135,19 +124,16 @@ function Head({ title }: { title: string }) {
   );
 }
 
-/** Wide enough for "30.11.", so every list's names start on one line. */
-const DATE_WIDTH = 44;
-
 /** `dated`: the day with its month, where no week's head names it. */
 function DayRow({ day, dated, children }: { day: IsoDate | null; dated?: boolean; children: ReactNode }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   return (
     <View style={[styles.day, { borderBottomColor: colors.border }]}>
-      <View style={[styles.date, { width: DATE_WIDTH * textScale("denseTitle", fontScale) }]} accessible={false}>
+      <View style={[styles.date, { width: dateColumn(fontScale) }]} accessible={false}>
         {day ? (
           <>
-            <Txt variant="denseTitle" tabular>
+            <Txt variant="denseTitle" tabular numberOfLines={1}>
               {dated ? dayMonth(day) : dayOfMonth(day)}
             </Txt>
             <Txt variant="small" tone="muted">

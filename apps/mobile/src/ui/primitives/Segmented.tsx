@@ -37,7 +37,7 @@ export function Segmented<K extends string>({
   options: readonly SegmentOption<K>[];
   value: K;
   onChange: (key: K) => void;
-  /** In a head line beside a title: 32 pt high, its touch area reaching past it. */
+  /** In a head line beside a title: as wide as its labels, 32 pt high, its touch area reaching past it. */
   small?: boolean;
 }) {
   const { colors } = useTheme();
@@ -136,7 +136,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: SEGMENT_PAD,
   },
-  small: { minHeight: SMALL, paddingHorizontal: SPACE.s },
+  // React Native stretches a row whose children grow to all the width there is, a browser doesn't: on an iPad the first of the
+  // calendar's two switches took the whole line and pushed the other one off the screen.
+  small: { flexGrow: 0, minHeight: SMALL, paddingHorizontal: SPACE.s },
   stackedSegment: { flexGrow: 0 },
   label: { fontWeight: "600" },
 });

@@ -2,11 +2,12 @@ import { addDays, daysInMonth, parseIsoDate, weekday, type IsoDate } from "@stud
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { textLine, textScale, Txt } from "../primitives/Text";
 import { monthName, monthShort, weekdayShort } from "../text/format";
+import { textWidth } from "../text/textWidth";
 import { concentric, RADIUS } from "../tokens/radius";
 import { TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 import { chipText, linesHold } from "./chipText";
-import { CodeChip } from "./CodeChip";
+import { CodeChip, codeFits } from "./CodeChip";
 import { KindDot } from "./EventChip";
 import type { MonthEntry } from "./monthLanes";
 import { phaseNameDays, type DayPhase } from "./monthPhases";
@@ -20,6 +21,11 @@ const NAMED = 100;
 const MONTHS = 6;
 /** What the day's number, its weekday and the paddings take of a named column. */
 const BESIDE = 53;
+
+/** A day's line: from its edges, between its parts, and its number at least. */
+const PAD = 3;
+const BETWEEN = 2;
+const NUMBER = 13;
 
 const columnOf = (width: number) => (width - GAP * (MONTHS - 1)) / MONTHS;
 
@@ -105,6 +111,7 @@ export function SemesterPlanner({
                     goesOn={day !== first && isPeriodFrom(byDay, addDays(day, -1), day, named)}
                     today={day === today}
                     room={room}
+                    column={column}
                   />
                 </Pressable>
               ))}
@@ -137,6 +144,7 @@ function DayLine({
   goesOn,
   today,
   room,
+  column,
 }: {
   day: IsoDate;
   dates: readonly MonthEntry[];
@@ -148,6 +156,7 @@ function DayLine({
   today: boolean;
   /** For a date's name; null where only a code fits. */
   room: number | null;
+  column: number;
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -163,6 +172,11 @@ function DayLine({
         ? NO_BREAK_SPACE
         : chipText(first, null, (text) => linesHold(text, { width: room - 12 - (more ? 16 : 0), size }, 1))
       : undefined;
+  const number = String(Number(day.slice(8)));
+  const wide = (text: string) => textWidth(text, "semibold", size);
+  // Beside "+1" at a large text size a code shrank until nobody could read it: its kind's mark stands there instead.
+  const beside = 2 * PAD + Math.max(NUMBER, wide(number)) + BETWEEN + (more > 0 ? wide(`+${more}`) + BETWEEN : 0);
+  const unreadable = room === null && first?.code !== undefined && !codeFits(first.code, column - beside, size);
   return (
     <>
       {phase && weekday(day) < 6 ? <PhaseGround phase={phase} /> : null}
@@ -176,7 +190,7 @@ function DayLine({
         tone={today ? "text" : weekday(day) > 5 ? "faint" : "muted"}
         style={styles.number}
       >
-        {String(Number(day.slice(8)))}
+        {number}
       </Txt>
       {room !== null ? (
         <Txt variant="small" tone="faint" style={styles.weekday}>
@@ -185,7 +199,7 @@ function DayLine({
       ) : null}
       <View style={styles.dates}>
         {first ? (
-          <CodeChip entry={first} {...(name ? { name } : {})} />
+          <CodeChip entry={unreadable ? { ...first, code: "" } : first} {...(name ? { name } : {})} />
         ) : phase && phaseName && room !== null ? (
           <Txt variant="small" numberOfLines={1} style={{ color: phaseInk(phase) }}>
             {phaseName}
@@ -212,8 +226,8 @@ const styles = StyleSheet.create({
   day: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
-    paddingHorizontal: 3,
+    gap: BETWEEN,
+    paddingHorizontal: PAD,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   today: {
@@ -225,7 +239,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: concentric(RADIUS.control, 1),
   },
-  number: { minWidth: 13, textAlign: "right" },
+  number: { minWidth: NUMBER, textAlign: "right" },
   weekday: { width: 21 },
   past: { opacity: 0.5 },
   dates: { flex: 1, minWidth: 0, justifyContent: "center" },

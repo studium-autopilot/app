@@ -148,6 +148,29 @@ describe("the semester's sheet", () => {
     expect(sheet([weeks, entry("S100", "2026-10-12")])).toHaveLength(2);
   });
 
+  it("a phone's day names a module only where its code can be read", () => {
+    const two = [entry("B290", "2026-12-04"), entry("S100", "2026-12-04"), entry("B180", "2027-01-04")];
+    const text = (fontScale: number) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={two}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(day) => day}
+          width={386}
+          row={19}
+        />,
+        { width: 402, fontScale },
+      ).text();
+    expect(text(1)).toContain("B290");
+    // At the largest usual text size the code beside "+1" shrank to a third (simulator, 30.12.); a day of its own keeps it.
+    expect(text(1.35)).not.toContain("B290");
+    expect(text(1.35)).toContain("+1");
+    expect(text(1.35)).toContain("B180");
+  });
+
   it("an upright iPad's column still says that an exam period is estimated", () => {
     const width = 728;
     expect(plannerNames(width)).toBe(true);
