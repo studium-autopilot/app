@@ -166,20 +166,19 @@ describe("new cards before an exam", () => {
     const all = [...cards("A", 100), ...cards("B", 300, 100)];
     const exams: [string, number][] = [["B", 20]];
     const options = { newPerModule: 100, newTotal: 20 };
-    const counts = (extra = NO_EXTRA) => [
-      plan(all, exams, options, { kind: "deck", deckId: "A" }, extra).new.length,
-      plan(all, exams, options, { kind: "all" }, extra).new.length,
-    ];
-    const tap = (extra = NO_EXTRA) =>
-      moreNew(
-        plan(all, exams, options, { kind: "deck", deckId: "A" }, extra),
-        extra,
-        10,
-        plan(all, exams, options, { kind: "all" }, extra),
-      ).extra;
+    const scoped = (extra: typeof NO_EXTRA, near: [string, number][]) =>
+      [{ kind: "deck" as const, deckId: "A" }, { kind: "all" as const }].map((scope) =>
+        plan(all, near, options, scope, extra),
+      );
+    const counts = (extra = NO_EXTRA, near = exams) => scoped(extra, near).map((p) => p.new.length);
+    const tap = (extra = NO_EXTRA, near = exams) => {
+      const [deck, whole] = scoped(extra, near);
+      return moreNew(deck!, extra, 10, whole).extra;
+    };
     expect(counts()).toEqual([20, 30]);
     expect(counts(tap())).toEqual([30, 40]);
     expect(counts(tap(tap()))).toEqual([40, 50]);
+    expect(counts(tap(NO_EXTRA, []), [])).toEqual([30, 30]);
     // The same once the other module's cards for its exam are learnt: ten more, in the deck and in the whole collection.
     const done = all.filter((c) => c.limitKey === "B").slice(0, 30);
     const later = (scope: StudyScope) =>

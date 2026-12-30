@@ -70,7 +70,7 @@ beforeEach(() => {
       relay: {} as MainRelay,
       relayFlushed: () => undefined,
       setAppearance: () => undefined,
-      copyText: (text) => void copied.push(text),
+      copyText: async (text) => void copied.push(text),
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
     },
   );

@@ -15,8 +15,8 @@ export async function checkDeckFile({ app, page, profile, QUERY, step, fail }) {
       if (ownClipboard) return;
       // A developer's clipboard stays as it is.
       let held = "";
-      clipboard.writeText = (text) => (held = text);
-      clipboard.readText = () => held;
+      clipboard.writeText = async (text) => void (held = text);
+      clipboard.readText = async () => held;
     },
     [deckFile, Boolean(process.env.CI)],
   );
