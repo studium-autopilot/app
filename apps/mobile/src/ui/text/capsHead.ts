@@ -17,9 +17,8 @@ export interface CapsHeadInput {
 }
 
 /**
- * Whether a card's caps label and a `meta` line keep one line side by side, or the line goes under the label: Heute's semester
- * strip (`SemesterStripCard`) and a deck's head (`deckHead`). Side by side at the accessibility sizes, the strip's line took its
- * whole width and the label, squeezed into what was left, broke into pieces of one or two letters ("SE / M / ES / TE / R-",
+ * Whether a card's caps label and a `meta` line keep one line side by side, or the line goes under the label: a deck's
+ * head (`deckHead`). Side by side at the accessibility sizes, the line took its whole width and the label, squeezed into what was left, broke into pieces of one or two letters ("SE / M / ES / TE / R-",
  * simulator AX3 and AX5, 23.11.): each keeps whole words only where both fit on one line with the gap between them.
  */
 export function capsHeadBeside(input: CapsHeadInput): boolean {

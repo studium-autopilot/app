@@ -73,5 +73,4 @@ export {
   type Theme,
   type TintKind,
 } from "./theme";
-export { tileColours } from "./tileColours";
 export { TONE_TEXT, type TextTone, type Tone } from "./tone";

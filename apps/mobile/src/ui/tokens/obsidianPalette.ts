@@ -153,9 +153,6 @@ export const OBSIDIAN_TINT = {
   dark: { lecture: 0.28, outlined: 0.12, exception: 0.12, chip: 0.17, soft: 0.13, row: 0.05 },
 } as const;
 
-/** The deadline tile's fill on the card: 8 % of the amber. */
-export const OBSIDIAN_TILE_TINT = 0.08;
-
 /**
  * A week box's second line (room, kind): `--eba-ev-raum`, the muted text with this share of the text colour, which the template
  * chose so that the line stands 4.5:1 on every lecture's fill.

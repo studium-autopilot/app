@@ -21,7 +21,7 @@ export interface DeckHeadRoom {
 /**
  * `leeches`: the deck's difficult cards (`learning.stats(deckId).leeches`). The counts share the label's line while both fit on
  * it: at large text on a 320-pt phone "14 Karten ·" ran past the card's edge beside "3 Karten für heute", which keeps its words
- * together, so there they go under the label (`capsHeadBeside`, as Heute's semester strip decides).
+ * together, so there they go under the label (`capsHeadBeside`).
  */
 export function deckHead(row: DeckRow, leeches: number, fit: DeckHeadRoom): DeckHead {
   const today = row.dueCount + row.learningCount + row.newCount;

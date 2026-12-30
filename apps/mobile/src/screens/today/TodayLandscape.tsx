@@ -127,12 +127,12 @@ export const MIN_WEEK_CARD = 460;
  * Heute: what matters today at one glance, as Obsidian's dashboard. The page draws its head itself right under the status bar
  * (the native bar left an empty band of ~55 pt above a large title), as Obsidian's: the greeting by the time of day with the
  * first name on the left in the display serif, the date on the right, on an iPhone under it (`TodayGreeting`). iPad landscape (IMG_1634; Philip, 11.11.:
- * "I like the Dashboard design way better with the timetable and Fristen etc next to each other"): the tiles in one row, the
- * semester strip, then the week reaching the bottom of the screen with the lists beside it, one screen in the common case; the
- * lists never scroll on their own but show what fits and name the rest. iPad portrait (13", 1000 pt and wider): the same top,
- * the week across the full width, the lists under it; a smaller iPad six tiles three a row and no strip. iPhone, at the density of Obsidian's dashboard on the same phone (Philip, 11.11., both side by side): the deadline across the width, two tiles a row (exam and Lernen, ECTS and Gesamtnote), the
- * semester strip, the week with names and rooms in columns as wide as Obsidian's, then the lists. The lists everywhere in rows
- * of about 48 pt. The week has ‹ › to the weeks before and after: it is the app's timetable (the Stundenplan page went on 11.11.).
+ * "I like the Dashboard design way better with the timetable and Fristen etc next to each other"): the river (the
+ * semester with its next deadline and exam) with Lernen, ECTS and the Gesamtnote beside it, then the week reaching the bottom of
+ * the screen with the lists beside it, one screen in the common case; the lists never scroll on their own but show what fits and
+ * name the rest. iPad portrait: the river, the three cards in one row, the week across the full width, the lists under it.
+ * iPhone: the river, Lernen across the width, ECTS and Gesamtnote side by side, the week with names and rooms, then the lists.
+ * The lists everywhere in rows of about 48 pt. The week has ‹ › to the weeks before and after: it is the app's timetable (the Stundenplan page went on 11.11.).
  * In the exam season (feature 25: from the end of lectures, the plan week empty, an exam within six weeks) the exams to write
  * take the week's place, as a strip of days with a countdown and a row each with how ready the student is, and Lernplan › Heute
  * comes under them; ‹ › still reach the weeks. Before lectures end, once an exam is near (`examTime`), the same card stands

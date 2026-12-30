@@ -13,7 +13,7 @@ export const datesStudyJourneys = [
       "2027-01-14",
       "--time",
       "10:00",
-      ...expect("4 Prüfungen nicht angemeldet noch 4 Tage", "NÄCHSTE FRIST Abgabe Übungsblatt 4"),
+      ...expect("4 Prüfungen nicht angemeldet noch 4 Tage", "in 2 Tagen Abgabe Übungsblatt 4"),
       ...tap("4 Prüfungen nicht angemeldet"),
       ...expect(
         "4 Prüfungen nicht angemeldet · noch 4 Tage",

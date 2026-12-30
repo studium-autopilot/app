@@ -5,8 +5,8 @@ import { count, partRuns, plural } from "../text/format";
 
 /** Height of one line in a shared box: a point under a box of its own, so three strips in two hours keep their rooms on an iPad. */
 export const PARALLEL_LINE = 15;
-/** What the strips of three sessions keep around their lines: 1 pt above and below each and between them. */
-const PAD = 3 * 2 + 2 * 1;
+/** What `strips` keep around their lines: 1 pt above and below each and between them. */
+const around = (strips: number) => 3 * strips - 1;
 /**
  * A strip's `gap` between its colour edge and the text and its `pad` after it: 5 and 2, in a phone's column (under 70 pt) 1 and
  * none, so a 393 pt iPhone's strip holds "abschluss" on one line, as a box of its own does.
@@ -109,7 +109,7 @@ export function parallelLayout(
   return parallelSet(
     entries,
     (width - parallelFrame(width).inset) / scale,
-    Math.max(1, Math.floor((height - PAD) / (PARALLEL_LINE * scale))),
+    Math.max(1, Math.floor((height - around(groupsOf(entries).length)) / (PARALLEL_LINE * scale))),
     style,
   );
 }
@@ -222,7 +222,10 @@ export function parallelNeed(
   const total = (form: Form) => layoutAs(entries, modules, text, form, style, heads)?.used ?? 0;
   const must = total(FORMS[FORMS.length - 1]!);
   const want = Math.max(must, total({ rooms: 2, kinds: false, codes: false, later: true }));
-  return { must: PAD + must * PARALLEL_LINE * scale, want: PAD + want * PARALLEL_LINE * scale };
+  return {
+    must: around(modules.length) + must * PARALLEL_LINE * scale,
+    want: around(modules.length) + want * PARALLEL_LINE * scale,
+  };
 }
 
 /** The forms that differ for these entries, richest first: codes only where every module has one, kinds where some session has one. */

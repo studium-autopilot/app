@@ -5,19 +5,18 @@ export const todayJourneys = [
   {
     id: "heute-core",
     area: "heute",
-    covers: ["heute-head", "heute-glance", "heute-tiles", "heute-strip", "heute-lists"],
+    covers: ["heute-head", "heute-river", "heute-ects", "heute-grade", "heute-lists"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...expect(
-        "Guten Tag",
-        "Montag, 16. November",
-        "3. FS · WS 2026/27",
-        "Abgabe Übungsblatt 4",
-        "Mi 18.11. · in 2 Tagen · 12:00",
-        "Woche 6 / 16 · noch 82 Tage",
+      ...expect("Guten Tag", "Montag, 16. November", "3. FS · WS 2026/27", "Woche 6 von 16 noch 82 Tage"),
+      ...aria(
+        'slider "Semesterverlauf · WS 2026/27"',
+        'button "in 2 Tagen Abgabe Übungsblatt 4 Mi 18.11. · 12:00"',
+        'button "51 ECTS von 180 OP bestanden"',
+        'button "Gesamtnote 2,16 · Ziel 2,0"',
+        'tab "Fristen',
       ),
-      ...aria('button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0"', 'tab "Fristen'),
     ],
   },
   {
@@ -28,20 +27,25 @@ export const todayJourneys = [
       ...monday("14:00"),
       "--viewport",
       "ipad",
-      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Übungsgruppe fehlt"),
+      ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Gruppe wählen (2)"),
     ],
   },
   {
-    // The dashboard's order: the deadline, exam and Lernen, ECTS and grade, the semester, the week, the lists, then the notices.
+    // The dashboard's order: the semester with its next deadline and exam, Lernen, ECTS and grade, the week, the lists, then the
+    // notices.
     id: "heute-order",
     area: "heute",
-    covers: ["heute-glance", "heute-strip", "heute-week", "heute-changes"],
+    covers: ["heute-river", "heute-desk", "heute-week", "heute-changes"],
     args: [
       ...monday("14:00"),
       ...IPHONE,
+      ...expect(
+        "Mär in 2 Tagen Abgabe Übungsblatt 4 Mi 18.11. · 12:00 in 21 Tagen Klausur Global Strategy Mo 07.12. · 10:00",
+        "2 Std. 35 Min. heute lernen 13 Karten 51 ECTS von 180 OP bestanden",
+        "2,16 Gesamtnote Ziel 2,0 Diese Woche",
+      ),
       ...aria(
-        'button "Nächste Frist Abgabe Übungsblatt 4 Mi 18.11. · in 2 Tagen · 12:00" - button "Nächste Prüfung Klausur Global Strategy Mo 07.12. · in 21 Tagen" - button "Lernen 2 Std. 35 Min. noch nichts abgehakt · 13 Karten" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0" - text: Semesterverlauf',
-        'frei jetzt Woche - button "Übungsgruppe wählen (3)"',
+        'beginnt später - button "Gruppe wählen (2)" - tablist',
         'button "6 weitere Fristen" - button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Seiten und Einstellungen"',
       ),
       "--expect-not",
@@ -49,7 +53,7 @@ export const todayJourneys = [
     ],
   },
   {
-    // Exams not registered stand where notices do, above the tiles.
+    // Exams not registered stand above the semester.
     id: "heute-registration",
     area: "heute",
     covers: ["heute-registration"],
@@ -59,7 +63,7 @@ export const todayJourneys = [
       "--time",
       "10:00",
       ...IPHONE,
-      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - button "Nächste Frist'),
+      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - slider "Semesterverlauf'),
     ],
   },
   {
@@ -83,9 +87,12 @@ export const todayJourneys = [
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...tap("Übungsgruppe wählen (3)"),
-      ...expect("Jahresabschluss Tutorium", "Global Strategy Übung", "Quant. Methoden Übung"),
-      ...tap("Global Strategy Übung"),
+      // Global Strategy isn't asked for: its tutorial's group in ILIAS names the slot.
+      ...tap("Gruppe wählen (2)"),
+      ...expect("Jahresabschluss Tutorium", "Quant. Methoden Übung"),
+      "--expect-not",
+      "Global Strategy Übung",
+      ...tap("Quant. Methoden Übung"),
       ...expect("Wähle deine Gruppe, dann zeigt deine Woche nur sie."),
     ],
   },

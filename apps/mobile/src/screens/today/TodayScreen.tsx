@@ -201,7 +201,7 @@ export function TodayScreen() {
         onScroll={(below) => release.current?.(below)}
         endInside={landscape && !listOpen ? ends.page : 0}
       >
-        {/* An iPad's semester strip names the semester; an iPhone's has no room for it, so it goes beside the date. */}
+        {/* An iPad's river names the semester; an iPhone's has no room for it, so it goes beside the date. */}
         <TodayGreeting
           today={today}
           minute={now.minute}
