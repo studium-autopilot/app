@@ -1,7 +1,8 @@
 import { semesterModules } from "@studium-autopilot/core";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { memo, type RefObject, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { DeckRow } from "../../state/learning";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { deckTitle, moduleLabel } from "../model/modules";
@@ -10,6 +11,7 @@ import { ModuleLine } from "../shared/ModuleLine";
 import { DeckCards } from "./DeckCards";
 import { deckChapters } from "./deckChapters";
 import { deckHead } from "./deckHead";
+import { hasSearch } from "./deckSearch";
 import { CardStats } from "./CardStats";
 import { CHECK_LABEL } from "./checkText";
 import { checkCards, importCards, learn, newCard, openDeckMenu, openPracticeMenu } from "./deckMenus";
@@ -19,6 +21,7 @@ import {
   count,
   EmptyState,
   Screen,
+  SearchField,
   Section,
   SPACE,
   textScale,
@@ -48,6 +51,7 @@ export function DeckScreen() {
   const actions = useActions();
   const row = learning.decks.find((d) => d.deck.id === deckId);
   const menu = useDeckMenu(row, () => goBack("/karteikarten"));
+  const page = useRef<ScrollViewInstance>(null);
   useEffect(
     () => (draft && deckId ? () => void actions.learning.discardEmptyDeck(deckId) : undefined),
     [actions, deckId, draft],
@@ -64,6 +68,7 @@ export function DeckScreen() {
   return (
     <Screen
       keyboard
+      scrollRef={page}
       head={{
         // The page title's size as on every page; a long name wraps (review o1 #22: the smaller serif stood out on the iPad).
         title,
@@ -76,16 +81,41 @@ export function DeckScreen() {
         ],
       }}
     >
-      <DeckDetail deckId={deckId} />
+      <DeckDetail deckId={deckId} page={page} />
     </Screen>
   );
 }
 
 /**
- * The deck's contents, one under another on every screen: Lernen, Üben and "noch 10 neue", statistics, the cards by chapter. A search
- * takes the page for itself: with few cards left it springs to its top, and field and finds would lie under the keyboard.
+ * The deck's contents, one under another on every screen: what to do with it, the search of a longer deck, the cards by chapter. A
+ * search takes the page for itself, from its top: under the rest, field and finds lay beneath the keyboard. It does so when the
+ * keyboard comes, not at the first letter, and the cards follow the letters in their own time: a page drawn anew while a student
+ * types fast made an iPhone lose letters.
  */
-function DeckDetail({ deckId }: { deckId: string }) {
+function DeckDetail({ deckId, page }: { deckId: string; page: RefObject<ScrollViewInstance | null> }) {
+  const learning = useSnapshotSelector((s) => s.learning);
+  const cards = useMemo(() => learning.notes(deckId).length, [learning, deckId]);
+  const [query, setQuery] = useState("");
+  const wanted = useDeferredValue(query);
+  const [typing, setTyping] = useState(false);
+  const searching = typing || query !== "";
+  const { top } = useSafeAreaInsets();
+  useEffect(() => {
+    if (searching) page.current?.scrollTo({ y: -top, animated: false });
+  }, [searching, page, top]);
+  return (
+    <Section sections>
+      {searching ? null : <DeckActions deckId={deckId} />}
+      {hasSearch(cards, query) ? (
+        <SearchField value={query} onChange={setQuery} onKeyboard={setTyping} placeholder="In diesem Stapel suchen" />
+      ) : null}
+      <DeckCards deckId={deckId} query={wanted} />
+    </Section>
+  );
+}
+
+/** Lernen, Üben and "noch 10 neue", then the statistics. */
+const DeckActions = memo(function DeckActions({ deckId }: { deckId: string }) {
   const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
   const toast = useToast();
@@ -97,7 +127,6 @@ function DeckDetail({ deckId }: { deckId: string }) {
   const { fontScale } = useWindowDimensions();
   // The card's inner width, from its buttons' row, which spans it.
   const [room, setRoom] = useState<number | null>(null);
-  const [query, setQuery] = useState("");
   if (!row) return null;
   const today = row.dueCount + row.learningCount + row.newCount;
   const checkable = learning.check({ deckId }).open;
@@ -155,12 +184,11 @@ function DeckDetail({ deckId }: { deckId: string }) {
   const statsCard = row.cardCount ? <CardStats deckId={deckId} label="Statistik" color={categories.learning} /> : null;
   return (
     <Section sections>
-      {query ? null : actionsCard}
-      {query ? null : statsCard}
-      <DeckCards deckId={deckId} query={query} onQuery={setQuery} />
+      {actionsCard}
+      {statsCard}
     </Section>
   );
-}
+});
 
 const styles = StyleSheet.create({
   buttons: { flexDirection: "row", gap: SPACE.s, flexWrap: "wrap" },

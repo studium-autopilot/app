@@ -168,6 +168,13 @@ export const flashcardJourneys = [
       // The page is the search's alone: what stands over the field would push it under a phone's keyboard.
       "--expect-not",
       "Üben",
+      // With the field empty and still focused, a click on a card opens it: the page must not move between press and release.
+      "--field",
+      "In diesem Stapel suchen",
+      "--type",
+      "",
+      ...tap("Rang einer Matrix"),
+      ...aria("Vorderseite"),
     ],
   },
 ];
