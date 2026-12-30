@@ -7,7 +7,8 @@ import { useHandoff } from "./useHandoff";
 
 /**
  * Making the plan for the first time, under the lock that opens (`PlanSetupDone`): it covers the page before the plan is written, so
- * the plan never shows a moment early, and leaves (`ready`) only once it stands. "Rückgängig" comes after, on the plan itself.
+ * the plan never shows a moment early, and leaves (`ready`) only once it stands. "Rückgängig" comes after, on the plan itself. A plan
+ * that couldn't be written is said so, on the page it was asked from; `unlock` answers whether it was.
  */
 export function useUnlock() {
   const actions = useActions();
@@ -15,20 +16,22 @@ export function useUnlock() {
   const { end } = useHandoff();
   const [state, setState] = useState<"none" | "writing" | "ready">("none");
   const undo = useRef<(() => void) | null>(null);
-  const unlock = async (answer: PlanAnswer) => {
-    if (state !== "none") return;
+  const unlock = async (answer: PlanAnswer): Promise<boolean> => {
+    if (state !== "none") return false;
     setState("writing");
     try {
       const before = await actions.learning.setUpPlan(answer);
       undo.current = () => void actions.learning.undoPlanSetup(before);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      end();
-      setState("ready");
-    } catch (error) {
+    } catch {
       // Not written: the page it was asked from is still there under the lock.
       setState("none");
-      throw error;
+      toast({ text: "Der Lernplan ließ sich nicht speichern. Versuch es noch einmal." });
+      return false;
     }
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    end();
+    setState("ready");
+    return true;
   };
   const seen = useCallback(() => {
     setState("none");

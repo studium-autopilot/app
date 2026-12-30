@@ -54,8 +54,8 @@ export function ringsOf(modules: readonly RingModule[], size: number): Ring[] {
       code,
       radius,
       width,
-      segments: Array.from({ length: count }, (_, s) => ({
-        lit: lit[Math.floor((s * chapters) / count)] ?? false,
+      segments: inSegments(lit, count).map((on, s) => ({
+        lit: on,
         pills: Array.from({ length: pills }, (_unused, p) => ({
           angle: s * each + gap / 2 + (p + 0.5) * span,
           length: (span / DEGREES) * radius + width,
@@ -63,6 +63,30 @@ export function ringsOf(modules: readonly RingModule[], size: number): Ring[] {
       })),
     };
   });
+}
+
+/**
+ * `lit` in `count` segments: as many lit as the share of the chapters that are, never none or all where that isn't so, and those
+ * lit whose own chapters are most.
+ */
+function inSegments(lit: readonly boolean[], count: number): boolean[] {
+  if (lit.length <= count) return Array.from({ length: count }, (_, s) => lit[s] ?? false);
+  const done = lit.filter(Boolean).length;
+  const shown = Math.min(
+    done < lit.length ? count - 1 : count,
+    Math.max(done ? 1 : 0, Math.round((done * count) / lit.length)),
+  );
+  const segments = Array.from({ length: count }, (_, s) => {
+    const own = lit.slice(Math.floor((s * lit.length) / count), Math.floor(((s + 1) * lit.length) / count));
+    return { s, share: own.filter(Boolean).length / own.length };
+  });
+  const most = new Set(
+    segments
+      .sort((a, b) => b.share - a.share || a.s - b.s)
+      .slice(0, shown)
+      .map(({ s }) => s),
+  );
+  return Array.from({ length: count }, (_, s) => most.has(s));
 }
 
 type Plan = Pick<PlanSnapshot, "modules" | "without">;

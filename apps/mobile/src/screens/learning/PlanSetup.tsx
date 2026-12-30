@@ -37,7 +37,7 @@ export function PlanSetup({
   minutes: readonly number[] | null;
   onMinutes: (minutes: readonly number[]) => void;
   onClose?: () => void;
-  onUnlock?: (answer: PlanAnswer) => Promise<void>;
+  onUnlock?: (answer: PlanAnswer) => Promise<boolean>;
   onDays: () => void;
 }) {
   const { plan, study } = useSnapshotSelector((s) => ({ plan: s.plan, study: s.study }), shallowEqual);
@@ -75,7 +75,10 @@ export function PlanSetup({
     setBusy(true);
     try {
       const answer = { modules: answerOf(modules, stands), ...(minutes ? { minutes } : {}) };
-      if (!again && onUnlock) return await onUnlock(answer);
+      if (!again && onUnlock) {
+        await onUnlock(answer);
+        return;
+      }
       const before = await actions.learning.setUpPlan(answer);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast({

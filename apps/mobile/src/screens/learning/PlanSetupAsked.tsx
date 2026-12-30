@@ -8,17 +8,14 @@ import { chooseFrom } from "./deckMenus";
 import { PlanRings } from "./PlanRings";
 import { ringsNow } from "./ringModel";
 import { askedHeadline } from "./planSetupOfferModel";
-import { useAnswers, useHandoff } from "./useHandoff";
-import { answerOf, type Stands } from "./planSetupModel";
-import { useSetupModules } from "./useSetupModules";
-
-/** No bar moved here: every module stays as the assistant entered it. */
-const UNTOUCHED: Stands = new Map();
+import { useHandoff } from "./useHandoff";
+import { answerAsStored } from "./planSetupModel";
 
 /**
  * The lock while an assistant fills the Lernplan: every ring dark until the chat has entered something, then lit by what is really
  * understood. Before the first entry it says where to answer, and "Klappt nicht?" has what helps when the chat is empty, doesn't
- * know Studium Autopilot or is best begun again. From the first entry on the button makes the plan of what is stored
+ * know Studium Autopilot or is best begun again, and the way on where the chat is done and changed nothing (nothing understood yet).
+ * From the first entry on the button makes the plan of what is stored
  * (the student confirmed it in the chat) and the lock opens; `onReview` leads to the bars for a student who wants to look first.
  */
 export function PlanSetupAsked({
@@ -28,13 +25,11 @@ export function PlanSetupAsked({
 }: {
   assistant: LinkedAssistant;
   onReview: () => void;
-  onUnlock: (answer: PlanAnswer) => Promise<void>;
+  onUnlock: (answer: PlanAnswer) => Promise<boolean>;
 }) {
   const { plan, changes } = useSnapshotSelector((s) => ({ plan: s.plan, changes: s.assistantChanges }), shallowEqual);
   const { since, taskFor, open } = useHandoff();
   const toast = useToast();
-  useAnswers(true);
-  const setup = useSetupModules();
   const modules = useMemo(() => ringsNow(plan), [plan]);
   const entered = (since === null ? [] : enteredSince(changes, since)).filter((code) =>
     modules.some((m) => m.code === code),
@@ -48,6 +43,7 @@ export function PlanSetupAsked({
     chooseFrom(assistant.inChat, [
       { label: "Auftrag kopieren", onPress: () => void copy() },
       ...(assistant.chat ? [{ label: "Neuen Chat starten", onPress: () => void open(assistant) }] : []),
+      { label: "Im Chat ist alles fertig", onPress: onReview },
     ]);
   return (
     <Poster
@@ -63,8 +59,7 @@ export function PlanSetupAsked({
           variant="main"
           large
           wide
-          busy={!setup.ready}
-          onPress={() => void onUnlock({ modules: answerOf(setup.modules, UNTOUCHED) })}
+          onPress={() => void onUnlock({ modules: answerAsStored(plan) })}
         />
       ) : (
         <Button label="Klappt nicht?" variant="recommended" large wide onPress={help} />

@@ -8,7 +8,7 @@ import { PlanSetupDone } from "./PlanSetupDone";
 import { PlanSetupOffer } from "./PlanSetupOffer";
 import { PlanSettingsSheet } from "./PlanSettingsSheet";
 import { asksForStand } from "./planSetupModel";
-import { useHandoff } from "./useHandoff";
+import { useAnswers, useHandoff } from "./useHandoff";
 import { useUnlock } from "./useUnlock";
 import { useMissingData } from "../today/useDataState";
 
@@ -29,6 +29,8 @@ export function StudyPlanScreen() {
   const { linked, assistant } = useHandoff();
   const first = asksForStand(plan, useMissingData().central);
   const asks = first || (again && plan.modules.length > 0);
+  // On the bars too: the assistant may still be writing while the student looks.
+  useAnswers(asks && assistant !== null);
   // The bars instead of the lock, for this turn only: an assistant started from the bars brings its lock back.
   const turn = assistant?.choice ?? "none";
   const [self, setSelf] = useState<string | null>(null);
@@ -69,8 +71,9 @@ export function StudyPlanScreen() {
               setMinutes(null);
             }}
             onUnlock={async (answer) => {
-              await unlock(answer);
-              setMinutes(null);
+              const made = await unlock(answer);
+              if (made) setMinutes(null);
+              return made;
             }}
             onDays={() => setSettings(true)}
           />

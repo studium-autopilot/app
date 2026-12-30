@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_PLAN } from "../../services/planView";
 import { MONDAY, SUNDAY, testChapter, testModule } from "./planTesting";
 import {
+  answerAsStored,
   answerOf,
   asksForStand,
   atLecture,
@@ -131,6 +132,14 @@ describe("the bars", () => {
     expect(answer[1]).toMatchObject({ moduleCode: "E210", understood: 1, list: { source: "nach Vorlesungswochen" } });
     expect(answer[1]?.list?.text.split("\n")).toHaveLength(3);
   });
+});
+
+it("takes from an assistant's turn only modules with chapters, never a proposal the student didn't see", () => {
+  expect(
+    modules.map((m) => m.moduleCode),
+    "the bars have E210's proposal",
+  ).toContain("E210");
+  expect(answerAsStored(plan)).toEqual([{ moduleCode: "S100", understood: null }]);
 });
 
 describe("what the bars cost", () => {

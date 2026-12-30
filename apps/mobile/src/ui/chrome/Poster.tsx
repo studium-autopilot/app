@@ -3,14 +3,12 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Txt } from "../primitives/Text";
 import { headTop, NAV_FOOTPRINT, navBar, pageEnd } from "../tokens/layout";
-import { POSTER_FIELD } from "../tokens/poster";
+import { artSize, POSTER_FIELD } from "../tokens/poster";
 import { POSTER, SPACE, TYPE_COMPACT } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
 import { PosterScope } from "../tokens/useTheme";
 import { PageHead } from "./PageHead";
 
-/** Smaller, a picture is a smudge over the words: it goes, and the words have the room. */
-const LEAST_ART = 150;
 /** Under this height (a phone on its side) the sentence at full size would push the button off the page. */
 const SHORT = 500;
 /** The words' measure beside the picture. */
@@ -45,7 +43,7 @@ export function Poster({
   const short = window.height < SHORT * Math.max(1, window.fontScale);
   const beside = width >= 600 && width > window.height * 0.9;
   const foot = Boolean(quiet) && !beside;
-  const size = Math.floor(Math.min(room.width, room.height));
+  const size = artSize(room);
   const side = Math.max(margin, regular ? SPACE.xxl : SPACE.xl);
   const picture = (
     <View
@@ -58,7 +56,7 @@ export function Poster({
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      {size >= LEAST_ART ? art(size) : null}
+      {size ? art(size) : null}
     </View>
   );
   const words = (

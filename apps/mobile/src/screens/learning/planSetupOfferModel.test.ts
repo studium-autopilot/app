@@ -19,6 +19,7 @@ describe("the headline while an assistant is at it", () => {
   it("says whose turn it is, then how much stands", () => {
     expect(askedHeadline("Claude", 0, 6)).toBe("Claude ist dran.");
     expect(askedHeadline(null, 0, 6)).toBe("Deine KI ist dran.");
+    expect(askedHeadline("Claude", 1, 6)).toBe("1 von 6 Modulen steht.");
     expect(askedHeadline("Claude", 2, 6)).toBe("2 von 6 Modulen stehen.");
     expect(askedHeadline("Claude", 6, 6)).toBe("Alles steht.");
     expect(askedHeadline("Claude", 1, 1)).toBe("Alles steht.");

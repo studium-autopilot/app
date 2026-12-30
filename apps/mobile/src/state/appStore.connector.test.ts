@@ -140,6 +140,21 @@ describe("the Lernplan's setup, handed to an assistant", () => {
     await again.actions.connector.disconnectAll();
     expect(again.getSnapshot().connector.handoff).toBeNull();
   });
+
+  it("isn't back with the next link, whether the server could delete the old one at once or not", async () => {
+    for (const offline of [false, true]) {
+      const { store, server } = await linked();
+      // What follows the code on its own is through: an answer to the old link would end the new one.
+      await until(() => expect(server.routes()).toContain("PUT /v1/text"));
+      await store.actions.connector.keepPlanHandoff({ choice: "claude", at: NOON });
+      server.net.offline = offline;
+      await store.actions.connector.disconnectAll();
+      server.net.offline = false;
+      expect((await store.actions.connector.connectAssistant()).kind).toBe("code");
+      expect(store.getSnapshot().connector.linked).toBe(true);
+      expect(store.getSnapshot().connector.handoff, offline ? "deleted later" : "deleted at once").toBeNull();
+    }
+  });
 });
 
 describe("uploads", () => {

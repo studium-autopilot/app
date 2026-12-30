@@ -15,5 +15,6 @@ export function unlockLabel(linked: readonly Pick<LinkedAssistant, "name">[], be
 /** Whose turn it is, then how much stands; `entered` of the student's `all` modules. */
 export function askedHeadline(name: string | null, entered: number, all: number): string {
   if (!entered) return `${name ?? "Deine KI"} ist dran.`;
-  return entered >= all ? "Alles steht." : `${entered} von ${count(all, "Modul", "Modulen")} stehen.`;
+  if (entered >= all) return "Alles steht.";
+  return `${entered} von ${count(all, "Modul", "Modulen")} ${entered === 1 ? "steht" : "stehen"}.`;
 }

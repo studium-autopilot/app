@@ -1,6 +1,7 @@
 import type { Connection } from "@studium-autopilot/connector/client";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { AssistantChange } from "../../state/assistantChanges";
 import { assistantOf, enteredSince, handOver, linkedAssistants, setupTask } from "./assistantHandoff";
 
 const connection = (client: string, over: Partial<Connection> = {}): Connection => ({
@@ -58,19 +59,21 @@ describe("what the assistant entered so far", () => {
     const change = (module: string | null, appliedAt: number, over = {}) => ({
       module,
       appliedAt,
-      broken: false,
+      rows: [["k", 0, 1]] as AssistantChange["rows"],
       ...over,
     });
     const changes = [
       change("E210", 60),
       change(null, 50),
-      change("B180", 45, { broken: true }),
-      change("E230", 40, { listKept: true as const }),
+      change("B180", 45, { rows: [], broken: true }),
+      change("E230", 40, { rows: [], listKept: true as const }),
+      change("W310", 35, { rows: [], missing: 1 }),
+      change("W320", 32, { rows: [], added: { list: {} } as unknown as AssistantChange["added"] }),
       change("S100", 30),
       change("E210", 20),
       change("B290", 5),
     ];
-    expect(enteredSince(changes, 10)).toEqual(["E210", "S100"]);
+    expect(enteredSince(changes, 10)).toEqual(["E210", "S100", "W320"]);
   });
 });
 

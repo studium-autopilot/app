@@ -6,7 +6,7 @@
 import type { Connection } from "@studium-autopilot/connector/client";
 import type { ModuleCode } from "@studium-autopilot/core";
 import type { AssistantChange } from "../../state/assistantChanges";
-import { ASSISTANT_CHOICES, GUIDES, OPTIONAL_CHOICES } from "../settings/assistantGuide";
+import { choiceOf, GUIDES, OPTIONAL_CHOICES } from "../settings/assistantGuide";
 import type { AssistantChoice } from "../settings/assistantGuideTypes";
 
 export interface LinkedAssistant {
@@ -39,8 +39,7 @@ export function linkedAssistants(connections: readonly Connection[]): LinkedAssi
   const found = new Set<AssistantChoice>();
   for (const connection of connections) {
     if (connection.new || connection.ended !== null) continue;
-    const named = ASSISTANT_CHOICES.find((c) => connection.kind === "web" && GUIDES[c].host === connection.client);
-    found.add(named ?? "other");
+    found.add(choiceOf(connection));
   }
   return [...found].map(assistantOf).sort((a, b) => Number(b.chat !== null) - Number(a.chat !== null));
 }
@@ -64,12 +63,15 @@ export async function handOver(
   return opened ? "chat" : copied ? "copied" : "failed";
 }
 
-/** The modules an assistant entered something for since it was asked, in that order; `changes` newest first, as the store has them. */
+/**
+ * The modules an assistant entered something for since it was asked, in that order; `changes` newest first, as the store has them.
+ * A change that only names what it couldn't enter (a chapter the list no longer has, one the student decided since) is none.
+ */
 export function enteredSince(
-  changes: readonly Pick<AssistantChange, "appliedAt" | "module" | "broken" | "listKept">[],
+  changes: readonly Pick<AssistantChange, "appliedAt" | "module" | "rows" | "added">[],
   since: number,
 ): ModuleCode[] {
-  const applied = changes.filter((c) => c.appliedAt >= since && !c.broken && !c.listKept);
+  const applied = changes.filter((c) => c.appliedAt >= since && (c.rows.length > 0 || c.added));
   return [...new Set(applied.reverse().flatMap((c) => (c.module ? [c.module] : [])))];
 }
 

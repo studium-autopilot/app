@@ -42,6 +42,19 @@ describe("the lock's rings", () => {
     expect(lit / ring!.segments.length).toBeCloseTo(0.5, 1);
   });
 
+  it("show that share wherever in the module its chapters are, and all of it only when all are", () => {
+    const share = (on: (chapter: number) => boolean) => {
+      const lit = Array.from({ length: 60 }, (_, i) => on(i));
+      const { segments } = ringsOf([{ code: "M", lit }, module("N", 5)], 200)[0]!;
+      return segments.filter((s) => s.lit).length / segments.length;
+    };
+    expect(share((i) => i % 3 === 0)).toBeCloseTo(1 / 3, 1);
+    expect(share((i) => i % 3 !== 0)).toBeCloseTo(2 / 3, 1);
+    expect(share((i) => i === 31)).toBeGreaterThan(0);
+    expect(share((i) => i !== 31)).toBeLessThan(1);
+    expect([share(() => false), share(() => true)]).toEqual([0, 1]);
+  });
+
   it("draw nothing wrong for a module without a chapter", () => {
     expect(ringsOf([{ code: "M", lit: [] }], 200)[0]!.segments).toHaveLength(1);
   });

@@ -17,7 +17,16 @@ import type { CreationProof } from "@studium-autopilot/relay";
 import { NO_CONNECTOR } from "../../data/deviceRepo";
 import type { AppSnapshot } from "../../state/store";
 import type { Runtime } from "../runtime";
-import { cancelSpaced, clientOf, forgetLink, heard, keychainOf, listingSent, setConnector } from "./common";
+import {
+  cancelSpaced,
+  clientOf,
+  dropHandoff,
+  forgetLink,
+  heard,
+  keychainOf,
+  listingSent,
+  setConnector,
+} from "./common";
 import { canLink, CONSENT_VERSION, KEPT_WITHOUT_CONTACT_MS, type ConnectorDeps } from "./deps";
 import type { StoredLink } from "./keychain";
 import { linkFailed as failed, linkFailureOf as failure, type LinkFailed, type LinkFailure } from "./linkFailure";
@@ -193,6 +202,7 @@ async function deleteLink(rt: Runtime, link: StoredLink): Promise<"deleted" | "p
   rt.connector.linked = false;
   rt.connector.sentDecks = new Map();
   await setConnector(rt, { ...NO_CONNECTOR, deleting: true });
+  await dropHandoff(rt);
   return "pending";
 }
 

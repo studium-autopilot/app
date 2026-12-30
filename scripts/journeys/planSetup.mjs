@@ -131,11 +131,16 @@ export const planSetupJourneys = [
       "--tap-exact",
       "Mit Claude freischalten",
       ...expect("Claude ist dran.", "Klappt nicht?", "# opened: https://claude.ai/new?q="),
+      // Nothing understood yet, said in the chat, changes nothing the page could see: the student says that it is done.
+      ...tap("Klappt nicht?", "Im Chat ist alles fertig"),
+      ...expect("Passt das so?"),
+      ...tap("Lernplan erstellen"),
+      ...expect("Dein Lernplan steht."),
     ],
   },
   {
     // With assistants linked the button asks which, hands the task over, and what one entered (the chapters it made for E210, with
-    // its ticks) lights the lock and fills the bars; Rückgängig takes it back, and the student creates the plan.
+    // its ticks) fills the bars also when it comes while the student already looks at them; Rückgängig takes it back, and the student creates the plan.
     id: "lernplan-first-assistant",
     area: "lernplan",
     covers: ["lp-setup-offer", "lp-setup-assistant", "lp-assistant-line"],
@@ -156,9 +161,8 @@ export const planSetupJourneys = [
       "--tap-exact",
       "Claude",
       ...expect("Claude ist dran.", "# opened: https://claude.ai/new?q="),
-      ...expect("1 von 6 Modulen stehen."),
-      ...tap("Erst ansehen"),
-      ...expect("Passt das so?", "Bis 2 Oligopol"),
+      ...tap("Selbst eintragen"),
+      ...expect("Passt das so?", "Noch keine Woche verstanden", "Bis 2 Oligopol"),
       "--tap-exact",
       "Rückgängig",
       ...expect("Rückgängig gemacht.", "15 Vorlesungswochen statt Kapiteln"),
@@ -168,7 +172,7 @@ export const planSetupJourneys = [
   },
   {
     // What the assistant entered is enough: one tap opens the lock over the plan, which is the Lernplan as always from then on, with
-    // the assistant's chapters in it.
+    // the assistant's chapters in it and without those the device would propose, which the student hasn't seen.
     id: "lernplan-first-unlock",
     area: "lernplan",
     covers: ["lp-setup-offer", "lp-setup-assistant"],
@@ -188,11 +192,11 @@ export const planSetupJourneys = [
       "--tap-exact",
       "Claude",
       ...expect("Claude ist dran."),
-      ...expect("1 von 6 Modulen stehen."),
+      ...expect("1 von 6 Modulen steht."),
       "--tap-exact",
       "Lernplan freischalten",
       ...expect("Dein Lernplan steht."),
-      ...expect("Lernplan erstellt.", "Im Plan", "E210"),
+      ...expect("Lernplan erstellt.", "Im Plan", "E210", "Ohne Lernplan"),
       "--expect-not",
       "Passt das so?",
     ],

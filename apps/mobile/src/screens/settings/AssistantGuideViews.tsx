@@ -210,21 +210,22 @@ export function AssistantDone({ choice, onDone }: { choice: AssistantChoice; onD
   const asks = asksForStand(plan, useMissingData().central);
   const { open } = useHandoff();
   if (asks) {
+    const assistant = assistantOf(choice);
     const fill = () => {
       // The page the student comes back to from the chat, before the chat takes the front.
       onDone();
       openPage("/lernplan");
-      void open(assistantOf(choice));
+      void open(assistant);
     };
     return (
       <>
         <Card>
           <Txt variant="rowTitle">Jetzt dein Lernplan</Txt>
           <Txt variant="meta" tone="muted">
-            {`${GUIDES[choice].name} sieht nach, was du schon gelernt hast, fragt kurz nach und trägt es ein. Den Auftrag bekommt der Chat fertig mit.`}
+            {`${GUIDES[choice].name} sieht nach, was du schon gelernt hast, fragt kurz nach und trägt es ein. ${assistant.chat ? "Den Auftrag bekommt der Chat fertig mit." : "Den Auftrag kopiert die App, du fügst ihn dort ein."}`}
           </Txt>
         </Card>
-        <Button label={unlockLabel([assistantOf(choice)])} variant="main" wide onPress={fill} />
+        <Button label={unlockLabel([assistant])} variant="main" wide onPress={fill} />
         <Button label="Später" variant="quiet" wide onPress={onDone} />
       </>
     );

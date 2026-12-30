@@ -10,6 +10,14 @@ import type { Theme } from "./theme";
 
 export const POSTER_FIELD = `linear-gradient(170deg, ${POSTER.field[0]}, ${POSTER.field[1]} 55%, ${POSTER.field[2]})`;
 
+/** Smaller, a picture is a smudge over the words: it goes, and the words have the room. */
+const LEAST_ART = 150;
+/** The side of the square a poster's picture gets in the room its words leave; 0: no picture. */
+export function artSize(room: { width: number; height: number }): number {
+  const size = Math.floor(Math.min(room.width, room.height));
+  return size >= LEAST_ART ? size : 0;
+}
+
 const COLOURS: Partial<Palette> = {
   bg: POSTER.field[1],
   text: POSTER.text,
