@@ -50,6 +50,8 @@ export function ParallelBox({
   const theme = useTheme();
   const { colors } = theme;
   const scale = textScale("small", useWindowDimensions().fontScale);
+  // Held to the height `parallelLayout` counts: iOS sets a 15 pt line half a point taller on an iPad, and six of them cut the last.
+  const line = { lineHeight: PARALLEL_LINE, height: PARALLEL_LINE * scale };
   const { groups } = parallelLayout(parallelEntries(items, nameOf, named, roomStyle), width, height, roomStyle, scale);
   const frame = parallelFrame(width);
   // Its line spans the box inside its frame, measured at 12 pt as `textWidth`. The box's VoiceOver name lists every session, those
@@ -116,39 +118,39 @@ export function ParallelBox({
                 fit={SHRINK}
                 strike={struck}
                 tone={tone}
-                style={[styles.line, lead ? { color: lead } : null]}
+                style={[line, lead ? { color: lead } : null]}
               >
                 {content.shortCode ?? first.moduleCode}
                 {content.head ? ` ${content.head}` : ""}
                 {content.head ? inline : null}
               </Txt>
             ) : null}
-            {content.name.map((line, i) => (
+            {content.name.map((text, i) => (
               <Txt
                 key={`n${i}`}
                 variant="label"
                 fit={SHRINK}
                 strike={struck}
                 tone={tone}
-                style={[styles.line, lead ? { color: lead } : null]}
+                style={[line, lead ? { color: lead } : null]}
               >
-                {line}
+                {text}
                 {!content.head && i === content.name.length - 1 ? inline : null}
               </Txt>
             ))}
-            {(content.note ?? []).map((line, i) =>
+            {(content.note ?? []).map((text, i) =>
               // The chat's word (`GridItem.unofficial`) in the text colour, with its ⓘ.
               first.unofficial && !first.cancelReason ? (
-                <MarkedLine key={`e${i}`} line={line} colour={colors.text} style={[styles.line, styles.bold]} />
+                <MarkedLine key={`e${i}`} line={text} colour={colors.text} style={[line, styles.bold]} />
               ) : (
-                <Txt key={`e${i}`} variant="small" tone="muted" fit={SHRINK} style={[styles.line, noteStyle]}>
-                  {line}
+                <Txt key={`e${i}`} variant="small" tone="muted" fit={SHRINK} style={[line, noteStyle]}>
+                  {text}
                 </Txt>
               ),
             )}
-            {[...(content.room ?? []), ...details.flat()].map((line, i) => (
-              <Txt key={`r${i}`} variant="small" tone="muted" fit={SHRINK} style={styles.line}>
-                {line}
+            {[...(content.room ?? []), ...details.flat()].map((text, i) => (
+              <Txt key={`r${i}`} variant="small" tone="muted" fit={SHRINK} style={line}>
+                {text}
               </Txt>
             ))}
           </View>
@@ -163,9 +165,9 @@ export function ParallelBox({
           ]}
         >
           {off ? (
-            <Txt variant="label" tone="muted" style={styles.line}>{`${items.length} fallen aus`}</Txt>
+            <Txt variant="label" tone="muted" style={line}>{`${items.length} fallen aus`}</Txt>
           ) : (
-            <Txt variant="label" fit={SHRINK} style={styles.line}>
+            <Txt variant="label" fit={SHRINK} style={line}>
               {more.text}
             </Txt>
           )}
@@ -182,7 +184,6 @@ const styles = StyleSheet.create({
   later: { borderStyle: "dashed", borderLeftWidth: 1 },
   more: { paddingVertical: 1 },
   alone: { flexGrow: 1, paddingVertical: 2 },
-  line: { lineHeight: PARALLEL_LINE },
   inline: { fontWeight: "400" },
   bold: { fontWeight: "600" },
 });

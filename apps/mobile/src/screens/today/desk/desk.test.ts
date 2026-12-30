@@ -1,5 +1,6 @@
 import { bundledCatalog, type TodayPick } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
+import { textWidth } from "../../../ui/text";
 import { layersOf } from "../scene/drawing";
 import { lightAt } from "../scene/light";
 import { booksOf, deskView, type DeskInput } from "./deskModel";
@@ -109,6 +110,12 @@ describe("the picture", () => {
       "b2",
       "b1",
     ]);
+  });
+
+  it("keeps a long name between its book's bands", () => {
+    const { labels } = draw({ books: [{ ...book(1), name: "Jahresabschluss" }] });
+    expect(textWidth("Jahresabschluss", "semibold", labels[0]?.size)).toBeLessThan(60);
+    expect(draw({ books: [{ ...book(1), name: "Mathe" }] }).labels[0]?.size).toBe(8.8);
   });
 
   it("tells two books of one module apart, and keeps a lone one in its module's colour", () => {

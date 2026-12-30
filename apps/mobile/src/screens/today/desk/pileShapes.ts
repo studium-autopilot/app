@@ -1,5 +1,6 @@
 /** What lies on the desk: today's books, the cards that are due, or a cat. */
 import { mix, RIVER } from "../../../ui/tokens";
+import { textWidth } from "../../../ui/text";
 import { chisel, type Label, type SceneFrame, type Shape } from "../scene/drawing";
 import { inkOn, inside, type Light } from "../scene/light";
 import { n, steady } from "../scene/pen";
@@ -16,9 +17,14 @@ export interface Book {
 /** As many books as the window leaves room for; the words say the whole time. */
 const MOST = 5;
 const TALL = 11;
-/** The longest book, and the width a letter of its name takes. */
+/** The longest book, and how far in from its ends the bands lie. */
 const LONGEST = 68;
-const LETTER = 4.6;
+const BAND = 2.2;
+/** A book's cover beside its name: the bands and a gap at both ends. */
+const ENDS = 2 * (BAND + 1.2);
+const NAME = 8.8;
+/** A name's width at `NAME`. iOS spaces type this small wider than the 12 pt the measure is for, by 6 %. */
+const nameWidth = (text: string) => textWidth(text, "semibold", NAME) * 1.06;
 
 /** Today's books, the next on top; the ones that are done lie at the bottom, paler and with their tick. */
 export function stackShapes(frame: SceneFrame, light: Light, books: readonly Book[]) {
@@ -31,7 +37,8 @@ export function stackShapes(frame: SceneFrame, light: Light, books: readonly Boo
   let darker = false;
   order.forEach((book, level) => {
     const text = book.done ? `${book.name} ✓` : book.name;
-    const wide = Math.min(LONGEST, Math.max(44, text.length * LETTER + 10));
+    const name = nameWidth(text);
+    const wide = Math.min(LONGEST, Math.max(44, name + ENDS));
     const x =
       4 + (LONGEST - wide) / 2 + (steady(level + text.length, 41) - 0.5) * Math.max(3, Math.min(5, LONGEST - wide));
     const h = level * TALL;
@@ -44,7 +51,9 @@ export function stackShapes(frame: SceneFrame, light: Light, books: readonly Boo
       { key: `book${book.key}`, d: rect(x, h, wide, TALL - 0.7), fill: colour },
       {
         key: `bands${book.key}`,
-        d: line([x + 3.4, h], [x + 3.4, h + TALL - 0.8]) + line([x + wide - 3.4, h], [x + wide - 3.4, h + TALL - 0.8]),
+        d:
+          line([x + BAND, h], [x + BAND, h + TALL - 0.8]) +
+          line([x + wide - BAND, h], [x + wide - BAND, h + TALL - 0.8]),
         stroke: pale,
         width: 0.9 * s,
         opacity: 0.8,
@@ -57,7 +66,7 @@ export function stackShapes(frame: SceneFrame, light: Light, books: readonly Boo
       x: X(x + wide / 2),
       y: Y(h + TALL / 2),
       ink: inkOn(colour),
-      size: 8.8 * Math.min(1, (LONGEST - 8) / (text.length * LETTER)),
+      size: NAME * Math.min(1, (wide - ENDS) / name),
     });
   });
   return { shapes, labels };
