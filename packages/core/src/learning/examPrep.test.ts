@@ -37,8 +37,10 @@ const plan = (
   exams: [string, number][],
   options: Partial<LearningOptions> = {},
   scope: StudyScope = { kind: "all" },
+  extraNew = NO_EXTRA,
 ) =>
   dayPlan({
+    extraNew,
     cards: all,
     scope,
     states: new Map(),
@@ -82,10 +84,17 @@ describe("new cards before an exam", () => {
   });
 
   /** A plan once the cards `done` were learnt for the first time today. */
-  const after = (all: PlanCard[], done: readonly string[], exams: [string, number][], extraNew = NO_EXTRA) =>
+  const after = (
+    all: PlanCard[],
+    done: readonly string[],
+    exams: [string, number][],
+    extraNew = NO_EXTRA,
+    options: Partial<LearningOptions> = {},
+    scope: StudyScope = { kind: "all" },
+  ) =>
     dayPlan({
       cards: all,
-      scope: { kind: "all" },
+      scope,
       states: new Map(done.map((id) => [id, review(3, TODAY, 3)])),
       reviews: done.map((cardId) => ({
         eventId: cardId,
@@ -98,7 +107,7 @@ describe("new cards before an exam", () => {
         intervalAfter: 3,
         durationMs: 0,
       })),
-      options: DEFAULT_LEARNING_OPTIONS,
+      options: { ...DEFAULT_LEARNING_OPTIONS, ...options },
       now: NOW,
       exams: new Map(exams.map(([key, days]) => [key, TODAY + days])),
       extraNew,
@@ -151,6 +160,38 @@ describe("new cards before an exam", () => {
     const more = after(all, [], exams, extra).new;
     expect(more.filter((id) => id.startsWith("A"))).toHaveLength(40);
     expect(more).toHaveLength(70);
+  });
+
+  it('leave "Noch 10 neue" of one deck its ten in that deck too, tap after tap', () => {
+    const all = [...cards("A", 100), ...cards("B", 300, 100)];
+    const exams: [string, number][] = [["B", 20]];
+    const options = { newPerModule: 100, newTotal: 20 };
+    const counts = (extra = NO_EXTRA) => [
+      plan(all, exams, options, { kind: "deck", deckId: "A" }, extra).new.length,
+      plan(all, exams, options, { kind: "all" }, extra).new.length,
+    ];
+    const tap = (extra = NO_EXTRA) =>
+      moreNew(
+        plan(all, exams, options, { kind: "deck", deckId: "A" }, extra),
+        extra,
+        10,
+        plan(all, exams, options, { kind: "all" }, extra),
+      ).extra;
+    expect(counts()).toEqual([20, 30]);
+    expect(counts(tap())).toEqual([30, 40]);
+    expect(counts(tap(tap()))).toEqual([40, 50]);
+    // The same once the other module's cards for its exam are learnt: ten more, in the deck and in the whole collection.
+    const done = all.filter((c) => c.limitKey === "B").slice(0, 30);
+    const later = (scope: StudyScope) =>
+      after(
+        all,
+        done.map((c) => c.id),
+        exams,
+        tap(),
+        options,
+        scope,
+      ).new.length;
+    expect([later({ kind: "deck", deckId: "A" }), later({ kind: "all" })]).toEqual([10, 10]);
   });
 
   it("count today's: learning some leaves the day's number as it was", () => {

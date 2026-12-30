@@ -5,15 +5,21 @@ import { join } from "node:path";
 export async function checkDeckFile({ app, page, profile, QUERY, step, fail }) {
   // A deck's "Weitergeben" saves a file as a download: Windows' own dialog, answered here by a path.
   const deckFile = join(profile, "Stapel.txt");
-  await app.evaluate(({ clipboard, session }, path) => {
-    session.defaultSession.once("will-download", (_event, item) => {
-      item.setSavePath(path);
-      // Only a finished one can be read: the file is there, and locked, before that.
-      item.once("done", (_done, state) => (globalThis.saDownload = { name: item.getFilename(), state }));
-    });
-    // The PC's own clipboard stays as it is.
-    clipboard.writeText = (text) => (globalThis.saCopied = text);
-  }, deckFile);
+  await app.evaluate(
+    ({ clipboard, session }, [path, ownClipboard]) => {
+      session.defaultSession.once("will-download", (_event, item) => {
+        item.setSavePath(path);
+        // Only a finished one can be read: the file is there, and locked, before that.
+        item.once("done", (_done, state) => (globalThis.saDownload = { name: item.getFilename(), state }));
+      });
+      if (ownClipboard) return;
+      // A developer's clipboard stays as it is.
+      let held = "";
+      clipboard.writeText = (text) => (held = text);
+      clipboard.readText = () => held;
+    },
+    [deckFile, Boolean(process.env.CI)],
+  );
   const handed = async (key) => {
     for (let i = 0; i < 100; i++) {
       const value = await app.evaluate((_electron, name) => globalThis[name], key);
@@ -35,7 +41,9 @@ export async function checkDeckFile({ app, page, profile, QUERY, step, fail }) {
   step(`Weitergeben: ${saved?.name ?? "nothing saved"}, ${deckText.length} characters`);
   if (saved?.name !== "Jahresabschluss – Buchführung.txt" || !deckText.includes("Bilanzgleichung")) fail("Weitergeben");
   await choose("Für Quizlet kopieren");
-  const copied = (await handed("saCopied")) ?? "";
+  // The page says so only after the text was read back from the clipboard.
+  await page.getByText(/^Kopiert\. Füg die Karten/).waitFor({ timeout: 10_000 });
+  const copied = await app.evaluate(({ clipboard }) => clipboard.readText());
   step(`Für Quizlet kopieren: ${copied.length} characters`);
   if (!copied.includes("\t") || !copied.includes("Bilanzgleichung")) fail("Für Quizlet kopieren");
 }

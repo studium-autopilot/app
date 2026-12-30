@@ -17,8 +17,12 @@ export function openShareMenu({ deck }: DeckRow, notes: readonly Note[], toast: 
     {
       label: "Für Quizlet kopieren",
       onPress: () =>
-        void copyText(quizletText(notes)).then(
-          (copied) => copied && toast({ text: "Kopiert. Füg die Karten in Quizlet unter „Importieren“ ein." }),
+        void copyText(quizletText(notes)).then((copied) =>
+          toast({
+            text: copied
+              ? "Kopiert. Füg die Karten in Quizlet unter „Importieren“ ein."
+              : "Die Karten ließen sich nicht kopieren. Versuch es noch einmal.",
+          }),
         ),
     },
   ]);

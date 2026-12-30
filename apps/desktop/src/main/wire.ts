@@ -118,7 +118,7 @@ export const mailServerSchema = v.picklist(MAIL_SERVERS, "bad mail server");
 export const appearanceSchema = v.picklist(DESKTOP_APPEARANCES, "bad appearance");
 
 /** A copied text: an address or a whole deck's cards. */
-export const copiedTextSchema = boundedString("text", MAX_BODY_CHARS);
+export const copiedTextSchema = boundedString("text", MAX_BYTES);
 
 export const zoomRequestSchema = v.picklist(DESKTOP_ZOOM_REQUESTS, "bad zoom");
 

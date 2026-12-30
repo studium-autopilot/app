@@ -118,6 +118,9 @@ describe("IPC path, origin and SQL sandbox", () => {
     await expect(callFrom("https://boese.example.org/", CHANNELS.windowCopyText, "x")).rejects.toThrow();
     await expect(call(CHANNELS.windowCopyText, { text: "x" })).rejects.toThrow(/bad text/);
     expect(copied).toEqual(["Soll\tHaben"]);
+    // A deck of tens of thousands of cards.
+    await call(CHANNELS.windowCopyText, "Soll\tHaben\n".repeat(600_000));
+    expect(copied[1]).toHaveLength(6_600_000);
   });
 
   it("refuses SQL statements that read/write other files or weaken the schema", async () => {

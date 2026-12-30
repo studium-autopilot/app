@@ -36,7 +36,10 @@ export interface PlanCard {
 
 export type StudyScope = { kind: "all" } | { kind: "limitKey"; key: string } | { kind: "deck"; deckId: DeckId };
 
-/** "More new cards today": extra new cards per limit key and in total, for the current learning day. */
+/**
+ * "More new cards today", for the current learning day: the cards asked for per limit key, and in total the same cards plus what
+ * exams took past the total limit when they were asked for (`moreNew`).
+ */
 export interface ExtraNew {
   perKey: Readonly<Record<string, number>>;
   total: number;
@@ -77,6 +80,8 @@ export interface DayPlan {
   dueHeldBack: number;
   /** New cards a day it takes until the exam per `limitKey` (`newPerDay`), today's included; without an upper bound. */
   pace: ReadonlyMap<string, number>;
+  /** How many of `new`, its first ones, come because an exam needs them today. */
+  forExams: number;
   /** New cards of today, done and planned, past the total limit because exams need them: `moreNew` adds to these. */
   overTotal: number;
 }
@@ -140,6 +145,7 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     heldBack: [],
     dueHeldBack: 0,
     pace: paceOf(input, day, newToday),
+    forExams: 0,
     overTotal: 0,
   };
 
@@ -167,7 +173,7 @@ export function dayPlan(input: DayPlanInput): DayPlan {
   const left = (key: string) =>
     leftFor.get(key) ??
     Math.max(0, Math.max(o.newPerModule, needed(key)) + (extra.perKey[key] ?? 0) - (newToday.get(key) ?? 0));
-  let totalLeft = o.newTotal + extra.total - newAll;
+  let totalLeft = o.newTotal + extraHere(input, extra) - newAll;
   const take = (card: PlanCard) => {
     taken.add(card.noteId);
     leftFor.set(card.limitKey, left(card.limitKey) - 1);
@@ -186,6 +192,7 @@ export function dayPlan(input: DayPlanInput): DayPlan {
     first.add(card.id);
     take(card);
   }
+  plan.forExams = first.size;
   for (const card of order) {
     if (first.has(card.id) || !free(card)) continue;
     if (left(card.limitKey) > 0 && totalLeft > 0) take(card);
@@ -196,6 +203,21 @@ export function dayPlan(input: DayPlanInput): DayPlan {
   }
   plan.overTotal = Math.max(0, -totalLeft);
   return plan;
+}
+
+/**
+ * The extra new cards in total, as far as they count in this scope. What makes up for exams (`ExtraNew`) counts here only once those
+ * cards are learnt: the ones still to come in other modules take nothing from this scope, so making up for them would give it more
+ * than the student asked for.
+ */
+function extraHere(input: DayPlanInput, extra: ExtraNew): number {
+  const asked = Object.values(extra.perKey).reduce((sum, n) => sum + n, 0);
+  const forExams = extra.total - asked;
+  if (forExams <= 0 || input.scope.kind === "all") return extra.total;
+  const whole = dayPlan({ ...input, scope: { kind: "all" } });
+  const here = new Set(input.cards.filter((card) => inScope(card, input.scope)).map((card) => card.id));
+  const elsewhere = whole.new.slice(0, whole.forExams).filter((id) => !here.has(id)).length;
+  return asked + Math.max(0, forExams - elsewhere);
 }
 
 /** The new cards of the whole collection, by module, over the days to its exam; what came today counts as not seen yet. */

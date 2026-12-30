@@ -74,9 +74,15 @@ function sides(note: ExportNote, ord: number): { front: string; back: string } {
 
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function partHtml(part: RichPart): string {
+/** HTML shows one space for several and none where a line starts: the indentation of code would be gone. */
+function spaced(text: string, startsLine: boolean): string {
+  const kept = text.replace(/\t/g, "    ").replace(/ {2,}/g, (run) => `${"&nbsp;".repeat(run.length - 1)} `);
+  return startsLine && kept.startsWith(" ") ? `&nbsp;${kept.slice(1)}` : kept;
+}
+
+function partHtml(part: RichPart, at: number): string {
   if (part.kind === "formula") return `\\(${escape(part.source)}\\)`;
-  let out = escape(part.text);
+  let out = spaced(escape(part.text), at === 0);
   if (part.code) out = `<code>${out}</code>`;
   if (part.italic) out = `<i>${out}</i>`;
   return part.bold ? `<b>${out}</b>` : out;

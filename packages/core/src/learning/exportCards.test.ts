@@ -77,6 +77,20 @@ describe("a deck for someone else", () => {
     expect(rows[7]).toContain('"\\[x^2\\]"');
   });
 
+  it("keeps the indentation of code for Anki, where HTML would drop it", () => {
+    const sides = (front: string, back: string) =>
+      ankiFile("REWE", [note("k000001", "basic", front, back)])
+        .trimEnd()
+        .split("\n")[4]
+        ?.split("\t")
+        .slice(2);
+    expect(sides("if ready:\n    send()", "a\n\tb\n c")).toEqual([
+      '"if ready:<br>&nbsp;&nbsp;&nbsp; send()"',
+      '"a<br>&nbsp;&nbsp;&nbsp; b<br>&nbsp;c"',
+    ]);
+    expect(sides('`s == "  "`', "a $x$ b")).toEqual(['"<code>s == ""&nbsp; ""</code>"', '"a \\(x\\) b"']);
+  });
+
   it("names the deck itself before its sub-decks, or Anki makes a second one for the cards without a chapter", () => {
     const decks = ankiFile("REWE", NOTES)
       .split("\n")
