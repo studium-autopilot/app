@@ -28,7 +28,7 @@ export function CalendarToolbar({
         <Txt variant="metric" numberOfLines={1}>
           {page.title(true)}
         </Txt>
-        <Txt variant="meta" tone="muted" numberOfLines={1}>
+        <Txt variant="meta" tone="muted" numberOfLines={2}>
           {page.place}
         </Txt>
       </View>
