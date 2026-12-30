@@ -26,6 +26,7 @@ export interface CrawlState {
   attention?: Attention;
   /** When the folders of today's modules are due (`dueForToday`), as the crawl began. */
   dueToday: ReadonlyMap<string, number>;
+  fileMaxBytes?: () => number;
   clock: Clock;
   signal: AbortSignalLike | null;
   budget: { ms: number };
@@ -100,10 +101,15 @@ function rootsToList(run: CrawlState, type: "crs" | "grp"): { course: CourseRow;
     .sort((a, b) => (a.root.listedAt ?? 0) - (b.root.listedAt ?? 0) || a.course.position - b.course.position);
 }
 
-function wantsDownload(run: CrawlState, document: DocumentRow, now: number): boolean {
+/** The biggest file this run loads now. A file of unknown size counts as the biggest: it waits for a network without a limit. */
+const maxBytes = (run: CrawlState) =>
+  Math.min(AUTO_DOWNLOAD_MAX_BYTES, run.fileMaxBytes?.() ?? Number.POSITIVE_INFINITY);
+
+function wantsDownload(run: CrawlState, document: DocumentRow, now: number, max: number): boolean {
   if (document.removedAt !== null || document.deletedAt !== null || document.oversize) return false;
   if (run.elsewhere.has(document.id)) return false;
-  if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
+  // None at all with a limit of 0, also none ILIAS lists as "0 B".
+  if (max <= 0 || (document.size ?? AUTO_DOWNLOAD_MAX_BYTES) > max) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;
   // A fresh page video's retry counts as it comes: only this run's link loads it, the next run may not list its page.
@@ -127,8 +133,9 @@ function byCoursePriority(run: CrawlState): (courseId: string) => number {
  */
 export function downloadQueue(run: CrawlState, now = run.startedAt): DocumentRow[] {
   const priority = byCoursePriority(run);
+  const max = maxBytes(run);
   return [...run.tree.documents.values()]
-    .filter((document) => wantsDownload(run, document, now))
+    .filter((document) => wantsDownload(run, document, now, max))
     .sort(
       (a, b) => priority(a.courseId) - priority(b.courseId) || b.firstSeenAt - a.firstSeenAt || a.position - b.position,
     );

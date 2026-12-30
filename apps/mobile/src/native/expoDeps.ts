@@ -8,6 +8,7 @@
  * modules' stand-ins are the `*.android.ts` twins beside each binding.
  */
 import { nativeBackgroundTime } from "./backgroundTime";
+import { nativeDataUse } from "./dataUse";
 import { clockOn, systemClock } from "@studium-autopilot/core";
 import Constants from "expo-constants";
 import { fetch } from "expo/fetch";
@@ -70,6 +71,7 @@ export function createExpoDeps(): AppStoreDeps {
     // An iPad beside a lecture stays open for hours without ever coming to the foreground again.
     refreshWhileOpenEveryMs: 60_000,
     backgroundTime: nativeBackgroundTime(),
+    dataUse: nativeDataUse,
     appVersion: Constants.expoConfig?.version ?? "0",
     connector: {
       origin: CONNECTOR_ORIGIN,
