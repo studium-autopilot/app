@@ -3,6 +3,7 @@
  * in it, one per page, for someone who never heard of a connector (Philip, 10.12.: "Do not focus on what's happening but on what
  * the user has to do"). The content is `assistantGuideApps.ts` and `assistantGuideTools.ts`.
  */
+import type { Connection } from "@studium-autopilot/connector/client";
 import { CHATGPT, CLAUDE, GEMINI } from "./assistantGuideApps";
 import { TOOL_GUIDES } from "./assistantGuideTools";
 import type { AssistantChoice, AssistantGuide, GuideStep, GuideTrouble } from "./assistantGuideTypes";
@@ -32,6 +33,10 @@ export const GUIDES: Readonly<Record<AssistantChoice, AssistantGuide>> = {
 /** The assistant a stored setup names, or null when this version doesn't know it. */
 export const choiceNamed = (name: string): AssistantChoice | null =>
   ASSISTANT_CHOICES.find((choice) => choice === name) ?? null;
+
+/** The assistant behind a connection, by the host the server names; "other" for one without (a program on the computer, Gemini). */
+export const choiceOf = ({ kind, client }: Pick<Connection, "kind" | "client">): AssistantChoice =>
+  ASSISTANT_CHOICES.find((choice) => kind === "web" && GUIDES[choice].host === client) ?? "other";
 
 /** The steps of an assistant's way: through its link, or by hand where it has such a way. */
 export const stepsOf = (choice: AssistantChoice, byHand: boolean): readonly GuideStep[] =>

@@ -10,19 +10,21 @@ export function testChapter(
   moduleCode: string,
   number: string,
   due: IsoDate,
-  { share = 0, overdue = false }: { share?: number; overdue?: boolean } = {},
+  { share = 0, overdue = false, lecture = null }: { share?: number; overdue?: boolean; lecture?: IsoDate | null } = {},
 ): PlanChapter {
   return {
     key: `${moduleCode}:${number}` as PlanChapter["key"],
     number,
-    title: `Kapitel ${moduleCode}`,
+    // With `lecture`, a week of the lecture instead of a topic.
+    title: lecture ? `Vorlesung ab ${lecture.slice(8)}.${lecture.slice(5, 7)}.` : `Kapitel ${moduleCode}`,
     share,
     ticked: share >= 1,
+    known: false,
     due,
     minutes: 60,
     flags: { overdue, pastDue: false, notAvailable: false, lecture: null, interimTest: null, estimated: false },
     url: null,
-    lectureDate: null,
+    lectureDate: lecture,
     interimTestDate: null,
     parts: [],
   };

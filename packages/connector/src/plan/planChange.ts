@@ -6,8 +6,9 @@
  * 80 %); "from the target grade" is the student's own choice, never an assistant's. A change from `delete_flashcards` names decks
  * to delete instead: the snapshot's deck ids, checked against it when sent, which only an app that announced it deletes them
  * (`DECK_DELETES_HEADER`) is sent. A new deck (`newDeck`) or changes to one deck's cards (`cards`) travel this way too, each as a
- * change of its own, only to an app that announced it takes them (`CARDS_HEADER`). The app reads it strictly (`readPlanChange`): it comes over the network, and the server that sealed
- * it is not the student's.
+ * change of its own, only to an app that announced it takes them (`CARDS_HEADER`), and so does a chapter list for a module
+ * without one (`chapterList`), only where the snapshot says its app takes one (`AgentPlan.without`). The app reads it strictly
+ * (`readPlanChange`): it comes over the network, and the server that sealed it is not the student's.
  */
 import {
   CARD_TEXT_CAPS,
@@ -23,6 +24,7 @@ import {
 } from "@studium-autopilot/core";
 import { readCardsChange, type CardsChange } from "../cards/cardsChange";
 import { readDeckPayload, type DeckPayload } from "../inbox/deckPayload";
+import { readChapterList, type ChapterListChange } from "./chapterListChange";
 
 /** How long a change waits for the app before the server stops serving it; the app's consent names it. */
 export const PLAN_CHANGE_DAYS = 7;
@@ -46,6 +48,8 @@ export interface PlanChange {
   newDeck?: DeckPayload;
   /** Changes to one deck's cards, alone in their change. */
   cards?: CardsChange;
+  /** Chapters for a module without any, alone in their change. */
+  chapterList?: ChapterListChange;
 }
 
 const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapterId): string[] | null => {
@@ -63,7 +67,7 @@ const idsOf = (value: unknown, isId: (value: unknown) => boolean = isAgentChapte
 export function readPlanChange(value: unknown): PlanChange | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
-  if (raw.newDeck !== undefined || raw.cards !== undefined) return readCardsAlone(raw);
+  if (raw.newDeck !== undefined || raw.cards !== undefined || raw.chapterList !== undefined) return readAlone(raw);
   const known = ["v", "module", "semester", "understood", "notUnderstood", "share", "deleteDecks"];
   if (raw.v !== 1 || Object.keys(raw).some((key) => !known.includes(key))) return null;
   const understood = idsOf(raw.understood);
@@ -89,12 +93,16 @@ export function readPlanChange(value: unknown): PlanChange | null {
   };
 }
 
-/** A change that is one new deck or changes one deck's cards, and nothing else. */
-function readCardsAlone(raw: Record<string, unknown>): PlanChange | null {
+/** A change that is one new deck, changes one deck's cards or gives a module its chapters, and nothing else. */
+function readAlone(raw: Record<string, unknown>): PlanChange | null {
   if (raw.v !== 1 || Object.keys(raw).length !== 2) return null;
   if (raw.newDeck !== undefined) {
     const newDeck = readDeckPayload(raw.newDeck, CARD_TEXT_CAPS);
     return newDeck === null ? null : { v: 1, newDeck };
+  }
+  if (raw.chapterList !== undefined) {
+    const chapterList = readChapterList(raw.chapterList);
+    return chapterList === null ? null : { v: 1, chapterList };
   }
   const cards = readCardsChange(raw.cards);
   return cards === null ? null : { v: 1, cards };

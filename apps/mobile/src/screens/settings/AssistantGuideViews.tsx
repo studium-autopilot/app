@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { copyText } from "../../platform/copyText";
 import { shareText } from "../../platform/shareText";
+import { openPage } from "../../runtime/navigation";
+import { useSnapshotSelector } from "../../state/store";
 import { Button, Card, CopyButton, Icon, ICON, SPACE, Txt, useLayout, useTheme } from "../../ui";
+import { assistantOf } from "../learning/assistantHandoff";
+import { asksForStand } from "../learning/planSetupModel";
+import { unlockLabel } from "../learning/planSetupOfferModel";
+import { useHandoff } from "../learning/useHandoff";
+import { useMissingData } from "../today/useDataState";
 import { computerMessage, FIRST_QUESTIONS, GUIDES } from "./assistantGuide";
 import type { AssistantChoice, GuideStep } from "./assistantGuideTypes";
 import { needsComputer, placeLine, thisDevice } from "./assistantSteps";
@@ -194,10 +201,35 @@ function CopyRow({ label, text, shown, divider }: { label: string; text: string;
 
 /**
  * The end of the guide, once the assistant's connection came (who, says the stage: `GuideSeal`): how to switch it on in a chat
- * and what to ask first. The "Warst du das?" alert (`useConnectionAlerts`) comes over it, as anywhere in the app.
+ * and what to ask first; while the Lernplan still waits for the student's stand, that instead, since it is why most connect one
+ * and the task brings all the assistant needs. The "Warst du das?" alert (`useConnectionAlerts`) comes over it, as anywhere in the app.
  */
 export function AssistantDone({ choice, onDone }: { choice: AssistantChoice; onDone: () => void }) {
   const { colors } = useTheme();
+  const plan = useSnapshotSelector((s) => s.plan);
+  const asks = asksForStand(plan, useMissingData().central);
+  const { open } = useHandoff();
+  if (asks) {
+    const assistant = assistantOf(choice);
+    const fill = () => {
+      // The page the student comes back to from the chat, before the chat takes the front.
+      onDone();
+      openPage("/lernplan");
+      void open(assistant);
+    };
+    return (
+      <>
+        <Card>
+          <Txt variant="rowTitle">Jetzt dein Lernplan</Txt>
+          <Txt variant="meta" tone="muted">
+            {`${GUIDES[choice].name} sieht nach, was du schon gelernt hast, fragt kurz nach und trägt es ein. ${assistant.chat ? "Den Auftrag bekommt der Chat fertig mit." : "Den Auftrag kopiert die App, du fügst ihn dort ein."}`}
+          </Txt>
+        </Card>
+        <Button label={unlockLabel([assistant])} variant="main" wide onPress={fill} />
+        <Button label="Später" variant="quiet" wide onPress={onDone} />
+      </>
+    );
+  }
   return (
     <>
       <Card label="Im Chat">

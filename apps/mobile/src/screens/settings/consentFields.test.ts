@@ -53,7 +53,12 @@ describe("the fields the assistant gets", () => {
     const snapshot = (await linked()).store.getSnapshot();
     const sent = new Set(
       fieldsIn(
-        agentSnapshotOf(snapshot, { stats: true, ids: true, ahead: true }, { rows: AGENT_PLAN_ROWS, reach: "wide" }),
+        agentSnapshotOf(
+          snapshot,
+          { stats: true, ids: true, ahead: true },
+          { rows: AGENT_PLAN_ROWS, reach: "wide" },
+          true,
+        ),
       ),
     );
     expect([...sent].filter((field) => !listed.has(field))).toEqual([]);

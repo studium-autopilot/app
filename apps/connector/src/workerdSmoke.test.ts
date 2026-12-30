@@ -168,7 +168,10 @@ describe("production Worker in workerd", () => {
     expect(linked.status).toBe(201);
     const link = (await linked.json()) as { link_id: string; code: string; connector_url: string };
     const authHeaders = { authorization: `Bearer ${link.link_id}.${secret}`, ...headers };
-    const rows = withPlanRows(await demoSnapshot(systemClock.now()));
+    const planned = withPlanRows(await demoSnapshot(systemClock.now()));
+    // A module without chapters: `add_chapter_list` takes no other.
+    const without = [{ code: "E210", semester: "WS 2026/27", exam: "2027-02-12" }];
+    const rows = { ...planned, plan: { ...planned.plan!, without } };
     const cards = { due: { new: 0, review: 0, learning: 0 }, decks: [{ id: "deck-mathe", name: "Mathe", due: 0 }] };
     const sealed = await sealSnapshot(platform, key, link.link_id, { ...rows, cards });
     const store = async (path: string, body: Uint8Array) =>

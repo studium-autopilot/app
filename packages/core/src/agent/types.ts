@@ -300,6 +300,13 @@ export interface AgentPlanModule {
   chaptersLeftOut?: true;
 }
 
+/** A module of this semester with an exam ahead and no chapter list, which `add_chapter_list` can give one. */
+export interface AgentPlanGap {
+  code: ModuleCode;
+  semester: SemesterName;
+  exam: IsoDate;
+}
+
 /** "Heute" and the plan per module, from the app's study plan. */
 export interface AgentPlan {
   today: {
@@ -310,6 +317,11 @@ export interface AgentPlan {
   modules: readonly AgentPlanModule[];
   /** Comes exactly when the modules carry their plan fields (consent 3), which all of them do then. */
   settings?: AgentPlanSettings;
+  /**
+   * The modules the plan has no chapters for; empty when none lacks them. There exactly when the app takes a chapter list an
+   * assistant made (consent 9), so its absence tells the server not to queue one.
+   */
+  without?: readonly AgentPlanGap[];
 }
 
 /** Ratings of some learning days: all of them, and those that weren't Again. */

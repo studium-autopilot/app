@@ -76,7 +76,8 @@ export function planWriter(deps: PlanWriterDeps): PlanWriter {
           maxEntries: caps.entries,
           maxBytes: caps.bytes,
         };
-        const cards = change.cards !== undefined || change.newDeck !== undefined;
+        // Listed only to an app that announces the newest kinds: an older one would read a change it doesn't know as broken.
+        const cards = change.cards !== undefined || change.newDeck !== undefined || change.chapterList !== undefined;
         if (await plans.put({ id, linkId, grantId, sentAt: now, expiresAt, sealed, cards }, rules))
           return { kind: "queued", id, expiresAt, waiting: state.waiting + 1 };
       }

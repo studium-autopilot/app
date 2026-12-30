@@ -7,7 +7,7 @@
  *
  * It names everything the app sends (`services/connector/agentInput.ts`, `documentText.ts`); `consentFields.test.ts` holds it to
  * each field. A student who linked under an older consent is told once what it says now (`consentNotice.ts`); until then the app
- * uploads none of what was new (`agentCards`, `sawPlan`, `sawCards`), except what version 7 names, which was always sent.
+ * uploads none of what was new (`agentCards`, `sawPlan`, `sawCards`, `sawChapterLists`), except what version 7 names, which was always sent.
  */
 import type { SFSymbol } from "expo-symbols";
 import { DECK_DAYS, PLAN_CHANGE_DAYS } from "@studium-autopilot/connector/client";
@@ -22,6 +22,8 @@ import { count } from "../../ui/text";
  */
 export const PLAN_SHARE =
   "wann du alles verstanden haben willst („Alles verstanden nach“: 60, 70 oder 80 % der Zeit bis zur Prüfung)";
+/** What the snapshot says of the modules the Lernplan has no chapters for (version 9). */
+export const PLAN_GAPS = "Welche Module mit Prüfung noch keine Kapitel haben.";
 /**
  * The documents' text (`services/connector/documentText.ts`, version 5): what of the documents goes, beyond 1.0.0's titles. The
  * cap is the pack's (`MAX_TEXT_PACK_BYTES`), named as students know sizes.
@@ -31,7 +33,8 @@ export const TEXT_READS =
   "damit er darin suchen und Seiten lesen kann: die neuesten zuerst, zusammen bis 3 MB, darüber bleiben die ältesten weg.";
 /** All an assistant can change, ahead of the parts that say how. Each notice says it too, and its lead claims no more. */
 export const CHANGES =
-  "Ändern kann er nur Haken und „Alles verstanden nach“ in deinem Lernplan und deine Kartenstapel mit ihren Karten.";
+  "Ändern kann er nur deinen Lernplan (Haken, „Alles verstanden nach“ und Kapitel für Module, die noch keine haben) und deine " +
+  "Kartenstapel mit ihren Karten.";
 /** How well the student knows a deck: the words of what it reads that 1.0.0's consent didn't have (version 2). */
 export const DECK_STATS =
   "wie viele Karten neu, im Lernen, jung, gefestigt oder ausgesetzt sind, ob er pausiert ist, wie oft du in den letzten 7 und 30 " +
@@ -56,12 +59,14 @@ export const SENDS =
   "die ihn geschickt hat, löscht einen Stapel, der noch wartet, sofort; angelegte bleiben.";
 export const PLAN =
   "Kapitel und Unterkapitel als verstanden abhaken oder Haken entfernen und „Alles verstanden nach“ auf 60, 70 oder 80 % der " +
-  "Zeit bis zur Prüfung stellen. Beim Senden liest der Server die Änderung und deinen Lernplan unverschlüsselt, um sie zu prüfen, " +
+  "Zeit bis zur Prüfung stellen. Für ein Modul ohne Kapitel eine Kapitelliste anlegen und darin abhaken, was du schon verstanden " +
+  "hast; Kapitel, die es schon gibt, ändert er nicht. Beim Senden liest der Server die Änderung und deinen Lernplan unverschlüsselt, um sie zu prüfen, " +
   `und bewahrt sie dann verschlüsselt auf, bis die App sie abholt, höchstens ${count(PLAN_CHANGE_DAYS, "Tag", "Tage")}. Die App ` +
   "übernimmt sie von selbst, aber nur von Verbindungen, die du bestätigt hast, und zeigt dir auf Heute und im Lernplan, was sich " +
   `geändert hat, mit „Rückgängig“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang und nur für die ${MAX_ASSISTANT_CHANGES} neuesten ` +
   "Änderungen. Was du selbst änderst, nachdem er sie geschickt hat, bleibt. „Trennen“ bei der Verbindung, " +
-  "die sie geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter. Sonst ändert er " +
+  "die sie geschickt hat, löscht ihre wartenden Änderungen sofort; übernommene bleiben, „Rückgängig“ geht weiter. Eine Liste, in der " +
+  "du selbst schon etwas abgehakt oder geändert hast, bleibt auch bei „Rückgängig“. Sonst ändert er " +
   "an deinem Lernplan nichts.";
 /** Changes to single cards and to a deck's name and module (version 8, `services/cardChanges.ts`). */
 export const EDITS =
@@ -101,8 +106,8 @@ export interface ConsentGroup {
 
 /** Above the rows: the answer in short, so that what the assistant never gets is read before the fold. */
 export const CONSENT_LEAD =
-  "Dein Assistent liest dein Studium, deine Karteikarten und den Text deiner PDFs. Er kann Haken im Lernplan ändern und Karten und " +
-  "Stapel anlegen, ändern und löschen. " +
+  "Dein Assistent liest dein Studium, deine Karteikarten und den Text deiner PDFs. Er kann im Lernplan Haken ändern und " +
+  "fehlende Kapitel anlegen, und er kann Karten und Stapel anlegen, ändern und löschen. " +
   "Uni-Login, Mails und Notizen bekommt er nie.";
 
 export const CONSENT_GROUPS: readonly ConsentGroup[] = [
@@ -132,7 +137,8 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
         title: "Lernplan und To-dos",
         detail: "Kapitel, Haken, Lernzeit und „Alles verstanden nach“",
         text: [
-          `Deine To-dos und deinen Lernplan mit seinen Kapiteln, deinen Haken, deiner Lernzeit für heute und ${PLAN_SHARE}.`,
+          `Deine To-dos und deinen Lernplan mit seinen Kapiteln, deinen Haken, deiner Lernzeit für heute und ${PLAN_SHARE}. ` +
+            PLAN_GAPS,
         ],
       },
       {
@@ -175,8 +181,8 @@ export const CONSENT_GROUPS: readonly ConsentGroup[] = [
     rows: [
       {
         symbol: "checkmark.circle",
-        title: "Haken im Lernplan",
-        detail: `Und „Alles verstanden nach“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
+        title: "Haken und fehlende Kapitel",
+        detail: `Im Lernplan, auch „Alles verstanden nach“, höchstens ${count(ASSISTANT_CHANGE_DAYS, "Tag", "Tage")} lang „Rückgängig“`,
         text: [CHANGES, PLAN],
       },
       {

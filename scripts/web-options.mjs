@@ -48,6 +48,8 @@ const CONNECTOR_STARTS = [
   "plan-decks-new",
   "plan-cards",
   "plan-new-deck",
+  "plan-list",
+  "plan-list-late",
   "text-off",
   "cards-off",
   "link-off",
@@ -113,6 +115,7 @@ const DEMO_CHOICES = [
   "worst-hebrew",
   "edge",
   "large",
+  "new",
   "done",
 ];
 

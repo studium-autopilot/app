@@ -1,8 +1,9 @@
-/** The way around the app: ≡ and its rows, links and the way back, and what waits behind the rows. */
+/** The way around the app: ≡ and its rows, links and the way back, and the Windows app's keys. */
 import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
 const IPAD = ["--viewport", "ipad"];
-const row = (name) => ["--tap-exact", name];
+export const row = (name) => ["--tap-exact", name];
+const key = (...names) => names.flatMap((name) => ["--key", name]);
 const gone = (line) => ["--expect-aria-not", line];
 const HEUTE = 'heading "Guten Tag';
 
@@ -24,7 +25,7 @@ const linked = (path, heading) => [
   "--back",
 ];
 
-const journey = (id, covers, args, device = IPHONE) => ({
+export const journey = (id, covers, args, device = IPHONE) => ({
   id,
   area: "navigation",
   covers,
@@ -40,9 +41,9 @@ export const navigationJourneys = [
       "/mensa",
       ...MENU,
       ...aria(
-        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten" - button "Postfach, 3 ungelesene Mails"',
+        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten, 13 Karten fällig": Karteikarten 13 - button "Postfach, 3 ungelesene Mails"',
         'button "Mensa" [pressed]',
-        'button "Module 6"',
+        'button "Module 6, neue Dateien"',
       ),
       ...row("Heute"),
       ...aria(HEUTE),
@@ -57,7 +58,7 @@ export const navigationJourneys = [
       ...thereAndBack("Prüfungen"),
       ...thereAndBack("Studium"),
       ...thereAndBack("Lernplan"),
-      ...thereAndBack("Karteikarten"),
+      ...thereAndBack("Karteikarten, 13 Karten fällig", "Karteikarten"),
     ],
   ),
   journey(
@@ -68,6 +69,37 @@ export const navigationJourneys = [
       ...thereAndBack("Mensa"),
       ...thereAndBack("Kontakte & Orte"),
       ...thereAndBack("Einstellungen"),
+    ],
+  ),
+  // The open page's own row brings it back to its top, and the page under it stays scrolled; from a page further in the row leads
+  // to the page itself.
+  journey(
+    "nav-row-top",
+    ["nav-active"],
+    [
+      "--route",
+      "/studium",
+      "--scroll",
+      "150",
+      ...MENU,
+      ...row("Termine"),
+      ...aria('heading "Termine"'),
+      "--scroll",
+      "600",
+      ...expect("# scrollTop: 600"),
+      ...MENU,
+      ...row("Termine"),
+      ...expect("# scrollTop: 0"),
+      ...aria('heading "Termine"'),
+      "--back",
+      ...aria('heading "Studium"'),
+      "--expect-not",
+      "# scrollTop: 0",
+      ...tap("B180"),
+      ...aria('heading "B180 Jahresabschluss"'),
+      ...MENU,
+      ...row("Studium"),
+      ...aria('heading "Studium"'),
     ],
   ),
   // The same menu as a popover, with the modules unfolded in it.
@@ -229,36 +261,27 @@ export const navigationJourneys = [
       ...aria(HEUTE),
     ],
   ),
-  // New files stand at their module, said in words, and leave ≡ once they are marked read.
+  // The Windows app's keys: Ctrl with a number a page in ≡'s order, as from ≡ without a ‹, with K the search; not while ≡ is open.
   journey(
-    "nav-counts",
-    ["nav-counts"],
+    "nav-keys",
+    ["nav-keys"],
     [
+      "--desktop",
+      ...key("Control+3"),
+      ...aria('heading "Prüfungen"'),
+      ...gone('button "Zurück"'),
+      ...key("Control+9"),
+      ...aria('heading "Kontakte & Orte"'),
+      ...key("Control+k"),
+      ...aria('heading "Suche"'),
+      ...key("Escape"),
+      ...aria('heading "Kontakte & Orte"'),
       ...MENU,
-      ...expect("Module 6"),
-      ...tap("Module"),
-      ...aria('button "S100 Mathe, 2 neue Dateien": S100 Mathe 2'),
-      ...row("B180 Jahresabschluss, 1 neue Datei"),
-      ...tap("1 neue Unterlage", "Alle als gelesen markieren"),
-      ...MENU,
-      ...aria('button "B180 Jahresabschluss"', 'button "S100 Mathe, 2 neue Dateien"'),
+      ...key("Control+4"),
+      ...aria('button "Kontakte & Orte" [pressed]'),
+      ...key("Escape", "Control+1"),
+      ...aria(HEUTE),
     ],
-  ),
-  // The mailbox says how many mails are unread; reading one makes it one fewer in ≡.
-  journey(
-    "nav-counts-mail",
-    ["nav-counts"],
-    [
-      "--route",
-      "/postfach",
-      ...aria('tab "Eingang, 3 neu"'),
-      ...MENU,
-      ...aria('button "Postfach, 3 ungelesene Mails" [pressed]'),
-      ...row("Postfach, 3 ungelesene Mails"),
-      ...tap("Neue Datei in S100 Mathematik"),
-      ...expect("Übungsblatt 5"),
-      ...MENU,
-      ...aria('button "Postfach, 2 ungelesene Mails" [pressed]'),
-    ],
+    IPAD,
   ),
 ];

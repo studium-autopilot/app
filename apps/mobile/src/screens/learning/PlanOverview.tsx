@@ -1,9 +1,8 @@
-import { mondayOf, type SemesterName } from "@studium-autopilot/core";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
 import type { PlanModule } from "../../services/planView";
-import { useActions, useSnapshotSelector } from "../../state/store";
+import { useSnapshotSelector } from "../../state/store";
 import {
   Button,
   cardKinds,
@@ -35,7 +34,7 @@ import { WeekRest } from "./WeekRest";
  * The Lernplan page, ranked by size and place (Philip, 12.11.: "No visual hierarchy"): first a bar per module with its chapters
  * and how far the plan wanted them by today (`ModuleBars`, Philip, 05.12.); what a linked assistant changed, while it can be
  * undone (`AssistantChangesLine`); then where the student stands, the one
- * large serif on the page with the way back into the plan and, once per semester, the question it raises; then the student's work
+ * large serif on the page with the way back into the plan and, when nobody ticked a chapter for long, "Stand aktualisieren"; then the student's work
  * in time order: today (`LearningToday`), the rest of this week (`WeekRest`), and one group with today's cards and the hours of
  * the weeks to the exams (`PlanWeeksScreen`), each a row to its page; beside it on a wide iPad, under it elsewhere, the modules:
  * a row per module with a plan, then those without (`PlanList`). In time order on the left and by module on the right, the two
@@ -43,7 +42,7 @@ import { WeekRest } from "./WeekRest";
  * every device (Philip, 17.11.: the chart across a wide iPad's page goes, a better picture of them comes later). Colour stays in
  * the state words.
  */
-export function PlanOverview() {
+export function PlanOverview({ onUpdate }: { onUpdate: () => void }) {
   const plan = useSnapshotSelector((s) => s.plan);
   const { wide, gap, stack } = useLayout();
   const doing = (
@@ -63,7 +62,7 @@ export function PlanOverview() {
     <>
       <ModuleBars />
       <AssistantChangesLine inset />
-      <Standing />
+      <Standing onUpdate={onUpdate} />
       {wide && plan.modules.length ? (
         <View style={[styles.columns, { gap }]}>
           <View style={styles.doing}>{doing}</View>
@@ -79,46 +78,21 @@ export function PlanOverview() {
   );
 }
 
-/** The page's headline (`PlanHeadline`), and the once-per-semester question beside it on a wide iPad, under it elsewhere. */
-function Standing() {
+/**
+ * The page's headline (`PlanHeadline`). Where chapters are overdue and none was ticked for days, the number may be the plan's
+ * mistake, not the student's: "Stand aktualisieren" beside it on a wide iPad, under it elsewhere, asks again (`PlanSetup`).
+ */
+function Standing({ onUpdate }: { onUpdate: () => void }) {
   const plan = useSnapshotSelector((s) => s.plan);
   const { today } = useNow();
   const { wide } = useLayout();
   if (!plan.modules.length) return null;
   const state = plan.chart ? standing(plan.modules, plan.chart, today) : null;
-  if (!state && !plan.askStart) return null;
+  if (!state) return null;
   return (
     <View style={wide ? styles.headWide : styles.head}>
-      {state ? <PlanHeadline state={state} /> : null}
-      {plan.askStart ? <StartButtons semester={plan.askStart} modules={plan.modules} /> : null}
-    </View>
-  );
-}
-
-/**
- * Asked once per semester of a student whose plan counts from the semester's start and so looks behind: plan from this week on,
- * or tick what is learned already (the first module that is behind opens). Beside the headline that says how far behind; the
- * second a quiet button, so the recommended one is the only tinted thing there.
- */
-function StartButtons({ semester, modules }: { semester: SemesterName; modules: readonly PlanModule[] }) {
-  const actions = useActions();
-  const { today } = useNow();
-  const first = modules.find((m) => m.status.kind === "behind");
-  return (
-    <View style={styles.buttons}>
-      <Button
-        label="Ab heute planen"
-        variant="recommended"
-        onPress={() => void actions.learning.setPlanSettings({ start: { semester, from: mondayOf(today) } })}
-      />
-      <Button
-        label="Schon gelernt"
-        variant="quiet"
-        onPress={() => {
-          void actions.learning.setPlanSettings({ start: { semester, from: null } });
-          if (first) router.push({ pathname: "/lernplan/[code]", params: { code: first.moduleCode } });
-        }}
-      />
+      <PlanHeadline state={state} />
+      {plan.stale ? <Button label="Stand aktualisieren" variant="recommended" onPress={onUpdate} /> : null}
     </View>
   );
 }
@@ -218,7 +192,6 @@ function Links() {
 const styles = StyleSheet.create({
   head: { gap: SPACE.s },
   headWide: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: SPACE.xxl, rowGap: SPACE.s },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.s },
   columns: { flexDirection: "row", alignItems: "flex-start" },
   doing: { flex: 7, minWidth: 0 },
   side: { flex: 5, minWidth: 0 },

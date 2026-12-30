@@ -21,7 +21,7 @@ export interface ChartModule {
   ects: number | null;
   plan: StudyPlan;
   /** Per chapter in list order. `late`: open work on it counts as overdue once its week is over (material there, lecture reached). */
-  chapters: readonly { weight: number; minutes: number; share: number; late: boolean }[];
+  chapters: readonly { weight: number; minutes: number; share: number; late: boolean; known?: boolean }[];
   /** "Alles verstanden" by this day (after lecture alignment). */
   target: IsoDate;
   exam: IsoDate;
@@ -79,26 +79,29 @@ export interface SemesterChart {
   expected: number;
 }
 
-/** Where the plan stands on `date`, in weight: last week's target plus this week's part, spread evenly over its days. */
+/**
+ * The understood weight the plan expects on `date`: what was known before it, last week's part and this week's, spread evenly over
+ * its days. Counted as `plan.done` is, so the two compare also where known chapters stand between those to learn.
+ */
 export function expectedWeight(plan: StudyPlan, date: IsoDate): number {
-  const weeks = plan.weeks;
   let before = 0;
-  for (const week of weeks) {
+  for (const week of plan.weeks) {
     const day = daysBetween(week.monday, date);
-    if (day < 0) return before;
-    if (day < 7) return before + ((week.target - before) * (day + 0.5)) / 7;
-    before = week.target;
+    if (day < 0) return plan.known + before;
+    if (day < 7) return plan.known + before + ((week.learnt - before) * (day + 0.5)) / 7;
+    before = week.learnt;
   }
   return plan.total;
 }
 
-/** The day (as days after the plan's first Monday) on which the plan reaches `weight`. */
-function dayOfWeight(plan: StudyPlan, weight: number): number {
+/** The day (as days after the plan's first Monday) on which the plan has what the student learned since it began. */
+function dayOfProgress(plan: StudyPlan): number {
+  const learned = plan.done - plan.known;
   let before = 0;
   for (const [i, week] of plan.weeks.entries()) {
-    if (week.target > before + EPS && week.target >= weight - EPS)
-      return 7 * i + (7 * Math.max(0, weight - before)) / (week.target - before);
-    before = week.target;
+    if (week.learnt > before + EPS && week.learnt >= learned - EPS)
+      return 7 * i + (7 * Math.max(0, learned - before)) / (week.learnt - before);
+    before = week.learnt;
   }
   return 7 * plan.weeks.length;
 }
@@ -111,7 +114,7 @@ function loadBetween(module: ChartModule, from: number, to: number, past: boolea
     const end = begin + chapter.weight;
     const a = Math.max(from, begin);
     const b = Math.min(to, end);
-    if (b > a + EPS && chapter.weight > EPS) {
+    if (b > a + EPS && chapter.weight > EPS && !chapter.known) {
       const perWeight = chapter.minutes / chapter.weight;
       // Understanding fills a chapter from its start, as sub-chapters are ticked in order.
       const understoodEnd = begin + chapter.weight * Math.min(1, Math.max(0, chapter.share));
@@ -147,7 +150,7 @@ export function semesterChart(
   const weeks: ChartWeek[] = [];
   for (let monday = start; monday <= end; monday = addDays(monday, 7)) weeks.push({ monday, minutes: 0, modules: [] });
   const lanes = planned.map((m): ChartLane => {
-    let before = 0;
+    let before = m.plan.base;
     for (const week of m.plan.weeks) {
       const slot = weeks[daysBetween(start, week.monday) / 7];
       if (slot && week.target > before + EPS) {
@@ -159,7 +162,7 @@ export function semesterChart(
     }
     const first = m.plan.weeks[0]!.monday;
     const target = x(m.target, 1);
-    const progress = m.plan.done >= m.plan.total - EPS ? target : x(first, dayOfWeight(m.plan, m.plan.done));
+    const progress = m.plan.done >= m.plan.total - EPS ? target : x(first, dayOfProgress(m.plan));
     const now = x(today, 0.5);
     return {
       moduleCode: m.moduleCode,

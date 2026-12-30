@@ -30,6 +30,7 @@ export const PERSONAL_CALLS: Record<string, Record<string, unknown>> = {
   delete_flashcards: { decks: "deck-mathe" },
   flashcards: { deck: "deck-mathe" },
   update_flashcards: { deck: "deck-mathe", cards: "Haus :: house", delete: "k00000c" },
+  add_chapter_list: { module: "E210", chapters: "1 Spieltheorie\n2 Oligopol", understood: 1 },
   search_documents: { query: "lagrange" },
   read_document: { document: "9001", from_page: 2 },
   get_document: { document: "9001", pages: "1-2" },
