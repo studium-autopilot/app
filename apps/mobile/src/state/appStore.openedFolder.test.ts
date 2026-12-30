@@ -204,10 +204,75 @@ it("counts no file as deleted when the student picked another folder on Android 
   // Windows moves no folder while the search index still reads a file in it.
   await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-A")));
   tree = "content://tree/B";
+  const { files } = withFiles(store);
+  expect(files().some((file) => file.uri !== null)).toBe(true);
   await openFolder(store);
   expect((await counts(env)).deleted).toBe(0);
+  // Read just now, the folder is not read again; its rows still say at once that the files are to be loaded.
+  expect(files().filter((file) => file.uri !== null)).toEqual([]);
   await store.actions.account.refresh();
   expect(await counts(env)).toEqual({ deleted: 0, local });
+});
+
+it("counts no file as deleted while Android can't read the folder (an SD card taken out), and says so in a refresh", async () => {
+  const env = createTestEnvironment();
+  let there = true;
+  const folder = async () => (there ? "content://tree/A" : null);
+  const store = await student(env, { deviceMarker: { present: async () => true, set: async () => true, folder } });
+  await store.actions.account.refresh();
+  const { local } = await counts(env);
+  expect(local).toBeGreaterThan(20);
+
+  await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-out")));
+  there = false;
+  now += 3_600_000;
+  await openFolder(store);
+  expect(await counts(env)).toEqual({ deleted: 0, local });
+  await store.actions.account.refresh();
+  expect(await counts(env)).toEqual({ deleted: 0, local });
+  const { refresh, refreshRuns } = store.getSnapshot().connections;
+  expect(refresh.problem).not.toBeNull();
+  expect(refreshRuns[0]?.failure).toEqual({ step: "documents", error: "FolderGoneError" });
+
+  renameSync(join(env.root, "Documents-out"), join(env.root, "Documents"));
+  there = true;
+  now += 3_600_000;
+  await store.actions.account.refresh();
+  expect(await counts(env)).toEqual({ deleted: 0, local });
+  expect(store.getSnapshot().connections.refresh.problem).toBeNull();
+});
+
+it("reads no opened folder of a restored database before its files were checked, also when the folder is back a moment later", async () => {
+  const env = createTestEnvironment();
+  const answers: (string | null)[] = [];
+  const marker = { there: true };
+  const deviceMarker = {
+    present: async () => marker.there,
+    set: async () => (marker.there = true),
+    folder: async () => (answers.length ? (answers.shift() as string | null) : "content://tree/A"),
+  };
+  const first = await student(env, { deviceMarker });
+  await first.actions.account.refresh();
+  const { local } = await counts(env);
+  await stores.pop()?.close();
+  await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-old")));
+
+  // Both launches (`student`) and the opened folder's own check don't see the folder; the question right after would.
+  marker.there = false;
+  answers.push(null, null, null);
+  const again = await student(env, { deviceMarker });
+  await openFolder(again);
+  expect(answers).toEqual([]);
+  expect(await counts(env)).toEqual({ deleted: 0, local });
+  await openFolder(again);
+  expect((await counts(env)).deleted).toBe(0);
+  expect(marker.there).toBe(true);
+  // Checked now: the rows say that the files are to be loaded.
+  expect(
+    withFiles(again)
+      .files()
+      .filter((file) => file.uri !== null),
+  ).toEqual([]);
 });
 
 it("leaves the files alone when iCloud Drive was switched off while the app is open, until the next refresh", async () => {

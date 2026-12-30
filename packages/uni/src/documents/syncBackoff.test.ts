@@ -234,6 +234,13 @@ describe("syncDocuments at once, backoff", () => {
       : report.stop;
   }
 
+  it("leaves the pause a tap's 429/5xx asked for while the sync ran without one", async () => {
+    const { status, backoffMs, runs } = await withTap("21", { 21: [SECOND, null], 22: [3 * SECOND, null] });
+    expect([status, runs]).toEqual([null, 1]);
+    // 15 minutes from the tap's answer, which came before the run's end.
+    expect(backoffMs).toBeGreaterThan(14 * 60_000);
+  });
+
   it("keeps the longest backoff of pieces that stopped at once, a missing Retry-After by its fallback", async () => {
     expect(await twoStops(3_600)).toEqual({ status: 429, backoffMs: 3_600_000 });
     expect(await twoStops(60)).toEqual({ status: 503, backoffMs: 15 * 60_000 });
