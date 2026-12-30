@@ -7,13 +7,19 @@ import { chapterSuggestions } from "../services/chapterSuggestions";
 import { cardAction } from "../services/learningLog";
 import { createLearningSession } from "../services/learningSession";
 import * as planActions from "../services/planActions";
+import * as planSetup from "../services/planSetup";
 import type { Runtime } from "../services/runtime";
 import type { LearningActions } from "./learning";
+import type { AppSnapshot } from "./store";
 
 /** `createAppStore`'s wrapper: runs the work on the loaded runtime and publishes the new snapshot. */
 export type Act = <A extends unknown[], R>(work: (r: Runtime, ...args: A) => Promise<R>) => (...args: A) => Promise<R>;
 
-export function learningActions(act: Act, runtime: () => Promise<Runtime>): LearningActions {
+export function learningActions(
+  act: Act,
+  runtime: () => Promise<Runtime>,
+  view: (r: Runtime) => Pick<AppSnapshot, "study" | "timetable">,
+): LearningActions {
   return {
     addDeck: act((r, input) => cards.addDeck(r, input)),
     updateDeck: act((r, deckId, patch) => cards.updateDeck(r, deckId, patch)),
@@ -37,6 +43,11 @@ export function learningActions(act: Act, runtime: () => Promise<Runtime>): Lear
     restoreChapterList: act((r, id, list) => planActions.restoreOwnList(r, id, list)),
     deleteChapterList: act((r, id) => planActions.deleteOwn(r, id)),
     updateChapterList: act((r, id, patch) => planActions.updateOwnList(r, id, patch)),
-    chapterSuggestions: async (moduleCode) => chapterSuggestions(await runtime(), moduleCode),
+    chapterSuggestions: async (moduleCode) => {
+      const r = await runtime();
+      return chapterSuggestions(r, view(r), moduleCode);
+    },
+    setUpPlan: act((r, answer) => planSetup.setUpPlan(r, answer)),
+    undoPlanSetup: act((r, before) => planSetup.undoPlanSetup(r, before)),
   };
 }

@@ -1,4 +1,4 @@
-import type { ModuleCode } from "@studium-autopilot/core";
+import { isLectureWeek, type ModuleCode } from "@studium-autopilot/core";
 import { Linking } from "react-native";
 import type { PlanChapter } from "../../services/planView";
 import { useActions, type AppActions } from "../../state/store";
@@ -59,7 +59,8 @@ export function ChapterSheet({
           <RowGroup>
             <Row title="Fällig bis" end={{ kind: "value", text: shortDate(chapter.due, today) }} />
             <Row title="Zeit" end={{ kind: "value", text: minutes(chapter.minutes) }} />
-            {chapter.lectureDate ? (
+            {/* A week of the lecture says so in its title, and only its Monday is known. */}
+            {chapter.lectureDate && !isLectureWeek(chapter.title) ? (
               <Row title="Vorlesung" end={{ kind: "value", text: shortDate(chapter.lectureDate, today) }} />
             ) : null}
             {chapter.interimTestDate ? (

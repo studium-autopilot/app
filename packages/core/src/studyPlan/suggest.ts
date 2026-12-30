@@ -1,11 +1,13 @@
 /**
  * Suggestions for an own chapter list (No. 16), from what the device already has, best first: a contents page of the first slide
  * sets ("Inhalt", "Gliederung": the central lists come from there too), the week table on the ILIAS course page ("Woche | Datum |
- * Thema"), the numbered slide sets, and the ILIAS sessions' topics. Each gives chapters for the sheet's text and says where they
- * come from. A suggestion needs at least three chapters: fewer say nothing about the module. The PDF outline (bookmarks) is not
- * read: that needs native code.
+ * Thema"), the numbered slide sets, and the ILIAS sessions' topics; last the weeks of the lecture, which every module has, so no
+ * student has to type before the plan works. Each gives chapters for the sheet's text and says where they come from. A suggestion
+ * needs at least three chapters: fewer say nothing about the module. The PDF outline (bookmarks) is not read: that needs native
+ * code.
  */
-import type { IsoDate } from "../time/isoDate";
+import { mondayOf, type IsoDate } from "../time/isoDate";
+import { lectureWeekTitle } from "./lectureWeek";
 import { MAX_OWN_CHAPTERS, parseChapterText, type DraftChapter } from "./ownList";
 
 export interface ListSuggestion {
@@ -14,6 +16,8 @@ export interface ListSuggestion {
   /** Stored with the list and said under the plan: "aus Folien 00, S. 4". */
   source: string;
   chapters: DraftChapter[];
+  /** The chapters are only the weeks of the lecture, by their Mondays: the last resort, which any outline is better than. */
+  weekly?: readonly IsoDate[];
 }
 
 export interface ChapterSources {
@@ -25,6 +29,8 @@ export interface ChapterSources {
   files: readonly { title: string; pages: number | null }[];
   /** The module's ILIAS sessions. */
   sessions: readonly { date: IsoDate; topic: string }[];
+  /** The days of the module's lectures; without any in the timetable, one a week of the lecture period. */
+  lectures: readonly IsoDate[];
 }
 
 const MIN_CHAPTERS = 3;
@@ -149,6 +155,25 @@ export function sessionSuggestion(sessions: ChapterSources["sessions"]): ListSug
     : null;
 }
 
+/** Going over one lecture, slides and notes. */
+const MINUTES_PER_LECTURE = 60;
+
+/** One chapter per week with a lecture ("Vorlesung ab 12.10."): what a student can place without any outline of the module. */
+export function lectureWeekSuggestion(lectures: ChapterSources["lectures"]): ListSuggestion | null {
+  const weeks = new Map<IsoDate, number>();
+  for (const day of [...new Set(lectures)].sort()) weeks.set(mondayOf(day), (weeks.get(mondayOf(day)) ?? 0) + 1);
+  const chapters = [...weeks].map(([monday, count], i): DraftChapter => ({
+    number: String(i + 1),
+    title: lectureWeekTitle(monday),
+    pages: null,
+    minutes: count * MINUTES_PER_LECTURE,
+    parts: [],
+  }));
+  return enough(chapters)
+    ? { label: "Vorschlag nach Vorlesungswochen", source: "nach Vorlesungswochen", chapters, weekly: [...weeks.keys()] }
+    : null;
+}
+
 /** Every suggestion that has enough chapters, best first; one with the same chapters as a better one is left out. */
 export function suggestChapterLists(input: ChapterSources): ListSuggestion[] {
   const found = [
@@ -156,6 +181,7 @@ export function suggestChapterLists(input: ChapterSources): ListSuggestion[] {
     weekTableSuggestion(input.tables),
     slideSetSuggestion(input.files),
     sessionSuggestion(input.sessions),
+    lectureWeekSuggestion(input.lectures),
   ];
   const seen = new Set<string>();
   return found.filter((s): s is ListSuggestion => {

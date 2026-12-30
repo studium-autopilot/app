@@ -37,6 +37,11 @@ export interface CrawlState {
   /** Pages and files fetched at once. */
   width: number;
   downloading: Set<string>;
+  /**
+   * Documents a tap was loading as their turn came: this run leaves them to it. Its tree still says they are to load, so without
+   * this the same one would be next again at once, and again.
+   */
+  elsewhere: Set<string>;
   /** Listings in flight. */
   listing: number;
   /** Root types past `ROOTS_SHARE`: their remaining roots wait for the next run. */
@@ -90,6 +95,7 @@ function rootsToList(run: CrawlState, type: "crs" | "grp"): { course: CourseRow;
 
 function wantsDownload(run: CrawlState, document: DocumentRow, now: number): boolean {
   if (document.removedAt !== null || document.deletedAt !== null || document.oversize) return false;
+  if (run.elsewhere.has(document.id)) return false;
   if (document.size !== null && document.size > AUTO_DOWNLOAD_MAX_BYTES) return false;
   if (document.type === "mob" && !run.freshVideos.has(document.id)) return false; // its token expired
   const outdated = document.file === "local" && document.fileListing !== document.listing;

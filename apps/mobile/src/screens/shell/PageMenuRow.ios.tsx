@@ -14,7 +14,7 @@ import {
   shapes,
 } from "@expo/ui/swift-ui/modifiers";
 import type { ReactElement } from "react";
-import { CLEAR_COLOUR, concentric, RADIUS, SPACE, TAP, typeset, useTheme } from "../../ui";
+import { CLEAR_COLOUR, concentric, NEWS_DOT, RADIUS, SPACE, TAP, typeset, useTheme } from "../../ui";
 import { MENU_PADDING } from "./menuHeight";
 import type { MeasureModifiers } from "./useMeasuredRows.ios";
 
@@ -54,6 +54,17 @@ export function RowNumber({ children }: { children: number }) {
     <Text modifiers={[font({ textStyle: "body" }), monospacedDigit(), foregroundStyle(colors.muted)]}>
       {String(children)}
     </Text>
+  );
+}
+
+/** `NewsDot` in SwiftUI. */
+export function RowDot() {
+  const { colors } = useTheme();
+  return (
+    <RoundedRectangle
+      cornerRadius={NEWS_DOT / 2}
+      modifiers={[foregroundStyle(colors.info), frame({ width: NEWS_DOT, height: NEWS_DOT })]}
+    />
   );
 }
 

@@ -62,7 +62,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     void d.checkIn(r);
     void d.syncForeground(r);
     await d.autoRefresh();
-    // After the refresh: a mail server that doesn't answer would hold up its logins, which take turns.
+    // Unless the refresh asked already, once ILIAS took the login (`services/refresh.ts`); it holds up no login now.
     void countUnread(r);
     if (r.device.documentStorage.chosen !== null) await settleFiles(r);
     void pushInForeground(r);

@@ -96,10 +96,7 @@ describe("refresh kinds and the refresh log", () => {
     const env = createTestEnvironment();
     let now = T0;
     const store = open(env, { now: () => now }, { autoRefresh: true });
-    await store.actions.study.completeOnboarding({
-      studyStart: "WS 2026/27",
-      track: { id: "economics", of: "ecoba-po2023" },
-    });
+    await store.actions.account.saveUniLogin("demo", "x");
     await store.actions.account.refresh();
     expect(kinds(store)).toEqual(["user"]);
     now += 5 * MINUTE;
@@ -109,9 +106,27 @@ describe("refresh kinds and the refresh log", () => {
     await store.foreground();
     expect(kinds(store)).toEqual(["auto", "user"]);
     expect(store.getSnapshot().connections.refreshRuns[0]).toMatchObject({
-      problem: "offline",
+      problem: null,
       startedAt: T0 + 16 * MINUTE,
     });
+  });
+
+  it("tries again soon after a refresh without a connection (bug: 15 minutes of old data after a tunnel)", async () => {
+    const env = createTestEnvironment();
+    let now = T0;
+    const store = open(env, { now: () => now }, { autoRefresh: true });
+    await store.actions.study.completeOnboarding({
+      studyStart: "WS 2026/27",
+      track: { id: "economics", of: "ecoba-po2023" },
+    });
+    await store.actions.account.refresh();
+    expect(store.getSnapshot().connections.refreshRuns[0]).toMatchObject({ problem: "offline" });
+    now += 10_000;
+    await store.foreground();
+    expect(kinds(store)).toEqual(["user"]);
+    now += 10_000;
+    await store.foreground();
+    expect(kinds(store)).toEqual(["auto", "user"]);
   });
 
   it("knows when each feed was read, which a refresh of the documents alone doesn't change", async () => {

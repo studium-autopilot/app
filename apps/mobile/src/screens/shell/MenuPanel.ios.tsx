@@ -165,7 +165,7 @@ export function MenuPanel({
               }}
               scrollEventThrottle={16}
             >
-              <View ref={list} collapsable={false}>
+              <View ref={list} collapsable={false} style={grown && styles.placed}>
                 <Host matchContents={{ vertical: true }} colorScheme={scheme} seedColor={colors.accentText}>
                   {children}
                 </Host>
@@ -180,6 +180,10 @@ export function MenuPanel({
 
 const styles = StyleSheet.create({
   panel: { position: "absolute" },
+  // The rows' places for VoiceOver and Voice Control: SwiftUI notes them as it is laid out, at the scale the panel opens from, and
+  // misses the scale's end, which is no layout; "Heute" was reported a row and a half too low. This layout once the panel has
+  // grown moves the rows up a point and down again, so nothing moves on screen.
+  placed: { marginTop: -1, paddingTop: 1 },
   look: { flex: 1, borderRadius: PANEL_RADIUS, transformOrigin: "bottom right" },
   // Clipped to the panel's corner, so rows scrolled under it don't show past the glass; the shadow stays outside the clip.
   clip: { flex: 1, borderRadius: PANEL_RADIUS, overflow: "hidden" },

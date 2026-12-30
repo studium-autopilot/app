@@ -39,6 +39,7 @@ import {
   ToastProvider,
   useAppFonts,
   useLayout,
+  usePosterUp,
   useTheme,
   WayBackProvider,
   WebChrome,
@@ -123,7 +124,9 @@ function AppStack() {
   const { colors } = theme;
   const fontsReady = useAppFonts();
   const { regular } = useLayout();
+  // The arrival's cover, or a page that is a poster: the system's bar is light on both.
   const arrival = useArrival() !== null;
+  const poster = usePosterUp();
   // "Neue Verbindung" for the AI connector, on any screen.
   useConnectionAlerts();
   // The Windows app: Esc and Alt + Left go back, as the back swipe does.
@@ -219,7 +222,7 @@ function AppStack() {
       {/* The screens draw the bar (`rootStackOptions`). This is React Native's own style, a fallback: only the root view
           controller (asked when no screen is) and a full-screen `Modal` use it. A `Sheet` is a page sheet: the page under it decides. */}
       <StatusBar style={statusBarStyle(theme.scheme)} />
-      <Stack screenOptions={rootStackOptions(theme, regular, arrival)}>
+      <Stack screenOptions={rootStackOptions(theme, regular, arrival || poster)}>
         {/* Explicit redirects: before the store is ready `onboarded` reads false, and without them the router fell back to the
             first unguarded route, the Uni-Login sheet, and stayed there after the start. */}
         <Stack.Protected guard={onboarded} redirectTo="/einrichtung">

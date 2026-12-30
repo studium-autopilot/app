@@ -5,9 +5,9 @@ import { documentActions } from "./documentActions";
  * migrates the database, loads every table into memory and then serves snapshots from memory. Every action waits for that, so a
  * screen may call one right at launch (the `-saDemo` launch argument calls `saveUniLogin("demo", "demo")`).
  *
- * Refresh is single-flight: on app start in the foreground and when the app comes to the foreground (at most every 15 minutes,
- * once more at the launch after one killed on the way), on pull-to-refresh and the button, from the background task with a
- * 25 s budget and rounds of the documents after it, and in the Windows app every 15 minutes while it runs. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
+ * Refresh is single-flight: on its own at a launch, on a return and while the app is open, every 15 minutes and sooner after one
+ * that had no connection (`ownRefreshes.ts`), on pull-to-refresh and the button, and from the background task with a 25 s budget
+ * and rounds of the documents after it. Sync with the student's other devices (`syncWorks.ts`: iCloud, and our relay once the app has it) runs beside
  * it: at launch (a fresh install waits a little for it before the first start, so a student with another device skips that), in
  * the foreground, after own writes, in the background task and on another device's change.
  */
@@ -24,7 +24,7 @@ import { openRuntime } from "../services/openRuntime";
 
 import { sendProgrammeRequest } from "../services/programmeRequest";
 import { runRefresh, type RefreshRequest } from "../services/refresh";
-import { watch } from "../services/refreshStatus";
+import { begun, threw, watch } from "../services/refreshStatus";
 import { setDevice, setDevices, type AppStoreDeps, type Runtime } from "../services/runtime";
 import { createSnapshotBuilder } from "../services/snapshot";
 import * as planActions from "../services/planActions";
@@ -135,6 +135,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     // A fresh install merges what the student's other devices hold before the first start, which a synced profile skips.
     if (!rt.user.onboarded) await within(syncs.run(rt), FIRST_SYNC_WAIT_MS);
     opened = true;
+    own.expect(rt);
     emit();
     unawaited(learnAnswer(rt), "notifications");
     syncs.listen(rt);
@@ -181,20 +182,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     if (refreshing) return refreshing;
     runningScope = request.scope;
     runningRound = request.round !== undefined;
-    // Running from the request on, in the snapshot too: nothing that waits for the refresh (the screenshot run's ready signal, after
-    // the demo sign-in or at a launch) sees an idle app before it has started.
-    r.uni.refresh = {
-      ...r.uni.refresh,
-      running: true,
-      step: null,
-      progress: null,
-      connected: false,
-      downloaded: 0,
-      runs: r.uni.refresh.runs + 1,
-      counted: false,
-      watched,
-      outcome: null,
-    };
+    begun(r, request, watched);
     emit();
     const startedAt = deps.clock.now();
     // The first start's central-only fetch is not the refresh the 15 minutes are about: it never holds back a full one. Nor is a
@@ -213,6 +201,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         outcome = await runRefresh(
           r,
           request,
+          startedAt,
           () => builder.study(r),
           () => builder.snapshot(r).timetable,
         );
@@ -237,18 +226,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       refreshing = null;
       runningScope = null;
       runningRound = false;
-      // Still running: it threw before `runRefresh` could end it (a storage error at its start). Nothing came, and the sync note,
-      // the only sign of a pulled refresh, says so; the last run's problem stays, as it is still the last known state.
-      if (r.uni.refresh.running) {
-        r.uni.refresh = {
-          ...r.uni.refresh,
-          running: false,
-          step: null,
-          progress: null,
-          outcome: r.uni.refresh.outcome ?? "threw",
-        };
-        emit();
-      }
+      if (threw(r)) emit();
     });
     return refreshing;
   }
@@ -262,8 +240,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     unawaited,
     checkIn,
     syncForeground: (r) => syncs.foreground(r),
-    autoRefresh: () => own.auto(),
     notionForeground: (r) => notion.inForeground(r),
+    autoRefresh: () => own.auto(true),
     runtime,
   });
 
@@ -325,7 +303,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       syncs: syncs.icloud,
       study: (r) => builder.study(r),
     }),
-    learning: learningActions(act, runtime),
+    learning: learningActions(act, runtime, (r) => builder.snapshot(r)),
     connector: connectorActions(act, (r) => builder.snapshot(r)),
     mirror: mirrorActions(act),
     notion: notionActions(act, notion),
@@ -342,6 +320,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     ready,
     async foreground() {
       const r = await runtime();
+      own.expect(r);
       emit();
       unawaited(learnAnswer(r), "notifications");
       await onForeground(r);

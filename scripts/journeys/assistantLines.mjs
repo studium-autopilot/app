@@ -1,7 +1,7 @@
 /** Journey definitions (what a linked assistant changed, and Rückgängig) for scripts/journeys.mjs. */
 import { aria, expect, IPHONE, MENU, monday, tap } from "../journeys-args.mjs";
 
-const LINK_CLAUDE = [
+export const LINK_CLAUDE = [
   "--route",
   "/einstellungen/ki",
   ...tap("Assistenten verbinden"),
@@ -46,8 +46,7 @@ export const assistantLineJourneys = [
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
       ...MENU,
-      "--tap-exact",
-      "Karteikarten",
+      ...tap("Karteikarten"),
       ...expect("1 Karte neu, 1 geändert, 1 gelöscht in „Mathe für die Klausur“"),
       ...tap("Rückgängig"),
       ...expect("Rückgängig gemacht."),
@@ -70,8 +69,7 @@ export const assistantLineJourneys = [
       ...expect("Füge Studium Autopilot hinzu"),
       ...tap("Abbrechen"),
       ...MENU,
-      "--tap-exact",
-      "Karteikarten",
+      ...tap("Karteikarten"),
       ...expect("neuer Stapel „Optimierung unter Nebenbedingungen“ · 8 Karten"),
       "--tap-exact",
       "Optimierung unter Nebenbedingungen",

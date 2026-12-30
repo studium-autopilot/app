@@ -130,6 +130,7 @@ const planShape = shape({
   }),
   modules: list(planModule),
   settings: optional(shape({ share: nullable(shareOf), used: shareOf })),
+  without: optional(list(shape({ code: text, semester: is(isSemesterName), exam: date }))),
 });
 
 /**

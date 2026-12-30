@@ -20,6 +20,7 @@ import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
 import { NO_NOTION, type NotionValues } from "../services/notion/values";
 import type { AssistantChange } from "../state/assistantChanges";
 import type { AssistantSetup } from "../state/assistantSetup";
+import type { PlanHandoff } from "../state/planHandoff";
 import type { DeckArrival } from "../state/deckArrivals";
 import type { ClosedServices, EnrollmentCheck, FeedsReadAt, RefreshProblem, RefreshRun } from "../state/connections";
 import { MENSA_DEFAULTS, type MensaValues } from "./mensaValues";
@@ -251,6 +252,8 @@ export interface DeviceValues {
   assistantReminder: number | null;
   /** Where the student stands in "KI-Assistent verbinden" (`state/assistantSetup.ts`); null: nothing begun. */
   assistantSetup: AssistantSetup | null;
+  /** The Lernplan's setup, handed to an assistant (`state/planHandoff.ts`); null: not handed over, or done. */
+  planHandoff: PlanHandoff | null;
   /** The student put away Heute's card asking for the Uni-Login (`LoginCard`): it stays away on this device. */
   loginCardPutAway: boolean;
   /**
@@ -467,6 +470,7 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   connector: NO_CONNECTOR,
   assistantReminder: null,
   assistantSetup: null,
+  planHandoff: null,
   loginCardPutAway: false,
   assistantChanges: [],
   sync: SYNC_DEFAULTS,

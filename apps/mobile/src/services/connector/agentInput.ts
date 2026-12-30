@@ -24,6 +24,7 @@ import {
   type PlanStatusKind,
   targetAsGrade,
   toBerlin,
+  semesterOfDate,
 } from "@studium-autopilot/core";
 import type { PageBlock, PageLines } from "@studium-autopilot/uni";
 import type { DocumentsSnapshot } from "../../state/documents";
@@ -54,6 +55,8 @@ const unit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0
 export interface PlanRows {
   rows: number;
   targetGrade: number | null;
+  /** Names the modules without chapters, for an assistant to make their list (consent 9, `sawChapterLists`). */
+  gaps?: boolean;
 }
 
 /** Each module's plan fields and chapter rows from the stored ticks (a chapter's and a sub-chapter's own), and the share setting. */
@@ -85,7 +88,8 @@ function planFields(
 }
 
 /**
- * Today's rows and each planned module's standing; null without a plan (no module with a chapter list). With `rows` (a link at
+ * Today's rows and each planned module's standing; null without a plan (no module with a chapter list, nor one an assistant can
+ * make a list for). With `rows` (a link at
  * consent 3, `sawPlan`) also each module's plan fields with its chapter rows, and the share setting; without, exactly what the
  * app sent before them.
  */
@@ -95,7 +99,8 @@ export function agentPlan(
   today: IsoDate,
   rows: PlanRows | null = null,
 ): AgentPlan | null {
-  if (!plan.modules.length) return null;
+  const gaps = rows?.gaps ? plan.without : null;
+  if (!plan.modules.length && !gaps?.length) return null;
   const todoText = new Map(todos.map((todo) => [todo.id, todo.text]));
   const picks = plan.today.flatMap((pick): AgentPlan["today"]["picks"][number][] => {
     if (pick.kind === "todo") {
@@ -124,7 +129,11 @@ export function agentPlan(
         .map(chapterTitle),
       ...fields?.modules[i],
     })),
-    ...(fields ? { settings: fields.settings } : {}),
+    // The share comes with the modules' fields: without a module there are none.
+    ...(fields && plan.modules.length ? { settings: fields.settings } : {}),
+    ...(gaps
+      ? { without: gaps.map(({ moduleCode, exam }) => ({ code: moduleCode, semester: semesterOfDate(today), exam })) }
+      : {}),
   };
 }
 
@@ -234,12 +243,14 @@ export function agentDocuments(documents: DocumentsSnapshot, hasLogin: boolean, 
 
 /**
  * The whole snapshot from what the screens show now; `cards` as `agentCards` takes them, the rung's rows (the
- * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`.
+ * chapter rows' budget, a link at consent 3) as `agentPlan` does and its reach as core's `agentSnapshot`; `gaps` names the modules
+ * without chapters (consent 9).
  */
 export function agentSnapshotOf(
   snapshot: AppSnapshot,
   cards: CardParts,
   { rows, reach }: AgentRung = { rows: null, reach: "wide" },
+  gaps = false,
 ): AgentSnapshot {
   const today = dayOf(snapshot.clock.now());
   const { connections } = snapshot;
@@ -261,7 +272,11 @@ export function agentSnapshotOf(
         today,
         rows === null
           ? null
-          : { rows, targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade) },
+          : {
+              rows,
+              gaps,
+              targetGrade: targetAsGrade(snapshot.study.catalog.grades, snapshot.study.profile.targetGrade),
+            },
       ),
       cards: agentCards(snapshot.learning, snapshot.clock.now(), cards),
       documents: agentDocuments(snapshot.documents, login.stored, today),

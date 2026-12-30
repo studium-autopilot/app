@@ -19,8 +19,17 @@ export function NewsBadge({ news }: { news: number }) {
   );
 }
 
+/** Something new one step further in, where a number would count what the tap doesn't show. */
+export function NewsDot() {
+  const { colors } = useTheme();
+  return <View style={[styles.dot, { backgroundColor: colors.info }]} aria-hidden />;
+}
+
+export const NEWS_DOT = 8;
+
 const styles = StyleSheet.create({
   // A pill: half its height round, at any text size (`RADIUS.pill`).
   badge: { borderRadius: RADIUS.pill, paddingHorizontal: BADGE_PAD, minWidth: 20, alignItems: "center" },
   number: { fontWeight: "600" },
+  dot: { width: NEWS_DOT, height: NEWS_DOT, borderRadius: RADIUS.pill },
 });

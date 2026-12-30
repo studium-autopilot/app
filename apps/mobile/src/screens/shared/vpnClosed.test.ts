@@ -16,6 +16,8 @@ function state(refresh: Partial<Refresh>, stored = true): Pick<ConnectionsSnapsh
       runs: 0,
       counted: false,
       watched: false,
+      silent: false,
+      reading: false,
       outcome: "failed",
       lastSuccessAt: null,
       feedsReadAt: { ilias: null, alma: null },
@@ -31,6 +33,10 @@ describe("vpnClosed", () => {
     expect(vpnClosed(state({}))).toBe("ilias");
     expect(vpnClosed(state({ closed: "both" }))).toBe("both");
     expect(vpnClosed(state({ closed: null }))).toBe("both");
+  });
+
+  it("stays while the open app's own check runs, or it would blink at every try without eduVPN", () => {
+    expect(vpnClosed(state({ running: true, silent: true, outcome: null }))).toBe("ilias");
   });
 
   // Philip, 13.12.: the last refresh's finding showed at every app start and pull until the new run, which then went through.

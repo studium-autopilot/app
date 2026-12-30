@@ -23,7 +23,8 @@ export type TextVariant =
   | "metric"
   | "display"
   | "title"
-  | "hero";
+  | "hero"
+  | "poster";
 export type TextWeight = "regular" | "medium" | "semibold";
 
 const WEIGHTS: Readonly<Record<TextWeight, TextStyle["fontWeight"]>> = {
@@ -37,6 +38,14 @@ const display = (fontSize: number): TextStyle => ({
   fontFamily: DISPLAY_FONT,
   fontWeight: "500",
   lineHeight: displayLineHeight(fontSize),
+});
+
+/** A poster's words: the system face, heavy and tight. */
+const poster = (fontSize: number): TextStyle => ({
+  fontSize,
+  fontWeight: "800",
+  letterSpacing: -0.03 * fontSize,
+  lineHeight: Math.round(fontSize * 1.06),
 });
 
 /**
@@ -60,6 +69,7 @@ const VARIANTS: Readonly<Record<TextVariant, TextStyle>> = {
   title: display(TYPE.display),
   /** The welcome's word mark, the one place larger than a page's title. */
   hero: display(TYPE.hero),
+  poster: poster(TYPE.poster),
 };
 
 /** The serif sizes on a phone (`TYPE_COMPACT`). */
@@ -70,6 +80,7 @@ const COMPACT: Readonly<Partial<Record<TextVariant, TextStyle>>> = {
   display: display(TYPE_COMPACT.display),
   title: display(TYPE_COMPACT.title),
   hero: display(TYPE_COMPACT.hero),
+  poster: poster(TYPE_COMPACT.poster),
 };
 
 /**
@@ -86,6 +97,7 @@ const MAX_SCALE: Readonly<Partial<Record<TextVariant, number>>> = {
   display: 1.5,
   title: 1.5,
   hero: 1.3,
+  poster: 1.2,
 };
 
 /** How much a `variant` grows at the window's `fontScale`: what `Txt` draws it at, for a box sized to its text. */

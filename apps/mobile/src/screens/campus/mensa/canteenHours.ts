@@ -1,5 +1,4 @@
 import {
-  addDays,
   daysBetween,
   groupSlots,
   weekday,
@@ -7,11 +6,17 @@ import {
   type IsoDate,
   type WeeklySlot,
 } from "@studium-autopilot/core";
-import type { Canteen, CanteenOpening, MealDay } from "@studium-autopilot/uni";
+import {
+  closedForNow,
+  closureOn,
+  nextOpenDay,
+  opensOn,
+  slotOn,
+  type Canteen,
+  type MealDay,
+  type OpeningNow,
+} from "@studium-autopilot/uni";
 import { hoursRange, joinParts, shortDate, time, weekdayList, weeklyHours } from "../../../ui/text";
-
-/** What the overview says now; undefined before it was read once, then the hours the app brings stand alone. */
-type Opening = Pick<CanteenOpening, "closures" | "closed"> | undefined;
 
 /** One unit that never breaks inside: "Heute 11:30–14:00". */
 const kept = (text: string) => text.replace(/ /g, "\u00a0").replace(/–/g, "\u2060–\u2060");
@@ -59,38 +64,20 @@ export interface OpeningToday {
   closedToday: boolean;
 }
 
-/** The closure `date` lies in, both ends included. */
-function closureOn(opening: Opening, date: IsoDate) {
-  return opening?.closures.find((closure) => closure.start <= date && date <= closure.end);
-}
-
-/** The canteen serves on `date`: a weekday of its hours and no closure. One without hours (closed for now) serves on none. */
-function slotOn(canteen: Canteen, opening: Opening, date: IsoDate): WeeklySlot | undefined {
-  if (closureOn(opening, date)) return undefined;
-  return canteen.hours.find((slot) => slot.weekday === weekday(date));
-}
-
-/** As far ahead as the next open day is looked for: longer than the summer closure. */
-const LOOK_AHEAD = 100;
-
 /**
  * "Geschlossen, wieder Mo 11:30–14:00", and over a closure "Geschlossen bis 06.01., wieder Do 07.01. um 11:30": the next day after
  * `today` it opens. Within a week the weekday is enough.
  */
-function closedUntil(canteen: Canteen, opening: Opening, today: IsoDate): string {
+function closedUntil(canteen: Canteen, opening: OpeningNow, today: IsoDate): string {
   const closure = closureOn(opening, today);
   const closed = closure ? `Geschlossen bis ${shortDate(closure.end, today)}` : "Geschlossen";
-  for (let ahead = 1; ahead <= LOOK_AHEAD; ahead++) {
-    const date = addDays(today, ahead);
-    const next = slotOn(canteen, opening, date);
-    if (!next) continue;
-    const when =
-      ahead < 7 && !closure
-        ? weeklyHours([weekday(date)], next.start, next.end)
-        : kept(`${shortDate(date, today)} um ${time(next.start)}`);
-    return `${kept(closed)}, wieder ${when}`;
-  }
-  return kept(closed);
+  const next = nextOpenDay(canteen, opening, today);
+  if (!next) return kept(closed);
+  const when =
+    daysBetween(today, next.date) < 7 && !closure
+      ? weeklyHours([weekday(next.date)], next.slot.start, next.slot.end)
+      : kept(`${shortDate(next.date, today)} um ${time(next.slot.start)}`);
+  return `${kept(closed)}, wieder ${when}`;
 }
 
 /**
@@ -100,8 +87,8 @@ function closedUntil(canteen: Canteen, opening: Opening, today: IsoDate): string
  * as open, review o3); "Derzeit geschlossen" while it is closed for now. Nothing for a canteen the overview calls open again but
  * whose hours the app doesn't know: its card has them as the overview writes them.
  */
-export function openingToday(canteen: Canteen, now: BerlinTime, opening?: Opening): OpeningToday {
-  if (opening ? opening.closed : canteen.closed) return { text: "Derzeit geschlossen", state: null, closedToday: true };
+export function openingToday(canteen: Canteen, now: BerlinTime, opening?: OpeningNow): OpeningToday {
+  if (closedForNow(canteen, opening)) return { text: "Derzeit geschlossen", state: null, closedToday: true };
   if (!canteen.hours.length && !closureOn(opening, now.date)) return { text: "", state: null, closedToday: false };
   const slot = slotOn(canteen, opening, now.date);
   if (!slot || now.minute >= (slot.end ?? 24 * 60))
@@ -116,7 +103,7 @@ export function openingToday(canteen: Canteen, now: BerlinTime, opening?: Openin
 }
 
 /** From two weeks before it begins, a closure is announced: "Geschlossen Mi 23.12. bis Mi 06.01.". Null without one. */
-export function closureAhead(opening: Opening, today: IsoDate): string | null {
+export function closureAhead(opening: OpeningNow, today: IsoDate): string | null {
   const next = [...(opening?.closures ?? [])]
     .sort((a, b) => (a.start < b.start ? -1 : 1))
     .find((closure) => closure.start > today && daysBetween(today, closure.start) <= 14);
@@ -127,17 +114,9 @@ export function closureAhead(opening: Opening, today: IsoDate): string | null {
     : `Geschlossen ${from} bis ${kept(shortDate(next.end, today))}`;
 }
 
-/**
- * The plan's days the canteen opens on: the feed of the Cafeteria Wilhelmstraße lists "Steakhouse Pommes" every Sunday, a day it is
- * closed, and over Christmas 2026 the Mensa Wilhelmstraße's listed a salad buffet on closed days; the page showed them as days to
- * eat there under "Geschlossen, wieder Mo …". None while the overview calls it closed for now; one whose hours the app doesn't
- * know keeps every day outside a closure, so its plan shows once it reopens.
- */
-export function openDays(canteen: Canteen, days: readonly MealDay[], opening?: Opening): readonly MealDay[] {
-  if (opening?.closed) return [];
-  return days.filter((day) =>
-    canteen.hours.length ? slotOn(canteen, opening, day.date) : !closureOn(opening, day.date),
-  );
+/** The plan's days the canteen opens on: the page showed the others as days to eat there under "Geschlossen, wieder Mo …". */
+export function openDays(canteen: Canteen, days: readonly MealDay[], opening?: OpeningNow): readonly MealDay[] {
+  return days.filter((day) => opensOn(canteen, opening, day.date));
 }
 
 /** Today's food is over: the canteen served today and the serving time has passed (a phone then opens the next day). */

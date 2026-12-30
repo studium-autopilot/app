@@ -170,14 +170,16 @@ const EXPO_PROJECT_ID = "b8789a60-eb84-427f-b9fb-a3ed6d176217";
 // TestFlight builds take their own runtime so that updates for 1.0.0 (runtime 4) and for them never reach each other. Runtime 6
 // adds sync between the student's devices to the document-files module (`SyncFolder.swift`, `SyncWatcher.swift`). Runtime 7
 // adds the connector's universal link for approving a sign-in in the app (`associatedDomains`). Runtime 8 hardens the iOS
-// document-files and mail-socket modules, updates the widgets and removes the unused Face ID usage description.
-const RUNTIME_VERSION = "8";
+// document-files and mail-socket modules, updates the widgets and removes the unused Face ID usage description. Runtime 9
+// was Philip's own test builds of 1.0.9, never released. Runtime 10 has runtime 8's native code: comments in the modules changed,
+// and the fingerprint reads them too.
+const RUNTIME_VERSION = "10";
 
 const config: ExpoConfig = {
   name: "Studium Autopilot",
   slug: "studium-autopilot",
   owner: "pp11",
-  version: "1.0.8",
+  version: "1.0.10",
   runtimeVersion: RUNTIME_VERSION,
   // Our own update address (scripts/release.sh update): Cloudflare Pages serves it (scripts/update-pages.sh), and since the name
   // is on our domain, moving the host later needs DNS only, not a new binary. Runtime 3 and older ask oracle. Android asks the
@@ -252,9 +254,10 @@ const config: ExpoConfig = {
   android: {
     // Permanent: Google Play and Android's update check know the app by it. The same name as the iOS bundle id.
     package: "io.github.pdotwalt.studiumautopilot",
-    // Android's own runtime line: its native code differs from iOS's runtime 8, and no update may cross between them. Raise it
-    // (a5, …) in the commit that changes Android's native code; its binary asks runtime-a4/ on the site above (withUpdateUrl).
-    runtimeVersion: "a4",
+    // Android's own runtime line: its native code differs from iOS's runtime 10, and no update may cross between them. Raise it
+    // (a6, …) in the commit that changes Android's native code; its binary asks runtime-a5/ on the site above (withUpdateUrl).
+    // a5 has a4's native code: only comments in the modules and plugins changed, which the fingerprint reads too.
+    runtimeVersion: "a5",
     // The connector's `/approve/<token>` as a verified App Link (its assetlinks.json names this package and its signing
     // certificates): the approval sheet opens without a chooser. Only that path; the app's own scheme needs no filter here.
     intentFilters: [

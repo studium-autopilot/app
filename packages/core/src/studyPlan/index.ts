@@ -16,9 +16,12 @@ export {
 } from "./settings";
 export type { PlanDay, PlanSettings } from "./settings";
 export { chooseShare } from "./target";
+export { weeklyPace } from "./pace";
 export { chapterIdOf, chapterKey, isChapterIdSegment } from "./keys";
 export { understoodGroup } from "./understood";
 export type { TickWrite, UnderstoodChapter, UnderstoodWrites } from "./understood";
+export { lectureStand } from "./lecture";
+export { isLectureWeek } from "./lectureWeek";
 export { checkKeys, fillToday, MAX_DAILY_MINUTES, todayCandidates } from "./today";
 export type { ChapterPick, Todo, TodayModule, TodayPick } from "./today";
 export { matchTicks } from "./ticks";
@@ -28,6 +31,7 @@ export {
   draftMinutes,
   MAX_OWN_CHAPTERS,
   MAX_OWN_PARTS,
+  MAX_SOURCE,
   normalizeOwnList,
   ownChapterList,
   ownFromCentral,

@@ -16,6 +16,7 @@ import { DialogHost } from "./DialogHost";
 import { promptModel, sheetModel } from "./dialogModel";
 import { closeDialog, showDialog, shownDialog } from "./dialogQueue";
 import { PageHead } from "./PageHead";
+import { Screen } from "./Screen";
 import { Sheet } from "./Sheet";
 import { SheetBar } from "./SheetBar";
 import { SheetFloatProvider } from "./sheetFloat";
@@ -223,5 +224,13 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     };
     expect(pinned("Je Zeile: 1 Märkte")).toMatch(/Kapitel.*Je Zeile: 1 Märkte$/);
     expect(pinned()).toMatch(/^Kapitel\s*Fertig$/);
+  });
+
+  it("Screen keeps the block being read where it is on a page, not in a sheet, whose bar would always be that block", () => {
+    const held = (screen: ReactElement) =>
+      renderUi(screen).findByType("ScrollView").props.maintainVisibleContentPosition;
+    const text = <Txt>Inhalt</Txt>;
+    expect(held(<Screen head={{ title: "Termine" }}>{text}</Screen>)).toEqual({ minIndexForVisible: 0 });
+    expect(held(<SheetScreen title="Kapitel">{text}</SheetScreen>)).toBeUndefined();
   });
 });
