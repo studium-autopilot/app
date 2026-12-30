@@ -239,6 +239,8 @@ jobs:
           path: |
             ${{ runner.temp }}/shots
             /tmp/sa-dumps
+            ~/Library/Logs/DiagnosticReports
+            ~/Library/Logs/agents/studium-autopilot/driver.log
           if-no-files-found: warn
           retention-days: 7
           compression-level: 0
