@@ -74,3 +74,9 @@ it("a block as low as one line has its name alone, in letters that stand in it, 
     expect(shown[0]?.tall).toBeLessThanOrEqual(18 - 2);
   }
 });
+
+it("a column too narrow for both times says when it starts, never half a time", () => {
+  const times = (width: number) => lines(item({}), { width, height: 80 }).map((line) => line.said)[1];
+  expect(times(83)).toBe("ab 10:00");
+  expect(times(110)).toBe("10:00–11:00");
+});

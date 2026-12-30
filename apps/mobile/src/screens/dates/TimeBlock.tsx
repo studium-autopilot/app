@@ -26,6 +26,8 @@ const WHOLE_ROOM = 240;
 const EDGE = 3;
 /** The title's letters are this much wider than the regular ones `linesHold` measures. */
 const SEMIBOLD = 1.04;
+/** Times are set in digits of one width, wider than the ones it measures: "10:15–11:45" lost its end on an iPhone. */
+const TABULAR = 1.06;
 const PAD_Y = 4;
 const PAD_X = 4;
 
@@ -76,6 +78,10 @@ export function TimeBlock({
   const place = roomFor(item.room, wide, (text) => linesHold(text, line, 1));
   const word = [item.word, wide >= WHOLE_ROOM ? item.group : null].filter(Boolean).join(", ");
   const timesAndWord = `${item.times}  ${word}`;
+  // Four at once leave no room for both times; the block's height still says when it ends.
+  const timesLine = { ...line, size: size * TABULAR };
+  const [from, until] = item.times.split("–");
+  const times = until && !linesHold(item.times, timesLine, 1) ? `ab ${from}` : item.times;
   // A column too narrow for the name even at its syllables says the module's code; a date's title says more than its code, so
   // it is cut before it gives way.
   const holds = linesHold(item.short, line, item.date ? Number.POSITIVE_INFINITY : low ? 1 : 3);
@@ -91,7 +97,7 @@ export function TimeBlock({
     timed
       ? {
           key: "times",
-          text: roomy && word && linesHold(timesAndWord, line, 1) ? timesAndWord : item.times,
+          text: roomy && word && linesHold(timesAndWord, timesLine, 1) ? timesAndWord : times,
           tone: null,
         }
       : null,
