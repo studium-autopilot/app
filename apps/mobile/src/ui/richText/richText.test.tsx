@@ -6,6 +6,7 @@ vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 import { parseClozeText, parseRichText, type Formula, type RichPart } from "@studium-autopilot/core";
 import { renderUi } from "../testing/renderUi";
 import { centredOn, heightOf, nodeBox, rowBox, scriptPlace, scriptStyle, spaceBetween } from "./formulaBox";
+import { FORMULA_FONT } from "./formulaFont";
 import { RichText } from "./RichText";
 import { breakable, richUnits } from "./richUnits";
 
@@ -177,6 +178,23 @@ describe("RichText", () => {
     const tree = renderUi(<RichText lines={parseRichText("Es gilt $\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i$")} />);
     expect(tree.findByLabel("Es gilt x̄ = 1/n ∑ᵢ₌₁ⁿ xᵢ")).toBeTruthy();
     expect(tree.text()).not.toContain("\\");
+  });
+
+  it("gives every sign room to reach over its box, which iOS draws nothing outside of, and leaves it in its place", () => {
+    const source = "$f'(x)$ und $\\sum_i \\hat{x} + \\left(\\frac{a}{b}\\right)$";
+    const signs = renderUi(<RichText lines={parseRichText(source)} />)
+      .findAllByType("Text")
+      .filter((sign) => sign.style.fontFamily === FORMULA_FONT);
+    expect(signs.length).toBeGreaterThan(8);
+    for (const { style: s, children } of signs) {
+      const text = children.join("");
+      const [size, padding] = [Number(s.fontSize), Number(s.padding)];
+      expect(padding, text).toBeGreaterThan(0.2 * size);
+      expect(Number(s.marginHorizontal), text).toBeCloseTo(-padding);
+      expect(Number(s.marginBottom), text).toBeCloseTo(-padding);
+      // Its whole line also in a lower box, as ∑ stands in one.
+      expect(Number(s.height), text).toBeCloseTo(Number(s.lineHeight) + 2 * padding);
+    }
   });
 
   it("scrolls only a formula too wide for the page", () => {

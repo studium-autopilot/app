@@ -67,6 +67,12 @@ function leansOver(node: FormulaNode | undefined): boolean {
   return leansOver(last[last.length - 1]);
 }
 
+/** What a formula keeps off the word before it, in em: the hook of a slanted f or j reaches back over the space between them. */
+export const spaceBefore = ([first]: Formula) => {
+  const letter = first?.kind === "script" ? first.base[0] : first;
+  return letter?.kind === "symbol" && letter.face === "italic" && /^[fj]/.test(letter.text) ? 0.12 : 0;
+};
+
 /** Space between two neighbours in em: round relations and binary signs, after a comma and a function's name; little in scripts. */
 export function spaceBetween(left: FormulaNode | undefined, right: FormulaNode, small: boolean): number {
   // A written space (`\\,`, `\\quad`, a line's break) is all the space there is.
@@ -123,10 +129,6 @@ export function scriptPlace(base: Box, above: Box | null, below: Box | null, siz
 
 /** What is raised beside a letter that leans over its place (f²) keeps off its hook. */
 export const upperShift = (base: Formula, size: number) => (leansOver(base[base.length - 1]) ? LEAN * size : 0);
-
-/** An integral slants: its lower bound moves in under it. */
-export const lowerShift = (base: Formula, size: number) =>
-  base[0]?.kind === "symbol" && /[∫∬∭∮]/.test(base[0].text) ? -0.3 * size : 0;
 
 /** Between two columns, in em: an equation's sides stand close to their sign. */
 export const columnGap = (align: Extract<FormulaNode, { kind: "table" }>["align"]) => (align === "equation" ? 0.28 : 1);
@@ -250,5 +252,3 @@ export function centredOn(line: number, { up, down }: Box, within: Box = { up, d
   const half = Math.max(up - line, down + line, within.up - line, within.down + line);
   return { paddingTop: half - (up - line), paddingBottom: half - (down + line) };
 }
-
-export const TEXT_MIDDLE = AXIS + 0.09;

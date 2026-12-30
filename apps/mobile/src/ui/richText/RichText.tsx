@@ -1,13 +1,13 @@
 import { plainLines, type RichLine, type RichPart } from "@studium-autopilot/core";
 import { useMemo, type ReactNode } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Txt, textSize, type TextVariant } from "../primitives/Text";
+import { Txt, textMiddle, textSize, type TextVariant } from "../primitives/Text";
 import { typeset } from "../text/typeset";
 import { SPACE } from "../tokens/theme";
 import type { TextTone } from "../tokens/tone";
 import { REGULAR_WIDTH } from "../tokens/useLayout";
 import { useTheme } from "../tokens/useTheme";
-import { centredOn, rowBox, TEXT_MIDDLE, type FormulaStyle } from "./formulaBox";
+import { centredOn, rowBox, spaceBefore, type FormulaStyle } from "./formulaBox";
 import { FormulaRow, type FormulaColours } from "./FormulaView";
 import { breakable, richUnits, type RichUnit } from "./richUnits";
 
@@ -165,11 +165,12 @@ function Unit({
             key={i}
             style={[
               centredOn(
-                TEXT_MIDDLE * size,
+                textMiddle(variant) * size,
                 rowBox(part.formula, style),
                 part.gap === "answer" ? rowBox(part.whole, style) : undefined,
               ),
               part.gap === "answer" ? { backgroundColor: colours.mark } : null,
+              style.display ? null : { marginLeft: spaceBefore(part.formula) * size },
             ]}
           >
             <FormulaRow items={part.formula} style={style} colours={colours} />

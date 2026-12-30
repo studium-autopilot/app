@@ -63,6 +63,7 @@ export function DeckScreen() {
   const code = row.deck.moduleCode;
   return (
     <Screen
+      keyboard
       head={{
         // The page title's size as on every page; a long name wraps (review o1 #22: the smaller serif stood out on the iPad).
         title,
@@ -80,7 +81,10 @@ export function DeckScreen() {
   );
 }
 
-/** The deck's contents, one under another on every screen: Lernen, Üben and "noch 10 neue", statistics, the cards by chapter. */
+/**
+ * The deck's contents, one under another on every screen: Lernen, Üben and "noch 10 neue", statistics, the cards by chapter. A search
+ * takes the page for itself: with few cards left it springs to its top, and field and finds would lie under the keyboard.
+ */
 function DeckDetail({ deckId }: { deckId: string }) {
   const learning = useSnapshotSelector((s) => s.learning);
   const actions = useActions();
@@ -93,6 +97,7 @@ function DeckDetail({ deckId }: { deckId: string }) {
   const { fontScale } = useWindowDimensions();
   // The card's inner width, from its buttons' row, which spans it.
   const [room, setRoom] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
   if (!row) return null;
   const today = row.dueCount + row.learningCount + row.newCount;
   const checkable = learning.check({ deckId }).open;
@@ -150,9 +155,9 @@ function DeckDetail({ deckId }: { deckId: string }) {
   const statsCard = row.cardCount ? <CardStats deckId={deckId} label="Statistik" color={categories.learning} /> : null;
   return (
     <Section sections>
-      {actionsCard}
-      {statsCard}
-      <DeckCards deckId={deckId} />
+      {query ? null : actionsCard}
+      {query ? null : statsCard}
+      <DeckCards deckId={deckId} query={query} onQuery={setQuery} />
     </Section>
   );
 }

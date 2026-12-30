@@ -1,5 +1,5 @@
 import type { Formula, FormulaNode } from "@studium-autopilot/core";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { RADIUS } from "../tokens/radius";
 import { SPACE } from "../tokens/theme";
 import {
@@ -14,7 +14,6 @@ import {
   heightOf,
   isBigOperator,
   LIMIT_GAP,
-  lowerShift,
   nodeBox,
   operatorScale,
   ROOT,
@@ -28,8 +27,9 @@ import {
   upperShift,
 } from "./formulaBox";
 import { FormulaAccent } from "./FormulaAccent";
-import { FORMULA_FONT } from "./formulaFont";
+import { INTEGRAL } from "./formulaFont";
 import { Bracket, RootSign } from "./FormulaMarks";
+import { FormulaSign } from "./FormulaSign";
 
 export interface FormulaColours {
   text: string;
@@ -73,24 +73,14 @@ function Glyphs({
   const { size } = style;
   return (
     <View style={{ height: (GLYPH.up + GLYPH.down) * size }}>
-      <Text
-        allowFontScaling={false}
-        style={[
-          styles.glyph,
-          {
-            fontFamily: FORMULA_FONT,
-            fontSize: size,
-            lineHeight: GLYPH.line * size,
-            marginTop: (GLYPH.up - GLYPH.baseline) * size,
-            color: colours.text,
-            fontStyle: node === "italic" ? "italic" : "normal",
-            fontWeight: node === "bold" ? "700" : "400",
-          },
-        ]}
-      >
-        {/* A word's own spaces at its ends count: "x  falls  y". */}
-        {node === "words" ? text.replace(/ /g, "\u00a0") : text}
-      </Text>
+      <FormulaSign
+        // A word's own spaces at its ends count: "x  falls  y".
+        text={node === "words" ? text.replace(/ /g, "\u00a0") : text}
+        size={size}
+        color={colours.text}
+        marginTop={(GLYPH.up - GLYPH.baseline) * size}
+        style={{ fontStyle: node === "italic" ? "italic" : "normal", fontWeight: node === "bold" ? "700" : "400" }}
+      />
     </View>
   );
 }
@@ -151,10 +141,12 @@ function Node({ node, style, colours }: { node: FormulaNode } & Drawn) {
     case "fence": {
       const box = nodeBox(node, style);
       const height = heightOf(box);
+      // A bracket bends in towards a table's corners, where letters stand; round a row its ends are clear of them.
+      const inside = node.body.some((part) => part.kind === "table") ? 0.14 * size : 0;
       return (
         <View style={styles.row}>
           <Bracket mark={node.open} height={height} size={size} color={colours.text} />
-          <View style={{ marginTop: box.up - rowBox(node.body, style).up }}>
+          <View style={{ marginTop: box.up - rowBox(node.body, style).up, marginHorizontal: inside }}>
             <FormulaRow items={node.body} {...drawn} />
           </View>
           <Bracket mark={node.close} height={height} size={size} color={colours.text} />
@@ -169,19 +161,13 @@ function Node({ node, style, colours }: { node: FormulaNode } & Drawn) {
 function Operator({ text, style, colours }: { text: string } & Drawn) {
   const size = operatorScale(style) * style.size;
   return (
-    <View style={[styles.operator, { height: size }]}>
-      <Text
-        allowFontScaling={false}
-        style={{
-          fontFamily: FORMULA_FONT,
-          fontSize: size,
-          lineHeight: GLYPH.line * size,
-          color: colours.text,
-          transform: [{ translateY: -AXIS_SHIFT * size }],
-        }}
-      >
-        {text}
-      </Text>
+    <View style={{ height: size }}>
+      <FormulaSign
+        text={text}
+        size={size}
+        color={colours.text}
+        marginTop={((1 - GLYPH.line) / 2 - AXIS_SHIFT + (isIntegral(text) ? INTEGRAL.drop : 0)) * size}
+      />
     </View>
   );
 }
@@ -213,6 +199,12 @@ function Root({ node, style, colours }: { node: Extract<FormulaNode, { kind: "ro
     </View>
   );
 }
+
+const isIntegral = (text: string) => /[∫∬∭∮]/.test(text);
+
+/** An integral slants: its lower bound moves in under it. */
+const lowerShift = (base: Formula, size: number) =>
+  base[0]?.kind === "symbol" && isIntegral(base[0].text) ? -INTEGRAL.slant * size : 0;
 
 function Script({ node, style, colours }: { node: Extract<FormulaNode, { kind: "script" }> } & Drawn) {
   const { size } = style;
@@ -295,7 +287,5 @@ function Table({ node, style, colours }: { node: Extract<FormulaNode, { kind: "t
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start" },
   centred: { alignItems: "center" },
-  operator: { justifyContent: "center" },
   gap: { borderRadius: RADIUS.cell, paddingHorizontal: SPACE.xs / 2 },
-  glyph: { includeFontPadding: false },
 });

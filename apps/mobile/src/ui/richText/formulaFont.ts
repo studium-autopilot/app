@@ -8,3 +8,9 @@ export const FORMULA_FONT = Platform.select({
   android: "serif",
   default: "Cambria Math, Cambria, Times New Roman, serif",
 });
+
+/**
+ * ∫ in em: how far its foot stands left of its head, and how much lower than ∑ it goes to stand on the axis. The iPhone's font has it
+ * nearly upright and high on its line.
+ */
+export const INTEGRAL = Platform.OS === "ios" ? { slant: 0.08, drop: 0.14 } : { slant: 0.3, drop: 0 };

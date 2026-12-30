@@ -165,6 +165,9 @@ export const flashcardJourneys = [
       ...expect("Kettenregel"),
       "--expect-not",
       "Rang einer Matrix",
+      // The page is the search's alone: what stands over the field would push it under a phone's keyboard.
+      "--expect-not",
+      "Üben",
     ],
   },
 ];

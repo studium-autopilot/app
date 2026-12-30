@@ -19,11 +19,21 @@ function noteStates(learning: LearningSnapshot, noteId: string): RowState[] {
 /** Rows drawn at first: a deck of a thousand cards opened with a second of nothing. */
 const FIRST_ROWS = 100;
 
-/** A deck's cards by chapter; a longer deck has a search over both sides, and its rows after the first hundred come on a tap. */
-export function DeckCards({ deckId }: { deckId: string }) {
+/**
+ * A deck's cards by chapter; a longer deck has a search over both sides (`query`, which the page keeps), and its rows after the first
+ * hundred come on a tap.
+ */
+export function DeckCards({
+  deckId,
+  query,
+  onQuery,
+}: {
+  deckId: string;
+  query: string;
+  onQuery: (query: string) => void;
+}) {
   const learning = useSnapshotSelector((s) => s.learning);
   const notes = useMemo(() => learning.notes(deckId), [learning, deckId]);
-  const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const wanted = useDeferredValue(query);
   const found = useMemo(() => matchingNotes(notes, wanted), [notes, wanted]);
@@ -32,7 +42,7 @@ export function DeckCards({ deckId }: { deckId: string }) {
   return (
     <Section sections>
       {hasSearch(notes.length, query) ? (
-        <SearchField value={query} onChange={setQuery} placeholder="In diesem Stapel suchen" />
+        <SearchField value={query} onChange={onQuery} placeholder="In diesem Stapel suchen" />
       ) : null}
       {!found.length && wanted.trim() ? <EmptyState text={`Keine Karte mit „${wanted.trim()}“.`} /> : null}
       {shown.map(({ chapter, notes: inChapter }) => (

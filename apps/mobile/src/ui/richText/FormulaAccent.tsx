@@ -2,7 +2,7 @@ import type { FormulaNode } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { GLYPH, isShort, nodeBox, rowBox, rule, type FormulaStyle } from "./formulaBox";
-import { FORMULA_FONT } from "./formulaFont";
+import { FormulaSign } from "./FormulaSign";
 
 const ACCENTS = { hat: "ˆ", tilde: "˜", dot: "˙", ddot: "¨" } as const;
 
@@ -43,12 +43,7 @@ export function FormulaAccent({
       ) : (
         // These marks stand about half an em over their own baseline.
         <View style={[styles.over, styles.centred, { top: top + 0.54 * size - GLYPH.baseline * size }]}>
-          <Text
-            allowFontScaling={false}
-            style={{ fontFamily: FORMULA_FONT, fontSize: size, lineHeight: GLYPH.line * size, color: colour }}
-          >
-            {ACCENTS[node.mark]}
-          </Text>
+          <FormulaSign text={ACCENTS[node.mark]} size={size} color={colour} />
         </View>
       )}
       {children}

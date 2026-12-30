@@ -1,7 +1,7 @@
 /** The drawn parts of a formula: the root's sign and brackets as tall as what they hold. */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AXIS_SHIFT, GLYPH, ROOT, rule } from "./formulaBox";
-import { FORMULA_FONT } from "./formulaFont";
+import { FormulaSign } from "./FormulaSign";
 
 /** A straight stroke between two points, `thickness` wide: React Native draws no lines, a turned box is one. */
 function Stroke({ from, to, thickness, color }: { from: Point; to: Point; thickness: number; color: string }) {
@@ -74,25 +74,19 @@ export function Bracket({ mark, height, size, color }: { mark: string; height: n
   }
   const stretch = Math.max(1, height / (0.94 * size));
   return (
-    <View style={[styles.curved, { height }]}>
-      <Text
-        allowFontScaling={false}
-        style={{
-          fontFamily: FORMULA_FONT,
-          fontSize: size,
-          lineHeight: GLYPH.line * size,
-          color,
-          // Its middle to the axis first, then stretched about it.
-          transform: [{ scaleY: stretch }, { translateY: -AXIS_SHIFT * size }],
-        }}
-      >
-        {mark}
-      </Text>
+    <View style={{ height }}>
+      <FormulaSign
+        text={mark}
+        size={size}
+        color={color}
+        marginTop={(height - GLYPH.line * size) / 2}
+        // Its middle to the axis first, then stretched about it.
+        style={{ transform: [{ scaleY: stretch }, { translateY: -AXIS_SHIFT * size }] }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stroke: { position: "absolute" },
-  curved: { justifyContent: "center" },
 });
