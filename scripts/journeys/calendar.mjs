@@ -69,6 +69,25 @@ export const calendarJourneys = [
     ],
   },
   {
+    // A narrow window of the Windows app: a mouse can't swipe, so ‹ › stand beside the title there.
+    id: "termine-window",
+    area: "termine",
+    covers: ["termine-window"],
+    args: [
+      ...monday("10:00"),
+      "--desktop",
+      "--viewport",
+      "ipad-narrow",
+      "--route",
+      "/termine",
+      ...tap("Nächste Woche"),
+      ...expect("Vorlesungswoche 7 von 16"),
+      ...tab("Semester"),
+      ...tap("Nächstes Semester"),
+      ...expect("SS 2027"),
+    ],
+  },
+  {
     // "Zu heute" pressed while the next week still rolls in: today stays chosen, and its week rolls back into sight.
     id: "termine-heute",
     area: "termine",
