@@ -7,7 +7,7 @@
  *   node scripts/web-shot.mjs [--route /studium/suche] [--date 2027-02-08] [--time 10:00] [--viewport iphone,ipad] [--dark]
  *                             [--text-scale 1.35] [--no-demo] [--notifications granted|denied|silent] [--network outside|offline|slow]
  *                             [--connector connected|ended|unsupported|offline|end-fails|seal-fails|deck|deck-new|deck-broken|plan|plan-new|plan-broken|plan-missing|plan-decks|plan-decks-new|
- *                                         plan-cards|plan-new-deck|plan-list|text-off|cards-off|
+ *                                         plan-cards|plan-new-deck|plan-list|plan-list-late|text-off|cards-off|
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
@@ -57,7 +57,7 @@
  * (`plan-broken`), or it names a chapter the list doesn't have (`plan-missing`), or it deletes the demo's S100 deck, shown under
  * Karteikarten too (`plan-decks`, from chatgpt.com, new: `plan-decks-new`), or it renames that deck and adds, rewrites and deletes
  * a card of it (`plan-cards`), or it sends a new deck (`plan-new-deck`), or the chapters of
- * a module that has none (`plan-list`: E210 in --demo new); or the server keeps no document text yet (`text-off`) or no
+ * a module that has none (`plan-list`: E210 in --demo new; `plan-list-late`: 11 s after the link); or the server keeps no document text yet (`text-off`) or no
  * cards (`cards-off`); or the device links through gates, as an Android does, and its key attestation fails (`key-fails`) or it has
  * none and refuses the server's work (`work-fails`). --sync (`saSync`) gives the page a stand-in for
  * iCloud (apps/mobile/src/native/webSync.ts), which only a page without the demo syncs with (`--no-demo`): empty (`empty`),

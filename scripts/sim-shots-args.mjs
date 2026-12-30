@@ -60,6 +60,7 @@ export const CONNECTOR_STATES = [
   "plan-cards",
   "plan-new-deck",
   "plan-list",
+  "plan-list-late",
   "text-off",
   "cards-off",
   "link-off",

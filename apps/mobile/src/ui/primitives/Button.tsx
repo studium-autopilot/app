@@ -18,6 +18,8 @@ export interface ButtonProps {
   /** Compact height for buttons inside rows. */
   small?: boolean;
   wide?: boolean;
+  /** A poster's button (`Poster`): a tall, fully round slab. */
+  large?: boolean;
   /** Quiet button flush to a column's leading or trailing edge while keeping its touch area. */
   flush?: "leading" | "trailing";
   destructive?: boolean;
@@ -38,6 +40,7 @@ export function Button({
   busy,
   small,
   wide,
+  large,
   flush,
   destructive,
   style,
@@ -68,6 +71,7 @@ export function Button({
         styles.button,
         small ? styles.small : null,
         wide ? styles.wide : null,
+        large ? styles.large : null,
         {
           backgroundColor: fill,
           borderColor: border,
@@ -89,7 +93,7 @@ export function Button({
           variant={small ? "meta" : variant === "main" || variant === "recommended" ? "rowTitle" : "title500"}
           tone={tone}
           center
-          style={[styles.label, small ? styles.smallLabel : null]}
+          style={[styles.label, small ? styles.smallLabel : null, large ? styles.largeLabel : null]}
         >
           {label}
         </Txt>
@@ -115,10 +119,12 @@ const styles = StyleSheet.create({
   },
   small: { minHeight: 32, paddingVertical: SPACE.xs, paddingHorizontal: SPACE.m },
   wide: { alignSelf: "stretch" },
+  large: { minHeight: 60, borderRadius: RADIUS.pill },
   quiet: { paddingHorizontal: SPACE.s },
   flushLeading: { marginLeft: -SPACE.s },
   flushTrailing: { marginRight: -SPACE.s },
   content: { flexDirection: "row", alignItems: "center", gap: SPACE.s, flexShrink: 1 },
   label: { flexShrink: 1 },
   smallLabel: { fontWeight: "600" },
+  largeLabel: { fontSize: 20, lineHeight: 25, fontWeight: "700", letterSpacing: -0.3 },
 });

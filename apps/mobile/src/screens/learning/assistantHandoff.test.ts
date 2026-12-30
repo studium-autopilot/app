@@ -1,6 +1,7 @@
 import type { Connection } from "@studium-autopilot/connector/client";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { handOver, linkedAssistants, setupTask } from "./assistantHandoff";
+import { assistantOf, enteredSince, handOver, linkedAssistants, setupTask } from "./assistantHandoff";
 
 const connection = (client: string, over: Partial<Connection> = {}): Connection => ({
   id: `grant-${client}-${over.kind ?? "web"}`,
@@ -52,12 +53,45 @@ describe("handing the task over", () => {
   });
 });
 
+describe("what the assistant entered so far", () => {
+  it("is each module once, in the order it came, and nothing from before it was asked or that did nothing", () => {
+    const change = (module: string | null, appliedAt: number, over = {}) => ({
+      module,
+      appliedAt,
+      broken: false,
+      ...over,
+    });
+    const changes = [
+      change("E210", 60),
+      change(null, 50),
+      change("B180", 45, { broken: true }),
+      change("E230", 40, { listKept: true as const }),
+      change("S100", 30),
+      change("E210", 20),
+      change("B290", 5),
+    ];
+    expect(enteredSince(changes, 10)).toEqual(["E210", "S100"]);
+  });
+});
+
 describe("the task", () => {
   it("asks for missing chapters only where some are missing, and ticks only what the student confirms", () => {
     expect(setupTask([])).not.toContain("fehlen Kapitel");
     const task = setupTask(["E210", "E230"]);
     expect(task).toContain("Für E210, E230 fehlen Kapitel");
-    expect(task).toContain("Hake nur ab, was ich verstanden habe");
+    expect(task).toContain("Trag erst nach meiner Antwort ein, und nur, was ich verstanden habe.");
+    expect(task.indexOf("Leg dabei die Kapitellisten für E210, E230 an")).toBeGreaterThan(task.indexOf("Trag erst"));
+  });
+
+  it("gathers before it asks, and looks at files only where the assistant can", () => {
+    expect(setupTask([]).indexOf("Sieh zuerst selbst nach")).toBeLessThan(setupTask([]).indexOf("Ich antworte dir"));
+    expect(setupTask([], assistantOf("claude").files)).not.toContain("Ordner auf diesem Computer");
+    expect(setupTask([], assistantOf("claudeCode").files)).toContain("Ordner auf diesem Computer");
+  });
+
+  it("is the one the connector's eval gives real models (plan-setup-handoff)", () => {
+    const cases = readFileSync(new URL("../../../../connector/evals/cases.ndjson", import.meta.url), "utf8");
+    expect(cases).toContain(JSON.stringify(setupTask(["E230"])));
   });
 
   it("holds nothing of the student but module codes, and fits a link", () => {

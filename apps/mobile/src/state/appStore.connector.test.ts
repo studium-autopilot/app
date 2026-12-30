@@ -130,6 +130,18 @@ describe("the setup guide's place", () => {
   });
 });
 
+describe("the Lernplan's setup, handed to an assistant", () => {
+  it("is still its turn after the app was closed in the background, and over with the link", async () => {
+    const { store, env, server } = await linked();
+    await store.actions.connector.keepPlanHandoff({ choice: "claude", at: NOON });
+    await closeStore(store);
+    const { store: again } = await open({ env, server });
+    expect(again.getSnapshot().connector.handoff).toEqual({ choice: "claude", at: NOON });
+    await again.actions.connector.disconnectAll();
+    expect(again.getSnapshot().connector.handoff).toBeNull();
+  });
+});
+
 describe("uploads", () => {
   it("sends a changed snapshot after a refresh at most every 30 minutes, else a heartbeat after 3 hours", async () => {
     const { store, server, advance } = await linked();
