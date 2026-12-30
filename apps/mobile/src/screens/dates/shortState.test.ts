@@ -8,4 +8,8 @@ describe("shortState", () => {
     expect(shortState("Raum und Zeit geändert", () => false)).toBe("Raum und Zeit neu");
     expect(shortState("fällt aus", () => false)).toBe("fällt aus");
   });
+
+  it('gives up its "ab" before the time would be cut', () => {
+    expect(shortState("inoffiziell: ab 14:30", (text) => text.length <= 13)).toBe("inoff.: 14:30");
+  });
 });

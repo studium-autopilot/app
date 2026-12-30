@@ -77,6 +77,13 @@ it("a block as low as one line has its name alone, in letters that stand in it, 
   }
 });
 
+it("half a day's column on an iPad says the whole unofficial time in the two lines it has left", () => {
+  const states = [{ label: "inoffiziell: ab 14:30", tone: "info" as const }];
+  const state = (height: number) => lines(item({ states, short: "B180" }), { width: 50, height })[1];
+  expect(state(56)).toMatchObject({ said: "inoff.: 14:30", lines: 2 });
+  expect(state(90)).toMatchObject({ said: "inoff.: ab 14:30", lines: 3 });
+});
+
 it("four at once on an iPhone keep both times by a smaller letter; narrower, a column says when it starts, never half a time", () => {
   const times = (width: number) => lines(item({}), { width, height: 80 })[1];
   expect(times(84)).toMatchObject({ said: "10:00–11:00", least: SHRINK });

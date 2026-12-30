@@ -84,11 +84,21 @@ export function TimeBlock({
   // it is cut before it gives way.
   const holds = linesHold(item.short, line, item.date ? Number.POSITIVE_INFINITY : low ? 1 : 3);
   const name = roomy || !item.moduleCode || holds ? item.short : item.moduleCode;
+  // The name first, in as many lines as it needs; then the facts, as long as each fits whole.
+  const need = (text: string, most: number) =>
+    Array.from({ length: most }, (_, i) => i + 1).find((lines) => linesHold(text, line, lines)) ?? most;
+  // A roomy block's title shares its first line with the state.
+  const beside = state ? textWidth(state.label, "semibold", TYPE.small * textScale("label", fontScale)) + SPACE.s : 0;
+  const titleRoom = { width: line.width - beside, size: TYPE.dense * textScale("denseTitle", fontScale) * SEMIBOLD };
+  const wanted = roomy ? (linesHold(item.title, titleRoom, 1) ? 1 : 2) : need(name, 4);
+  const titleLines = Math.max(1, Math.min(wanted, Math.floor(room / titleLine)));
+  let free = room - titleLines * titleLine;
+  const stateLines = Math.min(3, Math.floor(free / small));
   const facts = [
     state && !roomy
       ? {
           key: "state",
-          text: shortState(state.label, (text) => linesHold(text, line, 3)),
+          text: shortState(state.label, (text) => linesHold(text, line, stateLines)),
           tone: stateTone,
         }
       : null,
@@ -101,18 +111,9 @@ export function TimeBlock({
       : null,
     place && !item.struck ? { key: "place", text: place, tone: null } : null,
   ].filter((fact) => fact !== null);
-  // The name first, in as many lines as it needs; then the facts, as long as each fits whole.
-  const need = (text: string, most: number) =>
-    Array.from({ length: most }, (_, i) => i + 1).find((lines) => linesHold(text, line, lines)) ?? most;
-  // A roomy block's title shares its first line with the state.
-  const beside = state ? textWidth(state.label, "semibold", TYPE.small * textScale("label", fontScale)) + SPACE.s : 0;
-  const titleRoom = { width: line.width - beside, size: TYPE.dense * textScale("denseTitle", fontScale) * SEMIBOLD };
-  const wanted = roomy ? (linesHold(item.title, titleRoom, 1) ? 1 : 2) : need(name, 4);
-  const titleLines = Math.max(1, Math.min(wanted, Math.floor(room / titleLine)));
   const shown: { fact: (typeof facts)[number]; lines: number }[] = [];
-  let free = room - titleLines * titleLine;
   for (const fact of facts) {
-    const lines = fact.key === "state" ? Math.min(need(fact.text, 3), Math.floor(free / small)) : 1;
+    const lines = fact.key === "state" ? Math.min(need(fact.text, 3), stateLines) : 1;
     if (lines < 1 || free < lines * small) break;
     shown.push({ fact, lines });
     free -= lines * small;

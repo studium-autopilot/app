@@ -1,6 +1,7 @@
 /**
  * A lecture's or date's state in a column half a day wide, where "inoffiziell" and "geändert" broke inside the word: the same
- * thing said shorter ("Raum neu", "inoff.: ab 14:30"). Its spoken label and its page keep the whole words.
+ * thing said shorter ("Raum neu", "inoff.: ab 14:30"), and without its "ab" before the time itself would be cut. Its spoken
+ * label and its page keep the whole words.
  */
 const SHORT: readonly (readonly [RegExp, string])[] = [
   [/zusätzlicher Termin/, "Zusatz"],
@@ -10,5 +11,8 @@ const SHORT: readonly (readonly [RegExp, string])[] = [
 ];
 
 export function shortState(label: string, fits: (text: string) => boolean): string {
-  return fits(label) ? label : SHORT.reduce((text, [word, short]) => text.replace(word, short), label);
+  if (fits(label)) return label;
+  const short = SHORT.reduce((text, [word, less]) => text.replace(word, less), label);
+  const bare = short.replace(/: ab (?=\d)/, ": ");
+  return !fits(short) && fits(bare) ? bare : short;
 }
