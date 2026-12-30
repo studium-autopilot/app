@@ -1,28 +1,36 @@
 /**
- * A folder opened after the files' place changed while the app was open. The short sync that reads it looks for missing files as
- * every sync does, so it must not run on a place nobody has checked: each file there would count as deleted by the student and
- * never load again by itself.
+ * A folder opened while no refresh runs. The short sync that reads it looks for missing files as every sync does, so it must not
+ * run on a place nobody has checked: each file there would count as deleted by the student and never load again by itself. What
+ * it finds and loads shows and can be searched as after a refresh, and it shares the files with "Datei hinzufügen" and the moves.
  */
-import { mkdirSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { createDemoTransport } from "@studium-autopilot/demo";
+import type { Transport } from "@studium-autopilot/uni";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { until } from "./testing/until";
 
 /** Monday 9 November 2026, 10:00 in Berlin. */
-const clock = { now: () => Date.UTC(2026, 10, 9, 9, 0) };
+const START = Date.UTC(2026, 10, 9, 9, 0);
+let now = START;
+const clock = { now: () => now };
 
 const stores: AppStoreHandle[] = [];
 afterEach(async () => {
+  now = START;
   while (stores.length) await stores.pop()?.close();
 });
 
 /** A student (no demo: its documents never change by a visit) whose files are on the device. */
-async function student(env: TestEnvironment, more: Partial<Parameters<typeof createAppStore>[0]>) {
+async function student(
+  env: TestEnvironment,
+  more: Partial<Parameters<typeof createAppStore>[0]> = {},
+  through: (transport: Transport) => Transport = (transport) => transport,
+) {
   const setUp = createAppStore({ ...env.deps(clock), ...more, autoRefresh: false });
   await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
   await setUp.close();
@@ -39,7 +47,7 @@ async function student(env: TestEnvironment, more: Partial<Parameters<typeof cre
     ...more,
     autoRefresh: false,
     sleep: async () => undefined,
-    transport,
+    transport: through(transport),
     // With a problem in the last refresh an opened folder asks nothing.
     centralGet: async () => ({ status: 200, bytes: new TextEncoder().encode(central) }),
   });
@@ -59,15 +67,129 @@ async function counts(env: TestEnvironment) {
   }
 }
 
-/** Opens a folder with files. */
-async function openFolder(store: AppStoreHandle) {
+/** The folder `openFolder` opens, one with files. */
+function withFiles(store: AppStoreHandle) {
   const { documents } = store.getSnapshot();
   const folder = documents.modules
     .flatMap((module) => documents.folder(module.id)?.folders ?? [])
     .find((one) => (documents.folder(one.id)?.files.length ?? 0) > 0);
   if (!folder) throw new Error("fixture: no folder with files");
-  await store.actions.documents.visitFolders([folder.id]);
+  return { id: folder.id, files: () => store.getSnapshot().documents.folder(folder.id)?.files ?? [] };
 }
+
+const openFolder = (store: AppStoreHandle) => store.actions.documents.visitFolders([withFiles(store).id]);
+
+/** iCloud Drive as a folder of the test's; `listed`: runs once a move there has begun, which waits for it. */
+function iCloudIn(env: TestEnvironment, listed: () => Promise<void>) {
+  const cloud = join(env.root, "iCloud", "Documents");
+  return {
+    folder: async () => {
+      mkdirSync(cloud, { recursive: true });
+      return { uri: pathToFileURL(cloud).href, account: "a" };
+    },
+    listed: async () => {
+      await listed();
+      return true;
+    },
+    uploadProblem: async () => null,
+  };
+}
+
+it("shows a file deleted in the Files app as one to load, also in a folder read just now", async () => {
+  const env = createTestEnvironment();
+  const store = await student(env);
+  await store.actions.account.refresh();
+  const { files } = withFiles(store);
+  const uri = files()[0]?.uri ?? "";
+  // Windows deletes no file while the search index still reads it.
+  await until(() => rmSync(fileURLToPath(uri)));
+  await openFolder(store);
+  expect(files()[0]?.uri).toBeNull();
+});
+
+it("makes a file it loaded searchable by its text", async () => {
+  const env = createTestEnvironment();
+  let filesLoad = false;
+  const store = await student(env, {}, (transport) => ({
+    ...transport,
+    download: (request) =>
+      filesLoad
+        ? transport.download(request)
+        : Promise.resolve({ status: 404, headers: {}, url: request.url, bytes: 0, sha256: null }),
+  }));
+  await store.actions.account.refresh();
+  filesLoad = true;
+  now += 2 * 3_600_000;
+  const found = async (word: string) => {
+    const result = await store.actions.documents.searchDocuments(word);
+    return result.kind === "ok" ? result.unindexed : null;
+  };
+  await until(async () => expect(await found("Vorlesung")).toBe(0));
+  await openFolder(store);
+  expect(
+    withFiles(store)
+      .files()
+      .some((file) => file.uri !== null),
+  ).toBe(true);
+  await until(async () => expect(await found("Vorlesung")).toBe(0));
+}, 30_000);
+
+it("lets no move to iCloud Drive begin while added files are being written, also one asked for while they waited", async () => {
+  const env = createTestEnvironment();
+  let writing = false;
+  let overlapped = false;
+  let hold: Promise<void> | null = null;
+  let held = false;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const { files } = env.deps(clock);
+  const addFile: typeof files.addFile = async (uri, path) => {
+    writing = true;
+    await wait(300);
+    await files.addFile(uri, path);
+    writing = false;
+  };
+  const store = await student(
+    env,
+    {
+      files: { ...files, addFile },
+      iCloud: iCloudIn(env, async () => {
+        overlapped ||= writing;
+        await wait(100);
+        overlapped ||= writing;
+      }),
+    },
+    (transport) => ({
+      ...transport,
+      text: async (request) => {
+        held = hold !== null;
+        await hold;
+        return transport.text(request);
+      },
+    }),
+  );
+  await store.actions.account.refresh();
+  const code = store.getSnapshot().documents.modules.find((module) => module.moduleCode)?.moduleCode ?? "";
+
+  let release = () => {};
+  hold = new Promise((resolve) => (release = resolve));
+  now += 3_600_000;
+  // The opened folder's page is on its way when the student adds a file, and a refresh begins while that waits for its turn.
+  const opening = openFolder(store);
+  await until(() => expect(held).toBe(true));
+  const scan = join(env.root, "Scan.pdf");
+  writeFileSync(scan, "Scan");
+  const adding = store.actions.documents.addOwnFiles(code, [{ uri: pathToFileURL(scan).href, name: "Scan.pdf" }]);
+  await wait(50);
+  const choosing = store.actions.settings.setDocumentStorage("icloud");
+  const refreshing = store.actions.account.refresh();
+  release();
+  await Promise.all([opening, adding, choosing, refreshing]);
+  expect(overlapped).toBe(false);
+  expect(await adding).toMatchObject({ kind: "done", failed: 0 });
+  const [own] = await store.actions.documents.ownFiles(code);
+  expect(own?.uri?.includes("/iCloud/")).toBe(true);
+  expect(existsSync(fileURLToPath(own?.uri ?? ""))).toBe(true);
+});
 
 it("counts no file as deleted when the student picked another folder on Android and then opens one", async () => {
   const env = createTestEnvironment();

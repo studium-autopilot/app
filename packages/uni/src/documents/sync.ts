@@ -215,7 +215,10 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
   const other = told?.reason === "unavailable" ? null : told;
   const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
-  await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
+  // An opened folder's short run may ask ILIAS nothing at all (just read, gone, no connection): only a page it read shows that
+  // ILIAS answers again, and until then the next 429/5xx still counts as one more in a row.
+  if (!run.openedOnly || run.report.listed > 0)
+    await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
   return { ...run.report, stop: reported, finishedAt: now };
 }
 

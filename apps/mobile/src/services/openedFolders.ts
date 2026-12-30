@@ -10,16 +10,18 @@ const OPENED_BUDGET_MS = 20_000;
 /**
  * The student opened these folders: what they show is read again unless that was just now. A running sync reads them next;
  * without one, or for what it left, a short sync of their own does. Nothing on the screen says so, and the screens are built again
- * only when something is new.
+ * only when something is new, or a file the student deleted in the Files app is to be loaded by the next tap. Resolves with
+ * whether a file was loaded.
  */
-export async function visitFolders(rt: Runtime, client: IliasClient, folders: readonly string[]): Promise<void> {
+export async function visitFolders(rt: Runtime, client: IliasClient, folders: readonly string[]): Promise<boolean> {
   for (const folder of folders) rt.docs.opened.add(folder);
   const report = await rt.docs.syncs(() => readOpened(rt, client));
   // Not read (no connection, a pause ILIAS asked for): the next refresh's own order holds again.
   for (const folder of folders) rt.docs.opened.delete(folder);
-  if (!report || report.changed + report.downloaded === 0) return;
+  if (!report || report.changed + report.downloaded + report.deletedByStudent === 0) return false;
   await refreshDocumentsView(rt);
   rt.changed();
+  return report.downloaded > 0;
 }
 
 /**

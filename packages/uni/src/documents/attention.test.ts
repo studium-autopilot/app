@@ -84,6 +84,28 @@ describe("a folder the student opened", () => {
     const report = await run({ openedOnly: true });
     expect(report).toMatchObject({ listed: 1, changed: 0 });
   });
+
+  it("says something changed when only a text under a file or a forum's count did, which the revisits don't count", async () => {
+    const { h, opened, run } = await world();
+    const visit = async (description: string, unread: string) => {
+      h.clock.advance(20 * MINUTE);
+      serve(h, "23", "fold", [
+        { ...file("2301"), description },
+        { ref: "2302", type: "frm", title: "Forum", props: [unread] },
+      ]);
+      opened.add("23");
+      return (await run({ openedOnly: true })).changed;
+    };
+    h.ilias.files.set("2301", pdf("2301"));
+    await visit("Abgabe Montag", "Beiträge (Ungelesen): 0 (0)");
+    expect(await visit("Abgabe Montag", "Beiträge (Ungelesen): 0 (0)")).toBe(0);
+    const { nextVisitAt, listedAt } = (await h.store.containers()).find((row) => row.id === "23") ?? {};
+    expect(await visit("Abgabe Dienstag", "Beiträge (Ungelesen): 0 (0)")).toBe(1);
+    expect(await visit("Abgabe Dienstag", "Beiträge (Ungelesen): 2 (2)")).toBe(1);
+    // The interval went on doubling from the unchanged visit's, as for a folder without a new file.
+    const row = (await h.store.containers()).find((one) => one.id === "23");
+    expect((row?.nextVisitAt ?? 0) - (row?.listedAt ?? 0)).toBe(4 * ((nextVisitAt ?? 0) - (listedAt ?? 0)));
+  });
 });
 
 describe("the folders that keep changing", () => {
@@ -113,5 +135,42 @@ describe("the folders that keep changing", () => {
     other.h.clock.advance(15 * MINUTE);
     await other.run();
     expect(other.listed().filter((ref) => REFS.includes(ref))).toEqual([]);
+  });
+
+  it("keep their place among today's when as many others changed later and were removed", async () => {
+    const { h, run, listed } = await lively({ today: new Set(["B110" as ModuleCode]) });
+    const gone = ["30", "31", "32", "33", "34", "35", "36", "37"];
+    const folder = (ref: string): PageItem => ({ ref, type: "fold", title: `Ordner ${ref}` });
+    h.clock.advance(HOUR);
+    serve(h, "1000", "crs", [...REFS, ...gone].map(folder));
+    for (const ref of gone) {
+      serve(h, ref, "fold", [file(`${ref}01`)]);
+      h.ilias.files.set(`${ref}01`, pdf(ref));
+    }
+    await run();
+    serve(h, "1000", "crs", REFS.map(folder));
+    await run();
+    listed();
+    h.clock.advance(15 * MINUTE);
+    await run();
+    expect(listed().filter((ref) => [...REFS, ...gone].includes(ref))).toEqual(["24"]);
+  });
+
+  it("are read as often in a course whose files are all from an earlier year", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "Skripte" }]);
+    serve(h, "20", "fold", [{ ...file("2001"), props: ["pdf", "1 MB", "12. Okt 2024, 09:31"] }]);
+    h.ilias.files.set("2001", pdf("2001"));
+    const run = async () => {
+      const before = h.requests.length;
+      const attention = { opened: new Set<string>(), today: new Set(["B110" as ModuleCode]) };
+      const work = syncDocuments({ ...h, attention, budget: { ms: 10 * MINUTE } });
+      await h.pass(MINUTE);
+      await work;
+      return h.requests.slice(before).filter((request) => /ref_id=20\b/.test(request.url)).length;
+    };
+    await run();
+    h.clock.advance(15 * MINUTE);
+    expect(await run()).toBe(1);
   });
 });

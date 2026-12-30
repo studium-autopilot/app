@@ -151,12 +151,15 @@ function nextDownload(run: CrawlState, pick: Pick): DocumentRow | null {
 }
 
 /**
- * In an active course a container is due a day after its last listing at the latest, also with a longer interval stored earlier;
- * a failing one waits for its retry, or once its last good listing is a day old it would be asked on every run.
+ * A lively folder of a module with a class today is due every few minutes (`dueForToday`), also in a course that counts as quiet
+ * because all its files are old. In an active course a container is due a day after its last listing at the latest, also with a
+ * longer interval stored earlier. A failing one waits for its retry, or once its last good listing is a day old it would be
+ * asked on every run.
  */
 function dueAt(run: CrawlState, row: ContainerRow): number {
-  if (!run.active.has(row.courseId) || row.failures > 0 || row.listedAt === null) return row.nextVisitAt;
-  return Math.min(row.nextVisitAt, row.listedAt + REVISIT.activeMaxMs, run.dueToday.get(row.id) ?? row.nextVisitAt);
+  if (row.failures > 0 || row.listedAt === null) return row.nextVisitAt;
+  const due = Math.min(row.nextVisitAt, run.dueToday.get(row.id) ?? row.nextVisitAt);
+  return run.active.has(row.courseId) ? Math.min(due, row.listedAt + REVISIT.activeMaxMs) : due;
 }
 
 /**

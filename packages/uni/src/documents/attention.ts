@@ -71,7 +71,9 @@ export function dueForToday(
   if (!today.size) return new Map();
   const rows = [...tree.containers.values()].filter((row) => {
     const code = tree.courses.get(row.courseId)?.moduleCode;
-    return code !== null && code !== undefined && today.has(code) && isLively(row, now);
+    if (!code || !today.has(code) || !isLively(row, now)) return false;
+    // A removed folder keeps its last change: it must not take the place of one that can be read.
+    return isVisitable(row) && !isGone(tree, row.id);
   });
   rows.sort((a, b) => (b.changedAt ?? 0) - (a.changedAt ?? 0));
   return new Map(rows.slice(0, TODAY_AT_MOST).map((row) => [row.id, (row.listedAt ?? 0) + TODAY_EVERY_MS]));

@@ -29,7 +29,7 @@ export function FolderScreen() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const moduleCode = folderId?.startsWith("module:") ? folderId.slice("module:".length) : null;
-  useVisit(moduleCode ? null : (folderId ?? null));
+  useVisit(moduleCode || !folderId ? [] : [folderId]);
   if (moduleCode) return <Redirect href={{ pathname: "/studium/[code]", params: { code: moduleCode } }} />;
   const contents = folderId ? documents.folder(folderId) : null;
   if (!contents) {

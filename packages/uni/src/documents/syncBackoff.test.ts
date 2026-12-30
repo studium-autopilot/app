@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { THROTTLE } from "../config";
+import { UniError } from "../errors";
 import { DAY, filesAtOnce, SECOND } from "./atOnceTesting";
 import { TEMP_DIR } from "./fileSystem";
 import { relocateContainer } from "./relocate";
 import { recordUnavailable } from "./schedule";
+import { syncDocuments } from "./sync";
 import { B110_FOLDER, createHarness, documentFiles, oneCourse, pdf, serve, START } from "./testing";
 import { loadTree } from "./tree";
 
@@ -66,6 +68,31 @@ describe("syncDocuments at once, backoff", () => {
     expect(writes.some((write) => write.backoffUntil !== null && write.at < report.finishedAt - 5 * SECOND)).toBe(true);
     const state = await h.store.syncState();
     expect([state.unavailableRuns, state.backoffUntil]).toEqual([1, report.finishedAt + 15 * 60_000]);
+  });
+
+  it("keeps the count of 429/5xx runs in a row when an opened folder's run reads no page", async () => {
+    const h = createHarness({ network: THROTTLE.ilias });
+    oneCourse(h, [{ ref: "20", type: "fold", title: "A" }]);
+    serve(h, "20", "fold", []);
+    await h.sync();
+    await recordUnavailable(h.store, h.clock.now(), null);
+    await recordUnavailable(h.store, h.clock.now(), null);
+    h.clock.advance(DAY);
+    const open = async (folder: string) => {
+      const attention = { opened: new Set([folder]), today: new Set<never>() };
+      const work = syncDocuments({ ...h, attention, openedOnly: true, budget: { ms: 20 * SECOND } });
+      await h.pass(20 * SECOND);
+      const report = await work;
+      return [report.listed, (await h.store.syncState()).unavailableRuns];
+    };
+    // A folder that is gone asks nothing; one that can't be reached asks, and gets no answer.
+    expect(await open("99")).toEqual([0, 2]);
+    h.ilias.intercept = () => {
+      throw new UniError("network");
+    };
+    expect(await open("20")).toEqual([0, 2]);
+    h.ilias.intercept = null;
+    expect(await open("20")).toEqual([1, 0]);
   });
 
   it("stores a download's 429 backoff before that download has cleaned up", async () => {

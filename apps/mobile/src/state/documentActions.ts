@@ -50,11 +50,13 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       const access = r.device.demo || closed ? null : accessOf(r, "background");
       if (!access) return;
       await deps.addingDone();
-      const running = visitFolders(r, access.client, folders).catch((error: unknown) =>
-        r.deps.onError?.(error, "documents"),
-      );
+      const running = visitFolders(r, access.client, folders).catch((error: unknown) => {
+        r.deps.onError?.(error, "documents");
+        return false;
+      });
       deps.downloads.add(running);
-      await running.finally(() => deps.downloads.delete(running));
+      const loaded = await running.finally(() => deps.downloads.delete(running));
+      if (loaded) deps.unawaited(indexForSearch(r), "search");
     },
     searchDocuments: async (query) => searchFiles(await deps.runtime(), query),
     prepareFile: async (id) => prepareFile(await deps.runtime(), id),
@@ -62,7 +64,8 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
     addOwnFiles: async (code: ModuleCode, files: readonly PickedUpload[]) => {
       const r = await deps.runtime();
       await deps.waitUntilIdle();
-      const run = addOwnFiles(r, code, files);
+      // In turn with the syncs and the moves between the device and iCloud Drive, also one that begins while this waits.
+      const run = r.docs.syncs(() => addOwnFiles(r, code, files));
       deps.holdAdding(run);
       return run;
     },

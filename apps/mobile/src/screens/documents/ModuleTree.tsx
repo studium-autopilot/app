@@ -51,7 +51,6 @@ export function ModuleTree({
   const fallback = useTreeMemory();
   const kept = memory ?? fallback;
   const id = contents.folder.id;
-  useVisit(id);
   const pages = documents.coursePages.filter((page) => page.folderId === id);
   // On the data only: `own` is a new element each render, and the tree and its news would be worked out again at every key
   // typed in the search.
@@ -74,6 +73,8 @@ export function ModuleTree({
     () => (searching ? searchTree(input, query, isOpen) : flattenTree(input, isOpen)),
     [searching, input, query, isOpen],
   );
+  // The folders standing open show what they hold too: the page can come back with them open (`memory`).
+  useVisit([id, ...rows.flatMap((row) => (row.kind === "folder" && row.open && !row.fixed ? [row.folder.id] : []))]);
   const { selecting, selected, onSelected } = selection;
   // A folder standing open shows what it holds: its own "neu" or edit goes when the page is left.
   const seen = JSON.stringify(seenChanges(rows));
