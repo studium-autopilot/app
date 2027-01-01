@@ -1,5 +1,5 @@
 /**
- * Shared helpers, URL bases and cross-department builders for the 28 non-WiWi departments under `campus/departments/`.
+ * Shared helpers, URL bases and cross-department builders for the non-WiWi departments under `campus/departments/`.
  * Every URL and fact here was checked live on `CHECKED` (`2026-12-22`).
  */
 import type { Address, Contact, OfficeHours, Person, Place, Portal, WeeklySlot } from "../types";
