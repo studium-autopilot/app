@@ -52,11 +52,12 @@ export function namesExam(form: string): boolean | null {
 
 /**
  * The form an exam is taken in: the one Alma names for it, since a module that allows a written and an oral exam has another last
- * day to withdraw for each; else what the module's catalog says.
+ * day to withdraw for each; else, also for a word the app doesn't know ("Modulprüfung"), what the module's catalog says.
  */
 export function examFormOf(event: Pick<StudyEvent, "alma" | "moduleCode">, catalog: ProgrammeCatalog): ExamForm {
   const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
-  return examForm(event.alma?.form ?? module?.assessment ?? "");
+  const named = event.alma?.form;
+  return examForm(named !== undefined && namesExam(named) !== null ? named : (module?.assessment ?? ""));
 }
 
 /**

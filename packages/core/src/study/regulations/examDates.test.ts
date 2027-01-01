@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
-import { certificateDeadline, examForm, mayHaveExamDate, retakeDeadline, withdrawalDeadline } from "./examDates";
+import {
+  certificateDeadline,
+  examForm,
+  examFormOf,
+  mayHaveExamDate,
+  retakeDeadline,
+  withdrawalDeadline,
+} from "./examDates";
 import { GENERAL_PARTS } from "./generalParts";
 import { examProcedureOf } from "./registry";
 import type { ExamProcedure } from "./types";
@@ -84,6 +91,18 @@ describe("exam dates", () => {
     expect(examForm("Mündliche Präsentation und schriftliche Ausarbeitung")).toBe("other");
     expect(examForm("keine")).toBe("other");
     expect(withdrawalDeadline(brpo, "2027-02-01", "other")).toBeNull();
+  });
+
+  it("takes the form Alma names before the catalog's, and the catalog's where Alma's word says neither written nor oral", () => {
+    const catalog = bundledCatalog("bsc-medieninformatik-po2021");
+    const moduleCode = catalog.modules.find((m) => m.assessment !== "" && examForm(m.assessment) === "written")!.code;
+    const as = (form?: string) => {
+      const alma = { on: "2027-01-18", semester: "WS 2026/27", ...(form === undefined ? {} : { form }) };
+      return examFormOf({ moduleCode, alma }, catalog);
+    };
+    expect(as("Mündliche Prüfung")).toBe("oral");
+    expect(as("Hausarbeit")).toBe("other");
+    for (const open of [undefined, "Modulprüfung", "Elektronische Prüfung"]) expect(as(open), open).toBe("written");
   });
 
   it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {
