@@ -164,5 +164,7 @@ export const MATHNAT_PORTALS: readonly Portal[] = [
     "Rümelinstraße 19–23 · Ausweichräume H604 & H306",
     `${MNF}/geowissenschaften/einrichtungen/bibliothek-geographie/`,
   ),
+  // The PCB-Bib keeps the Geowissenschaften's books; the Fachbereich has no library of its own.
+  ...morgenstelleLibPortals("geowissenschaften"),
   ...morgenstelleLibPortals("biochemie"),
 ];

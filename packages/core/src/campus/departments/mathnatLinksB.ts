@@ -128,6 +128,34 @@ export const MATHNAT_LINKS_B: readonly Portal[] = [
   ),
   deptLink(
     "geographie",
+    "nebenfach-downloads",
+    "Downloads Nebenfach Geographie",
+    "Modulübersicht, Modulhandbuch und FAQ-Liste",
+    `${GEO}/studium/studiengaenge/geographie/bachelor-of-science-nebenfach/`,
+    ["minor"],
+  ),
+  {
+    ...deptLink(
+      "geographie",
+      "humangeographie-downloads",
+      "Downloads M.A. Humangeographie",
+      "Modulhandbuch, Praktikum, Geländeübung und Masterarbeit",
+      `${GEO}/studium/studiengaenge/geographie/master-humangeographie/downloadbereich/`,
+    ),
+    programmes: ["ma-humangeographie-global-studies"],
+  },
+  {
+    ...deptLink(
+      "geographie",
+      "physische-geographie-downloads",
+      "Downloads M.Sc. Physische Geographie",
+      "Modulhandbuch, Praktikum, Kontextfächer und Masterarbeit",
+      `${GEO}/studium/studiengaenge/geographie/master-physische-geographie/downloadbereich/`,
+    ),
+    programmes: ["msc-physische-geographie"],
+  },
+  deptLink(
+    "geographie",
     "pruefungsamt",
     "Prüfungsamt Geowissenschaften",
     "Zuständigkeiten und Kontakt",
