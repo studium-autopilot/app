@@ -4,9 +4,9 @@
 import type { Contact } from "../types";
 import { CHECKED, MNF, ZPA, ZPA_COUNTER_HOURS, ZPA_MNF, slots, tuebingen } from "./helpers";
 
+const APP_PAGE = `${MNF}/physik/studium/studiengaenge/msc-astro-and-particle-physics/`;
 const BIO = `${MNF}/biologie`;
 const PHY = `${MNF}/physik`;
-const APP_PAGE = `${PHY}/studium/studiengaenge/msc-astro-and-particle-physics/`;
 
 export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
   // ── Biologie ───────────────────────────────────────────────────────────────
@@ -102,19 +102,6 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
 
   // ── Physik ─────────────────────────────────────────────────────────────────
   {
-    id: "physik-app-studienfachberatung",
-    department: "physik",
-    programmes: ["msc-astro-and-particle-physics"],
-    name: "Astro and Particle Physics",
-    about: "Studienkoordination und Studienberatung",
-    address: tuebingen("Auf der Morgenstelle 10", "72076"),
-    hours: [{ kind: "mail", slots: [] }],
-    people: [{ name: "Dr. Christoph Schäfer", role: "Studienkoordination", email: "ch.schaefer@uni-tuebingen.de" }],
-    email: "ch.schaefer@uni-tuebingen.de",
-    web: APP_PAGE,
-    source: { url: APP_PAGE, checked: "2027-01-01" },
-  },
-  {
     id: "physik-studienfachberatung",
     department: "physik",
     programmes: ["bsc-physik", "msc-physik", "bed-physik", "med-physik"],
@@ -144,6 +131,19 @@ export const MATHNAT_BIO_PHY_CONTACTS: readonly Contact[] = [
     ],
     web: `${PHY}/studium/beratung/`,
     source: { url: `${PHY}/studium/beratung/`, checked: CHECKED },
+  },
+  {
+    id: "physik-app-studienfachberatung",
+    department: "physik",
+    programmes: ["msc-astro-and-particle-physics"],
+    name: "Astro and Particle Physics",
+    about: "Studienkoordination und Studienberatung",
+    address: tuebingen("Auf der Morgenstelle 10", "72076"),
+    hours: [{ kind: "mail", slots: [] }],
+    people: [{ name: "Dr. Christoph Schäfer", role: "Studienkoordination", email: "ch.schaefer@uni-tuebingen.de" }],
+    email: "ch.schaefer@uni-tuebingen.de",
+    web: APP_PAGE,
+    source: { url: APP_PAGE, checked: "2027-01-01" },
   },
   {
     id: "physik-pruefungsamt",

@@ -240,8 +240,8 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
   },
-  ...LA_PHYSIK_SHAPES,
   ...ASTRO_PARTICLE_SHAPES,
+  ...LA_PHYSIK_SHAPES,
   {
     // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
     // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
