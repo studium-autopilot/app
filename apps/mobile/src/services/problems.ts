@@ -22,6 +22,7 @@ const PRIORITY: readonly RefreshProblem[] = [
   "login-interactive",
   "login-paused",
   "storage-full",
+  "folder-gone",
   // The website answered, so the device is online: the specific cause and what to do, before a plain "offline" of another step.
   "vpn-required",
   "offline",

@@ -99,7 +99,10 @@ export async function setMoving(store: DocumentStore, moving: PendingMove | null
   await store.updateSyncState((state) => ({ ...state, moving }));
 }
 
-/** A move the last run made on disk without writing its row: the row is written when the disk shows the move happened. */
+/**
+ * A move the last run made on disk without writing its row: the row is written when the disk shows the move happened. Nothing is
+ * written for a row that is gone by now, or a document that holds another version: the pending row would bring the old one back.
+ */
 export async function finishMove(deps: RelocateDeps): Promise<void> {
   const pending = (await deps.store.syncState()).moving;
   if (!pending) return;
@@ -115,18 +118,22 @@ export async function finishMove(deps: RelocateDeps): Promise<void> {
     if (await done(rootPath(pending.row))) await saveCourse(deps.store, deps.tree, pending.row);
   } else if (pending.kind === "container") {
     const before = deps.tree.containers.get(pending.row.id);
-    setContainer(deps.tree, pending.row);
-    if (await done(containerPath(deps.tree, pending.row.id))) await deps.store.putContainer(pending.row);
-    else if (before) setContainer(deps.tree, before);
+    if (before) {
+      setContainer(deps.tree, pending.row);
+      if (await done(containerPath(deps.tree, pending.row.id))) await deps.store.putContainer(pending.row);
+      else setContainer(deps.tree, before);
+    }
   } else {
     const before = deps.tree.documents.get(pending.row.id);
-    // Only a file on the device is moved. One that also loaded then has ended with its run, unless the row says it still loads.
-    const loads = before?.file === "downloading";
-    const downloadStartedAt = loads ? before.downloadStartedAt : null;
-    const row: DocumentRow = { ...pending.row, file: loads ? "downloading" : "local", downloadStartedAt };
-    setDocument(deps.tree, row);
-    if (await done(documentPath(deps.tree, row.id))) await deps.store.putDocument(row);
-    else if (before) setDocument(deps.tree, before);
+    if (before && before.sha256 === pending.row.sha256) {
+      // Only a file on the device is moved. One that also loaded then has ended with its run, unless the row says it still loads.
+      const loads = before.file === "downloading";
+      const downloadStartedAt = loads ? before.downloadStartedAt : null;
+      const row: DocumentRow = { ...pending.row, file: loads ? "downloading" : "local", downloadStartedAt };
+      setDocument(deps.tree, row);
+      if (await done(documentPath(deps.tree, row.id))) await deps.store.putDocument(row);
+      else setDocument(deps.tree, before);
+    }
   }
   await setMoving(deps.store, null);
 }

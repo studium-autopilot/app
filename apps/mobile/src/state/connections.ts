@@ -19,7 +19,9 @@ export type RefreshProblem =
   | "login-interactive"
   | "rate-limited"
   | "server"
-  | "storage-full";
+  | "storage-full"
+  /** Android: the folder the student picked for the files is gone (an SD card taken out, deleted or renamed outside the app). */
+  | "folder-gone";
 
 /**
  * With the problem "vpn-required": which of ILIAS and Alma got no answer while the university's website did, so the hint names

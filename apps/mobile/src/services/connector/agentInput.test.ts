@@ -51,6 +51,12 @@ describe("the snapshot the assistant reads", () => {
     expect(agent.omitted).toBeUndefined();
     const text = JSON.stringify(agent);
     for (const secret of [PASSWORD, CARD_FRONT, CARD_BACK, '"demo"']) expect(text).not.toContain(secret);
+
+    // A problem only the app knows never costs the whole upload.
+    const shown = store.getSnapshot();
+    const refresh = { ...shown.connections.refresh, problem: "folder-gone" as const };
+    const gone = agentSnapshotOf({ ...shown, connections: { ...shown.connections, refresh } }, { stats: true });
+    expect(parseAgentSnapshot(JSON.parse(JSON.stringify(gone))).kind).toBe("ok");
   });
 
   it("seals well below the server's 64 KB", async () => {

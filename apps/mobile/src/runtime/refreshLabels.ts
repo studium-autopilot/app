@@ -30,6 +30,7 @@ const REFRESH_PROBLEM_TEXT: Readonly<Record<RefreshProblem, string>> = {
   "rate-limited": "Die Uni bremst gerade, später noch einmal.",
   server: "Die Uni antwortet gerade nicht.",
   "storage-full": "Der Speicher ist voll.",
+  "folder-gone": "Ordner für Unterlagen fehlt. Wähl ihn in Einstellungen › Unterlagen und Daten neu.",
 };
 
 /**

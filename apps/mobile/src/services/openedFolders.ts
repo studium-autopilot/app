@@ -15,13 +15,15 @@ const OPENED_BUDGET_MS = 20_000;
  */
 export async function visitFolders(rt: Runtime, client: IliasClient, folders: readonly string[]): Promise<boolean> {
   const { opened, visits } = rt.docs;
-  visits.add(folders);
+  // Each visit is its own, also when a page hands over the same list twice.
+  const visit = [...folders];
+  visits.add(visit);
   for (const folder of folders) opened.add(folder);
   let report: SyncReport | null;
   try {
     report = await rt.docs.syncs(() => readOpened(rt, client));
   } finally {
-    visits.delete(folders);
+    visits.delete(visit);
     // Not read (no connection, a pause ILIAS asked for, an error): the next refresh's own order holds again, unless another visit
     // still waits to read it.
     const wanted = new Set([...visits].flat());
