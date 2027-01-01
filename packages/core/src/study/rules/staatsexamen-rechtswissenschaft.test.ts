@@ -110,8 +110,11 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     for (const plannedSemester of ["WS 2026/27", "SS 2027", "WS 2027/28"])
       for (const attempt of [1, 2]) expect(deadline({ plannedSemester, attempt })).toBe("2027-09-30");
     expect(deadline({ status: "registered", attempt: 2 })).toBe("2027-09-30");
+    expect(deadline({ status: "open", attempt: 2 })).toBe("2027-09-30");
     // Still open in the third semester, it was failed in the second: the rule's own last day.
     expect(deadline({}, {}, "2027-11-02")).toBe("2028-03-31");
+    // On leave after the second semester the third is still to come, so the exam isn't missed.
+    expect(deadline({}, { leaveSemesters: ["WS 2027/28"] }, "2027-11-02")).toBe("2028-09-30");
     expect(summary([{ code: "OP ZR", status: "failed" }]).orientation?.deadline).toBe("2028-03-31");
     expect(summary(passed("OP GL", "OP ZR", "OP StR")).orientation?.deadline).toBe("2028-03-31");
     const failed = studyProgress(data([{ code: "OP GL", status: "failed" }]), TODAY).milestones[0];

@@ -244,7 +244,10 @@ function orientation(
 function lastSemester({ catalog, modules, profile }: EctsData, rule: OrientationRule, today: IsoDate): number {
   const within = rule.repeatWithinSemesters;
   if (within === undefined) return rule.deadlineStudySemester;
-  const now = studySemesterNumber(profile, today, semesterOfDate(today)) ?? 1;
+  const current = semesterOfDate(today);
+  // A leave semester has no number of its own: the next study semester is the one a part is repeated in.
+  const onLeave = profile.leaveSemesters.includes(current) ? 1 : 0;
+  const now = (studySemesterNumber(profile, today, current) ?? 1) + onLeave;
   const repeats = trackRules(catalog, profile.track).modelPlan.flatMap((entry) => {
     const state =
       entry.kind === "module" && rule.modules.includes(entry.code) ? stateOf(modules, entry.code) : undefined;
