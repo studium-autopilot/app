@@ -5,7 +5,7 @@
  * keeps its own words (`syncText.ts`). The privacy policy says the same (`docs/datenschutz.md`).
  */
 import type { IsoDate } from "@studium-autopilot/core";
-import type { RowKind } from "../../data/userRows";
+import type { RowKind, SettingKey } from "../../data/userRows";
 import type { RelayFailure, RelayStatus } from "../../state/relay";
 import { count, instant, joinParts, pastDate } from "../../ui/text";
 import { thisDevice, type DeviceWord } from "./storageText";
@@ -15,7 +15,9 @@ import { thisDevice, type DeviceWord } from "./storageText";
  * acknowledgments and the learning log. A kind added to `RowKind` fails the typecheck here until the
  * consent names it.
  */
-export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "learningEvent", string>> = {
+export const SYNCED_KIND_WORDS: Readonly<
+  Record<Exclude<RowKind, "setting"> | "documentSeen" | "learningEvent", string>
+> = {
   profile: "Deine Angaben",
   module: "Module und Noten",
   keySkillCourse: "eigene Kurse",
@@ -27,12 +29,21 @@ export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "lear
   groupChoice: "deine Übungsgruppen",
   todo: "To-dos",
   tick: "dein Lernplan",
-  setting: "welche Änderungen im Stundenplan",
   chapterList: "dein Lernplan",
   deck: "deine Karteikarten",
   note: "deine Karteikarten",
   learningEvent: "deiner Lernhistorie",
   documentSeen: "welche Unterlagen du schon gesehen hast",
+};
+
+/** The same for each row of kind `setting`, which holds different things under one kind. */
+export const SYNCED_SETTING_WORDS: Readonly<Record<SettingKey, string>> = {
+  studyPlan: "dein Lernplan",
+  planDay: "dein Lernplan",
+  canteen: "deine gewählte Mensa",
+  seenChanges: "welche Änderungen im Stundenplan",
+  learningOptions: "deinen Lernoptionen",
+  extraNew: "deinen Lernoptionen",
 };
 
 /** What never goes, as the consent's fourth part names it (Never). */
@@ -73,7 +84,8 @@ export function relayConsentParts(device: "sets-up" | "joins"): readonly { label
       text:
         "Deine Angaben, Module und Noten, eigene Kurse, To-dos, eigene Termine und was du bei Terminen abgehakt, notiert oder " +
         "ausgeblendet hast, deine Übungsgruppen, die Gruppen, denen du folgst, ausgeblendete Themen, dein Lernplan, deine " +
-        "Karteikarten mit deiner Lernhistorie und welche Änderungen im Stundenplan und welche Unterlagen du schon gesehen hast.",
+        "gewählte Mensa, deine Karteikarten mit deinen Lernoptionen und deiner Lernhistorie und welche Änderungen im Stundenplan " +
+        "und welche Unterlagen du schon gesehen hast. Auch was du davon löschst, bleibt dabei, als gelöscht markiert.",
     },
     {
       label: "Wohin",

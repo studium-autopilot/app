@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { DAYS, OPEN } from "@studium-autopilot/relay/server";
 import { describe, expect, it } from "vitest";
 import { SEEN_KIND } from "../../data/documentRepo";
-import { NEVER_WORDS, RELAY_CONSENT_PARTS, SYNCED_KIND_WORDS } from "./relayText";
+import { NEVER_WORDS, RELAY_CONSENT_PARTS, SYNCED_KIND_WORDS, SYNCED_SETTING_WORDS } from "./relayText";
 
 const part = (label: string) => RELAY_CONSENT_PARTS.find((one) => one.label === label)?.text ?? "";
 const SRC = join(__dirname, "../..");
@@ -22,8 +22,11 @@ describe("relay consent completeness (rule 10)", () => {
       (match) => match[1],
     );
     expect(declared.length).toBeGreaterThan(10);
-    expect(Object.keys(SYNCED_KIND_WORDS).sort()).toEqual([...declared, SEEN_KIND, "learningEvent"].sort());
-    for (const [kind, words] of Object.entries(SYNCED_KIND_WORDS)) expect(part("Was geht"), kind).toContain(words);
+    expect([...Object.keys(SYNCED_KIND_WORDS), "setting"].sort()).toEqual(
+      [...declared, SEEN_KIND, "learningEvent"].sort(),
+    );
+    for (const [kind, words] of Object.entries({ ...SYNCED_KIND_WORDS, ...SYNCED_SETTING_WORDS }))
+      expect(part("Was geht"), kind).toContain(words);
   });
 
   it("covers every row kind written anywhere in src/", () => {
@@ -34,7 +37,7 @@ describe("relay consent completeness (rule 10)", () => {
         written.add(match[1] as string);
     }
     expect(written.size).toBeGreaterThan(5);
-    for (const kind of written) expect(Object.keys(SYNCED_KIND_WORDS), kind).toContain(kind);
+    for (const kind of written) expect([...Object.keys(SYNCED_KIND_WORDS), "setting"], kind).toContain(kind);
   });
 
   it("names everything that never goes in its own part and never lists secrets under Was geht", () => {
