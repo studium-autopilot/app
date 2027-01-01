@@ -106,6 +106,10 @@ describe("IPC Valibot schemas and boundary contract", () => {
       // Central
       [CHANNELS.centralGet, [123], /bad url/],
       [CHANNELS.centralGet, ["https://x/".padEnd(1025, "a")], /bad url/],
+      // "Fehlt etwas?": the body alone, no address beside it
+      [CHANNELS.suggestionSend, ["{}", "https://evil.example/"], /bad arguments/],
+      [CHANNELS.suggestionSend, [{ url: "https://evil.example/" }], /bad suggestion/],
+      [CHANNELS.suggestionSend, ["x".repeat(4097)], /bad suggestion/],
       // Database
       [CHANNELS.dbOpen, ["../other.db"], /bad database/],
       [CHANNELS.dbExec, [1, "x".repeat(MAX_SQL_CHARS + 1)], /bad sql/],

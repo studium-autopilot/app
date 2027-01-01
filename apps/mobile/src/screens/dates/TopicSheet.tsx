@@ -2,13 +2,11 @@ import type { EventTopic } from "@studium-autopilot/core";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { useActions, useSnapshotSelector } from "../../state/store";
 import { Button, CompactRow, Footnote, RowGroup, Sheet, SwitchRow } from "../../ui";
 import { deviceWord } from "../settings/deviceWord";
 import { GroupRows } from "../settings/GroupRows";
 import { hasDepartmentSources, topicNote } from "../settings/sourceText";
-import { offersSuggestions } from "../settings/suggestionText";
 
 /** Every topic but `required`: deadlines, exams and semester dates always show. */
 const TOPIC_LABEL: Readonly<Record<Exclude<EventTopic, "required">, string>> = {
@@ -74,17 +72,15 @@ export function TopicSheet({ visible, onClose }: { visible: boolean; onClose: ()
       <RowGroup>
         <CompactRow title="Quellen" onPress={() => open("/quellen")} />
       </RowGroup>
-      {offersSuggestions(desktopScreens()) ? (
-        <View style={styles.start}>
-          <Button
-            label="Quelle fehlt?"
-            icon="plus.bubble"
-            variant="quiet"
-            small
-            onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })}
-          />
-        </View>
-      ) : null}
+      <View style={styles.start}>
+        <Button
+          label="Quelle fehlt?"
+          icon="plus.bubble"
+          variant="quiet"
+          small
+          onPress={() => open({ pathname: "/wunsch", params: { kind: "source" } })}
+        />
+      </View>
     </Sheet>
   );
 }

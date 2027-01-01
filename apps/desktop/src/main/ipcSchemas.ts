@@ -43,6 +43,7 @@ import {
   sinceSchema,
   sqlParamsSchema,
   sqlSchema,
+  suggestionSchema,
   switchSchema,
   syncFileSchema,
   waitSchema,
@@ -63,6 +64,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.uniAbort]: oneId,
   [CHANNELS.uniClearCookies]: args(hostsSchema),
   [CHANNELS.centralGet]: args(centralUrlSchema),
+  [CHANNELS.suggestionSend]: args(suggestionSchema),
 
   [CHANNELS.dbOpen]: args(dbNameSchema),
   [CHANNELS.dbExec]: args(positiveIdSchema, sqlSchema),
@@ -141,6 +143,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.uniAbort]: void;
   [CHANNELS.uniClearCookies]: void;
   [CHANNELS.centralGet]: Wired<HttpBytes>;
+  [CHANNELS.suggestionSend]: number | null;
 
   [CHANNELS.dbOpen]: number;
   [CHANNELS.dbExec]: void;

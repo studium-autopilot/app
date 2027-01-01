@@ -7,13 +7,10 @@ import {
   programmeOf,
 } from "@studium-autopilot/core";
 import { useState } from "react";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { requestableProgramme } from "../../services/programmeRequest";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { SheetScreen } from "../../ui";
 import { ProgrammeStep } from "../onboarding/OnboardingStepViews";
-import { missingProgrammeAction } from "./programmeText";
-import { offersSuggestions } from "./suggestionText";
 import { goBack } from "../../runtime/navigation";
 import { useNow } from "../model/useNow";
 import { PartSheet } from "./PartSheet";
@@ -23,8 +20,7 @@ import { PartSheet } from "./PartSheet";
  * A programme that heads a degree made of parts is stored with the degree's other parts that still fit it, and the sheet goes on
  * to its second part (`PartSheet`), as the first start's next step does; a single programme clears them. The programme the student
  * is in as a single programme (a B.Ed. from before parts) stays one until the part step's pick (`partsOfPick`).
- * "Mein Studiengang fehlt" first asks for the name, so it changes nothing until "Senden" ("Übernehmen" in the Windows app, which sends
- * no "Fehlt etwas?"), which stores the programme `other` and asks for it (`askForProgramme`), as the first start does.
+ * "Mein Studiengang fehlt" first asks for the name, so it changes nothing until "Senden", which stores the programme `other` and asks for it (`askForProgramme`), as the first start does.
  */
 export function ProgrammeSheet() {
   const actions = useActions();
@@ -47,7 +43,7 @@ export function ProgrammeSheet() {
       action={
         missing
           ? {
-              label: missingProgrammeAction(offersSuggestions(desktopScreens())),
+              label: "Senden",
               onPress: send,
               disabled: requestableProgramme(name) === null,
             }

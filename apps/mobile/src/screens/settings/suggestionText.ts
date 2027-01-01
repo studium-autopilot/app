@@ -1,12 +1,5 @@
 import type { SuggestionChannel, SuggestionKind, SuggestionResult } from "@studium-autopilot/core";
 
-/**
- * Whether the app offers "Fehlt etwas?" (Über, "Quelle fehlt?", "Studiengang fehlt?"): not in the Windows app, which sends no
- * request but to the university, its mail servers and the central data (docs/desktop.md, and the privacy policy says it has no
- * "Fehlt etwas?"), so its form could only answer "keine Verbindung".
- */
-export const offersSuggestions = (desktopScreens: boolean): boolean => !desktopScreens;
-
 /** "Fehlt etwas?": the three kinds of request (Philip's decision on 15). */
 export const SUGGESTION_KINDS: readonly { key: SuggestionKind; label: string }[] = [
   { key: "source", label: "Quelle" },

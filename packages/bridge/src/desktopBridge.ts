@@ -107,6 +107,15 @@ export interface DesktopCentral {
   get(url: string): Promise<Wired<{ status: number; bytes: Uint8Array }>>;
 }
 
+/**
+ * "Fehlt etwas?" (`AppStoreDeps.postJson`), sent by the main process: the page gives the body, never an address, and it goes to the
+ * phones' receiver (`SUGGESTION_URL`) alone.
+ */
+export interface DesktopSuggestions {
+  /** The receiver's HTTP status, or null when nothing arrived there. */
+  send(json: string): Promise<number | null>;
+}
+
 export interface DesktopDb {
   /** Opens (or returns the open) file and gives its handle. */
   open(name: DesktopDbName): Promise<number>;
@@ -257,12 +266,15 @@ export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
 export interface DesktopBridge {
   readonly version: 1;
+  /** The app's own version ("1.0.11"), as the phones know theirs. */
+  readonly appVersion: string;
   /** The student's folder in Explorer (`Documents\Studium Autopilot`), for `file://` URIs; `Documents/…` paths land here. */
   readonly documentsFolder: string;
   /** The folder of `DESKTOP_ATTACHMENTS` on disk, for the `file://` URIs of opened mail attachments. */
   readonly attachmentsFolder: string;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
+  readonly suggestions: DesktopSuggestions;
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;

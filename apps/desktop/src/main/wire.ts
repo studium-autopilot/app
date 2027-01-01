@@ -75,6 +75,9 @@ export const hostsSchema = v.pipe(
 
 export const centralUrlSchema = boundedString("url", 1024);
 
+/** A request's JSON: the receiver takes at most 4 KB. */
+export const suggestionSchema = boundedString("suggestion", 4096);
+
 export const appPathSchema = v.pipe(v.string("bad path"), v.check(isAppPath, "bad path"));
 
 export const fileUriSchema = v.pipe(
