@@ -99,6 +99,20 @@ export const todayJourneys = [
     ],
   },
   {
+    // The last course without a group is the button's own: the opened list, which would say it again, is gone.
+    id: "heute-group-chosen",
+    area: "heute",
+    covers: ["heute-groups"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      ...tap("Gruppe wählen (2)", "Jahresabschluss Tutorium", "Gruppe 1"),
+      ...aria('button "Gruppe wählen: Quant. Methoden Übung"'),
+      "--expect-not",
+      "Quant. Methoden Übung",
+    ],
+  },
+  {
     id: "heute-session",
     area: "heute",
     covers: ["heute-week", "heute-session", "heute-session-actions"],
