@@ -22,7 +22,6 @@ export function Pole({
   rise = 1,
   s,
   light,
-  afloat,
 }: {
   x: number;
   y: number;
@@ -31,11 +30,10 @@ export function Pole({
   rise?: number;
   s: number;
   light: Light;
-  afloat: boolean;
 }) {
   return (
     <>
-      {afloat ? <Ellipse cx={n(x)} cy={n(y)} rx={n(3 * s)} ry={n(0.9 * s)} fill={RIVER.snow} opacity={0.35} /> : null}
+      <Ellipse cx={n(x)} cy={n(y)} rx={n(3 * s)} ry={n(0.9 * s)} fill={RIVER.snow} opacity={0.35} />
       <Path
         d={`M${n(x)} ${n(y)}v${n(-poleOf(k) * rise)}`}
         stroke={light.dark ? RIVER.ironNight : RIVER.iron}
@@ -55,7 +53,6 @@ export function Flag({
   rise,
   s,
   light,
-  afloat,
 }: {
   kind: FlagKind;
   x: number;
@@ -64,11 +61,10 @@ export function Flag({
   rise: number;
   s: number;
   light: Light;
-  afloat: boolean;
 }) {
   return (
     <>
-      <Pole x={x} y={y} k={k} rise={rise} s={s} light={light} afloat={afloat} />
+      <Pole x={x} y={y} k={k} rise={rise} s={s} light={light} />
       <Path
         transform={`translate(${n(x)} ${n(y - poleOf(k) * rise)})`}
         d={clothPath(kind, k)}
@@ -117,33 +113,6 @@ export function Swans({ x, y, s, light }: { x: number; y: number; s: number; lig
           />
         );
       })}
-    </>
-  );
-}
-
-/** Students on the Neckarmauer: the warm months' afternoons and evenings. */
-export function WallSitters({ x, base, s, light }: { x: number; base: number; s: number; light: Light }) {
-  return (
-    <>
-      {[0, 6.4, 15, 20.6, 34].map((dx, i) => {
-        const px = x + dx * s;
-        return (
-          <Path
-            key={dx}
-            d={`M${n(px - 1.7 * s)} ${n(base + 0.4 * s)}v${n(-3 * s)}q0 ${n(-2 * s)} ${n(1.7 * s)} ${n(-2 * s)}t${n(1.7 * s)} ${n(2 * s)}v${n(3 * s)}l${n(0.5 * s)} ${n(3.6 * s)}h${n(-1.1 * s)}l${n(-0.6 * s)} ${n(-3 * s)}l${n(-0.6 * s)} ${n(3 * s)}h${n(-1.1 * s)}Z`}
-            fill={light.paint(RIVER.coats[i % RIVER.coats.length] ?? RIVER.coats[0])}
-          />
-        );
-      })}
-      {[0, 6.4, 15, 20.6, 34].map((dx, i) => (
-        <Circle
-          key={dx}
-          cx={n(x + dx * s)}
-          cy={n(base - 6 * s)}
-          r={n(1.5 * s)}
-          fill={light.paint(RIVER.skin[i % RIVER.skin.length] ?? RIVER.skin[0])}
-        />
-      ))}
     </>
   );
 }

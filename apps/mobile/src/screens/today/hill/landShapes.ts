@@ -1,11 +1,11 @@
-/** The view from the Österberg: the Swabian Alb, Tübingen in the valley, and the hill with its orchard in the month's colours. */
+/** The Österberg with its orchard in the month's colours, its tower and the birds over it. */
 import { mix, RIVER, TREE_YEAR, type TreePaint } from "../../../ui/tokens";
 import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
 import type { Light } from "../scene/light";
-import { cloudPath, dot, n, steady } from "../scene/pen";
+import { cloudPath, dot, steady } from "../scene/pen";
 import { heightAt, trailBand } from "./trail";
 
-/** The orchard's trees below the path, the far ones first; none stands before a signpost. */
+/** The orchard's trees below the path, the far ones first. */
 const ORCHARD: readonly (readonly [x: number, h: number, size: number])[] = [
   [182, 60, 5],
   [133, 45, 5],
@@ -21,6 +21,13 @@ export const seasonOf = (month: number) => {
   const paint = TREE_YEAR[month - 1] as TreePaint;
   return { paint, snow: paint.snow, blossom: month === 4, warm: month >= 5 && month <= 9 };
 };
+
+/** The hills' grass in a month, under its snow in winter. */
+export function grassOf(month: number): string {
+  const { paint, snow } = seasonOf(month);
+  const green = mix(paint.leaf > 0.3 && month < 9 ? paint.lit : RIVER.hill, RIVER.hill, 0.5);
+  return mix(RIVER.snow, green, snow * 0.9);
+}
 
 /** A round fruit tree on its foot; in blossom in spring, its twigs under snow in winter. */
 export function tree(
@@ -74,85 +81,6 @@ export function tree(
   ] satisfies Shape[];
 }
 
-/** What lies far off: the edge of the Alb with the Hohenzollern on its cone, and the town with its lights. */
-export function valleyShapes(frame: SceneFrame, light: Light): readonly Shape[] {
-  const { s, width, left } = frame;
-  const { X, Y, at, line, poly, rect } = chisel(frame);
-  // From the picture's own left edge: a wider card shows more of the valley.
-  const start = -left / s - 2;
-  const alb = light.paint(RIVER.farHill, 0.8);
-  const near = light.paint(RIVER.farHill, 0.62);
-  const houses: { x: number; w: number; h: number; foot: number; i: number }[] = [];
-  for (let row = 0; row < 3; row++)
-    for (let x = start - row * 3, i = row * 40; x < 112; i++) {
-      const w = 4.6 + steady(i, 71) * 3 + row * 0.8;
-      houses.push({ x, w, h: 2.6 + steady(i, 72) * 2.2 + row * 0.5, foot: 45 - row * 5.4 + steady(i, 73) * 1.2, i });
-      x += w + (steady(i, 74) > 0.72 ? 2.4 : 0.2);
-    }
-  const roofs = houses
-    .map(({ x, w, h, foot }) => poly([x - 0.4, foot + h], [x + w / 2, foot + h + w * 0.55], [x + w + 0.4, foot + h]))
-    .join("");
-  const wall = (k: number) =>
-    houses
-      .filter(({ i }) => i % 3 === k)
-      .map(({ x, w, h, foot }) => rect(x, foot, w, h))
-      .join("");
-  const windows = houses
-    .filter(({ i }) => !light.dark || steady(i, 75) > 0.3)
-    .map(({ x, w, foot, i }) => rect(x + w * (0.2 + steady(i, 76) * 0.4), foot + 0.9, 0.9, 1.2))
-    .join("");
-  const church = 58;
-  return [
-    {
-      key: "alb",
-      d: `M${at(start, 52)}L${at(start, 64)}Q${at(start + 24, 67)} ${at(8, 62)}L${at(13, 61)}Q${at(20, 71)} ${at(23, 71)}T${at(33, 61)}Q${at(52, 62)} ${at(66, 66)}T${at(104, 66)}L${n(X(150))} ${n(Y(60))}V${n(Y(50))}Z`,
-      fill: alb,
-    },
-    {
-      key: "zollern",
-      d: rect(20.6, 70, 5, 2.6) + rect(20.8, 71, 1.1, 4) + rect(22.7, 71, 1.2, 5.4) + rect(24.6, 71, 1, 3.6),
-      fill: light.paint(RIVER.castleRoof, 0.68),
-    },
-    {
-      key: "foothills",
-      d: `M${at(start, 40)}L${at(start, 55)}Q${at(18, 60)} ${at(44, 54)}T${at(112, 60)}L${at(130, 40)}Z`,
-      fill: near,
-    },
-    { key: "valley", d: rect(start, 28, 112 - start, 20), fill: light.paint(RIVER.hill, 0.5) },
-    ...[0, 1, 2].map((k) => ({
-      key: `houses${k}`,
-      d: wall(k),
-      fill: light.paint(RIVER.walls[[2, 0, 1][k] ?? 0] ?? RIVER.walls[0], 0.5),
-    })),
-    { key: "roofs", d: roofs, fill: light.paint(RIVER.roofs[2], 0.42) },
-    { key: "nave", d: rect(church - 13, 43, 14, 5), fill: light.paint(RIVER.church, 0.4) },
-    {
-      key: "naveRoof",
-      d: poly([church - 14, 48], [church - 12, 52.4], [church + 1, 52.4], [church + 1, 48]),
-      fill: light.paint(RIVER.churchRoof, 0.4),
-    },
-    { key: "steeple", d: rect(church, 43, 4.4, 14), fill: light.paint(RIVER.church, 0.36) },
-    {
-      key: "spire",
-      d: poly([church - 0.6, 57], [church + 2.2, 66], [church + 5, 57]),
-      fill: light.paint(RIVER.spire, 0.36),
-    },
-    {
-      key: "lights",
-      d: windows,
-      fill: light.dark ? RIVER.glow : light.paint(RIVER.nearBark, 0.5),
-      opacity: light.dark ? 0.95 : 0.5,
-    },
-    {
-      key: "river",
-      d: line([start, 31.6], [30, 33], [64, 31]),
-      stroke: light.waterTop,
-      width: Math.max(1, width / 160) * s,
-      opacity: 0.8,
-    },
-  ];
-}
-
 /** Three birds over the valley by day, gliding. */
 export function birdShapes(frame: SceneFrame, light: Light): readonly Shape[] {
   if (light.night) return [];
@@ -182,11 +110,7 @@ export function hillShapes(frame: SceneFrame, light: Light, month: number): read
   const { X, Y, at, line, poly } = chisel(frame);
   const { paint, snow, blossom, warm } = seasonOf(month);
   const start = -left / s - 2;
-  const grass = mix(
-    RIVER.snow,
-    mix(paint.leaf > 0.3 && month < 9 ? paint.lit : RIVER.hill, RIVER.hill, 0.5),
-    snow * 0.9,
-  );
+  const grass = grassOf(month);
   const ridge = trailBand(start, 190, 7);
   const upper = ridge.slice(0, ridge.length / 2);
   const swell = `M${at(start, 0)}L${at(start, 9)}C${at(30, 15)} ${at(70, 6)} ${at(108, 16)}S${at(164, 34)} ${at(190, 30)}L${at(190, 0)}Z`;
@@ -219,9 +143,6 @@ export function hillShapes(frame: SceneFrame, light: Light, month: number): read
       : []),
     ...towerShapes(frame, light),
     ...ORCHARD.flatMap((spot, i) => tree(frame, light, month, `tree${i}`, spot)),
-    ...[-22, -58, -96]
-      .filter((x) => x > start + 6)
-      .flatMap((x, i) => tree(frame, light, month, `far${i}`, [x, 4 + (i % 2) * 3, 7])),
   ];
 }
 

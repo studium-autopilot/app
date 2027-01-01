@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, Platform, StyleSheet } from "react-native";
 import type { SceneFrame } from "../scene/drawing";
 import type { Light } from "../scene/light";
-import { Drawing } from "../scene/SmallScene";
+import { Drawing } from "../scene/Layers";
 import { heightAt } from "./trail";
 import { studentShapes } from "./walkShapes";
 

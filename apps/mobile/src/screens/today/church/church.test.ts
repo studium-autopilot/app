@@ -1,9 +1,8 @@
 import { bundledCatalog, publishedCalendar, type ModuleState, type StudyData } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { lightAt } from "../scene/light";
-import { backdropShapes } from "./backdrop";
+import { townShapes } from "./backdrop";
 import { layersOf } from "../scene/drawing";
-import { churchFrame } from "./churchFrame";
 import { churchShapes } from "./churchShapes";
 import { isBuilt, laidStones, PARTS, STONES, wallOf } from "./stones";
 import { newStones } from "./useNewStones";
@@ -11,7 +10,13 @@ import { waitingModules } from "./waiting";
 
 const noon = lightAt({ altitude: 40, rising: true });
 const night = lightAt({ altitude: -20, rising: false });
-const frame = churchFrame(181, 156);
+
+/** As wide as an iPhone's card, and an iPad's: each thing's own measure in it. */
+const SIZES = [
+  { width: 357, height: 170, s: 0.63, ground: 170, left: 130 },
+  { width: 912, height: 164, s: 0.86, ground: 164, left: 365 },
+] as const;
+const [frame] = SIZES;
 const draw = (laid: number, waiting = 0) => churchShapes(frame, noon, { laid, waiting, minute: 745 });
 const keys = (laid: number, waiting = 0) => draw(laid, waiting).map(({ key }) => key);
 
@@ -73,14 +78,10 @@ describe("new stones", () => {
 
 describe("the picture", () => {
   it("draws every stage with whole paths, in any size and light", () => {
-    for (const [width, height] of [
-      [181, 156],
-      [187, 177],
-      [322, 176],
-    ] as const)
+    for (const size of SIZES)
       for (const light of [noon, night])
         for (let laid = 0; laid <= 180; laid += 1) {
-          const shapes = churchShapes(churchFrame(width, height), light, { laid, waiting: 6, minute: 700 });
+          const shapes = churchShapes(size, light, { laid, waiting: 6, minute: 700 });
           expect(new Set(shapes.map(({ key }) => key)).size).toBe(shapes.length);
           for (const { key, d } of shapes)
             expect(d, `${key} at ${laid}`).toMatch(/^M[^a-z]*[\d.]+(?!.*(NaN|undefined|Infinity))/);
@@ -104,13 +105,13 @@ describe("the picture", () => {
   });
 
   it("parts the drawing only where something moves", () => {
-    const layers = layersOf([...backdropShapes(frame, noon), ...draw(51, 5)]);
+    const layers = layersOf([...townShapes(frame, noon), ...draw(51, 5)]);
     expect(layers.map(({ move }) => move?.kind)).toEqual([undefined, "rope", undefined, "arm", undefined]);
     expect(layersOf(draw(180))).toHaveLength(1);
   });
 
   it("draws nothing endless for a page out of sight", () => {
-    expect(backdropShapes(churchFrame(0, 0), noon).length).toBeGreaterThan(0);
+    expect(townShapes({ width: 0, height: 0, s: 1, ground: 0, left: 98 }, noon).length).toBeGreaterThan(0);
   });
 });
 

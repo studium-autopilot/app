@@ -1,6 +1,6 @@
 /** Where the river's flags stand, and how high each flies. */
 import { addDays, type IsoDate } from "@studium-autopilot/core";
-import { deckOf, type Frame } from "./frame";
+import type { Frame } from "./frame";
 import type { River, RiverDate } from "./riverModel";
 
 export type RiverFlag = RiverDate & {
@@ -11,8 +11,6 @@ export type RiverFlag = RiverDate & {
   k: number;
   /** The pole's height as a share of a full one. */
   rise: number;
-  /** In the water, not on a bridge. */
-  afloat: boolean;
 };
 
 /** A flag's size, and how wide its cloth is at that size (`clothPath`). */
@@ -47,31 +45,13 @@ export function flagsOf(river: River, frame: Frame, from: IsoDate): readonly Riv
     .filter((entry) => entry.date >= from && entry.date < end)
     .map((entry) => {
       const next = entry.id === river.ahead[0]?.id;
-      const bridged =
-        entry.kind === "exam" &&
-        river.bridges.some(
-          (bridge) =>
-            entry.date >= bridge.start &&
-            entry.date <= bridge.end &&
-            frame.x(bridge.end) - frame.x(bridge.start) > 12 * s,
-        );
-      return {
-        ...entry,
-        next,
-        x: frame.x(entry.date) + 2 * s,
-        y: bridged ? deckOf(frame) : lane - 3 * s,
-        k: flagScale(s, next),
-        rise: 1,
-        afloat: !bridged,
-      };
+      return { ...entry, next, x: frame.x(entry.date) + 2 * s, y: lane - 3 * s, k: flagScale(s, next), rise: 1 };
     });
-  // The next date's flag stands over the others, and a bridge's over the water's: each group makes room for its own.
-  for (const afloat of [true, false]) {
-    const group = flags.filter((flag) => !flag.next && flag.afloat === afloat);
-    rises(group.map((flag) => ({ x: flag.x, cloth: clothWidth(flag.k) }))).forEach((rise, i) => {
-      const flag = group[i];
-      if (flag) flag.rise = rise;
-    });
-  }
+  // The next date's flag stands over the others, which make room for each other.
+  const others = flags.filter((flag) => !flag.next);
+  rises(others.map((flag) => ({ x: flag.x, cloth: clothWidth(flag.k) }))).forEach((rise, i) => {
+    const flag = others[i];
+    if (flag) flag.rise = rise;
+  });
   return flags;
 }

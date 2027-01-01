@@ -1,4 +1,4 @@
-/** The student from the hill, at their desk. */
+/** The student from the hill, over a book on the Neckar wall. */
 import { mix, RIVER } from "../../../ui/tokens";
 import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
 import { inside, type Light } from "../scene/light";
@@ -75,7 +75,7 @@ export function studentShapes(frame: SceneFrame, light: Light, working: boolean)
   ];
 }
 
-/** The arm over the desk: the pen moves along the page, or the hand holds the tea. */
+/** The arm over the book: the pen moves along the page, or the hand holds the tea. */
 export function armShapes(frame: SceneFrame, light: Light, working: boolean): readonly Shape[] {
   const { s } = frame;
   const { X, Y, at, line, rect } = chisel(frame);

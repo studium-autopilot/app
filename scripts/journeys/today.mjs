@@ -9,11 +9,11 @@ export const todayJourneys = [
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...expect("Guten Tag", "Montag, 16. November", "3. FS · WS 2026/27", "Woche 6 von 16 noch 82 Tage"),
+      ...expect("Guten Tag", "Montag, 16. November Woche 6 von 16"),
       ...aria(
         'slider "Semesterverlauf · WS 2026/27"',
-        'button "in 2 Tagen Abgabe Übungsblatt 4 Mi 18.11. · 12:00"',
-        'button "51 ECTS von 180 OP bestanden"',
+        'button "in 2 Tagen · Abgabe Übungsblatt 4 · Mi 18.11. · 12:00"',
+        'button "51 ECTS von 180"',
         'button "Gesamtnote 2,16 · Ziel 2,0"',
         'tab "Fristen',
       ),
@@ -28,11 +28,14 @@ export const todayJourneys = [
       "--viewport",
       "ipad",
       ...expect("Guten Tag", "4 Änderungen", "7 neue Unterlagen", "Gruppe wählen (2)"),
+      // The lists beside the picture name the next dates.
+      "--expect-not",
+      "in 2 Tagen Abgabe Übungsblatt 4",
     ],
   },
   {
-    // The dashboard's order: the semester with its next deadline and exam, Lernen, ECTS and grade, the week, the lists, then the
-    // notices.
+    // The dashboard's order: the greeting over the semester, Lernen, ECTS and grade, the next deadline and exam, the week, the
+    // lists, then the notices.
     id: "heute-order",
     area: "heute",
     covers: ["heute-river", "heute-desk", "heute-week", "heute-changes"],
@@ -40,9 +43,8 @@ export const todayJourneys = [
       ...monday("14:00"),
       ...IPHONE,
       ...expect(
-        "Mär in 2 Tagen Abgabe Übungsblatt 4 Mi 18.11. · 12:00 in 21 Tagen Klausur Global Strategy Mo 07.12. · 10:00",
-        "2 Std. 35 Min. heute lernen 13 Karten 51 ECTS von 180 OP bestanden",
-        "2,16 Gesamtnote Ziel 2,0 Diese Woche",
+        "Mär 2 Std. 35 Min. heute lernen 51 ECTS von 180 2,16 Ziel 2,0 Gesamtnote",
+        "in 2 Tagen Abgabe Übungsblatt 4 in 21 Tagen Klausur Global Strategy Diese Woche",
       ),
       ...aria(
         'beginnt später - button "Gruppe wählen (2)" - tablist',
@@ -53,7 +55,7 @@ export const todayJourneys = [
     ],
   },
   {
-    // Exams not registered stand above the semester.
+    // Exams not registered stand between the picture and the week.
     id: "heute-registration",
     area: "heute",
     covers: ["heute-registration"],
@@ -63,7 +65,7 @@ export const todayJourneys = [
       "--time",
       "10:00",
       ...IPHONE,
-      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - slider "Semesterverlauf'),
+      ...aria('button "4 Prüfungen nicht angemeldet noch 4 Tage" - text: Diese Woche'),
     ],
   },
   {

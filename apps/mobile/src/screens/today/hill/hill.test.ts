@@ -2,11 +2,16 @@ import type { GradeScale, OverallGrade } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { layersOf } from "../scene/drawing";
 import { lightAt } from "../scene/light";
-import { hillFrame } from "./hillFrame";
 import { hillView } from "./hillModel";
-import { birdShapes, hillShapes, valleyShapes } from "./landShapes";
+import { birdShapes, hillShapes } from "./landShapes";
 import { GATE, heightAt } from "./trail";
 import { studentShapes, walkShapes } from "./walkShapes";
+
+/** As wide as an iPhone's card, and an iPad's: each thing's own measure in it. */
+const SIZES = [
+  { width: 357, height: 170, s: 0.66, ground: 170, left: 234 },
+  { width: 912, height: 164, s: 0.98, ground: 164, left: 729 },
+] as const;
 
 const GRADES: GradeScale = { steps: [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 5], passedUpTo: 4, decimals: 2 };
 const POINTS: GradeScale = { kind: "points", max: 18, passedFrom: 4, decimals: 2, toGrade: [{ from: 0, grade: 5 }] };
@@ -32,18 +37,12 @@ describe("where a grade stands", () => {
   it("rises all the way, so no better grade ever stands lower", () => {
     for (let x = GATE; x < 188; x += 1) expect(heightAt(x + 1)).toBeGreaterThan(heightAt(x));
   });
-
-  it("marks the scale's grades, the ends with their numbers", () => {
-    expect(hillView(overall(2), null, GRADES).signs.map(({ text }) => text)).toEqual(["4,0", "3,0", "2,0", "1,0"]);
-    const points = hillView(overall(9), null, POINTS).signs.map(({ text }) => text);
-    expect(points).toEqual(["4", "7", "10", "13", "16", "18"]);
-  });
 });
 
 describe("the words", () => {
   it("say the grade and the goal, and a tick once it is reached", () => {
     const open = hillView(overall(2.16), 2, GRADES);
-    expect([open.title, ...open.lines, open.goalLine]).toEqual(["2,16", "Gesamtnote", "Ziel 2,0"]);
+    expect([open.title, open.lacking, open.goalLine]).toEqual(["2,16", null, "Ziel 2,0"]);
     expect(open.label).toBe("Gesamtnote 2,16 · Ziel 2,0");
     const done = hillView(overall(1.9), 2, GRADES);
     expect(done.goalLine).toBe("Ziel 2,0 ✓");
@@ -70,9 +69,9 @@ describe("the words", () => {
 
   it("name what is missing instead of a goal, and no flag stands unexplained", () => {
     const view = hillView(overall(null, { missing: ["J1"] }), 2, GRADES);
-    expect(view).toMatchObject({ lines: ["Gesamtnote", "1 Note fehlt"], goalLine: null, goal: null });
+    expect(view).toMatchObject({ lacking: "1 Note fehlt", goalLine: null, goal: null });
     const mixed = hillView(overall(null, { mixedScales: true }), 2, GRADES);
-    expect(mixed).toMatchObject({ title: "keine Gesamtnote", lines: [], goalLine: null, goal: null });
+    expect(mixed).toMatchObject({ title: "keine Gesamtnote", lacking: null, goalLine: null, goal: null });
   });
 });
 
@@ -80,20 +79,15 @@ describe("the picture", () => {
   const lights = [lightAt({ altitude: 40, rising: true }), lightAt({ altitude: -20, rising: false })];
 
   it("draws every month, light, size and grade with whole paths", () => {
-    for (const [width, height] of [
-      [176, 156],
-      [316, 176],
-    ] as const)
+    for (const frame of SIZES)
       for (const light of lights)
         for (let month = 1; month <= 12; month++)
           for (const grade of [null, 4, 2.16, 1]) {
-            const frame = hillFrame(width, height);
             const view = hillView(overall(grade), 2, GRADES);
             const shapes = [
               ...birdShapes(frame, light),
-              ...valleyShapes(frame, light),
               ...hillShapes(frame, light, month),
-              ...walkShapes(frame, light, { ...view, month }).shapes,
+              ...walkShapes(frame, light, { ...view, month }),
               ...studentShapes(frame, light, view.here, month, view.reached),
             ];
             expect(new Set(shapes.map(({ key }) => key)).size).toBe(shapes.length);
@@ -102,24 +96,23 @@ describe("the picture", () => {
   });
 
   it("draws nothing endless for a page out of sight", () => {
-    for (const light of lights) expect(hillShapes(hillFrame(0, 0), light, 6).length).toBeGreaterThan(0);
+    for (const light of lights)
+      expect(hillShapes({ width: 0, height: 0, s: 0.66, ground: 0, left: -123 }, light, 6).length).toBeGreaterThan(0);
   });
 
   it("turns the flag away from a student who passed it", () => {
     const [light] = lights;
     if (!light) throw new Error("no light");
     const cloth = (reached: boolean) =>
-      walkShapes(hillFrame(176, 156), light, { here: 90, goal: 80, reached, signs: [], month: 6 }).shapes.find(
-        ({ key }) => key === "goalCloth",
-      )?.d;
+      walkShapes(SIZES[0], light, { here: 90, goal: 80, reached, month: 6 }).find(({ key }) => key === "goalCloth")?.d;
     expect(cloth(true)).not.toBe(cloth(false));
   });
 
   it("is few layers: the birds, the land, the flag", () => {
     const [light] = lights;
     if (!light) throw new Error("no light");
-    const frame = hillFrame(176, 156);
+    const [frame] = SIZES;
     const walk = walkShapes(frame, light, { ...hillView(overall(2.16), 2, GRADES), month: 12 });
-    expect(layersOf([...birdShapes(frame, light), ...hillShapes(frame, light, 12), ...walk.shapes])).toHaveLength(3);
+    expect(layersOf([...birdShapes(frame, light), ...hillShapes(frame, light, 12), ...walk])).toHaveLength(3);
   });
 });

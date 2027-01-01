@@ -1,4 +1,4 @@
-/** Heute's semester as a river: its weeks, the dates that stand in it, and where the exam periods cross it. */
+/** Heute's semester as a river: its weeks and the dates that stand in it. */
 import {
   addDays,
   daysBetween,
@@ -33,7 +33,6 @@ export interface River {
   ahead: readonly RiverDate[];
   /** The days of the exams the student wrote in this semester. */
   written: readonly IsoDate[];
-  bridges: readonly { start: IsoDate; end: IsoDate }[];
 }
 
 const monthOf = (date: IsoDate) => Number(date.slice(5, 7));
@@ -42,7 +41,6 @@ export function riverOf(study: StudyData, semester: SemesterWeeks, today: IsoDat
   const { weeks } = semester;
   const last = semester.semester.end;
   const start = weeks[0]?.monday ?? semester.semester.start;
-  const end = addDays(start, weeks.length * 7 - 1);
   const exams = examsInChosenSitting(study, today).filter(
     (exam) => !exam.interimTest && !notStudentsExam(exam, study, today),
   );
@@ -54,16 +52,6 @@ export function riverOf(study: StudyData, semester: SemesterWeeks, today: IsoDat
       .filter((exam) => exam.open)
       .map((exam) => ({ kind: "exam" as const, id: exam.event.id, date: exam.date, exam })),
   ].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  // Two departments' exam periods may overlap: one bridge, not two drawn over each other.
-  const bridges: { start: IsoDate; end: IsoDate }[] = [];
-  for (const period of [...study.calendar.examPeriods].sort((a, b) => (a.start < b.start ? -1 : 1))) {
-    if (period.end < start || period.start > end) continue;
-    const from = period.start < start ? start : period.start;
-    const to = period.end > end ? end : period.end;
-    const before = bridges[bridges.length - 1];
-    if (before && from <= addDays(before.end, 1)) before.end = to > before.end ? to : before.end;
-    else bridges.push({ start: from, end: to });
-  }
   return {
     start,
     days: weeks.length * 7,
@@ -77,7 +65,6 @@ export function riverOf(study: StudyData, semester: SemesterWeeks, today: IsoDat
     }),
     ahead,
     written: exams.filter((exam) => exam.date < today && exam.date >= start).map((exam) => exam.date),
-    bridges,
   };
 }
 

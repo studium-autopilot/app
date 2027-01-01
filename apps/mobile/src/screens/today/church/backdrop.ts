@@ -1,4 +1,4 @@
-/** The old town behind the Stiftskirche: a row of houses in the haze, their windows lit in the dark. */
+/** The old town round the Stiftskirche: a row of houses in the haze, their windows lit in the dark. */
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
 import { box, n, steady } from "../scene/pen";
@@ -17,8 +17,9 @@ const WALLS = [RIVER.walls[0], RIVER.walls[1], RIVER.walls[3], RIVER.walls[6]] a
 
 function row(units: number): readonly House[] {
   const houses: House[] = [];
-  for (let x = -4, i = 0; x < units; i++) {
+  for (let x = 0, i = 0; x < units; i++) {
     const w = 9 + steady(i, 7) * 6;
+    if (houses.length && x + w > units) break;
     houses.push({ x, w, h: 11 + steady(i, 8) * 9, i });
     // Here and there a lane between two houses.
     x += w + (steady(i, 9) > 0.8 ? 5 : 0.4);
@@ -29,9 +30,10 @@ function row(units: number): readonly House[] {
 /** Every third house turns its long side to the square, the others their gable. */
 const isLong = ({ i }: House) => i % 3 === 0;
 
-export function backdropShapes({ width, s, ground }: SceneFrame, light: Light): readonly Shape[] {
-  const houses = row(width / s);
-  const at = (x: number, h: number) => `${n(x * s)} ${n(ground - h * s)}`;
+export function townShapes({ width, s, ground, left }: SceneFrame, light: Light): readonly Shape[] {
+  const X = (x: number) => left + x * s;
+  const houses = row((width - left) / s);
+  const at = (x: number, h: number) => `${n(X(x))} ${n(ground - h * s)}`;
   const poly = (...points: readonly (readonly [number, number])[]) => `M${points.map(([x, h]) => at(x, h)).join("L")}Z`;
   const wall = (house: House) => {
     const { x, w, h } = house;
@@ -57,7 +59,7 @@ export function backdropShapes({ width, s, ground }: SceneFrame, light: Light): 
     [0.22, 0.6].flatMap((share, column) =>
       [2, 7]
         .filter((sill, floor) => sill + 3 < h && (!light.dark || steady(i * 4 + column * 2 + floor, 4) > 0.45))
-        .map((sill) => box((x + w * share) * s, ground - (sill + 3) * s, 1.7 * s, 2.5 * s)),
+        .map((sill) => box(X(x + w * share), ground - (sill + 3) * s, 1.7 * s, 2.5 * s)),
     ),
   );
   return [

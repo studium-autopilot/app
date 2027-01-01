@@ -1,0 +1,126 @@
+import type { EctsSummary, IsoDate, OverallGrade } from "@studium-autopilot/core";
+import { describe, expect, it, vi } from "vitest";
+import { renderUi, testEnv } from "../../../ui/testing/renderUi";
+
+vi.mock("react-native", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.reactNative);
+vi.mock("react-native-safe-area-context", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.safeArea);
+vi.mock("expo-symbols", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.expoSymbols);
+vi.mock("expo-haptics", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.expoHaptics);
+vi.mock("expo-router", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.expoRouter);
+vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
+vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
+
+import { bundledCatalog } from "@studium-autopilot/core";
+import { deskView } from "../desk/deskModel";
+import { townShapes } from "../church/backdrop";
+import { hillView } from "../hill/hillModel";
+import { hillShapes } from "../hill/landShapes";
+import { walkShapes } from "../hill/walkShapes";
+import { frameFor } from "../river/frame";
+import type { River } from "../river/riverModel";
+import { lightAt } from "../scene/light";
+import { castleShapes } from "./castleShapes";
+import { numbersOf } from "./numberModel";
+import { PanoramaHead } from "./PanoramaHead";
+import { placesIn } from "./places";
+
+const river: River = { start: "2026-10-12" as IsoDate, days: 175, weeks: [], ahead: [], written: [] };
+const ects = { earned: 51, total: 180, complete: false } as EctsSummary;
+const grade = (value: number | null, missing: string[] = []): OverallGrade => ({
+  grade: value,
+  groups: [],
+  invalid: [],
+  missing,
+});
+const { grades } = bundledCatalog();
+const desk = deskView({
+  plan: { today: [{ minutes: 155 }], spent: 0 } as unknown as Parameters<typeof deskView>[0]["plan"],
+  cards: 13,
+  unloaded: false,
+  asks: false,
+  cardsOnly: false,
+});
+
+describe("placesIn", () => {
+  it("stands the desk, the church and the hill apart from each other, at every width", () => {
+    for (const width of [304, 357, 424, 600, 704, 796, 912, 992]) {
+      const { desk: wall, church, hill, town } = placesIn(frameFor(width, river, 80));
+      // The student's chair ends at 150, the blocks beside the church at 179, and the way uphill begins at 20.
+      expect(wall.left + 150 * wall.s, `desk at ${width}`).toBeLessThanOrEqual(church.left + 6 * church.s);
+      expect(church.left + 152 * church.s, `church at ${width}`).toBeLessThanOrEqual(hill.left + 20 * hill.s);
+      expect(hill.left + 187 * hill.s).toBeCloseTo(width, 6);
+      expect(town.width).toBeGreaterThan(church.left);
+    }
+  });
+});
+
+describe("the picture", () => {
+  it("has no broken path at any width, a page out of sight's too", () => {
+    const light = lightAt({ altitude: 40, rising: true });
+    for (const width of [0, 1, 357, 912]) {
+      const frame = frameFor(width, river, 80);
+      const places = placesIn(frame);
+      const shapes = [
+        ...castleShapes(frame, light, 6),
+        ...hillShapes(places.hill, light, 6),
+        ...townShapes(places.town, light),
+        ...walkShapes(places.hill, light, { here: 90, goal: 120, reached: false, month: 6 }),
+      ];
+      for (const { key, d } of shapes) expect(d, `${key} at ${width}`).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  });
+});
+
+describe("numbersOf", () => {
+  const said = (...args: Parameters<typeof numbersOf>) =>
+    numbersOf(...args).map(({ title, line, goal }) => [title.replaceAll("\u00a0", " "), line, goal]);
+
+  it("says time, credits and grade, each with what it is", () => {
+    expect(said(desk, ects, hillView(grade(2.16), 2, grades))).toEqual([
+      ["2 Std. 35 Min.", "heute lernen", null],
+      ["51 ECTS", "von 180", null],
+      ["2,16", "Gesamtnote", "Ziel 2,0"],
+    ]);
+  });
+
+  it("says what is missing for a grade, or the goal under it", () => {
+    expect(said(desk, ects, hillView(grade(null), 2, grades))[2]).toEqual(["noch keine Note", "Ziel 2,0", null]);
+    expect(said(desk, ects, hillView(grade(null, ["J1"]), 2, grades))[2]?.[1]).toBe("1 Note fehlt");
+  });
+
+  it("is the cards alone for a programme the app doesn't have", () => {
+    const [only, ...rest] = numbersOf(desk, null, null);
+    expect(rest).toEqual([]);
+    expect(only?.href).toBe("/karteikarten");
+  });
+});
+
+describe("PanoramaHead", () => {
+  const head = (name: string, width = 377) =>
+    renderUi(
+      <PanoramaHead
+        minute={9 * 60}
+        name={name}
+        width={width}
+        lines={["Montag, 16. November", "Woche 6 von 16"]}
+        ink="#000"
+        onHeight={() => {}}
+      />,
+      { width: 393, height: 852, fontScale: 1 },
+    );
+
+  it("reads a long name as one sentence, its lines under each other", () => {
+    const said = head("Maria Johanna Katharina").findByLabel("Guten Morgen, Maria Johanna Katharina");
+    expect(said.props["accessibilityRole"]).toBe("header");
+  });
+
+  it("opens the search Studium's magnifier opens", () => {
+    (head("Anna").findByLabel("Suchen").props["onPress"] as () => void)();
+    expect(testEnv.pushed).toEqual(["/studium/suche"]);
+  });
+
+  it("lets a finger through to the river everywhere but on the magnifier", () => {
+    const views = head("Anna").findAllByType("View");
+    expect(views[0]?.style.pointerEvents).toBe("box-none");
+  });
+});

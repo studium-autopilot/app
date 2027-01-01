@@ -1,8 +1,7 @@
-/** What Heute's Lernen card says, and what lies on its desk. */
-import type { ModuleCode, ProgrammeCatalog, TodayPick } from "@studium-autopilot/core";
+/** What Heute says about Lernen, and what lies beside the student in its picture. */
+import type { ModuleCode, TodayPick } from "@studium-autopilot/core";
 import { count, joinParts, minutes } from "../../../ui/text";
 import type { PlanTotals } from "../../learning/todayModel";
-import { moduleShort } from "../../model/moduleNames";
 import { NOT_LOADED } from "../emptyTiles";
 import type { Book } from "./pileShapes";
 
@@ -14,7 +13,7 @@ export interface DeskInput {
   unloaded: boolean;
   /** The Lernplan still asks where the student stands (`asksForStand`), so its empty day says nothing. */
   asks: boolean;
-  /** A programme without a Lernplan in the app: the card counts its cards alone. */
+  /** A programme without a Lernplan in the app: only its cards count. */
   cardsOnly: boolean;
 }
 
@@ -23,7 +22,7 @@ export interface DeskView {
   /** The title is words, set smaller than a number. */
   inWords: boolean;
   line: string | null;
-  /** The cards' line behind their mark, where the title is the time. */
+  /** The cards due, where the title is the time. */
   cardsLine: string | null;
   /** The whole for a screen reader. */
   label: string;
@@ -67,12 +66,10 @@ export function deskView({ plan, cards, unloaded, asks, cardsOnly }: DeskInput):
 /** Today's rows as books: the open ones first, each in its module's colour; a to-do is a plain notebook. */
 export function booksOf(
   plan: { today: readonly TodayPick[]; done: readonly TodayPick[] },
-  catalog: ProgrammeCatalog,
   colourOf: (code: ModuleCode | null | undefined) => string,
 ): readonly Book[] {
   const book = (pick: TodayPick, done: boolean): Book => ({
     key: pick.id,
-    name: pick.moduleCode ? moduleShort(catalog, pick.moduleCode) : "To-do",
     colour: colourOf(pick.moduleCode),
     done,
   });

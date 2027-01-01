@@ -85,19 +85,7 @@ export function weekGridWidth(input: {
   return Math.max(0, Math.floor(card - 2 * input.pad - 1));
 }
 
-/** The small pictures' height at least (ECTS, Gesamtnote): an iPhone's, an upright iPad's, and in landscape, where the row beside the river gives
- * them more; and the desk's (Lernen) where it has a row of its own. */
-export const PICTURE_HEIGHT = { phone: 156, upright: 176, column: 150, desk: 116 } as const;
-
-/** A small picture's width in its first frame: half an iPhone, a third of an upright iPad, half the lists' column in landscape. */
-export function pictureWidth(input: { width: number; margin: number; regular: boolean; landscape: boolean }): number {
-  const row = input.width - 2 * input.margin;
-  if (!input.regular) return Math.floor((row - SPACE.s) / 2);
-  if (!input.landscape) return Math.floor((row - 2 * SPACE.m) / 3);
-  return Math.floor(((row - SPACE.m) / (WEEK_FLEX + 1) - SPACE.m) / 2);
-}
-
-/** The width of the river's card, as the week under it: the page's, or in landscape the column beside the lists. */
+/** The picture's width, as the week under it: the page's, or in landscape the column beside the lists. */
 export function leadWidth(input: { width: number; margin: number; gap: number; landscape: boolean }): number {
   const row = input.width - 2 * input.margin;
   return Math.floor(input.landscape ? ((row - input.gap) * WEEK_FLEX) / (WEEK_FLEX + 1) : row);

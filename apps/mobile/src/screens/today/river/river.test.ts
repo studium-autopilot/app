@@ -79,21 +79,30 @@ describe("riverOf", () => {
     expect(day("2027-02-01").river.written).toEqual(["2027-01-30"]);
   });
 
-  it("ends a bridge with the semester and plants no tree of the month after it", () => {
+  it("has no week of the month after the semester", () => {
     const { river } = day("2026-12-14");
     const last = river.weeks[river.weeks.length - 1];
-    expect(river.bridges).toHaveLength(2);
-    expect(river.bridges[1]?.start).toBe("2027-03-30");
     expect(last?.month).toBe(3);
   });
 
   it("keeps every day on the picture", () => {
     const { river } = day("2026-12-14");
     for (const width of [343, 914]) {
-      const frame = frameFor(width, river);
+      const frame = frameFor(width, river, 80);
       expect(frame.x(river.start)).toBeGreaterThan(0);
       expect(frame.x("2027-03-31")).toBeLessThan(width);
       expect(frame.x("2028-01-01")).toBeLessThan(width);
+    }
+  });
+});
+
+describe("frameFor", () => {
+  it("makes the sky taller for more words and leaves the land under them as it is", () => {
+    const { river } = day("2026-12-14");
+    for (const width of [343, 914]) {
+      const [short, long] = [frameFor(width, river, 80), frameFor(width, river, 240)];
+      expect(long.base - short.base).toBe(160);
+      expect(long.height - long.base).toBe(short.height - short.base);
     }
   });
 });
@@ -107,13 +116,13 @@ describe("flags", () => {
     expect(at(0, 2, 4)).toEqual(["high", "low", "high"]);
   });
 
-  it("stands an exam on its period's bridge and every other date in the water, none behind the boat", () => {
+  it("stands every date that is still ahead in the water, none behind the boat", () => {
     const { river } = day("2026-12-14");
-    const flags = flagsOf(river, frameFor(343, river), "2026-12-21");
-    expect(flags.map(({ id, afloat, next }) => [id, afloat, next])).toEqual([
-      ["Prüfungsanmeldung", true, false],
-      ["Klausur Jahresabschluss", false, false],
-      ["Klausur Mikro II", false, false],
+    const flags = flagsOf(river, frameFor(343, river, 80), "2026-12-21");
+    expect(flags.map(({ id, next }) => [id, next])).toEqual([
+      ["Prüfungsanmeldung", false],
+      ["Klausur Jahresabschluss", false],
+      ["Klausur Mikro II", false],
     ]);
   });
 });

@@ -1,78 +1,65 @@
-/** What lies on the desk: today's books, the cards that are due, or a cat. */
+/** What lies beside the student: today's books, the cards that are due, or a cat. */
 import { mix, RIVER } from "../../../ui/tokens";
-import { textWidth } from "../../../ui/text";
-import { chisel, type Label, type SceneFrame, type Shape } from "../scene/drawing";
-import { inkOn, inside, type Light } from "../scene/light";
+import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
+import { inside, type Light } from "../scene/light";
 import { n, steady } from "../scene/pen";
 
 export interface Book {
   key: string;
-  /** The module's short name on its spine, as the timetable has it. */
-  name: string;
   /** The module's colour everywhere in the app. */
   colour: string;
   done: boolean;
 }
 
-/** As many books as the window leaves room for; the words say the whole time. */
+/** As many books as stand under the castle; the number below says the whole time. */
 const MOST = 5;
 const TALL = 11;
 /** The longest book, and how far in from its ends the bands lie. */
 const LONGEST = 68;
-const BAND = 2.2;
-/** A book's cover beside its name: the bands and a gap at both ends. */
-const ENDS = 2 * (BAND + 1.2);
-const NAME = 8.8;
-/** A name's width at `NAME`. iOS spaces type this small wider than the 12 pt the measure is for, by 6 %. */
-const nameWidth = (text: string) => textWidth(text, "semibold", NAME) * 1.06;
+const BAND = 3;
 
 /** Today's books, the next on top; the ones that are done lie at the bottom, paler and with their tick. */
-export function stackShapes(frame: SceneFrame, light: Light, books: readonly Book[]) {
+export function stackShapes(frame: SceneFrame, light: Light, books: readonly Book[]): readonly Shape[] {
   const { s } = frame;
-  const { X, Y, rect, line } = chisel(frame);
+  const { rect, line } = chisel(frame);
   // The open ones lie on top, in the plan's order.
   const order = [...books.filter((book) => !book.done), ...books.filter((book) => book.done)].slice(0, MOST).reverse();
-  const shapes: Shape[] = [];
-  const labels: Label[] = [];
   let darker = false;
-  order.forEach((book, level) => {
-    const text = book.done ? `${book.name} ✓` : book.name;
-    const name = nameWidth(text);
-    const wide = Math.min(LONGEST, Math.max(44, name + ENDS));
-    const x =
-      4 + (LONGEST - wide) / 2 + (steady(level + text.length, 41) - 0.5) * Math.max(3, Math.min(5, LONGEST - wide));
+  return order.flatMap((book, level) => {
+    const wide = LONGEST - Math.round(steady(level, 43) * 22);
+    const x = 4 + (LONGEST - wide) * steady(level, 41);
     const h = level * TALL;
     // Two of one module on each other: every other one a shade darker, or they read as one thick book.
     darker = order[level - 1]?.colour === book.colour && !darker;
     const cover = darker ? mix(book.colour, RIVER.shadow, 0.82) : book.colour;
     const colour = inside(light, book.done ? mix(cover, RIVER.flagEdge, 0.5) : cover, 0.6);
-    const pale = mix(RIVER.flagEdge, colour, 0.5);
-    shapes.push(
+    const band = (at: number) => line([at, h], [at, h + TALL - 0.8]);
+    const middle = x + wide / 2;
+    return [
       { key: `book${book.key}`, d: rect(x, h, wide, TALL - 0.7), fill: colour },
       {
         key: `bands${book.key}`,
-        d:
-          line([x + BAND, h], [x + BAND, h + TALL - 0.8]) +
-          line([x + wide - BAND, h], [x + wide - BAND, h + TALL - 0.8]),
-        stroke: pale,
+        d: band(x + BAND) + band(x + wide - BAND),
+        stroke: mix(RIVER.flagEdge, colour, 0.5),
         width: 0.9 * s,
         opacity: 0.8,
       },
       { key: `edge${book.key}`, d: rect(x, h, wide, 1.1), fill: light.shade, opacity: 0.25 },
-    );
-    labels.push({
-      key: book.key,
-      text,
-      x: X(x + wide / 2),
-      y: Y(h + TALL / 2),
-      ink: inkOn(colour),
-      size: NAME * Math.min(1, (wide - ENDS) / name),
-    });
+      ...(book.done
+        ? [
+            {
+              key: `tick${book.key}`,
+              d: line([middle - 3.4, h + 5.4], [middle - 0.8, h + 2.8], [middle + 4, h + 8.4]),
+              stroke: RIVER.iron,
+              width: 1.7 * s,
+            },
+          ]
+        : []),
+    ];
   });
-  return { shapes, labels };
 }
 
-/** A few index cards leaning on the books; the same card stands before their line in the words. */
+/** A few index cards leaning on the books. */
 export function cardShapes(frame: SceneFrame, light: Light): readonly Shape[] {
   const { s } = frame;
   const { poly, line } = chisel(frame);
@@ -104,7 +91,7 @@ export function catShapes(frame: SceneFrame, light: Light): readonly Shape[] {
   const { X, Y, at, line } = chisel(frame);
   const fur = inside(light, RIVER.nearBark, 0.4);
   const dark = inside(light, RIVER.iron, 0.4);
-  // It breathes; its foot stays on the desk.
+  // It breathes; its foot stays on the wall.
   const move = { kind: "breath", x: X(38), y: Y(0) } as const;
   const shapes: Shape[] = [
     {

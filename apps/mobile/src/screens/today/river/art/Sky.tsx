@@ -1,5 +1,5 @@
 import { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
-import type { Frame } from "../frame";
+import { WIDE, type Frame } from "../frame";
 import type { Light } from "../../scene/light";
 import { cloudPath, moonPath, n, steady } from "../../scene/pen";
 import type { Sun } from "../../scene/sun";
@@ -7,7 +7,7 @@ import { RIVER } from "../../../../ui/tokens";
 
 const STARS = 48;
 
-/** The sky with the sun or the moon, clear of the words at the top left and right. */
+/** The sky with the sun or the moon, between the church's spire and the tower on the hill, clear of the words at the left. */
 export function Sky({
   id,
   frame,
@@ -21,23 +21,24 @@ export function Sky({
   sun: Sun;
   moon: number;
 }) {
-  const { width, base, s } = frame;
+  const { width, base, water, words, s } = frame;
   const day = Math.max(-1, Math.min(1, sun.hourAngle / 90));
-  const x = light.night ? width * 0.6 : width * (0.63 - day * 0.2);
-  const y = light.night ? base * 0.4 : base * (0.62 - Math.min(1, Math.max(0, sun.altitude) / 30) * 0.23);
+  const up = Math.min(1, Math.max(0, sun.altitude) / 30);
+  const x = width * (width >= WIDE ? 0.68 : 0.75) - (light.night ? 0 : day * 16 * s);
+  const y = base - (light.night ? 108 : 64 + 48 * up);
   // A new moon is no moon: a thin crescent stays, so the night has its light.
   const phase = moon < 0.08 ? 0.08 : moon > 0.92 ? 0.92 : moon;
-  const clear = (sx: number, sy: number) => sy > base * 0.42 || (sx > width * 0.64 && sx < width * 0.74);
+  const clear = (sx: number, sy: number) => sy > words || (sy > words * 0.55 && sx > width * 0.6);
   return (
     <>
       <Defs>
         <LinearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           {/* One colour as far down as the words reach. */}
-          <Stop offset="0.4" stopColor={light.top} />
+          <Stop offset={n(Math.min(0.7, words / water))} stopColor={light.top} />
           <Stop offset="1" stopColor={light.low} />
         </LinearGradient>
       </Defs>
-      <Rect width={width} height={frame.water} fill={`url(#${id}sky)`} />
+      <Rect width={width} height={water} fill={`url(#${id}sky)`} />
       {light.night
         ? Array.from({ length: STARS }, (_, i) => ({
             i,
@@ -70,20 +71,19 @@ export function Sky({
   );
 }
 
-/** Three long clouds, drawn once and moved as one. */
+/** Two long clouds at the right end of the sky, drawn once and moved as one. */
 export function Clouds({ frame, light }: { frame: Frame; light: Light }) {
   const { width, base, s } = frame;
   const fill = light.paint(RIVER.cloud, light.dark ? 0.45 : 0.1);
   return (
     <G opacity={light.night ? 0.16 : 0.6}>
       {[
-        [0.2, 0.5, 30],
-        [0.78, 0.44, 22],
-        [0.9, 0.55, 26],
-      ].map(([x = 0, y = 0, r = 0], i) => (
+        [0.82, 118, 20],
+        [0.93, 103, 19],
+      ].map(([x = 0, h = 0, r = 0], i) => (
         <G key={x}>
-          <Path d={cloudPath(width * x, base * y, r * s, 4.4 * s, 11, i + 60)} fill={fill} />
-          <Path d={cloudPath(width * x + 7 * s, base * y - 3.6 * s, r * 0.46 * s, 4.4 * s, 8, i + 70)} fill={fill} />
+          <Path d={cloudPath(width * x, base - h, r * s, 4.4 * s, 11, i + 60)} fill={fill} />
+          <Path d={cloudPath(width * x + 7 * s, base - h - 3.6 * s, r * 0.46 * s, 4.4 * s, 8, i + 70)} fill={fill} />
         </G>
       ))}
     </G>
