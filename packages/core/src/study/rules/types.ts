@@ -199,6 +199,8 @@ export type OrientationKind = (typeof ORIENTATION_KINDS)[number];
  * some from each of several lists ("INFM1110 oder INFM1120 und INFM1010 oder INFM1020"): each group's ECTS from its modules
  * too, so the total alone never reads as met. `kind`: `orientationExam` where absent. `dueStudySemester`: the earlier semester by
  * whose end the ordinance says it should be passed ("soll bis zum Ende des zweiten Semesters"), before the last one.
+ * `repeatWithinSemesters`: a failed part counts only when repeated that many study semesters later ("einmal im darauffolgenden
+ * Fachsemester"), which can bring the last day forward.
  */
 export interface OrientationRule {
   kind?: OrientationKind;
@@ -206,6 +208,7 @@ export interface OrientationRule {
   requiredEcts: number;
   deadlineStudySemester: number;
   dueStudySemester?: number;
+  repeatWithinSemesters?: number;
   groups?: readonly { modules: readonly ModuleCode[]; requiredEcts: number }[];
 }
 

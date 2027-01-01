@@ -1509,6 +1509,7 @@
         "requiredEcts": 3,
         "deadlineStudySemester": 3,
         "dueStudySemester": 2,
+        "repeatWithinSemesters": 1,
         "groups": [
           {
             "modules": [
@@ -2066,6 +2067,7 @@
         "requiredEcts": 3,
         "deadlineStudySemester": 3,
         "dueStudySemester": 2,
+        "repeatWithinSemesters": 1,
         "groups": [
           {
             "modules": [
@@ -2492,7 +2494,7 @@
       "source": "StudPrO § 20 (3); JAPrO § 19 (2)"
     },
     {
-      "note": "Freiversuch by the end of semester 8 and Notenverbesserung by the end of semester 10 count most leave semesters, unlike the app's study semesters, so the app gives no date for them.",
+      "note": "Freiversuch by the end of semester 8 and Notenverbesserung in an exam begun by the end of semester 10 count most leave semesters, unlike the app's study semesters, so the app gives no date for them.",
       "source": "JAPrO § 22 (1), (2), § 23 (1)"
     },
     {

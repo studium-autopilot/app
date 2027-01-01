@@ -94,7 +94,25 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     const leave = summary([], { leaveSemesters: ["SS 2028"] });
     expect(leave.orientation?.deadline).toBe("2028-03-31");
     expect(leave.furtherDeadlines?.[0]).toMatchObject({ due: "2029-03-31", deadline: "2030-03-31" });
-    expect(summary([], { studyStart: "SS 2027" }).furtherDeadlines?.[0]?.deadline).toBe("2030-03-31");
+    const summer = summary([], { studyStart: "SS 2027" });
+    expect(summer.orientation).toMatchObject({ due: "2028-03-31", deadline: "2028-09-30" });
+    expect(summer.furtherDeadlines?.[0]).toMatchObject({ due: "2029-03-31", deadline: "2030-03-31" });
+  });
+
+  it("brings the Orientierungsprüfung's last day forward once a part failed: it repeats only in the next study semester", () => {
+    const deadline = (state: Partial<ModuleState>, profile = {}, others: readonly ModuleState[] = []) =>
+      summary([...others, { code: "OP GL", status: "failed", ...state }], profile).orientation?.deadline;
+    // StudPrO § 3 (1), (2): failed in the first semester, so passed by the end of the second, not the third.
+    expect(deadline({})).toBe("2027-09-30");
+    expect(deadline({ plannedSemester: "WS 2026/27" })).toBe("2027-09-30");
+    expect(deadline({}, { leaveSemesters: ["SS 2027"] })).toBe("2028-03-31");
+    // The repeat under way is the last one; failed in the second semester it is the third, the rule's own last.
+    expect(deadline({ status: "registered", attempt: 2 })).toBe("2027-09-30");
+    expect(deadline({ plannedSemester: "SS 2027", attempt: 2 })).toBe("2027-09-30");
+    expect(deadline({ plannedSemester: "SS 2027" })).toBe("2028-03-31");
+    expect(deadline({ status: "passed" }, {}, passed("OP ZR", "OP StR"))).toBe("2028-03-31");
+    const failed = studyProgress(data([{ code: "OP GL", status: "failed" }]), TODAY).milestones[0];
+    expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
   });
 
   it("asks the Zwischenprüfung in all three fields, which a passed Übung doesn't replace", () => {

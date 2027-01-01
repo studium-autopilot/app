@@ -126,7 +126,9 @@ export function milestones(
       if (status && entry) add("orientation", entry, entry.semester.end, status.met, { part: index });
     });
   } else if (rules.orientation && ects.orientation) {
-    const entry = bySemester(rules.orientation.deadlineStudySemester);
+    // By its day: a failed part that has to be repeated soon brings it forward.
+    const { deadline } = ects.orientation;
+    const entry = timeline.semesters.find(({ semester, leave }) => !leave && semester.end === deadline);
     add("orientation", entry, entry?.semester.end, ects.orientation.met);
   }
   rules.furtherDeadlines?.forEach((rule, index) => {

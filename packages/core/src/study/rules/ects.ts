@@ -4,7 +4,8 @@ import { addDays, type IsoDate } from "../../time/isoDate";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import type { StudyProfile } from "../profile";
 import type { SemesterCalendar } from "../semester/calendar";
-import { nthStudySemester } from "../semester/studySemesters";
+import { semesterOfDate } from "../semester/semesterName";
+import { nthStudySemester, studySemesterNumber } from "../semester/studySemesters";
 import { countedEcts } from "./cap";
 import { assignment, orientationKind, trackRules } from "./track";
 import type { BlockId, OrientationKind, OrientationRule, ProgrammeCatalog } from "./types";
@@ -221,15 +222,39 @@ function orientation(
   );
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
-  const deadline = endOf(rule.deadlineStudySemester);
+  const met = ects >= rule.requiredEcts;
+  const deadline = endOf(met ? rule.deadlineStudySemester : lastSemester(data, rule, today));
   return {
     kind: orientationKind(rule),
     ects,
     required: rule.requiredEcts,
     passed,
-    met: ects >= rule.requiredEcts,
+    met,
     ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
     deadline,
     resitGraceUntil: addDays(deadline, 28),
   };
+}
+
+/**
+ * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
+ * (`repeatWithinSemesters`). A part is taken where the student put it, else where the plan has it; once the repeat is under way,
+ * its own semester is the last.
+ */
+function lastSemester({ catalog, modules, profile }: EctsData, rule: OrientationRule, today: IsoDate): number {
+  const within = rule.repeatWithinSemesters;
+  if (within === undefined) return rule.deadlineStudySemester;
+  const plan = trackRules(catalog, profile.track).modelPlan;
+  const now = studySemesterNumber(profile, today, semesterOfDate(today)) ?? 1;
+  const repeats = rule.modules.flatMap((code) => {
+    const state = stateOf(modules, code);
+    const again = (state?.attempt ?? 1) > 1;
+    if (!state || isDone(state.status) || !(state.status === "failed" || again)) return [];
+    const planned = plan.find((entry) => entry.kind === "module" && entry.code === code)?.studySemester;
+    const taken = (state.plannedSemester && studySemesterNumber(profile, today, state.plannedSemester)) || planned;
+    if (!taken) return [];
+    if (state.status === "failed") return [again ? taken : taken + within];
+    return [Math.max(taken, now, 1 + within)];
+  });
+  return Math.min(rule.deadlineStudySemester, ...repeats);
 }

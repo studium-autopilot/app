@@ -57,6 +57,7 @@ const OrientationSchema = v.object({
   requiredEcts: ects,
   deadlineStudySemester: count,
   dueStudySemester: v.exactOptional(count),
+  repeatWithinSemesters: v.exactOptional(count),
   groups: v.exactOptional(v.array(v.object({ modules: v.array(code), requiredEcts: ects }))),
 });
 
