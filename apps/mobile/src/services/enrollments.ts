@@ -53,15 +53,14 @@ export function withEarlier(now: EnrollmentCheck, before: EnrollmentCheck | null
 
 /**
  * Whether a read takes an earlier registration away: it lists the same exam anew (moved, refused), or its semester's page no
- * longer lists one whose day is still ahead (one whose day has passed was written). A page the app can't read withdraws nothing,
- * one without a semester only what it lists anew, and the next semester's page nothing else of the semester before, whose
+ * longer lists one whose day is still ahead (one whose day has passed was written). A page without a semester withdraws only what
+ * it lists anew (one the app can't read, nothing), and the next semester's page nothing else of the semester before, whose
  * Nachholtermine run into April.
  */
 function withdrawn(exam: AlmaExamEntry, page: EnrollmentPage, now: EnrollmentCheck): boolean {
   const semester = exam.semester ?? page.semester;
   // Without a semester it dates nothing (`withAlmaExams`).
   if (semester === null) return true;
-  if (now.state === "unknown") return false;
   const anew = (now.exams ?? []).some((row) => {
     const its = row.semester ?? now.semester;
     // A row whose semester the app can't read dates nothing either: it replaces the day only where it says otherwise.

@@ -204,6 +204,9 @@ describe("an exam of another source that Alma has the student registered for", (
       "own 2027-02-11",
       "alma 2027-02-17",
     ]);
+    // Nearer to the exam another date names exactly, it is still the other one.
+    const both = [exam("own", DAY), exam("own", "2027-02-12")];
+    expect(days(study({ enrollments: page([second, entry()]), own: both }))).toEqual([`own ${DAY}`, "own 2027-02-12"]);
   });
 });
 

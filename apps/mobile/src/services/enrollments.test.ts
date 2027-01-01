@@ -60,7 +60,8 @@ describe("the next reading of Alma's page", () => {
     expect(unnamed.days).toEqual(["alma 2027-04-06"]);
     expect(read(null, [entry({ semester: null, dates: ["2027-04-09"] })]).days).toEqual([]);
     // Read day after day, the earlier pages don't pile up.
-    const again = withEarlier(page([entry({ semester: null })], { on: "2027-04-03", semester: null }), unnamed.check);
-    expect(again.earlier?.length ?? 0).toBeLessThanOrEqual(1);
+    const same = [entry({ semester: null, dates: ["2027-04-06"] })];
+    const again = withEarlier(page(same, { on: "2027-04-03", semester: null }), unnamed.check);
+    expect(again.earlier).toEqual([{ on: april.on, semester: WS, exams: april.exams }]);
   });
 });
