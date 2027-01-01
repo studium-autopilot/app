@@ -188,9 +188,9 @@ describe("campusDirectory", () => {
     ]);
     const geo = campusDirectory("msc-geowissenschaften-po2021");
     // The one coordinator who doesn't sit in the GUZ: the map must not lead there.
-    expect(geo.contacts.find((c) => c.id === "geowissenschaften-geowissenschaften-auslandsbuero")?.address.street).toBe(
-      "Wilhelmstraße 56",
-    );
+    expect(geo.contacts.find((c) => c.id === "geowissenschaften-geowissenschaften-auslandsbuero")).toMatchObject({
+      address: { street: "Wilhelmstraße 56" },
+    });
     expect(ids(geo.links)).toContain("geowissenschaften-msc-geowissenschaften-downloads");
     expect(ids(geo.links)).not.toContain("geowissenschaften-bsc-geowissenschaften-downloads");
   });
