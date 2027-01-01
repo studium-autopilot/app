@@ -148,6 +148,7 @@ export const WISO_SPORT_CONTACTS: readonly Contact[] = [
   {
     id: "sportwissenschaft-praktikumsbuero",
     department: "sportwissenschaft",
+    for: ["bachelor"],
     name: "Praktikumsbüro (IfS)",
     about: "Berufsfeldpraktikum (B.Sc.): Antrag vor Antritt, Praktikumstag",
     address: tuebingen("Sand 14", "72076"),
@@ -181,7 +182,7 @@ export const WISO_SPORT_CONTACTS: readonly Contact[] = [
     id: "sportwissenschaft-auslandsbuero",
     department: "sportwissenschaft",
     name: "Auslandsstudium am IfS (Erasmus+)",
-    about: "Erasmus+ und internationale Kooperationen",
+    about: "Erasmus+ (Bewerbung ab dem 2. Fachsemester) und internationale Kooperationen",
     address: tuebingen("Wächterstraße 67"),
     room: "1. Stock, Raum 103",
     hours: [],

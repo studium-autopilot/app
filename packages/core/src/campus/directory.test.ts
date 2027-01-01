@@ -177,6 +177,14 @@ describe("campusDirectory", () => {
     expect(sportFor("bed-sport-po2026")).toEqual(["PD Dr. Andreas Hoffmann, Wächterstraße 67", "+49 7071 29-76815"]);
   });
 
+  it("shows the Praktikumsbüro of the B.Sc.'s Berufsfeldpraktikum only to B.Sc. Sportwissenschaft students", () => {
+    const office = (id: Parameters<typeof campusDirectory>[0]) =>
+      ids(campusDirectory(id).contacts).includes("sportwissenschaft-praktikumsbuero");
+    expect(office("bsc-sportwissenschaft-gesundheitsfoerderung-po2026")).toBe(true);
+    expect(office("bsc-sportwissenschaft-sportmanagement-po2018")).toBe(true);
+    for (const id of ["bed-sport-po2015", "bed-sport-po2026", "med-sport-po2018"]) expect(office(id), id).toBe(false);
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");
