@@ -59,6 +59,9 @@ function Pages({
   const [near, setNear] = useState(index);
   const [turns] = useState(() => pagerTurns(index));
   const heard = useRef(asked);
+  // The pages come to rest after the event that said so, when the parent may have drawn anew.
+  const latest = useRef(onIndex);
+  latest.current = onIndex;
 
   // The web's scroll view knows no `contentOffset`.
   useLayoutEffect(() => {
@@ -77,6 +80,12 @@ function Pages({
 
   const pageAt = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     Math.min(count - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)));
+  const stands = (page: number) =>
+    turns.stands(
+      page,
+      (to) => latest.current(to),
+      (to) => list.current?.scrollTo({ x: to * width, y: 0, animated: false }),
+    );
 
   return (
     <ScrollView
@@ -89,11 +98,11 @@ function Pages({
       onScrollBeginDrag={() => turns.drag(true)}
       onScrollEndDrag={(e) => {
         turns.drag(false);
-        turns.stands(pageAt(e), onIndex);
+        stands(pageAt(e));
       }}
       onScroll={(e) => {
         const page = pageAt(e);
-        if (turns.stands(page, onIndex) && page !== near) setNear(page);
+        if (stands(page) && page !== near) setNear(page);
       }}
     >
       {Array.from({ length: count }, (_, page) => (
