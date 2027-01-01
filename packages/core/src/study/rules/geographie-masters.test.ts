@@ -148,6 +148,11 @@ describe("the Geographie Masters' and the Nebenfach's deadlines", () => {
     expect(studyRulesOf(minor.id)?.allExamsBy).toBeNull();
   });
 
+  it("names no day to choose the Vertiefung by: the handbook says only during the 2nd and 3rd semester (S. 4)", () => {
+    expect(human.trackChoiceStudySemester).toBeUndefined();
+    expect(studyRulesOf(human.id)?.trackChoice).toBeNull();
+  });
+
   it("let a student withdraw one working day before a Klausur, six before an oral exam, over Easter too", () => {
     for (const [catalog, part] of [
       [human, "mrpo2021-uni"],

@@ -46,7 +46,7 @@ function master(
   catalogId: string,
   bt: typeof BT_HUMAN,
   pages: { additional: string; end: string },
-  rest: Pick<StudyRules, "trackChoice" | "thesis">,
+  thesis: StudyRules["thesis"],
 ): StudyRules {
   return {
     catalogId,
@@ -62,7 +62,8 @@ function master(
         { ...bt, ref: "§ 10 S. 3", page: pages.end },
       ],
     },
-    ...rest,
+    trackChoice: null,
+    thesis,
     // The institute sets the date each year, so the month is the rule and the day only an example.
     abroadApplication: {
       studySemester: 1,
@@ -104,15 +105,12 @@ export const GEOGRAPHIE_MASTER_RULES: readonly StudyRules[] = [
     BT_PHYSISCH,
     { additional: "S. 167", end: "S. 169" },
     {
-      trackChoice: null,
-      thesis: {
-        admission: {
-          wording: "Leistungspunkte des 1. und 2. Fachsemesters",
-          ects: null,
-          sources: [{ ...MHB_PHYSISCH, ref: "GEO 98, Teilnahmevoraussetzungen", page: "S. 13" }],
-        },
-        allocation: null,
+      admission: {
+        wording: "Leistungspunkte des 1. und 2. Fachsemesters",
+        ects: null,
+        sources: [{ ...MHB_PHYSISCH, ref: "GEO 98, Teilnahmevoraussetzungen", page: "S. 13" }],
       },
+      allocation: null,
     },
   ),
   master(
@@ -120,23 +118,12 @@ export const GEOGRAPHIE_MASTER_RULES: readonly StudyRules[] = [
     BT_HUMAN,
     { additional: "S. 162", end: "S. 164" },
     {
-      trackChoice: {
-        studySemester: 3,
-        wording:
-          "Bis zum Beginn des 3. Fachsemesters; wer „by research“ wählt, bereitet das Projekt im Ausland schon im 2. vor",
-        sources: [
-          { ...MHB_HUMAN, ref: "Studienaufbau", page: "S. 4" },
-          { ...BT_HUMAN, ref: "§ 5 Abs. 1 S. 3", page: "S. 163" },
-        ],
+      admission: {
+        wording: "Leistungspunkte des 1. und 2. Fachsemesters",
+        ects: null,
+        sources: [{ ...MHB_HUMAN, ref: "GEO 99, Teilnahmevoraussetzungen", page: "S. 17" }],
       },
-      thesis: {
-        admission: {
-          wording: "Leistungspunkte des 1. und 2. Fachsemesters",
-          ects: null,
-          sources: [{ ...MHB_HUMAN, ref: "GEO 99, Teilnahmevoraussetzungen", page: "S. 17" }],
-        },
-        allocation: null,
-      },
+      allocation: null,
     },
   ),
   {

@@ -252,7 +252,6 @@
     }
   ],
   "undecidedTrack": "courseWork",
-  "trackChoiceStudySemester": 3,
   "rules": {
     "courseWork": {
       "totalEcts": 120,
