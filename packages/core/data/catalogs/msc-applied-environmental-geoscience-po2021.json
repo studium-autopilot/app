@@ -159,7 +159,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "written exam",
+      "assessment": "Klausur (90 min)",
       "countsTowardDegree": true
     },
     {
@@ -715,7 +715,7 @@
       "ects": 3,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 1,
+      "recommendedSemester": 3,
       "offered": [
         "winter"
       ],

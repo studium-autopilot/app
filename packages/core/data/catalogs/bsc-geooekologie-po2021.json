@@ -1043,13 +1043,13 @@
             "blocks": [
               "thesis"
             ],
-            "weight": 2.6666666667
+            "weight": 2.6666666666666665
           },
           {
             "blocks": [
               "scienceHalf"
             ],
-            "weight": 0.2325581395
+            "weight": 0.23255813953488372
           },
           {
             "blocks": [
@@ -1059,7 +1059,7 @@
               "electiveOther",
               "keySkills"
             ],
-            "weight": 0.4651162791
+            "weight": 0.46511627906976744
           }
         ],
         "weighting": "factor"
@@ -1320,7 +1320,7 @@
       "source": "MHB 2. Modulübersicht (PDF-S. 4)"
     },
     {
-      "note": "At most 12 of the 24 elective CP from the department's master programmes, with the Prüfungsausschuss's consent.",
+      "note": "At most 12 of the 24 elective CP from the M.Sc. Geoökologie, with the Prüfungsausschuss's consent.",
       "source": "BT § 4 Abs. 1 S. 3 (S. 472)"
     },
     {

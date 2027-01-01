@@ -812,13 +812,13 @@
             "blocks": [
               "thesis"
             ],
-            "weight": 2.6666666667
+            "weight": 2.6666666666666665
           },
           {
             "blocks": [
               "scienceHalf"
             ],
-            "weight": 0.243902439
+            "weight": 0.24390243902439024
           },
           {
             "blocks": [
@@ -828,7 +828,7 @@
               "electiveOther",
               "keySkills"
             ],
-            "weight": 0.487804878
+            "weight": 0.4878048780487805
           }
         ],
         "weighting": "factor"

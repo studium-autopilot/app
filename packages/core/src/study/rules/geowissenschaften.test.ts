@@ -104,6 +104,13 @@ describe("the Geosciences Bachelors, PO 2021", () => {
     expect(overallGrade(bscUmwelt, umwelt, "standard", [course("electiveOther", 6, 1.0)]).grade).toBe(1.83);
     const oeko = transcript(bscOeko, "standard", rest, { "B 504": 1.0, "B 508": 1.0, "GEO 34": 1.0, "GOE-3010": 1.0 });
     expect(overallGrade(bscOeko, oeko, "standard").grade).toBe(1.83);
+    // 0,6 · 3,0 + 0,4 · 1,0 = 2,2 exactly: a rounded factor would cut it to 2,19.
+    const even = { scienceHalf: 3.0, science: 3.0, field: 3.0, thesis: 1.0 };
+    for (const { catalog } of BACHELORS) {
+      const states = transcript(catalog, "standard", even, {});
+      const grade = overallGrade(catalog, states, "standard", [course("electiveOther", 24, 3.0)]);
+      expect(grade.grade, catalog.id).toBe(2.2);
+    }
   });
 
   it("ask for the ordinance's modules by the end of the 3rd semester, all of them (BT § 8)", () => {
@@ -170,6 +177,23 @@ describe("M.Sc. Geoökologie, PO 2021", () => {
     expect(wrong(check(mscOeko, "biogeoscience", ELECTIVES, [course("electivesOther", 6)]))).toEqual([
       "electivesBiology under",
     ]);
+  });
+});
+
+describe("the modules the Geosciences programmes share", () => {
+  it("have the same CP, grading, terms and exam in each", () => {
+    const facts = new Map<string, unknown>();
+    for (const catalog of [bscGeo, bscUmwelt, bscOeko, mscGeo, aeg, mscOeko])
+      for (const { code, ects, graded, offered, assessment } of catalog.modules) {
+        const own = { ects, graded, offered, assessment };
+        expect(own, `${catalog.id} ${code}`).toEqual(facts.get(code) ?? own);
+        facts.set(code, own);
+      }
+  });
+
+  it("recommend M 246 from the 3rd semester on, as its handbook sheets do", () => {
+    for (const catalog of [mscGeo, aeg, mscOeko])
+      expect(catalog.modules.find((m) => m.code === "M 246")?.recommendedSemester, catalog.id).toBe(3);
   });
 });
 
