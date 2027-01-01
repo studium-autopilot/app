@@ -142,6 +142,48 @@ describe("the ILIAS session across starts", () => {
     expect(await app.cookieFor(ILIAS)).toBeNull();
   });
 
+  it("doesn't come back with a redirect followed after it was cleared, while another host's cookies still do", async () => {
+    const { store, state } = keychain();
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const next = `https://${ILIAS_HOST}/next`;
+    const jar = createCookieJar();
+    const clock = { now: () => 0 };
+    const answers: Record<string, { status: number; headers: Record<string, string> }> = {
+      [ILIAS]: { status: 303, headers: { location: next } },
+      [next]: { status: 303, headers: { location: ALMA, "set-cookie": LOGGED_IN[ILIAS] ?? "" } },
+      [ALMA]: { status: 200, headers: { "set-cookie": LOGGED_IN[ALMA] ?? "" } },
+    };
+    const transport = createFetchTransport({
+      fetch: async (url) => {
+        if (url === ILIAS) await held;
+        const { status, headers } = answers[url] ?? { status: 404, headers: {} };
+        return {
+          status,
+          headers: { forEach: () => undefined, get: (name) => headers[name] ?? null },
+          body: null,
+          arrayBuffer: async () => new ArrayBuffer(0),
+        };
+      },
+      jar,
+      kept: createKeptSession({ jar, store, clock }),
+      clock,
+      openWriter: async () => ({ write: async () => undefined, close: async () => undefined }),
+    });
+    const late = transport.text({ ...request(ILIAS), redirect: "follow" });
+    await settled();
+    await transport.clearCookies([ILIAS_HOST, IDP_HOST]);
+    answer();
+    await late;
+    await settled();
+    expect(state.value).toBeNull();
+    expect([jar.header(ILIAS, 0), jar.header(ALMA, 0)]).toEqual([null, "JSESSIONID=alma-one"]);
+    // A request that begins after the clear logs in as ever.
+    await transport.text(request(next));
+    await settled();
+    expect(state.value).toContain("ilias-one");
+  });
+
   it("writes only when a cookie changed, not when an answer only moves its expiry", async () => {
     const { store, state } = keychain();
     const answers = { [ILIAS]: "PHPSESSID=a; Path=/; Max-Age=60" };

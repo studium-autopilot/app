@@ -135,10 +135,10 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
 export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   const access = accessOf(rt, "user");
   await access?.client.logOut().catch(() => undefined);
+  // The session again after `logOut`, whose failure is let go. One that can't be deleted fails the sign-out like the password, but
+  // only at the end: the account's data must be gone by then, or the next account would find it.
+  const secrets = await Promise.allSettled([rt.credentials.clear(), forgetUniSessions(rt.deps.transport)]);
   try {
-    await rt.credentials.clear();
-    // Again after `logOut`, whose failure is let go: a session that couldn't be deleted fails the sign-out like the password.
-    await forgetUniSessions(rt.deps.transport);
     await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);
     await forgetAccountData(rt);
   } finally {
@@ -146,4 +146,5 @@ export async function disconnectUniLogin(rt: Runtime): Promise<void> {
     rt.uni.login = { userName: null, stored: false, checking: false };
   }
   await refreshDocumentsView(rt);
+  for (const one of secrets) if (one.status === "rejected") throw one.reason;
 }

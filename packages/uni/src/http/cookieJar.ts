@@ -28,11 +28,12 @@ export type HostCookie = Pick<Cookie, "name" | "value" | "path" | "expiresAt" | 
 export interface CookieJar {
   /**
    * Stores the cookies of one response (also of a redirect). `setCookies` are the single Set-Cookie header values; `sentAt` is
-   * the host's `clears` when the request went out: an answer to one from before a clear must not bring a session back.
+   * the jar's `clears` when the exchange began: an answer in one from before the host's cookies were cleared, also to a redirect
+   * sent after that, must not bring a session back.
    */
   store(url: string, setCookies: readonly string[], now: number, sentAt?: number): void;
-  /** How often the cookies of `url`'s host were cleared. */
-  clears(url: string): number;
+  /** How often cookies were cleared, of whatever host. */
+  clears(): number;
   /** The live cookies that only `host` gets. */
   cookiesOf(host: string, now: number): HostCookie[];
   /** Puts back what `cookiesOf(host)` gave. */
@@ -140,8 +141,9 @@ function parse(url: string, line: string, now: number): Cookie | null {
 
 export function createCookieJar(): CookieJar {
   const cookies = new Map<string, Cookie>();
+  let clears = 0;
+  /** Which of the clears was a host's last. */
   const cleared = new Map<string, number>();
-  const clearsOf = (url: string) => cleared.get(cookieHostOf(url).host) ?? 0;
   const keyOf = (c: Cookie) => `${c.domain}|${c.path}|${c.name}`;
   const live = (c: Cookie, now: number) => c.expiresAt === null || c.expiresAt > now;
   const reaches = (c: Cookie, host: string) =>
@@ -149,7 +151,7 @@ export function createCookieJar(): CookieJar {
 
   return {
     store(url, setCookies, now, sentAt) {
-      if (sentAt !== undefined && sentAt !== clearsOf(url)) return;
+      if (sentAt !== undefined && (cleared.get(cookieHostOf(url).host) ?? 0) > sentAt) return;
       for (const line of setCookies) {
         const cookie = parse(url, line, now);
         if (!cookie) continue;
@@ -157,7 +159,7 @@ export function createCookieJar(): CookieJar {
         else cookies.delete(keyOf(cookie));
       }
     },
-    clears: clearsOf,
+    clears: () => clears,
     cookiesOf: (host, now) =>
       [...cookies.values()]
         .filter((c) => c.hostOnly && c.domain === host && live(c, now))
@@ -180,7 +182,8 @@ export function createCookieJar(): CookieJar {
       return matching.length ? matching.map((c) => `${c.name}=${c.value}`).join("; ") : null;
     },
     clear(hosts) {
-      for (const host of hosts) cleared.set(host.toLowerCase(), (cleared.get(host.toLowerCase()) ?? 0) + 1);
+      clears++;
+      for (const host of hosts) cleared.set(host.toLowerCase(), clears);
       for (const [key, cookie] of cookies) {
         if (hosts.some((host) => reaches(cookie, host.toLowerCase()))) cookies.delete(key);
       }

@@ -125,13 +125,13 @@ export function createFetchTransport(deps: FetchTransportDeps): FetchTransport {
     let body = request.body;
     const headers: Record<string, string> = { ...request.headers };
     if (!request.anonymous) await deps.kept?.ready();
+    const startedAt = deps.jar.clears();
     for (let hop = 0; hop < MAX_HOPS; hop++) {
       await dropLate(run, url, null);
       checkHop(request, url);
       delete headers.cookie;
       const cookie = request.anonymous ? null : deps.jar.header(url, deps.clock.now());
       if (cookie) headers.cookie = cookie;
-      const sentAt = deps.jar.clears(url);
       const response = await deps.fetch(url, {
         method,
         headers: { ...headers },
@@ -144,7 +144,7 @@ export function createFetchTransport(deps: FetchTransportDeps): FetchTransport {
       run.answered(response.status);
       request.onAnswer?.(url);
       if (!request.anonymous) {
-        deps.jar.store(url, setCookiesOf(response), deps.clock.now(), sentAt);
+        deps.jar.store(url, setCookiesOf(response), deps.clock.now(), startedAt);
         deps.kept?.changed();
       }
       const location = response.headers.get("location");
