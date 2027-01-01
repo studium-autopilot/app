@@ -6,8 +6,8 @@
 // JavaScript: the npm packages in the iOS and Android release bundles, read from the source maps of `expo export` (npm ls
 // would list build tools that never ship). One list for both apps: a package only one platform's bundle pulls in is listed too.
 // Native: the packages autolinking adds to the iOS and Android builds, plus the libraries React Native and expo-updates pull in
-// as pods, with their licence texts from GitHub. Fonts: the files in apps/mobile/assets/fonts. The Windows app's own: Electron
-// and its Chromium, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
+// as pods, with their licence texts from GitHub. Fonts: the files in apps/mobile/assets/fonts. The Windows app's own: Electron,
+// its Chromium and the PDF reader, marked `windows` (only that app's Lizenzen lists them). <dir> is an export of
 // `node scripts/release-bundle.mjs export`; without --export the script runs that itself (about 3 min). Run it after a
 // dependency change and commit the result. A text the committed list holds for the same package and version is taken from it
 // (scripts/licenses-known.mjs); --offline downloads nothing and fails on anything new (Checks: GitHub's limits and moving
@@ -112,7 +112,8 @@ const FONTS = [{ name: "Vollkorn", version: "5.001", license: "OFL-1.1", text: "
 
 /**
  * What only the Windows app ships: Electron at the version the lock has and the Chromium it is built on (its DEPS file names
- * it), with their licence texts from GitHub. The licences of Chromium's own parts ship beside the app (`LICENSES.chromium.html`).
+ * it), with their licence texts from GitHub, and the PDF reader. The licences of Chromium's and PDFium's own parts ship beside the
+ * app (`LICENSES.chromium.html`, `LICENSES.pdfium.md`).
  */
 async function windowsEntries() {
   const desktopRequire = createRequire(join(root, "apps/desktop/package.json"));
@@ -142,6 +143,17 @@ async function windowsEntries() {
   ];
   for (const entry of entries)
     if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
+  // The PDF reader: its package and the PDFium in it, whose text is the notices' section of that name.
+  const reader = dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")));
+  const notices = readFileSync(join(reader, "THIRD_PARTY_NOTICES.md"), "utf8");
+  const text = notices.match(/^## PDFium\n+```text\n([\s\S]*?)\n```$/m)?.[1];
+  const branch = notices.match(/^\| PDFium +\| \[chromium\/(\d+)\]/m)?.[1];
+  if (!text || !branch) throw new Error("@hyzyla/pdfium: PDFium's licence or version isn't in its notices");
+  const { name, version: packaged, license } = JSON.parse(readFileSync(join(reader, "package.json"), "utf8"));
+  entries.push(
+    { name, version: packaged, license, text: localText(reader) },
+    { name: "PDFium", version: branch, license: "BSD-3-Clause AND Apache-2.0", text },
+  );
   return entries.map((entry) => ({ ...entry, windows: true }));
 }
 

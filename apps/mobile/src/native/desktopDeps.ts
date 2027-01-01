@@ -1,11 +1,10 @@
 /**
  * The Windows app only (docs/desktop.md): the web export's `AppStoreDeps` with the real things the main process holds behind the
  * bridge: the live university transport, the central data's GET (the iPhone's host and files only), the Postfach's two mail
- * connections, the two SQLite files, the secrets (DPAPI) and the student's folder in Explorer.
+ * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and the text of its PDFs.
  *
  * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers and the central data:
- * no "Fehlt etwas?", notifications denied, no PDF page text (changed pages read as unknown, the search index
- * finds nothing in documents), no AI connector, no mirror to the student's server and no sync between devices (each absent, so
+ * no "Fehlt etwas?", notifications denied, no AI connector, no mirror to the student's server and no sync between devices (each absent, so
  * the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
@@ -29,17 +28,33 @@ export async function openDesktopDb(db: DesktopDb, name: DesktopDbName): Promise
   });
 }
 
+/** The search index's `user_version` once this app reads PDFs; the versions before kept each PDF as one without text. */
+const READS_PDFS = 1;
+
+/** The search index; one from before the app read PDFs forgets its documents once, so the next indexing reads them. */
+export async function openDesktopSearchDb(db: DesktopDb): Promise<Db> {
+  const search = await openDesktopDb(db, "search");
+  const row = await search.get<{ user_version: number }>("PRAGMA user_version");
+  if ((row?.user_version ?? 0) < READS_PDFS)
+    await search.transaction(async (tx) => {
+      if (await tx.get("SELECT 1 FROM sqlite_master WHERE name = 'document'")) await tx.run("DELETE FROM document");
+      await tx.exec(`PRAGMA user_version = ${READS_PDFS}`);
+    });
+  return search;
+}
+
 /** The web deps (`expoDeps.web.ts`) made the Windows app's: the stand-ins the web harness needs are left out. */
 export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): AppStoreDeps {
   const { connector: _connector, mirror: _mirror, sync: _sync, ...rest } = web;
   return {
     ...rest,
     openDb: () => openDesktopDb(bridge.db, "app"),
-    openSearchDb: () => openDesktopDb(bridge.db, "search"),
+    openSearchDb: () => openDesktopSearchDb(bridge.db),
     secrets: desktopSecrets(bridge.secrets),
     transport: desktopTransport(bridge.uni),
     centralGet: async (url) => unwrapWired(await bridge.central.get(url)),
     files: createDesktopFiles(bridge),
+    pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",
     mailSockets: desktopMailSockets(bridge.mail),
     appVersion: "windows",
     // No background task continues a sync the foreground budget would cut off: the refresh syncs the documents to the end.
