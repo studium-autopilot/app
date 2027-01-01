@@ -78,14 +78,16 @@ describe("the mirror to the student's own server", () => {
   });
 
   it("uploads a file the student annotated under its own hash and deletes the blob no file names any more", async () => {
-    const { store, server, env } = await demoWithServer();
+    const { store, server, env, advance } = await demoWithServer();
     await store.actions.mirror.enableMirror(LOGIN);
     await pushed(store);
     const [first, second] = onServer(server).manifest?.files ?? [];
     if (!first || !second) throw new Error("the demo has files");
     appendFileSync(join(env.root, "Documents", first.path), "\n% Notizen");
     rmSync(join(env.root, "Documents", second.path));
-    await store.actions.mirror.checkMirror();
+    // The next sync finds the deleted file; until then it is only missing.
+    advance(3_600_000);
+    await store.actions.account.refresh();
     await pushed(store);
     const { blobs, manifest } = onServer(server);
     const annotated = manifest?.files.find((file) => file.path === first.path);
@@ -123,17 +125,20 @@ describe("the mirror to the student's own server", () => {
     await pushed(store);
     expect(store.getSnapshot().mirror.problem).toBe("other-device");
     expect(onServer(server)).toMatchObject({ blobs: [], manifest: { writer: "anderes-geraet" } });
-    // The other device's blob, which no file of this one names.
+    // The other device's file, which this one doesn't have.
     const theirs = "f".repeat(64);
     server.files.set(`studium-autopilot/blobs/${theirs}`, new Uint8Array([1]));
     server.files.set(
       "studium-autopilot/manifest.json",
-      new TextEncoder().encode(`{"format":1,"writer":"anderes-geraet","pending":0,"files":[{"sha256":"${theirs}"}]}`),
+      new TextEncoder().encode(
+        `{"format":1,"writer":"anderes-geraet","pending":0,"files":[{"path":"S100/Notizen.pdf","sha256":"${theirs}","size":1,"iliasId":"9","edited":true}]}`,
+      ),
     );
     await store.actions.mirror.takeOverMirror();
     await pushed(store);
     expect(onServer(server).manifest?.writer).not.toBe("anderes-geraet");
-    expect(onServer(server).blobs).not.toContain(theirs);
+    expect(onServer(server).blobs).toContain(theirs);
+    expect(onServer(server).manifest?.files.map((file) => file.path)).toContain("S100/Notizen.pdf");
     expect(store.getSnapshot().mirror.problem).toBeNull();
   });
 

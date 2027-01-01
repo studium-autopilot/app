@@ -76,12 +76,21 @@ export function uniqueName(name: string, taken: ReadonlySet<string>): string {
 
 /** "B110 Folien.pdf" → "B110 Folien (neue Fassung).pdf": a new version next to a file the student changed. */
 export function newVersionName(name: string): string {
+  return withSuffix(name, "neue Fassung");
+}
+
+function withSuffix(name: string, words: string): string {
   const { base, tail } = splitExtension(name);
-  const suffix = ` (neue Fassung)${tail}`;
+  const suffix = ` (${words})${tail}`;
   return (
     safeFileName(base, null, "ILIAS", { maxChars: MAX_CHARS - suffix.length, maxBytes: MAX_BYTES - suffix.length }) +
     suffix
   );
+}
+
+/** "B110 Folien.pdf" → "B110 Folien (mit Notizen).pdf": on the student's server, their version beside the file as it is now. */
+export function annotatedName(name: string): string {
+  return withSuffix(name, "mit Notizen");
 }
 
 /** True when `name` is `desired` or one of its numbered variants, so a stored name survives a rerun of the allocation. */

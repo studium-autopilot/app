@@ -120,7 +120,7 @@ export async function setMirrorOn(rt: Runtime, on: boolean): Promise<void> {
   await save(rt, { on });
 }
 
-/** "Dieses Gerät übernehmen": the next push writes over the other device's manifest and deletes what only it named. */
+/** "Dieses Gerät übernehmen": the next push goes on from the other device's manifest; what only that one had stays. */
 export async function takeOverMirror(rt: Runtime): Promise<void> {
   await save(rt, { takeOver: true, problem: null });
 }

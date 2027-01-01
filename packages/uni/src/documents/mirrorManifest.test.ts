@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { mirrorCandidates, mirrorEntry, mirrorManifest, readManifest, type MirrorCandidate } from "./mirrorManifest";
+import {
+  manifestFile,
+  mirrorCandidates,
+  mirrorEntry,
+  mirrorManifest,
+  readManifest,
+  type MirrorCandidate,
+} from "./mirrorManifest";
 import { B110_FOLDER, createHarness, oneCourse, pdf, type PageItem } from "./testing";
 
 const file = (ref: string, title: string, props = ["pdf", "1.2 MB", "12. Okt 2026, 09:31"]): PageItem => ({
@@ -44,8 +51,10 @@ describe("mirror manifest", () => {
       synced: { sha256: sha, bytes: 10, modifiedAt: 1 },
       downloadedAt: 1,
     });
-    const a = asSynced(mk("1", "Documents/S100/b.pdf", "b".repeat(64)));
-    const b = mirrorEntry(mk("2", "Documents/S100/a.pdf", "a".repeat(64)), { sha256: "c".repeat(64), size: 12 });
+    const a = manifestFile(asSynced(mk("1", "Documents/S100/b.pdf", "b".repeat(64))));
+    const b = manifestFile(
+      mirrorEntry(mk("2", "Documents/S100/a.pdf", "a".repeat(64)), { sha256: "c".repeat(64), size: 12 }),
+    );
     const text = mirrorManifest([a, b], { writer: "w1", pending: 0 });
     expect(mirrorManifest([b, a], { writer: "w1", pending: 0 })).toBe(text);
     const parsed = JSON.parse(text) as { files: { path: string; edited: boolean; sha256: string }[] };
@@ -53,10 +62,13 @@ describe("mirror manifest", () => {
       ["S100/a.pdf", true, "c".repeat(64)],
       ["S100/b.pdf", false, "b".repeat(64)],
     ]);
-    expect(readManifest(text)).toEqual({ writer: "w1", blobs: ["c".repeat(64), "b".repeat(64)] });
+    // Read back whole: a push writes again what it can't see on the device.
+    const kept = { ...b, path: "S100/c.pdf", newPages: [[2, 3] as const], kept: true as const };
+    const back = readManifest(mirrorManifest([a, b, kept], { writer: "w1", pending: 0 }));
+    expect(back).toEqual({ writer: "w1", files: [b, a, kept] });
     expect(readManifest('{"format":1,"writer":"abc","files":[{"sha256":"../../etc/passwd"}]}')).toEqual({
       writer: "abc",
-      blobs: [],
+      files: [],
     });
     expect(readManifest('{"format":2,"writer":"abc","files":[]}')).toBeNull();
   });

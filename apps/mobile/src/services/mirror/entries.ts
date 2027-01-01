@@ -15,6 +15,8 @@ export interface DiskEntries {
   entries: MirrorEntry[];
   /** The hash cache for the files in `entries`; the rest is dropped. */
   hashes: Hashes;
+  /** The documents whose file the student deleted. */
+  deleted: ReadonlySet<string>;
 }
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
@@ -45,7 +47,8 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256 };
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }
-  return { entries, hashes };
+  const rows = await rt.docs.store.documents();
+  return { entries, hashes, deleted: new Set(rows.filter((row) => row.deletedAt !== null).map((row) => row.id)) };
 }
 
 /**

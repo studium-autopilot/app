@@ -128,45 +128,100 @@ function manifestPath(path: string): string {
 
 const byPath = (a: { path: string }, b: { path: string }) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
+/** One file as the manifest names it. */
+export interface ManifestFile {
+  path: string;
+  sha256: string;
+  size: number;
+  module: string | null;
+  title: string;
+  iliasId: string;
+  iliasUrl: string | null;
+  changed: string | null;
+  newPages: readonly (readonly [number, number])[] | "unknown" | null;
+  removed: boolean;
+  edited: boolean;
+  /** An annotated version the device no longer has (`mirrorKeep.ts`); absent on every other file. */
+  kept?: true;
+}
+
+export function manifestFile(entry: MirrorEntry): ManifestFile {
+  const { newPages } = entry;
+  return {
+    path: manifestPath(entry.path),
+    sha256: entry.sha256,
+    size: entry.size,
+    module: entry.moduleCode,
+    title: entry.title,
+    iliasId: entry.id,
+    iliasUrl: entry.iliasUrl,
+    changed: entry.changed,
+    newPages:
+      newPages === null || newPages === "unknown" ? newPages : newPages.map(({ from, to }) => [from, to] as const),
+    removed: entry.removed,
+    edited: entry.edited,
+  };
+}
+
 /**
- * The manifest's text for the entries whose blobs are on the server; `pending` counts those still to go. Keys in a fixed order
- * and files sorted by path, one per line: the same tree gives the same bytes.
+ * The manifest's text for the files whose blobs are on the server; `pending` counts those still to go. Keys in a fixed order
+ * and files sorted by path, one per line: the same files give the same bytes.
  */
-export function mirrorManifest(entries: readonly MirrorEntry[], meta: { writer: string; pending: number }): string {
-  const files = entries
-    .map((entry) => ({ ...entry, path: manifestPath(entry.path) }))
+export function mirrorManifest(files: readonly ManifestFile[], meta: { writer: string; pending: number }): string {
+  const lines = [...files]
     .sort(byPath)
-    .map((entry) =>
+    .map(({ path, sha256, size, module, title, iliasId, iliasUrl, changed, newPages, removed, edited, kept }) =>
       JSON.stringify({
-        path: entry.path,
-        sha256: entry.sha256,
-        size: entry.size,
-        module: entry.moduleCode,
-        title: entry.title,
-        iliasId: entry.id,
-        iliasUrl: entry.iliasUrl,
-        changed: entry.changed,
-        newPages:
-          entry.newPages === null || entry.newPages === "unknown"
-            ? entry.newPages
-            : entry.newPages.map((range) => [range.from, range.to]),
-        removed: entry.removed,
-        edited: entry.edited,
+        ...{ path, sha256, size, module, title, iliasId, iliasUrl, changed, newPages, removed, edited },
+        ...(kept ? { kept } : {}),
       }),
     );
   const head = `{"format":${MIRROR_FORMAT},"writer":${JSON.stringify(meta.writer)},"pending":${meta.pending},"files":[`;
-  return files.length === 0 ? `${head}]}\n` : `${head}\n${files.join(",\n")}\n]}\n`;
+  return lines.length === 0 ? `${head}]}\n` : `${head}\n${lines.join(",\n")}\n]}\n`;
 }
 
-/** A manifest the server holds: its writer and the blobs it names; null when it is none of ours (another format, not JSON). */
-export function readManifest(text: string): { writer: string; blobs: string[] } | null {
+const textOr = (value: unknown): string | null => (typeof value === "string" ? value : null);
+
+function readPages(value: unknown): ManifestFile["newPages"] {
+  if (value === "unknown") return value;
+  if (!Array.isArray(value)) return null;
+  const ranges = value.flatMap((range: unknown) =>
+    Array.isArray(range) && Number.isInteger(range[0]) && Number.isInteger(range[1])
+      ? [[range[0] as number, range[1] as number] as const]
+      : [],
+  );
+  return ranges.length === value.length ? ranges : null;
+}
+
+/** Null for what names no blob or no place: nothing can be said of it, and its blob is left alone. */
+function readFile(value: unknown): ManifestFile | null {
+  if (typeof value !== "object" || value === null) return null;
+  const file = value as Record<keyof ManifestFile, unknown>;
+  const { path, sha256, size, iliasId } = file;
+  if (typeof path !== "string" || path === "" || typeof iliasId !== "string" || typeof size !== "number") return null;
+  if (typeof sha256 !== "string" || !/^[0-9a-f]{64}$/.test(sha256)) return null;
+  return {
+    path,
+    sha256,
+    size,
+    module: textOr(file.module),
+    title: textOr(file.title) ?? path.slice(path.lastIndexOf("/") + 1),
+    iliasId,
+    iliasUrl: textOr(file.iliasUrl),
+    changed: textOr(file.changed),
+    newPages: readPages(file.newPages),
+    removed: file.removed === true,
+    edited: file.edited === true,
+    ...(file.kept === true ? { kept: true as const } : {}),
+  };
+}
+
+/** A manifest the server holds: its writer and its files; null when it is none of ours (another format, not JSON). */
+export function readManifest(text: string): { writer: string; files: ManifestFile[] } | null {
   try {
     const value = JSON.parse(text) as { format?: unknown; writer?: unknown; files?: unknown };
     if (value.format !== MIRROR_FORMAT || typeof value.writer !== "string" || !Array.isArray(value.files)) return null;
-    const blobs = value.files.flatMap((file: { sha256?: unknown }) =>
-      typeof file?.sha256 === "string" && /^[0-9a-f]{64}$/.test(file.sha256) ? [file.sha256] : [],
-    );
-    return { writer: value.writer, blobs };
+    return { writer: value.writer, files: value.files.map(readFile).filter((file) => file !== null) };
   } catch {
     return null;
   }

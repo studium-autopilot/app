@@ -4,6 +4,8 @@
  * here: these values reach the snapshot's builder and the device's database.
  */
 
+import type { MirrorMine } from "@studium-autopilot/uni";
+
 /** Why the last push stopped; `unreachable` only waits (offline, eduVPN on for a tailnet server, a certificate iOS refused). */
 export type MirrorProblem = "unreachable" | "login" | "server" | "full" | "other-device" | "app";
 
@@ -23,9 +25,15 @@ export interface MirrorValues {
   known: readonly string[];
   /** SHA-256 of the manifest last written; a server's manifest that differs makes the next push check every blob again. */
   manifestSha: string | null;
+  /** SHA-256 of what this device had at the last push that ended well: while it has the same, a push sends nothing. */
+  treeSha: string | null;
+  /** Blobs the last manifests took off the server that are still to be deleted there. */
+  drops: readonly string[];
+  /** The annotated files this device put there (`mirrorKeep.ts`). */
+  mine: MirrorMine;
   /** Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. */
   hashes: Readonly<Record<string, { size: number; modifiedAt: number; sha256: string }>>;
-  /** Files the manifest names, and the files to mirror, after the last push. */
+  /** Files the manifest names, and those with the ones still to go, after the last push. */
   files: number;
   total: number;
   /** The last push after which the server held every file; null before. */
@@ -46,6 +54,9 @@ export const NO_MIRROR: MirrorValues = {
   foldersAt: null,
   known: [],
   manifestSha: null,
+  treeSha: null,
+  drops: [],
+  mine: {},
   hashes: {},
   files: 0,
   total: 0,
@@ -58,11 +69,14 @@ export const NO_MIRROR: MirrorValues = {
 /** What the server's copy is forgotten as, after "Auf dem Server löschen" or another address: the next push starts empty. */
 export const FRESH_SERVER: Pick<
   MirrorValues,
-  "foldersAt" | "known" | "manifestSha" | "files" | "completeAt" | "problem" | "takeOver"
+  "foldersAt" | "known" | "manifestSha" | "treeSha" | "drops" | "mine" | "files" | "completeAt" | "problem" | "takeOver"
 > = {
   foldersAt: null,
   known: [],
   manifestSha: null,
+  treeSha: null,
+  drops: [],
+  mine: {},
   files: 0,
   completeAt: null,
   problem: null,
