@@ -3,7 +3,7 @@
  * catalogs: the B.Sc. Geowissenschaften, Umweltnaturwissenschaften and Geoökologie and the English-taught M.Sc. Geowissenschaften,
  * Applied & Environmental Geoscience and Geoökologie. Taken from the Besondere Teile (AmtlBek 2021 Nr. 17, the Bachelors as amended
  * in Nr. 24) and the Rahmenordnungen 2021, each with its paragraph and page; what no source says is null. The Besondere Teile set
- * no withdrawal, retake or certificate rule of their own. No page gives a date for an exchange application, so that is null.
+ * no withdrawal, retake or certificate rule of their own.
  * `cut` is null as for every Rahmenordnung programme (§ 35 cites § 19 Abs. 3 Satz 2, not Satz 3).
  */
 import type { StudyRules } from "../types";
@@ -16,6 +16,23 @@ const AMTLBEK_2021 =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
 const BRPO = { doc: "BRPO 2021", kind: "ordinance" as const, url: AMTLBEK_2021 };
 const MRPO = { doc: "MRPO 2021", kind: "ordinance" as const, url: AMTLBEK_2021 };
+
+/** One date a year, after which the stay can begin in the winter or the summer semester. */
+const abroadApplication = (studySemester: number): StudyRules["abroadApplication"] => ({
+  studySemester,
+  months: [2],
+  day: 15,
+  wording:
+    "Erasmus und CIVIS: bis 15. Februar beim Fachbereich, einmal im Jahr für Winter- und Sommersemester, mit Bewerbungsbogen, Motivationsschreiben und Modulliste",
+  sources: [
+    {
+      doc: "Erasmus+ Geo- und Umweltnaturwissenschaften",
+      kind: "website",
+      url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/international-1/erasmus-geo-und-umweltnaturwissenschaften/",
+      ref: "Informationen Auslandssemester 2025, Bewerbung im Fachbereich",
+    },
+  ],
+});
 
 /** What differs between the Bachelors, whose Besondere Teile share their wording from § 9 on: the pages and the office's dates. */
 interface Bachelor {
@@ -71,7 +88,8 @@ function bachelor(programme: Bachelor): StudyRules {
       },
       allocation: null,
     },
-    abroadApplication: null,
+    // For the 5th, the handbooks' semester for a stay abroad.
+    abroadApplication: abroadApplication(3),
     grade: {
       wording:
         "40 % das Abschlussmodul (Bachelorarbeit und mündliche Prüfung), 60 % der Schnitt aller übrigen benoteten Module nach CP gewichtet; B 101, B 102, B 103 und B 202 zählen mit der Hälfte ihrer CP",
@@ -135,7 +153,8 @@ function master(programme: Master): StudyRules {
       },
       allocation: null,
     },
-    abroadApplication: null,
+    // A stay in the second year needs the date in the first.
+    abroadApplication: abroadApplication(1),
     grade: {
       wording: "Schnitt aller benoteten Module nach CP gewichtet",
       decimals: 2,
