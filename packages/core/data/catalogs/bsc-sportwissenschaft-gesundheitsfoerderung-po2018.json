@@ -784,16 +784,26 @@
       "id": "codes",
       "modules": [],
       "note": "Codes carry SPW-BS18- before the number the ordinance and the handbook print (Modul 5, 11_Ges 1); 12_Med 1 is the module of the PO 2026 with the same number, title and CP (SPW-BS-12_Med 1). No codePrefix: modules 1 to 14 are bare numbers, which would match any number in a course title."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
+    },
+    {
+      "id": "noAdditionalRule",
+      "modules": [],
+      "note": "Neither the AT nor the BT says anything about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."
     }
   ],
   "unchecked": [
     {
-      "note": "An exam of the Orientierungsprüfung can be repeated once, in the following semester; every other exam twice.",
-      "source": "AT § 7b, § 21 (AmtlBek 16/2018, S. 619 f., 627 f.)"
-    },
-    {
       "note": "The seminar Einführung in Arbeits- und Studientechniken (module 5) is required for the seminars of modules 6 and 7, and modules 12_Med 1 and 12_Med 2 for 12_Med 4.",
       "source": "MHB S. 17 f., 37"
+    },
+    {
+      "note": "No source recommends a semester for a stay abroad; the institute takes ERASMUS+ applications from the 2nd semester on, without naming a month.",
+      "source": "IfS page Europäischer Austausch"
     }
   ]
 }

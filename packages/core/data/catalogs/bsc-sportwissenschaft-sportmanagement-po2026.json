@@ -906,6 +906,11 @@
         "SPW-BS-4"
       ],
       "note": "The ordinance and the handbook's overview recommend module 4 for FS 6, the plan by semester spreads it over FS 5 and 6 (3 + 3 CP), which the model plan follows."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
     }
   ],
   "unchecked": [
@@ -924,6 +929,10 @@
     {
       "note": "Exams of modules from Wirtschaftswissenschaft follow that department's own rules.",
       "source": "BT § 6 S. 3 (AmtlBek 3/2026, S. 48)"
+    },
+    {
+      "note": "No semester is set aside for a stay abroad: the handbook says the six semesters with the Praktikum in the 5th leave no room and sends students to the advisers; the institute takes ERASMUS+ applications from the 2nd semester on, without naming a month.",
+      "source": "MHB S. 13; IfS page Europäischer Austausch"
     }
   ]
 }

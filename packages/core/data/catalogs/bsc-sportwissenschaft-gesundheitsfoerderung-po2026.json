@@ -747,6 +747,11 @@
       "id": "codes",
       "modules": [],
       "note": "Codes carry SPW-BS- before the number the ordinance and the handbook print (Modul 5, 11_Ges 1), except modules 8 to 10, which are the Lehramt's SPW-BE-0 to SPW-BE-2 (same title, CP and exam). No codePrefix: modules 1 to 14 are bare numbers, which would match any number in a course title."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
     }
   ],
   "unchecked": [
@@ -757,6 +762,10 @@
     {
       "note": "Proof of Trampolinturnen (at least 12 Unterrichtseinheiten) is entered in the Transcript of Records.",
       "source": "BT § 16 (AmtlBek 3/2026, S. 50)"
+    },
+    {
+      "note": "No semester is set aside for a stay abroad: the handbook says the six semesters with the Praktikum in the 5th leave no room and sends students to the advisers; the institute takes ERASMUS+ applications from the 2nd semester on, without naming a month.",
+      "source": "MHB S. 13; IfS page Europäischer Austausch"
     }
   ]
 }

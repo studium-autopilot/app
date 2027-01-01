@@ -810,20 +810,30 @@
         "SPW-BS18-12_MeWi 4"
       ],
       "note": "The sport handbook refers to the Medienwissenschaft handbook for G4 II; exam and grading are from its 2016 edition (Klausur 90 Min., benotet)."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
+    },
+    {
+      "id": "noAdditionalRule",
+      "modules": [],
+      "note": "Neither the AT nor the BT says anything about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."
     }
   ],
   "unchecked": [
-    {
-      "note": "An exam of the Orientierungsprüfung can be repeated once, in the following semester; every other exam twice.",
-      "source": "AT § 7b, § 21 (AmtlBek 16/2018, S. 619 f., 627 f.)"
-    },
     {
       "note": "The seminar Einführung in Arbeits- und Studientechniken (module 5) is required for the seminars of modules 6 and 7.",
       "source": "MHB S. 17 f."
     },
     {
-      "note": "Exams of modules from Medienwissenschaft follow that department's own rules.",
-      "source": "AT § 16 Abs. 6, § 20 Abs. 4, § 27 Abs. 5; BT § 6 S. 2 (AmtlBek 16/2018)"
+      "note": "Exams of modules from Medienwissenschaft are graded and passed by that department's own rules, and withdrawn from by them (the rules' importedExams); retakes stay under this ordinance.",
+      "source": "AT § 16 Abs. 6, § 20 Abs. 4, § 27 Abs. 5, § 21 (AmtlBek 16/2018, S. 625, 627, 631)"
+    },
+    {
+      "note": "No source recommends a semester for a stay abroad; the institute takes ERASMUS+ applications from the 2nd semester on, without naming a month.",
+      "source": "IfS page Europäischer Austausch"
     }
   ]
 }
