@@ -99,6 +99,15 @@ describe("B.Sc. Mathematik, PO 2020", () => {
   });
 });
 
+it("says on the first-year modules of both B.Sc. that a missing Übungsnachweis ends the studies after FS 4 (BT § 3 Abs. 7)", () => {
+  const warned = (id: "bsc-mathematik-po2026" | "bsc-mathematik-po2020") =>
+    bundledCatalog(id)
+      .modules.filter((m) => /bis Ende des 4\. FS, sonst erlischt der Prüfungsanspruch/.test(m.assessment))
+      .map((m) => m.code);
+  expect(warned("bsc-mathematik-po2026")).toEqual(["MAT-10-10"]);
+  expect(warned("bsc-mathematik-po2020")).toEqual(["MAT-10-01", "MAT-10-02"]);
+});
+
 describe("M.Sc. Mathematik", () => {
   const current = bundledCatalog("msc-mathematik-po2026");
   const previous = bundledCatalog("msc-mathematik-po2019");
