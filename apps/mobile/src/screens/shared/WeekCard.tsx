@@ -106,18 +106,20 @@ export function WeekCard({
   // on an iPad.
   const courseName = (course: (typeof missing)[number]) =>
     `${weekModuleName(study.catalog, course.moduleCode, !compact)} ${COURSE_KIND_LABEL[course.kind]}`;
-  const choices = missingOpen ? (
-    <View style={styles.missing}>
-      {missing.map((course) => (
-        <Button
-          key={course.key}
-          label={courseName(course)}
-          small
-          onPress={() => router.push({ pathname: "/gruppe", params: { kurs: course.key } })}
-        />
-      ))}
-    </View>
-  ) : null;
+  // The last course left is the button's own: listed under it as well, it stood there twice.
+  const choices =
+    missingOpen && missing.length > 1 ? (
+      <View style={styles.missing}>
+        {missing.map((course) => (
+          <Button
+            key={course.key}
+            label={courseName(course)}
+            small
+            onPress={() => router.push({ pathname: "/gruppe", params: { kurs: course.key } })}
+          />
+        ))}
+      </View>
+    ) : null;
   // Its name starts with the words shown, so Voice Control finds it by what it reads; a lone course follows them.
   const missingWords = missing.length > 1 ? `Gruppe wählen (${missing.length})` : "Gruppe wählen";
   const missingChip = missing.length ? (
