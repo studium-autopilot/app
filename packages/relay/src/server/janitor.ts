@@ -8,9 +8,10 @@
  * - Devices unseen for 90 days are removed (the last one takes its space), and spaces that had one device for 7 days are deleted
  *   (reason `expired`: the device keeps everything and offers "Neu einrichten"), as are spaces of class `open` alone for 24 hours
  *   or 14 days without a PUT (`OPEN`), found by the same select: a pool anyone can draw from gives its places back soon.
- * Every run does all four: a run's budget removes three spaces that were alone (fewer whose devices went unseen), so the 25 runs
- * of a day remove 75, more than the day's 50 creations, which may all end alone 7 days later: at the relay's scale a space goes
- * within the 24 hours after it falls due, which the privacy policy's two days rest on (docs/relay.md › Retention).
+ * Every run does all four: a run's budget removes seven spaces that were alone (fewer whose devices went unseen), so the 25 runs
+ * of a day remove 175, more than a day's creations (50 attested, 100 `open`), which may all end alone: at the relay's scale a
+ * space goes within the 24 hours after it falls due, which the privacy policy's two days rest on (docs/relay.md › Retention;
+ * held by the Worker's `relayCleanup.test.ts`).
  */
 import { addDays } from "@studium-autopilot/core";
 import { today, type RelayDeps } from "./deps";
