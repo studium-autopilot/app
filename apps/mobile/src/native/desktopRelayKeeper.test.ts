@@ -91,6 +91,9 @@ describe("the Windows app in the student's sync", () => {
     await pc.store.sync();
     expect(await pc.store.actions.relay.deleteRelayOnServer()).toEqual({ kind: "ok" });
     expect([relay(pc).on, await relayKeychain(main.vault).space(), todos(pc)]).toEqual([false, null, ["Bleibt"]]);
-    expect(await world.fake.rows("SELECT id FROM relay_space")).toEqual([]);
+    // A space without an attested device loses its devices at once, its files at the janitor's next run.
+    expect(await world.fake.rows("SELECT slot FROM relay_device")).toEqual([]);
+    await world.fake.cron(false);
+    expect([await world.fake.rows("SELECT id FROM relay_space"), await world.fake.objects()]).toEqual([[], []]);
   });
 });
