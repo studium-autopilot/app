@@ -68,6 +68,12 @@ export async function openRuntime(
     await saveDeviceValue(db, "earlierSecrets", false);
     device.earlierSecrets = false;
   }
+  // Before anything asks ILIAS: the login stored would go on in another account's session.
+  if (device.sessionUnclaimed) {
+    await forgetUniSessions(deps.transport);
+    await saveDeviceValue(db, "sessionUnclaimed", false);
+    device.sessionUnclaimed = false;
+  }
   // Only the user name: the password is read right before a login POST and nowhere else.
   const userName = await credentials.userName();
   await settleOlderFirstStart(db, device.deviceId);

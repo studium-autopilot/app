@@ -69,6 +69,7 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
   let checked: LoginState = INITIAL_LOGIN_STATE;
   const scratch: LoginStateStore = { load: async () => checked, save: async (state) => void (checked = state) };
   let outcome: LoginOutcome;
+  await setDevice(rt, "sessionUnclaimed", true);
   try {
     const attempt = await verifyCredentials({
       login: access.iliasLogin,
@@ -80,25 +81,34 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
       if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
-        await rt.credentials.clear();
+        // The data first: should the app end in between, they still have their account's name, which the next one replaces.
         await forgetAccountData(rt);
+        await rt.credentials.clear();
       } else if (name !== rt.uni.login.userName) {
         await rt.credentials
           .setFeedUrl("ilias-calendar", null)
           .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
       }
       await rt.credentials.save(name, password);
+      await setDevice(rt, "sessionUnclaimed", false);
       await setDevice(rt, "loginState", checked);
       rt.uni.login = { userName: name, stored: true, checking: true };
       await setDevice(rt, "feedRenewal", {});
       await discoverFeeds(rt);
     }
   } finally {
+    if (rt.device.sessionUnclaimed) await forgetUnclaimed(rt);
     rt.uni.login = { ...rt.uni.login, checking: false };
     rt.changed();
   }
   return outcome;
 }
+
+/** The session of credentials that weren't stored in the end; one that can't be deleted goes at the next start (`openRuntime`). */
+const forgetUnclaimed = (rt: Runtime): Promise<void> =>
+  forgetUniSessions(rt.deps.transport)
+    .then(() => setDevice(rt, "sessionUnclaimed", false))
+    .catch(() => undefined);
 
 /**
  * The account's data on this device: its push to the student's server, its mailbox and cached attachments, its ILIAS and Alma
