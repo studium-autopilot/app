@@ -189,6 +189,7 @@ describe("campusDirectory", () => {
     expect(office?.hours.map((h) => h.kind)).toEqual(["counter", "appointment"]);
     const advice = campusDirectory(minor).contacts.find((c) => c.id === "informatik-studienfachberatung");
     expect(advice?.people?.map((p) => p.name)).toEqual(["Paul Stahl", "Marcel Schoch"]);
+    expect(people("msc-machine-learning-po2021", "-studienfachberatung").join()).toMatch(/^Prof. Hein.*Marcel Schoch/);
 
     expect(mail("msc-mathematical-physics-po2026", "-mmp-studienfachberatung")).toEqual(["mmp@math.uni-tuebingen.de"]);
     expect(ids(campusDirectory("msc-mathematik-po2026").contacts)).not.toContain("mathematik-mmp-studienfachberatung");

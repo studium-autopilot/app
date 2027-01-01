@@ -26,7 +26,8 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     about: "Fragen zu Prüfungsordnung, Modulhandbuch, Anrechnung und Organisation des Studiums",
     address: tuebingen("Sand 14", "72076"),
     hours: [
-      { kind: "mail", slots: [], programmes: [...INFORMATIK, ...MACHINE_LEARNING] },
+      { kind: "mail", slots: [], programmes: INFORMATIK },
+      { kind: "mail", slots: [], programmes: MACHINE_LEARNING, email: "matthias.hein@uni-tuebingen.de" },
       { kind: "mail", slots: [], programmes: BIOINFORMATIK, email: "m.zimmermann@uni-tuebingen.de" },
       { kind: "mail", slots: [], programmes: KOGNI, email: "studienberatung@kogwis.uni-tuebingen.de" },
       { kind: "mail", slots: [], programmes: MEDIENINFORMATIK, email: "medieninformatik@uni-tuebingen.de" },
@@ -37,7 +38,13 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         name: "Paul Stahl",
         role: "Studienfachberatung Informatik",
         email: "studienfachberatung@cs.uni-tuebingen.de",
-        programmes: [...INFORMATIK, ...MACHINE_LEARNING],
+        programmes: INFORMATIK,
+      },
+      {
+        name: "Prof. Hein",
+        role: "Studienfachberatung Machine Learning",
+        email: "matthias.hein@uni-tuebingen.de",
+        programmes: MACHINE_LEARNING,
       },
       {
         name: "Dr. Elisabeth Hein & Dr. Verena Seibold",
