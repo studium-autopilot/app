@@ -8,6 +8,7 @@
     "@studium-autopilot/connector": "workspace:*",
     "@studium-autopilot/core": "workspace:*",
     "@studium-autopilot/demo": "workspace:*",
+    "@studium-autopilot/notion": "workspace:*",
     "@studium-autopilot/relay": "workspace:*",
     "@studium-autopilot/uni": "workspace:*",
     "expo": "~58.0.23",

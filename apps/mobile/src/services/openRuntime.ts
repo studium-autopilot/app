@@ -18,6 +18,7 @@ import { createCredentials } from "../native/credentials";
 import { feedsReadBefore } from "./feedsRead";
 import { connectorKeychain } from "./connector/keychain";
 import { mirrorKeychain } from "./mirror/keychain";
+import { notionKeychain } from "./notion/keychain";
 import { relayKeychain } from "./relay/keychain";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { openAnswers } from "./notificationAnswer";
@@ -51,6 +52,7 @@ export async function openRuntime(
     if (left) await keychain.markForDeletion(left);
     // The mirror's settings went with the database; its password goes too.
     await mirrorKeychain(deps.secrets).forget();
+    await notionKeychain(deps.secrets).forget();
     // A relay space is never taken over silently (that would skip its consent): its key goes, and its device is deleted on the
     // server at the next launch or foreground outside the demo (`SyncBackend.cleanUp`).
     await relayKeychain(deps.secrets).markForDeletion();
@@ -145,6 +147,14 @@ export async function openRuntime(
     mirror: {
       pushing: null,
       abort: null,
+    },
+    notion: {
+      running: null,
+      abort: null,
+      next: null,
+      progress: null,
+      held: 0,
+      renewing: null,
     },
     sync: {
       running: { sync: false, relay: false },

@@ -41,11 +41,12 @@ import { metadataFetcher } from "./outbound";
 import { openSwitchesOf } from "./openSwitches";
 import { filePusher, type PushEnv } from "./push/pusher";
 import { renderPage } from "./pages";
+import { isNotionPath, notionRoute, type NotionEnv } from "./notion/notionRoutes";
 import type { R2BucketLike } from "./r2Packs";
 import { relayMount, type RelayEnv } from "./relayMount";
 
 /** The connector's bindings, and the sync relay's (`relayMount.ts`), whose switch `SYNC_RELAY` is off unless set to `on`. */
-export interface Env extends RelayEnv, PushEnv {
+export interface Env extends RelayEnv, PushEnv, NotionEnv {
   DB: D1Database;
   /** base64url of 32 random bytes; a Worker secret in production. */
   PEPPER?: string;
@@ -239,6 +240,17 @@ export function createWorker(
       // The files that hand `/approve/*` to the app (`appLinks.ts`): from the environment alone, before anything else is asked.
       const linked = appLinkFile(request, env);
       if (linked) return gate.hsts ? withHsts(linked) : linked;
+      // Signing in to Notion for the app: nothing of the connector's, no D1, nothing kept (`notion/notionRoutes.ts`).
+      if (isNotionPath(new URL(request.url).pathname)) {
+        const answer = await notionRoute(request, env, {
+          fetch: (input, init) => fetch(input, init),
+          now: () => systemClock.now(),
+          platform,
+          pepper: pepperOf(env),
+          log,
+        });
+        return gate.hsts ? withHsts(answer) : answer;
+      }
       // A gate's request sees the kinds usable now: one D1 read per isolate an hour, and only while such a kind is switched on.
       // Under waitUntil, so a client that goes can't cancel the status read other requests share (`STATUS_READ_MS`).
       if (request.method === "POST" && GATE_PATHS.has(new URL(request.url).pathname)) {

@@ -38,6 +38,7 @@ import type { Credentials, SecretStore } from "../native/credentials";
 import type { DeviceMarker, ICloudDrive } from "../native/documentFiles";
 import type { AppFileSystem } from "../native/files";
 import type { Notifier } from "../native/notifier";
+import type { NotionDeps } from "../native/notionHttp";
 import type { ConnectionsSnapshot, RefreshOutcome } from "../state/connections";
 import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
@@ -47,6 +48,8 @@ import type { DataUse } from "./dataUse";
 import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
+import type { NotionTurn } from "./notion/sync";
+import type { NotionProgress } from "./notion/view";
 import type { RelayKeeper } from "./relay/keeper";
 import type { SyncBackend } from "./sync/backend";
 import type { Throttles } from "./uniAccess";
@@ -103,6 +106,7 @@ export interface AppStoreDeps {
   sleep?: Sleep;
   connector?: ConnectorDeps;
   mirror?: MirrorDeps;
+  notion?: NotionDeps;
   sync?: SyncBackend;
   relay?: SyncBackend;
   relaySetup?: RelayKeeper;
@@ -195,6 +199,19 @@ export interface MirrorRuntime {
   abort: AbortController | null;
 }
 
+/** The sync with the student's Notion (`services/notion/sync.ts`). */
+export interface NotionRuntime {
+  running: Promise<void> | null;
+  abort: AbortController | null;
+  /** The sync asked for next, with the most time any who asked for it has. */
+  next: NotionTurn | null;
+  progress: NotionProgress | null;
+  /** Above 0 no sync starts, whoever asks: the account's data is going, or the store closed (`withoutNotion`). */
+  held: number;
+  /** The access being renewed: whoever needs it waits for the same one. */
+  renewing: Promise<"renewed" | "refused" | "unreachable"> | null;
+}
+
 /** Multi-device sync running flags and live learning sessions notified on merge. */
 export interface SyncRuntime {
   running: Record<SyncKey, boolean>;
@@ -222,6 +239,7 @@ export interface Runtime {
   readonly mail: MailRuntime;
   readonly connector: ConnectorRuntime;
   readonly mirror: MirrorRuntime;
+  readonly notion: NotionRuntime;
   readonly sync: SyncRuntime;
   /** Rebuild the snapshot and tell the screens. */
   changed(): void;

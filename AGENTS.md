@@ -2,7 +2,7 @@
 
 An Expo app (iPhone, iPad, Android) and a Windows app (`apps/desktop`, Electron around the web export) for students at the
 University of Tübingen: ILIAS documents, dates, study progress, learning, the university mailbox, and opt-in links to the
-student's own AI assistant, server and other devices. The repo is public: write as if recruiters read it. UI text is German;
+student's own AI assistant, Notion, server and other devices. The repo is public: write as if recruiters read it. UI text is German;
 identifiers and comments are English, and comments say why, not history.
 
 The linters, types and tests carry every rule a machine can check, and their messages say what to do. This file holds only

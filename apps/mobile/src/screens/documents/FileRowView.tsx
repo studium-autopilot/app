@@ -2,6 +2,7 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { ReactNode } from "react";
 import { Linking } from "react-native";
 import type { FileRow } from "../../state/documents";
+import { useSnapshotReader } from "../../state/store";
 import { DiffText } from "./DiffText";
 import { DenseRow, Icon, ICON, joinParts, pageRanges, showActionSheet, type Tone, Txt, useTheme } from "../../ui";
 import { fileDetails, fileMeta, fileNote, fileSymbol } from "./folderText";
@@ -47,7 +48,7 @@ export interface FileRowViewProps {
 /**
  * A document: its title in the regular weight, without the module code (the page, the group or the meta line names the module), "neu" / "neue Fassung ·
  * S. 5–7" as coloured words before its date (and its type when it isn't a PDF); long press for its type, pages and size, Teilen,
- * Als gelesen, In ILIAS.
+ * Als gelesen, In ILIAS, and In Notion where the document has its page there.
  */
 export function FileRowView({
   file,
@@ -63,13 +64,16 @@ export function FileRowView({
 }: FileRowViewProps) {
   const { colors } = useTheme();
   const meta = joinParts(found?.module ?? null, fileMeta(file, today, found?.pages ?? null));
-  const iliasUrl = file.iliasUrl;
-  const choices: { label: string; run: () => void }[] = [
-    { label: "Teilen", run: () => onShare(file) },
-    { label: "Als gelesen markieren", run: () => onSeen(file) },
-    ...(iliasUrl ? [{ label: "In ILIAS öffnen", run: () => void Linking.openURL(iliasUrl) }] : []),
-  ];
-  const longPress = () =>
+  const read = useSnapshotReader();
+  const longPress = () => {
+    const link = (label: string, url: string | null) =>
+      url === null ? [] : [{ label, run: () => void Linking.openURL(url) }];
+    const choices: { label: string; run: () => void }[] = [
+      { label: "Teilen", run: () => onShare(file) },
+      { label: "Als gelesen markieren", run: () => onSeen(file) },
+      ...link("In ILIAS öffnen", file.iliasUrl),
+      ...link("In Notion öffnen", read().notion.pageOf(file.id)),
+    ];
     showActionSheet(
       // What the row leaves out, here: "PDF · 4 Seiten · 3 KB".
       {
@@ -80,6 +84,7 @@ export function FileRowView({
       },
       (index) => choices[index]?.run(),
     );
+  };
   return (
     <DenseRow
       roomy={roomy}

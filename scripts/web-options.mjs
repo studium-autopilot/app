@@ -19,6 +19,7 @@ export const PAGE_OPTIONS = {
   sync: null,
   relay: null,
   mirror: null,
+  notion: null,
   central: null,
   mensa: null,
   mail: null,
@@ -87,6 +88,7 @@ const RELAY_STARTS = [
   "unsupported",
 ];
 const MIRROR_STARTS = ["up", "offline", "full", "login", "other-device", "slow"];
+const NOTION_STARTS = ["up", "denied", "offline", "blocked", "small"];
 /** The scenarios on top of the demo; `bundled` alone is for a page without the demo. */
 const CENTRAL_STARTS = ["paused", "stale", "bundled"];
 const MENSA_STARTS = ["down", "broken", "partial", "break"];
@@ -153,7 +155,7 @@ const oneOf = (flag, value, allowed) =>
 
 /**
  * The page options as settings for `web-page.mjs#openPage`: `{ route, date, clock ([hours, minutes] or null), viewports,
- * textScale, notifications, network, connector, sync, relay, mirror, central, mensa, mail, demo, dark, noDemo, desktop, reminder, runtime }`, or `{ error }` naming the first option that
+ * textScale, notifications, network, connector, sync, relay, mirror, notion, central, mensa, mail, demo, dark, noDemo, desktop, reminder, runtime }`, or `{ error }` naming the first option that
  * is malformed (web-shot turns it into exit 2).
  */
 export function pageSettings(options, flags) {
@@ -177,6 +179,7 @@ export function pageSettings(options, flags) {
     oneOf("sync", options.sync, SYNC_STARTS) ??
     oneOf("relay", options.relay, RELAY_STARTS) ??
     oneOf("mirror", options.mirror, MIRROR_STARTS) ??
+    oneOf("notion", options.notion, NOTION_STARTS) ??
     oneOf("central", options.central, CENTRAL_STARTS) ??
     oneOf("mensa", options.mensa, MENSA_STARTS) ??
     oneOf("mail", options.mail, MAIL_STARTS);
@@ -206,6 +209,7 @@ export function pageSettings(options, flags) {
     sync: options.sync,
     relay: options.relay,
     mirror: options.mirror,
+    notion: options.notion,
     central: options.central,
     mensa: options.mensa,
     mail: options.mail,

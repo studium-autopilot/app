@@ -28,6 +28,7 @@ import { planSetupJourneys } from "./journeys/planSetup.mjs";
 import { mailSettingsJourneys } from "./journeys/mailSettings.mjs";
 import { assistantGuideJourneys } from "./journeys/assistantGuide.mjs";
 import { assistantLineJourneys } from "./journeys/assistantLines.mjs";
+import { notionJourneys } from "./journeys/notion.mjs";
 import { navigationJourneys } from "./journeys/navigation.mjs";
 import { navigationCountJourneys } from "./journeys/navigationCounts.mjs";
 import { postfachJourneys } from "./journeys/postfach.mjs";
@@ -51,6 +52,7 @@ export const JOURNEYS = [
   ...planSetupJourneys,
   ...mailSettingsJourneys,
   ...assistantGuideJourneys,
+  ...notionJourneys,
   ...navigationJourneys,
   ...navigationCountJourneys,
   ...firstStartJourneys,

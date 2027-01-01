@@ -18,6 +18,7 @@ import { NEVER_READ } from "./feedsRead";
 import { NO_LINK } from "./connector/view";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { NO_MIRROR_VIEW } from "./mirror/view";
+import { NO_NOTION_VIEW } from "./notion/view";
 import { EMPTY_PLAN } from "./planView";
 
 const EMPTY_LEARNING: LearningSnapshot = {
@@ -113,6 +114,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
     mail: { unread: { kind: "unknown" } },
     connector: NO_LINK,
     mirror: NO_MIRROR_VIEW,
+    notion: NO_NOTION_VIEW,
     assistantChanges: [],
     deckArrivals: [],
   };

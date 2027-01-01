@@ -18,6 +18,7 @@ import { NEVER_READ } from "./feedsRead";
 import { refreshDocumentsView } from "./documents";
 import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
+import { disconnect as disconnectNotion } from "./notion/setup";
 import { removeDocumentFiles } from "./reset";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
@@ -102,9 +103,10 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
 /**
  * The account's data on this device: its push to the student's server, its mailbox and cached attachments, its ILIAS and Alma
  * dates, the timetable's open changes, the enrolment check, the refresh's marks and the downloaded documents with their search
- * index. Central data stays.
+ * index. Central data stays. The link to Notion ends: the next account's documents must not go into this one's.
  */
 async function forgetAccountData(rt: Runtime): Promise<void> {
+  await disconnectNotion(rt);
   await stopMirrorPush(rt);
   await closeMailbox(rt);
   await clearAttachments(rt).catch(() => undefined);

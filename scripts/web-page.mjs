@@ -138,6 +138,7 @@ export const pageQuery = (settings, scale) =>
     ...(settings.sync !== null ? { saSync: settings.sync } : {}),
     ...(settings.relay !== null ? { saRelay: settings.relay } : {}),
     ...(settings.mirror !== null ? { saMirror: settings.mirror } : {}),
+    ...(settings.notion ? { saNotion: settings.notion } : {}),
     ...(settings.central !== null ? { saCentral: settings.central } : {}),
     ...(settings.mensa !== null ? { saMensa: settings.mensa } : {}),
     ...(settings.mail !== null ? { saMail: settings.mail } : {}),

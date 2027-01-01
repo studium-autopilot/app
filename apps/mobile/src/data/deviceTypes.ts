@@ -15,7 +15,9 @@ import {
 import { INITIAL_LOGIN_STATE, type FeedId, type LoginState } from "@studium-autopilot/uni";
 import type { StorageRoot } from "../native/files";
 import type { SyncListing } from "../services/sync/backend";
+import { EMPTY_STATE, type NotionState } from "@studium-autopilot/notion";
 import { NO_MIRROR, type MirrorValues } from "../services/mirror/values";
+import { NO_NOTION, type NotionValues } from "../services/notion/values";
 import type { AssistantChange } from "../state/assistantChanges";
 import type { AssistantSetup } from "../state/assistantSetup";
 import type { PlanHandoff } from "../state/planHandoff";
@@ -269,6 +271,10 @@ export interface DeviceValues {
   deckArrivals: readonly DeckArrival[];
   /** The copy of the documents on the student's own server (`services/mirror/`); its password is in the Keychain. */
   mirror: MirrorValues;
+  /** The link to the student's Notion (`services/notion/`); its access is in the Keychain. */
+  notion: NotionValues;
+  /** What both sides last agreed on, row by row (`packages/notion/src/state.ts`). */
+  notionRows: NotionState;
 }
 
 export interface ProgrammeRequest {
@@ -471,6 +477,8 @@ export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   relay: RELAY_DEFAULTS,
   deckArrivals: [],
   mirror: NO_MIRROR,
+  notion: NO_NOTION,
+  notionRows: EMPTY_STATE,
 };
 
 /** Loads every value; `newDeviceId` names this device the first time (learning event ids start with it, core `eventId`). */

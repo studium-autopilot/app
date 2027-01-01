@@ -1,7 +1,9 @@
 import { approvalTokenOf } from "@studium-autopilot/connector/client";
+import { readReturn } from "@studium-autopilot/notion";
 import { Platform } from "react-native";
 import { CONNECTOR_ORIGIN } from "../src/services/connector/deps";
 import { launchUrlArgs } from "../src/runtime/launchUrl";
+import { holdNotionReturn, isNotionPageOpen, NOTION_PAGE } from "../src/runtime/notionReturn";
 import { replacedPath } from "../src/runtime/pages";
 import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 
@@ -17,12 +19,20 @@ import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
  * guard shows Heute to a student who is set up and the first start to a new one, and nothing reads the link's parameters.
  * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
  * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
+ * The way back from Notion's sign-in is held too, for Einstellungen › Notion: where that page is still open it takes the answer
+ * and nothing moves.
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   if (launchUrlArgs(path)) return "/";
   const approval = approvalRoute(path);
   if (approval !== null) {
     holdStartLink(approval);
+    return initial ? "/" : "";
+  }
+  const fromNotion = readReturn(path);
+  if (fromNotion !== null) {
+    holdNotionReturn(fromNotion);
+    if (!isNotionPageOpen()) holdStartLink(NOTION_PAGE);
     return initial ? "/" : "";
   }
   if (Platform.OS === "android" && !/^\/einrichtung(?:[/?#]|$)/.test(routeOfLink(path))) {

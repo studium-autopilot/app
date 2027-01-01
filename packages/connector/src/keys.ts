@@ -21,8 +21,11 @@ const SECRET = /^[A-Za-z0-9_-]{43}$/;
 
 export type KeyPurpose = "pairing" | "approval" | "authorization" | "access" | "refresh";
 
-/** What the server seals for itself under the pepper: a pending sign-in (the page's form) and its request (the app's link). */
-type TextPurpose = "session" | "approval";
+/**
+ * What the server seals for itself under the pepper: a pending sign-in (the page's form), its request (the app's link), and
+ * Notion's code on its way through the browser to the app.
+ */
+type TextPurpose = "session" | "approval" | "notion";
 
 async function wrappingKey(platform: Platform, secret: Uint8Array, info: Uint8Array): Promise<Uint8Array> {
   return platform.crypto.hkdfSha256(secret, platform.utf8Encode(SALT), info, KEY_BYTES);

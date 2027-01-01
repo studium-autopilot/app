@@ -19,6 +19,7 @@ export interface StoreLifecycleDeps {
   checkIn(r: Runtime): Promise<unknown>;
   syncForeground(r: Runtime): Promise<unknown>;
   autoRefresh(): Promise<unknown>;
+  notionForeground(r: Runtime): Promise<unknown>;
   runtime(): Promise<Runtime>;
 }
 
@@ -37,6 +38,14 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     }
   }
 
+  /** Reminders and widgets after the dates changed. */
+  async function datesChanged(r: Runtime): Promise<void> {
+    await replanNotifications(r, () => d.builder.study(r)).catch((error: unknown) =>
+      d.deps.onError?.(error, "notifications"),
+    );
+    writeWidgets(r);
+  }
+
   async function settleFiles(r: Runtime): Promise<void> {
     await d.settled();
     await settleStorage(r).catch((error: unknown) => d.deps.onError?.(error, "storage"));
@@ -45,10 +54,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
 
   async function afterMerge(r: Runtime, merged: Merged): Promise<void> {
     if (merged.data) for (const session of r.sync.learningSessions) void session.refresh();
-    await replanNotifications(r, () => d.builder.study(r)).catch((error: unknown) =>
-      d.deps.onError?.(error, "notifications"),
-    );
-    writeWidgets(r);
+    await datesChanged(r);
     if (merged.onboarded && d.deps.inForeground()) d.unawaited(d.autoRefresh(), "refresh");
   }
 
@@ -60,6 +66,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
     void countUnread(r);
     if (r.device.documentStorage.chosen !== null) await settleFiles(r);
     void pushInForeground(r);
+    void d.notionForeground(r);
   }
 
   function makeActOnDates(act: Act): Act {
@@ -68,10 +75,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
       return async (...args: A): Promise<R> => {
         const result = await run(...args);
         const r = await d.runtime();
-        await replanNotifications(r, () => d.builder.study(r)).catch((error: unknown) =>
-          d.deps.onError?.(error, "notifications"),
-        );
-        writeWidgets(r);
+        await datesChanged(r);
         return result;
       };
     };
@@ -79,6 +83,7 @@ export function storeLifecycle(d: StoreLifecycleDeps) {
 
   return {
     writeWidgets,
+    datesChanged,
     settleFiles,
     afterMerge,
     onForeground,

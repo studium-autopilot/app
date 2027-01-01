@@ -38,6 +38,9 @@ import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealin
 import { bundledCentralGet } from "./webCentral";
 import { WEB_CONNECTOR_STARTS, webConnector, type WebConnectorStart } from "./webConnector";
 import { createWebMirror, WEB_MIRROR_STARTS, type WebMirrorStart } from "./webMirror";
+import { createWebNotion, WEB_NOTION_STARTS, type WebNotionStart } from "./webNotion";
+import { desktopScreens } from "./desktopPlatform";
+import { holdNotionReturn } from "../runtime/notionReturn";
 import { WEB_RELAY_STARTS, webRelay, type WebRelayStart } from "./webRelay";
 import { WEB_SYNC_STARTS, webSync, type WebSyncStart } from "./webSync";
 import { createWebFiles } from "./webFiles";
@@ -73,6 +76,11 @@ export function createExpoDeps(): AppStoreDeps {
   const mirrorStart = query.get("saMirror");
   const mirror = createWebMirror(
     (WEB_MIRROR_STARTS as readonly string[]).includes(mirrorStart ?? "") ? (mirrorStart as WebMirrorStart) : "up",
+  );
+  const notionStart = query.get("saNotion") ?? "";
+  const notion = createWebNotion(
+    (WEB_NOTION_STARTS as readonly string[]).includes(notionStart) ? (notionStart as WebNotionStart) : "up",
+    holdNotionReturn,
   );
   const sync = (WEB_SYNC_STARTS as readonly string[]).includes(syncStart ?? "")
     ? webSync(syncStart as WebSyncStart, clock)
@@ -126,6 +134,8 @@ export function createExpoDeps(): AppStoreDeps {
     appVersion: "web",
     connector: webConnector(clock, connectorStart, { seal: sealPlatform, open: openPlatform, sha256: sha256Bytes }),
     mirror: { fetch: mirror.fetch, standIn: true },
+    // The Windows app has none yet; the harness shows its fallback.
+    ...(desktopScreens() ? {} : { notion: notion.deps }),
     ...(network ? { demoNetwork: network } : {}),
     ...(variant && variant.data !== "normal" ? { demoVariant: variant } : {}),
     ...(sync ? { sync } : {}),

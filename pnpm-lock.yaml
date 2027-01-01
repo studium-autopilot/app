@@ -236,6 +236,9 @@ importers:
       '@studium-autopilot/demo':
         specifier: workspace:*
         version: link:../../packages/demo
+      '@studium-autopilot/notion':
+        specifier: workspace:*
+        version: link:../../packages/notion
       '@studium-autopilot/relay':
         specifier: workspace:*
         version: link:../../packages/relay
@@ -324,6 +327,9 @@ importers:
       '@studium-autopilot/demo':
         specifier: workspace:*
         version: link:../../packages/demo
+      '@studium-autopilot/notion':
+        specifier: workspace:*
+        version: link:../../packages/notion
       '@studium-autopilot/relay':
         specifier: workspace:*
         version: link:../../packages/relay
@@ -477,6 +483,16 @@ importers:
       '@studium-autopilot/uni':
         specifier: workspace:*
         version: link:../uni
+    devDependencies:
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@26.6.6)(vite@8.4.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))
+
+  packages/notion:
+    dependencies:
+      '@studium-autopilot/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       vitest:
         specifier: ^5.1.0

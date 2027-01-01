@@ -21,7 +21,6 @@ import { backgroundHold } from "../services/backgroundHold";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
 import { askSystem } from "../services/notificationAnswer";
-import { replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
 
 import { sendProgrammeRequest } from "../services/programmeRequest";
@@ -37,6 +36,7 @@ import { learningActions, type Act } from "./learningActions";
 import { loginActions } from "./loginActions";
 import { mensaActions } from "./mensaActions";
 import { mirrorActions, pushAfterRefresh } from "./mirrorActions";
+import { notionActions, notionSyncs } from "./notionActions";
 import { ownRefreshes } from "./ownRefreshes";
 import { relayActions } from "./relayActions";
 
@@ -117,6 +117,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     merged: (r, merged) => afterMerge(r, merged),
   });
 
+  const notion = notionSyncs({ snapshotOf: (r) => builder.snapshot(r), datesChanged: (r) => datesChanged(r) });
+
   /** The system's question about notifications stands over the app's screens, never over the splash. */
   const questionMayCome = () => ready.then(() => deps.questionMayCome?.());
   /** Einstellungen shows the system's answer once it is there; no screen waits for it. */
@@ -125,7 +127,9 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   async function init(): Promise<void> {
     // Every synced write (a stamp of the device's clock) asks for a sync a few seconds later.
     rt = await openRuntime({ ...deps, questionMayCome }, published, publish, () => {
-      if (rt) syncs.schedule(rt);
+      if (!rt) return;
+      syncs.schedule(rt);
+      notion.changed(rt);
     });
     await openStorage(rt);
     await recoverAfterLaunch(rt.docs.store, deps.files, deps.clock);
@@ -223,10 +227,11 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         // The background task's few seconds must carry the upload too; in the foreground nothing waits for it.
         const sent = upload(r);
         const copied = pushAfterRefresh(r, request, startedAt);
+        const noted = notion.afterRefresh(r, request, startedAt);
         // A "Mein Studiengang fehlt" that waited for a connection.
         const asked = sendProgrammeRequest(r).catch((error: unknown) => deps.onError?.(error, "programme-request"));
         // The student may leave right after the refresh: the uploads still go out.
-        const out = hold.during(() => Promise.all([sent, copied, asked]));
+        const out = hold.during(() => Promise.all([sent, copied, noted, asked]));
         if (request.kind === "background") await out;
         else unawaited(out, "upload");
         unawaited(
@@ -245,7 +250,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   }
 
   /** Widgets read a timeline the app writes; after a refresh it covers the next week. */
-  const { writeWidgets, settleFiles, afterMerge, onForeground, makeActOnDates } = storeLifecycle({
+  const { writeWidgets, datesChanged, settleFiles, afterMerge, onForeground, makeActOnDates } = storeLifecycle({
     deps,
     builder,
     emit,
@@ -253,6 +258,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     unawaited,
     checkIn,
     syncForeground: (r) => syncs.foreground(r),
+    notionForeground: (r) => notion.inForeground(r),
     autoRefresh: () => own.auto(true),
     runtime,
   });
@@ -284,12 +290,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         settled,
         syncs,
         refresh: (r) => unawaited(startRefresh(r, { scope: "all", kind: "user" }), "refresh"),
-        datesChanged: async (r) => {
-          await replanNotifications(r, () => builder.study(r)).catch((error: unknown) =>
-            deps.onError?.(error, "notifications"),
-          );
-          writeWidgets(r);
-        },
+        datesChanged,
         chapterLists,
       }),
       refresh: act((r, scope = "all") => startRefresh(r, { scope, kind: "user" }, true)),
@@ -324,6 +325,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     learning: learningActions(act, runtime, (r) => builder.snapshot(r)),
     connector: connectorActions(act, (r) => builder.snapshot(r)),
     mirror: mirrorActions(act),
+    notion: notionActions(act, notion),
     relay: relayActions(act, syncs.relay),
   };
 
@@ -365,7 +367,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       syncs.close();
       await syncs.idle();
       await settled();
-      await Promise.all([r.docs.indexing, r.mirror.pushing, connectorIdle(r)]);
+      await Promise.all([r.docs.indexing, r.mirror.pushing, notion.close(r), connectorIdle(r)]);
       await r.docs.search.close();
       await r.db.close();
     },

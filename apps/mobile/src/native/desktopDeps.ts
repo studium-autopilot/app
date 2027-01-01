@@ -5,8 +5,9 @@
  *
  * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers and the central data:
  * no "Fehlt etwas?", notifications denied, no PDF page text (changed pages read as unknown, the search index
- * finds nothing in documents), no AI connector, no mirror to the student's server and no sync between devices (each absent, so
- * the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
+ * finds nothing in documents), no AI connector, no mirror to the student's server, no Notion link (its sign-in comes back by a
+ * link to the app, which Windows can't open yet) and no sync between devices (each absent, so the app hides or disables them, as
+ * in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
  */
@@ -31,7 +32,7 @@ export async function openDesktopDb(db: DesktopDb, name: DesktopDbName): Promise
 
 /** The web deps (`expoDeps.web.ts`) made the Windows app's: the stand-ins the web harness needs are left out. */
 export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): AppStoreDeps {
-  const { connector: _connector, mirror: _mirror, sync: _sync, ...rest } = web;
+  const { connector: _connector, mirror: _mirror, notion: _notion, sync: _sync, ...rest } = web;
   return {
     ...rest,
     openDb: () => openDesktopDb(bridge.db, "app"),

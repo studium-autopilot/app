@@ -9,6 +9,7 @@ import { enterDemo, leaveDemo, mayEnterDemo } from "../services/demo";
 import { connectUniLogin, disconnectUniLogin } from "../services/login";
 import { clearAttachments, closeMailbox } from "../services/mail";
 import { stopMirrorPush } from "../services/mirror/push";
+import { withoutNotion } from "../services/notion/sync";
 import type { Runtime } from "../services/runtime";
 import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
@@ -33,7 +34,9 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
-export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+export function loginActions(run: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+  // No sync with Notion until it is through: one halfway would bring the demo's rows there, or take the leaving account's away.
+  const act: Act = (change) => run((r, ...args) => withoutNotion(r, () => change(r, ...args)));
   return {
     saveUniLogin: act(async (r, userName, password) => {
       if (isDemoUsername(userName)) {

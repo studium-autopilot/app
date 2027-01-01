@@ -6,6 +6,7 @@ import { AssistantSettings } from "./AssistantSettings";
 import { DataSettings } from "./DataSettings";
 import { LoginSettings } from "./LoginSettings";
 import { NotificationSettings } from "./NotificationSettings";
+import { NotionSettings } from "./NotionSettings";
 import { ProfileSettings } from "./ProfileSettings";
 import { RowGroup, SettingRow } from "../../ui";
 import { SourcesSettings } from "./SourcesSettings";
@@ -57,6 +58,8 @@ export function TopicContent({ id }: { id: TopicId }) {
       return <LoginSettings />;
     case "ki":
       return <AssistantSettings />;
+    case "notion":
+      return <NotionSettings />;
     case "daten":
       return <DataSettings />;
     case "darstellung":

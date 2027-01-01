@@ -16,6 +16,7 @@ import { refreshDocumentsView } from "./documents";
 import { openStorage } from "./documentStorage";
 import { mirrorKeychain } from "./mirror/keychain";
 import { stopMirrorPush } from "./mirror/push";
+import { notionKeychain } from "./notion/keychain";
 import { forgetMensaLoads } from "./mensa";
 import { resetTransport, type Runtime } from "./runtime";
 import { newDeviceId } from "./sync/deviceId";
@@ -70,6 +71,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
   await rt.credentials.clear();
   // The mirror's settings went with the device values; its password goes too.
   await mirrorKeychain(rt.deps.secrets).forget();
+  await notionKeychain(rt.deps.secrets).forget();
   resetTransport(rt);
   rt.uni.login = { userName: null, stored: false, checking: false };
   rt.docs.downloading = new Set();

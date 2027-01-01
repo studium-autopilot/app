@@ -11,6 +11,7 @@
  *                                         link-off|link-refused|link-expired|link-used|link-full|link-today|link-open-today|apple|
  *                                         key-fails|work-fails]
  *                             [--sync empty|restore|off|full] [--mirror up|offline|full|login|other-device|slow]
+ *                             [--notion up|denied|offline|blocked|small]
  *                             [--relay empty|pad|offline|writes-paused|paused|full|lone-full|removed|expired|no-key|new-devices|gate-off|proof-refused|
  *                                     challenge-expired|challenge-used|open-full|work|attest|unsupported]
  *                             [--central paused|stale|bundled] [--mensa down|broken|partial|break]
@@ -69,6 +70,9 @@
  * Einstellungen › Unterlagen und Daten › Eigener Server with https://dav.example.org/ablage/, student, app-passwort; --mirror
  * (`saMirror`) sets how it behaves: `up` (default), `offline`, `full`, `login` (another password), `other-device` (another
  * device's copy is there) or `slow` (1.5 s per upload).
+ * Notion is a stand-in as well (apps/mobile/src/native/webNotion.ts), connected through Einstellungen › Notion, whose sign-in
+ * answers at once; --notion (`saNotion`) sets how: `up` (default), `denied` (the student says no),
+ * `offline`, `blocked` (the workspace takes no new pages) or `small` (a plan that takes only small files).
  * --network takes the demo device off campus once its first sync is done
  * (`saNetwork`): `outside` the university network without eduVPN, ILIAS and Alma time out, so the first refresh
  * ends with the eduVPN notice; `offline` every host does, and it ends offline; `slow` ILIAS and Alma answer each request 1.5 s

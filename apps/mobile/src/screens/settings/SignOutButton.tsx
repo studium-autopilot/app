@@ -10,7 +10,10 @@ import { signOutAndSay } from "./signOutToast";
  * the student's other devices too.
  */
 export function SignOutButton({ onDone }: { onDone?: () => void }) {
-  const { demo, settings } = useSnapshotSelector((s) => ({ demo: s.demo, settings: s.settings }), shallowEqual);
+  const { demo, settings, notion } = useSnapshotSelector(
+    (s) => ({ demo: s.demo, settings: s.settings, notion: s.notion.connected }),
+    shallowEqual,
+  );
   const actions = useActions();
   const toast = useToast();
   const verb = demo ? "Demo beenden" : "Abmelden";
@@ -26,11 +29,12 @@ export function SignOutButton({ onDone }: { onDone?: () => void }) {
       onPress={() =>
         Alert.alert(
           `${verb}?`,
-          demo
+          (demo
             ? "Das beendet die Demo und löscht ihre Daten und Dateien."
             : settings.documentStorage.active === "icloud"
               ? "Das löscht auf diesem Gerät deinen Uni-Login und die Termine aus ILIAS und Alma. Die Unterlagen in iCloud Drive bleiben."
-              : "Das löscht auf diesem Gerät deinen Uni-Login, die Termine aus ILIAS und Alma und die geladenen Unterlagen. Dateien, die du selbst hineingelegt oder bearbeitet hast, bleiben.",
+              : "Das löscht auf diesem Gerät deinen Uni-Login, die Termine aus ILIAS und Alma und die geladenen Unterlagen. Dateien, die du selbst hineingelegt oder bearbeitet hast, bleiben.") +
+            (notion && !demo ? " Die Verbindung zu Notion endet. Was dort liegt, bleibt." : ""),
           [
             { text: "Abbrechen", style: "cancel" },
             { text: verb, style: "destructive", onPress: confirmed },

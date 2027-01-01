@@ -4,6 +4,7 @@ import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { useNow } from "../model/useNow";
 import { assistantState } from "./assistantText";
+import { notionTopicState } from "./notionText";
 import { chosenRowWarn } from "./chosenRowInk";
 import {
   Footnote,
@@ -47,13 +48,14 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
   const theme = useTheme();
   const { colors } = theme;
   const { largeText, pad } = useLayout();
-  const { loginState, notifications, centralState, interests, connector } = useSnapshotSelector(
+  const { loginState, notifications, centralState, interests, connector, notion } = useSnapshotSelector(
     (s) => ({
       loginState: s.connections.uniLogin.state,
       notifications: s.connections.notifications,
       centralState: s.connections.central.state,
       interests: s.interests,
       connector: s.connector,
+      notion: s.notion,
     }),
     shallowEqual,
   );
@@ -66,6 +68,7 @@ function TopicRow({ topic, place, onPress }: { topic: Topic; place: Place; onPre
     central: centralState,
     followedGroups,
     assistant,
+    notion: notionTopicState(notion),
     desktop: desktopScreens(),
   });
   const selected = place.kind === "sidebar" && place.selected === topic.id;

@@ -14,6 +14,7 @@
     { "path": "../../packages/uni" },
     { "path": "../../packages/demo" },
     { "path": "../../packages/connector" },
+    { "path": "../../packages/notion" },
     { "path": "../../packages/relay" }
   ]
 }
