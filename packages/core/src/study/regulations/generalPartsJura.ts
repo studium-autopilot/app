@@ -64,6 +64,14 @@ export const studPro = (ref: string, page: string): RuleSource => ({
   kind: "ordinance",
   url: JURA_ORDINANCES,
 });
+/** The state's announcement of a Staatsprüfung, which alone sets the last day to apply. */
+export const announcement = (ref: string, page: string): RuleSource => ({
+  doc: "Ausschreibung Frühjahr 2027",
+  ref,
+  page,
+  kind: "office",
+  url: "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung",
+});
 export const japro = (ref: string, page: string): RuleSource => ({
   doc: "JAPrO 2019",
   ref,
@@ -81,7 +89,7 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
     oralWorkingDays: null,
     saturdayCounts: true,
     wording:
-      "Klausuren der Übungen und der Grundlagenfächer: Abmeldung in Alma bis einen Tag vorher. Bei Krankheit angemeldet bleiben und den Rücktritt beantragen",
+      "Klausuren der Übungen und der Grundlagenfächer: Abmeldung in Alma bis einen Tag vorher. Melde dich in einer Übung für Anfänger nie von nur einer der beiden Klausuren ab: Wer nur eine mitschreibt, hat in diesem Fach einen Fehlversuch in der Zwischenprüfung. Bei Krankheit angemeldet bleiben und den Rücktritt beantragen",
     sources: [
       {
         doc: "Hinweise der Juristischen Fakultät in Alma",
@@ -100,15 +108,15 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
   illness: { sources: [studPro("§ 23a Abs. 1 und 2", "S. 13")], certificate: null },
   noShow: {
     wording:
-      "Eine der beiden Klausuren einer Übung für Anfänger versäumt, ohne genehmigten Rücktritt: Dieser Teil der Zwischenprüfung ist nicht bestanden",
-    sources: [studPro("§ 5 Abs. 2 S. 2", "S. 3")],
+      "Eine der beiden Klausuren einer Übung für Anfänger nicht mitgeschrieben, ohne genehmigten Rücktritt: Dieser Teil der Zwischenprüfung ist nicht bestanden und lässt sich nur einmal wiederholen",
+    sources: [studPro("§ 5 Abs. 2 S. 2, § 6 Abs. 1 S. 3", "S. 3")],
   },
   // No source limits how often an Übung may be tried, so nothing here says so.
   retake: {
     maxAttempts: null,
     withinSemesters: [],
     wording:
-      "Orientierungsprüfung: nicht bestandene Teile einmal im folgenden Fachsemester, im Grundlagenfach höchstens drei Klausuren. Zwischenprüfung: jeder Teil einmal. Universitätsprüfung und Staatsprüfung: je einmal",
+      "Orientierungsprüfung: nicht bestandene Teile einmal und nur im folgenden Fachsemester, im Grundlagenfach höchstens drei Klausuren. Zwischenprüfung: jeder Teil einmal. Universitätsprüfung und Staatsprüfung: je einmal",
     graceWeeks: null,
     passedRepeatable: false,
     sources: [
