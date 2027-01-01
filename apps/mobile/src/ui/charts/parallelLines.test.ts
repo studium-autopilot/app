@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UNOFFICIAL_MARK } from "../text/unofficial";
-import { parallelLayout, type ParallelEntry } from "./parallelLines";
+import { PARALLEL_LINE, parallelLayout, parallelLine, type ParallelEntry } from "./parallelLines";
 
 const entry = (name: string, room: string, note: ParallelEntry["note"] = null): ParallelEntry => ({
   code: null,
@@ -27,4 +27,18 @@ describe("two classes at once in a phone's column (58 pt, two hours)", () => {
     expect(moved).toHaveLength(2);
     expect(moved[1]?.note).toEqual(["ab", `14:30${UNOFFICIAL_MARK}`]);
   });
+});
+
+describe("a line of a shared box", () => {
+  /** Ascent and descent of Segoe UI at 12 pt (1.33 em), the tallest of the app's text faces. */
+  const WINDOWS_FACE = 12 * 1.33;
+
+  it.each([1, 1.6])(
+    "steps by what the layout counts and keeps the tails of its letters at %s times the size",
+    (scale) => {
+      const line = parallelLine(scale);
+      expect(line.height + line.marginBottom).toBeCloseTo(PARALLEL_LINE * scale);
+      expect(line.height).toBeGreaterThanOrEqual(WINDOWS_FACE * scale);
+    },
+  );
 });

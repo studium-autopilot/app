@@ -5,6 +5,17 @@ import { count, partRuns, plural } from "../text/format";
 
 /** Height of one line in a shared box: a point under a box of its own, so three strips in two hours keep their rooms on an iPad. */
 export const PARALLEL_LINE = 15;
+/** How far a line may draw into the next: Windows' face ends 16 pt down at 12 pt, and the tails of "g" and "y" were cut. */
+const TAILS = 2;
+
+/**
+ * A line of a shared box at its text's `scale`. It steps by exactly what `parallelLayout` counts (iOS sets a 15 pt line half a
+ * point taller on an iPad, and six of them cut the last), and draws `TAILS` past that.
+ */
+export function parallelLine(scale: number): { lineHeight: number; height: number; marginBottom: number } {
+  return { lineHeight: PARALLEL_LINE, height: (PARALLEL_LINE + TAILS) * scale, marginBottom: -TAILS * scale };
+}
+
 /** What `strips` keep around their lines: 1 pt above and below each and between them. */
 const around = (strips: number) => 3 * strips - 1;
 /**

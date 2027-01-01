@@ -1,7 +1,7 @@
 import type { GridItem } from "@studium-autopilot/core";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { RoomStyle } from "./boxLines";
-import { moreLine, PARALLEL_LINE, parallelFrame, parallelLayout } from "./parallelLines";
+import { moreLine, parallelFrame, parallelLayout, parallelLine } from "./parallelLines";
 import { textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { MarkedLine } from "../primitives/UnofficialMark";
@@ -50,8 +50,7 @@ export function ParallelBox({
   const theme = useTheme();
   const { colors } = theme;
   const scale = textScale("small", useWindowDimensions().fontScale);
-  // Held to the height `parallelLayout` counts: iOS sets a 15 pt line half a point taller on an iPad, and six of them cut the last.
-  const line = { lineHeight: PARALLEL_LINE, height: PARALLEL_LINE * scale };
+  const line = parallelLine(scale);
   const { groups } = parallelLayout(parallelEntries(items, nameOf, named, roomStyle), width, height, roomStyle, scale);
   const frame = parallelFrame(width);
   // Its line spans the box inside its frame, measured at 12 pt as `textWidth`. The box's VoiceOver name lists every session, those
