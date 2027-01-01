@@ -93,16 +93,26 @@ describe("exam dates", () => {
     expect(withdrawalDeadline(brpo, "2027-02-01", "other")).toBeNull();
   });
 
-  it("takes the form Alma names before the catalog's, and the catalog's where Alma's word says neither written nor oral", () => {
+  it("takes the form Alma names before the catalog's, the catalog's where Alma names none, and no day for a word it doesn't know", () => {
     const catalog = bundledCatalog("bsc-medieninformatik-po2021");
     const moduleCode = catalog.modules.find((m) => m.assessment !== "" && examForm(m.assessment) === "written")!.code;
     const as = (form?: string) => {
-      const alma = { on: "2027-01-18", semester: "WS 2026/27", ...(form === undefined ? {} : { form }) };
+      const alma = { entry: "", on: "2027-01-18", day: "2027-02-01", ...(form === undefined ? {} : { form }) };
       return examFormOf({ moduleCode, alma }, catalog);
     };
     expect(as("Mündliche Prüfung")).toBe("oral");
     expect(as("Hausarbeit")).toBe("other");
-    for (const open of [undefined, "Modulprüfung", "Elektronische Prüfung"]) expect(as(open), open).toBe("written");
+    expect(as("mdl. Prüfung")).toBe("oral");
+    const open = [
+      "Prüfungsform unbekannt",
+      "TBD",
+      "wird noch bekannt gegeben",
+      "Modulprüfung",
+      "Elektronische Prüfung",
+    ];
+    for (const form of [undefined, ...open]) expect(as(form), form).toBe("written");
+    // A form of its own that the app can't place may have an earlier day than the catalog's.
+    for (const strange of ["Lehrprobe", "praktische Prüfung", "Kolloquium"]) expect(as(strange), strange).toBe("other");
   });
 
   it("puts the withdrawal on the working day before a written exam, the sixth before an oral one (BRPO § 22 Abs. 1)", () => {

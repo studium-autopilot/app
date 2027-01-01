@@ -5,7 +5,7 @@
  * before the general one, was in no count; E364 closes four days after it), and the modules still waiting for a date: the
  * Haupttermin's undated ones (a Hausarbeit is registered in Alma too), the Nachholtermin's failed or chosen ones (`OverviewPeriod.due`). A module counts once. The switch is the exam
  * page's (`almaRegistration`), so the same module is offered and changed the same way there and here. Where Alma's page
- * "Belegungen" lists the registration (`almaExamState`), the item is on whatever the switch says.
+ * "Belegungen" lists the exam (`almaExamState`), its word counts whatever the switch says.
  */
 import {
   semesterOfDate,
@@ -21,7 +21,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, examTarget, type AlmaExamState } from "./almaEnrollments";
+import { almaExamState, examTarget, registeredBy, type AlmaExamState } from "./almaEnrollments";
 import { almaRegistration, isRegisteredFor, mainExamAhead } from "./almaRegistration";
 
 export interface ChecklistItem {
@@ -110,7 +110,7 @@ export function registrationChecklist(
   return null;
 }
 
-/** An exam is matched as its row on Prüfungen is (`examTarget`): by its day or its own period's, one outside them by its day. */
+/** An exam is matched as its row on Prüfungen is (`examTarget`), a module without a date by its period. */
 function withAlma(
   item: ChecklistItem,
   overview: ExamOverview,
@@ -121,9 +121,9 @@ function withAlma(
   const { code, exam } = item;
   const target = exam
     ? examTarget(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)
-    : { code, semester: entry.period.semester, date: null, period: entry.period };
+    : { code, semester: entry.period.semester, period: entry.period };
   const alma = target && almaExamState(target, enrollments, catalog);
-  return { ...item, alma, on: item.on || alma?.kind === "registered" };
+  return { ...item, alma, on: registeredBy(alma, item.on) };
 }
 
 function checklistItems(

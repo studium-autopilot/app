@@ -12,25 +12,32 @@ import { router } from "expo-router";
 import { assessment, DenseRow, EmptyState, joinParts, RowGroup, type RowState } from "../../ui";
 import { openPageLink } from "../../runtime/navigation";
 import { moduleLabel, moduleShort, useModuleColour } from "../model/modules";
-import type { AlmaExamState } from "./almaEnrollments";
+import { registeredBy, type AlmaExamState } from "./almaEnrollments";
 import { isRegisteredFor } from "./almaRegistration";
+
+/** "angemeldet", or Alma's word for another status. */
+function registrationStates(alma: AlmaExamState | null, registered: boolean): RowState[] {
+  if (registered) return [{ label: "angemeldet", tone: "good" }];
+  return alma?.kind === "status" ? [{ label: alma.text, tone: "warn" }] : [];
+}
 
 /**
  * "Termin folgt": the modules whose exam has no date yet, each a row that opens its module, in the list's own row (review o2: 17 pt
  * chips stood larger than every exam's title; review s1: small tags read as a footnote). The meta says what kind of exam is coming.
  * One registered for a sitting whose period this semester is over was written: "Ergebnis offen", and the row opens its status for
- * the grade (audit 05.12.). Registered: the student said so, or Alma's page "Belegungen" lists it (`almaOn`).
+ * the grade (audit 05.12.). Registered: Alma's page "Belegungen" lists it (`almaOf`), or the student said so; a status Alma gives
+ * in another word stands in that word.
  */
 export function ToFollowGroup({
   codes,
   study,
   today,
-  almaOn,
+  almaOf,
 }: {
   codes: readonly ModuleCode[];
   study: StudyData;
   today: IsoDate;
-  almaOn: (code: ModuleCode) => boolean;
+  almaOf: (code: ModuleCode) => AlmaExamState | null;
 }) {
   const colourOf = useModuleColour();
   if (!codes.length) return null;
@@ -39,7 +46,8 @@ export function ToFollowGroup({
       {codes.map((code) => {
         const module = catalogModule(study.catalog, code);
         const state = stateOf(study.modules, code);
-        const registered = state?.status === "registered" || almaOn(code);
+        const alma = almaOf(code);
+        const registered = registeredBy(alma, state?.status === "registered");
         const sitting = state?.examSitting ?? "main";
         const over =
           registered &&
@@ -49,9 +57,7 @@ export function ToFollowGroup({
         const form = module?.assessment ? assessment(module.assessment) : undefined;
         const states: RowState[] = over
           ? [{ label: "Ergebnis offen", tone: "neutral" }]
-          : registered
-            ? [{ label: "angemeldet", tone: "good" }]
-            : [];
+          : registrationStates(alma, registered);
         const meta = over ? joinParts("Note eintragen", form) : form;
         return (
           <DenseRow
@@ -83,8 +89,8 @@ export function ToFollowGroup({
 
 /**
  * "Ohne Prüfungstermin": this semester's modules examined in another way (Hausarbeit, portfolio) or not at all, each with the
- * form its handbook names, so a student sees that no date is missing. Such a module is registered in Alma too: "angemeldet" where
- * the student said so or Alma's page "Belegungen" lists it (`almaOf`), else the status Alma gives in Alma's word.
+ * form its handbook names, so a student sees that no date is missing. Such a module is registered in Alma too, and says so as one
+ * whose date follows.
  */
 export function WithoutDateGroup({
   codes,
@@ -102,12 +108,10 @@ export function WithoutDateGroup({
       {codes.map((code) => {
         const form = assessment(catalogModule(study.catalog, code)?.assessment ?? "");
         const alma = almaOf(code);
-        const states: RowState[] =
-          alma?.kind === "registered" || stateOf(study.modules, code)?.status === "registered"
-            ? [{ label: "angemeldet", tone: "good" }]
-            : alma?.kind === "status"
-              ? [{ label: alma.text, tone: "warn" }]
-              : [];
+        const states = registrationStates(
+          alma,
+          registeredBy(alma, stateOf(study.modules, code)?.status === "registered"),
+        );
         return (
           <DenseRow
             key={code}
@@ -144,7 +148,7 @@ export function NoExams({ unplanned }: { unplanned: boolean }) {
 /**
  * A Nachholtermin's modules without a date in it yet (`OverviewPeriod.due`): failed in the Haupttermin, or the student chose it.
  * Each needs its own registration (BRPO/MRPO § 26 Abs. 1), which the row says until the window has closed (then the card says
- * the one way left); "noch anmelden" while it is open. Registered: the student said so, or Alma's page lists it (`almaOn`). The
+ * the one way left); "noch anmelden" while it is open. Registered: Alma's page lists it (`almaOf`), or the student said so. The
  * app never says a first attempt may be taken there (unconfirmed, P010).
  */
 export function DueRows({
@@ -152,20 +156,22 @@ export function DueRows({
   period,
   phase,
   study,
-  almaOn,
+  almaOf,
 }: {
   codes: readonly ModuleCode[];
   period: ExamPeriod;
   phase: Registration["phase"] | undefined;
   study: StudyData;
-  almaOn: (code: ModuleCode) => boolean;
+  almaOf: (code: ModuleCode) => AlmaExamState | null;
 }) {
   const colourOf = useModuleColour();
   return codes.map((code) => {
     const state = stateOf(study.modules, code);
-    const on = isRegisteredFor(state, period.sitting) || almaOn(code);
-    const states: RowState[] = on
-      ? [{ label: "angemeldet", tone: "good" }]
+    const alma = almaOf(code);
+    const on = registeredBy(alma, isRegisteredFor(state, period.sitting));
+    const said = registrationStates(alma, on);
+    const states: RowState[] = said.length
+      ? said
       : [
           ...(state?.status === "failed" ? [{ label: "nicht bestanden", tone: "bad" as const }] : []),
           ...(phase === "open" ? [{ label: "noch anmelden", tone: "warn" as const }] : []),

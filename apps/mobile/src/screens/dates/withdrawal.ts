@@ -4,8 +4,7 @@
  */
 import {
   daysBetween,
-  examFormOf,
-  withdrawalDeadline,
+  examWithdrawal,
   type Exam,
   type ExamProcedure,
   type IsoDate,
@@ -25,7 +24,7 @@ export function withdrawDay(
   today: IsoDate,
 ): IsoDate | null {
   if (!procedure || !registered || !exam.open || exam.interimTest || exam.estimated) return null;
-  const day = withdrawalDeadline(procedure, exam.date, examFormOf(exam.event, catalog));
+  const day = examWithdrawal(procedure, exam.event, catalog);
   return day && day >= today ? day : null;
 }
 

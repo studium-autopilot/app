@@ -22,12 +22,13 @@ vi.mock("../model/modules", () => ({
 
 import { RegistrationBlock } from "./RegistrationBlock";
 import { registrationChecklist } from "./registrationChecklist";
-import { examOn, GENERAL, registered, registrationStudy, running } from "./testing/registrationStudy";
+import { examOn, GENERAL, registered, registrationStudy, running, withPage } from "./testing/registrationStudy";
 
 const HINT = "Erst in Alma anmelden, dann hier abhaken.";
 
 function block(modules: readonly ModuleState[], today: string, enrollments: EnrollmentCheck | null = null) {
-  const study = registrationStudy(modules, [GENERAL, examOn("B180", "2027-01-30"), examOn("S100", "2027-02-08")]);
+  const events = [GENERAL, examOn("B180", "2027-01-30"), examOn("S100", "2027-02-08")];
+  const study = withPage(registrationStudy(modules, events), enrollments);
   const checklist = registrationChecklist(study, examOverview(study, today), today, enrollments);
   if (!checklist) throw new Error("expected a checklist");
   const tree = renderUi(
@@ -89,6 +90,13 @@ describe("the checklist's circle", () => {
     expect(read.text).toContain("laut Alma");
     expect(read.text).not.toContain("von dir eingetragen");
     expect(read.circles).not.toContain("B180 in Alma angemeldet");
+
+    // A refusal wins over the student's tick, which no longer counts nor changes anything.
+    const exams = alma.exams!.map((e) => ({ ...e, status: "other" as const, statusText: "nicht zugelassen" }));
+    const refused = block([registered("B180"), running("S100")], "2027-01-14", { ...alma, exams });
+    expect(refused.text).toContain("nicht zugelassen");
+    expect(refused.text).toContain("0 von 2 angemeldet");
+    expect(refused.circles).toEqual(["S100 in Alma angemeldet"]);
   });
 
   it("isn't there before the window opens, when nobody can be registered, except to take a tick back", () => {

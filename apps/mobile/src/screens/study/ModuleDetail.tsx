@@ -13,6 +13,7 @@ import { StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { SPACE, Txt, useLayout, useTheme } from "../../ui";
 import { weekDigest } from "../documents/courseWeek";
+import { almaModuleState, carriedState } from "../dates/almaEnrollments";
 import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";
 import { newCount } from "../documents/treeModel";
@@ -53,8 +54,8 @@ export function ModuleDetail({
   /** The page calls it as it scrolls: the parts let go of the length they hold across a switch (`ModuleParts`). */
   release?: MutableRefObject<((below: number) => void) | null>;
 }) {
-  const { study, timetable, documents } = useSnapshotSelector(
-    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents }),
+  const { study, timetable, documents, enrollments } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, documents: s.documents, enrollments: s.enrollments }),
     shallowEqual,
   );
   const { today, now } = useNow();
@@ -83,6 +84,7 @@ export function ModuleDetail({
   const exam = examinable ? examOf(study, today, code) : null;
   // As Prüfungen decides who stands under "Termin folgt" (`ExamOverview.dateToFollow`).
   const examExpected = examinable && mayHaveExamDate(module.assessment);
+  const alma = (exam && carriedState(exam.event)) ?? almaModuleState(code, enrollments, study.catalog, today);
   const headline = moduleHeadline(state, exam, examExpected, running);
   const week = documents.coursePages.some(
     (page) => page.folderId === moduleFolderId(code) && weekDigest(page, today).length > 0,
@@ -127,6 +129,7 @@ export function ModuleDetail({
         code={code}
         state={state}
         headline={headline}
+        refused={alma?.kind === "status" ? alma.text : null}
         exam={exam}
         examExpected={examExpected}
         today={today}

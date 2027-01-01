@@ -29,7 +29,7 @@ export interface Exam {
   moduleStatus?: ModuleStatus;
 }
 
-/** When the same exam comes from several sources, the maintained central row wins over the student's copy, ILIAS and Alma. */
+/** When the same exam comes from several sources, the maintained central row wins over the student's copy and ILIAS. */
 const PRECEDENCE: Readonly<Record<StudyEvent["source"], number>> = { central: 0, own: 1, ilias: 2, alma: 3 };
 
 /** An exam event as an exam, on its first day: one `allExams` merged away or a multi-day one too can be judged on its own. */
@@ -64,7 +64,8 @@ export function allExams(data: EventData, today: IsoDate): Exam[] {
   const loose: StudyEvent[] = [];
   for (const event of visibleEvents(data, today)) {
     if (event.category !== "exam" || (event.end !== undefined && event.end > event.start)) continue;
-    if (event.moduleCode === undefined) {
+    // An exam only Alma has is a second one of its module where the day has another (`withAlmaExams`).
+    if (event.moduleCode === undefined || event.source === "alma") {
       loose.push(event);
       continue;
     }
@@ -84,6 +85,12 @@ export function inChosenSitting(exam: Exam, state: ModuleState | undefined, sitt
   const chosen = sitting ?? state?.examSitting ?? "main";
   if (chosen === "resit") return exam.sitting === "resit";
   return exam.sitting === "main" || state?.status === "failed";
+}
+
+/** Registered for this exam: as Alma lists it, else as the student ticked the module. An interim test needs no registration. */
+export function isRegistered({ event, interimTest, moduleStatus }: Exam): boolean {
+  if (interimTest) return false;
+  return event.alma !== undefined || (moduleStatus === "registered" && event.almaStatus === undefined);
 }
 
 /** Exams in the chosen sitting of their module, interim tests included (flagged). */

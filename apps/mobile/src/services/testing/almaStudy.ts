@@ -10,7 +10,7 @@ import {
   type StudyEvent,
 } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
-import { almaLeftOver, seasonTargets } from "../../screens/dates/almaEnrollments";
+import { almaLeftOver, shownExams } from "../../screens/dates/almaEnrollments";
 import { examsModel } from "../../screens/dates/datesModel";
 import type { EnrollmentCheck } from "../../state/connections";
 import { createStudyView, type StudyInput } from "../studyView";
@@ -98,5 +98,5 @@ export const days = (data: StudyData, today = TODAY) =>
   examsModel(data, today).overview.outsidePeriods.map((e) => `${e.event.source} ${e.date}`);
 export const leftOver = (data: StudyData, check: EnrollmentCheck, today = TODAY) => {
   const { overview, past } = examsModel(data, today);
-  return almaLeftOver(seasonTargets(overview, past), check, geographie).map((item) => item.title);
+  return almaLeftOver(shownExams(overview, past), check).map((item) => item.title);
 };

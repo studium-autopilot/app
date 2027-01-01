@@ -4,15 +4,18 @@
  * read them like any other exam. For most departments no other source has an exam's day.
  *
  * Only what Alma says for certain: a registration ("zugelassen", "angemeldet") with one day, of a module in the student's catalog,
- * for an exam: Alma can name a day for a Hausarbeit too. Its form decides that, and the catalog's where Alma names none. The same
- * exam from another source wins (also one it cancelled or the student hid) and carries the registration (`StudyEvent.alma`). An
- * entry that becomes no exam stays an item of Prüfungen (`almaLeftOver`).
+ * for an exam: Alma can name a day for a Hausarbeit too. Its form decides that, and the catalog's where Alma names none.
+ *
+ * Each entry of the page is claimed by at most one date per source. The date that claims it stands for it (also one that is cancelled
+ * or that the student hid) and carries what it says: the registration with its day and form (`StudyEvent.alma`), or another status
+ * (`almaStatus`). A registration nothing claims is an exam of its own. An entry stays an item of Prüfungen (`almaLeftOver`) unless
+ * an exam shown there carries all of it.
  */
 import {
-  addDays,
   catalogModule,
   catalogModuleInText,
   daysBetween,
+  examDateSemester,
   mayHaveExamDate,
   namesExam,
   titleKey,
@@ -41,6 +44,19 @@ export function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): Mo
   return catalogModuleInText(catalog, entry.title)?.code ?? entry.moduleCode;
 }
 
+/** An entry of Alma's page with the page it stands on. */
+interface Listed {
+  entry: AlmaExamEntry;
+  page: Pick<EnrollmentPage, "on" | "semester">;
+  key: string;
+  code: ModuleCode | null;
+}
+
+/** Names an entry of the page, for the exam that carries it (`StudyEvent.alma`). `page`: the semester of its page. */
+export function entryKey(entry: AlmaExamEntry, page: EnrollmentPage["semester"]): string {
+  return JSON.stringify([entry.semester ?? page, entry.title, entry.statusText, entry.form, entry.dates]);
+}
+
 /** `dates`, the student's from every other source, with Alma's exams. */
 export function withAlmaExams(
   dates: readonly StudyEvent[],
@@ -48,46 +64,124 @@ export function withAlmaExams(
   catalog: ProgrammeCatalog,
   calendar: SemesterCalendar,
 ): readonly StudyEvent[] {
-  if (!enrollments) return dates;
-  const { examPeriods } = calendar;
-  const listed = new Map<string, StudyEvent>();
-  for (const page of [enrollments, ...(enrollments.earlier ?? [])]) {
+  const listed = new Map<string, Listed>();
+  for (const page of enrollments ? [enrollments, ...(enrollments.earlier ?? [])] : []) {
     for (const entry of page.exams ?? []) {
-      const exam = datedExam(entry, page, catalog, examPeriods);
-      if (exam && !listed.has(exam.id)) listed.set(exam.id, exam);
+      const key = entryKey(entry, page.semester);
+      if (!listed.has(key)) listed.set(key, { entry, page, key, code: entryModule(entry, catalog) });
     }
   }
-  const exams = [...listed.values()];
-  if (!exams.length) return dates;
-  // The exams each date stands for. A module can have two in one sitting (one per lecture): a date on the day of one is that one,
-  // and one on neither day is the nearest still without a date.
-  const others = dates.filter(isExam);
-  const standsFor = new Map(others.map((date) => [date, sameDay(date, exams)]));
-  const exact = new Set([...standsFor.values()].flat());
-  for (const date of others) {
-    if (standsFor.get(date)?.length) continue;
-    const apart = (exam: StudyEvent) => Math.abs(daysBetween(date.start, exam.start));
-    const near = exams.filter((exam) => !exact.has(exam) && sameSitting(date, exam, examPeriods));
-    standsFor.set(date, near.sort((a, b) => apart(a) - apart(b)).slice(0, 1));
+  if (!listed.size) return dates;
+  const entries = [...listed.values()];
+  const exams = dates.filter(isExam);
+  const claims = new Map(
+    (["central", "own", "ilias"] as const).flatMap((source) => [
+      ...claimed(
+        exams.filter((date) => date.source === source),
+        entries,
+        catalog,
+        calendar.examPeriods,
+      ),
+    ]),
+  );
+  for (const date of exams) {
+    const refusal = claims.has(date) ? undefined : refusedWithoutDay(date, entries, calendar);
+    if (refusal) claims.set(date, refusal);
   }
-  const taken = new Set([...standsFor.values()].flat());
-  const registered = dates.map((date) => {
-    const alma = date.moduleCode === undefined ? undefined : standsFor.get(date)?.[0]?.alma;
-    return alma ? { ...date, alma } : date;
+  const taken = new Set(claims.values());
+  const own = new Map<string, StudyEvent>();
+  for (const its of entries) {
+    const exam = taken.has(its) ? null : datedExam(its, catalog, calendar.examPeriods);
+    if (exam && !own.has(exam.id)) own.set(exam.id, exam);
+  }
+  const carrying = dates.map((date) => {
+    const its = claims.get(date);
+    return its ? { ...date, ...(its.code ? { moduleCode: its.code } : {}), ...says(its, date.start) } : date;
   });
-  return [...registered, ...exams.filter((exam) => !taken.has(exam))];
+  return [...carrying, ...own.values()];
 }
 
-function datedExam(
-  entry: AlmaExamEntry,
-  page: Pick<EnrollmentPage, "on" | "semester">,
+/** The entry each date of one source stands for: the nearest pairs first, each date and each entry once. */
+function claimed(
+  dates: readonly StudyEvent[],
+  entries: readonly Listed[],
   catalog: ProgrammeCatalog,
   periods: readonly ExamPeriod[],
-): StudyEvent | null {
+): Map<StudyEvent, Listed> {
+  const pairs = dates.flatMap((date) =>
+    entries.filter((its) => standsFor(date, its, entries, catalog, periods)).map((its) => ({ date, its })),
+  );
+  const apart = ({ date, its }: (typeof pairs)[number]) => daysApart(date.start, nearestDay(its.entry, date.start)!);
+  // A module refused once and registered anew for the same day is registered.
+  const refused = ({ its }: (typeof pairs)[number]) => Number(its.entry.status === "other");
+  pairs.sort((a, b) => apart(a) - apart(b) || refused(a) - refused(b));
+  const claims = new Map<StudyEvent, Listed>();
+  const taken = new Set<Listed>();
+  for (const { date, its } of pairs) {
+    if (claims.has(date) || taken.has(its)) continue;
+    claims.set(date, its);
+    taken.add(its);
+  }
+  return claims;
+}
+
+/**
+ * Whether a date can be the exam of an entry: one of its module in the same sitting. The student's own date without a module is the
+ * only exam Alma lists that day, unless its title names something else ("Klausur Spanisch").
+ */
+function standsFor(
+  date: StudyEvent,
+  { entry, code }: Listed,
+  entries: readonly Listed[],
+  catalog: ProgrammeCatalog,
+  periods: readonly ExamPeriod[],
+): boolean {
+  const day = nearestDay(entry, date.start);
+  if (day === undefined || (entry.form !== undefined && namesExam(entry.form) === false)) return false;
+  if (date.moduleCode !== undefined) return date.moduleCode === code && sameSitting(date.start, day, periods);
+  const module = code === null ? undefined : catalogModule(catalog, code);
+  if (date.source !== "own" || day !== date.start || !module) return false;
+  const names = `${entry.title} ${module.title} ${module.titleEn}`.toLowerCase();
+  const words = date.title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return (
+    entries.filter((other) => other.entry.dates.includes(day)).length === 1 &&
+    words.every((word) => names.includes(word) || /^(?:mündliche|schriftliche|\p{L}*(?:klausur|prüfung))$/u.test(word))
+  );
+}
+
+/** A refusal Alma names no day for concerns each exam of its module in its semester that it doesn't list as registered. */
+function refusedWithoutDay(
+  date: StudyEvent,
+  entries: readonly Listed[],
+  calendar: SemesterCalendar,
+): Listed | undefined {
+  const semester = examDateSemester(date.start, date.resit ? "resit" : "main", calendar);
+  const its = entries.filter(
+    ({ entry, page, code }) => code === date.moduleCode && (entry.semester ?? page.semester) === semester,
+  );
+  return its.every(({ entry }) => entry.status === "other") ? its.find(({ entry }) => !entry.dates.length) : undefined;
+}
+
+/** What an exam on `start` carries of its entry. */
+function says({ entry, page, key }: Listed, start: IsoDate): Pick<StudyEvent, "alma" | "almaStatus"> {
+  if (entry.status === "other") return { almaStatus: { entry: key, on: page.on, text: entry.statusText } };
+  const semester = entry.semester ?? page.semester;
+  return {
+    alma: {
+      entry: key,
+      on: page.on,
+      day: nearestDay(entry, start) ?? start,
+      ...(semester === null ? {} : { semester }),
+      ...(entry.form === undefined ? {} : { form: entry.form }),
+    },
+  };
+}
+
+function datedExam(its: Listed, catalog: ProgrammeCatalog, periods: readonly ExamPeriod[]): StudyEvent | null {
+  const { entry, page, code } = its;
   const [day, second] = new Set(entry.dates);
   const semester = entry.semester ?? page.semester;
   if (entry.status === "other" || day === undefined || second !== undefined || semester === null) return null;
-  const code = entryModule(entry, catalog);
   const module = code === null ? undefined : catalogModule(catalog, code);
   if (!module) return null;
   const named = entry.form === undefined ? null : namesExam(entry.form);
@@ -100,7 +194,7 @@ function datedExam(
     info: entry.title,
     category: "exam",
     start: day,
-    alma: { on: page.on, semester, ...(entry.form === undefined ? {} : { form: entry.form }) },
+    ...says(its, day),
     moduleCode: module.code,
     optional: false,
     estimated: false,
@@ -112,6 +206,11 @@ function datedExam(
   };
 }
 
+const daysApart = (one: IsoDate, other: IsoDate) => Math.abs(daysBetween(one, other));
+
+const nearestDay = (entry: AlmaExamEntry, start: IsoDate): IsoDate | undefined =>
+  [...entry.dates].sort((a, b) => daysApart(a, start) - daysApart(b, start))[0];
+
 const periodOf = (day: IsoDate, periods: readonly ExamPeriod[]) =>
   periods.find((period) => period.start <= day && day <= period.end);
 
@@ -119,16 +218,8 @@ const periodOf = (day: IsoDate, periods: readonly ExamPeriod[]) =>
 const isExam = (date: StudyEvent) =>
   date.category === "exam" && !date.interimTest && (date.end === undefined || date.end <= date.start);
 
-/** The module's exams on that day; for the student's own date without a module the day's exam, where there is only one. */
-function sameDay(date: StudyEvent, exams: readonly StudyEvent[]): readonly StudyEvent[] {
-  const day = exams.filter((exam) => exam.start === date.start);
-  if (date.moduleCode !== undefined) return day.filter((exam) => exam.moduleCode === date.moduleCode);
-  return date.source === "own" && day.length === 1 ? day : [];
-}
-
-function sameSitting(date: StudyEvent, exam: StudyEvent, periods: readonly ExamPeriod[]): boolean {
-  if (date.moduleCode !== exam.moduleCode) return false;
-  const [one, other] = [periodOf(date.start, periods), periodOf(exam.start, periods)];
-  if (one && other) return one === other;
-  return addDays(date.start, -ONE_SITTING_DAYS) <= exam.start && exam.start <= addDays(date.start, ONE_SITTING_DAYS);
+/** In one exam period, or where none tells, a few weeks apart at most. */
+function sameSitting(a: IsoDate, b: IsoDate, periods: readonly ExamPeriod[]): boolean {
+  const [one, other] = [periodOf(a, periods), periodOf(b, periods)];
+  return one && other ? one === other : daysApart(a, b) <= ONE_SITTING_DAYS;
 }

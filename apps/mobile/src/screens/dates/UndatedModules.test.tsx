@@ -36,5 +36,7 @@ it("a Hausarbeit the student registered for says so, or Alma's word, and never t
   expect(row(registered, null).said).toContain(says("angemeldet"));
   expect(row(registered, null).seen).toContain("angemeldet");
   expect(row(running, { kind: "registered", on }).said).toContain(says("angemeldet"));
-  expect(row(running, { kind: "status", text: "nicht zugelassen", on }).said).toContain(says("nicht zugelassen"));
+  // Alma's refusal wins over the student's own "angemeldet".
+  for (const state of [running, registered])
+    expect(row(state, { kind: "status", text: "nicht zugelassen", on }).said).toContain(says("nicht zugelassen"));
 });

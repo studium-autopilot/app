@@ -108,11 +108,13 @@ export interface StudyEvent {
   checkedOn?: IsoDate;
   cancelled: boolean;
   /**
-   * The student is registered for this exam on Alma's page "Belegungen": the day of the read, the semester Alma books the exam for
-   * ("Semester der Leistung") and the form it names ("Mündliche Prüfung"). On an Alma exam, and on the date of another source that
-   * stands for the same exam.
+   * The student is registered for this exam on Alma's page "Belegungen": which entry says so (`entryKey`), the day of the read,
+   * Alma's day of the exam, the semester Alma books it for ("Semester der Leistung") and the form it names ("Mündliche Prüfung").
+   * On an Alma exam, and on the date of another source that stands for the same exam.
    */
-  alma?: { on: IsoDate; semester: string; form?: string };
+  alma?: { entry: string; on: IsoDate; day: IsoDate; semester?: string; form?: string };
+  /** Alma lists this exam with another status, in its word ("nicht zugelassen"): not registered, whatever the student ticked. */
+  almaStatus?: { entry: string; on: IsoDate; text: string };
 }
 
 /** The student's own state for any event, kept apart from the (replaceable) event row. */

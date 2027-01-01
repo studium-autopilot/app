@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import type { EnrollmentCheck } from "../../state/connections";
 import { registrationsDue } from "../today/registrationDue";
 import { nextRegistration, registrationChecklist } from "./registrationChecklist";
-import { examOn, examWindow, GENERAL, registered, registrationStudy, running } from "./testing/registrationStudy";
+import {
+  examOn,
+  examWindow,
+  GENERAL,
+  registered,
+  registrationStudy,
+  running,
+  withPage,
+} from "./testing/registrationStudy";
 
 const RESIT = examWindow("nachholtermin", "2027-03-08", "2027-03-15", {
   title: "Prüfungsanmeldung Nachholtermin WS 2026/27",
@@ -97,7 +105,7 @@ describe("an exam with a registration window of its own", () => {
       ],
       others: [],
     } as unknown as EnrollmentCheck;
-    expect(checklist(study, "2027-01-19", alma)?.items.map((item) => item.on)).toEqual([true, false]);
+    expect(checklist(withPage(study, alma), "2027-01-19", alma)?.items.map((item) => item.on)).toEqual([true, false]);
   });
 
   it("isn't silenced on Heute by another window ticked off that closes the same day, nor counted with it", () => {
