@@ -5,6 +5,7 @@
  * (one per group of catalogs, so two pull requests never write the same file), spread into `CODE_SHAPES` here.
  */
 import { ANGLISTIK_2016_SHAPES } from "./codeShapes/anglistik2016";
+import { ASTRO_PARTICLE_SHAPES } from "./codeShapes/astroParticle";
 import { DEUTSCH_OLD_SHAPES } from "./codeShapes/deutschOld";
 import { DEUTSCH_SHAPES } from "./codeShapes/deutsch";
 import { EAS_SHAPES } from "./codeShapes/eas";
@@ -15,6 +16,7 @@ import { ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES } from "./codeShapes/erziehungswi
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
+import { KOGNITIONSWISSENSCHAFT_MASTER_SHAPES } from "./codeShapes/kognitionswissenschaftMaster";
 import { KOREANISTIK_SHAPES } from "./codeShapes/koreanistik";
 import { KUNSTGESCHICHTE_SHAPES } from "./codeShapes/kunstgeschichte";
 import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
@@ -23,6 +25,7 @@ import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
 import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
+import { MATHEMATIK_SHAPES } from "./codeShapes/mathematik";
 import { MEDIENWISSENSCHAFT_SHAPES } from "./codeShapes/medienwissenschaft";
 import { NEBENFAECHER_WISO_SHAPES } from "./codeShapes/nebenfaecherWiso";
 import { NF_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/nfRechtswissenschaft";
@@ -51,9 +54,10 @@ export interface CodeShape {
 export const CODE_SHAPES: readonly CodeShape[] = [
   {
     // 1–4 capital letters, then a digit and two more characters (digits, or X for an elective slot), optionally a capital letter
-    // for a sub-module: B110, SQ100, DS320, BA302, B3X1, E371A. Every Bachelor and the Lehramt, and most Master modules.
+    // for a sub-module: B110, SQ100, DS320, BA302, B3X1, E371A. Every Bachelor and the Lehramt, and most Master modules. "APP" belongs
+    // to the M.Sc. Astro and Particle Physics (APP101, `codeShapes/astroParticle.ts`): the central data must not be keyed by it.
     department: "wiwi",
-    pattern: "[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
+    pattern: "(?!APP)[A-Z]{1,4}[0-9][0-9X]{2}[A-Z]?",
     inText: true,
     examples: ["B110", "SQ100", "DS320", "BA302", "B3X1", "E371A"],
   },
@@ -158,18 +162,20 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   },
   {
     // Informatik's Bachelor modules: the programme's letters and four digits (INFM1110, MEINFM3164, BIOINFM2021, KOINFM3110,
-    // KOGM1210) and Kognitionswissenschaft's überfachliche Kompetenzen (KOÜBK3610).
+    // KOGM1220) and Kognitionswissenschaft's überfachliche Kompetenzen (KOÜBK3610). Without the two codes the M.Sc.
+    // Kognitionswissenschaft PO 2018 gives other modules (`KOGNITIONSWISSENSCHAFT_MASTER_SHAPES`).
     department: "informatik",
-    pattern: "(?:INFM|MEINFM|BIOINFM|KOINFM|KOGM)[0-9]{4}|KOÜBK[0-9]{4}",
+    pattern: "(?!KOGM(?:1210|2210))(?:INFM|MEINFM|BIOINFM|KOINFM|KOGM)[0-9]{4}|KOÜBK[0-9]{4}",
     inText: true,
-    examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1210", "KOÜBK3610"],
+    examples: ["INFM1110", "MEINFM3164", "BIOINFM2021", "KOINFM3110", "KOGM1220", "KOÜBK3610"],
   },
   {
     // Informatik's Master modules: the area's letters, a dash and four digits (INFO-4110, BIO-4120, ML-4103, MEDI-4510,
     // MEDZ-4250), and a lecture's and a seminar's half with -V and -S (INFO-4504-V). A small letter makes another module
-    // (INFO-4317a Advanced Computer Architecture is not INFO-4317 Parallele Rechnerarchitekturen).
+    // (INFO-4317a Advanced Computer Architecture is not INFO-4317 Parallele Rechnerarchitekturen). Without the two codes the M.Sc.
+    // Kognitionswissenschaft PO 2018 gives other modules.
     department: "informatik",
-    pattern: "(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:[a-z]|-[VS])?",
+    pattern: "(?!INFO-4(?:213|367))(?:INFO|BIO|ML|MEDI|MEDZ)-[0-9]{4}(?:[a-z]|-[VS])?",
     inText: true,
     examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "INFO-4317a"],
   },
@@ -182,6 +188,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["BIOINF4270", "MEDZ4610"],
   },
+  ...KOGNITIONSWISSENSCHAFT_MASTER_SHAPES,
   {
     // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
     // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
@@ -234,6 +241,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
   },
   ...LA_PHYSIK_SHAPES,
+  ...ASTRO_PARTICLE_SHAPES,
   {
     // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
     // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
@@ -287,6 +295,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...EKW_2018_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
+  ...MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
