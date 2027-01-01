@@ -18,6 +18,7 @@ export type TextVariant =
   | "small"
   | "label"
   | "caps"
+  | "mini"
   | "section"
   | "area"
   | "metric"
@@ -61,6 +62,7 @@ const VARIANTS: Readonly<Record<TextVariant, TextStyle>> = {
   small: { fontSize: TYPE.small, fontWeight: "400", lineHeight: 16 },
   label: { fontSize: TYPE.small, fontWeight: "600", lineHeight: 16 },
   caps: { fontSize: TYPE.caps, fontWeight: "600", lineHeight: 14, letterSpacing: 0.7, textTransform: "uppercase" },
+  mini: { fontSize: TYPE.mini, fontWeight: "600", lineHeight: 13 },
   section: display(TYPE.section),
   area: display(TYPE.area),
   metric: display(TYPE.metric),
@@ -91,6 +93,7 @@ const MAX_SCALE: Readonly<Partial<Record<TextVariant, number>>> = {
   small: 1.6,
   label: 1.6,
   caps: 1.4,
+  mini: 1.4,
   section: 1.5,
   area: 1.5,
   metric: 1.5,
