@@ -22,6 +22,8 @@ interface Adviser {
   /** In the contacts' ids. */
   id: string;
   subject: string;
+  /** The subject in the card's title, where its full name would break inside the word on a phone. */
+  short?: string;
   /** The degrees, as the person's line says them. */
   role: string;
   programmes: readonly string[];
@@ -46,6 +48,7 @@ const BEER: Adviser = {
 const LEVEN: Adviser = {
   id: "umweltnaturwissenschaften",
   subject: "Umweltnaturwissenschaften",
+  short: "UNW",
   role: "B.Sc. Umweltnaturwissenschaften",
   programmes: UMWELTNATURWISSENSCHAFTEN,
   name: "Dr. Carsten Leven",
@@ -86,7 +89,7 @@ const advice = (adviser: Adviser): Contact => ({
   id: `geowissenschaften-${adviser.id}-studienfachberatung`,
   department: "geowissenschaften",
   programmes: adviser.programmes,
-  name: `Studienfachberatung ${adviser.subject}`,
+  name: `Studienfachberatung ${adviser.short ?? adviser.subject}`,
   about: "Beratung zum Studiengang, zu Modulen und Anerkennung",
   address: GUZ,
   room: adviser.room,
@@ -122,7 +125,7 @@ export const GEOWISSENSCHAFTEN_CONTACTS: readonly Contact[] = [
   {
     id: "geowissenschaften-pruefungsamt",
     department: "geowissenschaften",
-    name: "Prüfungsamt Geowissenschaften (ZPA)",
+    name: "Prüfungsamt (ZPA)",
     about: "Anträge, Anmeldung der Abschlussarbeit und Zeugnisse",
     address: tuebingen("Wilhelmstraße 19"),
     hours: ZPA_COUNTER_HOURS,
@@ -143,8 +146,8 @@ export const GEOWISSENSCHAFTEN_CONTACTS: readonly Contact[] = [
     id: "geowissenschaften-fachschaft",
     department: "geowissenschaften",
     programmes: [...GEOWISSENSCHAFTEN, ...UMWELTNATURWISSENSCHAFTEN],
-    name: "Fachschaft Geo- und Umweltnaturwissenschaften",
-    about: "Studierendenvertretung, Sitzungen und Veranstaltungen",
+    name: "Fachschaft Geo-Umwi",
+    about: "Studierendenvertretung der Geo- und Umweltnaturwissenschaften",
     address: GUZ,
     room: "Raum 3U12",
     hours: [{ kind: "meeting", slots: slots([4], "19:00"), room: "Raum 3U12" }],
