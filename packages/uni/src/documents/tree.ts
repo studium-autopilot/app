@@ -20,7 +20,7 @@ export interface DocumentTree {
 }
 
 /** A container chain longer than this is broken data (a cycle), not ILIAS. */
-const MAX_DEPTH = 64;
+export const MAX_DEPTH = 64;
 
 export function buildTree(rows: {
   courses: CourseRow[];

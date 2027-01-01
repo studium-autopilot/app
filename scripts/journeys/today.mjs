@@ -41,7 +41,7 @@ export const todayJourneys = [
       ...IPHONE,
       ...aria(
         'button "Nächste Frist Abgabe Übungsblatt 4 Mi 18.11. · in 2 Tagen · 12:00" - button "Nächste Prüfung Klausur Global Strategy Mo 07.12. · in 21 Tagen" - button "Lernen 2 Std. 35 Min. noch nichts abgehakt · 13 Karten" - button "ECTS 51 / 180 OP bestanden" - button "Gesamtnote 2,16 Zielnote 2,0" - text: Semesterverlauf',
-        'frei jetzt Woche - button "Übungsgruppe wählen (3)"',
+        'frei jetzt Woche - button "Übungsgruppe wählen (2)"',
         'button "6 weitere Fristen" - button "4 Änderungen 2 im Stundenplan · 2 in ILIAS" - button "7 neue Unterlagen" - button "Seiten und Einstellungen"',
       ),
       "--expect-not",
@@ -83,9 +83,12 @@ export const todayJourneys = [
     args: [
       ...monday("14:00"),
       ...IPHONE,
-      ...tap("Übungsgruppe wählen (3)"),
-      ...expect("Jahresabschluss Tutorium", "Global Strategy Übung", "Quant. Methoden Übung"),
-      ...tap("Global Strategy Übung"),
+      // Global Strategy isn't asked for: its tutorial's English title in ILIAS names the slot.
+      ...tap("Übungsgruppe wählen (2)"),
+      ...expect("Jahresabschluss Tutorium", "Quant. Methoden Übung"),
+      "--expect-not",
+      "Global Strategy Übung",
+      ...tap("Jahresabschluss Tutorium"),
       ...expect("Wähle deine Gruppe, dann zeigt deine Woche nur sie."),
     ],
   },
