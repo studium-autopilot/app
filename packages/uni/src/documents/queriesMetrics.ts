@@ -20,7 +20,6 @@ import {
   containersIn,
   documentPath,
   documentsIn,
-  hasFile,
   holdsName,
   isGone,
   itemsIn,
@@ -86,7 +85,7 @@ export function sessionOf(title: string): FolderView["session"] {
 
 /** Listed documents: not gone from ILIAS without a local file. */
 export function shown(tree: DocumentTree, document: DocumentRow): boolean {
-  return holdsName(document) && (hasFile(document) || !isGone(tree, document.parentId));
+  return holdsName(document) && (document.file === "local" || !isGone(tree, document.parentId));
 }
 
 export function viewOf({ tree, states, changes }: Snapshot, document: DocumentRow): DocumentView {
@@ -99,7 +98,7 @@ export function viewOf({ tree, states, changes }: Snapshot, document: DocumentRo
     moduleCode: tree.courses.get(document.courseId)?.moduleCode ?? null,
     path: documentPath(tree, document.id),
     status: documentStatus(document, state),
-    newVersion: hasFile(document) ? (state?.newVersion ?? null) : null,
+    newVersion: document.file === "local" ? (state?.newVersion ?? null) : null,
     removed: document.removedAt !== null || isGone(tree, document.parentId),
     extension: document.extension,
     size: document.bytes ?? document.size,

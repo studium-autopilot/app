@@ -80,7 +80,7 @@ export function mirrorCandidatesOf(rows: {
   const states = new Map(rows.states.map((state) => [state.id, state]));
   const candidates: MirrorCandidate[] = [];
   for (const row of tree.documents.values()) {
-    if (row.deletedAt !== null || row.sha256 === null || row.bytes === null) continue;
+    if (row.file !== "local" || row.deletedAt !== null || row.sha256 === null || row.bytes === null) continue;
     if (row.bytes > MIRROR_MAX_BYTES || isVideo(row)) continue;
     const path = documentPath(tree, row.id);
     if (path === null) continue;

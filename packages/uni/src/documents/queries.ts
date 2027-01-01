@@ -240,7 +240,7 @@ export async function markSeen(store: DocumentStore, ids: readonly string[], clo
     const document = await store.document(id);
     if (!document) continue;
     const state = await store.state(id);
-    const seenSha = document.sha256 ?? state?.seenSha ?? null;
+    const seenSha = document.file === "local" ? document.sha256 : (state?.seenSha ?? null);
     await store.putState({ id, seenAt: now, seenSha, newVersion: null, updatedAt: now });
     if (seenSha) await store.deletePageKeys(id, [seenSha]);
     marked++;

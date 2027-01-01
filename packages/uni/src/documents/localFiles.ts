@@ -10,7 +10,7 @@ import type { Clock } from "@studium-autopilot/core";
 import { DOCUMENTS_DIR, joinPath, tempPathOf, type FileSystem } from "./fileSystem";
 import type { DocumentStore } from "./store";
 import { isSyncedFile } from "./syncedFile";
-import { containerPath, documentPath, hasFile, loadTree, patchDocument, rootPath, type DocumentTree } from "./tree";
+import { containerPath, documentPath, loadTree, patchDocument, rootPath, type DocumentTree } from "./tree";
 
 export interface LocalFilesDeps {
   fs: FileSystem;
@@ -26,7 +26,7 @@ export async function recoverDownloads(deps: LocalFilesDeps, startedBefore: numb
     if (document.file !== "downloading" || (document.downloadStartedAt ?? 0) > startedBefore) continue;
     await deps.fs.remove(tempPathOf(document.id));
     await patchDocument(deps.store, deps.tree, document.id, {
-      file: hasFile(document) ? "local" : "remote",
+      file: document.sha256 !== null ? "local" : "remote",
       downloadStartedAt: null,
     });
     recovered++;

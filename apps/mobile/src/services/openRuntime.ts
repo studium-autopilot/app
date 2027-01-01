@@ -95,7 +95,6 @@ export async function openRuntime(
       transfers: new Map(),
       placing: createPlacing(),
       opened: new Set(),
-      visits: new Set(),
       syncs: createRunQueue(),
       indexing: null,
       storageSettling: null,

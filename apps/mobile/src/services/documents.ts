@@ -147,33 +147,14 @@ export async function followProgramme(rt: Runtime): Promise<void> {
 /**
  * The files' check a launch left for later because it couldn't see the folder (`adoptContainer`), and the same check for a folder
  * other than the one the files were last checked in (Android: the student picked another one): before a document sync, which
- * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead. The screens follow
- * at once: until then a row would still open the file where it was, whatever comes of the sync.
- *
- * False while the folder can't be read, and then no sync may run: an SD card taken out, or the picked folder deleted or renamed
- * outside the app. Android keeps the grant of such a folder and only says that no file is there.
+ * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead.
  */
-export async function settleContainer(rt: Runtime): Promise<boolean> {
-  let checked = rt.docs.containerUnchecked;
-  if (checked) await adoptContainer(rt);
-  if (rt.docs.containerUnchecked) return false;
+export async function settleContainer(rt: Runtime): Promise<void> {
+  if (rt.docs.containerUnchecked) await adoptContainer(rt);
   const folder = await rt.deps.deviceMarker?.folder?.();
-  if (folder === null) return false;
-  if (folder !== undefined && folder !== rt.device.checkedFolder) {
-    await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
-    await setDevice(rt, "checkedFolder", folder);
-    checked = true;
-  }
-  if (checked) {
-    await refreshDocumentsView(rt);
-    rt.changed();
-  }
-  return true;
-}
-
-/** Ends a refresh's documents with a problem, which the sync note words as the lost folder (`withFolderLost`). */
-class FolderGoneError extends Error {
-  override name = "FolderGoneError";
+  if (!folder || folder === rt.device.checkedFolder) return;
+  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+  await setDevice(rt, "checkedFolder", folder);
 }
 
 export async function runSync(
@@ -185,7 +166,7 @@ export async function runSync(
 ): Promise<SyncReport> {
   return rt.docs.syncs(async () => {
     // In turn with an opened folder's sync too: the check passes over a file that is loading.
-    if (!(await settleContainer(rt))) throw new FolderGoneError();
+    await settleContainer(rt);
     const run = { budget: { ms: budgetMs }, signal, ...(onProgress ? { onProgress } : {}) };
     return syncDocuments({ ...syncDeps(rt, client), ...run });
   });

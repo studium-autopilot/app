@@ -14,19 +14,10 @@ const OPENED_BUDGET_MS = 20_000;
  * whether a file was loaded.
  */
 export async function visitFolders(rt: Runtime, client: IliasClient, folders: readonly string[]): Promise<boolean> {
-  const { opened, visits } = rt.docs;
-  visits.add(folders);
-  for (const folder of folders) opened.add(folder);
-  let report: SyncReport | null;
-  try {
-    report = await rt.docs.syncs(() => readOpened(rt, client));
-  } finally {
-    visits.delete(folders);
-    // Not read (no connection, a pause ILIAS asked for, an error): the next refresh's own order holds again, unless another visit
-    // still waits to read it.
-    const wanted = new Set([...visits].flat());
-    for (const folder of folders) if (!wanted.has(folder)) opened.delete(folder);
-  }
+  for (const folder of folders) rt.docs.opened.add(folder);
+  const report = await rt.docs.syncs(() => readOpened(rt, client));
+  // Not read (no connection, a pause ILIAS asked for): the next refresh's own order holds again.
+  for (const folder of folders) rt.docs.opened.delete(folder);
   if (!report || report.changed + report.downloaded + report.deletedByStudent === 0) return false;
   await refreshDocumentsView(rt);
   rt.changed();
@@ -39,6 +30,7 @@ export async function visitFolders(rt: Runtime, client: IliasClient, folders: re
  */
 async function readOpened(rt: Runtime, client: IliasClient): Promise<SyncReport | null> {
   if (!rt.docs.opened.size || !(await storageInPlace(rt))) return null;
-  if (!(await settleContainer(rt))) return null;
+  await settleContainer(rt);
+  if (rt.docs.containerUnchecked) return null;
   return syncDocuments({ ...syncDeps(rt, client), budget: { ms: OPENED_BUDGET_MS }, openedOnly: true });
 }
