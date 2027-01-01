@@ -19,5 +19,10 @@ describe("amount", () => {
       "26 Leistungen",
     ]);
     expect(moduleAmount(0, "proof")).toBeNull();
+    expect([unitName("proof", 1), unitName("proof", 4), unitName("ects", 1)]).toEqual([
+      "Leistung",
+      "Leistungen",
+      "ECTS",
+    ]);
   });
 });

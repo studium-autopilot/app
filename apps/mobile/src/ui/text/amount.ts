@@ -10,8 +10,8 @@ const WORDS: Readonly<Record<AmountUnit, { one: string; many: string; none?: str
   proof: { one: "Leistung", many: "Leistungen", none: "keine Leistung", complete: "alle Leistungen erbracht" },
 };
 
-/** The unit's name over a number: "ECTS", "Leistungen". */
-export const unitName = (unit: AmountUnit): string => WORDS[unit].many;
+/** The unit's name over or behind a number, or behind what it is `of`: "ECTS", "Leistungen", "0 / 1 Leistung". */
+export const unitName = (unit: AmountUnit, of?: number): string => WORDS[unit][of === 1 ? "one" : "many"];
 
 /** "6 ECTS", "4,5 ECTS"; "1 Leistung", "26 Leistungen", "keine Leistung". */
 export function amount(value: number, unit: AmountUnit): string {

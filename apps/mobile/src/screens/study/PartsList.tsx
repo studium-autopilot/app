@@ -81,7 +81,7 @@ export function PartsList({
         const chosen = check?.count && `${check.count.planned} / ${count(check.count.required, "Modul", "Module")}`;
         const numbers = block.range
           ? joinParts(
-              `${decimal(earned)} / ${span(block.range.min, block.range.max)} ${unitName(unitOf(study.catalog))}`,
+              `${decimal(earned)} / ${span(block.range.min, block.range.max)} ${unitName(unitOf(study.catalog), block.range.max)}`,
               planned > earned && `${decimal(planned)} geplant`,
               chosen,
             )
