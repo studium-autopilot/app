@@ -1,7 +1,9 @@
 import {
   bundledCatalog,
   catalogOf,
+  ectsSummary,
   gradeGroups,
+  publishedCalendar,
   type GradeScale,
   type ModuleState,
   type ProgrammeCatalog,
@@ -10,7 +12,8 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { gradeParts } from "./gradeParts";
-import { attemptChoices, orientationSlots } from "./studyModel";
+import { registerPatch } from "../dates/almaRegistration";
+import { attemptChoices, orientationSlots, statusPatch } from "./studyModel";
 
 const studyOf = (catalog: ProgrammeCatalog, track: string, modules: ModuleState[] = []) =>
   ({ catalog, modules, courses: [], profile: { track } }) as unknown as StudyData;
@@ -171,5 +174,38 @@ describe("attemptChoices", () => {
 
   it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
     expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("statusPatch", () => {
+  const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+  const exam = law.modules.find((m) => m.code === "OP GL")!;
+  const failed: ModuleState = { code: exam.code, status: "failed" };
+  const chosen = (state: ModuleState | undefined, next: ModuleState["status"], justFailed = false) =>
+    statusPatch(law, exam, state, next, justFailed);
+
+  it("puts a failed module that is taken up again on its next attempt, as registering it on Prüfungen does", () => {
+    expect(chosen(failed, "registered")).toEqual(registerPatch(failed, "main"));
+    expect(chosen(failed, "registered", true)).toEqual({ status: "registered", attempt: 2 });
+    for (const next of ["open", "planned", "running"] as const)
+      expect(chosen(failed, next)).toEqual({ status: next, attempt: 2 });
+    expect(chosen({ ...failed, attempt: 3 }, "registered")).toEqual({ status: "registered", attempt: 3 });
+  });
+
+  it("leaves the attempt alone for a result, a first try, and an undone tap on nicht bestanden", () => {
+    expect(chosen(failed, "passed")).toEqual({ status: "passed" });
+    expect(chosen(failed, "recognised")).toEqual({ status: "recognised" });
+    expect(chosen(undefined, "registered")).toEqual({ status: "registered" });
+    expect(chosen({ ...failed, status: "registered", attempt: 2 }, "failed")).toEqual({ status: "failed" });
+    expect(chosen(failed, "open", true)).toEqual({ status: "open" });
+  });
+
+  it("keeps the last day of the Orientierungsprüfung when the repeat is registered", () => {
+    const profile = { programme: law.id, studyStart: "WS 2026/27", track: "winter", leaveSemesters: [] };
+    const lastDay = (state: ModuleState) =>
+      ectsSummary({ ...studyOf(law, "winter", [state]), calendar: publishedCalendar(), profile }, "2027-04-20")
+        .orientation?.deadline;
+    expect(lastDay(failed)).toBe("2027-09-30");
+    expect(lastDay({ ...failed, ...chosen(failed, "registered") })).toBe("2027-09-30");
   });
 });

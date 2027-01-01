@@ -35,7 +35,7 @@ import {
   useToast,
   unitName,
 } from "../../ui";
-import { attemptChoices, hasExam, isThesis } from "./studyModel";
+import { attemptChoices, hasExam, isThesis, statusPatch } from "./studyModel";
 import { moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
 
 /**
@@ -125,7 +125,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
   const setStatus = (next: ModuleStatus) => {
     if (next === status) return;
     setChosen(next);
-    set({ status: next });
+    set(statusPatch(catalog, module, state, next, chosen === "failed"));
   };
   const saveGrade = (grade: number | undefined) => {
     setChosen(null);

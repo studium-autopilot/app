@@ -244,6 +244,24 @@ export function hasExam(catalog: ProgrammeCatalog, module: ModuleFacts): boolean
 }
 
 /**
+ * What choosing a status writes. A failed module taken up again is on its next attempt, as registering its exam on Prüfungen has it
+ * (`registerPatch`): else nothing says any more that one is used, and a last day counted from it moves back. "Offen" right after
+ * "nicht bestanden" (`justFailed`: chosen on this visit) only undoes that tap.
+ */
+export function statusPatch(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  state: ModuleState | undefined,
+  next: ModuleStatus,
+  justFailed: boolean,
+): Partial<Omit<ModuleState, "code">> {
+  const again = state?.status === "failed" && !isDone(next) && !(justFailed && next === "open");
+  if (!again || !(hasExam(catalog, module) || isThesis(catalog, module.code))) return { status: next };
+  const attempt = state.attempt ?? 1;
+  return { status: next, attempt: Math.min(attempt + 1, attemptChoices(catalog, module.code, attempt).length) };
+}
+
+/**
  * What the module page's Prüfung cell says: the module's exam with its distance ("next": the coming one, or the last one written
  * while the module is open), the one taken once the module is passed ("taken"; `examOf` then gives only an exam on or before
  * today), "Termin folgt" while one is still expected ("pending"), or nothing. A passed module without a known date has no cell:
