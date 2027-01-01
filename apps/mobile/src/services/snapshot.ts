@@ -252,6 +252,7 @@ export function createSnapshotBuilder(
           rt.device.changeNotifications,
           rt.device.menuModulesOpen,
           rt.device.datesView,
+          rt.device.datesScale,
           rt.device.loginCardPutAway,
           rt.device.programmeRequest,
           syncStatus(rt.device.sync, rt.deps.sync !== undefined, rt.sync.running.sync),

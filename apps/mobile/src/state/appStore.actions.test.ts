@@ -55,17 +55,20 @@ function liveStore(env: TestEnvironment, requests: string[] = []): AppStoreHandl
 }
 
 describe("app store actions", () => {
-  it("opens Termine on Pflicht and keeps the switch where the student left it, across a start", async () => {
+  it("opens Termine on Pflicht and the week and keeps both where the student left them, across a start", async () => {
     const env = createTestEnvironment();
     const first = liveStore(env);
     await first.ready;
     expect(first.getSnapshot().settings.datesView).toBe("required");
+    expect(first.getSnapshot().settings.datesScale).toBe("week");
     await first.actions.settings.setDatesView("all");
+    await first.actions.settings.setDatesScale("semester");
     await first.close();
     stores.pop();
     const next = liveStore(env);
     await next.ready;
     expect(next.getSnapshot().settings.datesView).toBe("all");
+    expect(next.getSnapshot().settings.datesScale).toBe("semester");
   });
 
   it("keeps Heute's login card away once the student put it away, over a restart", async () => {

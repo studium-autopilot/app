@@ -25,3 +25,7 @@ export const ecoba = [
   "B.Sc. Economics and Business Administration",
 ];
 export const MENU = ["--tap", "Seiten und Einstellungen"];
+/** A tab of a switch by its exact name ("Monat" is a word of other rows too). */
+export const tab = (name) => ["--role", "tab", "--tap-exact", name];
+/** A phone's Termine with the optional dates too: the choice stands behind the filter in its head. */
+export const showAll = tap("Zeigt nur Pflicht", "Alles, auch");
