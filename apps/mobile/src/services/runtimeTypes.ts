@@ -144,6 +144,8 @@ export interface DocumentsRuntime {
   readonly placing: Placing;
   /** The folders the student opened and no sync has read since (`Attention.opened`). */
   readonly opened: Set<string>;
+  /** The visits that wait for their turn or read now, each with its folders (`visitFolders`). */
+  readonly visits: Set<readonly string[]>;
   /** One document sync at a time: a refresh's, or the short one of an opened folder. */
   readonly syncs: RunQueue;
   /** The running pass that reads new downloads into the search index, if any. */

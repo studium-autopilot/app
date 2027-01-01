@@ -25,7 +25,7 @@ import { targetFor } from "./downloadTarget";
 import { onTree, type Placing } from "./placing";
 import type { RelocateDeps } from "./relocate";
 import { downloadRetryDelay } from "./schedule";
-import { documentPath, patchDocument, setDocument } from "./tree";
+import { documentPath, hasFile, patchDocument, setDocument } from "./tree";
 import type { DocumentRow, DocumentStateRow, DownloadProblem, NewVersion } from "./types";
 
 /** Files up to this size download on their own; larger ones wait for a tap. ILIAS counts sizes in steps of 1000. */
@@ -170,7 +170,10 @@ async function compareVersions(
   return { newVersion: produced, produced, keys };
 }
 
-/** Back to how the row was before the download (`started`), counting a failure; the temporary file goes. */
+/**
+ * Back to how the row was before the download (`started`), counting a failure; the temporary file goes. When ILIAS listed a newer
+ * upload meanwhile, the end says nothing about that one: its count starts afresh (`updateDocument`) and stays so.
+ */
 async function failed(
   deps: PlaceDeps,
   started: DocumentRow,
@@ -179,10 +182,12 @@ async function failed(
 ): Promise<DownloadResult> {
   await deps.fs.remove(tempPathOf(started.id)).catch(() => undefined);
   // A successor took its row over meanwhile (`successor.ts`).
-  if (!deps.tree.documents.has(started.id)) return result;
-  const patch: Partial<DocumentRow> = { file: started.sha256 !== null ? "local" : "remote", downloadStartedAt: null };
-  if (result.kind === "oversize") patch.oversize = true;
-  if (result.kind === "failed") {
+  const current = deps.tree.documents.get(started.id);
+  if (!current) return result;
+  const patch: Partial<DocumentRow> = { file: hasFile(current) ? "local" : "remote", downloadStartedAt: null };
+  const sameUpload = current.listing === started.listing;
+  if (sameUpload && result.kind === "oversize") patch.oversize = true;
+  if (sameUpload && result.kind === "failed") {
     const failures = started.failures + 1;
     Object.assign(patch, { failures, retryAt: at + downloadRetryDelay(failures) });
   }
@@ -275,7 +280,7 @@ async function place(
   const now = deps.clock.now();
   const id = current.id;
   const temp = tempPathOf(id);
-  const hadFile = current.sha256 !== null;
+  const hadFile = hasFile(current);
   try {
     const bytes = await deps.fs.size(temp);
     if (bytes === null || bytes !== outcome.bytes) return fail({ kind: "failed", problem: "incomplete" });

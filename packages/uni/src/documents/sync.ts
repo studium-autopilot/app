@@ -220,7 +220,13 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   // An opened folder's short run may ask ILIAS nothing at all (just read, gone, no connection): only a page it read shows that
   // ILIAS answers again, and until then the next 429/5xx still counts as one more in a row.
   if (!run.openedOnly || run.report.listed > 0)
-    await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
+    // Nor does an answer from before a tap beside this run met a 429/5xx: a pause that ends after this run began was asked for
+    // while it went, or it would not have begun, and it stays with its count.
+    await run.store.updateSyncState((state) =>
+      state.backoffUntil !== null && state.backoffUntil > run.startedAt
+        ? state
+        : { ...state, backoffUntil: null, unavailableRuns: 0 },
+    );
   return { ...run.report, stop: reported, finishedAt: now };
 }
 
