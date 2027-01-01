@@ -58,8 +58,8 @@ export const onboardingTodayJourneys = [
       "--route",
       "/anmeldungen",
       ...expect(
-        "LÄUFT · 3 TERMINE Mo 30.11.",
-        "Anmeldung: Übung zu Jahresabschluss, Gruppe 3 noch 14 Tage · bis 23:59 · seit Mo 09.11.",
+        "Läuft 30.11. Mo",
+        "Anmeldung: Übung zu Jahresabschluss, Gruppe 3 noch 14 Tage · bis 23:59 · Alma",
         "Tutorien-Anmeldung S100 Mathe (ILIAS) Gruppe 2 · läuft seit Do 15.10., 18:00",
         "Prüfungsanmeldung Haupttermin WS 2026/27 öffnet in 21 Tagen · bis Mo 18.01.",
       ),

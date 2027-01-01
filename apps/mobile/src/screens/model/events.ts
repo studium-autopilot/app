@@ -202,7 +202,7 @@ export function agendaKind(row: AgendaRow): ReturnType<typeof eventKindOf> {
  * and a period from that day keeps its last, "bis Fr 12.03. · in 110 Tagen" (Heute's lists repeated "Mo 08.03. – Fr 12.03."
  * beside "Mo 08.03.", review 21.11.); null where the line doesn't begin with the date.
  */
-export function besideDate(when: string, date: string): string | null {
+function besideDate(when: string, date: string): string | null {
   if (when.startsWith(`${date} – `)) return `bis ${when.slice(date.length + 3)}`;
   return partAfter(when, date);
 }
