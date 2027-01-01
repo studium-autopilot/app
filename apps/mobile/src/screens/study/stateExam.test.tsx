@@ -96,10 +96,12 @@ describe("Studium of a Staatsexamen", () => {
     const { view } = screens();
     expect(view.milestones.map((m) => [m.title, m.detail])).toEqual([
       ["Orientierungsprüfung", "vorgesehen bis 30.09.2027 · spätestens bis 31.03.2028 · 0 / 3 Leistungen"],
-      ["Zwischenprüfung", "vorgesehen bis 30.09.2028 · spätestens bis 30.09.2029 · 0 / 3 Leistungen"],
+      ["Zwischenprüfung", "abzulegen bis 30.09.2028 · Wiederholung spätestens bis 30.09.2029 · 0 / 3 Leistungen"],
     ]);
     expect(view.next).toBe("Orientierungsprüfung: vorgesehen in 275 Tagen");
-    expect(screens([], "WS 2025/26").view.milestones[0]?.detail).toBe("bis 31.03.2027 · 0 / 3 Leistungen");
+    expect(screens([], "WS 2025/26").view.milestones[0]?.detail).toBe("spätestens bis 31.03.2027 · 0 / 3 Leistungen");
+    const failed = screens([{ code: "OP GL", status: "failed" }]).view.milestones[0];
+    expect(failed?.detail).toBe("spätestens bis 30.09.2027 · 0 / 3 Leistungen");
   });
 
   it("measures a semester by what its plan has, and lists its lectures after the Leistungen", () => {

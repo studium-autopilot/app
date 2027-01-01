@@ -68,12 +68,28 @@ export const OUTSIDE_BLOCKS = "Weitere";
 /**
  * An Orientierungsprüfung rule by what it is (`OrientationKind`): its name; `short` where room is short (a module row, a model
  * plan cell, a Heute tile: "OP 12 / 24"); `done` once met. Module deadlines a Besonderer Teil sets under KRPO 2021, which has no
- * Orientierungsprüfung, are never called one: "Fristmodule", the modules due by a study semester.
+ * Orientierungsprüfung, are never called one: "Fristmodule", the modules due by a study semester. `due` and `last` go before the
+ * two days of a rule with an earlier semester: an Orientierungsprüfung "soll" be passed by it, a Zwischenprüfung "muss", and only
+ * its repeat has longer.
  */
-export const ORIENTATION_LABEL: Readonly<Record<OrientationKind, { name: string; short: string; done: string }>> = {
-  orientationExam: { name: "Orientierungsprüfung", short: "OP", done: "bestanden" },
-  moduleDeadline: { name: "Fristmodule", short: "Frist", done: "erfüllt" },
-  intermediateExam: { name: "Zwischenprüfung", short: "ZP", done: "bestanden" },
+export const ORIENTATION_LABEL: Readonly<
+  Record<OrientationKind, { name: string; short: string; done: string; due: string; last: string }>
+> = {
+  orientationExam: {
+    name: "Orientierungsprüfung",
+    short: "OP",
+    done: "bestanden",
+    due: "vorgesehen",
+    last: "spätestens",
+  },
+  moduleDeadline: { name: "Fristmodule", short: "Frist", done: "erfüllt", due: "vorgesehen", last: "spätestens" },
+  intermediateExam: {
+    name: "Zwischenprüfung",
+    short: "ZP",
+    done: "bestanden",
+    due: "abzulegen",
+    last: "Wiederholung spätestens",
+  },
 };
 
 /** An Orientierungsprüfung's state in a short line, as a Heute tile has room for: "OP 12 / 24", "OP bestanden", "Frist erfüllt". */

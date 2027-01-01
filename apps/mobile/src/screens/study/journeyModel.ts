@@ -169,7 +169,7 @@ export function milestoneOrientation(
 
 /**
  * `milestoneMeta` with the milestone's own kind of Orientierungsprüfung: met Fristmodule are "erfüllt", never "bestanden". Where
- * the ordinance names an earlier semester it should be passed by, that one first while it lies ahead.
+ * the ordinance names an earlier semester too, that one first while it lies ahead, and the last day always said to be the last.
  */
 export function milestoneLine(
   progress: StudyProgress,
@@ -179,12 +179,14 @@ export function milestoneLine(
 ): string {
   const exam = milestoneOrientation(progress, milestone);
   const meta = milestoneMeta(milestone, exam?.kind, unit);
-  return exam && dueAhead(exam, today) ? joinParts(`vorgesehen bis ${fullDate(exam.due)}`, `spätestens ${meta}`) : meta;
+  if (!exam || exam.met || exam.due === undefined) return meta;
+  const { due, last } = ORIENTATION_LABEL[exam.kind];
+  return joinParts(dueAhead(exam, today) && `${due} bis ${fullDate(exam.due)}`, `${last} ${meta}`);
 }
 
 /** Whether the semester the ordinance names before the last one still lies ahead of an exam that isn't passed. */
 function dueAhead(exam: OrientationStatus, today: IsoDate): exam is OrientationStatus & { due: IsoDate } {
-  return !exam.met && exam.due !== undefined && exam.due >= today;
+  return !exam.met && exam.due !== undefined && exam.due >= today && exam.due < exam.deadline;
 }
 
 /** Steps for those who want them (a semester abroad, applying for one): dashed, and never the next milestone. */
@@ -338,7 +340,7 @@ export function journeyView(
     const name = milestoneName(milestone.kind, milestone.part, milestone.index);
     const exam = milestoneOrientation(progress, milestone);
     return exam && dueAhead(exam, today)
-      ? `${name}: vorgesehen ${distance(exam.due, today)}`
+      ? `${name}: ${ORIENTATION_LABEL[exam.kind].due} ${distance(exam.due, today)}`
       : `${name} ${distance(milestone.date, today)}`;
   }
 
