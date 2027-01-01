@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { isModuleCode, moduleCodeInText } from "../../moduleCode";
-import { catalogOf, partOptions, partSlot } from "../catalog/degree";
+import { catalogOf, degreeOf, partOptions, partSlot, partsWith } from "../catalog/degree";
 import { BED_2015, MED_2018 } from "../catalog/frames/lehramt";
 import { bundledCatalog } from "../catalog/registry";
 import type { ModuleState } from "../plan/status";
@@ -245,8 +245,19 @@ describe("combinations", () => {
     for (const id of ["bed-islamische-religionslehre-po2020", "med-islamische-religionslehre-po2020"])
       for (const barred of [...RELIGION, "philosophie"])
         expect(partners(id).has(barred), `${id} ${barred}`).toBe(false);
-    expect(partners("bed-evangelische-theologie-po2015").has("katholische-theologie")).toBe(false);
-    expect(partners("bed-philosophie-ethik-po2015").has("islamische-religionslehre")).toBe(false);
+    for (const id of ["bed-evangelische-theologie-po2015", "med-evangelische-theologie-po2018"])
+      for (const barred of [...RELIGION, "philosophie"])
+        expect(partners(id).has(barred), `${id} ${barred}`).toBe(false);
+    for (const id of ["bed-philosophie-ethik-po2015", "bed-philosophie-ethik-po2026", "med-philosophie-ethik-po2026"])
+      for (const barred of RELIGION) expect(partners(id).has(barred), `${id} ${barred}`).toBe(false);
+  });
+
+  it("leaves the second subject missing where a barred pair is stored, and the first with all it had", () => {
+    const parts = ["bed-evangelische-theologie-po2015", "bed-philosophie-ethik-po2015"];
+    const degree = degreeOf({ programme: parts[0] as string, parts });
+    expect(degree?.missing).toEqual(["subject"]);
+    expect(degree?.parts).toEqual([parts[0], "bed-bildungswissenschaften-po2015"]);
+    expect(partsWith({ programme: parts[0] as string, parts }, parts[0])).toEqual(parts);
   });
 
   it("combines each of the six with the usual second subjects and with each other", () => {
