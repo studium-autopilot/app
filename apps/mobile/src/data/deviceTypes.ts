@@ -278,6 +278,8 @@ export interface ProgrammeRequest {
   sentAt: number | null;
   /** Non-retryable refusal (4xx other than 408, or invalid body): keeps the name without retrying or claiming it was sent. */
   refused?: true;
+  /** Windows only: the student was told that it goes out, which the versions before "Fehlt etwas?" there didn't (`requestAtStart`). */
+  told?: true;
 }
 
 /** What a refresh stored of a mandatory date it reminds of (`services/dateChanges.ts`), keyed by what stays when the date moves. */

@@ -24,6 +24,8 @@ export interface IpcDeps {
   gate: UniGate;
   /** The central data's GET (`central.ts`): only the URLs `fetchCentralData` builds, refused as `blocked-host` otherwise. */
   central(url: string): Promise<HttpBytes>;
+  /** "Fehlt etwas?" (`suggestion.ts`): to the receiver's one address. */
+  suggest(json: string): Promise<number | null>;
   databases: Databases;
   secrets: Vault;
   files: MainFiles;
@@ -108,6 +110,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   });
   handle(CHANNELS.uniClearCookies, (hosts) => deps.gate.clearCookies(hosts));
   handle(CHANNELS.centralGet, (url) => wired(url, () => deps.central(url)));
+  handle(CHANNELS.suggestionSend, (json) => deps.suggest(json));
 
   const db = deps.databases;
   handle(CHANNELS.dbOpen, (name) => db.open(name));

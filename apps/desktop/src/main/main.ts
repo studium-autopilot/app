@@ -51,6 +51,7 @@ import { startWhenSetUp } from "./sessions";
 import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { PASSWORD_KEY, USERNAME_KEY, createVault, rendererSecrets } from "./store/secrets";
+import { createSuggestionPost } from "./suggestion";
 import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
@@ -186,9 +187,10 @@ function start(profileFolder: string | null, query: string): void {
   });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
-    info: { documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: { appVersion: app.getVersion(), documentsFolder: profile.documents, attachmentsFolder: attachments },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
+    suggest: createSuggestionPost((url, init) => fetch(url, init)),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,

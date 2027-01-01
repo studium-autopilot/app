@@ -1,14 +1,12 @@
 import type { ProgrammeId } from "@studium-autopilot/core";
 import { StyleSheet, View } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
 import { Row, RowGroup, SPACE, Txt } from "../../ui";
 import { ProgrammePicker } from "../settings/ProgrammePicker";
 import {
   ALL_PROGRAMMES_SEARCH_PLACEHOLDER,
-  missingProgrammeNote,
+  MISSING_PROGRAMME_NOTE,
   OTHER_PROGRAMME_LABEL,
 } from "../settings/programmeText";
-import { offersSuggestions } from "../settings/suggestionText";
 
 /** "Mein Studiengang fehlt": picked or not, the programme the student picked from the university's list, and what changes it. */
 export interface MissingChoice {
@@ -24,8 +22,7 @@ export interface MissingChoice {
  * for their Studiengang before letting them continue"): a row of its own, and once picked the university's programmes to pick
  * it from (`ProgrammePicker`, Philip, 12.12.: no typed names), which the step's button waits for, with what the app leaves out
  * until the programme comes. One the app has after all goes to `onInApp`, the same as a pick from the list above. The name goes
- * out as a "Fehlt etwas?" request when the student goes on (`services/programmeRequest.ts`); the Windows app keeps it, as it
- * sends no "Fehlt etwas?".
+ * out as a "Fehlt etwas?" request when the student goes on (`services/programmeRequest.ts`).
  */
 export function MissingProgramme({
   choice,
@@ -52,7 +49,7 @@ export function MissingProgramme({
             onPick={(programme) => (programme.inApp ? onInApp(programme.inApp) : choice.onName(programme.name))}
           />
           <Txt variant="meta" tone="muted">
-            {missingProgrammeNote(offersSuggestions(desktopScreens()))}
+            {MISSING_PROGRAMME_NOTE}
           </Txt>
         </>
       ) : null}

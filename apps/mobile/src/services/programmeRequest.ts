@@ -7,7 +7,7 @@
  */
 import { isOtherProgramme, listedProgramme, sendSuggestion } from "@studium-autopilot/core";
 import type { ProgrammeRequest } from "../data/deviceRepo";
-import { setDevice, type Runtime } from "./runtime";
+import { setDevice, type AppStoreDeps, type Runtime } from "./runtime";
 
 /**
  * The name as it would go out: a programme of the university's list the app has no catalog for. Null for anything else, a name
@@ -19,6 +19,18 @@ export function requestableProgramme(name: string): string | null {
 }
 
 /**
+ * The stored request as a launch takes it. In the Windows app one from before it had "Fehlt etwas?" counts as refused: the
+ * student was never told that it goes out, so it stays on the PC, and naming the programme again sends it.
+ */
+export function requestAtStart(
+  request: ProgrammeRequest | null,
+  { olderRequestsStay }: Pick<AppStoreDeps, "olderRequestsStay">,
+): ProgrammeRequest | null {
+  if (!olderRequestsStay || !request || request.told || request.sentAt !== null) return request;
+  return { ...request, refused: true };
+}
+
+/**
  * Keeps the request and tries it at once. The same name again, sent or waiting, asks nothing new: going back and forth through
  * the first start sends one request. A fresh choice after a terminal refusal clears the refusal marker and tries again.
  */
@@ -26,7 +38,11 @@ export async function askForProgramme(rt: Runtime, name: string): Promise<void> 
   const programme = requestableProgramme(name);
   if (!programme) return;
   if (rt.device.programmeRequest?.programme !== programme || rt.device.programmeRequest.refused)
-    await setDevice(rt, "programmeRequest", { programme, sentAt: null });
+    await setDevice(rt, "programmeRequest", {
+      programme,
+      sentAt: null,
+      ...(rt.deps.olderRequestsStay ? { told: true } : {}),
+    });
   await sendProgrammeRequest(rt);
 }
 
