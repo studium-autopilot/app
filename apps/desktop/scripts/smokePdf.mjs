@@ -4,9 +4,14 @@
  * smoke stands in for `shell`, so nothing opens on the PC.
  */
 export async function checkPdfText({ app, page, query, step, fail }) {
+  // As `web-expect.mjs`: no soft hyphens or word joiners, no-break spaces as spaces.
   const shows = (text) =>
     page.waitForFunction(
-      (wanted) => document.body.innerText.replaceAll(String.fromCharCode(0xad), "").includes(wanted),
+      (wanted) =>
+        document.body.innerText
+          .replace(/[\u00ad\u2060]/g, "")
+          .replace(/\s/g, " ")
+          .includes(wanted),
       text,
       { timeout: 60_000 },
     );
@@ -22,7 +27,7 @@ export async function checkPdfText({ app, page, query, step, fail }) {
   await go("/studium/suche");
   await page.getByRole("search").getByRole("textbox").fill("Gewinnfunktion");
   await shows("Gewinnfunktion G(x)");
-  await page.getByText("Gewinnfunktion G(x)").first().click();
+  await page.getByText("Gewinnfunktion").first().click();
   let opened = [];
   for (let i = 0; i < 100 && opened.length === 0; i++) {
     await page.waitForTimeout(100);
