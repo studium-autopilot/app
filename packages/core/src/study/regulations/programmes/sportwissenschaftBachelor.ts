@@ -19,6 +19,8 @@ const MHB_2018 = {
   kind: "handbook" as const,
   url: "https://uni-tuebingen.de/de/12867",
 };
+/** BT 2026 § 14 S. 2 and AT 2018 § 10a S. 3: "es sei denn", the student isn't answerable for missing the deadline. */
+const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
 const GRADE = "Schnitt aller benoteten Module nach CP gewichtet; Praktikum und Schlüsselqualifikationen sind unbenotet";
 
 const po2026 = (slug: string, admission: string): StudyRules => ({
@@ -30,7 +32,7 @@ const po2026 = (slug: string, admission: string): StudyRules => ({
     sources: [{ ...BT_2026, ref: "§ 17 S. 2", page: "S. 50" }],
   },
   procedure: "brpo2021-uni",
-  allExamsBy: { studySemester: 12, sources: [{ ...BT_2026, ref: "§ 14", page: "S. 50" }] },
+  allExamsBy: { studySemester: 12, wording: NO_FAULT, sources: [{ ...BT_2026, ref: "§ 14", page: "S. 50" }] },
   trackChoice: null,
   thesis: {
     admission: {
@@ -106,7 +108,7 @@ const po2018 = (
     ],
   },
   ...(importedExams ? { importedExams } : {}),
-  allExamsBy: { studySemester: 12, sources: [atSport("§ 10a", "S. 621")] },
+  allExamsBy: { studySemester: 12, wording: NO_FAULT, sources: [atSport("§ 10a", "S. 621")] },
   trackChoice: null,
   thesis: {
     admission: {

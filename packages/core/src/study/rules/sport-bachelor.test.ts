@@ -266,6 +266,13 @@ describe("B.Sc. Sportwissenschaft, PO 2018: exams with rules of their own", () =
       expect(withdrawalDeadline(procedure, "2027-02-05", "written"), code).toBe(imported ? "2027-02-04" : "2027-01-29");
     }
   });
+
+  it("names the no-fault exception to the 12th semester in both (AT 2018 § 10a S. 3, BT 2026 § 14 S. 2)", () => {
+    for (const { id } of [...Object.values(PROFILES).map(po2026), ...slugs.map(po2018)])
+      expect(studyRulesOf(id)?.allExamsBy?.wording, id).toBe(
+        "später, wer die Fristüberschreitung nicht zu vertreten hat",
+      );
+  });
 });
 
 describe("B.Sc. Sportwissenschaft in the programme picker", () => {
