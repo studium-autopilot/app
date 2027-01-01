@@ -31,6 +31,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   kunstgeschichte: "art history",
   mathematik: "mathematics",
   medieninformatik: "media informatics computer science",
+  medizininformatik: "medical informatics",
   medienwissenschaft: "media studies",
   philosophie: "philosophy",
   physik: "physics",
@@ -47,6 +48,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   volkswirtschaftslehre: "economics",
   // English names, and what they are called in German.
   "accounting and finance": "rechnungswesen finanzen",
+  "astro and particle physics": "astro und teilchenphysik",
   biochemistry: "biochemie",
   biodiversity: "biodiversität ökologie biologie",
   biosciences: "biowissenschaften biologie",
@@ -56,6 +58,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   economics: "wirtschaftswissenschaften volkswirtschaftslehre",
   "machine learning": "maschinelles lernen",
   management: "wirtschaftswissenschaften betriebswirtschaftslehre",
+  "mathematical physics": "mathematische physik",
   microbiology: "mikrobiologie biologie",
   "peace research and international relations": "friedensforschung internationale beziehungen politikwissenschaft",
   wirtschaftswissenschaft: "wirtschaftswissenschaften economics business",
