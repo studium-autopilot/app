@@ -129,7 +129,7 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
   {
     ...deptLink(
       "physik",
-      "app",
+      "app-studium",
       "Astro and Particle Physics",
       "Kursanmeldung, Module, Masterarbeit und Fragen zum Studiengang",
       `${PHY}/studium/studiengaenge/msc-astro-and-particle-physics/`,

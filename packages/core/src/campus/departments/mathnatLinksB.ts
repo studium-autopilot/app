@@ -62,7 +62,7 @@ export const MATHNAT_LINKS_B: readonly Portal[] = [
   {
     ...deptLink(
       "mathematik",
-      "mmp",
+      "mmp-studium",
       "Mathematical Physics",
       "Aufbau des Studiengangs, Mentoring und häufige Fragen",
       "https://www.math.uni-tuebingen.de/en/mmp",
