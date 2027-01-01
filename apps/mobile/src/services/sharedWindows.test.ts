@@ -2,9 +2,14 @@ import { dashboardTiles, dueSoon, registrations, weekAgenda, widgetSnapshot } fr
 import type { EventState, StudyData, StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { calendarDates } from "../screens/dates/calendarDates";
+import { monthEntries } from "../screens/dates/calendarModel";
+import { chipText, linesHold } from "../ui/charts/chipText";
 import { dateChanges } from "./dateChanges";
 import { planNotifications, remindedDates } from "./notificationPlan";
 import { notificationText } from "./notificationText";
+import { widgetColours } from "../../widgets/colours";
+import { widgetSizes } from "../../widgets/size";
+import { nextProps, todayProps } from "../../widgets/today";
 import { NOW } from "./testing/planData";
 import { study, ticked, TODAY, window } from "./testing/sharedWindows";
 
@@ -17,6 +22,7 @@ const economics = window("pruefungsamt", "Haupttermin");
 const rows = (data: StudyData) =>
   registrations(data, TODAY, { horizon: "2027-03-31" }).map((row) => [row.event.title, row.closes, row.registered]);
 const rings = (data: StudyData) => planNotifications(data, TODAY, NOW).map((one) => notificationText(one).body);
+const AT = { date: TODAY, minute: 600 };
 const both = "Prüfungsanmeldung Geschichte und Politikwissenschaft WS 2026/27";
 
 describe("the exam registration of two subjects on the same days", () => {
@@ -82,6 +88,53 @@ describe("the exam registration of two subjects on the same days", () => {
     const all = study([history, politics], ["geschichte", "politik"], [ticked(history), ticked(politics)]);
     expect(rows(all)).toEqual([[both, "2027-01-18", true]]);
     expect(rings(all)).toEqual([]);
+  });
+
+  describe("where its title has no room", () => {
+    const pairOf = (first: string, second: string) =>
+      study(
+        [window("pruefungsamt-geschichte", first), window("pruefungsamt-politik", second)],
+        ["geschichte", "politik"],
+      );
+    /** Without the line breaks and the hyphens set at them. */
+    const plain = (text: string) => text.replace(/\u00ad|-\n/g, "").replace(/\s/g, " ");
+    const short = "Prüfungsanmeldung für 2 Fächer";
+
+    /** What the month's cell says, from the narrowest to one with room for everything. */
+    const chips = (data: StudyData) => {
+      const [entry] = monthEntries(calendarDates(data, TODAY), data);
+      if (!entry) throw new Error("expected a chip");
+      const widths = Array.from({ length: 69 }, (_, i) => 60 + 5 * i);
+      const texts = widths.map((width) => chipText(entry, null, (text) => linesHold(text, { width, size: 12 }, 2)));
+      return [...new Set(texts.map((text) => plain(text)))];
+    };
+
+    it("says for how many subjects it is in the month's cells, or none of them", () => {
+      expect(chips(pairOf("Geschichte", "Politikwissenschaft"))).toEqual(["Prüfungsanmeldung", short, both]);
+    });
+
+    it("leaves one subject's cells as they were", () => {
+      expect(chips(study([history], ["geschichte"]))).toEqual([
+        "Prüfungsanmeldung",
+        "Prüfungsanmeldung Geschichte",
+        history.title,
+      ]);
+    });
+
+    it("never reads as one subject's in the widgets", () => {
+      const seen = new Set<string>();
+      for (const data of [pairOf("Medienwissenschaft", "Philosophie"), pairOf("Sport", "Sprachwissenschaft")])
+        for (const width of [320, 375, 393, 430, 744, 1024]) {
+          const snapshot = widgetSnapshot(data, { series: [], sessions: [] }, { now: () => NOW });
+          const sizes = widgetSizes({ width, height: 2 * width });
+          for (const item of [
+            nextProps(snapshot, AT, widgetColours(), sizes).items[0],
+            todayProps(snapshot, AT, widgetColours(), sizes).deadline[0],
+          ])
+            for (const text of [item?.head, item?.title]) seen.add(plain(text ?? ""));
+        }
+      expect(seen).toEqual(new Set(["Prüfungs…", "Prüfungsanmeldung", short]));
+    });
   });
 
   it("stays two rows where anything tells the windows apart, and one subject's is untouched", () => {
