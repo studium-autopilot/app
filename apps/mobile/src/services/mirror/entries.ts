@@ -17,6 +17,8 @@ export interface DiskEntries {
   hashes: Hashes;
   /** The documents whose file the student deleted. */
   deleted: ReadonlySet<string>;
+  /** Documents ILIAS has under a new id, by the one before. */
+  replaced: ReadonlyMap<string, string>;
 }
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
@@ -48,7 +50,12 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }
   const rows = await rt.docs.store.documents();
-  return { entries, hashes, deleted: new Set(rows.filter((row) => row.deletedAt !== null).map((row) => row.id)) };
+  return {
+    entries,
+    hashes,
+    deleted: new Set(rows.filter((row) => row.deletedAt !== null).map((row) => row.id)),
+    replaced: new Map(rows.flatMap((row) => (row.replaces ?? []).map((before): [string, string] => [before, row.id]))),
+  };
 }
 
 /**

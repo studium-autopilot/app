@@ -11,16 +11,29 @@
 import { manifestFile, withinMirrorLimit, type ManifestFile, type MirrorEntry } from "./mirrorManifest";
 import { annotatedName, nameKey, uniqueName } from "./names";
 
-/** The annotated files this device put on the server, by document: the version, and the download the student wrote into. */
-export type MirrorMine = Readonly<Record<string, { sha256: string; downloadedAt: number }>>;
+/**
+ * The annotated files this device put on the server, by document: the download the student wrote into, and its versions that went
+ * up since the manifest was last written.
+ */
+export type MirrorMine = Readonly<Record<string, { versions: readonly string[]; downloadedAt: number }>>;
+
+/** An upload no manifest names yet, as it will: a push can end between the two. */
+export interface MirrorUnnamed {
+  file: ManifestFile;
+  downloadedAt: number;
+}
 
 export interface MirrorKeepInput {
   /** The files on this device that can be read now. */
   entries: readonly MirrorEntry[];
   /** What the server's manifest names. */
   server: readonly ManifestFile[];
+  /** What may be up without being named, oldest first. */
+  unnamed: readonly MirrorUnnamed[];
   /** The documents whose file the student deleted. */
   deleted: ReadonlySet<string>;
+  /** Documents ILIAS has under a new id, by the one before (`DocumentRow.replaces`). */
+  replaced: ReadonlyMap<string, string>;
   /** Blobs the server holds, as far as this device knows. */
   known: ReadonlySet<string>;
   /** Blobs the server said it doesn't hold: nothing of them is left to keep. */
@@ -37,10 +50,10 @@ export interface MirrorKept {
   drops: string[];
 }
 
-/** True when `entry` is the file the server has, written into further: its download is the one that version came from. */
-function goesOn(mine: MirrorMine, there: ManifestFile, entry: MirrorEntry): boolean {
-  const last = mine[entry.id];
-  return last !== undefined && last.sha256 === there.sha256 && last.downloadedAt === entry.downloadedAt;
+/** True when `now` is the file the server has, written into further: its download is the one that version came from. */
+function goesOn(mine: MirrorMine, there: ManifestFile, now: { downloadedAt: number }): boolean {
+  const last = mine[there.iliasId];
+  return last !== undefined && last.versions.includes(there.sha256) && last.downloadedAt === now.downloadedAt;
 }
 
 /** The files with a path each of its own, as the server's reader needs: this device's first, then the others by their name. */
@@ -63,32 +76,59 @@ function placed(own: readonly ManifestFile[], others: readonly ManifestFile[]): 
   return files;
 }
 
-export function keepOnServer({ entries, server, deleted, known, gone, mine }: MirrorKeepInput): MirrorKept {
+export function keepOnServer(input: MirrorKeepInput): MirrorKept {
+  const { entries, server, deleted, replaced, known, gone, mine } = input;
+  const idOf = (file: ManifestFile) => replaced.get(file.iliasId) ?? file.iliasId;
   const within = withinMirrorLimit(entries);
   const up = new Map(within.filter((entry) => known.has(entry.sha256)).map((entry) => [entry.id, entry]));
-  const others: ManifestFile[] = [];
+  const named = new Set(server.map((file) => `${idOf(file)} ${file.sha256}`));
+  const unnamed = input.unnamed.filter(
+    ({ file }) => known.has(file.sha256) && !gone.has(file.sha256) && !named.has(`${idOf(file)} ${file.sha256}`),
+  );
+  // While this device can't show a file, the last version it put up stands for it.
+  const last = new Map<string, MirrorUnnamed>();
+  for (const one of unnamed) {
+    const id = idOf(one.file);
+    if (!up.has(id) && !deleted.has(id)) last.set(id, one);
+  }
+  const others: ManifestFile[] = [...last.values()].map((one) => one.file);
   const dropped = new Set<string>();
-  for (const there of server) {
-    const now = up.get(there.iliasId);
-    if (gone.has(there.sha256) || now?.sha256 === there.sha256) continue;
+  for (const there of [...server, ...unnamed.map((one) => one.file)]) {
+    const id = idOf(there);
+    const entry = up.get(id);
+    const waiting = last.get(id);
+    const now = entry ?? waiting;
+    if (gone.has(there.sha256) || (entry?.sha256 ?? waiting?.file.sha256) === there.sha256) continue;
     if (there.kept) others.push(there);
-    else if (deleted.has(there.iliasId)) dropped.add(there.sha256);
+    else if (deleted.has(id)) dropped.add(there.sha256);
     else if (!now) others.push(there);
     else if (!there.edited || goesOn(mine, there, now)) dropped.add(there.sha256);
     else others.push({ ...there, kept: true });
   }
   const files = placed([...up.values()].map(manifestFile), others);
   // Two documents with the same bytes share a blob.
-  const named = new Set(files.map((file) => file.sha256));
-  return { files, pending: within.length - up.size, drops: [...dropped].filter((sha) => !named.has(sha)).sort() };
+  const blobs = new Set(files.map((file) => file.sha256));
+  return { files, pending: within.length - up.size, drops: [...dropped].filter((sha) => !blobs.has(sha)).sort() };
+}
+
+/** `MirrorMine` before these entries go up: a push may end before the manifest names them. */
+export function mineBefore(mine: MirrorMine, uploads: readonly MirrorEntry[]): MirrorMine {
+  const next = { ...mine };
+  for (const { id, sha256, downloadedAt, edited } of uploads) {
+    if (!edited) continue;
+    const before = next[id];
+    const versions = before?.downloadedAt === downloadedAt ? before.versions.filter((one) => one !== sha256) : [];
+    next[id] = { versions: [...versions, sha256], downloadedAt };
+  }
+  return next;
 }
 
 /** `MirrorMine` once the manifest for these entries is up; what it says of files that can't be read now stays. */
 export function mineAfter(mine: MirrorMine, entries: readonly MirrorEntry[], known: ReadonlySet<string>): MirrorMine {
-  const next: Record<string, { sha256: string; downloadedAt: number }> = { ...mine };
+  const next = { ...mine };
   for (const { id, sha256, downloadedAt, edited } of withinMirrorLimit(entries)) {
     if (!known.has(sha256)) continue;
-    if (edited) next[id] = { sha256, downloadedAt };
+    if (edited) next[id] = { versions: [sha256], downloadedAt };
     else delete next[id];
   }
   return next;

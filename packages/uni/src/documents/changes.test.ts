@@ -75,6 +75,8 @@ describe("new versions and file preservation", () => {
     await h.sync();
     expect(documentFiles(h.fs)).toEqual([`${B110_FOLDER}/B110 Folien.pdf`]);
     expect(stateOf(h, "1005")?.newVersion?.changedPages).toEqual([{ from: 3, to: 4 }]);
+    // The copy on the student's server still knows it by the old one.
+    expect(rowOf(h, "1005")?.replaces).toEqual(["1001"]);
   });
 });
 

@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, w
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { openNodeDb } from "../data/testing/nodeDb";
 import type { ICloudDrive } from "../native/documentFiles";
 import { createWebMirror } from "../native/webMirror";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
@@ -34,7 +35,7 @@ function pdfs(dir: string): string[] {
 /** A student's device with everything on their server, one file annotated. */
 async function copied({ inCloud = false } = {}) {
   const server = createWebMirror("up");
-  const state = { account: "a" as string | null, folder: "A" as string | null, marked: false, now: NOON };
+  const state = { account: "a" as string | null, folder: "A" as string | null, marked: false, now: NOON, full: false };
   const open = async (env: TestEnvironment) => {
     const cloudFolder = (account: string) => join(env.root, `iCloud ${account}`, "Documents");
     const iCloud: ICloudDrive = {
@@ -55,7 +56,14 @@ async function copied({ inCloud = false } = {}) {
         folder: async () => state.folder,
       },
       autoRefresh: false,
-      mirror: { fetch: server.fetch, standIn: true },
+      mirror: {
+        // Full in the moment between the last upload and the manifest.
+        fetch: (url, init) =>
+          state.full && init.method === "PUT" && url.endsWith("manifest.json")
+            ? Promise.resolve({ status: 507, url, text: async () => "" })
+            : server.fetch(url, init),
+        standIn: true,
+      },
     });
     stores.push(store);
     await store.ready;
@@ -180,5 +188,63 @@ describe("the copy on the student's server", () => {
     await refreshed(store, state);
     expect(onServer(server).blobs).not.toContain(more);
     expect(onServer(server).manifest?.files).toHaveLength((before.manifest?.files.length ?? 0) - 1);
+  });
+
+  it.each(["writes on", "deletes the file", "loses the folder"])(
+    "forgets no upload whose manifest failed when the student then %s",
+    async (then) => {
+      const { env, store, state, server, documents, annotated, notes, before } = await copied();
+      const count = before.manifest?.files.length ?? 0;
+      writeFileSync(annotated, "the student's notes, and more of them");
+      state.full = true;
+      await refreshed(store, state);
+      const more = shaOf("the student's notes, and more of them");
+      expect(onServer(server).blobs).toContain(more);
+      expect(onServer(server).manifest).toEqual(before.manifest);
+
+      state.full = false;
+      if (then === "writes on") writeFileSync(annotated, "the student's notes, all of them");
+      else if (then === "deletes the file") rmSync(annotated);
+      else {
+        await until(() => renameSync(documents, join(env.root, "Documents-out")));
+        state.folder = null;
+      }
+      await refreshed(store, state);
+      const { blobs, manifest } = onServer(server);
+      expect(blobs).not.toContain(notes);
+      expect(blobs.includes(more)).toBe(then === "loses the folder");
+      expect(blobs.includes(shaOf("the student's notes, all of them"))).toBe(then === "writes on");
+      expect(manifest?.files).toHaveLength(then === "deletes the file" ? count - 1 : count);
+      expect(new Set(manifest?.files.map((file) => file.sha256))).toEqual(new Set(blobs));
+    },
+  );
+
+  it("takes a file ILIAS has under a new id for the one it was", async () => {
+    const { env, store, state, server, open, annotated, notes, before } = await copied();
+    await store.close();
+    stores.pop();
+    const db = openNodeDb(env.dbPath);
+    const rows = await db.all<{ id: string; data: string }>("SELECT id, data FROM doc_document");
+    const old = rows.find((row) => annotated.endsWith((JSON.parse(row.data) as { name: string }).name));
+    // What `adoptPredecessor` leaves when a teacher uploads the file anew.
+    const row = JSON.stringify({ ...JSON.parse(old?.data ?? "{}"), id: "999999", replaces: [old?.id] });
+    await db.run("DELETE FROM doc_document WHERE id = ?", [old?.id ?? ""]);
+    await db.run("INSERT INTO doc_document (id, data) VALUES (?, ?)", ["999999", row]);
+    await db.close();
+
+    const again = await open(env);
+    const push = async () => {
+      state.now += HOUR;
+      await again.actions.mirror.setMirrorOn(false);
+      await again.actions.mirror.setMirrorOn(true);
+      await pushed(again);
+    };
+    await push();
+    expect(onServer(server).manifest?.files).toHaveLength(before.manifest?.files.length ?? 0);
+    expect(onServer(server).blobs).toContain(notes);
+    writeFileSync(annotated, "the student's notes, and more of them");
+    await push();
+    expect(onServer(server).manifest?.files).toHaveLength(before.manifest?.files.length ?? 0);
+    expect(onServer(server).blobs).not.toContain(notes);
   });
 });

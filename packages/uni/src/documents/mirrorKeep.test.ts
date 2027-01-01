@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepOnServer, mineAfter, type MirrorKeepInput } from "./mirrorKeep";
+import { keepOnServer, mineAfter, mineBefore, type MirrorKeepInput } from "./mirrorKeep";
 import { manifestFile, MIRROR_MAX_BYTES, type ManifestFile, type MirrorEntry } from "./mirrorManifest";
 
 const sha = (c: string) => c.repeat(64);
@@ -32,7 +32,9 @@ function keep(input: Partial<MirrorKeepInput>) {
   const { files, pending, drops } = keepOnServer({
     entries,
     server,
+    unnamed: [],
     deleted: new Set(),
+    replaced: new Map(),
     known: new Set([...entries, ...server].map((file) => file.sha256)),
     gone: new Set(),
     mine: {},
@@ -77,10 +79,12 @@ describe("what stays on the student's server", () => {
     const first = keepOnServer({
       entries: [entry("1", sha("a"), { downloadedAt: 9 })],
       server: [annotated],
+      unnamed: [],
       deleted: new Set(),
+      replaced: new Map(),
       known: new Set([sha("a"), sha("b")]),
       gone: new Set(),
-      mine: { 1: { sha256: sha("b"), downloadedAt: 1 } },
+      mine: { 1: { versions: [sha("b")], downloadedAt: 1 } },
     });
     expect(first.drops).toEqual([]);
     expect(first.files.map((file) => [file.path, file.sha256[0], file.kept])).toEqual([
@@ -113,7 +117,7 @@ describe("what stays on the student's server", () => {
 
   it("replaces an annotated version only by the same file written into further", () => {
     const server = [there(entry("1", sha("b"), { ilias: sha("a") }))];
-    const mine = { 1: { sha256: sha("b"), downloadedAt: 1 } };
+    const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
     const further = entry("1", sha("c"), { ilias: sha("a") });
     expect(keep({ server, entries: [further], mine })).toMatchObject({
       files: [["S100/1.pdf", "c", false]],
@@ -147,12 +151,72 @@ describe("what stays on the student's server", () => {
     });
   });
 
+  it("knows a file ILIAS replaced under a new id, before and after the new one is loaded", () => {
+    const replaced = new Map([["1", "2"]]);
+    const old = entry("1", sha("a"));
+    const path = old.path;
+    // The successor took over the file, so the same bytes are up already.
+    expect(keep({ server: [there(old)], entries: [entry("2", sha("a"), { path })], replaced }).files).toEqual([
+      ["S100/1.pdf", "a", false],
+    ]);
+    const fresh = entry("2", sha("c"), { path, downloadedAt: 9 });
+    expect(keep({ server: [there(old)], entries: [fresh], replaced })).toMatchObject({
+      files: [["S100/1.pdf", "c", false]],
+      drops: [sha("a")],
+    });
+    expect(keep({ server: [there(old)], deleted: new Set(["2"]), replaced })).toMatchObject({
+      files: [],
+      drops: [sha("a")],
+    });
+
+    const annotated = there(entry("1", sha("b"), { ilias: sha("a") }));
+    const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
+    expect(keep({ server: [annotated], entries: [fresh], replaced, mine }).files).toEqual([
+      ["S100/1.pdf", "c", false],
+      ["S100/1 (mit Notizen).pdf", "b", true],
+    ]);
+    const further = entry("2", sha("d"), { path, ilias: sha("a") });
+    expect(keep({ server: [annotated], entries: [further], replaced, mine })).toMatchObject({
+      files: [["S100/1.pdf", "d", false]],
+      drops: [sha("b")],
+    });
+  });
+
+  it("settles what went up before a manifest that failed: named, replaced or off, as if it had been named", () => {
+    const first = entry("1", sha("b"), { ilias: sha("a") });
+    const second = entry("1", sha("c"), { ilias: sha("a") });
+    const third = entry("1", sha("d"), { ilias: sha("a") });
+    const server = [there(first)];
+    const unnamed = [{ file: there(second), downloadedAt: 1 }];
+    const known = new Set([sha("b"), sha("c"), sha("d")]);
+    const mine = mineBefore(mineBefore({ 1: { versions: [sha("b")], downloadedAt: 1 } }, [second]), [third]);
+    expect(mine[1]?.versions).toEqual([sha("b"), sha("c"), sha("d")]);
+    const settle = (more: Partial<MirrorKeepInput>) => keep({ server, unnamed, known, mine, ...more });
+    expect(settle({ entries: [third] })).toMatchObject({
+      files: [["S100/1.pdf", "d", false]],
+      drops: [sha("b"), sha("c")],
+    });
+    expect(settle({ deleted: new Set(["1"]) })).toMatchObject({ files: [], drops: [sha("b"), sha("c")] });
+    // The file is out of reach since: the last version up is the one with all the notes.
+    expect(settle({})).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [sha("b")] });
+    // It never arrived, or the manifest did and only its answer got lost.
+    expect(settle({ gone: new Set([sha("c")]) }).files).toEqual([["S100/1.pdf", "b", false]]);
+    expect(settle({ server: [there(second)] })).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [] });
+  });
+
+  it("starts an annotated file's versions anew with another download", () => {
+    const later = entry("1", sha("c"), { ilias: sha("a"), downloadedAt: 9 });
+    expect(mineBefore({ 1: { versions: [sha("b")], downloadedAt: 1 } }, [later, entry("2", sha("a"))])).toEqual({
+      1: { versions: [sha("c")], downloadedAt: 9 },
+    });
+  });
+
   it("names nothing the server no longer holds", () => {
     expect(keep({ server: [there(entry("1", sha("a")))], gone: new Set([sha("a")]) }).files).toEqual([]);
   });
 
   it("remembers the annotated files that are up, and forgets none it can't read now", () => {
-    const mine = { 1: { sha256: sha("b"), downloadedAt: 1 }, 2: { sha256: sha("d"), downloadedAt: 1 } };
+    const mine = { 1: { versions: [sha("b")], downloadedAt: 1 }, 2: { versions: [sha("d")], downloadedAt: 1 } };
     const entries = [
       entry("2", sha("a")),
       entry("3", sha("e"), { ilias: sha("a") }),
@@ -160,7 +224,7 @@ describe("what stays on the student's server", () => {
     ];
     expect(mineAfter(mine, entries, new Set([sha("a"), sha("e")]))).toEqual({
       1: mine[1],
-      3: { sha256: sha("e"), downloadedAt: 1 },
+      3: { versions: [sha("e")], downloadedAt: 1 },
     });
   });
 });

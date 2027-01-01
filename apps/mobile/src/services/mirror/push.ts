@@ -12,6 +12,7 @@ import {
   keepOnServer,
   manifestFile,
   mineAfter,
+  mineBefore,
   mirrorManifest,
   planMirror,
   readManifest,
@@ -139,7 +140,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
   const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
-  const idle = disk.entries.every((e) => known.has(e.sha256)) && m.drops.length === 0;
+  const idle = disk.entries.every((e) => known.has(e.sha256)) && m.drops.length === 0 && m.unnamed.length === 0;
   if (idle && treeSha === m.treeSha && !m.takeOver && m.problem === null) {
     live();
     await save(rt, { hashes: disk.hashes });
@@ -174,7 +175,7 @@ async function contact(
   { deadline, signal, cancel, live, disk, treeSha, writer, ...start }: Push,
 ): Promise<void> {
   const m = rt.device.mirror;
-  const { entries, hashes, deleted } = disk;
+  const { entries, hashes, deleted, replaced } = disk;
   let known = start.known;
   const write = (values: Partial<MirrorValues>) => {
     live();
@@ -214,7 +215,7 @@ async function contact(
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
   const gone = new Set<string>();
-  for (const { sha256: sha } of [...entries, ...server]) {
+  for (const { sha256: sha } of [...entries, ...server, ...m.unnamed.map((one) => one.file)]) {
     if (over()) break;
     if (known.has(sha) || gone.has(sha)) continue;
     const head = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
@@ -224,13 +225,25 @@ async function contact(
     (head?.status === 200 ? known : gone).add(sha);
   }
   const current: MirrorEntry[] = [...entries];
-  const keep = () => keepOnServer({ entries: current, server, deleted, known, gone, mine: m.mine });
-  for (const planned of planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() })) {
+  let { unnamed, mine } = m;
+  const keep = () => keepOnServer({ entries: current, server, unnamed, deleted, replaced, known, gone, mine });
+  // Before they go: whenever this push ends, the next one knows what may be up without a name.
+  const announce = (uploads: readonly MirrorEntry[]) => {
+    const fresh = uploads.map((entry) => ({ file: manifestFile(entry), downloadedAt: entry.downloadedAt }));
+    const shas = new Set(uploads.map((entry) => entry.sha256));
+    unnamed = [...unnamed.filter((one) => !shas.has(one.file.sha256)), ...fresh];
+    mine = mineBefore(mine, uploads);
+    return write({ unnamed, mine });
+  };
+  const plan = planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() });
+  if (plan.length) await announce(plan);
+  for (const planned of plan) {
     if (over()) break;
     const blob = await blobOf(rt, planned, hashes);
     if (!blob) continue;
     current[current.findIndex((entry) => entry.id === planned.id)] = blob.entry;
     if (known.has(blob.entry.sha256)) continue;
+    if (blob.entry.sha256 !== planned.sha256) await announce([blob.entry]);
     live();
     const put = await http({
       method: "PUT",
@@ -284,7 +297,8 @@ async function contact(
     total: files.length + pending,
     hashes,
     treeSha,
-    mine: mineAfter(m.mine, current, known),
+    unnamed: unnamed.filter(({ file }) => !known.has(file.sha256) && !gone.has(file.sha256)),
+    mine: mineAfter(mine, current, known),
   });
 
   // Only once the new manifest is up: until then the old one names them.

@@ -134,6 +134,8 @@ export interface DocumentRow {
   retryAt: number;
   /** The student deleted the file (Files app): no automatic download, also not of a new version, until a tap. */
   deletedAt: number | null;
+  /** The ids this document had before (`successor.ts`); absent for one ILIAS always had under this id. */
+  replaces?: readonly string[];
 }
 
 /** 1-based page numbers of the new version, inclusive. */

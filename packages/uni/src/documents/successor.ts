@@ -48,6 +48,7 @@ export async function adoptPredecessor(
       ? predecessor.name
       : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id, deps.catalog), taken),
     deletedAt: predecessor.deletedAt,
+    replaces: [predecessor.id, ...(predecessor.replaces ?? [])],
     ...(keepFile
       ? {
           file: "local",

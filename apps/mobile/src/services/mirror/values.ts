@@ -4,7 +4,7 @@
  * here: these values reach the snapshot's builder and the device's database.
  */
 
-import type { MirrorMine } from "@studium-autopilot/uni";
+import type { MirrorMine, MirrorUnnamed } from "@studium-autopilot/uni";
 
 /** Why the last push stopped; `unreachable` only waits (offline, eduVPN on for a tailnet server, a certificate iOS refused). */
 export type MirrorProblem = "unreachable" | "login" | "server" | "full" | "other-device" | "app";
@@ -29,6 +29,8 @@ export interface MirrorValues {
   treeSha: string | null;
   /** Blobs the last manifests took off the server that are still to be deleted there. */
   drops: readonly string[];
+  /** Uploads on their way or up that no manifest names yet: what became of them is settled by the next one. */
+  unnamed: readonly MirrorUnnamed[];
   /** The annotated files this device put there (`mirrorKeep.ts`). */
   mine: MirrorMine;
   /** Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. */
@@ -56,6 +58,7 @@ export const NO_MIRROR: MirrorValues = {
   manifestSha: null,
   treeSha: null,
   drops: [],
+  unnamed: [],
   mine: {},
   hashes: {},
   files: 0,
@@ -69,13 +72,24 @@ export const NO_MIRROR: MirrorValues = {
 /** What the server's copy is forgotten as, after "Auf dem Server löschen" or another address: the next push starts empty. */
 export const FRESH_SERVER: Pick<
   MirrorValues,
-  "foldersAt" | "known" | "manifestSha" | "treeSha" | "drops" | "mine" | "files" | "completeAt" | "problem" | "takeOver"
+  | "foldersAt"
+  | "known"
+  | "manifestSha"
+  | "treeSha"
+  | "drops"
+  | "unnamed"
+  | "mine"
+  | "files"
+  | "completeAt"
+  | "problem"
+  | "takeOver"
 > = {
   foldersAt: null,
   known: [],
   manifestSha: null,
   treeSha: null,
   drops: [],
+  unnamed: [],
   mine: {},
   files: 0,
   completeAt: null,
