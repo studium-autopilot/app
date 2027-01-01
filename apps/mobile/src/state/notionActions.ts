@@ -36,7 +36,7 @@ export function notionSyncs(work: NotionWork): NotionSyncs {
         void inForeground(r);
         return Promise.resolve();
       }
-      const deadline = startedAt + backgroundBudget(request.round);
+      const deadline = startedAt + (request.budgetMs ?? backgroundBudget(request.round));
       const left = deadline - r.deps.clock.now();
       if (request.expired?.aborted || left <= 0) return Promise.resolve();
       const { signal: cut, release } = backgroundStop(left, request.expired);

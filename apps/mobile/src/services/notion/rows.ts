@@ -5,6 +5,7 @@
 import {
   addDays,
   agentDates,
+  catalogModule,
   courseKindOf,
   entriesBetween,
   roomName,
@@ -14,15 +15,39 @@ import {
   withoutPassword,
   type AgentDate,
   type CourseKind,
+  type ModuleCode,
+  type ProgrammeCatalog,
   type StudyEvent,
   type TimetableEntry,
 } from "@studium-autopilot/core";
-import type { EntryKind, EntryRow, StudyRows } from "@studium-autopilot/notion";
+import { optionOf, type EntryKind, type EntryRow, type StudyRows } from "@studium-autopilot/notion";
 import { groupLabel } from "../../screens/dates/groups";
 import { eventPills, eventTitle, registrationTitle } from "../../screens/model/events";
 import type { AppSnapshot } from "../../state/store";
-import { moduleLabels, type ModuleLabels } from "./modules";
 import { COURSE_KIND_LABEL, joinParts, shortDate, time, timeRange, unofficialLabel } from "../../ui/text";
+
+/** A module as a word in Notion's columns, the same in every part: "B180 Jahresabschluss", and back to its code. */
+export interface ModuleLabels {
+  all: readonly string[];
+  nameOf(code: ModuleCode): string;
+  /** Undefined for a word the app didn't give. */
+  codeOf(label: string | undefined): ModuleCode | undefined;
+}
+
+export function moduleLabels(catalog: ProgrammeCatalog): ModuleLabels {
+  const nameOf = (code: ModuleCode) => {
+    const title = catalogModule(catalog, code)?.title;
+    return optionOf(title === undefined ? code : `${code} ${title}`);
+  };
+  const codes = new Map(catalog.modules.map(({ code }) => [nameOf(code), code]));
+  return {
+    all: [...codes.keys()],
+    nameOf,
+    // A module of another programme goes by its code alone.
+    codeOf: (label) =>
+      label === undefined ? undefined : (codes.get(label) ?? (/^\S+$/.test(label) ? (label as ModuleCode) : undefined)),
+  };
+}
 
 /** A registration window's row beside the date's own (a talk and "Anmeldung bis …" share one event). */
 const WINDOW = "#anmeldung";

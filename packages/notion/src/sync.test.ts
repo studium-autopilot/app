@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changeOf } from "./incoming";
+import { afterLink } from "./state";
 import { day, deadline, device, file, lecture, synced, task, textOf, title, WORDS, writes } from "./testing/device";
 import { createFakeNotion, type FakePage } from "./testing/fakeNotion";
 
@@ -191,6 +192,39 @@ describe("another device, or this one connected again", () => {
     const before = writes(notion);
     await tablet.sync();
     expect(writes(notion)).toBe(before);
+  });
+});
+
+describe("the same device connected again after it was disconnected", () => {
+  const due = day("2026-11-20");
+  const tasks = [task("a", { due, done: true }), task("b"), task("c")];
+
+  it("keeps what the student did in the app meanwhile, and takes what they did in Notion", async () => {
+    const { notion, phone } = await synced({ tasks: tasks.map((row) => ({ ...row, done: false })) });
+    phone.set({ tasks });
+    await phone.sync();
+    phone.state = afterLink(phone.state);
+    phone.set({ tasks: [task("a", { due })] });
+    notion.edit(notion.row("Tasks", "Task a"), { Task: title("Renamed") });
+    await phone.sync();
+    expect(phone.app.tasks).toEqual([task("a", { due, title: "Renamed" })]);
+    expect(notion.rows("Tasks").map((page) => [textOf(page, "Task"), page.properties.Done?.checkbox])).toEqual([
+      ["Renamed", false],
+    ]);
+  });
+
+  it("deletes nothing in the app for what the student cleared away in Notion, and brings it there again", async () => {
+    const { notion, phone } = await synced({ tasks: [task("a"), task("b")] });
+    phone.state = afterLink(phone.state);
+    notion.row("Tasks", "Task a").in_trash = true;
+    await phone.sync();
+    expect(notion.rows("Tasks").map((page) => textOf(page, "Task"))).toEqual(["Task b", "Task a"]);
+    phone.state = afterLink(phone.state);
+    notion.trash("Tasks");
+    await phone.sync();
+    expect(notion.rows("Tasks")).toHaveLength(2);
+    expect(phone.changes).toEqual([]);
+    expect(phone.app.tasks).toHaveLength(2);
   });
 });
 

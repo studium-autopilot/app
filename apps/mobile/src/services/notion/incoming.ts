@@ -5,8 +5,7 @@ import { deleteTodo, loadUserState, putTodo } from "../../data/userRepo";
 import { writeRows } from "../rowWrite";
 import type { Runtime } from "../runtime";
 import { setEventState } from "../studyActions";
-import { moduleLabels, type ModuleLabels } from "./modules";
-import { eventIdOf } from "./rows";
+import { eventIdOf, moduleLabels, type ModuleLabels } from "./rows";
 
 type TaskChange = Exclude<Incoming, { kind: "tick" }>;
 

@@ -20,6 +20,7 @@ import { LinkRow, NoteRow, SessionsRow, TreeLine } from "./TreeRows";
 import { useFileActions } from "./useFileActions";
 import { useSeenOnLeave } from "./useSeenOnLeave";
 import { useTreeMemory, useTreeOpen, type TreeMemory } from "./useTreeOpen";
+import { useVisit } from "./useVisit";
 
 /**
  * The module's Unterlagen as ILIAS's folder tree (Philip, 06.12.: students who only know ILIAS find their files there), one list:
@@ -44,7 +45,7 @@ export function ModuleTree({
   memory?: TreeMemory;
 }) {
   const documents = useSnapshotSelector((s) => s.documents);
-  const { markChangesSeen } = useActions().documents;
+  const { markChangesSeen, visitFolders } = useActions().documents;
   const actions = useFileActions();
   const see = useSeenOnLeave();
   const fallback = useTreeMemory();
@@ -72,6 +73,8 @@ export function ModuleTree({
     () => (searching ? searchTree(input, query, isOpen) : flattenTree(input, isOpen)),
     [searching, input, query, isOpen],
   );
+  // The folders standing open show what they hold too: the page can come back with them open (`memory`).
+  useVisit([id, ...rows.flatMap((row) => (row.kind === "folder" && row.open && !row.fixed ? [row.folder.id] : []))]);
   const { selecting, selected, onSelected } = selection;
   // A folder standing open shows what it holds: its own "neu" or edit goes when the page is left.
   const seen = JSON.stringify(seenChanges(rows));
@@ -168,7 +171,14 @@ export function ModuleTree({
             roomy={false}
             open={row.open}
             loose={row.depth > 0}
-            onPress={row.fixed ? undefined : () => toggle(row.key)}
+            onPress={
+              row.fixed
+                ? undefined
+                : () => {
+                    if (!row.open) void visitFolders([row.folder.id]);
+                    toggle(row.key);
+                  }
+            }
           />,
         );
       case "sessions":

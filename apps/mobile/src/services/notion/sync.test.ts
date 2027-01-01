@@ -1,8 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { notionSyncs } from "../../state/notionActions";
 import type { Runtime } from "../runtime";
+import { notionContent } from "./documents";
 import { runNotion, stopNotion, withoutNotion, type NotionWork } from "./sync";
 import { NO_NOTION } from "./values";
+
+const stored = vi.hoisted(() => ({ files: [] as unknown[] }));
+vi.mock("@studium-autopilot/uni", async (original) => ({
+  ...(await original<object>()),
+  mirrorCandidates: async () => stored.files,
+}));
 
 type Said = { status: number; url: string; headers: { get(): null }; text(): Promise<string> };
 const said = (url: string, status: number, body: unknown = null): Said => ({
@@ -209,4 +216,30 @@ describe("a change the student makes in the app", () => {
     expect(asked()).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
   });
+});
+
+it("uploads over mobile data only what the app would load over it, and nothing while the student saves data", async () => {
+  const row = (id: string, bytes: number) => ({ id, path: id, synced: { bytes, sha256: id } });
+  stored.files = [row("small", 9e6), row("large", 11e6)];
+  const sent = async (use?: "metered" | "saving") => {
+    const files = { readBytes: async () => new Uint8Array(1) };
+    const rt = { docs: {}, deps: { files, ...(use ? { dataUse: () => use } : {}) } } as unknown as Runtime;
+    const given = await Promise.all(["small", "large"].map((id) => notionContent(rt, id)));
+    return given.map((bytes) => bytes !== null);
+  };
+  expect(await sent()).toEqual([true, true]);
+  expect(await sent("metered")).toEqual([true, false]);
+  expect(await sent("saving")).toEqual([false, false]);
+});
+
+it("keeps to the short budget of iOS's app refresh", async () => {
+  const { rt, asked, time } = stalled();
+  const syncs = notionSyncs(work);
+  time.now = 16_000;
+  await syncs.afterRefresh(rt, { scope: "all", kind: "background", budgetMs: 15_000 }, 0);
+  expect(asked()).toBe(0);
+  const usual = syncs.afterRefresh(rt, { scope: "all", kind: "background" }, 0);
+  await vi.waitFor(() => expect(asked()).toBe(1));
+  await stopNotion(rt);
+  await usual;
 });

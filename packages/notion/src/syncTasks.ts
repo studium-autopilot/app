@@ -70,10 +70,11 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
     await part.attempt(async () => void (await part.update(page, { key: value.text(row.id) })));
 
   const wanted = inApp();
-  part.expect(wanted.filter((row) => !row.done && !known()[row.id]).length);
+  part.expect(wanted.filter((row) => !row.done && known()[row.id]?.page === undefined).length);
   for (const row of wanted) {
-    const before = known()[row.id];
-    if (before?.page === null) continue;
+    const last = known()[row.id];
+    if (last?.page === null) continue;
+    const before = last?.page === undefined ? undefined : last;
     const values = changed(taskValues(row), before ? taskValues(before.row) : null);
     // A to-do done before Notion ever saw it stays out: the list there starts with what is open.
     if (before ? !Object.keys(values).length : row.done) continue;
@@ -86,7 +87,8 @@ export async function syncTasks(part: Part<"tasks">): Promise<void> {
   for (const [id, { page, row }] of Object.entries(known())) {
     if (kept.has(id)) continue;
     // A page that stays for its notes says by its key that it is no new to-do.
-    if (page !== null) await part.clear(page, row.title, { key: value.text(id) });
+    const at = page === undefined ? there.get(id)?.page : page;
+    if (at != null) await part.clear(at, row.title, { key: value.text(id) });
     mark(id, null);
   }
 }

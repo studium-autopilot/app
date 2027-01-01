@@ -6,6 +6,8 @@
 import type { NotionHttp, NotionRequest } from "../client";
 import {
   APP,
+  fakePages,
+  fakeViews,
   only,
   plainText,
   Refused,
@@ -18,8 +20,6 @@ import {
   type Json,
 } from "./fakeValues";
 import { fakeFiles, type FakeFile } from "./fakeFiles";
-import { fakePages } from "./fakePages";
-import { fakeViews } from "./fakeViews";
 
 export { plainText, type FakePage } from "./fakeValues";
 

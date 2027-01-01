@@ -5,6 +5,7 @@
  */
 import { base64url } from "@studium-autopilot/connector/client";
 import {
+  afterLink,
   CONNECT_PATH,
   EMPTY_STATE,
   readAccess,
@@ -66,10 +67,8 @@ export async function finishConnect(rt: Runtime, { challenge, ticket }: NotionRe
     await keychain.saveAccess(access);
     await keychain.forgetPending();
     const before = rt.device.notion;
-    // Connected again after Notion ended the access: the same databases go on. Those of another workspace aren't found and
-    // made anew.
-    const same =
-      before.consentedAt !== null && access.workspaceId !== null && before.workspaceId === access.workspaceId;
+    // Connected again: what is known of this workspace still holds. Nothing known of another one does.
+    const same = access.workspaceId !== null && before.workspaceId === access.workspaceId;
     await setDevices(rt, {
       notion: {
         ...NO_NOTION,
@@ -102,14 +101,17 @@ export async function setNotionPart(rt: Runtime, part: SourceName, on: boolean):
   });
 }
 
-/** "Verbindung trennen": Notion forgets the access too. Offline it goes from this device all the same, and `false` says so. */
+/**
+ * "Verbindung trennen", and the end of the Uni-Login it belongs to: gone from this device first, whatever happens then, and
+ * Notion forgets the access too; `false` when it couldn't be told.
+ */
 export function disconnect(rt: Runtime): Promise<boolean> {
   return withoutNotion(rt, async () => {
     const keychain = notionKeychain(rt.deps.secrets);
     const access = await keychain.access();
-    const revoked = access === null || (await revoke(rt, access.accessToken));
     await keychain.forget();
-    await setDevices(rt, { notion: NO_NOTION, notionRows: EMPTY_STATE });
-    return revoked;
+    const { workspaceId } = rt.device.notion;
+    await setDevices(rt, { notion: { ...NO_NOTION, workspaceId }, notionRows: afterLink(rt.device.notionRows) });
+    return access === null || revoke(rt, access.accessToken);
   });
 }

@@ -20,7 +20,8 @@ import type { AbortSignalLike } from "../http/transport";
 import { type IliasClient } from "../ilias/client";
 
 import { atOnce, createTurns } from "./atOnce";
-import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Work } from "./crawlOrder";
+import { dueForToday, type Attention } from "./attention";
+import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Phase, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
 import { DOWNLOAD_LEASE_MS } from "./download";
 import type { Transfers } from "./transfers";
@@ -64,6 +65,12 @@ export interface SyncDeps {
   catalog: ProgrammeCatalog;
   budget: SyncBudget;
   signal?: AbortSignalLike | null;
+  /** What the student looks at or needs next (`attention.ts`). */
+  attention?: Attention;
+  /** The biggest file to load over the network the device uses now; asked for every file, as that can change while a run goes. */
+  fileMaxBytes?: () => number;
+  /** Reads only the folders the student opened, and loads their files: a page or two, for a folder opened while no sync runs. */
+  openedOnly?: boolean;
   /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */
   sleep?: Sleep;
   /** The app's one queue and tree for changes to the files and their rows, shared with the taps. */
@@ -99,7 +106,7 @@ async function doPiece(run: Run, work: Work): Promise<Stop | null> {
   return stop;
 }
 
-async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null> {
+async function inTurn(run: Run, phase: Phase): Promise<Stop | null> {
   const takeOne = () => {
     const work = take(run, phase);
     if (work?.kind === "download") run.downloading.add(work.document.id);
@@ -115,6 +122,10 @@ async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null>
 
 async function crawl(run: Run): Promise<Stop | null> {
   if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
+  if (run.openedOnly) {
+    run.active = activeCourses(run.tree, run.startedAt);
+    return inTurn(run, "opened");
+  }
   const layoutDeps = { fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now: run.startedAt };
   let memberships: Awaited<ReturnType<IliasClient["memberships"]>>;
   try {
@@ -206,7 +217,16 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
   const other = told?.reason === "unavailable" ? null : told;
   const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
-  await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
+  // An opened folder's short run may ask ILIAS nothing at all (just read, gone, no connection): only a page it read shows that
+  // ILIAS answers again, and until then the next 429/5xx still counts as one more in a row.
+  if (!run.openedOnly || run.report.listed > 0)
+    // Nor does an answer from before a tap beside this run met a 429/5xx: a pause that ends after this run began was asked for
+    // while it went, or it would not have begun, and it stays with its count.
+    await run.store.updateSyncState((state) =>
+      state.backoffUntil !== null && state.backoffUntil > run.startedAt
+        ? state
+        : { ...state, backoffUntil: null, unavailableRuns: 0 },
+    );
   return { ...run.report, stop: reported, finishedAt: now };
 }
 
@@ -258,6 +278,7 @@ async function syncOn(deps: SyncDeps, placing: Placing): Promise<SyncReport> {
     rootsClosed: new Set(),
     groupsAhead: true,
     scheduled: new Map(),
+    dueToday: dueForToday(tree, deps.attention?.today ?? new Set(), startedAt),
     ended: null,
     stopped: null,
     unavailable: [],

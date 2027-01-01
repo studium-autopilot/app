@@ -4,7 +4,7 @@
  * made it.
  */
 import { isJson, type Json, type NotionClient } from "./client";
-import type { Me } from "./me";
+import type { Me } from "./part";
 
 const VIEWERS = ["pdf", "image"] as const;
 export type Viewer = (typeof VIEWERS)[number];

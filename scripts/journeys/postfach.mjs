@@ -173,6 +173,25 @@ export const postfachJourneys = [
     ],
   },
   {
+    // Flagged from the list's menu, the mail open beside it says so too.
+    id: "postfach-flag-beside",
+    area: "postfach",
+    covers: ["postfach-split"],
+    args: [
+      ...at("/postfach", "--viewport", "ipad"),
+      ...tap(ILIAS_MAIL),
+      ...expect("Übungsblatt 5"),
+      "--long-press",
+      ILIAS_MAIL,
+      "--tap-exact",
+      "Markieren",
+      "--shot",
+      "flagged",
+      // In the mail's own head, after its recipients.
+      ...aria("alex.beispiel@student.example.org> markiert"),
+    ],
+  },
+  {
     // The Windows app's window: the same two columns; the mail beside the list closes when it is deleted.
     id: "postfach-desktop",
     area: "postfach",

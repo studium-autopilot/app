@@ -40,6 +40,10 @@ export interface RefreshRequest {
   silent?: true;
   /** Fires when iOS ends the background task early. */
   expired?: AbortSignal;
+  /** Fires when the time iOS gives after the student left is nearly up (`backgroundHold.ts`): the documents stop cleanly. */
+  leaving?: AbortSignal;
+  /** The background task's first refresh in iOS's app refresh has less than its usual budget. */
+  budgetMs?: number;
   /** A later round of the background task: the documents alone (`scope` "documents"), logged into the task's line. */
   round?: BackgroundRound;
 }
@@ -155,7 +159,7 @@ export async function runRefresh(
     // The demo's parts run in turn: the feeds would wait for documents that wait for them.
     ilias: iliasFound(request.scope === "all" && !rt.device.demo),
   };
-  const deadline = startedAt + backgroundBudget(request.round);
+  const deadline = startedAt + (request.budgetMs ?? backgroundBudget(request.round));
   const problems: (RefreshProblem | null)[] = [];
   let failure: RefreshRun["failure"] = null;
   let downloads = 0;
@@ -184,12 +188,14 @@ export async function runRefresh(
         : FOREGROUND_DOCUMENT_BUDGET_MS;
     // In the background a download that runs past the budget, or past the end iOS sets, is aborted instead of cut off.
     const stop = background ? backgroundStop(budget, request.expired) : null;
-    return guarded("documents", () => documentStep(rt, context, budget, stop?.signal ?? null), NO_DOCUMENTS).finally(
-      () => {
-        stop?.release();
-        context.ilias.tell(null);
-      },
-    );
+    return guarded(
+      "documents",
+      () => documentStep(rt, context, budget, stop?.signal ?? request.leaving ?? null),
+      NO_DOCUMENTS,
+    ).finally(() => {
+      stop?.release();
+      context.ilias.tell(null);
+    });
   };
   // Steps that read something new from ILIAS or Alma: none, with a problem, is the outcome "failed".
   let reached = 0;
@@ -254,7 +260,9 @@ export async function runRefresh(
     }
   } finally {
     const found = mostUrgent(problems);
-    outcome = found === null ? "done" : reached > 0 ? "partial" : "failed";
+    // Stopped on leaving with documents still to come: no problem to show, but not up to date either.
+    const cut = request.leaving?.aborted === true;
+    outcome = found === null && !cut ? "done" : reached > 0 ? "partial" : "failed";
     const closedNow = found === "vpn-required" ? vpnClosed(closed) : null;
     const run: RefreshRun = {
       kind: request.kind,
@@ -274,13 +282,12 @@ export async function runRefresh(
     // A round asks ILIAS's documents only: the state shown is its task's, so Alma's problem stays and only a task whose first
     // refresh had none counts as a success.
     const told = request.round ? (runs[0] ?? run) : run;
-    const problem = told.problem;
-    const shut = told.closed ?? null;
+    const { problem, closed: shut = null } = told;
     // One write, kept in memory also when it fails (a full disk): the spinner ends and the reminders follow either way.
     const { feedsReadAt } = rt.uni.refresh;
     const marks = {
       feedsReadAt,
-      ...(problem === null ? { lastSuccessAt: clock.now() } : {}),
+      ...(problem === null && !cut ? { lastSuccessAt: clock.now() } : {}),
       lastProblem: problem,
       lastClosed: shut,
     };

@@ -1,8 +1,7 @@
 /** One part's turn in a sync: its database, what this device knows of its rows, and the writes every part makes the same way. */
-import { NotionStop, type Json, type NotionClient, type NotionClientDeps } from "./client";
+import { isJson, NotionStop, type Json, type NotionClient, type NotionClientDeps } from "./client";
 import type { Incoming } from "./incoming";
 import type { FileRow, NotionWords, SourceName, StudyRows } from "./model";
-import { readMe, type Me } from "./me";
 import { hasOwnValues, titleNow, type RemoteRow } from "./remote";
 import { named, type Values } from "./rowValues";
 import type { NotionState, SourceRef } from "./state";
@@ -28,6 +27,28 @@ export interface NotionSyncDeps extends NotionClientDeps {
   progress(name: SourceName, done: number, total: number): void;
   /** Notion refused one row's values: it is left out, the others go on. For the log: Notion's code only. */
   refused(code: string | null): void;
+}
+
+/** Who the app is in the student's workspace: what it made there and what they made can be told apart, and how large a file may be. */
+export interface Me {
+  /** The connection's own user: what the app makes is by it. */
+  id: string | null;
+  /** The student who connected it. */
+  owner: string | null;
+  /** The largest file the workspace takes: 5 GB on the Education Plan, 5 MB on the free one. */
+  largest: number;
+}
+
+async function readMe(client: NotionClient): Promise<Me> {
+  const me = await client.find("users/me");
+  const bot = isJson(me?.bot) ? me.bot : {};
+  const owner = isJson(bot.owner) && isJson(bot.owner.user) ? bot.owner.user.id : undefined;
+  const limit = isJson(bot.workspace_limits) ? bot.workspace_limits.max_file_upload_size_in_bytes : undefined;
+  return {
+    id: typeof me?.id === "string" ? me.id : null,
+    owner: typeof owner === "string" ? owner : null,
+    largest: typeof limit === "number" ? limit : Infinity,
+  };
 }
 
 /** The state in memory, and when it is stored. */
@@ -109,7 +130,7 @@ export function partOf<N extends SourceName>(
     async dropDeleted(there: ReadonlyMap<string, Pick<RemoteRow, "page">>): Promise<string[]> {
       const deleted: string[] = [];
       for (const [id, row] of Object.entries(known())) {
-        if (row.page === null || there.get(id)?.page === row.page) continue;
+        if (row.page == null || there.get(id)?.page === row.page) continue;
         // The list may not show a page made a moment ago.
         const found = await client.find(`pages/${row.page}`);
         const parent = found?.parent as Json | undefined;

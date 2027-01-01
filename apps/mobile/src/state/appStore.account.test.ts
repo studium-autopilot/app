@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
 import type { Transport } from "@studium-autopilot/uni";
+import type { NotionReturn } from "@studium-autopilot/notion";
 import type { AppFileSystem } from "../native/files";
+import { createWebNotion } from "../native/webNotion";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
+import { settled } from "./testing/notionStore";
 
 vi.setConfig({ testTimeout: DEMO_REFRESH_TEST_MS });
 
@@ -72,5 +75,58 @@ describe("another university account on the same device", () => {
     expect(filesUnder(documents)).toEqual([]);
     expect(store.getSnapshot().connections.refresh).toMatchObject({ lastSuccessAt: null, problem: null, closed: null });
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: null });
+  });
+
+  it("ends the link to Notion with the account, and goes on with the same rows once the student connects again", async () => {
+    const env = createTestEnvironment();
+    const deps = env.deps(MONDAY);
+    const returns: NotionReturn[] = [];
+    const web = createWebNotion("up", (back) => void returns.push(back));
+    const store = createAppStore({
+      ...deps,
+      transport: anyAccount(deps.files),
+      notion: web.deps,
+      autoRefresh: false,
+    });
+    stores.push(store);
+    await store.ready;
+    const { account, notion, study } = store.actions;
+    const connect = async () => {
+      await notion.setNotionPart("tasks", true);
+      await notion.startConnect();
+      expect(await notion.finishConnect(returns.pop() as NotionReturn)).toEqual({ kind: "connected" });
+      await settled(store);
+    };
+    const ended = async () => {
+      expect(store.getSnapshot().notion).toMatchObject({ connected: false, files: { sent: 0, linked: 0 } });
+      expect(await env.secrets.get("notion.access")).toBeNull();
+      expect(web.accessToken).toBe("revoked");
+    };
+    const ticked = () => web.notion.row("Aufgaben", "Buch leihen").properties.Erledigt?.checkbox;
+
+    await account.saveUniLogin("zxabc01", "pw");
+    await study.addTodo({ text: "Buch leihen" });
+    await connect();
+    const id = store.getSnapshot().todos[0]?.id ?? "";
+    await study.setTodoDone(id, true);
+    await notion.syncNow();
+    await settled(store);
+    expect(ticked()).toBe(true);
+
+    expect(await account.saveUniLogin("zxabc02", "pw")).toBe("verified");
+    await ended();
+    const asked = web.requests.length;
+    await account.refresh();
+    await settled(store);
+    expect(web.requests).toHaveLength(asked);
+
+    await study.setTodoDone(id, false);
+    await connect();
+    expect(store.getSnapshot().todos).toMatchObject([{ text: "Buch leihen", done: false }]);
+    expect(ticked()).toBe(false);
+    expect(web.notion.rows("Aufgaben")).toHaveLength(1);
+
+    await account.removeUniLogin();
+    await ended();
   });
 });

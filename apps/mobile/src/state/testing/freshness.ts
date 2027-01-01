@@ -150,6 +150,15 @@ export async function measureFreshness(network: Network, courses: number) {
   const warm = await time.run(refreshed(store, () => store.foreground()));
   const warmReturn = { firstPage: firstPage(from, at), ...warmWatch.read(), done: warm, ...requests(from) };
 
+  // The student opens that folder: its new file shows, then is there to read.
+  from = world.asked.length;
+  const openedWatch = stopwatch(store, time.clock.now, {
+    shown: (s) => fileState(s, "94") !== "unknown",
+    ready: (s) => onDevice(s, "94"),
+  });
+  await time.run(store.actions.documents.visitFolders(["2012"]));
+  const openedFolder = { ...openedWatch.read(), ...requests(from) };
+
   // A tap on a file while a refresh loads four big ones.
   time.clock.advance(20 * MINUTE);
   for (let i = 0; i < 8; i++) world.upload("2000", { ref: `95${i}`, title: `Aufzeichnung ${i}`, bytes: 30_000_000 });
@@ -194,6 +203,15 @@ export async function measureFreshness(network: Network, courses: number) {
   const backOnline = { asked: world.asked.length - from };
 
   await time.run(store.close());
-  const out = { firstSync, coldMorning, warmReturn, tapDuringSync, lossyReturn, offlineReturn, backOnline };
+  const out = {
+    firstSync,
+    coldMorning,
+    warmReturn,
+    openedFolder,
+    tapDuringSync,
+    lossyReturn,
+    offlineReturn,
+    backOnline,
+  };
   return { out, errors: env.errors.map(String) };
 }

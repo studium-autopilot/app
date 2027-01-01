@@ -19,7 +19,7 @@ export {
   type When,
 } from "./model";
 export { type Incoming, type TaskChange } from "./incoming";
-export { EMPTY_STATE, type NotionState } from "./state";
+export { afterLink, EMPTY_STATE, type NotionState } from "./state";
 export { type NotionSyncDeps } from "./part";
 export { syncNotion, type SyncEnd } from "./sync";
 export { sendAs } from "./fileKinds";

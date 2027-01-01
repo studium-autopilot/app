@@ -12,8 +12,9 @@ import {
 } from "@studium-autopilot/uni";
 import type { IsoDate } from "@studium-autopilot/core";
 import { sendAs, type FileRow } from "@studium-autopilot/notion";
+import { fileLimit } from "../dataUse";
 import type { Runtime } from "../runtime";
-import { moduleLabels } from "./modules";
+import { moduleLabels } from "./rows";
 
 /** Enough of the hash to tell two versions of one file apart. */
 const versionOf = (sha256: string) => sha256.slice(0, 16);
@@ -60,8 +61,12 @@ export async function notionFiles(rt: Runtime): Promise<FileRow[]> {
   return [...rows.values()];
 }
 
-/** The file as it lies on the device; null while it can't be read (gone, or iCloud didn't hand it over). */
+/**
+ * The file as it lies on the device; null while it can't be read (gone, or iCloud didn't hand it over) or is too much for the
+ * student's mobile data, by the same limit as its download.
+ */
 export async function notionContent(rt: Runtime, id: string): Promise<Uint8Array | null> {
   const candidate = (await mirrorCandidates(rt.docs.store)).find((one) => one.id === id);
-  return candidate ? rt.deps.files.readBytes(candidate.path).catch(() => null) : null;
+  if (!candidate || candidate.synced.bytes > fileLimit(rt.deps.dataUse?.() ?? "free")) return null;
+  return rt.deps.files.readBytes(candidate.path).catch(() => null);
 }

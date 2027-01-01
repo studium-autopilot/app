@@ -14,6 +14,9 @@ it("keeps the student from waiting: launch, return, tap, a flaky connection and 
   expect(out.coldMorning.courseFileReady).toBeLessThan(10 * SECOND);
   // The documents of a return start with it, not after the feeds.
   expect(out.warmReturn.firstPage).toBeLessThan(0.5 * SECOND);
+  // A file uploaded minutes ago into a folder the refreshes read once an hour: there about a second after the folder opens.
+  expect(out.openedFolder.shown).toBeLessThan(2 * SECOND);
+  expect(out.openedFolder.ready).toBeLessThan(3 * SECOND);
   // Eight recordings of 30 MB are loading; the tapped sheet passes them.
   expect(out.tapDuringSync.outcome).toBe("done");
   expect(out.tapDuringSync.ms).toBeLessThan(3 * SECOND);

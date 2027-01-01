@@ -19,6 +19,11 @@ export interface Known<Row> {
   page: string | null;
   row: Row;
 }
+/** A to-do's `page` is absent while nothing is known of it: after the link ended (`afterLink`). */
+export interface KnownTask {
+  page?: string | null;
+  row: TaskRow;
+}
 export interface KnownFile extends Known<FileRow> {
   /** The version whose content is in Notion; null: only the link is. */
   sent: string | null;
@@ -29,8 +34,17 @@ export interface KnownFile extends Known<FileRow> {
 export interface NotionState {
   sources: Partial<Record<SourceName, SourceRef>>;
   entries: Readonly<Record<string, Known<EntryRow>>>;
-  tasks: Readonly<Record<string, Known<TaskRow>>>;
+  tasks: Readonly<Record<string, KnownTask>>;
   files: Readonly<Record<string, KnownFile>>;
 }
 
 export const EMPTY_STATE: NotionState = { sources: {}, entries: {}, tasks: {}, files: {} };
+
+/**
+ * What stays once the link ended: each to-do as both sides last agreed on it, so what the student changes in the app until they
+ * connect again counts as newer. Without the pages: one that is gone from Notion by then deletes nothing in the app.
+ */
+export const afterLink = ({ tasks }: NotionState): NotionState => ({
+  ...EMPTY_STATE,
+  tasks: Object.fromEntries(Object.entries(tasks).map(([id, { row }]) => [id, { row }])),
+});
