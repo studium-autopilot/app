@@ -102,8 +102,8 @@ export const todayJourneys = [
       ...IPHONE,
       ...tap("Gruppe wählen (2)", "Jahresabschluss Tutorium", "Gruppe 1"),
       ...aria('button "Gruppe wählen: Quant. Methoden Übung"'),
-      "--expect-not",
-      "Quant. Methoden Übung",
+      "--expect-aria-not",
+      'button "Quant. Methoden Übung"',
     ],
   },
   {
