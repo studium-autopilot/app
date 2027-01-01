@@ -1,6 +1,6 @@
 /**
  * The IPC channels between the preload and the main process: one per call of the bridge (`DesktopBridge` in
- * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and two the main process sends to the page.
+ * `@studium-autopilot/bridge`), none that takes a free URL or disk path, and those the main process sends to the page.
  * Both sides import this list.
  */
 export const CHANNELS = {
@@ -47,6 +47,11 @@ export const CHANNELS = {
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
   windowZoom: "window:zoom",
+  notificationsReplace: "notifications:replace",
+  notificationsPresent: "notifications:present",
+  notificationsTakeOpened: "notifications:take-opened",
+  /** Main process to renderer, without arguments: a notification was clicked (`DesktopNotifications.onOpened`). */
+  notificationsOpened: "notifications:opened",
   /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
   uniAnswered: "uni:answered",
   // The sync relay (`DesktopRelay`): S and T never cross, so none of these takes or returns them.
@@ -85,6 +90,7 @@ export interface DesktopInfo {
 /** Channels the main process sends to the page (one-way, never invoked). */
 export type PushChannel =
   | typeof CHANNELS.uniAnswered
+  | typeof CHANNELS.notificationsOpened
   | typeof CHANNELS.relayLiveState
   | typeof CHANNELS.relaySyncRequest
   | typeof CHANNELS.relayQuitting;
@@ -98,6 +104,7 @@ export type InvokeChannel = Exclude<(typeof CHANNELS)[keyof typeof CHANNELS], Pu
 const NON_INVOKE: ReadonlySet<string> = new Set<PushChannel | SyncChannel>([
   CHANNELS.info,
   CHANNELS.uniAnswered,
+  CHANNELS.notificationsOpened,
   CHANNELS.relayLiveState,
   CHANNELS.relaySyncRequest,
   CHANNELS.relayQuitting,

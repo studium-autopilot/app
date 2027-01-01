@@ -11,6 +11,7 @@ import { join } from "node:path";
 import {
   BrowserWindow,
   Menu,
+  Notification,
   app,
   dialog,
   ipcMain,
@@ -37,6 +38,7 @@ import { CHANNELS } from "../channels";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
+import { createNotifier, planFile } from "./notifier";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -49,6 +51,7 @@ import { startWhenSetUp } from "./sessions";
 import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { PASSWORD_KEY, USERNAME_KEY, createVault, rendererSecrets } from "./store/secrets";
+import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
@@ -57,6 +60,9 @@ import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
 declare const SA_BUILD: BuildKind;
 const build: BuildKind = SA_BUILD;
+/** `APP_ID` of `scripts/installer.mjs`, written in by the build too. */
+declare const SA_APP_ID: string;
+const APP_ID = SA_APP_ID;
 const switches = takesSwitches(build, app.isPackaged);
 const launch = launchOf(process.argv, {
   firstArg: process.defaultApp ? 2 : 1,
@@ -161,6 +167,23 @@ function start(profileFolder: string | null, query: string): void {
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
+  const toasts = createToasts({
+    create: (options) => new Notification(options),
+    opened: () => {
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+      toPage?.(CHANNELS.notificationsOpened);
+    },
+    onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
+  });
+  const reminders = createNotifier({
+    plan: planFile(join(profile.data, "reminders.json")),
+    clock: systemClock,
+    show: toasts.show,
+    onError: (error) =>
+      console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code),
+  });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
     info: { documentsFolder: profile.documents, attachmentsFolder: attachments },
@@ -173,11 +196,14 @@ function start(profileFolder: string | null, query: string): void {
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
     revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
     relay,
+    reminders,
+    toasts,
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
   });
   app.on("will-quit", () => {
+    reminders.stop();
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
@@ -240,9 +266,11 @@ function start(profileFolder: string | null, query: string): void {
     clearInterval: (timer) => clearInterval(timer as ReturnType<typeof setInterval>),
   });
   powerMonitor.on("resume", () => returns.away());
+  powerMonitor.on("resume", () => reminders.check());
   powerMonitor.on("unlock-screen", () => returns.away());
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
+  reminders.check();
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -257,6 +285,8 @@ if (launch.kind === "refused") {
   const { profileFolder, query } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
+  // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows.
+  if (!process.windowsStore) app.setAppUserModelId(APP_ID);
   if (!app.requestSingleInstanceLock()) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([

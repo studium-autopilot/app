@@ -4,7 +4,7 @@
  * `--sa-query=<query>` (the page's query, `?saDemo=1&saRoute=/unterlagen`, as the web harness passes it), and leave the rest to
  * Electron and Chromium. A shipped app takes nothing: no switch of its own, and none of Chromium's, which open the student's page
  * to a debugger (`--remote-debugging-port`), an extension, a proxy or a forged certificate. It takes only what Windows passes, a
- * file path or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
+ * file path, COM's `-Embedding` or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
  */
 
 /**
@@ -81,11 +81,19 @@ export const takesSwitches = (build: BuildKind, packaged: boolean): boolean =>
  */
 const isFilePath = (arg: string): boolean => /^(?:[A-Za-z]:\\|\\\\[^\\])/.test(arg);
 
+/**
+ * How Windows starts the installed app for a click on a notification left from before it was closed (COM's own argument; Electron
+ * registers the app for it). It names no page: the app opens as from the Start menu.
+ */
+const isNotificationClick = (arg: string): boolean => arg === "-Embedding";
+
 /** The launch `argv` (`process.argv`) asks for. */
 export function launchOf(argv: readonly string[], context: LaunchContext): Launch {
   const args = argv.slice(context.firstArg);
   if (!takesSwitches(context.build, context.packaged)) {
-    const stray = args.find((arg) => !isFilePath(arg)) ?? CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
+    const stray =
+      args.find((arg) => !isFilePath(arg) && !isNotificationClick(arg)) ??
+      CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
     return stray === undefined
       ? { kind: "accepted", profileFolder: null, query: "" }
       : { kind: "refused", argument: stray };

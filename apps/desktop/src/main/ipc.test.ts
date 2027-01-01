@@ -68,6 +68,8 @@ beforeEach(() => {
       relay: {} as MainRelay,
       relayFlushed: () => undefined,
       setAppearance: () => undefined,
+      reminders: { replace: () => undefined },
+      toasts: { show: () => undefined, takeOpened: () => null },
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
     },
   );

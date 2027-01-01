@@ -4,8 +4,8 @@
  * `saNetwork` (web-shot `--network`) the live network is that fake university as seen from there, so a Uni-Login typed in the
  * first start meets a closed university network (`outside`) or none (`offline`). No widgets, mail sockets, iCloud Drive or PDF
  * page text; sync goes to a stand-in for iCloud in memory with `saSync` (web-shot `--sync`, `webSync.ts`). Notifications are
- * denied unless the page's query has `saNotifications=granted` (web-shot `--notifications granted`); then the system allows
- * them and planning them does nothing. With `silent` it never answers whether it does. The AI connector is a stand-in in memory (`webConnector.ts`, `saConnector`), sealing
+ * denied unless the page's query has `saNotifications=granted` (web-shot `--notifications granted`) or shows the Windows app's
+ * screens (`--desktop`); then the system allows them and planning them does nothing. With `silent` it never answers whether it does. The AI connector is a stand-in in memory (`webConnector.ts`, `saConnector`), sealing
  * with expo-crypto's web half (WebCrypto). The student's own server is a stand-in in memory too (`webMirror.ts`, `saMirror`), which
  * demo mode may push to. `saDemo=worst` (web-shot `--demo worst`) makes the demo the worst case, `saDemo=edge` (`--demo edge`)
  * the edge case and `saDemo=large` (`--demo large`) the real-size one (`AppStoreDeps.demoVariant`); the device's
@@ -34,6 +34,7 @@ import { memorySecretStore } from "./credentials";
 import type { NotificationPermission } from "./notifier";
 import { desktopBridge } from "./desktopBridge";
 import { createDesktopDeps } from "./desktopDeps";
+import { desktopScreens } from "./desktopPlatform";
 import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { bundledCentralGet } from "./webCentral";
 import { WEB_CONNECTOR_STARTS, webConnector, type WebConnectorStart } from "./webConnector";
@@ -66,7 +67,9 @@ export function createExpoDeps(): AppStoreDeps {
   const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const allowed = query.get("saNotifications");
   const permission: Promise<NotificationPermission> =
-    allowed === "silent" ? new Promise(() => undefined) : Promise.resolve(allowed === "granted" ? "granted" : "denied");
+    allowed === "silent"
+      ? new Promise(() => undefined)
+      : Promise.resolve(allowed === "granted" || desktopScreens() ? "granted" : "denied");
   const start = query.get("saConnector");
   const connectorStart = start !== null && WEB_CONNECTOR_STARTS.includes(start) ? (start as WebConnectorStart) : null;
   const syncStart = query.get("saSync");

@@ -193,6 +193,35 @@ export interface DesktopRelay {
   onQuitting(flush: () => Promise<void>): () => void;
 }
 
+/** A notification as Windows shows it, and the page of the app a click on it opens. */
+export interface DesktopNotification {
+  title: string;
+  body: string;
+  /** `/termine/…`: a path of the app, never another address. */
+  route: string;
+}
+
+export interface DesktopReminder extends DesktopNotification {
+  id: string;
+  /** Instant (ms). */
+  at: number;
+}
+
+/**
+ * The student's reminders (`apps/desktop/src/main/notifier.ts`): the main process keeps the plan and shows each one when it is due
+ * while the app runs, and what it missed in the last 24 hours at the next start.
+ */
+export interface DesktopNotifications {
+  /** The whole plan instead of the one before; empty while the student's switch is off. */
+  replace(plan: readonly DesktopReminder[]): Promise<void>;
+  /** Shows one right away. */
+  present(notification: DesktopNotification): Promise<void>;
+  /** The route of the notification the student clicked, once; null when none waits. */
+  takeOpened(): Promise<string | null>;
+  /** Runs `listener` when one was clicked (`takeOpened`). Returns the unsubscribe. */
+  onOpened(listener: () => void): () => void;
+}
+
 /** Darstellung for the window: Windows' own appearance ("system"), or Hell or Dunkel whatever Windows uses. */
 export const DESKTOP_APPEARANCES = ["system", "light", "dark"] as const;
 export type DesktopAppearance = (typeof DESKTOP_APPEARANCES)[number];
@@ -239,6 +268,7 @@ export interface DesktopBridge {
   readonly files: DesktopFiles;
   readonly mail: DesktopMail;
   readonly relay: DesktopRelay;
+  readonly notifications: DesktopNotifications;
   readonly window: DesktopWindow;
 }
 

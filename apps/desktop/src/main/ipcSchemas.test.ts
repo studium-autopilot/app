@@ -8,6 +8,8 @@ import { IPC_ARG_SCHEMAS, parseIpcArgs } from "./ipcSchemas";
 import { setupHarness, VALID_REQUEST } from "./ipcSchemas.testing";
 import { MAX_BODY_CHARS, MAX_BYTES, MAX_SQL_CHARS, MAX_URI_CHARS } from "./wire";
 
+const REMINDER = { id: "a", at: 1, title: "Frist morgen", body: "B110", route: "/termine/a%2Fb" };
+
 describe("IPC Valibot schemas and boundary contract", () => {
   it("covers every invoke channel with a schema and a registered main-process handler", () => {
     const { handlers, syncHandlers } = setupHarness();
@@ -54,6 +56,11 @@ describe("IPC Valibot schemas and boundary contract", () => {
     ]);
     expect(file).toEqual({ device: "d1", name: "a".repeat(128), version: null });
     expect(wait).toBe(MAX_RELAY_REQUEST_MS);
+  });
+
+  it("cuts a long title of the student's own instead of refusing the whole plan", () => {
+    const [plan] = parseIpcArgs(CHANNELS.notificationsReplace, [[REMINDER, { ...REMINDER, title: "x".repeat(5000) }]]);
+    expect(plan).toEqual([REMINDER, { ...REMINDER, title: "x".repeat(200) }]);
   });
 
   it("rejects malformed uni, central, db, mail, and window payloads before any handler runs", async () => {
@@ -119,6 +126,17 @@ describe("IPC Valibot schemas and boundary contract", () => {
       // Window
       [CHANNELS.windowAppearance, ["midnight"], /bad appearance/],
       [CHANNELS.windowZoom, ["200%"], /bad zoom/],
+      // Notifications: a click opens a page of the app, never an address
+      ...["https://evil.example/", "//evil.example", "/a?saDemo=1", "/a#b", "/\\evil.example", "termine", ""].map(
+        (route): [InvokeChannel, unknown[], RegExp] => [
+          CHANNELS.notificationsPresent,
+          [{ title: "Frist morgen", body: "B110", route }],
+          /bad route/,
+        ],
+      ),
+      [CHANNELS.notificationsPresent, [{ title: "a", body: "b", route: "/", icon: "x" }], /bad notification/],
+      [CHANNELS.notificationsReplace, [[{ id: "a", at: 1.5, title: "a", body: "b", route: "/" }]], /bad time/],
+      [CHANNELS.notificationsReplace, [Array.from({ length: 201 }, () => REMINDER)], /bad reminders/],
     ];
 
     for (const [channel, args, pattern] of cases) {

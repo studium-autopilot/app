@@ -92,6 +92,11 @@ export interface AppStoreDeps {
   dataUse?(): DataUse;
   /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
+  /**
+   * The Windows app, which stays in the foreground (`inForeground`) behind other windows and minimised: whether the student has its
+   * window in front. Absent where the foreground says it.
+   */
+  windowInFront?(): boolean;
   /** How often the open app looks whether a refresh is due; absent in tests. */
   refreshWhileOpenEveryMs?: number;
   /** Minimum interval between foreground relay syncs on platforms with frequent focus changes (Windows). */
