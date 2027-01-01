@@ -25,7 +25,7 @@ describe("connecting Notion", () => {
     await connect();
     const { notion } = web;
     expect([...notion.sources.values()].map((source) => source.title)).toEqual(["Unterlagen"]);
-    const { files, parts, problem } = store.getSnapshot().notion;
+    const { files, pageOf, parts, problem } = store.getSnapshot().notion;
     expect(problem).toBeNull();
     expect(files.sent).toBeGreaterThan(5);
     expect(parts.files.url).toMatch(/^https:/);
@@ -34,8 +34,23 @@ describe("connecting Notion", () => {
     const pdf = pages.find((page) => notion.shown(page) !== undefined) as FakePage;
     expect(notion.shown(pdf)?.bytes?.length).toBeGreaterThan(100);
     expect(notion.attached(pdf)?.name).toMatch(/\.pdf$/i);
+    const id = plainText(pdf.properties["Studium-Autopilot-ID"]).replace(/@[^@]*$/, "");
+    expect(pageOf(id)).toBe(`https://app.notion.com/p/${pdf.id.replace(/-/g, "")}`);
+    expect(pageOf("another")).toBeNull();
     expect(names(pages, "Ordner").some((folder) => folder.includes(" › "))).toBe(true);
     expect((pdf.properties.Modul as { select: { name: string } }).select.name).toMatch(/^[A-Z]\d+ /);
+  });
+
+  it("leaves files for a Wi-Fi while the student saves data, says how many, and sends them there", async () => {
+    let use: "saving" | "free" = "saving";
+    const { store, connect, sync } = await world("up", { all: false, dataUse: () => use });
+    await connect();
+    const { files } = store.getSnapshot().notion;
+    expect(files.sent).toBe(0);
+    expect(files.waiting).toBeGreaterThan(5);
+    use = "free";
+    await sync();
+    expect(store.getSnapshot().notion.files).toMatchObject({ sent: files.waiting, waiting: 0 });
   });
 
   it("fills the databases with the semester, and keeps the access out of the snapshot and the database", async () => {

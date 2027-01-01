@@ -23,7 +23,8 @@ export function notionView(
     url: state.sources[name]?.url || null,
     deleted: values.deleted.includes(name),
   });
-  const files = Object.values(state.files).filter((file) => file.page !== null);
+  const files = Object.values(state.files).filter((file) => file.page != null);
+  const database = state.sources.files?.url;
   return {
     available,
     connected: values.consentedAt !== null,
@@ -32,6 +33,12 @@ export function notionView(
       sent: files.filter((file) => file.sent !== null).length,
       linked: files.filter((file) => file.sent === null).length,
       tooLarge: files.filter((file) => file.row.hint === NOTION_WORDS.tooLarge).length,
+      waiting: values.waiting,
+    },
+    pageOf(file) {
+      const page = state.files[file]?.page;
+      // Notion opens a page by its id alone, at the address its database has.
+      return page && database ? database.replace(/[^/]*$/, page.replace(/-/g, "")) : null;
     },
     workspace: values.workspace,
     syncedAt: values.syncedAt,

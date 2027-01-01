@@ -225,11 +225,11 @@ it("uploads over mobile data only what the app would load over it, and nothing w
     const files = { readBytes: async () => new Uint8Array(1) };
     const rt = { docs: {}, deps: { files, ...(use ? { dataUse: () => use } : {}) } } as unknown as Runtime;
     const given = await Promise.all(["small", "large"].map((id) => notionContent(rt, id)));
-    return given.map((bytes) => bytes !== null);
+    return given.map((file) => (typeof file === "string" ? file : "sent"));
   };
-  expect(await sent()).toEqual([true, true]);
-  expect(await sent("metered")).toEqual([true, false]);
-  expect(await sent("saving")).toEqual([false, false]);
+  expect(await sent()).toEqual(["sent", "sent"]);
+  expect(await sent("metered")).toEqual(["sent", "wifi"]);
+  expect(await sent("saving")).toEqual(["wifi", "wifi"]);
 });
 
 it("keeps to the short budget of iOS's app refresh", async () => {

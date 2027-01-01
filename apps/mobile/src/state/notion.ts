@@ -21,8 +21,13 @@ export interface NotionSnapshot {
   available: boolean;
   connected: boolean;
   parts: Readonly<Record<SourceName, NotionPart>>;
-  /** Documents with their file there, those that only link to ILIAS, and those a larger plan would take in their newest version. */
-  files: { sent: number; linked: number; tooLarge: number };
+  /**
+   * Documents with their file there, those that only link to ILIAS, those a larger plan would take in their newest version, and
+   * those that wait for a Wi-Fi.
+   */
+  files: { sent: number; linked: number; tooLarge: number; waiting: number };
+  /** A document's page in Notion by the document's id; null while it has none. */
+  pageOf(file: string): string | null;
   workspace: string | null;
   syncedAt: number | null;
   problem: NotionValues["problem"];

@@ -126,20 +126,19 @@ export function partOf<N extends SourceName>(
       await wrote();
     },
     wrote,
-    /** Rows this device knows that the student deleted in Notion: they stay so. Returns their ids. */
-    async dropDeleted(there: ReadonlyMap<string, Pick<RemoteRow, "page">>): Promise<string[]> {
-      const deleted: string[] = [];
+    /** The rows this device knows, held against those in Notion: one the student deleted there stays so. */
+    async match(there: ReadonlyMap<string, Pick<RemoteRow, "page">>): Promise<void> {
       for (const [id, row] of Object.entries(known())) {
-        if (row.page == null || there.get(id)?.page === row.page) continue;
+        const page = there.get(id)?.page;
+        // Connected again: found, it goes on from what both sides agreed on; else nothing is known of it.
+        if (row.page === undefined) mark(id, page === undefined ? null : { ...row, page });
+        if (row.page == null || page === row.page) continue;
         // The list may not show a page made a moment ago.
         const found = await client.find(`pages/${row.page}`);
         const parent = found?.parent as Json | undefined;
         const here = parent?.data_source_id === undefined || parent.data_source_id === ref.source;
-        if (found !== null && found.in_trash !== true && here) continue;
-        deleted.push(id);
-        mark(id, { ...row, page: null });
+        if (found === null || found.in_trash === true || !here) mark(id, { ...row, page: null });
       }
-      return deleted;
     },
     /**
      * A row the app no longer has. A page as the app made it goes to Notion's trash; one with something of the student's (text

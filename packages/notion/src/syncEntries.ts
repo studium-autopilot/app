@@ -13,7 +13,7 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
   const { words } = deps;
   const list = (await remoteRows(client, part.source, names)).map((row) => ({ ...row, id: row.key }));
   const there = byId(list, (id) => known()[id]?.page).rows;
-  await part.dropDeleted(there);
+  await part.match(there);
   const ticks = names.done === undefined ? [] : ticksFrom(deps.rows().entries, there, known());
   if (ticks.length) await deps.apply(ticks);
   for (const { id, done } of ticks) {
@@ -46,7 +46,7 @@ export async function syncEntries(part: Part<"entries">): Promise<void> {
   const kept = new Set(entries.map((row) => row.id));
   for (const [id, { page, row }] of Object.entries(known())) {
     if (kept.has(id)) continue;
-    if (page !== null && ahead(row)) await part.clear(page, titleOf(row.title), { hint: value.text(words.removed) });
+    if (page != null && ahead(row)) await part.clear(page, titleOf(row.title), { hint: value.text(words.removed) });
     mark(id, null);
   }
 }

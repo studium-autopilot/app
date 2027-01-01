@@ -26,9 +26,13 @@ export const NOTION_PARTS: readonly {
 /** What a part's row says under its title: what it brings, and for the documents how many are there. */
 export function partDetail(name: NotionPartName, detail: string, notion: NotionSnapshot): string {
   if (notion.parts[name].deleted) return "In Notion gelöscht. Einschalten legt die Datenbank neu an.";
-  const { sent, linked } = notion.files;
-  if (name !== "files" || !notion.connected || sent + linked === 0) return detail;
-  return joinParts(count(sent, "Datei", "Dateien"), linked > 0 ? `${linked} nur als Link zu ILIAS` : null);
+  const { sent, linked, waiting } = notion.files;
+  if (name !== "files" || !notion.connected || sent + linked + waiting === 0) return detail;
+  return joinParts(
+    count(sent, "Datei", "Dateien"),
+    linked > 0 ? `${linked} nur als Link zu ILIAS` : null,
+    waiting > 0 ? count(waiting, "wartet auf WLAN", "warten auf WLAN") : null,
+  );
 }
 
 export const NOTION_CONSENT: readonly ConsentGroup[] = [

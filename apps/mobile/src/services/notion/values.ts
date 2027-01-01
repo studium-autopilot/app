@@ -22,6 +22,8 @@ export interface NotionValues {
   workspaceId: string | null;
   /** The last sync that ended with both sides the same. */
   syncedAt: number | null;
+  /** The documents that sync left for a Wi-Fi. */
+  waiting: number;
   /** `app`: a sync threw here. */
   problem: NotionProblem | "app" | null;
 }
@@ -34,5 +36,6 @@ export const NO_NOTION: NotionValues = {
   workspace: null,
   workspaceId: null,
   syncedAt: null,
+  waiting: 0,
   problem: null,
 };

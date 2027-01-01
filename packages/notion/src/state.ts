@@ -13,16 +13,12 @@ export interface SourceRef {
 
 /**
  * A row as both sides last agreed on it. What differs from it in the app goes to Notion, what differs in Notion is the student's
- * edit there. `page` null: the student deleted the row in Notion, so it is never made again.
+ * edit there. `page` null: the student deleted the row in Notion, so it is never made again. Absent: the link ended since
+ * (`afterLink`), and the next sync looks for it.
  */
 export interface Known<Row> {
-  page: string | null;
-  row: Row;
-}
-/** A to-do's `page` is absent while nothing is known of it: after the link ended (`afterLink`). */
-export interface KnownTask {
   page?: string | null;
-  row: TaskRow;
+  row: Row;
 }
 export interface KnownFile extends Known<FileRow> {
   /** The version whose content is in Notion; null: only the link is. */
@@ -34,17 +30,21 @@ export interface KnownFile extends Known<FileRow> {
 export interface NotionState {
   sources: Partial<Record<SourceName, SourceRef>>;
   entries: Readonly<Record<string, Known<EntryRow>>>;
-  tasks: Readonly<Record<string, KnownTask>>;
+  tasks: Readonly<Record<string, Known<TaskRow>>>;
   files: Readonly<Record<string, KnownFile>>;
 }
 
 export const EMPTY_STATE: NotionState = { sources: {}, entries: {}, tasks: {}, files: {} };
 
 /**
- * What stays once the link ended: each to-do as both sides last agreed on it, so what the student changes in the app until they
- * connect again counts as newer. Without the pages: one that is gone from Notion by then deletes nothing in the app.
+ * What stays once the link ended: each row as both sides last agreed on it, so what changes in the app until the student connects
+ * again counts as newer, and what they deleted in Notion stays deleted. Without the pages: one that is gone by then deletes
+ * nothing in the app. A to-do deleted there is still to be deleted here, and is kept instead.
  */
-export const afterLink = ({ tasks }: NotionState): NotionState => ({
-  ...EMPTY_STATE,
-  tasks: Object.fromEntries(Object.entries(tasks).map(([id, { row }]) => [id, { row }])),
-});
+export function afterLink({ entries, tasks, files }: NotionState): NotionState {
+  const unlinked = <Row extends Known<unknown>>(rows: Readonly<Record<string, Row>>, deleted: boolean) =>
+    Object.fromEntries(
+      Object.entries(rows).map(([id, { page, ...row }]) => [id, deleted && page === null ? { ...row, page } : row]),
+    ) as Record<string, Row>;
+  return { sources: {}, entries: unlinked(entries, true), tasks: unlinked(tasks, false), files: unlinked(files, true) };
+}

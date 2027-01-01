@@ -4,6 +4,7 @@ import type { Clock } from "@studium-autopilot/core";
 import type { NotionReturn } from "@studium-autopilot/notion";
 import type { NotionFetch } from "../../native/notionHttp";
 import { createWebNotion, type WebNotionStart } from "../../native/webNotion";
+import type { DataUse } from "../../services/dataUse";
 import type { TestEnvironment } from "../../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "../appStore";
 import { cloneSeededDemoEnv, DEMO_REFRESH_TEST_MS } from "./connectorStore";
@@ -22,7 +23,7 @@ export const settled = (store: AppStoreHandle) =>
 /** `all`: with the calendar and the to-dos, not the documents alone. */
 export async function notionWorld(
   start: WebNotionStart = "up",
-  given: { env?: TestEnvironment; standIn?: boolean; all?: boolean } = {},
+  given: { env?: TestEnvironment; standIn?: boolean; all?: boolean; dataUse?: () => DataUse } = {},
 ) {
   let now = NOON;
   const clock: Clock = { now: () => now };
@@ -42,6 +43,7 @@ export async function notionWorld(
     };
     const store = createAppStore({
       ...env.deps(clock),
+      ...(given.dataUse ? { dataUse: given.dataUse } : {}),
       notion: given.standIn === false ? rest : { ...rest, ...(standIn ? { standIn } : {}) },
     });
     stores.push(store);

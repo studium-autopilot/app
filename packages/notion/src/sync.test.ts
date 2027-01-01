@@ -226,6 +226,36 @@ describe("the same device connected again after it was disconnected", () => {
     expect(phone.changes).toEqual([]);
     expect(phone.app.tasks).toHaveLength(2);
   });
+
+  it("keeps a date unticked in the app meanwhile, and takes one away that is gone since", async () => {
+    const { notion, phone } = await synced({ entries: [lecture("2026-11-12"), deadline({ done: true })] });
+    notion.edit(notion.row("Calendar", "Lecture"), { Name: title("Elasticity") });
+    phone.state = afterLink(phone.state);
+    phone.set({ entries: [lecture("2026-11-12"), deadline()] });
+    await phone.sync();
+    expect(phone.changes).toEqual([]);
+    expect(notion.row("Calendar", "Sheet 3").properties.Done).toMatchObject({ checkbox: false });
+    phone.state = afterLink(phone.state);
+    phone.set({ entries: [lecture("2026-11-12")] });
+    await phone.sync();
+    expect(notion.rows("Calendar").map((page) => textOf(page, "Name"))).toEqual(["Elasticity"]);
+  });
+
+  it("makes no page again that the student deleted before, but all of them in a new database", async () => {
+    const { notion, phone } = await synced({}, [file("a"), file("b")]);
+    notion.row("Documents", "Slides a").in_trash = true;
+    notion.row("Calendar", "Sheet 3").in_trash = true;
+    await phone.sync();
+    phone.state = afterLink(phone.state);
+    const before = writes(notion);
+    await phone.sync();
+    expect(writes(notion)).toBe(before);
+    expect([notion.rows("Documents"), notion.rows("Calendar")].map((rows) => rows.length)).toEqual([1, 2]);
+    phone.state = afterLink(phone.state);
+    notion.trash("Documents");
+    await phone.sync();
+    expect(notion.rows("Documents")).toHaveLength(2);
+  });
 });
 
 it("finds its databases again under any name, among others that are none of its own", async () => {
@@ -260,7 +290,7 @@ describe("when Notion doesn't answer as wished", () => {
   it("stops at a workspace that takes no more pages", async () => {
     const { notion, phone } = await synced();
     notion.state = "blocked";
-    phone.set({ tasks: [...phone.app.tasks, task("b")] });
+    phone.set({ tasks: [task("a"), task("b")] });
     expect(await phone.sync()).toMatchObject({ kind: "stopped", reason: "blocked" });
   });
 

@@ -62,11 +62,12 @@ export async function notionFiles(rt: Runtime): Promise<FileRow[]> {
 }
 
 /**
- * The file as it lies on the device; null while it can't be read (gone, or iCloud didn't hand it over) or is too much for the
- * student's mobile data, by the same limit as its download.
+ * The file as it lies on the device; null while it can't be read (gone, or iCloud didn't hand it over), `wifi` while it is too much
+ * for the student's mobile data, by the same limit as its download.
  */
-export async function notionContent(rt: Runtime, id: string): Promise<Uint8Array | null> {
+export async function notionContent(rt: Runtime, id: string): Promise<Uint8Array | "wifi" | null> {
   const candidate = (await mirrorCandidates(rt.docs.store)).find((one) => one.id === id);
-  if (!candidate || candidate.synced.bytes > fileLimit(rt.deps.dataUse?.() ?? "free")) return null;
+  if (!candidate) return null;
+  if (candidate.synced.bytes > fileLimit(rt.deps.dataUse?.() ?? "free")) return "wifi";
   return rt.deps.files.readBytes(candidate.path).catch(() => null);
 }

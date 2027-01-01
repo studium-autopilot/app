@@ -7,7 +7,7 @@
 import { notionClient, NotionStop, type StopReason } from "./client";
 import { SOURCES } from "./model";
 import { partOf, type Memory, type NotionSyncDeps } from "./part";
-import type { NotionState } from "./state";
+import type { NotionState, SourceRef } from "./state";
 import { currentNames, ensureSource } from "./structure";
 import { syncEntries } from "./syncEntries";
 import { syncFiles } from "./syncFiles";
@@ -39,7 +39,9 @@ export async function syncNotion(deps: NotionSyncDeps, stored: NotionState): Pro
     for (const name of SOURCES) {
       if (!deps.parts.includes(name)) continue;
       const known = state.sources[name];
-      const keepSource = (ref: typeof known) => memory.keep({ sources: { ...state.sources, [name]: ref } });
+      // One made just now holds no rows, whatever is known from a database before it.
+      const keepSource = (ref: SourceRef) =>
+        memory.keep({ sources: { ...state.sources, [name]: ref }, ...(ref.ready || known ? {} : { [name]: {} }) });
       // Asked before the views are finished: a database deleted right after it was made isn't there to finish.
       let names = known === undefined ? null : await currentNames(client, known);
       if (known !== undefined && names === null) {

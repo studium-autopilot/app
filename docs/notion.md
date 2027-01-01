@@ -14,8 +14,8 @@ The design assumes Notion's Education Plan (Philip, 29.12.), free for every stud
 - A new version replaces the file on its page; the notes there stay. A file that disappears from ILIAS stays in Notion.
 - A database deleted in Notion switches off that part alone, and only the student's switch makes it again.
 - What the student wrote or changed in Notion stays: a page with content or with a value in a column they added is never deleted, a title they changed is never set back, a page they deleted is not made again.
-- The link belongs to the uni login: signing out or in with another account ends it, so one account's documents never go into another's Notion. Connected again, the same databases go on, and a to-do changed in the app meanwhile keeps that change.
-- On mobile data files over 10 MB wait for a Wi-Fi, and all of them while the student saves data, as with the downloads (`services/dataUse.ts`).
+- The link belongs to the uni login: signing out or in with another account ends it, so one account's documents never go into another's Notion. Connected again, the same databases go on: what changed in the app meanwhile counts, and a page the student deleted before stays deleted.
+- On mobile data files over 10 MB wait for a Wi-Fi, and all of them while the student saves data, as with the downloads (`services/dataUse.ts`); the settings say how many.
 - Our server only adds the client secret Notion's sign-in asks for (no app can keep one). It stores nothing and logs only the endpoint and a status.
 - Raise `NOTION_CONSENT_VERSION` with anything more that goes to Notion, and change the consent's words and the privacy policy with it.
 

@@ -26,7 +26,7 @@ export async function syncFiles(part: Part<"files">): Promise<void> {
   const { words } = deps;
   const list = (await remoteRows(client, part.source, part.names)).map((row) => ({ ...row, ...readKey(row.key) }));
   const there = byId(list, (id) => known()[id]?.page).rows;
-  await part.dropDeleted(there);
+  await part.match(there);
   const me = await part.me();
 
   /** Why only a link to the file goes. */
@@ -54,7 +54,8 @@ export async function syncFiles(part: Part<"files">): Promise<void> {
   const turns = (await deps.files()).flatMap((file) => {
     const before = known()[file.id];
     const found = there.get(file.id);
-    const sent = before ? before.sent : (found?.version ?? null);
+    // What the page says it holds: the student's other device may have sent this version already.
+    const sent = found ? found.version : (before?.sent ?? null);
     const why = reasonOf(file, before);
     return before?.page === null
       ? []
@@ -89,8 +90,8 @@ export async function syncFiles(part: Part<"files">): Promise<void> {
     const all = fileValues(row);
     const { title: _title, ...rest } = all;
     const facts = before ? changed(all, fileValues(before.row)) : page === undefined ? all : rest;
-    if (before && !upload && !Object.keys(facts).length) {
-      mark(file.id, { page: before.page, ...next });
+    if (before && page !== undefined && !upload && !Object.keys(facts).length) {
+      mark(file.id, { page, ...next });
       continue;
     }
     await part.attempt(async () => {

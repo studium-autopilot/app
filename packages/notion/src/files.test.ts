@@ -177,6 +177,18 @@ describe("ILIAS's documents in Notion", () => {
     expect(notion.rows("Documents")).toHaveLength(2);
   });
 
+  it("sends a new version from one of two devices", async () => {
+    const { notion, phone } = await only([file("a")]);
+    const tablet = device(notion, { entries: [], tasks: [] }, [file("a")]);
+    await tablet.sync();
+    phone.files = tablet.files = [file("a", { version: "v2" })];
+    await phone.sync();
+    const before = notion.requests.length;
+    await tablet.sync();
+    expect(notion.requests.slice(before).filter((request) => request.includes("file_uploads"))).toEqual([]);
+    expect(said(notion.shown(notion.row("Documents", "Slides a")))).toBe("a v2");
+  });
+
   it("goes on where it was cut off, without uploading again what is there", async () => {
     const notion = createFakeNotion();
     const ids = ["a", "b", "c", "d"];

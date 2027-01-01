@@ -13,7 +13,8 @@ const link = (over: Partial<NotionSnapshot> = {}): NotionSnapshot => ({
   available: true,
   connected: true,
   parts: PARTS,
-  files: { sent: 0, linked: 0, tooLarge: 0 },
+  files: { sent: 0, linked: 0, tooLarge: 0, waiting: 0 },
+  pageOf: () => null,
   workspace: "Mein Notion",
   syncedAt: NOON,
   problem: null,
@@ -79,10 +80,16 @@ describe("a part's row", () => {
   const files = (over: Partial<NotionSnapshot>) => partDetail("files", "Alle Dateien", link(over));
   it("counts the documents once they are there, and those that are only linked", () => {
     expect(files({})).toBe("Alle Dateien");
-    expect(files({ files: { sent: 1, linked: 0, tooLarge: 0 } })).toBe("1 Datei");
-    expect(files({ files: { sent: 211, linked: 25, tooLarge: 0 } })).toMatch(
+    expect(files({ files: { sent: 1, linked: 0, tooLarge: 0, waiting: 0 } })).toBe("1 Datei");
+    expect(files({ files: { sent: 211, linked: 25, tooLarge: 0, waiting: 0 } })).toMatch(
       /^211 Dateien .*25 nur als Link zu ILIAS$/,
     );
+  });
+  it("says which documents wait for a Wi-Fi, also while none is there yet", () => {
+    expect(files({ files: { sent: 40, linked: 0, tooLarge: 0, waiting: 1 } })).toMatch(
+      /^40 Dateien .*1 wartet auf WLAN$/,
+    );
+    expect(files({ files: { sent: 0, linked: 0, tooLarge: 0, waiting: 3 } })).toMatch(/3 warten auf WLAN$/);
   });
   it("says that it is off because its database was deleted", () => {
     expect(files({ parts: { ...PARTS, files: part(false, true) } })).toMatch(/^In Notion gelöscht/);
@@ -90,7 +97,7 @@ describe("a part's row", () => {
 });
 
 it("points to the free plan for students only where a file doesn't fit", () => {
-  const files = { sent: 3, linked: 2, tooLarge: 1 };
+  const files = { sent: 3, linked: 2, tooLarge: 1, waiting: 0 };
   expect(educationHint(link())).toBeNull();
   expect(educationHint(link({ files }))).toMatch(/^1 Datei ist zu groß/);
   expect(educationHint(link({ files: { ...files, tooLarge: 2 } }))).toMatch(/^2 Dateien sind zu groß/);

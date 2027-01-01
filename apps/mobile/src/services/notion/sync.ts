@@ -150,6 +150,7 @@ export async function withoutNotion<T>(rt: Runtime, work: () => Promise<T>): Pro
 
 async function once(rt: Runtime, work: NotionWork, deadline: number, ended: AbortSignal): Promise<void> {
   let shown = 0;
+  let waiting = 0;
   const end = await syncNotion(
     {
       http: apiOf(rt, ended),
@@ -163,7 +164,12 @@ async function once(rt: Runtime, work: NotionWork, deadline: number, ended: Abor
       rows: () => notionRows(work.snapshotOf(rt)),
       // While the files move between the device and iCloud Drive their paths change: the next sync has them.
       files: async () => (rt.device.documentStorage.moving || rt.docs.storageSettling ? [] : notionFiles(rt)),
-      content: (id) => notionContent(rt, id),
+      async content(id) {
+        const file = await notionContent(rt, id);
+        if (file !== "wifi") return file;
+        waiting++;
+        return null;
+      },
       async gone(name, state) {
         const { parts, deleted } = rt.device.notion;
         const notion = { ...rt.device.notion, parts: { ...parts, [name]: false }, deleted: [...deleted, name] };
@@ -189,7 +195,10 @@ async function once(rt: Runtime, work: NotionWork, deadline: number, ended: Abor
   );
   const now = rt.deps.clock.now();
   if (end.kind === "done")
-    return setDevices(rt, { notion: { ...rt.device.notion, syncedAt: now, problem: null }, notionRows: end.state });
+    return setDevices(rt, {
+      notion: { ...rt.device.notion, syncedAt: now, problem: null, waiting },
+      notionRows: end.state,
+    });
   // Out of time, or Notion is busy: nothing the student could do, the next sync goes on.
   await save(rt, { problem: end.reason === "later" ? null : end.reason });
 }
