@@ -81,6 +81,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("brpo2021-informatik", "BRPO 2021", BRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
+  rahmenordnung("krpo2021-informatik", "KRPO 2021", KRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-informatik", "MRPO 2021", MRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("brpo2021-biologie", "BRPO 2021", BRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-biologie", "MRPO 2021", MRPO_PAGES, BIO_CERTIFICATE, AMTLBEK_2021),

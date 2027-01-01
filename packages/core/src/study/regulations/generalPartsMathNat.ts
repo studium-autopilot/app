@@ -1,12 +1,15 @@
 /**
  * The exam rules of the Mathematisch-Naturwissenschaftliche Fakultät's programmes that still have an Allgemeiner Teil of their
- * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), B.Sc. Biochemie (AT 2014) and
- * M.Sc. Biochemistry (AT 2012). Each with its paragraph and the page of the Amtliche Bekanntmachungen it stands on (read
- * 12.12.2026); what an AT doesn't say is null, never a Rahmenordnung's value. None of them has an Überdenkung, a deadline for a
- * Nachteilsausgleich (the AT lets the Prüfungsausschuss allow another form on a medical certificate) or a grace period for
- * retakes; each counts a retake's deadline in semesters after a failed attempt (which one, `fromPrevious` says).
+ * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), B.Sc. Biochemie (AT 2014),
+ * M.Sc. Biochemistry (AT 2012), M.Sc. Kognitionswissenschaft (AT 2012), M.Sc. Mathematik and Mathematical Physics (AT 2019) and
+ * M.Sc. Astro and Particle Physics (AT 2017). Each with its paragraph and the page of the Amtliche Bekanntmachungen it stands on
+ * (read 12.12.2026 and 01.01.2027); what an AT doesn't say is null, never a Rahmenordnung's value. None of them has an
+ * Überdenkung, a deadline for a Nachteilsausgleich (the AT lets the Prüfungsausschuss allow another form on a medical certificate)
+ * or a grace period for retakes; each counts a retake's deadline in semesters after a failed attempt (which one, `fromPrevious`
+ * says).
  */
-import type { ExamProcedure, RuleSource } from "./types";
+import { INFO_CERTIFICATE } from "./generalPartBuilders";
+import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
 
 const SATZUNGEN =
   "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/";
@@ -31,6 +34,8 @@ interface OwnPart {
   /** Each retake's deadline counts from the failed attempt before it (`RetakeRule.fromPrevious`). */
   fromPrevious: boolean;
   paragraphs: Paragraphs;
+  /** The department's deadline for the certificate, where its own page names one. */
+  certificate?: IllnessRule["certificate"];
 }
 
 function ownPart({
@@ -42,6 +47,7 @@ function ownPart({
   retakes,
   fromPrevious,
   paragraphs,
+  certificate = null,
 }: OwnPart): ExamProcedure {
   const source = ([ref, page]: [string, string]): RuleSource => ({ doc: name, ref, page, kind: "ordinance", url });
   return {
@@ -53,7 +59,7 @@ function ownPart({
       saturdayCounts: false,
       sources: [source(paragraphs.withdrawal)],
     },
-    illness: { sources: [source(paragraphs.illness)], certificate: null },
+    illness: { sources: [source(paragraphs.illness)], certificate },
     noShow: { sources: [source(paragraphs.noShow)] },
     retake: {
       maxAttempts: retakes.length + 1,
@@ -149,6 +155,66 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
       passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 365, 368"],
       inspection: ["§ 28 Abs. 2", "S. 373"],
       disadvantage: ["§ 10 Abs. 4", "S. 363"],
+    },
+  }),
+  ownPart({
+    id: "kognitionswissenschaft-msc-at2012",
+    name: "AT Kognitionswissenschaft M.Sc. 2012",
+    url: `${SATZUNGEN}kognitionswissenschaft-msc/`,
+    writtenWorkingDays: 1,
+    oralWorkingDays: 3,
+    // Two retakes, each "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden":
+    // the B.Sc. Physik's wording, read the same way.
+    retakes: [2, 2],
+    fromPrevious: true,
+    paragraphs: {
+      withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 783 f."],
+      illness: ["§ 25 Abs. 2", "S. 784"],
+      noShow: ["§ 25 Abs. 1 und 3", "S. 783 f."],
+      retake: ["§ 19 Abs. 1 und 2", "S. 781"],
+      passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 778, 780"],
+      inspection: ["§ 28 Abs. 2", "S. 785"],
+      disadvantage: ["§ 10 Abs. 4", "S. 776"],
+    },
+    certificate: INFO_CERTIFICATE,
+  }),
+  ownPart({
+    id: "mathmp-msc-at2019",
+    name: "AT Mathematik und Mathematical Physics M.Sc. 2019",
+    url: `${SATZUNGEN}mathematik-msc/`,
+    writtenWorkingDays: 1,
+    oralWorkingDays: 6,
+    // The first retake "im spätestens übernächsten Semester" after the first failure, the second in the "übernächste Semester" after
+    // the one the first was due in at the latest, whenever it was taken: both counted from the first failure.
+    retakes: [2, 4],
+    fromPrevious: false,
+    paragraphs: {
+      withdrawal: ["§ 22 Abs. 2 S. 1 und 2", "S. 65"],
+      illness: ["§ 22 Abs. 3", "S. 65"],
+      noShow: ["§ 22 Abs. 1, § 23 Abs. 1", "S. 65 f."],
+      retake: ["§ 26 Abs. 1 und 2", "S. 67"],
+      passing: ["§ 19 Abs. 3, § 21 Abs. 1", "S. 64 f."],
+      inspection: ["§ 25 Abs. 2", "S. 67"],
+      disadvantage: ["§ 18 Abs. 1", "S. 63"],
+    },
+  }),
+  ownPart({
+    id: "app-msc-at2017",
+    name: "AT Astro and Particle Physics M.Sc. 2017",
+    url: `${SATZUNGEN}astro-particle-physics-msc/`,
+    writtenWorkingDays: 1,
+    oralWorkingDays: 1,
+    // Both retakes "spätestens jedoch im übernächsten Semester nach der erstmals nicht bestandenen Prüfung".
+    retakes: [2, 2],
+    fromPrevious: false,
+    paragraphs: {
+      withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 159"],
+      illness: ["§ 25 Abs. 2", "S. 159"],
+      noShow: ["§ 25 Abs. 1 und 3", "S. 159 f."],
+      retake: ["§ 19 Abs. 1 und 2", "S. 156 f."],
+      passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 154, 156"],
+      inspection: ["§ 28 Abs. 2", "S. 161"],
+      disadvantage: ["§ 10 Abs. 4", "S. 151"],
     },
   }),
 ];
