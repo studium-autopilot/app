@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { DAYS, OPEN } from "@studium-autopilot/relay/server";
 import { describe, expect, it } from "vitest";
 import { SEEN_KIND } from "../../data/documentRepo";
 import { NEVER_WORDS, RELAY_CONSENT_PARTS, SYNCED_KIND_WORDS } from "./relayText";
@@ -39,5 +40,12 @@ describe("relay consent completeness (rule 10)", () => {
   it("names everything that never goes in its own part and never lists secrets under Was geht", () => {
     for (const words of NEVER_WORDS) expect(part("Was nie geht")).toContain(words);
     expect(part("Was geht")).not.toMatch(/Uni-Login|Mail|Kalender-Link|KI-Assistent/);
+  });
+
+  it("names the ends the server's limits set", () => {
+    const ends = part("Beenden");
+    expect(ends).toContain(`nach ${DAYS.unseen} Tagen ohne Abgleich`);
+    expect(ends).toContain(`nach ${OPEN.idleDays} Tagen ohne Änderung`);
+    expect(ends).toContain(`nach ${OPEN.loneMs / 3_600_000} Stunden oder ${DAYS.lone} Tagen`);
   });
 });

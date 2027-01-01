@@ -27,7 +27,7 @@ export const SYNCED_KIND_WORDS: Readonly<Record<RowKind | "documentSeen" | "lear
   groupChoice: "deine Übungsgruppen",
   todo: "To-dos",
   tick: "dein Lernplan",
-  setting: "dein Lernplan",
+  setting: "welche Änderungen im Stundenplan",
   chapterList: "dein Lernplan",
   deck: "deine Karteikarten",
   note: "deine Karteikarten",
@@ -59,37 +59,36 @@ const loneEnd = (open: boolean | null): string =>
  * The consent, worded for the device that shows it (design §5): one that sets the sync up draws the key; one that joins gets the key
  * with the code. Everything else is the same on every device kind, the end of a space with one device too: before the space exists
  * no device knows its class (an iPhone or an Android falls back to `open` where its attestation is unsupported, off or refused, a PC
- * has only `open`), so the consent names both ends, and the row says which (`loneEnd`).
+ * has only `open`), so the consent names both ends, and the row says which (`loneEnd`). The 14 days are `OPEN.idleDays`, the 90
+ * `DAYS.unseen`.
  */
 export function relayConsentParts(device: "sets-up" | "joins"): readonly { label: string; text: string }[] {
   const key =
     device === "sets-up"
       ? "Der Schlüssel entsteht auf dem Gerät, das den Abgleich einrichtet, und verlässt deine Geräte nie unverschlüsselt."
       : "Der Schlüssel kommt mit dem Code von deinem anderen Gerät und verlässt deine Geräte nie unverschlüsselt.";
-  // Only a device that can set a space up has the button that shuts a removed device out; one that joins (a PC) points to it.
-  const shutOut =
-    device === "sets-up"
-      ? "„Alle Geräte trennen und neu verbinden“"
-      : "„Alle Geräte trennen und neu verbinden“ auf deinem iPhone oder iPad";
   return [
     {
       label: "Was geht",
       text:
         "Deine Angaben, Module und Noten, eigene Kurse, To-dos, eigene Termine und was du bei Terminen abgehakt, notiert oder " +
         "ausgeblendet hast, deine Übungsgruppen, die Gruppen, denen du folgst, ausgeblendete Themen, dein Lernplan, deine " +
-        "Karteikarten mit deiner Lernhistorie und welche Unterlagen du schon gesehen hast.",
+        "Karteikarten mit deiner Lernhistorie und welche Änderungen im Stundenplan und welche Unterlagen du schon gesehen hast.",
     },
     {
       label: "Wohin",
-      text: "Verschlüsselt an unseren Server (mcp.studium-autopilot.de, bei Cloudflare in der EU), damit deine anderen Geräte sie abholen.",
+      text:
+        "Verschlüsselt an unseren Server (mcp.studium-autopilot.de), gespeichert bei Cloudflare in der EU, damit deine anderen " +
+        "Geräte sie abholen. Bearbeiten kann Cloudflare die Anfragen auch außerhalb der EU.",
     },
     {
       label: "Wer es lesen kann",
       text:
         `Nur deine verbundenen Geräte. ${key} Ein Gerät, das du entfernst, behält den Schlüssel; ganz ausschließen kannst du es ` +
-        `mit ${shutOut}. Wir sehen nur, dass verschlüsselte Dateien da sind, wie groß sie ungefähr ` +
-        "sind, wie viele Geräte verbunden sind und an welchem Tag zuletzt etwas geschrieben wurde. Cloudflare speichert wie bei " +
-        "jedem Abruf deine IP-Adresse und die Uhrzeit, mindestens 31 Tage.",
+        "mit „Alle Geräte trennen und neu verbinden“. Den Inhalt sehen wir nicht. Wir sehen, dass verschlüsselte Dateien da sind, " +
+        "wie groß sie ungefähr sind, wann sie ankamen, wie viele Geräte verbunden sind, welche deiner Geräte gerade online sind " +
+        "und wann und wie viel jedes zuletzt übertragen hat. Cloudflare speichert wie bei jedem Abruf deine IP-Adresse und die " +
+        "Uhrzeit, mindestens 31 Tage.",
     },
     {
       label: "Was nie geht",
@@ -105,14 +104,16 @@ export function relayConsentParts(device: "sets-up" | "joins"): readonly { label
     {
       label: "Beenden",
       text:
-        "Ausschalten auf dem letzten Gerät oder „Vom Server löschen“ löscht alles auf unserem Server. Nach 90 Tagen ohne Abgleich " +
-        `löschen wir es von selbst, mit nur einem Gerät schon nach ${loneEnd(null)}. Verlierst du alle ` +
-        "Geräte, ist es nicht wiederherstellbar.",
+        "Ausschalten auf dem letzten Gerät oder „Vom Server löschen“ löscht alles auf unserem Server, in der Regel innerhalb " +
+        "eines Tages. Sonst löschen wir es von selbst: nach 90 Tagen ohne Abgleich. Ohne iPhone oder iPad, manchmal auch mit, " +
+        `schon nach 14 Tagen ohne Änderung. Mit nur einem Gerät nach ${loneEnd(null)}. Sicherungen bei Cloudflare halten ` +
+        "Einträge der Datenbank bis zu 7 Tage länger. Auf deinen Geräten bleibt alles. Verlierst du alle Geräte, ist es nicht " +
+        "wiederherstellbar.",
     },
   ];
 }
 
-/** The consent on the iPhone and iPad, which can set the sync up. */
+/** The consent of a device that can set the sync up. */
 export const RELAY_CONSENT_PARTS = relayConsentParts("sets-up");
 
 export const RELAY_TITLE = "Über unseren Server abgleichen";
@@ -212,12 +213,11 @@ export const RELAY_FAILURE_TEXT: Readonly<Record<RelayFailure, string>> = {
 
 /** The confirm dialogs: a title and what happens. */
 export const RELAY_CONFIRM = {
-  // A PC can't set a space up, so it has no "Alle Geräte trennen und neu verbinden": the text says where that button is.
-  remove: (label: string, device: DeviceWord) => ({
+  remove: (label: string) => ({
     title: `${label} entfernen?`,
     text:
       "Es gleicht dann nicht mehr ab. Den Schlüssel behält es: Ganz ausschließen kannst du es mit „Alle Geräte trennen und neu " +
-      (device === "PC" ? "verbinden“ auf deinem iPhone oder iPad." : "verbinden“."),
+      "verbinden“.",
     action: "Entfernen",
   }),
   reconnect: {

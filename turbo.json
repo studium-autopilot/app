@@ -74,7 +74,6 @@
         "apps/mobile/fingerprint.config.js",
         "apps/mobile/plugins/**",
         "apps/mobile/assets/licenses.json",
-        "apps/mobile/src/debug/emulatorRelay.ts",
         "apps/mobile/src/native/webConnector.ts"
       ],
       "outputs": []
