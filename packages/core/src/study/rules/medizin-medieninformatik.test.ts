@@ -8,6 +8,7 @@ import { catalogOf, partOptions, partSlot } from "../catalog/degree";
 import { KRPO_2021 } from "../catalog/frames/krpo2021";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import type { ModuleState } from "../plan/status";
+import { examForm, withdrawalDeadline } from "../regulations/examDates";
 import { moduleProcedureOf } from "../regulations/partRules";
 import type { OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
@@ -100,6 +101,12 @@ describe("M.Sc. Medizininformatik", () => {
     // (9 · 2,0 + 9 · 2,3 + 30 · 1,7) / 48 = 89,7 / 48 = 1,868… → 1,8
     const transcript = [passed("MEDZ-4110", 2.0), passed("BIO-4110", 2.3), passed("MEDZ-4999", 1.7)];
     expect(overallGrade(msc, transcript, "variantA").grade).toBe(1.8);
+  });
+
+  it("gives MEDZ-4110, an oral exam in the handbook, the oral exam's day to withdraw (MRPO § 22 Abs. 1: six working days)", () => {
+    const procedure = moduleProcedureOf(msc, "MEDZ-4110");
+    const form = examForm(msc.modules.find((m) => m.code === "MEDZ-4110")?.assessment ?? "");
+    expect(procedure && withdrawalDeadline(procedure, "2027-02-10", form)).toBe("2027-02-02");
   });
 });
 
