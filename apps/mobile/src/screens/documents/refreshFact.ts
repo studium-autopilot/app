@@ -12,7 +12,7 @@ export function refreshFact(
   { refresh, uniLogin }: Pick<ConnectionsSnapshot, "refresh" | "uniLogin">,
   today: IsoDate,
 ): string {
-  if (refresh.running) return refreshRunningText(refreshFiles(refresh));
+  if (refresh.running && !refresh.silent) return refreshRunningText(refreshFiles(refresh));
   if (refresh.problem) return refreshProblemText(refresh.problem, refresh.closed, uniLogin.interactive);
   return refresh.lastSuccessAt ? `Aktualisiert ${instant(refresh.lastSuccessAt, today)}` : "Noch nicht aktualisiert";
 }

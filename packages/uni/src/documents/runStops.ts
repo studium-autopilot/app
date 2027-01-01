@@ -42,15 +42,21 @@ export interface Held {
   answer: Unavailable;
 }
 
-/** A stop a piece met, the moment it met it: nothing more starts, and a 429/5xx's backoff is written at once. */
-export function noteStop(run: RunStops, stop: RunStop | CrawlEnd): void {
+/**
+ * A stop a piece met, the moment it met it: nothing more starts, and a 429/5xx's backoff is written at once. Ends once that is
+ * stored; a write that failed is told where `holding` is awaited.
+ */
+export async function noteStop(run: RunStops, stop: RunStop | CrawlEnd): Promise<void> {
   if (stop.reason === "budget") return;
   run.stopped ??= stop;
   if (stop.reason === "offline" || stop.reason === "vpn-required") run.unreachable ??= stop;
-  // A download's stop comes twice: when its transfer ends (`DownloadHalt`) and when the piece returns it.
-  if (stop.reason !== "unavailable" || run.unavailable.includes(stop)) return;
-  run.unavailable.push(stop);
-  void holdRunBack(run);
+  if (stop.reason !== "unavailable") return;
+  // A download's stop comes again: when its transfer ends, when the download does (`DownloadHalt`) and when the piece returns it.
+  if (!run.unavailable.includes(stop)) {
+    run.unavailable.push(stop);
+    void holdRunBack(run);
+  }
+  await run.holding?.catch(() => undefined);
 }
 
 /** The run's backoff, stored when a piece meets a 429/5xx and again when the run ends, counted as one run; null without any. */

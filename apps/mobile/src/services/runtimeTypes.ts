@@ -19,8 +19,11 @@ import type {
   IliasGroup,
   MailSockets,
   PageTexts,
+  Placing,
+  RunQueue,
   Sleep,
   TimeoutProbe,
+  Transfers,
   Transport,
 } from "@studium-autopilot/uni";
 import type { Db } from "../data/db";
@@ -38,7 +41,9 @@ import type { Notifier } from "../native/notifier";
 import type { ConnectionsSnapshot, RefreshOutcome } from "../state/connections";
 import type { DocumentsSnapshot } from "../state/documents";
 import type { LearningSession } from "../state/learning";
+import type { BackgroundTime } from "./backgroundHold";
 import type { ConnectorDeps } from "./connector/deps";
+import type { DataUse } from "./dataUse";
 import type { OpenAnswers } from "./notificationAnswer";
 import type { HeldDeck } from "./connector/decks";
 import type { MirrorDeps } from "./mirror/deps";
@@ -81,9 +86,13 @@ export interface AppStoreDeps {
   random(): number;
   /** False while iOS runs the app in the background only (to run the background task): no refresh at start then. */
   inForeground(): boolean;
+  /** iOS's time after leaving (`native/backgroundTime.ts`); null or absent where there is none. */
+  backgroundTime?: BackgroundTime | null;
+  /** What the network the device uses now costs the student (`native/dataUse.ts`); absent: nothing. */
+  dataUse?(): DataUse;
   /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
-  /** Where the app stays open without a background task (the Windows app): poll interval for due refreshes. */
+  /** How often the open app looks whether a refresh is due; absent in tests. */
   refreshWhileOpenEveryMs?: number;
   /** Minimum interval between foreground relay syncs on platforms with frequent focus changes (Windows). */
   relayForegroundEveryMs?: number;
@@ -129,6 +138,16 @@ export interface DocumentsRuntime {
   iliasMemberships: readonly CourseMembership[];
   /** Downloads started by a tap, shown as "downloading" until they end. */
   downloading: ReadonlySet<string>;
+  /** Every download that runs, the sync's and the taps': a tap on a file the sync is loading waits for that one. */
+  readonly transfers: Transfers;
+  /** Syncs and taps change the files' tree, the files and their rows one at a time, on one tree. */
+  readonly placing: Placing;
+  /** The folders the student opened and no sync has read since (`Attention.opened`). */
+  readonly opened: Set<string>;
+  /** The visits that wait for their turn or read now, each with its folders (`visitFolders`). */
+  readonly visits: Set<readonly string[]>;
+  /** One document sync at a time: a refresh's, or the short one of an opened folder. */
+  readonly syncs: RunQueue;
   /** The running pass that reads new downloads into the search index, if any. */
   indexing: Promise<void> | null;
   /** The running `settleStorage`, if any: the files move to the folder the student chose. */

@@ -1,4 +1,5 @@
 import type { MailRef } from "@studium-autopilot/uni";
+import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, EmptyState, LockCard, RowGroup, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
@@ -18,7 +19,11 @@ export interface RowSetup {
   actions: RowActions;
 }
 
-/** A folder's mails under their days, or a search's hits as one group: what went wrong, the rows, and the way to older ones. */
+/**
+ * A folder's mails under their days, or a search's hits as one group: what went wrong, the rows, and the way to older ones. No
+ * view around them: every row is a block of the page, which keeps the one being read in its place when new mails come above it
+ * (`RowGroup`'s `held`).
+ */
 export function MailList({
   view,
   waiting,
@@ -43,10 +48,14 @@ export function MailList({
   const refused = view.failure?.kind === "login-failed" && problem === null;
   const groups = hits === undefined ? byDays(view.mails, today) : [{ label: hits, mails: view.mails }];
   return (
-    <View style={styles.list}>
-      {refused ? <LockCard title="Uni-Postfach" text="" lock="refused" /> : null}
+    <>
+      {refused ? (
+        <View style={styles.above}>
+          <LockCard title="Uni-Postfach" text="" lock="refused" />
+        </View>
+      ) : null}
       {problem ? (
-        <View style={styles.problem}>
+        <View style={[styles.problem, styles.above]}>
           <Txt variant="meta" tone="warn" style={styles.sentence}>
             {problem}
           </Txt>
@@ -55,21 +64,25 @@ export function MailList({
         </View>
       ) : null}
       {view.mails.length ? (
-        groups.map((group) => (
-          <RowGroup key={group.label} label={group.label}>
-            {group.mails.map((mail) => (
-              <MailRow
-                key={mail.uid}
-                mail={mail}
-                today={today}
-                grouped={hits === undefined}
-                chosen={rows.chosen?.uid === mail.uid && rows.chosen.folder === mail.folder}
-                picked={rows.picked ? rows.picked.has(mailKey(mail)) : null}
-                split={rows.split}
-                actions={rows.actions}
-              />
-            ))}
-          </RowGroup>
+        groups.map((group, index) => (
+          <Fragment key={group.label}>
+            {index > 0 ? <View style={styles.between} /> : null}
+            <RowGroup label={group.label} held>
+              {group.mails.map((mail) => (
+                <MailRow
+                  // With its folder: another folder's mail of the same number is another row, which the page must not follow.
+                  key={mailKey(mail)}
+                  mail={mail}
+                  today={today}
+                  grouped={hits === undefined}
+                  chosen={rows.chosen?.uid === mail.uid && rows.chosen.folder === mail.folder}
+                  picked={rows.picked ? rows.picked.has(mailKey(mail)) : null}
+                  split={rows.split}
+                  actions={rows.actions}
+                />
+              ))}
+            </RowGroup>
+          </Fragment>
         ))
       ) : view.loading === "first" ? (
         <Txt tone="muted">{waiting}</Txt>
@@ -77,14 +90,18 @@ export function MailList({
         <EmptyState text={empty} />
       ) : null}
       {view.older !== null && view.mails.length ? (
-        <Button label="Ältere laden" busy={view.loading === "more"} onPress={onMore} />
+        <View style={styles.below}>
+          <Button label="Ältere laden" busy={view.loading === "more"} onPress={onMore} />
+        </View>
       ) : null}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: SPACE.m },
+  above: { marginBottom: SPACE.m },
+  between: { height: SPACE.m },
+  below: { marginTop: SPACE.m },
   problem: { flexDirection: "row", alignItems: "center", gap: SPACE.m },
   sentence: { flex: 1 },
 });

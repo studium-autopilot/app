@@ -112,10 +112,7 @@ export async function openDocumentStore(db: Db, stamper?: Stamper): Promise<SqlD
       throw error;
     }
   };
-  const versionOnDisk = (id: string, sha: string | null) => {
-    const document = documents.get(id);
-    return document?.file === "local" && document.sha256 === sha;
-  };
+  const versionOnDisk = (id: string, sha: string | null) => sha !== null && documents.get(id)?.sha256 === sha;
   const carry = (row: DocumentStateRow, from: DocumentStateRow) => {
     const stamped = (id: string) => {
       const state = states.get(id);

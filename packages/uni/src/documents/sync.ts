@@ -13,20 +13,23 @@
  * aborted; none of these, nor an unrecognised page, ever marks anything removed or a course complete.
  */
 import type { Clock, ProgrammeCatalog } from "@studium-autopilot/core";
-import { createRunQueue } from "../alma/session";
 import { THROTTLE } from "../config";
 
+import type { Sleep } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import { type IliasClient } from "../ilias/client";
 
 import { atOnce, createTurns } from "./atOnce";
-import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Work } from "./crawlOrder";
+import { dueForToday, type Attention } from "./attention";
+import { downloadQueue, dueCount, PAGE_RESERVE_MS, remaining, take, type Phase, type Work } from "./crawlOrder";
 import { saveGroups } from "./courseInfo";
 import { DOWNLOAD_LEASE_MS } from "./download";
+import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
 
+import { createPlacing, type Placing } from "./placing";
 import { isVisitable, LISTING_VERSION, settleFormerRoots } from "./reconcile";
 import { finishMove } from "./relocate";
 import { countProblem, emptyReport, type SyncReport, type SyncStop } from "./report";
@@ -62,6 +65,18 @@ export interface SyncDeps {
   catalog: ProgrammeCatalog;
   budget: SyncBudget;
   signal?: AbortSignalLike | null;
+  /** What the student looks at or needs next (`attention.ts`). */
+  attention?: Attention;
+  /** The biggest file to load over the network the device uses now; asked for every file, as that can change while a run goes. */
+  fileMaxBytes?: () => number;
+  /** Reads only the folders the student opened, and loads their files: a page or two, for a folder opened while no sync runs. */
+  openedOnly?: boolean;
+  /** For trying a broken connection again (`again.ts`); without it a run ends at the first one. */
+  sleep?: Sleep;
+  /** The app's one queue and tree for changes to the files and their rows, shared with the taps. */
+  placing?: Placing;
+  /** Downloads running anywhere in the app, by document: a tap joins the sync's, and the sync leaves a tap's alone. */
+  transfers?: Transfers;
   onProgress?: (progress: SyncProgress) => void;
   /** Pages and files fetched at once; default the ILIAS throttle's `parallel`. */
   parallel?: number;
@@ -72,7 +87,7 @@ import { downloadOne, listOne, tell, thrownStop, type Run, type Stop } from "./s
 
 async function doWork(run: Run, work: Work): Promise<Stop | null> {
   const stop = await doPiece(run, work);
-  if (stop) noteStop(run, stop);
+  if (stop) void noteStop(run, stop);
   if (stop?.reason === "unavailable") await run.holding;
   return stop;
 }
@@ -91,7 +106,7 @@ async function doPiece(run: Run, work: Work): Promise<Stop | null> {
   return stop;
 }
 
-async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null> {
+async function inTurn(run: Run, phase: Phase): Promise<Stop | null> {
   const takeOne = () => {
     const work = take(run, phase);
     if (work?.kind === "download") run.downloading.add(work.document.id);
@@ -107,6 +122,10 @@ async function inTurn(run: Run, phase: "courses" | "rest"): Promise<Stop | null>
 
 async function crawl(run: Run): Promise<Stop | null> {
   if (remaining(run) < PAGE_RESERVE_MS) return { reason: "budget" };
+  if (run.openedOnly) {
+    run.active = activeCourses(run.tree, run.startedAt);
+    return inTurn(run, "opened");
+  }
   const layoutDeps = { fs: run.fs, store: run.store, tree: run.tree, catalog: run.catalog, now: run.startedAt };
   let memberships: Awaited<ReturnType<IliasClient["memberships"]>>;
   try {
@@ -124,18 +143,18 @@ async function crawl(run: Run): Promise<Stop | null> {
   }
   // Without an `ok` page the known courses are crawled as they are; none is marked as left.
   if (memberships.kind !== "ok") countProblem(run.report.problems.listings, memberships.kind);
-  else run.report.removedCourses += await applyCourses(layoutDeps, memberships.value.courses);
+  else {
+    const { courses } = memberships.value;
+    run.report.removedCourses += await run.local(() => applyCourses(layoutDeps, courses));
+  }
   run.active = activeCourses(run.tree, run.startedAt);
   // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
   if (memberships.kind === "ok") tell(run);
   const courseStop = await inTurn(run, "courses");
   if (courseStop) return courseStop;
   if (memberships.kind === "ok") {
-    run.report.removedCourses += await placeGroups(
-      layoutDeps,
-      memberships.value.groups,
-      memberships.value.courses.length,
-    );
+    const { groups, courses } = memberships.value;
+    run.report.removedCourses += await run.local(() => placeGroups(layoutDeps, groups, courses.length));
     await saveGroups(run.store, memberships.value.groups);
     run.active = activeCourses(run.tree, run.startedAt);
   }
@@ -171,11 +190,13 @@ function courseComplete(tree: DocumentTree, courseId: string): boolean {
 
 async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const now = run.clock.now();
-  for (const course of [...run.tree.courses.values()]) {
-    if (course.completeAt === null && course.removedAt === null && courseComplete(run.tree, course.refId)) {
-      await saveCourse(run.store, run.tree, { ...course, completeAt: now });
+  await run.local(async () => {
+    for (const course of [...run.tree.courses.values()]) {
+      if (course.completeAt === null && course.removedAt === null && courseComplete(run.tree, course.refId)) {
+        await saveCourse(run.store, run.tree, { ...course, completeAt: now });
+      }
     }
-  }
+  });
   // As of now, after the writes above: what came due while the run went is left, and a background round goes on for it.
   const end = run.clock.now();
   run.report.pending = {
@@ -196,19 +217,42 @@ async function finish(run: Run, stop: Stop | null): Promise<SyncReport> {
   const left = run.report.pending.containers > 0 || run.report.pending.downloads > 0;
   const other = told?.reason === "unavailable" ? null : told;
   const reported: SyncStop | null = other ?? (left ? { reason: "budget" } : null);
-  await run.store.updateSyncState((state) => ({ ...state, backoffUntil: null, unavailableRuns: 0 }));
+  // An opened folder's short run may ask ILIAS nothing at all (just read, gone, no connection): only a page it read shows that
+  // ILIAS answers again, and until then the next 429/5xx still counts as one more in a row.
+  if (!run.openedOnly || run.report.listed > 0)
+    // Nor does an answer from before a tap beside this run met a 429/5xx: a pause that ends after this run began was asked for
+    // while it went, or it would not have begun, and it stays with its count.
+    await run.store.updateSyncState((state) =>
+      state.backoffUntil !== null && state.backoffUntil > run.startedAt
+        ? state
+        : { ...state, backoffUntil: null, unavailableRuns: 0 },
+    );
   return { ...run.report, stop: reported, finishedAt: now };
 }
 
 export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
+  const placing = deps.placing ?? createPlacing();
+  try {
+    return await syncOn(deps, placing);
+  } finally {
+    placing.tree = null;
+  }
+}
+
+async function syncOn(deps: SyncDeps, placing: Placing): Promise<SyncReport> {
   const startedAt = deps.clock.now();
   const report = emptyReport(startedAt);
-  const tree = await loadTree(deps.store);
-  const local = { fs: deps.fs, store: deps.store, tree, now: startedAt };
+  const { local } = placing;
   // What a killed run left is put right also while ILIAS holds the app back: it touches only the student's files and rows. A move
   // first, so the missing-file check looks where the files are now; and before the layout, whose own moves would take its place.
-  await recoverDownloads(local, startedAt - DOWNLOAD_LEASE_MS);
-  await finishMove(local);
+  const files = await local(async () => {
+    const found = { fs: deps.fs, store: deps.store, tree: await loadTree(deps.store), now: startedAt };
+    placing.tree = found.tree;
+    await recoverDownloads(found, startedAt - DOWNLOAD_LEASE_MS);
+    await finishMove(found);
+    return found;
+  });
+  const { tree } = files;
   const state = await deps.store.syncState();
   if (state.backoffUntil !== null && startedAt < state.backoffUntil) {
     return { ...report, stop: { reason: "backoff", until: state.backoffUntil } };
@@ -224,14 +268,17 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     freshVideos: new Set(),
     skippedRoots: 0,
     active: new Set(),
-    local: createRunQueue(),
+    placing,
+    local,
     listingTurns: createTurns(),
     width: Math.max(1, Math.floor(deps.parallel ?? THROTTLE.ilias.parallel)),
     downloading: new Set(),
+    elsewhere: new Set(),
     listing: 0,
     rootsClosed: new Set(),
     groupsAhead: true,
     scheduled: new Map(),
+    dueToday: dueForToday(tree, deps.attention?.today ?? new Set(), startedAt),
     ended: null,
     stopped: null,
     unavailable: [],
@@ -239,10 +286,12 @@ export async function syncDocuments(deps: SyncDeps): Promise<SyncReport> {
     registered: null,
     holding: null,
   };
-  await settleFormerRoots({ ...local, catalog: deps.catalog });
-  await applyLayout({ ...local, catalog: deps.catalog });
-  report.deletedByStudent = await checkLocalFiles(local);
-  await relistOnce(deps.store, tree, startedAt);
+  await local(async () => {
+    await settleFormerRoots({ ...files, catalog: deps.catalog });
+    await applyLayout({ ...files, catalog: deps.catalog });
+    report.deletedByStudent = await checkLocalFiles(files);
+    await relistOnce(deps.store, tree, startedAt);
+  });
   for (const row of tree.containers.values()) run.scheduled.set(row.id, row.nextVisitAt);
   let stop: Stop | null;
   try {

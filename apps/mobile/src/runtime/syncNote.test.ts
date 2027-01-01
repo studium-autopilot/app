@@ -14,6 +14,8 @@ const IDLE: Refresh = {
   runs: 0,
   counted: false,
   watched: false,
+  silent: false,
+  reading: false,
   outcome: null,
   lastSuccessAt: null,
   feedsReadAt: { ilias: null, alma: null },

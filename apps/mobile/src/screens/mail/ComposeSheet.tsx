@@ -22,6 +22,7 @@ const TITLE: Readonly<Record<ComposeMode, string>> = {
 /** What must be known before the first letter is typed: a signature or a quote that came later would move the text. */
 interface Ready {
   mailbox: Mailbox;
+  account: string;
   original: MailMessage | null;
   signature: string | null;
   from: string | null;
@@ -48,12 +49,13 @@ export function ComposeSheet() {
   const uid = Number(params.uid);
   const access = useMailAccess();
   const actions = useActions();
-  const mailbox = access?.kind === "ready" ? access.mailbox : null;
+  const { mailbox, account } = access?.kind === "ready" ? access : { mailbox: null, account: "" };
   const [ready, setReady] = useState<Ready | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!mailbox) return;
+    // Read once: asked again after another login, the number would open (and mark read) a mail of that account.
+    if (!mailbox || ready) return;
     let current = true;
     const read = async (): Promise<MailMessage | string | null> => {
       if (mode === "neu") return null;
@@ -72,13 +74,13 @@ export function ComposeSheet() {
           return setProblem("Dieser Entwurf ist zu lang für die App. Schreib ihn im Webmail der Uni weiter.");
         // A draft goes out from the address it was written with.
         const stored = mode === "entwurf" && original?.summary.from ? original.summary.from.address : null;
-        setReady((before) => before ?? { mailbox, original, signature, from: stored ?? from });
+        setReady({ mailbox, account, original, signature, from: stored ?? from });
       })
       .catch(() => current && setProblem("Der Mailserver der Uni ist gerade nicht erreichbar."));
     return () => {
       current = false;
     };
-  }, [mailbox, actions, mode, folder, uid]);
+  }, [mailbox, account, ready, actions, mode, folder, uid]);
 
   const { an = "", kopie = "", blindkopie = "", betreff = "", text = "" } = params;
   const fields = useMemo(
@@ -94,7 +96,17 @@ export function ComposeSheet() {
   );
   const view = composeView(ready, access, problem);
   if (view.kind === "form" && ready && fields)
-    return <ComposeForm {...ready} mailbox={view.mailbox} title={TITLE[mode]} mode={mode} start={fields} />;
+    return (
+      <ComposeForm
+        mailbox={view.mailbox}
+        otherAccount={view.otherAccount}
+        original={ready.original}
+        from={ready.from}
+        title={TITLE[mode]}
+        mode={mode}
+        start={fields}
+      />
+    );
   return (
     <SheetScreen title={TITLE[mode]} closeLabel="Abbrechen">
       <Txt tone={view.kind === "problem" ? "warn" : "muted"}>{view.kind === "form" ? "" : view.text}</Txt>

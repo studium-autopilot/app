@@ -1,0 +1,16 @@
+// What the network the phone uses now costs the student (`src/native/dataUse.ts`).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.datause"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}

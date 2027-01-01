@@ -58,6 +58,8 @@ export interface RefreshRun {
   unknownItems?: number;
   /** A step that threw (a bug or a storage error): the step and the error's name, never its message. */
   failure: { step: string; error: string } | null;
+  /** It read nothing from ILIAS or Alma (runs logged before didn't say). */
+  unreached?: true;
   /** What the calendar feeds held, when they were read (runs logged before had none). */
   feeds?: FeedLog;
   /**
@@ -132,6 +134,16 @@ export interface ConnectionsSnapshot {
     counted: boolean;
     /** The student asked for the running refresh, or the last one once it ended (a pull or "Aktualisieren", also one that joined it). */
     watched: boolean;
+    /**
+     * The running refresh started from the check while the app is open: nothing on the screen says so, and what the last one found
+     * (no connection, a closed network) stays till this one knows better, or it would blink at every try.
+     */
+    silent: boolean;
+    /**
+     * A refresh is about to read the central data and the feeds, or is reading them: from the launch or the return that starts it,
+     * before its first request, till they came or failed. The documents may take minutes more.
+     */
+    reading: boolean;
     /**
      * How the last refresh ended; null while one runs or before the first. "threw": it ended before it asked anything (a storage
      * error at its start), so `problem` and `closed` are still the run's before and say nothing about it.

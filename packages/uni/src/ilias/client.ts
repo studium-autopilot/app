@@ -9,6 +9,7 @@ import { IDP_HOST, ILIAS_ORIGIN, ILIAS_PATHS } from "../config";
 import { readFailed, readOk, type Read } from "../html/read";
 import { parseHtml, type ElementNode } from "../html/tree";
 import { unavailableStatus, type Page, type Session, type Unavailable } from "../http/session";
+import type { Urgency } from "../http/throttle";
 import type { AbortSignalLike } from "../http/transport";
 import { hostOf } from "../http/url";
 import { loggedIn, type LoginAttempt, type LoginFailed } from "../login/attempt";
@@ -60,7 +61,12 @@ export interface IliasClient {
   calendarFeedUrl(signal?: AbortSignalLike | null): Promise<ClientRead<string>>;
   download(
     item: ContainerItem,
-    target: { destination: string; maxBytes: number; signal?: AbortSignalLike | null },
+    target: {
+      destination: string;
+      maxBytes: number;
+      signal?: AbortSignalLike | null;
+      urgency?: Urgency | undefined;
+    },
   ): Promise<DownloadOutcome>;
   /** ILIAS logout link, then the service's cookies are cleared. Errors are ignored: the session expires anyway. */
   logOut(): Promise<void>;
@@ -101,6 +107,9 @@ function statusProblem(
   if (status === 403) return readFailed("no-access", "status=403");
   return status >= 400 ? readFailed("unknown", `status=${status}`) : null;
 }
+
+/** A file this small gives its place back within seconds, even on a slow connection: a tap can wait for it (`Lane`). */
+const SMALL_FILE_BYTES = 2_000_000;
 
 /** The file name a download announces: RFC 6266 `filename*=UTF-8''…` first, then `filename="…"`; null without either. */
 export function dispositionFileName(header: string): string | null {
@@ -241,6 +250,8 @@ export function createIliasClient(deps: IliasClientDeps): IliasClient {
         const seen = generation;
         const response = await session.download({
           url,
+          lane: item.size !== null && item.size <= SMALL_FILE_BYTES ? "file" : "bulk",
+          urgency: target.urgency,
           destination: target.destination,
           maxBytes: target.maxBytes,
           signal,

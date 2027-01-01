@@ -9,6 +9,7 @@ import {
   preparePath,
   searchFiles,
 } from "../services/documents";
+import { visitFolders } from "../services/openedFolders";
 import { addOwnFiles, listOwnFiles } from "../services/ownFiles";
 import { isRefreshProblem, withClosed } from "../services/problems";
 import { accessOf, type Runtime } from "../services/runtime";
@@ -19,6 +20,8 @@ export interface DocumentActionDeps {
   runtime(): Promise<Runtime>;
   downloads: Set<Promise<unknown>>;
   waitUntilIdle(): Promise<void>;
+  /** "Datei hinzufügen" has the files to itself while it runs. */
+  addingDone(): Promise<unknown>;
   holdAdding(run: Promise<unknown>): void;
   unawaited(work: Promise<unknown>, step: string): void;
 }
@@ -27,7 +30,7 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
   return {
     downloadDocument: act(async (r, id) => {
       await r.docs.storageSettling;
-      const access = accessOf(r, "user");
+      const access = accessOf(r, "user", undefined, "now");
       if (!access) return "no-login";
       const running = downloadOne(r, access.client, id);
       deps.downloads.add(running);
@@ -40,13 +43,29 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       deps.unawaited(indexForSearch(r), "search");
       return outcome;
     }),
+    visitFolders: async (folders) => {
+      const r = await deps.runtime();
+      // The demo's documents change by its script alone, and a network found closed is asked by the refreshes, which wait longer.
+      const closed = r.uni.refresh.problem === "vpn-required" || r.uni.refresh.problem === "offline";
+      const access = r.device.demo || closed ? null : accessOf(r, "background");
+      if (!access) return;
+      await deps.addingDone();
+      const running = visitFolders(r, access.client, folders).catch((error: unknown) => {
+        r.deps.onError?.(error, "documents");
+        return false;
+      });
+      deps.downloads.add(running);
+      const loaded = await running.finally(() => deps.downloads.delete(running));
+      if (loaded) deps.unawaited(indexForSearch(r), "search");
+    },
     searchDocuments: async (query) => searchFiles(await deps.runtime(), query),
     prepareFile: async (id) => prepareFile(await deps.runtime(), id),
     ownFiles: async (code: ModuleCode) => listOwnFiles(await deps.runtime(), code),
     addOwnFiles: async (code: ModuleCode, files: readonly PickedUpload[]) => {
       const r = await deps.runtime();
       await deps.waitUntilIdle();
-      const run = addOwnFiles(r, code, files);
+      // In turn with the syncs and the moves between the device and iCloud Drive, also one that begins while this waits.
+      const run = r.docs.syncs(() => addOwnFiles(r, code, files));
       deps.holdAdding(run);
       return run;
     },
