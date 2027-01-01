@@ -58,8 +58,12 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Universitätsprüfung",
         wording:
-          "Zulassung beantragen bis 30. Juni für die Prüfung im Herbst, bis 15. Dezember für die im Frühjahr. Eine Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr; beantrage sie mindestens zwei Wochen davor. Bei Krankheit gelten für den Rücktritt die Regeln der Staatsprüfung entsprechend. Einsicht auf Antrag innerhalb von sechs Monaten",
-        sources: [studPro("§ 16 Abs. 2, § 17 Abs. 3 S. 3", "S. 10"), studPro("§ 21, § 23", "S. 12")],
+          "Zulassung beantragen bis 30. Juni für die Prüfung im Herbst, bis 15. Dezember für die im Frühjahr. Eine Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr; beantrage sie mindestens zwei Wochen davor. Bei Krankheit gelten für den Rücktritt die Regeln der Staatsprüfung entsprechend; darüber entscheidet die Universität. Einsicht auf Antrag innerhalb von sechs Monaten",
+        sources: [
+          studPro("§ 16 Abs. 2, § 17 Abs. 3 S. 3", "S. 10"),
+          studPro("§ 21, § 23", "S. 12"),
+          japro("§ 30", "S. 19"),
+        ],
       },
       {
         title: "Zulassung zur Staatsprüfung",
