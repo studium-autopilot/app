@@ -623,7 +623,7 @@
       "ects": 6,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 2,
+      "recommendedSemester": 3,
       "offered": [
         "winter"
       ],
@@ -1844,6 +1844,10 @@
     {
       "note": "Withdrawal from an imported exam follows the programme it comes from: 'Werden Prüfungsleistungen aus anderen Studiengängen importiert, so gelten für die Abmeldung, Versäumnis, Rücktritt, Täuschung und Ordnungsverstoß … die Bestimmungen des Studienganges, aus dem die Prüfung stammt.' The rules have no place for that yet, so no oral exam gets a last day to withdraw, though § 25 Abs. 1 S. 4 gives three working days for the programme's own.",
       "source": "AT 2012 § 25 Abs. 5, AmtlBek S. 784"
+    },
+    {
+      "note": "MKOGW16: the handbook's table recommends semesters 2 and 3, its sheet has the module begin in winter. The catalog puts it in semester 3.",
+      "source": "MHB PO 2018 p. 12 and 48"
     },
     {
       "note": "Masterarbeit: 6 months processing time.",

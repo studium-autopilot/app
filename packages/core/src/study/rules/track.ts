@@ -3,7 +3,7 @@
  * where a module sits in the plan. Every other rule (ECTS, areas, grade) builds on `assignment`.
  */
 import type { ModuleCode } from "../../moduleCode";
-import { chosenTrack, forTrack } from "../catalog/lookup";
+import { catalogModule, chosenTrack, forTrack } from "../catalog/lookup";
 import type { ModuleState } from "../plan/status";
 import type { SemesterName } from "../semester/semesterName";
 import type { StudyTimeline } from "../semester/studySemesters";
@@ -138,6 +138,27 @@ export function countsInChoice(
 /** A degree-counting module the track doesn't require (compulsory lists and SQ100 always count). */
 export function isOptionalModule(catalog: ProgrammeCatalog, module: ModuleFacts, choice: TrackChoice): boolean {
   return module.countsTowardDegree && !inPlan(catalog, module, undefined, choice);
+}
+
+/**
+ * Whether a module outside the plan is still a choice: a block of the student's track takes it, and one that asks for a number of
+ * modules ("one of three") hasn't got them; a failed one may be replaced. With the track open, every track's modules are.
+ */
+export function isOpenChoice(
+  catalog: ProgrammeCatalog,
+  module: ModuleFacts,
+  states: readonly ModuleState[],
+  choice: TrackChoice,
+): boolean {
+  if (chosenTrack(catalog, choice) === null) return true;
+  const chosenIn = (id: BlockId) =>
+    states.filter((state) => {
+      const facts = state.status === "failed" ? undefined : catalogModule(catalog, state.code);
+      return facts !== undefined && assignment(catalog, facts, state, choice)?.block.id === id;
+    }).length;
+  return places(catalog, trackRules(catalog, choice), module).some(
+    ({ block: { id, pool } }) => pool.kind !== "choose" || pool.count === undefined || chosenIn(id) < pool.count,
+  );
 }
 
 /** A Zusatzleistung can only be a module the track doesn't require, and only where the ordinance allows them. */

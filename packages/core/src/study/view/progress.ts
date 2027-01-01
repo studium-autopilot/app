@@ -11,7 +11,7 @@ import { isDone, stateOf, type ModuleStatus } from "../plan/status";
 
 import type { Sourced } from "../regulations/types";
 import { ectsSummary, type EctsSummary } from "../rules/ects";
-import { assignment, inPlan, placement, trackRules } from "../rules/track";
+import { assignment, inPlan, isOpenChoice, placement, trackRules } from "../rules/track";
 import { semesterDates, type SemesterDates } from "../semester/calendar";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import {
@@ -245,7 +245,8 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     const planned = inPlan(catalog, module, state, profile.track);
     const place = placement(catalog, timeline, module, state, profile.track);
     if (!place) {
-      if (!planned && listed.has(module.code) && module.countsTowardDegree) {
+      const open = listed.has(module.code) && isOpenChoice(catalog, module, data.modules, profile.track);
+      if (!planned && open && module.countsTowardDegree) {
         choosable.set(module.recommendedSemester, [...(choosable.get(module.recommendedSemester) ?? []), module.code]);
       }
       continue;
