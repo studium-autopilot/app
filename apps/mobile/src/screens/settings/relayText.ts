@@ -123,9 +123,9 @@ export const relayLabel = (device: DeviceWord): string => (device === "PC" ? "Wi
 
 /** Under "Code anzeigen": the other kinds of device first, then another of this one's. */
 export const ADD_DEVICE_DETAIL: Readonly<Record<DeviceWord, string>> = {
-  iPhone: "Für dein iPad, deinen PC oder ein weiteres iPhone",
-  iPad: "Für dein iPhone, deinen PC oder ein weiteres iPad",
-  PC: "Für dein iPhone, dein iPad oder einen weiteren PC",
+  iPhone: "Für dein iPad, deinen PC, dein Android-Gerät oder ein weiteres iPhone",
+  iPad: "Für dein iPhone, deinen PC, dein Android-Gerät oder ein weiteres iPad",
+  PC: "Für dein iPhone, dein iPad, dein Android-Gerät oder einen weiteren PC",
   Android: "Für dein iPhone, dein iPad, deinen PC oder ein weiteres Android-Gerät",
 };
 
@@ -144,7 +144,11 @@ export function relayDetail(
 ): { text: string; warn: boolean; end: RelayEnd } {
   const line = (text: string, warn = true, end: RelayEnd = null) => ({ text, warn, end });
   if (demo) return line("Nicht im Demo-Modus", false);
-  if (!status.on) return line("Mit deinem PC und deinen anderen Geräten, Ende-zu-Ende verschlüsselt", false);
+  if (!status.on)
+    return line(
+      `Mit ${device === "PC" ? "" : "deinem PC und "}deinen anderen Geräten, Ende-zu-Ende verschlüsselt`,
+      false,
+    );
   const alone = status.devices === 1;
   switch (status.problem) {
     case "offline":
