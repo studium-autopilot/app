@@ -24,8 +24,8 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  *   process's zoom, the window's least width with it), and Darstellung › Größe shows the size and its + steps it;
  * - closing the window over an unsent mail asks, keeps it and asks again, and closes when told to (`smokeUnsent.mjs`);
  * - a first start (a second throwaway profile, not the demo; it fetches the central data as every first start does) shows the
- *   welcome without "Ich nutze die App schon auf einem anderen Gerät" (the build's deps have no relay until it ships, so it can't
- *   join); the page's secrets refuse the relay's items, and its bridge has the relay's calls, the setup steps' included. The join itself, against the relay's fake:
+ *   welcome with "Ich nutze die App schon auf einem anderen Gerät", whose sheet shows the consent and joins nothing without a code;
+ *   the page's secrets refuse the relay's items, and its bridge has the relay's calls, the setup steps' included. The join itself, against the relay's fake:
  *   `apps/mobile/src/native/desktopRelayKeeper.test.ts`.
  * Exit 0 when all hold, 1 with the reason otherwise. Needs the web export (`npm run build -w apps/desktop -- --web` once);
  * `--web` here builds it first.

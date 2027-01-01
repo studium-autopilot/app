@@ -33,20 +33,19 @@ export async function closeStores(): Promise<void> {
   while (open.length) await open.pop()?.close();
 }
 
+interface RelayStoreOptions {
+  secrets?: (inner: SecretStore) => SecretStore;
+  attest?: AppAttest;
+  onboard?: boolean;
+  env?: TestEnvironment;
+  relay?: { relay: SyncBackend; relaySetup: RelayKeeper };
+}
+
 /**
  * A store with the relay's deps; `secrets` to wrap the Keychain (one that refuses), `attest` App Attest (supported by default),
  * `relay` other relay deps (the Windows app's, over its main process's channels) in place of the world's.
  */
-export async function relayStore(
-  world: RelayWorld,
-  options: {
-    secrets?: (inner: SecretStore) => SecretStore;
-    attest?: AppAttest;
-    onboard?: boolean;
-    env?: TestEnvironment;
-    relay?: { relay: SyncBackend; relaySetup: RelayKeeper };
-  } = {},
-): Promise<RelayStore> {
+export async function relayStore(world: RelayWorld, options: RelayStoreOptions = {}): Promise<RelayStore> {
   const env = options.env ?? createTestEnvironment();
   const secrets = options.secrets ? options.secrets(env.secrets) : env.secrets;
   const from = world.sent.length;
@@ -76,17 +75,18 @@ export async function relayStore(
 
 /**
  * The app ended and opens again on the same installation (database and Keychain); `meanwhile` changes the database first, as a
- * crash between two writes leaves it.
+ * crash between two writes leaves it. `options`: those it was opened with, where it had any.
  */
 export async function restart(
   world: RelayWorld,
   device: RelayStore,
   meanwhile: (db: Db) => Promise<void> = async () => undefined,
+  options: RelayStoreOptions = {},
 ): Promise<RelayStore> {
   open.splice(open.indexOf(device.store), 1);
   await device.store.close();
   const db = openNodeDb(device.env.dbPath);
   await meanwhile(db);
   await db.close();
-  return relayStore(world, { env: device.env });
+  return relayStore(world, { ...options, env: device.env });
 }

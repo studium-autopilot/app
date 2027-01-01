@@ -1,13 +1,14 @@
 /**
  * The Windows app only (docs/desktop.md): the web export's `AppStoreDeps` with the real things the main process holds behind the
  * bridge: the live university transport, the central data's GET (the iPhone's host and files only), the Postfach's two mail
- * connections, the two SQLite files, the secrets (DPAPI) and the student's folder in Explorer.
+ * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and our sync relay, whose secrets are
+ * the main process's alone (`desktopRelay.ts`, `desktopRelayKeeper.ts`).
  *
- * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers and the central data:
+ * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers, the central data and,
+ * once the student agreed, the relay:
  * no "Fehlt etwas?", notifications denied, no PDF page text (changed pages read as unknown, the search index
- * finds nothing in documents), no AI connector, no mirror to the student's server and no sync between devices (each absent, so
- * the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
- * main process's; its secrets are the main process's alone.
+ * finds nothing in documents), no AI connector, no mirror to the student's server and no iCloud (each absent, so the app hides or
+ * disables them, as in a binary without the module).
  * Demo mode works as everywhere, on its fake university.
  */
 import { serialDb, type Db } from "../data/db";
@@ -15,6 +16,8 @@ import type { AppStoreDeps } from "../services/runtime";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
 import { createDesktopFiles } from "./desktopFiles";
 import { desktopMailSockets } from "./desktopMail";
+import { desktopRelay } from "./desktopRelay";
+import { desktopRelayKeeper } from "./desktopRelayKeeper";
 import { desktopSecrets } from "./desktopSecrets";
 import { desktopTransport, unwrapWired } from "./desktopTransport";
 
@@ -48,5 +51,7 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     refreshWhileOpenEveryMs: 60_000,
     // Every restore from the taskbar, and every window that covered this one gone, is a foreground here.
     relayForegroundEveryMs: WINDOW_SYNC_EVERY_MS,
+    relay: desktopRelay(bridge.relay),
+    relaySetup: desktopRelayKeeper(bridge.relay),
   };
 }
