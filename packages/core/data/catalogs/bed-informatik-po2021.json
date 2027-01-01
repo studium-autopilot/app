@@ -329,7 +329,31 @@
               "INFL10"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "mathematik",
+                "physik"
+              ],
+              "name": "Ausgleichsmodul Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "INFL10"
+                ]
+              }
+            },
+            {
+              "name": "Mathematik für Informatik 1",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "INFM1010"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "elective",
@@ -492,7 +516,31 @@
               "INFL10"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "mathematik",
+                "physik"
+              ],
+              "name": "Ausgleichsmodul Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "INFL10"
+                ]
+              }
+            },
+            {
+              "name": "Mathematik für Informatik 1",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "INFM1010"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "elective",
@@ -664,10 +712,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "INFL10 replaces INFM1010 when the other subject is Mathematik or Physik; otherwise INFM1010.",
-      "source": "BT § 3 Abs. 2 S. 3, 4 (AmtlBek 10/2021, S. 325)"
     },
     {
       "note": "INFL02 needs INFL01.",

@@ -278,7 +278,66 @@
               "NWT15-BNWT04"
             ],
             "count": 3
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "biologie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT03",
+                  "NWT15-BNWT04"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "geographie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT04"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT03"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "choose",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT03",
+                  "NWT15-BNWT04"
+                ],
+                "count": 3
+              }
+            }
+          ]
         },
         {
           "id": "technology",
@@ -409,7 +468,66 @@
               "NWT15-BNWT04"
             ],
             "count": 3
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "biologie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT03",
+                  "NWT15-BNWT04"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "geographie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT04"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT02",
+                  "NWT15-BNWT03"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "name": "Naturwissenschaften",
+              "pool": {
+                "kind": "choose",
+                "codes": [
+                  "NWT15-BNWT01",
+                  "NWT15-BNWT03",
+                  "NWT15-BNWT04"
+                ],
+                "count": 3
+              }
+            }
+          ]
         },
         {
           "id": "technology",
@@ -582,10 +700,6 @@
     {
       "note": "NwT needs Biologie, Chemie, Geographie or Physik as the other subject (studied at the same time or before).",
       "source": "BT § 3 Abs. 1 S. 2 (AmtlBek 15/2015, S. 565)"
-    },
-    {
-      "note": "The three of BNWT01-BNWT04 never include the other subject.",
-      "source": "BT § 3 Abs. 2 S. 3 (S. 565)"
     },
     {
       "note": "With Chemie, BNWT04 here or PLA in Chemie; the other subject takes a replacement (ALAP or free NwT modules, 6 CP).",

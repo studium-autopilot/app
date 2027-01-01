@@ -386,7 +386,43 @@
               "BNWTE1"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Ersatzmodul für Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE1"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "mathematik",
+                "informatik"
+              ],
+              "name": "Ersatzmodul für Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE2"
+                ]
+              }
+            },
+            {
+              "name": "Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWT02"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "physics",
@@ -403,7 +439,44 @@
               "BNWTE3"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Ersatzmodul für Physik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE2"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "name": "Physik oder Ersatzmodul",
+              "pool": {
+                "kind": "choose",
+                "codes": [
+                  "BNWT03",
+                  "BNWTE3"
+                ],
+                "count": 1
+              }
+            },
+            {
+              "name": "Physik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWT03"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "didactics",
@@ -569,7 +642,43 @@
               "BNWTE1"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Ersatzmodul für Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE1"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "mathematik",
+                "informatik"
+              ],
+              "name": "Ersatzmodul für Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE2"
+                ]
+              }
+            },
+            {
+              "name": "Mathematik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWT02"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "physics",
@@ -586,7 +695,44 @@
               "BNWTE3"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "name": "Ersatzmodul für Physik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWTE2"
+                ]
+              }
+            },
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "name": "Physik oder Ersatzmodul",
+              "pool": {
+                "kind": "choose",
+                "codes": [
+                  "BNWT03",
+                  "BNWTE3"
+                ],
+                "count": 1
+              }
+            },
+            {
+              "name": "Physik",
+              "pool": {
+                "kind": "modules",
+                "codes": [
+                  "BNWT03"
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "didactics",
@@ -773,6 +919,14 @@
         "BNWT04"
       ],
       "note": "The module page says the module starts in the winter semester; the plan and Tabelle 2 put it in the 2nd (summer) and 3rd semester. The catalog follows the plan and offers it in both."
+    },
+    {
+      "id": "mathematicsReplacement",
+      "modules": [
+        "BNWT02",
+        "BNWTE2"
+      ],
+      "note": "With Mathematik or Informatik the handbook (p. iv, 'sofern zulässig') replaces BNWT02 by BNWTE2. The BT (§ 3 Abs. 2 S. 3-5) names replacements for Physik and Chemie only. The catalog follows the handbook."
     }
   ],
   "unchecked": [
@@ -785,8 +939,8 @@
       "source": "BT § 3 Abs. 1 S. 2 (AmtlBek 15/2015, S. 565)"
     },
     {
-      "note": "With Physik: BNWTE1 and BNWTE2 replace BNWT02 and BNWT03. With Chemie: BNWT03 here or PLA in Chemie; the other subject then takes its replacement (BNWTE3 here, ALAP in Chemie).",
-      "source": "BT § 3 Abs. 2 S. 3-5 (AmtlBek 9/2025, S. 184)"
+      "note": "With Chemie: BNWT03 here or PLA in Chemie; the other subject then takes its replacement (BNWTE3 here, ALAP in Chemie).",
+      "source": "BT § 3 Abs. 2 S. 4-5 (AmtlBek 9/2025, S. 184)"
     },
     {
       "note": "BNWT06 is Biologie, Chemie or physische Geographie, never the other subject.",

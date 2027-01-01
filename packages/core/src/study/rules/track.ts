@@ -181,6 +181,9 @@ export function placement(
     fixedBlock(rules, module.code);
   const planned = track === null ? null : modelPlanSemester(rules, module.code);
   if ((module.areas.length > 0 && !listed && planned === null) || (!module.countsTowardDegree && !chosen)) return null;
+  // A module no track takes, such as one the other subject rules out (`besideSubject`), is none to suggest.
+  const taken = (own: TrackRules) => fixedBlock(own, module.code) ?? places(catalog, own, module)[0];
+  if (track === null && !chosen && !Object.values(catalog.rules).some(taken)) return null;
   const studySemester =
     track === null ? module.recommendedSemester : (planned ?? (chosen ? module.recommendedSemester : null));
   if (studySemester === null || studySemester < 1) return null;
