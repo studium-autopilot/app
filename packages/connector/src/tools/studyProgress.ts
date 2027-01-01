@@ -160,8 +160,13 @@ function onGermanScale(grade: Grade): Pick<Grade, "current" | "target" | "outloo
 const GERMAN_BEST = 1;
 const GERMAN_PASS = 4;
 
-/** The notes a result needs: why there is no Gesamtnote, what Punkte are and what proofs count, each only where it applies. */
-function resultNote(grade: Grade | undefined, modules: readonly AgentModule[], key: AmountKey): string | undefined {
+/** The notes a result needs: why there is no Gesamtnote, what Punkte are, what proofs count and which day is the last, each only where it applies. */
+function resultNote(
+  grade: Grade | undefined,
+  modules: readonly AgentModule[],
+  key: AmountKey,
+  milestones: readonly { kind: string }[] = [],
+): string | undefined {
   const punkte =
     modules.some((module) => module.points !== undefined) ||
     (grade !== undefined &&
@@ -172,6 +177,7 @@ function resultNote(grade: Grade | undefined, modules: readonly AgentModule[], k
     grade?.mixedScales ? NOTES.noOverall : "",
     punkte ? NOTES.punkte : "",
     key === "proofs" ? NOTES.proofs : "",
+    milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
   ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;
 }
@@ -265,7 +271,7 @@ export const studyProgress: ToolDefinition = {
           }),
         ),
         modules: listed.map((module) => moduleRow(module, snapshot, false)),
-        note: resultNote(grade, listed, key),
+        note: resultNote(grade, listed, key, milestones),
       }),
     );
     return { ok: true, value: fitList(value, "modules", () => NEXT.narrow("study_progress")) };

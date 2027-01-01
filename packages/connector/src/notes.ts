@@ -21,6 +21,10 @@ export const NOTES = {
   proofs:
     "A Staatsexamen has no ECTS: proofs counts the Leistungen its regulations ask for, one each. The total is the app's own count, " +
     "not an official number, and says nothing about admission to the state exam, which the Landesjustizprüfungsamt decides.",
+  intermediateExam:
+    "The dates of orientation and intermediateExam are the last possible day, a repeat included. The regulations ask for both " +
+    "earlier (Orientierungsprüfung by the end of study semester 2, Zwischenprüfung by the end of study semester 4), so tell the " +
+    "student that semester too.",
   noOverall:
     "There is no Gesamtnote: the Prüfungsordnungen don't set how a Fachnote in Punkte counts in it; the Prüfungsamt decides. Give each part's " +
     "Fachnote (grade.parts) on its own scale; never convert, combine or average them into one.",
