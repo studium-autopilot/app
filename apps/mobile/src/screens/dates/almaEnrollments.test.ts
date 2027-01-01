@@ -1,8 +1,16 @@
-import { bundledCatalog, type ExamPeriod } from "@studium-autopilot/core";
+import { bundledCatalog, examOverview, type ExamPeriod } from "@studium-autopilot/core";
 import type { AlmaExamEntry } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
 import type { EnrollmentCheck } from "../../state/connections";
-import { almaExamState, almaLeftOver, almaModuleState, almaRegisteredIn, type AlmaTarget } from "./almaEnrollments";
+import {
+  almaExamState,
+  almaLeftOver,
+  almaModuleState,
+  almaRegisteredIn,
+  seasonTargets,
+  type AlmaTarget,
+} from "./almaEnrollments";
+import { registrationStudy, running } from "./testing/registrationStudy";
 
 const ON = "2026-12-10";
 const MAIN: ExamPeriod = {
@@ -94,6 +102,21 @@ describe("almaEnrollments", () => {
     expect(almaExamState(m13, page([peace]), pir)).toEqual({ kind: "registered", on: ON });
     expect(almaRegisteredIn("PIR-M13", MAIN, page([peace]), pir)).toBe(true);
     expect(almaLeftOver([m13], page([peace]), pir)).toEqual([]);
+  });
+
+  it("says a refusal at the exam's row also on a page that names no semester, and as an item where no row can", () => {
+    const refused = entry({ status: "other", statusText: "nicht zugelassen" });
+    const check = { ...page([refused]), semester: null };
+    expect(almaExamState(b180, check, ecoba)).toEqual({ kind: "status", text: "nicht zugelassen", on: ON });
+    expect(almaLeftOver([b180], check, ecoba)).toEqual([]);
+    expect(almaModuleState("B180", check, ecoba, ON)).toMatchObject({ text: "nicht zugelassen" });
+    // Registered anew after a withdrawal: the registration counts.
+    expect(almaModuleState("B180", page([refused, entry()]), ecoba, ON)?.kind).toBe("registered");
+    // B180 still waits for its date: its row under "Termin folgt" names no refusal.
+    const study = registrationStudy([running("B180")], []);
+    const overview = examOverview(study, ON);
+    expect(overview.undated).toContain("B180");
+    expect(almaLeftOver(seasonTargets(overview, []), page([refused]), ecoba)).toHaveLength(1);
   });
 
   it("preserves unmatched Alma exams and unknown units in almaLeftOver", () => {

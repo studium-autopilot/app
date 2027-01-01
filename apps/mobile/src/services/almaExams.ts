@@ -3,15 +3,18 @@
  * ILIAS and own dates in `studyView`, so Prüfungen, Heute, Termine, the Lernplan, the reminders, the widgets and the connector
  * read them like any other exam. For most departments no other source has an exam's day.
  *
- * Only what Alma says for certain: a registration ("zugelassen", "angemeldet") with one day, of a module in the student's catalog
- * whose form of assessment may be an exam; Alma can name a day for a Hausarbeit too. The same exam from another source wins
- * (also one it cancelled or the student hid). An entry that becomes no exam stays an item of Prüfungen (`almaLeftOver`).
+ * Only what Alma says for certain: a registration ("zugelassen", "angemeldet") with one day, of a module in the student's catalog,
+ * for an exam: Alma can name a day for a Hausarbeit too. Its form decides that, and the catalog's where Alma names none. The same
+ * exam from another source wins (also one it cancelled or the student hid) and carries the registration (`StudyEvent.alma`). An
+ * entry that becomes no exam stays an item of Prüfungen (`almaLeftOver`).
  */
 import {
   addDays,
   catalogModule,
   catalogModuleInText,
+  daysBetween,
   mayHaveExamDate,
+  namesExam,
   titleKey,
   type ExamPeriod,
   type IsoDate,
@@ -38,14 +41,14 @@ export function entryModule(entry: AlmaExamEntry, catalog: ProgrammeCatalog): Mo
   return catalogModuleInText(catalog, entry.title)?.code ?? entry.moduleCode;
 }
 
-/** `dates`: the student's dates from every other source. */
-export function almaExams(
+/** `dates`, the student's from every other source, with Alma's exams. */
+export function withAlmaExams(
   dates: readonly StudyEvent[],
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
   calendar: SemesterCalendar,
-): StudyEvent[] {
-  if (!enrollments) return [];
+): readonly StudyEvent[] {
+  if (!enrollments) return dates;
   const { examPeriods } = calendar;
   const listed = new Map<string, StudyEvent>();
   for (const page of [enrollments, ...(enrollments.earlier ?? [])]) {
@@ -55,11 +58,24 @@ export function almaExams(
     }
   }
   const exams = [...listed.values()];
-  // A module can have two exams in one sitting (one per lecture): a date on the day of one of them is that one, not the other.
-  const others = dates.filter(isExam).map((date) => ({ date, exact: exams.some((exam) => sameDay(date, exam)) }));
-  return exams.filter(
-    (exam) => !others.some(({ date, exact }) => (exact ? sameDay(date, exam) : sameSitting(date, exam, examPeriods))),
-  );
+  if (!exams.length) return dates;
+  // The exams each date stands for. A module can have two in one sitting (one per lecture): a date on the day of one is that one,
+  // and one on neither day is the nearest still without a date.
+  const others = dates.filter(isExam);
+  const standsFor = new Map(others.map((date) => [date, sameDay(date, exams)]));
+  const exact = new Set([...standsFor.values()].flat());
+  for (const date of others) {
+    if (standsFor.get(date)?.length) continue;
+    const apart = (exam: StudyEvent) => Math.abs(daysBetween(date.start, exam.start));
+    const near = exams.filter((exam) => !exact.has(exam) && sameSitting(date, exam, examPeriods));
+    standsFor.set(date, near.sort((a, b) => apart(a) - apart(b)).slice(0, 1));
+  }
+  const taken = new Set([...standsFor.values()].flat());
+  const registered = dates.map((date) => {
+    const alma = date.moduleCode === undefined ? undefined : standsFor.get(date)?.[0]?.alma;
+    return alma ? { ...date, alma } : date;
+  });
+  return [...registered, ...exams.filter((exam) => !taken.has(exam))];
 }
 
 function datedExam(
@@ -73,8 +89,9 @@ function datedExam(
   if (entry.status === "other" || day === undefined || second !== undefined || semester === null) return null;
   const code = entryModule(entry, catalog);
   const module = code === null ? undefined : catalogModule(catalog, code);
-  if (!module || !mayHaveExamDate(module.assessment)) return null;
-  if (entry.form !== undefined && !mayHaveExamDate(entry.form)) return null;
+  if (!module) return null;
+  const named = entry.form === undefined ? null : namesExam(entry.form);
+  if (!(named ?? mayHaveExamDate(module.assessment))) return null;
   return {
     id: `alma:${semester}/${titleKey(entry.title)}/${day}`,
     source: "alma",
@@ -83,7 +100,7 @@ function datedExam(
     info: entry.title,
     category: "exam",
     start: day,
-    semester,
+    alma: { on: page.on, semester, ...(entry.form === undefined ? {} : { form: entry.form }) },
     moduleCode: module.code,
     optional: false,
     estimated: false,
@@ -102,10 +119,12 @@ const periodOf = (day: IsoDate, periods: readonly ExamPeriod[]) =>
 const isExam = (date: StudyEvent) =>
   date.category === "exam" && !date.interimTest && (date.end === undefined || date.end <= date.start);
 
-/** The module's exam on that day, or the student's own one entered without a module. */
-const sameDay = (date: StudyEvent, exam: StudyEvent) =>
-  date.start === exam.start &&
-  (date.moduleCode === exam.moduleCode || (date.moduleCode === undefined && date.source === "own"));
+/** The module's exams on that day; for the student's own date without a module the day's exam, where there is only one. */
+function sameDay(date: StudyEvent, exams: readonly StudyEvent[]): readonly StudyEvent[] {
+  const day = exams.filter((exam) => exam.start === date.start);
+  if (date.moduleCode !== undefined) return day.filter((exam) => exam.moduleCode === date.moduleCode);
+  return date.source === "own" && day.length === 1 ? day : [];
+}
 
 function sameSitting(date: StudyEvent, exam: StudyEvent, periods: readonly ExamPeriod[]): boolean {
   if (date.moduleCode !== exam.moduleCode) return false;

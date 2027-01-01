@@ -5,7 +5,7 @@
  * entry names another module and there is no unit the app doesn't know. Everything else says nothing, and what no exam takes
  * shows as an item to open in Alma (`almaLeftOver`), so nothing on the page gets lost. The same page tells the session sheet
  * which Alma courses are only bookmarked (`almaBookmarked`). An entry names its module by the student's catalog (`entryModule`).
- * An exam that has its day from this page (`almaExams`) is registered as its entry says.
+ * An exam the page registers the student for (`StudyEvent.alma`) is registered as its entry says.
  */
 import {
   semesterOfDate,
@@ -36,7 +36,7 @@ export interface AlmaTarget {
   semester: SemesterName;
   date: IsoDate | null;
   period: Pick<ExamPeriod, "start" | "end"> | null;
-  /** The exam's day is the page's own: the student is registered, as read on that day. */
+  /** The exam carries the registration (`StudyEvent.alma`), as read on that day. */
   registeredOn?: IsoDate;
 }
 
@@ -52,33 +52,28 @@ export interface AlmaLeftOver {
 export function examTarget(exam: Exam, period: ExamPeriod | null): AlmaTarget | null {
   if (exam.interimTest || exam.moduleCode === undefined) return null;
   const { moduleCode: code, date, event } = exam;
-  if (event.source === "alma")
+  const { alma } = event;
+  // An exam dated by Alma is its entry's alone; its module can have another in the same period.
+  if (alma)
     return {
       code,
-      semester: event.semester ?? semesterOfDate(date),
+      semester: alma.semester,
       date,
-      period: null,
-      registeredOn: event.checkedOn,
+      period: event.source === "alma" ? null : period,
+      registeredOn: alma.on,
     };
   return { code, semester: period?.semester ?? semesterOfDate(date), date, period };
 }
 
 /**
- * Every exam and module still without a date whose row on Prüfungen shows what Alma says, for `almaLeftOver`: the exams of the
- * periods, "Demnächst" and "Vergangen", a period's modules due there and the undated ones (`almaRegisteredIn`). Not the other
- * sitting's exams, which no row lists with a state: Alma's entry for one shows as an item.
+ * The exams whose row on Prüfungen shows what Alma says, for `almaLeftOver`: those of the periods, "Demnächst" and "Vergangen".
+ * Not the other sitting's, which no row lists with a state, nor a module still without a date: its row says "angemeldet", but
+ * neither a refusal nor a day, so Alma's entry for one shows as an item.
  */
 export function seasonTargets(overview: ExamOverview, past: readonly Exam[]): AlmaTarget[] {
-  const targets: (AlmaTarget | null)[] = [];
-  for (const entry of overview.periods) {
-    targets.push(...entry.exams.map((e) => examTarget(e, entry.period)));
-    const undated = entry.period.sitting === "main" ? [...entry.due, ...overview.undated] : entry.due;
-    targets.push(
-      ...undated.map((code) => ({ code, semester: entry.period.semester, date: null, period: entry.period })),
-    );
-  }
-  targets.push(...[...overview.outsidePeriods, ...past].map((e) => examTarget(e, null)));
-  return targets.filter((t): t is AlmaTarget => t !== null);
+  const inPeriods = overview.periods.flatMap((entry) => entry.exams.map((e) => examTarget(e, entry.period)));
+  const others = [...overview.outsidePeriods, ...past].map((e) => examTarget(e, null));
+  return [...inPeriods, ...others].filter((t): t is AlmaTarget => t !== null);
 }
 
 /** Alma lists a module still without a date as registered in the period: a day of its entry falls in the period. */
@@ -93,17 +88,20 @@ export function almaRegisteredIn(
   );
 }
 
-/** What Alma's page of the current semester says about a module examined without an exam date, whatever day it names; else null. */
+/** What Alma's page says about a module of this semester examined without an exam date, whatever day it names; else null. */
 export function almaModuleState(
   code: ModuleCode,
   enrollments: EnrollmentCheck | null,
   catalog: ProgrammeCatalog,
   today: IsoDate,
 ): AlmaExamState | null {
-  if (enrollments?.state !== "entries" || enrollments.semester !== semesterOfDate(today)) return null;
-  const { semester, exams = [] } = enrollments;
-  const entry = exams.find((e) => (e.semester ?? semester) === semester && entryModule(e, catalog) === code);
-  return entry ? stateOfEntry(entry, enrollments.on) : null;
+  if (!enrollments) return null;
+  const { on, semester, exams = [] } = enrollments;
+  const entries = exams.filter(
+    (e) => (e.semester ?? semester) === semesterOfDate(today) && entryModule(e, catalog) === code,
+  );
+  const entry = entries.find((e) => e.status !== "other") ?? entries[0];
+  return entry ? stateOfEntry(entry, on) : null;
 }
 
 const stateOfEntry = (entry: AlmaExamEntry, on: IsoDate): AlmaExamState =>
@@ -115,13 +113,14 @@ export function almaExamState(
   catalog: ProgrammeCatalog,
 ): AlmaExamState | null {
   if (target.registeredOn) return { kind: "registered", on: target.registeredOn };
-  if (!enrollments || enrollments.semester === null || enrollments.semester !== target.semester) return null;
-  const { on, semester } = enrollments;
-  if (enrollments.state === "none") return { kind: "absent", on };
-  if (enrollments.state !== "entries") return null;
-  const exams = enrollments.exams ?? [];
+  if (!enrollments) return null;
+  const { on, semester, exams = [] } = enrollments;
+  // As `almaLeftOver` takes it off its list: by the entry's own semester, also on a page that names none.
   const entry = exams.find((e) => applies(e, target, semester, catalog));
   if (entry) return stateOfEntry(entry, on);
+  if (semester !== target.semester) return null;
+  if (enrollments.state === "none") return { kind: "absent", on };
+  if (enrollments.state !== "entries") return null;
   const elsewhere =
     !enrollments.others?.length &&
     exams.every((e) => {

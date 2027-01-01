@@ -107,8 +107,12 @@ export interface StudyEvent {
   sourceText?: string;
   checkedOn?: IsoDate;
   cancelled: boolean;
-  /** The semester Alma books an exam for ("Semester der Leistung"); the other sources name none (`examSemester`). */
-  semester?: string;
+  /**
+   * The student is registered for this exam on Alma's page "Belegungen": the day of the read, the semester Alma books the exam for
+   * ("Semester der Leistung") and the form it names ("Mündliche Prüfung"). On an Alma exam, and on the date of another source that
+   * stands for the same exam.
+   */
+  alma?: { on: IsoDate; semester: string; form?: string };
 }
 
 /** The student's own state for any event, kept apart from the (replaceable) event row. */

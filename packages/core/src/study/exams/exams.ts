@@ -80,7 +80,7 @@ export function allExams(data: EventData, today: IsoDate): Exam[] {
  * Alma has the student registered for always counts.
  */
 export function inChosenSitting(exam: Exam, state: ModuleState | undefined, sitting?: ExamSitting): boolean {
-  if (exam.interimTest || (exam.event.source === "alma" && sitting === undefined)) return true;
+  if (exam.interimTest || (exam.event.alma && sitting === undefined)) return true;
   const chosen = sitting ?? state?.examSitting ?? "main";
   if (chosen === "resit") return exam.sitting === "resit";
   return exam.sitting === "main" || state?.status === "failed";
@@ -98,7 +98,7 @@ export function examsInChosenSitting(data: EventData, today: IsoDate): Exam[] {
  * else the one of its day.
  */
 export function examSemester(exam: Exam, calendar: SemesterCalendar): SemesterName {
-  return exam.event.semester ?? examDateSemester(exam.date, exam.sitting, calendar);
+  return exam.event.alma?.semester ?? examDateSemester(exam.date, exam.sitting, calendar);
 }
 
 /** The exams' data with the calendar, which places an exam in its semester (`examSemester`). */
@@ -117,7 +117,7 @@ export function doneInEarlierSemester(
   data: Pick<ExamData, "modules" | "eventStates" | "calendar">,
 ): boolean {
   if (exam.interimTest || exam.moduleCode === undefined) return false;
-  if (exam.event.source === "own" || exam.event.source === "alma") return false;
+  if (exam.event.source === "own" || exam.event.alma) return false;
   if (eventStateOf(data.eventStates, exam.event.id)?.done === true) return false;
   const state = stateOf(data.modules, exam.moduleCode);
   if (state?.plannedSemester === undefined || !isDone(state.status) || (state.attempt ?? 1) > 1) return false;

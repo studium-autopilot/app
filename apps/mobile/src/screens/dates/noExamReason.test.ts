@@ -37,6 +37,8 @@ describe("why Heute's tile and Prüfungen have no exam", () => {
       calendar: { ...calendar, examPeriods: [] },
     });
     expect(reason(study(1))).toBe("toFollow");
+    // The third attempt is open, though no rule dates its last semester.
+    expect(reason(study(2))).toBe("toFollow");
     expect(reason(study(3))).toBe("withoutDate");
   });
 

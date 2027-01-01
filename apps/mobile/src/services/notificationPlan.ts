@@ -19,10 +19,9 @@
 import {
   addDays,
   berlinToUtc,
-  catalogModule,
   daysBetween,
   deadlines,
-  examForm,
+  examFormOf,
   moduleProcedureOf,
   examsInChosenSitting,
   firstUnsure,
@@ -147,10 +146,9 @@ export function remindedDates(data: StudyData, today: IsoDate): Reminded[] {
  */
 function withdrawDay(exam: Exam, data: StudyData): IsoDate | undefined {
   const procedure = moduleProcedureOf(data.catalog, exam.moduleCode);
-  const registered = exam.moduleStatus === "registered" || exam.event.source === "alma";
+  const registered = exam.moduleStatus === "registered" || exam.event.alma !== undefined;
   if (!procedure || !registered || exam.interimTest || exam.estimated) return undefined;
-  const form = examForm((exam.moduleCode && catalogModule(data.catalog, exam.moduleCode)?.assessment) || "");
-  return withdrawalDeadline(procedure, exam.date, form) ?? undefined;
+  return withdrawalDeadline(procedure, exam.date, examFormOf(exam.event, data.catalog)) ?? undefined;
 }
 
 export type PlannedKind =

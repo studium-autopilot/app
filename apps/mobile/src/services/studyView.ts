@@ -7,7 +7,7 @@
  * The Alma series go along as `almaSeries`, so a central date of a module outside the catalog reaches a student who takes it.
  * A central date for one weekday's parallel groups (`fuer`) stays only for the student's own group (`forMyGroups`), by the same
  * courses and groups the timetable keeps (`groups`), so the week and the dates never disagree about which group is theirs.
- * The exams the student is registered for in Alma join them last, where no other source has them (`almaExams`).
+ * The exams the student is registered for in Alma join them last, where no other source has them (`withAlmaExams`).
  */
 import {
   courseGroups,
@@ -40,7 +40,7 @@ import {
   type Timetable,
 } from "@studium-autopilot/core";
 import type { EnrollmentCheck } from "../state/connections";
-import { almaExams } from "./almaExams";
+import { withAlmaExams } from "./almaExams";
 import { memo } from "./memo";
 
 export interface StudyInput {
@@ -169,17 +169,7 @@ export function createStudyView(): StudyView {
       ...own,
     ],
   );
-  const withAlma = memo(
-    (
-      dates: readonly StudyEvent[],
-      check: EnrollmentCheck | null,
-      catalog: ProgrammeCatalog,
-      calendar: SemesterCalendar,
-    ): readonly StudyEvent[] => {
-      const exams = almaExams(dates, check, catalog, calendar);
-      return exams.length ? [...dates, ...exams] : dates;
-    },
-  );
+  const withAlma = memo(withAlmaExams);
   // Every weekday's date of a sheet, also those `forMyGroups` left out: a tick switched off clears them too (`StudyData.groupDates`).
   const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] =>
     dates.filter((event) => event.forGroups !== undefined),

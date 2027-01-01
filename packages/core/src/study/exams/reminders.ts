@@ -74,6 +74,6 @@ export function remindsStudent(event: StudyEvent, data: ReminderData, today: Iso
 /** An exam the student writes: mandatory, and theirs by their entry or registration, or of a module they take in its semester. */
 export function writesExam(exam: Exam, data: ReminderData, today: IsoDate): boolean {
   if (!isMandatory(exam.event)) return false;
-  if (exam.event.source === "own" || exam.event.source === "alma" || exam.moduleCode === undefined) return true;
+  if (exam.event.source === "own" || exam.event.alma || exam.moduleCode === undefined) return true;
   return takesModuleIn(data, exam.moduleCode, examSemester(exam, data.calendar), today);
 }

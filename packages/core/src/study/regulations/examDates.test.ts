@@ -27,6 +27,7 @@ describe("exam dates", () => {
       "Master's thesis (75 %) and oral exam (45 min., 25 %); colloquium",
       "Schriftliche Ausarbeitung im Seminar oder Vorlesungsprüfung",
       "je nach Veranstaltung",
+      "Portfolio (75 %) und praktische Prüfung (25 %)",
       "Wird noch bekannt gegeben.",
       "Prüfungsleistung nach Modulhandbuch",
       "Depends on chosen course (table: W/T/P)",

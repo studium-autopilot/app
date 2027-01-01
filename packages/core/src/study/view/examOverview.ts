@@ -97,7 +97,7 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
   const dueSomewhere = new Set(due.flat());
   // An exam of this semester already written is the module's exam: its result is open, not its date (bug: S100 on 20.02.). So is
   // one Alma books for the winter and holds in April.
-  const written = ({ date, event }: Exam) => event.source === "alma" && semesterOfDate(date) === semester;
+  const written = ({ date, event }: Exam) => event.alma !== undefined && semesterOfDate(date) === semester;
   const undated = [...current].filter(
     (code) =>
       !dueSomewhere.has(code) &&

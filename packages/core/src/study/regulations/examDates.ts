@@ -3,7 +3,10 @@
  * for the certificate after falling ill and the latest semester of the first retake. Berlin wall time;
  * a date the rules don't give, or give unconfirmed, is null, never a guess.
  */
+import type { StudyEvent } from "../../events/types";
 import { addDays, type IsoDate } from "../../time/isoDate";
+import { catalogModule } from "../catalog/lookup";
+import type { ProgrammeCatalog } from "../rules/types";
 import { nextSemester, type SemesterName } from "../semester/semesterName";
 import type { ExamProcedure } from "./types";
 import { workingDaysFrom } from "./workingDays";
@@ -35,11 +38,25 @@ export function examForm(assessment: string): ExamForm {
  * mündliche Prüfung"), or a form the handbook leaves open ("je nach Veranstaltung", "Wird noch bekannt gegeben").
  */
 const EXAM_POSSIBLE =
-  /mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrprobe|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
+  /mündlich\S*\s+\S*prüfung|oral\s+exam|vorlesungsprüfung|praktische\s+prüfung|multimediale\s+prüfung|zwei\s+prüfungen|schriftlichen\s+teilen|lehrprobe|oder\s+testat|leistungsnachweis|prüfungsform|prüfungsleistung(?:en)?\s+(?:nach|in)\s|je\s+nach|nach\s+deren|gemäß|abhängig|^depends\b|table:[^)]*\bw\b|bekannt\s?gegeben|ergänzt|^tbd$|nicht\s+im\s+modulhandbuch/i;
 
 /** Whether the module can get an exam date. In doubt yes: a row too many costs a student less than an exam they never see. */
 export function mayHaveExamDate(assessment: string): boolean {
   return examForm(assessment) !== "other" || EXAM_POSSIBLE.test(assessment.trim());
+}
+
+/** Whether the form Alma names for one exam is an exam; null for a word the app doesn't know, where the module's catalog decides. */
+export function namesExam(form: string): boolean | null {
+  return mayHaveExamDate(form) || (NON_ORAL.test(form) ? false : null);
+}
+
+/**
+ * The form an exam is taken in: the one Alma names for it, since a module that allows a written and an oral exam has another last
+ * day to withdraw for each; else what the module's catalog says.
+ */
+export function examFormOf(event: Pick<StudyEvent, "alma" | "moduleCode">, catalog: ProgrammeCatalog): ExamForm {
+  const module = event.moduleCode === undefined ? undefined : catalogModule(catalog, event.moduleCode);
+  return examForm(event.alma?.form ?? module?.assessment ?? "");
 }
 
 /**

@@ -3,9 +3,8 @@
  * and deadlines, Heute's exam time, the exam page's switch): one rule, so they never disagree.
  */
 import {
-  catalogModule,
   daysBetween,
-  examForm,
+  examFormOf,
   withdrawalDeadline,
   type Exam,
   type ExamProcedure,
@@ -26,8 +25,7 @@ export function withdrawDay(
   today: IsoDate,
 ): IsoDate | null {
   if (!procedure || !registered || !exam.open || exam.interimTest || exam.estimated) return null;
-  const form = examForm((exam.moduleCode && catalogModule(catalog, exam.moduleCode)?.assessment) || "");
-  const day = withdrawalDeadline(procedure, exam.date, form);
+  const day = withdrawalDeadline(procedure, exam.date, examFormOf(exam.event, catalog));
   return day && day >= today ? day : null;
 }
 

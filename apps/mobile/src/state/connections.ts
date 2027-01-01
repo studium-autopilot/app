@@ -95,7 +95,7 @@ export interface EnrollmentCheck {
   exams?: readonly AlmaExamEntry[];
   /** With `entries`: the units the app doesn't model, by caption. */
   others?: readonly AlmaOtherEntry[];
-  /** What earlier reads listed and this one couldn't withdraw (`withEarlier`): only for the exams' days (`almaExams`). */
+  /** What earlier reads listed and this one couldn't withdraw (`withEarlier`): only for the exams' days (`withAlmaExams`). */
   earlier?: readonly EnrollmentPage[];
 }
 

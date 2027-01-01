@@ -1,5 +1,6 @@
 /** What Prüfungen lists. */
 import {
+  attemptsExhausted,
   doneInEarlierSemester,
   examOverview,
   moduleProcedureOf,
@@ -46,6 +47,8 @@ export interface ExamsModel {
    * doesn't know, so it stays out.
    */
   retakeBy: ReadonlyMap<ModuleCode, SemesterName>;
+  /** An exam written this semester was failed and its module has an attempt left, whether or not its retake has a last semester. */
+  retakeOpen: boolean;
 }
 
 export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
@@ -57,9 +60,13 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
   );
   const results = examResults(written);
   const retakeBy = new Map<ModuleCode, SemesterName>();
+  let retakeOpen = false;
   for (const exam of written) {
     const code = exam.moduleCode;
-    if (!code || results.get(exam.event.id) !== "failed" || (stateOf(study.modules, code)?.attempt ?? 1) > 1) continue;
+    if (!code || results.get(exam.event.id) !== "failed") continue;
+    const state = stateOf(study.modules, code);
+    if (!attemptsExhausted(study.catalog, code, state)) retakeOpen = true;
+    if ((state?.attempt ?? 1) > 1) continue;
     // The module's part's rules: in a degree made of parts each part has its own general part.
     const rules = moduleProcedureOf(study.catalog, code);
     const latest = rules && retakeDeadline(rules, examSemester(exam, study.calendar));
@@ -72,6 +79,7 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
     results,
     procedures: partProcedures(study.catalog),
     retakeBy,
+    retakeOpen,
   };
 }
 
@@ -82,9 +90,9 @@ export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
 export type NoExamReason = "toFollow" | "withoutDate" | "unplanned" | "done";
 
 export function noExamReason(model: ExamsModel, study: StudyData): NoExamReason {
-  const { overview, past, retakeBy } = model;
+  const { overview, past, retakeOpen } = model;
   const dated = past.length + overview.outsidePeriods.length + overview.periods.flatMap((p) => p.exams).length;
-  const retake = retakeBy.size > 0 || overview.periods.some((p) => p.due.length);
+  const retake = retakeOpen || overview.periods.some((p) => p.due.length);
   if (overview.dateToFollow.length || retake) return "toFollow";
   if (overview.withoutDate.length) return "withoutDate";
   if (dated) return "toFollow";

@@ -71,7 +71,7 @@ function relevantWithTimeline(
 ): boolean {
   if (event.cancelled) return false;
   // The other sources are the student's own: they wrote the entry, are a member of the course or registered for the exam.
-  if (event.source !== "central") return true;
+  if (event.source !== "central" || event.alma) return true;
   if (
     event.orientationCohort !== undefined &&
     (!hasOrientationExam(data.catalog) || event.orientationCohort !== studyStartOf(data.profile, today))
