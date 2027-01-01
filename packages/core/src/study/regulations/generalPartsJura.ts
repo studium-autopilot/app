@@ -116,7 +116,7 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
   },
   illness: {
     wording:
-      "Krank: unverzüglich zurücktreten, mit ärztlichem Attest; eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus. Für die Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
+      "Krank: unverzüglich zurücktreten, mit ärztlichem Attest; eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus. Für Universitätsprüfung und Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
     sources: [studPro("§ 23a Abs. 1 und 2", "S. 13")],
     certificate: null,
   },
@@ -151,6 +151,8 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
   reconsideration: { sources: [studPro("§ 2 Abs. 5, § 4 Abs. 5 S. 3", "S. 2 f.")] },
   disadvantage: {
     weeksBefore: 1,
+    // The Staatsprüfung's, as the Landesjustizprüfungsamt asks for it on its page (Abschnitt 4).
+    weeksBeforeOf: { StP: 4 },
     wording:
       "Antrag möglichst frühzeitig, mindestens eine Woche vor der Prüfung. Für die Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
     sources: [studPro("§ 31 Abs. 3", "S. 17")],

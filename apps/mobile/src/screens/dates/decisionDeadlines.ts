@@ -68,7 +68,8 @@ export function decisionDeadlines({
   // The next exam whose application day is still ahead: for one closer than that, the "soll" has passed. Each exam by its own
   // general part's weeks, where it dates the application.
   const applications = exams.flatMap((exam) => {
-    const weeks = procedureOf(exam)?.disadvantage?.weeksBefore;
+    const rule = procedureOf(exam)?.disadvantage;
+    const weeks = (exam.moduleCode && rule?.weeksBeforeOf?.[exam.moduleCode]) ?? rule?.weeksBefore;
     const date = weeks ? addDays(exam.date, -7 * weeks) : null;
     return weeks && date && !exam.estimated && date >= today
       ? [{ kind: "disadvantage" as const, date, exam, weeks }]

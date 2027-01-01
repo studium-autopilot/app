@@ -157,4 +157,27 @@ describe("decisionDeadlines", () => {
     });
     expect(out).toMatchObject([{ kind: "disadvantage", date: "2027-01-01", exam: { moduleCode: "S100" }, weeks: 6 }]);
   });
+
+  it("dates a law student's application four weeks before the Staatsprüfung, one before the faculty's exams", () => {
+    const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+    const row = (code: string) => {
+      const data = {
+        catalog: law,
+        profile: { studyStart: "WS 2022/23", track: "winter", leaveSemesters: [] },
+        calendar,
+        modules: [{ code, status: "registered" }],
+        events: [{ ...exam(code, "2027-03-03"), source: "own" }],
+        eventStates: [],
+      } as unknown as StudyData;
+      return decisionDeadlines({
+        overview: examOverview(data, "2026-12-10"),
+        procedureOf: (e) => moduleProcedureOf(law, e.moduleCode),
+        today: "2026-12-10",
+        registered: () => true,
+        withdrawBy: () => null,
+      });
+    };
+    expect(row("StP")).toMatchObject([{ kind: "disadvantage", date: "2027-02-03", weeks: 4 }]);
+    expect(row("OP GL")).toMatchObject([{ kind: "disadvantage", date: "2027-02-24", weeks: 1 }]);
+  });
 });

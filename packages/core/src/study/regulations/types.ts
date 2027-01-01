@@ -6,6 +6,7 @@
  * it off as the ordinance's. Numbers and enums; `wording` is a short German summary in the ordinance's terms where no shape fits
  * (thesis admission, the Gesamtnote), as a catalog keeps a module's assessment.
  */
+import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import type { SemesterName } from "../semester/semesterName";
 
@@ -100,8 +101,13 @@ export interface ExamProcedure {
     ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
   inspection: InspectionRule;
   reconsideration: Sourced | null;
-  /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time; `wording` where some exams differ. */
-  disadvantage: (Sourced & { weeksBefore: number | null; wording?: string }) | null;
+  /**
+   * Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. Where some exams differ,
+   * `weeksBeforeOf` has their weeks by module and `wording` says it.
+   */
+  disadvantage:
+    | (Sourced & { weeksBefore: number | null; weeksBeforeOf?: Readonly<Record<ModuleCode, number>>; wording?: string })
+    | null;
 }
 
 /** When something happens in a study semester: by its start, in months of it ("Juni/Juli des 4. FS"), or by a day ("31.01."). */
