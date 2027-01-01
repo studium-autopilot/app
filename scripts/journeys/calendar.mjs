@@ -107,6 +107,13 @@ export const calendarJourneys = [
     ],
   },
   {
+    // A phone's month names the module that is due in the day's cell.
+    id: "termine-codes",
+    area: "termine",
+    covers: ["termine-codes"],
+    args: [...monday("10:00"), ...IPHONE, "--route", "/termine", ...tab("Monat"), ...inView("S100")],
+  },
+  {
     // At a large text size the key under a phone's semester takes more than one line; the sheet's own height cut it off.
     id: "termine-key",
     area: "termine",
@@ -194,5 +201,4 @@ export const calendarJourneys = [
       ...expect("Testtermin m1 18:00–19:15"),
     ],
   },
-  // Unterlagen
 ];

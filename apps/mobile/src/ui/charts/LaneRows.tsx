@@ -31,7 +31,8 @@ function chipLabel({ entry, span }: EntryPiece, cell: number, lines: number, sca
 
 /**
  * As many lanes of a week as stand in `height`, each as tall as its longest name in two lines (`lines`); a fuller day's rest is
- * "+n". Where not even one does, at large text in a low window, its names take one line: the second stood cut in half.
+ * "+n". Names take one line where two leave a day nothing but its "+2", which named neither date (an 11-inch iPad's November),
+ * and where not even one lane stands at large text in a low window: the second line stood cut in half.
  */
 export function lanesIn(
   monday: string,
@@ -39,17 +40,22 @@ export function lanesIn(
   { cell, height, fontScale }: { cell: number; height: number; fontScale: number },
 ): { rows: LanePiece[][]; lines: number } {
   const scale = textScale("small", fontScale);
-  const sizes = {
-    chip: (piece: EntryPiece) =>
-      chipHeight(piece.entry.kind, chipLabel(piece, cell, 2, scale).lines * textLine("small", fontScale)),
-    least: laneHeight(fontScale) - GAP,
-    gap: GAP,
+  const fitting = (lines: number) => {
+    const sizes = {
+      chip: (piece: EntryPiece) =>
+        chipHeight(piece.entry.kind, chipLabel(piece, cell, lines, scale).lines * textLine("small", fontScale)),
+      least: laneHeight(fontScale) - GAP,
+      gap: GAP,
+    };
+    for (let lanes = MOST_LANES; lanes > 0; lanes--) {
+      const { rows } = weekLanes(monday, entries, lanes);
+      if (lanesHeight(rows, sizes) <= height) return { rows, lines };
+    }
+    return null;
   };
-  for (let lanes = MOST_LANES; lanes > 0; lanes--) {
-    const { rows } = weekLanes(monday, entries, lanes);
-    if (lanesHeight(rows, sizes) <= height) return { rows, lines: 2 };
-  }
-  return { rows: weekLanes(monday, entries, 1).rows, lines: 1 };
+  const whole = fitting(2);
+  if (whole && !whole.rows[0]?.some((piece) => piece.kind === "more")) return whole;
+  return fitting(1) ?? { rows: weekLanes(monday, entries, 1).rows, lines: 1 };
 }
 
 const MOST_LANES = 8;

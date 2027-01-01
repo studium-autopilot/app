@@ -80,12 +80,27 @@ it("counts a deadline's frame in a canvas' cell: four framed lines don't stand i
   ).toBe(false);
 });
 
+it('names a busy day\'s dates in one line each where two lines left it nothing but "+2"', () => {
+  const names = ["Hausaufgabe 2: Buchungssätze und Konten", "Bewerbungsfrist Stipendium der Stiftung"];
+  const two = names.map((label, i) => entry(`d${i}`, "2026-11-18", { label }));
+  // A week of a six-week month on an 11-inch iPad.
+  const low = lanesIn("2026-11-16", two, { cell: 140, height: 70, fontScale: 1 });
+  expect(low.lines).toBe(1);
+  expect(low.rows.flat().filter((piece) => piece.kind === "entry")).toHaveLength(2);
+  expect(low.rows.flat().some((piece) => piece.kind === "more")).toBe(false);
+  expect(lanesIn("2026-11-16", two, { cell: 140, height: 120, fontScale: 1 }).lines).toBe(2);
+});
+
 it("a week too low for a name in two lines at large text gives it one, so no line stands cut in half", () => {
   const long = [entry("a", "2026-11-18", { label: "Abgabe Hausarbeit" })];
   const at = (height: number) => lanesIn("2026-11-16", long, { cell: 140, height, fontScale: 1.6 });
   expect(at(60)).toMatchObject({ lines: 2 });
   expect(at(48)).toMatchObject({ lines: 1 });
-  expect(at(48).rows).toHaveLength(1);
+  expect(
+    at(48)
+      .rows.flat()
+      .filter((piece) => piece.kind === "entry"),
+  ).toHaveLength(1);
   // The lowest canvas an iPad has, over six weeks.
   const grid = renderUi(
     <MonthGrid
