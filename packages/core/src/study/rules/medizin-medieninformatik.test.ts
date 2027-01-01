@@ -104,9 +104,11 @@ describe("M.Sc. Medizininformatik", () => {
   });
 
   it("gives MEDZ-4110, an oral exam in the handbook, the oral exam's day to withdraw (MRPO § 22 Abs. 1: six working days)", () => {
-    const procedure = moduleProcedureOf(msc, "MEDZ-4110");
-    const form = examForm(msc.modules.find((m) => m.code === "MEDZ-4110")?.assessment ?? "");
-    expect(procedure && withdrawalDeadline(procedure, "2027-02-10", form)).toBe("2027-02-02");
+    for (const catalog of [msc, bundledCatalog("msc-medieninformatik-po2021")]) {
+      const procedure = moduleProcedureOf(catalog, "MEDZ-4110");
+      const form = examForm(catalog.modules.find((m) => m.code === "MEDZ-4110")?.assessment ?? "");
+      expect(procedure && withdrawalDeadline(procedure, "2027-02-10", form)).toBe("2027-02-02");
+    }
   });
 });
 

@@ -2421,7 +2421,7 @@
       "languages": [
         "en"
       ],
-      "assessment": "Klausur oder Mündliche Prüfung",
+      "assessment": "Mündliche Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -4482,6 +4482,10 @@
     {
       "note": "Retakes to improve a passed exam are not possible.",
       "source": "BT § 12, S. 332"
+    },
+    {
+      "note": "MEDZ-4110: the handbook of 23.10.2026 prints an oral exam, its annex allows a written or an oral one. The catalog follows the handbook, so the last day to withdraw is the oral exam's, the earlier of the two.",
+      "source": "MHB Master 23.10.2026 p. 44; annex of 14.05.2026"
     },
     {
       "note": "A module imported from another department may follow that department's exam rules: \"Für die importierten Module kann auch auf die Regelungen des Bereichs, aus dem die in diesen Modulen absolvierte Veranstaltung stammt, verwiesen werden\". The handbook names none with a withdrawal or retake day of its own.",
