@@ -224,6 +224,7 @@ export default {
     {
       files: [
         "apps/desktop/scripts/smoke.mjs",
+        "apps/desktop/scripts/smokePdf.mjs",
         "apps/desktop/scripts/smokeRelay.mjs",
         "apps/desktop/scripts/smokeUnsent.mjs",
         "apps/desktop/scripts/install-check.mjs",

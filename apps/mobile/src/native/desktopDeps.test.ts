@@ -45,6 +45,12 @@ function fakeBridge(env: TestEnvironment) {
   return { bridge, read };
 }
 
+/** The web export's deps, which have no PDF reader of their own. */
+function webDeps(env: TestEnvironment): AppStoreDeps {
+  const { pageTexts: _none, ...web } = env.deps(MONDAY);
+  return web;
+}
+
 async function started(deps: AppStoreDeps, signIn: boolean): Promise<AppStoreHandle> {
   const store = createAppStore({ ...deps, autoRefresh: false });
   stores.push(store);
@@ -66,14 +72,13 @@ const modulesWithWord = (store: AppStoreHandle) =>
 it("finds a word inside a PDF, and reads an older index's PDFs again once", async () => {
   const env = createTestEnvironment();
   const { bridge, read } = fakeBridge(env);
-  const base = env.deps(MONDAY);
+  const base = webDeps(env);
   const desktop = createDesktopDeps(base, bridge);
-  const { openSearchDb } = desktop;
-  const pageTexts = desktop.pageTexts ?? expect.fail("no page texts");
+  const { openSearchDb, pageTexts = async () => "unavailable" } = desktop;
 
   // The version before: no PDF reader, every PDF kept as one without text.
   const openBefore = () => openDesktopDb(bridge.db, "search");
-  const before = await started({ ...base, openSearchDb: openBefore, pageTexts: async () => "unavailable" }, true);
+  const before = await started({ ...base, openSearchDb: openBefore }, true);
   expect(await modulesWithWord(before)).toEqual([]);
   await stores.pop()?.close();
 
@@ -90,7 +95,7 @@ it("finds a word inside a PDF, and reads an older index's PDFs again once", asyn
 
 it("names the changed pages of a new version", async () => {
   const env = createTestEnvironment();
-  const base = env.deps(MONDAY);
+  const base = webDeps(env);
   const { openSearchDb, pageTexts } = createDesktopDeps(base, fakeBridge(env).bridge);
   const store = await started({ ...base, openSearchDb, ...(pageTexts ? { pageTexts } : {}) }, true);
   const versions = store.getSnapshot().documents.newFiles.flatMap((file) => file.newVersion ?? []);

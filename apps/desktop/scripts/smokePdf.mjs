@@ -1,4 +1,3 @@
-/* global window, document -- inside page.evaluate, which runs in the page */
 /**
  * The text of the demo's PDFs through the PDF reader's process (`src/main/files/pdfText.ts`): the new version of B180's slides names
  * its changed pages, and Studium's search finds a word that stands only inside S100's slides and opens one of them. Runs once the

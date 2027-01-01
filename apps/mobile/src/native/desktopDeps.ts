@@ -37,7 +37,8 @@ export async function openDesktopSearchDb(db: DesktopDb): Promise<Db> {
   const row = await search.get<{ user_version: number }>("PRAGMA user_version");
   if ((row?.user_version ?? 0) < READS_PDFS)
     await search.transaction(async (tx) => {
-      if (await tx.get("SELECT 1 FROM sqlite_master WHERE name = 'document'")) await tx.run("DELETE FROM document");
+      if (await tx.get("SELECT 1 FROM sqlite_master WHERE name = 'document'"))
+        await tx.exec("DELETE FROM page; DELETE FROM document;");
       await tx.exec(`PRAGMA user_version = ${READS_PDFS}`);
     });
   return search;

@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { knownEntry, knownTexts, textSource } from "./licenses-known.mjs";
+import { pdfReaderEntries } from "./licenses-pdfium.mjs";
 import { bundleDir, exportBundles, exportEnv, PLATFORMS } from "./release-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -143,17 +144,7 @@ async function windowsEntries() {
   ];
   for (const entry of entries)
     if (!entry.text) throw new Error(`${entry.name} ${entry.version}: no licence text on GitHub`);
-  // The PDF reader: its package and the PDFium in it, whose text is the notices' section of that name.
-  const reader = dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")));
-  const notices = readFileSync(join(reader, "THIRD_PARTY_NOTICES.md"), "utf8");
-  const text = notices.match(/^## PDFium\n+```text\n([\s\S]*?)\n```$/m)?.[1];
-  const branch = notices.match(/^\| PDFium +\| \[chromium\/(\d+)\]/m)?.[1];
-  if (!text || !branch) throw new Error("@hyzyla/pdfium: PDFium's licence or version isn't in its notices");
-  const { name, version: packaged, license } = JSON.parse(readFileSync(join(reader, "package.json"), "utf8"));
-  entries.push(
-    { name, version: packaged, license, text: localText(reader) },
-    { name: "PDFium", version: branch, license: "BSD-3-Clause AND Apache-2.0", text },
-  );
+  entries.push(...pdfReaderEntries(dirname(dirname(desktopRequire.resolve("@hyzyla/pdfium/pdfium.wasm")))));
   return entries.map((entry) => ({ ...entry, windows: true }));
 }
 
