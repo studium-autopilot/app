@@ -124,19 +124,25 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   return lines;
 }
 
+/** The ordinance and the university's pages name different last days (B.Ed.): both are said, neither is the app's word. */
+const contradicted = (until: string, withdrawal: ExamProcedure["withdrawal"]): RuleLine =>
+  line(
+    `Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt`,
+    null,
+    withdrawal,
+  );
+
 /** The folded "Regeln": registration and withdrawal, retakes, passing, inspection, Nachteilsausgleich. */
 export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
   const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
+  const until = `schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`;
   const groups: RuleGroup[] = [
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        line(
-          `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(withdrawal.writtenWorkingDays)}${oral}${saturday}`,
-          withdrawal,
-        ),
+        withdrawal.unconfirmed ? contradicted(until, withdrawal) : line(`Ohne Grund abmelden: ${until}`, withdrawal),
         illnessLine(procedure),
         line(`Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`, noShow),
       ],

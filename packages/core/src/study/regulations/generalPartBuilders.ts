@@ -80,6 +80,14 @@ const ZITH_MODULPRUEFUNGEN: RuleSource = {
 };
 export const ZITH_CERTIFICATE: IllnessRule["certificate"] = { calendarDays: 1, sources: [ZITH_MODULPRUEFUNGEN] };
 
+/** What contradicts the B.Ed.'s general part on the last day to withdraw (the quotes: this file's head). */
+const MNF_WITHDRAWAL: RuleSource = {
+  doc: "Website des Prüfungsamts",
+  ref: "Fristen naturwissenschaftlicher Fächer",
+  kind: "office",
+  url: "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/naturwissenschaftliche-faecher-und-mathematik/fristen-pruefungsanmeldung-und-bachelor-masterarbeit/",
+};
+
 /** Where the university publishes the Rahmenordnungen for every department: Amtliche Bekanntmachungen Nr. 4/2021. */
 export const AMTLBEK_2021 =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/";
@@ -171,7 +179,9 @@ export function lehramt(
       writtenWorkingDays,
       oralWorkingDays: id.startsWith("bed2015") ? 4 : 6,
       saturdayCounts: false,
-      sources: [source("§ 25 Abs. 2")],
+      sources: unconfirmed
+        ? [source("§ 25 Abs. 2"), id.endsWith("-zith") ? ZITH_MODULPRUEFUNGEN : MNF_WITHDRAWAL]
+        : [source("§ 25 Abs. 2")],
       ...(unconfirmed ? { unconfirmed: true as const } : {}),
     },
     illness: { sources: [source("§ 25 Abs. 3")], certificate },

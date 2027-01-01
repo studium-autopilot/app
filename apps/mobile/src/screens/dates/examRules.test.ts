@@ -74,6 +74,34 @@ describe("retake lines", () => {
   });
 });
 
+describe("the last day to withdraw", () => {
+  const withdrawal = (catalogId: string) => examRuleGroups(procedureOf(catalogId))[0]!.lines[0]!;
+
+  it("is called uncertain in the B.Ed., with the ordinance's word and the page that contradicts it", () => {
+    for (const [id, page] of [
+      ["bed-latein-po2015", "Website des Prüfungsamts"],
+      ["bed-informatik-po2021", "Website des Prüfungsamts"],
+      ["bed-islamische-religionslehre-po2020", "Website des Zentrums für Islamische Theologie (Modulprüfungen)"],
+    ] as const) {
+      const line = withdrawal(id);
+      expect(plain(line.text), id).toBe(
+        "Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: schriftliche Prüfungen bis 12 Werktage vorher, mündliche bis 4 Werktage vorher, Samstage zählen nicht. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt",
+      );
+      expect(line.basis, id).toBeNull();
+      expect(plain(line.sources), id).toContain("§ 25 Abs. 2");
+      expect(plain(line.sources), id).toContain(page);
+    }
+  });
+
+  it("is the ordinance's in the M.Ed.", () => {
+    const line = withdrawal("med-latein-po2018");
+    expect(plain(line.text)).toBe(
+      "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht",
+    );
+    expect(plain(line.basis ?? "")).toContain("laut § 25 Abs. 2");
+  });
+});
+
 describe("illnessLine", () => {
   it("gives the certificate's days as the department counts them, on its basis, else the ordinance's word", () => {
     const ecoba = illnessLine(procedureOf("ecoba-po2023"));
