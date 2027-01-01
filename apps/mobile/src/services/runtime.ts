@@ -87,6 +87,7 @@ export function resetTransport(rt: Runtime): void {
   rt.uni.throttles = null;
   rt.uni.timeoutProbe = null;
   rt.uni.hostContact = null;
+  rt.uni.degrees = null;
 }
 
 /** When each host last answered (`createHostContact`), shared by the sessions of every piece of work. */
@@ -125,6 +126,17 @@ export function mensaSession(rt: Runtime): Session {
     service: "mensa",
     transport: transportOf(rt),
     throttle: throttlesOf(rt).mensa,
+    userAgent: userAgent(rt.deps.appVersion),
+    contact: contactOf(rt),
+  });
+}
+
+/** ILIAS for the one question whether it answers: without the probe, so a timeout asks no second host. */
+export function iliasReachSession(rt: Runtime): Session {
+  return createSession({
+    service: "ilias",
+    transport: transportOf(rt),
+    throttle: throttlesOf(rt).ilias,
     userAgent: userAgent(rt.deps.appVersion),
     contact: contactOf(rt),
   });

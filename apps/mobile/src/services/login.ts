@@ -47,17 +47,28 @@ export function outcomeOf(attempt: LoginAttempt): LoginOutcome {
   }
 }
 
-/** Feed links right after the login, while the session is fresh; a failure is retried by the next refresh. */
-async function discoverFeeds(rt: Runtime): Promise<void> {
+/**
+ * Feed links right after the login; a failure is retried by the next refresh. Before that refresh, because its own look counts as
+ * the day's one try (`renewFeedLink`).
+ */
+export async function discoverFeeds(rt: Runtime): Promise<void> {
   const access = accessOf(rt, "user");
   if (!access) return;
+  const { userName } = rt.uni.login;
   for (const feed of ["ilias-calendar", "alma-timetable"] as FeedId[]) {
     const link = await access.discoverFeed(feed).catch(() => null);
-    if (link?.kind === "ok") await rt.credentials.setFeedUrl(feed, link.value);
+    // Signed out meanwhile, or another account: the link is no longer this login's.
+    if (link?.kind === "ok" && rt.uni.login.userName === userName) await rt.credentials.setFeedUrl(feed, link.value);
   }
 }
 
-export async function connectUniLogin(rt: Runtime, userName: string, password: string): Promise<LoginOutcome> {
+/** `findFeeds` false: the caller reads the student's degrees first and then finds the feed links (`discoverFeeds`). */
+export async function connectUniLogin(
+  rt: Runtime,
+  userName: string,
+  password: string,
+  findFeeds = true,
+): Promise<LoginOutcome> {
   const name = userName.trim();
   if (!name || !password) return "incomplete";
   const access = accessOf(rt, "user", { userName: name, password });
@@ -90,7 +101,8 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
       await setDevice(rt, "loginState", checked);
       rt.uni.login = { userName: name, stored: true, checking: true };
       await setDevice(rt, "feedRenewal", {});
-      await discoverFeeds(rt);
+      rt.uni.degrees = null;
+      if (findFeeds) await discoverFeeds(rt);
     }
   } finally {
     rt.uni.login = { ...rt.uni.login, checking: false };
@@ -141,6 +153,7 @@ export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   } finally {
     // Signed out in memory too, whatever failed on the way: nothing may go on as the old account.
     rt.uni.login = { userName: null, stored: false, checking: false };
+    rt.uni.degrees = null;
   }
   await refreshDocumentsView(rt);
 }

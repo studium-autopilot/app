@@ -2,7 +2,7 @@
  * The connections part of the store contract (`store.ts`): the Uni-Login, the refresh and its log, Alma's page "Belegungen",
  * the central data and the notifications.
  */
-import type { IsoDate, SemesterName } from "@studium-autopilot/core";
+import type { DegreeMatch, IsoDate, SemesterName } from "@studium-autopilot/core";
 import type { AlmaExamEntry, AlmaOtherEntry, SyncProgress } from "@studium-autopilot/uni";
 
 export type LoginState = "none" | "checking" | "verified" | "rejected" | "paused" | "interactive";
@@ -184,9 +184,24 @@ export type LoginOutcome =
   | "vpn-required"
   | "demo";
 
+/** Whether the university answers from here: `outside` its network without eduVPN, or `offline`. */
+export type UniReach = "open" | "outside" | "offline";
+
+/** The student's degrees as Alma has them, matched to the app's catalogs; `failed`: they choose by hand. */
+export type DegreeReading =
+  | { kind: "read"; degrees: readonly DegreeMatch[] }
+  | { kind: "failed"; problem: RefreshProblem };
+
 export interface AccountActions {
-  /** Verifies against the IdP before storing (Keychain, this device only); user name `demo` enters demo mode. */
-  saveUniLogin(userName: string, password: string): Promise<LoginOutcome>;
+  /** Asks ILIAS once, without login data; the first start's sign-in page calls it, never the app on its own. */
+  uniReach(): Promise<UniReach>;
+  /**
+   * Verifies against the IdP before storing (Keychain, this device only); user name `demo` enters demo mode. `degreesFirst`: the
+   * first start waits for `readDegrees`, which an accepted login then starts ahead of everything else in Alma.
+   */
+  saveUniLogin(userName: string, password: string, degreesFirst?: boolean): Promise<LoginOutcome>;
+  /** The stored login's degrees: joins the read a sign-in started, or starts one after a restart or a failed one. */
+  readDegrees(): Promise<DegreeReading>;
   /** In demo mode this leaves the demo, back to the first start. */
   removeUniLogin(): Promise<void>;
   /** Pull-to-refresh and the "Aktualisieren" button; resolves when done with the outcome of the refresh it started or joined. */

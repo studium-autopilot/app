@@ -6,9 +6,10 @@
 import type { ChapterList } from "@studium-autopilot/core";
 import { isDemoUsername } from "@studium-autopilot/demo";
 import { enterDemo, leaveDemo, mayEnterDemo } from "../services/demo";
-import { connectUniLogin, disconnectUniLogin } from "../services/login";
+import { connectUniLogin, disconnectUniLogin, discoverFeeds } from "../services/login";
 import { clearAttachments, closeMailbox } from "../services/mail";
 import { stopMirrorPush } from "../services/mirror/push";
+import { readDegrees, uniReach } from "../services/recordedDegrees";
 import type { Runtime } from "../services/runtime";
 import type { AccountActions } from "./connections";
 import type { Act } from "./learningActions";
@@ -33,13 +34,16 @@ async function quiet(r: Runtime, work: LoginWork): Promise<void> {
   await Promise.allSettled([r.docs.indexing, r.docs.storageSettling]);
 }
 
-export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "saveUniLogin" | "removeUniLogin"> {
+export function loginActions(act: Act, work: LoginWork): Omit<AccountActions, "refresh"> {
   return {
-    saveUniLogin: act(async (r, userName, password) => {
+    uniReach: act(uniReach),
+    readDegrees: act(readDegrees),
+    saveUniLogin: act(async (r, userName, password, degreesFirst = false) => {
       if (isDemoUsername(userName)) {
         await quiet(r, work);
         if (!mayEnterDemo(r)) return "rejected";
         await enterDemo(r, work.chapterLists);
+        if (degreesFirst) void readDegrees(r);
         work.refresh(r);
         return "demo";
       }
@@ -52,8 +56,16 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
         // Another account replaces the one signed in: a refresh of the old one must not land after its data went.
         await work.settled();
       }
-      const outcome = await connectUniLogin(r, userName, password);
-      if (outcome === "verified") work.refresh(r);
+      const outcome = await connectUniLogin(r, userName, password, !degreesFirst);
+      if (outcome !== "verified") return outcome;
+      // The first start goes on at once, with the degrees as soon as Alma named them.
+      if (degreesFirst)
+        void readDegrees(r)
+          .then(() => discoverFeeds(r))
+          // No link stored is a failure like any other: the refresh looks again.
+          .catch(() => undefined)
+          .finally(() => work.refresh(r));
+      else work.refresh(r);
       return outcome;
     }),
     removeUniLogin: act(async (r) => {

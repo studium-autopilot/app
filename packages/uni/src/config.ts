@@ -32,6 +32,8 @@ export const UNI_WEB_HOST = "uni-tuebingen.de";
  * they time out, with no refusal and no error page, while its website, the IdP and mail stay open (measured 13.–21.11.2026).
  */
 export const UNI_WEB_PROBE_URL = "https://uni-tuebingen.de/robots.txt";
+/** Asked once before a first sign-in (`http/reach.ts`); whether the file exists doesn't matter. */
+export const ILIAS_REACH_URL = `${ILIAS_ORIGIN}/robots.txt`;
 
 /**
  * Hosts per service, checked on every request and on the final URL after redirects. An ILIAS session never reaches Alma and
@@ -149,6 +151,8 @@ export const LIMITS = {
   /** The website probe: a few hundred bytes, from a server that answers within a second from anywhere. */
   probeTimeoutMs: 10_000,
   probeMaxBytes: 64 * 1024,
+  /** ILIAS before a first sign-in: the student is waiting to type, and ILIAS answers within a second (`firstAnswerTimeoutMs`). */
+  reachTimeoutMs: 8_000,
   /** SAML rounds after the IdP form; some IdPs chain more than one auto-submit form. */
   samlRounds: 3,
 } as const;
