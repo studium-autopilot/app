@@ -6,6 +6,16 @@ import { CHECKED, MNF, slots, tuebingen } from "./helpers";
 
 const INF = `${MNF}/informatik`;
 const PSY = `${MNF}/psychologie`;
+/** The day the offices of the Medizininformatik and the Masters were read. */
+const READ = "2027-01-01";
+
+/** The Fachbereich's programmes by who advises and examines them, as families (the id without the PO). */
+const INFORMATIK = ["bsc-informatik", "msc-informatik", "nf-informatik"];
+const BIOINFORMATIK = ["bsc-bioinformatik", "msc-bioinformatik"];
+const KOGNI = ["bsc-kognitionswissenschaft", "msc-kognitionswissenschaft"];
+const MEDIENINFORMATIK = ["bsc-medieninformatik", "msc-medieninformatik"];
+const MEDIZININFORMATIK = ["bsc-medizininformatik", "msc-medizininformatik"];
+const MACHINE_LEARNING = ["msc-machine-learning"];
 
 export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   // ── Informatik ─────────────────────────────────────────────────────────────
@@ -13,31 +23,68 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
     id: "informatik-studienfachberatung",
     department: "informatik",
     name: "Studienberatung Informatik",
-    about: "Studienfachliche & studentische Beratung für Informatik, Bio-, Medieninformatik, KogWis, ML",
+    about: "Fragen zu Prüfungsordnung, Modulhandbuch, Anrechnung und Organisation des Studiums",
     address: tuebingen("Sand 14", "72076"),
-    hours: [{ kind: "mail", slots: [] }],
+    hours: [
+      { kind: "mail", slots: [], programmes: [...INFORMATIK, ...MACHINE_LEARNING] },
+      { kind: "mail", slots: [], programmes: BIOINFORMATIK, email: "m.zimmermann@uni-tuebingen.de" },
+      { kind: "mail", slots: [], programmes: KOGNI, email: "studienberatung@kogwis.uni-tuebingen.de" },
+      { kind: "mail", slots: [], programmes: MEDIENINFORMATIK, email: "medieninformatik@uni-tuebingen.de" },
+      { kind: "mail", slots: [], programmes: MEDIZININFORMATIK, email: "medizininformatik@uni-tuebingen.de" },
+    ],
     people: [
       {
         name: "Paul Stahl",
         role: "Studienfachberatung Informatik",
         email: "studienfachberatung@cs.uni-tuebingen.de",
-      },
-      {
-        name: "Marcel Schoch",
-        role: "Studentische Beratung (Inf, BioInf, ML, MedienInf)",
-        email: "studienberatung@cs.uni-tuebingen.de",
+        programmes: [...INFORMATIK, ...MACHINE_LEARNING],
       },
       {
         name: "Dr. Elisabeth Hein & Dr. Verena Seibold",
-        role: "Kognitionswissenschaft",
+        role: "Studienfachberatung Kognitionswissenschaft",
         email: "studienberatung@kogwis.uni-tuebingen.de",
+        programmes: KOGNI,
       },
-      { name: "Holger Heidrich", role: "Medieninformatik", email: "medieninformatik@uni-tuebingen.de" },
-      { name: "Dr. Markus Zimmermann", role: "Bioinformatik", email: "m.zimmermann@uni-tuebingen.de" },
+      {
+        name: "Holger Heidrich",
+        role: "Studienfachberatung Medieninformatik",
+        email: "medieninformatik@uni-tuebingen.de",
+        programmes: MEDIENINFORMATIK,
+      },
+      {
+        name: "Dr. Markus Zimmermann",
+        role: "Studienfachberatung Bioinformatik",
+        email: "m.zimmermann@uni-tuebingen.de",
+        programmes: BIOINFORMATIK,
+      },
+      {
+        name: "Prof. Walter",
+        role: "Studienfachberatung Medizininformatik B.Sc.",
+        email: "medizininformatik@uni-tuebingen.de",
+        programmes: ["bsc-medizininformatik"],
+      },
+      {
+        name: "Prof. Pfeifer",
+        role: "Studienfachberatung Medizininformatik M.Sc.",
+        email: "medizininformatik@uni-tuebingen.de",
+        programmes: ["msc-medizininformatik"],
+      },
+      {
+        name: "Marcel Schoch",
+        role: "Beratung durch Studierende",
+        email: "studienberatung@cs.uni-tuebingen.de",
+        programmes: [...INFORMATIK, ...BIOINFORMATIK, ...MACHINE_LEARNING, ...MEDIENINFORMATIK, ...MEDIZININFORMATIK],
+      },
+      {
+        name: "Aida Rostami",
+        role: "Beratung durch Studierende",
+        email: "kogni-beratung@fsi.uni-tuebingen.de",
+        programmes: KOGNI,
+      },
     ],
     email: "studienfachberatung@cs.uni-tuebingen.de",
     web: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`,
-    source: { url: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`, checked: CHECKED },
+    source: { url: `${INF}/studium/studierende/personen-und-kontakte/studienberatung/`, checked: READ },
   },
   {
     id: "informatik-pruefungsamt",
@@ -49,41 +96,41 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
       { kind: "counter", slots: slots([1, 2, 3, 4], "10:00", "12:00"), room: "Raum 0.01" },
       {
         kind: "appointment",
-        for: ["bachelor"],
-        audience: "bachelor",
+        programmes: ["bsc-informatik", "nf-informatik"],
         slots: slots([4], "11:00", "13:00"),
         room: "Raum 1.21",
-        who: "B.Sc. Informatik (Wieder)",
+        who: "Manuela Wieder",
       },
       {
         kind: "appointment",
-        for: ["master"],
-        audience: "master",
+        programmes: ["msc-informatik"],
         slots: slots([2, 4], "11:00", "12:00"),
         room: "Raum 1.21",
-        who: "M.Sc. Informatik (Grauer)",
+        who: "Nicole Grauer",
       },
       {
         kind: "appointment",
+        programmes: [...KOGNI, ...MACHINE_LEARNING],
         slots: slots([4], "14:00", "16:00"),
         room: "Raum 1.28",
-        who: "KogWis & ML (Döring)",
+        who: "Claudia Döring",
       },
       {
         kind: "phone",
+        programmes: [...BIOINFORMATIK, ...MEDIENINFORMATIK, ...MEDIZININFORMATIK],
         slots: [...slots([1], "11:00", "12:00"), ...slots([3], "13:00", "14:00")],
-        who: "Bio-/Medieninformatik (Mischorr)",
+        who: "Susanne Mischorr",
         phone: "+49 7071 29-75991",
       },
     ],
     people: [
       {
         name: "Manuela Wieder",
-        role: "B.Sc. Informatik",
+        role: "B.Sc. & Nebenfach Informatik",
         email: "pruefungsamt.informatik-bachelor@uni-tuebingen.de",
         phone: "+49 7071 29-77543",
         room: "Raum 1.21",
-        for: ["bachelor"],
+        programmes: ["bsc-informatik", "nf-informatik"],
       },
       {
         name: "Nicole Grauer",
@@ -91,14 +138,31 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         email: "pruefungsamt.informatik-master@uni-tuebingen.de",
         phone: "+49 7071 29-75091",
         room: "Raum 1.21",
-        for: ["master"],
+        programmes: ["msc-informatik"],
       },
       {
         name: "Susanne Mischorr",
-        role: "Bioinformatik & Medieninformatik",
+        role: "Bioinformatik",
         email: "pruefungsamt.bioinformatik@uni-tuebingen.de",
         phone: "+49 7071 29-75991",
         room: "Raum 1.17",
+        programmes: BIOINFORMATIK,
+      },
+      {
+        name: "Susanne Mischorr",
+        role: "Medieninformatik",
+        email: "pruefungsamt.medieninformatik@uni-tuebingen.de",
+        phone: "+49 7071 29-75991",
+        room: "Raum 1.17",
+        programmes: MEDIENINFORMATIK,
+      },
+      {
+        name: "Susanne Mischorr",
+        role: "Medizininformatik",
+        email: "pruefungsamt.medizininformatik@uni-tuebingen.de",
+        phone: "+49 7071 29-75991",
+        room: "Raum 1.17",
+        programmes: MEDIZININFORMATIK,
       },
       {
         name: "Claudia Döring",
@@ -106,10 +170,11 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
         email: "pruefungsamt.kognitionswissenschaft@uni-tuebingen.de",
         phone: "+49 7071 29-77349",
         room: "Raum 1.28",
+        programmes: [...KOGNI, ...MACHINE_LEARNING],
       },
     ],
     web: `${INF}/studium/studierende/personen-und-kontakte/pruefungssekretariate/`,
-    source: { url: `${INF}/studium/studierende/personen-und-kontakte/pruefungssekretariate/`, checked: CHECKED },
+    source: { url: `${INF}/studium/studierende/personen-und-kontakte/pruefungssekretariate/`, checked: READ },
   },
   {
     id: "informatik-fachschaft",
@@ -126,6 +191,7 @@ export const MATHNAT_INF_PSY_CONTACTS: readonly Contact[] = [
   {
     id: "informatik-fachschaft-kogni",
     department: "informatik",
+    programmes: KOGNI,
     name: "Fachschaft Kognitionswissenschaft (FSK)",
     about: "Studierendenvertretung Kognitionswissenschaft",
     address: tuebingen("Sand 14", "72076"),

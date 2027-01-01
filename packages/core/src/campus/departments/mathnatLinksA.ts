@@ -26,13 +26,16 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
     "Antworten zu Prüfungen, Modulen und Organisation",
     `${INF}/studium/studierende/faq/`,
   ),
-  deptLink(
-    "informatik",
-    "faq-kogni",
-    "FAQ Kognitionswissenschaft",
-    "Fragen zu Studium, Anerkennung und Prüfungen",
-    `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/kognitionswissenschaft/faq/`,
-  ),
+  {
+    ...deptLink(
+      "informatik",
+      "faq-kogni",
+      "FAQ Kognitionswissenschaft",
+      "Fragen zu Studium, Anerkennung und Prüfungen",
+      `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/kognitionswissenschaft/faq/`,
+    ),
+    programmes: ["bsc-kognitionswissenschaft", "msc-kognitionswissenschaft"],
+  },
   deptLink(
     "informatik",
     "downloads",
@@ -133,6 +136,16 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
     "Prüfungsordnungen und Unterlagen je Studiengang",
     `${PHY}/studium/studiengaenge/`,
   ),
+  {
+    ...deptLink(
+      "physik",
+      "app",
+      "Astro and Particle Physics",
+      "Kursanmeldung, Module, Masterarbeit und Fragen zum Studiengang",
+      `${PHY}/studium/studiengaenge/msc-astro-and-particle-physics/`,
+    ),
+    programmes: ["msc-astro-and-particle-physics"],
+  },
   deptLink(
     "physik",
     "pruefungsamt",
