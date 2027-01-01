@@ -66,7 +66,7 @@ describe("the connector's approval link", () => {
 
 describe("Android's update address", () => {
   it("is the iOS address's site with runtime-a7, Android's own runtime line", () => {
-    expect(config.updates?.url).toBe("https://updates.studium-autopilot.de/runtime-11/manifest.json");
+    expect(config.updates?.url).toBe("https://updates.studium-autopilot.de/runtime-12/manifest.json");
     expect(withUpdateUrl.androidUpdateUrl(config)).toBe(
       "https://updates.studium-autopilot.de/runtime-a7/manifest.json",
     );
