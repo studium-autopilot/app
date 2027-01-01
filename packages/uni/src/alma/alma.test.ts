@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import consent from "../../fixtures/alma/consent.html?raw";
-import enrollments from "../../fixtures/alma/enrollments-empty.html?raw";
 import rejectedPage from "../../fixtures/alma/login-rejected.html?raw";
 import maintenance from "../../fixtures/alma/maintenance.html?raw";
 import mfa from "../../fixtures/alma/mfa.html?raw";
@@ -9,20 +8,14 @@ import loggedIn from "../../fixtures/alma/start-logged-in.html?raw";
 import timetable from "../../fixtures/alma/timetable.html?raw";
 import { ALMA_PATHS } from "../config";
 import { parseHtml } from "../html/tree";
-import { decodeForm, fakeSession, html, redirect, type FakeReply, type SentRequest } from "../http/fakeTransport";
-import type { Session } from "../http/session";
-import type { AbortSignalLike } from "../http/transport";
+import { decodeForm, html, redirect, type FakeReply } from "../http/fakeTransport";
 import { hostOf, parseUrl } from "../http/url";
-import { attemptLogin, type LoginStateStore } from "../login/attempt";
-import { INITIAL_LOGIN_STATE, type LoginState } from "../login/policy";
+import { fakeAlma, logouts, posts } from "./fakeAlma";
 import { almaPageKind, classifyAlmaLoginFailure, readAlmaLoginForm } from "./pages";
-import { almaPasswordLogin, createAlma, createRunQueue } from "./session";
 import { isAlmaTimetableFeedUrl, readTimetableFeedLink } from "./timetable";
 
 const A = "https://alma.uni-tuebingen.de";
 const START = `${A}${ALMA_PATHS.start}`;
-const USER = "zxabc01";
-const SECRET = "Kw-Alma/9 ü&x";
 const LINK =
   "https://alma.uni-tuebingen.de:443/alma/pages/cm/exa/timetable/individualTimetableCalendarExport.faces" +
   "?user=00000000-0000-4000-8000-00000000e1a7&hash=0123456789abcdef0123456789abcdef&termgroup=";
@@ -111,79 +104,9 @@ describe("Alma pages", () => {
   });
 });
 
-/** A scripted Alma: sessions by JSESSIONID cookie, login POST with redirect, logout, timetable flow. */
-function almaServer(
-  options: {
-    password?: string;
-    alreadyIn?: boolean;
-    afterPost?: FakeReply;
-    timetablePage?: string;
-    startReply?: FakeReply;
-  } = {},
-) {
-  const sessions = new Map<string, boolean>();
-  let next = 1;
-  const log: SentRequest[] = [];
-  const server = (request: SentRequest): FakeReply => {
-    log.push(request);
-    const path = parseUrl(request.url)?.path ?? "";
-    const query = parseUrl(request.url)?.query ?? "";
-    let id = /JSESSIONID=(\w+)/.exec(request.cookies)?.[1];
-    const fresh = !id || !sessions.has(id);
-    if (!id || !sessions.has(id)) {
-      id = `S${next++}`;
-      sessions.set(id, !!options.alreadyIn);
-    }
-    const cookie = fresh ? { setCookies: [`JSESSIONID=${id}; Path=/alma`] } : {};
-    const isIn = sessions.get(id) === true;
-    if (path === ALMA_PATHS.start) return options.startReply ?? html(isIn ? loggedIn : anonymous, cookie);
-    if (path === "/alma/rds" && query.includes("auth.login") && request.method === "POST") {
-      if (options.afterPost) return options.afterPost;
-      const body = decodeForm(request.body ?? "");
-      if (body.get("asdf") !== USER || body.get("fdsa") !== (options.password ?? SECRET)) return html(rejectedPage);
-      sessions.delete(id);
-      const newId = `S${next++}`;
-      sessions.set(newId, true);
-      return redirect("/alma/rds", 302, { setCookies: [`JSESSIONID=${newId}; Path=/alma`] });
-    }
-    if (path === "/alma/rds" && query.includes("auth.logout")) {
-      sessions.set(id, false);
-      return redirect(ALMA_PATHS.start);
-    }
-    if (path === "/alma/rds") return redirect(ALMA_PATHS.start);
-    if (path === "/alma/pages/plan/individualTimetable.xhtml")
-      return html(isIn ? (options.timetablePage ?? timetable) : anonymous);
-    if (path === "/alma/pages/cm/exa/enrollment/info/start.xhtml") return html(isIn ? enrollments : anonymous);
-    return { status: 404, body: "" };
-  };
-  return { server, log };
-}
-
-function setup(options: Parameters<typeof almaServer>[0] = {}, initial: LoginState = INITIAL_LOGIN_STATE) {
-  const fake = almaServer(options);
-  const { session, transport } = fakeSession(fake.server, "alma");
-  const store: LoginStateStore & { value: LoginState } = {
-    value: initial,
-    load: async () => store.value,
-    save: async (s) => {
-      store.value = s;
-    },
-  };
-  const login = almaPasswordLogin({ username: USER, readPassword: async () => SECRET });
-  const logIn = (s: Session, signal: AbortSignalLike | null) =>
-    attemptLogin({ login, session: s, store, clock: { now: () => 5 }, trigger: "background", signal });
-  const runs = createRunQueue();
-  const alma = createAlma({ session, logIn, runs });
-  // A second Alma of another piece of work, on the same jar and the app's one queue.
-  const other = createAlma({ session, logIn, runs });
-  return { alma, other, log: fake.log, transport, store };
-}
-const posts = (log: SentRequest[]) => log.filter((r) => r.method === "POST" && r.url.includes("auth.login"));
-const logouts = (log: SentRequest[]) => log.filter((r) => r.url.includes("type=4&category=auth.logout"));
-
 describe("Alma runs", () => {
   it("logs in, reads the timetable link, logs out and forgets the cookies", async () => {
-    const { alma, log, transport } = setup();
+    const { alma, log, transport } = fakeAlma();
     expect(await alma.timetableFeedUrl()).toMatchObject({ kind: "ok", value: LINK });
     const [post] = posts(log);
     expect([...decodeForm(post?.body ?? "").keys()]).toEqual(["userInfo", "ajax-token", "asdf", "fdsa", "submit"]);
@@ -198,20 +121,20 @@ describe("Alma runs", () => {
   });
 
   it("reads the page Belegungen in a run of its own: login, one GET, logout", async () => {
-    const { alma, log, transport } = setup();
+    const { alma, log, transport } = fakeAlma();
     expect(await alma.enrollments()).toMatchObject({ kind: "ok", value: { kind: "none", semester: "WS 2026/27" } });
     expect(log.filter((r) => r.url.includes("enrollment")).map((r) => r.method)).toEqual(["GET"]);
     expect([posts(log).length, logouts(log).length, transport.cleared]).toEqual([1, 1, 1]);
   });
 
   it("reuses a session an interrupted run left behind, and still logs out", async () => {
-    const { alma, log } = setup({ alreadyIn: true });
+    const { alma, log } = fakeAlma({ alreadyIn: true });
     expect((await alma.timetableFeedUrl()).kind).toBe("ok");
     expect([posts(log).length, logouts(log).length]).toEqual([0, 1]);
   });
 
   it("locks after a definite rejection: no second try, no logout", async () => {
-    const { alma, log, store } = setup({ password: "anders" });
+    const { alma, log, store } = fakeAlma({ password: "anders" });
     expect(await alma.timetableFeedUrl()).toEqual({
       kind: "login-failed",
       attempt: { kind: "done", outcome: { kind: "rejected" } },
@@ -232,7 +155,7 @@ describe("Alma runs", () => {
       ["maintenance", html(maintenance), "unavailable"],
     ];
     for (const [label, afterPost, kind] of cases) {
-      const { alma, log } = setup({ afterPost });
+      const { alma, log } = fakeAlma({ afterPost });
       const result = await alma.timetableFeedUrl();
       expect(
         result.kind === "login-failed" && result.attempt.kind === "done" ? result.attempt.outcome.kind : result.kind,
@@ -246,17 +169,17 @@ describe("Alma runs", () => {
     const foreignForm = anonymous
       .split("https://alma.uni-tuebingen.de:443/alma/rds")
       .join("https://alma.example.org/alma/rds");
-    const form = setup({ startReply: html(foreignForm) });
+    const form = fakeAlma({ startReply: html(foreignForm) });
     expect((await form.alma.timetableFeedUrl()).kind).toBe("login-failed");
     expect(form.log.filter((r) => r.method === "POST")).toHaveLength(0);
-    const hop = setup({ afterPost: redirect("https://alma.example.org/stehlen", 307) });
+    const hop = fakeAlma({ afterPost: redirect("https://alma.example.org/stehlen", 307) });
     expect((await hop.alma.timetableFeedUrl()).kind).toBe("login-failed");
     expect(hop.log.filter((r) => hostOf(r.url) !== "alma.uni-tuebingen.de")).toHaveLength(0);
   });
 
   it("stops on 403 and 429 as unavailable", async () => {
     for (const status of [403, 429]) {
-      const { alma, log } = setup({ startReply: { status, headers: { "retry-after": "600" }, body: "" } });
+      const { alma, log } = fakeAlma({ startReply: { status, headers: { "retry-after": "600" }, body: "" } });
       const result = await alma.timetableFeedUrl();
       expect(
         result.kind === "login-failed" && result.attempt.kind === "done" ? result.attempt.outcome : null,
@@ -266,13 +189,13 @@ describe("Alma runs", () => {
   });
 
   it("reports a missing link as unknown and logs out anyway", async () => {
-    const { alma, log } = setup({ timetablePage: loggedIn });
+    const { alma, log } = fakeAlma({ timetablePage: loggedIn });
     expect((await alma.timetableFeedUrl()).kind).toBe("unknown");
     expect(logouts(log)).toHaveLength(1);
   });
 
   it("never overlaps two runs, also of two Almas: the second logs in after the first logged out", async () => {
-    const { alma, other, log } = setup();
+    const { alma, other, log } = fakeAlma();
     const [first, second] = await Promise.all([alma.timetableFeedUrl(), other.timetableFeedUrl()]);
     expect([first.kind, second.kind]).toEqual(["ok", "ok"]);
     const marks = log
