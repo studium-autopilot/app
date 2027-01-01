@@ -22,8 +22,8 @@ const AFTER_EASTER = "2027-03-30";
 
 describe("the last day to withdraw", () => {
   it.each([
-    // § 25 Abs. 1: one working day before a written exam, three before an oral one.
-    ["Kognitionswissenschaft", KOGNI, ["2027-01-29", "2027-01-27"], ["2027-03-25", "2027-03-23"]],
+    // § 25 Abs. 1 and 5: one working day before a written exam; an oral one may be imported and then needs more, so it gets no day.
+    ["Kognitionswissenschaft", KOGNI, ["2027-01-29", null], ["2027-03-25", null]],
     // § 22 Abs. 2: one and six.
     ["Mathematik", MATHS, ["2027-01-29", "2027-01-22"], ["2027-03-25", "2027-03-18"]],
     // § 25 Abs. 1: one for both.

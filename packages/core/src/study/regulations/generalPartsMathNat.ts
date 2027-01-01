@@ -29,7 +29,8 @@ interface OwnPart {
   name: string;
   url: string;
   writtenWorkingDays: number;
-  oralWorkingDays: number;
+  /** Null where the day would be wrong for some of the programme's oral exams. */
+  oralWorkingDays: number | null;
   retakes: readonly number[];
   /** Each retake's deadline counts from the failed attempt before it (`RetakeRule.fromPrevious`). */
   fromPrevious: boolean;
@@ -162,13 +163,15 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
     name: "AT Kognitionswissenschaft M.Sc. 2012",
     url: `${SATZUNGEN}kognitionswissenschaft-msc/`,
     writtenWorkingDays: 1,
-    oralWorkingDays: 3,
+    // § 25 Abs. 1 S. 4 says three, but an exam imported from another programme follows that programme's ordinance (Abs. 5), and the
+    // electives from the Informatik need six: no day rather than one that is three days too late.
+    oralWorkingDays: null,
     // Two retakes, each "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden":
     // the B.Sc. Physik's wording, read the same way.
     retakes: [2, 2],
     fromPrevious: true,
     paragraphs: {
-      withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 783 f."],
+      withdrawal: ["§ 25 Abs. 1 S. 3", "S. 783"],
       illness: ["§ 25 Abs. 2", "S. 784"],
       noShow: ["§ 25 Abs. 1 und 3", "S. 783 f."],
       retake: ["§ 19 Abs. 1 und 2", "S. 781"],
