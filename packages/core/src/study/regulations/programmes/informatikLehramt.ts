@@ -1,6 +1,6 @@
 /**
  * The rules of the Lehramt subject Informatik over the whole study: B.Ed. under the Besonderer Teil of 2015 and M.Ed. under that of
- * 2018, both as amended in 2021, whose earlier versions ran out in 2024 and 2025. Read 29.12.2026 in the cumulated ordinances of
+ * 2018, both as amended in 2021, whose earlier versions ran out in 2025 and 2024. Read 29.12.2026 in the cumulated ordinances of
  * 05.08.2026; each value with its paragraph and page.
  */
 import type { StudyRules } from "../types";

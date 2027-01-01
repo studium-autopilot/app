@@ -187,9 +187,16 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     about: "Erasmus+ nach Sprachen: Französisch und Spanisch über ILIAS, Italienisch bis 20. Januar per E-Mail",
     address: tuebingen("Wilhelmstraße 50"),
     hours: [],
-    people: [{ name: "Vittorio Prada", role: "Erasmus Italien", email: "vittorio.prada@uni-tuebingen.de" }],
+    people: [
+      { name: "Vittorio Prada", role: "Erasmus Italien", email: "vittorio.prada@uni-tuebingen.de" },
+      {
+        name: "Daniele Stramigioli",
+        role: "Erasmus Italien",
+        email: "daniele.stramigioli@romanistik.uni-tuebingen.de",
+      },
+    ],
     email: "romanistik@uni-tuebingen.de",
     web: `${ROM}/studium/studium-im-ausland/`,
-    source: { url: `${ROM}/studium/studium-im-ausland/`, checked: CHECKED },
+    source: { url: `${ROM}/studium/studium-im-ausland/`, checked: "2027-01-01" },
   },
 ];

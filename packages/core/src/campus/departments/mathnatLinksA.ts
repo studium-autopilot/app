@@ -9,6 +9,7 @@ const INF = `${MNF}/informatik`;
 const PSY = `${MNF}/psychologie`;
 const BIO = `${MNF}/biologie`;
 const PHY = `${MNF}/physik`;
+const READ_LEHRAMT = "2026-12-29";
 
 export const MATHNAT_LINKS_A: readonly Portal[] = [
   // Informatik
@@ -48,6 +49,7 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
     "Studienberatung, Anerkennung, Übergang in den M.Ed.",
     `${INF}/studium/studierende/lehre-studienorganisation/studiengaenge/informatik-lehramt/`,
     ["teaching"],
+    READ_LEHRAMT,
   ),
   deptLink(
     "informatik",
@@ -149,6 +151,8 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
       "NwT Bachelor of Education",
       "Studienverlauf, Kurse in Göppingen, Hochschule Esslingen, Fachschaft NwT",
       `${PHY}/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/`,
+      undefined,
+      READ_LEHRAMT,
     ),
     programmes: ["bed-nwt"],
   },
@@ -159,6 +163,8 @@ export const MATHNAT_LINKS_A: readonly Portal[] = [
       "NwT Master of Education",
       "Studienverlauf, Schulpraxissemester, Masterarbeit",
       `${PHY}/studium/studiengaenge/med-naturwissenschaft-und-technik-lehramt-gymnasium/`,
+      undefined,
+      READ_LEHRAMT,
     ),
     programmes: ["med-nwt"],
   },

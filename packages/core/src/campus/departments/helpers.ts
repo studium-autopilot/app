@@ -1,6 +1,6 @@
 /**
  * Shared helpers, URL bases and cross-department builders for the non-WiWi departments under `campus/departments/`.
- * Every URL and fact here was checked live on `CHECKED` (`2026-12-22`).
+ * Every URL and fact here was checked live on `CHECKED` (`2026-12-22`) unless an entry names its own day.
  */
 import type { Address, Contact, OfficeHours, Person, Place, Portal, WeeklySlot } from "../types";
 
@@ -53,6 +53,7 @@ export const deptLink = (
   about: string,
   url: string,
   only?: Portal["for"],
+  checked = CHECKED,
 ): Portal => ({
   id: `${department}-${suffix}`,
   department,
@@ -60,7 +61,7 @@ export const deptLink = (
   about,
   url,
   ...(only ? { for: only } : {}),
-  source: { url, checked: CHECKED },
+  source: { url, checked },
 });
 
 export const deptPlace = (
