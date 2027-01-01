@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { goBack, openPageLink } from "../../runtime/navigation";
-import { entryIds } from "../../services/sharedWindows";
+import { pageEvent } from "../../services/sharedWindows";
 import {
   Button,
   Card,
@@ -40,6 +40,8 @@ import { SharedEntries } from "./SharedEntries";
 import { useEventActions } from "./useEventActions";
 import { WINDOW_LINK_LABEL, windowLink } from "./windowLink";
 
+const NO_GROUPS: ReadonlyMap<string, string | null> = new Map();
+
 /**
  * One date: the title with kind · module under it (as every detail page puts its second line), the day, time · place, pills,
  * description, a note written before (no field any more, Philip, 16.12.), Erledigt, Ausblenden. An exam Prüfungen lists has no
@@ -48,16 +50,22 @@ import { WINDOW_LINK_LABEL, windowLink } from "./windowLink";
  * list, which then keeps that group's date only (the date shown here may be another group's). A registration window's main button
  * leads to where one registers (`windowLink`): Prüfungen's checklist, Alma, or the ILIAS course. "Quelle öffnen" stands among the
  * actions; the footnote says where it comes from: the source, the organising group, the source's own words ("Rundmail … vom …").
+ * An exam registration several subjects share keeps all of that per subject (`SharedEntries`): nothing acts on two at once.
  * The title is a page's title like every other and the page's one serif: a serif day under it outranked a smaller title (review
  * o4) and competed with a larger one (review 18.11.).
  */
 export function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const study = useSnapshotSelector((s) => s.study);
+  const { study, departments } = useSnapshotSelector(
+    (s) => ({ study: s.study, departments: s.interests.groupDepartments ?? NO_GROUPS }),
+    shallowEqual,
+  );
   const { today } = useNow();
   // Alma's window of a course is no event of the lists, but Termine's registrations and the sheets open it here.
-  // A link may name any entry of a window two subjects share.
-  const event = study.events.find((e) => entryIds(e).includes(id)) ?? study.courseWindows?.find((e) => e.id === id);
+  const event = useMemo(
+    () => pageEvent(id, study.events, study.eventStates, departments) ?? study.courseWindows?.find((e) => e.id === id),
+    [id, study, departments],
+  );
   const listed = useMemo(
     () => event?.category === "exam" && listsExam(examsModel(study, today), event.id),
     [event, study, today],
@@ -162,7 +170,6 @@ function EventDetail({ event }: { event: StudyEvent }) {
           </Txt>
         ) : null}
       </Card>
-      {event.sharedBy ? <SharedEntries entries={event.sharedBy} /> : null}
       {register ? (
         <View style={styles.actions}>
           {register.kind === "checklist" ? (
@@ -182,47 +189,55 @@ function EventDetail({ event }: { event: StudyEvent }) {
           )}
         </View>
       ) : null}
-      {note ? (
-        <Card>
-          <Txt variant="meta" tone="muted">
-            Notiz
-          </Txt>
-          <Txt selectable>{note}</Txt>
-        </Card>
-      ) : null}
-      {doneable ? (
-        <RowGroup>
-          {/* Ticked, it leaves Heute, the reminders, the widgets and the month; Termine's lists keep it as "erledigt". */}
-          <SwitchRow
-            title="Erledigt"
-            detail={tickDetail(tick, deviceWord())}
-            value={tick.done}
-            onChange={(done) => void setDone(done)}
-          />
-        </RowGroup>
-      ) : null}
-      <View style={styles.actions}>
-        {chooseGroup ? <Button label="Gruppe wählen" icon="person.2" variant="quiet" onPress={chooseGroup} /> : null}
-        {event.source === "own" ? (
-          <>
-            <Button label="Bearbeiten" icon="pencil" onPress={edit} />
-            <Button
-              label="Löschen"
-              icon="trash"
-              variant="quiet"
-              destructive
-              onPress={() => remove(() => goBack("/termine"))}
-            />
-          </>
-        ) : (
-          <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
-        )}
-        {link && !(register && "url" in register && register.url === link) ? (
-          <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} />
-        ) : null}
-      </View>
-      {/* Where it comes from, as every page closes: the link stands among the actions, as on a session's sheet. */}
-      <Footnote>{source}</Footnote>
+      {event.sharedBy ? (
+        <SharedEntries entries={event.sharedBy} />
+      ) : (
+        <>
+          {note ? (
+            <Card>
+              <Txt variant="meta" tone="muted">
+                Notiz
+              </Txt>
+              <Txt selectable>{note}</Txt>
+            </Card>
+          ) : null}
+          {doneable ? (
+            <RowGroup>
+              {/* Ticked, it leaves Heute, the reminders, the widgets and the month; Termine's lists keep it as "erledigt". */}
+              <SwitchRow
+                title="Erledigt"
+                detail={tickDetail(tick, deviceWord())}
+                value={tick.done}
+                onChange={(done) => void setDone(done)}
+              />
+            </RowGroup>
+          ) : null}
+          <View style={styles.actions}>
+            {chooseGroup ? (
+              <Button label="Gruppe wählen" icon="person.2" variant="quiet" onPress={chooseGroup} />
+            ) : null}
+            {event.source === "own" ? (
+              <>
+                <Button label="Bearbeiten" icon="pencil" onPress={edit} />
+                <Button
+                  label="Löschen"
+                  icon="trash"
+                  variant="quiet"
+                  destructive
+                  onPress={() => remove(() => goBack("/termine"))}
+                />
+              </>
+            ) : (
+              <Button label="Ausblenden" icon="eye.slash" variant="quiet" onPress={hide} />
+            )}
+            {link && !(register && "url" in register && register.url === link) ? (
+              <Button label="Quelle öffnen" icon="safari" variant="quiet" onPress={() => void Linking.openURL(link)} />
+            ) : null}
+          </View>
+          {/* Where it comes from, as every page closes: the link stands among the actions, as on a session's sheet. */}
+          <Footnote>{source}</Footnote>
+        </>
+      )}
     </Screen>
   );
 }

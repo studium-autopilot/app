@@ -5,8 +5,7 @@
  * clears every one: a tick left on another entry would keep the rows struck and the reminders off, and undoing it would take
  * finding that row. Switching it on ticks the sheet's weekday dates too, so the tick outlasts the student picking their group,
  * which leaves only that group's date. Switching it off after that clears the dates the list no longer shows as well, with their
- * twins: left ticked, they would silence the sheet again once the group changes or Alma cancels it. An exam registration two
- * subjects share (`StudyEvent.sharedBy`) ticks and clears every subject's entry.
+ * twins: left ticked, they would silence the sheet again once the group changes or Alma cancels it.
  */
 import {
   eventStateOf,
@@ -16,7 +15,6 @@ import {
   type EventState,
   type StudyEvent,
 } from "@studium-autopilot/core";
-import { entryIds } from "../../services/sharedWindows";
 import type { DeviceWord } from "../settings/storageText";
 
 export interface EventTick {
@@ -55,8 +53,8 @@ export function eventTick(
   return {
     done: own || others.some(ticked),
     ...(!own && twinDone ? { viaTwin: twin } : {}),
-    ticks: [...entryIds(event), ...sheet.map((other) => other.id)],
-    clears: [...new Set([...entryIds(event), ...[...others, ...before].filter(ticked).map((other) => other.id)])],
+    ticks: [event.id, ...sheet.map((other) => other.id)],
+    clears: [...new Set([event.id, ...[...others, ...before].filter(ticked).map((other) => other.id)])],
   };
 }
 

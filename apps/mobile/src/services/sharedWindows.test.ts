@@ -1,85 +1,18 @@
-import {
-  dashboardTiles,
-  dueSoon,
-  followedGroups,
-  groupDepartmentsOf,
-  registrations,
-  weekAgenda,
-  widgetSnapshot,
-  type EventState,
-  type IsoDate,
-  type StudyData,
-  type StudyEvent,
-} from "@studium-autopilot/core";
+import { dashboardTiles, dueSoon, registrations, weekAgenda, widgetSnapshot } from "@studium-autopilot/core";
+import type { EventState, StudyData, StudyEvent } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { calendarDates } from "../screens/dates/calendarDates";
-import { eventTick } from "../screens/dates/eventTick";
 import { dateChanges } from "./dateChanges";
 import { planNotifications, remindedDates } from "./notificationPlan";
 import { notificationText } from "./notificationText";
-import { entryIds } from "./sharedWindows";
-import { createStudyView } from "./studyView";
-import { event, NOW, planData } from "./testing/planData";
+import { NOW } from "./testing/planData";
+import { study, ticked, TODAY, window } from "./testing/sharedWindows";
 
-const TODAY = "2026-11-09";
-const GROUPS = [
-  { id: "pruefungsamt", kind: "university" as const, department: "wiwi" },
-  ...["geschichte", "politik", "sport", "anglistik"].map((department) => ({
-    id: `pruefungsamt-${department}`,
-    kind: "university" as const,
-    department,
-  })),
-];
-
-const window = (group: string, name: string, fields: Partial<StudyEvent> & { until?: IsoDate } = {}): StudyEvent => {
-  const { until = "2027-01-18", ...rest } = fields;
-  return event({
-    id: `central:${name}`,
-    source: "central",
-    title: `Prüfungsanmeldung ${name} WS 2026/27`,
-    category: "deadline",
-    start: "2026-12-07",
-    end: until,
-    place: "Alma",
-    groupId: group,
-    info: `Text für ${name}.`,
-    sourceUrl: `https://uni-tuebingen.de/${encodeURIComponent(name)}/`,
-    registration: { kind: "exam", from: "2026-12-07", until },
-    ...rest,
-  });
-};
 const history = window("pruefungsamt-geschichte", "Geschichte");
 const politics = window("pruefungsamt-politik", "Politikwissenschaft");
 const sport = window("pruefungsamt-sport", "Sport");
 const english = window("pruefungsamt-anglistik", "Anglistik und Amerikanistik");
 const economics = window("pruefungsamt", "Haupttermin");
-
-const ticked = (one: StudyEvent, state: Partial<EventState> = { done: true }): EventState => ({
-  eventId: one.id,
-  done: false,
-  hidden: false,
-  updatedAt: 0,
-  ...state,
-});
-
-/** What the app hands its screens for a student of `departments`. */
-function study(central: StudyEvent[], departments: string[], eventStates: EventState[] = []): StudyData {
-  const { catalog, calendar, profile } = planData([]);
-  const empty = { series: [], sessions: [] };
-  const mine = new Set(departments);
-  return createStudyView().study({
-    ...{ catalog, calendar, profile, modules: [], central, offers: [], ilias: [], own: [], eventStates, courses: [] },
-    interests: {
-      followedGroups: followedGroups(new Map(), mine, GROUPS),
-      hiddenTopics: new Set(),
-      inDepartment: mine.has("wiwi"),
-      departments: mine,
-      groupDepartments: groupDepartmentsOf(GROUPS),
-    },
-    ...{ memberships: [], timetables: { central: empty, alma: empty }, hiddenSeries: new Set<string>() },
-    ...{ iliasGroups: [], groupChoices: new Map<string, string>(), today: TODAY },
-  });
-}
 
 const rows = (data: StudyData) =>
   registrations(data, TODAY, { horizon: "2027-03-31" }).map((row) => [row.event.title, row.closes, row.registered]);
@@ -130,24 +63,25 @@ describe("the exam registration of two subjects on the same days", () => {
     expect(other?.info).toBe(`Geschichte: Text für Geschichte.\nSport: ${rule} ${sport.sourceUrl}`);
   });
 
-  it("ticks and clears both entries, and a tick on one from before leaves the other open", () => {
-    const [one] = pair.events;
-    const ids = [history.id, politics.id];
-    expect(one && entryIds(one)).toEqual(ids);
-    expect(one && eventTick(one, pair.events, [])).toMatchObject({ done: false, ticks: ids });
-
-    const done = study([history, politics], ["geschichte", "politik"], [ticked(history), ticked(politics)]);
-    expect(rows(done)).toEqual([[both, "2027-01-18", true]]);
-    expect(rings(done)).toEqual([]);
-    const [struck] = done.events;
-    expect(struck && eventTick(struck, done.events, done.eventStates)).toMatchObject({ done: true, clears: ids });
-
-    const before = study([history, politics], ["geschichte", "politik"], [ticked(history)]);
-    expect(rows(before)).toEqual([
+  it("keeps a ticked subject and an open one apart, each under its own name, on every screen", () => {
+    const one = study([history, politics], ["geschichte", "politik"], [ticked(history)]);
+    expect(rows(one)).toEqual([
       [history.title, "2027-01-18", true],
       [politics.title, "2027-01-18", false],
     ]);
-    expect(rings(before)).toHaveLength(3);
+    expect(rings(one)).toEqual(["ab heute", "bis Mo 18.01.", "bis morgen"].map((when) => `${politics.title}: ${when}`));
+    const open = "2027-01-14";
+    expect(dueSoon(one, open).map((due) => due.kind === "deadline" && due.deadline.event.title)).toEqual([
+      politics.title,
+    ]);
+    expect(dashboardTiles(one, open).nextDeadline?.event.title).toBe(politics.title);
+    const widgets = widgetSnapshot(one, { series: [], sessions: [] }, { now: () => NOW });
+    expect(widgets.due.map((due) => due.title)).toEqual([politics.title]);
+    expect(calendarDates(one, open).map((date) => date.title)).toContain(politics.title);
+
+    const all = study([history, politics], ["geschichte", "politik"], [ticked(history), ticked(politics)]);
+    expect(rows(all)).toEqual([[both, "2027-01-18", true]]);
+    expect(rings(all)).toEqual([]);
   });
 
   it("stays two rows where anything tells the windows apart, and one subject's is untouched", () => {
@@ -167,8 +101,8 @@ describe("the exam registration of two subjects on the same days", () => {
 
   it("tells a move once, also of one subject that then stands alone", () => {
     const marks = dateChanges(null, remindedDates(pair, TODAY), TODAY).marks;
-    const told = (events: StudyEvent[]) =>
-      dateChanges(marks, remindedDates(study(events, ["geschichte", "politik"]), TODAY), TODAY).changes.map(
+    const told = (events: StudyEvent[], states: EventState[] = []) =>
+      dateChanges(marks, remindedDates(study(events, ["geschichte", "politik"], states), TODAY), TODAY).changes.map(
         (change) => change.item.event.title,
       );
     const [later, laterToo] = [
@@ -178,5 +112,9 @@ describe("the exam registration of two subjects on the same days", () => {
     expect(told([history, politics])).toEqual([]);
     expect(told([later, laterToo])).toEqual([both]);
     expect(told([history, laterToo])).toEqual([politics.title]);
+    // Ticking one off moves nothing, and the open one's later move is still told.
+    const states = [ticked(history)];
+    expect(told([history, politics], states)).toEqual([]);
+    expect(told([history, laterToo], states)).toEqual([politics.title]);
   });
 });

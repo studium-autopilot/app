@@ -26,18 +26,11 @@ interface Entry {
   department: string;
   subject: string;
   /** What must agree for two entries to be one window. */
-  window: string;
+  key: string;
 }
 
-/**
- * A department's general exam registration with both its days, which the student hasn't hidden; null for every other event. The
- * tick is part of the window: Geschichte ticked off says nothing about an open Politikwissenschaft, which must ring on.
- */
-function entryOf(
-  event: StudyEvent,
-  states: readonly EventState[],
-  departments: ReadonlyMap<string, string | null>,
-): Entry | null {
+/** A department's general exam registration with both its days; null for every other event. */
+function entryOf(event: StudyEvent, departments: ReadonlyMap<string, string | null>): Entry | null {
   const { registration } = event;
   if (event.source !== "central" || event.category !== "deadline" || event.cancelled) return null;
   if (registration?.kind !== "exam" || !registration.from || !registration.until) return null;
@@ -47,18 +40,16 @@ function entryOf(
   if (!department || !name || !semester) return null;
   const central = department === CENTRAL_DEPARTMENT;
   if (central ? name !== MAIN_SITTING : /termin/i.test(name)) return null;
-  const state = eventStateOf(states, event.id);
-  if (state?.hidden) return null;
   const { from, fromMinute, until, untilMinute } = registration;
-  const window = [
+  const key = [
     ...[semester, from, fromMinute, until, untilMinute, event.start, event.startMinute, event.end, event.endMinute],
-    ...[event.place, event.resit, event.estimated, event.unofficial, isMandatory(event), state?.done === true],
+    ...[event.place, event.resit, event.estimated, event.unofficial, isMandatory(event)],
   ];
   return {
     event,
     department,
     subject: central ? "Wirtschaftswissenschaft" : name,
-    window: JSON.stringify(window.map((value) => value ?? null)),
+    key: JSON.stringify(key.map((value) => value ?? null)),
   };
 }
 
@@ -89,30 +80,47 @@ function joined(entries: readonly Entry[], first: Entry): StudyEvent {
   };
 }
 
+/** The entries of `events` by window, hidden ones and lone ones too. */
+function windowsOf(events: readonly StudyEvent[], departments: ReadonlyMap<string, string | null>): Entry[][] {
+  const windows = new Map<string, Entry[]>();
+  for (const event of events) {
+    const entry = entryOf(event, departments);
+    if (entry) windows.set(entry.key, [...(windows.get(entry.key) ?? []), entry]);
+  }
+  return [...windows.values()];
+}
+
+/**
+ * A window's subjects in their order, without what the student hid. A department with two such windows on the same days has
+ * none, as nobody can say which of them the other subject's is.
+ */
+function subjectsOf(window: readonly Entry[], states: readonly EventState[]): Entry[] {
+  const shown = window.filter((entry) => !eventStateOf(states, entry.event.id)?.hidden);
+  return shown
+    .filter((entry) => shown.filter((other) => other.department === entry.department).length === 1)
+    .sort((a, b) => compareText(a.subject, b.subject));
+}
+
 /**
  * `events` with the exam registrations several departments share as one event each, in the place and under the id of its first
- * subject; the same array where none is shared. `departments`: each group's (`groupDepartmentsOf`). A department with two such
- * windows on the same days keeps both rows, as nobody can say which of them the other subject's is.
+ * subject; the same array where none is shared. `departments`: each group's (`groupDepartmentsOf`). Ticked and open subjects
+ * stay apart: Geschichte ticked off says nothing about an open Politikwissenschaft, which must ring on.
  */
 export function withSharedWindows(
   events: readonly StudyEvent[],
   states: readonly EventState[],
   departments: ReadonlyMap<string, string | null>,
 ): readonly StudyEvent[] {
-  const windows = new Map<string, Entry[]>();
-  for (const event of events) {
-    const entry = entryOf(event, states, departments);
-    if (entry) windows.set(entry.window, [...(windows.get(entry.window) ?? []), entry]);
-  }
   const shared = new Map<string, StudyEvent | null>();
-  for (const all of windows.values()) {
-    const entries = all
-      .filter((entry) => all.filter((other) => other.department === entry.department).length === 1)
-      .sort((a, b) => compareText(a.subject, b.subject));
-    const [first] = entries;
-    if (!first || entries.length < 2) continue;
-    for (const { event } of entries) shared.set(event.id, null);
-    shared.set(first.event.id, joined(entries, first));
+  for (const window of windowsOf(events, departments)) {
+    const subjects = subjectsOf(window, states);
+    const ticked = (entry: Entry) => eventStateOf(states, entry.event.id)?.done === true;
+    for (const entries of [subjects.filter(ticked), subjects.filter((entry) => !ticked(entry))]) {
+      const [first] = entries;
+      if (!first || entries.length < 2) continue;
+      for (const { event } of entries) shared.set(event.id, null);
+      shared.set(first.event.id, joined(entries, first));
+    }
   }
   if (!shared.size) return events;
   return events.flatMap((event) => {
@@ -121,5 +129,23 @@ export function withSharedWindows(
   });
 }
 
-/** The ids a date stands for: every entry's of a shared window, else its own. */
-export const entryIds = (event: StudyEvent): string[] => event.sharedBy?.map((entry) => entry.event.id) ?? [event.id];
+/**
+ * The date the page of `id` shows, from the lists' `events`: a shared window with all its subjects, ticked or not, so the page
+ * stays as it is while the student ticks one after the other, whichever subject's row or reminder opened it. Without the
+ * subjects they hid; the last one left is a date like any other.
+ */
+export function pageEvent(
+  id: string,
+  events: readonly StudyEvent[],
+  states: readonly EventState[],
+  departments: ReadonlyMap<string, string | null>,
+): StudyEvent | undefined {
+  const entries = events.flatMap((event) => event.sharedBy?.map((entry) => entry.event) ?? [event]);
+  const own = entries.find((event) => event.id === id);
+  const window = windowsOf(entries, departments).find((all) => all.some(({ event }) => event.id === id));
+  if (!own || !window) return own;
+  const subjects = subjectsOf(window, states);
+  const [first] = subjects;
+  if (!first || (!eventStateOf(states, id)?.hidden && !subjects.some(({ event }) => event.id === id))) return own;
+  return subjects.length > 1 ? joined(subjects, first) : first.event;
+}
