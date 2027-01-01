@@ -86,6 +86,8 @@ export function PanoramaScene(props: PanoramaSceneProps) {
     [places, light, hill, from, month],
   );
   const birds = useMemo(() => birdShapes(places.hill, light), [places, light]);
+  // The last house may reach past its end, so its drawing is as wide as the picture.
+  const townFrame = useMemo(() => ({ ...places.town, width }), [places, width]);
   const town = useMemo(() => townShapes(places.town, light), [places, light]);
   const { waiting, minute } = church;
   const { shown: laid, falling, onLanded } = stones;
@@ -118,7 +120,7 @@ export function PanoramaScene(props: PanoramaSceneProps) {
       <Layers frame={places.hill} shapes={birds} moving={moving} />
       <Layers frame={places.hill} shapes={land} moving={moving} />
       <Layers frame={places.hill} shapes={path} moving={moving} />
-      <Layers frame={{ ...places.town, width }} shapes={town} moving={false} />
+      <Layers frame={townFrame} shapes={town} moving={false} />
       <Layers frame={places.church} shapes={built} moving={moving} />
       {hill ? (
         <Walker
@@ -148,7 +150,8 @@ export function PanoramaScene(props: PanoramaSceneProps) {
       </Svg>
       <Ripples frame={frame} light={light} moving={moving} />
       <Svg {...size} style={StyleSheet.absoluteFill}>
-        {river.written.map((date) => (
+        {/* Two exams of one day share their lantern. */}
+        {[...new Set(river.written)].map((date) => (
           <WrittenLantern key={date} x={frame.x(date)} y={lane - 7 * s} s={s} light={light} />
         ))}
         {flags.map(({ id: key, next, kind, x, y, k, rise }) =>

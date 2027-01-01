@@ -2,18 +2,8 @@ import type { IsoDate } from "@studium-autopilot/core";
 import { useIsFocused } from "expo-router/react-navigation";
 import { Animated, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import {
-  contrast,
-  dayMonth,
-  grownWidth,
-  RIVER,
-  textLine,
-  Txt,
-  TYPE,
-  useReduceMotion,
-  useTheme,
-  weekdayShort,
-} from "../../ui";
+import { dayMonth, grownWidth, RIVER, textLine, Txt, TYPE, useReduceMotion, useTheme, weekdayShort } from "../../ui";
+import { readable } from "../today/scene/light";
 import { swing, useLoop } from "../today/scene/useLoop";
 import { clothOf, clothText, flagShape, POLE } from "./flagShape";
 
@@ -36,12 +26,8 @@ export function FlagDate({ date, kind, color, next }: { date: IsoDate; kind: str
   const width = grownWidth(WIDTH, fontScale);
   const height = Math.round(2 * textLine("small", fontScale) * LINES + 4);
   const full = kind === "deadline" ? RIVER.deadline : kind === "exam" ? RIVER.exam : color;
-  const fill = next ? full : theme.tint(color, "soft", colors.card);
-  const ink = !next
-    ? theme.ink(color, fill)
-    : contrast(RIVER.inkDark, fill) >= contrast(RIVER.inkLight, fill)
-      ? RIVER.inkDark
-      : RIVER.inkLight;
+  const soft = theme.tint(color, "soft", colors.card);
+  const { ground: fill, ink } = next ? readable(full) : { ground: soft, ink: theme.ink(color, soft) };
   const frame = next ? null : theme.softFrame(color);
   const line = { color: ink, fontSize: TYPE.caps, lineHeight: LINE };
   return (

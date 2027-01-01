@@ -17,6 +17,7 @@ import {
 import type { Membership } from "../ilias/memberships";
 import { parseSessionTitle } from "../ilias/values";
 import type { DocumentStore } from "./store";
+import { MAX_DEPTH } from "./tree";
 import type { ContainerRow, CourseRow, GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
@@ -57,17 +58,27 @@ export interface IliasGroup {
   dates: readonly GroupDate[];
 }
 
-/** The sessions inside each group, however deep, by the group's ref id. */
+/** The group a row lies in, however deep; null outside one or where a folder in between left ILIAS: only that folder is marked. */
+function groupAbove(rows: ReadonlyMap<string, ContainerRow>, row: ContainerRow): string | null {
+  let current: ContainerRow | undefined = row;
+  for (let depth = 0; current && depth < MAX_DEPTH; depth++) {
+    if (current.type === "grp") return current.id;
+    if (current.removedAt !== null) return null;
+    current = current.parentId === null ? undefined : rows.get(current.parentId);
+  }
+  return null;
+}
+
+/** The sessions inside each group by the group's ref id. */
 function datesByGroup(containers: readonly ContainerRow[]): Map<string, GroupDate[]> {
   const rows = new Map(containers.map((row) => [row.id, row]));
   const dates = new Map<string, GroupDate[]>();
   for (const row of containers) {
-    const session = row.type === "sess" && row.removedAt === null ? parseSessionTitle(row.title, null) : null;
+    const session = row.type === "sess" ? parseSessionTitle(row.title, null) : null;
     if (!session || session.startMinute === null || session.endMinute === null) continue;
     const { date, startMinute, endMinute } = session;
-    let above = row.parentId === null ? undefined : rows.get(row.parentId);
-    while (above && above.type !== "grp") above = above.parentId === null ? undefined : rows.get(above.parentId);
-    if (above) dates.set(above.id, [...(dates.get(above.id) ?? []), { date, startMinute, endMinute }]);
+    const group = groupAbove(rows, row);
+    if (group) dates.set(group, [...(dates.get(group) ?? []), { date, startMinute, endMinute }]);
   }
   return dates;
 }

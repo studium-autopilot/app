@@ -49,8 +49,8 @@ export function walkShapes(
   ];
 }
 
-/** The Zielnote's cloth in its colour: beside its words it stands again, small, and says what it is. */
-export const goalColour = RIVER.coats[1];
+/** The colour of the Zielnote's cloth. */
+const goalColour = RIVER.coats[1];
 
 /** The flag at the Zielnote, flying away from the student. */
 function flagShapes(frame: SceneFrame, light: Light, goal: number, reached: boolean): readonly Shape[] {

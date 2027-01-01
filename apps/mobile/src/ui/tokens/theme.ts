@@ -276,7 +276,7 @@ export const CATEGORY_EDGE = 3;
 export const TAP = 44;
 
 export interface Theme {
-  /** The colour set in its scheme: what colour helpers outside the theme take (`chipColours`, `stripColours`). */
+  /** The colour set in its scheme: what colour helpers outside the theme take (`chipColours`). */
   look: Look;
   scheme: Scheme;
   colourSet: ColourSet;

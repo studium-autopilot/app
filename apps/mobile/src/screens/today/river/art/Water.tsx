@@ -36,7 +36,7 @@ export const Water = memo(function Water({ id, frame, light, month, shapes }: Wa
         </LinearGradient>
         <LinearGradient id={`${id}deep`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={light.waterTop} stopOpacity={0.18} />
-          <Stop offset="0.8" stopColor={light.waterLow} stopOpacity={1} />
+          <Stop offset="0.68" stopColor={light.waterLow} stopOpacity={1} />
         </LinearGradient>
         <ClipPath id={`${id}river`}>
           <Rect x={0} y={water} width={width} height={depth} />

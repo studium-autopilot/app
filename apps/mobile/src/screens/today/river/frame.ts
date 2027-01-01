@@ -25,6 +25,9 @@ export const WIDE = 600;
 const LAND = 90;
 const WATER = 50;
 
+/** The share of the sky, from its top, that the words reach down: it has one colour there, so they read on all of it. */
+export const clearSky = ({ words, water }: Pick<Frame, "words" | "water">) => words / water;
+
 /** A longer greeting or larger text makes the sky taller; the land under it stays as it is. */
 export function frameFor(width: number, river: River, words: number): Frame {
   const s = width >= WIDE ? 1.2 : 1;

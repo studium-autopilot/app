@@ -1,7 +1,7 @@
-/** The building site round the Stiftskirche: the crane, the scaffold with its mason, the square, and the blocks that wait. */
+/** The building site round the Stiftskirche: the crane, the scaffold with its mason, and the blocks that wait. */
 import { RIVER } from "../../../ui/tokens";
 import type { Light } from "../scene/light";
-import { box, dot, n } from "../scene/pen";
+import { dot, n } from "../scene/pen";
 import { chisel, type SceneFrame, type Shape } from "../scene/drawing";
 import type { ChurchFacts } from "./churchFrame";
 import { isTall, PARTS, STONES, wallOf, type Stone } from "./stones";
@@ -24,11 +24,7 @@ export function yardShapes(
   const next = STONES[laid];
   return {
     behind: next ? crane(frame, light, next, wallOf(next.part, laid)) : [],
-    before: [
-      ...(next ? scaffold(frame, light, next, wallOf(next.part, laid)) : []),
-      ...square(frame, light),
-      ...pile(frame, light, waiting),
-    ],
+    before: [...(next ? scaffold(frame, light, next, wallOf(next.part, laid)) : []), ...pile(frame, light, waiting)],
   };
 }
 
@@ -141,17 +137,6 @@ function scaffold(frame: SceneFrame, light: Light, next: Stone, stands: number):
       width: s,
       move: { kind: "arm", x: X(mx + 0.8 * reach), y: Y(stand + 6.2), mirrored: tall },
     },
-  ];
-}
-
-function square({ width, height, ground, s }: SceneFrame, light: Light): readonly Shape[] {
-  const cobbles = Array.from({ length: Math.ceil(width / (8 * s)) }, (_, i) =>
-    box(i * 8 * s + (i % 2) * 3 * s, ground + (4.4 + (i % 3) * 2.7) * s, 4.4 * s, 0.6 * s),
-  );
-  return [
-    { key: "square", d: box(0, ground, width, height - ground), fill: light.paint(RIVER.quay, 0.05) },
-    { key: "kerb", d: box(0, ground, width, 1.6 * s), fill: light.paint(RIVER.quayEdge, 0.05) },
-    { key: "cobbles", d: cobbles.join(""), fill: light.shade, opacity: 0.24 },
   ];
 }
 

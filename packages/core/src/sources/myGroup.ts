@@ -77,10 +77,10 @@ const LONG_DAY =
 /** Short names only right before a time ("Mi. 8:00"), so "Do" in other words doesn't count. */
 const SHORT_DAY = /\b(Mo|Di|Mi|Do|Fr|Sa|Mon|Tues?|Wed|Thu(?:rs?)?|Fri|Sat)\b\.?(?=\s*,?\s*\d)/gi;
 const SPAN =
-  /(\d{1,2})(?:\s?([:.])\s?(\d{2}))?\s*(?:Uhr\s*)?([ap]\.?m\.?)?\s*(?:-|–|—|bis|to)\s*(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d|\.\d)(?:\s*([ap]\.?m\b))?/gi;
+  /(\d{1,2})(?:\s?([:.])\s?(\d{2}))?\s*(?:Uhr\s*)?([ap]\.?m\.?)?\s*(?:-|–|—|bis|to)\s*(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d|\.\d)(?:\s*([ap]\.?m\b)\.?)?/gi;
 /** A start alone: "10:15", or a bare hour only with its word ("10 Uhr", "2 pm"). */
 const START =
-  /(?<![\d.:])(?:(\d{1,2})\s?([:.])\s?(\d{2})(?![\d.])|(\d{1,2})(?=\s*(?:Uhr|[ap]\.?m\b)))(?:\s*([ap])\.?m\b)?/gi;
+  /(?<![\d.:])(?:(\d{1,2})\s?([:.])\s?(\d{2})(?![\d.])|(\d{1,2})(?=\s*(?:Uhr|[ap]\.?m\b)))(?:\s*([ap])\.?m\b\.?)?/gi;
 const QUARTERS = ["00", "15", "30", "45"];
 const ROOM_WORD = /(?:Hörsaal|Hoersaal|Seminarraum|Übungsraum|Raum|HS|SR)(?![A-Za-zÄÖÜäöüß])/i;
 const ROOM_NUMBER = /[A-Z]?\s?\d+(?:[.,]\d+)?[A-Z]?/i;

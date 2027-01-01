@@ -85,6 +85,13 @@ describe("myIliasGroups", () => {
     await row("9", "8", "fold", "Termine");
     await row("10", "9", "sess", "2026-10-20, 10:15 - 11:45: Übung 1");
     await row("11", "8", "sess", "2026-10-27, 10:15 - 11:45: Übung 2", 5);
+    // ILIAS's old schedule: only its folder is marked as gone.
+    await row("13", "8", "fold", "Termine alt", 5);
+    await row("14", "13", "sess", "2026-10-22, 14:15 - 15:45: Übung 1");
+    // A broken chain ends.
+    await row("15", "16", "fold", "a");
+    await row("16", "15", "fold", "b");
+    await row("17", "16", "sess", "2026-10-23, 14:15 - 15:45: Übung 1");
     await row("12", "100", "sess", "2026-10-21, 08:15 - 09:45: Vorlesung");
     await store.putGroups([group("8", "Gruppe 3")]);
     expect((await myIliasGroups(store, bundledCatalog("ecoba-po2023")))[0]?.dates).toEqual([

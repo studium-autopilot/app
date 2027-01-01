@@ -26,6 +26,10 @@ describe("greetingIn", () => {
         }
   });
 
+  it("keeps a size above nothing where there is no room at all", () => {
+    for (const width of [0, 1, 32]) expect(greetingIn(phone({ name: "Anna", width })).size).toBeGreaterThan(0);
+  });
+
   it("keeps the greeting with the name on one line at an ordinary text size, at any hour", () => {
     for (const minute of [60, 9 * 60, 17 * 60, 20 * 60])
       for (const name of ["", "Anna", "Philip"]) {

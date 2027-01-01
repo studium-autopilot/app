@@ -1,5 +1,5 @@
 import { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
-import { WIDE, type Frame } from "../frame";
+import { clearSky, WIDE, type Frame } from "../frame";
 import type { Light } from "../../scene/light";
 import { cloudPath, moonPath, n, steady } from "../../scene/pen";
 import type { Sun } from "../../scene/sun";
@@ -34,7 +34,7 @@ export function Sky({
       <Defs>
         <LinearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           {/* One colour as far down as the words reach. */}
-          <Stop offset={n(Math.min(0.7, words / water))} stopColor={light.top} />
+          <Stop offset={n(clearSky(frame))} stopColor={light.top} />
           <Stop offset="1" stopColor={light.low} />
         </LinearGradient>
       </Defs>

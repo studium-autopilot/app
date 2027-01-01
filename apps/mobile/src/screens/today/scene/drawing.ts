@@ -21,12 +21,16 @@ export interface Shape {
   move?: Move;
 }
 
+/** Parts of one thing move as one; a second thing of its kind has another point. */
+const alike = (a?: Move, b?: Move) =>
+  a?.kind === b?.kind && a?.x === b?.x && a?.y === b?.y && a?.mirrored === b?.mirrored;
+
 /** The shapes in their order, parted wherever one moves: each part is a layer of its own. */
 export function layersOf(shapes: readonly Shape[]): readonly { move?: Move; shapes: readonly Shape[] }[] {
   const layers: { move?: Move; shapes: Shape[] }[] = [];
   for (const shape of shapes) {
     const last = layers[layers.length - 1];
-    if (last && last.move?.kind === shape.move?.kind) last.shapes.push(shape);
+    if (last && alike(last.move, shape.move)) last.shapes.push(shape);
     else layers.push({ move: shape.move, shapes: [shape] });
   }
   return layers;

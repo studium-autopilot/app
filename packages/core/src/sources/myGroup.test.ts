@@ -22,6 +22,8 @@ describe("parseGroupSlot", () => {
     ["Tutorium 1 - Dienstag, 08:15 - 09: 45 Uhr", { weekday: 2, startMinute: 495, endMinute: 585 }],
     ["Gruppe 9: Mittwoch 14 - 16, E02 (Beispielbau)", { weekday: 3, startMinute: 840, endMinute: 960, room: "E2" }],
     ["Tutorial 2: Thursday 2 pm - 4 pm, Room 12", { weekday: 4, startMinute: 840, endMinute: 960 }],
+    ["Tutorial 2: Thursday 2 - 4 p.m., E02", { weekday: 4, startMinute: 840, endMinute: 960, room: "E2" }],
+    ["Tutorial 2: Thursday 2 p.m., E02", { weekday: 4, startMinute: 840, room: "E2" }],
     ["Group 3, Tue 11 - 1 pm", { weekday: 2, startMinute: 660, endMinute: 780 }],
     ["Group 1 (Monday's tutor): Friday 10:15 to 11:45", { weekday: 5, startMinute: 615, endMinute: 705 }],
     ["Gruppe 2, Dienstag 10 Uhr, Hörsaal 11", { weekday: 2, startMinute: 600, room: "11" }],

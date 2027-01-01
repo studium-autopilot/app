@@ -25,20 +25,24 @@ export interface Light extends Omit<SkyFrame, "altitude"> {
 const TEXT = 4.5;
 
 /**
- * The upper sky and the ink of the words on it. For some minutes at dawn and at dusk the sky is of a middle brightness, on which
- * neither ink reads: it is taken to the nearest brightness that carries one, a step too small to notice.
+ * A ground (the upper sky, a flag's cloth) and the ink of the words on it. On a middle brightness, as the sky's for some minutes
+ * at dawn and at dusk, neither ink reads: it is taken to the nearest brightness that carries one, a step too small to notice.
  */
-function readable(sky: string): { top: string; ink: string } {
+export function readable(ground: string): { ground: string; ink: string } {
   const [ink, other] =
-    contrast(RIVER.inkDark, sky) >= contrast(RIVER.inkLight, sky)
+    contrast(RIVER.inkDark, ground) >= contrast(RIVER.inkLight, ground)
       ? [RIVER.inkDark, RIVER.inkLight]
       : [RIVER.inkLight, RIVER.inkDark];
-  if (contrast(ink, sky) >= TEXT) return { top: sky, ink };
+  if (contrast(ink, ground) >= TEXT) return { ground, ink };
   const lighter = luminance(ink) < luminance(other);
   const goal = lighter ? TEXT * (luminance(ink) + 0.05) - 0.05 : (luminance(ink) + 0.05) / TEXT - 0.05;
   // A hair further than the goal, for the rounding to whole colour steps.
-  return { top: atLuminance(sky, lighter ? goal + 0.006 : goal - 0.006), ink };
+  return { ground: atLuminance(ground, lighter ? goal + 0.006 : goal - 0.006), ink };
 }
+
+/** Under the first and over the last of these heights of the sun the light stays as it is. */
+const [DARKEST, BRIGHTEST] = [-12, 15];
+export const litHeight = (altitude: number) => Math.min(BRIGHTEST, Math.max(DARKEST, altitude));
 
 /** The light of the picture with the sun where it is: a mixture of the two frames around its height. */
 export function lightAt({ altitude, rising }: Pick<Sun, "altitude" | "rising">): Light {
@@ -50,7 +54,7 @@ export function lightAt({ altitude, rising }: Pick<Sun, "altitude" | "rising">):
   const share = span > 0 ? Math.min(1, Math.max(0, (altitude - low.altitude) / span)) : 1;
   const colour = (key: "top" | "low" | "shade" | "waterTop" | "waterLow" | "orb") => mix(high[key], low[key], share);
   const number = (key: "dim" | "windows") => low[key] + (high[key] - low[key]) * share;
-  const { top, ink } = readable(colour("top"));
+  const { ground: top, ink } = readable(colour("top"));
   const horizon = colour("low");
   const shade = colour("shade");
   const dim = number("dim");

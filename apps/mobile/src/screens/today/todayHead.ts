@@ -120,5 +120,6 @@ export function greetingIn({ minute, name: given, width, aside, size: full }: Gr
   const all = forms(full);
   const lines = all[all.length - 1] ?? [words];
   const fitting = Math.min(...lines.map((line, i) => room(i) / needs(line, 1)));
-  return { lines, size: Math.min(full, Math.floor(fitting * 2) / 2) };
+  // Never nothing: a page out of sight may have no room at all.
+  return { lines, size: Math.max(1, Math.min(full, Math.floor(fitting * 2) / 2)) };
 }

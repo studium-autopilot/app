@@ -48,8 +48,7 @@ export function usePanoramaHead(width: number, minute: number, name: string | un
 
 /**
  * Heute's head, in the picture's sky: the greeting in the display serif with the magnifier at its end, which opens the search
- * Studium's head opens, and under it the date and the week. VoiceOver reads the greeting as one heading; the week is the
- * river's to say.
+ * Studium's head opens, and under it the date and the week. VoiceOver reads the greeting as one heading.
  */
 export function PanoramaHead({ minute, name, width, lines, ink, onHeight }: PanoramaHeadProps) {
   const head = usePanoramaHead(width, minute, name, lines.length);
