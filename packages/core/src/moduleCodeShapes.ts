@@ -179,6 +179,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["INFO-4110", "BIO-4120", "ML-4103", "MEDI-4510", "MEDZ-4250", "INFO-4504-V", "INFO-4317a"],
   },
+  ...KOGNITIONSWISSENSCHAFT_MASTER_SHAPES,
   {
     // The few modules the Veranstaltungsverzeichnis prints only without a dash (BIOINF4270, MEDZ4610). The list prints most
     // Bioinformatik modules as "BIOINF4110 (entspricht BIO-4110)" too, and the catalog keeps the ordinance's BIO-4110, so these
@@ -188,7 +189,6 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["BIOINF4270", "MEDZ4610"],
   },
-  ...KOGNITIONSWISSENSCHAFT_MASTER_SHAPES,
   {
     // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
     // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
