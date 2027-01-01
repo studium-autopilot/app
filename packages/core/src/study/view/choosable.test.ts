@@ -8,8 +8,11 @@ import type { ModuleState } from "../plan/status";
 import { profile, studyData } from "../testFixtures";
 import { studyProgress } from "./progress";
 
-const choosable = (track: string, modules: readonly ModuleState[] = []) => {
-  const catalog = bundledCatalog("msc-kognitionswissenschaft-po2018");
+const choosable = (
+  track: string,
+  modules: readonly ModuleState[] = [],
+  catalog = bundledCatalog("msc-kognitionswissenschaft-po2018"),
+) => {
   const data = studyData({ catalog, modules, profile: profile({ studyStart: "WS 2026/27", track }) });
   return studyProgress(data, "2026-12-14").semesters.flatMap((semester) => semester.choosable);
 };
@@ -25,6 +28,16 @@ describe("wählbare Module", () => {
   it("leaves out the rest of a one-of-two block once one is chosen, until that one is failed", () => {
     expect(choosable("lifeSciences", [{ code: "INFM1110", status: "planned" }])).not.toContain("INFM1120");
     expect(choosable("lifeSciences", [{ code: "INFM1110", status: "failed" }])).toContain("INFM1120");
+  });
+
+  it("leaves out the other seminars of the M.Sc. Medizininformatik once one is chosen, unless they count elsewhere", () => {
+    const catalog = bundledCatalog("msc-medizininformatik-po2021");
+    for (const track of ["variantA", "variantB", "variantC"]) {
+      expect(choosable(track, [], catalog)).toEqual(expect.arrayContaining(["BIO-4322", "MEDZ-4521"]));
+      const left = choosable(track, [{ code: "MEDZ-4520", status: "planned" }], catalog);
+      expect(left).not.toContain("BIO-4322");
+      expect(left).toContain("MEDZ-4521");
+    }
   });
 });
 

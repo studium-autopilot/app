@@ -342,13 +342,11 @@
       "graded": true,
       "areas": [],
       "recommendedSemester": 2,
-      "offered": [
-        "summer"
-      ],
+      "offered": [],
       "languages": [
         "en"
       ],
-      "assessment": "oral exam (30 min) or no exam",
+      "assessment": "oral exam (30 min) or no exam; nur jedes zweite Jahr angeboten (im WS 26/27)",
       "countsTowardDegree": true
     },
     {
@@ -722,6 +720,13 @@
         "APP105"
       ],
       "note": "One can start in the summer too; there is no plan for that. APP102 runs only in summer, APP105 only in winter."
+    },
+    {
+      "id": "app222Years",
+      "modules": [
+        "APP222"
+      ],
+      "note": "The sheet of APP222 (p. 31) says 'Every 2nd year' and names no term; the overview recommends semester 2. The department's list of lectures has it in WS 2026/27, so no term is given here. Which semester comes next is not published."
     },
     {
       "id": "abroad",

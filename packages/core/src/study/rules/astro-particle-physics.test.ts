@@ -68,6 +68,12 @@ describe.each([
   });
 });
 
+it("says that APP222 runs only every second year (handbook p. 31), and names no term for it", () => {
+  const module = po2025.modules.find((m) => m.code === "APP222");
+  expect(module?.assessment).toContain("nur jedes zweite Jahr");
+  expect(module?.offered).toEqual([]);
+});
+
 describe("APP401 and APP402", () => {
   it("name each PO's own module: 12 CP under PO 2025, 15 under PO 2017", () => {
     const title = "APP401 Scientific Specialisation in Thesis Topic";
