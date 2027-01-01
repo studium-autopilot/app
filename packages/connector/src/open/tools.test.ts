@@ -54,6 +54,9 @@ describe("/open/mcp", () => {
     const termine = DEMO_CENTRAL["termine.json"] as { termine: object[] };
     const quellen = DEMO_CENTRAL["quellen.json"] as { gruppen: object[] };
     const group = { id: "pruefungsamt-erfunden", name: "Erfunden", art: "uni", fachbereich: "erfunden", kanaele: [] };
+    // Groups only the file knows: their dates show that it is read, not the app's own list.
+    const wiwi = { ...group, id: "erfunden-wiwi", fachbereich: "wiwi" };
+    const everyone = { ...group, id: "erfunden-alle", fachbereich: "alle" };
     const files = {
       ...DEMO_CENTRAL,
       "termine.json": {
@@ -61,6 +64,8 @@ describe("/open/mcp", () => {
         termine: [
           date("eigene", "pruefungsamt", "Frist"),
           date("uni", "universitaet", "Veranstaltung"),
+          date("eigene-neu", wiwi.id, "Frist"),
+          date("uni-neu", everyone.id, "Frist"),
           date("fremde", group.id, "Frist"),
           date("fremde-klausur", group.id, "Prüfung"),
           date("fremde-phase", group.id, "Lehre"),
@@ -76,7 +81,9 @@ describe("/open/mcp", () => {
       return result.dates.map((row) => row.id).sort();
     };
     const own = ["central:eigene", "central:uni"];
-    expect(await listed({ ...quellen, gruppen: [...quellen.gruppen, group] })).toEqual(own);
+    const gruppen = [...quellen.gruppen, group, wiwi, everyone];
+    const listedByFile = ["central:eigene", "central:eigene-neu", "central:uni", "central:uni-neu"];
+    expect(await listed({ ...quellen, gruppen })).toEqual(listedByFile);
     expect(await listed(undefined)).toEqual(own);
   });
 

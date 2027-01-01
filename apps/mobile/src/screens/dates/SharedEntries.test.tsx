@@ -142,6 +142,8 @@ describe("the page of an exam registration several subjects share", () => {
   it("hides one subject, says which, brings back only that one, and closes with the last", async () => {
     const app = student([history, politics, sport], ["geschichte", "politik", "sport"]);
     await app.page(history.id).tap("Ausblenden, Politikwissenschaft");
+    // After every hiding: the next page starts the count anew.
+    expect(backed()).toBe(0);
     await app.page(history.id).tap("Ausblenden, Geschichte");
     expect(backed()).toBe(0);
     expect(toasts.map((toast) => toast.text)).toEqual([
@@ -157,6 +159,7 @@ describe("the page of an exam registration several subjects share", () => {
     const back = app.page(history.id);
     expect(back.title).toBe("Prüfungsanmeldung Geschichte und Sport WS 2026/27");
     await back.tap("Ausblenden, Geschichte");
+    expect(backed()).toBe(0);
     await app.page(history.id).tap("Ausblenden");
     expect(backed()).toBe(1);
     expect(toasts.at(-1)?.text).toBe("Ausgeblendet.");
