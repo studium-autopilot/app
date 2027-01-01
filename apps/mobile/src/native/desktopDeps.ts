@@ -4,8 +4,8 @@
  * connections, the two SQLite files, the secrets (DPAPI), the student's folder in Explorer and the text of its PDFs.
  *
  * What stays as on web for now, so nothing leaves the PC but requests to the university, its mail servers and the central data:
- * no "Fehlt etwas?", notifications denied, no AI connector, no mirror to the student's server and no sync between devices (each absent, so
- * the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
+ * no "Fehlt etwas?", notifications denied, no AI connector, no mirror to the student's server and no sync between devices (each
+ * absent, so the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
  */

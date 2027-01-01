@@ -12,7 +12,7 @@ export interface PdfProcess {
   kill(): boolean;
 }
 
-/** A 300-page script takes about a second; a PDF made to hang the reader is given up after this. */
+/** A 300-page script takes a few seconds on a busy PC; a PDF made to hang the reader is given up after this. */
 export const PDF_TIME_LIMIT_MS = 60_000;
 const IDLE_MS = 10_000;
 
