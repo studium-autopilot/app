@@ -25,7 +25,7 @@ async function receiver(answer: { status: number; location?: string }) {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const local = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
   const here: SuggestionFetch = (url, init) => (asked.push(url), fetch(local, init));
-  return { got, asked, post: createSuggestionPost(here) };
+  return { got, asked, local, post: createSuggestionPost(here) };
 }
 
 it("sends the page's words to the phones' receiver alone, without a cookie, and gives its answer", async () => {
@@ -40,7 +40,7 @@ it("sends the page's words to the phones' receiver alone, without a cookie, and 
 
 it("follows no redirect, and says so when nothing arrived", async () => {
   const other = await receiver({ status: 201 });
-  const { post } = await receiver({ status: 307, location: "http://127.0.0.1:1/" });
+  const { post } = await receiver({ status: 307, location: other.local });
   expect(await post("{}")).toBeNull();
   expect(other.got).toEqual([]);
   expect(await createSuggestionPost(() => Promise.reject(new Error("offline")))("{}")).toBeNull();
