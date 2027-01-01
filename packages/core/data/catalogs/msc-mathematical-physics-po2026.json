@@ -1,0 +1,2741 @@
+{
+  "id": "msc-mathematical-physics-po2026",
+  "programme": "M.Sc. Mathematical Physics",
+  "university": "Universität Tübingen",
+  "department": "mathematik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Mathematical Physics, Besonderer Teil (AmtlBek 16/2026, S. 328)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/mathematical-physics-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/mathematical-physics-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Mathematical Physics, PO 2026",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/mathematik/fachbereich/studium-und-lehre/studierende/modulhandbuecher/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MAT-65-11",
+      "title": "Geometry in Physics",
+      "titleEn": "Geometry in Physics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-12",
+      "title": "Mathematical Quantum Theory",
+      "titleEn": "Mathematical Quantum Theory",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-13",
+      "title": "Mathematical Relativity",
+      "titleEn": "Mathematical Relativity",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-31",
+      "title": "Advanced Topics in Mathematics",
+      "titleEn": "Advanced Topics in Mathematics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-32",
+      "title": "Advanced Topics in Theoretical Physics",
+      "titleEn": "Advanced Topics in Theoretical Physics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-33",
+      "title": "Seminar Knowledge Extension",
+      "titleEn": "Seminar Knowledge Extension",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (45–90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-14",
+      "title": "Mathematical Statistical Physics",
+      "titleEn": "Mathematical Statistical Physics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-15",
+      "title": "Foundations of Quantum Mechanics",
+      "titleEn": "Foundations of Quantum Mechanics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-21",
+      "title": "Advanced Topics in Mathematical Quantum Theory",
+      "titleEn": "Advanced Topics in Mathematical Quantum Theory",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-22",
+      "title": "Advanced Topics in Mathematical Quantum Theory (kurze Version)",
+      "titleEn": "Advanced Topics in Mathematical Quantum Theory (kurze Version)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-23",
+      "title": "Advanced Topics in Mathematical Relativity",
+      "titleEn": "Advanced Topics in Mathematical Relativity",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-41",
+      "title": "Scientific Project",
+      "titleEn": "Scientific Project",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Keine Prüfung; Studienleistung nach Vorgabe der Lehrenden, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-42",
+      "title": "Mathematical Physics Colloquium",
+      "titleEn": "Mathematical Physics Colloquium",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Keine Prüfung; Studienleistung nach Vorgabe der Lehrenden, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-40-43",
+      "title": "Abschlussmodul M.Sc. Mathematische Physik",
+      "titleEn": "Abschlussmodul M.Sc. Mathematische Physik",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit und mündliche Prüfung (mündliche Prüfung nur bestanden/nicht bestanden)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-01",
+      "title": "Einführung in Kommutative Algebra und Algebraische Geometrie",
+      "titleEn": "Einführung in Kommutative Algebra und Algebraische Geometrie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-02",
+      "title": "Kommutative Algebra",
+      "titleEn": "Kommutative Algebra",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-03",
+      "title": "Computeralgebra",
+      "titleEn": "Computeralgebra",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-11",
+      "title": "Algebraische Geometrie",
+      "titleEn": "Algebraische Geometrie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-12",
+      "title": "Algebraische Geometrie und Torische Varietäten",
+      "titleEn": "Algebraische Geometrie und Torische Varietäten",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-13",
+      "title": "Algebraische Transformationsgruppen",
+      "titleEn": "Algebraische Transformationsgruppen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-14",
+      "title": "Algebraische Kurven",
+      "titleEn": "Algebraische Kurven",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-15",
+      "title": "Torische Varietäten und Mori Dream Spaces",
+      "titleEn": "Torische Varietäten und Mori Dream Spaces",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-16",
+      "title": "Einführung in Schemata",
+      "titleEn": "Einführung in Schemata",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-18",
+      "title": "Cox Ringe",
+      "titleEn": "Cox Ringe",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-20",
+      "title": "Einführung in die Berkovich Geometrie",
+      "titleEn": "Einführung in die Berkovich Geometrie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-21",
+      "title": "Algebraische Zahlentheorie",
+      "titleEn": "Algebraische Zahlentheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-22",
+      "title": "Zahlentheorie und Kryptographie",
+      "titleEn": "Zahlentheorie und Kryptographie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-23",
+      "title": "Kryptographie",
+      "titleEn": "Kryptographie",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-24",
+      "title": "Elliptische Funktionen und Elliptische Kurven",
+      "titleEn": "Elliptische Funktionen und Elliptische Kurven",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-25",
+      "title": "Elementare Zahlentheorie",
+      "titleEn": "Elementare Zahlentheorie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-26",
+      "title": "Einführung in die Analytische Zahlentheorie",
+      "titleEn": "Einführung in die Analytische Zahlentheorie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-27",
+      "title": "Elliptische Kurven und Kryptographie",
+      "titleEn": "Elliptische Kurven und Kryptographie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-28",
+      "title": "Elliptische Kurven und Taniyama-Shimura",
+      "titleEn": "Elliptische Kurven und Taniyama-Shimura",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-30",
+      "title": "Software-Obsfuskierung: Gemischte boolesch-arithmetische Ausdrücke",
+      "titleEn": "Software-Obsfuskierung: Gemischte boolesch-arithmetische Ausdrücke",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-31",
+      "title": "Darstellungstheorie endlicher Gruppen",
+      "titleEn": "Darstellungstheorie endlicher Gruppen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-45-32",
+      "title": "Problemlösestrategien",
+      "titleEn": "Problemlösestrategien",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-02",
+      "title": "Konvexe Geometrie",
+      "titleEn": "Konvexe Geometrie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-04",
+      "title": "Tropische Enumerative Geometrie",
+      "titleEn": "Tropische Enumerative Geometrie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-05",
+      "title": "Tropische Enumerative Geometrie - Teil 1",
+      "titleEn": "Tropische Enumerative Geometrie - Teil 1",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-06",
+      "title": "Tropische Enumerative Geometrie - Teil 2",
+      "titleEn": "Tropische Enumerative Geometrie - Teil 2",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-10",
+      "title": "Geometrie von Mannigfaltigkeiten 1",
+      "titleEn": "Geometrie von Mannigfaltigkeiten 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-11",
+      "title": "Geometrie von Mannigfaltigkeiten 2",
+      "titleEn": "Geometrie von Mannigfaltigkeiten 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-12",
+      "title": "Informationsgeometrie",
+      "titleEn": "Informationsgeometrie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-13",
+      "title": "Mathematische Aspekte der 3d Computervision",
+      "titleEn": "Mathematische Aspekte der 3d Computervision",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-14",
+      "title": "Mathematische Aspekte des Deep Learning 1",
+      "titleEn": "Mathematische Aspekte des Deep Learning 1",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-15",
+      "title": "Einführung in Riemannsche Flächen",
+      "titleEn": "Einführung in Riemannsche Flächen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-16",
+      "title": "Riemannsche Geometrie",
+      "titleEn": "Riemannsche Geometrie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-17",
+      "title": "Introduction to Integrable Systems (Classical Mechanics, Riemann Surfaces, and Spectral Theory)",
+      "titleEn": "Introduction to Integrable Systems (Classical Mechanics, Riemann Surfaces, and Spectral Theory)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-18",
+      "title": "Integrable Systems (and Infinite Dimensional Lie Algebras)",
+      "titleEn": "Integrable Systems (and Infinite Dimensional Lie Algebras)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-19",
+      "title": "Mathematische Aspekte des Deep Learning 2",
+      "titleEn": "Mathematische Aspekte des Deep Learning 2",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-20",
+      "title": "Topologie",
+      "titleEn": "Topologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-21",
+      "title": "Algebraische Topologie 1",
+      "titleEn": "Algebraische Topologie 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-22",
+      "title": "Algebraische Topologie 2",
+      "titleEn": "Algebraische Topologie 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-23",
+      "title": "Algebraische Topologie 3",
+      "titleEn": "Algebraische Topologie 3",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-24",
+      "title": "Mathematische Aspekte des Reinforcement Learning",
+      "titleEn": "Mathematische Aspekte des Reinforcement Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-27",
+      "title": "Topologische Vektorräume und Distributionen",
+      "titleEn": "Topologische Vektorräume und Distributionen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-28",
+      "title": "Uniformisierung Riemannscher Flächen",
+      "titleEn": "Uniformisierung Riemannscher Flächen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-29",
+      "title": "Algebraische Kurven und Riemannsche Flächen",
+      "titleEn": "Algebraische Kurven und Riemannsche Flächen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-30",
+      "title": "Geometrische Gruppentheorie",
+      "titleEn": "Geometrische Gruppentheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-40",
+      "title": "Gromov-Witten-Theorie",
+      "titleEn": "Gromov-Witten-Theorie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-50-50",
+      "title": "Hyperbolische Geometrie: axiomatisch, spiegelungsgeometrisch, algebraisch",
+      "titleEn": "Hyperbolische Geometrie: axiomatisch, spiegelungsgeometrisch, algebraisch",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-01",
+      "title": "Funktionalanalysis",
+      "titleEn": "Funktionalanalysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min), mündliche Prüfung (20–30 min) oder Hausarbeit; Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-02",
+      "title": "Nichtlineare Funktionalanalysis",
+      "titleEn": "Nichtlineare Funktionalanalysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-03",
+      "title": "Operatorentheorie",
+      "titleEn": "Operatorentheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-04",
+      "title": "Operatoralgebren",
+      "titleEn": "Operatoralgebren",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-05",
+      "title": "Ergodentheorie",
+      "titleEn": "Ergodentheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-07",
+      "title": "Lineare Kontrolltheorie",
+      "titleEn": "Lineare Kontrolltheorie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-08",
+      "title": "Spektraltheorie positiver Operatoren",
+      "titleEn": "Spektraltheorie positiver Operatoren",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-12",
+      "title": "Harmonische Analyse im euklidischen Raum",
+      "titleEn": "Harmonische Analyse im euklidischen Raum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-13",
+      "title": "Harmonische Analyse auf abelschen Gruppen",
+      "titleEn": "Harmonische Analyse auf abelschen Gruppen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-14",
+      "title": "Harmonische Analyse auf allgemeinen Gruppen",
+      "titleEn": "Harmonische Analyse auf allgemeinen Gruppen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-21",
+      "title": "Einführung in Partielle Differentialgleichungen",
+      "titleEn": "Einführung in Partielle Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-22",
+      "title": "Partielle Differentialgleichungen",
+      "titleEn": "Partielle Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-24",
+      "title": "Nichtlineare elliptische partielle Differentialgleichungen am Beispiel von Minimalflächen",
+      "titleEn": "Nichtlineare elliptische partielle Differentialgleichungen am Beispiel von Minimalflächen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-25",
+      "title": "Einführung in Partielle Differentialgleichungen – Teil 1",
+      "titleEn": "Einführung in Partielle Differentialgleichungen – Teil 1",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-26",
+      "title": "Partielle Differentialgleichungen in konformer Geometrie: das Yamabe Problem",
+      "titleEn": "Partielle Differentialgleichungen in konformer Geometrie: das Yamabe Problem",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-27",
+      "title": "Voll-nichtlineare elliptische Gleichungen",
+      "titleEn": "Voll-nichtlineare elliptische Gleichungen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-28",
+      "title": "Morse-Theorie",
+      "titleEn": "Morse-Theorie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-34",
+      "title": "Einführung in Dynamische Systeme",
+      "titleEn": "Einführung in Dynamische Systeme",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-41",
+      "title": "Einführung in Geometrische Maßtheorie",
+      "titleEn": "Einführung in Geometrische Maßtheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-42",
+      "title": "Geometrische Maßtheorie",
+      "titleEn": "Geometrische Maßtheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-43",
+      "title": "Flächeninhaltsminimierende Ströme",
+      "titleEn": "Flächeninhaltsminimierende Ströme",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-44",
+      "title": "Einführung in Geometrische Maßtheorie – Maßtheoretische Methoden",
+      "titleEn": "Einführung in Geometrische Maßtheorie – Maßtheoretische Methoden",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-45",
+      "title": "Einführung in Geometrische Maßtheorie – Varifaltigkeiten",
+      "titleEn": "Einführung in Geometrische Maßtheorie – Varifaltigkeiten",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-46",
+      "title": "Elastische Kurven",
+      "titleEn": "Elastische Kurven",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-47",
+      "title": "Geometrische Maßtheorie – Varifaltigkeiten",
+      "titleEn": "Geometrische Maßtheorie – Varifaltigkeiten",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-48",
+      "title": "Geometrische Maßtheorie – Ströme",
+      "titleEn": "Geometrische Maßtheorie – Ströme",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-49",
+      "title": "Variationsrechnung",
+      "titleEn": "Variationsrechnung",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-51",
+      "title": "Lie-Gruppen",
+      "titleEn": "Lie-Gruppen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-53",
+      "title": "Automorphe Formen",
+      "titleEn": "Automorphe Formen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min), mündliche Prüfung (20–30 min) oder Hausarbeit; Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-60",
+      "title": "Einführung in die Mathematische Logik",
+      "titleEn": "Einführung in die Mathematische Logik",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-62",
+      "title": "Widerspruchsfreiheitsbeweise",
+      "titleEn": "Widerspruchsfreiheitsbeweise",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-63",
+      "title": "Einführung in die Mengenlehre",
+      "titleEn": "Einführung in die Mengenlehre",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-64",
+      "title": "Mathematische Beweistheorie",
+      "titleEn": "Mathematische Beweistheorie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-65",
+      "title": "Explizite Mathematik",
+      "titleEn": "Explizite Mathematik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung; Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-55-71",
+      "title": "Operatoralgebren und ihre Anwendungen in Statistischer Mechanik",
+      "titleEn": "Operatoralgebren und ihre Anwendungen in Statistischer Mechanik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-01",
+      "title": "Geometrische Evolutionsgleichungen",
+      "titleEn": "Geometrische Evolutionsgleichungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-02",
+      "title": "Geometrische Variationsprobleme",
+      "titleEn": "Geometrische Variationsprobleme",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-03",
+      "title": "Topics in Mathematical Relativity",
+      "titleEn": "Topics in Mathematical Relativity",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-04",
+      "title": "Raumartige Hyperflächen in Lorentz-Mannigfaltigkeiten",
+      "titleEn": "Raumartige Hyperflächen in Lorentz-Mannigfaltigkeiten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-06",
+      "title": "Der Ricci-Fluss Riemannscher Metriken",
+      "titleEn": "Der Ricci-Fluss Riemannscher Metriken",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-07",
+      "title": "Special Relativity",
+      "titleEn": "Special Relativity",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-08",
+      "title": "Nullgeometrie in allgemeiner Relativitätstheorie",
+      "titleEn": "Nullgeometrie in allgemeiner Relativitätstheorie",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-09",
+      "title": "The Einstein Constraint Equations",
+      "titleEn": "The Einstein Constraint Equations",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-10",
+      "title": "Ausgewählte Themen zu Evolutionsgleichungen für Untermannigfaltigkeiten (mit Übungen)",
+      "titleEn": "Ausgewählte Themen zu Evolutionsgleichungen für Untermannigfaltigkeiten (mit Übungen)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-11",
+      "title": "Ausgewählte Themen zu Evolutionsgleichungen für Untermannigfaltigkeiten (ohne Übungen)",
+      "titleEn": "Ausgewählte Themen zu Evolutionsgleichungen für Untermannigfaltigkeiten (ohne Übungen)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-12",
+      "title": "Das Positive Masse Theorem",
+      "titleEn": "Das Positive Masse Theorem",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-35",
+      "title": "Nichtlineare elliptische und parabolische partielle Differentialgleichungen",
+      "titleEn": "Nichtlineare elliptische und parabolische partielle Differentialgleichungen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-60-36",
+      "title": "Voll nichtlineare elliptische und parabolische partielle Differentialgleichungen",
+      "titleEn": "Voll nichtlineare elliptische und parabolische partielle Differentialgleichungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-05",
+      "title": "Groups and Representations",
+      "titleEn": "Groups and Representations",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-31",
+      "title": "Operatoralgebra in der Mathematischen Physik",
+      "titleEn": "Operatoralgebra in der Mathematischen Physik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-38",
+      "title": "Hamiltonsche Systeme",
+      "titleEn": "Hamiltonsche Systeme",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-39",
+      "title": "Propagation des Chaos",
+      "titleEn": "Propagation des Chaos",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); mit Studienleistung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-40",
+      "title": "Interacting Many-Body Quantum Systems",
+      "titleEn": "Interacting Many-Body Quantum Systems",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-65-41",
+      "title": "Die Fredholm-Index-Theorie für kondensierte Materie und eine Einführung in Spinsysteme",
+      "titleEn": "Die Fredholm-Index-Theorie für kondensierte Materie und eine Einführung in Spinsysteme",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-01",
+      "title": "Algorithmen der Numerischen Mathematik",
+      "titleEn": "Algorithmen der Numerischen Mathematik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-02",
+      "title": "Numerik stationärer Differentialgleichungen",
+      "titleEn": "Numerik stationärer Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-03",
+      "title": "Numerik für instationäre Differentialgleichungen",
+      "titleEn": "Numerik für instationäre Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-04",
+      "title": "Gewöhnliche Differentialgleichungen - Analysis und Numerik",
+      "titleEn": "Gewöhnliche Differentialgleichungen - Analysis und Numerik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-05",
+      "title": "Optimale Kontrolle mit Gewöhnlichen Differentialgleichungen",
+      "titleEn": "Optimale Kontrolle mit Gewöhnlichen Differentialgleichungen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-06",
+      "title": "Numerik für Differentialgleichungen auf Oberflächen",
+      "titleEn": "Numerik für Differentialgleichungen auf Oberflächen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-11",
+      "title": "Stochastische Differentialgleichungen",
+      "titleEn": "Stochastische Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-12",
+      "title": "Einführung in Stochastische Differentialgleichungen - Teil 1",
+      "titleEn": "Einführung in Stochastische Differentialgleichungen - Teil 1",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-15",
+      "title": "Numerik stochastischer Differentialgleichungen",
+      "titleEn": "Numerik stochastischer Differentialgleichungen",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-20",
+      "title": "Einführung in die Optimierung",
+      "titleEn": "Einführung in die Optimierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-21",
+      "title": "Nichtlineare Optimierung",
+      "titleEn": "Nichtlineare Optimierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-22",
+      "title": "Optimierung mit Differentialgleichungen",
+      "titleEn": "Optimierung mit Differentialgleichungen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-30",
+      "title": "Theoretical Aspects of Machine Learning",
+      "titleEn": "Theoretical Aspects of Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-31",
+      "title": "Statistisches Lernen 1",
+      "titleEn": "Statistisches Lernen 1",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-32",
+      "title": "Statistisches Lernen 2",
+      "titleEn": "Statistisches Lernen 2",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-33",
+      "title": "Theorie und Numerik restringierter Optimierungsaufgaben",
+      "titleEn": "Theorie und Numerik restringierter Optimierungsaufgaben",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-34",
+      "title": "Mathematische Einführung in Data Science",
+      "titleEn": "Mathematische Einführung in Data Science",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-35",
+      "title": "Optimaler Transport",
+      "titleEn": "Optimaler Transport",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-40",
+      "title": "Spieltheorie",
+      "titleEn": "Spieltheorie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-70-51",
+      "title": "Finanzmathematik und Numerik",
+      "titleEn": "Finanzmathematik und Numerik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-01",
+      "title": "Wahrscheinlichkeitstheorie",
+      "titleEn": "Wahrscheinlichkeitstheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-03",
+      "title": "Mathematische Statistik",
+      "titleEn": "Mathematische Statistik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-04",
+      "title": "Stochastische Prozesse",
+      "titleEn": "Stochastische Prozesse",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-06",
+      "title": "Stochastische Analysis",
+      "titleEn": "Stochastische Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-08",
+      "title": "Mathematische Populationsgenetik",
+      "titleEn": "Mathematische Populationsgenetik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-09",
+      "title": "Punktprozesse",
+      "titleEn": "Punktprozesse",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-10",
+      "title": "Graphentheorie",
+      "titleEn": "Graphentheorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-20",
+      "title": "Probability Distances for Data Science",
+      "titleEn": "Probability Distances for Data Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-21",
+      "title": "Bayessche Netzwerke und Kausalität",
+      "titleEn": "Bayessche Netzwerke und Kausalität",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-22",
+      "title": "Informationstheorie, Mustererkennung und neuronale Netze",
+      "titleEn": "Informationstheorie, Mustererkennung und neuronale Netze",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MAT-75-23",
+      "title": "Nicht-parametrische Schätzung von Verteilungen",
+      "titleEn": "Nicht-parametrische Schätzung von Verteilungen",
+      "ects": 4.5,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90–180 min) oder mündliche Prüfung (20–30 min); Zulassung: Übungsnachweis",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Mathematical Physics"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Abschnitt 1: Grundlagen Mathematische Physik",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-65-11",
+              "MAT-65-12",
+              "MAT-65-13"
+            ]
+          }
+        },
+        {
+          "id": "extension",
+          "name": "Abschnitt 2: Erweiterungswissen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-40-31",
+              "MAT-40-32",
+              "MAT-40-33"
+            ]
+          }
+        },
+        {
+          "id": "free",
+          "name": "Abschnitt 3: Freier Wahlpflichtbereich, Module dieses Handbuchs",
+          "ects": {
+            "min": 0,
+            "max": 30
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MAT-65-14",
+              "MAT-65-15",
+              "MAT-65-21",
+              "MAT-65-22",
+              "MAT-65-23",
+              "MAT-45-01",
+              "MAT-45-02",
+              "MAT-45-03",
+              "MAT-45-11",
+              "MAT-45-12",
+              "MAT-45-13",
+              "MAT-45-14",
+              "MAT-45-15",
+              "MAT-45-16",
+              "MAT-45-18",
+              "MAT-45-20",
+              "MAT-45-21",
+              "MAT-45-22",
+              "MAT-45-23",
+              "MAT-45-24",
+              "MAT-45-25",
+              "MAT-45-26",
+              "MAT-45-27",
+              "MAT-45-28",
+              "MAT-45-30",
+              "MAT-45-31",
+              "MAT-45-32",
+              "MAT-50-02",
+              "MAT-50-04",
+              "MAT-50-05",
+              "MAT-50-06",
+              "MAT-50-10",
+              "MAT-50-11",
+              "MAT-50-12",
+              "MAT-50-13",
+              "MAT-50-14",
+              "MAT-50-15",
+              "MAT-50-16",
+              "MAT-50-17",
+              "MAT-50-18",
+              "MAT-50-19",
+              "MAT-50-20",
+              "MAT-50-21",
+              "MAT-50-22",
+              "MAT-50-23",
+              "MAT-50-24",
+              "MAT-50-27",
+              "MAT-50-28",
+              "MAT-50-29",
+              "MAT-50-30",
+              "MAT-50-40",
+              "MAT-50-50",
+              "MAT-55-01",
+              "MAT-55-02",
+              "MAT-55-03",
+              "MAT-55-04",
+              "MAT-55-05",
+              "MAT-55-07",
+              "MAT-55-08",
+              "MAT-55-12",
+              "MAT-55-13",
+              "MAT-55-14",
+              "MAT-55-21",
+              "MAT-55-22",
+              "MAT-55-24",
+              "MAT-55-25",
+              "MAT-55-26",
+              "MAT-55-27",
+              "MAT-55-28",
+              "MAT-55-34",
+              "MAT-55-41",
+              "MAT-55-42",
+              "MAT-55-43",
+              "MAT-55-44",
+              "MAT-55-45",
+              "MAT-55-46",
+              "MAT-55-47",
+              "MAT-55-48",
+              "MAT-55-49",
+              "MAT-55-51",
+              "MAT-55-53",
+              "MAT-55-60",
+              "MAT-55-62",
+              "MAT-55-63",
+              "MAT-55-64",
+              "MAT-55-65",
+              "MAT-55-71",
+              "MAT-60-01",
+              "MAT-60-02",
+              "MAT-60-03",
+              "MAT-60-04",
+              "MAT-60-06",
+              "MAT-60-07",
+              "MAT-60-08",
+              "MAT-60-09",
+              "MAT-60-10",
+              "MAT-60-11",
+              "MAT-60-12",
+              "MAT-60-35",
+              "MAT-60-36",
+              "MAT-65-05",
+              "MAT-65-31",
+              "MAT-65-38",
+              "MAT-65-39",
+              "MAT-65-40",
+              "MAT-65-41",
+              "MAT-70-01",
+              "MAT-70-02",
+              "MAT-70-03",
+              "MAT-70-04",
+              "MAT-70-05",
+              "MAT-70-06",
+              "MAT-70-11",
+              "MAT-70-12",
+              "MAT-70-15",
+              "MAT-70-20",
+              "MAT-70-21",
+              "MAT-70-22",
+              "MAT-70-30",
+              "MAT-70-31",
+              "MAT-70-32",
+              "MAT-70-33",
+              "MAT-70-34",
+              "MAT-70-35",
+              "MAT-70-40",
+              "MAT-70-51",
+              "MAT-75-01",
+              "MAT-75-03",
+              "MAT-75-04",
+              "MAT-75-06",
+              "MAT-75-08",
+              "MAT-75-09",
+              "MAT-75-10",
+              "MAT-75-20",
+              "MAT-75-21",
+              "MAT-75-22",
+              "MAT-75-23"
+            ]
+          }
+        },
+        {
+          "id": "freeOther",
+          "name": "Abschnitt 3: Freier Wahlpflichtbereich, Physik und Astro and Particle Physics",
+          "ects": {
+            "min": 0,
+            "max": 30
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "research",
+          "name": "Abschnitt 4: Wissenschaftliches Arbeiten",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-40-41",
+              "MAT-40-42"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschnitt 4: Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MAT-40-43"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "free",
+            "freeOther"
+          ],
+          "min": 30,
+          "max": 30
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.33
+          },
+          {
+            "blocks": [
+              "basics",
+              "extension",
+              "free",
+              "freeOther"
+            ],
+            "weight": 0.67
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "MAT-40-43",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MAT-65-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MAT-65-12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "MAT-40-31"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "MAT-65-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MAT-40-33"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "free",
+            "freeOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MAT-40-32"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MAT-40-41"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "MAT-40-42"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "free",
+            "freeOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 2,
+          "code": "MAT-40-42"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MAT-40-43"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "names",
+      "modules": [
+        "MAT-40-32"
+      ],
+      "note": "The handbook's overview calls MAT-40-32 Advanced Topics in Physics, its sheet and the ordinance Advanced Topics in Theoretical Physics, which is taken."
+    },
+    {
+      "id": "physicsModules",
+      "modules": [],
+      "note": "The handbook names physics lectures without codes; the modules of the M.Sc. Physik and Astro and Particle Physics are own entries. A later catalogue could offer them from the bundled msc-physik-po2025."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "The handbook recommends no particular semester for studying abroad."
+    },
+    {
+      "id": "misprint",
+      "modules": [
+        "MAT-55-65"
+      ],
+      "note": "The handbook prints 90 to 180 minutes for the oral exam of MAT-55-65, the length of a written one; the catalog leaves the length out."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Freier Wahlpflichtbereich is agreed with the mentor; modules of other programmes than Mathematical Physics, Mathematik, Physik and Astro and Particle Physics need the Prüfungsausschuss.",
+      "source": "MHB 2.4 p. 12; MHB Abschnitt 3 p. 25"
+    },
+    {
+      "note": "MAT-40-31 needs a lecture of the M.Sc. Mathematik, MAT-40-32 one of theoretical physics from the M.Sc. Physik or Astro and Particle Physics; the same lecture can't count twice.",
+      "source": "MHB MAT-40-31 p. 20; MHB MAT-40-32 p. 22; MHB Abschnitt 3 p. 25"
+    },
+    {
+      "note": "A module or lecture used in the bachelor's can't be used again; the compulsory basics are then replaced.",
+      "source": "MHB Abschnitt 1 p. 14"
+    },
+    {
+      "note": "A failed elective module may be replaced by another without counting as an attempt; going back to it is excluded (Wahlpflichtmodule).",
+      "source": "BT § 3 Abs. 2 Nr. 3"
+    },
+    {
+      "note": "Masterarbeit: 6 months processing time, with an oral exam of 15 to 30 minutes, passed or not.",
+      "source": "BT § 10, AmtlBek S. 335"
+    },
+    {
+      "note": "Neither the BT nor the MRPO sets an Orientierungsprüfung.",
+      "source": "BT §§ 8–12, AmtlBek S. 335"
+    }
+  ]
+}

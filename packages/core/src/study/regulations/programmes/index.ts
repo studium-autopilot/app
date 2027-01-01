@@ -5,6 +5,7 @@
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
 import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
+import { ASTRO_PARTICLE_PHYSICS_RULES } from "./astroParticlePhysics";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
@@ -25,9 +26,11 @@ import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
+import { KOGNITIONSWISSENSCHAFT_MASTER_RULES } from "./kognitionswissenschaftMaster";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
+import { MATHEMATIK_BSC_MSC_RULES } from "./mathematikBscMsc";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
@@ -60,6 +63,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...RHETORIK_RULES,
   ...PSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
+  ...KOGNITIONSWISSENSCHAFT_MASTER_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
   ...ETHNOLOGIE_RULES,
@@ -70,6 +74,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...EKW_RULES,
   ...EKW_PART_RULES,
   ...PHYSIK_RULES,
+  ...ASTRO_PARTICLE_PHYSICS_RULES,
   ...CHEMIE_RULES,
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
@@ -83,6 +88,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...JURA_RULES,
   ...KUNSTGESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
+  ...MATHEMATIK_BSC_MSC_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,

@@ -1,0 +1,754 @@
+{
+  "id": "msc-astro-and-particle-physics-po2025",
+  "programme": "M.Sc. Astro and Particle Physics",
+  "university": "Universität Tübingen",
+  "department": "physik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Astro and Particle Physics, Besonderer Teil (AmtlBek 9/2025, S. 171)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/astro-particle-physics-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung (MRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/astro-particle-physics-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Astro and Particle Physics (PO 2025, 01.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/studiengaenge/msc-astro-and-particle-physics/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "APP101",
+      "title": "Astronomy & Astrophysics",
+      "titleEn": "Astronomy & Astrophysics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "written exam (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP102",
+      "title": "Particle Physics",
+      "titleEn": "Particle Physics",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "written exam (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP103",
+      "title": "Laboratory Work",
+      "titleEn": "Laboratory Work",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "lab protocols, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP104",
+      "title": "Modern Topics in Astro and Particle Physics",
+      "titleEn": "Modern Topics in Astro and Particle Physics",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "one seminar and one lecture of the electives, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP105",
+      "title": "Nuclear and Particle Physics",
+      "titleEn": "Nuclear and Particle Physics",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "no exam, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP201",
+      "title": "Theoretical Astrophysics",
+      "titleEn": "Theoretical Astrophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP202",
+      "title": "Computational Methods in Physics and Astrophysics",
+      "titleEn": "Computational Methods in Physics and Astrophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP203",
+      "title": "Stellar Physics",
+      "titleEn": "Stellar Physics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP204",
+      "title": "General Relativity",
+      "titleEn": "General Relativity",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "written exam (60 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP205",
+      "title": "Relativistic Astrophysics",
+      "titleEn": "Relativistic Astrophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP206",
+      "title": "Star and Planet Formation, Exoplanets",
+      "titleEn": "Star and Planet Formation, Exoplanets",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP211",
+      "title": "Neutrino Physics",
+      "titleEn": "Neutrino Physics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP212",
+      "title": "High Energy Astrophysics",
+      "titleEn": "High Energy Astrophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP213",
+      "title": "Cosmology",
+      "titleEn": "Cosmology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP214",
+      "title": "Extragalactic Astrophysics and Structure Formation",
+      "titleEn": "Extragalactic Astrophysics and Structure Formation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP215",
+      "title": "Space Physics and Astrophysics",
+      "titleEn": "Space Physics and Astrophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP216",
+      "title": "Experimental Astroparticle Physics",
+      "titleEn": "Experimental Astroparticle Physics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP221",
+      "title": "Quantum Field Theory",
+      "titleEn": "Quantum Field Theory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP222",
+      "title": "Advanced Quantum Field Theory",
+      "titleEn": "Advanced Quantum Field Theory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "oral exam (30 min) or no exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP301",
+      "title": "Module of Neighbouring Field",
+      "titleEn": "Module of Neighbouring Field",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "a module of a neighbouring field; its grade, if any, never counts",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP401",
+      "title": "Scientific Specialisation in Thesis Topic",
+      "titleEn": "Scientific Specialisation in Thesis Topic",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "project work, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP402",
+      "title": "Methods and Project Planning",
+      "titleEn": "Methods and Project Planning",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "project work, ungraded",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "APP403",
+      "title": "Master Thesis",
+      "titleEn": "Master Thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "master's thesis; colloquium (45 min), ungraded",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Astro and Particle Physics"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Basic Research, benotet",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APP101",
+              "APP102"
+            ]
+          }
+        },
+        {
+          "id": "basicsUngraded",
+          "name": "Basic Research, unbenotet",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APP103",
+              "APP104",
+              "APP105"
+            ]
+          }
+        },
+        {
+          "id": "electivesGraded",
+          "name": "Specialisation: 12 CP, die in die Note zählen",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "APP201",
+              "APP202",
+              "APP203",
+              "APP204",
+              "APP205",
+              "APP206",
+              "APP211",
+              "APP212",
+              "APP213",
+              "APP214",
+              "APP215",
+              "APP216",
+              "APP221",
+              "APP222"
+            ]
+          }
+        },
+        {
+          "id": "electivesOther",
+          "name": "Specialisation: übrige 12 CP",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "APP201",
+              "APP202",
+              "APP203",
+              "APP204",
+              "APP205",
+              "APP206",
+              "APP211",
+              "APP212",
+              "APP213",
+              "APP214",
+              "APP215",
+              "APP216",
+              "APP221",
+              "APP222"
+            ]
+          }
+        },
+        {
+          "id": "neighbour",
+          "name": "Module of Neighbouring Field",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APP301"
+            ]
+          }
+        },
+        {
+          "id": "research",
+          "name": "Scientific Work",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APP401",
+              "APP402"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Master Thesis (Abschlussmodul)",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "APP403"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.67
+          },
+          {
+            "blocks": [
+              "basics",
+              "electivesGraded"
+            ],
+            "weight": 0.33
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "APP403",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "APP101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "APP105"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "APP103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "APP104"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "electivesGraded",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "APP102"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "APP104"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "electivesGraded",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "APP401"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "APP402"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "APP301"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "APP403"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "app104",
+      "modules": [
+        "APP104"
+      ],
+      "note": "APP104 runs over two semesters (seminar and lecture); it is split 3 + 3 CP over semesters 1 and 2 as in the sample plan. The handbook's list says 2+3, the ordinance 2-3."
+    },
+    {
+      "id": "app301Grade",
+      "modules": [
+        "APP301"
+      ],
+      "note": "The handbook allows APP301 graded, ungraded or without an exam; its grade never counts, so it is entered as ungraded."
+    },
+    {
+      "id": "neutrino",
+      "modules": [
+        "APP211"
+      ],
+      "note": "APP211 is Neutrino Physics in the overview, Neutrinophysics on its sheet; the overview's title is taken."
+    },
+    {
+      "id": "firstYearSummer",
+      "modules": [
+        "APP102",
+        "APP105"
+      ],
+      "note": "One can start in the summer too; there is no plan for that. APP102 runs only in summer, APP105 only in winter."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "The handbook (2.2) calls semester 2 or 3 convenient for a stay abroad; the milestone is the later one, since APP102 runs only in summer."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At least two electives (12 CP) must be taken with a grade; each can be taken with or without an exam.",
+      "source": "MHB 2.1 p. 7"
+    },
+    {
+      "note": "APP301 comes from another field (B.Sc. Physik or mathematics); any other field needs the Prüfungsausschuss.",
+      "source": "MHB 2.1 p. 7"
+    },
+    {
+      "note": "APP401 and APP402 need APP101, 102, 103, 105 and 18 CP of electives; the student applies to start APP401.",
+      "source": "MHB APP401 p. 33"
+    },
+    {
+      "note": "Masterarbeit: 12 months processing time; the colloquium (45 minutes) is 3 of the 30 CP.",
+      "source": "BT § 10, AmtlBek S. 174"
+    },
+    {
+      "note": "Neither the BT nor the MRPO sets an Orientierungsprüfung.",
+      "source": "BT §§ 9–12, AmtlBek S. 174 f."
+    }
+  ]
+}

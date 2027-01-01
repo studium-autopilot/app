@@ -1,0 +1,1853 @@
+{
+  "id": "msc-kognitionswissenschaft-po2018",
+  "programme": "M.Sc. Kognitionswissenschaft",
+  "university": "Universität Tübingen",
+  "department": "informatik",
+  "faculty": "mathnat",
+  "codePrefix": "KOGM18-",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Kognitionswissenschaft, Besonderer Teil (AmtlBek 2018 Nr. 14, S. 579)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/kognitionswissenschaft-msc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung M.Sc. Kognitionswissenschaft, Allgemeiner Teil (AmtlBek 2012 Nr. 14, S. 770)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/kognitionswissenschaft-msc/"
+    },
+    {
+      "id": "bt2022",
+      "title": "Studien- und Prüfungsordnung M.Sc. Kognitionswissenschaft 2022, Besonderer Teil, § 14 Übergang (AmtlBek 2022 Nr. 7, S. 271)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/kognitionswissenschaft-msc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Kognitionswissenschaft, PO 2018 (Stand 30.09.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/kognitionswissenschaft-alle-pos/"
+    },
+    {
+      "id": "faq",
+      "title": "FAQ Kognitionswissenschaft, „Maximale Studiendauer“, with the Übergangsregelungen Verbleib in PO 2018 (read 29.12.2026)",
+      "url": "https://uni-tuebingen.de/de/79193"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MKOGP1",
+      "title": "Cognitive Neuroscience",
+      "titleEn": "Cognitive Neuroscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (je 90 Min., je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGP2",
+      "title": "Evolution der Kognition",
+      "titleEn": "Evolution der Kognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGP3",
+      "title": "Cognitive Modeling",
+      "titleEn": "Cognitive Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4182",
+      "title": "Deep Learning",
+      "titleEn": "Deep Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGP4",
+      "title": "Laborpraktikum",
+      "titleEn": "Laborpraktikum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-KOGM1210",
+      "title": "Konzeptuelle und neurobiologische Grundlagen der Kognitionswissenschaft",
+      "titleEn": "Konzeptuelle und neurobiologische Grundlagen der Kognitionswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-KOGM2210",
+      "title": "Kognitionswissenschaft B",
+      "titleEn": "Kognitionswissenschaft B",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit (66 %) und Klausur (90 Min., 34 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGQ1",
+      "title": "Kognitionspsychologie",
+      "titleEn": "Kognitionspsychologie",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Teilklausur (45 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1110",
+      "title": "Praktische Informatik 1: Deklarative Programmierung",
+      "titleEn": "Praktische Informatik 1: Deklarative Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1120",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2120",
+      "title": "Algorithmen",
+      "titleEn": "Algorithmen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2410",
+      "title": "Theoretische Informatik 2: Formale Sprachen, Berechenbarkeit und Komplexität",
+      "titleEn": "Theoretische Informatik 2: Formale Sprachen, Berechenbarkeit und Komplexität",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2010",
+      "title": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "titleEn": "Mathematik für Informatik 3: Fortgeschrittene Themen",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW1",
+      "title": "Sensory Psychology",
+      "titleEn": "Sensory Psychology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und Referat (30 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW2",
+      "title": "Empirische Kognitionswissenschaft",
+      "titleEn": "Empirische Kognitionswissenschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW3",
+      "title": "Behavior, Cognition, & Memory",
+      "titleEn": "Behavior, Cognition, & Memory",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW4",
+      "title": "General Linguistics",
+      "titleEn": "General Linguistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Hausarbeit, Referat oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW5",
+      "title": "Language and Cognition",
+      "titleEn": "Language and Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit (50 %) und Klausur, Hausarbeit oder Referat (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW6",
+      "title": "Evolutionary Cognitive Neuroscience",
+      "titleEn": "Evolutionary Cognitive Neuroscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW30",
+      "title": "Neurocognitive Development",
+      "titleEn": "Neurocognitive Development",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (je 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW7",
+      "title": "Spatial Cognition",
+      "titleEn": "Spatial Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW8",
+      "title": "Visual Cognition",
+      "titleEn": "Visual Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGW9",
+      "title": "Perception and Action",
+      "titleEn": "Perception and Action",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW10",
+      "title": "Neuroanatomie",
+      "titleEn": "Neuroanatomie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat und/oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW19",
+      "title": "Foundations of Theoretical Philosophy",
+      "titleEn": "Foundations of Theoretical Philosophy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW20",
+      "title": "Philosophy of Mind, Language, and Cognition",
+      "titleEn": "Philosophy of Mind, Language, and Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW21",
+      "title": "Computational Psychiatry",
+      "titleEn": "Computational Psychiatry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Je Veranstaltung Referat und Projektarbeit (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW24",
+      "title": "Electrophysiology",
+      "titleEn": "Electrophysiology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW27",
+      "title": "Topics in Natural Cognition",
+      "titleEn": "Topics in Natural Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Referat, Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGW11",
+      "title": "Principles of Empirical Sciences",
+      "titleEn": "Principles of Empirical Sciences",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW12",
+      "title": "Angewandte Statistik II",
+      "titleEn": "Angewandte Statistik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGW13",
+      "title": "Statistics for Experimental Scientists: Mixed models",
+      "titleEn": "Statistics for Experimental Scientists: Mixed models",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGW14",
+      "title": "Data Processing",
+      "titleEn": "Data Processing",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Hausarbeiten (66 % und 34 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW15",
+      "title": "Mikroskopie und Optogenetik in der Neurobiologie",
+      "titleEn": "Mikroskopie und Optogenetik in der Neurobiologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat und/oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-MKOGW16",
+      "title": "Advanced methods of functional investigations in humans",
+      "titleEn": "Advanced methods of functional investigations in humans",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.); Referat unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4301",
+      "title": "Numerics of Machine Learning (Numerical Algorithms of Machine Learning)",
+      "titleEn": "Numerics of Machine Learning (Numerical Algorithms of Machine Learning)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4101",
+      "title": "Mathematics for Machine Learning",
+      "titleEn": "Mathematics for Machine Learning",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW28",
+      "title": "Topics in Statistics and Methods",
+      "titleEn": "Topics in Statistics and Methods",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Referat, Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4380",
+      "title": "Blickbasierte Mensch-Maschine Interaktion",
+      "titleEn": "Blickbasierte Mensch-Maschine Interaktion",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4102",
+      "title": "Data Literacy",
+      "titleEn": "Data Literacy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4340",
+      "title": "Self-Driving Cars",
+      "titleEn": "Self-Driving Cars",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW17",
+      "title": "Computational Linguistics",
+      "titleEn": "Computational Linguistics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Referat, Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4361",
+      "title": "Mobile Roboter",
+      "titleEn": "Mobile Roboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4194",
+      "title": "Verhalten und Lernen",
+      "titleEn": "Verhalten und Lernen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4210",
+      "title": "Rekurrente und Generative Neuronale Netze",
+      "titleEn": "Rekurrente und Generative Neuronale Netze",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4183",
+      "title": "Evolutionäre Algorithmen",
+      "titleEn": "Evolutionäre Algorithmen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4491",
+      "title": "Maschinelles Lernen: Algorithmen und Theorie",
+      "titleEn": "Maschinelles Lernen: Algorithmen und Theorie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ML-4202",
+      "title": "Probabilistic Machine Learning (Probabilistic Inference and Learning)",
+      "titleEn": "Probabilistic Machine Learning (Probabilistic Inference and Learning)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW23",
+      "title": "Topics in Machine Learning",
+      "titleEn": "Topics in Machine Learning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.) oder mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-INFO-4367",
+      "title": "Advanced Topics in Neural Networks",
+      "titleEn": "Advanced Topics in Neural Networks",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (30 Min., 50 %) und Hausarbeit (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4363",
+      "title": "Advanced Topics in Mobile Robots",
+      "titleEn": "Advanced Topics in Mobile Robots",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (30 Min., 50 %) und Hausarbeit (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4362",
+      "title": "Mobile Roboter",
+      "titleEn": "Mobile Roboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4364",
+      "title": "Flugroboter",
+      "titleEn": "Flugroboter",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KOGM18-INFO-4213",
+      "title": "Lab Course Artificial Neural Networks",
+      "titleEn": "Lab Course Artificial Neural Networks",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4365",
+      "title": "Deep Convolutional Neural Networks",
+      "titleEn": "Deep Convolutional Neural Networks",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4211",
+      "title": "Avatars in Virtuellen Realitäten",
+      "titleEn": "Avatars in Virtuellen Realitäten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4311",
+      "title": "Modellierung und Analyse Eingebetteter Systeme",
+      "titleEn": "Modellierung und Analyse Eingebetteter Systeme",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung (30 Min.) oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFO-4193",
+      "title": "Natural Language Processing",
+      "titleEn": "Natural Language Processing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW29",
+      "title": "Topics in Artificial Cognition",
+      "titleEn": "Topics in Artificial Cognition",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur, mündliche Prüfung, Referat, Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW18",
+      "title": "Laborpraktikum 2",
+      "titleEn": "Laborpraktikum 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit und mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGW22",
+      "title": "Topics in Cognitive Science",
+      "titleEn": "Topics in Cognitive Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Veranstaltungen, je Referat, Hausarbeit oder Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MKOGP5",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit und Kolloquium",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "kogwis",
+      "name": "Bachelor Kognitionswissenschaft"
+    },
+    {
+      "id": "lifeSciences",
+      "name": "Bachelor Biologie, Psychologie, Linguistik"
+    },
+    {
+      "id": "informatik",
+      "name": "Bachelor Informatik"
+    }
+  ],
+  "undecidedTrack": "kogwis",
+  "rules": {
+    "kogwis": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP1",
+              "MKOGP2",
+              "MKOGP3",
+              "INFO-4182",
+              "MKOGP4"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MKOGW1",
+              "MKOGW2",
+              "MKOGW3",
+              "MKOGW4",
+              "MKOGW5",
+              "MKOGW6",
+              "MKOGW30",
+              "MKOGW7",
+              "MKOGW8",
+              "KOGM18-MKOGW9",
+              "MKOGW10",
+              "MKOGW19",
+              "MKOGW20",
+              "MKOGW21",
+              "MKOGW24",
+              "MKOGW27",
+              "KOGM18-MKOGW11",
+              "MKOGW12",
+              "KOGM18-MKOGW13",
+              "KOGM18-MKOGW14",
+              "MKOGW15",
+              "KOGM18-MKOGW16",
+              "ML-4301",
+              "ML-4101",
+              "MKOGW28",
+              "INFO-4380",
+              "ML-4102",
+              "ML-4340",
+              "MKOGW17",
+              "INFO-4361",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4183",
+              "INFO-4491",
+              "ML-4202",
+              "MKOGW23",
+              "KOGM18-INFO-4367",
+              "INFO-4363",
+              "INFO-4362",
+              "INFO-4364",
+              "KOGM18-INFO-4213",
+              "INFO-4365",
+              "INFO-4211",
+              "INFO-4311",
+              "INFO-4193",
+              "MKOGW29",
+              "MKOGW22",
+              "MKOGW18"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "electives",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MKOGP5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MKOGP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "INFO-4182"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 24,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MKOGP4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 18,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MKOGP5"
+        }
+      ]
+    },
+    "lifeSciences": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP1",
+              "MKOGP2",
+              "MKOGP3",
+              "INFO-4182",
+              "MKOGP4"
+            ]
+          }
+        },
+        {
+          "id": "programming",
+          "name": "Quereinstieg: Informatik I oder II",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFM1110",
+              "INFM1120"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "theory",
+          "name": "Quereinstieg: Algorithmen, Theoretische Informatik oder Mathematik III",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "INFM2120",
+              "INFM2410",
+              "INFM2010"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MKOGW1",
+              "MKOGW2",
+              "MKOGW3",
+              "MKOGW4",
+              "MKOGW5",
+              "MKOGW6",
+              "MKOGW30",
+              "MKOGW7",
+              "MKOGW8",
+              "KOGM18-MKOGW9",
+              "MKOGW10",
+              "MKOGW19",
+              "MKOGW20",
+              "MKOGW21",
+              "MKOGW24",
+              "MKOGW27",
+              "KOGM18-MKOGW11",
+              "MKOGW12",
+              "KOGM18-MKOGW13",
+              "KOGM18-MKOGW14",
+              "MKOGW15",
+              "KOGM18-MKOGW16",
+              "ML-4301",
+              "ML-4101",
+              "MKOGW28",
+              "INFO-4380",
+              "ML-4102",
+              "ML-4340",
+              "MKOGW17",
+              "INFO-4361",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4183",
+              "INFO-4491",
+              "ML-4202",
+              "MKOGW23",
+              "KOGM18-INFO-4367",
+              "INFO-4363",
+              "INFO-4362",
+              "INFO-4364",
+              "KOGM18-INFO-4213",
+              "INFO-4365",
+              "INFO-4211",
+              "INFO-4311",
+              "INFO-4193",
+              "MKOGW29",
+              "MKOGW22"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "programming",
+              "theory",
+              "electives",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MKOGP5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MKOGP3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "programming"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "theory"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 24,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MKOGP4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "INFO-4182"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MKOGP5"
+        }
+      ]
+    },
+    "informatik": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP1",
+              "MKOGP2",
+              "MKOGP3",
+              "INFO-4182",
+              "MKOGP4"
+            ]
+          }
+        },
+        {
+          "id": "crossEntry",
+          "name": "Pflichtmodule für Quereinsteiger",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KOGM18-KOGM1210",
+              "KOGM18-MKOGQ1",
+              "KOGM18-KOGM2210"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "MKOGW1",
+              "MKOGW2",
+              "MKOGW3",
+              "MKOGW4",
+              "MKOGW5",
+              "MKOGW6",
+              "MKOGW30",
+              "MKOGW7",
+              "MKOGW8",
+              "KOGM18-MKOGW9",
+              "MKOGW10",
+              "MKOGW19",
+              "MKOGW20",
+              "MKOGW21",
+              "MKOGW24",
+              "MKOGW27",
+              "KOGM18-MKOGW11",
+              "MKOGW12",
+              "KOGM18-MKOGW13",
+              "KOGM18-MKOGW14",
+              "MKOGW15",
+              "KOGM18-MKOGW16",
+              "ML-4301",
+              "ML-4101",
+              "MKOGW28",
+              "INFO-4380",
+              "ML-4102",
+              "ML-4340",
+              "MKOGW17",
+              "INFO-4361",
+              "INFO-4194",
+              "INFO-4210",
+              "INFO-4183",
+              "INFO-4491",
+              "ML-4202",
+              "MKOGW23",
+              "KOGM18-INFO-4367",
+              "INFO-4363",
+              "INFO-4362",
+              "INFO-4364",
+              "KOGM18-INFO-4213",
+              "INFO-4365",
+              "INFO-4211",
+              "INFO-4311",
+              "INFO-4193",
+              "MKOGW29",
+              "MKOGW22"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MKOGP5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "crossEntry",
+              "electives",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "MKOGP5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MKOGP3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "INFO-4182"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KOGM18-KOGM1210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "KOGM18-KOGM2210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KOGM18-MKOGQ1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MKOGP2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KOGM18-KOGM1210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KOGM18-KOGM2210"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "MKOGP4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 18,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "MKOGP5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "mathematikIII",
+      "modules": [
+        "INFM2010"
+      ],
+      "note": "Mathematik III (INFM2010) is allowed by the handbook only, against the BT. The catalog allows it, as the handbook calls it a transition for starts from WS 2021/22."
+    },
+    {
+      "id": "mkogw10",
+      "modules": [
+        "MKOGW10"
+      ],
+      "note": "MKOGW10 Neuroanatomie ended with WS 2023/24 (MHB S. 37); kept for students who passed it."
+    },
+    {
+      "id": "deadline",
+      "modules": [],
+      "note": "31.03.2028 stands in the department's FAQ, which cites BT 2023 § 14 and a decision of the Prüfungsausschuss of 20.05.26; the decision itself is not published."
+    },
+    {
+      "id": "electiveAreas",
+      "modules": [],
+      "note": "The handbook (p. 12) groups the electives in Natürliche Kognition, Statistik und Methoden and Künstliche Kognition and sets no CP per group, so the catalog has one elective block."
+    },
+    {
+      "id": "codePrefix",
+      "modules": [
+        "KOGM18-INFO-4213",
+        "KOGM18-INFO-4367",
+        "KOGM18-KOGM1210",
+        "KOGM18-KOGM2210",
+        "KOGM18-MKOGQ1",
+        "KOGM18-MKOGW11",
+        "KOGM18-MKOGW13",
+        "KOGM18-MKOGW14",
+        "KOGM18-MKOGW16",
+        "KOGM18-MKOGW9"
+      ],
+      "note": "Ten codes carry the prefix KOGM18- (codePrefix): PO 2022, B.Sc. Kognitionswissenschaft or the Informatik Masters print them for a module with another title, other CP or another grade rule."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "Neither BT 2018 nor its handbook recommends a semester abroad."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The second cross-entry module depends on the start: before WS 2021/22 Algorithmen or Theoretische Informatik, from WS 2021/22 Mathematik III or Algorithmen ('Übergangslösung …, aktuell abweichend zur Prüfungsordnung'). The block takes all three.",
+      "source": "MHB PO 2018 S. 4 with fn. 1, S. 11 fn. 4-5"
+    },
+    {
+      "note": "Only courses that Alma lists under M.Sc. Kognitionswissenschaft count, and only in the module where they are listed.",
+      "source": "FAQ Kognitionswissenschaft"
+    },
+    {
+      "note": "Transition for Informatik Bachelors: the lecture 'Methoden der empirischen Forschung' (KOGM1210) is replaced by 'Forschungsmethoden der Psychologie' (3 CP, B.Sc. Psychologie); of 'Kognitive Architekturen' (KOGM2210) only the 6-CP version is offered since SoSe 2024, and its extra 3 CP lapse.",
+      "source": "Übergangsregelungen Verbleib PO 2018 (Prüfungsausschuss 23.09.2022, Stand 17.04.2023)"
+    },
+    {
+      "note": "Voluntary Bachelor modules (Mathematische Statistik I and II, Mathematik II) don't count.",
+      "source": "MHB PO 2018 S. 5"
+    },
+    {
+      "note": "Thesis admission has no number of CP: successful participation in the courses planned for semesters 1 to 3.",
+      "source": "BT 2018 § 8, S. 583"
+    },
+    {
+      "note": "Masterarbeit: 6 months processing time.",
+      "source": "AT 2012 § 17 Abs. 2 S. 1, AmtlBek S. 779"
+    },
+    {
+      "note": "The ordinance sets no last semester and no Orientierungsprüfung; PO 2018 itself ends on 31.03.2028.",
+      "source": "FAQ Kognitionswissenschaft, Maximale Studiendauer"
+    }
+  ]
+}
