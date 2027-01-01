@@ -52,6 +52,8 @@ export interface IllnessRule extends Sourced {
    * as the ordinance's.
    */
   certificate: (Sourced & ({ workingDays: number } | { calendarDays: number })) | null;
+  /** Without such a number: the rule in words where the ordinance says more on the certificate. */
+  wording?: string;
 }
 
 export interface RetakeRule extends Sourced {
@@ -98,8 +100,8 @@ export interface ExamProcedure {
     ({ passedUpTo: number } | { passedFrom: number }) & { averageDecimals: number; averageCut: boolean };
   inspection: InspectionRule;
   reconsideration: Sourced | null;
-  /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time. */
-  disadvantage: (Sourced & { weeksBefore: number | null }) | null;
+  /** Nachteilsausgleich: apply this many weeks before the exam, null where the ordinance sets no time; `wording` where some exams differ. */
+  disadvantage: (Sourced & { weeksBefore: number | null; wording?: string }) | null;
 }
 
 /** When something happens in a study semester: by its start, in months of it ("Juni/Juli des 4. FS"), or by a day ("31.01."). */

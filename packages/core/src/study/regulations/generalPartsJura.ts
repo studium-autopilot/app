@@ -64,13 +64,22 @@ export const studPro = (ref: string, page: string): RuleSource => ({
   kind: "ordinance",
   url: JURA_ORDINANCES,
 });
+/** The state office's page on the Staatsprüfung. */
+const LJPA_EXAM =
+  "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung";
+export const ljpa = (ref: string): RuleSource => ({
+  doc: "Landesjustizprüfungsamt",
+  ref,
+  kind: "office",
+  url: LJPA_EXAM,
+});
 /** The state's announcement of a Staatsprüfung, which alone sets the last day to apply. */
 export const announcement = (ref: string, page: string): RuleSource => ({
   doc: "Ausschreibung Frühjahr 2027",
   ref,
   page,
   kind: "office",
-  url: "https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung",
+  url: LJPA_EXAM,
 });
 export const japro = (ref: string, page: string): RuleSource => ({
   doc: "JAPrO 2019",
@@ -105,7 +114,12 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
       },
     ],
   },
-  illness: { sources: [studPro("§ 23a Abs. 1 und 2", "S. 13")], certificate: null },
+  illness: {
+    wording:
+      "Krank: unverzüglich zurücktreten, mit ärztlichem Attest; eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus. Für die Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
+    sources: [studPro("§ 23a Abs. 1 und 2", "S. 13")],
+    certificate: null,
+  },
   noShow: {
     wording:
       "Eine der beiden Klausuren einer Übung für Anfänger nicht mitgeschrieben, ohne genehmigten Rücktritt: Dieser Teil der Zwischenprüfung ist nicht bestanden und lässt sich nur einmal wiederholen",
@@ -135,5 +149,10 @@ export const JURA_STUDPRO_2019: ExamProcedure = {
   // Six months to ask for the Universitätsprüfung's file (§ 23), no time after the result: said with that exam (`further`).
   inspection: { withinWeeks: null, sources: [studPro("§ 23", "S. 12")] },
   reconsideration: { sources: [studPro("§ 2 Abs. 5, § 4 Abs. 5 S. 3", "S. 2 f.")] },
-  disadvantage: { weeksBefore: 1, sources: [studPro("§ 31 Abs. 3", "S. 17")] },
+  disadvantage: {
+    weeksBefore: 1,
+    wording:
+      "Antrag möglichst frühzeitig, mindestens eine Woche vor der Prüfung. Für die Staatsprüfung gelten eigene Regeln (Studium, Regeln und Fristen)",
+    sources: [studPro("§ 31 Abs. 3", "S. 17")],
+  },
 };

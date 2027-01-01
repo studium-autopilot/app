@@ -18,7 +18,7 @@ const before = (n: number) => `${count(n, "Werktag", "Werktage")} vorher`;
 export function illnessLine(procedure: ExamProcedure): RuleLine {
   const { illness } = procedure;
   const { certificate } = illness;
-  if (!certificate) return line("Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
+  if (!certificate) return line(illness.wording ?? "Krank: unverzüglich zurücktreten, mit ärztlichem Attest", illness);
   const due =
     "calendarDays" in certificate
       ? `bis zum ${certificate.calendarDays}. Tag nach der Prüfung`
@@ -174,9 +174,10 @@ export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
       title: "Nachteilsausgleich",
       lines: [
         line(
-          disadvantage.weeksBefore === null
-            ? "Auf Antrag beim Prüfungsausschuss"
-            : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`,
+          disadvantage.wording ??
+            (disadvantage.weeksBefore === null
+              ? "Auf Antrag beim Prüfungsausschuss"
+              : `Antrag bis ${count(disadvantage.weeksBefore, "Woche", "Wochen")} vor der Prüfung`),
           disadvantage,
         ),
       ],

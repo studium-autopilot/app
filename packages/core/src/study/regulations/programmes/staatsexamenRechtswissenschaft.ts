@@ -3,7 +3,7 @@
  * StudPrO 2019 (Lesefassung of 16.12.2024) for the Orientierungsprüfung, Zwischenprüfung, Übungen and Schwerpunkt, the state's JAPrO for
  * the Staatsprüfung and the total grade. What only the Landesjustizprüfungsamt decides, the app says it decides.
  */
-import { announcement, japro, studPro } from "../generalPartsJura";
+import { announcement, japro, ljpa, studPro } from "../generalPartsJura";
 import type { StudyRules } from "../types";
 
 export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
@@ -64,8 +64,18 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Zulassung zur Staatsprüfung",
         wording:
-          "Drei Übungen für Fortgeschrittene, Grundlagenfach, Seminar, Schlüsselqualifikation, Fremdsprache und praktische Studienzeit, dazu die zwei Semester davor in Tübingen eingeschrieben. Über die Zulassung entscheidet das Landesjustizprüfungsamt. Der Antrag muss dort bis zum Ende der Meldefrist eingehen, einen späteren lehnt es ab. Die Frist steht in der Ausschreibung jeder Prüfung, zuletzt 30. April 2026 für den Herbst und 31. Oktober 2026 für das Frühjahr",
+          "Drei Übungen für Fortgeschrittene, Grundlagenfach, Seminar, Schlüsselqualifikation, Fremdsprache und praktische Studienzeit, dazu die zwei Semester davor in Tübingen eingeschrieben. Über die Zulassung entscheidet das Landesjustizprüfungsamt. Der Antrag muss dort bis zum Ende der Meldefrist eingehen, einen späteren lehnt es ab. Die Frist steht in der Ausschreibung jeder Prüfung, zuletzt 30. April 2026 für den Herbst und 31. Oktober 2026 für das Frühjahr. Wer sie beim nächsten Termin wiederholt, hat andere Fristen: nach der mündlichen Prüfung bis eine Woche nach Bekanntgabe des Ergebnisses, nach nicht bestandener schriftlicher Prüfung die Frist im Prüfungsbescheid",
         sources: [japro("§ 9 Abs. 1 und 2", "S. 9"), announcement("Abschnitt C Nr. 1", "S. 2")],
+      },
+      {
+        title: "Krankheit und Nachteilsausgleich in der Staatsprüfung",
+        wording:
+          "Krank: den Rücktritt unverzüglich schriftlich beim Landesjustizprüfungsamt beantragen, grundsätzlich mit dem Attest einer Ärztin oder eines Arztes nach § 14 Abs. 5 ÖGDG; eines von der behandelnden Ärztin oder dem behandelnden Arzt reicht nicht aus. Anträge auf Nachteilsausgleich brauchen ein solches Attest ebenfalls und sollen spätestens vier Wochen vor Beginn der schriftlichen Prüfung dort eingehen. Die Liste der Ärztinnen und Ärzte steht beim Landesgesundheitsamt",
+        sources: [
+          japro("§ 12 Abs. 1, § 13 Abs. 7", "S. 11 f."),
+          announcement("Abschnitt D", "S. 3 f."),
+          ljpa("Abschnitte 3 und 4"),
+        ],
       },
       {
         title: "Freiversuch",
