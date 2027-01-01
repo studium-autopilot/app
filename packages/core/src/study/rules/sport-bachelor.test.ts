@@ -267,6 +267,11 @@ describe("B.Sc. Sportwissenschaft, PO 2018: exams with rules of their own", () =
     }
   });
 
+  it("has the institute's first Erasmus+ round in July of the 2nd semester, in both", () => {
+    for (const { id } of [...Object.values(PROFILES).map(po2026), ...slugs.map(po2018)])
+      expect(studyRulesOf(id)?.abroadApplication, id).toMatchObject({ studySemester: 2, months: [7] });
+  });
+
   it("names the no-fault exception to the 12th semester in both (AT 2018 § 10a S. 3, BT 2026 § 14 S. 2)", () => {
     for (const { id } of [...Object.values(PROFILES).map(po2026), ...slugs.map(po2018)])
       expect(studyRulesOf(id)?.allExamsBy?.wording, id).toBe(

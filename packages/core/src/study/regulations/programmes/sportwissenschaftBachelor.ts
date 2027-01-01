@@ -21,6 +21,29 @@ const MHB_2018 = {
 };
 /** BT 2026 § 14 S. 2 and AT 2018 § 10a S. 3: "es sei denn", the student isn't answerable for missing the deadline. */
 const NO_FAULT = "später, wer die Fristüberschreitung nicht zu vertreten hat";
+const ABROAD =
+  "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/auslandsstudium/europaeischer-austausch/";
+const abroadPage = (ref: string, path: string) => ({
+  doc: "Website des Instituts",
+  ref,
+  kind: "website" as const,
+  url: `${ABROAD}${path}`,
+});
+/**
+ * The institute takes applications from the 2nd study semester on, in January for the winter and in July for the summer: the first
+ * is July of the 2nd. It dates each round anew, so the rule holds the month and only the wording the published days.
+ */
+const ERASMUS = {
+  studySemester: 2,
+  months: [7],
+  wording:
+    "Erasmus+ beim Institut: Bewerbung ab dem 2. Fachsemester, jeden Januar fürs folgende Winter- und jeden Juli fürs folgende Sommersemester (22.01.2027 fürs WS 2027/28, 16.07.2027 fürs SS 2028)",
+  sources: [
+    abroadPage("Bewerbungsprozess", "bewerbungsprozess/"),
+    abroadPage("Europäischer Austausch", ""),
+    abroadPage("FAQ zum Sport-Erasmus-Semester", "faq/"),
+  ],
+};
 const GRADE = "Schnitt aller benoteten Module nach CP gewichtet; Praktikum und Schlüsselqualifikationen sind unbenotet";
 
 const po2026 = (slug: string, admission: string): StudyRules => ({
@@ -42,7 +65,7 @@ const po2026 = (slug: string, admission: string): StudyRules => ({
     },
     allocation: null,
   },
-  abroadApplication: null,
+  abroadApplication: ERASMUS,
   grade: {
     wording: GRADE,
     decimals: 2,
@@ -122,7 +145,7 @@ const po2018 = (
     },
     allocation: null,
   },
-  abroadApplication: null,
+  abroadApplication: ERASMUS,
   grade: {
     wording: GRADE,
     decimals: 2,
