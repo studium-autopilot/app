@@ -9,8 +9,11 @@ import { searchProgrammes } from "../catalog/programmeSearch";
 import { bundledCatalog, PROGRAMMES } from "../catalog/registry";
 import { listedProgrammeOf } from "../catalog/universityProgrammes";
 import type { ModuleState } from "../plan/status";
-import { examProcedureOf, studyRulesOf } from "../regulations/registry";
-import { calendar, profile } from "../testFixtures";
+import { retakeDeadline, withdrawalDeadline } from "../regulations/examDates";
+import { moduleProcedureOf } from "../regulations/partRules";
+import { examProcedureOf, generalPart, studyRulesOf } from "../regulations/registry";
+import { calendar, profile, state } from "../testFixtures";
+import { attemptsExhausted } from "../view/resitDue";
 import { ectsSummary, type OwnCourse } from "./ects";
 import { overallGrade } from "./grade";
 import { planCheck } from "./plan";
@@ -215,6 +218,52 @@ describe("B.Sc. Sportwissenschaft, PO 2018", () => {
         withdrawal: { writtenWorkingDays: 5, oralWorkingDays: 5 },
         retake: { maxAttempts: 3 },
       });
+    }
+  });
+});
+
+describe("B.Sc. Sportwissenschaft, PO 2018: exams with rules of their own", () => {
+  const slugs = Object.keys(plans2018);
+
+  it.each(slugs)("gives the Orientierungsprüfung one retake, in the following semester (AT § 7b S. 2): %s", (slug) => {
+    const catalog = po2018(slug);
+    const orientation = catalog.rules.standard?.orientation?.modules ?? [];
+    expect(orientation).toHaveLength(2);
+    for (const { code } of catalog.modules) {
+      const procedure = moduleProcedureOf(catalog, code)!;
+      const failedTwice = state(code, { status: "failed", attempt: 2 });
+      const once = orientation.includes(code);
+      expect(retakeDeadline(procedure, "WS 2026/27"), code).toBe(once ? "SS 2027" : "WS 2027/28");
+      expect(attemptsExhausted(catalog, code, failedTwice), code).toBe(once);
+      expect(attemptsExhausted(catalog, code, { ...failedTwice, attempt: 1 }), code).toBe(false);
+    }
+  });
+
+  it("gives the PO 2026, which has no Orientierungsprüfung, both retakes for module 5 (BRPO § 26)", () => {
+    for (const slug of Object.values(PROFILES)) {
+      const procedure = moduleProcedureOf(po2026(slug), "SPW-BS-5")!;
+      expect(procedure, slug).toBe(examProcedureOf(po2026(slug).id));
+      expect([procedure.retake.maxAttempts, retakeDeadline(procedure, "WS 2026/27")]).toEqual([3, "WS 2027/28"]);
+    }
+  });
+
+  it.each([
+    ["sportmanagement", "brpo2021-uni"],
+    ["medien-und-kommunikation", "at-mew-ba-2019"],
+    ["gesundheitsfoerderung", null],
+  ])("withdraws from another programme's exam by that programme's rules (AT § 27 Abs. 5): %s", (slug, home) => {
+    const catalog = po2018(slug);
+    for (const { code } of catalog.modules) {
+      const procedure = moduleProcedureOf(catalog, code)!;
+      const imported = home !== null && !/^SPW-BS18-(?!12_)/.test(code);
+      const of = imported ? generalPart(home) : examProcedureOf(catalog.id);
+      expect([procedure.withdrawal, procedure.illness, procedure.noShow], code).toEqual([
+        of?.withdrawal,
+        of?.illness,
+        of?.noShow,
+      ]);
+      // Friday 05.02.2027: the working day before, or the fifth before.
+      expect(withdrawalDeadline(procedure, "2027-02-05", "written"), code).toBe(imported ? "2027-02-04" : "2027-01-29");
     }
   });
 });

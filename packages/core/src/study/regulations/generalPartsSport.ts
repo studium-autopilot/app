@@ -1,7 +1,8 @@
 /**
  * The B.Sc. Sportwissenschaft's own general part of 2018 (AmtlBek 2018 Nr. 16, S. 614-633), which its PO 2018 students keep until
  * 31.03.2031: withdrawal up to the fifth working day before a written or an oral exam, each retake by the second semester after
- * the failed exam, no Überdenkung, no grace weeks, no time for a Nachteilsausgleich.
+ * the failed exam, no Überdenkung, no grace weeks, no time for a Nachteilsausgleich. The Orientierungsprüfung's one retake and the
+ * modules of other programmes stand in the programmes' rules (`orientationRetake`, `importedExams`).
  */
 import type { ExamProcedure, RuleSource } from "./types";
 

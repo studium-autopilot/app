@@ -5,8 +5,8 @@
  * started before WS 2026/27 until 31.03.2031. Coaching im Sport exists only since the PO 2026. `cut` is null for the PO 2026 as for
  * every Rahmenordnung programme (§ 35 cites § 19 Abs. 3 Satz 2, not Satz 3).
  */
-import { atSport } from "../generalPartsSport";
-import type { StudyRules } from "../types";
+import { atSport, SPORT_BSC_2018 } from "../generalPartsSport";
+import type { ImportedExams, StudyRules } from "../types";
 
 const AMTLBEK =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
@@ -60,8 +60,29 @@ const po2026 = (slug: string, admission: string): StudyRules => ({
   },
 });
 
-/** `modules`: what the handbook asks for, which is narrower than the ordinance's 30 CP; both are said, the ordinance's first. */
-const po2018 = (slug: string, pool: string, modules: string, page: string): StudyRules => ({
+/** AT § 27 Abs. 5: withdrawal, illness, no-show and cheating as in the programme the exam comes from; § 21 has no such rule for retakes. */
+const importedFrom = (procedure: string, modules: readonly string[]): ImportedExams => ({
+  modules,
+  procedure,
+  sources: [atSport("§ 27 Abs. 5", "S. 631")],
+});
+const WIWI = ["B110", "S100", "SPW-BS18-12_WiWi 3", "B180", "B130", "B200", "B220", "B240", "B290", "B321"];
+// The MEWB codes are the B.A. Medienwissenschaft 2019's. All five exams are written or papers, and its successor under the KRPO
+// 2021 has the same day for a written one.
+const MEDIEN = ["MEWB-G1", "MEWB-G2", "MEWB-G3", "SPW-BS18-12_MeWi 4", "SPW-BS18-12_MeWi 5"];
+
+/**
+ * `modules`: what the handbook asks for, which is narrower than the ordinance's 30 CP; both are said, the ordinance's first.
+ * `orientation`: the Profil's module in the Orientierungsprüfung beside module 5 (BT § 9 Abs. 1).
+ */
+const po2018 = (
+  slug: string,
+  orientation: string,
+  pool: string,
+  modules: string,
+  page: string,
+  importedExams?: ImportedExams,
+): StudyRules => ({
   catalogId: `bsc-sportwissenschaft-${slug}-po2018`,
   po: {
     name: "PO 2018",
@@ -73,6 +94,18 @@ const po2018 = (slug: string, pool: string, modules: string, page: string): Stud
     ],
   },
   procedure: "at-sport-bsc-2018",
+  orientationRetake: {
+    ...SPORT_BSC_2018.retake,
+    modules: ["SPW-BS18-5", orientation],
+    maxAttempts: 2,
+    withinSemesters: [1],
+    sources: [
+      atSport("§ 7b S. 2", "S. 619"),
+      atSport("§ 21 Abs. 1 S. 1", "S. 627"),
+      { ...BT_2018, ref: "§ 9 Abs. 1", page: "S. 638" },
+    ],
+  },
+  ...(importedExams ? { importedExams } : {}),
   allExamsBy: { studySemester: 12, sources: [atSport("§ 10a", "S. 621")] },
   trackChoice: null,
   thesis: {
@@ -114,12 +147,27 @@ export const SPORTWISSENSCHAFT_BACHELOR_RULES: readonly StudyRules[] = [
     "coaching-im-sport",
     "Vertiefung im Bereich Coaching im Sport I (Modul 11_Coa 1) und Naturwissenschaftliche Perspektiven auf Training und Wettkampf (12_Coa 1)",
   ),
-  po2018("gesundheitsfoerderung", "6, 11_Ges 1, 11_Ges 2 und 12_Med 2", "die Module 6, 11_Ges 2 und 12_Med 2", "S. 25"),
-  po2018("sportmanagement", "6, 11_SM 1, 11_SM 2 und S100", "die Module 6, 11_SM 2 und S100", "S. 29"),
+  po2018(
+    "gesundheitsfoerderung",
+    "SPW-BS-12_Med 1",
+    "6, 11_Ges 1, 11_Ges 2 und 12_Med 2",
+    "die Module 6, 11_Ges 2 und 12_Med 2",
+    "S. 25",
+  ),
+  po2018(
+    "sportmanagement",
+    "B110",
+    "6, 11_SM 1, 11_SM 2 und S100",
+    "die Module 6, 11_SM 2 und S100",
+    "S. 29",
+    importedFrom("brpo2021-uni", WIWI),
+  ),
   po2018(
     "medien-und-kommunikation",
+    "MEWB-G1",
     "6, 11_MK 1, 11_MK 2 und 12_MeWi 2",
     "die Module 6, 11_MK 2 und 12_MeWi 2",
     "S. 33",
+    importedFrom("at-mew-ba-2019", MEDIEN),
   ),
 ];
