@@ -14,6 +14,7 @@ import nfEkw2018 from "../../../../data/catalogs/nf-empirische-kulturwissenschaf
 import nfErziehungswissenschaft2018 from "../../../../data/catalogs/nf-erziehungswissenschaft-po2018.json";
 import nfErziehungswissenschaft from "../../../../data/catalogs/nf-erziehungswissenschaft-po2026.json";
 import nfEthnologie from "../../../../data/catalogs/nf-ethnologie-po2020.json";
+import nfGeographie from "../../../../data/catalogs/nf-geographie-po2021.json";
 import nfGermanistik from "../../../../data/catalogs/nf-germanistik-po2022.json";
 import nfGermanistik2012 from "../../../../data/catalogs/nf-germanistik-po2012.json";
 import nfGeschichtswissenschaft2012 from "../../../../data/catalogs/nf-geschichtswissenschaft-po2012.json";
@@ -49,6 +50,7 @@ export const MINOR: readonly Bundled[] = [
   programme("minor", nfErziehungswissenschaft),
   programme("minor", nfErziehungswissenschaft2018),
   programme("minor", nfEthnologie),
+  programme("minor", nfGeographie),
   programme("minor", nfGermanistik),
   programme("minor", nfGermanistik2012),
   programme("minor", nfGeschichtswissenschaft),

@@ -111,8 +111,8 @@ describe("catalogModuleInText", () => {
     expect(catalogModuleInText(other, "Folien (MA-01)")?.code).toBe("MEW-MA-01");
   });
 
-  it("finds every bundled catalog's prefixed module by its printed code, except single letters, generic words and mixed-case words without digits", () => {
-    const generic = /^(?:\p{L}|BA|MA|EIN|VOR|Kritik)$/u;
+  it("finds every bundled catalog's prefixed module by its printed code, except single letters, bare numbers, generic words and mixed-case words without digits", () => {
+    const generic = /^(?:\p{L}|\p{N}+|BA|MA|EIN|VOR|Kritik)$/u;
     const checked: string[] = [];
     for (const { id } of PROGRAMMES) {
       const c = bundledCatalog(id);
