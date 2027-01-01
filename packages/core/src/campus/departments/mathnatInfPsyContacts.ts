@@ -6,7 +6,7 @@ import { CHECKED, MNF, slots, tuebingen } from "./helpers";
 
 const INF = `${MNF}/informatik`;
 const PSY = `${MNF}/psychologie`;
-/** The day the offices of the Medizininformatik and the Masters were read. */
+/** The day these offices' pages were last read. */
 const READ = "2027-01-01";
 
 /** The Fachbereich's programmes by who advises and examines them, as families (the id without the PO). */
