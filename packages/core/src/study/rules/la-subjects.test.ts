@@ -280,6 +280,12 @@ describe("exam rules of the departments", () => {
     expect(studyRulesOf("med-nwt-po2025")?.thesis?.admission?.wording).toContain("MNWT01 und MNWT02");
     expect(studyRulesOf("med-nwt-po2018")?.thesis?.admission?.wording).toContain("MNWT11 und MNWT12");
   });
+
+  it("names the modules NwT's Bachelorarbeit asks in PO 2015, whose ordinance has BNWT07 two semesters before the plan", () => {
+    const admission = studyRulesOf("bed-nwt-po2015")?.thesis?.admission?.wording;
+    for (const code of ["BNWT05", "BNWT06", "BNWT07", "drei aus BNWT01 bis BNWT04"]) expect(admission).toContain(code);
+    expect(studyRulesOf("bed-nwt-po2025")?.thesis?.admission?.wording).toContain("bis zum 4. Semester");
+  });
 });
 
 describe("module codes in text", () => {

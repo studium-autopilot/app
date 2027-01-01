@@ -12,16 +12,31 @@ const BED_2025 = bt("BT B.Ed. NwT (Änderung 2025)", 2025);
 const MED = bt("BT M.Ed. NwT 2018", 2018);
 const MED_2025 = bt("BT M.Ed. NwT (Änderung 2025)", 2025);
 const GRADE = "Fachnote: Schnitt aller benoteten Module des Fachs nach ECTS gewichtet, ohne die Abschlussarbeit";
-const BED_ADMISSION = {
-  wording: "Bei einer Arbeit in NwT: alle Module, die bis zum 4. Semester vorgesehen sind",
-  sources: [BED("§ 6", "S. 566")],
+// PO 2015: § 3's table has BNWT07 in the 4th semester, the handbook's plan (and so the catalog's) in the 6th: named, not counted.
+const BED_2015_ADMISSION = {
+  wording:
+    "Bei einer Arbeit in NwT: BNWT05, BNWT06, BNWT07 und drei aus BNWT01 bis BNWT04; laut Modulhandbuch auch BNWT08",
+  sources: [
+    BED("§ 6", "S. 566"),
+    BED("§ 3 Abs. 2", "S. 565"),
+    {
+      doc: "Modulhandbuch Lehramt NwT 2021",
+      ref: "BA",
+      page: "S. 11",
+      kind: "handbook" as const,
+      url: "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/physik/studium/studiengaenge/bed-naturwissenschaft-und-technik-lehramt-gymnasium/",
+    },
+  ],
 };
 
 export const NWT_RULES: readonly StudyRules[] = [
   bedSubject({
     catalogId: "bed-nwt-po2025",
     po: { name: "PO 2025", from: "WS 2025/26", until: null, sources: [BED_2025("Art. 2 S. 2", "S. 185")] },
-    admission: BED_ADMISSION,
+    admission: {
+      wording: "Bei einer Arbeit in NwT: alle Module, die bis zum 4. Semester vorgesehen sind",
+      sources: [BED("§ 6", "S. 566")],
+    },
     grade: { wording: GRADE, sources: [BED("§ 8", "S. 567")] },
     additional: inAdvance(9, "nur MNWT02 des M.Ed. vorab", BED_2025("BT § 3 Abs. 3", "S. 184")),
   }),
@@ -33,7 +48,7 @@ export const NWT_RULES: readonly StudyRules[] = [
       until: "2031-09-30",
       sources: [BED("§ 9 S. 2", "S. 567"), BED_2025("Art. 2 S. 3", "S. 185")],
     },
-    admission: BED_ADMISSION,
+    admission: BED_2015_ADMISSION,
     grade: { wording: GRADE, sources: [BED("§ 8", "S. 567")] },
     additional: inAdvance(6, "nur MNWT12 des M.Ed. vorab", BED_2020("BT § 3 Abs. 3 (neu)", "S. 350")),
   }),
