@@ -6,7 +6,10 @@
  */
 import { PDFiumLibrary } from "@hyzyla/pdfium";
 
-/** The most memory one PDF may take, the file included; past it PDFium's allocation fails and the PDF counts as unreadable. */
+/**
+ * The largest heap PDFium may ask for, the file included; past it its allocation fails and the PDF counts as unreadable. It limits
+ * the request, not the heap: PDFium's own growth reserves up to 20 % more, at most 96 MiB, so the heap ends at 608 MiB at most.
+ */
 export const PDF_MAX_HEAP_BYTES = 512 * 1024 * 1024;
 /** The most text one PDF may give, about ten times a 3,000-page book's: a small file can unpack to far more. */
 export const PDF_MAX_CHARS = 50_000_000;
