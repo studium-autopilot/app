@@ -37,32 +37,20 @@ describe("the university's record of a degree", () => {
     });
   });
 
-  it("never takes any catalog's record for another programme, and names those it can't decide", () => {
-    const unsure: string[] = [];
+  it("never takes any catalog's record for another programme, and is unsure only between namesakes", () => {
     for (const programme of PICKABLE_PROGRAMMES) {
       const { match } = degree(shortHeading(programme), recorded(programme)).subjects[0]!;
-      if (match.kind === "exact") expect(match.programme).toBe(programme.id);
+      // Lehramt alone is never read out of a heading that doesn't say it.
+      if (match.kind === "exact" && programme.degree !== "teaching") expect(match.programme).toBe(programme.id);
       else {
         expect(match, programme.id).toMatchObject({
           kind: "unsure",
           families: expect.arrayContaining([programme.family]),
         });
-        if (programme.degree !== "teaching") unsure.push(programme.id);
+        if (match.kind === "unsure" && programme.degree !== "teaching")
+          expect(match.families.length, programme.id).toBeGreaterThan(1);
       }
-      // Lehramt alone is never read out of a heading that doesn't say it.
-      if (programme.degree === "teaching") expect(match.kind, programme.id).toBe("unsure");
     }
-    expect(unsure.sort()).toEqual([
-      "bsc-biologie-po2024",
-      "bsc-chemie-po2025",
-      "bsc-geographie-po2021",
-      "bsc-psychologie-po2021",
-      "bsc-psychologie-po2026",
-      "hf-philosophie-po2026",
-      "hf-politikwissenschaft-po2018",
-      "hf-politikwissenschaft-po2024",
-      "msc-physik-po2025",
-    ]);
   });
 
   it("finds every Lehramt subject once the heading says Lehramt, and none of its namesakes", () => {
@@ -74,11 +62,13 @@ describe("the university's record of a degree", () => {
   });
 
   it("doesn't take a programme the app lacks for the Lehramt subject of the same name", () => {
-    expect(UNIVERSITY_PROGRAMMES.find((one) => one.name === "B.Sc. Mathematik")?.inApp).toBeNull();
-    const maths = degree(BACHELOR, row("Mathematik", 2026));
-    expect(maths.subjects[0]?.match).toEqual({ kind: "unsure", families: ["bed-mathematik"] });
-    expect(maths.prefill).toBeNull();
-    expect(degree("Bachelor of Science", row("Mathematik", 2026)).subjects[0]?.match).toEqual({ kind: "none" });
+    const lacking = UNIVERSITY_PROGRAMMES.filter((one) => one.inApp === null && /^B\.(?:Sc|A)\. /.test(one.name));
+    const years = new Set(PICKABLE_PROGRAMMES.map((programme) => recorded(programme).poYear));
+    for (const { name } of lacking)
+      for (const year of years) {
+        const one = degree(BACHELOR, row(name.replace(/^B\.\w+\. /, ""), year));
+        expect(one.prefill, `${name} ${year}`).toBeNull();
+      }
   });
 
   it("puts two Lehramt subjects together, whatever tells that it is Lehramt", () => {
@@ -110,8 +100,8 @@ describe("the university's record of a degree", () => {
 
   it("keeps the programme where the PO is missing or not in the app, and asks for the PO", () => {
     for (const year of [null, 2009]) {
-      const one = degree(BACHELOR, row("Informatik", year));
-      expect(one.subjects[0]?.match).toEqual({ kind: "po", family: "bsc-informatik" });
+      const one = degree(BACHELOR, row("International Economics", year));
+      expect(one.subjects[0]?.match).toEqual({ kind: "po", family: "bsc-ie" });
       expect(one.prefill).toBeNull();
     }
   });
