@@ -1,6 +1,6 @@
 /**
  * The janitor (design §3), run by the Worker's crons within a budget it is given: D1 statements (an invocation's queries are
- * limited, about 50 on the free plan) and rows written (the relay's day budget, which the connector must never pay for). It stops
+ * limited, 1,000 on the free plan) and rows written (the relay's day budget, which the connector must never pay for). It stops
  * before a step that could pass either and goes on at its next run.
  * - Joins whose 10 minutes passed: their wrapped key, lookup and deadline are cleared, at most 100 a run (one statement).
  * - Claims abandoned for 10 minutes, found by the partial index of pending rows (never a scan of every file), each released as
