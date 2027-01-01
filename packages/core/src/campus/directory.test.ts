@@ -162,6 +162,50 @@ describe("campusDirectory", () => {
     expect(ids(deptLinks)).toContain("neuphilologie-downloads-master");
   });
 
+  it("gives each Geosciences student the advice, the Erasmus contact and the Fachschaft of their own subject", () => {
+    const own = (id: string) =>
+      ids(campusDirectory(id).contacts.filter((c) => c.department === "geowissenschaften")).map((contact) =>
+        contact.replace("geowissenschaften-", ""),
+      );
+    for (const id of ["bsc-geooekologie-po2021", "msc-geooekologie-po2021"])
+      expect(own(id).sort(), id).toEqual([
+        "gecko-fachschaft",
+        "geooekologie-auslandsbuero",
+        "geooekologie-studienfachberatung",
+        "pruefungsamt",
+      ]);
+    expect(own("bsc-umweltnaturwissenschaften-po2021").sort()).toEqual([
+      "fachschaft",
+      "pruefungsamt",
+      "umweltnaturwissenschaften-auslandsbuero",
+      "umweltnaturwissenschaften-studienfachberatung",
+    ]);
+    expect(own("msc-applied-environmental-geoscience-po2021").sort()).toEqual([
+      "aeg-auslandsbuero",
+      "aeg-fachschaft",
+      "aeg-studienfachberatung",
+      "pruefungsamt",
+    ]);
+    const geo = campusDirectory("msc-geowissenschaften-po2021");
+    // The one coordinator who doesn't sit in the GUZ: the map must not lead there.
+    expect(geo.contacts.find((c) => c.id === "geowissenschaften-geowissenschaften-auslandsbuero")?.address.street).toBe(
+      "Wilhelmstraße 56",
+    );
+    expect(ids(geo.links)).toContain("geowissenschaften-msc-geowissenschaften-downloads");
+    expect(ids(geo.links)).not.toContain("geowissenschaften-bsc-geowissenschaften-downloads");
+  });
+
+  it("names the Geographie's advisers only to the degree they advise", () => {
+    const advisers = (id: string) =>
+      campusDirectory(id)
+        .contacts.find((c) => c.id === "geographie-studienfachberatung")
+        ?.people?.map((p) => p.name.split(" ").at(-1));
+    expect(advisers("ma-humangeographie-global-studies-po2021")).toEqual(["Halder"]);
+    expect(advisers("msc-physische-geographie-po2021")).toEqual(["Braun"]);
+    expect(advisers("nf-geographie-po2021")).toEqual(["Neidhardt"]);
+    expect(advisers("bsc-geographie-po2021")).toEqual(["Neidhardt"]);
+  });
+
   it("does not encode non-weekly meetings such as chemie-fachschaft as WeeklySlots", () => {
     const chemie = campusDirectory("bsc-chemie-po2025").contacts.find((c) => c.id === "chemie-fachschaft");
     expect(chemie).toBeDefined();
