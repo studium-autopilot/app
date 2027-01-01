@@ -238,23 +238,18 @@ function orientation(
 
 /**
  * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
- * (`repeatWithinSemesters`). A part is taken where the student put it, else where the plan has it; once the repeat is under way,
- * its own semester is the last.
+ * (`repeatWithinSemesters`). Counted from the plan's semester for the part, since a failed module's own semester may be when it was
+ * failed or when its repeat is planned: the safe side, never a day too late. Once that is over, the repeat can only be now.
  */
 function lastSemester({ catalog, modules, profile }: EctsData, rule: OrientationRule, today: IsoDate): number {
   const within = rule.repeatWithinSemesters;
   if (within === undefined) return rule.deadlineStudySemester;
-  const plan = trackRules(catalog, profile.track).modelPlan;
   const now = studySemesterNumber(profile, today, semesterOfDate(today)) ?? 1;
-  const repeats = rule.modules.flatMap((code) => {
-    const state = stateOf(modules, code);
-    const again = (state?.attempt ?? 1) > 1;
-    if (!state || isDone(state.status) || !(state.status === "failed" || again)) return [];
-    const planned = plan.find((entry) => entry.kind === "module" && entry.code === code)?.studySemester;
-    const taken = (state.plannedSemester && studySemesterNumber(profile, today, state.plannedSemester)) || planned;
-    if (!taken) return [];
-    if (state.status === "failed") return [again ? taken : taken + within];
-    return [Math.max(taken, now, 1 + within)];
+  const repeats = trackRules(catalog, profile.track).modelPlan.flatMap((entry) => {
+    const state =
+      entry.kind === "module" && rule.modules.includes(entry.code) ? stateOf(modules, entry.code) : undefined;
+    const failed = state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
+    return failed ? [Math.max(entry.studySemester + within, now)] : [];
   });
   return Math.min(rule.deadlineStudySemester, ...repeats);
 }

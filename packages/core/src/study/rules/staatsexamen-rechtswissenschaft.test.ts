@@ -100,17 +100,20 @@ describe("Staatsexamen Rechtswissenschaft", () => {
   });
 
   it("brings the Orientierungsprüfung's last day forward once a part failed: it repeats only in the next study semester", () => {
-    const deadline = (state: Partial<ModuleState>, profile = {}, others: readonly ModuleState[] = []) =>
-      summary([...others, { code: "OP GL", status: "failed", ...state }], profile).orientation?.deadline;
+    const deadline = (state: Partial<ModuleState>, profile = {}, today = TODAY) =>
+      ectsSummary(data([{ code: "OP GL", status: "failed", ...state }], profile), today).orientation?.deadline;
     // StudPrO § 3 (1), (2): failed in the first semester, so passed by the end of the second, not the third.
     expect(deadline({})).toBe("2027-09-30");
-    expect(deadline({ plannedSemester: "WS 2026/27" })).toBe("2027-09-30");
     expect(deadline({}, { leaveSemesters: ["SS 2027"] })).toBe("2028-03-31");
-    // The repeat under way is the last one; failed in the second semester it is the third, the rule's own last.
+    expect(deadline({}, { studyStart: "SS 2026" })).toBe("2027-03-31");
+    // Planning, registering or failing the repeat never shows a later day: the semester entered may be either exam's.
+    for (const plannedSemester of ["WS 2026/27", "SS 2027", "WS 2027/28"])
+      for (const attempt of [1, 2]) expect(deadline({ plannedSemester, attempt })).toBe("2027-09-30");
     expect(deadline({ status: "registered", attempt: 2 })).toBe("2027-09-30");
-    expect(deadline({ plannedSemester: "SS 2027", attempt: 2 })).toBe("2027-09-30");
-    expect(deadline({ plannedSemester: "SS 2027" })).toBe("2028-03-31");
-    expect(deadline({ status: "passed" }, {}, passed("OP ZR", "OP StR"))).toBe("2028-03-31");
+    // Still open in the third semester, it was failed in the second: the rule's own last day.
+    expect(deadline({}, {}, "2027-11-02")).toBe("2028-03-31");
+    expect(summary([{ code: "OP ZR", status: "failed" }]).orientation?.deadline).toBe("2028-03-31");
+    expect(summary(passed("OP GL", "OP ZR", "OP StR")).orientation?.deadline).toBe("2028-03-31");
     const failed = studyProgress(data([{ code: "OP GL", status: "failed" }]), TODAY).milestones[0];
     expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
   });
