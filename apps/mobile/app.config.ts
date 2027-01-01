@@ -173,14 +173,14 @@ const EXPO_PROJECT_ID = "b8789a60-eb84-427f-b9fb-a3ed6d176217";
 // document-files and mail-socket modules, updates the widgets and removes the unused Face ID usage description. Runtime 9
 // was Philip's own test builds of 1.0.9, never released. Runtime 10 has runtime 8's native code: comments in the modules changed,
 // and the fingerprint reads them too. Runtime 11 adds the background-time module: time to finish a refresh after leaving the app,
-// and iOS app refresh.
+// and iOS app refresh; and the data-use module, which says whether the network costs data.
 const RUNTIME_VERSION = "11";
 
 const config: ExpoConfig = {
   name: "Studium Autopilot",
   slug: "studium-autopilot",
   owner: "pp11",
-  version: "1.0.10",
+  version: "1.0.11",
   runtimeVersion: RUNTIME_VERSION,
   // Our own update address (scripts/release.sh update): Cloudflare Pages serves it (scripts/update-pages.sh), and since the name
   // is on our domain, moving the host later needs DNS only, not a new binary. Runtime 3 and older ask oracle. Android asks the
