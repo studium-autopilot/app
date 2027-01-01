@@ -147,10 +147,12 @@ export function mailGone(ref: Named): void {
   outdated(ref.folder);
 }
 
-/** The mail page opened a mail: the server marked it read, the lists say so too. */
-export function markSeen(ref: Named): void {
+/** The mail page opened a mail: the server marked it read, and says whether it is flagged; the lists say so too. */
+export function markSeen(ref: Named, flagged?: boolean): void {
   const mail = known(ref);
-  if (mail && !mail.seen) replaceMail(ref, { ...mail, seen: true });
+  if (!mail) return;
+  const next = { ...mail, seen: true, flagged: flagged ?? mail.flagged };
+  if (!mail.seen || next.flagged !== mail.flagged) replaceMail(ref, next);
 }
 
 /**

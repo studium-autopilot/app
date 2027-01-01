@@ -18,9 +18,10 @@ import {
   type SyncProgress,
   type SyncReport,
 } from "@studium-autopilot/uni";
-import { berlinToday, catalogOf, type ProgrammeCatalog } from "@studium-autopilot/core";
+import { berlinToday, catalogOf, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
+import { fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
 import { adoptDatabase, containerMarked } from "./sync/deviceId";
@@ -146,14 +147,33 @@ export async function followProgramme(rt: Runtime): Promise<void> {
 /**
  * The files' check a launch left for later because it couldn't see the folder (`adoptContainer`), and the same check for a folder
  * other than the one the files were last checked in (Android: the student picked another one): before a document sync, which
- * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead.
+ * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead. The screens follow
+ * at once: until then a row would still open the file where it was, whatever comes of the sync.
+ *
+ * False while the folder can't be read, and then no sync may run: an SD card taken out, or the picked folder deleted or renamed
+ * outside the app. Android keeps the grant of such a folder and only says that no file is there.
  */
-async function settleContainer(rt: Runtime): Promise<void> {
-  if (rt.docs.containerUnchecked) await adoptContainer(rt);
+export async function settleContainer(rt: Runtime): Promise<boolean> {
+  let checked = rt.docs.containerUnchecked;
+  if (checked) await adoptContainer(rt);
+  if (rt.docs.containerUnchecked) return false;
   const folder = await rt.deps.deviceMarker?.folder?.();
-  if (!folder || folder === rt.device.checkedFolder) return;
-  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
-  await setDevice(rt, "checkedFolder", folder);
+  if (folder === null) return false;
+  if (folder !== undefined && folder !== rt.device.checkedFolder) {
+    await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+    await setDevice(rt, "checkedFolder", folder);
+    checked = true;
+  }
+  if (checked) {
+    await refreshDocumentsView(rt);
+    rt.changed();
+  }
+  return true;
+}
+
+/** Ends a refresh's documents with a problem, which the sync note words as the lost folder (`withFolderLost`). */
+class FolderGoneError extends Error {
+  override name = "FolderGoneError";
 }
 
 export async function runSync(
@@ -163,21 +183,39 @@ export async function runSync(
   onProgress?: (progress: SyncProgress) => void,
   signal: AbortSignal | null = null,
 ): Promise<SyncReport> {
-  await settleContainer(rt);
-  return syncDocuments({
-    signal,
+  return rt.docs.syncs(async () => {
+    // In turn with an opened folder's sync too: the check passes over a file that is loading.
+    if (!(await settleContainer(rt))) throw new FolderGoneError();
+    const run = { budget: { ms: budgetMs }, signal, ...(onProgress ? { onProgress } : {}) };
+    return syncDocuments({ ...syncDeps(rt, client), ...run });
+  });
+}
+
+/** Modules with a class today, by the student's own timetable data. */
+function modulesToday(rt: Runtime): ReadonlySet<ModuleCode> {
+  const today = berlinToday(rt.deps.clock);
+  const codes = new Set<ModuleCode>();
+  for (const { series, sessions } of [rt.reference.timetables.alma, rt.reference.timetables.central]) {
+    const now = new Set(sessions.filter((session) => session.date === today).map((session) => session.seriesId));
+    for (const one of series) if (one.moduleCode && now.has(one.id)) codes.add(one.moduleCode);
+  }
+  return codes;
+}
+
+export function syncDeps(rt: Runtime, client: IliasClient) {
+  return {
     client,
+    attention: { opened: rt.docs.opened, today: modulesToday(rt) },
     store: rt.docs.store,
     fs: rt.deps.files,
     pageTexts: pageTextsOf(rt),
     clock: rt.deps.clock,
     catalog: rt.catalog,
-    budget: { ms: budgetMs },
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
     placing: rt.docs.placing,
-    ...(onProgress ? { onProgress } : {}),
-  });
+    fileMaxBytes: () => fileLimit(rt.deps.dataUse?.() ?? "free"),
+  };
 }
 
 /** One file the student tapped; the outcome is for a toast. */

@@ -57,6 +57,8 @@ export interface SyncReport {
    */
   listed: number;
   downloaded: number;
+  /** Listings that said something the app didn't know: without one, and without a download, the screens show the same. */
+  changed: number;
   /** Work left for a later run. */
   pending: { containers: number; downloads: number };
 }
@@ -74,6 +76,7 @@ export function emptyReport(startedAt: number): SyncReport {
     unknownTypes: {},
     listed: 0,
     downloaded: 0,
+    changed: 0,
     pending: { containers: 0, downloads: 0 },
   };
 }

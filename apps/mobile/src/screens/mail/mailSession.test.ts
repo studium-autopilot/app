@@ -61,6 +61,16 @@ async function inbox() {
 }
 const uids = () => folderView("inbox").mails.map((mail) => mail.uid);
 
+describe("opening a mail", () => {
+  it("tells the lists that another device flagged it", async () => {
+    const { mailbox, inbox: mails } = await inbox();
+    expect(knownMail(mailbox, { folder: "inbox", uid: 60 })?.flagged).toBe(false);
+    mails.at(-1)!.flags.push("\\Flagged");
+    await openMail(mailbox, "inbox", 60);
+    expect(knownMail(mailbox, { folder: "inbox", uid: 60 })).toMatchObject({ seen: true, flagged: true });
+  });
+});
+
 describe("looking for new mail while the list is open", () => {
   it("puts new mails on top, drops moved ones and keeps the older ones loaded before", async () => {
     const { mailbox, inbox: mails } = await inbox();

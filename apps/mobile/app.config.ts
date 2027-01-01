@@ -172,8 +172,9 @@ const EXPO_PROJECT_ID = "b8789a60-eb84-427f-b9fb-a3ed6d176217";
 // adds the connector's universal link for approving a sign-in in the app (`associatedDomains`). Runtime 8 hardens the iOS
 // document-files and mail-socket modules, updates the widgets and removes the unused Face ID usage description. Runtime 9
 // was Philip's own test builds of 1.0.9, never released. Runtime 10 has runtime 8's native code: comments in the modules changed,
-// and the fingerprint reads them too. Runtime 11 adds react-native-svg, which draws Heute's cards.
-const RUNTIME_VERSION = "11";
+// and the fingerprint reads them too. Runtime 11 adds the background-time module: time to finish a refresh after leaving the app,
+// and iOS app refresh. Runtime 12 adds react-native-svg, which draws Heute's picture.
+const RUNTIME_VERSION = "12";
 
 const config: ExpoConfig = {
   name: "Studium Autopilot",
@@ -215,6 +216,9 @@ const config: ExpoConfig = {
       UIFileSharingEnabled: true,
       LSSupportsOpeningDocumentsInPlace: true,
       ITSAppUsesNonExemptEncryption: false,
+      // iOS app refresh (modules/background-time); expo-background-task's plugin adds its own mode and identifier to both.
+      UIBackgroundModes: ["fetch"],
+      BGTaskSchedulerPermittedIdentifiers: ["io.github.pdotwalt.studiumautopilot.refresh"],
       ...iCloudFolder,
     },
     // Merged at pod install with what the pods declare (React Native adds its own). Added here: UserDefaults in the App Group
@@ -254,10 +258,11 @@ const config: ExpoConfig = {
   android: {
     // Permanent: Google Play and Android's update check know the app by it. The same name as the iOS bundle id.
     package: "io.github.pdotwalt.studiumautopilot",
-    // Android's own runtime line: its native code differs from iOS's, and no update may cross between them. Raise it
-    // (a7, …) in the commit that changes Android's native code; its binary asks runtime-a6/ on the site above (withUpdateUrl).
-    // a6 adds react-native-svg, as iOS's runtime 11 does.
-    runtimeVersion: "a6",
+    // Android's own runtime line: its native code differs from iOS's runtime 12, and no update may cross between them. Raise it
+    // (a8, …) in the commit that changes Android's native code; its binary asks runtime-a7/ on the site above (withUpdateUrl).
+    // a5 has a4's native code: only comments in the modules and plugins changed, which the fingerprint reads too. a6 updates
+    // expo-background-task and expo-task-manager. a7 adds react-native-svg, as iOS's runtime 12 does.
+    runtimeVersion: "a7",
     // The connector's `/approve/<token>` as a verified App Link (its assetlinks.json names this package and its signing
     // certificates): the approval sheet opens without a chooser. Only that path; the app's own scheme needs no filter here.
     intentFilters: [

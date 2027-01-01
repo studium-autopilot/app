@@ -3,7 +3,7 @@
  * (`refreshWhileOpenEveryMs`), while the app is open, when one is due (`ownRefreshDueAt`), and the background task's: its first refresh, then rounds of the documents that are left
  * (`services/backgroundRounds.ts`).
  */
-import { nextRound } from "../services/backgroundRounds";
+import { APP_REFRESH_BUDGET_MS, nextRound } from "../services/backgroundRounds";
 import type { RefreshRequest } from "../services/refresh";
 import type { AppStoreDeps, Runtime } from "../services/runtime";
 import type { RefreshOutcome, RefreshRun } from "./connections";
@@ -47,8 +47,8 @@ export interface OwnRefreshes {
   expect(r: Runtime): void;
   /** After the launch: starts the check while the app is open. */
   watch(): void;
-  /** The expo-background-task run; `expired` fires when iOS ends the task early. */
-  background(expired?: AbortSignal): Promise<void>;
+  /** The expo-background-task run; `expired` fires when iOS ends the task early; `short`: in iOS's app refresh. */
+  background(expired?: AbortSignal, short?: boolean): Promise<void>;
   /** The store closes: the check stops and no further round starts. */
   stop(): void;
 }
@@ -60,6 +60,8 @@ export function ownRefreshes(
   syncInBackground: (r: Runtime, startedAt: number) => Promise<void>,
   /** Another refresh waits for the running round. */
   othersWaiting: () => boolean,
+  /** The last refresh was stopped when the student left the app: it goes on at once when they are back. */
+  cutOff: () => boolean = () => false,
 ): OwnRefreshes {
   let dueCheck: ReturnType<typeof setInterval> | undefined;
   /** The store is closing: no round starts on a database about to close. */
@@ -71,13 +73,16 @@ export function ownRefreshes(
     // One refresh killed on the way (the app swiped away during the demo's first refresh) is done again at once, not after a
     // quarter of an hour of half the data; two in a row keep dying (a crash) and wait like any other.
     const killed = r.device.unfinishedRefreshes === 1;
-    return last === null || killed || deps.clock.now() >= ownRefreshDueAt(last, r.device.refreshRuns, returning);
+    const cut = returning && cutOff();
+    return last === null || killed || cut || deps.clock.now() >= ownRefreshDueAt(last, r.device.refreshRuns, returning);
   }
 
   async function auto(returning: boolean): Promise<void> {
     const r = await runtime();
     if (!due(r, returning)) return;
     await start(r, { scope: "all", kind: "auto", ...(returning ? {} : { silent: true }) });
+    // It joined the stopped one, which was still putting things down.
+    if (returning && cutOff()) await start(r, { scope: "all", kind: "auto" });
   }
 
   return {
@@ -94,18 +99,24 @@ export function ownRefreshes(
         if (deps.inForeground()) void auto(false).catch((error: unknown) => deps.onError?.(error, "refresh"));
       }, deps.refreshWhileOpenEveryMs);
     },
-    async background(expired) {
+    async background(expired, short = false) {
       const r = await runtime();
       const startedAt = deps.clock.now();
       const ended = expired ? { expired } : {};
-      if (r.user.onboarded) await start(r, { scope: "all", kind: "background", ...ended });
+      if (r.user.onboarded)
+        await start(r, {
+          scope: "all",
+          kind: "background",
+          ...ended,
+          ...(short ? { budgetMs: APP_REFRESH_BUDGET_MS } : {}),
+        });
       if (!expired?.aborted) await syncInBackground(r, startedAt);
       // What iOS or Android grant beyond the first refresh goes to the documents that are left; once the app is in front or
       // another refresh waits, that one takes over.
       let before: RefreshRun | undefined;
       for (;;) {
         const last = r.device.refreshRuns[0];
-        const stopped = closed || expired?.aborted || deps.inForeground() || othersWaiting();
+        const stopped = short || closed || expired?.aborted || deps.inForeground() || othersWaiting();
         const round = stopped ? null : nextRound(last, startedAt, deps.clock.now(), before);
         if (!round || !r.user.onboarded) break;
         before = last;

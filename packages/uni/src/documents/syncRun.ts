@@ -37,6 +37,7 @@ import { applyListing, CHANGES_COMPARABLE_SINCE, LISTING_VERSION, PAGE_DESCRIPTI
 import { countAdded, countNewVersion, countProblem, countRemoved, countUnknownType, type SyncReport } from "./report";
 import { noteStop, type RunStops } from "./runStops";
 import { listingRetryDelay, nextRevisit, REVISIT } from "./schedule";
+import { shownRows } from "./shownRows";
 
 import { noteText, watchesChanges } from "./textChanges";
 import { isGone, saveContainer } from "./tree";
@@ -145,6 +146,7 @@ export async function applyRead(run: Run, id: string, listing: ContainerListing)
 
   // Decided before the listing changes anything: whether this container is past its baseline.
   const note = watchesChanges(run.tree, container, CHANGES_COMPARABLE_SINCE) ? { store: run.store, now } : null;
+  const before = shownRows(run.tree, container.id);
   const result = await applyListing(
     { fs: run.fs, store: run.store, tree: run.tree, now, catalog: run.catalog },
     container,
@@ -160,6 +162,14 @@ export async function applyRead(run: Run, id: string, listing: ContainerListing)
   const description = fresh.parentId === null ? fresh.description : ownListingDescription(fresh, pageDescription);
   const describes = container.listingVersion >= PAGE_DESCRIPTIONS_SINCE ? note : null;
   await noteText(describes, "description", fresh.id, fresh.courseId, fresh.description, description);
+  const text = (page: unknown, below: string | null) => JSON.stringify([page, below]);
+  if (
+    result.changed ||
+    fresh.listedAt === null ||
+    before !== shownRows(run.tree, container.id) ||
+    text(fresh.page, fresh.description) !== text(listing.page, description)
+  )
+    run.report.changed++;
   await saveContainer(run.store, run.tree, {
     ...fresh,
     ...schedule,

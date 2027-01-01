@@ -89,7 +89,11 @@ function subscribe(listener: () => void): () => void {
 
 /** What `select` reads of the store; it must return the same value while nothing it reads changed. */
 export const useMailStore = <T>(select: (store: MailStore) => T): T =>
-  useSyncExternalStore(subscribe, () => select(store));
+  useSyncExternalStore(
+    subscribe,
+    () => select(store),
+    () => select(store),
+  );
 
 /** A folder's name can hold any character but a line break. */
 export const viewKey = (folder: MailFolder, filter: MailFilter | null): string => `${filter ?? "all"}\n${folder}`;
