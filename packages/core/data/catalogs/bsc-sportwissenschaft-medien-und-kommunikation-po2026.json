@@ -745,6 +745,13 @@
       "note": "Praxismodul Medienwissenschaft is 12_MeWi 4 in the PO 2026 and 12_MeWi 5 in the PO 2018; each catalog keeps its own number. The handbook's module page calls it Wahlpflicht, the ordinance and the overview Pflicht."
     },
     {
+      "id": "f2Term",
+      "modules": [
+        "MEW-F2"
+      ],
+      "note": "The ordinance recommends F2 for FS \"2-3\", and the handbook's plan (S. 11) gives it 4 CP in FS 2 and 5 CP in FS 3, which the model plan follows. Medienwissenschaft's handbook (S. 21 f.) has F2 begin in winter (\"In der Regel beginnend im Wintersemester mit dem Seminar\"), hence offered: winter; the seminar has 5 CP and the lecture, in its own plan the summer's half, 4 CP. So a sport student takes the lecture in the summer first and the seminar after it."
+    },
+    {
       "id": "titleEn",
       "modules": [],
       "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."

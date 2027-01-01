@@ -280,6 +280,16 @@ describe("B.Sc. Sportwissenschaft, PO 2018: exams with rules of their own", () =
   });
 });
 
+describe("B.Sc. Sportwissenschaft mit dem Profil Sportmanagement: a slot the ordinance puts in a winter", () => {
+  it.each([po2026, po2018])("names the one term both of its modules run in", (po) => {
+    const catalog = po("sportmanagement");
+    const block = catalog.rules.standard?.blocks.find(({ id }) => id === "accounting");
+    expect(block?.name).toContain("(nur im Sommer)");
+    for (const code of ["B130", "B200"])
+      expect(catalog.modules.find((module) => module.code === code)?.offered, code).toEqual(["summer"]);
+  });
+});
+
 describe("B.Sc. Sportwissenschaft in the programme picker", () => {
   it.each(Object.entries(PROFILES))("is found by its Profil: %s", (name, slug) => {
     const listed = `B.Sc. Sportwissenschaft mit dem Profil ${name}`;

@@ -591,7 +591,7 @@
         },
         {
           "id": "accounting",
-          "name": "Ergänzungsbereich: Rechnungswesen oder Finanzierung",
+          "name": "Ergänzungsbereich: Rechnungswesen oder Finanzierung (nur im Sommer)",
           "ects": {
             "min": 6,
             "max": 6
@@ -940,6 +940,14 @@
         "SPW-BS18-12_WiWi 3"
       ],
       "note": "The ordinance, the handbook and Wirtschaftswissenschaft's plan give Mikroökonomik (E170) 9 CP. E170 has had 6 CP since that department's PO 2023, and no public source says how the other 3 CP are earned; so the module keeps the ordinance's 9 CP under a code of its own, and E170's central exam dates don't reach it."
+    },
+    {
+      "id": "accountingTerm",
+      "modules": [
+        "B130",
+        "B200"
+      ],
+      "note": "The ordinance and the handbook's overview recommend 12_WiWi 5 (B130 or B270) for FS 3, the ordinance subject to what is offered (\"Vorbehaltlich Angebot\"). Wirtschaftswissenschaft offers both modules only in summer, so a winter starter can't take one in FS 3. The model plan keeps the source's semester, recommendedSemester is 4, and the block's name says the term."
     },
     {
       "id": "titleEn",

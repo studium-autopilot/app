@@ -575,7 +575,7 @@
         },
         {
           "id": "accounting",
-          "name": "Ergänzungsbereich: Rechnungswesen oder Finanzierung",
+          "name": "Ergänzungsbereich: Rechnungswesen oder Finanzierung (nur im Sommer)",
           "ects": {
             "min": 6,
             "max": 6
@@ -899,6 +899,14 @@
         "B200"
       ],
       "note": "The ordinance and the handbook's overview call Investition und Finanzierung B270; Wirtschaftswissenschaft has renumbered it B200, as this handbook's module page does."
+    },
+    {
+      "id": "accountingTerm",
+      "modules": [
+        "B130",
+        "B200"
+      ],
+      "note": "The ordinance and the handbook's overview recommend 12_WiWi 5 (B130 or B270) for FS 3, and the ordinance counts from a winter start. Wirtschaftswissenschaft offers both modules only in summer, so a winter starter can't take one in FS 3. The model plan keeps the source's semester, recommendedSemester is 4, and the block's name says the term."
     },
     {
       "id": "module4",
