@@ -10,7 +10,7 @@ export function mailActions(runtime: () => Promise<Runtime>, emit: () => void): 
   return {
     mailAccess: async () => {
       const access = mailAccess(await runtime());
-      return access.kind === "ready" ? { kind: "ready", mailbox: emittingOnLogin(access.mailbox, emit) } : access;
+      return access.kind === "ready" ? { ...access, mailbox: emittingOnLogin(access.mailbox, emit) } : access;
     },
     noteUnread: async (count) => noteUnread(await runtime(), count),
     cacheMailAttachment: async (fileName, bytes) => cacheAttachment(await runtime(), fileName, bytes),

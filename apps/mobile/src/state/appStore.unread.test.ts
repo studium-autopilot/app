@@ -121,11 +121,9 @@ describe("the unread mails at the app's start", () => {
   it("never holds up the refresh, with a mail server that doesn't answer", async () => {
     const university = createDemoTransport({ clock: MONDAY, writeFile: async () => undefined });
     const asDemo = (body: string | null) => body?.replace(`=${USER}`, "=demo") ?? null;
-    // The order, not the time: which refresh had ended when the app turned to the mail server.
-    const lastRun = () => stores.at(-1)?.getSnapshot().connections.refreshRuns[0];
-    let turnedToMail = (_run: ReturnType<typeof lastRun>) => {};
-    const runBeforeMail = new Promise<ReturnType<typeof lastRun>>((resolve) => (turnedToMail = resolve));
-    await started({
+    // It is asked while the refresh runs, and never answers: the refresh ends all the same, with Alma's login after it.
+    let asked = 0;
+    const { store } = await started({
       deps: {
         autoRefresh: true,
         transport: {
@@ -133,10 +131,13 @@ describe("the unread mails at the app's start", () => {
           download: (request) => university.download({ ...request, body: asDemo(request.body) }),
           clearCookies: (hosts) => university.clearCookies(hosts),
         },
-        mailSockets: { open: () => (turnedToMail(lastRun()), new Promise(() => {})) },
+        mailSockets: { open: () => (asked++, new Promise(() => {})) },
       },
     });
-    expect(await runBeforeMail).toMatchObject({ kind: "auto", startedAt: now });
+    const run = () => store.getSnapshot().connections.refreshRuns[0];
+    await until(() => expect(run()).toMatchObject({ kind: "auto", startedAt: now }));
+    expect(run()?.feeds?.enrollments).toBeDefined();
+    expect(asked).toBe(1);
   });
 
   it("sends a wrong password once and then locks the login, as every other service does", async () => {

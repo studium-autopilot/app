@@ -34,4 +34,12 @@ describe("why a mail wasn't sent", () => {
   it("doesn't claim a mail wasn't sent when nobody knows", () => {
     expect(sendFailureText({ kind: "interrupted" })).not.toContain("nicht verschickt");
   });
+
+  it("doesn't claim where a mail lies when taking it back broke off", () => {
+    for (const mails of [1, 2]) {
+      const text = restoreFailureText({ kind: "interrupted" }, "Archiv", mails);
+      expect(text).not.toContain("Nicht zurückgeholt");
+      expect(text).toMatch(/^Die Verbindung ist beim Zurückholen abgebrochen\. Ob .* noch in „Archiv“ .* neu lädst\.$/);
+    }
+  });
 });

@@ -15,15 +15,13 @@ import type { MirrorActions } from "./mirror";
 export const pushInForeground = (r: Runtime): Promise<void> => pushMirror(r, r.deps.clock.now() + FOREGROUND_PUSH_MS);
 
 /**
- * After a refresh: in the background task with what is left of its budget (the task waits for it), else in the foreground,
- * where nothing waits for it.
+ * After a refresh: in the background task with what is left of its budget (the task waits for it), else in the foreground.
+ * Resolves when the push is done: the store holds iOS's time after leaving for it.
  */
 export function pushAfterRefresh(r: Runtime, request: RefreshRequest, startedAt: number): Promise<void> {
-  if (request.kind !== "background") {
-    void pushInForeground(r);
-    return Promise.resolve();
-  }
-  return request.expired?.aborted ? Promise.resolve() : pushMirror(r, startedAt + backgroundBudget(request.round));
+  if (request.kind !== "background") return pushInForeground(r);
+  if (request.expired?.aborted) return Promise.resolve();
+  return pushMirror(r, startedAt + (request.budgetMs ?? backgroundBudget(request.round)));
 }
 
 export function mirrorActions(act: Act): MirrorActions {

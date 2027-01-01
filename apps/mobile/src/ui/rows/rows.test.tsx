@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { blockTexts } from "../testing/pageBlocks";
 import { cleanText, press, renderUi, textOf } from "../testing/renderUi";
 
 vi.mock("react-native", async () => (await import("../testing/rnMocks")).rnMocks.reactNative);
@@ -8,6 +9,7 @@ vi.mock("expo-haptics", async () => (await import("../testing/rnMocks")).rnMocks
 vi.mock("expo-router", async () => (await import("../testing/rnMocks")).rnMocks.expoRouter);
 
 import { DISABLED_OPACITY, PALETTES } from "../tokens/theme";
+import { Screen } from "../chrome/Screen";
 import { DenseRow, leadStacks } from "./DenseRow";
 import { Row } from "./Row";
 import { RowGroup } from "./RowGroup";
@@ -157,5 +159,21 @@ describe("ui/rows component rendering, interactions & accessibility", () => {
     expect(tree.text()).toContain("Unterlagen");
     expect(tree.text()).toContain("Skript");
     expect(tree.text()).toContain("Übung");
+  });
+
+  it("RowGroup held gives the page each row as a block of its own", () => {
+    const group = (held: boolean) =>
+      blockTexts(
+        renderUi(
+          <Screen>
+            <RowGroup held={held}>
+              <Row title="Erste" />
+              <Row title="Zweite" />
+            </RowGroup>
+          </Screen>,
+        ).findByType("ScrollView"),
+      ).map(cleanText);
+    expect(group(true)).toEqual(["Erste", "Zweite"]);
+    expect(group(false)).toEqual(["ErsteZweite"]);
   });
 });

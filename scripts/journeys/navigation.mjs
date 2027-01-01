@@ -41,7 +41,7 @@ export const navigationJourneys = [
       "/mensa",
       ...MENU,
       ...aria(
-        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten, 13 Karten fällig": Karteikarten 13 - button "Postfach"',
+        'button "Heute" - button "Termine" - button "Prüfungen" - button "Studium" - button "Lernplan" - button "Karteikarten, 13 Karten fällig": Karteikarten 13 - button "Postfach, 3 ungelesene Mails"',
         'button "Mensa" [pressed]',
         'button "Module 6, neue Dateien"',
       ),

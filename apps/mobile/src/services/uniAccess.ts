@@ -1,7 +1,6 @@
 /**
- * Sessions, logins, the ILIAS client, Alma runs and feed links for one piece of work (a refresh, a login, a tap), wired as
- *), so the limits
- * hold across overlapping work, and so is the timeout probe, so its answer serves every piece of work; the client is new per
+ * Sessions, logins, the ILIAS client, Alma runs and feed links for one piece of work (a refresh, a login, a tap). The
+ * throttles are the whole app's (`Throttles`), so the limits hold across overlapping work, and so is the timeout probe, so its answer serves every piece of work; the client is new per
  * piece of work, because a failed login sticks to a client until it is replaced. Logins of ILIAS and Alma take turns app-wide: work
  * on both at once (Alma's "Belegungen" beside the documents) never sends the password twice before the first answer is recorded,
  * so a rejected one locks the login before the other service could send it again.
@@ -18,11 +17,13 @@ import {
   createThrottle,
   renewFeedLink,
   shibbolethPasswordLogin,
+  type AbortSignalLike,
   type Alma,
   type FeedId,
   type FeedRead,
   type FeedRenewalStore,
   type HostContact,
+  type Lane,
   type IliasClient,
   type Login,
   type LoginStateStore,
@@ -79,6 +80,8 @@ export interface UniAccessDeps {
   renewalStore: FeedRenewalStore;
   /** "user" for a tap (may retry a paused login), "background" for automatic refreshes. */
   trigger: Trigger;
+  /** "now" while the student waits for this work (a tapped file): it passes everything the app loads on its own. */
+  lane?: Lane;
   /** The app's one probe of the university's website, asked after an ILIAS or Alma timeout without an answer. */
   probe: TimeoutProbe;
   /** When each host last answered: a host silent for a while gets a short wait for its first answer. */
@@ -91,6 +94,8 @@ export interface UniAccess {
   iliasLogin: Login;
   client: IliasClient;
   alma: Alma;
+  /** ILIAS or Alma took the password in this piece of work, not only a session from before. */
+  passwordTaken(): boolean;
   /** The feed's link through the login: the ILIAS calendar subscription or the Alma timetable export. */
   discoverFeed(feed: FeedId): Promise<FeedRead>;
   /** A new link for one that stopped working, at most once a day per feed (`renewFeedLink`). */
@@ -105,6 +110,7 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
       transport: deps.transport,
       throttle: deps.throttles[service],
       userAgent: deps.userAgent,
+      ...(deps.lane ? { lane: deps.lane } : {}),
       probe: deps.probe,
       contact: deps.contact,
     });
@@ -113,20 +119,21 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
   const credentials = { username: deps.userName, readPassword: deps.readPassword };
   const iliasLogin = shibbolethPasswordLogin(credentials);
   const almaLogin = almaPasswordLogin(credentials);
+  let taken = false;
+  const signIn = (login: Login, session: Session, signal: AbortSignalLike | null) =>
+    deps.throttles.logins(async () => {
+      const attempt = await attemptLogin({ login, session, store, clock, trigger: deps.trigger, signal });
+      if (attempt.kind === "done" && attempt.outcome.kind === "ok" && attempt.outcome.passwordSent) taken = true;
+      return attempt;
+    });
   const client = createIliasClient({
     session: iliasSession,
     today: () => berlinToday(clock),
-    logIn: (one, signal) =>
-      deps.throttles.logins(() =>
-        attemptLogin({ login: iliasLogin, session: one, store, clock, trigger: deps.trigger, signal }),
-      ),
+    logIn: (one, signal) => signIn(iliasLogin, one, signal),
   });
   const alma = createAlma({
     session: almaSession,
-    logIn: (one, signal) =>
-      deps.throttles.logins(() =>
-        attemptLogin({ login: almaLogin, session: one, store, clock, trigger: deps.trigger, signal }),
-      ),
+    logIn: (one, signal) => signIn(almaLogin, one, signal),
     runs: deps.throttles.almaRuns,
   });
   const discover: Record<FeedId, () => Promise<FeedRead>> = {
@@ -139,6 +146,7 @@ export function createUniAccess(deps: UniAccessDeps): UniAccess {
     iliasLogin,
     client,
     alma,
+    passwordTaken: () => taken,
     discoverFeed: (feed) => discover[feed](),
     renewFeed: (feed, currentUrl) =>
       renewFeedLink(feed, currentUrl, { discover: discover[feed], store: deps.renewalStore, clock }),

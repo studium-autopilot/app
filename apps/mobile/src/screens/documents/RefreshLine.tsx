@@ -13,10 +13,11 @@ export function RefreshLine() {
   const actions = useActions();
   const { today } = useNow();
   const refresh = connections.refresh;
+  const running = refresh.running && !refresh.silent;
   const text = refreshFact(connections, today);
   return (
     <View style={styles.line}>
-      <Txt variant="meta" tone={refresh.problem && !refresh.running ? "warn" : "muted"} style={styles.text} tabular>
+      <Txt variant="meta" tone={refresh.problem && !running ? "warn" : "muted"} style={styles.text} tabular>
         {text}
       </Txt>
       <Button
@@ -24,7 +25,7 @@ export function RefreshLine() {
         icon="arrow.clockwise"
         variant="quiet"
         small
-        busy={refresh.running}
+        busy={running}
         onPress={() => void actions.account.refresh("documents")}
       />
     </View>

@@ -11,7 +11,7 @@ import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
-import { DenseRow, milestoneLabel, ORIENTATION_LABEL, RowGroup, Screen, Section } from "../../ui";
+import { DenseRow, milestoneLabel, ORIENTATION_LABEL, RowGroup, Screen } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
 import { openFolder } from "../documents/openFolder";
 import { folderTitle, otherIliasCourses } from "../documents/folderText";
@@ -184,10 +184,8 @@ function ProgrammeStudy() {
         actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }],
       }}
     >
-      <Section sections>
-        <VpnNotice />
-        {overview}
-      </Section>
+      <VpnNotice />
+      {overview}
     </Screen>
   );
 }
