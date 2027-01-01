@@ -70,8 +70,8 @@ pnpm run format:check
 node scripts/web-shot.mjs --build     # the demo app in Chromium, without a phone
 ```
 
-Every change reaches `main` through a pull request: Checks must pass, CodeRabbit reviews it, and it lands as one squashed
-commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md); [`docs/`](docs) holds the
+Every change reaches `main` through a pull request: Checks must pass, CodeRabbit reviews it on request, and it lands as one
+squashed commit. The rules for contributors and coding agents are in [AGENTS.md](AGENTS.md); [`docs/`](docs) holds the
 runbooks for releases and the server.
 
 ## Background

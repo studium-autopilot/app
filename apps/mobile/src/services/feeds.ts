@@ -28,6 +28,7 @@ import {
 import type { Credentials } from "../native/credentials";
 import type { FeedLog, RefreshProblem } from "../state/connections";
 import { problemOfError, problemOfRead, type Service } from "./problems";
+import type { IliasFound } from "./refreshDocuments";
 import type { UniAccess } from "./uniAccess";
 
 export type FeedResult<T> = { kind: "ok"; value: T } | { kind: "none" } | { kind: "problem"; problem: RefreshProblem };
@@ -35,6 +36,8 @@ export type FeedResult<T> = { kind: "ok"; value: T } | { kind: "none" } | { kind
 export interface FeedDeps {
   access: Pick<UniAccess, "iliasSession" | "almaSession" | "renewFeed">;
   credentials: Pick<Credentials, "feedUrl" | "setFeedUrl">;
+  /** What the documents beside the calendar found at ILIAS; without it a renewal just asks. */
+  ilias?: Pick<IliasFound, "known" | "problem">;
 }
 
 /** What a reader makes of a feed's text: null for "not this feed"; `empty` for a calendar without timed events. */
@@ -81,6 +84,10 @@ async function readFeed<T>(
   let renewed: RenewResult;
   try {
     await loginsAfter.catch(() => undefined);
+    if (service === "ilias" && deps.ilias) {
+      await deps.ilias.known;
+      if (deps.ilias.problem) return { kind: "problem", problem: deps.ilias.problem };
+    }
     renewed = await deps.access.renewFeed(feed, stored ?? "");
   } catch (error) {
     return { kind: "problem", problem: problemOfError(error, service) };

@@ -5,9 +5,9 @@
  * - Demo mode: the invented mailbox of `packages/demo`, one per demo session (the web harness's `saMail` scenario, if any).
  * - Otherwise IMAP and SMTP through the native socket module (`native/mailSockets.ts`) with the stored Uni-Login, through the
  *   mail login policy (`packages/uni`): only credentials ILIAS accepted are stored, a rejection locks every service.
- * - The number of unread mails (Philip, 23.12.: "Yes, only the number"): asked for once per start, in the foreground, after
- *   the start's refresh (or none was due), in its turn among the logins. So the start never waits for it, and a password the
- *   university rejects goes out once, not to two services.
+ * - The number of unread mails (Philip, 23.12.: "Yes, only the number"): asked for once per start, in the foreground, as soon as
+ *   ILIAS took the login in the start's refresh, beside it; else after that refresh (or none was due), in its turn among the
+ *   logins. So nothing waits for it, and a password the university rejects goes out once, not to two services.
  * - Attachments open from `tmp/postfach/<random>/<name>` (Caches, never in a backup): the mail page deletes its files when it
  *   closes, the app at every launch and on signing out. A student who wants to keep one shares it ("In Dateien sichern").
  */
@@ -17,7 +17,8 @@ import { randomId } from "./randomId";
 import { inLoginTurn, loginStoreOf, sleepFor, type Runtime } from "./runtime";
 
 export type MailAccess =
-  | { kind: "ready"; mailbox: Mailbox }
+  /** `account`: whose mailbox it is; the same student logging in again gets another mailbox of the same account. */
+  | { kind: "ready"; mailbox: Mailbox; account: string }
   /** A binary without the mail module (runtime 2 and older): the Postfach comes with the next app version. */
   | { kind: "no-module" }
   | { kind: "no-login" }
@@ -37,7 +38,7 @@ export function mailAccess(rt: Runtime): MailAccess {
   if (!demo && !rt.deps.mailSockets) return closed(rt, { kind: "no-module" });
   const key = demo ? "demo" : `live:${userName}`;
   const current = open.get(rt);
-  if (current?.key === key) return { kind: "ready", mailbox: current.mailbox };
+  if (current?.key === key) return { kind: "ready", mailbox: current.mailbox, account: key };
   void current?.mailbox.close();
   forgetUnread(rt);
   const mailbox = demo
@@ -56,7 +57,7 @@ export function mailAccess(rt: Runtime): MailAccess {
         random: rt.deps.random,
       });
   open.set(rt, { key, mailbox });
-  return { kind: "ready", mailbox };
+  return { kind: "ready", mailbox, account: key };
 }
 
 /** Another login's number is no longer this one's; the next start or login asks again. */
@@ -65,15 +66,19 @@ function forgetUnread(rt: Runtime): void {
   rt.mail.asked = false;
 }
 
-/** Asks the mail server for the number of unread mails, once per start; every failure leaves it "not known". Never throws. */
-export async function countUnread(rt: Runtime): Promise<void> {
+/**
+ * Asks the mail server for the number of unread mails, once per start; every failure leaves it "not known". Never throws.
+ * `accepted`: ILIAS took the password just now, so it needs no turn among the logins, where a mail server that doesn't answer
+ * would hold up Alma's.
+ */
+export async function countUnread(rt: Runtime, accepted = false): Promise<void> {
   if (rt.mail.asked || rt.mail.unread !== null || !rt.user.onboarded || !rt.deps.inForeground()) return;
   const access = mailAccess(rt);
   if (access.kind !== "ready") return;
   rt.mail.asked = true;
   try {
     const { mailbox } = access;
-    const result = await inLoginTurn(rt, () => mailbox.unread());
+    const result = await (accepted ? mailbox.unread() : inLoginTurn(rt, () => mailbox.unread()));
     // Signed out meanwhile, or the Postfach was opened and knows better.
     if (open.get(rt)?.mailbox !== mailbox) return;
     if (result.kind === "ok") rt.mail.unread ??= result.value;

@@ -15,7 +15,7 @@
 import { foldForSearch, type Clock } from "@studium-autopilot/core";
 import type { PageTexts } from "./fileSystem";
 import type { DocumentStore } from "./store";
-import { documentPath, loadTree } from "./tree";
+import { documentPath, hasFile, loadTree } from "./tree";
 import type { DocumentRow } from "./types";
 
 export interface SearchIndex {
@@ -173,7 +173,7 @@ export async function searchDocuments(store: DocumentStore, index: SearchIndex, 
   for (const page of pages) {
     const row = byId.get(page.documentId);
     // The index may still hold a file the student deleted or a version that was replaced: the next update removes it.
-    if (!row || row.file !== "local" || versions.get(row.id) !== row.sha256) continue;
+    if (!row || !hasFile(row) || versions.get(row.id) !== row.sha256) continue;
     const hit = hits.get(row.id) ?? { documentId: row.id, titleMatch: false, pages: [], pageCount: 0 };
     if (hit.pages.length < PAGES_PER_HIT) hit.pages.push({ page: page.page, snippet: parseSnippet(page.snippet) });
     hit.pageCount++;
@@ -198,8 +198,8 @@ export async function searchDocuments(store: DocumentStore, index: SearchIndex, 
 }
 
 /** Shown in the Unterlagen: not gone from ILIAS without a file on the device. */
-const isListed = (row: DocumentRow) => row.removedAt === null || row.file === "local";
-const indexable = (row: DocumentRow) => row.file === "local" && row.sha256 !== null && row.extension === "pdf";
+const isListed = (row: DocumentRow) => row.removedAt === null || hasFile(row);
+const indexable = (row: DocumentRow) => hasFile(row) && row.extension === "pdf";
 
 export interface UpdateSearchIndexDeps {
   store: DocumentStore;

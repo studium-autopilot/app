@@ -127,7 +127,7 @@ export function SyncNoteView({ sheet = false }: { sheet?: boolean }) {
   }, [note, shown]);
   // Right beside ≡, reaching left at most to the floating controls' edge.
   const right = bar.right + NAV_FOOTPRINT + SPACE.s;
-  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, running: refresh.running });
+  const shows = capsule({ desktop, place: sheet ? "sheet" : "pages", note: drawn !== null, refresh });
   if (shows === "button") return <RefreshButton right={right} bottom={bar.bottom} />;
   if (shows === null || !drawn) return null;
   const width = Math.min(NOTE_MAX, screen.width - insets.left - edge - right);

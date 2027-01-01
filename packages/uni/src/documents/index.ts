@@ -1,9 +1,12 @@
 /** Document sync: ILIAS files mirrored into `Documents/` in the ILIAS tree, with new and new-version state. */
 export { syncDocuments, type SyncProgress } from "./sync";
 export { downloadDocument, type DownloadDocumentResult } from "./tap";
+export type { Attention } from "./attention";
+export type { Transfers } from "./transfers";
 export { recoverAfterLaunch, recoverAfterRestore, removeDownloads } from "./localFiles";
 export { sameContent } from "./syncedFile";
 export { ownFilePath, ownFiles } from "./ownFiles";
+export { createPlacing, type Placing } from "./placing";
 export {
   MIRROR_MAX_BYTES,
   mirrorCandidates,

@@ -16,6 +16,12 @@ describe("Heute's empty tiles", () => {
     expect(learnTile(plan, 0, loaded).value).toBe("nichts eingeplant");
   });
 
+  it("ask where the student stands while the Lernplan knows nothing of them, but not over what is there", () => {
+    expect(learnTile(plan, 0, loaded, true)).toEqual({ value: "einrichten", sub: "Wo stehst du?" });
+    expect(learnTile(plan, 13, loaded, true).value).toBe("13 Karten");
+    expect(learnTile(plan, 0, { central: true }, true)).toEqual({ value: NOT_LOADED });
+  });
+
   it("keep what the student has without the central data", () => {
     expect(learnTile(plan, 13, { central: true }).value).toBe("13 Karten");
   });

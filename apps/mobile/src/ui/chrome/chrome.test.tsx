@@ -16,6 +16,7 @@ import { DialogHost } from "./DialogHost";
 import { promptModel, sheetModel } from "./dialogModel";
 import { closeDialog, showDialog, shownDialog } from "./dialogQueue";
 import { PageHead } from "./PageHead";
+import { Screen } from "./Screen";
 import { Sheet } from "./Sheet";
 import { SheetBar } from "./SheetBar";
 import { SheetFloatProvider } from "./sheetFloat";
@@ -210,6 +211,18 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     expect(typeof sheetContainer !== "string" && sheetContainer?.style.paddingTop).toBe(47);
   });
 
+  it("Android's pages and sheets end above the system's bar, which only UIKit keeps free by itself", () => {
+    const end = (page: ReactElement, os: "ios" | "android") => {
+      const { contentContainerStyle } = renderUi(page, { os }).findByType("ScrollView").props;
+      return (contentContainerStyle as { paddingBottom: number }[])[0]!.paddingBottom;
+    };
+    // The harness's safe area is 34 high at the bottom.
+    const text = <Txt>Inhalt</Txt>;
+    const sheet = <SheetScreen title="Kapitel">{text}</SheetScreen>;
+    for (const page of [<Screen key="page">{text}</Screen>, sheet])
+      expect(end(page, "android") - end(page, "ios")).toBe(34);
+  });
+
   it("SheetScreen pins its hint with the bar, over the scrolling text, and leaves the bar alone without one", () => {
     const pinned = (hint?: string) => {
       const tree = renderUi(
@@ -223,5 +236,13 @@ describe("ui/chrome component rendering, interactions & accessibility", () => {
     };
     expect(pinned("Je Zeile: 1 Märkte")).toMatch(/Kapitel.*Je Zeile: 1 Märkte$/);
     expect(pinned()).toMatch(/^Kapitel\s*Fertig$/);
+  });
+
+  it("Screen keeps the block being read where it is on a page, not in a sheet, whose bar would always be that block", () => {
+    const held = (screen: ReactElement) =>
+      renderUi(screen).findByType("ScrollView").props.maintainVisibleContentPosition;
+    const text = <Txt>Inhalt</Txt>;
+    expect(held(<Screen head={{ title: "Termine" }}>{text}</Screen>)).toEqual({ minIndexForVisible: 0 });
+    expect(held(<SheetScreen title="Kapitel">{text}</SheetScreen>)).toBeUndefined();
   });
 });

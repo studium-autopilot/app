@@ -5,11 +5,11 @@ import { useMemo, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { menuPages, openInMenu, SETTINGS_PAGE, STUDY_PAGES } from "../../runtime/pages";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { concentric, Icon, ICON, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
+import { concentric, Icon, ICON, NewsDot, RADIUS, SPACE, TAP, Txt, useTheme } from "../../ui";
 import { moduleShort, useModuleColour } from "../model/modules";
 import { useNow } from "../model/useNow";
 import { MENU_PADDING, moduleLabel, numberRoom, pageRoom, type RowSpan } from "./menuHeight";
-import { pageCount, spokenModule, spokenPage, useNavCounts } from "./navCounts";
+import { newsFolded, pageCount, spokenModule, spokenModules, spokenPage, useNavCounts } from "./navCounts";
 
 const LEAD = 24;
 const SWATCH = 6;
@@ -51,6 +51,7 @@ export function PageMenuList({
   const pages = menuPages(isOtherProgramme(study.profile));
   const colourOf = useModuleColour();
   const counts = useNavCounts();
+  const news = newsFolded(modules, counts, unfolded);
   const rowRadius = concentric(container, MENU_PADDING);
 
   const rowOrder = [
@@ -171,7 +172,7 @@ export function PageMenuList({
           {row(
             "modules",
             "Module",
-            `Module ${modules.length}`,
+            spokenModules(modules.length, news),
             !unfolded && active.module !== null,
             () => void actions.settings.setMenuModulesOpen(!unfolded),
             <ModuleSwatches colours={modules.map(colourOf)} />,
@@ -179,6 +180,7 @@ export function PageMenuList({
               expanded: unfolded,
               trailing: (
                 <View style={styles.moduleTrail}>
+                  {news ? <NewsDot /> : null}
                   <Txt tone="muted" tabular>
                     {String(modules.length)}
                   </Txt>

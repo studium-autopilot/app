@@ -2,7 +2,6 @@ import { isOtherProgramme, semesterModules } from "@studium-autopilot/core";
 import { useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { Keyboard, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { openPage } from "../../runtime/navigation";
 import { menuPages, SETTINGS_PAGE } from "../../runtime/pages";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import {
@@ -18,11 +17,12 @@ import {
   useDialogFocus,
   useEscape,
   useLayout,
+  usePosterUp,
   useTheme,
 } from "../../ui";
 import { moduleShort } from "../model/modules";
 import { useNow } from "../model/useNow";
-import { floatShadow, floatSurface } from "./floatLook";
+import { floatShadow, floatSurface, POSTER_MENU } from "./floatLook";
 import { bodyLine, codeColumn, menuRows, menuWidth } from "./menuHeight";
 import { menuOpenIn, type MenuOpen } from "./menuOpen";
 import { menuPlacement } from "./menuPlacement";
@@ -40,11 +40,12 @@ export function useNavBar() {
  * Adapts by viewport width (`useLayout().regular`): opens a floating anchored panel right above ≡ on regular/wide windows
  * (Windows, iPad-width web, Android tablets) and a height-fitted bottom sheet on compact/phone widths.
  */
-export function NavControls() {
+export function NavControls({ onOpen }: { onOpen: (href: string) => void }) {
   const theme = useTheme();
   const { colors } = theme;
   const { regular } = useLayout();
   const bar = useNavBar();
+  const poster = usePosterUp();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const buttonRef = useRef<ComponentRef<typeof View>>(null);
@@ -60,7 +61,7 @@ export function NavControls() {
   };
   const go = (href: string) => {
     close();
-    openPage(href);
+    onOpen(href);
   };
   useEscape(close, open);
 
@@ -87,8 +88,9 @@ export function NavControls() {
           {
             right: bar.right,
             bottom: bar.bottom,
-            backgroundColor: floatSurface(theme),
-            boxShadow: floatShadow(theme),
+            ...(poster
+              ? { backgroundColor: POSTER_MENU.surface }
+              : { backgroundColor: floatSurface(theme), boxShadow: floatShadow(theme) }),
           },
           pressed ? { opacity: PRESSED_OPACITY } : null,
         ]}
@@ -98,7 +100,7 @@ export function NavControls() {
         aria-expanded={open}
         onPress={toggle}
       >
-        <Icon name="line.3.horizontal" size={ICON.bar} color={colors.text} />
+        <Icon name="line.3.horizontal" size={ICON.bar} color={poster ? POSTER_MENU.mark : colors.text} />
       </Pressable>
       {!regular ? (
         <Modal

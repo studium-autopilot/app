@@ -9,11 +9,12 @@ const router = vi.hoisted(() => ({
   canGoBack: (): boolean => true,
   back: () => {},
   replace: (_href: string) => {},
+  setParams: (_params: object) => {},
 }));
 vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-router", () => ({ router }));
 
-const { goBack, openPage, openPageLink } = await import("./navigation");
+const { goBack, openAgain, openPage, openPageLink } = await import("./navigation");
 
 beforeEach(() => {
   calls.length = 0;
@@ -23,6 +24,7 @@ beforeEach(() => {
   router.canGoBack = () => true;
   router.back = () => void calls.push("back");
   router.replace = (href) => void calls.push(`replace ${href}`);
+  router.setParams = (params) => void calls.push(`without ${Object.keys(params).join(" ")}`);
 });
 
 describe("navigation", () => {
@@ -40,6 +42,28 @@ describe("navigation", () => {
     openPageLink("/kontakte");
     openPage("/");
     expect(calls).toEqual(["dismissAll", "push /termine", "push /kontakte?von=link", "dismissAll"]);
+  });
+
+  it("on Android keeps the open page without the topic or mail chosen on it, and opens one from a link anew as ≡'s own", () => {
+    platform.OS = "android";
+    openAgain("/einstellungen", false);
+    expect(calls).toEqual(["without thema uid ordner"]);
+    calls.length = 0;
+    openAgain("/kontakte", true);
+    expect(calls).toEqual(["dismissAll", "push /kontakte"]);
+  });
+
+  it("on iOS and web opens the open page again, which keeps it and drops a link's parameters", () => {
+    for (const os of ["ios", "web"]) {
+      platform.OS = os;
+      calls.length = 0;
+      openAgain("/termine", false);
+      openAgain("/kontakte", true);
+      expect(calls, os).toEqual([
+        'push /termine {"dangerouslySingular":true}',
+        'push /kontakte {"dangerouslySingular":true}',
+      ]);
+    }
   });
 
   it("on iOS and web uses dangerouslySingular for both, and a link says that it was one", () => {

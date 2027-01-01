@@ -1,7 +1,7 @@
-/** Outbound Mensa transport safety: strict feed URL allowlist, GET-only, no redirects/cookies, 256 KB stream cap, and timeouts. */
+/** Outbound Mensa transport safety: strict allowlist of the feeds and the two overviews of opening hours, GET-only, no redirects/cookies, 256 KB stream cap, and timeouts. */
 import { CANTEENS, isUniError, mealPlanUrl, MEAL_PLAN_MAX_BYTES, type TransportRequest } from "@studium-autopilot/uni";
 import { describe, expect, it } from "vitest";
-import { isMensaFeedUrl, MENSA_MAX_BYTES, mensaTransport } from "./outbound";
+import { isMensaFeedUrl, isMensaHoursUrl, MENSA_MAX_BYTES, mensaTransport } from "./outbound";
 
 const NOW = Date.UTC(2026, 10, 23, 11, 0);
 const FEED_URL = mealPlanUrl(
@@ -46,6 +46,30 @@ describe("outbound Mensa transport safety", () => {
       "https://www.my-stuwe.de/wp-json/mealplans/v1/canteens/621/../../wp/v2/users?lang=de&t=1",
     ]) {
       expect(isMensaFeedUrl(bad), bad).toBe(false);
+    }
+  });
+
+  it("reaches the canteens' two overviews of opening hours, and no other page of the site", async () => {
+    const pages = new Set(CANTEENS.map((c) => c.hoursSource.url));
+    expect(pages.size).toBe(2);
+    for (const url of pages) {
+      expect(isMensaHoursUrl(url)).toBe(true);
+      const page = recording(() => new Response("<html></html>"));
+      expect((await page.transport.text(get(url))).status).toBe(200);
+      expect(page.calls[0]?.init).toMatchObject({ redirect: "manual", headers: { accept: "text/html" } });
+      for (const bad of [
+        url.replace("https:", "http:"),
+        url.replace("www.my-stuwe.de", "www.my-stuwe.de.evil.example"),
+        url.replace("tubingen", "stuttgart"),
+        `${url}&page=2`,
+        `${url}#x`,
+        "https://www.my-stuwe.de/oeffnungszeiten/",
+        "https://www.my-stuwe.de/",
+      ]) {
+        const refused = recording(() => new Response("<html></html>"));
+        expect(await kindOf(refused.transport.text(get(bad))), bad).toMatch(/^blocked-host/);
+        expect(refused.calls).toHaveLength(0);
+      }
     }
   });
 

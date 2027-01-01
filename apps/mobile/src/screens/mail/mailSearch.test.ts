@@ -77,6 +77,16 @@ describe("the Postfach's search", () => {
     expect([hits()?.length, hits()?.at(-1)]).toEqual([100, 21]);
   });
 
+  it("takes older hits also when a space was typed while they loaded", async () => {
+    const { mailbox } = await postfach();
+    searchFor(mailbox, "inbox", "ilias");
+    await vi.advanceTimersByTimeAsync(TYPING_MS);
+    const more = moreHits(mailbox);
+    searchFor(mailbox, "inbox", "ilias ");
+    await more;
+    expect([hits()?.length, searchState().hits?.loading]).toEqual([100, null]);
+  });
+
   it("searches the loaded mails and says so when the server can't be asked", async () => {
     const { mailbox } = await postfach();
     const offline: Mailbox = { ...mailbox, search: async () => ({ kind: "unavailable", error: "network" }) };

@@ -13,6 +13,7 @@ import { FolderByKind } from "./FolderByKind";
 import { inlineFolder, newsOffPage, pageEntryKeys } from "./folderLayout";
 import { folderContext, folderTitle, sessionPageTitle } from "./folderText";
 import { openFolder } from "./openFolder";
+import { useVisit } from "./useVisit";
 import { EmptyState, joinParts, Screen } from "../../ui";
 
 /**
@@ -28,6 +29,7 @@ export function FolderScreen() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const moduleCode = folderId?.startsWith("module:") ? folderId.slice("module:".length) : null;
+  useVisit(moduleCode || !folderId ? [] : [folderId]);
   if (moduleCode) return <Redirect href={{ pathname: "/studium/[code]", params: { code: moduleCode } }} />;
   const contents = folderId ? documents.folder(folderId) : null;
   if (!contents) {

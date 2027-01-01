@@ -77,15 +77,24 @@ export const ERRORS = {
     message: "The app has no study plan and no flashcards yet.",
     hint: "The student can set up a plan for a module in Studium Autopilot (Lernen).",
   },
-  canteenClosed: (name: string, open: readonly string[]) => ({
-    message: `${name} is closed.`,
-    hint: `Open canteens: ${open.join(", ")}.`,
+  canteenClosed: (name: string, others: readonly string[]) => ({
+    message: `${name} is closed until further notice.`,
+    hint: `Other canteens: ${others.join(", ")}.`,
+  }),
+  canteenClosedOn: (name: string, day: string, closure: string | null, next: string | null) => ({
+    message: `${name} is closed on ${day}${closure ? ` (closed ${closure})` : ""}.`,
+    hint: next ? `It opens again on ${next}. Every canteen has its own days.` : "Every canteen has its own days.",
+  }),
+  /** Its opening hours couldn't be read: the weekday is known to be closed, a holiday closure after it isn't. */
+  canteenClosedWeekday: (name: string, day: string, next: string | null) => ({
+    message: `${name} is closed on ${day}.`,
+    hint:
+      `${next ? `Its usual next day is ${next}, but its` : "Its"} opening hours couldn't be read: ` +
+      "say it may be closed longer, for example over holidays.",
   }),
   noMeals: (name: string, day: string, covered: string | null) => ({
     message: `No meals published for ${day} at ${name}.`,
-    hint: covered
-      ? `The plan covers ${covered}. Canteens serve on weekdays.`
-      : "The Studierendenwerk has published no plan for it.",
+    hint: covered ? `The plan covers ${covered}.` : "The Studierendenwerk has published no plan for it.",
   }),
   mensaDown: {
     message: "The Studierendenwerk's meal plan can't be fetched right now.",

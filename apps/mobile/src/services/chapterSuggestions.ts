@@ -1,14 +1,22 @@
 /**
  * Suggestions for an own chapter list (No. 16) from what the device has of a module: its PDFs (the first slide sets' first pages
- * from the search index, for a contents page; every PDF's page count), the tables on its ILIAS course pages and its ILIAS
- * sessions. Core reads them (`suggestChapterLists`); nothing is fetched.
+ * from the search index, for a contents page; every PDF's page count), the tables on its ILIAS course pages, its ILIAS sessions
+ * and the weeks it has lectures in. Core reads them (`suggestChapterLists`); nothing is fetched.
  */
 import {
+  addDays,
+  berlinToday,
+  mondayOf,
+  semesterDates,
+  semesterOfDate,
   slideSetNumber,
   suggestChapterLists,
   type ListSuggestion,
   type ModuleCode,
   type ChapterSources,
+  type IsoDate,
+  type StudyData,
+  type Timetable,
 } from "@studium-autopilot/core";
 import type { PageBlock } from "@studium-autopilot/uni";
 import type { DocumentsSnapshot, FileRow } from "../state/documents";
@@ -30,7 +38,7 @@ function tablesOf(blocks: readonly PageBlock[]): (readonly (readonly string[])[]
 
 /** A module's PDFs (earliest slide sets first), its sessions and the tables on its course pages. */
 export function moduleSources(
-  documents: DocumentsSnapshot,
+  documents: Pick<DocumentsSnapshot, "modules" | "folder" | "coursePages">,
   moduleCode: ModuleCode,
 ): { pdfs: FileRow[]; tables: ChapterSources["tables"]; sessions: ChapterSources["sessions"] } {
   const files: FileRow[] = [];
@@ -58,15 +66,58 @@ export function moduleSources(
   return { pdfs, tables, sessions };
 }
 
-export async function chapterSuggestions(rt: Runtime, moduleCode: ModuleCode): Promise<ListSuggestion[]> {
-  const { pdfs, tables, sessions } = moduleSources(rt.docs.snapshot, moduleCode);
+/** The days of the module's lectures this semester; without any in the timetable, each lecture week's Monday outside breaks. */
+export function lectureDays(
+  { study, timetable }: { study: Pick<StudyData, "calendar">; timetable: Pick<Timetable, "series" | "sessions"> },
+  moduleCode: ModuleCode,
+  today: IsoDate,
+): IsoDate[] {
+  const semester = semesterOfDate(today);
+  const lectures = new Set(
+    timetable.series
+      .filter((s) => s.moduleCode === moduleCode && s.semester === semester && s.kind === "lecture")
+      .map((s) => s.id),
+  );
+  const days = timetable.sessions
+    .filter((session) => lectures.has(session.seriesId) && session.status !== "cancelled")
+    .map((session) => session.date);
+  if (days.length) return days;
+  const { lectureStart, lectureEnd, breaks } = semesterDates(study.calendar, semester);
+  const weeks: IsoDate[] = [];
+  for (let monday = mondayOf(lectureStart); lectureEnd && monday <= lectureEnd; monday = addDays(monday, 7))
+    if (!breaks.some((b) => b.start <= monday && addDays(monday, 4) <= b.end)) weeks.push(monday);
+  return weeks;
+}
+
+/** What of the runtime the suggestions read. */
+interface SuggestionSources {
+  docs: {
+    snapshot: Parameters<typeof moduleSources>[0];
+    search: Pick<Runtime["docs"]["search"], "firstPages" | "pageCount">;
+  };
+  deps: Pick<Runtime["deps"], "clock">;
+}
+
+/**
+ * The search index is a cache: a document it can't read counts as one it doesn't hold, so the module keeps what the rest gives, at
+ * the least its lecture weeks, and the other modules of the Lernplan's setup keep theirs.
+ */
+export async function chapterSuggestions(
+  rt: SuggestionSources,
+  view: Parameters<typeof lectureDays>[0],
+  moduleCode: ModuleCode,
+): Promise<ListSuggestion[]> {
+  const { search, snapshot } = rt.docs;
+  const { pdfs, tables, sessions } = moduleSources(snapshot, moduleCode);
   const contents = await Promise.all(
-    pdfs
-      .slice(0, CONTENTS_FILES)
-      .map(async (file) => ({ title: file.title, pages: await rt.docs.search.firstPages(file.id, CONTENTS_PAGES) })),
+    pdfs.slice(0, CONTENTS_FILES).map(async (file) => ({
+      title: file.title,
+      pages: await search.firstPages(file.id, CONTENTS_PAGES).catch(() => []),
+    })),
   );
   const files = await Promise.all(
-    pdfs.map(async (file) => ({ title: file.title, pages: await rt.docs.search.pageCount(file.id) })),
+    pdfs.map(async (file) => ({ title: file.title, pages: await search.pageCount(file.id).catch(() => null) })),
   );
-  return suggestChapterLists({ contents, tables, files, sessions });
+  const lectures = lectureDays(view, moduleCode, berlinToday(rt.deps.clock));
+  return suggestChapterLists({ contents, tables, files, sessions, lectures });
 }

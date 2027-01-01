@@ -1,4 +1,4 @@
-import { SHADOW_BLACK, type Theme, withAlpha } from "../../ui/tokens";
+import { POSTER, SHADOW_BLACK, type Theme, withAlpha } from "../../ui/tokens";
 
 type Look = Pick<Theme, "colors" | "scheme">;
 
@@ -9,6 +9,9 @@ type Look = Pick<Theme, "colors" | "scheme">;
 export function floatSurface({ colors, scheme }: Look): string {
   return scheme === "dark" ? colors.surface2 : colors.card;
 }
+
+/** ≡ over a poster (`Poster`): a light pane in the field with a white mark, not a disc of paper stuck on it. */
+export const POSTER_MENU = { surface: withAlpha(POSTER.text, 0.18), mark: POSTER.text } as const;
 
 /**
  * How dark a floating thing's shadow is: the text's ink in light, a deeper black in dark, where the lighter cards and week boxes

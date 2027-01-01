@@ -2,8 +2,8 @@
  * `study_plan`: Heute's study list, where each module's plan stands, and the flashcards: today's cards and every deck with the
  * numbers its statistics show, as the app counted them. Links whose app applies Lernplan changes get a variant beside
  * `update_study_plan` (`registry.ts`): each module's semester, target, exam and where it stands, the share, the changes waiting
- * for the app, and with `module` each named module's chapters with the ids `update_study_plan` takes. The other links' answers
- * stay as they were.
+ * for the app, with `module` each named module's chapters with the ids `update_study_plan` takes, and from an app that takes one,
+ * the modules without a chapter list, which `add_chapter_list` gives one. The other links' answers stay as they were.
  */
 import {
   addDays,
@@ -18,6 +18,7 @@ import {
   type IsoDate,
   type ModuleCode,
 } from "@studium-autopilot/core";
+import { LIST_NEXT } from "../plan/chapterListText";
 import { PLAN_FIELD_TEXT, PLAN_NEXT, PLAN_TOOL_TEXT } from "../plan/planText";
 import { cleanAgentText } from "../sanitize";
 import type { SnapshotRecord } from "../store";
@@ -138,6 +139,8 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
   if (!filter.ok) return filter;
   const names = moduleNames(snapshot);
   const modules = plan?.modules.filter((module) => matches(filter.codes, module.code));
+  const gaps = (extras && plan?.without?.filter((module) => matches(filter.codes, module.code))) || [];
+  const gapsText = gaps.length ? LIST_NEXT.missing(gaps.map((module) => module.code)) : null;
   const moduleRow = (module: AgentPlanModule, lists: ReadonlySet<ModuleCode>) => {
     const row = {
       code: module.code,
@@ -175,6 +178,7 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
           }
         : undefined,
       modules: modules?.map((module) => moduleRow(module, lists)),
+      without_chapters: gaps.map(({ code, exam }) => ({ code, name: names(code), exam })),
       settings: extras && plan?.settings ? settingsRow(plan.settings) : undefined,
       changes_waiting: extras?.waiting,
       cards: cards
@@ -186,7 +190,7 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
   if (!extras) return { ok: true, value: fitted([]) };
   const withRows = (modules ?? []).filter((module) => module.chapterList !== undefined).map((module) => module.code);
   if (!extras.named)
-    return { ok: true, value: withNext(fitted([]), [null, withRows.length ? PLAN_NEXT.chapters : null]) };
+    return { ok: true, value: withNext(fitted([]), [null, withRows.length ? PLAN_NEXT.chapters : null, gapsText]) };
   const leftOut = (modules ?? []).filter((module) => module.chaptersLeftOut).map((module) => module.code);
   const leftOutText = leftOut.length ? PLAN_NEXT.chaptersLeftOut(leftOut) : null;
   // Decks are cut first (`withDecks`); chapter lists only when one module's with no deck still doesn't fit, between modules.
@@ -198,12 +202,13 @@ function answer(args: Arguments, record: SnapshotRecord, now: number, extras: Pl
         value: withNext(value, [
           keep < withRows.length ? PLAN_NEXT.chaptersRest(withRows.slice(keep)) : null,
           leftOutText,
+          gapsText,
         ]),
       };
   }
   return {
     ok: true,
-    value: withNext(fitted([]), [withRows.length ? PLAN_NEXT.chaptersRest(withRows) : null, leftOutText]),
+    value: withNext(fitted([]), [withRows.length ? PLAN_NEXT.chaptersRest(withRows) : null, leftOutText, gapsText]),
   };
 }
 
@@ -225,7 +230,17 @@ export const studyPlanWithChapters: ToolDefinition = {
   hints: READ_ONLY,
   params: { module: { kind: "module", description: PLAN_FIELD_TEXT.studyPlanModule } },
   outputSchema: output(
-    { as_of: O, today: O, modules: A, settings: O, changes_waiting: I, cards: O, truncated: B, next: S },
+    {
+      as_of: O,
+      today: O,
+      modules: A,
+      without_chapters: A,
+      settings: O,
+      changes_waiting: I,
+      cards: O,
+      truncated: B,
+      next: S,
+    },
     ["as_of"],
   ),
   async run(args, { record, clock, plan }) {

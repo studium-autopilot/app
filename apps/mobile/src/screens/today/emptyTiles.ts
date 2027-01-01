@@ -19,12 +19,17 @@ export function noExam(missing: Pick<MissingData, "central">, reason: NoExamReas
   return { value: "keine", ...(reason === "withoutDate" ? { sub: "Module ohne Termin" } : {}) };
 }
 
-/** `learningTile`, which without the chapter lists of the central data can't say that nothing is planned. */
+/**
+ * `learningTile`, which without the chapter lists of the central data can't say that nothing is planned, and before the student
+ * said where they stand (`asks`) has nothing to say but that.
+ */
 export function learnTile(
   plan: PlanTotals,
   cards: number,
   missing: Pick<MissingData, "central">,
+  asks = false,
 ): { value: string; sub?: string } {
   const idle = !plan.today.length && plan.spent === 0 && cards === 0;
-  return idle && missing.central ? { value: NOT_LOADED } : learningTile(plan, cards);
+  if (idle && missing.central) return { value: NOT_LOADED };
+  return idle && asks ? { value: "einrichten", sub: "Wo stehst du?" } : learningTile(plan, cards);
 }

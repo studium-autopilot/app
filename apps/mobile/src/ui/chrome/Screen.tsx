@@ -18,6 +18,7 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import { PageHead, type PageHeadProps } from "./PageHead";
 import { pullControl, type PullOutcome } from "./pullPhase";
 import { PullFailedMark, usePull } from "./usePull";
+import { usePageTop } from "./pageTop";
 import { useSheetFloat } from "./sheetFloat";
 import { SPACE } from "../tokens/theme";
 import { useLayout } from "../tokens/useLayout";
@@ -74,6 +75,14 @@ export interface ScreenProps {
 }
 
 /**
+ * What a refresh brings above the block being read (a "Neu" section, a notice) pushes nothing away: iOS and Android keep the first
+ * visible block of the page where it is, as the Windows app's Chromium does by itself. A block is what the page puts directly into
+ * `Screen`: a view around several makes them one, and rows added inside a group still push its other rows down unless the group is
+ * `held` (`RowGroup`). A sheet's pinned header would always be that block.
+ */
+const HOLD = { minIndexForVisible: 0 };
+
+/**
  * The scrolling page with its head (`PageHead`) at the top: page colour, the layout's margins and gaps. The head begins at
  * `headTop`, on a phone just under the Dynamic Island, and the content follows it 8 pt below (16 on an iPad).
  */
@@ -125,6 +134,7 @@ export function Screen({
   const bottom = header && !sheetFloat ? SPACE.l : pageEnd(insets.bottom, edge, endInside);
   const sheet = useSheetScroll(Boolean(header) && Platform.OS === "android");
   const barScroll = bar.scroll;
+  const rising = usePageTop(barScroll, Platform.OS === "ios" && !fixedHead ? -insets.top : 0);
   const scrollNode = useCallback(
     (node: ScrollViewInstance | null) => {
       barScroll.current = node;
@@ -136,6 +146,7 @@ export function Screen({
     <ScrollView
       ref={scrollNode}
       style={[{ backgroundColor: colors.bg }, PAGE_SCROLL]}
+      scrollToOverflowEnabled={rising}
       {...bar.props}
       contentInset={{ top: underBar ? insets.top : 0, bottom: room.bottom }}
       onScrollBeginDrag={(e) => {
@@ -156,6 +167,7 @@ export function Screen({
           : undefined
       }
       onContentSizeChange={onContentSizeChange}
+      maintainVisibleContentPosition={header ? undefined : HOLD}
       scrollEventThrottle={onScroll || keyboard ? 100 : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={keyboard ? "interactive" : "on-drag"}

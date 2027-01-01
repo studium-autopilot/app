@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { loginLock } from "../../runtime/loginLock";
-import { Button, EmptyState, LockCard, NoticeLine, RowGroup, Screen, Section } from "../../ui";
+import { Button, EmptyState, LockCard, NoticeLine, RowGroup, Screen } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
 import { folderTitle, otherIliasCourses } from "../documents/folderText";
 import { openFolder } from "../documents/openFolder";
@@ -37,40 +37,38 @@ export function OtherProgrammeStudy() {
         actions: [{ icon: "magnifyingglass", label: "Suchen", onPress: () => router.push("/studium/suche") }],
       }}
     >
-      <Section sections>
-        <VpnNotice />
-        <NoticeLine text={otherProgrammeLine(settings.programmeRequest, offersSuggestions(desktopScreens()))}>
-          <Button
-            label="Studiengang ändern"
-            icon="graduationcap"
-            variant="quiet"
-            small
-            onPress={() => router.push("/studiengang")}
-          />
-        </NoticeLine>
-        {lock ? (
-          <LockCard
-            lock={lock}
-            title="Kurse aus ILIAS"
-            text="Mit deinem Uni-Login stehen hier deine Kurse und Gruppen aus ILIAS, mit ihren Unterlagen."
-          />
-        ) : courses.length ? (
-          <RowGroup label="Kurse und Gruppen in ILIAS">
-            {courses.map((folder) => (
-              <FolderEntryRow
-                key={folder.id}
-                folder={folder}
-                today={today}
-                title={folderTitle(folder)}
-                news={false}
-                onPress={() => openFolder(folder)}
-              />
-            ))}
-          </RowGroup>
-        ) : (
-          <EmptyState text="Deine Kurse und Gruppen aus ILIAS erscheinen hier nach dem ersten Abgleich." />
-        )}
-      </Section>
+      <VpnNotice />
+      <NoticeLine text={otherProgrammeLine(settings.programmeRequest, offersSuggestions(desktopScreens()))}>
+        <Button
+          label="Studiengang ändern"
+          icon="graduationcap"
+          variant="quiet"
+          small
+          onPress={() => router.push("/studiengang")}
+        />
+      </NoticeLine>
+      {lock ? (
+        <LockCard
+          lock={lock}
+          title="Kurse aus ILIAS"
+          text="Mit deinem Uni-Login stehen hier deine Kurse und Gruppen aus ILIAS, mit ihren Unterlagen."
+        />
+      ) : courses.length ? (
+        <RowGroup label="Kurse und Gruppen in ILIAS">
+          {courses.map((folder) => (
+            <FolderEntryRow
+              key={folder.id}
+              folder={folder}
+              today={today}
+              title={folderTitle(folder)}
+              news={false}
+              onPress={() => openFolder(folder)}
+            />
+          ))}
+        </RowGroup>
+      ) : (
+        <EmptyState text="Deine Kurse und Gruppen aus ILIAS erscheinen hier nach dem ersten Abgleich." />
+      )}
     </Screen>
   );
 }

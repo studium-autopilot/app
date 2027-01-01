@@ -27,6 +27,7 @@ import type {
   TodayPick,
 } from "@studium-autopilot/core";
 import type { ChapterListInput } from "../services/planActions";
+import type { PlanAnswer, PlanBefore } from "../services/planSetup";
 
 export interface DeckRow {
   deck: Deck;
@@ -178,4 +179,8 @@ export interface LearningActions {
     patch: { active?: boolean; kept?: boolean; since?: IsoDate | null },
   ): Promise<number>;
   chapterSuggestions(moduleCode: ModuleCode): Promise<ListSuggestion[]>;
+  /** "Wo stehst du?" answered: ticks, chapter lists and the plan's start at once. Returns the way back. */
+  setUpPlan(answer: PlanAnswer): Promise<PlanBefore>;
+  /** "Rückgängig" after it: everything as it was. */
+  undoPlanSetup(before: PlanBefore): Promise<void>;
 }
