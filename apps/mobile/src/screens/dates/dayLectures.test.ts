@@ -44,9 +44,11 @@ describe("a day's lectures on Termine", () => {
     expect(dayLectures(timetable, [], DAY, true).map((row) => row.ids)).toEqual([["b"]]);
     expect(cancelled).toMatchObject({ struck: true, states: [{ label: "fällt aus", tone: "warn" }] });
     expect(moved?.states.map((state) => state.label)).toEqual(["Raum und Zeit geändert"]);
-    expect(moved?.meta).toBe(
-      "14:00–15:30 statt 10:00–11:30 · Vorlesung · Kupferbau, Hörsaal 21 statt Neue Aula, Hörsaal 9",
-    );
+    expect(moved).toMatchObject({
+      times: "14:00–15:30 statt 10:00–11:30",
+      kind: "Vorlesung",
+      place: "Kupferbau, Hörsaal 21 statt Neue Aula, Hörsaal 9",
+    });
   });
 
   it("the parallel groups of a course whose group isn't known are one row that opens them all", () => {
@@ -59,7 +61,7 @@ describe("a day's lectures on Termine", () => {
     } as unknown as CourseGroups;
     const rows = dayLectures(timetable, [course], DAY);
     expect(rows.map((row) => row.ids)).toEqual([["g1", "g2"], ["g3"]]);
-    expect(words(rows)[0]).toMatchObject({ meta: "10:00–11:30 · Tutorium · 2 Gruppen" });
+    expect(words(rows)[0]).toMatchObject({ times: "10:00–11:30", kind: "Tutorium", place: "2 Gruppen" });
     expect(words(rows)[0]?.states.map((state) => state.label)).toEqual(["je nach Gruppe"]);
     expect(dayLectures(timetable, [], DAY)).toHaveLength(3);
 
@@ -72,7 +74,8 @@ describe("a day's lectures on Termine", () => {
     const apart = dayLectures(moved, [course], DAY);
     expect(apart.map((row) => row.ids)).toEqual([["g1", "g3"], ["g2"]]);
     expect(words(apart)[1]).toMatchObject({
-      meta: "10:00–11:30 statt 08:00–09:30 · Tutorium · Gruppe 2 · Kupferbau, Hörsaal 21",
+      times: "10:00–11:30 statt 08:00–09:30",
+      place: "Gruppe 2 · Kupferbau, Hörsaal 21",
       states: [{ label: "Zeit geändert" }, { label: "je nach Gruppe" }],
     });
   });

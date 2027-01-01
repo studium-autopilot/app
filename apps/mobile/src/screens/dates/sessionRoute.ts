@@ -29,9 +29,10 @@ export function sessionParams(session: Pick<Session, "seriesId" | "date" | "star
   return { series: session.seriesId, date: session.date, start: String(session.startMinute) };
 }
 
-/** The route's `start`, minutes after midnight, or undefined where the link has none. */
+/** The route's `start`, minutes after midnight, or undefined where the link has none or one that is no time of a day. */
 export function startParam(start: string | undefined): number | undefined {
-  return start ? Number(start) : undefined;
+  const minute = start && /^\d+$/.test(start) ? Number(start) : undefined;
+  return minute !== undefined && minute < 24 * 60 ? minute : undefined;
 }
 
 /** The route's `date`, or null where a link carries none or one that isn't a day: the sheet's date words throw on it. */

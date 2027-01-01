@@ -4,18 +4,19 @@ import { shallowEqual, useSnapshotSelector, type DatesView } from "../../state/s
 import { useNow } from "../model/useNow";
 import { calendarDates, isRequired, type CalendarDate } from "./calendarDates";
 import { eventsOn, monthEntries } from "./calendarModel";
-import { dayLectures, type DayLecture } from "./dayLectures";
+import { dayItems, type DayItems } from "./dayItems";
+import { dayLectures } from "./dayLectures";
 import { dayPhases, isPhase } from "./dayPhases";
 import { missingGroups, myGroupLabel } from "./groups";
 import { registrationChecklist } from "./registrationChecklist";
 
-/** Everything Termine draws, for either side of its switch, worked out once for the month and every list. */
+/** Everything Termine draws, for either side of its switch, worked out once for every zoom and list. */
 export function useCalendar(view: DatesView) {
   const { study, timetable, courseGroups, enrollments } = useSnapshotSelector(
     (s) => ({ study: s.study, timetable: s.timetable, courseGroups: s.courseGroups, enrollments: s.enrollments }),
     shallowEqual,
   );
-  const { today } = useNow();
+  const { today, now } = useNow();
   const semester = semesterOfDate(today);
   const semesterStart = semesterDates(study.calendar, semester).start;
   const all = useMemo(() => calendarDates(study, today), [study, today]);
@@ -27,15 +28,23 @@ export function useCalendar(view: DatesView) {
     const ticked = doneWithTwin(all, study.eventStates);
     return (date: CalendarDate) => !isPhase(date) && ticked(date);
   }, [all, study.eventStates]);
-  const lecturesOn = useMemo(() => {
+  const itemsOn = useMemo(() => {
     const missing = missingGroups(courseGroups, semester);
-    const days = new Map<IsoDate, readonly DayLecture[]>();
-    return (day: IsoDate) => {
-      const known = days.get(day) ?? dayLectures(timetable, missing, day, phases.lectureFree(day) !== null);
+    const days = new Map<IsoDate, DayItems>();
+    return (day: IsoDate): DayItems => {
+      const known =
+        days.get(day) ??
+        dayItems(
+          day,
+          events,
+          dayLectures(timetable, missing, day, phases.lectureFree(day) !== null),
+          study.catalog,
+          done,
+        );
       days.set(day, known);
       return known;
     };
-  }, [timetable, courseGroups, semester, phases]);
+  }, [timetable, courseGroups, semester, phases, events, study.catalog, done]);
   const checklist = useMemo(
     () => registrationChecklist(study, examOverview(study, today), today, enrollments),
     [study, today, enrollments],
@@ -45,12 +54,13 @@ export function useCalendar(view: DatesView) {
   return {
     study,
     today,
+    minute: now.minute,
     semesterStart,
     all,
     events,
     entries,
     phases,
-    lecturesOn,
+    itemsOn,
     checklist,
     done,
     groupOf,
