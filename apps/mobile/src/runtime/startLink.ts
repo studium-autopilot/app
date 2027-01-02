@@ -1,6 +1,7 @@
 /**
- * A page asked for from outside on Android: a link (`studiumautopilot://studium/B180`), also a tapped notification's, which opens
- * its page as such a link (plugins/android/notifications/NotificationTap.kt). At start, until the store has read whether the
+ * A page asked for from outside: on Android a link (`studiumautopilot://studium/B180`), also a tapped notification's, which opens
+ * its page as such a link (plugins/android/notifications/NotificationTap.kt); on iOS a tapped notification's page
+ * (`native/expoNotifierTap.ts`). At start, until the store has read whether the
  * student is set up, the router's guards send every page but Heute to the first start and back, and the page was lost (R2-3);
  * while the app runs, the router's own way to it closed an open sheet (A8-2). So the link is held here, and the root layout pushes
  * it once the store and the root navigator are ready (`app/_layout.tsx`). One at a time: a newer one replaces one not opened yet.

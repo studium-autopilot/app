@@ -1,9 +1,9 @@
 /**
- * `Notifier` on expo-notifications: date triggers for planned reminders, an immediate one for new documents. iOS has no channels
- * and opens the app as it was on a tap, so it uses neither part of a notification's `target` (Android: `expoNotifier.android.ts`).
+ * `Notifier` on expo-notifications: date triggers for planned reminders, an immediate one for new documents. Each carries the page
+ * a tap opens (`expoNotifierTap.ts`); iOS has no channels, so it leaves that part of a `target` (Android: `expoNotifier.android.ts`).
  */
 import * as Notifications from "expo-notifications";
-import type { NotificationPermission, Notifier } from "./notifier";
+import { notificationData, type NotificationPermission, type Notifier } from "./notifier";
 
 export { showNotificationsInForeground } from "./expoNotifierForeground";
 
@@ -33,7 +33,7 @@ export function createExpoNotifier(): Notifier {
         for (const n of list) {
           await Notifications.scheduleNotificationAsync({
             identifier: n.id,
-            content: { title: n.title, body: n.body },
+            content: { title: n.title, body: n.body, ...notificationData(n) },
             trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at },
           });
         }
@@ -42,7 +42,10 @@ export function createExpoNotifier(): Notifier {
       return run;
     },
     async present(n) {
-      await Notifications.scheduleNotificationAsync({ content: { title: n.title, body: n.body }, trigger: null });
+      await Notifications.scheduleNotificationAsync({
+        content: { title: n.title, body: n.body, ...notificationData(n) },
+        trigger: null,
+      });
     },
   };
 }
