@@ -55,8 +55,7 @@ function PortCell({
       onPress={entry ? () => onOpen(entry) : undefined}
       style={({ pressed }) => [
         styles.port,
-        stacked ? null : styles.beside,
-        flat ? styles.asWideAsItsWords : null,
+        flat ? styles.asWideAsItsWords : stacked ? null : styles.beside,
         { paddingLeft: inset, backgroundColor: pressed ? colors.surface2 : ground, borderColor: colors.border },
         first ? null : stacked ? styles.lineOver : styles.lineBefore,
       ]}
@@ -98,8 +97,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "stretch" },
   port: { flexDirection: "row", gap: SPACE.s, paddingVertical: SPACE.s, paddingRight: SPACE.s },
   beside: { flex: 1, minWidth: 0 },
-  // A short date leaves its room to the longer one beside it.
-  asWideAsItsWords: { flexBasis: "auto" },
+  // A short date leaves its room to the longer one beside it. Spelled out: with `flex`, iOS and Android start from no width.
+  asWideAsItsWords: { flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0 },
   words: { flex: 1, minWidth: 0 },
   flat: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
   // One line cuts what is taller: Segoe UI takes 20 pt at this size, a point more than the variant's line.

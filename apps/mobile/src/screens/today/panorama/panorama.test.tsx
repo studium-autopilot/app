@@ -137,15 +137,22 @@ describe("Ports", () => {
     date: "Mi 25.11. · 23:59",
     near: false,
   };
-  const texts = (width: number, flat: boolean) =>
+  const row = (width: number, flat: boolean) =>
     renderUi(<Ports ports={[port]} inset={16} stacked={false} flat={flat} onOpen={() => {}} />, {
       width,
       height: 800,
       fontScale: 1,
-    }).findAllByType("Text");
+    });
+  const texts = (width: number, flat: boolean) => row(width, flat).findAllByType("Text");
 
   it("never cuts a date or its time for the long title between them", () => {
     expect(texts(1280, true).map(({ style }) => style.flexShrink)).toEqual([0, 1, 0]);
+  });
+
+  it("gives a date beside another the width of its words, which `flex` would hide from iOS and Android", () => {
+    const cell = row(1280, true).findAllByType("Pressable")[0]?.style;
+    expect(cell).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+    expect(cell).not.toHaveProperty("flex");
   });
 
   it("keeps the tails of a date's letters in Windows' typeface", () => {
