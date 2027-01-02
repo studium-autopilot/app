@@ -101,6 +101,8 @@ async function settle(rt: Runtime): Promise<void> {
 
 /** iCloud Drive is unreachable: the device's folder takes over, and what the sync had downloaded downloads again there. */
 async function takeOverOnDevice(rt: Runtime): Promise<void> {
+  // A push reads by paths, and would take another folder's file for the one it listed.
+  await stopMirrorPush(rt);
   rt.deps.files.setDocumentsRoot("device", null);
   await saveStorage(rt, { active: "device", moving: false, account: null });
   await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
@@ -109,6 +111,7 @@ async function takeOverOnDevice(rt: Runtime): Promise<void> {
 
 /** Another account's folder (or one the database doesn't know yet): what isn't there downloads again. */
 async function adoptAccount(rt: Runtime, cloud: { uri: string; account: string }): Promise<void> {
+  await stopMirrorPush(rt);
   rt.deps.files.setDocumentsRoot("icloud", cloud.uri);
   await rt.deps.iCloud?.listed(LISTING_WAIT_MS);
   await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);

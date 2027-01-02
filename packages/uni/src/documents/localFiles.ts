@@ -62,7 +62,7 @@ async function forgetFile(deps: LocalFilesDeps, id: string, deletedAt: number | 
     bytes: null,
     fileModifiedAt: null,
     fileListing: null,
-    downloadedAt: null,
+    ...(deletedAt === null ? { downloadedAt: null } : {}),
     deletedAt,
   });
 }
