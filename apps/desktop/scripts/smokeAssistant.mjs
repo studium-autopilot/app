@@ -6,15 +6,15 @@
 export async function checkAssistant({ app, page, query, step, fail }) {
   await app.evaluate(() => {
     const real = globalThis.fetch;
-    globalThis.saAsked = [];
+    globalThis.saConnectorAsked = [];
     globalThis.fetch = async (url, init) => {
       if (!String(url).startsWith("https://mcp.studium-autopilot.de/")) return real(url, init);
-      globalThis.saAsked.push(`${init.method} ${url} ${init.body}`);
+      globalThis.saConnectorAsked.push(`${init.method} ${url} ${init.body}`);
       const answer = new Response('{"error":"open_links_today"}', { status: 503 });
       return Object.defineProperty(answer, "url", { value: String(url) });
     };
   });
-  const asked = () => app.evaluate(() => globalThis.saAsked);
+  const asked = () => app.evaluate(() => globalThis.saConnectorAsked);
   await page.evaluate((search) => window.location.assign(`/${search}`), `${query}&saRoute=/ki-assistent`);
   await page.waitForSelector("html[data-sa-ready]", { state: "attached", timeout: 120_000 });
   await page
