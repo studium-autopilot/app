@@ -6,6 +6,7 @@
  * never another programme's value.
  */
 import { atBed } from "../lehramtSources";
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -43,6 +44,11 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
       sources: [BA_FROM, { ...BT_HF_2024, ref: "§ 16 S. 3", page: "S. 91" }],
     },
     procedure: "pol-ba2019",
+    orientationRetake: orientationRetake(["APOL-M1", "POL-M2", "POL-M3"], ONCE_NEXT_SEMESTER, [
+      { ...AT_BA, ref: "§ 9 S. 2", page: "S. 288" },
+      { ...AT_BA, ref: "§ 27 Abs. 1 S. 1", page: "S. 297" },
+      { ...BT_BA, ref: "§ 8 Abs. 3", page: "S. 308" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -76,6 +82,11 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
       sources: [BA_FROM, { ...BT_NF_2024, ref: "§ 12 S. 3", page: "S. 97" }],
     },
     procedure: "pol-ba2019",
+    orientationRetake: orientationRetake(["APOL-NF-M1", "POL-M2"], ONCE_NEXT_SEMESTER, [
+      { ...AT_BA, ref: "§ 9 S. 2", page: "S. 288" },
+      { ...AT_BA, ref: "§ 27 Abs. 1 S. 1", page: "S. 297" },
+      { ...BT_BA, ref: "§ 8 Abs. 4", page: "S. 308" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,
@@ -132,6 +143,11 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
       sources: [BA_2018_FROM, { ...BT_HF_2024, ref: "§ 16 S. 3", page: "S. 91" }],
     },
     procedure: "pol-ba2018",
+    orientationRetake: orientationRetake(["APOL-M1", "POL-M2", "POL-M3"], ONCE_NEXT_SEMESTER, [
+      { ...AT_BA_2018, ref: "§ 9 S. 2", page: "S. 355" },
+      { ...AT_BA_2018, ref: "§ 27 Abs. 1 S. 1", page: "S. 364" },
+      { ...BT_BA_2018, ref: "§ 8 Abs. 3", page: "S. 375" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -164,6 +180,11 @@ export const POLITIKWISSENSCHAFT_ALT_RULES: readonly StudyRules[] = [
       sources: [BA_2018_FROM, { ...BT_NF_2024, ref: "§ 12 S. 3", page: "S. 97" }],
     },
     procedure: "pol-ba2018",
+    orientationRetake: orientationRetake(["APOL-NF-M1", "POL-M2", "POL-M3"], ONCE_NEXT_SEMESTER, [
+      { ...AT_BA_2018, ref: "§ 9 S. 2", page: "S. 355" },
+      { ...AT_BA_2018, ref: "§ 27 Abs. 1 S. 1", page: "S. 364" },
+      { ...BT_BA_2018, ref: "§ 8 Abs. 4", page: "S. 375" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

@@ -72,8 +72,10 @@ export function moduleItems(study: StudyData, timeline: StudyTimeline): ModuleIt
 
 /**
  * The Orientierungsprüfung as slots of its smallest module (EcoBA: 24 ECTS = four 6-ECTS slots): each passed module fills as
- * many as its ECTS make, named by its code; the rest stay empty. Null where the track has none. `rule`: one part's own, in a
- * degree made of parts.
+ * many as its ECTS make, named by its code; the rest stay empty. Where every module is needed each is one slot: modules of 12, 9
+ * and 9 ECTS are no multiples of each other, and four slots for them would leave one empty for good. Where one module of each
+ * group is needed (B.Sc. Physik 2013: a Grundkurs and a Mathematik) each group is one. Null where the track has none. `rule`: one
+ * part's own, in a degree made of parts.
  */
 export function orientationSlots(
   study: StudyData,
@@ -81,13 +83,15 @@ export function orientationSlots(
   rule: OrientationRule | undefined = trackRules(study.catalog, study.profile.track).orientation,
 ): (ModuleCode | null)[] | null {
   if (!rule) return null;
-  const sizes = rule.modules
-    .map((code) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0)
-    .filter((n) => n > 0);
+  const ectsOf = (code: ModuleCode) => study.catalog.modules.find((m) => m.code === code)?.ects ?? 0;
+  if (rule.groups?.every((group) => group.modules.every((code) => ectsOf(code) >= group.requiredEcts)))
+    return rule.groups.map((group) => passed.find((code) => group.modules.includes(code)) ?? null);
+  const sizes = rule.modules.map(ectsOf).filter((n) => n > 0);
+  if (sizes.reduce((sum, n) => sum + n, 0) === rule.requiredEcts) return rule.modules.map((_, i) => passed[i] ?? null);
   const slot = sizes.length ? Math.min(...sizes) : rule.requiredEcts;
   const count = Math.max(1, Math.ceil(rule.requiredEcts / slot));
   const filled = passed.flatMap((code) => {
-    const size = study.catalog.modules.find((m) => m.code === code)?.ects ?? slot;
+    const size = ectsOf(code) || slot;
     return Array.from({ length: Math.max(1, Math.round(size / slot)) }, () => code);
   });
   return Array.from({ length: count }, (_, i) => filled[i] ?? null);

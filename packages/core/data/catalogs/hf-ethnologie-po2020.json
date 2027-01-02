@@ -876,6 +876,15 @@
   },
   "gaps": [
     {
+      "id": "orientationDeadline",
+      "modules": [
+        "ETH-EIN",
+        "ETH-LES-1",
+        "ETH-METH-1"
+      ],
+      "note": "AT § 9 S. 1 and 3 (S. 1094): the Orientierungsprüfung by the end of the 2nd semester, the Prüfungsanspruch lost if it isn't done by the end of the 3rd; the catalog keeps the 3rd, the deadline that ends the study."
+    },
+    {
       "id": "gradeFromSemester3",
       "modules": [],
       "note": "BT § 12 (1) counts, besides the thesis (30 %), the graded modules 'die nach § dieser Ordnung für das 3. bis 6. Fachsemester empfohlen sind' (the paragraph number is missing; read as § 3). That leaves out LES-1 and ANT-Gr (FS 1–2) and the ÜK modules QUALI and KREA, which are ungraded."
@@ -889,11 +898,6 @@
       "id": "handbookTotals",
       "modules": [],
       "note": "The handbook's Studienverlauf (S. 7) gives 19, 14, 21, 18, 12 and 15 CP per semester, but its own rows add up to 25 in FS 3 and 14 in FS 4 without the ÜK, counting ANT-Ver's 4 and 5 CP there as BT § 3 Abs. 2 recommends it for FS 3-4 (21 and 9 without ANT-Ver). The plan follows the rows."
-    },
-    {
-      "id": "orientationRetake",
-      "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for EIN, LES-1 (and in the Hauptfach METH-1) the app counts one attempt more than the student has: a failed retake there is final."
     },
     {
       "id": "noAdditionalRule",

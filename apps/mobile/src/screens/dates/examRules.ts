@@ -5,6 +5,7 @@
  */
 import {
   generalPart,
+  orientationRuleOf,
   rulesUnder,
   type ExamProcedure,
   type ModuleCode,
@@ -14,6 +15,7 @@ import {
 import { count, grade, joinParts } from "../../ui/text";
 import { moduleShort } from "../model/moduleNames";
 import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
+import { openRetakeText } from "./orientationRetakeText";
 
 /** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */
 const days = (n: number) => count(n, "Werktag", "Werktagen");
@@ -162,6 +164,12 @@ function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
   return [line(`Ohne Grund abmelden: ${withdrawalText(withdrawal)}`, withdrawal)];
 }
 
+/** The rule of the Orientierungsprüfung made of these modules, the same in every track. */
+const orientationRule = (catalog: ProgrammeCatalog, [code]: readonly ModuleCode[]) =>
+  code === undefined
+    ? undefined
+    : Object.values(catalog.rules).flatMap((rules) => orientationRuleOf(rules, code) ?? [])[0];
+
 /** The exams the ordinance sets apart from its general part, by name, for the groups they belong to (`moduleProcedureOf`). */
 function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
   const names = (codes: readonly ModuleCode[]) => codes.map((code) => moduleShort(catalog, code)).join(", ");
@@ -173,11 +181,22 @@ function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
     return [line(text, exams, merged(exams, home.withdrawal))];
   });
   const orientation = rules.flatMap(({ orientationRetake: retake }) => {
-    const first = retake?.withinSemesters[0];
-    if (!retake || first === undefined) return [];
+    if (!retake) return [];
+    const exams = `Orientierungsprüfung (${names(retake.modules)})`;
+    const rule = orientationRule(catalog, retake.modules);
+    const passed = rule
+      ? `. Bestanden sein muss die Orientierungsprüfung bis zum Ende des ${rule.deadlineStudySemester}. Fachsemesters`
+      : "";
+    if (retake.open) return [line(`${exams}: ${openRetakeText(retake.open, rule)}${passed}`, retake)];
+    const [first] = retake.withinSemesters;
+    if (first === undefined) return [];
     const attempts = count(retake.maxAttempts, "Versuch", "Versuche");
-    const text = `Orientierungsprüfung (${names(retake.modules)}): höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
-    return [line(text, retake)];
+    return [
+      line(
+        `${exams}: höchstens ${attempts}, die Wiederholung spätestens ${inSemester(first)} nach der Prüfung${passed}`,
+        retake,
+      ),
+    ];
   });
   return { imported, orientation };
 }

@@ -9,13 +9,29 @@ export { ownFilePath, ownFiles } from "./ownFiles";
 export { createPlacing, type Placing } from "./placing";
 export {
   MIRROR_MAX_BYTES,
+  manifestFile,
   mirrorCandidates,
+  mirrorDocuments,
   mirrorEntry,
+  mirrorManifest,
   readManifest,
+  stillListed,
+  withinMirrorLimit,
+  type ManifestFile,
   type MirrorCandidate,
+  type MirrorDocuments,
   type MirrorEntry,
 } from "./mirrorManifest";
-export { manifestFor, planMirror } from "./mirrorPlan";
+export {
+  keepOnServer,
+  mineAfter,
+  mineBefore,
+  notNamed,
+  underNewIds,
+  type MirrorMine,
+  type MirrorUnnamed,
+} from "./mirrorKeep";
+export { planMirror } from "./mirrorPlan";
 export { nameKey } from "./names";
 export { rowsInWeek } from "./weekPlan";
 export {

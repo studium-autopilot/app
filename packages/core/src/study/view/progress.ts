@@ -80,8 +80,8 @@ export interface Milestone {
    */
   late?: "missed" | "unentered";
   /**
-   * Where a done step was reached, as far as the app can tell: the Orientierungsprüfung at the end of the semester of its last
-   * module, else its own date; never after today. Absent while it isn't done.
+   * Where a done step was reached, as far as the app can tell: the Orientierungsprüfung at the end of the semester that
+   * first met its rule, else its own date; never after today. Absent while it isn't done.
    */
   reached?: IsoDate;
   estimated: boolean;
@@ -218,17 +218,29 @@ function journeyStations(data: StudyData, today: IsoDate, regular: number, progn
   });
 }
 
-/** The end of the semester the last module of the Orientierungsprüfung (of one part, where given) was passed in, at the latest today. */
+/**
+ * The end of the first semester whose modules, with those before, meet the Orientierungsprüfung (of one part, where given), at the
+ * latest today: another of its modules passed later moves nothing. A module spread over semesters is passed in its last one.
+ */
 function orientationReached(
+  data: StudyData,
   semesters: readonly ProgressSemester[],
   ects: EctsSummary,
   today: IsoDate,
   part: number | undefined,
 ): IsoDate {
-  const status = part === undefined ? ects.orientation : ects.parts?.[part]?.orientation;
-  const passed = new Set(status?.passed ?? []);
-  const last = semesters.filter((s) => s.modules.some((m) => passed.has(m.code))).pop()?.entry.semester.end ?? today;
-  return last < today ? last : today;
+  const of = (summary: EctsSummary) => (part === undefined ? summary.orientation : summary.parts?.[part]?.orientation);
+  const passed = of(ects)?.passed ?? [];
+  const has = (s: ProgressSemester) => s.modules.some((m) => passed.includes(m.code));
+  const met = semesters.filter(has).find((semester) => {
+    const later = new Set(
+      semesters.slice(semesters.indexOf(semester) + 1).flatMap((s) => s.modules.map((m) => m.code)),
+    );
+    const modules = data.modules.filter((state) => !passed.includes(state.code) || !later.has(state.code));
+    return of(ectsSummary({ ...data, modules }, today))?.met;
+  });
+  const end = met?.entry.semester.end ?? today;
+  return end < today ? end : today;
 }
 
 export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
@@ -344,7 +356,9 @@ export function studyProgress(data: StudyData, today: IsoDate): StudyProgress {
     afterEnd: today > last.semester.end,
     ects,
     milestones: milestones(data, timeline, stations, ects, today).map((m) =>
-      m.kind === "orientation" && m.done ? { ...m, reached: orientationReached(semesters, ects, today, m.part) } : m,
+      m.kind === "orientation" && m.done
+        ? { ...m, reached: orientationReached(data, semesters, ects, today, m.part) }
+        : m,
     ),
     journey: {
       day: Math.max(0, Math.min(totalDays, daysBetween(first.semester.start, today) + 1)),

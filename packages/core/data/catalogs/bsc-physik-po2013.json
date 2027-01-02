@@ -739,6 +739,32 @@
           }
         ]
       },
+      "orientation": {
+        "modules": [
+          "PGK1",
+          "PGK2",
+          "MP1",
+          "MP2"
+        ],
+        "requiredEcts": 21,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "PGK1",
+              "PGK2"
+            ],
+            "requiredEcts": 12
+          },
+          {
+            "modules": [
+              "MP1",
+              "MP2"
+            ],
+            "requiredEcts": 9
+          }
+        ]
+      },
       "thesis": "PHY-BA",
       "modelPlan": [
         {
@@ -1006,7 +1032,7 @@
       "source": "BT Physik B.Sc. 2013 (AmtlBek 16/2013) § 12 S. 2"
     },
     {
-      "note": "Orientierungsprüfung: PGK1 or PGK2 and MP1 or MP2, by the end of FS 2, lost after FS 3. The catalog has no orientation rule: the shape counts ECTS from a list of modules, and PGK1 with PGK2 (24 CP) would read as passed without mathematics.",
+      "note": "Orientierungsprüfung: PGK1 or PGK2 and MP1 or MP2, by the end of FS 2, lost after FS 3. The catalog keeps the 3rd, the deadline that ends the study.",
       "source": "BT Physik B.Sc. 2013 (AmtlBek 16/2013) § 8; AT Physik B.Sc. 2013 (AmtlBek 16/2013) § 9"
     },
     {

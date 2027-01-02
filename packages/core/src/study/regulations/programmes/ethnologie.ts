@@ -4,6 +4,7 @@
  * with its paragraph and the page of the Amtliche Bekanntmachungen (read 13.12.2026); what no source says is null, never another
  * programme's value. Neither ordinance sets a semester for all exams or a limit for Zusatzleistungen.
  */
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -15,12 +16,20 @@ const AT_GRADE = [
   { ...AT, ref: "§ 29 Abs. 2", page: "S. 1104" },
   { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 1100" },
 ];
+const AT_RETAKE = [
+  { ...AT, ref: "§ 9 S. 2", page: "S. 1094" },
+  { ...AT, ref: "§ 27 Abs. 1 S. 1", page: "S. 1103" },
+];
 
 export const ETHNOLOGIE_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-ethnologie-po2020",
     po: PO,
     procedure: "aow-ba2012",
+    orientationRetake: orientationRetake(["ETH-EIN", "ETH-LES-1", "ETH-METH-1"], ONCE_NEXT_SEMESTER, [
+      ...AT_RETAKE,
+      { ...BT, ref: "§ 8 Abs. 3", page: "S. 117" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -46,6 +55,10 @@ export const ETHNOLOGIE_RULES: readonly StudyRules[] = [
     catalogId: "nf-ethnologie-po2020",
     po: PO,
     procedure: "aow-ba2012",
+    orientationRetake: orientationRetake(["ETH-EIN", "ETH-LES-1"], ONCE_NEXT_SEMESTER, [
+      ...AT_RETAKE,
+      { ...BT, ref: "§ 8 Abs. 4", page: "S. 118" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

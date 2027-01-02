@@ -6,12 +6,18 @@
  * a limit for Zusatzleistungen. A Fachnote's `cut` is null: AT § 29 Abs. 2 S. 2 states the cut for the Bachelor-Note only (the
  * catalogs' gap `gradeTruncation`).
  */
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
   "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/";
 const AT = { doc: "AT B.A. Asien- und Orientwissenschaften 2012", kind: "ordinance" as const, url: `${AMTLBEK}2012/` };
 const BT = { doc: "BT B.A. Koreanistik/Korean Studies 2012", kind: "ordinance" as const, url: `${AMTLBEK}2012/` };
+const BT_2013 = {
+  doc: "BT B.A. Koreanistik/Korean Studies, Änderung 2013",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2013/`,
+};
 const BT_2019 = {
   doc: "BT B.A. Koreanistik/Korean Studies, Zweite Änderungssatzung 2019",
   kind: "ordinance" as const,
@@ -27,12 +33,20 @@ const AT_GRADE = [
   { ...AT, ref: "§ 29 Abs. 2", page: "S. 1104" },
   { ...AT, ref: "§ 22 Abs. 3 S. 2", page: "S. 1100" },
 ];
+const AT_RETAKE = [
+  { ...AT, ref: "§ 9 S. 2", page: "S. 1094" },
+  { ...AT, ref: "§ 27 Abs. 1 S. 1", page: "S. 1103" },
+];
 
 export const KOREANISTIK_RULES: readonly StudyRules[] = [
   {
     catalogId: "hf-koreanistik-po2019",
     po: PO,
     procedure: "aow-ba2012",
+    orientationRetake: orientationRetake(["KOR-BA-02", "KOR-BA-08"], ONCE_NEXT_SEMESTER, [
+      ...AT_RETAKE,
+      { ...BT_2019, ref: "Art. 1 Nr. 3 (§ 8 Abs. 3)", page: "S. 503" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -58,6 +72,10 @@ export const KOREANISTIK_RULES: readonly StudyRules[] = [
     catalogId: "nf-koreanistik-po2019",
     po: PO,
     procedure: "aow-ba2012",
+    orientationRetake: orientationRetake(["KOR-BA-14"], ONCE_NEXT_SEMESTER, [
+      ...AT_RETAKE,
+      { ...BT_2013, ref: "Art. 1 Nr. 3 (§ 8 Abs. 4)", page: "S. 762" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,
