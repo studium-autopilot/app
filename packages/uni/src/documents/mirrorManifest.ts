@@ -216,10 +216,14 @@ function readFile(value: unknown): ManifestFile | null {
   };
 }
 
-/** A manifest the server holds: its writer and its files; null when it is none of ours (another format, not JSON). */
-export function readManifest(text: string): { writer: string; files: ManifestFile[] } | null {
+/**
+ * A manifest the server holds: its writer and its files; "newer" when a later version of the app wrote it, which this one must
+ * leave alone; null when it can't be read (cut off while it was written, not ours).
+ */
+export function readManifest(text: string): { writer: string; files: ManifestFile[] } | "newer" | null {
   try {
     const value = JSON.parse(text) as { format?: unknown; writer?: unknown; files?: unknown };
+    if (typeof value.format === "number" && value.format > MIRROR_FORMAT) return "newer";
     if (value.format !== MIRROR_FORMAT || typeof value.writer !== "string" || !Array.isArray(value.files)) return null;
     return { writer: value.writer, files: value.files.map(readFile).filter((file) => file !== null) };
   } catch {

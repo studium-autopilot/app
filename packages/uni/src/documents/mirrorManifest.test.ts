@@ -70,6 +70,7 @@ describe("mirror manifest", () => {
       writer: "abc",
       files: [],
     });
-    expect(readManifest('{"format":2,"writer":"abc","files":[]}')).toBeNull();
+    expect(readManifest('{"format":2,"writer":"abc","files":[]}')).toBe("newer");
+    expect(readManifest('{"format":1,"writer":"abc","files":[{"sha')).toBeNull();
   });
 });

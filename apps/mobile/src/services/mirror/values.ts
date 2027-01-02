@@ -4,7 +4,7 @@
  * here: these values reach the snapshot's builder and the device's database.
  */
 
-import type { MirrorMine, MirrorUnnamed } from "@studium-autopilot/uni";
+import type { ManifestFile, MirrorMine, MirrorUnnamed } from "@studium-autopilot/uni";
 
 /** Why the last push stopped; `unreachable` only waits (offline, eduVPN on for a tailnet server, a certificate iOS refused). */
 export type MirrorProblem = "unreachable" | "login" | "server" | "full" | "other-device" | "app";
@@ -31,6 +31,8 @@ export interface MirrorValues {
   drops: readonly string[];
   /** Uploads on their way or up that no manifest names yet: what became of them is settled by the next one. */
   unnamed: readonly MirrorUnnamed[];
+  /** What the manifest last sent names: should it be cut off on its way, nothing else knows the files only the server has. */
+  named: readonly ManifestFile[];
   /** The annotated files this device put there (`mirrorKeep.ts`). */
   mine: MirrorMine;
   /** Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. */
@@ -59,6 +61,7 @@ export const NO_MIRROR: MirrorValues = {
   treeSha: null,
   drops: [],
   unnamed: [],
+  named: [],
   mine: {},
   hashes: {},
   files: 0,
@@ -78,6 +81,7 @@ export const FRESH_SERVER: Pick<
   | "treeSha"
   | "drops"
   | "unnamed"
+  | "named"
   | "mine"
   | "files"
   | "completeAt"
@@ -90,6 +94,7 @@ export const FRESH_SERVER: Pick<
   treeSha: null,
   drops: [],
   unnamed: [],
+  named: [],
   mine: {},
   files: 0,
   completeAt: null,

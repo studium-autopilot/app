@@ -211,6 +211,18 @@ describe("what stays on the student's server", () => {
     expect(notNamed(entries, server, up).map((one) => one.id)).toEqual(["2", "3"]);
   });
 
+  it("keeps the notes when ILIAS's own file lies in their place again, of the same download", () => {
+    const annotated = there(entry("1", sha("b"), { ilias: sha("a") }));
+    const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
+    expect(keep({ server: [annotated], entries: [entry("1", sha("a"))], mine })).toMatchObject({
+      files: [
+        ["S100/1.pdf", "a", false],
+        ["S100/1 (mit Notizen).pdf", "b", true],
+      ],
+      drops: [],
+    });
+  });
+
   it("starts an annotated file's versions anew with another download", () => {
     const later = entry("1", sha("c"), { ilias: sha("a"), downloadedAt: 9 });
     expect(mineBefore({ 1: { versions: [sha("b")], downloadedAt: 1 } }, [later, entry("2", sha("a"))])).toEqual({

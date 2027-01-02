@@ -50,10 +50,15 @@ export interface MirrorKept {
   drops: string[];
 }
 
-/** True when `now` is the file the server has, written into further: its download is the one that version came from. */
-function goesOn(mine: MirrorMine, there: ManifestFile, now: { downloadedAt: number }): boolean {
+/**
+ * True when `now` is the file the server has, written into further: its download is the one that version came from, and it still
+ * holds something of the student's (a file without, from another device or a folder put back, is none that goes on).
+ */
+function goesOn(mine: MirrorMine, there: ManifestFile, now: { downloadedAt: number; edited: boolean }): boolean {
   const last = mine[there.iliasId];
-  return last !== undefined && last.versions.includes(there.sha256) && last.downloadedAt === now.downloadedAt;
+  return (
+    now.edited && last !== undefined && last.versions.includes(there.sha256) && last.downloadedAt === now.downloadedAt
+  );
 }
 
 /** The files with a path each of its own, as the server's reader needs: this device's first, then the others by their name. */
@@ -97,7 +102,7 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
     const id = idOf(there);
     const entry = up.get(id);
     const waiting = last.get(id);
-    const now = entry ?? waiting;
+    const now = entry ?? (waiting && { downloadedAt: waiting.downloadedAt, edited: waiting.file.edited });
     if (gone.has(there.sha256) || (entry?.sha256 ?? waiting?.file.sha256) === there.sha256) continue;
     if (there.kept) others.push(there);
     else if (deleted.has(id)) dropped.add(there.sha256);

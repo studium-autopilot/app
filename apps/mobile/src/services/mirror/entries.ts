@@ -13,7 +13,7 @@ type Hashes = Record<string, { size: number; modifiedAt: number; sha256: string 
 
 export interface DiskEntries {
   entries: MirrorEntry[];
-  /** The hash cache for the files in `entries`; the rest is dropped. */
+  /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
   /** The documents whose file the student deleted. */
   deleted: ReadonlySet<string>;
@@ -28,9 +28,13 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const entries: MirrorEntry[] = [];
   for (const candidate of await mirrorCandidates(rt.docs.store)) {
     const info = await files.stat(candidate.path).catch(() => null);
-    if (info === null) continue;
     const { synced } = candidate;
     const cached = cache[candidate.id];
+    if (info === null) {
+      // Back as a placeholder, only this says that the student wrote into it.
+      if (cached) hashes[candidate.id] = cached;
+      continue;
+    }
     if (info.size === null || info.modifiedAt === null) {
       // An old-style iCloud placeholder tells neither: the last hash known stands until iCloud has the file again.
       if (cached) hashes[candidate.id] = cached;
@@ -45,7 +49,10 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     const known = cached && cached.size === size && cached.modifiedAt === modifiedAt;
     const sha256 = known ? cached.sha256 : await files.hashFile(candidate.path).catch(() => null);
     // A file iCloud couldn't hand over in time is left for the next push.
-    if (sha256 === null) continue;
+    if (sha256 === null) {
+      if (cached) hashes[candidate.id] = cached;
+      continue;
+    }
     if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256 };
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }

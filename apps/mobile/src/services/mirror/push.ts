@@ -196,12 +196,13 @@ async function contact(
   if (remoteProblem || !remote) return stop(remoteProblem ?? "unreachable");
   const contactAt = rt.deps.clock.now();
   let server: readonly ManifestFile[] = [];
-  if (remote.status === 200) {
+  const remoteSha = remote.status === 200 ? await rt.deps.sha256(encoder.encode(remote.body)) : null;
+  if (remoteSha !== null) {
     const read = readManifest(remote.body);
-    if (read && read.writer !== writer && !m.takeOver) return stop("other-device", { contactAt });
-    server = read?.files ?? [];
-    if ((await rt.deps.sha256(encoder.encode(remote.body))) !== m.manifestSha) known = new Set();
-  } else known = new Set();
+    if (read === "newer" || (read && read.writer !== writer && !m.takeOver)) return stop("other-device", { contactAt });
+    server = read?.files ?? m.named;
+  }
+  if (remoteSha === null || remoteSha !== m.manifestSha) known = new Set();
   // No manifest: the folder may be gone too (deleted on the server by hand).
   if (m.foldersAt !== m.address || remote.status === 404) {
     for (const path of ["", "blobs/"]) {
@@ -248,8 +249,8 @@ async function contact(
     const blob = await blobOf(rt, planned, hashes);
     if (!blob) continue;
     current[current.findIndex((entry) => entry.id === planned.id)] = blob.entry;
-    if (known.has(blob.entry.sha256)) continue;
     if (blob.entry.sha256 !== planned.sha256) await announce([blob.entry]);
+    if (known.has(blob.entry.sha256)) continue;
     live();
     tried.add(blob.entry.sha256);
     const put = await http({
@@ -280,9 +281,12 @@ async function contact(
   const sha = await rt.deps.sha256(encoder.encode(text));
   const named = new Set(files.map((file) => file.sha256));
   const dropping = new Set([...m.drops, ...drops].filter((blob) => !named.has(blob)));
-  // Before the manifest: once it is up, nothing else says which blobs it took off.
-  await write({ drops: [...dropping] });
-  if (sha !== m.manifestSha || remote.status !== 200 || m.takeOver) {
+  // Before the manifest: once it is up, nothing else says which blobs it took off. They count as unknown from here on, since a
+  // DELETE can arrive without its answer: a file that has these bytes again asks the server first.
+  for (const blob of dropping) known.delete(blob);
+  await write({ drops: [...dropping], named: files, known: [...known] });
+  // Compared with what the server has, not with what was last sent: that one's answer may have got lost.
+  if (sha !== remoteSha) {
     live();
     // A time of its own, not the budget's, which may have run out: the blobs that went up get named.
     const tail = timedSignal(MANIFEST_PUT_MS, cancel);
@@ -315,7 +319,6 @@ async function contact(
     const answer = await http({ method: "DELETE", path: `blobs/${blob}`, signal });
     if (problemOf(answer, [200, 204, 404])) break;
     dropping.delete(blob);
-    known.delete(blob);
   }
   const now = rt.deps.clock.now();
   await write({
