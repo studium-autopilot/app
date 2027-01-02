@@ -44,10 +44,10 @@ private class TodayBody(private val props: JSONObject, private val colours: JSON
     val deadline = props.getJSONArray("deadline").optJSONObject(0)
     if (deadline == null) {
       val quiet = colours.swatch("quiet").colour("fill")
-      SmallBody.message(context.getString(R.string.home_widget_next), props.getString("noDeadline"), colours, quiet).fill(this)
+      SmallBody.message(context.getString(R.string.home_widget_next), props.getString("noDeadline"), colours, quiet).fill(context, this)
       return
     }
-    dueBody(deadline, colours).fill(this)
+    dueBody(deadline, colours).fill(context, this)
     setOnClickPendingIntent(R.id.home_widget_tile, tap(context, deadline.getString("route")))
   }
 }

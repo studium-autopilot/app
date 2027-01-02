@@ -7,12 +7,11 @@ plugins {
 group = 'io.github.pdotwalt.studiumautopilot'
 version = '1.0.0'
 
-// The app's display serif, from the one file the app itself loads: a widget is drawn by the launcher, which finds only resources.
-def fontResources = layout.buildDirectory.dir("generated/home-widgets/res").get().asFile
+// The app's display serif (Serif.kt), from the one file the app itself loads.
+def fontAssets = layout.buildDirectory.dir("generated/home-widgets/assets").get().asFile
 def fonts = tasks.register("widgetFonts", Copy) {
   from file("$projectDir/../../../assets/fonts/VollkornLF-Medium.ttf")
-  rename { "home_widget_display.ttf" }
-  into new File(fontResources, "font")
+  into fontAssets
 }
 
 android {
@@ -21,7 +20,7 @@ android {
     versionCode 1
     versionName "1.0.0"
   }
-  sourceSets.main.res.srcDirs += fontResources
+  sourceSets.main.assets.srcDirs += fontAssets
 }
 
 tasks.named("preBuild") { dependsOn fonts }

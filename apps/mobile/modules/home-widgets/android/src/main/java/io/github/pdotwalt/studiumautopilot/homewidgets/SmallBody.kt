@@ -27,9 +27,9 @@ internal class SmallBody(
   private val note: Line? = null,
   private val message: Line? = null,
 ) : Body {
-  override fun views(context: Context) = RemoteViews(context.packageName, R.layout.home_widget_small).also(::fill)
+  override fun views(context: Context) = RemoteViews(context.packageName, R.layout.home_widget_small).also { fill(context, it) }
 
-  fun fill(views: RemoteViews) = with(views) {
+  fun fill(context: Context, views: RemoteViews) = with(views) {
     setInt(R.id.home_widget_card, "setColorFilter", card)
     if (dot == null) setViewVisibility(R.id.home_widget_dot, View.GONE) else setInt(R.id.home_widget_dot, "setColorFilter", dot)
     text(R.id.home_widget_label, label)
@@ -39,7 +39,7 @@ internal class SmallBody(
     setInt(R.id.home_widget_title, "setMaxLines", titleLines)
     // Android 7, which can't size the text to its room itself, takes the app's estimate.
     setTextViewTextSize(R.id.home_widget_title, TypedValue.COMPLEX_UNIT_DIP, titleSize.toFloat())
-    text(R.id.home_widget_value, value)
+    serif(context, R.id.home_widget_value, value)
     text(R.id.home_widget_line, line)
     text(R.id.home_widget_note, note)
     text(R.id.home_widget_message, message)
