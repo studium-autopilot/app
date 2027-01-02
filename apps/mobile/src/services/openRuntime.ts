@@ -5,7 +5,7 @@
  */
 import { createPlacing, createRunQueue } from "@studium-autopilot/uni";
 import { catalogOf, type SemesterCalendar } from "@studium-autopilot/core";
-import { loadDeviceValues } from "../data/deviceRepo";
+import { loadDeviceValues, saveDeviceValue } from "../data/deviceRepo";
 import { openDocumentStore } from "../data/documentRepo";
 import { settleOlderFirstStart } from "../data/profileRow";
 import { loadLearning } from "../data/learningRepo";
@@ -22,7 +22,33 @@ import { relayKeychain } from "./relay/keychain";
 import { EMPTY_DOCUMENTS } from "./documents";
 import { openAnswers } from "./notificationAnswer";
 import { randomId } from "./randomId";
+import { forgetUniSessions } from "./uniAccess";
 import type { AppStoreDeps, Runtime } from "./runtime";
+
+/**
+ * iOS keeps Keychain entries when the app is deleted: what an earlier install left goes with the rest of its data. Each part is
+ * tried whatever became of the others; one that fails ends the start, and the next start tries them all again (`earlierSecrets`).
+ */
+async function forgetEarlierInstall(deps: AppStoreDeps): Promise<void> {
+  const parts = await Promise.allSettled([
+    createCredentials(deps.secrets).clear(),
+    forgetUniSessions(deps.transport),
+    forgetEarlierLink(deps),
+    // The mirror's settings went with the database; its password goes too.
+    mirrorKeychain(deps.secrets).forget(),
+    // A relay space is never taken over silently (that would skip its consent): its key goes, and its device is deleted on the
+    // server at the next launch or foreground outside the demo (`SyncBackend.cleanUp`).
+    relayKeychain(deps.secrets).markForDeletion(),
+  ]);
+  for (const part of parts) if (part.status === "rejected") throw part.reason;
+}
+
+/** The connector link is deleted on the server at the next chance (`retryDeletion`). */
+async function forgetEarlierLink(deps: AppStoreDeps): Promise<void> {
+  const keychain = connectorKeychain(deps.secrets);
+  const left = await keychain.link();
+  if (left) await keychain.markForDeletion(left);
+}
 
 /**
  * `changed` rebuilds the snapshot and tells the screens (`Runtime.changed`); `wrote` hears every synced write (a stamp of the
@@ -36,24 +62,18 @@ export async function openRuntime(
 ): Promise<Runtime> {
   const db = await deps.openDb();
   await migrate(db);
-  let newInstall = false;
-  const device = await loadDeviceValues(db, () => {
-    newInstall = true;
-    return `d${randomId(deps.random, 12)}`;
-  });
+  const device = await loadDeviceValues(db, () => `d${randomId(deps.random, 12)}`);
   const credentials = createCredentials(deps.secrets);
-  // iOS keeps Keychain entries when the app is deleted; a login left by an earlier install goes with the rest of its data, and
-  // its connector link is deleted on the server at the next chance (`retryDeletion`).
-  const keychain = connectorKeychain(deps.secrets);
-  if (newInstall) {
-    await credentials.clear();
-    const left = await keychain.link();
-    if (left) await keychain.markForDeletion(left);
-    // The mirror's settings went with the database; its password goes too.
-    await mirrorKeychain(deps.secrets).forget();
-    // A relay space is never taken over silently (that would skip its consent): its key goes, and its device is deleted on the
-    // server at the next launch or foreground outside the demo (`SyncBackend.cleanUp`).
-    await relayKeychain(deps.secrets).markForDeletion();
+  if (device.earlierSecrets) {
+    await forgetEarlierInstall(deps);
+    await saveDeviceValue(db, "earlierSecrets", false);
+    device.earlierSecrets = false;
+  }
+  // Before anything asks ILIAS: the login stored would go on in another account's session.
+  if (device.sessionUnclaimed) {
+    await forgetUniSessions(deps.transport);
+    await saveDeviceValue(db, "sessionUnclaimed", false);
+    device.sessionUnclaimed = false;
   }
   // Only the user name: the password is read right before a login POST and nowhere else.
   const userName = await credentials.userName();
@@ -135,7 +155,7 @@ export async function openRuntime(
       asked: false,
     },
     connector: {
-      linked: (await keychain.link()) !== null,
+      linked: (await connectorKeychain(deps.secrets).link()) !== null,
       sentDecks: new Map(),
       decksTaking: new Set(),
       listingsSent: 0,

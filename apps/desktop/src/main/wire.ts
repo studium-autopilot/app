@@ -21,7 +21,7 @@ import { MAX_RELAY_REQUEST_MS } from "@studium-autopilot/bridge/relay";
 import { RELAY_CONSENT_VERSION } from "@studium-autopilot/bridge/relay";
 import { belowRoot, isAppPath, rootOf } from "./files/confine";
 import type { SqlValue } from "./store/database";
-import { MAX_SECRET_VALUE, RELAY_SECRET_ERROR, SECRET_KEY_PATTERN } from "./store/secrets";
+import { MAIN_PROCESS_SECRET_ERROR, MAX_SECRET_VALUE, SECRET_KEY_PATTERN } from "./store/secrets";
 
 /** A request's form body: the university's forms are a few KB; nothing near this is one. */
 export const MAX_BODY_CHARS = 4 * 1024 * 1024;
@@ -108,7 +108,7 @@ export const sqlParamsSchema = v.pipe(
 export const rendererSecretKeySchema = v.pipe(
   v.string("bad secret key"),
   v.regex(SECRET_KEY_PATTERN, "bad secret key"),
-  v.check((key) => !MAIN_PROCESS_SECRET.test(key), RELAY_SECRET_ERROR),
+  v.check((key) => !MAIN_PROCESS_SECRET.test(key), MAIN_PROCESS_SECRET_ERROR),
 );
 
 export const secretValueSchema = boundedString("secret", MAX_SECRET_VALUE);

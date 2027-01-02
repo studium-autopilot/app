@@ -31,6 +31,8 @@ describe("@studium-autopilot/bridge", () => {
     expect(await secrets.get("relay.space")).toBeNull();
     await secrets.delete("relay.space");
     expect(await backed.get("relay.space")).toBe("main-only");
+    await backed.set("uni.session", "main-only");
+    expect(await secrets.get("uni.session")).toBeNull();
     await secrets.set("uni.username", "zxabc01");
     expect(await secrets.get("uni.username")).toBe("zxabc01");
   });

@@ -7,6 +7,7 @@
  */
 import { berlinToday, type Clock } from "@studium-autopilot/core";
 import {
+  SERVICE_HOSTS,
   THROTTLE,
   almaPasswordLogin,
   attemptLogin,
@@ -67,6 +68,10 @@ export function createThrottles(clock: Clock, sleep: Sleep, noWait = false): Thr
     logins: createRunQueue(),
   };
 }
+
+/** Ends the sessions of ILIAS, the IdP and Alma on this device, the ILIAS session kept across starts included. */
+export const forgetUniSessions = (transport: Transport): Promise<void> =>
+  transport.clearCookies([...SERVICE_HOSTS.ilias, ...SERVICE_HOSTS.alma]);
 
 export interface UniAccessDeps {
   transport: Transport;

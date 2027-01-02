@@ -171,6 +171,13 @@ export interface DeviceValues {
    * can't be written gives its database a new id once, not at every launch.
    */
   unmarkedId: string | null;
+  /** Secrets an earlier install left in the Keychain are still to go: true from this database's first moment until they are. */
+  earlierSecrets: boolean;
+  /**
+   * New credentials are being checked: the session ILIAS gives them belongs to no stored login yet. Still true at a start means
+   * the app ended in between, and the session goes.
+   */
+  sessionUnclaimed: boolean;
   /**
    * The folder the downloaded files were last checked in (`DeviceMarker.folder`, Android's picked folder); null where there is
    * none. Another folder is checked before the next document sync, so its missing files download again, never count as deleted.
@@ -431,6 +438,8 @@ export const NO_CONNECTOR: ConnectorValues = {
 
 export const DEVICE_DEFAULTS: Omit<DeviceValues, "deviceId"> = {
   unmarkedId: null,
+  earlierSecrets: false,
+  sessionUnclaimed: false,
   checkedFolder: null,
   appearance: "system",
   colourSet: "obsidian",

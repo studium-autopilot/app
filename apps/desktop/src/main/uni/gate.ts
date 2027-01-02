@@ -15,6 +15,7 @@ import {
   createCookieJar,
   createFetchTransport,
   createHostContact,
+  createKeptSession,
   createSession,
   createThrottle,
   hostOf,
@@ -26,6 +27,7 @@ import {
   type FetchLike,
   type FormField,
   type Session,
+  type SessionStore,
   type Sleep,
   type TextResponse,
 } from "@studium-autopilot/uni";
@@ -42,6 +44,8 @@ export interface UniGateDeps {
   userAgent: string;
   /** Opens a download's destination (an app path under `tmp/`, confined by `files/documents.ts`). */
   openWriter(destination: string): Promise<ByteWriter>;
+  /** The vault: ILIAS's own cookies are kept there across starts (`keptSession.ts` in packages/uni), no others. */
+  sessionStore: SessionStore;
   placeholder: string;
   /** The stored password if it was stored with this user name. */
   readStoredPassword(userName: string): Promise<string | null>;
@@ -74,6 +78,7 @@ function failureOf(error: unknown, heard: boolean): Failure {
 
 export function createUniGate(deps: UniGateDeps): UniGate {
   const jar = createCookieJar();
+  const kept = createKeptSession({ jar, store: deps.sessionStore, clock: deps.clock });
   const contact = createHostContact({ clock: deps.clock });
   const sessions = new Map<DesktopService, Session>(
     DESKTOP_SERVICES.map((service) => [
@@ -83,6 +88,7 @@ export function createUniGate(deps: UniGateDeps): UniGate {
         transport: createFetchTransport({
           fetch: hopChecked(deps.fetch, service),
           jar,
+          kept,
           clock: deps.clock,
           openWriter: deps.openWriter,
         }),
