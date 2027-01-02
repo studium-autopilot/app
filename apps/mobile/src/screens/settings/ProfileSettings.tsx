@@ -17,7 +17,7 @@ import { router } from "expo-router";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { targetRowDetail } from "../study/targetText";
 import { useNow } from "../model/useNow";
-import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, studyStartChoices, trackChoices } from "./profileChoices";
+import { PART_MISSING, PART_SLOT_LABEL, partInSlot, poLabel, trackChoices } from "./profileChoices";
 import { programmeName } from "./programmeText";
 import { MenuRow, RowGroup, SettingRow, trackLabel, typedGrade, useMenuSymbol } from "../../ui";
 
@@ -47,7 +47,6 @@ export function ProfileSettings() {
   const other = isOtherProgramme(profile);
   const tracks = trackChoices(study.catalog);
   const track = chosenTrack(study.catalog, profile.track);
-  const studyStartSymbol = useMenuSymbol("calendar", Boolean(profile.studyStart));
   const trackSymbol = useMenuSymbol("arrow.triangle.branch", track !== undefined && track !== "open");
   const poSymbol = useMenuSymbol("doc.text", true);
   const programmeId = programmeOf(profile);
@@ -146,16 +145,14 @@ export function ProfileSettings() {
             disabled
           />
         )}
-        <MenuRow
-          symbol={studyStartSymbol}
+        <SettingRow
+          symbol="calendar"
           title="Studienbeginn"
-          value={profile.studyStart}
-          placeholder="Eintragen"
-          options={studyStartChoices(today, profile.studyStart).map((s) => ({ key: s, label: s }))}
-          // The write takes the stored PO along (`writeProfile`): one the old start put the student under follows the new start,
-          // one they chose stays while the new start allows it. Not the PO shown here, which sync may have changed meanwhile.
-          onChange={(studyStart) => void actions.study.updateProfile({ studyStart })}
+          state={profile.studyStart ?? "Eintragen"}
           detail="Ab hier zählen deine Fachsemester"
+          tone={profile.studyStart ? "muted" : "accent"}
+          active={Boolean(profile.studyStart)}
+          onPress={() => router.push("/studienbeginn")}
         />
         <SettingRow
           symbol="airplane"

@@ -71,6 +71,26 @@ export const firstStartJourneys = [
     ],
   },
   {
+    // A study start of long ago: "Frühere Jahre" opens it, and the app says that it has no PO for it.
+    id: "einrichtung-old-start",
+    area: "einrichtung",
+    covers: ["einr-start"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--no-demo",
+      ...tap("Los geht"),
+      ...ecoba,
+      ...next(),
+      "--expect-not",
+      "WS 2014/15",
+      ...tap("Frühere Jahre", "Frühere Jahre", "WS 2014/15"),
+      ...expect("Jetzt im 25. Fachsemester", "mit Studienbeginn WS 2014/15 hat die App keine Prüfungsordnung"),
+      ...next(),
+      ...expect("WS 2014/15"),
+    ],
+  },
+  {
     // On an 11" iPad the examples keep to their room: none slides over the line that calls them examples.
     id: "einrichtung-ipad-11",
     area: "einrichtung",

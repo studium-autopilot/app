@@ -1,5 +1,7 @@
 import {
+  degreeOf,
   familyOf,
+  nextSemester,
   poChoices,
   programmeFamilies,
   PROGRAMMES,
@@ -17,10 +19,11 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
-import { RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
+import { Button, RADIUS, Row, RowGroup, SearchField, Segmented, SelectionRing, SPACE, Txt, useTheme } from "../../ui";
 import { useNow } from "../model/useNow";
 
 import {
+  olderPoNote,
   poLabel,
   poMeta,
   programmeGroups,
@@ -207,7 +210,8 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
             </RowGroup>
             {own ? (
               <Txt variant="meta" tone="muted">
-                {`Mit Studienbeginn ${start} studierst du nach der ${poLabel(pick.family, own)}, außer du bist in eine neuere gewechselt.`}
+                {olderPoNote(pick.value, start) ??
+                  `Mit Studienbeginn ${start} studierst du nach der ${poLabel(pick.family, own)}, außer du bist in eine neuere gewechselt.`}
               </Txt>
             ) : null}
           </View>
@@ -218,28 +222,54 @@ export function PoStep({ picks, start }: { picks: readonly PoPick[]; start: Seme
 }
 
 /**
- * The thirteen study starts as a table of study years (`studyYears`): winter semesters on the left, the summer semester after
- * each on the right, newest first, so a student finds the year they began in before the term. Under it the Fachsemester the
- * choice makes of today, so the pick says what it does.
+ * The study starts as a table of study years (`studyYears`): winter semesters on the left, the summer semester after each on
+ * the right, newest first, so a student finds the year they began in before the term; "Frühere Jahre" opens six more years at a
+ * time. Under it the Fachsemester the choice makes of today, so the pick says what it does, and for a start older than every PO
+ * the app has of the programme (or of a part of the degree) that it has none for it. Also the Studienbeginn sheet of
+ * Einstellungen, where the Urlaubssemester (`leave`) count.
  */
-export function StartStep({ value, onChange }: { value: SemesterName; onChange: (start: SemesterName) => void }) {
+export function StartStep({
+  value,
+  leave = [],
+  onChange,
+}: {
+  value: SemesterName | null;
+  leave?: readonly SemesterName[];
+  onChange: (start: SemesterName) => void;
+}) {
   const { today } = useNow();
   const study = useSnapshotSelector((s) => s.study);
+  const [opened, setOpened] = useState<SemesterName | null>(null);
+  const choices = studyStartChoices(
+    today,
+    [value, opened].filter((name) => name !== null),
+  );
+  const earlier = nextSemester(choices.at(-1) ?? semesterOfDate(today), -1);
   const now = semesterOfDate(today);
-  const number = studySemesterNumber({ ...study.profile, studyStart: value, leaveSemesters: [] }, today, now);
+  const number = studySemesterNumber({ ...study.profile, studyStart: value, leaveSemesters: leave }, today, now);
+  const parts = degreeOf(study.profile)?.parts ?? [programmeOf(study.profile)];
+  const notes = value ? parts.map((id) => olderPoNote(id, value)).filter((note) => note !== null) : [];
   return (
     <View style={styles.stack}>
       <View style={styles.table} accessibilityRole="radiogroup">
-        {studyYears(studyStartChoices(today)).map((year) => (
+        {studyYears(choices).map((year) => (
           <View key={year.winter ?? year.summer} style={styles.year}>
             <SemesterCell name={year.winter} chosen={value} onChange={onChange} />
             <SemesterCell name={year.summer} chosen={value} onChange={onChange} />
           </View>
         ))}
       </View>
-      <Txt variant="meta" tone="muted">
-        {number ? `Jetzt im ${number}. Fachsemester` : `1. Fachsemester ab ${value}`}
-      </Txt>
+      <Button label="Frühere Jahre" onPress={() => setOpened(earlier)} />
+      {value ? (
+        <Txt variant="meta" tone="muted">
+          {number ? `Jetzt im ${number}. Fachsemester` : `1. Fachsemester ab ${value}`}
+        </Txt>
+      ) : null}
+      {notes.map((note) => (
+        <Txt key={note} variant="meta" tone="muted">
+          {note}
+        </Txt>
+      ))}
     </View>
   );
 }
@@ -251,7 +281,7 @@ function SemesterCell({
   onChange,
 }: {
   name: SemesterName | null;
-  chosen: SemesterName;
+  chosen: SemesterName | null;
   onChange: (start: SemesterName) => void;
 }) {
   const { colors } = useTheme();
