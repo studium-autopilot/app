@@ -111,7 +111,7 @@ export const pastPlan = (plan: readonly PlanSemester[], n: number | null): boole
  * choose from, whose names run long.
  */
 export function semesterLine(plan: readonly PlanSemester[], n: number): string | null {
-  if (pastPlan(plan, n)) return `Der Musterstudienplan endet mit dem ${lastSemester(plan)}. Semester, du bist im ${n}.`;
+  if (pastPlan(plan, n)) return `Der Musterplan endet mit dem ${lastSemester(plan)}. Semester, du bist im ${n}.`;
   const semester = plan.find((one) => one.n === n);
   if (!semester) return null;
   const head = `${n}. Semester: `;

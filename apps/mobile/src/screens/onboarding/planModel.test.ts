@@ -42,7 +42,7 @@ describe("the plan on the first start's stage", () => {
     const plan = planOf(ecoba, "open");
     expect(semesterLine(plan, 1)).toBe("1. Semester: BWL, Mathe, Datenanalyse, VWL, Jahresabschluss");
     expect(semesterLine(plan, 3)).toBe("3. Semester: je nach Variante");
-    expect(semesterLine(plan, 9)).toBe("Der Musterstudienplan endet mit dem 6. Semester, du bist im 9.");
+    expect(semesterLine(plan, 9)).toBe("Der Musterplan endet mit dem 6. Semester, du bist im 9.");
   });
 
   it("has something to draw for every programme of the app", () => {
