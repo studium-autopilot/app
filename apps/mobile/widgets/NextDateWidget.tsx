@@ -3,6 +3,8 @@
  * the "Nächste Frist" tile on Heute. On the lock screen in one colour, as iOS draws it there: the kind and module code, the days
  * to go and the date (rectangular), days to go in a dial (round), or one line above the clock (inline).
  *
+ * A tap opens the date (`widgetURL`, a link of the app's own scheme, which `+native-intent` holds until the app is ready).
+ *
  * The layout function carries the "widget" directive: Babel turns it into a string that the widget extension evaluates in its own
  * JavaScript runtime, where only its arguments and the @expo/ui components and modifiers exist. So it must not use imports at
  * runtime, module constants or helpers from outside, and it sticks to plain syntax (no spreads, no array destructuring), which
@@ -22,6 +24,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   padding,
+  widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { NextProps } from "./props";
@@ -30,17 +33,19 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
   "widget";
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" });
   const family = environment.widgetFamily;
+  const due = props && props.items ? props.items[0] : undefined;
+  const open = widgetURL("studiumautopilot:/" + (due && due.route ? due.route : "/termine"));
   if (family === "accessoryInline" || family === "accessoryRectangular" || family === "accessoryCircular") {
     const clear = containerBackground("#00000000", "widget");
     const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
-    const lock = props && props.items ? props.items[0] : undefined;
+    const lock = due;
     const empty = props && props.empty ? props.empty : "Noch keine Termine";
     if (family === "accessoryInline") {
-      return <Text modifiers={[clear]}>{lock ? lock.inline : empty}</Text>;
+      return <Text modifiers={[clear, open]}>{lock ? lock.inline : empty}</Text>;
     }
     if (family === "accessoryCircular") {
       return (
-        <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
+        <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear, open]}>
           <AccessoryWidgetBackground />
           <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
             <Text
@@ -71,7 +76,7 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
       <VStack
         alignment="leading"
         spacing={0}
-        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear, open]}
       >
         <Text
           modifiers={[
@@ -108,19 +113,27 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
     );
   }
   const c = environment.colorScheme === "dark" ? props.colours.dark : props.colours.light;
-  const item = props.items[0];
+  const item = due;
   if (!item) {
     return (
-      <VStack alignment="leading" spacing={4} modifiers={[fill, containerBackground(c.card, "widget")]}>
+      <VStack
+        alignment="leading"
+        spacing={4}
+        modifiers={
+          props.outdated
+            ? [fill, containerBackground(c.card, "widget")]
+            : [fill, containerBackground(c.card, "widget"), open]
+        }
+      >
         <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>Nächste Frist</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.empty}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.outdated || props.empty}</Text>
       </VStack>
     );
   }
   const s = c.swatches[item.swatch] || c.swatches.deadline;
   return (
-    <VStack alignment="leading" spacing={0} modifiers={[fill, containerBackground(s.fill, "widget")]}>
+    <VStack alignment="leading" spacing={0} modifiers={[fill, containerBackground(s.fill, "widget"), open]}>
       <HStack spacing={6}>
         <Circle modifiers={[foregroundStyle(s.edge), frame({ width: 8, height: 8 })]} />
         <Text

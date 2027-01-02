@@ -5,13 +5,13 @@
  * resized before the app writes again: the module draws the largest set that fits. The colours, the same in every entry, go once. And the week the entries cover has an end (`until`), after which
  * the widget says so instead of showing its last entry as if it were current.
  */
-import { addDays, berlinToUtc, toBerlin, type WidgetSnapshot } from "@studium-autopilot/core";
+import type { WidgetSnapshot } from "@studium-autopilot/core";
 import type { WidgetLearning } from "../src/services/widgetLearning";
 import type { ColourSet } from "../src/ui/tokens";
 import { widgetColours } from "./colours";
 import type { LearnProps, NextProps, TodayProps, WeekProps, WidgetColours } from "./props";
 import { SMALLEST_SIZES, type WidgetSize, type WidgetSizes } from "./size";
-import { type TimelineEntry, TIMELINE_DAYS, TIMELINE_MAX_ENTRIES, widgetTimelines } from "./timeline";
+import { OUTDATED, type TimelineEntry, timelineEnd, widgetTimelines } from "./timeline";
 
 /** The sizes of the widgets on the student's home screens, in dp, by widget. */
 export interface PlacedSizes {
@@ -62,14 +62,12 @@ function sizesToSet(placed: readonly WidgetSize[], always: readonly WidgetSize[]
 function set<P extends { colours: WidgetColours }>(
   size: WidgetSize,
   timeline: readonly TimelineEntry<P>[],
-  weekEnd: number,
+  generatedAt: number,
 ): AndroidTimeline<P> {
-  // A list cut at its limit ends with its last entry: what comes after that one isn't known.
-  const cut = timeline.length === TIMELINE_MAX_ENTRIES ? timeline.at(-1)?.date.getTime() : undefined;
   return {
     ...size,
     entries: timeline.map(({ date, props: { colours: _, ...props } }) => ({ at: date.getTime(), props })),
-    until: cut ?? weekEnd,
+    until: timelineEnd(timeline, generatedAt),
   };
 }
 
@@ -79,18 +77,22 @@ export function androidWidgets(
   colourSet: ColourSet | undefined,
   placed: PlacedSizes,
 ): AndroidWidgets {
-  const from = toBerlin(snapshot.generatedAt);
-  const weekEnd = berlinToUtc(addDays(from.date, TIMELINE_DAYS), from.minute);
   const { light, dark } = widgetColours(colourSet);
   const timelines = (sizes: Partial<WidgetSizes>) =>
     widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, ...sizes });
   return {
     colours: { light, dark },
-    outdated: "Öffne die App, damit hier wieder der aktuelle Stand steht.",
-    next: sizesToSet(placed.next, ALWAYS.next).map((size) => set(size, timelines({ small: size }).next, weekEnd)),
-    today: sizesToSet(placed.today, ALWAYS.today).map((size) => set(size, timelines({ medium: size }).today, weekEnd)),
-    week: sizesToSet(placed.week, ALWAYS.week).map((size) => set(size, timelines({ large: size }).week, weekEnd)),
+    outdated: OUTDATED,
+    next: sizesToSet(placed.next, ALWAYS.next).map((size) =>
+      set(size, timelines({ small: size }).next, snapshot.generatedAt),
+    ),
+    today: sizesToSet(placed.today, ALWAYS.today).map((size) =>
+      set(size, timelines({ medium: size }).today, snapshot.generatedAt),
+    ),
+    week: sizesToSet(placed.week, ALWAYS.week).map((size) =>
+      set(size, timelines({ large: size }).week, snapshot.generatedAt),
+    ),
     // Its texts don't depend on its size.
-    learn: [set(SMALLEST_SIZES.small, timelines({}).learn, weekEnd)],
+    learn: [set(SMALLEST_SIZES.small, timelines({}).learn, snapshot.generatedAt)],
   };
 }

@@ -20,6 +20,7 @@ import {
   padding,
   shapes,
   strikethrough,
+  widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { OldWeekCell, WeekCell, WeekDay, WeekGroup, WeekLine, WeekProps } from "./props";
@@ -180,7 +181,11 @@ const WeekWidget = (props: WeekProps, environment: WidgetEnvironment) => {
   };
 
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[grow, containerBackground(c.card, "widget")]}>
+    <VStack
+      alignment="leading"
+      spacing={4}
+      modifiers={[grow, containerBackground(c.card, "widget"), widgetURL("studiumautopilot://")]}
+    >
       <HStack>
         <Text modifiers={[font({ size: 13, weight: "semibold" }), foregroundStyle(c.text)]}>{props.heading}</Text>
         <Spacer />

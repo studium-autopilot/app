@@ -18,25 +18,33 @@ beforeEach(async () => {
 });
 
 describe("external links and connector approval routing", () => {
-  it("holds Android cold-start links until the root navigator is ready, and pushes running links without resetting sheets", () => {
-    expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: true })).toBe("/");
-    expect(takeStartLink(undefined)).toBeNull();
-    expect(takeStartLink({ key: "" })).toBeNull();
-    expect(takeStartLink(READY)).toEqual(["/studium", "/studium/B180"]);
-    expect(takeStartLink(READY)).toBeNull();
+  it.each(["ios", "android"])(
+    "holds a link that starts the app on %s until the root navigator is ready, and pushes one to the running app without resetting sheets",
+    (os) => {
+      platform.OS = os;
+      expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: true })).toBe("/");
+      expect(takeStartLink(undefined)).toBeNull();
+      expect(takeStartLink({ key: "" })).toBeNull();
+      expect(takeStartLink(READY)).toEqual(["/studium", "/studium/B180"]);
+      expect(takeStartLink(READY)).toBeNull();
 
-    startLinkShown();
-    expect(redirectSystemPath({ path: "studiumautopilot://termine/own%3Aabc", initial: false })).toBe("");
-    expect(takeStartLink(READY)).toEqual(["/termine/own%3Aabc"]);
-    expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("");
-    expect(takeStartLink(READY)).toEqual(["/"]);
-  });
+      startLinkShown();
+      expect(redirectSystemPath({ path: "studiumautopilot://termine/own%3Aabc", initial: false })).toBe("");
+      expect(takeStartLink(READY)).toEqual(["/termine/own%3Aabc"]);
+      expect(redirectSystemPath({ path: "studiumautopilot://stundenplan", initial: false })).toBe("");
+      expect(takeStartLink(READY)).toEqual(["/"]);
+    },
+  );
 
-  it("passes the Obsidian plugin's old link to the router on Android, whose guard opens Heute or the first start", () => {
-    const link = "studiumautopilot://einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&vorname=Kim";
-    expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
-    expect(takeStartLink(READY)).toBeNull();
-  });
+  it.each(["ios", "android"])(
+    "passes the Obsidian plugin's old link to the router on %s, whose guard opens Heute or the first start",
+    (os) => {
+      platform.OS = os;
+      const link = "studiumautopilot://einrichtung?von=obsidian&v=1&studiengang=ecoba-po2023&vorname=Kim";
+      expect(redirectSystemPath({ path: link, initial: true })).toBe(link);
+      expect(takeStartLink(READY)).toBeNull();
+    },
+  );
 
   it.each(["ios", "android"])("holds valid connector approval links on %s", (os) => {
     platform.OS = os;
@@ -51,29 +59,24 @@ describe("external links and connector approval routing", () => {
     }
   });
 
-  it("rejects approval links on wrong hosts, with trailing queries or short tokens", () => {
-    platform.OS = "ios";
-    const token = "Ab3_-".repeat(20);
-    for (const bad of [
-      `https://example.org/approve/${token}`,
-      `https://mcp.studium-autopilot.de/approve/${token}?next=x`,
-      "studiumautopilot://approve/short",
-    ]) {
-      redirectSystemPath({ path: bad, initial: false });
-      expect(takeStartLink(READY)).toBeNull();
-    }
-  });
+  it.each(["ios", "android"])(
+    "never opens the approval sheet for a wrong host, a trailing query or a short token on %s",
+    (os) => {
+      platform.OS = os;
+      const token = "Ab3_-".repeat(20);
+      for (const bad of [
+        `https://example.org/approve/${token}`,
+        `https://mcp.studium-autopilot.de/approve/${token}?next=x`,
+        "studiumautopilot://approve/short",
+      ]) {
+        const path = redirectSystemPath({ path: bad, initial: false });
+        expect(`${path} ${takeStartLink(READY)?.join(" ")}`).not.toContain("ki-bestaetigen");
+      }
+    },
+  );
 
-  it("opens non-approval links directly on iOS", () => {
-    platform.OS = "ios";
-    expect(redirectSystemPath({ path: "studiumautopilot://studium/B180", initial: false })).toBe(
-      "studiumautopilot://studium/B180",
-    );
-    expect(
-      redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true }),
-    ).toBe("/studium/B180");
-    const setup = "studiumautopilot://einrichtung?von=obsidian&v=1";
-    expect(redirectSystemPath({ path: setup, initial: true })).toBe(setup);
-    expect(takeStartLink(READY)).toBeNull();
+  it("holds a page that moved as where it went", () => {
+    redirectSystemPath({ path: "studiumautopilot://unterlagen/kursseite?folder=module:B180", initial: true });
+    expect(takeStartLink(READY)).toEqual(["/studium", "/studium/B180"]);
   });
 });

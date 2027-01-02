@@ -5,7 +5,7 @@
  * numbers this layout draws with: change both together).
  * Runtime rules for the layout function: see `NextDateWidget.tsx`.
  */
-import { HStack, RoundedRectangle, Spacer, Text, VStack } from "@expo/ui/swift-ui";
+import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from "@expo/ui/swift-ui";
 import {
   background,
   containerBackground,
@@ -20,6 +20,7 @@ import {
   padding,
   shapes,
   strikethrough,
+  widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { SessionRow, TodayProps } from "./props";
@@ -95,7 +96,11 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
     <HStack
       spacing={12}
       alignment="top"
-      modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), containerBackground(c.card, "widget")]}
+      modifiers={[
+        frame({ maxWidth: Infinity, maxHeight: Infinity }),
+        containerBackground(c.card, "widget"),
+        widgetURL("studiumautopilot://"),
+      ]}
     >
       <VStack
         alignment="leading"
@@ -117,70 +122,72 @@ const TodayWidget = (props: TodayProps, environment: WidgetEnvironment) => {
         )}
       </VStack>
       {deadline ? (
-        <VStack alignment="leading" spacing={2} modifiers={tileModifiers}>
-          <Text
-            modifiers={[
-              font({ size: 12, weight: "semibold" }),
-              foregroundStyle(tile.text),
-              lineLimit(1),
-              minimumScaleFactor(0.8),
-            ]}
-          >
-            {deadline.label}
-          </Text>
-          <Text
-            modifiers={[
-              font({ size: deadline.titleSize ? deadline.titleSize : 15, weight: "semibold" }),
-              foregroundStyle(c.text),
-              lineLimit(deadline.titleLines ? deadline.titleLines : 2),
-              minimumScaleFactor(0.85),
-            ]}
-          >
-            {deadline.title}
-          </Text>
-          <Spacer minLength={0} />
-          <Text
-            modifiers={[
-              font({ family: props.colours.displayFont, size: 20 }),
-              dynamicTypeSize("large"),
-              foregroundStyle(c.text),
-              lineLimit(1),
-              minimumScaleFactor(0.6),
-            ]}
-          >
-            {deadline.day}
-          </Text>
-          <Text
-            modifiers={[
-              font({ size: 12 }),
-              monospacedDigit(),
-              foregroundStyle(c.muted),
-              lineLimit(1),
-              minimumScaleFactor(0.7),
-            ]}
-          >
-            {deadline.meta}
-          </Text>
-          {deadline.note ? (
+        <Link destination={"studiumautopilot:/" + (deadline.route ? deadline.route : "/")}>
+          <VStack alignment="leading" spacing={2} modifiers={tileModifiers}>
             <Text
               modifiers={[
                 font({ size: 12, weight: "semibold" }),
                 foregroundStyle(tile.text),
                 lineLimit(1),
+                minimumScaleFactor(0.8),
+              ]}
+            >
+              {deadline.label}
+            </Text>
+            <Text
+              modifiers={[
+                font({ size: deadline.titleSize ? deadline.titleSize : 15, weight: "semibold" }),
+                foregroundStyle(c.text),
+                lineLimit(deadline.titleLines ? deadline.titleLines : 2),
+                minimumScaleFactor(0.85),
+              ]}
+            >
+              {deadline.title}
+            </Text>
+            <Spacer minLength={0} />
+            <Text
+              modifiers={[
+                font({ family: props.colours.displayFont, size: 20 }),
+                dynamicTypeSize("large"),
+                foregroundStyle(c.text),
+                lineLimit(1),
+                minimumScaleFactor(0.6),
+              ]}
+            >
+              {deadline.day}
+            </Text>
+            <Text
+              modifiers={[
+                font({ size: 12 }),
+                monospacedDigit(),
+                foregroundStyle(c.muted),
+                lineLimit(1),
                 minimumScaleFactor(0.7),
               ]}
             >
-              {deadline.note}
+              {deadline.meta}
             </Text>
-          ) : null}
-        </VStack>
-      ) : (
+            {deadline.note ? (
+              <Text
+                modifiers={[
+                  font({ size: 12, weight: "semibold" }),
+                  foregroundStyle(tile.text),
+                  lineLimit(1),
+                  minimumScaleFactor(0.7),
+                ]}
+              >
+                {deadline.note}
+              </Text>
+            ) : null}
+          </VStack>
+        </Link>
+      ) : props.noDeadline ? (
         <VStack alignment="leading" spacing={2} modifiers={tileModifiers}>
           <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>Nächste Frist</Text>
           <Spacer />
           <Text modifiers={[font({ size: 12 }), foregroundStyle(c.muted)]}>{props.noDeadline}</Text>
         </VStack>
-      )}
+      ) : null}
     </HStack>
   );
 };
