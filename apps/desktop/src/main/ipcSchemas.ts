@@ -23,6 +23,7 @@ import {
   bytesSchema,
   centralUrlSchema,
   consentSchema,
+  copiedTextSchema,
   dbNameSchema,
   fileUriListSchema,
   fileUriSchema,
@@ -102,6 +103,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.mailClose]: oneId,
 
   [CHANNELS.windowAppearance]: args(appearanceSchema),
+  [CHANNELS.windowCopyText]: args(copiedTextSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
 
   [CHANNELS.relayAvailability]: noArgs,
@@ -176,6 +178,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.mailClose]: void;
 
   [CHANNELS.windowAppearance]: void;
+  [CHANNELS.windowCopyText]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
 
   [CHANNELS.relayAvailability]: SyncAvailability;

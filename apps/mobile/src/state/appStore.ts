@@ -105,11 +105,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     snapshot = builder.snapshot(rt);
     listeners.forEach((listener) => listener());
   };
-  const { upload, checkIn, text } = connectorWork(
-    emit,
-    (error) => deps.onError?.(error, "connector"),
-    (r) => builder.snapshot(r),
-  );
+  const { upload, checkIn, text } = connectorWork(emit, (error) => deps.onError?.(error, "connector"), builder);
   const chapterLists = (r: Runtime): readonly ChapterList[] => r.reference.chapterLists;
   /** Until the launch is done the snapshot stays not ready, so the first start doesn't show while the first sync merges. */
   let opened = false;
@@ -319,8 +315,13 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       syncs: syncs.icloud,
       study: (r) => builder.study(r),
     }),
-    learning: learningActions(act, runtime, (r) => builder.snapshot(r)),
-    connector: connectorActions(act, (r) => builder.snapshot(r)),
+    learning: learningActions(
+      act,
+      runtime,
+      (r) => builder.snapshot(r),
+      (r) => builder.cards(r),
+    ),
+    connector: connectorActions(act, builder),
     mirror: mirrorActions(act),
     relay: relayActions(act, syncs.relay),
   };

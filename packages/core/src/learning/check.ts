@@ -9,9 +9,10 @@
 import { seededUnit } from "../hash";
 import type { CardState } from "./cardState";
 import type { NoteId } from "./cards";
-import { learningDay } from "./day";
 import type { PlanCard, StudyScope } from "./dayPlan";
+import { learningDay, learningDayStart } from "./day";
 import type { CardId } from "./events";
+import { CHECK_AHEAD_DAYS } from "./examPrep";
 import { recallChance } from "./recall";
 import { isLearnt } from "./stage";
 
@@ -27,6 +28,8 @@ export interface CheckInput {
   /** The share the student wants to keep: a learnt card below this recall chance counts as shaky. */
   desiredRetention: number;
   weights?: readonly number[];
+  /** The learning day of the next exam per `limitKey`: within three weeks of it, what counts is how sure a card is on that day. */
+  exams?: ReadonlyMap<string, number>;
 }
 
 export interface CheckOverview {
@@ -59,12 +62,20 @@ function candidates(input: CheckInput): Candidate[] {
     out.push({
       id: card.id,
       noteId: card.noteId,
-      recall: recallChance(state, input.now, input.dayStartHour, input.weights) ?? 1,
+      recall: recallChance(state, askedFor(input, card.limitKey, day), input.dayStartHour, input.weights) ?? 1,
       rank: seededUnit(`check:${card.id}:${day}`),
       open: learningDay(state.lastReviewAt, input.dayStartHour) !== day && state.buriedDay !== day,
     });
   }
   return out;
+}
+
+/** The moment a card has to be known: its exam when that is near, else now. */
+function askedFor(input: CheckInput, key: string, today: number): number {
+  const exam = input.exams?.get(key);
+  return exam !== undefined && exam > today && exam - today <= CHECK_AHEAD_DAYS
+    ? learningDayStart(exam, input.dayStartHour)
+    : input.now;
 }
 
 export function checkOverview(input: CheckInput): CheckOverview {

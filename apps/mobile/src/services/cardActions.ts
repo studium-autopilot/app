@@ -42,6 +42,7 @@ import {
 } from "../data/learningRepo";
 import type { DeckPatch, ImportPreview, NoteInput } from "../state/learning";
 import { deleteDeckWithNotes } from "./deckDeletes";
+import type { CardFacts } from "./cardFacts";
 import { cardIndex, planFor } from "./learningView";
 import { randomId } from "./randomId";
 import { writeRows } from "./rowWrite";
@@ -96,19 +97,21 @@ export async function discardEmptyDeck(rt: Runtime, deckId: DeckId): Promise<voi
 /** How many new cards "Noch 10 neue" frees at a time. */
 export const MORE_NEW = 10;
 
-export const moreNewCards = (rt: Runtime, deckId?: DeckId): Promise<number> =>
-  freeNewCards(rt, deckId ? { kind: "deck", deckId } : { kind: "all" });
+export const moreNewCards = (rt: Runtime, facts: CardFacts, deckId?: DeckId): Promise<number> =>
+  freeNewCards(rt, facts, deckId ? { kind: "deck", deckId } : { kind: "all" });
 
 /** "Noch 10 neue": frees the next ten new cards a daily limit holds back today, in `scope`. Returns how many. */
-export async function freeNewCards(rt: Runtime, scope: StudyScope): Promise<number> {
+export async function freeNewCards(rt: Runtime, facts: CardFacts, scope: StudyScope): Promise<number> {
   const now = rt.deps.clock.now();
   const options = currentOptions(rt.learning.options);
   const day = learningDay(now, options.dayStartHour);
   const index = cardIndex(rt.learning.decks, rt.learning.notes);
-  const plan = planFor(index, rt.learning.states, rt.learning.reviews, rt.learning.extraNew, scope, now, options);
+  const planOf = (of: StudyScope) => planFor(index, facts, rt.learning.reviews, rt.learning.extraNew, of, now, options);
+  const plan = planOf(scope);
+  const whole = scope.kind === "all" ? plan : planOf({ kind: "all" });
   const done = await writeRows(rt, async (tx, at) => {
     const stored = await storedExtraNew(tx);
-    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA, MORE_NEW);
+    const { extra, freed } = moreNew(plan, stored.day === day ? stored : NO_EXTRA, MORE_NEW, whole);
     if (!freed) return null;
     const row = { ...extra, day };
     await putExtraNew(tx, row, at);

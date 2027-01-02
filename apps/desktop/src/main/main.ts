@@ -12,6 +12,7 @@ import {
   BrowserWindow,
   Menu,
   app,
+  clipboard,
   dialog,
   ipcMain,
   nativeTheme,
@@ -28,6 +29,7 @@ import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
+import { copyText } from "./copyText";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
@@ -172,6 +174,7 @@ function start(profileFolder: string | null, query: string): void {
     relay,
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
+    copyText: (text) => copyText(clipboard, text),
     zoom: (change) => zoomWindow(change),
   });
   app.on("will-quit", () => {

@@ -15,6 +15,8 @@ import { hasSearch } from "./deckSearch";
 import { CardStats } from "./CardStats";
 import { CHECK_LABEL } from "./checkText";
 import { checkCards, importCards, learn, newCard, openDeckMenu, openPracticeMenu } from "./deckMenus";
+import { DeckExamLine } from "./DeckExamLine";
+import { openShareMenu } from "./shareDeck";
 import {
   Button,
   Card,
@@ -34,10 +36,19 @@ import { goBack } from "../../runtime/navigation";
 
 /** The deck's menu with this semester's modules to move it to. */
 function useDeckMenu(row: DeckRow | undefined, onDeleted?: () => void) {
-  const { study, timetable } = useSnapshotSelector((s) => ({ study: s.study, timetable: s.timetable }), shallowEqual);
+  const { study, timetable, learning } = useSnapshotSelector(
+    (s) => ({ study: s.study, timetable: s.timetable, learning: s.learning }),
+    shallowEqual,
+  );
   const actions = useActions();
+  const toast = useToast();
   const { today } = useNow();
-  return () => row && openDeckMenu(row, semesterModules(study, today, timetable), actions, onDeleted);
+  return () =>
+    row &&
+    openDeckMenu(row, semesterModules(study, today, timetable), actions, {
+      share: () => openShareMenu(row, learning.notes(row.deck.id), toast),
+      ...(onDeleted ? { deleted: onDeleted } : {}),
+    });
 }
 
 /**
@@ -179,6 +190,7 @@ const DeckActions = memo(function DeckActions({ deckId }: { deckId: string }) {
           <Button label="Noch 10 neue" icon="plus" variant="quiet" onPress={() => void moreNew()} />
         ) : null}
       </View>
+      <DeckExamLine row={row} />
     </Card>
   );
   const statsCard = row.cardCount ? <CardStats deckId={deckId} label="Statistik" color={categories.learning} /> : null;

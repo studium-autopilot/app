@@ -24,6 +24,7 @@ let attachments: string;
 let handlers: Map<string, Handler>;
 let databases: Databases;
 const opened: string[] = [];
+const copied: string[] = [];
 
 const call = (channel: string, ...args: unknown[]) =>
   Promise.resolve().then(() => handlers.get(channel)?.({ senderFrame: { url: "app://studium/" } }, ...args));
@@ -39,6 +40,7 @@ beforeEach(() => {
   writeFileSync(join(outside, "secret.txt"), "nicht für die App");
   handlers = new Map();
   opened.length = 0;
+  copied.length = 0;
   databases = createDatabases(join(base, "data"));
   const shell = {
     openPath: async (path: string) => (opened.push(path), ""),
@@ -68,6 +70,7 @@ beforeEach(() => {
       relay: {} as MainRelay,
       relayFlushed: () => undefined,
       setAppearance: () => undefined,
+      copyText: async (text) => void copied.push(text),
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
     },
   );
@@ -108,6 +111,16 @@ describe("IPC path, origin and SQL sandbox", () => {
     await expect(callFrom("https://boese.example.org/", CHANNELS.mailOpen, "imap")).rejects.toThrow();
     await expect(call(CHANNELS.mailWrite, 1, "a1 LOGIN x y")).rejects.toThrow(/bad bytes/);
     expect(readFileSync(join(outside, "secret.txt"), "utf8")).toBe("nicht für die App");
+  });
+
+  it("copies a text for the app's own page only", async () => {
+    await call(CHANNELS.windowCopyText, "Soll\tHaben");
+    await expect(callFrom("https://boese.example.org/", CHANNELS.windowCopyText, "x")).rejects.toThrow();
+    await expect(call(CHANNELS.windowCopyText, { text: "x" })).rejects.toThrow(/bad text/);
+    expect(copied).toEqual(["Soll\tHaben"]);
+    // A deck of tens of thousands of cards.
+    await call(CHANNELS.windowCopyText, "Soll\tHaben\n".repeat(600_000));
+    expect(copied[1]).toHaveLength(6_600_000);
   });
 
   it("refuses SQL statements that read/write other files or weaken the schema", async () => {

@@ -34,6 +34,8 @@ export interface IpcDeps {
   relayFlushed(): void;
   /** Darstellung for the window (`nativeTheme.themeSource`). */
   setAppearance(appearance: DesktopAppearance): void;
+  /** To Windows' clipboard; fails when it didn't get there. */
+  copyText(text: string): Promise<void>;
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
 }
@@ -148,6 +150,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.mailClose, (id) => mail.close(id));
 
   handle(CHANNELS.windowAppearance, (appearance) => deps.setAppearance(appearance));
+  handle(CHANNELS.windowCopyText, (text) => deps.copyText(text));
   handle(CHANNELS.windowZoom, (change) => deps.zoom(change === "get" ? null : change));
 
   const relay = deps.relay;

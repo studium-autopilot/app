@@ -102,6 +102,7 @@ const bridge: DesktopBridge = {
   },
   window: {
     setAppearance: call(CHANNELS.windowAppearance),
+    copyText: call(CHANNELS.windowCopyText),
     zoom: call(CHANNELS.windowZoom),
   },
   relay: {
