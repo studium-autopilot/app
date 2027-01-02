@@ -62,6 +62,9 @@ export const firstStartJourneys = [
       "--no-demo",
       "--network",
       "open",
+      // Without a graphics chip, beside other journeys, the road alone needs up to the 10 s a check waits.
+      "--wait",
+      "8000",
       ...aria('"Dein Semester als Weg: Montag, 16. November"'),
       ...demoLogin,
       ...expect("Economics and Business Administration", "Seit WS 2025/26, Prüfungsordnung 2023"),
