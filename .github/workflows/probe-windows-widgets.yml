@@ -60,3 +60,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/fx/check.ps1
+  vm:
+    if: contains(github.event.head_commit.message, '[vm]')
+    permissions: { contents: read, actions: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: package, path: package, run-id: "${{ env.REUSE }}", github-token: "${{ github.token }}" }
+      - run: sudo chmod 666 /dev/kvm && bash probe/vm.sh package out
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: board-vm, path: out, retention-days: 7 }
