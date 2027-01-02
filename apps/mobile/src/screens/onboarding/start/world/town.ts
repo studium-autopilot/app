@@ -1,65 +1,91 @@
-import { mix, RIVER, TREE_YEAR, type TreePaint } from "../../../../ui/tokens";
+import { RIVER } from "../../../../ui/tokens";
+import { STONES } from "../../../today/church/stones";
+import { churchShapes } from "../../../today/church/churchShapes";
+import { castleHillShapes, castleShapes, castleTreeShapes } from "../../../today/front/castleShapes";
+import { frontShapes } from "../../../today/front/frontShapes";
+import { willowShapes } from "../../../today/front/willowShapes";
+import { hillShapes } from "../../../today/hill/landShapes";
+import { heightAt } from "../../../today/hill/trail";
+import type { SceneFrame, Shape } from "../../../today/scene/drawing";
 import type { Light } from "../../../today/scene/light";
-import { cloudPath, dot, n, steady } from "../../../today/scene/pen";
+import { box, cloudPath, dot, steady } from "../../../today/scene/pen";
 import type { Brush, TownFrame } from "./brush";
-import { drawHouses } from "./houses";
-import { drawChurch, drawHills, drawTower } from "./landmarks";
 
-const BOUGHS: readonly (readonly [from: number, dx: number, dy: number])[] = [
-  [1.2, -0.84, -0.85],
-  [1.05, 0.86, -0.9],
-  [0.7, -0.66, -1.05],
-  [0.55, 0.62, -1.1],
-  [0.15, -0.34, -1.05],
-  [0.05, 0.32, -1.1],
-];
+/** From here on the picture is a wide window's, as Heute's is. */
+const WIDE = 700;
+/** The quay under the houses. */
+const QUAY = 5;
+/** Where the Österberg ends, in its own measure. */
+const HILL = 189;
 
-/** One plane tree of the Platanenallee in the colours of its month. */
-function drawTree(brush: Brush, frame: TownFrame, light: Light, paint: TreePaint, x: number, i: number): void {
-  const { base, s } = frame;
-  const height = (39 + steady(i, 8) * 6) * s;
-  const r = 13.5 * s;
-  const top = base - height;
-  const cy = top + r * 1.28;
-  const colour = (value: string) => light.paint(value, 0.12);
-  const trunk = colour(RIVER.nearBark);
-  brush.fill(
-    `M${n(x - 1.5 * s)} ${base}L${n(x - 0.6 * s)} ${n(cy + r * 0.2)}h${n(1.2 * s)}L${n(x + 1.5 * s)} ${base}Z`,
-    trunk,
-  );
-  const boughs = BOUGHS.map(
-    ([from, dx, dy]) =>
-      `M${n(x)} ${n(cy + from * r)}Q${n(x + dx * r * 0.7)} ${n(cy + (from + dy * 0.4) * r)} ${n(x + dx * r)} ${n(cy + (from + dy) * r)}`,
-  ).join("");
-  if (paint.leaf <= 0.3) {
-    brush.fill(cloudPath(x, cy, r * 0.9, r * 1.24, 9, i), colour(paint.dark), 0.2);
-    brush.line(`${boughs}M${n(x)} ${n(cy + r)}V${n(cy - r * 1.12)}`, trunk, 0.8 * s);
-    if (paint.snow > 0) brush.line(boughs, colour(RIVER.snow), 0.6 * s, 0.9 * paint.snow);
-    return;
-  }
-  brush.fill(cloudPath(x, cy + r * 0.34, r * 0.96, r * 0.98, 9, i), colour(mix(light.shade, paint.dark, 0.2)));
-  brush.fill(cloudPath(x, cy, r * 0.98, r * 1.16, 10, i + 40), colour(paint.dark));
-  brush.fill(
-    cloudPath(x - r * 0.18, cy - r * 0.24, r * 0.68, r * 0.8, 8, i + 80),
-    colour(mix(paint.lit, paint.dark, 0.45)),
-  );
-  brush.fill(
-    cloudPath(x - r * 0.28, cy - r * 0.48, r * 0.38, r * 0.42, 7, i + 120),
-    colour(mix(paint.lit, paint.dark, 0.9)),
-  );
-  if (paint.leaf < 0.8) brush.line(boughs, trunk, 0.8 * s, 0.7);
+/**
+ * Where Heute's castle, houses, church and hill stand on the horizon: as in its picture (`today/panorama/places.ts`), a little
+ * larger, and with land on both sides for who looks round.
+ */
+function placesIn({ width, over, base, s }: TownFrame) {
+  const seen = width - 2 * over;
+  const wide = seen >= WIDE;
+  const ground = base - QUAY * s;
+  const at = (left: number, size: number, lift = 0): SceneFrame => ({
+    ...{ width, height: ground, s: size * s, ground: ground - lift * s, left },
+  });
+  const up = wide ? 0.7 : 0.62;
+  // The tower on its top stays clear of the edge also where the road's Monday is in the middle.
+  const hill = at(width - over - (wide ? 205 : 200) * up * s, up);
+  return {
+    castle: wide ? at(over + seen * 0.055, 0.82, 35) : at(over + seen * 0.023, 0.81, 42),
+    front: {
+      ...at(over + seen * (wide ? 0.095 : 0.105), wide ? 0.97 : 0.885),
+      width: hill.left + (wide ? 22 : 40) * hill.s,
+    },
+    church: wide ? at(over + seen * 0.425, 0.58, 13.4) : at(over + seen * 0.405, 0.545, 12.2),
+    hill,
+    willows: wide
+      ? ([
+          [-15, 26, 10.5],
+          [73, 22, 9.5],
+        ] as const)
+      : ([[-12, 25, 9]] as const),
+  };
 }
 
-/** The trees of the avenue stand where the picture has room for them: beside the town, never before it. */
-const TREES = [0.03, 0.1, 0.17, 0.235] as const;
+function put(brush: Brush, shapes: readonly Shape[]): void {
+  for (const { d, fill, stroke, width = 1, opacity } of shapes) {
+    if (fill) brush.fill(d, fill, opacity);
+    if (stroke) brush.line(d, stroke, width, opacity);
+  }
+}
 
+/** The bunting hangs for who has passed everything: nobody has at their first start. */
+const festive = ({ key }: Shape) => key === "string" || key.startsWith("bunting");
+
+/** Tübingen as Heute shows it, with the whole Stiftskirche: what the student has of it is not known yet. */
 export function drawTown(brush: Brush, frame: TownFrame, light: Light, at: { month: number; minute: number }): void {
-  drawHills(brush, frame, light);
-  drawChurch(brush, frame, light, at.minute);
-  drawHouses(brush, frame, light, at.month >= 11 || at.month <= 3);
-  drawTower(brush, frame, light);
-  const paint = TREE_YEAR[at.month - 1] as TreePaint;
-  TREES.forEach((share, i) => drawTree(brush, frame, light, paint, frame.width * share, i));
+  const { month, minute } = at;
+  const { castle, front, church, hill, willows } = placesIn(frame);
+  const { ground } = hill;
+  const [schlossberg, oesterberg] = [castleHillShapes(castle, light, month), hillShapes(hill, light, month)];
+  // Heute's picture ends with its card; here the land goes on past the screen, in its hills' colours.
+  const on = (shapes: readonly Shape[], key: string, from: number, to: number, top: number) => {
+    const fill = shapes.find((shape) => shape.key === key)?.fill;
+    if (fill) brush.fill(box(from, top, to - from, ground - top), fill);
+  };
+  const end = hill.left + HILL * hill.s;
+  on(schlossberg, "castleHill", 0, castle.left - 59 * castle.s, castle.ground + 16 * castle.s);
+  on(oesterberg, "hill", end, frame.width, ground - (heightAt(HILL) + 3.5) * hill.s);
+  on(oesterberg, "swell", end, frame.width, ground - 30 * hill.s);
+  put(brush, schlossberg);
+  put(brush, castleShapes(castle, light, month));
+  put(brush, castleTreeShapes(castle, light, month));
+  put(brush, oesterberg);
+  put(
+    brush,
+    churchShapes(church, light, { laid: STONES.length, minute, month }).filter((shape) => !festive(shape)),
+  );
+  put(brush, frontShapes(front, light, month, church));
+  willows.forEach((willow, i) => put(brush, willowShapes(front, light, month, `willow${i}`, willow)));
+  brush.fill(box(0, ground, frame.width, QUAY * frame.s), light.paint(RIVER.quay, 0.08));
+  brush.fill(box(0, ground, frame.width, 1.7 * frame.s), light.paint(RIVER.quayEdge, 0.05));
 }
 
 const STARS = 70;

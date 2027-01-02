@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { RIVER } from "../../../../ui/tokens";
+import { churchShapes } from "../../../today/church/churchShapes";
+import { STONES } from "../../../today/church/stones";
+import { castleHillShapes } from "../../../today/front/castleShapes";
+import { hillShapes } from "../../../today/hill/landShapes";
 import { lightAt } from "../../../today/scene/light";
 import { sunAt } from "../../../today/scene/sun";
 import type { Brush } from "./brush";
@@ -24,7 +28,9 @@ function recorded(draw: (brush: Brush) => void): Stroke[] {
 }
 
 const town = (altitude: number, month: number, minute = 900) =>
-  recorded((brush) => drawTown(brush, { width: 390, base: 110, s: 1.18 }, lightOf(altitude), { month, minute }));
+  recorded((brush) =>
+    drawTown(brush, { width: 482, over: 46, base: 110, s: 1.18 }, lightOf(altitude), { month, minute }),
+  );
 
 const lengthIn = (strokes: readonly Stroke[], colour: string) =>
   strokes.filter((stroke) => stroke.colour === colour).reduce((sum, stroke) => sum + stroke.path.length, 0);
@@ -48,6 +54,16 @@ describe("the town on the horizon", () => {
   it("dresses the avenue for the month", () => {
     const said = (month: number) => JSON.stringify(town(40, month));
     expect(new Set([1, 5, 10].map(said)).size).toBe(3);
+  });
+
+  it("finds the bunting and the hills by the names they have in Heute's picture", () => {
+    const light = lightOf(40);
+    const frame = { width: 482, height: 104, s: 0.7, ground: 104, left: 100 };
+    const church = churchShapes(frame, light, { laid: STONES.length, minute: 900, month: 6 });
+    const bunting = church.filter(({ key }) => key === "string" || key.startsWith("bunting"));
+    expect(bunting).toHaveLength(4);
+    const hills = [...castleHillShapes(frame, light, 6), ...hillShapes(frame, light, 6)].map(({ key }) => key);
+    expect(hills).toEqual(expect.arrayContaining(["castleHill", "hill", "swell"]));
   });
 
   it("shows the time on the church clock", () => {

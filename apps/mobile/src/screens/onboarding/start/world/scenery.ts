@@ -183,7 +183,7 @@ export function sceneryOf(api: Api, look: { night: boolean; page: string }, at: 
       },
       front: {
         ...withRiver(api, { width: wide, high, river, density }, [light.waterTop, light.waterLow], (brush) =>
-          drawTown(brush, { width: wide, base: high, s }, light, { month: at.month, minute: at.minute }),
+          drawTown(brush, { width: wide, over: OVER, base: high, s }, light, { month: at.month, minute: at.minute }),
         ),
         ...{ height: high + river, over: OVER, foot: river },
       },
