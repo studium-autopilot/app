@@ -1,12 +1,11 @@
-import { usePathname } from "expo-router";
-import { useEffect, useLayoutEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { endArrival, raiseArrival, useArrival } from "../../../runtime/arrival";
-import { holdBack, useArrivalHeld } from "../../../runtime/startGate";
+import { lazy, Suspense, useLayoutEffect, useState } from "react";
+import { raiseArrival } from "../../../runtime/arrival";
+import { holdSplash } from "../../../runtime/splashHold";
+import { useArrivalHeld } from "../../../runtime/startGate";
 import { shallowEqual, useSnapshotSelector } from "../../../state/store";
-import { LOOKS } from "./ground/ending";
-import { useFirstStart } from "./model/useFirstStart";
-import { Start } from "./Start";
+
+/** Loaded when it is needed: whoever is set up must not wait at every start for what moves only in the first one. */
+const StandingStart = lazy(() => import("./StandingStart"));
 
 /**
  * The first start over the whole app. It stands over the navigator, not in a page of it: one drawing lives through the switch from
@@ -16,36 +15,19 @@ export function StartStage() {
   const { ready, onboarded } = useSnapshotSelector((s) => ({ ready: s.ready, onboarded: s.onboarded }), shallowEqual);
   const confirming = useArrivalHeld();
   const asks = ready && (!onboarded || confirming);
-  const [stands, setStands] = useState(asks);
-  if (asks && !stands) setStands(true);
+  const [stands, setStands] = useState(false);
+  if (asks && !stands) {
+    // Until the first start is loaded and its mark lies under the splash's: without it there would be frames of an empty page.
+    holdSplash();
+    setStands(true);
+  }
   useLayoutEffect(() => {
     // Data from another device sets the student up without them: then there is no arrival, only Heute.
     if (stands && !asks && !raiseArrival()) setStands(false);
   }, [stands, asks]);
-  return stands ? <Asked onLanded={() => setStands(false)} /> : null;
+  return stands ? (
+    <Suspense fallback={null}>
+      <StandingStart onLanded={() => setStands(false)} />
+    </Suspense>
+  ) : null;
 }
-
-function Asked({ onLanded }: { onLanded: () => void }) {
-  const start = useFirstStart();
-  const arrival = useArrival();
-  // The one page of the navigator the first start opens lies under this: the Windows app's way to the student's other devices.
-  const joining = usePathname() === "/verbinden";
-  useEffect(() => {
-    holdBack(["heute", "lists"]);
-    return () => holdBack([]);
-  }, []);
-  return (
-    <View style={[styles.stage, joining ? styles.aside : null]} accessibilityViewIsModal={!joining}>
-      <Start
-        start={start}
-        arrival={arrival}
-        onLanded={() => {
-          endArrival(LOOKS);
-          onLanded();
-        }}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({ stage: { ...StyleSheet.absoluteFill, zIndex: 10 }, aside: { display: "none" } });
