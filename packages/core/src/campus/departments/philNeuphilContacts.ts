@@ -23,6 +23,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         role: "B.A. Germanistik",
         email: "ba-beratung@ds.uni-tuebingen.de",
         for: ["bachelor", "minor"],
+        programmes: ["hf-germanistik", "nf-germanistik"],
       },
       {
         name: "Dr. Max Roehl",
@@ -31,6 +32,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         phone: "+49 7071 29-78427",
         room: "Raum 318",
         for: ["bachelor", "minor"],
+        programmes: ["hf-internationale-literaturen", "nf-internationale-literaturen"],
       },
       { name: "Prof. Dr. Irene Rapp", role: "B.Ed. Deutsch", for: ["teaching"] },
       { name: "Dr. Stefan Knödler", role: "M.Ed. Deutsch", for: ["teaching"] },
@@ -38,7 +40,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         name: "Prof. Dr. Sandra Linden & Cornelius Mülke",
         role: "M.A. Deutsche Literatur",
         email: "literaturmaster@ds.uni-tuebingen.de",
-        for: ["master"],
+        programmes: ["ma-deutsche-literatur"],
       },
     ],
     web: `${DS}/studiengaenge/studienberatung/`,
@@ -47,7 +49,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
   philPruefungsamt("germanistik", [
     {
       name: "Dr. Eckhard Sauer",
-      role: "B.A. & M.A. Germanistik",
+      role: "B.A. & M.A. am Deutschen Seminar",
       phone: "+49 7071 29-74343",
       room: "Raum 1.23",
       for: ["bachelor", "minor", "master"],
@@ -110,6 +112,13 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
   },
   philPruefungsamt("anglistik", [
     { name: "Natalia Bezede", role: "Englisches Seminar", phone: "+49 7071 29-72568", room: "Raum 1.24" },
+    {
+      name: "Gramm",
+      role: "Skandinavistik",
+      phone: "+49 7071 29-75278",
+      room: "Raum 1.25",
+      programmes: ["nf-skandinavistik-mediaevistik"],
+    },
   ]),
   {
     id: "anglistik-fachschaft",
@@ -140,8 +149,9 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
   {
     id: "romanistik-studienfachberatung",
     department: "romanistik",
+    for: ["teaching"],
     name: "Studienfachberatung Romanistik",
-    about: "Studienberatung, Praxisstudien und Anerkennungen (B.Ed./M.Ed.)",
+    about: "Studienberatung und Anerkennungen (B.Ed./M.Ed.)",
     address: tuebingen("Wilhelmstraße 50"),
     hours: [
       { kind: "office", slots: slots([4], "15:00", "16:00"), room: "Raum 328", who: "Dr. Susanne Gramatzki (M.Ed.)" },
@@ -156,7 +166,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
       },
       {
         name: "Dr. Susanne Gramatzki",
-        role: "M.Ed. & Praxisstudien",
+        role: "M.Ed. Romanistik",
         email: "susanne.gramatzki@uni-tuebingen.de",
         phone: "+49 7071 29-75754",
         room: "Raum 328",
@@ -166,7 +176,23 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     source: { url: `${ROM}/studium/studienberatung/`, checked: CHECKED },
   },
   philPruefungsamt("romanistik", [
-    { name: "Nguyen", role: "Romanisches Seminar", phone: "+49 7071 29-77085", room: "Raum 1.31" },
+    {
+      name: "Nguyen",
+      role: "Französisch, Italienisch, Spanisch, M.A. Romanische Sprachwissenschaft",
+      phone: "+49 7071 29-77085",
+      room: "Raum 1.31",
+      programmes: [
+        ...["franzoesisch", "italienisch", "spanisch"].flatMap((l) => [`hf-${l}`, `nf-${l}`, `bed-${l}`, `med-${l}`]),
+        "ma-romanische-sprachwissenschaft",
+      ],
+    },
+    {
+      name: "Höbel",
+      role: "Lateinamerikastudien, Cultures of the Global South",
+      phone: "+49 7071 29-72911",
+      room: "Raum 1.19",
+      programmes: ["ba-lateinamerikastudien", "ma-cultures-of-the-global-south"],
+    },
   ]),
   {
     id: "romanistik-fachschaft",
@@ -188,11 +214,33 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     address: tuebingen("Wilhelmstraße 50"),
     hours: [],
     people: [
+      {
+        name: "Nicolas Heslault",
+        role: "Erasmus Frankreich, Belgien, Schweiz",
+        email: "nicolas.heslault@uni-tuebingen.de",
+        phone: "+49 7071 29-78474",
+        room: "Raum 233",
+      },
       { name: "Vittorio Prada", role: "Erasmus Italien", email: "vittorio.prada@uni-tuebingen.de" },
       {
         name: "Daniele Stramigioli",
         role: "Erasmus Italien",
         email: "daniele.stramigioli@romanistik.uni-tuebingen.de",
+      },
+      {
+        name: "Carla Miotto",
+        role: "Erasmus Spanien",
+        email: "carla.miotto@uni-tuebingen.de",
+        phone: "+49 7071 29-74308",
+        room: "Raum 437",
+      },
+      { name: "Bello Rivas", role: "Erasmus Spanien", email: "bellorivas@uni-tuebingen.de", room: "Raum 435" },
+      {
+        name: "Suzana Vasconcelos de Melo",
+        role: "Erasmus Portugal",
+        email: "suzana.vasconcelos-de-melo@uni-tuebingen.de",
+        phone: "+49 7071 29-78478",
+        room: "Raum 234",
       },
     ],
     email: "romanistik@uni-tuebingen.de",

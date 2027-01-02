@@ -41,6 +41,8 @@ export interface OfficeHours {
   slots: readonly WeeklySlot[];
   /** The degrees these hours are for; absent: everyone. */
   for?: readonly Degree[];
+  /** Only for these programmes, by their family, as for a contact. */
+  programmes?: readonly string[];
   audience?: Audience;
   /** Where, when it isn't the contact's address alone ("Raum 027", "Mohlstraße 36, Raum E02"). */
   room?: string;
@@ -65,6 +67,8 @@ export interface Person {
   phone?: string;
   room?: string;
   for?: readonly Degree[];
+  /** Only for these programmes, by their family, as for a contact: an office whose staff share the department's programmes. */
+  programmes?: readonly string[];
 }
 
 export interface Contact {

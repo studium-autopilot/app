@@ -85,8 +85,10 @@ const shownTo = (degrees: ReadonlySet<Degree>) => (entry: { for?: readonly Degre
 const ofDepartments = (departments: ReadonlySet<string>) => (entry: { department?: string }) =>
   entry.department === undefined || departments.has(entry.department);
 
-function forDegree(contact: Contact, degrees: ReadonlySet<Degree>): Contact {
-  const matches = shownTo(degrees);
+/** The office with the hours and people for these degrees and programme families only. */
+function forStudent(contact: Contact, degrees: ReadonlySet<Degree>, families: ReadonlySet<string>): Contact {
+  const matches = (entry: { for?: readonly Degree[]; programmes?: readonly string[] }) =>
+    shownTo(degrees)(entry) && (!entry.programmes || entry.programmes.some((family) => families.has(family)));
   const people = contact.people?.filter(matches);
   return { ...contact, hours: contact.hours.filter(matches), ...(people ? { people } : {}) };
 }
@@ -105,7 +107,9 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
     contacts: CONTACTS.filter(own)
       .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
       .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
-      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+      .map((contact) => forStudent(contact, degreesFor(scope, contact.department), scope.families))
+      // An adviser's office left with nobody, no hours and no address to write to is for the department's other programmes.
+      .filter(({ people, hours, email, phone }) => people?.length !== 0 || hours.length > 0 || email || phone),
     places: PLACES.filter(own),
     links: STUDY_LINKS.filter(own)
       .filter((link) => shownTo(degreesFor(scope, link.department))(link))
