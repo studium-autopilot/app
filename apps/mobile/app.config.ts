@@ -1,7 +1,5 @@
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 import type { ExpoConfig } from "expo/config";
-import { withInfoPlist, withPodfile, withXcodeProject, type ConfigPlugin } from "expo/config-plugins";
+import { withInfoPlist, withPodfile, type ConfigPlugin } from "expo/config-plugins";
 
 /**
  * EXPO_PUBLIC_SA_DEBUG=1 marks a simulator screenshot build (scripts/mac-build-sim.sh): it keeps the launch arguments, the widget
@@ -96,65 +94,14 @@ const widgetsPlugin: [string, Record<string, unknown>] = [
   },
 ];
 
-/** expo-widgets' name for the widget extension's target and folder. */
-const WIDGET_TARGET = "ExpoWidgetsTarget";
-
-/**
- * The widget extension's own privacy manifest: App Store Connect checks every binary in the app (ITMS-91053), and the extension
- * reads its timelines from the App Group's user defaults. Nothing is collected or tracked. It runs after expo-widgets created the
- * target: Expo runs Xcode-project steps in the reverse order of registration, and this is registered before the plugins list.
- */
-const WIDGET_PRIVACY = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>NSPrivacyAccessedAPITypes</key>
-  <array>
-    <dict>
-      <key>NSPrivacyAccessedAPIType</key>
-      <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-      <key>NSPrivacyAccessedAPITypeReasons</key>
-      <array><string>CA92.1</string><string>1C8F.1</string></array>
-    </dict>
-  </array>
-  <key>NSPrivacyCollectedDataTypes</key>
-  <array/>
-  <key>NSPrivacyTracking</key>
-  <false/>
-</dict>
-</plist>
-`;
-
-const withWidgetPrivacyManifest: ConfigPlugin = (config) =>
-  withXcodeProject(config, (config) => {
-    const project = config.modResults;
-    const target = project.findTargetKey(WIDGET_TARGET);
-    const group = project.findPBXGroupKey({ name: WIDGET_TARGET });
-    if (!target || !group) throw new Error(`Xcode project: no ${WIDGET_TARGET} target to give its privacy manifest`);
-    writeFileSync(join(config.modRequest.platformProjectRoot, WIDGET_TARGET, "PrivacyInfo.xcprivacy"), WIDGET_PRIVACY);
-    // The extension's own Resources phase: the library's lookup falls back to the app's, which would then copy two manifests.
-    const resources: Record<string, { files: { comment?: string }[] } | string> =
-      project.hash.project.objects.PBXResourcesBuildPhase ?? {};
-    const own = (): { files: { comment?: string }[] } | undefined => {
-      const targetSection = project.pbxNativeTargetSection()[target];
-      return targetSection.buildPhases
-        .map((phase: { value: string }) => resources[phase.value])
-        .find((phase: unknown) => typeof phase === "object");
-    };
-    if (!own()) project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", target);
-    if (!own()?.files.some((file) => file.comment?.startsWith("PrivacyInfo.xcprivacy"))) {
-      project.addResourceFile("PrivacyInfo.xcprivacy", { target }, group);
-    }
-    return config;
-  });
-
 /** The AI connector's host (`services/connector/deps.ts`), whose `/approve/` links open the app. */
 const CONNECTOR_HOST = "mcp.studium-autopilot.de";
 
 /**
  * No Face ID text: the app keeps its secrets without biometrics (`native/expoSecrets.ts`), and a usage text for a permission it
  * never asks for is one more thing App Review asks about. expo-secure-store's plugin writes its English default; this runs after
- * it (registered before the plugins list, as above), keeping the `expo-secure-store` plugin entry bare.
+ * it (Expo runs such steps in the reverse order of registration, and this is registered before the plugins list), keeping the
+ * `expo-secure-store` plugin entry bare.
  */
 const withoutFaceIdText: ConfigPlugin = (config) =>
   withInfoPlist(config, (config) => {
@@ -174,7 +121,7 @@ const EXPO_PROJECT_ID = "b8789a60-eb84-427f-b9fb-a3ed6d176217";
 // was Philip's own test builds of 1.0.9, never released. Runtime 10 has runtime 8's native code: comments in the modules changed,
 // and the fingerprint reads them too. Runtime 11 adds the background-time module: time to finish a refresh after leaving the app,
 // and iOS app refresh; and the data-use module, which says whether the network costs data. Runtime 12 adds react-native-svg,
-// which draws Heute's picture.
+// which draws Heute's picture, and the display serif in the widget extension.
 const RUNTIME_VERSION = "12";
 
 const config: ExpoConfig = {
@@ -338,11 +285,11 @@ const config: ExpoConfig = {
     ["expo-notifications", { enableRemoteNotifications: false }],
     // Android: no notification on a secure lock screen (secret, rule 10), and a tap opens its page.
     "./plugins/android/withLockScreenNotifications",
+    // The widget extension's privacy manifest and font, in the target expo-widgets makes: listed before it, so it runs after it.
+    "./plugins/ios/withWidgetFiles",
     widgetsPlugin,
   ],
   extra: { eas: { projectId: EXPO_PROJECT_ID } },
 };
 
-const withIosSteps = (config: ExpoConfig) => withoutFaceIdText(withWidgetPrivacyManifest(config));
-
-export default debug ? withIosSteps(config) : withoutScreenshotModule(withIosSteps(config));
+export default debug ? withoutFaceIdText(config) : withoutScreenshotModule(withoutFaceIdText(config));

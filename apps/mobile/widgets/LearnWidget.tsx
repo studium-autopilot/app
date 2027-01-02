@@ -104,7 +104,7 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
           dynamicTypeSize("large"),
           foregroundStyle(c.text),
           lineLimit(1),
-          minimumScaleFactor(0.6),
+          minimumScaleFactor(0.5),
         ]}
       >
         {props.value}
