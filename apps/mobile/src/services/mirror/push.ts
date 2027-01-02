@@ -319,7 +319,7 @@ async function contact(
     hashes,
     treeSha,
     unnamed: open,
-    mine: mineAfter(mine, current, known),
+    mine: mineAfter(mine, { entries: current, known, deleted, replaced, open }),
   });
 
   // Only once the new manifest is up: until then the old one names them.

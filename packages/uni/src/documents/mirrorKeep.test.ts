@@ -144,7 +144,8 @@ describe("what stays on the student's server", () => {
     const kept = { files: [["S100/1.pdf", "b", true]], drops: [] };
     expect(keep({ server, deleted: new Map([["1", 1]]) })).toMatchObject(kept);
     const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
-    expect(keep({ server, deleted: new Map([["1", 9]]), mine })).toMatchObject(kept);
+    for (const download of [9, null])
+      expect(keep({ server, deleted: new Map([["1", download]]), mine })).toMatchObject(kept);
     expect(keep({ server, deleted: new Map([["1", 1]]), mine })).toMatchObject({ files: [], drops: [sha("b")] });
   });
 
@@ -218,6 +219,24 @@ describe("what stays on the student's server", () => {
       files: [["S100/1.pdf", "d", false]],
       drops: [sha("c")],
     });
+    // Also when the time ran out before the server was asked for that one.
+    expect(settle({ server: [there(third)], unnamed: both, known: new Set([sha("c")]) }).files).toEqual([
+      ["S100/1.pdf", "d", false],
+    ]);
+  });
+
+  it("knows an upload for this device's until it is settled, and forgets a deleted file's versions then", () => {
+    const first = entry("1", sha("b"), { ilias: sha("a") });
+    const second = entry("1", sha("c"), { ilias: sha("a") });
+    const both = mineBefore({}, [first, second]);
+    const known = new Set([sha("c")]);
+    const open = [{ file: there(first), downloadedAt: 1 }];
+    const settled = { entries: [second], known, deleted: new Map(), replaced: new Map(), open };
+    expect(mineAfter(both, settled)).toEqual(both);
+    expect(mineAfter(both, { ...settled, open: [] })[1]?.versions).toEqual([sha("c")]);
+    const gone = { ...settled, entries: [], deleted: new Map([["2", 1]]), replaced: new Map([["1", "2"]]) };
+    expect(mineAfter(both, gone)).toEqual({ 1: { versions: [sha("b")], downloadedAt: 1 } });
+    expect(mineAfter(both, { ...gone, open: [] })).toEqual({});
   });
 
   it("tells every document whose bytes are up or on their way without the manifest naming it", () => {
@@ -257,7 +276,15 @@ describe("what stays on the student's server", () => {
       entry("3", sha("e"), { ilias: sha("a") }),
       entry("4", sha("f"), { ilias: "x" }),
     ];
-    expect(mineAfter(mine, entries, new Set([sha("a"), sha("e")]))).toEqual({
+    expect(
+      mineAfter(mine, {
+        entries,
+        known: new Set([sha("a"), sha("e")]),
+        deleted: new Map(),
+        replaced: new Map(),
+        open: [],
+      }),
+    ).toEqual({
       1: mine[1],
       3: { versions: [sha("e")], downloadedAt: 1 },
     });

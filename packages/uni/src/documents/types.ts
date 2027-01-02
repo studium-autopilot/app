@@ -126,6 +126,7 @@ export interface DocumentRow {
   fileModifiedAt: number | null;
   /** `listing` when the local file was downloaded; a different `listing` means ILIAS has a newer upload. */
   fileListing: string | null;
+  /** Stays while the student has the file deleted: it says which download they deleted. */
   downloadedAt: number | null;
   /** The download stopped at the automatic limit: it waits for a tap. Cleared by a new upload. */
   oversize: boolean;

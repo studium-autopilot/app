@@ -48,6 +48,7 @@ export async function adoptPredecessor(
       ? predecessor.name
       : uniqueName(documentFileName(moduleCode, row.title, row.extension, row.id, deps.catalog), taken),
     deletedAt: predecessor.deletedAt,
+    downloadedAt: keepFile || predecessor.deletedAt !== null ? predecessor.downloadedAt : null,
     replaces: [predecessor.id, ...(predecessor.replaces ?? [])],
     ...(keepFile
       ? {
@@ -56,7 +57,6 @@ export async function adoptPredecessor(
           bytes: predecessor.bytes,
           fileModifiedAt: predecessor.fileModifiedAt,
           extension: predecessor.extension,
-          downloadedAt: predecessor.downloadedAt,
         }
       : {}),
   });

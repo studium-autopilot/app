@@ -78,6 +78,23 @@ describe("new versions and file preservation", () => {
     // The copy on the student's server still knows it by the old one.
     expect(rowOf(h, "1005")?.replaces).toEqual(["1001"]);
   });
+
+  it("remembers which download the student deleted, also under ILIAS's new id", async () => {
+    const h = createHarness();
+    oneCourse(h, [file("1001", "Folie 1")]);
+    h.ilias.files.set("1001", V1);
+    await h.sync();
+    const { downloadedAt } = rowOf(h, "1001")!;
+    expect(downloadedAt).toBe(h.clock.now());
+    h.fs.files.delete(`${B110_FOLDER}/B110 Folie 1.pdf`);
+    h.clock.advance(60_000);
+    await h.sync();
+    expect(rowOf(h, "1001")).toMatchObject({ sha256: null, downloadedAt });
+    oneCourse(h, [file("1005", "Folie 1")]);
+    h.clock.advance(HOUR);
+    await h.sync();
+    expect(rowOf(h, "1005")).toMatchObject({ replaces: ["1001"], sha256: null, downloadedAt });
+  });
 });
 
 describe("renames, moves, removals and collisions", () => {

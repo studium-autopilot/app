@@ -55,7 +55,7 @@ export async function copied({ inCloud = false } = {}) {
       listed: async () => true,
       uploadProblem: async () => null,
     };
-    const deps = env.deps({ now: () => state.now });
+    const deps = env.deps({ now: () => state.now++ });
     const isPlaceholder = (path: string) => state.placeholder !== null && path.endsWith(state.placeholder);
     const files: AppFileSystem = Object.assign(Object.create(deps.files) as AppFileSystem, {
       stat: async (path: string) =>

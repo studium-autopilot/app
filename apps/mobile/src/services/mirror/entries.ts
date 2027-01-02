@@ -21,8 +21,8 @@ export interface DiskEntries {
   entries: MirrorEntry[];
   /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
-  /** The documents whose file the student deleted, with the download it was. */
-  deleted: ReadonlyMap<string, number>;
+  /** The documents whose file the student deleted, with the download it was; null when that isn't known. */
+  deleted: ReadonlyMap<string, number | null>;
   /** Documents ILIAS has under a new id, by the one before. */
   replaced: ReadonlyMap<string, string>;
 }
@@ -69,9 +69,7 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     entries: withinMirrorLimit(entries),
     hashes,
     deleted: new Map(
-      rows.flatMap((row): [string, number][] =>
-        row.deletedAt === null ? [] : [[row.id, row.downloadedAt ?? row.firstSeenAt]],
-      ),
+      rows.flatMap((row): [string, number | null][] => (row.deletedAt === null ? [] : [[row.id, row.downloadedAt]])),
     ),
     replaced: new Map(rows.flatMap((row) => (row.replaces ?? []).map((before): [string, string] => [before, row.id]))),
   };
