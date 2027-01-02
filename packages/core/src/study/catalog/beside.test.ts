@@ -1,7 +1,7 @@
 /**
  * Blocks the other subject settles, in the bundled Lehramt catalogs: NwT under PO 2025 and PO 2015, Informatik, the sciences,
- * Wirtschaftswissenschaft and the Romance languages beside each kind of second subject, from either side, against the ordinances' sentences; what a student stored for a module that no longer
- * applies stays. Students are invented.
+ * Wirtschaftswissenschaft and the Romance languages beside each kind of second subject, from either side, against the
+ * ordinances' sentences; what a student stored for a module that no longer applies stays. Students are invented.
  */
 import { describe, expect, it } from "vitest";
 import { catalogIssues } from "../rules/check";
