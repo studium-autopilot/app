@@ -26,7 +26,7 @@ function Front { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.Visual
 $group = '^Neue Unterlagen von .* teilen$'
 # The list of new documents, as soon as the page carries it.
 function There($p) { [bool](Elements (App) | ? { $_.Current.Name -match $p } | Select-Object -First 1) }
-function To-New { Tall; Front; foreach ($i in 1..15) { if (There $group) { break }; if (There 'neue Unterlagen$') { Press 'neue Unterlagen$' (App); Start-Sleep 3 } else { Start-Sleep 2 } }; "new documents: $(There $group)" }
+function To-New { Tall; Front; foreach ($i in 1..8) { if (There '^Fertig$') { Press '^Fertig$' (App); Start-Sleep 2 }; if (There $group) { break }; if (There '^\d+ neue Unterlagen$') { Press '^\d+ neue Unterlagen$' (App); Start-Sleep 3 } else { Start-Sleep 2 } }; "new documents: $(There $group)" }
 function App-Again { if (-not (AppWin)) { $script:p = Get-AppxPackage *StudiumAutopilot*; Start-App } }
 function Ctl-Build { $fw = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"; function Gac($n) { (Get-ChildItem "$env:SystemRoot\Microsoft.NET\assembly\GAC_MSIL\$n\*\$n.dll" | Select-Object -First 1).FullName }
   & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /out:C:\t\ctl2.exe "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$(Gac System.Runtime)" "/r:$(Gac System.Runtime.InteropServices.WindowsRuntime)" /r:C:\Windows\System32\WinMetadata\Windows.ApplicationModel.winmd /r:C:\Windows\System32\WinMetadata\Windows.Foundation.winmd /r:C:\Windows\System32\WinMetadata\Windows.Storage.winmd "$Probe\Ctl.cs" }

@@ -5,3 +5,8 @@ Look '1@300,20,1300,1340' 'opaque'; Look '0.01@300,20,1300,1340' 'opacity 0.01 a
 Look '1.0@950,690,1,1' 'opaque, 1 x 1'; Look '1.0@300,20,1300,1340@cut' 'opaque, region 1 x 1'
 
 "ctl2: $(Test-Path C:\t\ctl2.exe)"
+$x = { PressSheet '^Close$' }; To-New
+'--- two quick presses'; $g = Elements (App) | ? { $_.Current.Name -match $group } | Select-Object -First 1; $r = $g.Current.BoundingRectangle; $a = [int]($r.X + $r.Width / 2); $b = [int]($r.Y + $r.Height / 2); Click $a $b; Start-Sleep -Milliseconds 250; Click $a $b; Start-Sleep 7; State 'two presses'; Shot '1-two'; & $x; Start-Sleep 3; State 'first X'; Shot '2-first-x'; if (Get-Process reminders -ErrorAction SilentlyContinue) { & $x; Start-Sleep 3; State 'second X' }; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Clear-Desk
+'--- X'; To-New; Press $group (App); Start-Sleep 6; State 'sheet'; & $x; foreach ($i in 1..3) { Start-Sleep 1; State "$i s after the X" }
+'--- Esc'; To-New; Press $group (App); Start-Sleep 6; State 'sheet'; [Windows.Forms.SendKeys]::SendWait('{ESC}'); foreach ($i in 1, 2, 7, 15) { Start-Sleep $i; State "+$i s" }; Shot '3-after-esc'; Get-Process reminders -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Clear-Desk
+'--- app closed while the share window is open'; To-New; Press $group (App); Start-Sleep 6; State 'sheet'; [void](AppWin).CloseMainWindow(); foreach ($i in 1, 3, 6) { Start-Sleep $i; State "closed, +$i s" }; Shot '4-closed'; "app processes left: $(@(Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue).Count)"
