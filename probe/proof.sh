@@ -6,6 +6,7 @@ app=io.github.pdotwalt.studiumautopilot
 adb root > /dev/null; adb wait-for-device; sleep 3
 adb shell settings put global private_dns_mode off; adb shell settings put global captive_portal_mode 0
 adb shell settings put secure show_ime_with_hard_keyboard 0
+for k in $(adb shell ime list -s | tr -d '\r'); do adb shell pm disable-user --user 0 ${k%%/*}; done # it would cover the button
 for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 0; done
 
 user_ca() { # as Android's settings store it: "Installed by user"
@@ -48,10 +49,11 @@ check() { # case, host: types the address into "Eigener Server" and presses "Ver
   press EditText 0; sleep 0.5; adb shell input text "https://$2/ablage"
   press EditText 1; sleep 0.5; adb shell input text probe
   press EditText 2; sleep 0.5; adb shell input text probe
-  sleep 1; dump; press 'Verbindung prüfen'
+  sleep 1; dump; [ -n "$(tap 'Verbindung prüfen')" ] || { echo "no button for $1 $2" | tee -a "$out/results.txt"; adb exec-out screencap -p > "$out/stuck.png"; exit 1; }
+  press 'Verbindung prüfen'
   says=""
-  for _ in $(seq 20); do sleep 1.5; dump; says=$(grep -oE 'Verbindung geprüft: [^"]*|Server nicht erreichbar[^"]*|Der Server hat anders[^"]*|Der Server lehnt[^"]*|Gib [^"]*' "$out/ui.xml" | head -1); [ -n "$says" ] && break; done
-  adb exec-out screencap -p > "$out/$1-$2.png"
+  for _ in $(seq 20); do sleep 1.5; dump; says=$(grep -oE 'Verbindung geprüft: [^"]*|Server nicht erreichbar[^"]*|Der Server hat anders[^"]*|Der Server lehnt[^"]*|Gib (eine Adresse|Benutzername)[^"]*' "$out/ui.xml" | head -1); [ -n "$says" ] && break; done
+  sleep 1; adb exec-out screencap -p > "$out/$1-$2.png"
   server=$(tail -n +$((before + 1)) "$log" | grep "^$2 " | awk '{print $2}' | sort | uniq -c | xargs)
   printf '%-22s %-34s server: %-26s app: %s\n' "$1" "$2" "${server:-nothing}" "${says:-NOTHING}" | tee -a "$out/results.txt"
 }
