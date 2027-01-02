@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { catalogIssues } from "../rules/check";
+import type { ModuleState } from "../plan/status";
 import { ectsSummary } from "../rules/ects";
 import { trackRules } from "../rules/track";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
@@ -16,6 +17,9 @@ import { bundledCatalog, PROGRAMMES } from "./registry";
 const nwt = "bed-nwt-po2025";
 const nwt2015 = "bed-nwt-po2015";
 const informatik = "bed-informatik-po2021";
+const italienisch = "bed-italienisch-po2022";
+const ELECTIVES = ["ITA_BE_L III", "ITA_BE_S III K", "ITA_BE_S III", "ITA_BE_L III K"];
+const BOTH = "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule";
 const beside = (id: string, other?: string) => catalogOf({ programme: id, parts: other ? [id, other] : [id] });
 /** Name and pool of the part's own block, by track, whichever place the part has in the degree. */
 const blockOf = (catalog: ProgrammeCatalog, part: string, id: string) =>
@@ -43,12 +47,19 @@ describe.each([
   [nwt2015, "bed-biologie-po2015", "sciences", ["Naturwissenschaften", "modules", ...science(2, 3, 4)]],
   [nwt2015, "bed-geographie-po2021", "sciences", ["Naturwissenschaften", "modules", ...science(1, 2, 4)]],
   [nwt2015, "bed-physik-po2015", "sciences", ["Naturwissenschaften", "modules", ...science(1, 2, 3)]],
-  [nwt2015, "bed-chemie-po2015", "sciences", ["Naturwissenschaften", "choose", ...science(1, 3, 4)]],
+  // With Chemie, physics may count there; NwT then takes a replacement (handbook of PO 2015, 1.2.D).
+  [nwt2015, "bed-chemie-po2015", "sciences", ["Naturwissenschaften", "modules", ...science(1, 3)]],
+  [nwt2015, "bed-chemie-po2015", "physics", ["Physik oder Ersatzleistung", "choose", ...science(4), "NWT-ERSATZ"]],
   [nwt2015, "bed-deutsch-po2015", "sciences", ["Naturwissenschaften: 3 aus 4", "choose", ...science(1, 2, 3, 4)]],
   // BT § 3 Abs. 2 S. 3, 4 (AmtlBek 10/2021, S. 325).
   [informatik, "bed-mathematik-po2018", "mathematics", ["Ausgleichsmodul Mathematik", "modules", "INFL10"]],
   [informatik, "bed-physik-po2025", "mathematics", ["Ausgleichsmodul Mathematik", "modules", "INFL10"]],
   [informatik, nwt, "mathematics", ["Mathematik für Informatik 1", "modules", "INFM1010"]],
+  // BT § 3 Abs. 2 S. 5 (AmtlBek 8/2022, S. 289): only beside another Romance language may FWE be taken there instead.
+  [italienisch, "bed-latein-po2015", "entry", ["Fachwissenschaftlicher Einstieg", "modules", "ITA_BE_FWE"]],
+  [italienisch, "bed-latein-po2015", "electives", ["Wahlpflichtmodule", "choose", ...ELECTIVES]],
+  [italienisch, "bed-franzoesisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
+  [italienisch, "bed-spanisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
 ])("%s beside %s", (id, other, block, expected) => {
   it(`has in ${block}: ${expected.join(" ")}, as first and as second subject`, () => {
     for (const catalog of [beside(id, other), beside(other, id)])
@@ -63,6 +74,7 @@ describe("a block the other subject settles", () => {
       [nwt, "physics"],
       [nwt2015, "sciences"],
       [informatik, "mathematics"],
+      [italienisch, "electives"],
     ] as const)
       for (const catalog of [beside(id), bundledCatalog(id)])
         for (const [, kind] of blockOf(catalog, id, block)) expect(kind, id).toBe("choose");
@@ -85,6 +97,10 @@ describe("a block the other subject settles", () => {
       ["NWT15-BNWT03", 2, 3],
     ]);
     expect(plan(informatik, "bed-physik-po2025", ["INFM1010", "INFL10"])).toEqual([["INFL10", 3, 9]]);
+    expect(plan(italienisch, "bed-latein-po2015", ["ITA_BE_FWE"])).toEqual([
+      ["ITA_BE_FWE", 1, 4],
+      ["ITA_BE_FWE", 2, 2],
+    ]);
   });
 
   it("puts the modules into the student's semesters unasked, none left to choose", () => {
@@ -114,6 +130,56 @@ describe("a block the other subject settles", () => {
     expect(ectsSummary(data, "2027-05-01").earned).toBe(6);
   });
 
+  const passed = (codes: readonly string[]): ModuleState[] => codes.map((code) => ({ code, status: "passed" }));
+  /** Every block of the part short of its ECTS with these modules passed. */
+  const short = (id: string, other: string, codes: readonly string[]) => {
+    const data = studyData({ catalog: beside(id, other), profile: profile(), modules: passed(codes) });
+    const own = new Set(bundledCatalog(id).modules.map((m) => m.code));
+    const blocks = trackRules(data.catalog, "open").blocks.filter(
+      ({ pool }) =>
+        "codes" in pool && pool.codes.some((code) => own.has(code)) && !pool.codes.some((c) => /BA$/.test(c)),
+    );
+    const counted = ectsSummary(data, "2027-05-01").blocks;
+    return blocks.flatMap(({ id: block }) => {
+      const row = counted.find((b) => b.block === block);
+      return row && row.earned < row.min ? [block] : [];
+    });
+  };
+  const italian = ["L I", "L II", "S I", "S II", "P I", "P II", "P III", "FD", "L III", "S III"].map(
+    (c) => `ITA_BE_${c}`,
+  );
+
+  it("is short without Italienisch's FWE beside Latein, and full beside Französisch, where FWE may be taken", () => {
+    expect(short(italienisch, "bed-latein-po2015", italian)).toEqual(["entry"]);
+    expect(short(italienisch, "bed-latein-po2015", [...italian, "ITA_BE_FWE"])).toEqual([]);
+    expect(short(italienisch, "bed-franzoesisch-po2022", italian)).toEqual([]);
+  });
+
+  it("is full with the replacement where a student of NwT (PO 2015) and Chemie counts physics in Chemie", () => {
+    const rest = [...science(1, 3, 5, 6, 7, 8, 9), "NWT15-BNWT10"];
+    expect(short(nwt2015, "bed-chemie-po2015", rest)).toEqual(["physics"]);
+    expect(short(nwt2015, "bed-chemie-po2015", [...rest, "NWT-ERSATZ"])).toEqual([]);
+    expect(
+      short(nwt2015, "bed-chemie-po2015", [...science(1, 4, 5, 6, 7, 8, 9), "NWT15-BNWT10", "NWT-ERSATZ"]),
+    ).toEqual(["sciences"]);
+  });
+
+  it("asks no retake of a failed module that no longer applies, and still of one that does", () => {
+    const forecast = (code: string) =>
+      studyProgress(
+        studyData({
+          catalog: beside(nwt, "bed-physik-po2025"),
+          profile: profile({ studyStart: "WS 2024/25" }),
+          modules: [{ code, status: "failed" }],
+        }),
+        "2027-05-01",
+      ).journey.forecast;
+    expect(forecast("BNWT02").kind).toBe("regular");
+    expect(forecast("BNWTE1")).toMatchObject({ kind: "behind", cause: "retake", semestersNeeded: 7 });
+    // The thesis is one track's while the student hasn't chosen where to write it.
+    expect(forecast("NWT-BA")).toMatchObject({ kind: "behind", cause: "retake" });
+  });
+
   it("names only subjects the app has", () => {
     const subjects = new Set(PROGRAMMES.flatMap((p) => p.part?.subject ?? []));
     const named = PROGRAMMES.filter((p) => p.part).flatMap((p) =>
@@ -136,7 +202,7 @@ describe("a block the other subject settles", () => {
             ...rules,
             blocks: rules.blocks.map((b) =>
               b.id === "physics"
-                ? { ...b, beside: [{ subjects: ["physik"], name: "Physik", pool: { kind: "modules", codes } }] }
+                ? { ...b, beside: [{ subjects: ["physik"], blocks: [{ ...b, pool: { kind: "modules", codes } }] }] }
                 : b,
             ),
           },
