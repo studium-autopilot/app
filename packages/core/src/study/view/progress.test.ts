@@ -64,6 +64,22 @@ describe("milestones whose day has passed", () => {
     expect([failed("thesis")?.late, failed("orientation")?.late]).toEqual(["missed", "missed"]);
   });
 
+  it("takes a failed module of a choice for missed only while its group isn't met by another", () => {
+    // INFM1110 or INFM1120, and INFM1010 or INFM1020.
+    const failed = state("INFM1110", { status: "failed" });
+    const passed = state("INFM1120", { status: "passed", plannedSemester: "SS 2022" });
+    expect(of("WS 2021/22", [failed])("orientation")).toMatchObject({ late: "missed" });
+    const other = of("WS 2021/22", [failed, passed])("orientation");
+    expect(other).toMatchObject({ done: false, late: "unentered", date: "2023-03-31" });
+    const both = of("WS 2021/22", [
+      failed,
+      passed,
+      state("INFM1010", { status: "passed", plannedSemester: "WS 2021/22" }),
+    ])("orientation");
+    expect(both).toMatchObject({ done: true, reached: "2022-09-30" });
+    expect(both).not.toHaveProperty("late");
+  });
+
   it("leaves the thesis open through its semester and while it is under way", () => {
     // The sixth semester's lectures have begun, so its first day is behind today.
     const sixth = of("SS 2024")("thesis");

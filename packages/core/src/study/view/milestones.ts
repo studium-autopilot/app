@@ -7,7 +7,7 @@
 
 import { addDays, daysBetween, daysInMonth, isoFromParts, type IsoDate } from "../../time/isoDate";
 import { degreeOf } from "../catalog/degree";
-import { chosenTrack } from "../catalog/lookup";
+import { catalogModule, chosenTrack } from "../catalog/lookup";
 import { precedesPos } from "../catalog/poChoice";
 import { programmeOf } from "../catalog/registry";
 import type { StudyData } from "../data";
@@ -18,6 +18,7 @@ import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
 import { type EctsSummary } from "../rules/ects";
 import { trackRules } from "../rules/track";
+import type { ModuleCode } from "../../moduleCode";
 
 import { nthStudySemester, type StudySemester, type StudyTimeline } from "../semester/studySemesters";
 
@@ -25,14 +26,21 @@ import type { JourneyStation, Milestone, MilestoneKind } from "./progress";
 
 /**
  * What the app can say of a past step that isn't done (`Milestone.late`): missed where the student's entries say so, a module of
- * it entered as failed; nothing while the thesis is under way; else only that no result is entered.
+ * it entered as failed; nothing while the thesis is under way; else only that no result is entered. Where the Orientierungsprüfung
+ * leaves a choice, a failed module counts only while its group isn't met by the others.
  */
 function lateState(data: StudyData, kind: MilestoneKind, part: number | undefined): Milestone["late"] {
   const rules = trackRules(data.catalog, data.profile.track);
   const orientation = part === undefined ? rules.orientation : rules.parts?.[part]?.orientation;
   const thesis = rules.thesis ? [rules.thesis] : [];
-  const modules = kind === "orientation" ? (orientation?.modules ?? []) : kind === "thesis" ? thesis : [];
-  const statuses = modules.map((code) => stateOf(data.modules, code)?.status);
+  const statusOf = (code: ModuleCode) => stateOf(data.modules, code)?.status;
+  const passedEcts = (code: ModuleCode) =>
+    isDone(statusOf(code) ?? "open") ? (catalogModule(data.catalog, code)?.ects ?? 0) : 0;
+  const met = (orientation?.groups ?? []).filter(
+    (group) => group.modules.reduce((ects, code) => ects + passedEcts(code), 0) >= group.requiredEcts,
+  );
+  const unmet = (orientation?.modules ?? []).filter((code) => !met.some((group) => group.modules.includes(code)));
+  const statuses = (kind === "orientation" ? unmet : kind === "thesis" ? thesis : []).map(statusOf);
   if (statuses.includes("failed")) return "missed";
   const underWay = kind === "thesis" && (statuses.includes("running") || statuses.includes("registered"));
   return underWay ? undefined : "unentered";
