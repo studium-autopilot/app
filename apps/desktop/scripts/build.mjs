@@ -8,7 +8,7 @@
  * check's copy of the release, which differs from it in that one value.
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,11 @@ const here = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = join(here, "..", "..");
 
 const kind = process.argv.includes("--release") ? "release" : process.argv.includes("--check") ? "check" : "source";
+// Urgent fixes of the page (`src/main/pageUpdate`): a build for a test takes them from the site and for the certificate these name.
+// The release has no source yet, so it asks for none.
+const { SA_TEST_PAGE_SITE: site, SA_TEST_PAGE_CERTIFICATE: certificate } = process.env;
+const pageSource =
+  kind !== "release" && site && certificate ? { site, certificate: readFileSync(certificate, "utf8") } : null;
 const common = {
   bundle: true,
   platform: "node",
@@ -30,6 +35,7 @@ const common = {
   logLevel: "warning",
   define: {
     SA_BUILD: JSON.stringify(kind),
+    SA_PAGE_SOURCE: JSON.stringify(pageSource),
     SA_APP_ID: JSON.stringify(APP_ID),
     SA_CLICK_CLASS_ID: JSON.stringify(CLICK_CLASS_ID),
   },

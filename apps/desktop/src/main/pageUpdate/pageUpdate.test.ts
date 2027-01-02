@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { serveExport } from "../protocol";
 import { checkPageUpdate } from "./check";
+import { createPageLoader } from "./loader";
 import { createPageStore } from "./store";
 
 const pair = () =>
@@ -236,5 +237,59 @@ describe("urgent fixes of the page", () => {
     expect((await get("/?saDemo=1"))[0]).toBe(404);
     const answer = await serve(new Request("app://studium/"));
     expect(answer.headers.get("content-security-policy")).toContain("default-src 'self'");
+  });
+
+  /** The window of one start, with the page's own words and its crashes. */
+  async function open(source: { site: string; certificate: string } | null) {
+    const log: string[] = [];
+    let gone: (event: unknown, details: { reason: string }) => void = () => undefined;
+    const loads: (string | null)[] = [];
+    const page = createPageLoader({
+      source,
+      folder: join(root, "page-update"),
+      builtIn: join(root, "web"),
+      version: "2.0.0",
+      userAgent: "StudiumAutopilot/2.0.0-windows",
+      fetch: async (url) => {
+        asked.push(url);
+        const answer = site.get(url);
+        return typeof answer === "function" ? answer() : new Response(null, { status: 404 });
+      },
+      log: (line) => log.push(line),
+    });
+    const contents = { on: (_name: string, run: typeof gone) => void (gone = run) } as never;
+    await page.open(contents, async () => {
+      const index = page.files()?.get("index.html");
+      loads.push(index ? Buffer.from(index).toString() : null);
+    });
+    const crash = async (reason: string) => {
+      gone({}, { reason });
+      await new Promise((resolve) => setImmediate(resolve));
+    };
+    return { page, loads, log, crash };
+  }
+
+  it("shows the fix at the next start, and after a crash the built-in page at once", async () => {
+    publish({});
+    const source = { site: SITE, certificate: OURS.publicKey };
+    const first = await open(source);
+    expect([first.loads, first.page.madeAt()]).toEqual([[null], null]);
+    const second = await open(source);
+    expect([second.loads, second.page.madeAt()]).toEqual([["fix 1"], Date.UTC(2027, 0, 1)]);
+    second.page.drawn();
+    await second.crash("killed");
+    expect(second.loads).toEqual(["fix 1"]);
+    await second.crash("crashed");
+    expect(second.loads).toEqual(["fix 1", null]);
+    await second.crash("crashed");
+    expect(second.loads).toHaveLength(2);
+    expect((await open(source)).loads).toEqual([null]);
+  });
+
+  it("asks nothing and keeps no folder in a build without a source", async () => {
+    publish({});
+    expect((await open(null)).loads).toEqual([null]);
+    expect(asked).toEqual([]);
+    expect(readdirSync(root)).toEqual(["web"]);
   });
 });

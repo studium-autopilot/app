@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import * as Updates from "expo-updates";
 import { Linking } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
+import { pageMadeAt } from "../../native/desktopPlatform";
 import { useNow } from "../model/useNow";
 import { joinParts, RowGroup, SettingRow } from "../../ui";
 import { updateText } from "./updateText";
@@ -16,6 +17,7 @@ export const PRIVACY_POLICY_URL = "https://studium-autopilot.github.io/datenschu
 export function AboutSettings() {
   const demo = useSnapshotSelector((s) => s.demo);
   const { today } = useNow();
+  const fixed = pageMadeAt();
   return (
     <>
       <RowGroup>
@@ -24,7 +26,9 @@ export function AboutSettings() {
           title="Version"
           state={joinParts(Constants.expoConfig?.version ?? "–", demo ? "Demo" : null)}
           detail={updateText(
-            { enabled: Updates.isEnabled, embedded: Updates.isEmbeddedLaunch, createdAt: Updates.createdAt },
+            fixed === null
+              ? { enabled: Updates.isEnabled, embedded: Updates.isEmbeddedLaunch, createdAt: Updates.createdAt }
+              : { enabled: true, embedded: false, createdAt: new Date(fixed) },
             today,
           )}
         />

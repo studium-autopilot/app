@@ -248,6 +248,8 @@ export interface DesktopWindow {
    * down, back to 100 %, or "get" for the size alone. Returns the size after it.
    */
   zoom(change: DesktopZoomRequest): Promise<DesktopZoom>;
+  /** The page has drawn its first screen: an urgent fix of it that never says so is given up (`apps/desktop/src/main/pageUpdate`). */
+  drawn(): Promise<void>;
 }
 
 /** The window's size: whole percent, and whether a step down or up is left (80 % to 200 %). */
@@ -290,6 +292,8 @@ export interface DesktopBridge {
   readonly version: 1;
   /** The app's own version ("1.0.11"), as the phones know theirs. */
   readonly appVersion: string;
+  /** When the urgent fix of the page that runs was made, in ms; null for the page the app was installed with. */
+  readonly pageMadeAt: number | null;
   /** The student's folder in Explorer (`Documents\Studium Autopilot`), for `file://` URIs; `Documents/…` paths land here. */
   readonly documentsFolder: string;
   /** The folder of `DESKTOP_ATTACHMENTS` on disk, for the `file://` URIs of opened mail attachments. */

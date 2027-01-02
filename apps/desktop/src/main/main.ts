@@ -31,6 +31,7 @@ import { createCentralGet } from "./central";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
+import { createPageLoader, type PageSource } from "./pageUpdate/loader";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
@@ -66,6 +67,8 @@ const build: BuildKind = SA_BUILD;
 declare const SA_APP_ID: string;
 /** `CLICK_CLASS_ID` of `scripts/storeExtensions.mjs`. */
 declare const SA_CLICK_CLASS_ID: string;
+/** Where urgent fixes of the page come from, or null: then the app asks for none (`scripts/build.mjs`). */
+declare const SA_PAGE_SOURCE: PageSource | null;
 const APP_ID = SA_APP_ID;
 const switches = takesSwitches(build, app.isPackaged);
 const launch = launchOf(process.argv, {
@@ -112,7 +115,17 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     // One still open in another program: the next start takes it.
   }
   mkdirSync(attachments, { recursive: true });
-  protocol.handle(APP_SCHEME, serveExport(join(__dirname, "web"), net, switches));
+  const builtIn = join(__dirname, "web");
+  const page = createPageLoader({
+    source: SA_PAGE_SOURCE,
+    folder: join(profile.data, "page-update"),
+    builtIn,
+    version: app.getVersion(),
+    userAgent: userAgent(`${app.getVersion()}-windows`),
+    fetch: nodeFetch,
+    log: (line) => console.info(`Studium Autopilot: ${line}`),
+  });
+  protocol.handle(APP_SCHEME, serveExport(builtIn, net, switches, page.files));
 
   const placeholder = `sa-stored-password-${randomBytes(24).toString("hex")}`;
   const vault = createVault(join(profile.data, "secrets.json"), {
@@ -189,6 +202,9 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
       get startedInBackground() {
         return visible.hidden();
       },
+      get pageMadeAt() {
+        return page.madeAt();
+      },
     },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
@@ -206,6 +222,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
+    drawn: page.drawn,
     dataUse: askNetwork,
   });
   let quitting = false;
@@ -289,7 +306,7 @@ function start({ profileFolder, query, background, route }: Extract<Launch, { ki
   reminders.check();
   notifications.takeClicks();
   if (route !== null) toasts.clicked(route);
-  void window.loadURL(`${APP_ORIGIN}/${query}`);
+  void page.open(window.webContents, () => window.loadURL(`${APP_ORIGIN}/${query}`));
 }
 
 // A refused start ends here, before the app is ready: no window, no profile, and Chromium opens no debugging port (it would at

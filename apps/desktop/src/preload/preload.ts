@@ -42,6 +42,7 @@ ipcRenderer.once(CHANNELS.backgroundShown, () => void (away = false));
 const bridge: DesktopBridge = {
   version: 1,
   appVersion: info?.appVersion ?? "",
+  pageMadeAt: info?.pageMadeAt ?? null,
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
   remindersWhenClosed: info?.remindersWhenClosed ?? false,
@@ -112,6 +113,7 @@ const bridge: DesktopBridge = {
   window: {
     setAppearance: call(CHANNELS.windowAppearance),
     zoom: call(CHANNELS.windowZoom),
+    drawn: call(CHANNELS.windowDrawn),
   },
   network: { dataUse: call(CHANNELS.networkDataUse) },
   notifications: {

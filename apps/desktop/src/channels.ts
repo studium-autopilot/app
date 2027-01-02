@@ -48,6 +48,7 @@ export const CHANNELS = {
   mailClose: "mail:close",
   windowAppearance: "window:appearance",
   windowZoom: "window:zoom",
+  windowDrawn: "window:drawn",
   networkDataUse: "network:data-use",
   notificationsReplace: "notifications:replace",
   notificationsPresent: "notifications:present",
@@ -94,6 +95,7 @@ export interface DesktopInfo {
   attachmentsFolder: string;
   remindersWhenClosed: boolean;
   startedInBackground: boolean;
+  pageMadeAt: number | null;
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */

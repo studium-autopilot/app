@@ -26,6 +26,7 @@ interface State {
 
 export interface Page {
   id: string;
+  createdAt: number;
   files: ReadonlyMap<string, Uint8Array>;
 }
 
@@ -85,14 +86,14 @@ export function createPageStore(folder: string, builtIn: string, trust: Trust) {
      */
     async choose(): Promise<Page | null> {
       try {
-        for (const { id, files } of packages()) {
+        for (const { id, createdAt, files } of packages()) {
           if (failedBefore(id)) continue;
           const parts = await Promise.all(files.map(async (file) => [file.path, await read(file)] as const));
           const whole = parts.filter((entry): entry is readonly [string, Uint8Array] => entry[1] !== null);
           if (whole.length < files.length) continue;
           known.tries[id] = (known.tries[id] ?? 0) + 1;
           save();
-          return { id, files: new Map(whole) };
+          return { id, createdAt, files: new Map(whole) };
         }
       } catch {
         // A disk that can't be read, or not written: without the count a package that crashes would be loaded for ever.
