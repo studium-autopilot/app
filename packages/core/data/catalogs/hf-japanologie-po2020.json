@@ -110,7 +110,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Studienleistungen, unbenotet",
+      "assessment": "Test (90 Min.), Referat und Aufgaben, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -128,7 +128,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Hausarbeit im Proseminar; Test, unbenotet",
+      "assessment": "Hausarbeit im Proseminar; Test (90 Min.), unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -146,7 +146,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Hausarbeit im Proseminar",
+      "assessment": "Hausarbeit im Proseminar; Test (90 Min.), unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -164,7 +164,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Hausarbeit im Proseminar",
+      "assessment": "Hausarbeit im Proseminar; Aufgaben, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -211,7 +211,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Referat",
+      "assessment": "Referat; Aufgaben in der Übung, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -228,7 +228,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Referat",
+      "assessment": "Referat; Aufgaben in der Übung, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -246,7 +246,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Hausarbeit",
+      "assessment": "Hausarbeit; Referat, unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -264,7 +264,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Studienleistungen, unbenotet",
+      "assessment": "Tests und Aufgaben, unbenotet",
       "countsTowardDegree": true
     },
     {

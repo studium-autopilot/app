@@ -260,7 +260,7 @@
         "winter"
       ],
       "languages": [],
-      "assessment": "Klausur (90 Min.)",
+      "assessment": "Klausur (90 Min.); weitere Klausur (15 Min.) und mündliche Prüfung (30 Min.), unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -312,7 +312,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "mündliche Prüfung (15 Min.)",
+      "assessment": "mündliche Prüfung (15 Min.); Klausur (60 Min.), unbenotet",
       "countsTowardDegree": true
     },
     {
@@ -348,7 +348,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Klausur (90 Min.)",
+      "assessment": "Klausur (90 Min.); weitere Klausur, unbenotet",
       "countsTowardDegree": true
     },
     {
