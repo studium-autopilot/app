@@ -18,6 +18,7 @@ bundle=io.github.pdotwalt.studiumautopilot
 app=~/Developer/studium-autopilot-apps/$APP_ID.app
 store=~/Developer/studium-autopilot-shots
 logs=~/Library/Logs/agents/studium-autopilot
+films=/tmp/sa-dumps/films
 queue=~/Developer/.studium-autopilot.queue
 mkdir -p "$store" "$logs"
 [ -d "$app" ] || { echo "note no app $APP_ID on the Mac"; exit 1; }
@@ -34,7 +35,7 @@ burners() { pkill -STOP -f 'simruntime.*(MercuryPosterExtension|intelligencecont
 drive() { # op [argument]: one command for DriverTests; its answer lands in $answer
   n=$((n + 1))
   printf '%s\n%s\n' "$1" "${2:-}" > "$drive_dir/$n.tmp" && mv "$drive_dir/$n.tmp" "$drive_dir/$n.cmd"
-  local until=$(( $(date +%s) + 90 ))
+  local until=$(( $(date +%s) + 400 ))
   while [ ! -f "$drive_dir/$n.done" ]; do
     if [ "$(date +%s)" -ge "$until" ] || ! kill -0 "$driver_pid" 2> /dev/null; then
       answer="error: the UI test driver stopped (mac:~/Library/Logs/agents/studium-autopilot/driver.log)"
@@ -50,6 +51,7 @@ drive() { # op [argument]: one command for DriverTests; its answer lands in $ans
 }
 
 cleanup() {
+  film_stop
   if [ -n "$driver_pid" ]; then
     drive quit || true
     [ -z "$driver_pid" ] || kill "$driver_pid" 2> /dev/null
@@ -78,10 +80,12 @@ start_driver() {
     (cd ~/Developer/studium-autopilot-rotator && ls -t | tail -n +4 | while read -r old; do rm -rf "$old"; done)
   fi
   rm -rf "$drive_dir" && mkdir -p "$drive_dir"
+  /usr/libexec/PlistBuddy -c "Set :RotatorUITests:SystemAttachmentLifetime keepNever" "$xctestrun" 2> /dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :RotatorUITests:SystemAttachmentLifetime string keepNever" "$xctestrun" 2> /dev/null || true
   TEST_RUNNER_SA_DRIVE_DIR=$drive_dir xcodebuild test-without-building -xctestrun "$xctestrun" -destination "id=$udid" \
     -only-testing:RotatorUITests/DriverTests > "$logs/driver.log" 2>&1 < /dev/null &
   driver_pid=$!
-  local until=$(( $(date +%s) + 120 ))
+  local until=$(( $(date +%s) + 420 ))
   while [ ! -f "$drive_dir/started" ]; do
     if [ "$(date +%s)" -ge "$until" ] || ! kill -0 "$driver_pid" 2> /dev/null; then
       echo "note the UI test driver didn't start (mac:~/Library/Logs/agents/studium-autopilot/driver.log)"
@@ -107,6 +111,22 @@ wait_ready() { # longest wait in s. The screenshot build writes Library/Caches/s
   done
   seen_ready=1
   sleep 0.5
+}
+
+film_pid=""
+# Trial only: what the gestures of a route do, as a film the workflow collects.
+film_start() { # name
+  mkdir -p "$films"
+  xcrun simctl io "$udid" recordVideo --codec h264 --force "$films/$1.mp4" > "$films/$1.log" 2>&1 < /dev/null &
+  film_pid=$!
+  local until=$(( $(date +%s) + 10 ))
+  while ! grep -q 'Recording started' "$films/$1.log" 2> /dev/null && [ "$(date +%s)" -lt "$until" ]; do sleep 0.2; done
+}
+film_stop() {
+  [ -n "$film_pid" ] || return 0
+  kill -INT "$film_pid" 2> /dev/null || true
+  wait "$film_pid" 2> /dev/null || true
+  film_pid=""
 }
 
 launch() { # route ("-" for none), longest wait
@@ -203,8 +223,10 @@ while IFS=$'\t' read -r look route tap type turn main action after <&3; do
   launch "$route" 20
   ok=1
   [ "$turn" = - ] || drive turn "$turn" || { ok=0; echo "note turn on $route: $answer"; }
+  [ "$tap" = - ] || film_start "$done_count-$look"
   [ "$tap" = - ] || drive tap "$tap" || { ok=0; echo "note tap $tap on $route: $answer"; }
   [ "$type" = - ] || drive type "$type" || { ok=0; echo "note typing on $route: $answer"; }
+  [ "$tap" = - ] || { sleep 1; film_stop; }
   [ "$main" = - ] || shoot "$main" "$ok"
   if [ "$action" != - ]; then
     drive "$action" || { ok=0; echo "note $action on $route: $answer"; }
