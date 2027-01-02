@@ -32,6 +32,7 @@ export function setupHarness() {
       documentsFolder: "C:\\Docs",
       attachmentsFolder: "C:\\Temp",
       remindersWhenClosed: false,
+      pageMadeAt: null,
       startedInBackground: false,
     },
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
@@ -104,6 +105,7 @@ export function setupHarness() {
     reminders: { replace: rejectTouch },
     toasts: { show: rejectTouch, takeOpened: rejectTouch },
     zoom: rejectTouch,
+    drawn: rejectTouch,
     dataUse: rejectTouch,
   } as unknown as IpcDeps;
 

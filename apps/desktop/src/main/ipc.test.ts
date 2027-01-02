@@ -55,6 +55,7 @@ beforeEach(() => {
         documentsFolder: documents,
         attachmentsFolder: attachments,
         remindersWhenClosed: false,
+        pageMadeAt: null,
         startedInBackground: false,
       },
       gate: {} as UniGate,
@@ -79,6 +80,7 @@ beforeEach(() => {
       toasts: { show: () => undefined, clicked: () => undefined, takeOpened: () => null },
       background: { keep: () => undefined, done: () => undefined },
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
+      drawn: () => undefined,
       dataUse: async () => "free",
     },
   );

@@ -17,6 +17,7 @@ import {
   keepRefreshing,
   onNotificationOpened,
   onWindowClosing,
+  pageDrawn,
   setWindowAppearance,
   useWindowShown,
 } from "../src/native/desktopPlatform";
@@ -166,6 +167,7 @@ function AppStack() {
   useEffect(() => {
     if (!waiting) {
       void SplashScreen.hideAsync();
+      pageDrawn();
       return;
     }
     const id = setTimeout(() => void SplashScreen.hideAsync(), SPLASH_LIMIT_MS);

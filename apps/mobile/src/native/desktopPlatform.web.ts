@@ -58,6 +58,15 @@ export const setWindowAppearance = (appearance: DesktopAppearance): void =>
     ?.window.setAppearance(appearance)
     .catch(() => undefined);
 
+/** Tells the Windows app that the page has drawn its first screen: an urgent fix of the page that never does is given up. */
+export const pageDrawn = (): void =>
+  void desktopBridge()
+    ?.window.drawn()
+    .catch(() => undefined);
+
+/** When the urgent fix of the page that runs was made, in ms; null for the page the app was installed with, and outside the app. */
+export const pageMadeAt = (): number | null => desktopBridge()?.pageMadeAt ?? null;
+
 /**
  * Runs `flush` when the Windows app's window closes, before it does (the main process waits at most 5 s: docs/desktop.md › Sync
  * relay). Outside the app nothing. Returns the unsubscribe.

@@ -16,6 +16,10 @@ export const useWindowShown = (): boolean => true;
 /** Darstellung for the Windows app's window (`desktopPlatform.web.ts`): iOS takes `Appearance.setColorScheme` alone. */
 export const setWindowAppearance = (_appearance: "system" | "light" | "dark"): void => undefined;
 
+/** The Windows app's page has drawn its first screen, and when the fix of it that runs was made (`desktopPlatform.web.ts`): expo-updates knows both on the phones. */
+export const pageDrawn = (): void => undefined;
+export const pageMadeAt = (): number | null => null;
+
 /** The Windows app's window closing (`desktopPlatform.web.ts`): never in the iOS app. Returns the unsubscribe. */
 export const onWindowClosing =
   (_flush: () => Promise<void>): (() => void) =>

@@ -22,6 +22,11 @@ but no Windows-only features.
   Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
 - **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
   missing programme a version without it kept on the PC isn't sent until the student names it again.
+- **Urgent fixes of the page, between two Store versions** (`src/main/pageUpdate`): signed with the phones' key for exactly one app
+  version; one start downloads it, the next shows it. It never replaces the main process, the preload, the content policy or the
+  window's options. Anything wrong with it ends at the built-in page: no signature of ours, a changed file, a crash within 10 s of
+  its first screen, two starts without a first screen. **The release asks for none yet** (`apps/desktop/scripts/build.mjs`); any other build takes
+  them from `SA_TEST_PAGE_SITE`, signed for the certificate in the file `SA_TEST_PAGE_CERTIFICATE`.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands

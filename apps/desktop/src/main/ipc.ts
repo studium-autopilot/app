@@ -49,6 +49,8 @@ export interface IpcDeps {
   background: { keep(on: boolean): void | Promise<void>; done(): void };
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
+  /** The page has drawn its first screen (`pageUpdate/loader.ts`). */
+  drawn(): void;
   dataUse(): Promise<DesktopDataUse>;
 }
 
@@ -164,6 +166,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
 
   handle(CHANNELS.windowAppearance, (appearance) => deps.setAppearance(appearance));
   handle(CHANNELS.windowZoom, (change) => deps.zoom(change === "get" ? null : change));
+  handle(CHANNELS.windowDrawn, () => deps.drawn());
   handle(CHANNELS.networkDataUse, () => deps.dataUse());
 
   handle(CHANNELS.notificationsReplace, (plan) => deps.reminders.replace(plan));

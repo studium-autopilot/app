@@ -107,6 +107,7 @@ export const IPC_ARG_SCHEMAS = {
 
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
+  [CHANNELS.windowDrawn]: noArgs,
   [CHANNELS.networkDataUse]: noArgs,
 
   [CHANNELS.notificationsReplace]: args(reminderListSchema),
@@ -189,6 +190,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
 
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
+  [CHANNELS.windowDrawn]: void;
   [CHANNELS.networkDataUse]: DesktopDataUse;
 
   [CHANNELS.notificationsReplace]: void;

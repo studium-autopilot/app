@@ -35,15 +35,16 @@ export interface CentralFetchDeps {
   timeoutMs?: number;
 }
 
-async function readCapped(response: FetchResponseLike, host: string): Promise<Uint8Array> {
+/** The answer's bytes, given up as soon as they are more than `maxBytes`; an urgent fix's files are read with it too (`pageUpdate/`). */
+export async function readCapped(response: FetchResponseLike, host: string, maxBytes: number): Promise<Uint8Array> {
   const declared = Number(response.headers.get("content-length") ?? "");
-  if (Number.isFinite(declared) && declared > CENTRAL_MAX_BYTES) {
+  if (Number.isFinite(declared) && declared > maxBytes) {
     await response.body?.cancel().catch(() => undefined);
     throw new UniError("too-large", { host, bytes: declared });
   }
   if (!response.body) {
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > CENTRAL_MAX_BYTES) throw new UniError("too-large", { host, bytes: bytes.length });
+    if (bytes.length > maxBytes) throw new UniError("too-large", { host, bytes: bytes.length });
     return bytes;
   }
   const reader = response.body.getReader();
@@ -53,7 +54,7 @@ async function readCapped(response: FetchResponseLike, host: string): Promise<Ui
     const { done, value } = await reader.read();
     if (done || !value) break;
     total += value.length;
-    if (total > CENTRAL_MAX_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel().catch(() => undefined);
       throw new UniError("too-large", { host, bytes: total });
     }
@@ -97,7 +98,8 @@ export function createCentralGet(deps: CentralFetchDeps): (url: string) => Promi
         if (answer !== null) clearTimeout(answer);
         answer = null;
         const location = REDIRECTS.has(response.status) ? response.headers.get("location") : null;
-        if (location === null) return { status: response.status, bytes: await readCapped(response, host) };
+        if (location === null)
+          return { status: response.status, bytes: await readCapped(response, host, CENTRAL_MAX_BYTES) };
         await response.body?.cancel().catch(() => undefined);
         const next = URL.canParse(location, current) ? new URL(location, current).href : "";
         if (hop + 1 >= MAX_HOPS || !isCentralUrl(next))
