@@ -1,9 +1,9 @@
 // A WebDAV server as a student runs one (rclone's answers), over HTTPS, with a second door for the probe's questions. Demo data only.
-import { createHash } from "node:crypto"; import { readFileSync } from "node:fs"; import { createServer } from "node:https"; import { createServer as plain } from "node:http";
+import { createHash } from "node:crypto"; import { readFileSync } from "node:fs"; import { createServer } from "node:https"; import { createSecureContext } from "node:tls"; import { createServer as plain } from "node:http";
 const files = new Map(), dirs = new Set(), log = [], logins = new Set(); let cut = null, slow = 0;
 for (const h of ["dav.example.org/ablage/", "other.example.org/neu/"]) dirs.add(h);
 const good = "Basic " + Buffer.from("student:app-passwort").toString("base64");
-createServer({ key: readFileSync("cert/key.pem"), cert: readFileSync("cert/cert.pem") }, (q, s) => {
+createServer({ key: readFileSync("cert/key.pem"), cert: readFileSync("cert/cert.pem"), SNICallback: (h, done) => done(null, h.startsWith("fremd") ? createSecureContext({ key: readFileSync("cert/fremd.key"), cert: readFileSync("cert/fremd.pem") }) : undefined) }, (q, s) => {
   const path = q.headers.host.replace(/:\d+$/, "") + q.url, parts = []; log.push(`${q.method} ${path}`); logins.add(Buffer.from((q.headers.authorization ?? "").slice(6), "base64").toString());
   const end = (c, b = "", h = {}) => s.writeHead(c, h).end(b); const parent = path.replace(/[^/]+\/?$/, "");
   q.on("error", () => 0); q.on("data", (d) => { parts.push(d); if (cut === "upload" && q.method === "PUT" && path.includes("/blobs/")) { cut = null; files.set(path, Buffer.concat(parts).subarray(0, 5)); log.push(`CUT ${path}`); q.socket.destroy(); } });

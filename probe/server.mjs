@@ -34,9 +34,9 @@ try {
   await fill("https://dav.example.org/ablage"); await page.getByText("Verbindung prüfen").last().scrollIntoViewIfNeeded();
   await click("Verbindung prüfen"); let said = answer("Abbrechen", "3-asks"); check("a new address opens a window that names the host", /dav\.example\.org/.test(said));
   check("no: the sheet says so", await shows("Du hast die Adresse nicht bestätigt.")); check("no: nothing reached the server", (await server()).log.length === 0);
-  await click("Verbindung prüfen"); answer("Bestätigen"); check("a certificate nobody knows: not reachable", await shows("Server nicht erreichbar.")); check("and no password went there", (await server()).logins.length === 0);
-  await app.evaluate((_e, pem) => globalThis.saTrust(pem), readFileSync("cert/ca.pem", "utf8"));
-  await click("Verbindung prüfen"); check("confirmed once: no second window, and the check works", await shows("Verbindung geprüft")); shot("4-checked");
+  await fill("https://fremd.example.org/ablage"); await click("Verbindung prüfen"); answer("Bestätigen"); check("a certificate nobody knows: not reachable", await shows("Server nicht erreichbar.")); check("and no password went there", (await server()).logins.length === 0);
+  shot("4a-unknown-certificate"); await fill("https://dav.example.org/ablage"); await click("Verbindung prüfen"); answer("Bestätigen"); check("the home server's own authority, known to Windows alone: the check works", await shows("Verbindung geprüft")); shot("4-checked");
+  await click("Verbindung prüfen"); check("confirmed once: no second window", answer("none", "", 6).includes("no window"));
   check("before the consent only the test file", (await server()).log.every((l) => !/blobs\/./.test(l)) && blobs(await server(), "dav.example.org").length === 0);
   await fill("https://dav.example.org/umgezogen"); await click("Verbindung prüfen"); answer("Bestätigen"); check("an address that redirects: not reachable", await shows("Server nicht erreichbar.")); shot("4b-redirect");
   { const l = (await server()).log; check("and nothing follows it", l.some((x) => x.includes("umgezogen")) && !l.some((x) => x.includes("other."))); }
