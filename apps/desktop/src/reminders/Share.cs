@@ -34,10 +34,15 @@ class Carrier : Form {
     bool eleven = Windows.Foundation.Metadata.ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 14);
     float scale;
     using (var screen = Graphics.FromHwnd(IntPtr.Zero)) scale = screen.DpiX / 96;
-    int width = eleven ? 1 : Math.Max(app.Width, (int)(NeededWidth * scale)), height = eleven ? 1 : Math.Max(app.Height, (int)(NeededHeight * scale));
-    bounds = new Rectangle(app.Left + (app.Width - width) / 2, app.Top + (app.Height - height) / 2, width, height);
+    // Windows puts the share window in the middle of this one, so that has to be on the screen.
+    var screenArea = Screen.FromRectangle(app).WorkingArea;
+    var seen = Rectangle.Intersect(app, screenArea);
+    int width = eleven ? 1 : Math.Max(seen.Width, (int)(NeededWidth * scale)), height = eleven ? 1 : Math.Max(seen.Height, (int)(NeededHeight * scale));
+    bounds = new Rectangle(Within(seen.Left + (seen.Width - width) / 2, screenArea.Left, screenArea.Right - width), Within(seen.Top + (seen.Height - height) / 2, screenArea.Top, screenArea.Bottom - height), width, height);
     if (!eleven) Opacity = 0.01;
   }
+
+  static int Within(int at, int least, int most) { return Math.Max(least, Math.Min(at, most)); }
 
   /// <summary>
   /// Keeps it out of the taskbar. `ShowInTaskbar = false` would as well, but gives it an unseen owner, and Windows 10 makes the share
