@@ -80,6 +80,7 @@ describe("iliasCalendar", () => {
       title: "Beispielgruppe 13",
       until: "2026-10-26",
       untilMinute: 0,
+      description: "Beispielbeschreibung, kurz\nOrt: Beispielraum 1\nTutorin: Beispielperson",
       url: `${GOTO}/grp/9013`,
     });
     expect(real.entries.filter((e) => e.type === "sess")).toMatchObject([
