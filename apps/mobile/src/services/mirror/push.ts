@@ -215,7 +215,9 @@ async function contact(
     server = read?.files ?? m.named;
   }
   // Without `named`, what is known comes from a version of the app that could take a deleted blob for one that is there.
-  if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0) known = new Set();
+  // An upload no list names yet is none of those, and only its answer says that it is whole when the server names no size.
+  if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0)
+    known = new Set(m.unnamed.map((one) => one.file.sha256).filter((sha) => start.known.has(sha)));
   // Notes that replace others go by what is there now, not by what a push before confirmed: one that ended before its manifest,
   // or before it deleted what it replaced.
   const again = [
@@ -235,17 +237,15 @@ async function contact(
   }
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
-  let { falseSizes } = m;
-  const head = async (sha: string) => {
-    const answer = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
-    return answer && falseSizes ? { ...answer, size: undefined } : answer;
-  };
+  const head = (sha: string) => http({ method: "HEAD", path: `blobs/${sha}`, signal });
+  const oddSizes = new Map(Object.entries(m.oddSizes));
   const asked = await askForBlobs({
     entries,
     server,
     unnamed: m.unnamed,
     deleted,
     known,
+    oddSizes,
     again: new Set(again.map((file) => file.sha256)),
     head,
     over,
@@ -269,6 +269,8 @@ async function contact(
     await write({ unnamed, mine, hashes });
   };
   const plan = planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() });
+  // Before they go, too: an upload that breaks off leaves a part, whatever was known of its blob.
+  if (plan.length) await write({ known: [...known], oddSizes: Object.fromEntries(oddSizes) });
   await announce(plan);
   const tried = new Set<string>();
   for (const planned of plan) {
@@ -297,17 +299,15 @@ async function contact(
     if (problem) return stop(problem, { contactAt, known: [...known] });
     known.add(blob.entry.sha256);
     gone.delete(blob.entry.sha256);
-    // It went up again for its size. Still another one, now that the server took it whole: its sizes are no reason to send
-    // anything, or this file would go up at every push.
-    if (odd.has(blob.entry.sha256) && !falseSizes) {
-      const size = (await head(blob.entry.sha256))?.size;
-      falseSizes = size !== undefined && size !== blob.bytes.length;
-    }
+    // It went up again for its size, and the server names the same one for the whole file: that says nothing about this file, which
+    // would go up at every push otherwise.
+    const was = odd.get(blob.entry.sha256);
+    if (was !== undefined && (await head(blob.entry.sha256))?.size === was) oddSizes.set(blob.entry.sha256, was);
     // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
     const { files, pending } = keep();
     await write({
       known: [...known],
-      falseSizes,
+      oddSizes: Object.fromEntries(oddSizes),
       contactAt: rt.deps.clock.now(),
       files: files.length,
       total: files.length + pending,

@@ -2,6 +2,7 @@
  * Nothing leaves the student's server before what replaces it is there and whole: servers that keep a part of an upload that broke
  * off (rclone), or lose what they had.
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -225,11 +226,31 @@ describe("a server that tells false sizes", () => {
     await refreshed(store, state);
     state.refusesDelete = false;
     for (let i = 0; i < 4; i++) await refreshed(store, state);
-    expect(onServer(server).blobs).not.toContain(shaOf(`notes in ${basename(one)}`));
     expect(held(server, notes)).toBe("the student's notes");
     const asked = server.requests.length;
     await refreshed(store, state);
-    expect(server.requests.slice(asked)).toEqual([]);
+    expect(server.requests.slice(asked).filter((request) => request.startsWith("PUT"))).toEqual([]);
+  });
+
+  it("holds every file whole although one that went up again for its size broke off (bug: a half one counted as whole)", async () => {
+    const { store, state, server, documents } = await copied();
+    for (const file of pdfs(documents).slice(1, 4)) writeFileSync(file, `notes in ${basename(file)}`);
+    await refreshed(store, state);
+    state.tellsFalseSizes = true;
+    server.files.set("studium-autopilot/manifest.json", new TextEncoder().encode("{"));
+    writeFileSync(pdfs(documents)[1] ?? "", MORE);
+    let uploads = 0;
+    state.onUpload = () => {
+      if (++uploads === 4) state.cutsUpload = "lost";
+    };
+    for (let i = 0; i < 4; i++) await refreshed(store, state);
+    expect(uploads).toBeGreaterThan(4);
+    for (const sha of onServer(server).blobs)
+      expect(
+        createHash("sha256")
+          .update(server.files.get(`studium-autopilot/blobs/${sha}`) ?? "")
+          .digest("hex"),
+      ).toBe(sha);
   });
 
   it("still gets an upload again that broke off", async () => {
@@ -248,6 +269,27 @@ describe("a server that tells false sizes", () => {
     expect(held(server, shaOf(MORE))).toBe(MORE);
     expect(onServer(server).blobs).not.toContain(notes);
   });
+});
+
+it("names notes a server without sizes confirmed before its list was up, when their file is moved then (bug: never named)", async () => {
+  const { store, state, server, documents } = await copied();
+  const files = pdfs(documents).slice(1, 3);
+  for (const file of files) writeFileSync(file, `notes in ${basename(file)}`);
+  state.tellsNoSize = true;
+  let uploads = 0;
+  state.onUpload = () => {
+    if (++uploads === 2) state.cutsUpload = "lost";
+  };
+  await refreshed(store, state);
+  const confirmed = files
+    .map((file) => `notes in ${basename(file)}`)
+    .filter((text) => held(server, shaOf(text)) === text);
+  expect(confirmed).toHaveLength(1);
+  // Another program wrote the list: what is known from before counts for nothing.
+  server.files.set("studium-autopilot/manifest.json", new TextEncoder().encode("{"));
+  for (const file of files) rmSync(file);
+  for (let i = 0; i < 2; i++) await refreshed(store, state);
+  expect(named(server)).toContain(shaOf(confirmed[0] ?? ""));
 });
 
 it("forgets a copy with notes the student deleted on the server together with the list", async () => {

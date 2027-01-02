@@ -23,6 +23,8 @@ interface BlobQuestion {
   deleted: ReadonlySet<string>;
   /** Blobs that are there and whole: what is asked for joins or leaves them. */
   known: Set<string>;
+  /** See `MirrorValues.oddSizes`: one that no longer holds leaves it. */
+  oddSizes: Map<string, number>;
   /** Blobs to ask for although they are known. */
   again: ReadonlySet<string>;
   head(sha: string): Promise<MirrorAnswer | null>;
@@ -32,7 +34,7 @@ interface BlobQuestion {
 
 /**
  * Asks for every blob not in `known`, and for those of `again`. In `gone`: what isn't there, or only as a part nothing can
- * complete. In `odd`: what is there with another size than it has.
+ * complete. In `odd`: what is there with another size than it has, and that size.
  */
 export async function askForBlobs({
   entries,
@@ -40,12 +42,13 @@ export async function askForBlobs({
   unnamed,
   deleted,
   known,
+  oddSizes,
   again,
   head,
   over,
-}: BlobQuestion): Promise<{ gone: Set<string>; odd: Set<string>; problem: AnswerProblem | null }> {
+}: BlobQuestion): Promise<{ gone: Set<string>; odd: Map<string, number>; problem: AnswerProblem | null }> {
   const gone = new Set<string>();
-  const odd = new Set<string>();
+  const odd = new Map<string, number>();
   // One that is there, but not whole, or nothing says that it is, is neither known, so it goes up again and replaces nothing, nor gone.
   const asked = new Set<string>();
   const here = new Set(entries.map((entry) => entry.sha256));
@@ -62,13 +65,17 @@ export async function askForBlobs({
     // Some servers keep what arrived of an upload that was cut off (rclone). One that names no size is taken at its word only for
     // what it confirmed before: what a manifest names, or an upload of a push that ended before its manifest.
     const whole =
-      answer?.status === 200 && (answer.size === undefined ? listed.has(sha) || known.has(sha) : answer.size === size);
+      answer?.status === 200 &&
+      (answer.size === undefined
+        ? listed.has(sha) || known.has(sha)
+        : answer.size === size || answer.size === oddSizes.get(sha));
     if (whole) {
       known.add(sha);
       continue;
     }
     known.delete(sha);
-    if (answer?.status === 200 && answer.size !== undefined) odd.add(sha);
+    oddSizes.delete(sha);
+    if (answer?.status === 200 && answer.size !== undefined) odd.set(sha, answer.size);
     if (answer?.status !== 200) gone.add(sha);
     // No list names it, and this device has the file with other content or not at all: nothing can complete a part. Without a
     // size it may be the whole one, which counts only while the file is out of reach.
