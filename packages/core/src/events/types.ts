@@ -108,6 +108,11 @@ export interface StudyEvent {
   checkedOn?: IsoDate;
   cancelled: boolean;
   /**
+   * The central entries this event stands for, one per subject, where several of the student's subjects register for their exams
+   * in one window: one date everywhere, and each entry keeps its id, text and source. The app builds it (`sharedWindows.ts`).
+   */
+  sharedBy?: readonly { subject: string; event: StudyEvent }[];
+  /**
    * The student is registered for this exam on Alma's page "Belegungen": which entry says so (`entryKey`), the day of the read,
    * Alma's (first) day of the exam, the semester Alma books it for ("Semester der Leistung") and the form it names ("Mündliche Prüfung").
    * On an Alma exam, and on the date of another source that stands for the same exam.
