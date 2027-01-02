@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'Time to finish a refresh when the student leaves the app, and iOS app refresh for the background task.'
   s.description    = s.summary
-  s.license        = 'MIT'
+  s.license        = 'AGPL-3.0-only'
   s.author         = 'Philip Walter'
   s.homepage       = 'https://github.com/pdotwalt'
   s.platforms      = { :ios => '16.4' }

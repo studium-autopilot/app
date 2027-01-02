@@ -27,4 +27,11 @@ node scripts/web-shot.mjs --build
 3. Ensure `pnpm test`, `pnpm run typecheck`, `pnpm run lint`, and `pnpm run format:check` all pass cleanly.
 4. Open a pull request against `main` describing what changed and how it was proven. Checks run on every PR; comment `@coderabbitai review` once it is ready, and answer the findings. Changes land as one squashed commit.
 
+## License of Contributions
+
+The project is licensed under [AGPL-3.0-only](LICENSE). By opening a pull request you confirm that you may contribute the
+code, license it under AGPL-3.0-only, and grant Philip Walter a perpetual, worldwide, non-exclusive, royalty-free and
+irrevocable right to use, change, distribute and sublicense it under other terms too, including commercially and through app
+stores, whose terms can conflict with the AGPL. You keep your copyright.
+
 For security issues, please see [SECURITY.md](SECURITY.md) instead of opening a public issue.

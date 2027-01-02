@@ -354,7 +354,7 @@ async function main() {
   const own = {
     name: "Studium Autopilot",
     version: "",
-    license: "MIT",
+    license: JSON.parse(readFileSync(join(root, "package.json"), "utf8")).license,
     text: readFileSync(join(root, "LICENSE"), "utf8"),
   };
   const texts = [];

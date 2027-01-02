@@ -9,7 +9,7 @@ university too.
 [![App Store: iPhone, iPad, Mac](https://img.shields.io/badge/App_Store-iPhone_·_iPad_·_Mac-2763bd?logo=apple&logoColor=white)](https://apps.apple.com/de/app/studium-autopilot/id6833452900)
 [![Microsoft Store: Windows](https://img.shields.io/badge/Microsoft_Store-Windows-2763bd?logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9N57V0SJNNWD)
 [![Checks](https://github.com/studium-autopilot/app/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/studium-autopilot/app/actions/workflows/checks.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2763bd)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-2763bd)](LICENSE)
 
 ![Four iPhone screens of the app with demo data: Today with deadline, exam, ECTS and week; AI assistant over MCP quoting slides and GPA; Exams timeline with notifications; Degree path roadmap](docs/images/screens.png)
 
@@ -35,10 +35,10 @@ university login: user name `demo`, any password.
 
 ## How it works
 
-![Public university pages run through an hourly pipeline in which an AI reviews only what changed and rules and a personal-data check vet every entry before it is published as open JSON. ILIAS, Alma and university mail come straight from the student's device, without AI. The app shows today, documents, dates, exams, grades and learning. Optional, with consent: an AI assistant over MCP and end-to-end encrypted sync between devices.](docs/images/sources.png)
+![Public university pages run through an hourly pipeline in which an AI reviews only what changed and rules and a personal-data check vet every entry before it is published as JSON. ILIAS, Alma and university mail come straight from the student's device, without AI. The app shows today, documents, dates, exams, grades and learning. Optional, with consent: an AI assistant over MCP and end-to-end encrypted sync between devices.](docs/images/sources.png)
 
 Public dates (semester dates, exam plans, sign-ups) are the same for everyone, so a pipeline gathers them once an hour
-and publishes the checked result as open JSON in [`ecoba-daten`](https://github.com/studium-autopilot/ecoba-daten).
+and publishes the checked result as public JSON in [`ecoba-daten`](https://github.com/studium-autopilot/ecoba-daten).
 Everything personal (ILIAS, Alma, mail) the app fetches itself, on the student's device, with no server in between and no
 AI.
 
@@ -82,4 +82,12 @@ Tübingen.
 
 Not an official offer of the University of Tübingen. Alma, ILIAS and the examination office remain authoritative.
 [Help](https://studium-autopilot.github.io/hilfe/) · [Privacy policy](https://studium-autopilot.github.io/datenschutz/) ·
-[MIT License](LICENSE)
+[License](LICENSE)
+
+## License
+
+Copyright © 2026–2027 Philip Walter. The code is free software under the
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`): you may use, change and share it, and whoever
+distributes it, or lets others use a changed version over a network, must offer them that version's source under the same
+license.
+Third-party parts keep their own licenses. Versions published before this change stay available under the MIT License.

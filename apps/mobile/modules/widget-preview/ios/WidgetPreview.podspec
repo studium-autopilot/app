@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'Debug view: renders a stored widget timeline entry in the app, through the expo-widgets renderer.'
   s.description    = s.summary
-  s.license        = 'MIT'
+  s.license        = 'AGPL-3.0-only'
   s.author         = 'Philip Walter'
   s.homepage       = 'https://github.com/pdotwalt'
   s.platforms      = { :ios => '16.4' }
