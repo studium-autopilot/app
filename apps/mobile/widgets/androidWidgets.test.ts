@@ -31,20 +31,21 @@ const written = (placed: { width: number; height: number }[] = []) =>
 describe("Android's widget entries", () => {
   it("are the iOS widgets' own, without the colours each of those carries", () => {
     const ios = widgetTimelines(snapshot).next;
-    expect(written().next[0]?.entries).toEqual(
+    expect(written().next[1]?.entries).toEqual(
       ios.map(({ date, props: { items, empty } }) => ({ at: date.getTime(), props: { items, empty } })),
     );
   });
 
-  it("have their texts set once per placed size, and always for the smallest widget", () => {
+  it("have their texts set once per placed size, and always for the smallest widgets", () => {
     const large = { width: 180.6, height: 210.2 };
     const { next } = written([large, large, { width: 0, height: 0 }]);
     expect(next.map(({ width, height }) => [width, height])).toEqual([
+      [110, 110],
       [SMALLEST_SIZES.small.width, SMALLEST_SIZES.small.height],
       [180, 210],
     ]);
     const size = (i: number) => next[i]?.entries[0]?.props.items[0]?.titleSize ?? 0;
-    expect(size(1)).toBeGreaterThan(size(0));
+    expect(size(2)).toBeGreaterThan(size(1));
   });
 
   it("end after the week they cover, and where the list was cut", () => {
@@ -65,6 +66,7 @@ describe("Android's widget entries", () => {
 
 describe("Android's widget declarations", () => {
   const res = join(import.meta.dirname, "../modules/home-widgets/android/src/main/res");
+  const strings = readFileSync(join(res, "values/home_widgets.xml"), "utf8");
   const providers = readdirSync(join(res, "xml")).map((name) => readFileSync(join(res, "xml", name), "utf8"));
 
   it("keep every home-screen widget off the lock screen, which never shows module names (Android 16 and later)", () => {
@@ -73,7 +75,6 @@ describe("Android's widget declarations", () => {
   });
 
   it("name and describe each widget as iOS does", () => {
-    const strings = readFileSync(join(res, "values/home_widgets.xml"), "utf8");
     const text = (name: string) => new RegExp(`<string name="${name}">([^<]*)<`).exec(strings)?.[1];
     const plugin = config.plugins?.find((entry) => Array.isArray(entry) && entry[0] === "expo-widgets");
     const ios = (plugin?.[1] as { widgets: { name: string; displayName: string; description: string }[] }).widgets;

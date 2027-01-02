@@ -1,8 +1,8 @@
 /**
  * What Android's home-screen widgets get (`modules/home-widgets`): the iOS widgets' own entries (`timeline.ts`), so both say the
  * same words at the same moments. Three things differ. Each Android launcher gives a widget its own size and the student may
- * change it, so the texts are set once per size the placed widgets have, and once for the smallest: the module draws the largest
- * set that fits. The colours, the same in every entry, go once. And the week the entries cover has an end (`until`), after which
+ * change it, so the texts are set once per size the placed widgets have, and always for two more (`ALWAYS`), for a widget placed or
+ * resized before the app writes again: the module draws the largest set that fits. The colours, the same in every entry, go once. And the week the entries cover has an end (`until`), after which
  * the widget says so instead of showing its last entry as if it were current.
  */
 import { addDays, berlinToUtc, toBerlin, type WidgetSnapshot } from "@studium-autopilot/core";
@@ -38,10 +38,13 @@ export interface AndroidWidgets {
 /** More sizes than a student has widgets; each costs a week of entries. */
 const MAX_SIZES = 4;
 
-/** The placed sizes in whole dp, each once, and the smallest, which fits every widget placed or resized later. */
-function sizesToSet(placed: readonly WidgetSize[], smallest: WidgetSize): WidgetSize[] {
-  const sizes = new Map<string, WidgetSize>([[`${smallest.width}x${smallest.height}`, smallest]]);
-  for (const size of placed.slice(0, MAX_SIZES)) {
+/** The smallest a widget can be made (`minResizeWidth` and `minResizeHeight` in `res/xml`), and the smallest iPhone's. */
+const ALWAYS = { next: [{ width: 110, height: 110 }, SMALLEST_SIZES.small] };
+
+/** In whole dp, each size once. */
+function sizesToSet(placed: readonly WidgetSize[], always: readonly WidgetSize[]): WidgetSize[] {
+  const sizes = new Map<string, WidgetSize>();
+  for (const size of [...always, ...placed.slice(0, MAX_SIZES)]) {
     const whole = { width: Math.floor(size.width), height: Math.floor(size.height) };
     if (whole.width > 0 && whole.height > 0) sizes.set(`${whole.width}x${whole.height}`, whole);
   }
@@ -71,12 +74,11 @@ export function androidWidgets(
   const from = toBerlin(snapshot.generatedAt);
   const weekEnd = berlinToUtc(addDays(from.date, TIMELINE_DAYS), from.minute);
   const { light, dark } = widgetColours(colourSet);
-  const timelines = (small: WidgetSize) =>
-    widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, small });
+  const timelines = (small: WidgetSize) => widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, small });
   return {
     colours: { light, dark },
     outdated: "Öffne die App, damit hier wieder aktuelle Termine stehen.",
-    next: sizesToSet(placed.next, SMALLEST_SIZES.small).map((size) => set(size, timelines(size).next, weekEnd)),
+    next: sizesToSet(placed.next, ALWAYS.next).map((size) => set(size, timelines(size).next, weekEnd)),
     // Its texts don't depend on its size.
     learn: [set(SMALLEST_SIZES.small, timelines(SMALLEST_SIZES.small).learn, weekEnd)],
   };
