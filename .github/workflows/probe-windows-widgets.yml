@@ -40,6 +40,7 @@ jobs:
     needs: build
     if: "!cancelled() && (needs.build.result == 'success' || contains(github.event.head_commit.message, '[reuse '))"
     permissions: { contents: read, actions: read }
+    strategy: { fail-fast: false, matrix: { way: [winget, api, button] } }
     runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
@@ -47,7 +48,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: package, path: package, run-id: "${{ needs.build.result == 'success' && github.run_id || env.REUSE }}", github-token: "${{ github.token }}" }
-      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/board.ps1 -Package "$PWD\package" -Out "$PWD\out"
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/board.ps1 -Package "$PWD\package" -Out "$PWD\out" -Way ${{ matrix.way }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: board, path: out, retention-days: 7 }
+        with: { name: "board-${{ matrix.way }}", path: out, retention-days: 7 }
