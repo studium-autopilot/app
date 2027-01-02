@@ -96,8 +96,7 @@ export function useScene(input: SceneInput): Scene {
   const names = useNames({
     ...{ list, moves, world, look, frame, still, lane },
     early: moves && !still && place === "start",
-    onLaid: (first, far) =>
-      roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve(),
+    onLaid: (first, far) => (roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve()),
   });
   const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
   useEffect(() => {
