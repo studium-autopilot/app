@@ -73,18 +73,19 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["QDS-FO1", "QDS-EC1a", "QDS-EC10", "QDS-MT"],
   },
   {
-    // M.A. Deutsche Literatur (Deutsches Seminar): DLT-MA-01 to DLT-MA-10.
+    // M.A. Deutsche Literatur and M.A. Germanistische Linguistik (Deutsches Seminar): DLT-MA-01, GLI-MA-09.
     department: "germanistik",
-    pattern: "DLT-MA-[0-9]{2}",
+    pattern: "(?:DLT|GLI)-MA-[0-9]{2}",
     inText: true,
-    examples: ["DLT-MA-01", "DLT-MA-10"],
+    examples: ["DLT-MA-01", "DLT-MA-10", "GLI-MA-01", "GLI-MA-09"],
   },
   {
-    // M.A. English Literatures and Cultures (Englisches Seminar), printed with a space: ELC-MA 01.
+    // The Englisches Seminar's Masters: English Literatures and Cultures and American Studies, printed with a space (ELC-MA 01,
+    // AMS-MA 01), and English Linguistics with a dash (ELI-MA-01).
     department: "anglistik",
-    pattern: "ELC-MA [0-9]{2}",
+    pattern: "(?:ELC|AMS)-MA [0-9]{2}|ELI-MA-[0-9]{2}",
     inText: true,
-    examples: ["ELC-MA 01", "ELC-MA 09"],
+    examples: ["ELC-MA 01", "ELC-MA 09", "AMS-MA 01", "AMS-MA 09", "ELI-MA-01", "ELI-MA-09"],
   },
   {
     // M.A. Literatur- und Kulturtheorie (Fachbereich Neuphilologie): LKT-MA-01.
@@ -110,12 +111,12 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["MA-DiHu-01", "MA-DiHu-03"],
   },
   {
-    // Computerlinguistik at the Seminar für Sprachwissenschaft: ISCL-BA-01, ISCL-MA-07, and the B.A.'s general linguistics
-    // modules ASW-BA-04.
+    // The Seminar für Sprachwissenschaft: Computerlinguistik (ISCL-BA-01, the Nebenfach's ISCL-BANF-01, ISCL-MA-07) and Allgemeine
+    // Sprachwissenschaft (ASW-BA-04, ASW-MA-13).
     department: "sprachwissenschaft",
-    pattern: "(?:ISCL-(?:BA|MA)|ASW-BA)-[0-9]{2}",
+    pattern: "(?:ISCL-(?:BA(?:NF)?|MA)|ASW-(?:BA|MA))-[0-9]{2}",
     inText: true,
-    examples: ["ISCL-BA-01", "ISCL-BA-12", "ASW-BA-04", "ISCL-MA-07"],
+    examples: ["ISCL-BA-01", "ISCL-BA-12", "ISCL-BANF-02", "ASW-BA-04", "ISCL-MA-07", "ASW-MA-13"],
   },
   ...DEUTSCH_OLD_SHAPES,
   ...DEUTSCH_SHAPES,

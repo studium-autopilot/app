@@ -10,4 +10,11 @@ export const INTERNATIONALE_LITERATUREN_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["IL_BA_01", "IL_BA_10", "IL_BA_04_a", "IL_BA_04_b"],
   },
+  {
+    // M.A. Internationale Literaturen: IL_MA_01 to IL_MA_09.
+    department: "germanistik",
+    pattern: "IL_MA_0[1-9]",
+    inText: true,
+    examples: ["IL_MA_01", "IL_MA_09"],
+  },
 ];

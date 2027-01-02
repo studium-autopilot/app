@@ -1,0 +1,593 @@
+{
+  "id": "ma-philosophie-po2026",
+  "programme": "M.A. Philosophie",
+  "university": "Universität Tübingen",
+  "department": "philosophie",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT M.A. Philosophie 2026 (AmtlBek 2026 Nr. 14, S. 234-239)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Rahmenprüfungsordnung für Masterstudiengänge (MRPO 2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Philosophie 2026",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHIL-MA_01-A",
+      "title": "Theoretische Philosophie A",
+      "titleEn": "Theoretische Philosophie A",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_01-B",
+      "title": "Theoretische Philosophie B",
+      "titleEn": "Theoretische Philosophie B",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_01-C",
+      "title": "Theoretische Philosophie C",
+      "titleEn": "Theoretische Philosophie C",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_01-D",
+      "title": "Theoretische Philosophie D",
+      "titleEn": "Theoretische Philosophie D",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_02-A",
+      "title": "Praktische Philosophie A",
+      "titleEn": "Praktische Philosophie A",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_02-B",
+      "title": "Praktische Philosophie B",
+      "titleEn": "Praktische Philosophie B",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_02-C",
+      "title": "Praktische Philosophie C",
+      "titleEn": "Praktische Philosophie C",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_02-D",
+      "title": "Praktische Philosophie D",
+      "titleEn": "Praktische Philosophie D",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_03-A",
+      "title": "Antike Philosophie und Philosophie des Mittelalters A",
+      "titleEn": "Antike Philosophie und Philosophie des Mittelalters A",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_03-B",
+      "title": "Antike Philosophie und Philosophie des Mittelalters B",
+      "titleEn": "Antike Philosophie und Philosophie des Mittelalters B",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_03-C",
+      "title": "Antike Philosophie und Philosophie des Mittelalters C",
+      "titleEn": "Antike Philosophie und Philosophie des Mittelalters C",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_03-D",
+      "title": "Antike Philosophie und Philosophie des Mittelalters D",
+      "titleEn": "Antike Philosophie und Philosophie des Mittelalters D",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_04-A",
+      "title": "Klassiker und Geschichte neuzeitlicher Philosophie A",
+      "titleEn": "Klassiker und Geschichte neuzeitlicher Philosophie A",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_04-B",
+      "title": "Klassiker und Geschichte neuzeitlicher Philosophie B",
+      "titleEn": "Klassiker und Geschichte neuzeitlicher Philosophie B",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_04-C",
+      "title": "Klassiker und Geschichte neuzeitlicher Philosophie C",
+      "titleEn": "Klassiker und Geschichte neuzeitlicher Philosophie C",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_04-D",
+      "title": "Klassiker und Geschichte neuzeitlicher Philosophie D",
+      "titleEn": "Klassiker und Geschichte neuzeitlicher Philosophie D",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_05-A",
+      "title": "Inter- und transdisziplinäre Problemstellungen A",
+      "titleEn": "Inter- und transdisziplinäre Problemstellungen A",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_05-B",
+      "title": "Inter- und transdisziplinäre Problemstellungen B",
+      "titleEn": "Inter- und transdisziplinäre Problemstellungen B",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_05-C",
+      "title": "Inter- und transdisziplinäre Problemstellungen C",
+      "titleEn": "Inter- und transdisziplinäre Problemstellungen C",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_05-D",
+      "title": "Inter- und transdisziplinäre Problemstellungen D",
+      "titleEn": "Inter- und transdisziplinäre Problemstellungen D",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHIL-MA_06",
+      "title": "Masterarbeit (Abschlussmodul)",
+      "titleEn": "Masterarbeit (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (24 CP, 5 Monate, 75 %) und mündliche Prüfung (6 CP, 60 Min., 25 %)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.A. Philosophie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule (sechs aus zwanzig)",
+          "ects": {
+            "min": 90,
+            "max": 90
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "PHIL-MA_01-A",
+              "PHIL-MA_01-B",
+              "PHIL-MA_01-C",
+              "PHIL-MA_01-D",
+              "PHIL-MA_02-A",
+              "PHIL-MA_02-B",
+              "PHIL-MA_02-C",
+              "PHIL-MA_02-D",
+              "PHIL-MA_03-A",
+              "PHIL-MA_03-B",
+              "PHIL-MA_03-C",
+              "PHIL-MA_03-D",
+              "PHIL-MA_04-A",
+              "PHIL-MA_04-B",
+              "PHIL-MA_04-C",
+              "PHIL-MA_04-D",
+              "PHIL-MA_05-A",
+              "PHIL-MA_05-B",
+              "PHIL-MA_05-C",
+              "PHIL-MA_05-D"
+            ],
+            "count": 6
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHIL-MA_06"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "electives"
+            ],
+            "weight": 0.7
+          }
+        ]
+      },
+      "thesis": "PHIL-MA_06",
+      "modelPlan": [
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 30,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 30,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "PHIL-MA_06"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codeSpelling",
+      "modules": [],
+      "note": "The BT prints Phil-MA_01-A, the handbook PHIL-MA_01-A (and once PHI-LMA_05-C, a misprint). The handbook's form is the code."
+    },
+    {
+      "id": "titles",
+      "modules": [],
+      "note": "Titles as in the BT. The handbook calls 03-A to -D 'Antike und Mittelalterliche Philosophie' with four topics (A ethics, B epistemology and metaphysics, C primary sources in the original language, D research methods), 04 'Neuzeitliche Philosophie', 05 'Interdisziplinäre Philosophie'."
+    },
+    {
+      "id": "sameCodesTwoPos",
+      "modules": [],
+      "note": "PO 2021 and PO 2026 print the same codes for the same modules (titles, CP and grading equal; PO 2026 adds the portfolio as a form of exam)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Within an area the modules are taken in the order A, B, C, D (two in the same semester are possible).",
+      "source": "BT § 8 (S. 237)"
+    },
+    {
+      "note": "Students with fewer than 30 CP by the end of FS 3 are invited to an advisory talk.",
+      "source": "BT § 15 (S. 238)"
+    },
+    {
+      "note": "Passed exams cannot be retaken to improve the grade.",
+      "source": "BT § 12 (S. 238)"
+    },
+    {
+      "note": "PHIL-MA_03-C works with sources in Greek or Latin.",
+      "source": "MHB PHIL-MA_03-C (S. 18)"
+    }
+  ]
+}

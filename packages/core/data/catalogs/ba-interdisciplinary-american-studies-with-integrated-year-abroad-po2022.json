@@ -1,0 +1,730 @@
+{
+  "id": "ba-interdisciplinary-american-studies-with-integrated-year-abroad-po2022",
+  "programme": "B.A. Interdisciplinary American Studies with integrated year abroad",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "BT B.A. Interdisciplinary American Studies mit integriertem Auslandsjahr 2022 (AmtlBek 2022 Nr. 29, S. 751-756; geändert AmtlBek 2025 Nr. 7, S. 131)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Interdisciplinary American Studies 2025",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "IAS_BA_01",
+      "title": "Basic Module: Literary Studies",
+      "titleEn": "Basic Module: Literary Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Take-Home Exam",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_02",
+      "title": "Basic Module: Cultural Studies",
+      "titleEn": "Basic Module: Cultural Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (Written Exam)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_03",
+      "title": "Basic Module: Academic English",
+      "titleEn": "Basic Module: Academic English",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Academic Writing I: Klausur (90-105 Min.) oder Hausarbeit (100 %); Oral Communication I unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_05",
+      "title": "Basic Module: Elective Curriculum",
+      "titleEn": "Basic Module: Elective Curriculum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "ein Kurs (6 CP) benotet: Hausarbeit, mündliche Prüfung (20-30 Min.) oder Klausur (60-90 Min.); die übrigen unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_06",
+      "title": "Advanced Module: Themes in Literary and Cultural Studies",
+      "titleEn": "Advanced Module: Themes in Literary and Cultural Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.) über beide Kurse",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_07",
+      "title": "Advanced Module: Research in Literary and Cultural Studies",
+      "titleEn": "Advanced Module: Research in Literary and Cultural Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (Term Paper)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_08",
+      "title": "Advanced Module: Academic English",
+      "titleEn": "Advanced Module: Academic English",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90-105 Min., 50 %) und mündliche Prüfung (30-60 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_09",
+      "title": "Advanced Module: Elective Curriculum",
+      "titleEn": "Advanced Module: Elective Curriculum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "ein Kurs (6 CP) benotet: Hausarbeit, mündliche Prüfung oder Klausur; die übrigen unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_10",
+      "title": "Focus Module: Themes in Literary and Cultural Studies",
+      "titleEn": "Focus Module: Themes in Literary and Cultural Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_11",
+      "title": "Focus Module: Research in Literary and Cultural Studies",
+      "titleEn": "Focus Module: Research in Literary and Cultural Studies",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (Term Paper)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_12",
+      "title": "Focus Module: Academic English",
+      "titleEn": "Focus Module: Academic English",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Advanced Composition: Hausarbeit, oder Translation I: Klausur (90-105 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_13",
+      "title": "Focus Module: Elective Curriculum",
+      "titleEn": "Focus Module: Elective Curriculum",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "zwei Prüfungen (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_14",
+      "title": "Issues in American Literary and Cultural History",
+      "titleEn": "Issues in American Literary and Cultural History",
+      "ects": 18,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (45 Min.) über drei Vorlesungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "IAS_BA_15",
+      "title": "Bachelor Thesis",
+      "titleEn": "Bachelor Thesis",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (ca. 30 Seiten, 10 Wochen)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.A. Interdisciplinary American Studies with integrated year abroad"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 240,
+      "regularStudySemesters": 8,
+      "maxStudySemesters": 16,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basic",
+          "name": "Basic Modules",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_01",
+              "IAS_BA_02",
+              "IAS_BA_03",
+              "IAS_BA_05"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Advanced Modules",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_06",
+              "IAS_BA_07",
+              "IAS_BA_08",
+              "IAS_BA_09"
+            ]
+          }
+        },
+        {
+          "id": "focusStudies",
+          "name": "Focus Modules: Literary and Cultural Studies",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_10",
+              "IAS_BA_11"
+            ]
+          }
+        },
+        {
+          "id": "focusEnglish",
+          "name": "Focus Module: Academic English",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_12"
+            ]
+          }
+        },
+        {
+          "id": "focusElective",
+          "name": "Focus Module: Elective Curriculum",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_13"
+            ]
+          }
+        },
+        {
+          "id": "history",
+          "name": "Issues in American Literary and Cultural History",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_14"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelor Thesis",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "IAS_BA_15"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "yearAbroad",
+          "name": "Auslandsaufenthalt",
+          "ects": {
+            "min": 60,
+            "max": 60
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 0.3
+          },
+          {
+            "blocks": [
+              "history"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "focusStudies"
+            ],
+            "weight": 0.15
+          },
+          {
+            "blocks": [
+              "focusElective"
+            ],
+            "weight": 0.1
+          },
+          {
+            "blocks": [
+              "focusEnglish"
+            ],
+            "weight": 0.05
+          }
+        ]
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "IAS_BA_01",
+          "IAS_BA_02",
+          "IAS_BA_03"
+        ],
+        "requiredEcts": 33,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "IAS_BA_15",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "IAS_BA_01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "IAS_BA_02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "IAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "IAS_BA_03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "IAS_BA_05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "IAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "IAS_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "IAS_BA_14"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IAS_BA_06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "IAS_BA_07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "IAS_BA_08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "IAS_BA_09"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "IAS_BA_08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "IAS_BA_09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "IAS_BA_10"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "IAS_BA_14"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 30,
+          "blocks": [
+            "yearAbroad"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 30,
+          "blocks": [
+            "yearAbroad"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 9,
+          "code": "IAS_BA_11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "IAS_BA_12"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 6,
+          "code": "IAS_BA_13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 3,
+          "code": "IAS_BA_14"
+        },
+        {
+          "kind": "block",
+          "studySemester": 7,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 6,
+          "code": "IAS_BA_13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 9,
+          "code": "IAS_BA_14"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 12,
+          "code": "IAS_BA_15"
+        },
+        {
+          "kind": "block",
+          "studySemester": 8,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "paragraphNumbers",
+      "modules": [],
+      "note": "The amendment of 2025 (AmtlBek 2025 Nr. 7) inserts a new § 2 (admission: English B2) and moves every later paragraph up by one. The numbers here are those printed in 2022, which the pages carry."
+    },
+    {
+      "id": "thesisAdmission",
+      "modules": [
+        "IAS_BA_15"
+      ],
+      "note": "BT § 10 asks for IAS_BA_09 only; the handbook (S. 5) for IAS_BA_01 to -09, -10 and -11. The rules give the ordinance's condition and name the handbook's."
+    },
+    {
+      "id": "electiveCurriculumOutOfGrade",
+      "modules": [
+        "IAS_BA_05"
+      ],
+      "note": "The grade paragraph gives IAS_BA_05 no share but doesn't list it among the excluded modules (it lists IAS_BA_04, which doesn't exist, MHB S. 7). Read as outside the grade; the handbook's list (S. 5) has no share for it either."
+    },
+    {
+      "id": "planSplit",
+      "modules": [],
+      "note": "The handbook gives each semester's CP and which modules lie in it, not how a module over two semesters splits. The split here meets every semester's total; the 21 CP of key skills have no semester in the handbook and fill each up to 30."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An internship of 7 to 10 CP outside the university should be part of the keySkills (six weeks full-time are 10 CP; a report of 1,500 words within 12 weeks after its end).",
+      "source": "MHB 1.3 (S. 5)"
+    },
+    {
+      "note": "The modules build on each other (prerequisites).",
+      "source": "MHB 2.1 (S. 7)"
+    },
+    {
+      "note": "On application the Prüfungsausschuss may allow an exception from the year abroad and names the substitute modules.",
+      "source": "BT § 4 Abs. 4 (S. 753)"
+    }
+  ]
+}

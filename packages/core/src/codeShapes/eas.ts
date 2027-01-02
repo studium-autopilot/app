@@ -1,4 +1,4 @@
-/** The code forms of the B.A. English and American Studies catalogs, spread into `CODE_SHAPES` (`moduleCodeShapes.ts`, where each field is explained). */
+/** The code forms of the B.A. English and American Studies and Interdisciplinary American Studies catalogs, spread into `CODE_SHAPES` (`moduleCodeShapes.ts`, where each field is explained). */
 import type { CodeShape } from "../moduleCodeShapes";
 
 export const EAS_SHAPES: readonly CodeShape[] = [
@@ -16,5 +16,12 @@ export const EAS_SHAPES: readonly CodeShape[] = [
     pattern: "EASNF-EAS_BA_0[67]",
     inText: true,
     examples: ["EASNF-EAS_BA_06", "EASNF-EAS_BA_07"],
+  },
+  {
+    // B.A. Interdisciplinary American Studies, with and without the integrated year abroad: IAS_BA_01 to 15 (there is no 04).
+    department: "anglistik",
+    pattern: "IAS_BA_(?:0[1-35-9]|1[0-5])",
+    inText: true,
+    examples: ["IAS_BA_01", "IAS_BA_05", "IAS_BA_15"],
   },
 ];

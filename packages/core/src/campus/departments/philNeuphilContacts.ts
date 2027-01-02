@@ -1,11 +1,10 @@
 /**
- * Contacts for Fachbereich Neuphilologie (part 1): Germanistik, Anglistik, Romanistik.
+ * Contacts for Fachbereich Neuphilologie (part 1): Germanistik and Romanistik.
  */
 import type { Contact } from "../types";
 import { CHECKED, PHIL, philPruefungsamt, slots, tuebingen } from "./helpers";
 
 const DS = `${PHIL}/neuphilologie/deutsches-seminar`;
-const ES = `${PHIL}/neuphilologie/englisches-seminar`;
 const ROM = `${PHIL}/neuphilologie/romanisches-seminar`;
 
 export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
@@ -16,7 +15,26 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     name: "Studienfachberatung Deutsches Seminar",
     about: "Beratung für B.A. Germanistik, Internationale Literaturen, Lehramt Deutsch und M.A.",
     address: tuebingen("Wilhelmstraße 50"),
-    hours: [],
+    hours: [
+      {
+        kind: "office",
+        programmes: ["ma-internationale-literaturen"],
+        audience: "master",
+        slots: slots([4], "11:00", "12:00"),
+        room: "Raum 318",
+        who: "Dr. Max Roehl",
+      },
+      {
+        kind: "appointment",
+        programmes: ["ma-germanistische-linguistik"],
+        audience: "master",
+        slots: slots([4], "09:30", "10:30"),
+        room: "Raum 416",
+        who: "PD Dr. Maria Averintseva-Klisch",
+        online: true,
+        email: "maria.averintseva@uni-tuebingen.de",
+      },
+    ],
     people: [
       {
         name: "PD Dr. Ulrich Barton",
@@ -38,7 +56,29 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
         name: "Prof. Dr. Sandra Linden & Cornelius Mülke",
         role: "M.A. Deutsche Literatur",
         email: "literaturmaster@ds.uni-tuebingen.de",
-        for: ["master"],
+        programmes: ["ma-deutsche-literatur"],
+      },
+      {
+        name: "Dr. Max Roehl",
+        role: "M.A. Internationale Literaturen",
+        email: "max.roehl@uni-tuebingen.de",
+        phone: "+49 7071 29-78427",
+        room: "Raum 318",
+        programmes: ["ma-internationale-literaturen"],
+      },
+      {
+        name: "PD Dr. Maria Averintseva-Klisch",
+        role: "M.A. Germanistische Linguistik",
+        email: "maria.averintseva@uni-tuebingen.de",
+        phone: "+49 7071 29-73257",
+        room: "Raum 416",
+        programmes: ["ma-germanistische-linguistik"],
+      },
+      {
+        name: "Studentische Beratung",
+        role: "M.A. Germanistische Linguistik",
+        email: "linguistikmaster@ds.uni-tuebingen.de",
+        programmes: ["ma-germanistische-linguistik"],
       },
     ],
     web: `${DS}/studiengaenge/studienberatung/`,
@@ -86,54 +126,6 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     phone: "+49 7071 29-74331",
     web: `${DS}/international/erasmus/`,
     source: { url: `${DS}/international/erasmus/`, checked: CHECKED },
-  },
-
-  // ── Anglistik ──────────────────────────────────────────────────────────────
-  {
-    id: "anglistik-studienfachberatung",
-    department: "anglistik",
-    name: "English Department Helpdesk",
-    about: "Erste Anlaufstelle für Stundenplan, Kurswahl, ALMA und Studium",
-    address: tuebingen("Wilhelmstraße 50"),
-    room: "Raum 555",
-    hours: [
-      {
-        kind: "office",
-        slots: [...slots([2], "12:00", "14:00"), ...slots([3], "10:30", "12:30"), ...slots([4], "11:00", "13:00")],
-        room: "Raum 555",
-      },
-    ],
-    email: "helpdesk@es.uni-tuebingen.de",
-    phone: "+49 7071 29-74542",
-    web: `${ES}/study/help-and-advice/helpdesk/`,
-    source: { url: `${ES}/study/help-and-advice/helpdesk/`, checked: CHECKED },
-  },
-  philPruefungsamt("anglistik", [
-    { name: "Natalia Bezede", role: "Englisches Seminar", phone: "+49 7071 29-72568", room: "Raum 1.24" },
-  ]),
-  {
-    id: "anglistik-fachschaft",
-    department: "anglistik",
-    name: "Fachschaft Anglistik/Amerikanistik",
-    about: "Studentische Vertretung am Englischen Seminar",
-    address: tuebingen("Wilhelmstraße 50"),
-    room: "Raum 139",
-    hours: [{ kind: "meeting", slots: slots([3], "18:15"), room: "Raum 139" }],
-    email: "fachschaft.anglistik.tuebingen@gmail.com",
-    web: `${ES}/study/fachschaft/`,
-    source: { url: `${ES}/study/fachschaft/`, checked: CHECKED },
-  },
-  {
-    id: "anglistik-auslandsbuero",
-    department: "anglistik",
-    name: "ERASMUS Office Englisches Seminar",
-    about: "Erasmus+ und Auslandsstudium am Englischen Seminar",
-    address: tuebingen("Wilhelmstraße 50"),
-    room: "Raum 363",
-    hours: [],
-    email: "erasmus@es.uni-tuebingen.de",
-    web: `${ES}/international/studying-abroad/`,
-    source: { url: `${ES}/international/studying-abroad/`, checked: CHECKED },
   },
 
   // ── Romanistik ─────────────────────────────────────────────────────────────

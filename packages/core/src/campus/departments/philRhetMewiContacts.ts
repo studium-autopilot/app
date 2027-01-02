@@ -9,30 +9,32 @@ const MEWI = `${PHIL}/philosophie-rhetorik-medien/institut-fuer-medienwissenscha
 
 export const PHIL_RHET_MEWI_CONTACTS: readonly Contact[] = [
   // ── Rhetorik ───────────────────────────────────────────────────────────────
+  // Two cards, as a card's own mail and page buttons open one address each.
   {
     id: "rhetorik-studienfachberatung",
     department: "rhetorik",
+    for: ["bachelor", "minor"],
     name: "Studienfachberatung Rhetorik",
     about: "Studienaufbau, Semesterplanung, Prüfungsfristen und Anrechnung",
     address: tuebingen("Wilhelmstraße 50"),
     hours: [],
-    people: [
-      {
-        name: "Jonathan Peterseim",
-        role: "Bachelor Allgemeine Rhetorik",
-        email: "ba-beratung@rhetorik.uni-tuebingen.de",
-        for: ["bachelor", "minor"],
-      },
-      {
-        name: "Dr. Rebecca Kiderlen & Dr. Jutta Beck",
-        role: "Master Allgemeine Rhetorik",
-        email: "ma-beratung@rhetorik.uni-tuebingen.de",
-        for: ["master"],
-      },
-    ],
+    people: [{ name: "Jonathan Peterseim", role: "Bachelor Allgemeine Rhetorik" }],
     email: "ba-beratung@rhetorik.uni-tuebingen.de",
     web: `${RHET}/studium/bachelor/`,
     source: { url: `${RHET}/studium/bachelor/`, checked: CHECKED },
+  },
+  {
+    id: "rhetorik-master-studienfachberatung",
+    department: "rhetorik",
+    for: ["master"],
+    name: "Studienfachberatung Rhetorik",
+    about: "Studienaufbau, Semesterplanung, Prüfungsfristen und Anrechnung",
+    address: tuebingen("Wilhelmstraße 50"),
+    hours: [],
+    people: [{ name: "Dr. Rebecca Kiderlen & Dr. Jutta Beck", role: "Master Allgemeine Rhetorik" }],
+    email: "ma-beratung@rhetorik.uni-tuebingen.de",
+    web: `${RHET}/studium/master/`,
+    source: { url: `${RHET}/studium/master/`, checked: "2027-01-02" },
   },
   {
     id: "rhetorik-sekretariat",

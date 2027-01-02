@@ -1,10 +1,11 @@
 /**
  * Study links ("Studium & Beratung") for Philosophische Fakultät (part 2):
- * Medienwissenschaft, Sprachwissenschaft, Ethnologie, Koreanistik, Kunstgeschichte, UFG, Neuphilologie.
+ * Romanistik, Medienwissenschaft, Sprachwissenschaft, Ethnologie, Koreanistik, Kunstgeschichte, UFG, Neuphilologie.
  */
 import type { Portal } from "../types";
 import { PHIL, ZPA_PHIL, deptLink, philZpaLinks } from "./helpers";
 
+const ROM = `${PHIL}/neuphilologie/romanisches-seminar`;
 const MEWI = `${PHIL}/philosophie-rhetorik-medien/institut-fuer-medienwissenschaft`;
 const SFS = `${PHIL}/neuphilologie/seminar-fuer-sprachwissenschaft`;
 const ETHNO = `${PHIL}/asien-orient-wissenschaften/ethnologie`;
@@ -14,6 +15,52 @@ const UFG = `${PHIL}/altertums-und-kunstwissenschaften/ur-und-fruehgeschichte-un
 const DS = `${PHIL}/neuphilologie/deutsches-seminar`;
 
 export const PHIL_LINKS_B: readonly Portal[] = [
+  // Romanistik
+  deptLink(
+    "romanistik",
+    "studienbeginn",
+    "Studienbeginn Romanistik",
+    "Infoveranstaltung, Einstufungstest und Propädeutikum",
+    `${ROM}/studium/studienbeginn/`,
+  ),
+  deptLink(
+    "romanistik",
+    "pruefungen",
+    "Kurs- und Prüfungsanmeldungen",
+    "Regeln zu ALMA-Kursbelegung und Prüfungsanmeldung",
+    `${ROM}/studium/anmeldungen/`,
+  ),
+  deptLink(
+    "romanistik",
+    "downloads-bachelor",
+    "B.Ed. Romanistik (PO 2022)",
+    "Prüfungsordnungen, Modulhandbücher und Auslandsaufenthalt",
+    `${ROM}/studium/studiengaenge/bed/bed-neu-ab-ws-2223/`,
+    ["teaching"],
+  ),
+  deptLink(
+    "romanistik",
+    "downloads-master",
+    "M.Ed. Romanistik",
+    "Prüfungsordnungen, Modulhandbücher und Masterarbeit",
+    `${ROM}/studium/studiengaenge/med/`,
+    ["teaching"],
+  ),
+  deptLink(
+    "romanistik",
+    "pruefungsamt",
+    "Prüfungsamt Geisteswissenschaften",
+    "Zuständigkeiten, Fristen und Formulare (ZPA)",
+    `${ZPA_PHIL}/`,
+  ),
+  deptLink(
+    "romanistik",
+    "aktuelles",
+    "Romanisches Seminar",
+    "Aktuelles und Informationen des Seminars",
+    `${ROM}/home/`,
+  ),
+
   // Medienwissenschaft
   deptLink(
     "medienwissenschaft",
