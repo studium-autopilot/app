@@ -20,12 +20,26 @@ import type { ScheduledNotification } from "./notifier";
 const expo = vi.hoisted(() => ({
   channels: new Map<string, Record<string, unknown>>(),
   scheduled: [] as {
+    identifier?: string;
     content: { title: string; body: string; data: Record<string, unknown> };
     trigger: Record<string, unknown>;
   }[],
   exact: false,
   asked: 0,
+  /** What the app changed about its alarms, in order; after this many changes Android ends the app and nothing later arrives. */
+  changes: [] as string[],
+  endsAfter: Infinity,
 }));
+const change = (name: string, run: () => void): Promise<void> => {
+  if (expo.changes.length >= expo.endsAfter) return new Promise(() => undefined);
+  expo.changes.push(name);
+  run();
+  return Promise.resolve();
+};
+const drop = (id: string | undefined) => {
+  const at = expo.scheduled.findIndex((one) => one.identifier !== undefined && one.identifier === id);
+  if (at >= 0) expo.scheduled.splice(at, 1);
+};
 const platform = vi.hoisted(() => ({ OS: "android", Version: 35 }));
 vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-notifications", () => ({
@@ -37,8 +51,15 @@ vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => undefined,
   setNotificationChannelAsync: async (id: string, channel: Record<string, unknown>) =>
     void expo.channels.set(id, channel),
-  cancelAllScheduledNotificationsAsync: async () => void expo.scheduled.splice(0),
-  scheduleNotificationAsync: async (request: (typeof expo.scheduled)[number]) => void expo.scheduled.push(request),
+  getAllScheduledNotificationsAsync: async () => [...expo.scheduled],
+  cancelAllScheduledNotificationsAsync: () => change("remove all", () => void expo.scheduled.splice(0)),
+  cancelScheduledNotificationAsync: (id: string) => change(`remove ${id}`, () => drop(id)),
+  // Android keeps one alarm per id: setting it again replaces it.
+  scheduleNotificationAsync: (request: (typeof expo.scheduled)[number]) =>
+    change(`set ${request.identifier}`, () => {
+      drop(request.identifier);
+      expo.scheduled.push(request);
+    }),
   getPermissionsAsync: async () => ({ status: "granted", canAskAgain: true }),
   requestPermissionsAsync: async () => ({ status: "granted", canAskAgain: true }),
 }));
@@ -88,6 +109,8 @@ const planned = (): ScheduledNotification[] =>
 beforeEach(() => {
   expo.channels.clear();
   expo.scheduled.splice(0);
+  expo.changes.splice(0);
+  expo.endsAfter = Infinity;
 });
 
 describe("Android's lock screen (rule 10)", () => {
@@ -169,4 +192,36 @@ it("says whether reminders ring on time, which Android asks about from version 1
   expect(await punctual?.allowed()).toBe(true);
   platform.Version = 30;
   expect(await punctual?.allowed()).toBeNull();
+});
+
+describe("a new plan of the reminders", () => {
+  const plan = (...ids: string[]): ScheduledNotification[] =>
+    ids.map((id) => ({ id, at: 1_000_000, title: "Frist morgen", body: `${id} morgen`, target: reminderTarget(id) }));
+  const pending = () => expo.scheduled.map((one) => one.identifier).sort();
+
+  it("sets every reminder again in place, so that exact alarms count once allowed, and removes last", async () => {
+    await createExpoNotifier().replaceScheduled(plan("a", "b", "old"));
+    expo.changes.splice(0);
+    await createExpoNotifier().replaceScheduled(plan("a", "b", "new"));
+    expect(expo.changes).toEqual(["set a", "set b", "set new", "remove old"]);
+    expect(pending()).toEqual(["a", "b", "new"]);
+  });
+
+  it("leaves the student every reminder both plans share, wherever Android ends the app", async () => {
+    for (let changes = 0; changes <= 4; changes++) {
+      expo.endsAfter = Infinity;
+      await createExpoNotifier().replaceScheduled(plan("a", "b", "old"));
+      expo.changes.splice(0);
+      expo.endsAfter = changes;
+      void createExpoNotifier().replaceScheduled(plan("a", "b", "new"));
+      await vi.waitFor(() => expect(expo.changes).toHaveLength(changes));
+      expect(pending(), `after ${changes} changes`).toEqual(expect.arrayContaining(["a", "b"]));
+    }
+  });
+
+  it("clears everything when the student switches reminders off", async () => {
+    await createExpoNotifier().replaceScheduled(plan("a", "b"));
+    await createExpoNotifier().replaceScheduled([]);
+    expect(pending()).toEqual([]);
+  });
 });

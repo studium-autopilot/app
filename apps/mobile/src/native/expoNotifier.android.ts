@@ -12,6 +12,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { androidPermission, keystoreAskedMark, type AskedMark } from "./expoNotifierPermission.android";
 import type { NotificationChannelId, NotificationContent, Notifier } from "./notifier";
+import { movePlan, type ReminderSystem } from "./pendingReminders";
 
 export { showNotificationsInForeground } from "./expoNotifierForeground";
 
@@ -48,6 +49,20 @@ function setUpChannels(): Promise<void> {
   ).then(() => undefined);
 }
 
+const reminders: ReminderSystem<Notifications.NotificationRequest> = {
+  pending: () => Notifications.getAllScheduledNotificationsAsync(),
+  // Every one is set again, in place: an alarm set before the student allowed exact ones would stay late.
+  same: () => false,
+  add: (n) =>
+    Notifications.scheduleNotificationAsync({
+      identifier: n.id,
+      content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: n.target.channel },
+    }),
+  remove: (id) => Notifications.cancelScheduledNotificationAsync(id),
+  limit: Infinity,
+};
+
 /** Android 12: the first version that asks the student about exact alarms. */
 const ASKS_EXACT_ALARMS = 31;
 
@@ -76,14 +91,8 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
     replaceScheduled(list) {
       const run = replacing.then(async () => {
         await ready();
-        await Notifications.cancelAllScheduledNotificationsAsync();
-        for (const n of list) {
-          await Notifications.scheduleNotificationAsync({
-            identifier: n.id,
-            content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
-            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: n.target.channel },
-          });
-        }
+        // Nothing planned means reminders are switched off: everything goes, whatever Android says is pending.
+        await (list.length ? movePlan(reminders, list) : Notifications.cancelAllScheduledNotificationsAsync());
       });
       replacing = run.catch(() => undefined);
       return run;
