@@ -84,7 +84,7 @@ export interface TopicStateInput {
   followedGroups: number;
   /** KI-Assistenten's state (`assistantState`). */
   assistant?: { text: string; tone: SettingTone };
-  /** The Windows app's screens (`desktopScreens`), whose Mitteilungen are always off: nothing the student could set. */
+  /** The Windows app's screens (`desktopScreens`), whose Mitteilungen Windows' settings never report as off. */
   desktop?: boolean;
 }
 
@@ -103,7 +103,7 @@ export function topicState(id: TopicId, input: TopicStateInput): { text: string;
     }
     case "mitteilungen":
       if (input.notifications === "unknown") return null;
-      // Turned off in iOS's settings is a problem the student can fix there; the Windows app has none to turn on.
+      // Turned off in iOS's settings is a problem the student can fix there; the Windows app never hears of it.
       return input.notifications === "on"
         ? { text: "An", tone: "muted" }
         : { text: "Aus", tone: input.notifications === "denied" && !input.desktop ? "warn" : "muted" };
