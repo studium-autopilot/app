@@ -13,7 +13,12 @@ import { MATHNAT_LINKS_B } from "./mathnatLinksB";
 import { MATHNAT_PLACES, MATHNAT_PORTALS } from "./mathnatPlaces";
 import { MEDIZIN_CONTACTS } from "./medizin";
 import { MEDIZIN_LINKS, MEDIZIN_PLACES, MEDIZIN_PORTALS } from "./medizinPages";
-import { PHARMAZIE_CONTACTS, PHARMAZIE_LINKS, PHARMAZIE_PLACES, PHARMAZIE_PORTALS } from "./pharmazie";
+import {
+  PHARMAZIE_STATE_EXAM_CONTACTS,
+  PHARMAZIE_STATE_EXAM_LINKS,
+  PHARMAZIE_STATE_EXAM_PLACES,
+  PHARMAZIE_STATE_EXAM_PORTALS,
+} from "./pharmazieStateExam";
 import { PHIL_ALTERTUM_CONTACTS } from "./philAltertumContacts";
 import { PHIL_AOI_CONTACTS } from "./philAoiContacts";
 import { PHIL_LINKS_A } from "./philLinksA";
@@ -39,7 +44,7 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...WISO_EZW_EKW_CONTACTS,
   ...JURA_STATE_EXAM_CONTACTS,
   ...MEDIZIN_CONTACTS,
-  ...PHARMAZIE_CONTACTS,
+  ...PHARMAZIE_STATE_EXAM_CONTACTS,
   ...WISO_THEOL_JURA_CONTACTS,
   ...PHIL_NEUPHIL_CONTACTS,
   ...PHIL_SPRACH_NEUPHIL_CONTACTS,
@@ -55,7 +60,7 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
   ...MEDIZIN_LINKS,
-  ...PHARMAZIE_LINKS,
+  ...PHARMAZIE_STATE_EXAM_LINKS,
   ...PHIL_LINKS_A,
   ...PHIL_LINKS_B,
 ];
@@ -64,7 +69,7 @@ export const DEPARTMENT_PLACES: readonly Place[] = [
   ...MATHNAT_PLACES,
   ...WISO_OTHER_PLACES,
   ...MEDIZIN_PLACES,
-  ...PHARMAZIE_PLACES,
+  ...PHARMAZIE_STATE_EXAM_PLACES,
   ...PHIL_PLACES,
 ];
 
@@ -72,6 +77,6 @@ export const DEPARTMENT_PORTALS: readonly Portal[] = [
   ...MATHNAT_PORTALS,
   ...WISO_OTHER_PORTALS,
   ...MEDIZIN_PORTALS,
-  ...PHARMAZIE_PORTALS,
+  ...PHARMAZIE_STATE_EXAM_PORTALS,
   ...PHIL_PORTALS,
 ];

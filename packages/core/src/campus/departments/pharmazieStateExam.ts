@@ -13,12 +13,15 @@ const INSTITUTE =
 const STUDY = `${INSTITUTE}/studium-der-pharmazie-staatsexamen`;
 const LPA = "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-pharmazie";
 const HOUSE = tuebingen("Auf der Morgenstelle 8", "72076");
+/** The department also runs a Master, whose students have an adviser and pages of their own. */
+const ONLY: Portal["for"] = ["stateExam"];
 const BY_APPOINTMENT: readonly OfficeHours[] = [{ kind: "appointment", slots: [] }];
 
-export const PHARMAZIE_CONTACTS: readonly Contact[] = [
+export const PHARMAZIE_STATE_EXAM_CONTACTS: readonly Contact[] = [
   {
-    id: "pharmazie-pruefungsamt",
+    id: "pharmazie-staatsexamen-pruefungsamt",
     department,
+    for: ONLY,
     name: "Prüfungsamt Pharmazie",
     about: "Module des Grundstudiums, Antrag für P1, Atteste. Schreib von deiner Uni-Adresse und mit Matrikelnummer",
     address: HOUSE,
@@ -30,8 +33,9 @@ export const PHARMAZIE_CONTACTS: readonly Contact[] = [
     source: { url: `${ZPA}/weitere-externe-pruefungsaemter/`, checked: CHECKED },
   },
   {
-    id: "pharmazie-studienfachberatung",
+    id: "pharmazie-staatsexamen-studienfachberatung",
     department,
+    for: ONLY,
     name: "Studienfachberatung Pharmazie",
     about: "Studienverlauf, Kurse, Vorsitz des Prüfungsausschusses",
     address: HOUSE,
@@ -44,8 +48,9 @@ export const PHARMAZIE_CONTACTS: readonly Contact[] = [
     source: { url: "https://uni-tuebingen.de/studium/beratung-und-info/studienfachberatung/", checked: CHECKED },
   },
   {
-    id: "pharmazie-sekretariat",
+    id: "pharmazie-staatsexamen-sekretariat",
     department,
+    for: ONLY,
     name: "Leistungsübersicht für P2",
     about: "Sekretariat Pharmazeutische Technologie: schickt deine Nachweise an das Landesprüfungsamt",
     address: HOUSE,
@@ -57,8 +62,9 @@ export const PHARMAZIE_CONTACTS: readonly Contact[] = [
     source: { url: `${INSTITUTE}/pharmazeutische-technologie/`, checked: CHECKED },
   },
   {
-    id: "pharmazie-landespruefungsamt",
+    id: "pharmazie-staatsexamen-landespruefungsamt",
     department,
+    for: ONLY,
     name: "Landesprüfungsamt",
     about: "P2, P3 und Praktisches Jahr: Antrag, Zulassung, Rücktritt, Zeugnis",
     hours: [{ kind: "mail", slots: [] }],
@@ -74,8 +80,9 @@ export const PHARMAZIE_CONTACTS: readonly Contact[] = [
 ];
 
 const entry = (suffix: string, name: string, about: string, url: string, holds?: Portal["holds"]): Portal => ({
-  id: `pharmazie-${suffix}`,
+  id: `pharmazie-staatsexamen-${suffix}`,
   department,
+  for: ONLY,
   name,
   about,
   url,
@@ -83,7 +90,7 @@ const entry = (suffix: string, name: string, about: string, url: string, holds?:
   source: { url, checked: CHECKED },
 });
 
-export const PHARMAZIE_LINKS: readonly Portal[] = [
+export const PHARMAZIE_STATE_EXAM_LINKS: readonly Portal[] = [
   entry("studium", "Ablauf des Studiums", "Semester, Anmeldung in Alma, Formular bei Krankheit", `${STUDY}/ablauf/`),
   entry(
     "stundenplan-ws",
@@ -117,7 +124,7 @@ export const PHARMAZIE_LINKS: readonly Portal[] = [
   ),
 ];
 
-export const PHARMAZIE_PORTALS: readonly Portal[] = [
+export const PHARMAZIE_STATE_EXAM_PORTALS: readonly Portal[] = [
   entry("moodle", "Moodle", "Skripte und Unterlagen deiner Kurse", "https://moodle.zdv.uni-tuebingen.de/", "documents"),
   entry(
     "moodle-pruefungsamt",
@@ -128,10 +135,11 @@ export const PHARMAZIE_PORTALS: readonly Portal[] = [
   ...morgenstelleLibPortals(department),
 ];
 
-export const PHARMAZIE_PLACES: readonly Place[] = [
+export const PHARMAZIE_STATE_EXAM_PLACES: readonly Place[] = [
   {
-    id: "pharmazie-institut",
+    id: "pharmazie-staatsexamen-institut",
     department,
+    for: ONLY,
     name: "Pharmazeutisches Institut",
     about: "Auf der Morgenstelle 8 (Gebäude B): Praktika, Prüfungsamt, Sekretariate",
     address: HOUSE,
