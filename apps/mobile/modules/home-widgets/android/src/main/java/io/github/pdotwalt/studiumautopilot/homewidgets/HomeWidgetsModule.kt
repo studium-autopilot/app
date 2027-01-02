@@ -18,7 +18,8 @@ class HomeWidgetsModule : Module() {
     Function("write") { widgets: String ->
       val context = context()
       Entries.write(context, widgets)
-      for (widget in listOf(NextDateWidget(), LearnWidget(), TodayWidget(), WeekWidget())) widget.redraw(context)
+      val lock = listOf(LockNextWidget(), LockClassWidget())
+      for (widget in listOf(NextDateWidget(), LearnWidget(), TodayWidget(), WeekWidget()) + lock) widget.redraw(context)
     }
   }
 
