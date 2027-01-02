@@ -49,9 +49,10 @@ function sums(slices: readonly Slice[]) {
   return { fixed, open, weight };
 }
 
-function outcome(scale: GradeScale, target: number, slices: readonly Slice[], current: number): TargetOutlook {
+function outcome(scale: GradeScale, target: number, slices: readonly Slice[], current: number | null): TargetOutlook {
   const { fixed, open, weight } = sums(slices);
-  if (open < EPSILON || weight < EPSILON) return { kind: "done", reached: asGoodAs(scale, current, target) };
+  if (open < EPSILON || weight < EPSILON)
+    return current === null ? { kind: "none" } : { kind: "done", reached: asGoodAs(scale, current, target) };
   const points = isPoints(scale);
   // The Gesamtnote is cut to its decimals, which on points can only lower it: the least grade it can end on that reaches the target.
   const aim = points ? ceilDecimals(target, scale.decimals) : target;
@@ -77,7 +78,7 @@ export function targetOutlook(
   const grade = overallGrade(catalog, states, choice, courses);
   // A Zielnote typed on the other scale (`targetOn`) is none.
   const aim = targetOn(catalog.grades, target);
-  if (aim === undefined || grade.grade === null) return { kind: "none" };
+  if (aim === undefined || (grade.grade === null && !grade.partial)) return { kind: "none" };
   const totals = groupTotals(catalog, states, choice, courses);
   const slices = grade.groups.map((group, index) => ({
     weight: group.weight,

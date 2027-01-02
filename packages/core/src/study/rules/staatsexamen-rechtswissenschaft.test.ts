@@ -17,6 +17,7 @@ import { attemptsExhausted } from "../view/resitDue";
 import { catalogIssues } from "./check";
 import { ectsSummary } from "./ects";
 import { overallGrade } from "./grade";
+import { targetOutlook } from "./targetOutlook";
 import { planCheck } from "./plan";
 import type { ProgrammeCatalog, TrackRules } from "./types";
 
@@ -99,32 +100,52 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     expect(summer.furtherDeadlines?.[0]).toMatchObject({ due: "2029-03-31", deadline: "2030-03-31" });
   });
 
-  it("brings the Orientierungsprüfung's last day forward once a part failed: it repeats only in the next study semester", () => {
-    const deadline = (state: Partial<ModuleState>, profile = {}, today = TODAY) =>
-      ectsSummary(data([{ code: "OP GL", status: "failed", ...state }], profile), today).orientation?.deadline;
+  it("gives a failed part's last day only where its semester is sure, else the outer limit", () => {
+    const status = (state: Partial<ModuleState>, profile = {}, today = TODAY) => {
+      const { orientation } = ectsSummary(data([{ code: "OP GL", status: "failed", ...state }], profile), today);
+      return [orientation?.deadline, orientation?.assumed ?? false, orientation?.earlier];
+    };
     // StudPrO § 3 (1), (2): failed in the first semester, so passed by the end of the second, not the third.
-    expect(deadline({})).toBe("2027-09-30");
-    expect(deadline({}, { leaveSemesters: ["SS 2027"] })).toBe("2028-03-31");
-    expect(deadline({}, { studyStart: "SS 2026" })).toBe("2027-03-31");
-    // Planning, registering or failing the repeat never shows a later day: the semester entered may be either exam's.
+    expect(status({})).toEqual(["2027-09-30", false, undefined]);
+    expect(status({}, { leaveSemesters: ["SS 2027"] }, "2027-05-02")).toEqual(["2028-03-31", false, undefined]);
+    // In the second it may have been failed in either: the third semester is the outer limit, the second the earlier case's.
+    for (const today of ["2027-04-01", "2027-07-20", "2027-09-30"])
+      expect(status({}, {}, today)).toEqual(["2028-03-31", true, "2027-09-30"]);
+    // Planning, registering or failing the repeat tells no semester of the failure.
     for (const plannedSemester of ["WS 2026/27", "SS 2027", "WS 2027/28"])
-      for (const attempt of [1, 2]) expect(deadline({ plannedSemester, attempt })).toBe("2027-09-30");
-    expect(deadline({ status: "registered", attempt: 2 })).toBe("2027-09-30");
-    expect(deadline({ status: "open", attempt: 2 })).toBe("2027-09-30");
-    // Still open in the third semester, it was failed in the second: the rule's own last day.
-    expect(deadline({}, {}, "2027-11-02")).toBe("2028-03-31");
-    // On leave after the second semester the third is still to come, so the exam isn't missed.
-    expect(deadline({}, { leaveSemesters: ["WS 2027/28"] }, "2027-11-02")).toBe("2028-09-30");
-    expect(summary([{ code: "OP ZR", status: "failed" }]).orientation?.deadline).toBe("2028-03-31");
-    expect(summary(passed("OP GL", "OP ZR", "OP StR")).orientation?.deadline).toBe("2028-03-31");
-    // Only the first of these days is sure: whoever failed the part earlier than assumed has an earlier one.
-    const assumed = (code: string, today = TODAY) =>
-      ectsSummary(data([{ code, status: "failed" }]), today).orientation?.assumed;
-    expect([assumed("OP GL"), assumed("OP GL", "2027-09-30")]).toEqual([undefined, undefined]);
-    expect([assumed("OP GL", "2027-10-01"), assumed("OP ZR")]).toEqual([true, true]);
-    expect(summary([]).orientation?.assumed).toBeUndefined();
+      for (const attempt of [1, 2])
+        expect(status({ plannedSemester, attempt }, {}, "2027-07-20")).toEqual(["2028-03-31", true, "2027-09-30"]);
+    expect(status({ status: "registered", attempt: 2 }, {}, "2027-07-20")[0]).toBe("2028-03-31");
+    expect(status({ status: "open", attempt: 2 })[0]).toBe("2027-09-30");
+    expect(summary(passed("OP GL", "OP ZR", "OP StR")).orientation?.assumed).toBeUndefined();
     const failed = studyProgress(data([{ code: "OP GL", status: "failed" }]), TODAY).milestones[0];
     expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
+  });
+
+  it("never dates a failed part too early or too late, for every start, semester of the failure and leave semester", () => {
+    const names = ["SS 2026", "WS 2026/27", "SS 2027", "WS 2027/28", "SS 2028", "WS 2028/29"];
+    const endOf = (name: string) =>
+      name.startsWith("SS") ? `${name.slice(3)}-09-30` : `${Number(name.slice(3, 7)) + 1}-03-31`;
+    for (const [start, leave] of [0, 1].flatMap((s) => [0, 1, 2, 3].map((l) => [s, l] as const))) {
+      // `leave` 0: none; else the semester after that many others.
+      const all = names.slice(start);
+      const study = all.filter((_, index) => leave === 0 || index !== leave);
+      const profile = { studyStart: all[0] ?? null, leaveSemesters: leave === 0 ? [] : all.slice(leave, leave + 1) };
+      for (const failedIn of [1, 2])
+        for (const now of all.slice(all.indexOf(study[failedIn - 1]!), all.indexOf(study[2]!) + 1)) {
+          // By hand: repeated in the next study semester, all of it by the end of the third.
+          const right = endOf(study[failedIn]!);
+          const states = [{ code: "OP GL", status: "failed" }] as const;
+          const one = ectsSummary(data(states, profile), endOf(now)).orientation!;
+          const said = [one.deadline, ...(one.earlier ? [one.earlier] : [])];
+          const where = `start ${start}, leave ${leave}, failed in ${failedIn}, seen in ${now}`;
+          if (one.assumed) {
+            expect(one.deadline >= right, where).toBe(true);
+            // A day still ahead is always among those said.
+            if (right >= endOf(now)) expect(said, where).toContain(right);
+          } else expect(one.deadline, where).toBe(right);
+        }
+    }
   });
 
   it("asks the Zwischenprüfung in all three fields, which a passed Übung doesn't replace", () => {
@@ -156,6 +177,13 @@ describe("Staatsexamen Rechtswissenschaft", () => {
 
   it("weighs the Staatsprüfung 70 and the Universitätsprüfung 30, cut after two decimals", () => {
     const graded = (code: string, grade: number): ModuleState => ({ code, status: "passed", grade });
+    // JAPrO § 34: formed only from both, so one alone stays what it is.
+    const one = overallGrade(law, [graded("UP SPB", 11.47), { code: "StP", status: "passed" }], "winter");
+    expect(one).toMatchObject({ grade: null, partial: [{ name: "Uni-Prüfung", grade: 11.47 }], missing: ["StP"] });
+    expect(overallGrade(law, [graded("StP", 9)], "winter").partial).toEqual([{ name: "Staatsprüfung", grade: 9 }]);
+    expect(overallGrade(law, [], "winter").partial).toBeUndefined();
+    // 0,7 · x + 0,3 · 11,47 = 9,5: what the other exam needs is still said.
+    expect(targetOutlook(law, [graded("UP SPB", 11.47)], "winter", 9.5)).toEqual({ kind: "needs", average: 8.66 });
     // JAPrO § 34 (2): 0,70 · 9,13 + 0,30 · 11,47 = 6,391 + 3,441 = 9,832 → 9,83. The Übungen count in neither.
     const both = [graded("StP", 9.13), graded("UP SPB", 11.47), graded("ÜF ZR", 4)];
     expect(overallGrade(law, both, "winter").grade).toBe(9.83);
