@@ -15,6 +15,7 @@ import {
   shibbolethRoutes,
   type Rig,
 } from "./testing/fakeUniversity";
+import { preparePasswordForm } from "./password";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -54,6 +55,56 @@ describe("uni stored password and login safety (rule 10)", () => {
       expect(await kindOf(check.gate.text(bad, null)), bad.url + bad.body).toBe("blocked-host");
     }
     expect(check.hops).toEqual([]);
+  });
+
+  it("gives the stored password only to the user name it was stored with, and ends any other login without a trace", async () => {
+    const claims = { taken: 0, released: 0 };
+    const prepare = (service: "ilias" | "alma", url: string, form: readonly (readonly [string, string])[]) =>
+      preparePasswordForm(
+        { service, url, method: "POST", redirect: "manual", form },
+        {
+          placeholder: PLACEHOLDER,
+          readStored: async (userName) => (userName === "abc12345" ? SECRET : null),
+          claim: async () => (claims.taken++, { release: () => void claims.released++ }),
+        },
+      );
+    const alma = "https://alma.uni-tuebingen.de/alma/rds?state=user&type=1&category=auth.login";
+    const sent = await prepare("alma", alma, [
+      ["asdf", "abc12345"],
+      ["fdsa", PLACEHOLDER],
+    ]);
+    expect(sent).toEqual({
+      form: [
+        ["asdf", "abc12345"],
+        ["fdsa", SECRET],
+      ],
+      usesStored: true,
+    });
+    expect(claims).toEqual({ taken: 1, released: 0 });
+    for (const login of [
+      prepare("alma", alma, [
+        ["asdf", "xyz98765"],
+        ["fdsa", PLACEHOLDER],
+      ]),
+      prepare("alma", alma, [["fdsa", PLACEHOLDER]]),
+      prepare("ilias", SSO, [
+        ["j_username", "xyz98765"],
+        ["j_password", PLACEHOLDER],
+      ]),
+      prepare("ilias", SSO, [
+        ["asdf", "abc12345"],
+        ["j_username", "xyz98765"],
+        ["j_password", PLACEHOLDER],
+      ]),
+    ])
+      expect(await kindOf(login)).toBe("aborted");
+    expect(claims).toEqual({ taken: 5, released: 4 });
+
+    const gone = rig(shibbolethRoutes(html(SAML_FORM)), null);
+    expect((await logIn(gone)).kind).toBe("unavailable");
+    expect(gone.hops.filter((hop) => hop.method === "POST")).toEqual([]);
+    expect(await gone.watch.mayUseStored("ilias")).toBe(true);
+    expect(gone.saved().services.ilias.pausedUntil).toBeNull();
   });
 
   it("locks on rejection, pauses 24 h on unclear answer, never auto-consents, and sends at most one concurrent login", async () => {
