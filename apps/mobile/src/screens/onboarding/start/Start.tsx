@@ -7,12 +7,15 @@ import { desktopScreens } from "../../../native/desktopPlatform";
 import { eduVpnLink } from "../../../runtime/eduVpn";
 import { useReduceMotion, useTheme } from "../../../ui";
 import { useScene } from "./ground/useScene";
-import { BEGIN, flowAfter } from "./model/flow";
+import { BEGIN, flowAfter, stepOf, type Page } from "./model/flow";
 import { useReach } from "./model/reading";
 import type { FirstStart } from "./model/useFirstStart";
+import { useLists } from "./model/useLists";
 import { Opening } from "./pages/Opening";
+import { SearchHead } from "./pages/SearchHead";
 import { SignIn } from "./pages/SignIn";
 import { Waiting, type Words } from "./pages/Waiting";
+import { DegreeBar } from "./parts/DegreeBar";
 import { Key, type KeyProps } from "./parts/Key";
 import { barPlace, headTop, overBar } from "./parts/place";
 import { Show } from "./parts/Show";
@@ -22,6 +25,9 @@ import { useKeyboardLift } from "./parts/useKeyboardLift";
 
 /** Where the opening's words end before they have been measured. */
 const WORDS = 140;
+/** The degrees come once the keys have come together, in ms. */
+const TABS = 420;
+const NOT_IN_ALMA = "Angemeldet. In Alma stand dein Studiengang nicht eindeutig.";
 
 /**
  * The first start: the semester lies before the student, they sign in, and the university's answer makes it their own. The words
@@ -32,8 +38,9 @@ export function Start({ start }: { start: FirstStart }) {
   const still = useReduceMotion();
   const frame = useFrame();
   const [flow, tell] = useReducer(flowAfter, BEGIN);
-  const { step, trail } = flow;
-  const { login, said, enrol } = start;
+  const { page, trail } = flow;
+  const step = stepOf(page);
+  const { login, said } = start;
   const { reach, again, leavesForVpn } = useReach(step === "login");
   const away = reach === "outside" || reach === "offline";
   /** From "Verbinden" until the university has said what the student studies. */
@@ -41,22 +48,42 @@ export function Start({ start }: { start: FirstStart }) {
   const lift = useKeyboardLift();
   const spoken = useSharedValue(headTop(frame) + WORDS);
   const onFoot = useCallback((y: number) => void (spoken.value = withTiming(y, { duration: 500 })), [spoken]);
-  const scene = useScene({ frame, still, asking: true, step, reading, away, lift, spoken });
+  const go = (to: Page) => {
+    Keyboard.dismiss();
+    tell({ kind: "go", to });
+  };
+  const lists = useLists({ page, degree: start.degree });
+  const choose = (key: string) => {
+    const picked = lists.listing.picks.get(key);
+    if (!picked) return;
+    if (picked.kind === "missing") return go("missing");
+    if (picked.kind === "named") {
+      start.nameMissing(picked.name);
+      return tell({ kind: "picked", title: picked.name, parts: false });
+    }
+    if (picked.kind === "part") {
+      start.pickPart(picked.family, flow.semester);
+      return tell({ kind: "parted", title: picked.title });
+    }
+    const parts = start.pickProgramme(picked.family, flow.semester);
+    tell({ kind: "picked", title: picked.title, parts });
+  };
+  const list = {
+    ...{ on: step === "programme", page: lists.key, onChoose: choose },
+    ...{ items: lists.listing.items, note: lists.listing.note },
+  };
+  const scene = useScene({ frame, still, asking: true, step, reading, away, lift, spoken, list });
 
   // The university's answer, once: what it is sure of is the student's programme, and everything else is theirs to say.
   useEffect(() => {
     if (said.kind !== "read" || step !== "login") return;
     const [one, two] = said.enrolled;
-    if (!said.certain || !one || two) return tell({ kind: "go", to: "programme" });
-    enrol(one);
+    if (!said.certain || !one || two) return tell({ kind: "unsure" });
+    start.enrol(one);
     tell({ kind: "told", title: one.name, semester: one.semester });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [said]);
+  }, [said, page]);
 
-  const go = (to: "login" | "programme") => {
-    Keyboard.dismiss();
-    tell({ kind: "go", to });
-  };
   const button: KeyProps | null =
     step === "start"
       ? { label: "Mit der Uni verbinden", onPress: () => go("login") }
@@ -101,6 +128,34 @@ export function Start({ start }: { start: FirstStart }) {
         }}
         onFoot={onFoot}
       />
+      {scene.rows}
+      <SearchHead
+        {...lists.head}
+        on={step === "programme"}
+        early={step === "login"}
+        still={still}
+        frame={frame}
+        note={page === "programme" && said.kind === "read" && !flow.told ? NOT_IN_ALMA : null}
+        query={lists.query}
+        onQuery={lists.setQuery}
+      />
+      <Show
+        on={step === "programme" && lists.tabbed}
+        early={step === "login"}
+        still={still}
+        after={still ? 0 : TABS}
+        style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }]}
+      >
+        <DegreeBar
+          labels={lists.tabs}
+          at={lists.tab}
+          onChange={(next) => {
+            Keyboard.dismiss();
+            void Haptics.selectionAsync();
+            lists.setTab(next);
+          }}
+        />
+      </Show>
       <Waiting said={waiting} still={still} frame={frame} onFoot={onFoot} />
       <Animated.View
         style={[styles.bar, { left: bar.left, width: bar.width, bottom: bar.bottom - 5 }, riding]}

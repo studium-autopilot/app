@@ -7,6 +7,7 @@ import { useSnapshotSelector } from "../../../../state/store";
 import { useNow } from "../../../model/useNow";
 import { weekWords } from "../model/weekWords";
 import { Bird } from "../parts/Bird";
+import { ProgrammeList } from "../pages/ProgrammeList";
 import { barPlace, headTop, titleLine } from "../parts/place";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
@@ -14,10 +15,13 @@ import { FIRST } from "../world/rehearsal";
 import { before, shotOf, type Place } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
+import { warmRest } from "../world/warm";
 import { calm } from "./calm";
+import { NamesPage } from "./NamesPage";
 import { placeOf, type Scene, type SceneInput } from "./scene";
 import { useDawn } from "./useDawn";
 import { useLook } from "./useLook";
+import { useNames } from "./useNames";
 import { useRoads } from "./useRoads";
 import { useTravel } from "./useTravel";
 
@@ -33,7 +37,7 @@ const REACH = 0.42;
  * the last, never a cut. The page is there long before it, so wherever the student has got to, the road comes to them.
  */
 export function useScene(input: SceneInput): Scene {
-  const { frame, still, asking, step, reading, away, lift, spoken } = input;
+  const { frame, still, asking, step, reading, away, lift, spoken, list } = input;
   const calendar = useSnapshotSelector((s) => s.study.calendar);
   const { today } = useNow();
   // On a weekend the coming week lies before the student, from its Monday on.
@@ -50,19 +54,30 @@ export function useScene(input: SceneInput): Scene {
   const [begun, setBegun] = useState(false);
   if (!begun && drawn && look.ready) setBegun(true);
   const roads = useRoads({ begun, look, world, still, laying: step === "start" ? "said" : "empty" });
-  const dawn = useDawn({ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still });
   /** The road lies there and moves. */
   const [moves, setMoves] = useState(false);
   const past = useSharedValue(0);
 
   const place = placeOf({ step, reading, away });
-  const now = useRef({ place, shot, lift: dawn.lift });
+  const listed = place === null;
+  const dawn = useDawn({
+    ...{ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still },
+    hidden: listed,
+  });
+  const names = useNames({
+    ...{ list, moves, world, look, frame, still, lane: 0 },
+    early: moves && !still && place === "start",
+    onLaid: (first, far) =>
+      roads.first ? warmRest(roads.first, look.paints(), frame, column, first, far) : Promise.resolve(),
+  });
+  const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
   useEffect(() => {
-    now.current = { place, shot, lift: dawn.lift };
+    now.current = { place, shot, lift: dawn.lift, leave: names.leave };
   });
   const { ready } = dawn;
   useEffect(() => {
-    if (!ready) return;
+    // Whoever is choosing from a list already has it as an ordinary page: the ground doesn't come under their finger.
+    if (!ready || moves || listed) return;
     let left = false;
     // Once the ground was drawn under its picture: that takes a moment in which nothing could move.
     if (now.current.place === "start" && !still) world.act.value = FIRST;
@@ -82,7 +97,7 @@ export function useScene(input: SceneInput): Scene {
       setMoves(true);
     });
     return () => void (left = true);
-  }, [ready, still, world]);
+  }, [ready, moves, listed, still, world]);
 
   // From page to page, and once more where an iPad was turned round or the text made larger.
   const last = useRef({ place, frame });
@@ -91,7 +106,8 @@ export function useScene(input: SceneInput): Scene {
     last.current = { place, frame };
     if (!moves || place === null || (was.place === place && was.frame === frame)) return;
     world.ahead.value = withSpring(0, { mass: 1, stiffness: 80, damping: 18 });
-    fly(world, shot(place), still || was.place === place);
+    if (was.place === null) now.current.leave(shot(place));
+    else fly(world, shot(place), still || was.place === place);
   }, [moves, place, frame, shot, still, world]);
   useEffect(() => {
     // At the sign-in the road goes up with the keyboard, and while the university answers a wave runs over it.
@@ -141,7 +157,7 @@ export function useScene(input: SceneInput): Scene {
           world={world}
           away={past}
           lift={lift}
-          errand={place === "reading" ? "town" : step === "semester" || step === "programme" ? "past" : "ahead"}
+          errand={place === "reading" ? "town" : listed || place === "semester" ? "past" : "ahead"}
           words={spoken}
           roofs={look.roofs}
           hidden={asking && frame.large}
@@ -163,6 +179,12 @@ export function useScene(input: SceneInput): Scene {
           />
         </GestureDetector>
       ) : null,
+    rows: (
+      <>
+        <NamesPage still={still} frame={frame} world={world} names={names} list={list} />
+        {moves ? null : <ProgrammeList list={list} frame={frame} still={still} />}
+      </>
+    ),
     travelled: weeks && { ahead: world.ahead, week: roads.week, weeks },
   };
 }

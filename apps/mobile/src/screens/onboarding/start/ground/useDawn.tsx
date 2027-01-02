@@ -26,6 +26,8 @@ export function useDawn(input: {
   cam: Camera;
   today: number;
   still: boolean;
+  /** A list stands on the page meanwhile: it needs the page for itself. */
+  hidden: boolean;
 }): {
   /** It lies there as a picture at least: the mark may fly ahead over it. */
   stands: boolean;
@@ -35,7 +37,7 @@ export function useDawn(input: {
   /** The ground moves: the picture goes, at once or under the eye. */
   lift: (atOnce: boolean) => void;
 } {
-  const { art, paints, frame, cam, today, still } = input;
+  const { art, paints, frame, cam, today, still, hidden } = input;
   const dawn = useSharedValue(0);
   const [painted, setPainted] = useState<{ uri: string | null; of: Frame } | null>(null);
   const [stands, setStands] = useState(false);
@@ -80,7 +82,7 @@ export function useDawn(input: {
             uri={painted.uri}
             dawn={dawn}
             // An iPad turned round in the first second: the picture is another page's.
-            hidden={painted.of.width !== frame.width || painted.of.height !== frame.height}
+            hidden={hidden || painted.of.width !== frame.width || painted.of.height !== frame.height}
             onLoad={() => setStands(true)}
           />
         ) : null}

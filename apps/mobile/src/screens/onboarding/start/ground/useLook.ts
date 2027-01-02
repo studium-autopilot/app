@@ -8,7 +8,8 @@ import { useNow } from "../../../model/useNow";
 import { sideBySide, weekGridWidth } from "../../../today/todayLayout";
 import type { WorldFonts } from "../world/fonts";
 import { worldInk } from "../world/ink";
-import { worldPaints, type WorldPaints } from "../world/paints";
+import type { Measure } from "../world/names";
+import { worldPaints } from "../world/paints";
 import { roadArt } from "../world/recordRoad";
 import type { Road } from "../world/roadModel";
 import { townHigh } from "../world/scenery";
@@ -46,6 +47,12 @@ export function useLook() {
     const paints = later(() =>
       worldPaints(Skia, ink, fonts, { width, height, density: Math.min(3, PixelRatio.get()), ...at }),
     );
+    const wide = (font: ReturnType<WorldFonts>) => (text: string) =>
+      font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, one) => sum + one, 0);
+    const measure = later((): Measure => {
+      const { name, small, fine, degree, meta } = paints().row;
+      return { name: wide(name), small: wide(small), fine: wide(fine), degree: wide(degree), meta: wide(meta) };
+    });
     const grow = textScale("small", fontScale);
     const grid = weekGridWidth({ width, margin, pad, gap: SPACE.m, landscape: sideBySide(width) });
     const column = (grid - hourAxis(EVENING, !regular, grow).width) / 5;
@@ -53,6 +60,7 @@ export function useLook() {
       /** The faces are loaded: what is made from now on needn't be made again. */
       ready: serif !== null,
       paints,
+      measure,
       roofs: townHigh({ width, height }) * ROOFS,
       column,
       hour: hourAtSize(regular ? 44 : 38, grow),
@@ -67,4 +75,3 @@ export function useLook() {
 }
 
 export type Look = ReturnType<typeof useLook>;
-export type { WorldPaints };

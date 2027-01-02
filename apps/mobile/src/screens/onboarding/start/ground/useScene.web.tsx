@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSharedValue } from "react-native-reanimated";
 import { Bird } from "../parts/Bird";
+import { ProgrammeList } from "../pages/ProgrammeList";
 import { fly } from "../world/flights";
 import { townHigh } from "../world/scenery";
 import { shotOf } from "../world/shots";
@@ -15,7 +16,7 @@ const MIDDLE = 2;
  * The Windows app and a browser show pictures of the road. Drawn live it held the page up there: a start one sees once is not worth
  * a slower button. Only the mark moves, by the same camera as on the phones.
  */
-export function useScene({ frame, still, step, reading, away, lift, spoken }: SceneInput): Scene {
+export function useScene({ frame, still, step, reading, away, lift, spoken, list }: SceneInput): Scene {
   const place = placeOf({ step, reading, away });
   const [begins] = useState(() => shotOf("start", frame, { today: MIDDLE, lane: 0, words: 0 }).cam);
   const world = useWorld(begins);
@@ -43,6 +44,7 @@ export function useScene({ frame, still, step, reading, away, lift, spoken }: Sc
       </>
     ),
     hand: null,
+    rows: <ProgrammeList list={list} frame={frame} still={still} />,
     travelled: null,
   };
 }
