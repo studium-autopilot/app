@@ -12,11 +12,15 @@ const LONGEST = 6000;
 /** Finer than that nobody sees it, and the graphics chip would. */
 const FINEST = 2;
 
-/** `?saGround=moves`, in the web harness's export only. Read as the page loads: the router changes the address later. */
-const ALWAYS =
-  process.env.EXPO_PUBLIC_SA_DEBUG === "1" &&
-  typeof location !== "undefined" &&
-  new URLSearchParams(location.search).get("saGround") === "moves";
+/**
+ * `?saGround=moves` or `=pictures`, in the web harness's export only: what a journey meets may not hang on how busy its computer is.
+ * Read as the page loads: the router changes the address later.
+ */
+const PINNED =
+  process.env.EXPO_PUBLIC_SA_DEBUG === "1" && typeof location !== "undefined"
+    ? new URLSearchParams(location.search).get("saGround")
+    : null;
+const ALWAYS = PINNED === "moves";
 
 /** The page's side of the worker that draws the ground (`groundWorker.ts`). */
 export interface Stage {
@@ -44,7 +48,8 @@ const laid = (road: Road): RoadArt => ({
 /** Starts the worker. */
 export function openStage(faces: Readonly<Record<Typeface, string | null>>): Stage {
   const element = document.createElement("canvas");
-  if (typeof Worker === "undefined" || !("transferControlToOffscreen" in element)) return none(element);
+  if (PINNED === "pictures" || typeof Worker === "undefined" || !("transferControlToOffscreen" in element))
+    return none(element);
   const canvas = element.transferControlToOffscreen();
   const worker = new Worker(new URL("./groundWorker", import.meta.url));
   const tell = (said: ToStage, hand: Transferable[] = []) => worker.postMessage(said, hand);

@@ -44,8 +44,8 @@
  * (`saDemo=0`) instead of the demo; a --route then is the page's own address with its query, as a link the app starts from
  * (`--no-demo --route "/einrichtung?von=obsidian&v=1"`), since the app opens `saRoute` only once set up. --notifications granted
  * runs with notifications allowed (default denied), silent as on a phone that never answers whether they are. --desktop shows the screens as the Windows app does (`saDesktop=1`,
- * docs/desktop.md); the data stays the demo's. --moving-ground (`saGround`) has the first start's road move as on a computer with a
- * graphics chip; without it a machine too slow for that shows the pictures of it.
+ * docs/desktop.md); the data stays the demo's. --moving-ground (`saGround`) has the first start's road move, as on
+ * nearly every computer; without it the page shows the pictures of it that a very slow one has.
  * The AI connector is a stand-in in the page (apps/mobile/src/native/
  * webConnector.ts): the page links through Einstellungen › KI-Assistenten, and claude.ai connects 4 s after a code. --connector
  * (`saConnector`) sets what it knows instead: a link made starts with claude.ai and a new chatgpt.com (`connected`), the same with

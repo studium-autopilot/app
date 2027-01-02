@@ -28,7 +28,8 @@ export const PAGE_OPTIONS = {
 };
 /**
  * The page's flags; `desktop`: the Windows app's words and controls (`saDesktop=1`, `desktopPlatform.web.ts`), `moving-ground`: the
- * first start's road moves however slowly this machine draws it (`saGround=moves`, `start/stage/stage.ts`).
+ * first start's road moves however slowly this machine draws it, and lies there as pictures without the flag (`saGround`,
+ * `start/stage/stage.ts`).
  */
 export const PAGE_FLAGS = {
   dark: false,

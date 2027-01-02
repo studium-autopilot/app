@@ -19,7 +19,7 @@ import { paceOf, SMOOTH } from "./pace";
 type Begin = Extract<ToStage, { kind: "begin" }>;
 const answer = (said: FromStage) => postMessage(said);
 
-/** What Skia asks for. We ask before it is even loaded, and take no context that only a slow stand-in for a graphics chip would draw. */
+/** What Skia asks for. Without a graphics chip Windows draws it with the processor: whether that is fast enough, `stand` measures. */
 const CONTEXT = {
   ...{ alpha: true, premultipliedAlpha: true, antialias: false, depth: true, stencil: true },
   preserveDrawingBuffer: false,
@@ -54,14 +54,14 @@ async function facesOf(api: typeof SkiaApi, { faces }: Begin): Promise<WorldFont
 
 async function begin(asked: Begin) {
   const { canvas, density } = asked;
-  const gl = canvas.getContext("webgl2", { ...CONTEXT, failIfMajorPerformanceCaveat: !asked.always });
-  if (!gl) return "no graphics chip";
+  const gl = canvas.getContext("webgl2", CONTEXT);
+  if (!gl) return "no WebGL";
   const kit = await CanvasKitInit({ locateFile: () => asked.skia });
   const api = JsiSkApi(kit) as unknown as typeof SkiaApi;
   const painter = painterOf(api, await facesOf(api, asked), density);
   // The context from above once more: a canvas has only one.
   const chip = kit.MakeWebGLContext(kit.GetWebGLContext(canvas as unknown as HTMLCanvasElement));
-  if (!chip) return "Skia can't draw with this graphics chip";
+  if (!chip) return "Skia can't draw with this WebGL";
   const make = () => kit.MakeOnScreenGLSurface(chip, canvas.width, canvas.height, kit.ColorSpace.SRGB);
   let screen: { surface: NonNullable<ReturnType<typeof make>>; fine: number; width: number; height: number } | null =
     null;

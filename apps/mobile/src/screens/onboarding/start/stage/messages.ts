@@ -26,7 +26,7 @@ export type ToStage =
       kind: "begin";
       canvas: OffscreenCanvas;
       density: number;
-      /** Drawn however slowly: for the web harness, whose machine has no graphics chip. */
+      /** Drawn however slowly: for the web harness, whose machine has other work too. */
       always: boolean;
       /** Where Skia's WebAssembly and the faces are served; a face that isn't there is written in the display face. */
       skia: string;
