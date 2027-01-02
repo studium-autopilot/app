@@ -113,9 +113,9 @@ export const PHIL_ALTERTUM_CONTACTS: readonly Contact[] = [
         phone: "+49 7071 29-78916",
       },
       {
-        name: "Doris Schuller, M.A.",
-        role: "M.A. Archäologie des Mittelalters und der Neuzeit, nach Vereinbarung",
-        email: "doris.schuller@uni-tuebingen.de",
+        name: "Dr. Attila Dézsi Schlingmann",
+        role: "M.A. Archäologie des Mittelalters und der Neuzeit, Mo 16:00–18:00 und Di 12:00–14:00",
+        email: "attila.dezsi@uni-tuebingen.de",
         phone: "+49 7071 29-74363",
         for: ["master"],
       },
