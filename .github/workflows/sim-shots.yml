@@ -138,13 +138,6 @@ jobs:
             console.error(`${name}: ${kept} on ${runtime}`);
           ' "$RUNNER_TEMP/devices.json" "$DEVICE" "$SIM_RUNTIME" | while read -r udid; do xcrun simctl delete "$udid"; done
 
-      # The first boot of a runner's simulator takes minutes; it goes on beside the install and the build.
-      - name: Boot the simulator
-        run: |
-          udid=$(xcrun simctl list devices available | grep -F "    $DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          nohup xcrun simctl boot "$udid" > /dev/null 2>&1 &
-
       - name: Berlin time
         run: sudo systemsetup -settimezone Europe/Berlin > /dev/null || echo "::warning::could not set the time zone"
 
@@ -203,7 +196,7 @@ jobs:
 
       - name: Build
         id: build
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           export SA_MAC_PATH=$PATH PATH=$SA_PC_BIN:$PATH
           scripts/mac-build-sim.sh | tee "$RUNNER_TEMP/build.txt"
@@ -225,12 +218,14 @@ jobs:
           path: ~/Library/Caches/CocoaPods
           key: ${{ steps.pods.outputs.cache-primary-key }}
 
+      # After the build, never beside it: the first boot of a runner's simulator keeps all cores busy for minutes.
       - name: Simulator ready
         timeout-minutes: 15
         run: |
           start=$(date +%s)
-          xcrun simctl bootstatus "$UDID" -b > /dev/null
-          echo "booted after $(( $(date +%s) - start )) s more"
+          udid=$(xcrun simctl list devices available | grep -F "    $DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl bootstatus "$udid" -b > /dev/null
+          echo "booted after $(( $(date +%s) - start )) s"
           # iOS goes on starting its services for minutes; the UI test driver needs a calm machine to start in time.
           until [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 8 ] || [ $(( $(date +%s) - start )) -gt 420 ]; do sleep 5; done
           echo "load $(sysctl -n vm.loadavg) after $(( $(date +%s) - start )) s"
