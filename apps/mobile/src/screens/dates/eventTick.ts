@@ -58,14 +58,11 @@ export function eventTick(
   };
 }
 
-/**
- * Where a ticked event no longer shows. The Windows app has no reminders and no widgets; Android has no widgets, since
- * expo-widgets there can neither open the app from a widget nor keep a timeline.
- */
+/** Where a ticked event no longer shows. The Windows app has no reminders and no widgets. */
 const TICK_HIDES: Readonly<Record<DeviceWord, string>> = {
   iPhone: "Heute, Erinnerungen und Widgets",
   iPad: "Heute, Erinnerungen und Widgets",
-  Android: "Heute und Erinnerungen",
+  Android: "Heute, Erinnerungen und Widgets",
   PC: "Heute",
 };
 

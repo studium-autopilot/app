@@ -100,14 +100,11 @@ export function websiteSpoken(website: SourceWebsite): string {
   return `${website.title}, ${websiteHost(website.url)}, öffnet im Browser`;
 }
 
-/**
- * Where hiding a topic or a group shows. The Windows app has no reminders and no widgets; Android has no widgets, since
- * expo-widgets there can neither open the app from a widget nor keep a timeline.
- */
+/** Where hiding a topic or a group shows. The Windows app has no reminders and no widgets. */
 const TOPIC_PLACES: Readonly<Record<DeviceWord, string>> = {
   iPhone: "Termine, Heute, Erinnerungen und Widgets",
   iPad: "Termine, Heute, Erinnerungen und Widgets",
-  Android: "Termine, Heute und Erinnerungen",
+  Android: "Termine, Heute, Erinnerungen und Widgets",
   PC: "Termine und Heute",
 };
 
