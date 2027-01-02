@@ -27,8 +27,9 @@ until grep -qs 'ready ' $work/share/setup.log && seen watching; do sleep 10; i=$
   [ $(($(date +%s) - began)) -lt 6000 ] || { echo "Windows never got there"; cat $work/share/setup.log; exit 1; }; done
 echo "$(date -u +%T) ready after $(($(date +%s) - began)) s"; tr -d '\r' < $work/share/setup.log
 # Account control on, then everything else after that restart.
-ask "& C:\\probe\\uac.ps1 $what"; for _ in $(seq 120); do [ "$(tr -d '\r\000' < $work/share/watch.log | grep -c watching)" -ge 2 ] && break; sleep 5; done; sleep 20
+ask "& C:\\probe\\uac.ps1 $what"; for _ in $(seq 120); do [ "$(tr -d '\r\000' < $work/share/watch.log | grep -o 'Windows started.*' | sort -u | wc -l)" -ge 2 ] && break; sleep 5; done; sleep 20
 ask "'UAC ' + (Get-ItemProperty HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System).EnableLUA + ', elevated ' + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators') + ', Windows ' + (Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion').CurrentBuild"
+seen "UAC 1, elevated False" || { echo "account control is not on, or Windows is silent after the restart"; shot silent; logs; tr -d '\r' < "$out/watch.log"; exit 1; }
 ask "Open-App '/einstellungen/mitteilungen'; Drive state; Drive shot '\\\\host.lan\\Data\\settings.png'"; for _ in $(seq 30); do seen 'WAITING [1-9]' && break; sleep 2; done; shot app-open
 at() { local s=$((t0 + $1 - $(date +%s))); [ $s -gt 0 ] && sleep $s; echo "$(date -u +%T) t0+$1 $2"; }
 off() { for _ in $(seq "$1"); do [ "$(docker inspect -f '{{.State.Running}}' win)" = false ] && break; sleep 2; done; echo "$(date -u +%T) running: $(docker inspect -f '{{.State.Running}}' win)"; }
