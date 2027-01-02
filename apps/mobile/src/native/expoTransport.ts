@@ -1,9 +1,17 @@
 /**
  * The device's university transport: the package's fetch transport over expo/fetch (NSURLSession), cookies in its JS jar,
- * downloads streamed through expo-file-system. Also the plain GET the central data uses, and the JSON POST of "Fehlt etwas?".
+ * the ILIAS session kept in the Keychain across starts, downloads streamed through expo-file-system. Also the plain GET the
+ * central data uses, and the JSON POST of "Fehlt etwas?".
  */
 import { CENTRAL_MAX_BYTES, type Clock, type PostJson } from "@studium-autopilot/core";
-import { createCookieJar, createFetchTransport, type FetchLike, type FetchTransport } from "@studium-autopilot/uni";
+import {
+  createCookieJar,
+  createFetchTransport,
+  createKeptSession,
+  type FetchLike,
+  type FetchTransport,
+  type SessionStore,
+} from "@studium-autopilot/uni";
 import { fetch } from "expo/fetch";
 import type { AppFileSystem } from "./files";
 
@@ -38,10 +46,12 @@ export const postJson: PostJson = async (url, json) => {
   }
 };
 
-export function createExpoTransport(files: AppFileSystem, clock: Clock): FetchTransport {
+export function createExpoTransport(files: AppFileSystem, clock: Clock, secrets: SessionStore): FetchTransport {
+  const jar = createCookieJar();
   return createFetchTransport({
     fetch: expoFetch,
-    jar: createCookieJar(),
+    jar,
+    kept: createKeptSession({ jar, store: secrets, clock }),
     clock,
     openWriter: (destination) => files.openWriter(destination),
   });

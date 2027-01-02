@@ -45,9 +45,10 @@ export const DESKTOP_ATTACHMENTS = "tmp/postfach";
 
 /**
  * The secrets the renderer can't name (`secrets.get`, `set`, `delete` refuse them, in either letter case): the sync relay's items,
- * `relay.space` with the space key S and the device token T among them, which the main process alone reads (› `DesktopRelay`).
+ * `relay.space` with the space key S and the device token T among them, which the main process alone reads (› `DesktopRelay`), and
+ * the ILIAS session's cookies (`ILIAS_SESSION_SECRET` in packages/uni), which only its gate to the university uses.
  */
-export const MAIN_PROCESS_SECRET = /^relay\./i;
+export const MAIN_PROCESS_SECRET = /^(?:relay\.|uni\.session$)/i;
 
 /**
  * How often the Windows app's window coming to the front syncs through the relay at most: the focus (the main process's

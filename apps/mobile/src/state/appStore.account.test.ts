@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Clock } from "@studium-autopilot/core";
 import { createDemoTransport } from "@studium-autopilot/demo";
-import { UniError, type Transport } from "@studium-autopilot/uni";
+import { ILIAS_SESSION_SECRET, SERVICE_HOSTS, UniError, type Transport } from "@studium-autopilot/uni";
+import { memorySecretStore, type SecretStore } from "../native/credentials";
 import type { AppFileSystem } from "../native/files";
 import { createTestEnvironment } from "../services/testing/nodeDeps";
 import { createAppStore, type AppStoreHandle } from "./appStore";
@@ -115,5 +116,86 @@ describe("another university account on the same device", () => {
     expect(filesUnder(documents)).toEqual([]);
     expect(store.getSnapshot().connections.refresh).toMatchObject({ lastSuccessAt: null, problem: null, closed: null });
     expect(store.getSnapshot().connections.uniLogin).toMatchObject({ userName: null });
+  });
+});
+
+/** `university` that keeps the ILIAS session of the account it let in last in the Keychain, as the device's transport does. */
+function keepingSession(university: Transport, secrets: SecretStore): Transport {
+  return {
+    ...university,
+    async text(request) {
+      const answer = await university.text(request);
+      const account = /j_username=(zx[a-z0-9]+)/.exec(request.body ?? "")?.[1];
+      if (account) await secrets.set(ILIAS_SESSION_SECRET, `session of ${account}`);
+      return answer;
+    },
+    async clearCookies(hosts) {
+      await university.clearCookies(hosts);
+      if (SERVICE_HOSTS.ilias.some((host) => hosts.includes(host))) await secrets.delete(ILIAS_SESSION_SECRET);
+    },
+  };
+}
+
+/** A Keychain in which one change of the login never ends: what the app has done by then is what a kill there leaves. */
+function endingAt(change: string) {
+  const kept = memorySecretStore();
+  const state = { armed: false };
+  let arrived: () => void = () => undefined;
+  const reached = new Promise<void>((resolve) => (arrived = resolve));
+  const secrets: SecretStore = {
+    ...kept,
+    set: (key, value) => stop(`set ${key}`) ?? kept.set(key, value),
+    delete: (key) => stop(`delete ${key}`) ?? kept.delete(key),
+  };
+  function stop(now: string): Promise<void> | null {
+    if (!state.armed || now !== change) return null;
+    arrived();
+    return new Promise(() => undefined);
+  }
+  return { secrets, state, reached };
+}
+
+describe("the app ends while another account signs in", () => {
+  it.each(["delete uni.username", "delete uni.password", "set uni.username", "set uni.password"])(
+    "leaves neither the new account's session to the old login nor the old one's documents to the new (%s)",
+    async (change) => {
+      const { secrets, state, reached } = endingAt(change);
+      const env = createTestEnvironment({ secrets });
+      const deps = env.deps(MONDAY);
+      const open = async () => {
+        const transport = keepingSession(anyAccount(deps.files), secrets);
+        const store = createAppStore({ ...deps, transport, autoRefresh: false });
+        await store.ready;
+        return store;
+      };
+      const killed = await open();
+      expect(await killed.actions.account.saveUniLogin("zxabc01", "pw")).toBe("verified");
+      await killed.actions.account.refresh();
+      expect(await secrets.get(ILIAS_SESSION_SECRET)).toBe("session of zxabc01");
+      state.armed = true;
+      void killed.actions.account.saveUniLogin("zxabc02", "pw");
+      await reached;
+      // The former account's session went before the new login was sent.
+      expect(await secrets.get(ILIAS_SESSION_SECRET)).toBe("session of zxabc02");
+
+      state.armed = false;
+      const next = await open();
+      stores.push(next);
+      expect(await secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
+      expect(filesUnder(join(env.root, "Documents"))).toEqual([]);
+      expect(await next.actions.account.saveUniLogin("zxabc02", "pw")).toBe("verified");
+      expect(await secrets.get(ILIAS_SESSION_SECRET)).toBe("session of zxabc02");
+    },
+  );
+
+  it("keeps no session of credentials ILIAS turned down", async () => {
+    const { secrets } = endingAt("nothing");
+    const deps = createTestEnvironment({ secrets }).deps(MONDAY);
+    // The fake university's IdP rejects every user name but "demo".
+    const transport = keepingSession(createDemoTransport({ clock: MONDAY }), secrets);
+    const store = createAppStore({ ...deps, transport, autoRefresh: false });
+    stores.push(store);
+    expect(await store.actions.account.saveUniLogin("zxabc02", "typo")).toBe("rejected");
+    expect(await secrets.get(ILIAS_SESSION_SECRET)).toBeNull();
   });
 });

@@ -46,6 +46,9 @@ export async function loadDeviceValues(db: Db, newDeviceId: () => string): Promi
   let deviceId = parseJson<string | null>(stored.get("deviceId") ?? null, null);
   if (!deviceId) {
     deviceId = newDeviceId();
+    // Before the id, which makes the install a known one: a start cut short in between must not forget it.
+    values.earlierSecrets = true;
+    await saveDeviceValue(db, "earlierSecrets", true);
     await saveDeviceValue(db, "deviceId", deviceId);
     // Made in this launch, so in this container: nothing of it can be in another one's files.
     values.unmarkedId = deviceId;

@@ -43,10 +43,10 @@ export function createExpoDeps(): AppStoreDeps {
   // Without the document-files module documents can't live where other apps reach them, and never only inside the app: the
   // files live in memory, and only the demo signs in (`UniLoginForm`). Android's `createExpoFiles` is `expoFiles.android.ts`.
   const files = studentFolder ? createExpoFiles({ folder: studentFolder, excludeFromBackup }) : createWebFiles(sha256);
-  const transport = createExpoTransport(files, clock);
   const utf8 = new TextDecoder();
   const linkProof = nativeLinkProof();
   const secrets = createKeychainStore();
+  const transport = createExpoTransport(files, clock, secrets);
   return {
     clock,
     openDb: () => openExpoDb(),

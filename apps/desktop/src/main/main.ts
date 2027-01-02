@@ -124,6 +124,7 @@ function start(profileFolder: string | null, query: string): void {
       const writer = await files.openWriter(destination);
       return { write: (bytes) => files.writeChunk(writer, bytes), close: () => files.closeWriter(writer) };
     },
+    sessionStore: vault,
     placeholder,
     readStoredPassword: (userName) => storedPassword(vault, userName),
     watch,

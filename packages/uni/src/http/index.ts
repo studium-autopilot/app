@@ -8,6 +8,7 @@ export type {
 } from "./transport";
 export { createCookieJar } from "./cookieJar";
 export { createFetchTransport, type ByteWriter, type FetchLike, type FetchTransport } from "./fetchTransport";
+export { ILIAS_SESSION_SECRET, createKeptSession, type SessionStore } from "./keptSession";
 export { createHostContact, type HostContact } from "./hostContact";
 export { createThrottle, type Lane, type Sleep, type Throttle, type Urgency } from "./throttle";
 export { createTimeoutProbe, type TimeoutProbe } from "./timeoutProbe";

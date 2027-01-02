@@ -20,6 +20,7 @@ import { clearAttachments, closeMailbox } from "./mail";
 import { stopMirrorPush } from "./mirror/push";
 import { removeDocumentFiles } from "./reset";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
+import { forgetUniSessions } from "./uniAccess";
 
 /**
  * The package's result in the words the Uni-Login sheet needs. Only an error without an answer is `offline`, or `vpn-required`
@@ -68,6 +69,7 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
   let checked: LoginState = INITIAL_LOGIN_STATE;
   const scratch: LoginStateStore = { load: async () => checked, save: async (state) => void (checked = state) };
   let outcome: LoginOutcome;
+  await setDevice(rt, "sessionUnclaimed", true);
   try {
     const attempt = await verifyCredentials({
       login: access.iliasLogin,
@@ -79,25 +81,34 @@ export async function connectUniLogin(rt: Runtime, userName: string, password: s
     if (outcome === "verified") {
       // Another account: what the one before brought (its dates, documents, search index, mail) must not show as the new one's.
       if (rt.uni.login.userName !== null && name !== rt.uni.login.userName) {
-        await rt.credentials.clear();
+        // The data first: should the app end in between, they still have their account's name, which the next one replaces.
         await forgetAccountData(rt);
+        await rt.credentials.clear();
       } else if (name !== rt.uni.login.userName) {
         await rt.credentials
           .setFeedUrl("ilias-calendar", null)
           .then(() => rt.credentials.setFeedUrl("alma-timetable", null));
       }
       await rt.credentials.save(name, password);
+      await setDevice(rt, "sessionUnclaimed", false);
       await setDevice(rt, "loginState", checked);
       rt.uni.login = { userName: name, stored: true, checking: true };
       await setDevice(rt, "feedRenewal", {});
       await discoverFeeds(rt);
     }
   } finally {
+    if (rt.device.sessionUnclaimed) await forgetUnclaimed(rt);
     rt.uni.login = { ...rt.uni.login, checking: false };
     rt.changed();
   }
   return outcome;
 }
+
+/** The session of credentials that weren't stored in the end; one that can't be deleted goes at the next start (`openRuntime`). */
+const forgetUnclaimed = (rt: Runtime): Promise<void> =>
+  forgetUniSessions(rt.deps.transport)
+    .then(() => setDevice(rt, "sessionUnclaimed", false))
+    .catch(() => undefined);
 
 /**
  * The account's data on this device: its push to the student's server, its mailbox and cached attachments, its ILIAS and Alma
@@ -142,8 +153,10 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
 export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   const access = accessOf(rt, "user");
   await access?.client.logOut().catch(() => undefined);
+  // The session again after `logOut`, whose failure is let go. One that can't be deleted fails the sign-out like the password, but
+  // only at the end: the account's data must be gone by then, or the next account would find it.
+  const secrets = await Promise.allSettled([rt.credentials.clear(), forgetUniSessions(rt.deps.transport)]);
   try {
-    await rt.credentials.clear();
     await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);
     await forgetAccountData(rt);
   } finally {
@@ -151,4 +164,5 @@ export async function disconnectUniLogin(rt: Runtime): Promise<void> {
     rt.uni.login = { userName: null, stored: false, checking: false };
   }
   await refreshDocumentsView(rt);
+  for (const one of secrets) if (one.status === "rejected") throw one.reason;
 }
