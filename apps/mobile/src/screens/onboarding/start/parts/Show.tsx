@@ -16,6 +16,8 @@ export const FADES = { reduceMotion: ReduceMotion.Never } as const;
 /** What leaves is gone this fast; what comes waits for it. */
 export const LEAVE = 150;
 const APART = 55;
+/** What is made in advance waits until the page before it has come: both in one step would hold up the tap that asked for that one. */
+const AHEAD = 900;
 
 /** A page made before it is shown: no screen reader reads it, and on Windows the Tab key passes it by (`inert`, which phones don't know). */
 export const hiddenUnless = (on: boolean) => ({ "aria-hidden": !on, inert: !on });
@@ -50,7 +52,13 @@ export function Show({
   children,
 }: ShowProps) {
   const [there, setThere] = useState(on || early);
-  if ((on || early) && !there) setThere(true);
+  if (on && !there) setThere(true);
+  const waits = early && !there;
+  useEffect(() => {
+    if (!waits) return;
+    const id = setTimeout(() => setThere(true), AHEAD);
+    return () => clearTimeout(id);
+  }, [waits]);
   const keep = useRef(early);
   useEffect(() => {
     keep.current = early;
