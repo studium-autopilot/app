@@ -39,7 +39,7 @@ const baFurther = (languages: string, handbook: RuleSource): readonly FurtherRul
     title: "Orientierungsstudium",
     wording:
       "Bis zum Ende des 2. Fachsemesters, sonst mit Pflichtberatung im Studiendekanat; nach dem 4. Fachsemester erlischt der Prüfungsanspruch. Das Hauptstudium beginnt in der Regel erst danach",
-    sources: [kathBaAt("§ 12", "S. 609 f."), kathBa("§ 8 Abs. 2", "S. 629")],
+    sources: [kathBaAt("§ 12", "S. 609 f."), kathBa("§ 8 Abs. 2, § 3 Abs. 4", "S. 629, 626")],
   },
   {
     title: "Auslandssemester",

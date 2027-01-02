@@ -144,7 +144,7 @@
         "de",
         "en"
       ],
-      "assessment": "mündliche Prüfung (20 Min., 70 %) und kleine mündliche oder schriftliche Prüfungsleistung (30 %)",
+      "assessment": "mündliche Prüfung (20 Min., 70 %) und eine kleine Prüfungsleistung (30 %)",
       "countsTowardDegree": true
     },
     {
@@ -163,7 +163,7 @@
         "de",
         "en"
       ],
-      "assessment": "Hausarbeit (15 Seiten, 70 %) und kleine mündliche oder schriftliche Prüfungsleistung (30 %)",
+      "assessment": "Hausarbeit (15 Seiten, 70 %) und eine kleine Prüfungsleistung, etwa Präsentation oder Essay (30 %)",
       "countsTowardDegree": true
     },
     {
@@ -239,7 +239,7 @@
         "de",
         "en"
       ],
-      "assessment": "kleine mündliche oder schriftliche Prüfungsleistung",
+      "assessment": "eine kleine Prüfungsleistung, etwa Präsentation oder Essay",
       "countsTowardDegree": true
     },
     {

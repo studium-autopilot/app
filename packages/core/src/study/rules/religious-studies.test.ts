@@ -235,15 +235,17 @@ describe("The ordinances' days and limits", () => {
   });
 
   it("reads the standard form of a Grundlagenphase exam, and none where the module announces it", () => {
-    const form = (code: string) =>
-      examForm(bundledCatalog(MAGISTER).modules.find((m) => m.code === code)?.assessment ?? "");
-    expect(["MGP 1", "MGP 3", "MGP 4", "MVP 1", "MVP 8"].map(form)).toEqual([
+    const form = (id: ProgrammeId) => (code: string) =>
+      examForm(bundledCatalog(id).modules.find((m) => m.code === code)?.assessment ?? "");
+    expect(["MGP 1", "MGP 3", "MGP 4", "MVP 1", "MVP 8"].map(form(MAGISTER))).toEqual([
       "oral",
       "written",
       "written",
       "other",
       "oral",
     ]);
+    // An oral exam with a small piece beside it stays oral, whose last day to withdraw is the earlier one.
+    expect(["REL-RG", "REL-GRUND-1", "REL-RGG", "REL-P"].map(form(HF_REL))).toEqual(["oral", "oral", "other", "other"]);
   });
 
   it("asks for the Orientierungsstudium by the fourth semester and for the B.A. by the twelfth", () => {
