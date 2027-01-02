@@ -33,11 +33,16 @@ const MHB_SFSE_2012 = handbook("Modulhandbuch M.A. Schulforschung und Schulentwi
 const MHB_SFSE = handbook("Modulhandbuch M.A. Schulforschung und Schulentwicklung, PO 2025", HANDBOOKS);
 
 /** The Institute's Erasmus+ deadline ("vor dem 1. März"), two semesters before the one its handbook names. */
-const erasmus = (studySemester: number, suits: string, recommended: RuleSource): StudyRules["abroadApplication"] => ({
+const erasmus = (
+  studySemester: number,
+  suits: string,
+  recommended: RuleSource,
+  book = "Modulhandbuch",
+): StudyRules["abroadApplication"] => ({
   studySemester,
   months: [2],
   day: 28,
-  wording: `ERASMUS+: Bewerbung am Institut vor dem 1. März (erasmus@ife.uni-tuebingen.de); laut Modulhandbuch passt ${suits}`,
+  wording: `ERASMUS+: Bewerbung am Institut vor dem 1. März (erasmus@ife.uni-tuebingen.de); laut ${book} passt ${suits}`,
   sources: [
     {
       doc: "FAQ des Instituts",
@@ -162,7 +167,12 @@ export const EDUCATION_MASTER_RULES: readonly StudyRules[] = [
     trackChoice: null,
     thesis: thesisFrom(60, KPG_2025("§ 11", "S. 89")),
     // No handbook for this PO is published; the one for the PO 2017 recommends the semesters.
-    abroadApplication: erasmus(1, THIRD_OR_FOURTH, MHB_KPG("Zeitfenster für mögliche Auslandsaufenthalte", "PDF-S. 6")),
+    abroadApplication: erasmus(
+      1,
+      THIRD_OR_FOURTH,
+      MHB_KPG("Zeitfenster für mögliche Auslandsaufenthalte", "PDF-S. 6"),
+      "Modulhandbuch der PO 2017",
+    ),
     grade: masterGrade(KPG_GRADE, KPG_2025("§ 12", "S. 90")),
     additional: upTo30(KPG_2025("§ 3 Abs. 3", "S. 87")),
   },
@@ -194,11 +204,7 @@ export const EDUCATION_MASTER_RULES: readonly StudyRules[] = [
     allExamsBy: allExamsBy(10, EBWB_2025("§ 12", "S. 84")),
     trackChoice: null,
     thesis: thesisFrom(60, EBWB_2025("§ 11", "S. 84")),
-    abroadApplication: erasmus(
-      1,
-      THIRD_OR_FOURTH,
-      MHB_EBWB("Zeitfenster für mögliche Auslandsaufenthalte", "PDF-S. 6"),
-    ),
+    abroadApplication: erasmus(1, THIRD_OR_FOURTH, MHB_EBWB("Möglichkeit eines Auslandssemesters", "PDF-S. 6")),
     grade: masterGrade(
       "30 % Masterarbeit, 20 % Studienprojekt (Modul 7), 50 % Schnitt der Module 1 bis 6 nach CP",
       EBWB_2025("§ 13", "S. 84"),
