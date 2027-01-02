@@ -225,16 +225,16 @@ describe("the form Alma names", () => {
     const [reminded] = remindedDates(data, TODAY).filter((d) => d.kind === "exam");
     const [shown] = examsInChosenSitting(data, TODAY);
     const row = withdrawDay(moduleProcedureOf(informatik, module), informatik, shown!, true, TODAY);
-    expect(row ?? undefined).toBe(reminded?.withdrawBy);
+    expect(row ?? undefined).toEqual(reminded?.withdrawBy);
     return row;
   };
 
   it("sets the last day to withdraw, on Prüfungen and in the reminder, also of an exam the central data dates", () => {
     const central = [exam("central", DAY, { moduleCode: module, topic: "required" })];
     for (const dated of [[], central]) {
-      expect(withdrawBy("Mündliche Prüfung", dated)).toBe("2027-02-02");
-      expect(withdrawBy("Klausur", dated)).toBe("2027-02-09");
-      expect(withdrawBy(undefined, dated)).toBe("2027-02-09");
+      expect(withdrawBy("Mündliche Prüfung", dated)).toEqual({ day: "2027-02-02" });
+      expect(withdrawBy("Klausur", dated)).toEqual({ day: "2027-02-09" });
+      expect(withdrawBy(undefined, dated)).toEqual({ day: "2027-02-02", onlyIf: "oral", later: "2027-02-09" });
     }
   });
 
