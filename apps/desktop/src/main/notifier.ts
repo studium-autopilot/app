@@ -54,7 +54,8 @@ export interface MainNotifier {
   check(): void;
   /** The page's new plan instead of the old one, after what was due in the old one has rung. */
   replace(plan: readonly DesktopReminder[]): void | Promise<void>;
-  stop(): void;
+  /** The app quits. What it still has to hand to Windows first, if anything. */
+  stop(): void | Promise<void>;
 }
 
 const keyOf = ({ id, at }: DesktopReminder) => `${at} ${id}`;

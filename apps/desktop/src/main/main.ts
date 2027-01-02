@@ -219,11 +219,19 @@ function start(profileFolder: string | null, query: string): void {
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
   });
-  app.on("will-quit", () => {
-    reminders.stop();
+  let quitting = false;
+  app.on("will-quit", (event) => {
+    if (quitting) return;
+    quitting = true;
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
+    const handingOver = reminders.stop();
+    if (!handingOver) return;
+    event.preventDefault();
+    // Without a window for a moment; not for long, as a new start would end for this one.
+    setTimeout(() => app.quit(), 5000);
+    void handingOver.then(() => app.quit());
   });
 
   // No menu, and with it none of Electron's default shortcuts: Ctrl+R and F5 reload nothing (the page refreshes the study with

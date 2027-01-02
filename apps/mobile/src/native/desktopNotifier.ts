@@ -1,7 +1,8 @@
 /**
- * The Windows app's `Notifier` (docs/desktop.md › Reminders): the phones' plan and texts, handed to the main process, which
- * gives them to Windows or shows them while the app runs. Always "granted": Windows asks nothing and doesn't tell an Electron app when the student has turned its
- * notifications off in Windows' settings. Windows has one channel per app, so a notification's channel stays behind.
+ * The Windows app's `Notifier` (docs/desktop.md › Reminders): the phones' plan and texts, handed to the main process, which gives
+ * them to Windows or shows them while the app runs. Always "granted": Windows asks nothing and doesn't tell an Electron app when the
+ * student has turned its notifications off in Windows' settings. Windows has one channel per app, so a notification's channel stays
+ * behind.
  */
 import type { DesktopNotification, DesktopNotifications } from "./desktopBridge";
 import type { NotificationContent, Notifier } from "./notifier";

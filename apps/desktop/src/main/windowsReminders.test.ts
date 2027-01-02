@@ -45,6 +45,21 @@ it("hands plans over one after another, so that the last one the page asked for 
   await second;
 });
 
+it("lets the app quit only after the last plan is with Windows", async () => {
+  const { calls, reminders, settled } = helper();
+  expect(reminders.stop()).toBeUndefined();
+  const off = reminders.replace([]);
+  const quit = vi.fn();
+  void Promise.resolve(reminders.stop()).then(quit);
+  await settled();
+  expect(quit).not.toHaveBeenCalled();
+  calls[0]?.end();
+  await off;
+  await settled();
+  expect(quit).toHaveBeenCalledTimes(1);
+  expect(reminders.stop()).toBeUndefined();
+});
+
 it("tells the page when Windows didn't take the plan, and hands over the next one all the same", async () => {
   const { calls, onError, reminders, settled } = helper();
   const refused = new Error("helper failed");
