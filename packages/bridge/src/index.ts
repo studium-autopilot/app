@@ -1,4 +1,5 @@
 export * from "./desktopBridge";
+export * from "./desktopConnector";
 export * from "./desktopCreation";
 export * from "./desktopMail";
 export * from "./desktopRelay";

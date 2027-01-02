@@ -10,6 +10,8 @@ export const CHANNELS = {
   uniAbort: "uni:abort",
   uniClearCookies: "uni:clear-cookies",
   centralGet: "central:get",
+  suggestionSend: "suggestion:send",
+  connectorSend: "connector:send",
   dbOpen: "db:open",
   dbExec: "db:exec",
   dbRun: "db:run",
@@ -83,6 +85,7 @@ export const CHANNELS = {
 
 /** What the preload learns once, synchronously, before the page runs. */
 export interface DesktopInfo {
+  appVersion: string;
   documentsFolder: string;
   attachmentsFolder: string;
 }

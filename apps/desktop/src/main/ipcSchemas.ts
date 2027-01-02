@@ -6,7 +6,7 @@
 import * as v from "valibot";
 import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
-import type { DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
+import type { DesktopConnector, DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
 import type {
   CodeOutcome,
   CreateOutcome,
@@ -22,6 +22,7 @@ import {
   appPathSchema,
   bytesSchema,
   centralUrlSchema,
+  connectorRequestSchema,
   consentSchema,
   dbNameSchema,
   fileUriListSchema,
@@ -43,6 +44,7 @@ import {
   sinceSchema,
   sqlParamsSchema,
   sqlSchema,
+  suggestionSchema,
   switchSchema,
   syncFileSchema,
   waitSchema,
@@ -63,6 +65,8 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.uniAbort]: oneId,
   [CHANNELS.uniClearCookies]: args(hostsSchema),
   [CHANNELS.centralGet]: args(centralUrlSchema),
+  [CHANNELS.suggestionSend]: args(suggestionSchema),
+  [CHANNELS.connectorSend]: args(connectorRequestSchema),
 
   [CHANNELS.dbOpen]: args(dbNameSchema),
   [CHANNELS.dbExec]: args(positiveIdSchema, sqlSchema),
@@ -141,6 +145,8 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.uniAbort]: void;
   [CHANNELS.uniClearCookies]: void;
   [CHANNELS.centralGet]: Wired<HttpBytes>;
+  [CHANNELS.suggestionSend]: number | null;
+  [CHANNELS.connectorSend]: Awaited<ReturnType<DesktopConnector["send"]>>;
 
   [CHANNELS.dbOpen]: number;
   [CHANNELS.dbExec]: void;

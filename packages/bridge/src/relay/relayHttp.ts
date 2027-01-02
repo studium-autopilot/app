@@ -72,7 +72,10 @@ export type RelayFetch = (
  * The answer's bytes, or null once they pass `max`: read from the stream chunk by chunk, stopping (and cancelling it) at the first
  * chunk past `max`; a platform without a stream gives the body whole, checked after.
  */
-async function bodyWithin(response: Awaited<ReturnType<RelayFetch>>, max: number): Promise<Uint8Array | null> {
+export async function bodyWithin(
+  response: Pick<Awaited<ReturnType<RelayFetch>>, "body" | "arrayBuffer">,
+  max: number,
+): Promise<Uint8Array | null> {
   if (!response.body) {
     const whole = new Uint8Array(await response.arrayBuffer());
     return whole.length > max ? null : whole;
