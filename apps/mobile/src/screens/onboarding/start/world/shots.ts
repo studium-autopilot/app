@@ -35,12 +35,12 @@ export interface Shot {
   lid: number | null;
 }
 
-/** Where the button stands: an iPhone with a home key has no safe area there, but the button keeps its distance. */
 /** Android's three buttons are a bar this high at least; a line to swipe on is lower. */
 const BUTTONS = 40;
 /** Where the page ends for what the thumb presses: into the room of a line to swipe on it may reach, over a bar of buttons it stands. */
 export const pageFoot = (inset: number): number => (inset > BUTTONS ? inset + 12 : inset);
 
+/** Where the button stands: an iPhone with a home key has no safe area there, but the button keeps its distance. */
 const foot = ({ height, bottom }: Pick<Frame, "height" | "bottom">): number => height - Math.max(bottom, 16);
 /** The room the button takes over it. */
 const BUTTON = 94;
