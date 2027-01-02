@@ -178,8 +178,10 @@ describe("exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => 
     expect(lines.filter((line) => line.text.startsWith("Orientierungsprüfung"))).toHaveLength(2);
   });
 
-  it("name no last study semester where the catalog has none (B.Sc. Physik 2013)", () => {
-    expect(retakeTexts("bsc-physik-po2013").at(-1)).toMatch(/spätestens im Semester nach der Prüfung$/);
+  it("name the last study semester where one of two modules each counts (B.Sc. Physik 2013, AT § 9 S. 3)", () => {
+    expect(retakeTexts("bsc-physik-po2013").at(-1)).toMatch(
+      /spätestens im Semester nach der Prüfung und bis zum Ende des 3\. Fachsemesters$/,
+    );
   });
 
   it("name the modules of another programme with its withdrawal days", () => {

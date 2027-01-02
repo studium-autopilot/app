@@ -38,6 +38,22 @@ describe("the latest semester of a retake", () => {
     expect(by("hf-allgemeine-sprachwissenschaft-po2013", "ASW-BA-01", "SS 2027", leave)).toBe("SS 2028");
   });
 
+  it("is never a leave semester, which would read as a last chance the student can't take (ZIO § 14 Abs. 4)", () => {
+    const leave = ["SS 2027"] as SemesterName[];
+    expect(by("hf-politikwissenschaft-po2019", "POL-M2", "WS 2026/27", leave)).toBeNull();
+    // The semester after next, under an older general part, a Rahmenordnung, and for a module without a deadline.
+    const later = ["WS 2027/28"] as SemesterName[];
+    expect(by("hf-allgemeine-sprachwissenschaft-po2013", "ASW-BA-01", "WS 2026/27", later)).toBeNull();
+    expect(by("hf-english-and-american-studies-po2022", "EAS_BA_01", "WS 2026/27", later)).toBeNull();
+    expect(by("hf-politikwissenschaft-po2019", "POL-M6", "WS 2026/27", later)).toBeNull();
+  });
+
+  it("stays where it is with leave between the failed exam and it", () => {
+    const leave = ["SS 2027"] as SemesterName[];
+    expect(by("hf-allgemeine-sprachwissenschaft-po2013", "ASW-BA-01", "WS 2026/27", leave)).toBe("WS 2027/28");
+    expect(by("hf-politikwissenschaft-po2019", "POL-M6", "WS 2026/27", leave)).toBe("WS 2027/28");
+  });
+
   it("leaves a module alone that others can stand in for (two of four in the B.Sc. Informatik)", () => {
     expect(by("bsc-informatik-po2021", "INFM1110", "SS 2027")).toBe("SS 2028");
   });
