@@ -247,9 +247,9 @@ function orientation(
 
 /**
  * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
- * (`repeatWithinSemesters`); one of a group that has enough needs no repeat. The app knows no semester of a failure (a module's own may be its repeat's), only that it had begun:
- * sure in the first study semester. Later the day is the outer limit, for a part failed in the current one (`assumed`), and
- * `earlier` the last semester for a part failed in the one before.
+ * (`repeatWithinSemesters`); a part of a group that has enough needs no repeat. The app knows no semester of a failure (a
+ * module's own may be its repeat's), only that it had begun: sure in the first study semester. Later the day is the outer limit,
+ * for a part failed in the current one (`assumed`), and `earlier` the last semester for a part failed in the one before.
  */
 function lastSemester(
   { modules, profile }: EctsData,
