@@ -78,6 +78,48 @@ jobs:
       - run: bash probe/livevm.sh round 10 16
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: w10-16, path: out/16, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 17
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-17, path: out/17, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 18
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-18, path: out/18, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 19
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-19, path: out/19, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 20
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-20, path: out/20, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 21
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-21, path: out/21, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 22
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-22, path: out/22, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 23
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-23, path: out/23, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 24
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-24, path: out/24, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 25
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-25, path: out/25, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 26
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-26, path: out/26, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 27
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-27, path: out/27, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 28
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-28, path: out/28, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 29
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-29, path: out/29, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-30, path: out/30, retention-days: 7, if-no-files-found: ignore }
   windows11:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
@@ -135,3 +177,45 @@ jobs:
       - run: bash probe/livevm.sh round 11 16
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: w11-16, path: out/16, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 17
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-17, path: out/17, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 18
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-18, path: out/18, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 19
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-19, path: out/19, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 20
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-20, path: out/20, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 21
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-21, path: out/21, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 22
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-22, path: out/22, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 23
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-23, path: out/23, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 24
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-24, path: out/24, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 25
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-25, path: out/25, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 26
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-26, path: out/26, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 27
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-27, path: out/27, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 28
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-28, path: out/28, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 29
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-29, path: out/29, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-30, path: out/30, retention-days: 7, if-no-files-found: ignore }
