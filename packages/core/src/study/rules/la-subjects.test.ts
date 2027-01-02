@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { isModuleCode, moduleCodeInText } from "../../moduleCode";
 import { catalogOf, degreeOf, partOptions, partSlot, partsWith } from "../catalog/degree";
 import { BED_2015, MED_2018 } from "../catalog/frames/lehramt";
+import { planForStart } from "../catalog/planForStart";
 import { bundledCatalog } from "../catalog/registry";
 import type { ModuleState } from "../plan/status";
 import { certificateDeadline } from "../regulations/examDates";
@@ -192,12 +193,13 @@ describe.each(SUBJECTS)("$id", ({ id, plan, thesis, mistake, grades, fachnote })
   });
 
   it("starts each module in a term it is offered", () => {
+    const own = planForStart(catalog, { studyStart: "WS 2026/27", leaveSemesters: [] });
     const start = (code: string, recommended: number) =>
-      Object.values(catalog.rules).map(({ modelPlan }) => {
+      Object.values(own.rules).map(({ modelPlan }) => {
         const semesters = modelPlan.flatMap((e) => (e.kind === "module" && e.code === code ? [e.studySemester] : []));
         return semesters.length > 0 ? Math.min(...semesters) : recommended;
       });
-    for (const m of catalog.modules)
+    for (const m of own.modules)
       for (const semester of [m.recommendedSemester, ...start(m.code, m.recommendedSemester)])
         expect(m.offered, `${m.code} in semester ${semester}`).toContain(semester % 2 === 1 ? "winter" : "summer");
   });

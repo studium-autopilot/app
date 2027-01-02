@@ -7,7 +7,7 @@ import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
 import { PlanChart } from "./PlanChart";
-import { planOf, semesterLine } from "./planModel";
+import { draftPlan, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
 /** The strip on a phone's programme step: the whole plan at a glance, and the list keeps the page. */
@@ -33,7 +33,11 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  const start = started ? draft.studyStart : null;
+  const plan = useMemo(
+    () => (known ? draftPlan(study.profile, start, draft.track) : null),
+    [known, study.profile, start, draft.track],
+  );
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },

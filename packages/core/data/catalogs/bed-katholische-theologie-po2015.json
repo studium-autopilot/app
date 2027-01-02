@@ -124,10 +124,17 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 5,
+      "recommendedSemester": 0,
       "offered": [
         "winter"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
@@ -141,10 +148,17 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 6,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
@@ -158,11 +172,18 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 3,
+      "recommendedSemester": 0,
       "offered": [
         "winter",
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          3,
+          5
+        ],
+        "years": "even"
+      },
       "languages": [
         "de"
       ],
@@ -176,10 +197,17 @@
       "ects": 9,
       "graded": true,
       "areas": [],
-      "recommendedSemester": 4,
+      "recommendedSemester": 0,
       "offered": [
         "summer"
       ],
+      "everySecondYear": {
+        "semesters": [
+          4,
+          6
+        ],
+        "years": "odd"
+      },
       "languages": [
         "de"
       ],
@@ -707,7 +735,7 @@
         "LHS 3",
         "LHS 4"
       ],
-      "note": "Each runs only every second year (gerade = the WS starts in an even year). `offered` can only say the term. `sem` is the plan for a Hauptstudium that starts in a gerades WS; in the other year it is LHS 1, 2, 3, 4 in semesters 3-6."
+      "note": "Each runs only every second year, by the calendar year its term begins in (handbook p. 10; gerade = even). The app places them by the study start. For a start in summer or after leave semesters that shift the terms the handbook prints no plan, so they have no semester there. It also allows 2 CP of LHS 1 or LHS 3 in the summer before, which the plan leaves out."
     },
     {
       "id": "didacticsCredits",
