@@ -13,9 +13,8 @@ import { documentActions } from "./documentActions";
  */
 import { berlinToday, bundledCatalog, publishedCalendar, type ChapterList } from "@studium-autopilot/core";
 import { worstCalendar } from "@studium-autopilot/demo";
-import { recoverAfterLaunch } from "@studium-autopilot/uni";
 import { NewerDatabaseError } from "../data/migrations";
-import { adoptContainer, indexForSearch, refreshDocumentsView } from "../services/documents";
+import { adoptContainer, indexForSearch, refreshDocumentsView, settleMove } from "../services/documents";
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { backgroundHold } from "../services/backgroundHold";
 import { connectorIdle } from "../services/connector/idle";
@@ -131,10 +130,10 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
       if (rt) syncs.schedule(rt);
     });
     await openStorage(rt);
-    await recoverAfterLaunch(rt.docs.store, deps.files, deps.clock);
     await clearAttachments(rt).catch(() => undefined);
     await planActions.moveOldTicks(rt);
     await adoptContainer(rt);
+    await settleMove(rt);
     await refreshDocumentsView(rt);
     // A fresh install merges what the student's other devices hold before the first start, which a synced profile skips.
     if (!rt.user.onboarded) await within(syncs.run(rt), FIRST_SYNC_WAIT_MS);
@@ -224,6 +223,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
             );
         }
         writeWidgets(r);
+        // iOS suspends the app in a moment: what is to be sent goes with the refresh that is due when the student comes back.
+        if (leaving?.aborted) return outcome;
         // The background task's few seconds must carry the upload too; in the foreground nothing waits for it.
         const sent = upload(r);
         const copied = pushAfterRefresh(r, request, startedAt);
@@ -308,6 +309,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
       addingDone: async () => adding.now,
+      toTheEnd: (work) => hold.during(work),
       holdAdding: adding.hold,
       unawaited,
     }),

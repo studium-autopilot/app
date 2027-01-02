@@ -10,10 +10,10 @@
  * - **iCloud storage full:** files stay in the folder on the device and are uploaded once there is room; the notice says so.
  * - **Another iCloud account:** its folder lacks the files the sync downloaded, which download again.
  */
-import { recoverAfterRestore, sameContent } from "@studium-autopilot/uni";
+import { recoverAfterLaunch, sameContent } from "@studium-autopilot/uni";
 import type { DocumentStorage } from "../data/deviceRepo";
 import type { AppFileSystem, StorageRoot } from "../native/files";
-import { refreshDocumentsView } from "./documents";
+import { checkFiles, refreshDocumentsView } from "./documents";
 import { stopMirrorPush } from "./mirror/push";
 import { setDevice, type Runtime } from "./runtime";
 
@@ -26,8 +26,13 @@ async function saveStorage(rt: Runtime, patch: Partial<DocumentStorage>): Promis
   await setDevice(rt, "documentStorage", { ...rt.device.documentStorage, ...patch });
 }
 
-/** At launch and after a reload, before anything touches the files: points `Documents/…` at the folder in use. */
+/**
+ * At launch and after a reload, before anything touches the files: points `Documents/…` at the folder in use. What was loading at a
+ * kill is put back first: a check of the files passes over it, and the next sync would take its missing file for one the student
+ * deleted.
+ */
 export async function openStorage(rt: Runtime): Promise<void> {
+  await recoverAfterLaunch(rt.docs.store, rt.deps.files, rt.deps.clock);
   const storage = rt.device.documentStorage;
   if (storage.active === "device") {
     rt.deps.files.setDocumentsRoot("device", null);
@@ -103,7 +108,7 @@ async function settle(rt: Runtime): Promise<void> {
 async function takeOverOnDevice(rt: Runtime): Promise<void> {
   rt.deps.files.setDocumentsRoot("device", null);
   await saveStorage(rt, { active: "device", moving: false, account: null });
-  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+  await checkFiles(rt);
   await refreshDocumentsView(rt);
 }
 
@@ -111,7 +116,7 @@ async function takeOverOnDevice(rt: Runtime): Promise<void> {
 async function adoptAccount(rt: Runtime, cloud: { uri: string; account: string }): Promise<void> {
   rt.deps.files.setDocumentsRoot("icloud", cloud.uri);
   await rt.deps.iCloud?.listed(LISTING_WAIT_MS);
-  await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+  await checkFiles(rt);
   await saveStorage(rt, { account: cloud.account });
   await refreshDocumentsView(rt);
 }
@@ -144,7 +149,7 @@ async function moveFiles(
   fs.setDocumentsRoot(to, cloud.uri);
   await saveStorage(rt, { active: to, moving: false, account: to === "icloud" ? cloud.account : null });
   // A file iCloud couldn't hand over stays where it was (nothing is deleted), and the sync downloads it again here.
-  const { onDisk } = await recoverAfterRestore(rt.docs.store, fs, rt.deps.clock);
+  const { onDisk } = await checkFiles(rt);
   if (to === "device") await rt.deps.excludeFromBackup?.(onDisk.map((path) => fs.uri(path)));
   await refreshDocumentsView(rt);
   return true;

@@ -263,7 +263,8 @@ export function agentSnapshotOf(
       todos: snapshot.todos,
       status: {
         lastRefreshAt: connections.refresh.lastSuccessAt,
-        problem: connections.refresh.problem,
+        // The connector refuses an upload that names a problem it doesn't know, and is deployed apart from the app.
+        problem: connections.refresh.problem === "folder-gone" ? "server" : connections.refresh.problem,
         uniLogin: login.state,
       },
       plan: agentPlan(

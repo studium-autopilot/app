@@ -28,6 +28,7 @@ import { NO_ENROLLMENTS } from "./enrollments";
 import { notifyNewDocuments, replanNotifications, tellDateChanges } from "./notifications";
 import { moveOldTicks } from "./planActions";
 import { mostUrgent, problemOfCentral } from "./problems";
+import { FolderGoneError } from "./documents";
 import { reading, step } from "./refreshStatus";
 import { accessOf, setDevice, setDevices, type Runtime } from "./runtime";
 
@@ -176,7 +177,7 @@ export async function runRefresh(
     } catch (error) {
       rt.deps.onError?.(error, where);
       failure ??= { step: where, error: error instanceof Error ? error.name : typeof error };
-      problems.push("server");
+      problems.push(error instanceof FolderGoneError ? "folder-gone" : "server");
       return fallback;
     }
   };

@@ -23,6 +23,8 @@ export interface DocumentActionDeps {
   /** "Datei hinzufügen" has the files to itself while it runs. */
   addingDone(): Promise<unknown>;
   holdAdding(run: Promise<unknown>): void;
+  /** Runs on also when the student leaves the app, for the time iOS gives (`backgroundHold.ts`). */
+  toTheEnd<T>(work: () => Promise<T>): Promise<T>;
   unawaited(work: Promise<unknown>, step: string): void;
 }
 
@@ -50,10 +52,12 @@ export function documentActions(act: Act, deps: DocumentActionDeps): DocumentAct
       const access = r.device.demo || closed ? null : accessOf(r, "background");
       if (!access) return;
       await deps.addingDone();
-      const running = visitFolders(r, access.client, folders).catch((error: unknown) => {
-        r.deps.onError?.(error, "documents");
-        return false;
-      });
+      const running = deps
+        .toTheEnd(() => visitFolders(r, access.client, folders))
+        .catch((error: unknown) => {
+          r.deps.onError?.(error, "documents");
+          return false;
+        });
       deps.downloads.add(running);
       const loaded = await running.finally(() => deps.downloads.delete(running));
       if (loaded) deps.unawaited(indexForSearch(r), "search");
