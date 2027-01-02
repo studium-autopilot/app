@@ -131,7 +131,14 @@ export type { PartGrade } from "./rules/gradeParts";
 export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 
-export { eventStateOf, isRelevantEvent, lastDay, visibleEvents, type EventData } from "./exams/relevance";
+export {
+  eventStateOf,
+  examDateSemester,
+  isRelevantEvent,
+  lastDay,
+  visibleEvents,
+  type EventData,
+} from "./exams/relevance";
 export {
   allExams,
   doneInEarlierSemester,
@@ -140,6 +147,7 @@ export {
   examSemester,
   examsInChosenSitting,
   inChosenSitting,
+  isRegistered,
   notStudentsExam,
   upcomingExams,
   type Exam,
@@ -191,10 +199,13 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
+export { attemptsExhausted } from "./view/resitDue";
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
   certificateDeadline,
-  examForm,
+  examWithdrawal,
+  mayHaveExamDate,
+  namesExam,
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,
