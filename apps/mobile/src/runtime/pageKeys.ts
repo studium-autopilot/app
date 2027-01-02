@@ -1,7 +1,8 @@
 /**
- * The Windows app's keys for what a finger does on the iPhone (F10): Esc and Alt + Left go back as the back swipe does, a
- * flashcard is shown with Space and rated with 1 to 4, and Ctrl opens ≡'s pages and the search. Which press is which, apart from
- * the DOM, so it is tested in Node; the listeners are `usePageKeys.ts` and the learning session's (`LearningSessionScreen.tsx`).
+ * The keys for what a finger does, in the Windows app and on a keyboard at an iPad, iPhone or Android device (F10): Esc and Alt +
+ * Left go back as the back swipe does, a flashcard is shown with Space and rated with 1 to 4, and Ctrl (on iPad and iPhone ⌘ too)
+ * opens ≡'s pages and the search. Which press is which, apart from where it comes from, so it is tested in Node; the listeners
+ * are `usePageKeys.ts` and the learning session's (`LearningSessionScreen.tsx`).
  */
 
 /** What a key press carries that these read (a DOM `KeyboardEvent` has it). */
@@ -27,6 +28,14 @@ export interface KeyPlace {
   /** An open dialog, menu or panel (an action sheet, a prompt, a picker's menu, ≡'s pages): Esc closes it, not the page. */
   dialog: boolean;
 }
+
+/**
+ * The keys each rule below may take, "Ctrl+k" as written by `chord`. On iPhone, iPad and Android the system keeps every other key,
+ * so scrolling with Space and the arrows stays as it is where no page wants them (`native/hardwareKeys.ts`).
+ */
+export const BACK_KEYS: readonly string[] = ["Escape", "Alt+ArrowLeft"];
+export const PAGE_KEYS: readonly string[] = [..."123456789k"].map((key) => `Ctrl+${key}`);
+export const REVIEW_KEYS: readonly string[] = [..." 1234"];
 
 const modifiers = (press: PageKeyPress) => press.ctrlKey || press.metaKey || press.altKey || press.shiftKey;
 

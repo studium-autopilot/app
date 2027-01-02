@@ -1,9 +1,8 @@
-/** The Postfach's keys in the Windows app: single letters, as mail programs have them, while nothing is being typed. */
+/** The Postfach's keys: single letters, as mail programs have them, while nothing is being typed. */
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef } from "react";
-import { desktopScreens } from "../../native/desktopPlatform";
 import type { KeyPlace, PageKeyPress } from "../../runtime/pageKeys";
-import { listenKeys } from "../../runtime/usePageKeys";
+import { listenKeys, takesKeys } from "../../runtime/usePageKeys";
 
 export type MailKey = "older" | "newer" | "reply" | "replyAll" | "forward" | "unread" | "delete" | "new";
 
@@ -17,6 +16,10 @@ const KEYS: Readonly<Record<string, MailKey>> = {
   delete: "delete",
   n: "new",
 };
+
+/** The keys as a press names them (`PAGE_KEYS`). */
+export const MAIL_KEYS: readonly string[] = Object.keys(KEYS).map((key) => (key === "delete" ? "Delete" : key));
+export const SEND_KEYS: readonly string[] = ["Ctrl+Enter"];
 
 /** What the press asks for; null in a field or a dialog, with a modifier or for a held key, which would delete one mail after another. */
 export function mailKeyOf(press: PageKeyPress, place: KeyPlace): MailKey | null {
@@ -38,13 +41,13 @@ export function useMailKeys(handlers: Partial<Record<MailKey, (() => void) | und
   latest.current = handlers;
   useFocusEffect(
     useCallback(() => {
-      if (!desktopScreens()) return;
+      if (!takesKeys()) return;
       return listenKeys((press, place) => {
         const key = mailKeyOf(press, place);
         const run = key ? latest.current[key] : undefined;
         run?.();
         return run !== undefined;
-      });
+      }, MAIL_KEYS);
     }, []),
   );
 }

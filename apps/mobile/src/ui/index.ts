@@ -97,6 +97,7 @@ export { Poster } from "./chrome/Poster";
 export { usePosterUp, useShowsPoster } from "./chrome/posterUp";
 export { StatusBand } from "./chrome/StatusBand";
 export { useDialogFocus } from "./chrome/useDialogFocus";
+export { EscapeKeyProvider } from "./chrome/escapeKey";
 export { useEscape } from "./chrome/useEscape";
 export { useOpenedOver } from "./chrome/useOpenedOver";
 export { WayBackProvider } from "./chrome/wayBack";
