@@ -1,10 +1,12 @@
-# Round 1: a fresh Windows 11: does it bring the widget board and the widget runtime up to date by itself?
+﻿# Round 1: the board and its runtime brought up to date from the Store.
 param([string]$Out, [string]$Probe)
 . "$Probe\boardlib.ps1"
-$v = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; "Windows $($v.DisplayVersion) $($v.CurrentBuild).$($v.UBR), up $([int]((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalMinutes) min"
-function Now { ('*Widget*', '*WebExperience*' | % { Get-AppxPackage $_ } | % { "$($_.Name) $($_.Version)" }) -join ', ' }
-"before: $(Now)"; Clear-Desk; Keys 0x5B, 0x57; Start-Sleep 8; Shot '1-fresh-board'; Names | Select-Object -First 15; Keys 0x5B, 0x57
-Get-ScheduledTask -TaskPath '\Microsoft\Windows\InstallService\' | % { $i = $_ | Get-ScheduledTaskInfo; "$($_.TaskName) $($_.State) last $($i.LastRunTime) next $($i.NextRunTime) triggers $(($_.Triggers | % { $_.CimClass.CimClassName + ' ' + $_.Repetition.Interval }) -join '; ')" }
-Start-ScheduledTask -TaskPath '\Microsoft\Windows\InstallService\' -TaskName 'ScanForUpdates'; $was = Now; $t = [Diagnostics.Stopwatch]::StartNew()
-while ($t.Elapsed.TotalSeconds -lt 270) { Start-Sleep 5; $is = Now; if ($is -ne $was) { "after $([int]$t.Elapsed.TotalSeconds) s: $is"; $was = $is } }
-Keys 0x5B, 0x57; Start-Sleep 8; Shot '2-board-after'
+$v = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; "Windows $($v.DisplayVersion) $($v.CurrentBuild).$($v.UBR)"
+function Now { ('*Widget*', '*WebExperience*' | % { Get-AppxPackage $_ } | % { "$($_.Name) $($_.Version)" }) -join ', ' }; "before: $(Now)"; $w = [Diagnostics.Stopwatch]::StartNew(); $old = (Get-AppxPackage *WebExperience*).Version
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $m = [Windows.ApplicationModel.Store.Preview.InstallControl.AppInstallManager, Windows.ApplicationModel.Store.Preview, ContentType = WindowsRuntime]::new()
+  $as = [System.WindowsRuntimeSystemExtensions].GetMethods() | ? { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+  $type = [Windows.ApplicationModel.Store.Preview.InstallControl.AppInstallItem, Windows.ApplicationModel.Store.Preview, ContentType = WindowsRuntime]
+  foreach ($i in 1..3) { foreach ($id in '9MSSGKG348SP', '9N3RK8ZV2ZR8') { try { $task = $as.MakeGenericMethod($type).Invoke($null, @($m.StartAppInstallAsync($id, '', ($id -eq '9MSSGKG348SP'), $false))); [void]$task.Wait(30000) } catch { "$id $_" } }
+  $t = [Diagnostics.Stopwatch]::StartNew(); while ($t.Elapsed.TotalSeconds -lt 90 -and -not ((Get-AppxPackage *WidgetsPlatformRuntime*) -and (Get-AppxPackage *WebExperience*).Version -ne $old)) { Start-Sleep 2 }; "after $([int]$w.Elapsed.TotalSeconds) s: $(Now)"; if ((Get-AppxPackage *WidgetsPlatformRuntime*) -and (Get-AppxPackage *WebExperience*).Version -ne $old) { break } }
+Get-Process Widgets, WidgetService -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3; Clear-Desk; Keys 0x5B, 0x57; Start-Sleep 8; Shot '1-board'; Click 255 135; Start-Sleep 5; Shot '2-picker'; (Names (Board)) -match 'ListItem' | Select-Object -First 12

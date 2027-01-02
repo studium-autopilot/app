@@ -1,8 +1,7 @@
-# Writes every request that leaves the PC, readable, and marks the ones that carry a word from the cards. What can't be opened is listed as unread.
-import base64, gzip, json, re, time, urllib.parse, zlib
-from mitmproxy import ctx
+# Stands between the virtual Windows and the internet: writes every request, readable, and marks the ones that carry a word from the cards. What can't be opened is listed as unread.
+import base64, gzip, json, os, re, time, urllib.parse, zlib
 WORDS = ['quarzlibelle', 'nebelkrokodil', 'zimtfagott', 'tintenwombat', 'mondgurke', '7731998244', 'probe.real', 'studiumautopilot', 'studium autopilot', '3e9c1f52']
-out = open(r'C:\net\flows.jsonl', 'a', encoding='utf-8'); closed = set()
+out = open(os.environ['FLOWS'], 'a', encoding='utf-8'); closed = set()
 def log(**k): out.write(json.dumps({'t': round(time.time(), 1), **k}) + '\n'); out.flush()
 def texts(b, deep=2):
     s = b.decode('latin1'); yield 'plain', s; yield 'utf16', s.replace('\0', ''); yield 'url', urllib.parse.unquote(urllib.parse.unquote(s))

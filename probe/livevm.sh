@@ -15,6 +15,11 @@ for i in $(seq 600); do
   git cat-file -e "FETCH_HEAD:probe/live/$n.ps1" 2>/dev/null && break; sleep 5
   [ "$i" -lt 600 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
 done
-mkdir -p "$work/share/in/$n"; git archive FETCH_HEAD probe | tar x -C "$work/share/in/$n"; touch "$work/share/in/$n.ready"
+mkdir -p "$work/share/in/$n"; git archive FETCH_HEAD probe | tar x -C "$work/share/in/$n"; 
+# What the round needs done on this side of the virtual PC, before Windows gets its script.
+[ -e "$work/share/in/$n/probe/live/$n.sh" ] && { bash "$work/share/in/$n/probe/live/$n.sh" "$work" 2>&1 | tee "out/$n/host.txt" || true; }
+touch "$work/share/in/$n.ready"
 for i in $(seq 900); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
 cp -r "$work/share/out/$n/." "out/$n/" || echo "round $n gave nothing"; tr -d '\r\000' < "out/$n/log.txt" | head -150 || true; cat "out/$n/errors.txt" "out/$n/limit.txt" 2>/dev/null | head -20 || true
+
+[ -e $work/tap ] && { gzip -c $work/tap/flows.jsonl > "out/$n/flows.jsonl.gz"; sudo cp $work/tap/headers.pcap "out/$n/" 2>/dev/null || true; cp $work/tap/tap.log "out/$n/"; sudo chmod -R a+r "out/$n"; } || true
