@@ -37,7 +37,7 @@ export const SMALL_MASTER_RULES: readonly StudyRules[] = [
     trackChoice: {
       studySemester: 1,
       wording:
-        "das Profil folgt aus dem ersten Abschluss: Arabisch nach Sozial- oder Politikwissenschaft, Politikwissenschaft nach Nahoststudien",
+        "Das Profil folgt aus dem ersten Abschluss: Arabisch nach Sozial- oder Politikwissenschaft, Politikwissenschaft nach Nahoststudien",
       sources: [{ ...CMEPS, ref: "§ 5 Abs. 1 S. 2", page: "S. 119" }],
     },
     thesis: {
@@ -93,7 +93,7 @@ export const SMALL_MASTER_RULES: readonly StudyRules[] = [
     allExamsBy: { studySemester: 8, wording: NO_FAULT, sources: [{ ...MRS, ref: "§ 11", page: "S. 277" }] },
     trackChoice: {
       studySemester: 1,
-      wording: "das Profil steht mit der Bewerbung fest",
+      wording: "Das Profil steht mit der Bewerbung fest",
       sources: [{ ...MRS, ref: "§ 5 Abs. 1 S. 2", page: "S. 274" }],
     },
     thesis: {
