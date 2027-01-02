@@ -50,7 +50,7 @@ export function useScene(input: SceneInput): Scene {
   const [begun, setBegun] = useState(false);
   if (!begun && drawn && look.ready) setBegun(true);
   const roads = useRoads({ begun, look, world, still, laying: step === "start" ? "said" : "empty" });
-  const dawn = useDawn({ art: roads.first, look, frame, cam: begins, today: column, still });
+  const dawn = useDawn({ art: roads.first, look, frame, cam: begins, today: column, still, hidden: false });
   /** The road lies there and moves. */
   const [moves, setMoves] = useState(false);
   const past = useSharedValue(0);
