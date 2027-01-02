@@ -18,7 +18,6 @@ import {
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useActions } from "../../state/store";
-import { planElsewhere } from "../model/planElsewhere";
 import {
   Button,
   grade as formatGrade,
@@ -36,7 +35,7 @@ import {
   useToast,
   unitName,
 } from "../../ui";
-import { attemptChoices, hasExam, isThesis, statusPatch } from "./studyModel";
+import { attemptChoices, hasExam, hasResitChoice, isThesis, statusPatch } from "./studyModel";
 import { moduleGradeField, validateModuleGrade, type GradedModuleStatus } from "./targetText";
 
 /**
@@ -191,8 +190,7 @@ export function ModuleStatusEditor({ module, state, catalog, track, semesters }:
           }))}
         />
       ) : null}
-      {/* A state exam has no Nachholtermin, and the faculty's are in its own portal: chosen here, it hid the exam's days. */}
-      {exam && !planElsewhere(catalog).exams ? (
+      {hasResitChoice(catalog, module) ? (
         <MenuRow<"main" | "resit">
           title="Prüfung"
           value={state?.examSitting ?? "main"}

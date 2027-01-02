@@ -81,11 +81,13 @@ it("offers no Nachholtermin where the exam days are the state's or stand in the 
     rows("stex-humanmedizin-po2016", "HM-M1"),
     rows("stex-humanmedizin-po2016", "HM-06"),
     rows("stex-zahnmedizin-po2022", "ZM-Z3"),
+    rows("stex-pharmazie-po2008", "PHARM-P3"),
   ]) {
     expect(shown).toContain("Versuch");
     expect(shown).not.toContain("Haupttermin");
   }
   expect(rows("stex-rechtswissenschaft-po2019", "OP GL")).toContain("Haupttermin");
+  expect(rows("stex-pharmazie-po2008", "PHARM-1.1")).toContain("Haupttermin");
 });
 
 it("keeps the mean of two examiners as it was typed: the field showed 2,2 and saved it over the 2,15", () => {
