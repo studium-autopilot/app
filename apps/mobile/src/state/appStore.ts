@@ -305,6 +305,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
       addingDone: async () => adding.now,
+      toTheEnd: (work) => hold.during(work),
       holdAdding: adding.hold,
       toTheEnd: (work) => hold.during(work),
       unawaited,

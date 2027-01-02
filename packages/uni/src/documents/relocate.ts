@@ -256,7 +256,8 @@ export async function relocateDocument(
       undo = () => moveBack(deps, pending(), joinPath(parentPath(to), name));
     }
     const row = await patchDocument(deps.store, deps.tree, id, { ...patch, name });
-    if (moves) await setMoving(deps.store, null);
+    // The row is written, so the move is done: a note of it that stays is one the next run finds finished.
+    if (moves) await setMoving(deps.store, null).catch(() => undefined);
     return row;
   } catch {
     setDocument(deps.tree, before);
