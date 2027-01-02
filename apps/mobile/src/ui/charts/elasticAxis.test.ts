@@ -30,6 +30,17 @@ describe("elasticAxis", () => {
     expect(labels(low)).toEqual([8, 18, 20, 21, 22]);
   });
 
+  it("draws a day with little on it smaller in a low window, before it folds", () => {
+    const axis = elasticAxis([{ start: at(18), end: at(19, 30) }], { day: DAY, hour: 40, fill: 360, most: 80 });
+    expect(labels(axis)).toHaveLength(13);
+    expect(axis.height).toBeCloseTo(360);
+    const full = [
+      { start: at(8), end: at(12) },
+      { start: at(14), end: at(18) },
+    ];
+    expect(elasticAxis(full, { day: DAY, hour: 40, fill: 360, most: 80 }).gaps).toHaveLength(1);
+  });
+
   it("shows a free day's hours open, whatever the height", () => {
     for (const fill of [200, 600]) {
       const axis = elasticAxis([], { day: DAY, hour: 40, fill, most: 80 });
