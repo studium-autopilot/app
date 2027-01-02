@@ -11,4 +11,4 @@ import struct,sys,zlib
 c=lambda t,d: struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d))
 open(sys.argv[1],"wb").write(b"\x89PNG\r\n\x1a\n"+c(b"IHDR",struct.pack(">IIBBBBB",150,150,8,2,0,0,0))+c(b"IDAT",zlib.compress((b"\0"+b"\x27\x63\xba"*150)*150))+c(b"IEND",b""))
 P
-cp "$here/AppxManifest.xml" "$to/pkg/"; cp "$here"/{Reminders.cs,build.ps1,setup.ps1,watch.ps1,click.ps1} "$to/"
+cp "$here/AppxManifest.xml" "$to/pkg/"; cp "$here"/{Reminders.cs,Share.cs,build.ps1,setup.ps1,watch.ps1,click.ps1} "$to/"

@@ -1,9 +1,19 @@
 // The probe's app. With a plan it hands the reminders to Windows and quits; without one it is a start by hand or by a click.
 const { app, BrowserWindow, Notification } = require("electron");
-const { execFileSync } = require("node:child_process");
+const { execFileSync, spawn } = require("node:child_process");
 const { appendFileSync, existsSync, readFileSync, renameSync } = require("node:fs");
 const { join } = require("node:path");
 const folder = "C:\\ProgramData\\sa-probe";
+// A file "share.json" {mode, files} makes the app's helper open Windows' share window for the app's window.
+function share(window) {
+  const order = join(folder, "share.json");
+  setInterval(() => {
+    if (!existsSync(order)) return;
+    const { mode, files } = JSON.parse(readFileSync(order, "utf8").replace(/^\uFEFF/, "")); renameSync(order, `${order}.used`);
+    window.focus(); const handle = window.getNativeWindowHandle().readBigUInt64LE(0).toString();
+    log(`share ${mode} window ${handle}`); spawn(join(process.resourcesPath, "..", "share.exe"), [mode, handle, ...files]);
+  }, 500);
+}
 const log = (line) => appendFileSync(join(folder, "app.log"), `${new Date().toISOString()} ${line}\n`);
 const helper = (...args) => {
   try { return execFileSync(join(process.resourcesPath, "..", "reminders.exe"), ["-", ...args], { encoding: "utf8" }).trim(); }
@@ -26,7 +36,7 @@ app.whenReady().then(() => {
     return;
   }
   const plan = join(folder, "plan.json");
-  if (!existsSync(plan)) { window = new BrowserWindow({ width: 700, height: 400 }); window.loadURL("data:text/html,<h1>Start page</h1>"); return; }
+  if (!existsSync(plan)) { window = new BrowserWindow({ width: 700, height: 400 }); window.loadURL("data:text/html,<h1>Start page</h1>"); share(window); return; }
   const { task, reminders } = JSON.parse(readFileSync(plan, "utf8").replace(/^\uFEFF/, ""));
   renameSync(plan, `${plan}.used`);
   const now = Math.floor(Date.now() / 1000);
