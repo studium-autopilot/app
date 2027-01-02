@@ -33,6 +33,9 @@ export type RowKind =
   | "deck"
   | "note";
 
+/** The rows of kind `setting`. One added here fails the typecheck until the sync's consent names it (`relayText.ts`). */
+export type SettingKey = "studyPlan" | "planDay" | "canteen" | "seenChanges" | "learningOptions" | "extraNew";
+
 /**
  * Who wrote a row's value: the student (in the app, Rückgängig included: an undo is their own act) or their AI assistant (a
  * Lernplan change, `services/assistantChanges.ts`). The app's housekeeping (ticks moved or carried to another list) moves a value
@@ -101,10 +104,10 @@ const originOf = (value: unknown): RowOrigin => ORIGINS.find((origin) => origin 
  * A thing whose parts merge apart (core `isRecordKind`) stamps only the parts that changed, so what another device changed
  * meanwhile stays, and nothing is written when none did.
  */
-export async function putRow(
+export async function putRow<K extends RowKind>(
   db: SyncedTx,
-  kind: RowKind,
-  key: string,
+  kind: K,
+  key: K extends "setting" ? SettingKey : string,
   value: unknown,
   stamp: Stamp,
   write: Write = byStudent(stamp),

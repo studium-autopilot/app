@@ -3,7 +3,8 @@
  * document-files module (the student's folder: on iOS on the device or in iCloud Drive, on Android the folder the student picked;
  * PDF page text, backup exclusion, device marker; a binary without the module keeps files in memory, demo only), the widgets, the AI connector (expo/fetch to its one
  * address, App Attest or Android's key attestation, sealing), the mirror to the student's own server (expo/fetch, `mirrorHttp.ts` keeps it to that address)
- * and sync through iCloud (from runtime 6, the document-files module's sync functions; none in older binaries). The one place
+ * and sync through iCloud (from runtime 6, the document-files module's sync functions; none in older binaries) and through our
+ * relay (`phoneRelay.ts`). The one place
  * that binds the data layer to native modules; tests use `services/testing/nodeDeps.ts`. Android binds the same way: its
  * modules' stand-ins are the `*.android.ts` twins beside each binding.
  */
@@ -15,10 +16,10 @@ import { fetch } from "expo/fetch";
 import { AppState, Platform } from "react-native";
 import { openExpoDb, openSearchDb } from "../data/expoDb";
 import { CONNECTOR_ORIGIN } from "../services/connector/deps";
-import type * as EmulatorRelay from "../debug/emulatorRelay";
 import type * as WebConnector from "./webConnector";
 import type { AppStoreDeps } from "../services/runtime";
 import { nativeAppAttest } from "./appAttest";
+import { appAttestProof } from "./appAttestProof";
 import { connectorHttp } from "./connectorHttp";
 import { nativeLinkProof } from "./keyAttest";
 import { secureRandom, sha256 } from "./crypto";
@@ -31,7 +32,8 @@ import { createExpoNotifier } from "./expoNotifier";
 import { createKeychainStore } from "./expoSecrets";
 import { CENTRAL_MAX_BYTES, createExpoTransport, postJson } from "./expoTransport";
 import { readLaunchArgs } from "../runtime/launchArgs";
-import { openPlatform, sealPlatform, sha256Bytes } from "./sealing";
+import { phoneRelay } from "./phoneRelay";
+import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
 import { writeWidgetSnapshot } from "./widgets";
 
 export function createExpoDeps(): AppStoreDeps {
@@ -97,11 +99,8 @@ export function createExpoDeps(): AppStoreDeps {
       fetch: (url, init) => fetch(url, { ...init, headers: { ...init.headers }, body: init.body as BodyInit }),
     },
     ...(iCloudSync ? { sync: iCloudSync } : {}),
-    // Android debug builds only, for the acceptance run's two emulators (`debug/emulatorRelay.ts`); no build wires the relay yet.
-    ...(process.env.EXPO_PUBLIC_SA_DEBUG === "1" && Platform.OS === "android"
-      ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- a conditional require is what keeps it out of release bundles
-        (require("../debug/emulatorRelay") as typeof EmulatorRelay).emulatorRelay({ secrets, clock })
-      : {}),
+    // Android starts a space through its key attestation, as it links; iPhone and iPad through App Attest. Each falls back to `open`.
+    ...phoneRelay({ secrets, clock, creation: linkProof ?? appAttestProof(relayPlatform, nativeAppAttest()) }),
     ...(network ? { demoNetwork: network } : {}),
   };
 }
