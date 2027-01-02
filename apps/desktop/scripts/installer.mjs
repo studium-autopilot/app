@@ -99,11 +99,19 @@ function dirtyPaths(porcelainZ) {
 export const installerName = (version, commit) => `Studium-Autopilot-Setup-${version}-${commit}.exe`;
 
 /**
- * What goes into `app.asar` (electron-builder's patterns, relative to `apps/desktop`): the built main process, preload and web
- * export, named one by one. `dist/` is git-ignored and nothing clears it, so anything else lying there (an older build's file, a
+ * What goes into `app.asar` (electron-builder's patterns, relative to `apps/desktop`): the built main process, preload, PDF reader and
+ * web export, named one by one. `dist/` is git-ignored and nothing clears it, so anything else lying there (an older build's file, a
  * probe) would be packed with `dist/**`; `expo export` empties `dist/web` itself. No source maps.
  */
-const PACKED_FILES = ["package.json", "dist/main.cjs", "dist/preload.cjs", "dist/web/**/*", "!dist/**/*.map"];
+const PACKED_FILES = [
+  "package.json",
+  "dist/main.cjs",
+  "dist/preload.cjs",
+  "dist/pdfText.cjs",
+  "dist/pdfium.wasm",
+  "dist/web/**/*",
+  "!dist/**/*.map",
+];
 
 /**
  * electron-builder's configuration. The workspace packages are bundled into `main.cjs`, so the app has no `node_modules`.
@@ -116,6 +124,8 @@ export function builderConfig({ version, commit, icon, include, output }) {
     directories: { output },
     // A copy: electron-builder rewrites the list it is given in place, and `dist.mjs` builds twice.
     files: [...PACKED_FILES],
+    // Beside the exe, where Electron's `LICENSES.chromium.html` is.
+    extraFiles: [{ from: "dist/LICENSES.pdfium.md", to: "LICENSES.pdfium.md" }],
     // electron-builder takes the Publisher from `author.name`; it normalises a string `author` only in package.json, not here.
     extraMetadata: { name: PACKAGE_NAME, version, author: { name: PUBLISHER } },
     asar: true,

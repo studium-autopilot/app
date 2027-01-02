@@ -142,6 +142,8 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-urm", "laptopcomputer"],
   ["-beratung", "person.3"],
   ["-ausland", "person.3"],
+  ["-abschlussarbeit", "doc.text"],
+  ["-unfall", "exclamationmark.triangle"],
   ["-fachschaft", "person.3"],
   ["-landespruefungsamt", "building.columns"],
   ["medizin-online", "doc.text"],

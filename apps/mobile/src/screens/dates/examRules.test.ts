@@ -1,4 +1,4 @@
-import { examProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
+import { bundledCatalog, examProcedureOf, moduleProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { examRuleGroups, illnessLine, inspectionLine, partRuleLines } from "./examRules";
 
@@ -6,15 +6,16 @@ const procedureOf = (catalogId: string) => examProcedureOf(catalogId) as ExamPro
 const plain = (text: string) => text.replace(/\u00a0/g, " ");
 
 // Rule lines keep "2. Semester" together with a no-break space (`ruleLine`); the tests read them with plain spaces.
-const retakeTexts = (catalogId: string) => {
+const textsOf = (title: string, catalogId: string) => {
   const procedure = examProcedureOf(catalogId);
   if (!procedure) throw new Error(`no procedure for ${catalogId}`);
   return (
-    examRuleGroups(procedure)
-      .find((group) => group.title === "Wiederholen")
+    examRuleGroups(procedure, bundledCatalog(catalogId))
+      .find((group) => group.title === title)
       ?.lines.map((line) => line.text.replace(/\xa0/g, " ")) ?? []
   );
 };
+const retakeTexts = (catalogId: string) => textsOf("Wiederholen", catalogId);
 
 describe("retake lines", () => {
   it("count each retake from the attempt before it where the general part says so (AT Physik B.Sc. 2013 § 27 Abs. 2)", () => {
@@ -71,6 +72,38 @@ describe("retake lines", () => {
 
   it("keep counting from the exam for the Rahmenordnungen", () => {
     expect(retakeTexts("bsc-physik-po2022").some((text) => text.includes("vorangegangenen"))).toBe(false);
+  });
+});
+
+describe("exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => {
+  const medien = "bsc-sportwissenschaft-medien-und-kommunikation-po2018";
+
+  it("name the Orientierungsprüfung's one retake beside the two of every other exam", () => {
+    const texts = retakeTexts(medien);
+    expect(texts[0]).toBe("Höchstens 3 Versuche; bestandene Prüfungen können nicht wiederholt werden");
+    expect(texts.at(-1)).toBe(
+      "Orientierungsprüfung (Grdl. Sport, Einf. MeWi): höchstens 2 Versuche, die Wiederholung spätestens im Semester nach der Prüfung",
+    );
+  });
+
+  it("name the modules of another programme with its withdrawal days", () => {
+    expect(textsOf("Abmelden und Rücktritt", medien).at(-1)).toMatch(
+      /^Module anderer Studiengänge \(Einf\. MeWi, .+, Praxis Medien\) nach deren Ordnung, der AT B\.A\. Medienwissenschaft 2019: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 3 Werktage vorher, Samstage zählen nicht$/,
+    );
+    expect(textsOf("Abmelden und Rücktritt", "bsc-sportwissenschaft-gesundheitsfoerderung-po2018")).toHaveLength(3);
+  });
+
+  it("give a period with exams of both programmes one illness line on both ordinances", () => {
+    const catalog = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2018");
+    const procedures = [{ procedure: procedureOf(catalog.id), parts: [] }];
+    const used = ["SPW-BS18-8", "B180", "S100"].map((code) => moduleProcedureOf(catalog, code));
+    const lines = partRuleLines(procedures, used, illnessLine);
+    expect(lines.map((line) => [plain(line.text), plain(line.basis ?? "")])).toEqual([
+      [
+        "Krank: unverzüglich zurücktreten, mit ärztlichem Attest",
+        "laut § 27 Abs. 2 AT B.Sc. Sportwissenschaft 2018 und § 22 Abs. 2 und 4 BRPO 2021",
+      ],
+    ]);
   });
 });
 

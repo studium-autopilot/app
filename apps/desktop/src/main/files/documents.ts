@@ -109,7 +109,12 @@ async function writeMarked(io: MoveIo, full: string, bytes: Uint8Array): Promise
   }
 }
 
-export function createMainFiles(roots: Roots, io: MoveIo = DISK_IO): MainFiles {
+/** `readPdf` gets the checked path on disk (`pdfText.ts`); without it no PDF has text (tests). */
+export function createMainFiles(
+  roots: Roots,
+  io: MoveIo = DISK_IO,
+  readPdf: (full: string) => Promise<string[] | null> = async () => null,
+): MainFiles {
   /** The path on disk, checked against junctions too. */
   const at = async (path: string): Promise<string> => {
     const full = confine(roots, path);
@@ -208,6 +213,7 @@ export function createMainFiles(roots: Roots, io: MoveIo = DISK_IO): MainFiles {
     },
     // No iCloud here: a file is on the disk or it isn't.
     ensureLocal: async (path) => ((await statOrNull(await at(path))) ? "local" : "missing"),
+    pageTexts: async (path) => readPdf(await at(path)),
     async removeTree(path) {
       if (rootOf(path) === "documents" || !path.startsWith("tmp/")) throw new PathRefused();
       if (belowRoot(path)) return void (await rm(await at(path), { recursive: true, force: true }));

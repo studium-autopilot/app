@@ -58,7 +58,7 @@ function eventSemester(event: StudyEvent, calendar: SemesterCalendar): SemesterN
  * Relevant unless cancelled, an Orientierungsprüfung deadline of a programme without one or of another cohort (it applies only to
  * students who started in that semester), a central event about a catalog module the student doesn't take in the event's semester
  * (`takesCatalogued`), or one about a module outside the student's catalog they don't take (`takesUncatalogued`). The student's
- * own events and ILIAS deadlines (from courses the student is a member of) always are.
+ * own events, ILIAS deadlines (from courses the student is a member of) and the exams Alma has them registered for always are.
  */
 export function isRelevantEvent(event: StudyEvent, data: RelevanceData, today: IsoDate): boolean {
   return relevantWithTimeline(event, data, today, () => buildTimeline(data, today));
@@ -71,8 +71,8 @@ function relevantWithTimeline(
   timeline: () => StudyTimeline,
 ): boolean {
   if (event.cancelled) return false;
-  // Own entries and ILIAS deadlines come from the student: they wrote them or are a member of the course.
-  if (event.source === "own" || event.source === "ilias") return true;
+  // The other sources are the student's own: they wrote the entry, are a member of the course or registered for the exam.
+  if (event.source !== "central" || event.alma) return true;
   // Chosen for this student already (`stateExamEvents`).
   if (event.semester !== undefined) return true;
   if (

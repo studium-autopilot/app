@@ -1,4 +1,5 @@
 /** What Heute's tiles say when they have nothing to show: that there is nothing, or that the app doesn't know yet (`missingData`). */
+import type { NoExamReason } from "../dates/datesModel";
 import { learningTile, type PlanTotals } from "../learning/todayModel";
 import type { MissingData } from "./dataState";
 
@@ -10,10 +11,20 @@ export function noDeadline(missing: MissingData & { login: boolean }): { value: 
   return { value: "keine", sub: missing.login ? "in den nächsten Wochen" : "ohne Abgaben aus ILIAS" };
 }
 
-/** No exam with a date: the exam plan, once it was loaded, doesn't have it yet, or the faculty's own portal has it (`portal`). */
-export function noExam(missing: Pick<MissingData, "central">, portal?: string): string {
-  if (portal !== undefined) return `siehe ${portal}`;
-  return missing.central ? NOT_LOADED : "Termin folgt";
+/**
+ * No exam with a date, for the reason Prüfungen gives: with modules planned, only the loaded exam plan can say it. Where the
+ * faculty's own portal holds the dates (`portal`), it says which.
+ */
+export function noExam(
+  missing: Pick<MissingData, "central">,
+  reason: NoExamReason,
+  portal?: string,
+): { value: string; sub?: string } {
+  if (portal !== undefined) return { value: `siehe ${portal}` };
+  if (reason === "unplanned") return { value: "keine", sub: "Module unter Studium wählen" };
+  if (missing.central) return { value: NOT_LOADED };
+  if (reason === "toFollow") return { value: "Termin folgt" };
+  return { value: "keine", ...(reason === "withoutDate" ? { sub: "Module ohne Termin" } : {}) };
 }
 
 /**

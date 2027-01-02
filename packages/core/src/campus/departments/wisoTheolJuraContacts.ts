@@ -1,99 +1,12 @@
 /**
- * Contacts for Sportwissenschaft, Evangelische Theologie and Rechtswissenschaft (Jura).
+ * Contacts for Evangelische Theologie and Rechtswissenschaft (Jura).
  */
 import type { Contact } from "../types";
-import { CHECKED, EVTHEOL, JURA, WISO_SOZ, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, slots, tuebingen } from "./helpers";
+import { CHECKED, EVTHEOL, JURA, ZPA, ZPA_COUNTER_HOURS, ZPA_WISO, slots, tuebingen } from "./helpers";
 
-const SPORT = `${WISO_SOZ}/sportwissenschaft`;
 const JURA_OFFICE_SLOTS = [...slots([1, 2, 3, 5], "08:30", "12:00"), ...slots([1, 2, 4], "14:00", "16:00")];
 
 export const WISO_THEOL_JURA_CONTACTS: readonly Contact[] = [
-  // ── Sportwissenschaft ──────────────────────────────────────────────────────
-  {
-    id: "sportwissenschaft-studienfachberatung",
-    department: "sportwissenschaft",
-    name: "Studienfachberatung Sport",
-    about: "Studienberatung, Anrechnung und Anerkennung Lehramt Sport",
-    address: tuebingen("Wächterstraße 67"),
-    room: "2. Stock, Raum 204",
-    hours: [],
-    people: [
-      {
-        name: "PD Dr. Andreas Hoffmann",
-        role: "Studienberatung Lehramt Sport (B.Ed./M.Ed.)",
-        email: "andreas.hoffmann@uni-tuebingen.de",
-        phone: "+49 7071 29-72077",
-        room: "2. Stock, Raum 204",
-        for: ["teaching"],
-      },
-    ],
-    email: "andreas.hoffmann@uni-tuebingen.de",
-    phone: "+49 7071 29-72077",
-    web: `${SPORT}/kontakt/`,
-    source: { url: `${SPORT}/kontakt/`, checked: CHECKED },
-  },
-  {
-    id: "sportwissenschaft-pruefungsamt",
-    department: "sportwissenschaft",
-    name: "Prüfungsamt Sportwissenschaft (ZPA)",
-    about: "Prüfungsanmeldung, Verbuchung, Zeugnis",
-    address: tuebingen("Wilhelmstraße 19"),
-    hours: ZPA_COUNTER_HOURS,
-    people: [
-      {
-        name: "Bianca Idler",
-        role: "Sportwissenschaft (B.Ed., M.Ed.)",
-        email: "pa-sport@wiso.uni-tuebingen.de",
-        phone: "+49 7071 29-76815",
-        for: ["teaching"],
-      },
-      {
-        name: "Sabine Paetz",
-        role: "Prüfungsverwaltung Sportwissenschaft",
-        email: "pa-sport@wiso.uni-tuebingen.de",
-        phone: "+49 7071 29-72629",
-        room: "Raum 1.26",
-      },
-    ],
-    email: "pa-sport@wiso.uni-tuebingen.de",
-    phone: "+49 7071 29-76815",
-    web: `${ZPA_WISO}/fachbereich-sozialwissenschaften/sportwissenschaft/`,
-    source: { url: `${ZPA_WISO}/zustaendigkeiten-und-sprechzeiten/`, checked: CHECKED },
-  },
-  {
-    id: "sportwissenschaft-fachschaft",
-    department: "sportwissenschaft",
-    name: "Fachschaft Sport",
-    about: "Vertretung der Sportstudierenden, Events, Gremien",
-    address: tuebingen("Wilhelmstraße 124"),
-    hours: [],
-    email: "fs-sport@uni-tuebingen.de",
-    web: "https://www.fachschaft-sport-tuebingen.com/",
-    source: { url: "https://www.fachschaft-sport-tuebingen.com/", checked: CHECKED },
-  },
-  {
-    id: "sportwissenschaft-auslandsbuero",
-    department: "sportwissenschaft",
-    name: "Auslandsstudium am IfS (Erasmus+)",
-    about: "Erasmus+ und internationale Kooperationen",
-    address: tuebingen("Wächterstraße 67"),
-    room: "1. Stock, Raum 103",
-    hours: [],
-    people: [
-      {
-        name: "Dr. Verena Burk",
-        role: "Erasmus / Austausch-Kooperationen",
-        email: "verena.burk@uni-tuebingen.de",
-        phone: "+49 7071 29-78425",
-        room: "1. Stock, Raum 103",
-      },
-    ],
-    email: "verena.burk@uni-tuebingen.de",
-    phone: "+49 7071 29-78425",
-    web: `${SPORT}/studium/auslandsstudium/`,
-    source: { url: `${SPORT}/studium/auslandsstudium/`, checked: CHECKED },
-  },
-
   // ── Evangelische Theologie ─────────────────────────────────────────────────
   {
     id: "evtheol-studienfachberatung",

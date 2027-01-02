@@ -41,6 +41,7 @@ import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
 import { SOZ_BA_2018 } from "./generalPartsSoziologie";
+import { SPORT_BSC_2018 } from "./generalPartsSport";
 import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
 import { AT_BED, AT_MED, atBed, atMed } from "./lehramtSources";
 
@@ -101,6 +102,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   HUMANMEDIZIN_2022,
   ZAHNMEDIZIN_2022,
   SOZ_BA_2018,
+  SPORT_BSC_2018,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,
   ...EW_NF_GENERAL_PARTS,

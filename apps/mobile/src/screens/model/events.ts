@@ -143,8 +143,8 @@ export function isOptional(event: StudyEvent): boolean {
 }
 
 /**
- * "Zwischentest", or the sitting of a real exam. Haupttermin and Nachholtermin come only from the central data; an own or ILIAS
- * entry doesn't know its sitting.
+ * "Zwischentest", or the sitting of a real exam. Haupttermin and Nachholtermin come only from the central data; an own, ILIAS
+ * or Alma entry doesn't know its sitting.
  */
 export function examSittingLabel(event: StudyEvent): string | null {
   if (event.interimTest) return "Zwischentest";

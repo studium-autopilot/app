@@ -26,7 +26,7 @@ link here. The design is in the code and its tests.
 - **A Staatsexamen counts `proofs`:** `study_progress` gives the Leistungen in `proofs` where other programmes have `ects`, with a note that the total is the app's own count.
 - **Medicine and dentistry:** their state exams are milestones of the kinds `stateExamApplication` and `stateExamLatest`, with the exam's short name in `part`. Their timetable and the faculty's exam dates are in portals the app doesn't read, so `overview`, `timetable` and `dates` carry a note naming them: an empty day isn't a free one.
 - **Unauthenticated writes:** 0 rows on every invalid or unknown request; 3 on a valid `/register`; 7–9 on a valid `POST /v1/link`; 4 on a valid code, token or wait finish. 30,000 rows a day are reserved for the sync relay.
-- **Janitor crons:** 13 D1 queries daily, 4 hourly (a 50-query cron budget shared with the relay: `docs/relay.md`). D1 Time Travel keeps 7 days; pairing codes expire in 10 min and are deleted within 70 min.
+- **Janitor crons:** 13 D1 queries daily, 4 hourly (one cron run shared with the relay: `docs/relay.md`). D1 Time Travel keeps 7 days; pairing codes expire in 10 min and are deleted within 70 min.
 - Maintainer override of the 6 grants per link: `UPDATE links SET max_grants = 10 WHERE id = '<id>'` (max 10, never via API).
 
 ## Running locally and Deploying

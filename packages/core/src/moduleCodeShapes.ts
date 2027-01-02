@@ -33,6 +33,7 @@ import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
+import { SPORT_BACHELOR_SHAPES } from "./codeShapes/sportBachelor";
 import { STAATSEXAMEN_MEDIZIN_SHAPES } from "./codeShapes/staatsexamenMedizin";
 import { STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/staatsexamenRechtswissenschaft";
 import { UFG_SHAPES } from "./codeShapes/ufg";
@@ -293,6 +294,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
+  ...SPORT_BACHELOR_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,

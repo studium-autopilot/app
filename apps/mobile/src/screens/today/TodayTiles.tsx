@@ -29,6 +29,7 @@ import { learnTile, noDeadline, noExam } from "./emptyTiles";
 import { standingTile } from "./gradeTile";
 import { planElsewhere } from "../model/planElsewhere";
 import { useMissingData } from "./useDataState";
+import { useNoExamReason } from "./useNoExamReason";
 import { breakName } from "../model/calendarNames";
 import { deadlineWhen, eventHref, eventTitle, examSittingLabel, weeksText } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
@@ -83,6 +84,7 @@ export function TodayTiles({
     shallowEqual,
   );
   const openExam = useOpenExam();
+  const examless = noExam(missing, useNoExamReason(today), planElsewhere(study.catalog).exams?.name);
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
@@ -144,7 +146,7 @@ export function TodayTiles({
       <Tile
         label={nextExamLabel(next)}
         category="exam"
-        value={next ? shortDate(next.start, today) : noExam(missing, planElsewhere(study.catalog).exams?.name)}
+        value={next ? shortDate(next.start, today) : examless.value}
         valueSmall={!next}
         sub={
           weeks
@@ -156,7 +158,7 @@ export function TodayTiles({
                   examSittingLabel(exam.event),
                   today,
                 )
-              : undefined
+              : examless.sub
         }
         onPress={weeks ? () => openPage("/pruefungen") : exam ? () => openExam(exam.event.id) : undefined}
       />

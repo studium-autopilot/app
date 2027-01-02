@@ -1,5 +1,6 @@
 import {
   stateExamApplications,
+  isRegistered,
   moduleProcedureOf,
   moduleScale,
   stateOf,
@@ -14,7 +15,6 @@ import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { openPageLink } from "../../runtime/navigation";
 import {
   DenseRow,
-  EmptyState,
   joinParts,
   markValue,
   partRuns,
@@ -35,10 +35,10 @@ import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { VpnNotice } from "../shared/VpnNotice";
-import { almaExamState, almaLeftOver, almaRegisteredIn, examTarget, seasonTargets } from "./almaEnrollments";
+import { almaExamState, almaLeftOver, almaModuleState, examTarget, registeredBy, shownExams } from "./almaEnrollments";
 import { AlmaLeftOverGroup } from "./AlmaLeftOverGroup";
 import { isRegisteredFor } from "./almaRegistration";
-import { examsModel, listsExam } from "./datesModel";
+import { examsModel, listsExam, noExamReason } from "./datesModel";
 import { decisionDeadlines } from "./decisionDeadlines";
 import { DeadlineList } from "./DeadlineList";
 import { ExamPeriodCard } from "./ExamPeriodCard";
@@ -48,7 +48,7 @@ import { ExamSeasonCard } from "./ExamSeasonCard";
 import { illnessLine, inspectionLine, partRuleLines } from "./examRules";
 import { examPills, examReadiness, examRegistration, sharedPill } from "./examState";
 import { nextRegistration, registrationChecklist } from "./registrationChecklist";
-import { DueRows, ToFollowGroup } from "./UndatedModules";
+import { DueRows, NoExams, ToFollowGroup, WithoutDateGroup } from "./UndatedModules";
 import { useExamFocus } from "./useExamFocus";
 import { withdrawDay } from "./withdrawal";
 
@@ -56,7 +56,7 @@ import { withdrawDay } from "./withdrawal";
  * Prüfungen: the exam season as a timeline under what it asks next (registration windows, exam periods, exams, today), while a
  * registration window is coming up or open its checklist under it (`RegistrationBlock`), the season's dated decisions ("Fristen"),
  * the exams and interim tests outside the periods with the state exams' applications under "Demnächst", then a card per exam period with its days, pins and exam rows, the modules still
- * without a date, and this semester's written exams. Each exam row says registration, attempt and how ready the student is, the last day to
+ * without a date, those examined without one, and this semester's written exams. Each exam row says registration, attempt and how ready the student is, the last day to
  * withdraw and a failed module's retake semester; each period what to do when ill, the past exams when the inspection comes,
  * a row to the Prüfungsamt and the lecture halls on Kontakte & Orte (Obsidian's "Klausurräume → Kontakte & Links"), and the folded
  * "Regeln" at the end what the general part says, each line with its paragraphs. One column and one order on every device. An
@@ -84,23 +84,18 @@ export function ExamsScreen() {
     [study, overview, today, enrollments],
   );
   const leftOver = useMemo(
-    () => almaLeftOver(seasonTargets(overview, model.past), enrollments, study.catalog),
-    [overview, model.past, enrollments, study.catalog],
+    () => almaLeftOver(shownExams(overview, model.past), enrollments),
+    [overview, model.past, enrollments],
   );
   /** What Alma's page "Belegungen" says about an exam, in its period where it has one. */
   const almaOf = (exam: Exam, period: ExamPeriod | null) => {
     const target = examTarget(exam, period);
     return target ? almaExamState(target, enrollments, study.catalog) : null;
   };
-  /** "Termin folgt" is the Haupttermin's: registered where Alma lists the module in a main period. */
-  const toFollowAlma = (code: string) =>
-    overview.periods.some(
-      (p) => p.period.sitting === "main" && almaRegisteredIn(code, p.period, enrollments, study.catalog),
-    );
+  const here = (codes: readonly string[]) => (elsewhere.exams ? [] : codes);
   const applications = stateExamApplications(study, today);
-  const registeredNow = (exam: Exam) =>
-    exam.moduleStatus === "registered" ||
-    almaOf(exam, overview.periods.find((p) => p.exams.includes(exam))?.period ?? null)?.kind === "registered";
+  /** What it says about a module of this semester without a date. */
+  const almaOfModule = (code: string) => almaModuleState(code, enrollments, study.catalog, today);
 
   /** The exam rules of an exam's module: its part's in a degree made of parts. */
   const procedureOf = (exam: Exam) => moduleProcedureOf(study.catalog, exam.moduleCode);
@@ -174,7 +169,8 @@ export function ExamsScreen() {
   };
   const semesterList = [...new Set(overview.periods.map((p) => p.period.semester))];
 
-  const nothing = !season && applications.length === 0 && overview.dateToFollow.length === 0 && model.past.length === 0;
+  const nothing = !season && applications.length === 0 && overview.undated.length === 0 && model.past.length === 0;
+  const unplanned = noExamReason(model, study) === "unplanned";
   const outside = group(overview.outsidePeriods, null);
   const coming = withStateDates(outside.rows, outside.views, study, today);
   const before = coming.length ? (
@@ -186,12 +182,14 @@ export function ExamsScreen() {
   const periods = overview.periods.map((entry) => {
     const rows = group(entry.exams, entry.period);
     const phase = entry.registration?.phase;
-    const almaOn = (code: string) => almaRegisteredIn(code, entry.period, enrollments, study.catalog);
+    const { period } = entry;
+    const almaIn = (code: string) =>
+      almaExamState({ code, semester: period.semester, period }, enrollments, study.catalog);
     const due = entry.due.length ? (
-      <DueRows codes={entry.due} period={entry.period} phase={phase} study={study} almaOn={almaOn} />
+      <DueRows codes={entry.due} period={period} phase={phase} study={study} almaOf={almaIn} />
     ) : null;
     const dueMissing = entry.due.some(
-      (code) => !isRegisteredFor(stateOf(study.modules, code), entry.period.sitting) && !almaOn(code),
+      (code) => !registeredBy(almaIn(code), isRegisteredFor(stateOf(study.modules, code), period.sitting)),
     );
     return (
       <ExamPeriodCard
@@ -267,8 +265,8 @@ export function ExamsScreen() {
     overview,
     procedureOf,
     today,
-    registered: registeredNow,
-    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study.catalog, exam, registeredNow(exam), today),
+    registered: isRegistered,
+    withdrawBy: (exam) => withdrawDay(procedureOf(exam), study.catalog, exam, isRegistered(exam), today),
   });
   // The checklist is the season card's own part (one card for what the season asks: never a second one saying the same).
   const timeline = season ? (
@@ -289,7 +287,7 @@ export function ExamsScreen() {
       {/* As on Termine: while ILIAS or Alma are closed to this network, it says why the page shows their last state. */}
       <VpnNotice />
       <ElsewhereNote place="exams" />
-      {nothing && !elsewhere.exams ? <EmptyState text="Keine Prüfungen geplant." /> : null}
+      {(nothing || unplanned) && !elsewhere.exams ? <NoExams unplanned={unplanned} /> : null}
       {timeline}
       <DeadlineList deadlines={deadlines} catalog={study.catalog} today={today} />
       <AlmaLeftOverGroup items={leftOver} today={today} />
@@ -298,9 +296,8 @@ export function ExamsScreen() {
       {before}
       {periods}
       {/* No date will follow here for what the faculty's own portal holds. */}
-      {elsewhere.exams ? null : (
-        <ToFollowGroup codes={overview.dateToFollow} study={study} today={today} almaOn={toFollowAlma} />
-      )}
+      <ToFollowGroup codes={here(overview.dateToFollow)} study={study} today={today} almaOf={almaOfModule} />
+      <WithoutDateGroup codes={here(overview.withoutDate)} study={study} almaOf={almaOfModule} />
       {past}
       {nothing ? null : (
         <RowGroup>
@@ -316,7 +313,12 @@ export function ExamsScreen() {
       )}
       {/* One card per general part: a degree's parts may follow different ones, each named by its parts. */}
       {procedures.map((entry) => (
-        <ExamRulesCard key={entry.procedure.id} procedure={entry.procedure} parts={entry.parts} />
+        <ExamRulesCard
+          key={entry.procedure.id}
+          procedure={entry.procedure}
+          parts={entry.parts}
+          catalog={study.catalog}
+        />
       ))}
     </Screen>
   );
