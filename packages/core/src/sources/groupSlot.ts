@@ -57,7 +57,8 @@ export function slotOfGroup(title: string, description: string, dates: readonly 
     return answer(titled.slot, !once && !doubtful(titled.slot) && fits(titled.slot));
   }
   const start = titled && !OTHER_USE.test(head) && !UNTIL.test(head.slice(0, titled.from)) ? titled.slot : undefined;
-  const opened = opening.flatMap((line) => slotOfLine(line, titleDays[0]) ?? [])[0];
+  // The weekday and the time may stand on lines of their own.
+  const opened = slotOfLine(opening.join(", "), titleDays[0]);
   const named = start ?? (opened && !doubtful(opened) ? opened : undefined);
   if (usual && (!named || fits(named))) return { slot: usual, sure: true };
   if (start) return answer(start, !usual && !doubtful(start));

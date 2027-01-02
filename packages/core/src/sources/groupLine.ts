@@ -20,9 +20,9 @@ export function loneDate(text: string): boolean {
 const SEMESTER = /\b(?:WS|WiSe|SS|SoSe|Wintersemester|Sommersemester)\s?\d[\d/]*/gi;
 /** A tutor and their name, up to the next word with a colon ("Tutor: Jonas Beispiel Termin: …"). */
 const TUTOR =
-  /(?<![A-Za-zÄÖÜäöüß])(?:Tutor(?:in)?|Leitung|Dozent(?:in)?|Übungsleit(?:er|erin|ung)|Instructor)\s?:\s?(?:[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]*(?![A-Za-zÄÖÜäöüß.-]|\s?:)\s?){1,4}/g;
+  /(?<![A-Za-zÄÖÜäöüß])(?:Tutor(?:[/*:]?in)?|Leitung|Dozent(?:in)?|Übungsleit(?:er|erin|ung)|Instructor)\s?:\s?(?:[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]*(?![A-Za-zÄÖÜäöüß.-]|\s?:)\s?){1,4}/g;
 const PLACE =
-  /(?<![A-Za-zÄÖÜäöüß])[A-ZÄÖÜ][a-zäöüß-]*(?:straße|strasse|str\.|platz|bau|gebäude|zentrum|weg|gasse|aula)(?:\s\d+[a-z]?)?(?![A-Za-zÄÖÜäöüß\d])/g;
+  /(?<![A-Za-zÄÖÜäöüß])[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]*(?:stra(?:ß|ss)e|str\.|platz|[Bb]au|gebäude|zentrum|weg|gasse|aula)(?:\s\d+[a-z]?)?(?![A-Za-zÄÖÜäöüß\d])/g;
 const GROUP =
   /(?<![A-Za-zÄÖÜäöüß])(?:Übungsgruppe|Gruppe|Group|Tutorium|Tutorial|Übung)\s(?:\d{1,3}[a-z]?|[A-H])(?![A-Za-zÄÖÜäöüß\d])/gi;
 /** "c.t.", "p.m.", "14-täglich". */
@@ -36,7 +36,9 @@ const SLOT_WORDS = new Set(
     "termin termine übungstermin zeit uhrzeit wann wo ort raum time when where place location room schedule meeting " +
     "uhr h um at von from bis to und and am im in der dem the on jeden je jeweils immer every each weekly wöchentlich " +
     "regelmäßig übungsgruppe übung tutorium tutorial exercise gruppe group präsenz online hybrid via zoom " +
-    "neue alte aula burse audimax morgenstelle pool"
+    "neue alte aula burse physik botanik archäologie audimax morgenstelle theologicum sand computerraum pc pool " +
+    // A short weekday on a line of its own.
+    "tag day mo di mi do fr sa"
   ).split(" "),
 );
 

@@ -23,6 +23,10 @@ describe("a description", () => {
     "Dienstag 10 - 12 Uhr\nAbgabe der Übungsblätter in der Übung",
     "Dienstag 10 - 12 Uhr. Anmeldung: 12.10. - 18.10.",
     "Wann? Dienstags, 10-12 Uhr.",
+    "Tag: Dienstag\nZeit: 10-12 Uhr\nOrt: Alte Physik",
+    "Di\n10:00 - 12:00 Uhr",
+    "Dienstag | 10-12 Uhr | Lothar-Meyer-Bau",
+    "Tutor/in: Jonas Beispiel\nDienstag, 10 - 12 Uhr, Nauklerstr. 47",
     "Zeit: Dienstag 10 - 12; Sprechstunde: Mittwoch 12 - 13",
     "Dienstag 10 - 12 Uhr, Neue Aula, 14-täglich\nMaximal 25 Plätze",
   ])("is sure where it opens with a line of nothing but the slot: %s", (description) => {

@@ -165,7 +165,7 @@ export async function setTopicHidden(rt: Runtime, topic: EventTopic, hidden: boo
 
 /**
  * The student's group of a course (`CourseGroups.key`); null forgets the choice. `ilias`: the group ILIAS names, which the choice
- * corrects (`correctedKey`).
+ * corrects (`correctedKey`); null where this device knows of none, which leaves a correction made on another device.
  */
 export async function chooseGroup(
   rt: Runtime,
@@ -173,20 +173,23 @@ export async function chooseGroup(
   seriesId: string | null,
   ilias: string | null,
 ): Promise<void> {
-  const rows = [
-    [courseKey, seriesId],
-    [correctedKey(courseKey), seriesId === null ? null : ilias],
-  ] as const;
-  const next = new Map(rt.user.groupChoices);
+  const corrected = correctedKey(courseKey);
   await writeRows(rt, async (tx, at) => {
-    for (const [key, value] of rows) {
-      if (value !== null) await userRepo.putGroupChoice(tx, key, value, at);
-      else if (next.has(key)) await userRepo.deleteGroupChoice(tx, key, at);
+    if (seriesId === null) {
+      const stored = (await userRepo.loadUserState(tx)).groupChoices;
+      for (const key of [courseKey, corrected]) if (stored.has(key)) await userRepo.deleteGroupChoice(tx, key, at);
+      return;
     }
+    await userRepo.putGroupChoice(tx, courseKey, seriesId, at);
+    if (ilias !== null) await userRepo.putGroupChoice(tx, corrected, ilias, at);
   });
-  for (const [key, value] of rows) {
-    if (value === null) next.delete(key);
-    else next.set(key, value);
+  const next = new Map(rt.user.groupChoices);
+  if (seriesId === null) {
+    next.delete(courseKey);
+    next.delete(corrected);
+  } else {
+    next.set(courseKey, seriesId);
+    if (ilias !== null) next.set(corrected, ilias);
   }
   rt.user = { ...rt.user, groupChoices: next };
 }
