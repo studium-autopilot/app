@@ -136,7 +136,11 @@ export interface PartAdditional {
   maxEcts: number | null;
 }
 
-/** The exams of the Orientierungsprüfung where the ordinance gives them another retake rule than the programme's other exams. */
+/**
+ * The exams of the Orientierungsprüfung where the ordinance gives them another retake rule than the programme's other exams, or
+ * leaves open which it gives them: `wording` then says it in place of the number of attempts, and `maxAttempts` is the most a
+ * student may have.
+ */
 export interface OrientationRetake extends RetakeRule {
   modules: readonly ModuleCode[];
 }

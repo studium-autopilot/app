@@ -5,6 +5,7 @@
  * for all exams or a number of Zusatzleistungen. A part's `grade` is its Fachnote; the frame (`neuphil2017`) makes the Gesamtnote. Taken from the Besondere Teile
  * with their 2016 amendments, the general parts and the module handbooks (read 12.12.2026), each with its paragraph and page.
  */
+import { orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 /** The examinations office's page with the faculty's current ordinances and handbooks. */
@@ -23,6 +24,12 @@ const BT_ASW_2016 = {
   url: ORDINANCES,
 };
 const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: ORDINANCES };
+/** AT § 9 S. 2 allows one retake and names no semester for it: § 27 Abs. 2 S. 1 does, within the Orientierungsprüfung's own deadline. */
+const ONCE = { maxAttempts: 2, withinSemesters: [2] };
+const AT_RETAKE = [
+  { ...AT_NEUPHIL_BA, ref: "§ 9 S. 2 und 3", page: "S. 181" },
+  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190" },
+];
 const MHB_CL_MA = { doc: "Modulhandbuch M.A. Computerlinguistik", kind: "handbook" as const, url: ORDINANCES };
 
 export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
@@ -119,6 +126,10 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["ASW-BA-01", "ASW-BA-02", "ASW-BA-03"], ONCE, [
+      ...AT_RETAKE,
+      { ...BT_ASW_2016, ref: "Art. 1 Nr. 5 (§ 8 Abs. 3)", page: "S. 429" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -157,6 +168,10 @@ export const SPRACHWISSENSCHAFT_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["ASW-BA-01", "ASW-BA-02", "ASW-BA-03"], ONCE, [
+      ...AT_RETAKE,
+      { ...BT_ASW_2016, ref: "Art. 1 Nr. 5 (§ 8 Abs. 4)", page: "S. 429" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

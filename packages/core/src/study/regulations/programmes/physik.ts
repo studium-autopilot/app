@@ -5,6 +5,7 @@
  * paragraph and page of the Amtliche Bekanntmachungen (read 12.12.2026, the Lehramt 13.12.2026); what no source says is null.
  */
 import { atBed, atMed } from "../lehramtSources";
+import { ONCE_NEXT_SEMESTER, orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 import {
   AENDS_PHYSIK_2025,
@@ -215,6 +216,11 @@ export const PHYSIK_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "physik-bsc-at2013",
+    orientationRetake: orientationRetake(["PGK1", "PGK2", "MP1", "MP2"], ONCE_NEXT_SEMESTER, [
+      { ...AT_PHYSIK_2013, ref: "§ 9 S. 2", page: "S. 771" },
+      { ...AT_PHYSIK_2013, ref: "§ 27 Abs. 1 S. 1", page: "S. 780" },
+      { ...BT_PHYSIK_2013, ref: "§ 8 Abs. 1", page: "S. 791" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {

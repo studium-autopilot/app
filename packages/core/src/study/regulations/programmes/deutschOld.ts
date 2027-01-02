@@ -5,6 +5,7 @@
  * 13.12.2026). A part's `grade` is its Fachnote; the frame makes the Gesamtnote.
  */
 import { atBed } from "../lehramtSources";
+import { orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -13,6 +14,20 @@ const BT_GER_2012 = { doc: "BT B.A. Germanistik 2012", kind: "ordinance" as cons
 const BT_GER_HF_2022 = { doc: "BT Hauptfach Germanistik 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const BT_GER_NF_2022 = { doc: "BT Nebenfach Germanistik 2022", kind: "ordinance" as const, url: `${AMTLBEK}2022/` };
 const AT_NEUPHIL_BA = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: `${AMTLBEK}2017/` };
+/**
+ * Two of the three Grundmodule make up the Orientierungsprüfung, and only their exams have one retake; for which two the ordinance
+ * doesn't say, so a third attempt at one of them stays open.
+ */
+const TWO_OF_THREE = {
+  maxAttempts: 3,
+  withinSemesters: [],
+  wording:
+    "Zwei der drei Module zählen dafür, und deren Prüfungen darfst du nur einmal wiederholen. Welche zwei das sind, legt die Ordnung nicht fest. Frag dein Prüfungsamt, bevor du mit einem 3. Versuch rechnest",
+};
+const AT_RETAKE = [
+  { ...AT_NEUPHIL_BA, ref: "§ 9 S. 2 und 3", page: "S. 181" },
+  { ...AT_NEUPHIL_BA, ref: "§ 27 Abs. 1 S. 1", page: "S. 190" },
+];
 const BT_DAZ = {
   doc: "BT B.Ed. Deutsch mit Studienanteilen DaZ 2015",
   kind: "ordinance" as const,
@@ -39,6 +54,10 @@ export const DEUTSCH_OLD_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["GERHF-GER-BA-01", "GERHF-GER-BA-02", "GERHF-GER-BA-03"], TWO_OF_THREE, [
+      ...AT_RETAKE,
+      { ...BT_GER_2012, ref: "§ 8 Abs. 3", page: "S. 921" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -78,6 +97,10 @@ export const DEUTSCH_OLD_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["GERNF-GER-BA-01", "GERNF-GER-BA-02", "GERNF-GER-BA-03"], TWO_OF_THREE, [
+      ...AT_RETAKE,
+      { ...BT_GER_2012, ref: "§ 8 Abs. 4", page: "S. 921" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

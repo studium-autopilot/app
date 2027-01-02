@@ -5,6 +5,7 @@
  * study semester for all exams or a number of Zusatzleistungen. A part's `grade` is its Fachnote; the frame (`neuphil2017`) makes
  * the Gesamtnote. Each rule with its paragraph and page of the Amtliche Bekanntmachungen (read 13.12.2026).
  */
+import { orientationRetake } from "../orientationRetake";
 import type { StudyRules } from "../types";
 
 const AMTLBEK =
@@ -14,6 +15,11 @@ const BT_2016 = {
   doc: "BT B.A. Anglistik/Amerikanistik, Änderung 2016",
   kind: "ordinance" as const,
   url: `${AMTLBEK}2016/`,
+};
+const BT_2018 = {
+  doc: "BT B.A. Anglistik/Amerikanistik, Änderung 2018",
+  kind: "ordinance" as const,
+  url: `${AMTLBEK}2018/`,
 };
 const BT_2022_HF = {
   doc: "BT Hauptfach English and American Studies 2022",
@@ -26,6 +32,12 @@ const BT_2022_NF = {
   url: `${AMTLBEK}2022/`,
 };
 const AT = { doc: "AT B.A. Neuphilologie 2017", kind: "ordinance" as const, url: `${AMTLBEK}2017/` };
+/** AT § 9 S. 2 allows one retake and names no semester for it: § 27 Abs. 2 S. 1 does, within the Orientierungsprüfung's own deadline. */
+const ONCE = { maxAttempts: 2, withinSemesters: [2] };
+const AT_RETAKE = [
+  { ...AT, ref: "§ 9 S. 2 und 3", page: "S. 181" },
+  { ...AT, ref: "§ 27 Abs. 1 S. 1 und Abs. 2 S. 1", page: "S. 190" },
+];
 
 export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [
   {
@@ -40,6 +52,10 @@ export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["EAS_BA_01", "AAK-EAS_BA_04"], ONCE, [
+      ...AT_RETAKE,
+      { ...BT_2018, ref: "Nr. 1 (§ 8 Abs. 2)", page: "S. 47" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: {
@@ -78,6 +94,10 @@ export const ANGLISTIK_AMERIKANISTIK_RULES: readonly StudyRules[] = [
       ],
     },
     procedure: "at-neuphil-ba-2017",
+    orientationRetake: orientationRetake(["EAS_BA_01", "AAK-EAS_BA_04"], ONCE, [
+      ...AT_RETAKE,
+      { ...BT_2018, ref: "Nr. 1 (§ 8 Abs. 2)", page: "S. 47" },
+    ]),
     allExamsBy: null,
     trackChoice: null,
     thesis: null,

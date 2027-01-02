@@ -330,13 +330,6 @@
       "note": "The handbook's table (S. 31) spreads KOR-BA-17 to 20 over six semesters at 4,5 CP each in FS 1–4 and 9 in FS 5–6, and says they can also be done in four. KOR-BA-17 and 19 run only in winter, 18 only in summer, 20 can be done in one summer (MHB S. 31). The model plan follows BT § 3 Abs. 3 as amended (S. 502) with whole modules: 17 in FS 1 (BT '1 oder 3'), 18 in FS 2 ('2 oder 4'), 19 in FS 3 ('3 oder 6'; FS 3 is the winter of the two for a start in the winter) and 20 in FS 4 ('4-6'), so the Nebenfach's plan ends after FS 4. The handbook's six-semester spread is the other way the BT allows."
     },
     {
-      "id": "orientationRetake",
-      "modules": [
-        "KOR-BA-14"
-      ],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9, S. 1094). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for these modules the app counts one attempt more than the student has."
-    },
-    {
       "id": "gradeTruncation",
       "modules": [],
       "note": "BT § 12 Abs. 2 forms the Fachnote, the CP-weighted mean of the graded exams, 'unter Berücksichtigung der weiteren Regelungen in § 29'; AT § 29 Abs. 2 S. 2 (S. 1104) applies § 22 Abs. 3 S. 2 (two decimals, the rest cut) to the Bachelor-Note only. Read as cutting the Fachnote after two decimals too; no sentence says so for the Fachnote (cut: null). What the reading changes: a Fachnote cut first can lower the Gesamtnote by 0,01."

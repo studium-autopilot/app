@@ -4,8 +4,8 @@
  * WS 2024/25 keep until 30.09.2029. The two read alike but for § 26 Abs. 1: under the AT 2018 a module exam of several parts passes
  * on its Modulnote alone. Each with its paragraph and the page it stands on (read 13. and 14.12.2026); what the AT doesn't say is
  * null, never a Rahmenordnung's value: no Überdenkung, no deadline for a Nachteilsausgleich, no grace period for retakes. The
- * Orientierungsprüfung's exams have one retake only (§ 9) and the Zwischenprüfung's their own deadline (§ 13), which the parts'
- * catalogs note.
+ * Orientierungsprüfung's exams have one retake only (§ 9), which the programmes' rules hold (`orientationRetake`), and the
+ * Zwischenprüfung's their own deadline (§ 13), which the parts' catalogs note.
  */
 import type { ExamProcedure, RuleSource } from "./types";
 

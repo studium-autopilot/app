@@ -891,11 +891,6 @@
       "note": "The handbook's Studienverlauf (S. 7) gives 19, 14, 21, 18, 12 and 15 CP per semester, but its own rows add up to 25 in FS 3 and 14 in FS 4 without the ÜK, counting ANT-Ver's 4 and 5 CP there as BT § 3 Abs. 2 recommends it for FS 3-4 (21 and 9 without ANT-Ver). The plan follows the rows."
     },
     {
-      "id": "orientationRetake",
-      "modules": [],
-      "note": "The Orientierungsprüfung's exams are due by the end of FS 2 and may be retaken only once, in the following semester; the claim is lost after FS 3 (AT § 9). The catalog shows the FS 3 deadline; the single retake isn't modelled: the exam procedure gives the AT's two retakes (§ 27 Abs. 1), so for EIN, LES-1 (and in the Hauptfach METH-1) the app counts one attempt more than the student has: a failed retake there is final."
-    },
-    {
       "id": "noAdditionalRule",
       "modules": [],
       "note": "Neither the AT nor the BT says anything about Zusatzleistungen, so the catalog sets no limit (null) and the regulations no rule."

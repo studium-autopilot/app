@@ -31,7 +31,7 @@ export const GESCHICHTE_GENERAL_PARTS: readonly ExamProcedure[] = [
     noShow: { sources: [geschichteBa("§ 33 Abs. 1 und 3", "S. 558")] },
     retake: {
       // Two retakes. The exams of the Orientierungs- and Zwischenprüfung (GM_1 to GM_4) have one only (§§ 9 and 13), which the
-      // parts' catalogs say in a gap.
+      // programmes' rules hold (`orientationRetake`).
       maxAttempts: 3,
       // "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden Semester".
       withinSemesters: [2, 2],
