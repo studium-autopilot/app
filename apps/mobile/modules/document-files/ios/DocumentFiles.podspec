@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'Files in the student folder (device or iCloud Drive), page text of PDFs (PDFKit), backup exclusion, the device marker, a share sheet for several files, and the sync files in the iCloud container, for Studium Autopilot.'
   s.description    = s.summary
-  s.license        = 'MIT'
+  s.license        = 'AGPL-3.0-only'
   s.author         = 'Philip Walter'
   s.homepage       = 'https://github.com/pdotwalt'
   s.platforms      = { :ios => '16.4' }
