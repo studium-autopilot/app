@@ -1,28 +1,27 @@
-import { StyleSheet, View } from "react-native";
-import { Txt } from "../primitives/Text";
-import { textWidth } from "../text/textWidth";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { textScale, Txt } from "../primitives/Text";
 import { chipColours } from "../tokens/chipColours";
 import { RADIUS } from "../tokens/radius";
+import { TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
+import { codeIn, LEAST_CODE } from "./codeText";
 import { KindDot } from "./EventChip";
 import type { MonthEntry } from "./monthLanes";
 
-/** The least share of its size a code is drawn at. */
-const LEAST = 0.7;
 const PAD = 2;
-
-/** Whether `code` stays readable in a chip `width` wide, at `size` points. */
-export const codeFits = (code: string, width: number, size: number) =>
-  textWidth(code, "semibold", size) * LEAST <= width - 2 * (PAD + 1);
+/** What a code may shrink beyond its planned size where the letters ran wider than estimated: cut, it would lose its last one. */
+const RESERVE = 0.05;
 
 /**
  * A date where only a module's code fits (a phone's month, the semester planner), in the shape of its kind: an exam solid, a
- * deadline framed, a test on a tint. A date of no module is its kind's mark. `name`: the title, where there is room for it.
+ * deadline framed, a test on a tint. A date of no module is its kind's mark, and so is a code a chip `width` wide has no room for
+ * (`codeIn`). `name`: the title, where there is room for it.
  */
-export function CodeChip({ entry, name }: { entry: MonthEntry; name?: string }) {
+export function CodeChip({ entry, width, name }: { entry: MonthEntry; width: number; name?: string }) {
   const { look } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const { shape, fill, mark, text } = chipColours(look, entry.kind);
-  const label = name ?? entry.code;
+  const label = name ?? (entry.code ? codeIn(entry.code, width, TYPE.mini * textScale("mini", fontScale)) : null);
   if (!label)
     return (
       <View style={styles.mark}>
@@ -39,7 +38,7 @@ export function CodeChip({ entry, name }: { entry: MonthEntry; name?: string }) 
     >
       <Txt
         variant={name ? "label" : "mini"}
-        fit={name ? undefined : LEAST}
+        fit={name ? undefined : LEAST_CODE - RESERVE}
         numberOfLines={1}
         center={!name}
         style={{ color: text }}
