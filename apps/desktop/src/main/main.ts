@@ -35,9 +35,10 @@ import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
 import { launchOfRoute } from "./handover";
+import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
-import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
+import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind, type Launch } from "./launch";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -87,7 +88,11 @@ const nodeFetch: FetchLike = (url, init) =>
 /** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
 const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
 
-function start(profileFolder: string | null, query: string, route: string | null): void {
+/** The student starts the app once more: its window comes to the front (`start` says how), also when that was before it had one. */
+let asked = false;
+let openWindow = (): void => void (asked = true);
+
+function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -170,10 +175,7 @@ function start(profileFolder: string | null, query: string, route: string | null
       }),
   });
   const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
-    if (window.isDestroyed()) return startAgain(clicked);
-    if (window.isMinimized()) window.restore();
-    window.show();
-    window.focus();
+    visible.open(clicked);
     toPage?.(CHANNELS.notificationsOpened);
   });
   const openFolders = [profile.documents, attachments];
@@ -183,6 +185,9 @@ function start(profileFolder: string | null, query: string, route: string | null
       documentsFolder: profile.documents,
       attachmentsFolder: attachments,
       remindersWhenClosed: notifications.whenClosed,
+      get startedInBackground() {
+        return visible.hidden();
+      },
     },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
@@ -196,6 +201,7 @@ function start(profileFolder: string | null, query: string, route: string | null
     relay,
     reminders,
     toasts,
+    background: { keep: notifications.keepRefreshing, done: () => visible.done() },
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
@@ -204,14 +210,14 @@ function start(profileFolder: string | null, query: string, route: string | null
   app.on("will-quit", (event) => {
     if (quitting) return;
     quitting = true;
+    visible.ending();
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
     const handingOver = reminders.stop();
     if (!handingOver) return;
     event.preventDefault();
-    // Without a window for a moment: a student who starts the app again now gets it right after.
-    app.once("second-instance", () => startAgain(null));
+    // Without a window for a moment: a student who starts the app again now gets it right after (`hiddenStart.ts`).
     setTimeout(() => app.quit(), 5000);
     void handingOver.then(() => app.quit());
   });
@@ -240,7 +246,25 @@ function start(profileFolder: string | null, query: string, route: string | null
   });
   window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
   window.webContents.on("did-finish-load", () => void zoomWindow(null));
-  window.once("ready-to-show", () => window.show());
+  const visible = hiddenStart(background && !asked, {
+    show: () => {
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+    },
+    tellPage: () => {
+      window.webContents.setBackgroundThrottling(true);
+      toPage?.(CHANNELS.backgroundShown);
+    },
+    quit: () => app.quit(),
+    startAgain,
+  });
+  openWindow = () => visible.open(null);
+  // Without a window Chromium would let the refresh's timers run once a minute only.
+  if (visible.hidden()) window.webContents.setBackgroundThrottling(false);
+  window.once("ready-to-show", () => {
+    if (!visible.hidden()) window.show();
+  });
   toPage = (channel, value) => {
     if (!window.isDestroyed()) window.webContents.send(channel, value);
   };
@@ -291,7 +315,7 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query, route } = launch;
+  const { profileFolder, background } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   // The class the package's manifest names for clicks.
@@ -299,19 +323,21 @@ if (launch.kind === "refused") {
   // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
   // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
   if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
-  if (!app.requestSingleInstanceLock()) app.quit();
+  if (!app.requestSingleInstanceLock({ background })) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([
       { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
     ]);
-    // A second start's command line is never read: it only brings this window to the front.
-    app.on("second-instance", () => BrowserWindow.getAllWindows()[0]?.focus());
+    // A second start's command line is never read: it only brings this window to the front, and one without a window does nothing.
+    app.on("second-instance", (_event, _argv, _folder, other) => {
+      if (!(other as { background?: unknown }).background) openWindow();
+    });
     app.on("window-all-closed", () => app.quit());
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query, route),
+      () => start(launch),
       console.error,
     );
   }

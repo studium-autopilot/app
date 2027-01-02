@@ -14,9 +14,11 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { signalScreenshotReady } from "../src/debug/screenshotReady";
 import {
   desktopScreens,
+  keepRefreshing,
   onNotificationOpened,
   onWindowClosing,
   setWindowAppearance,
+  useWindowShown,
 } from "../src/native/desktopPlatform";
 import { useConnectionAlerts } from "../src/screens/settings/useConnectionAlerts";
 import { ArrivalCover } from "../src/screens/onboarding/ArrivalCover";
@@ -67,6 +69,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
+  const shown = useWindowShown();
   useEffect(() => {
     void registerBackgroundRefresh();
     const subscription = AppState.addEventListener("change", (state) => {
@@ -82,6 +85,7 @@ export default function RootLayout() {
       stopOpening();
     };
   }, []);
+  if (!shown) return null;
   return (
     <SafeAreaProvider>
       <StoreProvider value={store}>
@@ -147,6 +151,11 @@ function AppStack() {
   // start instead of a cover that never ends.
   const [demoAnswered, setDemoAnswered] = useState(false);
   const waiting = !fontsReady || (failed === null && (!ready || (args.demo && !onboarded && !demoAnswered)));
+
+  // The Windows app: nothing to refresh before the first start, nor after "Demo beenden".
+  useEffect(() => {
+    if (ready) keepRefreshing(onboarded);
+  }, [ready, onboarded]);
 
   useEffect(() => {
     // react-native-web has no setColorScheme; the Windows app's window takes Darstellung instead.

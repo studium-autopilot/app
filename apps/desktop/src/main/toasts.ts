@@ -5,6 +5,7 @@
  */
 import type { Notification, NotificationConstructorOptions } from "electron";
 import type { DesktopNotification } from "@studium-autopilot/bridge";
+import { launchOfRoute } from "./handover";
 
 type Toast = Pick<Notification, "on" | "once" | "show">;
 
@@ -12,6 +13,11 @@ type Toast = Pick<Notification, "on" | "once" | "show">;
 const KEPT = 50;
 
 export interface ToastDeps {
+  /**
+   * A Store package: a notification names its page to Windows, and every click comes back from there (`windowsNotifications.ts`), also one
+   * after the app quit. Listening to the notification itself as well would open the page twice.
+   */
+  outlives: boolean;
   create(options: NotificationConstructorOptions): Toast;
   /** Brings the window to the front and tells the page that `route` waits (`takeOpened`). */
   opened(route: string): void;
@@ -27,7 +33,12 @@ export interface Toasts {
   takeOpened(): string | null;
 }
 
-export function createToasts({ create, opened, onFailed }: ToastDeps): Toasts {
+const escaped = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
+const toastXml = ({ title, body, route }: DesktopNotification) =>
+  `<toast launch="${escaped(launchOfRoute(route))}"><visual><binding template="ToastGeneric"><text>${escaped(title)}</text>` +
+  `<text>${escaped(body)}</text></binding></visual><audio silent="true"/></toast>`;
+
+export function createToasts({ outlives, create, opened, onFailed }: ToastDeps): Toasts {
   const shown: Toast[] = [];
   let waiting: string | null = null;
   const clicked = (route: string) => {
@@ -36,9 +47,10 @@ export function createToasts({ create, opened, onFailed }: ToastDeps): Toasts {
   };
   return {
     clicked,
-    show({ title, body, route }) {
-      const toast = create({ title, body, silent: true });
-      toast.once("click", () => clicked(route));
+    show(notification) {
+      const { title, body, route } = notification;
+      const toast = create(outlives ? { toastXml: toastXml(notification) } : { title, body, silent: true });
+      if (!outlives) toast.once("click", () => clicked(route));
       toast.on("failed", (_event, reason) => onFailed(reason));
       shown.push(toast);
       if (shown.length > KEPT) shown.shift();

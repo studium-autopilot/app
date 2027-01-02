@@ -265,6 +265,18 @@ export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
 export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
+/** The refresh while the app is closed (docs/desktop.md › Refresh while closed): Windows starts the app without a window. */
+export interface DesktopBackground {
+  /** This start is such a one: no window, and the app quits after `done`. */
+  readonly started: boolean;
+  /** Whether Windows starts the app so from now on, about once an hour. Nothing without a package identity. */
+  keep(on: boolean): Promise<void>;
+  /** Runs `listener` when the student opens the app meanwhile, at once when that was before. Returns the unsubscribe. */
+  onShown(listener: () => void): () => void;
+  /** The refresh is over: the app quits, unless the student has opened it. */
+  done(): Promise<void>;
+}
+
 export interface DesktopBridge {
   readonly version: 1;
   /** The app's own version ("1.0.11"), as the phones know theirs. */
@@ -284,6 +296,7 @@ export interface DesktopBridge {
   readonly mail: DesktopMail;
   readonly relay: DesktopRelay;
   readonly notifications: DesktopNotifications;
+  readonly background: DesktopBackground;
   readonly window: DesktopWindow;
 }
 

@@ -4,7 +4,8 @@
  * `--sa-query=<query>` (the page's query, `?saDemo=1&saRoute=/unterlagen`, as the web harness passes it), and leave the rest to
  * Electron and Chromium. A shipped app takes nothing: no switch of its own, and none of Chromium's, which open the student's page
  * to a debugger (`--remote-debugging-port`), an extension, a proxy or a forged certificate. It takes only what Windows passes, a
- * file path, COM's `-Embedding`, the app's own `page:` or nothing, and refuses to start on anything else, before it opens a window, a port or a profile.
+ * file path, COM's `-Embedding`, our timed task's `refresh`, the app's own `page:` or nothing, and refuses to start on anything else,
+ * before it opens a window, a port or a profile.
  */
 import { routeOfClick } from "./handover";
 
@@ -22,6 +23,8 @@ export type Launch =
       profileFolder: string | null;
       /** The page's query, `?…`, or "" for none. */
       query: string;
+      /** Windows' timed task starts it to refresh, without a window (`hiddenStart.ts`). */
+      background: boolean;
       /** The page a clicked notification asks for, when the app starts itself again for it; null for none. */
       route: string | null;
     }
@@ -90,6 +93,9 @@ const isFilePath = (arg: string): boolean => /^(?:[A-Za-z]:\\|\\\\[^\\])/.test(a
  */
 const isNotificationClick = (arg: string): boolean => arg === "-Embedding";
 
+/** What `reminders.exe` starts the app with for a refresh (`src/reminders/Refresh.cs`). No switch, so Chromium reads nothing in it. */
+const BACKGROUND = "refresh";
+
 /** The app's own word when it starts itself again for a click that came while it was closing (`main.ts`): one of its pages, checked. */
 const routeIn = (args: readonly string[]): string | null =>
   args.map(routeOfClick).find((route) => route !== null) ?? null;
@@ -97,13 +103,15 @@ const routeIn = (args: readonly string[]): string | null =>
 /** The launch `argv` (`process.argv`) asks for. */
 export function launchOf(argv: readonly string[], context: LaunchContext): Launch {
   const args = argv.slice(context.firstArg);
+  const background = args.includes(BACKGROUND);
   const route = routeIn(args);
   if (!takesSwitches(context.build, context.packaged)) {
     const stray =
-      args.find((arg) => !isFilePath(arg) && !isNotificationClick(arg) && routeOfClick(arg) === null) ??
-      CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
+      args.find(
+        (arg) => !isFilePath(arg) && !isNotificationClick(arg) && arg !== BACKGROUND && routeOfClick(arg) === null,
+      ) ?? CHROMIUM_DOORS.find((name) => context.hasSwitch(name));
     return stray === undefined
-      ? { kind: "accepted", profileFolder: null, query: "", route }
+      ? { kind: "accepted", profileFolder: null, query: "", background, route }
       : { kind: "refused", argument: stray };
   }
   const value = (prefix: string) => args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? "";
@@ -112,6 +120,7 @@ export function launchOf(argv: readonly string[], context: LaunchContext): Launc
     kind: "accepted",
     profileFolder: value(PROFILE) || null,
     query: query.startsWith("?") ? query : "",
+    background,
     route,
   };
 }

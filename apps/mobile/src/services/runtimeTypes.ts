@@ -92,7 +92,7 @@ export interface AppStoreDeps {
   backgroundTime?: BackgroundTime | null;
   /** What the network the device uses now costs the student (`native/dataUse.ts`); absent: nothing. */
   dataUse?(): DataUse;
-  /** The platform runs no background refresh (the Windows app): foreground refresh syncs documents without a time budget. */
+  /** No background refresh is sure to come (the Windows app): foreground refresh syncs documents without a time budget. */
   noBackgroundRefresh?: true;
   /**
    * The Windows app, which stays in the foreground (`inForeground`) behind other windows and minimised: whether the student has its

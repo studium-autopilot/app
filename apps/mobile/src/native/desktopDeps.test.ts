@@ -41,6 +41,7 @@ function fakeBridge(env: TestEnvironment) {
       },
     },
     uni: { onAnswered: () => () => undefined },
+    background: { started: false, onShown: () => () => undefined },
   } as unknown as DesktopBridge;
   return { bridge, read };
 }
@@ -130,4 +131,15 @@ it("sends \"Fehlt etwas?\" with the app's version, to no address but the receive
 it("keeps what an earlier version saved unsent until the student names it again", () => {
   const env = createTestEnvironment();
   expect(createDesktopDeps(webDeps(env), fakeBridge(env).bridge).olderRequestsStay).toBe(true);
+});
+
+it("counts as in the background until the student opens the app Windows started to refresh", () => {
+  const env = createTestEnvironment();
+  let open = () => {};
+  const background = { started: true, onShown: (listener: () => void) => ((open = listener), () => undefined) };
+  const bridge = { ...fakeBridge(env).bridge, background } as unknown as DesktopBridge;
+  const { inForeground } = createDesktopDeps(webDeps(env), bridge);
+  expect(inForeground()).toBe(false);
+  open();
+  expect(inForeground()).toBe(true);
 });

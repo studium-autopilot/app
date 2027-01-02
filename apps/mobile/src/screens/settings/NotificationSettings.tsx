@@ -18,7 +18,8 @@ export function NotificationSettings() {
   // While the system hasn't answered, neither on nor off is true, so the others don't grey either.
   const off = notifications !== "on" && notifications !== "unknown";
   const desktop = desktopScreens();
-  const allowed = allowDetail(desktop, remindersWhenClosed());
+  const whenClosed = remindersWhenClosed();
+  const allowed = allowDetail(desktop, whenClosed);
   return (
     <RowGroup>
       {notifications === "denied" ? (
@@ -67,7 +68,7 @@ export function NotificationSettings() {
       <SettingRow
         symbol="doc.badge.plus"
         title="Neue Unterlagen"
-        detail={newDocumentsDetail(desktop)}
+        detail={newDocumentsDetail(desktop, whenClosed)}
         active={settings.changeNotifications.documents}
         toggle={{
           value: settings.changeNotifications.documents,

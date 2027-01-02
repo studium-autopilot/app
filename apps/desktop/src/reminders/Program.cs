@@ -1,11 +1,12 @@
 /*
  * Hands the student's reminders to Windows, which shows them while the app is closed (docs/desktop.md › Reminders). Only in the Store
- * package: Windows takes them from an app with a package identity. It has no words and no time zone of its own and never uses the network.
+ * package: Windows takes them from an app with a package identity. It has no words and no time zone of its own and never uses the network; the app's refresh (`Refresh.cs`) does.
  *
  *   reminders.exe sync      the app's whole plan from standard input instead of the one before
  *   reminders.exe settle    shows what Windows didn't because the PC was off or asleep, marked as missed
+ *   reminders.exe refresh   "on" or "off" from standard input: whether the task below also starts the app to refresh
  *   reminders.exe check     answers the cases of scripts/remindersCheck.mjs
- *   reminders.exe -Embedding   Windows' timed task: settle, and over
+ *   reminders.exe -Embedding   Windows' timed task: settle, and the app's refresh when one is due
  *
  * A failure ends with 1 and its code on standard error, never with a reminder's words.
  */
@@ -28,7 +29,8 @@ using Windows.UI.Notifications;
 public class SettleTask : IBackgroundTask {
   public static readonly ManualResetEvent Over = new ManualResetEvent(false);
   [MTAThread] public void Run(IBackgroundTaskInstance instance) {
-    try { Program.Alone(Program.Settle); } finally { Over.Set(); }
+    // A log that can't be read is no reason to go without the refresh.
+    try { Program.Alone(Program.Settle); } finally { try { Program.Alone(() => Refresh.StartWhenDue(Program.Now)); } finally { Over.Set(); } }
   }
 }
 
@@ -42,6 +44,7 @@ static class Program {
       switch (args.Length == 1 ? args[0] : "") {
         case "sync": string plan = Input(); Alone(() => Sync(Plan.Parse(plan))); return 0;
         case "settle": Alone(Settle); return 0;
+        case "refresh": bool on = Input() == "on"; Alone(() => { Refresh.Keep(on, Now); WatchFor(on || Plan.Load().Count > 0); }); return 0;
         case "check": Check(JsonArray.Parse(Input())); return 0;
         case "-Embedding": return Serve();
         default: return 2;
@@ -64,7 +67,7 @@ static class Program {
     }
   }
 
-  static long Now { get { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); } }
+  public static long Now { get { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); } }
 
   static int Serve() {
     var services = new RegistrationServices();
@@ -96,7 +99,7 @@ static class Program {
       if (one.At < Now + 2000) notifier.Show(new ToastNotification(xml) { Tag = one.Tag, Group = Group });
       else notifier.AddToSchedule(new ScheduledToastNotification(xml, DateTimeOffset.FromUnixTimeMilliseconds(one.At)) { Tag = one.Tag, Group = Group });
     }, notifier.RemoveFromSchedule);
-    WatchFor(ahead.Count + open.Count > 0);
+    WatchFor(ahead.Count + open.Count > 0 || Refresh.Wanted);
     if ((unsettled ?? refused) != null) throw unsettled ?? refused;
   }
 
@@ -133,7 +136,7 @@ static class Program {
     return xml;
   }
 
-  /// <summary>Windows starts the task only while there are reminders. Registered anew after an update, and otherwise left alone: that would start its interval again.</summary>
+  /// <summary>Windows starts the task only while there are reminders or refreshes to come. Registered anew after an update, and otherwise left alone: that would start its interval again.</summary>
   static void WatchFor(bool wanted) {
     var version = Windows.ApplicationModel.Package.Current.Id.Version;
     string name = "reminders " + version.Major + "." + version.Minor + "." + version.Build;
