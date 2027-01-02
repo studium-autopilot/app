@@ -1,6 +1,6 @@
 /**
  * Study links ("Studium & Beratung") for Philosophische Fakultät (part 1):
- * Germanistik, Anglistik, Philosophie, Romanistik, Geschichte, Rhetorik.
+ * Germanistik, Anglistik, Philosophie, Geschichte, Rhetorik.
  */
 import type { Portal } from "../types";
 import { PHIL, ZPA_PHIL, deptLink, philZpaLinks } from "./helpers";
@@ -8,7 +8,6 @@ import { PHIL, ZPA_PHIL, deptLink, philZpaLinks } from "./helpers";
 const DS = `${PHIL}/neuphilologie/deutsches-seminar`;
 const ES = `${PHIL}/neuphilologie/englisches-seminar`;
 const PHILO = `${PHIL}/philosophie-rhetorik-medien/philosophisches-seminar`;
-const ROM = `${PHIL}/neuphilologie/romanisches-seminar`;
 const HIST = `${PHIL}/geschichtswissenschaft`;
 const RHET = `${PHIL}/philosophie-rhetorik-medien/seminar-fuer-allgemeine-rhetorik`;
 
@@ -182,52 +181,6 @@ export const PHIL_LINKS_A: readonly Portal[] = [
     "Philosophisches Seminar",
     "Aktuelles, Termine und Kontakt in der Alten Burse",
     `${PHILO}/seminar/`,
-  ),
-
-  // Romanistik
-  deptLink(
-    "romanistik",
-    "studienbeginn",
-    "Studienbeginn Romanistik",
-    "Infoveranstaltung, Einstufungstest und Propädeutikum",
-    `${ROM}/studium/studienbeginn/`,
-  ),
-  deptLink(
-    "romanistik",
-    "pruefungen",
-    "Kurs- und Prüfungsanmeldungen",
-    "Regeln zu ALMA-Kursbelegung und Prüfungsanmeldung",
-    `${ROM}/studium/anmeldungen/`,
-  ),
-  deptLink(
-    "romanistik",
-    "downloads-bachelor",
-    "B.Ed. Romanistik (PO 2022)",
-    "Prüfungsordnungen, Modulhandbücher und Auslandsaufenthalt",
-    `${ROM}/studium/studiengaenge/bed/bed-neu-ab-ws-2223/`,
-    ["teaching"],
-  ),
-  deptLink(
-    "romanistik",
-    "downloads-master",
-    "M.Ed. Romanistik",
-    "Prüfungsordnungen, Modulhandbücher und Masterarbeit",
-    `${ROM}/studium/studiengaenge/med/`,
-    ["teaching"],
-  ),
-  deptLink(
-    "romanistik",
-    "pruefungsamt",
-    "Prüfungsamt Geisteswissenschaften",
-    "Zuständigkeiten, Fristen und Formulare (ZPA)",
-    `${ZPA_PHIL}/`,
-  ),
-  deptLink(
-    "romanistik",
-    "aktuelles",
-    "Romanisches Seminar",
-    "Aktuelles und Informationen des Seminars",
-    `${ROM}/home/`,
   ),
 
   // Geschichte
