@@ -175,6 +175,12 @@ describe("attemptChoices", () => {
   it("keeps an attempt stored beyond the limit, so the row still shows it", () => {
     expect(attemptChoices(degree, "ISCL-BA-01", 3)).toEqual(["1", "2", "3"]);
   });
+
+  it("always offers one more where the rules set no limit", () => {
+    const law = bundledCatalog("stex-rechtswissenschaft-po2019");
+    expect(attemptChoices(law, "ÜA ZR", undefined)).toEqual(["1", "2", "3"]);
+    expect(attemptChoices(law, "ÜA ZR", 3)).toEqual(["1", "2", "3", "4"]);
+  });
 });
 
 describe("statusPatch", () => {
@@ -189,7 +195,8 @@ describe("statusPatch", () => {
     expect(chosen(failed, "registered", true)).toEqual({ status: "registered", attempt: 2 });
     for (const next of ["open", "planned", "running"] as const)
       expect(chosen(failed, next)).toEqual({ status: next, attempt: 2 });
-    expect(chosen({ ...failed, attempt: 3 }, "registered")).toEqual({ status: "registered", attempt: 3 });
+    // The law faculty's rules set no number for every exam: the fourth attempt counts as the fourth.
+    expect(chosen({ ...failed, attempt: 3 }, "registered")).toEqual({ status: "registered", attempt: 4 });
   });
 
   it("leaves the attempt alone for a result, a first try, and an undone tap on nicht bestanden", () => {

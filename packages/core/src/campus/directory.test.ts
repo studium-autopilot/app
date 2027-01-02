@@ -135,6 +135,10 @@ describe("campusDirectory", () => {
     expect(about("jura-staatsexamen-pruefungsamt")).not.toContain("Staatsprüfung");
     expect(about("jura-landesjustizpruefungsamt")).toContain("Staatsprüfung");
     // The map leads to the building of the Sprechstunde, not to the postal address.
+    // The Service Point's hours for "Bachelor/ Staatsexamen", as the university's page has them, not the Master's.
+    const service = law.contacts.find((contact) => contact.id === "studierendensekretariat");
+    const office = service?.hours.filter((hours) => hours.kind === "office");
+    expect(office?.map((hours) => hours.slots.map((slot) => slot.weekday))).toEqual([[2, 5, 3]]);
     const fachschaft = law.contacts.find((contact) => contact.id === "jura-staatsexamen-fachschaft");
     expect(fachschaft?.address?.street).toBe("Gmelinstraße 6");
     expect(fachschaft?.hours[0]?.room).toContain("Alte Physik");

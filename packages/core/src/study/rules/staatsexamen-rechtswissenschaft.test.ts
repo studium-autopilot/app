@@ -117,6 +117,12 @@ describe("Staatsexamen Rechtswissenschaft", () => {
     expect(deadline({}, { leaveSemesters: ["WS 2027/28"] }, "2027-11-02")).toBe("2028-09-30");
     expect(summary([{ code: "OP ZR", status: "failed" }]).orientation?.deadline).toBe("2028-03-31");
     expect(summary(passed("OP GL", "OP ZR", "OP StR")).orientation?.deadline).toBe("2028-03-31");
+    // Only the first of these days is sure: whoever failed the part earlier than assumed has an earlier one.
+    const assumed = (code: string, today = TODAY) =>
+      ectsSummary(data([{ code, status: "failed" }]), today).orientation?.assumed;
+    expect([assumed("OP GL"), assumed("OP GL", "2027-09-30")]).toEqual([undefined, undefined]);
+    expect([assumed("OP GL", "2027-10-01"), assumed("OP ZR")]).toEqual([true, true]);
+    expect(summary([]).orientation?.assumed).toBeUndefined();
     const failed = studyProgress(data([{ code: "OP GL", status: "failed" }]), TODAY).milestones[0];
     expect(failed).toMatchObject({ kind: "orientation", studySemester: 2, date: "2027-09-30" });
   });
