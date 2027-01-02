@@ -1,0 +1,946 @@
+{
+  "id": "bsc-sportwissenschaft-sportmanagement-po2026",
+  "programme": "B.Sc. Sportwissenschaft mit dem Profil Sportmanagement",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Sportwissenschaft, Besonderer Teil (AmtlBek 3/2026, S. 41-51)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Sportwissenschaft B.Sc., gültig ab WS 2026/27 (Stand 05.09.2025)",
+      "url": "https://uni-tuebingen.de/de/61433"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-BS-1",
+      "title": "Theorie und Praxis der Sportarten I",
+      "titleEn": "Theorie und Praxis der Sportarten I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-2",
+      "title": "Theorie und Praxis der Sportarten II",
+      "titleEn": "Theorie und Praxis der Sportarten II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-3",
+      "title": "Theorie und Praxis der Sportarten III",
+      "titleEn": "Theorie und Praxis der Sportarten III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-4",
+      "title": "Theorie und Praxis der Sportarten IV",
+      "titleEn": "Theorie und Praxis der Sportarten IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (60 Min.) und praktische Prüfung (120 Min.), je 50 %",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-5",
+      "title": "Einführung in die Sportwissenschaft und Forschungsmethoden",
+      "titleEn": "Einführung in die Sportwissenschaft und Forschungsmethoden",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-6",
+      "title": "Geistes- und sozialwissenschaftliche Aspekte des Sports",
+      "titleEn": "Geistes- und sozialwissenschaftliche Aspekte des Sports",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder MC-Klausur (180 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-7",
+      "title": "Wirtschafts- und kommunikationswissenschaftliche Aspekte des Sports",
+      "titleEn": "Wirtschafts- und kommunikationswissenschaftliche Aspekte des Sports",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder MC-Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-0",
+      "title": "Naturwissenschaftliche Aspekte des Sports I: Trainingswissenschaft",
+      "titleEn": "Naturwissenschaftliche Aspekte des Sports I: Trainingswissenschaft",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder MC-Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-1",
+      "title": "Naturwissenschaftliche Aspekte des Sports II: Bewegungswissenschaft",
+      "titleEn": "Naturwissenschaftliche Aspekte des Sports II: Bewegungswissenschaft",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder MC-Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BE-2",
+      "title": "Naturwissenschaftliche Aspekte des Sports III: Sportmedizin",
+      "titleEn": "Naturwissenschaftliche Aspekte des Sports III: Sportmedizin",
+      "ects": 4,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur oder MC-Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-11_SM 1",
+      "title": "Vertiefung im Bereich Sportmanagement I",
+      "titleEn": "Vertiefung im Bereich Sportmanagement I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur oder MC-Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-11_SM 2",
+      "title": "Vertiefung im Bereich Sportmanagement II",
+      "titleEn": "Vertiefung im Bereich Sportmanagement II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-11_SM 3",
+      "title": "Angewandte Projektarbeit",
+      "titleEn": "Angewandte Projektarbeit",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-11_SM 4",
+      "title": "Berufsfeldpraktikum Sportmanagement",
+      "titleEn": "Berufsfeldpraktikum Sportmanagement",
+      "ects": 15,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-11_SM 5",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B110",
+      "title": "Einführung in die Betriebswirtschaftslehre",
+      "titleEn": "Introduction to Business Administration",
+      "short": "BWL",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min, mit Unterlagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S100",
+      "title": "Mathematische Methoden der Wirtschaftswissenschaft",
+      "titleEn": "Mathematics for Economics and Business Administration",
+      "short": "Mathe",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E170",
+      "title": "Mikroökonomik I",
+      "titleEn": "Intermediate Microeconomics",
+      "short": "Mikro I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B180",
+      "title": "Jahresabschluss",
+      "titleEn": "Financial Accounting",
+      "short": "Jahresabschluss",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60-90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B130",
+      "title": "Internes Rechnungswesen",
+      "titleEn": "Cost Accounting",
+      "short": "Rechnungswesen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B200",
+      "title": "Investition und Finanzierung",
+      "titleEn": "Investment and Finance",
+      "short": "Inv. & Fin.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B220",
+      "title": "Marketing",
+      "titleEn": "Marketing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B240",
+      "title": "Arbeit, Personal, Organisation",
+      "titleEn": "HRM and Organization",
+      "short": "Personal & Org.",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B290",
+      "title": "Global Strategy",
+      "titleEn": "Global Strategy",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 90 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B321",
+      "title": "Aspects of Marketing Management 1",
+      "titleEn": "Aspects of Marketing Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-BS-13",
+      "title": "Überfachliche Schlüsselqualifikationen",
+      "titleEn": "Überfachliche Schlüsselqualifikationen",
+      "ects": 21,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "keine Prüfung (unbenotet)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Sportwissenschaft mit dem Profil Sportmanagement"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "foundations",
+          "name": "Sportwissenschaftliche Grundlagen",
+          "ects": {
+            "min": 66,
+            "max": 66
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BS-1",
+              "SPW-BS-2",
+              "SPW-BS-3",
+              "SPW-BS-4",
+              "SPW-BS-5",
+              "SPW-BS-6",
+              "SPW-BS-7",
+              "SPW-BE-0",
+              "SPW-BE-1",
+              "SPW-BE-2"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Profilbereich Sportmanagement",
+          "ects": {
+            "min": 51,
+            "max": 51
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-BS-11_SM 1",
+              "SPW-BS-11_SM 2",
+              "SPW-BS-11_SM 3",
+              "SPW-BS-11_SM 4",
+              "SPW-BS-11_SM 5"
+            ]
+          }
+        },
+        {
+          "id": "supplement",
+          "name": "Ergänzungsbereich Wirtschaftswissenschaft",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "B110",
+              "S100",
+              "E170",
+              "B180"
+            ]
+          }
+        },
+        {
+          "id": "accounting",
+          "name": "Ergänzungsbereich: Rechnungswesen oder Finanzierung (nur im Sommer)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B130",
+              "B200"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "management",
+          "name": "Ergänzungsbereich: zwei weitere Module",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B220",
+              "B240",
+              "B290",
+              "B321"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "skills",
+          "name": "Schlüsselqualifikationen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own",
+            "module": "SPW-BS-13"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "foundations",
+              "profile",
+              "supplement",
+              "accounting",
+              "management"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "kind": "moduleDeadline",
+        "modules": [
+          "SPW-BS-5"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 4
+      },
+      "thesis": "SPW-BS-11_SM 5",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "SPW-BS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-BS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-BS-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "SPW-BS-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-BE-0"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "SPW-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "S100"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "B180"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-BS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-BS-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "SPW-BS-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-BE-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-BS-11_SM 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "E170"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BS-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 4,
+          "code": "SPW-BE-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-BS-11_SM 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BS-11_SM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "SPW-BS-11_SM 3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "accounting"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "management"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "SPW-BS-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "SPW-BS-11_SM 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "SPW-BS-11_SM 3"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "management"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SPW-BS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "SPW-BS-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 14,
+          "code": "SPW-BS-11_SM 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "SPW-BS-13"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "SPW-BS-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "SPW-BS-11_SM 4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "SPW-BS-11_SM 5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "SPW-BS-13"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Codes carry SPW-BS- before the number the ordinance and the handbook print (Modul 5, 11_SM 1), except modules 8 to 10, which are the Lehramt's SPW-BE-0 to SPW-BE-2 (same title, CP and exam). No codePrefix: modules 1 to 14 are bare numbers, which would match any number in a course title."
+    },
+    {
+      "id": "b270",
+      "modules": [
+        "B200"
+      ],
+      "note": "The ordinance and the handbook's overview call Investition und Finanzierung B270; Wirtschaftswissenschaft has renumbered it B200, as this handbook's module page does."
+    },
+    {
+      "id": "accountingTerm",
+      "modules": [
+        "B130",
+        "B200"
+      ],
+      "note": "The ordinance and the handbook's overview recommend 12_WiWi 5 (B130 or B270) for FS 3, and the ordinance counts from a winter start. Wirtschaftswissenschaft offers both modules only in summer, so a winter starter can't take one in FS 3. The model plan keeps the source's semester, recommendedSemester is 4, and the block's name says the term."
+    },
+    {
+      "id": "module4",
+      "modules": [
+        "SPW-BS-4"
+      ],
+      "note": "The ordinance and the handbook's overview recommend module 4 for FS 6, the plan by semester spreads it over FS 5 and 6 (3 + 3 CP), which the model plan follows."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "No public source gives English titles of the sport modules: the handbook is in German, the institute's English pages say further information is only in German, and its course list for exchange students names courses, not modules. titleEn repeats the German title."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "B321 counts as 12_WiWi 7 only where B220 was taken as 12_WiWi 6; the pool takes any two of the four modules.",
+      "source": "MHB S. 50"
+    },
+    {
+      "note": "A Berufsfeldpraktikum of 14 CP outside the university is part of module 11_SM 4; the examinations board may allow replacement modules on application, which don't count in the Gesamtnote.",
+      "source": "BT § 5 (AmtlBek 3/2026, S. 48)"
+    },
+    {
+      "note": "Proof of Trampolinturnen (at least 12 Unterrichtseinheiten) is entered in the Transcript of Records.",
+      "source": "BT § 16 (AmtlBek 3/2026, S. 50)"
+    },
+    {
+      "note": "Exams of modules from Wirtschaftswissenschaft follow that department's own rules.",
+      "source": "BT § 6 S. 3 (AmtlBek 3/2026, S. 48)"
+    },
+    {
+      "note": "No semester is set aside for a stay abroad: the handbook says the six semesters with the Praktikum in the 5th leave little room and sends students to the advisers.",
+      "source": "MHB S. 13"
+    }
+  ]
+}
