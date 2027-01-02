@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deepLinkStack, openInMenu, PAGES, replacedPath } from "./pages";
+import { closestPage, deepLinkStack, openInMenu, PAGES, replacedPath } from "./pages";
 
 describe("pages routing safety", () => {
   it("opens an old link to Anmeldungen on Termine at the registrations that run", () => {
@@ -28,6 +28,27 @@ describe("pages routing safety", () => {
       expect(replacedPath(bad), bad).toBe("/studium");
     }
     expect(deepLinkStack("/unterlagen/kursseite?folder=../abgleich")).toEqual(["/studium"]);
+  });
+
+  it("leads an address no screen has to the page it lies under, or Heute", () => {
+    const where = [
+      "/termine/a/b",
+      "/einstellungen/x/y",
+      "/unterlagen/a/b",
+      "/anmeldungen/x",
+      "/gibt-es-nicht",
+      "/uni-login/x",
+      "/",
+    ];
+    expect(where.map(closestPage)).toEqual([
+      "/termine",
+      "/einstellungen",
+      "/studium",
+      "/termine?ab=laeuft",
+      "/",
+      "/",
+      "/",
+    ]);
   });
 
   it("redirects legacy paths and preserves Obsidian onboarding links with all query params", () => {

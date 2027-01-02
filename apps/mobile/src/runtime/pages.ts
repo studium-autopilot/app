@@ -102,6 +102,17 @@ export function replacedPath(path: string): string {
 }
 
 /**
+ * Where an address leads that no screen has (`app/+not-found.tsx`), such as one from an older or newer version: the page it lies
+ * under, or Heute.
+ */
+export function closestPage(path: string): string {
+  const first = `/${path.split(/[/?#]/).find(Boolean) ?? ""}`;
+  if ([...PAGES, SETTINGS_PAGE].some((page) => page.href === first)) return first;
+  const moved = replacedPath(first);
+  return moved === first ? "/" : moved;
+}
+
+/**
  * A deep link (`-saRoute`) opens the way taps do: a detail screen on top of its page (a topic of Einstellungen on its list), so
  * back leads there. Returns the screens to push after Heute, which is always the first.
  */
