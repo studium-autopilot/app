@@ -18,7 +18,17 @@ import {
   type StudyData,
   type StudyProgress,
 } from "@studium-autopilot/core";
-import { amount, completeText, count, decimal, distance, fullDate, joinParts, ORIENTATION_LABEL } from "../../ui/text";
+import {
+  amount,
+  completeText,
+  count,
+  decimal,
+  distance,
+  fullDate,
+  joinParts,
+  ORIENTATION_LABEL,
+  studyTimeName,
+} from "../../ui/text";
 import { onePerDay, type DayMilestone } from "./milestoneDays";
 import { runningText } from "./runningModules";
 import { monthsText, ruleBasis } from "../model/rules";
@@ -76,6 +86,8 @@ export interface JourneyView {
   head: { day: string | null; rest: string };
   next: string | null;
   forecast: ForecastView | null;
+  /** What the regular semesters are called (`studyTimeName`). */
+  time: string;
 }
 
 /** How long the study takes: "8 Semester" where that is past the regular study time (`late`); `done` once every ECTS is in. */
@@ -234,7 +246,9 @@ export function journeyView(
   milestoneName: MilestoneName,
 ): JourneyView {
   const { journey, ects, timeline } = progress;
-  const regular = trackRules(study.catalog, study.profile.track).regularStudySemesters;
+  const rules = trackRules(study.catalog, study.profile.track);
+  const regular = rules.regularStudySemesters;
+  const time = studyTimeName(rules);
   const unit = unitOf(study.catalog);
   const share = Math.max(1, Math.round(ects.total / regular));
   const stations = journey.stations.map(({ entry, extra }): StationView => {
@@ -271,7 +285,7 @@ export function journeyView(
         leave
           ? null
           : (running ?? `${doneOf(earned, target, " von ")}${planned > earned ? `, ${decimal(planned)} geplant` : ""}`),
-        extra ? "länger als die Regelstudienzeit" : null,
+        extra ? `länger als die ${time}` : null,
         when === "current" ? "du bist hier" : null,
       ]
         .filter(Boolean)
@@ -331,7 +345,7 @@ export function journeyView(
           rest: `Noch ${count(daysBetween(today, first.start), "Tag", "Tage")} bis zum Studienbeginn`,
         }
       : progress.afterEnd
-        ? { day, rest: "Regelstudienzeit vorbei" }
+        ? { day, rest: `${time} vorbei` }
         : { day, rest: joinParts(`von ${journey.totalDays}`, `noch ${count(journey.daysLeft, "Tag", "Tage")}`) };
 
   const upcoming = progress.milestones.find(
@@ -339,7 +353,7 @@ export function journeyView(
   );
   const next = upcoming ? nextLine(upcoming) : null;
 
-  return { stations, goal, milestones, head, next, forecast: forecastView() };
+  return { stations, goal, milestones, head, next, forecast: forecastView(), time };
 
   /** "0 / 30 ECTS", "0 von 4 Leistungen"; a semester the plan leaves without a Leistung says so. */
   function doneOf(earned: number, target: number, between: string): string {
@@ -358,7 +372,7 @@ export function journeyView(
   // The goal on the path carries the date. Nothing where there is nothing to go by yet (`regular`).
   function forecastView(): ForecastView | null {
     if (reached) return { text: completeText(unit), state: "done" };
-    if (forecast.kind === "onTrack") return { text: "in der Regelstudienzeit", state: "onTrack" };
+    if (forecast.kind === "onTrack") return { text: `in der ${time}`, state: "onTrack" };
     if (forecast.kind !== "behind") return null;
     return { text: `${beyond ? `über ${shown}` : forecast.semestersNeeded} Semester`, state: "late" };
   }

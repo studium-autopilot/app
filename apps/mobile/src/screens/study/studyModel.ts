@@ -236,7 +236,7 @@ const DEFAULT_ATTEMPTS = 3;
 export function attemptChoices(catalog: ProgrammeCatalog, code: ModuleCode, stored: number | undefined): string[] {
   const retake = moduleProcedureOf(catalog, code)?.retake;
   const ofState = Object.values(catalog.rules).some((rules) => rules.stateExams?.some((exam) => exam.module === code));
-  const limit = retake?.maxAttempts ?? (ofState ? undefined : retake?.attemptsAtMost) ?? DEFAULT_ATTEMPTS;
+  const limit = (ofState ? undefined : (retake?.maxAttempts ?? retake?.attemptsAtMost)) ?? DEFAULT_ATTEMPTS;
   const max = Math.max(limit, stored ?? 1);
   return Array.from({ length: max }, (_, index) => String(index + 1));
 }

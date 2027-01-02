@@ -45,7 +45,7 @@ function partMean(part: GradePart, groups: readonly GroupInput[]): number | null
     if (!group || group.mean === null) continue;
     const w = part.weighting === "factor" ? group.weight * group.ects : group.weight;
     weight += w;
-    sum += w * group.mean;
+    sum += w * (part.groupDecimals === undefined ? group.mean : truncateDecimals(group.mean, part.groupDecimals));
   }
   return weight > 0 ? truncateDecimals(sum / weight, part.decimals) : null;
 }

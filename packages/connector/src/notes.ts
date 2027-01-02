@@ -21,7 +21,7 @@ export const NOTES = {
   proofs:
     "A Staatsexamen has no ECTS: proofs counts the Leistungen its regulations ask for, one each. The total is the app's own count, " +
     "not an official number, and says nothing about admission to a state exam, which the state's office decides (in law the " +
-    "Landesjustizprüfungsamt, in medicine and dentistry the Landesprüfungsamt).",
+    "Landesjustizprüfungsamt, in medicine, dentistry and pharmacy the Landesprüfungsamt, but for pharmacy's P1 the Prüfungsausschuss).",
   stateExams:
     "stateExamApplication: the day an application for that state exam (part) has to have arrived. stateExamLatest: the last study " +
     "semester the university's Studienordnung names for it; whoever may miss it should ask the faculty.",

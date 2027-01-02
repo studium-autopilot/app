@@ -175,13 +175,13 @@ export function refreshAlmaTimetable(
 /**
  * For a title without a code of the student's catalog (checked before a foreign distinctive code, so a room number like "Raum H101"
  * never hides the module): the catalog module whose German or English title the course title contains as whole words, the longest
- * such title winning. Where the longest names more than one module (EcoBA's S311 and S312 share theirs), the course stays without
+ * such title winning. A module whose courses have names of their own in Alma lists them (`ModuleFacts.courses`). Where the longest names more than one module (EcoBA's S311 and S312 share theirs), the course stays without
  * one: a guess would give one module's sessions to the other.
  */
 function moduleByTitle(catalog: ProgrammeCatalog): (title: string) => ModuleCode | null {
   const keys = catalog.modules
     .flatMap((module) =>
-      [module.title, module.titleEn].map((title) => {
+      [module.title, module.titleEn, ...(module.courses ?? [])].map((title) => {
         const key = titleKey(title);
         return { phrase: ` ${key} `, length: key.length, code: module.code };
       }),

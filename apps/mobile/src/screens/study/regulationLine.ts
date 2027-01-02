@@ -37,7 +37,7 @@ export function gradeWeightPart(weight: number, weighting: "share" | "factor" | 
  * "Zählt in" row where the student chooses) and, with more than one weighted group, what that group's weight does to the
  * Gesamtnote (or Fachnote, for catalogs whose synthetic factors encode percentage shares such as Nebenfach Rechtswissenschaft).
  * Not in a degree made of parts: a group's weight there is its share of one part's Fachnote, and the parts' shares of the
- * Gesamtnote stand in the grade card.
+ * Gesamtnote stand in the grade card. A module with a printed share of its Fachnote says it ("15 % der Fachnote").
  */
 export function regulationLine(
   catalog: ProgrammeCatalog,
@@ -58,6 +58,7 @@ export function regulationLine(
       track,
     )?.block;
     if (block && !countsInChoice(catalog, module, track)) parts.push(block.name);
+    if (module.gradeWeight !== undefined) parts.push(`${percent(module.gradeWeight)} der Fachnote`);
     const group =
       block && module.graded && !rules.grade.parts && rules.grade.groups.length > 1
         ? rules.grade.groups.find((g) => g.blocks.includes(block.id))

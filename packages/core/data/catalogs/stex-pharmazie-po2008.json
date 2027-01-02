@@ -1,0 +1,1310 @@
+{
+  "id": "stex-pharmazie-po2008",
+  "programme": "Staatsexamen Pharmazie",
+  "university": "Universität Tübingen",
+  "department": "pharmazie",
+  "faculty": "mathnat",
+  "unit": "proof",
+  "sources": [
+    {
+      "id": "po",
+      "title": "Prüfungsordnung Pharmazie, Erster Abschnitt, alternatives Prüfungsverfahren (2008, zuletzt geändert 2024)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmazie-stex/"
+    },
+    {
+      "id": "so",
+      "title": "Studienordnung Pharmazie (2008)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/pharmazie-stex/"
+    },
+    {
+      "id": "aappo",
+      "title": "Approbationsordnung für Apotheker (AAppO)",
+      "url": "https://www.gesetze-im-internet.de/aappo/"
+    },
+    {
+      "id": "timetables",
+      "title": "Stundenpläne des Pharmazeutischen Instituts (WS 2026/27, SS 2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/studium-der-pharmazie-staatsexamen/ablauf/"
+    },
+    {
+      "id": "lpa",
+      "title": "Landesprüfungsamt: Ausbildung in der Pharmazie",
+      "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-pharmazie/"
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "main",
+      "name": "Alternatives Prüfungsverfahren"
+    }
+  ],
+  "undecidedTrack": "main",
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "twoDecimals": true,
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "proofCount",
+      "modules": [],
+      "note": "No source counts proofs. The 29 is this catalog's own count: the 12 modules, the 10 certificates of Anlage 2 StudO and Pharmakotherapie, which the Landesprüfungsamt asks for too, the Famulatur, the practical training with its courses, and the three parts of the exam, one each. Hours are printed for the Grundstudium's courses (kept in assessment) but for the Hauptstudium only per Stoffgebiet, so they can't be a catalog's amount."
+    },
+    {
+      "id": "ownCodes",
+      "modules": [],
+      "note": "The PO numbers its modules 1.1 to 4.3; the letters of the Hauptstudium are the AAppO's Stoffgebiete E to K, numbered here in the order of the plan. PHARM keeps them apart from other programmes' numbers. P1 to P3 are the Landesprüfungsamt's own short forms."
+    },
+    {
+      "id": "englishTitles",
+      "modules": [],
+      "note": "No document prints English names for these modules, so titleEn repeats the German title."
+    },
+    {
+      "id": "semesters",
+      "modules": [
+        "PHARM-1.1",
+        "PHARM-2.1",
+        "PHARM-2.3",
+        "PHARM-3.1",
+        "PHARM-3.2"
+      ],
+      "note": "Anlage 1 and the institute's timetables differ. The plan follows the timetables (WS 2026/27, SS 2026): the practical of 1.1 runs in semester 2, seminars of 2.1 and 3.1 and a lecture of 3.2 already in semester 1, Physik in semester 1."
+    },
+    {
+      "id": "famulatur",
+      "modules": [
+        "PHARM-FAM"
+      ],
+      "note": "No plan names a semester. It must be finished in the lecture-free time before the application for P1, which falls on 15 July of semester 4, before that semester's break, so the plan completes it in semester 3."
+    },
+    {
+      "id": "courses",
+      "modules": [],
+      "note": "No source maps Alma's courses to the modules. They were assigned by title and number from the institute's timetables. Left out because no module names them: the Hauptvorlesungen (0930), Einführung in die Organische Chemie, Spezielle Rechtsgebiete, Notfalltraining, the mentoring and the introductory practical."
+    },
+    {
+      "id": "centralProcedure",
+      "modules": [
+        "PHARM-P1"
+      ],
+      "note": "Students who chose the central procedure write four papers for the Erster Abschnitt, whose grades replace those of the modules. The catalog holds the alternative procedure, which applies unless somebody applied for the other by the end of semester 2."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Courses must be finished within 12 months of getting the place, else repeated as a whole.",
+      "source": "StudO § 4"
+    },
+    {
+      "note": "Certificates of the Hauptstudium count before the Erster Abschnitt is passed only in the one semester after first being admitted to it.",
+      "source": "StudO § 2 (3)"
+    },
+    {
+      "note": "How a module's grade comes from its partial exams is announced per module.",
+      "source": "PO § 9 (2)"
+    },
+    {
+      "note": "Each subject of the Zweiter and Dritter Abschnitt is an exam with two repeats of its own; the catalog keeps one grade and one count per Abschnitt.",
+      "source": "AAppO § 15 (3)"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PHARM-1.1",
+      "title": "Pharmazeutische Chemie 1",
+      "titleEn": "Pharmazeutische Chemie 1",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 70 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0110",
+        "PHA-PMC0130",
+        "PHA-PMC0160",
+        "PHA-PMC0165",
+        "PHA-PMC0260",
+        "Chemie für Pharmazeut*innen",
+        "Pharmazeutische Chemie der Anorganischen Arzneistoffe",
+        "Allgemeine und analytische Chemie der anorganischen Arznei-, Hilfs- und Schadstoffe"
+      ]
+    },
+    {
+      "code": "PHARM-2.1",
+      "title": "Pharmazeutische Chemie 2",
+      "titleEn": "Pharmazeutische Chemie 2",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 21 Std., Praktikum 140 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0170",
+        "PHA-PMC0210",
+        "PHA-PMC0220",
+        "PHA-PMC0270",
+        "Pharmazeutische / Medizinische Chemie (Org. Chemie)",
+        "Quantitative Bestimmung von Arznei-, Hilfs- und Schadstoffen"
+      ]
+    },
+    {
+      "code": "PHARM-3.1",
+      "title": "Pharmazeutische Chemie 3",
+      "titleEn": "Pharmazeutische Chemie 3",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 21 Std., Seminare 28 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0180",
+        "PHA-PMC0310",
+        "PHA-PMC0330",
+        "PHA-PMC0360",
+        "PHA-PMC0370",
+        "Chemische Nomenklatur",
+        "Spezielle Kapitel der Organischen Chemie",
+        "Stereochemie",
+        "Chemie der organischen Arznei-, Hilfs- und Schadstoffe"
+      ]
+    },
+    {
+      "code": "PHARM-3.2",
+      "title": "Instrumentelle Analytik",
+      "titleEn": "Instrumentelle Analytik",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 42 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0120",
+        "PHA-PMC0320",
+        "PHA-PMC0340",
+        "PHA-PMC0345",
+        "PHA-PMC0350",
+        "Instrumentellen Analytik"
+      ]
+    },
+    {
+      "code": "PHARM-3.3",
+      "title": "Abschlussprüfung Pharmazeutische Chemie",
+      "titleEn": "Abschlussprüfung Pharmazeutische Chemie",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.4,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussprüfung ohne eigene Lehrveranstaltung; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-2.2",
+      "title": "Pharmazeutische Biologie 1",
+      "titleEn": "Pharmazeutische Biologie 1",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 21 Std., Praktika 56 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHB0210",
+        "PHA-PHB0280",
+        "S00PMB02",
+        "Medizinische Mikrobiologie für Pharmazeuten",
+        "Systematische Einteilung der arzneistoffproduzierenden Organismen",
+        "Arzneipflanzenexkursionen, Bestimmungsübungen"
+      ]
+    },
+    {
+      "code": "PHARM-4.1",
+      "title": "Humanbiologie",
+      "titleEn": "Humanbiologie",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.35,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungen 98 Std., Seminar 28 Std., Praktika 42 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PKT0115",
+        "PHA-PKT0240",
+        "PHA-PKT0430",
+        "PHA-PKT0450",
+        "Grundlagen der Anatomie und Physiologie",
+        "Grundlagen der Ernährungslehre",
+        "Kursus der Physiologie und Zytologie",
+        "Toxikologie der Hilfs- und Schadstoffe"
+      ]
+    },
+    {
+      "code": "PHARM-4.2",
+      "title": "Pharmazeutische Biologie 2",
+      "titleEn": "Pharmazeutische Biologie 2",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.5,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 42 Std., Praktikum 147 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHB0110",
+        "PHA-PHB0420",
+        "PHA-PHB0430",
+        "Grundlagen der Biologie für Pharmazeuten",
+        "Pharmazeutische Biologie I und II",
+        "Pharmazeutische Biologie I & II"
+      ]
+    },
+    {
+      "code": "PHARM-1.2",
+      "title": "Mathematische und statistische Methoden für Pharmazeuten",
+      "titleEn": "Mathematische und statistische Methoden für Pharmazeuten",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.1,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 14 Std., Übung 14 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHT0110",
+        "PHA-PHT0115",
+        "Mathematik und statistische Methoden"
+      ]
+    },
+    {
+      "code": "PHARM-2.3",
+      "title": "Physik",
+      "titleEn": "Physik",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.2,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 42 Std., Praktikum 28 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHY-EPCP",
+        "PHY-PPNW-P1",
+        "Experimentalphysik für Chemie-Lehramt und Pharmazeuten",
+        "Physikalisches Praktikum für Naturwissenschaftler"
+      ]
+    },
+    {
+      "code": "PHARM-2.4",
+      "title": "Physikalische Chemie",
+      "titleEn": "Physikalische Chemie",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.15,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung 28 Std., Praktikum 28 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "CHE-PC0270",
+        "CHE-PC0272",
+        "CHE-PC0273",
+        "Physikalisch-chemisches Laborpraktikum für Studierende der Pharmazie"
+      ]
+    },
+    {
+      "code": "PHARM-4.3",
+      "title": "Arzneiformenlehre 1",
+      "titleEn": "Arzneiformenlehre 1",
+      "ects": 1,
+      "graded": true,
+      "gradeWeight": 0.55,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungen 42 Std., Praktikum 70 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHT0410",
+        "PHA-PHT0440",
+        "Arzneiformenlehre"
+      ]
+    },
+    {
+      "code": "PHARM-FAM",
+      "title": "Famulatur",
+      "titleEn": "Famulatur",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "8 Wochen ganztägig in der vorlesungsfreien Zeit, davon mindestens 4 in einer öffentlichen Apotheke; Bescheinigung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-E1",
+      "title": "Biochemische Untersuchungsmethoden einschließlich klinischer Chemie",
+      "titleEn": "Biochemische Untersuchungsmethoden einschließlich klinischer Chemie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet E)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0460",
+        "PHA-PMC0510",
+        "PHA-PMC0511",
+        "PHA-PMC0520",
+        "Biochemie und klinische Chemie",
+        "Biochemie, Klinische Chemie, Pathobiochemie",
+        "Grundlagen der Biochemie, Bioinformatik und Strukturbiologie"
+      ]
+    },
+    {
+      "code": "PHARM-I1",
+      "title": "Pharmakologisch-toxikologischer Demonstrationskurs",
+      "titleEn": "Pharmakologisch-toxikologischer Demonstrationskurs",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PKT0530",
+        "Pharmakologischer Demonstrationskurs"
+      ]
+    },
+    {
+      "code": "PHARM-H1",
+      "title": "Arzneistoffanalytik unter besonderer Berücksichtigung der Arzneibücher",
+      "titleEn": "Arzneistoffanalytik unter besonderer Berücksichtigung der Arzneibücher",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet H)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0610",
+        "PHA-PMC0620",
+        "Arzneistoffanalytik"
+      ]
+    },
+    {
+      "code": "PHARM-G1",
+      "title": "Biogene Arzneimittel und Pharmazeutische Biologie III",
+      "titleEn": "Biogene Arzneimittel und Pharmazeutische Biologie III",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet G)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHB0620",
+        "PHA-PHB0630",
+        "Biogene Arzneimittel",
+        "Pharmazeutische Biologie III"
+      ]
+    },
+    {
+      "code": "PHARM-F1",
+      "title": "Pharmazeutische Technologie einschließlich Medizinprodukte",
+      "titleEn": "Pharmazeutische Technologie einschließlich Medizinprodukte",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet F)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHT0730",
+        "PHA-PHT0740",
+        "PHA-PHT0760",
+        "Praktikum Pharmazeutische Technologie",
+        "Pharmazeutische Technologie (Praktikum)"
+      ]
+    },
+    {
+      "code": "PHARM-F2",
+      "title": "Biopharmazie einschließlich arzneiformenbezogener Pharmakokinetik",
+      "titleEn": "Biopharmazie einschließlich arzneiformenbezogener Pharmakokinetik",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 7,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet F)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PHT0710",
+        "Biopharmazie, Pharmakokinetik"
+      ]
+    },
+    {
+      "code": "PHARM-H2",
+      "title": "Arzneimittelanalytik, Drug Monitoring, toxikologische und umweltrelevante Untersuchungen",
+      "titleEn": "Arzneimittelanalytik, Drug Monitoring, toxikologische und umweltrelevante Untersuchungen",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet H)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PMC0810",
+        "PHA-PMC0820",
+        "Arzneimittelanalytik"
+      ]
+    },
+    {
+      "code": "PHARM-I2",
+      "title": "Klinische Pharmazie",
+      "titleEn": "Klinische Pharmazie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PKT0830"
+      ]
+    },
+    {
+      "code": "PHARM-I3",
+      "title": "Pharmakotherapie",
+      "titleEn": "Pharmakotherapie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PKT0840"
+      ]
+    },
+    {
+      "code": "PHARM-I4",
+      "title": "Pharmakoepidemiologie und Pharmakoökonomie",
+      "titleEn": "Pharmakoepidemiologie und Pharmakoökonomie",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bescheinigung (Stoffgebiet I); die Vorlesung gibt es nur im Sommersemester",
+      "countsTowardDegree": true,
+      "courses": [
+        "PHA-PKT0710",
+        "Pharmakoökonomie und Pharmakoepidemieologie",
+        "Pharmakoökonomie und Pharmakoepidemiologie"
+      ]
+    },
+    {
+      "code": "PHARM-K1",
+      "title": "Wahlpflichtfach",
+      "titleEn": "Wahlpflichtfach",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "112 Std.; Bescheinigung (Stoffgebiet K)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-PA",
+      "title": "Praktische Ausbildung (Praktisches Jahr)",
+      "titleEn": "Praktische Ausbildung (Praktisches Jahr)",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "12 Monate nach dem Zweiten Abschnitt, davon 6 in einer öffentlichen Apotheke; Bescheinigungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-BU",
+      "title": "Begleitende Unterrichtsveranstaltungen",
+      "titleEn": "Begleitende Unterrichtsveranstaltungen",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Kurse der Landesapothekerkammer im Frühjahr und im Herbst; Bescheinigung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-P1",
+      "title": "Erster Abschnitt der Pharmazeutischen Prüfung",
+      "titleEn": "Erster Abschnitt der Pharmazeutischen Prüfung",
+      "ects": 1,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine eigene Prüfung: bestanden mit allen Modulen des Grundstudiums, Zeugnis auf Antrag; die Note bildet die App aus deinen Modulnoten",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-P2",
+      "title": "Zweiter Abschnitt der Pharmazeutischen Prüfung",
+      "titleEn": "Zweiter Abschnitt der Pharmazeutischen Prüfung",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 8,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "fünf mündliche Prüfungen beim Landesprüfungsamt; trag das Mittel der fünf Noten ein",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PHARM-P3",
+      "title": "Dritter Abschnitt der Pharmazeutischen Prüfung",
+      "titleEn": "Dritter Abschnitt der Pharmazeutischen Prüfung",
+      "ects": 1,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 10,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung beim Landesprüfungsamt in zwei Fächern; trag das Mittel der beiden Noten ein",
+      "countsTowardDegree": true
+    }
+  ],
+  "rules": {
+    "main": {
+      "totalEcts": 29,
+      "regularStudySemesters": 10,
+      "trainingSemesters": 2,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "chemistry",
+          "name": "Pharmazeutische Chemie und Analytik",
+          "ects": {
+            "min": 5,
+            "max": 5
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-1.1",
+              "PHARM-2.1",
+              "PHARM-3.1",
+              "PHARM-3.2",
+              "PHARM-3.3"
+            ]
+          }
+        },
+        {
+          "id": "biology",
+          "name": "Pharmazeutische Biologie und Humanbiologie",
+          "ects": {
+            "min": 3,
+            "max": 3
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-2.2",
+              "PHARM-4.1",
+              "PHARM-4.2"
+            ]
+          }
+        },
+        {
+          "id": "technology",
+          "name": "Pharmazeutische Technologie, Physik und Mathematik",
+          "ects": {
+            "min": 4,
+            "max": 4
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-1.2",
+              "PHARM-2.3",
+              "PHARM-2.4",
+              "PHARM-4.3"
+            ]
+          }
+        },
+        {
+          "id": "internship",
+          "name": "Famulatur",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-FAM"
+            ]
+          }
+        },
+        {
+          "id": "advancedProofs",
+          "name": "Nachweise für den Zweiten Abschnitt",
+          "ects": {
+            "min": 11,
+            "max": 11
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-E1",
+              "PHARM-I1",
+              "PHARM-H1",
+              "PHARM-G1",
+              "PHARM-F1",
+              "PHARM-F2",
+              "PHARM-H2",
+              "PHARM-I2",
+              "PHARM-I3",
+              "PHARM-I4",
+              "PHARM-K1"
+            ]
+          }
+        },
+        {
+          "id": "training",
+          "name": "Praktisches Jahr",
+          "ects": {
+            "min": 2,
+            "max": 2
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-PA",
+              "PHARM-BU"
+            ]
+          }
+        },
+        {
+          "id": "firstExam",
+          "name": "Erster Abschnitt",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-P1"
+            ]
+          }
+        },
+        {
+          "id": "secondExam",
+          "name": "Zweiter Abschnitt",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-P2"
+            ]
+          }
+        },
+        {
+          "id": "thirdExam",
+          "name": "Dritter Abschnitt",
+          "ects": {
+            "min": 1,
+            "max": 1
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PHARM-P3"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "chemistry"
+            ],
+            "weight": 0.5
+          },
+          {
+            "blocks": [
+              "biology"
+            ],
+            "weight": 0.2777777777777778
+          },
+          {
+            "blocks": [
+              "technology"
+            ],
+            "weight": 0.22222222222222224
+          },
+          {
+            "blocks": [
+              "secondExam"
+            ],
+            "weight": 1
+          },
+          {
+            "blocks": [
+              "thirdExam"
+            ],
+            "weight": 1
+          }
+        ],
+        "parts": [
+          {
+            "part": 0,
+            "name": "Erster Abschnitt",
+            "groups": [
+              0,
+              1,
+              2
+            ],
+            "weight": 2,
+            "decimals": 2,
+            "groupDecimals": 2
+          },
+          {
+            "part": 1,
+            "name": "Zweiter Abschnitt",
+            "groups": [
+              3
+            ],
+            "weight": 3,
+            "decimals": 2
+          },
+          {
+            "part": 2,
+            "name": "Dritter Abschnitt",
+            "groups": [
+              4
+            ],
+            "weight": 2,
+            "decimals": 2
+          }
+        ]
+      },
+      "stateExams": [
+        {
+          "module": "PHARM-P1",
+          "requires": [
+            "chemistry",
+            "biology",
+            "technology",
+            "internship"
+          ],
+          "applyBy": [
+            "01-31",
+            "07-15"
+          ],
+          "decidedBy": "university"
+        },
+        {
+          "module": "PHARM-P2",
+          "requires": [
+            "advancedProofs"
+          ],
+          "applyBy": [
+            "01-20",
+            "06-20"
+          ]
+        },
+        {
+          "module": "PHARM-P3",
+          "requires": [
+            "training"
+          ],
+          "applyBy": [
+            "03-01",
+            "09-01"
+          ]
+        }
+      ],
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "PHARM-1.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 1,
+          "code": "PHARM-2.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 0,
+          "code": "PHARM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "PHARM-1.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "PHARM-2.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "PHARM-2.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "PHARM-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 1,
+          "code": "PHARM-2.4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 0,
+          "code": "PHARM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "PHARM-3.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "PHARM-3.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "PHARM-3.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "PHARM-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 0,
+          "code": "PHARM-4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 1,
+          "code": "PHARM-FAM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "PHARM-4.1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "PHARM-4.2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "PHARM-4.3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 1,
+          "code": "PHARM-P1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "PHARM-E1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 1,
+          "code": "PHARM-I1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "PHARM-H1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 1,
+          "code": "PHARM-G1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 0,
+          "code": "PHARM-K1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "PHARM-F1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 1,
+          "code": "PHARM-F2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 7,
+          "ects": 0,
+          "code": "PHARM-K1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-H2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-I2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-I3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-I4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-K1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 8,
+          "ects": 1,
+          "code": "PHARM-P2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "PHARM-PA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 9,
+          "ects": 0,
+          "code": "PHARM-BU"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "PHARM-PA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "PHARM-BU"
+        },
+        {
+          "kind": "module",
+          "studySemester": 10,
+          "ects": 1,
+          "code": "PHARM-P3"
+        }
+      ]
+    }
+  }
+}

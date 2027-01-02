@@ -59,6 +59,10 @@ function trackIssues(catalog: ProgrammeCatalog, track: string, rules: TrackRules
         0,
       );
       if (ects < block.ects.min || ects > block.ects.max) at(`${block.id}: compulsory modules give ${ects} ECTS`);
+      const shares = pool.codes.map((code) => catalog.modules.find((m) => m.code === code)?.gradeWeight);
+      const sum = shares.reduce<number>((total, share) => total + (share ?? 0), 0);
+      if (shares.some((share) => share !== undefined) && Math.abs(sum - 1) > EPSILON)
+        at(`${block.id}: printed grade shares add up to ${sum}`);
     }
     if (pool.kind === "areas") {
       const area = (id: string) => catalog.areas.some((a) => a.id === id) || at(`${block.id}: unknown area ${id}`);

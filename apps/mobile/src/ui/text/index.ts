@@ -85,6 +85,7 @@ export {
   type DateKind,
   type PhaseKind,
   type Tone,
+  studyTimeName,
 } from "./labels";
 export { grownWidth, stateBeside } from "./textRoom";
 export { SHRINK, UNSEEN, displayWidth, textWidth, type Face } from "./textWidth";

@@ -71,6 +71,23 @@ const MODULE_GRADE_FIELD = {
   },
 } as const;
 
+/** On a scale that keeps the mean of two examiners (`twoDecimals`), a grade isn't bound to the steps. */
+const MEAN_GRADE_FIELD = {
+  ...MODULE_GRADE_FIELD,
+  passed: {
+    label: "Note",
+    example: "z. B. 2,3 oder 2,15",
+    problem: "Eine Note von 1,0 bis 4,0 mit höchstens zwei Nachkommastellen.",
+    mismatch: "Für bestanden eine Note von 1,0 bis 4,0.",
+  },
+  failed: {
+    label: "Note",
+    example: "z. B. 5,0",
+    problem: "Für nicht bestanden eine Note über 4,0 bis 5,0.",
+    mismatch: "Für nicht bestanden eine Note über 4,0 bis 5,0.",
+  },
+} as const;
+
 const modulePointsField = (scale: PointsScale) => ({
   passed: {
     label: "Punkte",
@@ -97,7 +114,9 @@ export function moduleGradeField(
   status: GradedModuleStatus,
   scale: GradeScale,
 ): { label: string; example: string; problem: string; mismatch: string } {
-  return (isPoints(scale) ? modulePointsField(scale) : MODULE_GRADE_FIELD)[status];
+  return (isPoints(scale) ? modulePointsField(scale) : scale.twoDecimals ? MEAN_GRADE_FIELD : MODULE_GRADE_FIELD)[
+    status
+  ];
 }
 
 export type ValidatedModuleGrade =

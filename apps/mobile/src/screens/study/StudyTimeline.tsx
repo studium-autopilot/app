@@ -118,7 +118,10 @@ export function StudyTimeline({
           {modelPlan}
         </View>
         <Journey view={view} today={today} selected={shownKey} onSelect={setChosen} />
-        <JourneyKey states={view.milestones.map((m) => m.state)} extra={view.stations.some((s) => s.extra)} />
+        <JourneyKey
+          states={view.milestones.map((m) => m.state)}
+          extra={view.stations.some((s) => s.extra) ? view.time : null}
+        />
         {view.next ? (
           <View style={styles.note}>
             <View style={[styles.mark, { borderColor: colors.accentText }]} />

@@ -125,7 +125,7 @@ function partGrades(
     const name =
       part.part === "thesis"
         ? (thesis ?? "thesis")
-        : (catalog.composition?.parts[part.part]?.name ?? catalog.programme);
+        : (rules[index]?.name ?? catalog.composition?.parts[part.part]?.name ?? catalog.programme);
     const scale = rules[index]?.scale ?? catalog.grades;
     const mean = part.mean === null ? {} : isPoints(scale) ? { points: part.mean } : { grade: part.mean };
     return { name, ...mean, ...(withWeight ? { weight: part.weight } : {}), ects: part.ects };

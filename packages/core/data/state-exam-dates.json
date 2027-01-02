@@ -680,6 +680,83 @@
           }
         ]
       }
+    ],
+    "stex-pharmazie-po2008": [
+      {
+        "module": "PHARM-P1",
+        "application": {
+          "title": "Antrag auf Zulassung: P1",
+          "info": "Der Antrag auf Zulassung zum Ersten Abschnitt geht an das Prüfungsamt Pharmazie, über dessen Kurs in Moodle. Was noch fehlt, etwa die letzten Noten, reichst du bis 31. März (Wintersemester) oder 30. September (Sommersemester) nach. Die acht Wochen Famulatur müssen dafür abgeschlossen sein. Über die Zulassung entscheidet der Prüfungsausschuss.",
+          "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/studium-der-pharmazie-staatsexamen/alternatives-pruefungsverfahren/",
+          "source": "Pharmazeutisches Institut, Alternatives Prüfungsverfahren"
+        },
+        "sittings": [
+          {
+            "semester": "WS 2026/27",
+            "events": [
+              {
+                "id": "p1-unterlagen-2027-03-31",
+                "title": "P1: letzter Tag für fehlende Unterlagen",
+                "category": "deadline",
+                "start": "2027-03-31",
+                "info": "Was beim Antrag noch gefehlt hat, muss bis zu diesem Tag beim Prüfungsamt Pharmazie sein. Das Institut nennt ihn eine Ausschlussfrist.",
+                "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/studium-der-pharmazie-staatsexamen/alternatives-pruefungsverfahren/",
+                "source": "Pharmazeutisches Institut, Alternatives Prüfungsverfahren"
+              }
+            ]
+          },
+          {
+            "semester": "SS 2027",
+            "events": [
+              {
+                "id": "p1-unterlagen-2027-09-30",
+                "title": "P1: letzter Tag für fehlende Unterlagen",
+                "category": "deadline",
+                "start": "2027-09-30",
+                "info": "Was beim Antrag noch gefehlt hat, muss bis zu diesem Tag beim Prüfungsamt Pharmazie sein. Das Institut nennt ihn eine Ausschlussfrist.",
+                "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/pharmaziebiochemie/teilbereich-pharmazie-pharmazeutisches-institut/studium-der-pharmazie-staatsexamen/alternatives-pruefungsverfahren/",
+                "source": "Pharmazeutisches Institut, Alternatives Prüfungsverfahren"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "PHARM-P2",
+        "application": {
+          "title": "Antrag auf Zulassung: P2",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt sein, online über „Pharmazie Online“ und mit den Unterlagen von dort. Die Nachweise des Hauptstudiums schickt das Institut dem Amt selbst. Die Tage der mündlichen Prüfungen nennt dir das Studiendekanat; die Ladung kommt spätestens sieben Tage vorher.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-pharmazie/seiten/abschnitt-02/",
+          "source": "Landesprüfungsamt Baden-Württemberg"
+        },
+        "sittings": []
+      },
+      {
+        "module": "PHARM-P3",
+        "application": {
+          "title": "Antrag auf Zulassung: P3",
+          "info": "Der Antrag muss spätestens an diesem Tag beim Landesprüfungsamt sein, online über „Pharmazie Online“ und mit den Unterlagen von dort. Nach diesem Tag lässt sich der Termin nicht mehr wechseln. Die letzte Bescheinigung über die praktische Ausbildung muss spätestens zu Beginn der Prüfung vorliegen.",
+          "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-pharmazie/seiten/abschnitt-03/",
+          "source": "Landesprüfungsamt Baden-Württemberg"
+        },
+        "sittings": [
+          {
+            "semester": "SS 2026",
+            "events": [
+              {
+                "id": "p3-2026-2",
+                "title": "P3 mündlich (Zeitraum)",
+                "category": "exam",
+                "start": "2026-11-01",
+                "end": "2027-01-31",
+                "info": "Das Landesprüfungsamt nennt nur die Monate. Deinen eigenen Tag nennt dir die Ladung.",
+                "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/ausbildung-pharmazie/",
+                "source": "Landesprüfungsamt Baden-Württemberg"
+              }
+            ]
+          }
+        ]
+      }
     ]
   }
 }

@@ -108,7 +108,11 @@ export function orientationLine(status: Pick<OrientationStatus, "kind" | "met" |
     : `${label.short} ${decimal(status.ects)} / ${decimal(status.required)}`;
 }
 
-type NamedMilestone = "thesis" | "thesisAllocation" | "stateExamApplication" | "stateExamLatest";
+/** What the regular semesters are called: with the practical training after them they are more than the Regelstudienzeit (Pharmazie). */
+export const studyTimeName = ({ trainingSemesters }: Pick<ReturnType<typeof trackRules>, "trainingSemesters">): string =>
+  trainingSemesters ? "Ausbildungszeit" : "Regelstudienzeit";
+
+type NamedMilestone = "degree" | "thesis" | "thesisAllocation" | "stateExamApplication" | "stateExamLatest";
 
 const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, NamedMilestone>, string>> = {
   chooseTrack: "Variante wählen",
@@ -116,7 +120,6 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, NamedMilestone>, s
   furtherDeadline: "Weitere Frist",
   abroadApplication: "Bewerbung fürs Auslandssemester",
   studyAbroad: "Auslandssemester",
-  degree: "Ende der Regelstudienzeit",
   allExams: "Frist für alle Prüfungen",
 };
 
@@ -139,6 +142,7 @@ export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, ki
     const word = kind === "stateExamApplication" ? "Antrag" : "Frist";
     return exam === undefined ? word : `${word} ${moduleShortName(catalog, exam)}`;
   }
+  if (kind === "degree") return `Ende der ${studyTimeName(rules)}`;
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
   const { blocks, thesis } = rules;
   const name =

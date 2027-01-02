@@ -65,7 +65,7 @@ function Legend({ items }: { items: readonly { kind: GradeMarkKind; text: string
   );
 }
 
-/** Each part's Fachnote with how much of it is graded; `shares` with its share of the Gesamtnote. */
+/** Each part's Fachnote with how much of it is graded and the subjects it is made of; `shares` with its share of the Gesamtnote. */
 function PartRows({
   parts,
   shares,
@@ -82,7 +82,7 @@ function PartRows({
       key={part.name}
       style={styles.part}
       accessible
-      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${amount(part.total, unit)} benotet`}
+      accessibilityLabel={`${shares ? `${part.name}, ${percent(part.weight)}` : part.name}: ${value(part) ?? "noch keine Note"}, ${decimal(part.graded)} von ${amount(part.total, unit)} benotet${(part.subjects ?? []).map((subject) => `, ${subject.name} ${value({ ...part, mean: subject.mean }) ?? "noch keine Note"}`).join("")}`}
     >
       <View style={styles.line}>
         <Txt variant="meta" tone="text" style={styles.flex}>
@@ -96,6 +96,16 @@ function PartRows({
       <Txt variant="small" tone="muted" tabular>
         {`${decimal(part.graded)} / ${amount(part.total, unit)} benotet`}
       </Txt>
+      {part.subjects?.map((subject) => (
+        <View key={subject.name} style={styles.line}>
+          <Txt variant="small" tone="muted" style={styles.flex}>
+            {subject.name}
+          </Txt>
+          <Txt variant="small" tone="muted" tabular>
+            {value({ ...part, mean: subject.mean }) ?? "–"}
+          </Txt>
+        </View>
+      ))}
     </View>
   ));
 }

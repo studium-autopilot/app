@@ -13,7 +13,14 @@ import { fullDate, joinParts, markValue } from "../../ui/text";
 import { ModuleRow } from "./ModuleRow";
 import type { ModuleItem } from "./studyModel";
 
-const ADMISSION_NOTE = "App-Zählung. Über die Zulassung entscheidet das Landesprüfungsamt.";
+const OFFICE = "das Landesprüfungsamt";
+
+/** Who decides, which for Pharmazie's Erster Abschnitt is the university. */
+function admissionNote(catalog: ProgrammeCatalog, exams: readonly StateExamStatus[]): string {
+  const own = exams.filter((exam) => exam.decidedBy === "university").map((exam) => nameOf(catalog, exam));
+  const who = own.length ? `bei ${own.join(" und ")} der Prüfungsausschuss, danach ${OFFICE}` : OFFICE;
+  return `App-Zählung. Über die Zulassung entscheidet ${who}.`;
+}
 
 /** "15 / 18 Nachweise" */
 function proofsText({ required, missing }: Pick<StateExamStatus, "required" | "missing">): string {
@@ -53,6 +60,8 @@ export function stateExamLine(
     const grade = state?.grade === undefined ? null : markValue(state.grade, study.catalog.grades);
     return { name, next: joinParts("bestanden", grade), tone: "good" };
   }
+  if (exam.repeat && exam.decidedBy === "university")
+    return { name, next: "nicht bestanden: Wie es weitergeht, sagt dir das Prüfungsamt", ...latest, tone: "warn" };
   if (exam.repeat)
     return {
       name,
@@ -173,7 +182,7 @@ export function StateExams({
       })}
       <View style={[styles.divided, styles.note, { borderTopColor: colors.border, paddingHorizontal: pad }]}>
         <Txt variant="small" tone="muted">
-          {ADMISSION_NOTE}
+          {admissionNote(study.catalog, exams)}
         </Txt>
       </View>
     </Card>
