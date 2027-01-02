@@ -5,6 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { builderConfig } from "./installer.mjs";
+import { HELPERS } from "./storeExtensions.mjs";
 
 /**
  * The placeholder identity: what `storeIdentity.mjs` holds until Philip sends Partner Center's values, and the identity a
@@ -114,15 +115,27 @@ export const MAX_VERSION_TESTED = "10.0.26100.0";
 /**
  * electron-builder's configuration for the Store package: the installer's (`installer.mjs`: the same packed files, fuses, icon, no
  * `publish`, x64) with an `appx` target instead of NSIS. `assets` is the folder holding `appx/` with the tile images
- * (`tiles.mjs`), so electron-builder adds none of its default images, which the Store rejects (policy 10.1.1).
+ * (`tiles.mjs`), so electron-builder adds none of its default images, which the Store rejects (policy 10.1.1). `extensions` is the
+ * file holding the manifest's extensions (`storeExtensions.mjs`), whose programs go beside the app's.
  */
-export function storeConfig({ version, commit, icon, output, assets, identity, placeholder, backgroundColor }) {
+export function storeConfig({
+  version,
+  commit,
+  icon,
+  output,
+  assets,
+  extensions,
+  identity,
+  placeholder,
+  backgroundColor,
+}) {
   const release = builderConfig({ version, commit, icon, include: null, output });
   delete release.nsis;
   return {
     ...release,
     extraMetadata: { ...release.extraMetadata, description: STORE_DESCRIPTION },
     directories: { output, buildResources: assets },
+    extraFiles: [...release.extraFiles, ...HELPERS],
     win: { ...release.win, target: [{ target: "appx", arch: ["x64"] }] },
     appx: {
       identityName: identity.identityName,
@@ -140,6 +153,7 @@ export function storeConfig({ version, commit, icon, output, assets, identity, p
       // The fourth part stays 0: the Store reserves it.
       setBuildNumber: false,
       addAutoLaunchExtension: false,
+      customExtensionsPath: extensions,
       electronUpdaterAware: false,
       artifactName: storePackageName(version, commit, placeholder),
     },

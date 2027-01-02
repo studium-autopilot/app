@@ -67,7 +67,7 @@ export async function switchNotifications(rt: Runtime, on: boolean, study: () =>
   else await replanNotifications(rt, study);
 }
 
-/** After a background refresh: one notification for every module folder with news (never for a course's first sync). */
+/** After a refresh the student didn't see (in the background, or behind the Windows app's window): one notification for every module folder with news (never for a course's first sync). */
 export async function notifyNewDocuments(rt: Runtime, report: SyncReport): Promise<void> {
   if (!rt.device.notificationsOn || !rt.device.changeNotifications.documents) return;
   const folders = report.folders.filter((folder) => folder.newDocuments > 0 || folder.newVersions > 0);

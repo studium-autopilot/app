@@ -1,7 +1,7 @@
 import { Linking, Platform } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
+import { desktopScreens, remindersWhenClosed } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { deniedText, newDocumentsDetail } from "./notificationText";
+import { allowDetail, deniedText, newDocumentsDetail } from "./notificationText";
 import { RowGroup, SettingRow } from "../../ui";
 
 /**
@@ -18,34 +18,27 @@ export function NotificationSettings() {
   // While the system hasn't answered, neither on nor off is true, so the others don't grey either.
   const off = notifications !== "on" && notifications !== "unknown";
   const desktop = desktopScreens();
-  const system = desktop ? "windows" : Platform.OS === "android" ? "android" : "ios";
+  const whenClosed = remindersWhenClosed();
+  const allowed = allowDetail(desktop, whenClosed);
   return (
     <RowGroup>
-      {notifications === "denied" && desktop ? (
-        // The Windows app sends none yet (docs/desktop.md): no setting turns them on.
-        <SettingRow symbol="bell.slash" title="Mitteilungen erlauben" detail={deniedText(system)} state="Aus" />
-      ) : notifications === "denied" ? (
+      {notifications === "denied" ? (
         // Switched off for the app in iOS or Android (or refused at Android's prompt): only the system's settings turn them on again.
         <SettingRow
           symbol="bell.slash"
           title="Mitteilungen erlauben"
-          detail={deniedText(system)}
+          detail={deniedText(Platform.OS === "android" ? "android" : "ios")}
           state="Aus"
           tone="warn"
           onPress={() => void Linking.openSettings()}
         />
       ) : notifications === "unknown" ? (
-        <SettingRow
-          symbol="bell"
-          title="Mitteilungen erlauben"
-          detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
-          state="Wird geprüft"
-        />
+        <SettingRow symbol="bell" title="Mitteilungen erlauben" detail={allowed} state="Wird geprüft" />
       ) : (
         <SettingRow
           symbol="bell"
           title="Mitteilungen erlauben"
-          detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
+          detail={allowed}
           active={notifications === "on"}
           toggle={{ value: notifications === "on", onChange: (on) => void actions.settings.setNotifications(on) }}
         />
@@ -75,7 +68,7 @@ export function NotificationSettings() {
       <SettingRow
         symbol="doc.badge.plus"
         title="Neue Unterlagen"
-        detail={newDocumentsDetail(desktop)}
+        detail={newDocumentsDetail(desktop, whenClosed)}
         active={settings.changeNotifications.documents}
         toggle={{
           value: settings.changeNotifications.documents,

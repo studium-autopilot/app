@@ -2,7 +2,7 @@
  * The sandboxed preload: hands the page `window.studiumDesktop` (`DesktopBridge`), one named function per channel and nothing
  * else: no `ipcRenderer`, no generic invoke, no Node. Arguments go through unchanged; the main process checks them against
  * `IPC_ARG_SCHEMAS`, whose inferred types hold this file to the exact channel contract at compile time. The main process's
- * messages to the page (sync now, the window closes, a uni request's answer arriving: an id at most) reach only the listeners
+ * messages to the page (sync now, the window closes, a notification was clicked, a uni request's answer arriving: an id at most) reach only the listeners
  * the page gave, without the event (which names the sender).
  */
 import { contextBridge, ipcRenderer } from "electron";
@@ -35,10 +35,17 @@ function listenLive(run: (state: LiveState) => void): () => void {
   return () => void ipcRenderer.removeListener(CHANNELS.relayLiveState, listener);
 }
 
+/** Listened to from the start: the student can open the app before the page asks. */
+let away = info?.startedInBackground ?? false;
+ipcRenderer.once(CHANNELS.backgroundShown, () => void (away = false));
+
 const bridge: DesktopBridge = {
   version: 1,
+  appVersion: info?.appVersion ?? "",
+  pageMadeAt: info?.pageMadeAt ?? null,
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
+  remindersWhenClosed: info?.remindersWhenClosed ?? false,
   uni: {
     text: call(CHANNELS.uniText),
     download: call(CHANNELS.uniDownload),
@@ -54,6 +61,9 @@ const bridge: DesktopBridge = {
   },
   central: {
     get: call(CHANNELS.centralGet),
+  },
+  suggestions: {
+    send: call(CHANNELS.suggestionSend),
   },
   db: {
     open: call(CHANNELS.dbOpen),
@@ -103,6 +113,24 @@ const bridge: DesktopBridge = {
   window: {
     setAppearance: call(CHANNELS.windowAppearance),
     zoom: call(CHANNELS.windowZoom),
+    drawn: call(CHANNELS.windowDrawn),
+  },
+  network: { dataUse: call(CHANNELS.networkDataUse) },
+  notifications: {
+    replace: (plan) => invoke(CHANNELS.notificationsReplace, [...plan]),
+    present: call(CHANNELS.notificationsPresent),
+    takeOpened: call(CHANNELS.notificationsTakeOpened),
+    onOpened: (listener) => listen(CHANNELS.notificationsOpened, listener),
+  },
+  background: {
+    started: away,
+    keep: call(CHANNELS.backgroundKeep),
+    onShown: (listener) => {
+      if (away) return listen(CHANNELS.backgroundShown, listener);
+      if (info?.startedInBackground) listener();
+      return () => undefined;
+    },
+    done: call(CHANNELS.backgroundDone),
   },
   relay: {
     availability: call(CHANNELS.relayAvailability),

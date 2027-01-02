@@ -31,12 +31,16 @@ import { createCentralGet } from "./central";
 import { DISK_IO, createMainFiles } from "./files/documents";
 import { isFromInternet } from "./files/internetMark";
 import { createPdfTexts } from "./files/pdfText";
+import { createPageLoader, type PageSource } from "./pageUpdate/loader";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
+import { launchOfRoute } from "./handover";
+import { hiddenStart } from "./hiddenStart";
 import { registerIpc } from "./ipc";
+import { askNetwork } from "./network";
 import { createMailGate } from "./mail/gate";
-import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
+import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind, type Launch } from "./launch";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -49,14 +53,23 @@ import { startWhenSetUp } from "./sessions";
 import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
+import { createSuggestionPost } from "./suggestion";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
-import { MIN_WIDTH, guardContents, windowOptions } from "./window";
-import { minimumWidth, zoomKey, zoomStep } from "./zoom";
+import { guardContents, windowOptions } from "./window";
+import { windowsNotifications } from "./windowsNotifications";
+import { sizeWindow } from "./zoomWindow";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
 declare const SA_BUILD: BuildKind;
 const build: BuildKind = SA_BUILD;
+/** `APP_ID` of `scripts/installer.mjs`, written in by the build too. */
+declare const SA_APP_ID: string;
+/** `CLICK_CLASS_ID` of `scripts/storeExtensions.mjs`. */
+declare const SA_CLICK_CLASS_ID: string;
+/** Where urgent fixes of the page come from, or null: then the app asks for none (`scripts/build.mjs`). */
+declare const SA_PAGE_SOURCE: PageSource | null;
+const APP_ID = SA_APP_ID;
 const switches = takesSwitches(build, app.isPackaged);
 const launch = launchOf(process.argv, {
   firstArg: process.defaultApp ? 2 : 1,
@@ -76,7 +89,14 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
-function start(profileFolder: string | null, query: string): void {
+/** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
+const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
+
+/** The student starts the app once more: its window comes to the front (`start` says how), also when that was before it had one. */
+let asked = false;
+let openWindow = (): void => void (asked = true);
+
+function start({ profileFolder, query, background, route }: Extract<Launch, { kind: "accepted" }>): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -95,7 +115,17 @@ function start(profileFolder: string | null, query: string): void {
     // One still open in another program: the next start takes it.
   }
   mkdirSync(attachments, { recursive: true });
-  protocol.handle(APP_SCHEME, serveExport(join(__dirname, "web"), net, switches));
+  const builtIn = join(__dirname, "web");
+  const page = createPageLoader({
+    source: SA_PAGE_SOURCE,
+    folder: join(profile.data, "page-update"),
+    builtIn,
+    version: app.getVersion(),
+    userAgent: userAgent(`${app.getVersion()}-windows`),
+    fetch: nodeFetch,
+    log: (line) => console.info(`Studium Autopilot: ${line}`),
+  });
+  protocol.handle(APP_SCHEME, serveExport(builtIn, net, switches, page.files));
 
   const placeholder = `sa-stored-password-${randomBytes(24).toString("hex")}`;
   const vault = createVault(join(profile.data, "secrets.json"), {
@@ -158,11 +188,27 @@ function start(profileFolder: string | null, query: string): void {
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
+  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
+    visible.open(clicked);
+    toPage?.(CHANNELS.notificationsOpened);
+  });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
-    info: { documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: {
+      appVersion: app.getVersion(),
+      documentsFolder: profile.documents,
+      attachmentsFolder: attachments,
+      remindersWhenClosed: notifications.whenClosed,
+      get startedInBackground() {
+        return visible.hidden();
+      },
+      get pageMadeAt() {
+        return page.madeAt();
+      },
+    },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
+    suggest: createSuggestionPost((url, init) => fetch(url, init)),
     databases,
     secrets: rendererSecrets(vault, placeholder, () => watch.reset()),
     files,
@@ -170,14 +216,29 @@ function start(profileFolder: string | null, query: string): void {
     openDocument: (uri) => openDocument(openFolders, { shell, isFromInternet }, uri),
     revealDocuments: (uris) => revealDocuments(openFolders, shell, uris),
     relay,
+    reminders,
+    toasts,
+    background: { keep: notifications.keepRefreshing, done: () => visible.done() },
     relayFlushed: () => closing.flushed(),
     setAppearance: (appearance) => void (nativeTheme.themeSource = appearance),
     zoom: (change) => zoomWindow(change),
+    drawn: page.drawn,
+    dataUse: askNetwork,
   });
-  app.on("will-quit", () => {
+  let quitting = false;
+  app.on("will-quit", (event) => {
+    if (quitting) return;
+    quitting = true;
+    visible.ending();
     mail.closeAll();
     pdfTexts.close();
     databases.closeAll();
+    const handingOver = reminders.stop();
+    if (!handingOver) return;
+    event.preventDefault();
+    // Without a window for a moment: a student who starts the app again now gets it right after (`hiddenStart.ts`).
+    setTimeout(() => app.quit(), 5000);
+    void handingOver.then(() => app.quit());
   });
 
   // No menu, and with it none of Electron's default shortcuts: Ctrl+R and F5 reload nothing (the page refreshes the study with
@@ -186,25 +247,26 @@ function start(profileFolder: string | null, query: string): void {
   const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
-  // Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size (`zoom.ts`); the window's
-  // least width follows it, also for the size Chromium kept from the last start.
-  const zoomWindow = (change: Parameters<typeof zoomStep>[1]) => {
-    const zoom = zoomStep(window.webContents, change);
-    const least = minimumWidth(zoom, MIN_WIDTH);
-    window.setMinimumSize(least, window.getMinimumSize()[1] ?? 0);
-    const [width = 0, height = 0] = window.getSize();
-    if (width < least && !window.isMaximized() && !window.isFullScreen()) window.setSize(least, height);
-    return zoom;
-  };
-  window.webContents.on("before-input-event", (event, input) => {
-    const change = zoomKey(input);
-    if (!change) return;
-    event.preventDefault();
-    zoomWindow(change);
+  const zoomWindow = sizeWindow(window);
+  const visible = hiddenStart(background && !asked, {
+    show: () => {
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+    },
+    tellPage: () => {
+      window.webContents.setBackgroundThrottling(true);
+      toPage?.(CHANNELS.backgroundShown);
+    },
+    quit: () => app.quit(),
+    startAgain,
   });
-  window.webContents.on("zoom-changed", (_event, direction) => void zoomWindow(direction));
-  window.webContents.on("did-finish-load", () => void zoomWindow(null));
-  window.once("ready-to-show", () => window.show());
+  openWindow = () => visible.open(null);
+  // Without a window Chromium would let the refresh's timers run once a minute only.
+  if (visible.hidden()) window.webContents.setBackgroundThrottling(false);
+  window.once("ready-to-show", () => {
+    if (!visible.hidden()) window.show();
+  });
   toPage = (channel, value) => {
     if (!window.isDestroyed()) window.webContents.send(channel, value);
   };
@@ -237,10 +299,14 @@ function start(profileFolder: string | null, query: string): void {
     clearInterval: (timer) => clearInterval(timer as ReturnType<typeof setInterval>),
   });
   powerMonitor.on("resume", () => returns.away());
+  powerMonitor.on("resume", () => reminders.check());
   powerMonitor.on("unlock-screen", () => returns.away());
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
-  void window.loadURL(`${APP_ORIGIN}/${query}`);
+  reminders.check();
+  notifications.takeClicks();
+  if (route !== null) toasts.clicked(route);
+  void page.open(window.webContents, () => window.loadURL(`${APP_ORIGIN}/${query}`));
 }
 
 // A refused start ends here, before the app is ready: no window, no profile, and Chromium opens no debugging port (it would at
@@ -251,22 +317,29 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query } = launch;
+  const { profileFolder, background } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
-  if (!app.requestSingleInstanceLock()) app.quit();
+  // The class the package's manifest names for clicks.
+  if (process.windowsStore) app.setToastActivatorCLSID(SA_CLICK_CLASS_ID);
+  // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
+  // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
+  if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
+  if (!app.requestSingleInstanceLock({ background })) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([
       { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
     ]);
-    // A second start's command line is never read: it only brings this window to the front.
-    app.on("second-instance", () => BrowserWindow.getAllWindows()[0]?.focus());
+    // A second start's command line is never read: it only brings this window to the front, and one without a window does nothing.
+    app.on("second-instance", (_event, _argv, _folder, other) => {
+      if (!(other as { background?: unknown }).background) openWindow();
+    });
     app.on("window-all-closed", () => app.quit());
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query),
+      () => start(launch),
       console.error,
     );
   }

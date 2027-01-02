@@ -20,8 +20,8 @@ export interface RefreshRowText {
 }
 
 /**
- * The row's words; `runs` are newest first. On iOS the last refresh the app ran on its own. The Windows app (`desktop`) never
- * refreshes in the background, so there the row names the log it opens and states the last refresh of any kind.
+ * The row's words; `runs` are newest first. On iOS the last refresh the app ran on its own. The Windows app (`desktop`) does
+ * so only from the Store, and seldom beside its refreshes while it is open, so there the row names the log it opens and states the last refresh of any kind.
  */
 export function refreshRowText(runs: readonly RefreshRun[], desktop: boolean): RefreshRowText {
   if (desktop)

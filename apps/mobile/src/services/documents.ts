@@ -21,7 +21,7 @@ import {
 import { berlinToday, catalogOf, type ModuleCode, type ProgrammeCatalog } from "@studium-autopilot/core";
 
 import type { DocumentSearch, DownloadOutcome, PreparedFile } from "../state/documents";
-import { fileLimit } from "./dataUse";
+import { METERED_FILE_MAX_BYTES, fileLimit } from "./dataUse";
 import { outcomeOfDownload } from "./problems";
 import { setDevice, sleepFor, type Runtime } from "./runtime";
 import { settleMirrorFolder } from "./mirror/push";
@@ -190,7 +190,7 @@ export async function runSync(
     // In turn with an opened folder's sync too: the check passes over a file that is loading.
     if (!(await settleContainer(rt))) throw new FolderGoneError();
     const run = { budget: { ms: budgetMs }, signal, ...(onProgress ? { onProgress } : {}) };
-    return syncDocuments({ ...syncDeps(rt, client), ...run });
+    return syncDocuments({ ...(await syncDeps(rt, client)), ...run });
   });
 }
 
@@ -205,7 +205,15 @@ function modulesToday(rt: Runtime): ReadonlySet<ModuleCode> {
   return codes;
 }
 
-export function syncDeps(rt: Runtime, client: IliasClient) {
+export async function syncDeps(rt: Runtime, client: IliasClient) {
+  const { askDataUse } = rt.deps;
+  await askDataUse?.();
+  const fileMaxBytes = () => fileLimit(rt.deps.dataUse?.() ?? "free");
+  // The student may have gone on by a phone's hotspot since the last answer: a small file is no harm, a video is.
+  const mayLoad = async (bytes: number) => {
+    if (bytes > METERED_FILE_MAX_BYTES) await askDataUse?.();
+    return bytes <= fileMaxBytes();
+  };
   return {
     client,
     attention: { opened: rt.docs.opened, today: modulesToday(rt) },
@@ -217,7 +225,8 @@ export function syncDeps(rt: Runtime, client: IliasClient) {
     sleep: sleepFor(rt),
     transfers: rt.docs.transfers,
     placing: rt.docs.placing,
-    fileMaxBytes: () => fileLimit(rt.deps.dataUse?.() ?? "free"),
+    fileMaxBytes,
+    ...(askDataUse ? { mayLoad } : {}),
   };
 }
 

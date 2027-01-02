@@ -6,14 +6,22 @@
 import type { IpcMain, IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import type { HttpBytes } from "@studium-autopilot/core";
 import { isUniError } from "@studium-autopilot/uni";
-import type { DesktopAppearance, DesktopZoom, DesktopZoomChange, Wired } from "@studium-autopilot/bridge";
+import type {
+  DesktopAppearance,
+  DesktopDataUse,
+  DesktopZoom,
+  DesktopZoomChange,
+  Wired,
+} from "@studium-autopilot/bridge";
 import { CHANNELS, type DesktopInfo, type InvokeChannel } from "../channels";
 import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";
 import type { MailGate } from "./mail/gate";
+import type { MainNotifier } from "./notifier";
 import type { MainRelay } from "./relay/mainRelay";
 import type { Databases } from "./store/database";
 import type { Vault } from "./store/secrets";
+import type { Toasts } from "./toasts";
 import { wireError, type UniGate } from "./uni/gate";
 import { isAppUrl } from "./window";
 
@@ -22,6 +30,8 @@ export interface IpcDeps {
   gate: UniGate;
   /** The central data's GET (`central.ts`): only the URLs `fetchCentralData` builds, refused as `blocked-host` otherwise. */
   central(url: string): Promise<HttpBytes>;
+  /** "Fehlt etwas?" (`suggestion.ts`): to the receiver's one address. */
+  suggest(json: string): Promise<number | null>;
   databases: Databases;
   secrets: Vault;
   files: MainFiles;
@@ -34,8 +44,14 @@ export interface IpcDeps {
   relayFlushed(): void;
   /** Darstellung for the window (`nativeTheme.themeSource`). */
   setAppearance(appearance: DesktopAppearance): void;
+  reminders: Pick<MainNotifier, "replace">;
+  toasts: Toasts;
+  background: { keep(on: boolean): void | Promise<void>; done(): void };
   /** Steps the window's size (`zoom.ts`), or only reads it; the size after it. */
   zoom(change: DesktopZoomChange | null): DesktopZoom;
+  /** The page has drawn its first screen (`pageUpdate/loader.ts`). */
+  drawn(): void;
+  dataUse(): Promise<DesktopDataUse>;
 }
 
 const fromApp = (event: IpcMainInvokeEvent | IpcMainEvent): boolean => isAppUrl(event.senderFrame?.url ?? "");
@@ -104,6 +120,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   });
   handle(CHANNELS.uniClearCookies, (hosts) => deps.gate.clearCookies(hosts));
   handle(CHANNELS.centralGet, (url) => wired(url, () => deps.central(url)));
+  handle(CHANNELS.suggestionSend, (json) => deps.suggest(json));
 
   const db = deps.databases;
   handle(CHANNELS.dbOpen, (name) => db.open(name));
@@ -149,6 +166,15 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
 
   handle(CHANNELS.windowAppearance, (appearance) => deps.setAppearance(appearance));
   handle(CHANNELS.windowZoom, (change) => deps.zoom(change === "get" ? null : change));
+  handle(CHANNELS.windowDrawn, () => deps.drawn());
+  handle(CHANNELS.networkDataUse, () => deps.dataUse());
+
+  handle(CHANNELS.notificationsReplace, (plan) => deps.reminders.replace(plan));
+  handle(CHANNELS.notificationsPresent, (notification) => deps.toasts.show(notification));
+  handle(CHANNELS.notificationsTakeOpened, () => deps.toasts.takeOpened());
+
+  handle(CHANNELS.backgroundKeep, (on) => deps.background.keep(on));
+  handle(CHANNELS.backgroundDone, () => deps.background.done());
 
   const relay = deps.relay;
   handle(CHANNELS.relayAvailability, () => relay.availability());

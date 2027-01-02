@@ -1,3 +1,5 @@
+import { buildReminders } from "./reminders.mjs";
+import { checkReminders } from "./remindersCheck.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
@@ -29,6 +31,7 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  *   welcome without "Ich nutze die App schon auf einem anderen Gerät" (the build's deps have no relay until it ships, so it can't
  *   join); the page's secrets refuse the relay's items, and its bridge has the relay's calls, the setup steps' included. The join itself, against the relay's fake:
  *   `apps/mobile/src/native/desktopRelayKeeper.test.ts`.
+ * - `reminders.exe`, which only the Store package carries, compiles and settles what became of a due reminder (`remindersCheck.mjs`).
  * Exit 0 when all hold, 1 with the reason otherwise. Needs the web export (`npm run build -w apps/desktop -- --web` once);
  * `--web` here builds it first.
  */
@@ -66,6 +69,9 @@ const step = (text) => console.log(`smoke: ${text}`);
 const fail = (text) => {
   throw new Error(text);
 };
+
+buildReminders();
+step(`reminders.exe compiles and settles ${checkReminders()} cases`);
 
 const documents = join(profile, "Documents", "Studium Autopilot");
 // What a crash in a move across drives leaves (the app's staging pattern), next to a student's file of a similar name.

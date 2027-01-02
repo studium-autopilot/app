@@ -50,9 +50,16 @@ beforeEach(() => {
       on: () => undefined,
     } as unknown as IpcMain,
     {
-      info: { documentsFolder: documents, attachmentsFolder: attachments },
+      info: {
+        appVersion: "1.0.11",
+        documentsFolder: documents,
+        attachmentsFolder: attachments,
+        remindersWhenClosed: false,
+        startedInBackground: false,
+      },
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
+      suggest: async () => 201,
       databases,
       secrets: {} as Vault,
       files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),
@@ -68,7 +75,12 @@ beforeEach(() => {
       relay: {} as MainRelay,
       relayFlushed: () => undefined,
       setAppearance: () => undefined,
+      reminders: { replace: () => undefined },
+      toasts: { show: () => undefined, clicked: () => undefined, takeOpened: () => null },
+      background: { keep: () => undefined, done: () => undefined },
       zoom: () => ({ percent: 100, smaller: true, larger: true }),
+      drawn: () => undefined,
+      dataUse: async () => "free",
     },
   );
 });

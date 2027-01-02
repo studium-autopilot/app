@@ -6,7 +6,7 @@
 import * as v from "valibot";
 import type { HttpBytes } from "@studium-autopilot/core";
 import type { DownloadResponse, TextResponse } from "@studium-autopilot/uni";
-import type { DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
+import type { DesktopDataUse, DesktopFiles, DesktopZoom, Wired } from "@studium-autopilot/bridge";
 import type {
   CodeOutcome,
   CreateOutcome,
@@ -29,6 +29,7 @@ import {
   hostsSchema,
   labelSchema,
   mailServerSchema,
+  notificationSchema,
   positiveIdSchema,
   positiveTimeoutSchema,
   relayCodeSchema,
@@ -36,11 +37,13 @@ import {
   relayNameSchema,
   relaySlotSchema,
   relayTextSchema,
+  reminderListSchema,
   rendererSecretKeySchema,
   secretValueSchema,
   sinceSchema,
   sqlParamsSchema,
   sqlSchema,
+  suggestionSchema,
   switchSchema,
   syncFileSchema,
   waitSchema,
@@ -61,6 +64,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.uniAbort]: oneId,
   [CHANNELS.uniClearCookies]: args(hostsSchema),
   [CHANNELS.centralGet]: args(centralUrlSchema),
+  [CHANNELS.suggestionSend]: args(suggestionSchema),
 
   [CHANNELS.dbOpen]: args(dbNameSchema),
   [CHANNELS.dbExec]: args(positiveIdSchema, sqlSchema),
@@ -103,6 +107,14 @@ export const IPC_ARG_SCHEMAS = {
 
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
+  [CHANNELS.windowDrawn]: noArgs,
+  [CHANNELS.networkDataUse]: noArgs,
+
+  [CHANNELS.notificationsReplace]: args(reminderListSchema),
+  [CHANNELS.notificationsPresent]: args(notificationSchema),
+  [CHANNELS.notificationsTakeOpened]: noArgs,
+  [CHANNELS.backgroundKeep]: args(v.boolean("bad switch")),
+  [CHANNELS.backgroundDone]: noArgs,
 
   [CHANNELS.relayAvailability]: noArgs,
   [CHANNELS.relayList]: args(sinceSchema),
@@ -135,6 +147,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.uniAbort]: void;
   [CHANNELS.uniClearCookies]: void;
   [CHANNELS.centralGet]: Wired<HttpBytes>;
+  [CHANNELS.suggestionSend]: number | null;
 
   [CHANNELS.dbOpen]: number;
   [CHANNELS.dbExec]: void;
@@ -177,6 +190,14 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
 
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
+  [CHANNELS.windowDrawn]: void;
+  [CHANNELS.networkDataUse]: DesktopDataUse;
+
+  [CHANNELS.notificationsReplace]: void;
+  [CHANNELS.notificationsPresent]: void;
+  [CHANNELS.notificationsTakeOpened]: string | null;
+  [CHANNELS.backgroundKeep]: void;
+  [CHANNELS.backgroundDone]: void;
 
   [CHANNELS.relayAvailability]: SyncAvailability;
   [CHANNELS.relayList]: SyncList;
