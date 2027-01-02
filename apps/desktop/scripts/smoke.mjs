@@ -1,5 +1,5 @@
 import { checkAssistant } from "./smokeAssistant.mjs";
-import { checkLinks } from "./smokeLinks.mjs";
+import { checkLinks, checkLinkStart } from "./smokeLinks.mjs";
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
@@ -345,6 +345,7 @@ try {
 
   await checkUnsentMail({ app, page, query: QUERY, step, fail });
   app = undefined;
+  await checkLinkStart({ electron, executablePath, here, profile, query: QUERY, env, step });
   await checkFirstStartAndRelay({ executablePath, here, firstStartProfile, env, step, fail });
 } catch (error) {
   const shot = join(tmpdir(), "sa-desktop-smoke-failure.png");
