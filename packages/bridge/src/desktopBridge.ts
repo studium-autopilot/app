@@ -248,7 +248,7 @@ export interface DesktopWindow {
   setAppearance(appearance: DesktopAppearance): Promise<void>;
   /**
    * The window's size, which Strg + Plus, Strg + Minus and Strg + 0 change too (`apps/desktop/src/main/zoom.ts`): a step up or
-   * down, back to the size it started with, or "get" for the size alone. Returns the size after it.
+   * down, back to 100 %, or "get" for the size alone. Returns the size after it.
    */
   zoom(change: DesktopZoomRequest): Promise<DesktopZoom>;
 }
@@ -260,7 +260,7 @@ export interface DesktopZoom {
   larger: boolean;
 }
 
-/** A step of the window's size: bigger, smaller, or back to the size set in Windows. */
+/** A step of the window's size: bigger, smaller, or back to 100 %. */
 export const DESKTOP_ZOOM_CHANGES = ["in", "out", "reset"] as const;
 export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 

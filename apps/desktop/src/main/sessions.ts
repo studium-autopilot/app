@@ -80,7 +80,7 @@ export const START_FAILED_EXIT = 1;
 export function startWhenSetUp(
   app: SessionSource & { exit(code: number): void },
   defaultSession: () => AppSession,
-  start: () => void | Promise<void>,
+  start: () => void,
   log: (message: string, error: unknown) => void,
 ): Promise<void> {
   return setUpEverySession(app, defaultSession)

@@ -10,11 +10,8 @@ import { APP_ORIGIN } from "./protocol";
 /** The window's least width at 100 %: the narrowest the screens are laid out for, and more at a larger size (`zoom.ts`). */
 export const MIN_WIDTH = 380;
 
-/**
- * `zoomFactor`: the page's size until the student sets one (`zoom.ts`). `devTools`: only a build that takes launch switches (`launch.ts`)
- * can open them; the release's page has none.
- */
-export function windowOptions(preload: string, zoomFactor: number, devTools = false): BrowserWindowConstructorOptions {
+/** `devTools`: only a build that takes launch switches (`launch.ts`) can open them; the release's page has none. */
+export function windowOptions(preload: string, devTools = false): BrowserWindowConstructorOptions {
   return {
     width: 1200,
     height: 820,
@@ -33,7 +30,6 @@ export function windowOptions(preload: string, zoomFactor: number, devTools = fa
       webviewTag: false,
       navigateOnDragDrop: false,
       spellcheck: false,
-      zoomFactor,
       devTools,
     },
   };
