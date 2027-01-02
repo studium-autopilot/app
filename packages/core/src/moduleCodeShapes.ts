@@ -19,7 +19,12 @@ import { KOREANISTIK_SHAPES } from "./codeShapes/koreanistik";
 import { KUNSTGESCHICHTE_SHAPES } from "./codeShapes/kunstgeschichte";
 import { LA_BIOLOGIE_SHAPES } from "./codeShapes/laBiologie";
 import { LA_CHEMIE_SHAPES } from "./codeShapes/laChemie";
+import { LA_INFORMATIK_SHAPES } from "./codeShapes/laInformatik";
+import { LA_ISLAM_SHAPES } from "./codeShapes/laIslam";
+import { LA_KATH_THEOL_SHAPES } from "./codeShapes/laKathTheol";
+import { LA_LATEIN_SHAPES } from "./codeShapes/laLatein";
 import { LA_MATHEMATIK_SHAPES } from "./codeShapes/laMathematik";
+import { LA_NWT_SHAPES } from "./codeShapes/laNwt";
 import { LA_PHYSIK_SHAPES } from "./codeShapes/laPhysik";
 import { LA_ROMANISTIK_SHAPES } from "./codeShapes/laRomanistik";
 import { LA_SPORT_SHAPES } from "./codeShapes/laSport";
@@ -33,6 +38,7 @@ import { POLITIK_SHAPES } from "./codeShapes/politik";
 import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
+import { SPORT_BACHELOR_SHAPES } from "./codeShapes/sportBachelor";
 import { STAATSEXAMEN_RECHTSWISSENSCHAFT_SHAPES } from "./codeShapes/staatsexamenRechtswissenschaft";
 import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
@@ -183,6 +189,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: false,
     examples: ["BIOINF4270", "MEDZ4610"],
   },
+  ...LA_INFORMATIK_SHAPES,
   {
     // Institut für Erziehungswissenschaft: the handbooks print bare module numbers (1, 7a, 8.IIb, 14.3, 9b.1), so the catalogs put
     // the programme before them: EWSA- (B.A. Erziehungswissenschaft und Soziale Arbeit/Erwachsenenbildung), SAW- (B.A. Soziale
@@ -236,6 +243,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     examples: ["PHY-OP", "PHY-FINAL", "PHY-MA", "PHY-BMEPAAP", "PHY-PGK3", "PHY-BA"],
   },
   ...LA_PHYSIK_SHAPES,
+  ...LA_NWT_SHAPES,
   {
     // Chemie: Allgemeine, Anorganische, Organische, Physikalische und Analytische Chemie (AL1, AC4, OC5, PC2, AN3), and the
     // codes with the catalogs' prefix: the generic printed ones (CHE-P, CHE-SK), PO 2014's own modules (CHE-OC1) and its Soft Skills
@@ -288,9 +296,13 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...EKW_SHAPES,
   ...EKW_2018_SHAPES,
   ...KUNSTGESCHICHTE_SHAPES,
+  ...LA_ISLAM_SHAPES,
+  ...LA_KATH_THEOL_SHAPES,
+  ...LA_LATEIN_SHAPES,
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
+  ...SPORT_BACHELOR_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,

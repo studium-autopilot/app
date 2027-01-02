@@ -3,8 +3,16 @@
  * before its exams, when the inspection comes after them) and the folded groups at the end, each line with its paragraphs. Pure;
  * every number comes from the programme's `ExamProcedure`, every source from its rule.
  */
-import type { ExamProcedure, PartProcedure } from "@studium-autopilot/core";
+import {
+  generalPart,
+  rulesUnder,
+  type ExamProcedure,
+  type ModuleCode,
+  type PartProcedure,
+  type ProgrammeCatalog,
+} from "@studium-autopilot/core";
 import { count, grade, joinParts } from "../../ui/text";
+import { moduleShort } from "../model/moduleNames";
 import { mergedRules as merged, ruleLine as line, type RuleGroup, type RuleLine } from "../model/rules";
 
 /** "innerhalb von 3 Werktagen" (dative); `before`: "6 Werktage vorher". */
@@ -47,10 +55,12 @@ export function partRuleLines(
   used: readonly (ExamProcedure | null)[],
   lineOf: (procedure: ExamProcedure) => RuleLine | null,
 ): RuleLine[] {
-  const ids = new Set(used.flatMap((procedure) => (procedure ? [procedure.id] : [])));
-  const entries = procedures
-    .filter((entry) => ids.has(entry.procedure.id))
-    .map((entry) => ({ parts: entry.parts, line: lineOf(entry.procedure) }));
+  const entries = procedures.flatMap(({ procedure, parts }) => {
+    // The exams' own rules: a module of another programme is withdrawn from as its home says (`importedExams`).
+    const own = used.flatMap((p) => (p?.id === procedure.id ? [lineOf(p)] : []));
+    const distinct = new Map(own.map((line) => [line && `${line.text} ${line.sources}`, line]));
+    return [...distinct.values()].map((line) => ({ parts, line }));
+  });
   const lines = entries.flatMap((entry) => (entry.line ? [{ ...entry, line: entry.line }] : []));
   const [first] = lines;
   if (!first) return [];
@@ -127,28 +137,78 @@ function retakeLines(procedure: ExamProcedure): RuleLine[] {
   return lines;
 }
 
-/** The folded "Regeln": registration and withdrawal, retakes, passing, inspection, Nachteilsausgleich. */
-export function examRuleGroups(procedure: ExamProcedure): RuleGroup[] {
-  const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
+/** "schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht". */
+function withdrawalText(withdrawal: ExamProcedure["withdrawal"]): string | null {
   const saturday = withdrawal.saturdayCounts ? "" : ", Samstage zählen nicht";
   const oral = withdrawal.oralWorkingDays === null ? "" : `, mündliche bis ${before(withdrawal.oralWorkingDays)}`;
   const written = withdrawal.writtenWorkingDays;
-  const freely =
-    withdrawal.wording ??
-    (written === null ? null : `Ohne Grund abmelden: schriftliche Prüfungen bis ${before(written)}${oral}${saturday}`);
+  return written === null ? null : `schriftliche Prüfungen bis ${before(written)}${oral}${saturday}`;
+}
+
+/**
+ * The last day to withdraw without a reason. Where it isn't certain (the B.Ed., or only its oral exams) the line says so with the
+ * ordinance's word, and that the university's website names later days only where an office the exams belong to does.
+ */
+function withdrawalLines(withdrawal: ExamProcedure["withdrawal"]): RuleLine[] {
+  const { oralWorkingDays, saturdayCounts, unconfirmed, oralUnconfirmed, wording } = withdrawal;
+  if (wording) return [line(wording, withdrawal)];
+  const days = withdrawalText(withdrawal);
+  if (days === null) return [];
+  const saturday = saturdayCounts ? "" : ", Samstage zählen nicht";
+  const doubt = withdrawal.sources.some((source) => source.kind !== "ordinance")
+    ? "Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt"
+    : "Frag dein Prüfungsamt, ob das für dich gilt";
+  const unsure = (exams: string, until: string) =>
+    line(`${exams}: Der letzte Tag ist nicht sicher. Die Ordnung sagt: ${until}. ${doubt}`, null, withdrawal);
+  if (unconfirmed) return [unsure("Ohne Grund abmelden", days)];
+  if (oralUnconfirmed && oralWorkingDays !== null)
+    return [
+      line(`Ohne Grund abmelden: ${withdrawalText({ ...withdrawal, oralWorkingDays: null })}`, withdrawal),
+      unsure("Ohne Grund von mündlichen Prüfungen abmelden", `bis ${before(oralWorkingDays)}${saturday}`),
+    ];
+  return [line(`Ohne Grund abmelden: ${days}`, withdrawal)];
+}
+
+/** The exams the ordinance sets apart from its general part, by name, for the groups they belong to (`moduleProcedureOf`). */
+function exceptionLines(catalog: ProgrammeCatalog, procedure: ExamProcedure) {
+  const names = (codes: readonly ModuleCode[]) => codes.map((code) => moduleShort(catalog, code)).join(", ");
+  const rules = rulesUnder(catalog, procedure);
+  const imported = rules.flatMap(({ importedExams: exams }) => {
+    const home = exams && generalPart(exams.procedure);
+    const freely = home && withdrawalText(home.withdrawal);
+    if (!freely) return [];
+    const text = `Module anderer Studiengänge (${names(exams.modules)}) nach deren Ordnung, der ${home.name}: ${freely}`;
+    return [line(text, exams, merged(exams, home.withdrawal))];
+  });
+  const orientation = rules.flatMap(({ orientationRetake: retake }) => {
+    const first = retake?.withinSemesters[0];
+    if (!retake || first === undefined) return [];
+    const most = retake.maxAttempts;
+    const attempts = most === null ? "" : `höchstens ${count(most, "Versuch", "Versuche")}, `;
+    const text = `Orientierungsprüfung (${names(retake.modules)}): ${attempts}die Wiederholung spätestens ${inSemester(first)} nach der Prüfung`;
+    return [line(text, retake)];
+  });
+  return { imported, orientation };
+}
+
+/** The folded "Regeln": registration and withdrawal, retakes, passing, inspection, Nachteilsausgleich. */
+export function examRuleGroups(procedure: ExamProcedure, catalog: ProgrammeCatalog): RuleGroup[] {
+  const { withdrawal, noShow, passing, reconsideration, disadvantage } = procedure;
+  const { imported, orientation } = exceptionLines(catalog, procedure);
   const groups: RuleGroup[] = [
     {
       title: "Abmelden und Rücktritt",
       lines: [
-        ...(freely ? [line(freely, withdrawal)] : []),
+        ...withdrawalLines(withdrawal),
         illnessLine(procedure),
         line(
           noShow.wording ?? `Nicht erschienen ohne Abmeldung oder Rücktritt, oder getäuscht: ${failedGrade(procedure)}`,
           noShow,
         ),
+        ...imported,
       ],
     },
-    { title: "Wiederholen", lines: retakeLines(procedure) },
+    { title: "Wiederholen", lines: [...retakeLines(procedure), ...orientation] },
     {
       title: "Bestehen",
       lines: [

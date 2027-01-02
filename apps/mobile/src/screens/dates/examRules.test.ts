@@ -1,4 +1,4 @@
-import { examProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
+import { bundledCatalog, examProcedureOf, moduleProcedureOf, type ExamProcedure } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import { examRuleGroups, illnessLine, inspectionLine, partRuleLines } from "./examRules";
 
@@ -6,15 +6,16 @@ const procedureOf = (catalogId: string) => examProcedureOf(catalogId) as ExamPro
 const plain = (text: string) => text.replace(/\u00a0/g, " ");
 
 // Rule lines keep "2. Semester" together with a no-break space (`ruleLine`); the tests read them with plain spaces.
-const retakeTexts = (catalogId: string) => {
+const textsOf = (title: string, catalogId: string) => {
   const procedure = examProcedureOf(catalogId);
   if (!procedure) throw new Error(`no procedure for ${catalogId}`);
   return (
-    examRuleGroups(procedure)
-      .find((group) => group.title === "Wiederholen")
+    examRuleGroups(procedure, bundledCatalog(catalogId))
+      .find((group) => group.title === title)
       ?.lines.map((line) => line.text.replace(/\xa0/g, " ")) ?? []
   );
 };
+const retakeTexts = (catalogId: string) => textsOf("Wiederholen", catalogId);
 
 describe("retake lines", () => {
   it("count each retake from the attempt before it where the general part says so (AT Physik B.Sc. 2013 § 27 Abs. 2)", () => {
@@ -74,6 +75,98 @@ describe("retake lines", () => {
   });
 });
 
+describe("the last day to withdraw", () => {
+  const withdrawal = (catalogId: string) =>
+    examRuleGroups(procedureOf(catalogId), bundledCatalog(catalogId))[0]!.lines[0]!;
+
+  const ordinance =
+    "Ohne Grund abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: schriftliche Prüfungen bis 12 Werktage vorher, mündliche bis 4 Werktage vorher, Samstage zählen nicht.";
+
+  it("is called uncertain in the B.Ed., with the ordinance's word and the page that contradicts it", () => {
+    for (const [id, page] of [
+      ["bed-informatik-po2021", "Website des Prüfungsamts"],
+      ["bed-nwt-po2015", "Website des Prüfungsamts"],
+      ["bed-chemie-po2025", "Website des Prüfungsamts"],
+      ["bed-geographie-po2021", "Website des Prüfungsamts"],
+      ["bed-mathematik-po2018", "Website des Prüfungsamts"],
+      ["bed-physik-po2015", "Website des Prüfungsamts"],
+      ["bed-biologie-po2015", "Website des Prüfungsamts"],
+      ["bed-islamische-religionslehre-po2020", "Website des Zentrums für Islamische Theologie (Modulprüfungen)"],
+    ] as const) {
+      const line = withdrawal(id);
+      expect(plain(line.text), id).toBe(
+        `${ordinance} Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt`,
+      );
+      expect(line.basis, id).toBeNull();
+      expect(plain(line.sources), id).toContain("§ 25 Abs. 2");
+      expect(plain(line.sources), id).toContain(page);
+    }
+  });
+
+  it("cites only the ordinance for a B.Ed. subject whose office names no day", () => {
+    for (const id of ["bed-latein-po2015", "bed-italienisch-po2022", "bed-deutsch-po2022", "bed-sport-po2026"]) {
+      const line = withdrawal(id);
+      expect(plain(line.text), id).toBe(`${ordinance} Frag dein Prüfungsamt, ob das für dich gilt`);
+      expect(line.basis, id).toBeNull();
+      expect(plain(line.sources), id).not.toContain("Website");
+    }
+  });
+
+  it("is the ordinance's in the M.Ed.", () => {
+    const line = withdrawal("med-latein-po2018");
+    expect(plain(line.text)).toBe(
+      "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 6 Werktage vorher, Samstage zählen nicht",
+    );
+    expect(plain(line.basis ?? "")).toContain("laut § 25 Abs. 2");
+  });
+
+  it("is certain only for written exams in the M.Ed. Islamische Religionslehre, whose Zentrum names a later day for oral ones", () => {
+    const [written, oral] = examRuleGroups(
+      procedureOf("med-islamische-religionslehre-po2020"),
+      bundledCatalog("med-islamische-religionslehre-po2020"),
+    )[0]!.lines;
+    expect(plain(written!.text)).toBe(
+      "Ohne Grund abmelden: schriftliche Prüfungen bis 1 Werktag vorher, Samstage zählen nicht",
+    );
+    expect(plain(oral!.text)).toBe(
+      "Ohne Grund von mündlichen Prüfungen abmelden: Der letzte Tag ist nicht sicher. Die Ordnung sagt: bis 6 Werktage vorher, Samstage zählen nicht. Die Uni nennt auf ihrer Website spätere Fristen. Frag dein Prüfungsamt, welche für dich gilt",
+    );
+    expect(oral!.basis).toBeNull();
+  });
+});
+
+describe("exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => {
+  const medien = "bsc-sportwissenschaft-medien-und-kommunikation-po2018";
+
+  it("name the Orientierungsprüfung's one retake beside the two of every other exam", () => {
+    const texts = retakeTexts(medien);
+    expect(texts[0]).toBe("Höchstens 3 Versuche; bestandene Prüfungen können nicht wiederholt werden");
+    expect(texts.at(-1)).toBe(
+      "Orientierungsprüfung (Grdl. Sport, Einf. MeWi): höchstens 2 Versuche, die Wiederholung spätestens im Semester nach der Prüfung",
+    );
+  });
+
+  it("name the modules of another programme with its withdrawal days", () => {
+    expect(textsOf("Abmelden und Rücktritt", medien).at(-1)).toMatch(
+      /^Module anderer Studiengänge \(Einf\. MeWi, .+, Praxis Medien\) nach deren Ordnung, der AT B\.A\. Medienwissenschaft 2019: schriftliche Prüfungen bis 1 Werktag vorher, mündliche bis 3 Werktage vorher, Samstage zählen nicht$/,
+    );
+    expect(textsOf("Abmelden und Rücktritt", "bsc-sportwissenschaft-gesundheitsfoerderung-po2018")).toHaveLength(3);
+  });
+
+  it("give a period with exams of both programmes one illness line on both ordinances", () => {
+    const catalog = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2018");
+    const procedures = [{ procedure: procedureOf(catalog.id), parts: [] }];
+    const used = ["SPW-BS18-8", "B180", "S100"].map((code) => moduleProcedureOf(catalog, code));
+    const lines = partRuleLines(procedures, used, illnessLine);
+    expect(lines.map((line) => [plain(line.text), plain(line.basis ?? "")])).toEqual([
+      [
+        "Krank: unverzüglich zurücktreten, mit ärztlichem Attest",
+        "laut § 27 Abs. 2 AT B.Sc. Sportwissenschaft 2018 und § 22 Abs. 2 und 4 BRPO 2021",
+      ],
+    ]);
+  });
+});
+
 describe("illnessLine", () => {
   it("gives the certificate's days as the department counts them, on its basis, else the ordinance's word", () => {
     const ecoba = illnessLine(procedureOf("ecoba-po2023"));
@@ -115,8 +208,8 @@ describe("illnessLine", () => {
     expect(plain(illnessLine(law).text)).toContain(
       "eine Arbeitsunfähigkeitsbescheinigung reicht in der Regel nicht aus",
     );
-    const adjusted = examRuleGroups(law).find((group) => group.title === "Nachteilsausgleich")?.lines[0];
-    expect(plain(adjusted?.text ?? "")).toMatch(/mindestens eine Woche vor der Prüfung\. Für die Staatsprüfung/);
+    const adjusted = textsOf("Nachteilsausgleich", "stex-rechtswissenschaft-po2019")[0];
+    expect(adjusted).toMatch(/mindestens eine Woche vor der Prüfung\. Für die Staatsprüfung/);
   });
 });
 

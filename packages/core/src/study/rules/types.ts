@@ -8,8 +8,11 @@ import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
 import type { RuleSource } from "../regulations/types";
 
-/** The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät). */
-export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat"] as const;
+/**
+ * The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät;
+ * `zith`: the Zentrum für Islamische Theologie, which belongs to none).
+ */
+export const FACULTIES = ["evtheol", "kaththeol", "jura", "med", "phil", "wiso", "mathnat", "zith"] as const;
 export type Faculty = (typeof FACULTIES)[number];
 
 /**
@@ -220,6 +223,11 @@ export interface Block {
   name: string;
   ects: { min: number; max: number };
   pool: Pool;
+  /**
+   * In a degree made of parts, where the other subject settles the block: the blocks in its place beside those Fachgebiete,
+   * without `subjects` beside any other. The first that fits holds (`besideSubject`).
+   */
+  beside?: readonly { subjects?: readonly string[]; blocks: readonly Block[] }[];
 }
 
 export type ModelPlanEntry =

@@ -132,6 +132,7 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.fileReadBytes, (p) => files.readBytes(p));
   handle(CHANNELS.fileWriteBytes, (p, bytes) => files.writeBytes(p, bytes));
   handle(CHANNELS.fileEnsureLocal, (p) => files.ensureLocal(p));
+  handle(CHANNELS.filePageTexts, (p) => files.pageTexts(p));
   handle(CHANNELS.fileRemoveTree, (p) => files.removeTree(p));
   handle(CHANNELS.fileOpenWriter, (p) => files.openWriter(p));
   handle(CHANNELS.fileWriteChunk, (w, bytes) => files.writeChunk(w, bytes));

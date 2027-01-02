@@ -192,6 +192,59 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives each Lehramt student their own subject's adviser and pages, and NwT's only to NwT", () => {
+    const advisers = (id: Parameters<typeof campusDirectory>[0], department: string) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.department === department && c.id.endsWith("-studienfachberatung"))
+        .map((c) => `${c.email ?? ""}, ${c.address?.street}`);
+    const nwt = "johannes.bleibel@uni-tuebingen.de, Auf der Morgenstelle 14";
+    expect(advisers("bed-informatik-po2021", "informatik")).toEqual(["lehramt@inf.uni-tuebingen.de, Sand 14"]);
+    expect(advisers("bsc-informatik-po2021", "informatik")).toEqual([
+      "studienfachberatung@cs.uni-tuebingen.de, Sand 14",
+    ]);
+    expect(advisers("bed-nwt-po2015", "physik")).toContain(nwt);
+    expect(advisers("med-nwt-po2025", "physik")).toContain(nwt);
+    expect(advisers("bed-physik-po2015", "physik")).not.toContain(nwt);
+    const nwtLinks = (id: Parameters<typeof campusDirectory>[0]) =>
+      ids(campusDirectory(id).links).filter((link) => link.startsWith("physik-nwt"));
+    expect(nwtLinks("bed-nwt-po2025")).toEqual(["physik-nwt-bachelor"]);
+    expect(nwtLinks("med-nwt-po2018")).toEqual(["physik-nwt-master"]);
+    expect(nwtLinks("bed-physik-po2015")).toEqual([]);
+  });
+
+  it("gives a B.Sc. Sportwissenschaft student only their own Profil's adviser, a Lehramt student theirs", () => {
+    const sportFor = (id: Parameters<typeof campusDirectory>[0]) => {
+      const contacts = campusDirectory(id).contacts.filter((c) => c.department === "sportwissenschaft");
+      const advice = contacts.filter((c) => c.id.endsWith("-studienfachberatung"));
+      const office = contacts.find((c) => c.id === "sportwissenschaft-pruefungsamt");
+      return [
+        ...advice.map((c) => `${c.people?.map((p) => p.name).join()}, ${c.address?.street}`),
+        office?.people?.map((p) => p.phone).join(),
+      ];
+    };
+    const bachelor = "+49 7071 29-72629";
+    const ges = ["Sven Lange, Wilhelmstraße 124", bachelor];
+    const management = ["PD Dr. Marcel Fahrner, Wächterstraße 67", bachelor];
+    expect(sportFor("bsc-sportwissenschaft-gesundheitsfoerderung-po2026")).toEqual(ges);
+    expect(sportFor("bsc-sportwissenschaft-gesundheitsfoerderung-po2018")).toEqual(ges);
+    expect(sportFor("bsc-sportwissenschaft-sportmanagement-po2026")).toEqual(management);
+    expect(sportFor("bsc-sportwissenschaft-sportmanagement-po2018")).toEqual(management);
+    expect(sportFor("bsc-sportwissenschaft-medien-und-kommunikation-po2026")).toEqual([
+      "Dr. Verena Burk, Wächterstraße 67",
+      bachelor,
+    ]);
+    expect(sportFor("bsc-sportwissenschaft-coaching-im-sport-po2026")).toEqual(["Dr. Jannika John, Sand 14", bachelor]);
+    expect(sportFor("bed-sport-po2026")).toEqual(["PD Dr. Andreas Hoffmann, Wächterstraße 67", "+49 7071 29-76815"]);
+  });
+
+  it("shows the Praktikumsbüro of the B.Sc.'s Berufsfeldpraktikum only to B.Sc. Sportwissenschaft students", () => {
+    const office = (id: Parameters<typeof campusDirectory>[0]) =>
+      ids(campusDirectory(id).contacts).includes("sportwissenschaft-praktikumsbuero");
+    expect(office("bsc-sportwissenschaft-gesundheitsfoerderung-po2026")).toBe(true);
+    expect(office("bsc-sportwissenschaft-sportmanagement-po2018")).toBe(true);
+    for (const id of ["bed-sport-po2015", "bed-sport-po2026", "med-sport-po2018"]) expect(office(id), id).toBe(false);
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");

@@ -61,6 +61,8 @@ const FocusSchema = v.object({
   ),
 });
 
+const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
+
 const PoolSchema = v.variant("kind", [
   v.object({ kind: v.literal("modules"), codes: v.array(code) }),
   v.object({ kind: v.literal("choose"), codes: v.array(code), count: v.exactOptional(count) }),
@@ -75,6 +77,8 @@ const PoolSchema = v.variant("kind", [
   v.object({ kind: v.literal("own"), module: v.exactOptional(code) }),
   v.object({ kind: v.literal("any") }),
 ]);
+
+const BlockSchema = v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema });
 
 const PlanEntrySchema = v.variant("kind", [
   v.object({ kind: v.literal("module"), studySemester: count, ects, code }),
@@ -96,7 +100,14 @@ const TrackRulesSchema = v.object({
   regularStudySemesters: count,
   maxStudySemesters: v.nullable(count),
   additionalMaxEcts: v.nullable(ects),
-  blocks: v.array(v.object({ id: v.string(), name: v.string(), ects: range, pool: PoolSchema })),
+  blocks: v.array(
+    v.object({
+      ...BlockSchema.entries,
+      beside: v.exactOptional(
+        v.array(v.object({ subjects: v.exactOptional(v.array(key)), blocks: v.array(BlockSchema) })),
+      ),
+    }),
+  ),
   sums: v.array(v.object({ blocks: v.array(v.string()), min: ects, max: ects })),
   grade: v.object({
     groups: v.array(v.object({ blocks: v.array(v.string()), weight: v.number() })),
@@ -108,8 +119,6 @@ const TrackRulesSchema = v.object({
   modelPlan: v.array(PlanEntrySchema),
   milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
 });
-
-const key = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*$/));
 
 const SourceSchema = v.object({
   doc: v.string(),

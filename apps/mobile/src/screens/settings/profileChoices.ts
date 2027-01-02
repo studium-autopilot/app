@@ -73,6 +73,7 @@ const DEGREE_LABEL: Readonly<Record<Degree, string>> = {
 /** The faculties as students say them, in the picker's order (alphabetical). */
 const FACULTY_LABEL: Readonly<Record<Faculty, string>> = {
   evtheol: "Evangelische Theologie",
+  zith: "Islamische Theologie",
   jura: "Jura",
   kaththeol: "Katholische Theologie",
   mathnat: "Mathematik und Naturwissenschaften",

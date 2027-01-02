@@ -1,9 +1,11 @@
 /**
- * Verified campus directory entries for all 28 non-WiWi departments bundled in `data/catalogs/`.
+ * Verified campus directory entries for all non-WiWi departments bundled in `data/catalogs/`.
  * Spread into `CONTACTS`, `STUDY_LINKS`, `PLACES` and `PORTALS`.
  */
 import type { Contact, Place, Portal } from "../types";
 import { JURA_STATE_EXAM_CONTACTS } from "./juraStateExamContacts";
+import { LEHRAMT_CONTACTS } from "./lehramtContacts";
+import { LEHRAMT_LINKS, LEHRAMT_PLACES, LEHRAMT_PORTALS } from "./lehramtPages";
 import { MATHNAT_BIO_PHY_CONTACTS } from "./mathnatBioPhyContacts";
 import { MATHNAT_CHEM_MATH_CONTACTS } from "./mathnatChemMathContacts";
 import { MATHNAT_GEO_BIOCHEM_CONTACTS } from "./mathnatGeoBiochemContacts";
@@ -24,6 +26,7 @@ import { WISO_EZW_EKW_CONTACTS } from "./wisoEzwEkwContacts";
 import { WISO_OTHER_PLACES, WISO_OTHER_PORTALS } from "./wisoOtherPlaces";
 import { WISO_POL_SOZ_CONTACTS } from "./wisoPolSozContacts";
 import { WISO_SOCIAL_LINKS } from "./wisoSocialLinks";
+import { WISO_SPORT_CONTACTS } from "./wisoSportContacts";
 import { WISO_THEOL_JURA_CONTACTS } from "./wisoTheolJuraContacts";
 import { WISO_THEOL_JURA_LINKS } from "./wisoTheolJuraLinks";
 
@@ -35,7 +38,9 @@ export const DEPARTMENT_CONTACTS: readonly Contact[] = [
   ...WISO_POL_SOZ_CONTACTS,
   ...WISO_EZW_EKW_CONTACTS,
   ...JURA_STATE_EXAM_CONTACTS,
+  ...WISO_SPORT_CONTACTS,
   ...WISO_THEOL_JURA_CONTACTS,
+  ...LEHRAMT_CONTACTS,
   ...PHIL_NEUPHIL_CONTACTS,
   ...PHIL_SPRACH_NEUPHIL_CONTACTS,
   ...PHIL_PHIL_HIST_CONTACTS,
@@ -49,10 +54,21 @@ export const DEPARTMENT_LINKS: readonly Portal[] = [
   ...MATHNAT_LINKS_B,
   ...WISO_SOCIAL_LINKS,
   ...WISO_THEOL_JURA_LINKS,
+  ...LEHRAMT_LINKS,
   ...PHIL_LINKS_A,
   ...PHIL_LINKS_B,
 ];
 
-export const DEPARTMENT_PLACES: readonly Place[] = [...MATHNAT_PLACES, ...WISO_OTHER_PLACES, ...PHIL_PLACES];
+export const DEPARTMENT_PLACES: readonly Place[] = [
+  ...MATHNAT_PLACES,
+  ...WISO_OTHER_PLACES,
+  ...LEHRAMT_PLACES,
+  ...PHIL_PLACES,
+];
 
-export const DEPARTMENT_PORTALS: readonly Portal[] = [...MATHNAT_PORTALS, ...WISO_OTHER_PORTALS, ...PHIL_PORTALS];
+export const DEPARTMENT_PORTALS: readonly Portal[] = [
+  ...MATHNAT_PORTALS,
+  ...WISO_OTHER_PORTALS,
+  ...LEHRAMT_PORTALS,
+  ...PHIL_PORTALS,
+];

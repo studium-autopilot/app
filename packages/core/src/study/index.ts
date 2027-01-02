@@ -139,7 +139,14 @@ export { FOCUS_RULES, FREE_ATTEMPT_RULES, type RuleText } from "./regulations/ju
 export { nextUniversityExam, universityExams, type Sitting, type UniversityExamDates } from "./exams/juraExamDates";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 
-export { eventStateOf, isRelevantEvent, lastDay, visibleEvents, type EventData } from "./exams/relevance";
+export {
+  eventStateOf,
+  examDateSemester,
+  isRelevantEvent,
+  lastDay,
+  visibleEvents,
+  type EventData,
+} from "./exams/relevance";
 export {
   allExams,
   doneInEarlierSemester,
@@ -148,6 +155,7 @@ export {
   examSemester,
   examsInChosenSitting,
   inChosenSitting,
+  isRegistered,
   notStudentsExam,
   upcomingExams,
   type Exam,
@@ -200,16 +208,25 @@ export {
   type ModelPlanColumn,
   type OpenEcts,
 } from "./view/modelPlan";
+export { attemptsExhausted } from "./view/resitDue";
 export { examOverview, type ExamOverview, type OverviewPeriod } from "./view/examOverview";
 export {
   certificateDeadline,
-  examForm,
+  examWithdrawal,
+  mayHaveExamDate,
+  namesExam,
   retakeDeadline,
   withdrawalDeadline,
   type ExamForm,
 } from "./regulations/examDates";
-export { examProcedureOf, studyRulesOf } from "./regulations/registry";
-export { moduleProcedureOf, partProcedures, thesisRulesOf, type PartProcedure } from "./regulations/partRules";
+export { examProcedureOf, generalPart, studyRulesOf } from "./regulations/registry";
+export {
+  moduleProcedureOf,
+  partProcedures,
+  rulesUnder,
+  thesisRulesOf,
+  type PartProcedure,
+} from "./regulations/partRules";
 export type {
   ExamProcedure,
   PartAdditional,

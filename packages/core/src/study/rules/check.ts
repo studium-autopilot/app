@@ -3,6 +3,7 @@
  * plan, and ECTS that add up. The tests run it on every bundled catalog, and the app once per catalog when it first loads it
  * (`catalog/registry.ts`), so a failure there is a programming error.
  */
+import { besideSubject } from "../catalog/beside";
 import { frameOf } from "../catalog/frames/index";
 import { asGrade } from "./gradeScale";
 import type { OrientationRule, ProgrammeCatalog, TrackRules } from "./types";
@@ -231,7 +232,14 @@ export function catalogIssues(catalog: ProgrammeCatalog): string[] {
   for (const area of areas) if (blocks.has(area)) issues.push(`area ${area} is also a block id`);
   for (const track of trackIds) {
     const rules = catalog.rules[track];
-    if (rules) issues.push(...trackIssues(catalog, track, rules));
+    if (!rules) continue;
+    issues.push(...trackIssues(catalog, track, rules));
+    // Each variant a second subject brings must add up as well; "" is any subject no variant names.
+    const variants = rules.blocks.flatMap((block) => block.beside ?? []);
+    for (const subject of new Set(variants.flatMap(({ subjects }) => subjects ?? [""]))) {
+      const own = besideSubject(catalog, subject).rules[track] as TrackRules;
+      issues.push(...trackIssues(catalog, track, own).map((issue) => `beside ${subject || "another"}: ${issue}`));
+    }
   }
   return issues;
 }

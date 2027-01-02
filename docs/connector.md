@@ -25,7 +25,7 @@ link here. The design is in the code and its tests.
 - **Answers up to 40,000 bytes:** Claude Code takes 25,000 tokens and saves longer ones to a file the agent may not read; German text and JSON take about three bytes a token. What bounds an answer besides is the free plan's 10 ms of CPU: cleaning 32,000 characters of page text takes about half of it, so measure `cleanAgentText` before raising it. No rule in it may look for an end again from every opening: a slide of nothing but `[a](` took seconds.
 - **A Staatsexamen counts `proofs`:** `study_progress` gives the Leistungen in `proofs` where other programmes have `ects`, with a note that the total is the app's own count.
 - **Unauthenticated writes:** 0 rows on every invalid or unknown request; 3 on a valid `/register`; 7–9 on a valid `POST /v1/link`; 4 on a valid code, token or wait finish. 30,000 rows a day are reserved for the sync relay.
-- **Janitor crons:** 13 D1 queries daily, 4 hourly (a 50-query cron budget shared with the relay: `docs/relay.md`). D1 Time Travel keeps 7 days; pairing codes expire in 10 min and are deleted within 70 min.
+- **Janitor crons:** 13 D1 queries daily, 4 hourly (one cron run shared with the relay: `docs/relay.md`). D1 Time Travel keeps 7 days; pairing codes expire in 10 min and are deleted within 70 min.
 - Maintainer override of the 6 grants per link: `UPDATE links SET max_grants = 10 WHERE id = '<id>'` (max 10, never via API).
 
 ## Running locally and Deploying
