@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks a published over-the-air update the way expo-updates does on a device of one platform, without one:
 //
-//   node scripts/update-check.mjs [--platform <ios|android>] <manifest url> [<update id> [<app dir>]]    (default: ios)
+//   node scripts/update-check.mjs [--platform <ios|android|windows>] <manifest url> [<update id> [<app dir>]]    (default: ios)
 //
 // The manifest must come with expo-protocol-version 1, cache-control no-cache (a cached manifest keeps devices on an old update;
 // other directives beside it are fine), and an expo-signature with the keyid and alg of app.config.ts's codeSigningMetadata
@@ -15,6 +15,8 @@
 // Certificate and codeSigningMetadata come from <app dir>, by default this checkout's apps/mobile; release.sh passes the
 // exported commit's, whose binaries the update is for, once scripts/build-record.mjs --check found its certificate to be the one
 // those binaries carry: they refuse an update this certificate doesn't verify.
+//
+// A fix for the Windows app's page lists its files by path, SHA-256 in hex and size instead (update-manifest.mjs).
 import { createHash, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,7 +27,9 @@ const args = process.argv.slice(2);
 const platform = args[0] === "--platform" ? args.splice(0, 2)[1] : "ios";
 const [url, expectedId, appDir = fileURLToPath(new URL("../apps/mobile", import.meta.url))] = args;
 if (!url || !(platform in PLATFORMS)) {
-  throw new Error("usage: update-check.mjs [--platform <ios|android>] <manifest url> [<update id> [<app dir>]]");
+  throw new Error(
+    "usage: update-check.mjs [--platform <ios|android|windows>] <manifest url> [<update id> [<app dir>]]",
+  );
 }
 const { name, userAgent } = PLATFORMS[platform];
 const certificate = readFileSync(join(appDir, "certs/certificate.pem"));
@@ -79,16 +83,23 @@ if (manifest.runtimeVersion !== urlRuntime)
   throw new Error(`manifest is for runtime ${manifest.runtimeVersion}, the URL for ${urlRuntime}`);
 if (expectedId && manifest.id !== expectedId) throw new Error(`serves update ${manifest.id}, not ${expectedId}`);
 // `expo export` puts each platform's bundle under _expo/static/js/<platform>/.
-if (!new URL(manifest.launchAsset.url, url).pathname.includes(`/static/js/${platform}/`)) {
+const files =
+  platform === "windows"
+    ? manifest.files.map((file) => ({
+        url: `${manifest.id}/${file.path.split("/").map(encodeURIComponent).join("/")}`,
+        hash: Buffer.from(file.sha256, "hex").toString("base64url"),
+      }))
+    : [manifest.launchAsset, ...manifest.assets];
+if (platform === "windows" && manifest.platform !== "windows")
+  throw new Error(`manifest is for ${manifest.platform}, not Windows`);
+if (platform !== "windows" && !new URL(manifest.launchAsset.url, url).pathname.includes(`/static/js/${platform}/`)) {
   throw new Error(`launch asset ${manifest.launchAsset.url} isn't ${name}'s bundle`);
 }
-for (const asset of [manifest.launchAsset, ...manifest.assets]) {
+for (const asset of files) {
   const file = await get(new URL(asset.url, url));
   const hash = createHash("sha256")
     .update(Buffer.from(await file.arrayBuffer()))
     .digest("base64url");
   if (hash !== asset.hash) throw new Error(`${asset.url}: hash differs`);
 }
-console.log(
-  `ok: update ${manifest.id} for runtime ${manifest.runtimeVersion}, ${1 + manifest.assets.length} files, ${cacheControl}`,
-);
+console.log(`ok: update ${manifest.id} for runtime ${manifest.runtimeVersion}, ${files.length} files, ${cacheControl}`);

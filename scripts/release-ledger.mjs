@@ -21,12 +21,15 @@ export const LEDGER_FILE = "releases.jsonl";
 /** Per channel, its own fields: each required, with the shape its value must have. */
 const RUNTIME_IOS = /^[0-9]+$/;
 const RUNTIME_ANDROID = /^a[0-9]+$/;
+const RUNTIME_WINDOWS = /^w[0-9]+\.[0-9]+\.[0-9]+$/;
 const COUNT = /^[1-9][0-9]*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 export const CHANNELS = {
   /** An over-the-air update `release.sh update` published and checked. */
   "ios-ota": { runtime: RUNTIME_IOS, updateId: /^[0-9a-f-]{36}$/ },
   "android-ota": { runtime: RUNTIME_ANDROID, updateId: /^[0-9a-f-]{36}$/ },
+  /** An urgent fix of the Windows app's page, for the one version its runtime names. */
+  "windows-ota": { runtime: RUNTIME_WINDOWS, updateId: /^[0-9a-f-]{36}$/ },
   /** A TestFlight build Apple took, with the build number App Store Connect shows. */
   "ios-binary": { runtime: RUNTIME_IOS, build: COUNT },
   /** An Android release `release.sh build --platform android` made; uploads nothing. */

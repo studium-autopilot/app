@@ -2,6 +2,10 @@
 // Turns an `expo export --platform <ios|android>` folder into a signed over-the-air update (Expo Updates protocol 1):
 //
 //   node scripts/update-manifest.mjs <ios|android> <export dir> <expo public config json> <out dir> <commit> [<app dir>]
+//   node scripts/update-manifest.mjs windows <web export dir> <expo public config json> <out dir> <commit> [<app dir>]
+//
+// The second makes an urgent fix of the Windows app's page, in the form its own loader reads (apps/desktop/src/main/pageUpdate):
+// every file with its path, SHA-256 in hex and size, for `w` and the app's version. Signing and the site are the same.
 //
 // Writes <out>/<update id>/: the platform's bundle and assets as exported, manifest.json, and manifest.json.sig, the
 // `expo-signature` header the update host sends with it (scripts/update-host.py). Prints the update id. The manifest carries the
@@ -19,15 +23,15 @@
 // signed with another key, every device would drop the update without a word. Without that config entry (an old commit, the tests)
 // it is checked against the private key's own public half.
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 const KEY = join(homedir(), ".studium-autopilot/code-signing/private-key.pem");
 const [platform, exportDir, configFile, outDir, commit, appDir] = process.argv.slice(2);
-if (!commit || !["ios", "android"].includes(platform)) {
+if (!commit || !["ios", "android", "windows"].includes(platform)) {
   throw new Error(
-    "usage: update-manifest.mjs <ios|android> <export dir> <expo public config json> <out dir> <commit> [<app dir>]",
+    "usage: update-manifest.mjs <ios|android|windows> <export dir> <expo public config json> <out dir> <commit> [<app dir>]",
   );
 }
 if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`the commit must be a full commit id, not "${commit}"`);
@@ -53,48 +57,83 @@ const canonical = (value) =>
           .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
           .join(",")}}`
       : JSON.stringify(value);
-const runtimeVersion = config[platform]?.runtimeVersion ?? config.runtimeVersion;
-const exported = JSON.parse(readFileSync(join(exportDir, "metadata.json"), "utf8")).fileMetadata[platform];
-if (!exported) throw new Error(`${exportDir} holds no ${platform} export`);
-const { bundle, assets } = exported;
 const sha256 = (path) => createHash("sha256").update(readFileSync(join(exportDir, path)));
 const slash = (path) => path.replaceAll("\\", "/");
+/** The files' and the config's hash in the shape of an id (UUID). */
+const idOf = (text) => {
+  const hash = createHash("sha256").update(text).digest("hex");
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    `4${hash.slice(13, 16)}`,
+    `8${hash.slice(17, 20)}`,
+    hash.slice(20, 32),
+  ].join("-");
+};
 
-// The same files and config give the same id, so publishing a commit twice changes nothing on the devices. The config is part of
-// it: the manifest embeds it (expo-constants reads it), and a changed config under an id a device already has would never arrive.
-const files = [{ path: slash(bundle), ext: "bundle" }, ...assets.map((a) => ({ path: slash(a.path), ext: a.ext }))];
-const hashes = files.map((f) => sha256(f.path).digest("base64url"));
-const configHash = createHash("sha256").update(canonical(config)).digest("base64url");
-const idHash = createHash("sha256")
-  .update(`${runtimeVersion}\n${hashes.join("\n")}\n${configHash}`)
-  .digest("hex");
-const id = [
-  idHash.slice(0, 8),
-  idHash.slice(8, 12),
-  `4${idHash.slice(13, 16)}`,
-  `8${idHash.slice(17, 20)}`,
-  idHash.slice(20, 32),
-].join("-");
+function phoneUpdate() {
+  const runtimeVersion = config[platform]?.runtimeVersion ?? config.runtimeVersion;
+  const exported = JSON.parse(readFileSync(join(exportDir, "metadata.json"), "utf8")).fileMetadata[platform];
+  if (!exported) throw new Error(`${exportDir} holds no ${platform} export`);
+  const { bundle, assets } = exported;
+  // The same files and config give the same id, so publishing a commit twice changes nothing on the devices. The config is part of
+  // it: the manifest embeds it (expo-constants reads it), and a changed config under an id a device already has would never arrive.
+  const files = [{ path: slash(bundle), ext: "bundle" }, ...assets.map((a) => ({ path: slash(a.path), ext: a.ext }))];
+  const hashes = files.map((f) => sha256(f.path).digest("base64url"));
+  const configHash = createHash("sha256").update(canonical(config)).digest("base64url");
+  const id = idOf(`${runtimeVersion}\n${hashes.join("\n")}\n${configHash}`);
 
-// Asset keys are the exported file names (Metro's content hash): expo-asset finds downloaded assets by them.
-const entry = (file, index) => ({
-  hash: hashes[index],
-  key: file.path.split("/").pop(),
-  fileExtension: `.${file.ext}`,
-  contentType:
-    file.ext === "bundle" ? "application/javascript" : file.ext === "png" ? "image/png" : "application/octet-stream",
-  url: `${id}/${file.path}`,
-});
-const [launchAsset, ...rest] = files.map(entry);
-const manifest = JSON.stringify({
-  id,
-  createdAt: new Date().toISOString(),
-  runtimeVersion,
-  launchAsset,
-  assets: rest,
-  metadata: {},
-  extra: { expoClient: config, release: { commit, version: config.version } },
-});
+  // Asset keys are the exported file names (Metro's content hash): expo-asset finds downloaded assets by them.
+  const entry = (file, index) => ({
+    hash: hashes[index],
+    key: file.path.split("/").pop(),
+    fileExtension: `.${file.ext}`,
+    contentType:
+      file.ext === "bundle" ? "application/javascript" : file.ext === "png" ? "image/png" : "application/octet-stream",
+    url: `${id}/${file.path}`,
+  });
+  const [launchAsset, ...rest] = files.map(entry);
+  const manifest = {
+    id,
+    createdAt: new Date().toISOString(),
+    runtimeVersion,
+    launchAsset,
+    assets: rest,
+    metadata: {},
+    extra: { expoClient: config, release: { commit, version: config.version } },
+  };
+  return { id, paths: files.map((file) => file.path), manifest };
+}
+
+// The limits the app's loader has too (`manifest.ts`, `check.ts`): over them every PC would drop the fix without a word.
+const WINDOWS_FILE_MAX = 25 * 1024 * 1024;
+const WINDOWS_TOTAL_MAX = 30 * 1024 * 1024;
+
+function windowsFix() {
+  const runtimeVersion = `w${config.version}`;
+  const files = readdirSync(exportDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name !== "metadata.json" && !entry.name.endsWith(".map"))
+    .map((entry) => slash(relative(exportDir, join(entry.parentPath, entry.name))))
+    .sort()
+    .map((path) => ({ path, sha256: sha256(path).digest("hex"), size: statSync(join(exportDir, path)).size }));
+  if (!files.some((file) => file.path === "index.html")) throw new Error(`${exportDir} holds no web export`);
+  const large = files.find((file) => file.size > WINDOWS_FILE_MAX);
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  if (large || total > WINDOWS_TOTAL_MAX)
+    throw new Error(`the page is too large for a fix: ${large ? large.path : `${total} bytes together`}`);
+  const id = idOf([runtimeVersion, ...files.map((file) => `${file.sha256} ${file.path}`)].join("\n"));
+  const release = { commit, version: config.version };
+  const createdAt = new Date().toISOString();
+  return {
+    id,
+    paths: files.map((file) => file.path),
+    manifest: { id, platform, createdAt, runtimeVersion, files, extra: { release } },
+  };
+}
+
+const update = platform === "windows" ? windowsFix() : phoneUpdate();
+const { id, paths } = update;
+const manifest = JSON.stringify(update.manifest);
 
 const privateKey = createPrivateKey(readFileSync(KEY));
 const signature = sign("sha256", Buffer.from(manifest), privateKey);
@@ -110,7 +149,7 @@ if (!verify("sha256", Buffer.from(manifest), publicKey, signature)) {
 }
 
 mkdirSync(join(outDir, id), { recursive: true });
-for (const file of files) cpSync(join(exportDir, file.path), join(outDir, id, file.path), { recursive: true });
+for (const path of paths) cpSync(join(exportDir, path), join(outDir, id, path), { recursive: true });
 writeFileSync(join(outDir, id, "manifest.json"), manifest);
 writeFileSync(
   join(outDir, id, "manifest.json.sig"),

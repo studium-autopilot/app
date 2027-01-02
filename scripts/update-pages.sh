@@ -2,13 +2,13 @@
 # Publishes a signed update (scripts/update-manifest.mjs) on the Cloudflare Pages project studium-autopilot, whose custom domain
 # https://updates.studium-autopilot.de/ the apps of runtime 4 and later ask. scripts/release.sh calls it:
 #
-#   scripts/update-pages.sh <update dir> <ios|android> <runtime> <commit> [--fresh-site]
+#   scripts/update-pages.sh <update dir> <ios|android|windows> <runtime> <commit> [--fresh-site]
 #
 # A deploy replaces the whole site, so it must carry every runtime's current update. That site is kept only on this PC, in
 # $LOCALAPPDATA/studium-autopilot/update-site (scripts/update-site.mjs). Pages can't give it back: it serves no list of runtimes,
 # no signature as a file and nothing of the update before the current one. A missing site is therefore refused, not started
 # empty, which would leave the apps of every other runtime with 404; --fresh-site starts it for the very first deploy only. iOS's
-# runtimes and Android's (a1, …) share the site, each in its runtime-<n>/ folder.
+# runtimes, Android's (a1, …) and the Windows app's versions (w2.0.0, …) share the site, each in its runtime-<n>/ folder.
 #
 # wrangler is the repo's own (node_modules/.bin/wrangler, pinned and checked by pnpm-lock.yaml) when it is installed, else
 # exactly $WRANGLER through npx. It deploys with its own login on this PC (`wrangler login`). On another machine, ~/.studium-autopilot/cloudflare.env
@@ -27,7 +27,7 @@ PAGES_URL=${SA_PAGES_URL:-https://updates.studium-autopilot.de}
 usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"; exit 2; }
 [ $# -ge 4 ] && { [ $# -eq 4 ] || [ "$5" = --fresh-site ]; } || usage
 update=$1 platform=$2 runtime=$3 commit=$4 fresh=${5:-}
-case "$platform" in ios | android) ;; *) usage ;; esac
+case "$platform" in ios | android | windows) ;; *) usage ;; esac
 id=$(basename "$update")
 scripts=$(cd "$(dirname "$0")" && pwd)
 # Where the repo's wrangler is; tests point this elsewhere (empty: none, so npx).
@@ -70,7 +70,8 @@ trap 'rmdir "$site.lock"' EXIT
 # stops us.
 live_id() {
   # As a device of the platform asks (scripts/update-check.mjs): a host may answer an unknown client otherwise.
-  node -e 'const agents = { ios: "Studium%20Autopilot/4 CFNetwork/1568.100.1 Darwin/24.0.0", android: "okhttp/4.9.2" };
+  node -e 'const agents = { ios: "Studium%20Autopilot/4 CFNetwork/1568.100.1 Darwin/24.0.0", android: "okhttp/4.9.2",
+    windows: "StudiumAutopilot/2.0.0-windows (+https://github.com/studium-autopilot)" };
   const headers = { "expo-platform": process.argv[2], "expo-protocol-version": "1", "user-agent": agents[process.argv[2]] };
   fetch(process.argv[1], { headers }).then(async (r) => {
     if (r.status === 404) return console.log("none");
@@ -105,7 +106,7 @@ keep_deployed() {
 unsettled() {
   echo "$1" >&2
   echo "Nothing can be deployed until $site holds what Pages serves. Check every runtime the folders hold with" >&2
-  echo "scripts/update-check.mjs $PAGES_URL/runtime-<n>/manifest.json (--platform android first for Android's a<n>), then:" >&2
+  echo "scripts/update-check.mjs $PAGES_URL/runtime-<n>/manifest.json (--platform android or windows first for a<n> or w<x.y.z>), then:" >&2
   echo "  if Pages serves $site.next:  mv $site $site.old; mv $site.next $site; rm -rf $site.old" >&2
   echo "  if Pages serves $site:       rm -rf $site.next" >&2
   echo "and only then delete $site.deploying." >&2
@@ -119,7 +120,7 @@ if [ -f "$site.deploying" ]; then
   last_runtime= last_id= last_platform=
   read -r last_runtime last_id last_platform extra < "$site.deploying" || true
   last_platform=${last_platform:-ios}
-  if [ -z "$last_runtime" ] || [ -z "$last_id" ] || [ -n "${extra:-}" ] || ! [[ $last_platform =~ ^(ios|android)$ ]]; then
+  if [ -z "$last_runtime" ] || [ -z "$last_id" ] || [ -n "${extra:-}" ] || ! [[ $last_platform =~ ^(ios|android|windows)$ ]]; then
     unsettled "$site.deploying should read \"<runtime> <update id> <platform>\" but reads \"$(head -c 200 "$site.deploying")\"."
   fi
   live=$(live_id "$last_runtime" "$last_platform")

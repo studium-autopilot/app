@@ -23,6 +23,11 @@
 #                                                         signs the update, checks it from a local server of a site with it alone
 #                                                         (scripts/update-serve.mjs; the folder stays in the export's, site/) and
 #                                                         stops before anything is sent
+#   scripts/release.sh update --platform windows [--dry-run] [<commit>]
+#                                                         signed urgent fix of the Windows app's page on the same site, for
+#                                                         exactly the commit's version: only for a version whose Store package the
+#                                                         ledger has as submitted, and only what fits that package's main process
+#                                                         (scripts/update-gate.mjs)
 #   scripts/release.sh fingerprint [<commit>]             each platform's runtime and native fingerprint, beside its build's, and
 #                                                         for a record from before they were per platform the combined one;
 #                                                         publishes and records nothing
@@ -37,7 +42,8 @@
 #                                                         backs up or restores artifacts/builds and the local update-site mirror
 #                                                         to the configured private Cloudflare R2 bucket (scripts/release-backup.mjs)
 #
-# Before anything is sent, an update must pass what Checks asks of a release bundle (scripts/release-bundle.mjs check) and the
+# Before anything is sent, an update must be a merged pull request's commit with green Checks (scripts/update-gate.mjs; a dry run only
+# says so), and pass what Checks asks of a release bundle (scripts/release-bundle.mjs check) and the
 # dry run's check from a local site of its own; one publish runs at a time (SA_PC_CACHE/deploy.lock). Every update is then
 # checked as a device would see it (scripts/update-check.mjs); a failed check ends in an error.
 #
@@ -98,7 +104,10 @@ while [ $# -gt 0 ]; do
   "update --fresh-site") fresh=--fresh-site ;;
   "update --dry-run") dry=1 ;;
   "update --platform" | "build --platform")
-    case "${2:-}" in ios | android) platform=$2 ;; *) echo "--platform takes ios or android" >&2; exit 2 ;; esac
+    case "$mode ${2:-}" in
+    *" ios" | *" android" | "update windows") platform=$2 ;;
+    *) echo "--platform takes ios or android, for an update windows too" >&2; exit 2 ;;
+    esac
     shift
     ;;
   "build --older-runtime") older=--older-runtime ;;
@@ -111,6 +120,12 @@ done
 [ $# -le 1 ] || { echo "nothing may follow the commit $1, options go before it: ${*:2}" >&2; exit 2; }
 commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
 short=$(git rev-parse --short "$commit")
+
+# Before the long part. A dry run sends nothing, so it may try a commit that isn't merged yet.
+if [ "$mode" = update ]; then
+  node "$repo/scripts/update-gate.mjs" reviewed "$commit" || [ -n "$dry" ] || exit 1
+  [ $platform != windows ] || node "$repo/scripts/update-gate.mjs" windows "$(cygpath -w "$records")" "$commit"
+fi
 
 base=${SA_PC_CACHE:-$(cygpath -u "$LOCALAPPDATA")/studium-autopilot}
 mkdir -p "$base"
@@ -143,7 +158,8 @@ unset EXPO_PUBLIC_SA_DEBUG SA_FINGERPRINT_PLATFORM
 # No .env file may change what a release holds (git ignores them, so a commit can't show one): as Checks' export.
 export EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1
 npx expo config --json --type public > "$work/config.json"
-runtime_of() { # <platform>: its runtimeVersion, the platform's own over the top level's
+runtime_of() { # <platform>: its runtimeVersion, the platform's own over the top level's; the Windows app's is its version
+  if [ "$1" = windows ]; then node -p '`w${require(process.argv[1]).version}`' "$(cygpath -w "$work/config.json")"; return; fi
   node -p 'const c = require(process.argv[1]); c[process.argv[2]]?.runtimeVersion ?? c.runtimeVersion' "$(cygpath -w "$work/config.json")" "$1"
 }
 recorded_of() { # <platform> <runtime>: the fingerprint its build recorded, empty when none
@@ -182,7 +198,9 @@ fi
 
 runtime=$(runtime_of $platform)
 sa_safe_name runtime "$runtime"
-fingerprint=$(node "$repo/scripts/fingerprint.mjs" $platform "$(cygpath -w "$work/apps/mobile")")
+# The Windows app's page has no native part: scripts/update-gate.mjs compares its commit with the Store package's instead.
+fingerprint=none
+[ $platform = windows ] || fingerprint=$(node "$repo/scripts/fingerprint.mjs" $platform "$(cygpath -w "$work/apps/mobile")")
 record="$records/runtime-$runtime.json"
 recorded=$(recorded_of $platform "$runtime")
 echo "$platform: runtime $runtime, fingerprint $fingerprint${recorded:+ (built: $recorded)}"
@@ -193,15 +211,19 @@ echo "$platform: runtime $runtime, fingerprint $fingerprint${recorded:+ (built: 
 }
 
 if [ "$mode" = update ]; then
-  [ -n "$recorded" ] || { echo "no build of runtime $runtime from this PC (no $record): build first" >&2; exit 1; }
-  [ "$recorded" = "$fingerprint" ] || { echo "native code changed since the runtime $runtime build: raise runtimeVersion and build" >&2; exit 1; }
-  # A frozen runtime's release branch still matches its binaries; only its record's mark stops an update from main.
-  (cd "$repo" && node scripts/frozen-runtime.mjs "$(cygpath -w "$record")" $platform)
-  # Signed for another certificate than the binaries', an update is refused on the device without a word, and the fingerprint
-  # doesn't see the certificate.
-  (cd "$repo" && node scripts/build-record.mjs --check update "$(cygpath -w "$record")" $platform "$commit")
+  if [ $platform != windows ]; then
+    [ -n "$recorded" ] || { echo "no build of runtime $runtime from this PC (no $record): build first" >&2; exit 1; }
+    [ "$recorded" = "$fingerprint" ] || { echo "native code changed since the runtime $runtime build: raise runtimeVersion and build" >&2; exit 1; }
+    # A frozen runtime's release branch still matches its binaries; only its record's mark stops an update from main.
+    (cd "$repo" && node scripts/frozen-runtime.mjs "$(cygpath -w "$record")" $platform)
+    # Signed for another certificate than the binaries', an update is refused on the device without a word, and the fingerprint
+    # doesn't see the certificate.
+    (cd "$repo" && node scripts/build-record.mjs --check update "$(cygpath -w "$record")" $platform "$commit")
+  fi
   if [ $platform = ios ]; then
     url=$(node -p 'require(process.argv[1]).updates.url' "$(cygpath -w "$work/config.json")")
+  elif [ $platform = windows ]; then
+    url=https://updates.studium-autopilot.de/runtime-$runtime/manifest.json
   else
     # Where the commit's Android binaries ask: the address its plugin writes into their manifest, from the same function.
     plugin=./plugins/android/withUpdateUrl
@@ -222,10 +244,18 @@ if [ "$mode" = update ]; then
     ;;
   *) echo "no update host for $url (runtime $runtime)" >&2; exit 1 ;;
   esac
-  npx expo export --platform $platform --output-dir "$work/dist" > /dev/null
-  # What Checks asks of every release bundle: no debug tools.
-  node "$repo/scripts/release-bundle.mjs" check "$(cygpath -w "$work/dist")" --platform $platform
-  id=$(node "$repo/scripts/update-manifest.mjs" $platform "$work/dist" "$work/config.json" "$work/update" "$commit" "$work/apps/mobile")
+  # What Checks asks of every release bundle, beside each export: no debug tools.
+  dist=$work/dist
+  if [ $platform = windows ]; then
+    # Exactly as the Store package's page is made (apps/desktop/scripts/build.mjs).
+    (cd "$work/apps/desktop" && node scripts/build.mjs --web --release > /dev/null)
+    dist=$work/apps/desktop/dist/web
+    node "$repo/scripts/release-bundle.mjs" check "$(cygpath -w "$dist")" --platform web
+  else
+    npx expo export --platform $platform --output-dir "$dist" > /dev/null
+    node "$repo/scripts/release-bundle.mjs" check "$(cygpath -w "$dist")" --platform $platform
+  fi
+  id=$(node "$repo/scripts/update-manifest.mjs" $platform "$dist" "$work/config.json" "$work/update" "$commit" "$work/apps/mobile")
   sa_safe_name "update id" "$id"
   # The update in a site of its own, served as Pages would serve it and read as a device of the platform reads it, before any
   # host gets it: a dry run stops after this, a publish goes on only when it passed.

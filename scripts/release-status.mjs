@@ -13,6 +13,7 @@
 import { fileURLToPath } from "node:url";
 import { audienceProblem, audienceSummary, compareVersions } from "./testflight-check.mjs";
 import { latest, readLedger } from "./release-ledger.mjs";
+import { PLATFORMS } from "./update-agents.mjs";
 import { configFacts, distance, fetchAsc, fetchManifest, gitIn, readRecords } from "./release-sources.mjs";
 
 /** States in which an App Store version is on sale. */
@@ -20,7 +21,7 @@ const ON_SALE = new Set(["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"]);
 
 /** A row for the runtime's live update (`answer` as `fetchManifest` gives it). */
 export function otaRow(platform, runtime, answer, frozen = false) {
-  const channel = `${platform === "ios" ? "iOS" : "Android"} OTA, runtime ${runtime}`;
+  const channel = `${PLATFORMS[platform].name} OTA, runtime ${runtime}`;
   const prefix = frozen ? "frozen, " : "";
   if (answer.error) return { channel, note: `${prefix}${answer.error}` };
   if (answer.none) return { channel, note: frozen ? "frozen, none published" : "none published" };
@@ -251,6 +252,9 @@ export async function status({ recordsDir, target, git, fetchManifest: manifestO
     ].sort((a, b) => Number(b.replace("a", "")) - Number(a.replace("a", "")));
   const ios = runtimes(/^runtime-([0-9]+)\.json$/, facts.ios);
   const android = runtimes(/^runtime-(a[0-9]+)\.json$/, facts.android);
+  // The version Windows students have; an older one's fixes ended with it.
+  const store = latest(ledger, "windows-store", (entry) => entry.step === "submitted");
+  const windows = store ? [`w${store.version}`] : [];
   const [asc, updates] = await Promise.all([
     ascOf(),
     Promise.all([
@@ -258,6 +262,7 @@ export async function status({ recordsDir, target, git, fetchManifest: manifestO
       ...android.map(async (runtime) =>
         otaRow("android", runtime, await manifestOf("android", runtime), frozenOf("android", runtime)),
       ),
+      ...windows.map(async (runtime) => otaRow("windows", runtime, await manifestOf("windows", runtime))),
     ]),
   ]);
   const rows = [...ascRows(asc, records, ledger), ...ledgerRows(ledger), ...updates];
