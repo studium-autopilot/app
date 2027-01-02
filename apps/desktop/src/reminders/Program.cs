@@ -91,16 +91,16 @@ static class Program {
     Plan.Save(open.Concat(ahead));
     var notifier = ToastNotificationManager.CreateToastNotifier();
     var keep = new HashSet<string>(ahead.Concat(open).Select(one => one.Tag));
-    var held = new HashSet<string>();
-    foreach (var toast in notifier.GetScheduledToastNotifications()) if (keep.Contains(toast.Tag)) held.Add(toast.Tag); else notifier.RemoveFromSchedule(toast);
-    foreach (var one in ahead.Where(one => !held.Contains(one.Tag))) {
+    var there = notifier.GetScheduledToastNotifications();
+    var held = new HashSet<string>(there.Select(toast => toast.Tag));
+    var refused = Plan.Exchange(ahead.Where(one => !held.Contains(one.Tag)), there.Where(toast => !keep.Contains(toast.Tag)), one => {
       var xml = Toast(one.Json, one.Json);
       // Windows refuses a time that has passed when the call arrives.
       if (one.At < Now + 2000) notifier.Show(new ToastNotification(xml) { Tag = one.Tag, Group = Group });
       else notifier.AddToSchedule(new ScheduledToastNotification(xml, DateTimeOffset.FromUnixTimeMilliseconds(one.At)) { Tag = one.Tag, Group = Group });
-    }
+    }, notifier.RemoveFromSchedule);
     WatchFor(ahead.Count + open.Count > 0 || Refresh.Wanted);
-    if (unsettled != null) throw unsettled;
+    if ((unsettled ?? refused) != null) throw unsettled ?? refused;
   }
 
   public static void Settle() {
@@ -149,8 +149,18 @@ static class Program {
     builder.Register();
   }
 
+  /// <summary>What an exchange did, in its order, where Windows refuses what starts with "refused".</summary>
+  static string Exchanged(JsonObject one) {
+    Func<string, IEnumerable<string>> names = list => one.GetNamedArray(list).Select(name => name.GetString());
+    var done = new List<string>();
+    Func<string, Action<string>> act = what => name => { if (name.StartsWith("refused")) throw new InvalidOperationException(); done.Add(what + name); };
+    var refused = Plan.Exchange(names("add"), names("remove"), act("+"), act("-"));
+    return string.Join(" ", done) + (refused == null ? "" : " failed");
+  }
+
   static void Check(JsonArray cases) {
     foreach (var one in cases.Select(value => value.GetObject())) {
+      if (one.ContainsKey("add")) { Console.WriteLine(Exchanged(one)); continue; }
       var notes = one.GetNamedArray("notes").Select(note => note.GetObject()).Select(note => new Note((long)note.GetNamedNumber("time"), (Mark)Enum.Parse(typeof(Mark), note.GetNamedString("what"), true))).ToList();
       var reminder = new Reminder(one.GetNamedObject("reminder"));
       var outcome = reminder.Settle((long)one.GetNamedNumber("now"), one.GetNamedBoolean("waiting"), one.GetNamedBoolean("listed"), () => Presence.At(reminder.At, notes));
