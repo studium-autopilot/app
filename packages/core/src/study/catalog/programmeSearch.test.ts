@@ -81,7 +81,8 @@ describe("searchProgrammes", () => {
     const fiveYears = ["Magister Theologiae Katholische Theologie", "Theologische Hauptprüfung Katholische Theologie"];
     expect(names("Magister")).toEqual(fiveYears);
     expect(names("Mag. theol.")).toEqual(fiveYears);
-    expect(names("Magister Theologiae (Theologische Hauptprüfung)")).toEqual(fiveYears.slice(1));
+    for (const own of ["Magister Theologiae (Theologische Hauptprüfung)", "Priester", "Diözese"])
+      expect(names(own), own).toEqual(fiveYears.slice(1));
     expect(names("Theologie Nebenfach")).not.toContain("B.A. Katholische Theologie");
     expect(names("Islamische Theologie").some((name) => name.includes("Katholische"))).toBe(false);
   });
