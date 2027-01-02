@@ -155,10 +155,11 @@ describe("a block the other subject settles", () => {
       expect(Number(semester), String(code)).toBeGreaterThanOrEqual(from.get(String(code)) ?? 0);
   });
 
-  it("leaves no variant in a settled block, so no part's block id is there twice", () => {
+  it("leaves no variant in a degree with both subjects known, so no part's block id is there twice", () => {
     for (const [id, other] of [
       ["hf-franzoesisch-po2022", "nf-spanisch-po2022"],
-      ["hf-latein-po2020", "nf-griechisch-po2020"],
+      // Rhetorik settles nothing in Latein: the block stays as it is, without the variant for Griechisch.
+      ["hf-allgemeine-rhetorik-po2026", "nf-latein-po2020"],
     ] as const) {
       const catalog = beside(id, other);
       expect(catalogIssues(catalog)).toEqual([]);

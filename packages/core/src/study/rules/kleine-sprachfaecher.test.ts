@@ -82,9 +82,9 @@ describe("M.A. Interkulturelle Deutsch-Französische Studien", () => {
   });
 
   it("weighs the Abschlussmodul 60 % and the rest 40 % by CP (BT § 9)", () => {
-    const transcript = passed({ "EIFA-AIX-1": 2.0, "EIFA-AIX-5": 1.0, "EIFA-TÜ-1": 1.7, "EIFA-TÜ-6": 1.3 });
-    // 0,6 · 1,3 + 0,4 · (6 · 2,0 + 12 · 1,0 + 6 · 1,7) / 24 = 0,78 + 0,4 · 1,425 = 1,35.
-    expect(overallGrade(eifa, transcript, "standard").grade).toBe(1.35);
+    const transcript = passed({ "EIFA-AIX-1": 2.0, "EIFA-AIX-5": 1.0, "EIFA-TÜ-1": 1.7, "EIFA-TÜ-6": 1.0 });
+    // 0,6 · 1,0 + 0,4 · (6 · 2,0 + 12 · 1,0 + 6 · 1,7) / 24 = 0,6 + 0,4 · 1,425 = 1,17.
+    expect(overallGrade(eifa, transcript, "standard").grade).toBe(1.17);
   });
 });
 
