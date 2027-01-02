@@ -9,11 +9,11 @@ if [ "$1" = start ]; then
     -v $work/storage:/storage -v $work/share:/shared -v $work/oem:/oem dockurr/windows@sha256:16fd7c39a3e48bb946d29c59dc6015942e5b900a1fa5d7e5552053bfc48ee2ea > /dev/null; exit
 fi
 n=$2; mkdir -p "out/$n"; [ -e $work/stopped ] && exit 0
-for i in $(seq 300); do
+for i in $(seq 600); do
   git fetch -q --depth 1 origin probe/windows-widgets-live-$GITHUB_RUN_ID 2>/dev/null || true
   git cat-file -e FETCH_HEAD:probe/live/stop 2>/dev/null && { touch $work/stopped $work/share/stop; echo stopped; exit 0; }
   git cat-file -e "FETCH_HEAD:probe/live/$n.ps1" 2>/dev/null && break; sleep 5
-  [ "$i" -lt 300 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
+  [ "$i" -lt 600 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
 done
 mkdir -p "$work/share/in/$n"; git archive FETCH_HEAD probe | tar x -C "$work/share/in/$n"; touch "$work/share/in/$n.ready"
 for i in $(seq 900); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
