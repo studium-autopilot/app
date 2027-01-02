@@ -9,17 +9,16 @@ const ZOOM: Readonly<Record<DatesScale, number>> = { week: 0, month: 1, semester
 
 /**
  * What Termine shows: one chosen day and a zoom. The page in sight, its title and every list follow from the two, so turning a
- * page, tapping a day and "Heute" can't disagree. `only`: the one zoom this width has.
+ * page, tapping a day and "Heute" can't disagree.
  */
-export function useCalendarPage(calendar: SemesterCalendar, only?: DatesScale) {
+export function useCalendarPage(calendar: SemesterCalendar) {
   const stored = useSnapshotSelector((s) => s.settings.datesScale);
   const actions = useActions();
   const { today } = useNow();
   // A link to the open registrations needs their list, which the semester's sheet doesn't have.
   const { ab } = useLocalSearchParams<{ ab?: string }>();
   const [linked, setLinked] = useState(ab);
-  const [zoomed, setScale] = useState<DatesScale>(ab ? "week" : stored);
-  const scale = only ?? zoomed;
+  const [scale, setScale] = useState<DatesScale>(ab ? "week" : stored);
   if (ab !== linked) {
     setLinked(ab);
     if (ab && scale === "semester") setScale("week");

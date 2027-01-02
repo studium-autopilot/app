@@ -10,6 +10,9 @@ import { MonthGrid, monthGridHeight } from "./MonthGrid";
 import type { MonthEntry } from "./monthLanes";
 import type { DayPhase } from "./monthPhases";
 import { PhaseGround } from "./PhaseGround";
+import { plannerDays } from "./plannerDays";
+import { PlannerKey } from "./PlannerKey";
+import { plannerNames, SemesterPlanner } from "./SemesterPlanner";
 
 const entry = (id: string, day: string, patch: Partial<MonthEntry> = {}): MonthEntry => ({
   id,
@@ -144,4 +147,123 @@ it("a week too low for a name in two lines at large text gives it one, so no lin
   );
   const name = grid.findAllByType("Text").find((text) => cleanText(textOf(text)).startsWith("Abgabe"));
   expect(name?.props.numberOfLines).toBe(1);
+});
+
+describe("the semester's sheet", () => {
+  it("a date over several days stands on each, after what counts more", () => {
+    const exam = entry("S100", "2027-01-28", { kind: "exam", last: "2027-01-30" });
+    const days = plannerDays([entry("B180", "2027-01-29"), exam], "2026-10-01", "2027-03-31");
+    expect([...days].map(([day, dates]) => [day, dates.map((date) => date.id)]).sort()).toEqual([
+      ["2027-01-28", ["S100"]],
+      ["2027-01-29", ["S100", "B180"]],
+      ["2027-01-30", ["S100"]],
+    ]);
+    expect(plannerDays([exam], "2027-01-30", "2027-03-31").size).toBe(1);
+  });
+
+  it("a phone's key takes the lines it needs at large text: no height of its own, and nothing cut", () => {
+    const key = renderUi(<PlannerKey />, { width: 360, fontScale: 1.6 });
+    const row = key.findByType("View");
+    expect(row.style.flexWrap).toBe("wrap");
+    expect(row.style.height).toBeUndefined();
+    expect(key.findAllByType("Text").every((text) => text.props.numberOfLines === undefined)).toBe(true);
+  });
+
+  it("a phone's key explains the dashed ground of an estimated period", () => {
+    expect(renderUi(<PlannerKey />, { width: 360 }).text()).toContain("Geschätzt");
+  });
+
+  it("names a date over several days once, and again below what stood between", () => {
+    const weeks = entry("ow", "2026-10-05", { kind: "uni", label: "Orientierungswochen", last: "2026-10-16" });
+    const sheet = (entries: readonly MonthEntry[]) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={entries}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(day) => day}
+          width={1300}
+          row={24}
+        />,
+        { width: 1366 },
+      )
+        .text()
+        .match(/Orientierungswochen/g);
+    expect(sheet([weeks])).toHaveLength(1);
+    expect(sheet([weeks, entry("S100", "2026-10-12")])).toHaveLength(2);
+  });
+
+  it("a day counts every date it doesn't draw, an optional one too", () => {
+    const day = "2026-12-04";
+    const talk = (id: string) => entry(id, day, { kind: "event" });
+    const text = (entries: readonly MonthEntry[], width: number) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={entries}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(date) => date}
+          width={width}
+          row={24}
+        />,
+        { width },
+      ).text();
+    for (const width of [386, 1300]) {
+      expect(text([entry("B290", day)], width)).not.toContain("+");
+      expect(text([entry("B290", day), talk("a")], width)).toContain("+1");
+      expect(text([talk("a"), talk("b"), talk("c")], width)).toContain("+2");
+    }
+  });
+
+  it("a phone's day names a module only where its code can be read", () => {
+    const two = [entry("B290", "2026-12-04"), entry("S100", "2026-12-04"), entry("B180", "2027-01-04")];
+    const text = (fontScale: number) =>
+      renderUi(
+        <SemesterPlanner
+          months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+          entries={two}
+          today="2026-11-16"
+          phaseOn={() => null}
+          onSelect={() => undefined}
+          dayLabel={(day) => day}
+          width={386}
+          row={19}
+        />,
+        { width: 402, fontScale },
+      ).text();
+    expect(text(1)).toContain("B290");
+    // At the largest usual text size the code beside "+1" shrank to a third (simulator, 30.12.); a day of its own keeps it.
+    expect(text(1.35)).not.toContain("B290");
+    expect(text(1.35)).toContain("+1");
+    expect(text(1.35)).toContain("B180");
+  });
+
+  it("an upright iPad's column still says that an exam period is estimated", () => {
+    const width = 728;
+    expect(plannerNames(width)).toBe(true);
+    expect(plannerNames(377)).toBe(false);
+    const text = renderUi(
+      <SemesterPlanner
+        months={["2026-10-01", "2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01", "2027-03-01"]}
+        entries={[entry("S100", "2027-01-29", { kind: "exam" })]}
+        today="2026-11-16"
+        phaseOn={(day) =>
+          day >= "2027-01-29" && day <= "2027-02-12"
+            ? { kind: "examPeriod", label: "Haupttermin", estimated: true }
+            : null
+        }
+        onSelect={() => undefined}
+        dayLabel={(day) => day}
+        width={width}
+        row={24}
+      />,
+      { width: 768 },
+    ).text();
+    // January's two free days and February's first two.
+    expect(text.match(/\(geschätzt\)/g)).toHaveLength(2);
+  });
 });

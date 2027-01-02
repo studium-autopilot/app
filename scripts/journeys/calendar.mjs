@@ -39,7 +39,7 @@ export const calendarJourneys = [
     ],
   },
   {
-    // The ‹ › beside the title turn the pages, and a chosen day keeps its page in a window of another width.
+    // The ‹ › beside the title turn the pages, and a chosen day keeps its page at every zoom and in a window of another width.
     id: "termine-pages",
     area: "termine",
     covers: ["termine-pages"],
@@ -49,7 +49,11 @@ export const calendarJourneys = [
       "ipad",
       "--route",
       "/termine",
-      ...expect("November 2026"),
+      ...expect("Vorlesungswoche 6 von 16"),
+      ...tap("Nächste Woche"),
+      ...expect("Vorlesungswoche 7 von 16"),
+      ...aria('button "Mo 23., 0 Termine, 4 Lehrveranstaltungen" [pressed]'),
+      ...tab("Monat"),
       ...tap("Nächster Monat"),
       ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
       "--resize",
@@ -58,6 +62,8 @@ export const calendarJourneys = [
       "500",
       ...expect("Dezember 2026", "Dienstag, 1. Dezember"),
       ...inView("Di 1., 0 Termine, 4 Lehrveranstaltungen"),
+      ...tab("Woche"),
+      ...expect("Vorlesungswoche 8 von 16"),
       ...tap("Zu heute"),
       ...expect("November 2026", "Vorlesungswoche 6 von 16"),
     ],
@@ -76,9 +82,9 @@ export const calendarJourneys = [
       "/termine",
       ...tap("Nächste Woche"),
       ...expect("Vorlesungswoche 7 von 16"),
-      ...tab("Monat"),
-      ...tap("Nächster Monat"),
-      ...expect("Dezember"),
+      ...tab("Semester"),
+      ...tap("Nächstes Semester"),
+      ...expect("SS 2027"),
     ],
   },
   {
@@ -88,7 +94,8 @@ export const calendarJourneys = [
     covers: ["termine-heute"],
     args: [
       ...monday("10:00"),
-      ...IPHONE,
+      "--viewport",
+      "ipad",
       "--route",
       "/termine",
       ...tap("Di 17., "),
@@ -107,6 +114,24 @@ export const calendarJourneys = [
     args: [...monday("10:00"), ...IPHONE, "--route", "/termine", ...tab("Monat"), ...inView("S100")],
   },
   {
+    // At a large text size the key under a phone's semester takes more than one line; the sheet's own height cut it off.
+    id: "termine-key",
+    area: "termine",
+    covers: ["termine-key"],
+    args: [
+      ...monday("10:00"),
+      ...IPHONE,
+      "--text-scale",
+      "1.6",
+      "--route",
+      "/termine",
+      ...tab("Semester"),
+      "--scroll",
+      "2000",
+      ...inView("Prüfung", "Frist", "Uni", "Prüfungsphase", "vorlesungsfrei"),
+    ],
+  },
+  {
     // A title in the month lets the tap through to its day: the press falls back to the middle of its box after the step's 10 s.
     id: "termine-more",
     area: "termine",
@@ -119,6 +144,7 @@ export const calendarJourneys = [
       "/termine",
       ...expect("November 2026"),
       ...tab("Alles"),
+      ...tab("Monat"),
       ...tap("New Horizons"),
       ...expect("Donnerstag, 29. Oktober"),
       ...aria('button "Do 29., 3 Termine, 5 Lehrveranstaltungen" [pressed]'),

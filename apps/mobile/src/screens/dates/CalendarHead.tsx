@@ -6,6 +6,7 @@ import { CalendarHeaderIcon } from "./CalendarHeaderIcon";
 const SCALES: readonly { key: DatesScale; label: string }[] = [
   { key: "week", label: "Woche" },
   { key: "month", label: "Monat" },
+  { key: "semester", label: "Semester" },
 ];
 
 export function ScaleSwitch({ scale, onScale }: { scale: DatesScale; onScale: (scale: DatesScale) => void }) {

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from "react-native";
 import type { DatesView } from "../../state/store";
 import { Button, Segmented, SPACE, Txt } from "../../ui";
-import { Steps } from "./CalendarHead";
+import { ScaleSwitch, Steps } from "./CalendarHead";
 import { newDateOn } from "./openItem";
 import type { CalendarPage } from "./useCalendarPage";
 
 /**
  * An iPad's one line over the calendar, in place of the page's title, which the sidebar names already: what is in sight, the way
- * through time, and what is shown.
+ * through time, and what is shown at which zoom.
  */
 export function CalendarToolbar({
   page,
@@ -63,6 +63,7 @@ export function CalendarToolbar({
           style={styles.middle}
           onPress={onTopics}
         />
+        <ScaleSwitch scale={page.scale} onScale={page.zoom} />
         <Button
           label="Neu"
           icon="plus"

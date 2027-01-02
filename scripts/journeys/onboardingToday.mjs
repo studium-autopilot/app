@@ -4,10 +4,10 @@ import { aria, ecoba, expect, inView, IPHONE, MENU, monday, next, showAll, tab, 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
   {
-    // The day tapped in the week stays chosen in the month.
+    // The day tapped in the week stays chosen in the month; the semester's sheet opens a day in its week.
     id: "termine-day",
     area: "termine",
-    covers: ["termine-week", "termine-month", "termine-day"],
+    covers: ["termine-week", "termine-month", "termine-semester", "termine-day"],
     args: [
       ...monday("10:00"),
       ...IPHONE,
@@ -18,6 +18,11 @@ export const onboardingTodayJourneys = [
       ...expect("Mittwoch, 18. November in 2 Tagen", "Abgabe Übungsblatt 4 S100 Mathe 12:00"),
       ...tab("Monat"),
       ...aria('button "Mi 18., 1 Termin, 3 Lehrveranstaltungen" [pressed]'),
+      ...tab("Semester"),
+      ...expect("WS 2026/27", "Vorlesungen 12.10. – 06.02."),
+      ...tap("Montag, 8. Februar"),
+      ...aria('tab "Woche" [selected]'),
+      ...expect("Montag, 8. Februar", "Klausur S100 Mathe"),
       "--tap-exact",
       "Zu heute",
       ...expect("Montag, 16. November heute"),

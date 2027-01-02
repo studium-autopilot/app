@@ -26,8 +26,8 @@ const LEAST_CANVAS = 560;
 const PEEK = 132;
 
 /**
- * Termine: one calendar, a week or a month at a time. A phone's week shows a picture of each day over the
- * chosen day on its time axis; the month names what is due. Under it, or beside it on a
+ * Termine: one calendar at three zooms (Philip, 29.12.: "best in class"). A phone's week shows a picture of each day over the
+ * chosen day on its time axis; the month names what is due; the semester is the planner on the wall. Under it, or beside it on a
  * wide iPad, the agenda: open registrations, then week by week what comes.
  */
 export function CalendarScreen() {
@@ -39,14 +39,14 @@ export function CalendarScreen() {
   const [view, setView] = useState<DatesView>(storedView);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const calendar = useCalendar(view);
+  const page = useCalendarPage(calendar.study.calendar);
   const refresh = useRefresh();
   const { regular, wide, gap, edge } = useLayout();
-  const page = useCalendarPage(calendar.study.calendar, regular ? "month" : undefined);
   const insets = useSafeAreaInsets();
   const rest = useScreenRest(regular);
   const { scale, selected } = page;
-  const rail = wide;
-  // Beside the month the agenda scrolls in a column of its own, which begins below the status bar.
+  const rail = wide && scale !== "semester";
+  // Beside a week or a month the agenda scrolls in a column of its own, which begins below the status bar.
   const focus = useWindowFocus({ ready: !regular || rest.value !== null, covered: rail ? 0 : insets.top });
   const swipe = useDaySwipe(page.stepDay);
   const show = (next: DatesView) => {
@@ -85,11 +85,13 @@ export function CalendarScreen() {
       </Arrive>
     </View>
   );
-  const agenda = <Agenda calendar={calendar} selected={selected} panel windowPlace={focus.place} />;
-  // ≡ floats over the lower right corner. Beside the month the rail keeps the room itself, and the page
-  // doesn't scroll by it.
+  const agenda = (
+    <Agenda calendar={calendar} selected={selected} panel={!(regular && scale === "week")} windowPlace={focus.place} />
+  );
+  // ≡ floats over the lower right corner. The planner ends above it, so no day of the last month lies under the button at rest;
+  // beside a week or a month the rail keeps the room itself, and the page doesn't scroll by it.
   const menuRoom = pageEnd(insets.bottom, edge) - SPACE.l;
-  const kept = wide ? 0 : PEEK;
+  const kept = scale === "semester" ? menuRoom : wide ? 0 : PEEK;
   const canvas = Math.max(LEAST_CANVAS, (rest.value ?? 0) - kept);
 
   return (
@@ -140,7 +142,7 @@ export function CalendarScreen() {
                     contentContainerStyle={{ gap, paddingBottom: menuRoom }}
                     nestedScrollEnabled
                   >
-                    {day}
+                    {scale === "month" ? day : null}
                     {agenda}
                   </ScrollView>
                 ) : null}
@@ -159,9 +161,9 @@ export function CalendarScreen() {
             <CalendarPages calendar={calendar} page={page} />
           </View>
         )}
-        {rail ? null : (
+        {rail || scale === "semester" ? null : (
           <View style={{ gap: gap * 1.5 }}>
-            {day}
+            {regular && scale === "week" ? null : day}
             {agenda}
           </View>
         )}
