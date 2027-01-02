@@ -35,6 +35,7 @@ import { RHETORIK_SHAPES } from "./codeShapes/rhetorik";
 import { SLAVISTIK_SHAPES } from "./codeShapes/slavistik";
 import { SOZIOLOGIE_2018_SHAPES } from "./codeShapes/soziologie2018";
 import { SOZIOLOGIE_SHAPES } from "./codeShapes/soziologie";
+import { SPORT_BACHELOR_SHAPES } from "./codeShapes/sportBachelor";
 import { UFG_SHAPES } from "./codeShapes/ufg";
 export interface CodeShape {
   /** The department whose handbook prints these codes (the catalogs' `department`). */
@@ -291,6 +292,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
   ...LA_MATHEMATIK_SHAPES,
   ...LA_ROMANISTIK_SHAPES,
   ...LA_SPORT_SHAPES,
+  ...SPORT_BACHELOR_SHAPES,
   ...MEDIENWISSENSCHAFT_SHAPES,
   ...NEBENFAECHER_WISO_SHAPES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES,

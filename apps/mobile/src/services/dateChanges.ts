@@ -5,11 +5,11 @@
  * rings what moved in one notification; a change found while notifications can't ring waits, as the marks stay.
  *
  * A date is matched across reads by what stays when it moves, never by its id, which for ILIAS and the central data carries the
- * day: an ILIAS deadline by its exercise, kind and title; a central date by its title; Alma's window of a course by the course.
- * Own entries never ring (the student moved them). A key two dates share is not compared (an ILIAS read that kept the old
- * deadline beside the new one), and its mark waits for a read where it is one again. Not a move: an estimate the source replaced
- * with the real date, a time the source names for the first time, and anything compared with a mark whose day has passed (last
- * year's exam of the same title).
+ * day: an ILIAS deadline by its exercise, kind and title; an Alma exam by its semester and title; a central date by its title;
+ * Alma's window of a course by the course. Own entries never ring (the student moved them). A key two dates share is not compared
+ * (an ILIAS read that kept the old deadline beside the new one), and its mark waits for a read where it is one again. Not a move:
+ * an estimate the source replaced with the real date, a time the source names for the first time, and anything compared with a
+ * mark whose day has passed (last year's exam of the same title).
  */
 import { titleKey, type IsoDate } from "@studium-autopilot/core";
 import type { RemindedMark } from "../data/deviceRepo";
@@ -24,14 +24,14 @@ export interface DateChange {
   firstRoom?: boolean;
 }
 
-/** An ILIAS deadline's key without its day (and time, when two share it): `iliasDeadlineEvents`. */
-const ILIAS_DAY = /\/\d{4}-\d{2}-\d{2}(?:T\d{4})?$/;
+/** The key of an ILIAS deadline (`iliasDeadlineEvents`) or an Alma exam without its day (and time, when two share it). */
+const ID_DAY = /\/\d{4}-\d{2}-\d{2}(?:T\d{4})?$/;
 
 export function matchKey(item: Reminded): string | null {
   const { event } = item;
   const sitting = event.resit ? "resit" : "main";
   if (event.source === "own") return null;
-  if (event.source === "ilias") return `${item.kind}|${event.id.replace(ILIAS_DAY, "")}`;
+  if (event.source === "ilias" || event.source === "alma") return `${item.kind}|${event.id.replace(ID_DAY, "")}`;
   if (event.course)
     return `${item.kind}|course|${event.course.semester}|${event.moduleCode ?? ""}|${event.course.kind}|${event.course.group ?? ""}`;
   return `${item.kind}|${sitting}|central|${titleKey(event.title)}`;

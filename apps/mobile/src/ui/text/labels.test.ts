@@ -33,4 +33,12 @@ describe("milestoneLabel", () => {
   it("names the milestone where the track has no rule of its own", () => {
     expect(milestoneLabel(withOrientation(undefined), "economics", "orientation")).toBe("Orientierungsprüfung");
   });
+
+  it("names the thesis itself where its block holds other modules too", () => {
+    const sport = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2026");
+    expect(milestoneLabel(sport, "standard", "thesis")).toBe("Bachelorarbeit");
+    expect(milestoneLabel(bundledCatalog("bsc-geographie-po2021"), "standard", "thesis")).toBe(
+      "Abschlussmodul: Bachelorarbeit",
+    );
+  });
 });

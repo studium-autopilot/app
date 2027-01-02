@@ -149,6 +149,8 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-ausland", "person.3"],
   ["-peking", "person.3"],
   ["-warschau", "person.3"],
+  ["-abschlussarbeit", "doc.text"],
+  ["-unfall", "exclamationmark.triangle"],
   ["-fachschaft", "person.3"],
 ];
 
