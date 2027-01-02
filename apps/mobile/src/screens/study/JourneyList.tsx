@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { PRESSED_OPACITY, RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { Diamond, GoalMark, HERE, StationMark } from "./JourneyMarks";
 import { journeySteps, type JourneyStep } from "./journeySteps";
-import type { JourneyView } from "./journeyModel";
+import { spokenDetail, type JourneyView } from "./journeyModel";
 
 /**
  * The Studienreise stacked, for the accessibility text sizes (Philip, 23.12.): on the winding path two stations' names ran into
@@ -78,7 +78,7 @@ export function JourneyList({
           if (milestone.semester) onSelect(milestone.semester);
         }}
         accessibilityRole="button"
-        accessibilityLabel={`${milestone.title}, ${milestone.detail}`}
+        accessibilityLabel={`${milestone.title}, ${spokenDetail(milestone)}`}
         style={({ pressed }) => [styles.row, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
       >
         <Rail>
@@ -88,7 +88,7 @@ export function JourneyList({
           <Txt variant="meta">{milestone.title}</Txt>
           {open ? (
             <Txt variant="meta" tone="muted">
-              {milestone.detail}
+              {spokenDetail(milestone)}
             </Txt>
           ) : null}
         </View>

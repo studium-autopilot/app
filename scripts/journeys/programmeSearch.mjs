@@ -88,6 +88,23 @@ export const programmeSearchJourneys = [
     ],
   },
   {
+    // Einstellungen › Studienbeginn: the first start's table, and Studium counts from a start of long ago up to today.
+    id: "studienbeginn-old",
+    area: "einstellungen",
+    covers: ["einst-start"],
+    args: [
+      ...monday("14:00"),
+      ...IPHONE,
+      "--route",
+      "/einstellungen",
+      ...tap("Deine Angaben", "Studienbeginn", "Frühere Jahre", "Frühere Jahre", "WS 2014/15"),
+      ...expect("Jetzt im 25. Fachsemester"),
+      "--link",
+      "/studium",
+      ...expect("25. FS · WS 2026/27"),
+    ],
+  },
+  {
     // "Mein Studiengang fehlt": the programme comes from the university's list, never typed, and Weiter waits for the pick. A
     // search after the pick leaves it picked and in sight. The web harness has no "Fehlt etwas?" receiver, so going on sends
     // nothing.

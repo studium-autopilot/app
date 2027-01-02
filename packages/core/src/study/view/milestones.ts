@@ -6,18 +6,51 @@
  */
 
 import { addDays, daysBetween, daysInMonth, isoFromParts, type IsoDate } from "../../time/isoDate";
-import { chosenTrack } from "../catalog/lookup";
+import { degreeOf } from "../catalog/degree";
+import { catalogModule, chosenTrack } from "../catalog/lookup";
+import { precedesPos } from "../catalog/poChoice";
+import { programmeOf } from "../catalog/registry";
 import type { StudyData } from "../data";
 import { isDone, stateOf } from "../plan/status";
+import type { StudyProfile } from "../profile";
 import { thesisRulesOf } from "../regulations/partRules";
 import { studyRulesOf } from "../regulations/registry";
 import type { Sourced, StudyWhen } from "../regulations/types";
 import { type EctsSummary } from "../rules/ects";
 import { trackRules } from "../rules/track";
+import type { ModuleCode } from "../../moduleCode";
 
 import { nthStudySemester, type StudySemester, type StudyTimeline } from "../semester/studySemesters";
 
 import type { JourneyStation, Milestone, MilestoneKind } from "./progress";
+
+/**
+ * What the app can say of a past step that isn't done (`Milestone.late`): missed where the student's entries say so, a module of
+ * it entered as failed; nothing while the thesis is under way; else only that no result is entered. Where the Orientierungsprüfung
+ * leaves a choice, a failed module counts only while its group isn't met by the others.
+ */
+function lateState(data: StudyData, kind: MilestoneKind, part: number | undefined): Milestone["late"] {
+  const rules = trackRules(data.catalog, data.profile.track);
+  const orientation = part === undefined ? rules.orientation : rules.parts?.[part]?.orientation;
+  const thesis = rules.thesis ? [rules.thesis] : [];
+  const statusOf = (code: ModuleCode) => stateOf(data.modules, code)?.status;
+  const passedEcts = (code: ModuleCode) =>
+    isDone(statusOf(code) ?? "open") ? (catalogModule(data.catalog, code)?.ects ?? 0) : 0;
+  const met = (orientation?.groups ?? []).filter(
+    (group) => group.modules.reduce((ects, code) => ects + passedEcts(code), 0) >= group.requiredEcts,
+  );
+  const unmet = (orientation?.modules ?? []).filter((code) => !met.some((group) => group.modules.includes(code)));
+  const statuses = (kind === "orientation" ? unmet : kind === "thesis" ? thesis : []).map(statusOf);
+  if (statuses.includes("failed")) return "missed";
+  const underWay = kind === "thesis" && (statuses.includes("running") || statuses.includes("registered"));
+  return underWay ? undefined : "unentered";
+}
+
+/** Whether every part of the student's programme has a PO in the app their study start can fall under. */
+function hasOwnPo(profile: StudyProfile): boolean {
+  const start = profile.studyStart;
+  return start === null || !(degreeOf(profile)?.parts ?? [programmeOf(profile)]).some((id) => precedesPos(id, start));
+}
 
 function lastDay(date: IsoDate, months: readonly number[] | undefined): IsoDate {
   const first = months?.[0];
@@ -71,6 +104,9 @@ export function milestones(
     }: { estimated?: boolean; rule?: Sourced | null; months?: readonly number[]; part?: number } = {},
   ) => {
     if (!entry || !date) return;
+    // The thesis takes its semester: no day of it has passed while the semester runs.
+    const past = (kind === "thesis" ? entry.semester.end : lastDay(date, months)) < today;
+    const late = done === false && past ? lateState(data, kind, part) : undefined;
     const sourced =
       rule && rule.sources.length > 0
         ? { rule: { sources: rule.sources, ...(rule.unconfirmed ? { unconfirmed: true as const } : {}) } }
@@ -82,7 +118,8 @@ export function milestones(
       date,
       studySemester: entry.studySemester,
       done,
-      past: lastDay(date, months) < today,
+      past,
+      ...(late ? { late } : {}),
       ...reach,
       estimated,
       ...(months ? { months } : {}),
@@ -145,12 +182,16 @@ export function milestones(
       entry ? { estimated: entry.semester.estimated } : undefined,
     );
   }
-  const last = timeline.semesters[timeline.semesters.length - 1];
+  // The timeline runs on to today; the regular study time ended where it did. Once every ECTS is in, the step is the degree
+  // itself: a student who finished later didn't reach it back then.
+  const last =
+    (ects.complete ? undefined : bySemester(rules.regularStudySemesters)) ??
+    timeline.semesters[timeline.semesters.length - 1];
   const reached = ects.complete;
   add("degree", last, last?.semester.end, reached);
   // Past the timeline (FS 9 of a six-semester Bachelor): its own entry, which the journey shows only where it runs that far.
-  // Where the ordinance sets no last study semester, there is no such station.
-  const lastSemester = rules.maxStudySemesters;
+  // Where the ordinance sets no last study semester, there is no such station; nor under a PO that isn't the student's.
+  const lastSemester = hasOwnPo(profile) ? rules.maxStudySemesters : null;
   if (lastSemester !== null) {
     const final = stations.find((s) => s.entry.studySemester === lastSemester)?.entry ?? {
       semester: nthStudySemester(profile, data.calendar, today, lastSemester),

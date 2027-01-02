@@ -241,7 +241,8 @@ export const studyProgress: ToolDefinition = {
             kind: milestone.kind,
             part: milestone.part,
             date: milestone.date,
-            state: milestone.done === null ? "unknown" : milestone.done ? "done" : "open",
+            // Past and not done: mostly no result is entered, so it never reads as missed; a failed module says so itself.
+            state: milestone.done ? "done" : milestone.done === null || milestone.past ? "unknown" : "open",
             past: milestone.past,
             estimated: milestone.estimated,
           }),

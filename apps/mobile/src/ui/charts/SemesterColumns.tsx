@@ -30,7 +30,7 @@ export interface ColumnCell {
   onPress?: () => void;
 }
 
-export type MarkerState = "done" | "open" | "missed";
+export type MarkerState = "done" | "open" | "missed" | "unentered";
 
 export interface ColumnMarker {
   key: string;

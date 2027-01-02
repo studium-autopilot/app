@@ -101,7 +101,7 @@ export function StationMark({ station, selected }: { station: StationView; selec
   );
 }
 
-/** A milestone's diamond: filled when done, dashed when optional, its edge in the colour of its state. Also the key's swatch. */
+/** A milestone's diamond: filled when done, grey when no result is entered, dashed when optional, its edge in the colour of its state. Also the key's swatch. */
 export function Diamond({ state, open = false }: { state: DiamondState; open?: boolean }) {
   const { colors } = useTheme();
   const edge =
@@ -109,12 +109,19 @@ export function Diamond({ state, open = false }: { state: DiamondState; open?: b
       ? colors.good
       : state === "missed"
         ? colors.bad
-        : state === "option"
+        : state === "option" || state === "unentered"
           ? colors.muted
           : state === "passed"
             ? colors.faint
             : colors.accentText;
-  const fill = state === "done" ? colors.good : open ? colors.accentSoft : colors.card;
+  const fill =
+    state === "done"
+      ? colors.good
+      : open
+        ? colors.accentSoft
+        : state === "unentered"
+          ? colors.borderStrong
+          : colors.card;
   return (
     <View
       style={[

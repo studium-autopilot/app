@@ -7,7 +7,7 @@
  */
 import type { IsoDate } from "../../time/isoDate";
 import { compareSemesters, semesterOfDate, type SemesterName } from "../semester/semesterName";
-import { PICKABLE_PROGRAMMES, type Degree, type Programme, type ProgrammeId } from "./registry";
+import { PICKABLE_PROGRAMMES, PROGRAMMES, type Degree, type Programme, type ProgrammeId } from "./registry";
 
 /** A programme across its POs, as the picker lists it: the newest PO's name, its POs newest first. */
 export interface ProgrammeFamily {
@@ -52,6 +52,12 @@ export function programmeFamilies(programmes: readonly Programme[] = PICKABLE_PR
 const running = (programme: Programme, today: IsoDate) => programme.po.until === null || today <= programme.po.until;
 const appliesTo = (programme: Programme, start: SemesterName) =>
   programme.po.from === null || compareSemesters(programme.po.from, start) <= 0;
+
+/** Whether a study start lies before the first semester of every PO the app has of a programme, so it doesn't have the student's own. */
+export function precedesPos(id: ProgrammeId, start: SemesterName): boolean {
+  const own = PROGRAMMES.find((programme) => programme.id === id);
+  return own !== undefined && !PROGRAMMES.some((one) => one.family === own.family && appliesTo(one, start));
+}
 
 /**
  * The POs a student who started in `studyStart` may study under on `today`, newest first: the one their start falls under and

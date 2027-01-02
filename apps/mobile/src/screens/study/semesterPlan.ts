@@ -101,7 +101,7 @@ function moduleCell(study: StudyData, module: ProgressModule, index: number): Pl
 
 function markerState(milestone: Milestone): MarkerState {
   if (milestone.done === true) return "done";
-  return milestone.done === false && milestone.past ? "missed" : "open";
+  return milestone.late ?? "open";
 }
 
 function columnMeta(semester: ProgressSemester): string {

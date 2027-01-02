@@ -44,6 +44,7 @@ export {
   poChoices,
   poForStart,
   poOfFamily,
+  precedesPos,
   programmeFamilies,
   type ProgrammeFamily,
 } from "./catalog/poChoice";
