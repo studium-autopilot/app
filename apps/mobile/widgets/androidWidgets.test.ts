@@ -80,6 +80,13 @@ describe("Android's widget declarations", () => {
     for (const xml of providers) expect(xml).toContain('android:widgetCategory="home_screen|not_keyguard"');
   });
 
+  it("say their smallest size so that a launcher keeps to it: Android ignores one above the default size", () => {
+    const size = (xml: string, name: string) => Number(new RegExp(`android:${name}="(\\d+)dp"`).exec(xml)?.[1]);
+    for (const xml of providers)
+      for (const side of ["Width", "Height"])
+        expect(size(xml, `minResize${side}`)).toBeLessThanOrEqual(size(xml, `min${side}`));
+  });
+
   it("name and describe each widget as iOS does", () => {
     const text = (name: string) => new RegExp(`<string name="${name}">([^<]*)<`).exec(strings)?.[1];
     const ios = (config.plugins ?? [])
