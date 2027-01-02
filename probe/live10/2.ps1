@@ -1,9 +1,7 @@
 param([string]$Out, [string]$Probe)
-. "$Probe\share.ps1"; Start-Sleep 10; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA), screen $([Disp]::Set(1920, 1440))"; App-Again; Clear-Desk; $esc = { [Windows.Forms.SendKeys]::SendWait('{ESC}') }
-'--- 1 Alle teilen'; To-New; Clear-Recv; Share-It; Start-Sleep 5; State 'open'; Front-Is; Shot '1-open'
-'--- 2a Esc'; & $esc; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
-'--- 2b again, a click on the app beside it'; To-New; Share-It; Start-Sleep 5; State 'open'; Shot '2-again'; Click 380 1250; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
-'--- 2c again, a click on the desktop'; To-New; Share-It; Start-Sleep 5; State 'open'; Click 100 600; foreach ($i in 1, 2) { Start-Sleep 1; State "+$i s" }; Alive
-'--- 2d again, picked'; To-New; Share-It; Start-Sleep 5; State 'open'; PressSheet 'Probe Empfang'; Start-Sleep 4; State 'after'; Recv; Alive
-'--- 3a a second press while the first is open'; To-New; Share-It; Start-Sleep 5; State 'first'; Click $gx $gy; Start-Sleep 4; State 'pressed on the same place, +4 s'; Shot '3-second'; Front-Is; Click $gx $gy; Start-Sleep 5; State 'pressed once more, +5 s'; Shot '4-third'; Front-Is; & $esc; Start-Sleep 2; State 'after Esc'
-'--- 3b two quick presses'; To-New; Share-It; Start-Sleep -Milliseconds 250; Click $gx $gy; foreach ($i in 3, 4, 12) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '5-quick'; Explorers; & $esc; Start-Sleep 2; State 'after Esc'; Alive; Explorers
+. "$Probe\share.ps1"; Start-Sleep 10; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA), screen $([Disp]::Set(1920, 1440))"; App-Again; Clear-Desk
+'--- basics'; To-New; Clear-Recv; Share-It; Start-Sleep 5; State 'open'; Front-Is; Shot '1-open'; Away; Start-Sleep 2; State 'away'; Alive
+foreach ($s in 5, 10) { "--- the share window comes only after $s s"; To-New; Freeze; Share-It; Start-Sleep $s; State "after $s s"; Thaw; foreach ($i in 2, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot "2-slow-$s"; Away; Start-Sleep 2; State 'away once'; Front-Is; Shot "3-slow-$s-away"; Start-Sleep 6; State '6 s later'; Explorers; Alive }
+'--- slow, then picked'; To-New; Clear-Recv; Freeze; Share-It; Start-Sleep 7; Thaw; Start-Sleep 4; State 'open'; PressSheet 'Probe Empfang'; Start-Sleep 5; State 'after'; Recv; Alive
+'--- a second share while one is open: a click in the app, then Alle teilen'; To-New; Share-It; Start-Sleep 5; State 'first'; Beside; Start-Sleep 2; State 'clicked in the app'; Click $gx $gy; foreach ($i in 2, 3, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '4-second'; Clear-Recv; PressSheet 'Probe Empfang'; Start-Sleep 4; State 'picked'; Recv; Explorers
+'--- a second press at once'; To-New; Share-It; Start-Sleep 5; Click $gx $gy; foreach ($i in 2, 3, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '5-press'; Away; Start-Sleep 2; State 'away'; Explorers

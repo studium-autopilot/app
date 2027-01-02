@@ -40,3 +40,10 @@ function Share-It { $g = Elements (App) | ? { $_.Current.Name -match $group } | 
   if (-not $g.Current.IsOffscreen -and $r.Width -gt 5 -and $script:gx -lt 1900 -and $script:gy -lt 1390) { Click $script:gx $script:gy; "pressed by mouse at $r" } else { $g.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); "pressed without the mouse, $r" } }
 # Does the app answer the mouse: goes into choosing and back.
 function Alive { Press '^Ausw' (App); Start-Sleep 2; $a = There '^Fertig$'; if ($a) { Press '^Fertig$' (App) | Out-Null; Start-Sleep 1 }; "app takes clicks: $a" }
+Add-Type -Namespace Probe -Name Slow -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(System.IntPtr h); [DllImport("ntdll.dll")] public static extern int NtResumeProcess(System.IntPtr h);'
+# A slow PC: whoever draws the share window stands still for some seconds.
+function Freeze { $script:still = @(Get-Process ShellExperienceHost, ShareHost -ErrorAction SilentlyContinue); "stands still: $(($still | % { "$($_.ProcessName) $([Probe.Slow]::NtSuspendProcess($_.Handle))" }) -join ', ')" }
+function Thaw { foreach ($h in $still) { if (-not $h.HasExited) { [void][Probe.Slow]::NtResumeProcess($h.Handle) } }; "goes on, gone meanwhile: $(@($still | ? { $_.HasExited }).Count)" }
+# The way out a student has on this Windows: Esc on 10, the X on 11.
+function Away { if ([Environment]::OSVersion.Version.Build -lt 22000) { [Windows.Forms.SendKeys]::SendWait('{ESC}') } else { PressSheet '^Close$' } }
+function Beside { Click 380 1250 }

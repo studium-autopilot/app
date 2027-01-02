@@ -1,0 +1,7 @@
+param([string]$Out, [string]$Probe)
+. "$Probe\share.ps1"; Start-Sleep 10; "UAC $((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).EnableLUA), screen $([Disp]::Set(1920, 1440))"; App-Again; Clear-Desk
+'--- basics'; To-New; Clear-Recv; Share-It; Start-Sleep 5; State 'open'; Front-Is; Shot '1-open'; Away; Start-Sleep 2; State 'away'; Alive
+foreach ($s in 5, 10) { "--- the share window comes only after $s s"; To-New; Freeze; Share-It; Start-Sleep $s; State "after $s s"; Thaw; foreach ($i in 2, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot "2-slow-$s"; Away; Start-Sleep 2; State 'away once'; Front-Is; Shot "3-slow-$s-away"; Start-Sleep 6; State '6 s later'; Explorers; Alive }
+'--- slow, then picked'; To-New; Clear-Recv; Freeze; Share-It; Start-Sleep 7; Thaw; Start-Sleep 4; State 'open'; PressSheet 'Probe Empfang'; Start-Sleep 5; State 'after'; Recv; Alive
+'--- a second share while one is open: a click in the app, then Alle teilen'; To-New; Share-It; Start-Sleep 5; State 'first'; Beside; Start-Sleep 2; State 'clicked in the app'; Click $gx $gy; foreach ($i in 2, 3, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '4-second'; Clear-Recv; PressSheet 'Probe Empfang'; Start-Sleep 4; State 'picked'; Recv; Explorers
+'--- a second press at once'; To-New; Share-It; Start-Sleep 5; Click $gx $gy; foreach ($i in 2, 3, 4) { Start-Sleep $i; State "+$i s" }; Front-Is; Shot '5-press'; Away; Start-Sleep 2; State 'away'; Explorers

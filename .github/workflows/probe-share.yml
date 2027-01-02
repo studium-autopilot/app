@@ -121,7 +121,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with: { name: w10-30, path: out/30, retention-days: 7, if-no-files-found: ignore }
   windows11:
-    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
