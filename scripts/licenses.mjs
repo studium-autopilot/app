@@ -24,6 +24,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { knownEntry, knownTexts, textSource } from "./licenses-known.mjs";
 import { pdfReaderEntries } from "./licenses-pdfium.mjs";
+import { skiaEntries } from "./licenses-skia.mjs";
 import { bundleDir, exportBundles, exportEnv, PLATFORMS } from "./release-bundle.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -346,6 +347,7 @@ async function main() {
     entries.set(name, { name, version, license, text: await joinedTextFor(name, version, ...[text].flat()) });
   }
 
+  for (const entry of await skiaEntries(root, textFor)) entries.set(entry.name, entry);
   for (const { name, version, license, text } of FONTS)
     entries.set(name, { name, version, license, text: readFileSync(join(root, text), "utf8") });
   for (const entry of await windowsEntries()) entries.set(entry.name, entry);
