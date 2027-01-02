@@ -84,7 +84,6 @@ export function TodayTiles({
     shallowEqual,
   );
   const openExam = useOpenExam();
-  const examless = noExam(missing, useNoExamReason(today), planElsewhere(study.catalog).exams?.name);
   const { regular } = useLayout();
   const deadline = tiles.nextDeadline;
   const exam = tiles.nextExams[0];
@@ -93,6 +92,7 @@ export function TodayTiles({
   const phase = semesterValue(tiles.week, today);
   const studySemester = tiles.studySemester;
   const missing = useMissingData();
+  const examless = noExam(missing, useNoExamReason(today), planElsewhere(study.catalog).exams?.name);
   const none = noDeadline(missing);
   const learn = learnTile(
     plan,

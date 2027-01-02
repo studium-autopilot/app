@@ -273,6 +273,7 @@ const input = (programme: string): StudyInput => {
     ilias: [],
     own: [],
     eventStates: [],
+    enrollments: null,
     courses: [],
     memberships: [],
     timetables: { central: NONE, alma: NONE },
