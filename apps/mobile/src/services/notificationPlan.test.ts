@@ -216,6 +216,27 @@ describe("notification plan", () => {
     expect(JSON.stringify(dateChangesText(moved, "2026-11-22"))).not.toMatch(/geheim|Übungsblatt/);
   });
 
+  it("names a central enrollment date by its module code, never by the course's title", () => {
+    const window = event({
+      id: "central:belegfrist",
+      source: "central",
+      title: "Belegfrist S100 Beispielseminar zur Datenanalyse",
+      category: "deadline",
+      start: "2026-11-16",
+      end: "2026-11-27",
+      endMinute: 1439,
+      moduleCode: "S100",
+      registration: { kind: "course", from: "2026-11-16", until: "2026-11-27", untilMinute: 1439 },
+      enrollsIn: { semester: "WS 2026/27", title: "Beispielseminar zur Datenanalyse" },
+    });
+    const planned = planNotifications(planData([window]), "2026-11-09", NOW);
+    expect(planned.map((p) => notificationText(p).body)).toEqual([
+      "Belegfrist in S100: ab heute",
+      "Belegfrist in S100: bis morgen, 23:59",
+      "Belegfrist in S100: bis heute, 23:59",
+    ]);
+  });
+
   it("uses own and central titles, which are the student's or public", () => {
     const planned = planNotifications(planData([exam]), "2026-11-09", NOW);
     expect(planned.map((p) => notificationText(p).body)).toEqual([

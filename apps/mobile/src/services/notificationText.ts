@@ -38,6 +38,7 @@ const inModule = (word: string, code: ModuleCode | undefined) => (code ? `${word
  */
 export function eventLabel(event: StudyEvent): string {
   if (event.course) return courseName(event.moduleCode, event.course.kind);
+  if (event.enrollsIn) return inModule("Belegfrist", event.moduleCode);
   if (lockScreenTitle(event) !== null) return eventTitle(event);
   if (event.source === "ilias") {
     if (isPeerFeedback(event)) return inModule("Feedback", event.moduleCode);
