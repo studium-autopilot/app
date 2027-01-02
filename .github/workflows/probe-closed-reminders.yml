@@ -225,3 +225,46 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: realreview, path: out, retention-days: 7 }
+  review2:
+    if: contains(github.event.head_commit.message, '[review2]')
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2025, windows-11-arm] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { name: refreshbuild, path: real, run-id: 53320403565, github-token: "${{ github.token }}" }
+      - run: |
+          New-Item -ItemType Directory package | Out-Null; tar -xf real/package.tar -C package; Copy-Item probe/real/*, probe/click.ps1 package -Force
+          powershell -NoProfile -ExecutionPolicy Bypass -File probe/real/review2.ps1 -Package "$PWD\package" -Out "$PWD\out" -What check
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "review2-${{ matrix.os }}", path: out, retention-days: 7 }
+  review2release:
+    if: contains(github.event.head_commit.message, '[review2]')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, path: probe-branch }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, ref: 7c021b83a7f7a56f927b33bea2eba743c61102f1, path: app }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { package_json_file: app/package.json }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - working-directory: app
+        run: |
+          pnpm install --frozen-lockfile
+          node apps/desktop/scripts/dist-store.mjs --placeholder-identity; if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory ../package | Out-Null
+          Remove-Item artifacts\desktop-store\unpacked\AppxBlockMap.xml, 'artifacts\desktop-store\unpacked\`[Content_Types`].xml' -ErrorAction SilentlyContinue
+          Copy-Item artifacts\desktop-store\unpacked ../package/pkg -Recurse; Copy-Item (Get-Command node).Source ../package/node.exe
+          Copy-Item ../probe-branch/probe/real/*, ../probe-branch/probe/click.ps1 ../package
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe-branch/probe/real/review2.ps1 -Package "$PWD\package" -Out "$PWD\out" -What release
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: review2-release, path: out, retention-days: 7 }
