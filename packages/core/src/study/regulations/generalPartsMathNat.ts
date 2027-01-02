@@ -2,9 +2,10 @@
  * The exam rules of the Mathematisch-Naturwissenschaftliche Fakultät's programmes that still have an Allgemeiner Teil of their
  * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), M.Sc. Chemie (AT 2012), B.Sc.
  * Biochemie (AT 2014), M.Sc. Biochemistry (AT 2012), B.Sc. Nano-Science (AT 2013) and M.Sc. Nano-Science (AT 2014). Each with its
- * paragraph and the page of the Amtliche Bekanntmachungen it stands on (read 12.12.2026 and 02.01.2027); what an AT doesn't say is null, never a Rahmenordnung's value. None of them has an Überdenkung, a deadline for a
- * Nachteilsausgleich (the AT lets the Prüfungsausschuss allow another form on a medical certificate) or a grace period for
- * retakes; each counts a retake's deadline in semesters after a failed attempt (which one, `fromPrevious` says).
+ * paragraph and the page of the Amtliche Bekanntmachungen it stands on (read 12.12.2026 and 02.01.2027); what an AT doesn't say is
+ * null, never a Rahmenordnung's value. None of them has an Überdenkung, a deadline for a Nachteilsausgleich (the AT lets the
+ * Prüfungsausschuss allow another form on a medical certificate) or a grace period for retakes; each counts a retake's deadline in
+ * semesters after a failed attempt (which one, `fromPrevious` says).
  */
 import type { ExamProcedure, RuleSource } from "./types";
 
