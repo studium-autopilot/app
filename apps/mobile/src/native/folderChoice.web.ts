@@ -12,8 +12,14 @@ export type { FolderChoice, FolderState, PickProblem, PickResult } from "./folde
 
 const folder = desktopBridge()?.folder ?? null;
 
-function stateOf({ folder: path, chosen, picks, status }: DesktopFolderState): FolderState {
-  const place = { uri: `${fileUri(path, [])}#${picks}`, name: chosen ? path : "" };
+const placeOf = ({ folder: path, chosen, picks }: DesktopFolderState) => ({
+  uri: `${fileUri(path, [])}#${picks}`,
+  name: chosen ? path : "",
+});
+
+function stateOf(state: DesktopFolderState): FolderState {
+  const { status } = state;
+  const place = placeOf(state);
   if (status === "lost") return { kind: "lost", ...place };
   return { kind: "ready", ...place, ...(status === "moving" ? { moving: true as const } : {}) };
 }
@@ -22,7 +28,7 @@ export const folderChoice: FolderChoice | null = folder && {
   state: async () => stateOf(await folder.state()),
   async pick() {
     const kind = await folder.pick();
-    if (kind === "picked") return { kind };
+    if (kind === "picked") return { kind, ...placeOf(await folder.state()) };
     return kind === "same" || kind === "cancelled" ? { kind: "cancelled" } : { kind };
   },
   onChange: (listener) => folder.onChange((state) => listener(stateOf(state))),

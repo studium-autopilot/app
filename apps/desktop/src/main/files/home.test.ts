@@ -129,7 +129,7 @@ it("loses nothing wherever a move is cut off, and goes on at the next start", as
 
     const next = start();
     await next.home.resume();
-    expect(filesIn(target)).toMatchObject(DOCUMENTS);
+    expect(filesIn(target)).toEqual(DOCUMENTS);
     expect(next.home.folder()).toBe(target);
     expect(existsSync(old)).toBe(false);
 
