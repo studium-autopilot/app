@@ -16,8 +16,16 @@ import bedFranzoesisch2015 from "../../../../data/catalogs/bed-franzoesisch-po20
 import bedFranzoesisch2022 from "../../../../data/catalogs/bed-franzoesisch-po2022.json";
 import bedGeographie2021 from "../../../../data/catalogs/bed-geographie-po2021.json";
 import bedGeschichte from "../../../../data/catalogs/bed-geschichte-po2015.json";
+import bedInformatik2021 from "../../../../data/catalogs/bed-informatik-po2021.json";
+import bedIslam2020 from "../../../../data/catalogs/bed-islamische-religionslehre-po2020.json";
+import bedItalienisch2015 from "../../../../data/catalogs/bed-italienisch-po2015.json";
+import bedItalienisch2022 from "../../../../data/catalogs/bed-italienisch-po2022.json";
+import bedKathTheol from "../../../../data/catalogs/bed-katholische-theologie-po2015.json";
+import bedLatein from "../../../../data/catalogs/bed-latein-po2015.json";
 import bedMathematik2018 from "../../../../data/catalogs/bed-mathematik-po2018.json";
 import bedMathematik2026 from "../../../../data/catalogs/bed-mathematik-po2026.json";
+import bedNwt2015 from "../../../../data/catalogs/bed-nwt-po2015.json";
+import bedNwt2025 from "../../../../data/catalogs/bed-nwt-po2025.json";
 import bedPhil2015 from "../../../../data/catalogs/bed-philosophie-ethik-po2015.json";
 import bedPhil2026 from "../../../../data/catalogs/bed-philosophie-ethik-po2026.json";
 import bedPhysik2015 from "../../../../data/catalogs/bed-physik-po2015.json";
@@ -38,8 +46,15 @@ import medEvTheol from "../../../../data/catalogs/med-evangelische-theologie-po2
 import medFranzoesisch2022 from "../../../../data/catalogs/med-franzoesisch-po2022.json";
 import medGeographie2021 from "../../../../data/catalogs/med-geographie-po2021.json";
 import medGeschichte from "../../../../data/catalogs/med-geschichte-po2018.json";
+import medInformatik2021 from "../../../../data/catalogs/med-informatik-po2021.json";
+import medIslam2020 from "../../../../data/catalogs/med-islamische-religionslehre-po2020.json";
+import medItalienisch2022 from "../../../../data/catalogs/med-italienisch-po2022.json";
+import medKathTheol from "../../../../data/catalogs/med-katholische-theologie-po2018.json";
+import medLatein from "../../../../data/catalogs/med-latein-po2018.json";
 import medMathematik2018 from "../../../../data/catalogs/med-mathematik-po2018.json";
 import medMathematik2026 from "../../../../data/catalogs/med-mathematik-po2026.json";
+import medNwt2018 from "../../../../data/catalogs/med-nwt-po2018.json";
+import medNwt2025 from "../../../../data/catalogs/med-nwt-po2025.json";
 import medPhil2018 from "../../../../data/catalogs/med-philosophie-ethik-po2018.json";
 import medPhil2026 from "../../../../data/catalogs/med-philosophie-ethik-po2026.json";
 import medPhysik2018 from "../../../../data/catalogs/med-physik-po2018.json";
@@ -65,8 +80,16 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", bedFranzoesisch2015),
   programme("teaching", bedGeographie2021),
   programme("teaching", bedGeschichte),
+  programme("teaching", bedInformatik2021),
+  programme("teaching", bedIslam2020),
+  programme("teaching", bedItalienisch2022),
+  programme("teaching", bedItalienisch2015),
+  programme("teaching", bedKathTheol),
+  programme("teaching", bedLatein),
   programme("teaching", bedMathematik2026),
   programme("teaching", bedMathematik2018),
+  programme("teaching", bedNwt2025),
+  programme("teaching", bedNwt2015),
   programme("teaching", bedPhil2026),
   programme("teaching", bedPhil2015),
   programme("teaching", bedPhysik2025),
@@ -89,8 +112,15 @@ export const TEACHING: readonly Bundled[] = [
   programme("teaching", medEvTheol),
   programme("teaching", medGeographie2021),
   programme("teaching", medGeschichte),
+  programme("teaching", medInformatik2021),
+  programme("teaching", medIslam2020),
+  programme("teaching", medItalienisch2022),
+  programme("teaching", medKathTheol),
+  programme("teaching", medLatein),
   programme("teaching", medMathematik2026),
   programme("teaching", medMathematik2018),
+  programme("teaching", medNwt2025),
+  programme("teaching", medNwt2018),
   programme("teaching", medPhil2026),
   programme("teaching", medPhil2018),
   programme("teaching", medPhysik2025),

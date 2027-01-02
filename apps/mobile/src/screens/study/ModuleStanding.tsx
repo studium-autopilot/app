@@ -62,15 +62,26 @@ function Opens({
   );
 }
 
-/** The module's status as a framed button with a pencil: what it is, and that a tap changes it. */
-function StatusButton({ status, onPress }: { status: ModuleStatus; onPress: () => void }) {
+/** The module's status as a framed button with a pencil: what it is, and that a tap changes it. Alma's refusal wins over "angemeldet". */
+function StatusButton({
+  status,
+  refused,
+  onPress,
+}: {
+  status: ModuleStatus;
+  refused: string | null;
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
-  const tone = MODULE_STATUS_TONE[status] === "neutral" ? "muted" : TONE_TEXT[MODULE_STATUS_TONE[status]];
+  const said = status === "registered" ? refused : null;
+  const label = said ?? MODULE_STATUS_LABEL[status];
+  const tint = said ? "warn" : MODULE_STATUS_TONE[status];
+  const tone = tint === "neutral" ? "muted" : TONE_TEXT[tint];
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Status ${MODULE_STATUS_LABEL[status]}, ändern`}
+      accessibilityLabel={`Status ${label}, ändern`}
       hitSlop={SPACE.s}
       style={({ pressed }) => [
         styles.status,
@@ -78,7 +89,7 @@ function StatusButton({ status, onPress }: { status: ModuleStatus; onPress: () =
       ]}
     >
       <Txt variant="meta" weight="semibold" tone={tone} style={styles.word}>
-        {MODULE_STATUS_LABEL[status]}
+        {label}
       </Txt>
       <Icon name="pencil" size={ICON.chevron} color={colors.muted} />
     </Pressable>
@@ -105,6 +116,7 @@ export function ModuleStanding({
   headline,
   exam,
   examExpected,
+  refused,
   today,
   scale,
   gradeLacks,
@@ -116,6 +128,8 @@ export function ModuleStanding({
   headline: ModuleHeadline;
   exam: Exam | null;
   examExpected: boolean;
+  /** Alma's word where it lists the module as not registered ("nicht zugelassen"). */
+  refused: string | null;
   today: IsoDate;
   /** Passed, and the module has a grade the student hasn't entered. */
   gradeLacks: boolean;
@@ -193,7 +207,7 @@ export function ModuleStanding({
             </Opens>
           </View>
         ) : null}
-        <StatusButton status={status} onPress={change} />
+        <StatusButton status={status} refused={refused} onPress={change} />
       </View>
       {shownFacts && !oneLine ? (
         <Opens onPress={open} label={facts.join(", ")}>

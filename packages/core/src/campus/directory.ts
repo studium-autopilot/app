@@ -34,13 +34,18 @@ interface Scope {
   departments: ReadonlySet<string>;
   degrees: ReadonlySet<Degree>;
   byDepartment: ReadonlyMap<string, ReadonlySet<Degree>>;
+  /** The programmes' families (`Programme.family`): the id without the PO. */
+  families: ReadonlySet<string>;
 }
 
 function scopeOf(input: DirectoryInput): Scope {
   const departments = new Set<string>();
   const degrees = new Set<Degree>();
   const byDepartment = new Map<string, Set<Degree>>();
-  const add = (department: string | null | undefined, degree: Degree | undefined) => {
+  const families = new Set<string>();
+  const add = (department: string | null | undefined, known: (typeof PROGRAMMES)[number] | undefined) => {
+    const degree = known?.degree;
+    if (known) families.add(known.family);
     if (department) departments.add(department);
     if (degree) {
       degrees.add(degree);
@@ -56,19 +61,19 @@ function scopeOf(input: DirectoryInput): Scope {
   };
   if (typeof input === "string") {
     const known = PROGRAMMES.find((p) => p.id === input);
-    add(known?.department, known?.degree);
+    add(known?.department, known);
   } else if (input.composition?.parts.length) {
     if (input.department) departments.add(input.department);
     for (const part of input.composition.parts) {
       const known = PROGRAMMES.find((p) => p.id === part.id);
-      add(part.department ?? known?.department, known?.degree);
+      add(part.department ?? known?.department, known);
     }
   } else {
     const known = PROGRAMMES.find((p) => p.id === input.id);
-    add(input.department ?? known?.department, known?.degree);
+    add(input.department ?? known?.department, known);
   }
   if (!degrees.size) degrees.add("bachelor");
-  return { departments, degrees, byDepartment };
+  return { departments, degrees, byDepartment, families };
 }
 
 const degreesFor = (scope: Scope, department: string | undefined): ReadonlySet<Degree> =>
@@ -97,9 +102,14 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
   const scope = scopeOf(programme);
   const own = ofDepartments(scope.departments);
   return {
-    contacts: CONTACTS.filter(own).map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
+    contacts: CONTACTS.filter(own)
+      .filter((contact) => shownTo(degreesFor(scope, contact.department))(contact))
+      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
+      .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
     places: PLACES.filter(own),
-    links: STUDY_LINKS.filter(own).filter((link) => shownTo(degreesFor(scope, link.department))(link)),
+    links: STUDY_LINKS.filter(own)
+      .filter((link) => shownTo(degreesFor(scope, link.department))(link))
+      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
     portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),
   };
 }
