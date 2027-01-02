@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -145,6 +145,32 @@ it("rings once each around midnight and in the hours the clocks change", () => {
     expect(shown.map((notification) => notification.route)).toEqual(plan.map((one) => one.route));
     expect(new Set(titles())).toEqual(new Set(["Frist morgen"]));
   }
+});
+
+it("saves a plan again that couldn't be saved, so the next start rings nothing the student switched off", () => {
+  const notifier = start(at("2026-11-16", 17));
+  notifier.replace([reminder("B110", SIX)]);
+  mkdirSync(`${file()}.new`);
+  notifier.replace([]);
+  vi.advanceTimersByTime(180_000);
+  expect(errors).toHaveBeenCalledOnce();
+  rmSync(`${file()}.new`, { recursive: true });
+  vi.advanceTimersByTime(60_000);
+  expect(vi.getTimerCount()).toBe(0);
+  quit(notifier);
+  start(at("2026-11-16", 19));
+  expect(shown).toEqual([]);
+});
+
+it("saves it as the app closes, when that comes before the next check", () => {
+  const notifier = start(at("2026-11-16", 17));
+  notifier.replace([reminder("B110", SIX)]);
+  mkdirSync(`${file()}.new`);
+  notifier.replace([]);
+  rmSync(`${file()}.new`, { recursive: true });
+  quit(notifier);
+  start(at("2026-11-16", 19));
+  expect(shown).toEqual([]);
 });
 
 it("rings on when the plan can't be saved, and starts from a damaged file as from none", () => {
