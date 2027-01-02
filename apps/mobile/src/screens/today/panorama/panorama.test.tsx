@@ -150,9 +150,13 @@ describe("Ports", () => {
   });
 
   it("gives a date beside another the width of its words, which `flex` would hide from iOS and Android", () => {
-    const cell = row(1280, true).findAllByType("Pressable")[0]?.style;
-    expect(cell).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
-    expect(cell).not.toHaveProperty("flex");
+    const shown = row(1280, true);
+    const words = shown.findAllByType("View").filter(({ style }) => style.alignItems === "baseline");
+    expect(words).toHaveLength(1);
+    for (const { style } of [...shown.findAllByType("Pressable"), ...words]) {
+      expect(style).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+      expect(style).not.toHaveProperty("flex");
+    }
   });
 
   it("keeps the tails of a date's letters in Windows' typeface", () => {

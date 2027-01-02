@@ -66,7 +66,7 @@ function PortCell({
           <Path d={clothPath(kind, 0.95)} fill={RIVER[kind]} />
         </Svg>
       ) : null}
-      <View style={[styles.words, flat ? styles.flat : null]}>
+      <View style={flat ? [styles.asWideAsItsWords, styles.flat] : styles.words}>
         <Txt
           variant="denseTitle"
           tabular
@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "stretch" },
   port: { flexDirection: "row", gap: SPACE.s, paddingVertical: SPACE.s, paddingRight: SPACE.s },
   beside: { flex: 1, minWidth: 0 },
-  // A short date leaves its room to the longer one beside it. Spelled out: with `flex`, iOS and Android start from no width.
+  // A short date leaves its room to the longer one beside it. Spelled out, for the cell and for its words: with `flex` in either,
+  // iOS and Android measure the cell as if it held none.
   asWideAsItsWords: { flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0 },
   words: { flex: 1, minWidth: 0 },
   flat: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
