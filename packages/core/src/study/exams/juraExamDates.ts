@@ -68,3 +68,8 @@ export const UNIVERSITY_EXAMS: readonly UniversityExamDates[] = [
 export function nextUniversityExam(today: IsoDate): UniversityExamDates | null {
   return UNIVERSITY_EXAMS.find((exam) => exam.applyBy >= today) ?? null;
 }
+
+/** The printed campaigns that aren't over: one a student may be registered for already, and the next to register for. */
+export function universityExams(today: IsoDate): readonly UniversityExamDates[] {
+  return UNIVERSITY_EXAMS.filter((exam) => exam.oral[1] >= today);
+}

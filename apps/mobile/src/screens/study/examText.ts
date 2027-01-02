@@ -12,6 +12,7 @@ import {
   isDone,
   nextUniversityExam,
   stateOf,
+  universityExams,
   type AttemptLimits,
   type ExamLimit,
   type FocusArea,
@@ -60,21 +61,20 @@ export function focusExamGroups(area: FocusArea, minSws: number, today: IsoDate)
     ? `, dazu mindestens ${area.minChoice} der ${area.courses.filter((c) => c.duty === "choice").length} Wahlpflichtfächer`
     : "";
   const papers = area.written !== "exam" || (area.paperUntil !== undefined && area.paperUntil >= today);
-  const next = nextUniversityExam(today);
-  const days: RuleLine[] = next
-    ? [
-        {
-          text: `${sittingName(next)}: Anmeldung bis ${fullDate(next.applyBy)}${papers ? `, Studienarbeit zugeteilt bis ${fullDate(next.paperBy)}` : ""}`,
-          basis: null,
-          sources: "",
-        },
-        {
-          text: `Klausur am ${fullDate(next.written)}, mündliche Prüfung voraussichtlich ${fullDate(next.oral[0])} bis ${fullDate(next.oral[1])}`,
-          basis: null,
-          sources: "Prüfungsamt der Juristischen Fakultät, Termine",
-        },
-      ]
-    : [];
+  const days = universityExams(today).flatMap((exam): RuleLine[] => {
+    const klausur = area.written === "paper" ? "" : `Klausur am ${fullDate(exam.written)}, `;
+    const oral = `mündliche Prüfung voraussichtlich ${fullDate(exam.oral[0])} bis ${fullDate(exam.oral[1])}`;
+    const paper = papers ? `, Studienarbeit zugeteilt bis ${fullDate(exam.paperBy)}` : "";
+    const registration = `Anmeldung ${exam.applyBy >= today ? "bis" : "war bis"} ${fullDate(exam.applyBy)}`;
+    return [
+      { text: `${sittingName(exam)}: ${registration}${paper}`, basis: null, sources: "" },
+      {
+        text: klausur ? `${klausur}${oral}` : oral.replace("mündliche", "Mündliche"),
+        basis: null,
+        sources: "Prüfungsamt der Juristischen Fakultät, Termine",
+      },
+    ];
+  });
   return [
     {
       title: "Anmeldung",

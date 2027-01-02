@@ -109,12 +109,17 @@ describe("a Schwerpunktbereich's page", () => {
     expect(text).toContain("Herbst 2027: Anmeldung bis 30.06.2027");
     expect(text).toContain("Klausur am 21.09.2027");
     expect(text).not.toContain("Studienarbeit zugeteilt");
+    // Who registered for spring still has its days, and never an invitation to register for it.
+    expect(text).toContain("Frühjahr 2027: Anmeldung war bis 15.12.2026");
+    expect(text).toContain("Klausur am 16.03.2027");
     expect(text).toContain("Prof. Dr. Jörg Kinzig");
   });
 
   it("names the form each area has, and the days of a Studienarbeit only where there is one", () => {
     expect(page("2").text()).toContain("Schriftlicher Teil: Studienarbeit");
     expect(page("2").text()).toContain("Studienarbeit zugeteilt bis 31.07.2027");
+    expect(page("4b").text()).not.toContain("Klausur am");
+    expect(page("4b").text()).toContain("Mündliche Prüfung voraussichtlich 06.12.2027 bis 22.12.2027");
     expect(page("5").text()).toContain("Du wählst zwischen Klausur und Studienarbeit");
     expect(page("4a").text()).toContain("gibt die Fakultät hier noch bis 16.06.2027 aus");
     expect(page("4b").text()).toContain("mindestens 3 der 4 Wahlpflichtfächer");

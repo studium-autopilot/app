@@ -136,7 +136,7 @@ export { planCheck, type BlockPlan, type PlanCheck } from "./rules/plan";
 export { compulsorySws, focusArea, focusGroups, focusRelevant, type FocusGroup } from "./rules/focus";
 export { attemptLimits, type AttemptLimits, type ExamLimit } from "./rules/freeAttempt";
 export { FOCUS_RULES, FREE_ATTEMPT_RULES, type RuleText } from "./regulations/juraExams";
-export { nextUniversityExam, type Sitting, type UniversityExamDates } from "./exams/juraExamDates";
+export { nextUniversityExam, universityExams, type Sitting, type UniversityExamDates } from "./exams/juraExamDates";
 export { areaCheck, areasRelevant, type AreaCheck, type AreaTally } from "./rules/areas";
 
 export { eventStateOf, isRelevantEvent, lastDay, visibleEvents, type EventData } from "./exams/relevance";
