@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { readManifest } from "../apps/desktop/src/main/pageUpdate/manifest.ts";
 
 const script = fileURLToPath(new URL("update-manifest.mjs", import.meta.url));
 const root = mkdtempSync(join(tmpdir(), "sa-update-manifest-"));
@@ -235,8 +236,42 @@ describe("update-manifest.mjs", () => {
     expect((await run("ios", otherAlg, COMMIT, app)).stderr).toContain("rsa-v1_5-sha256 only");
   });
 
+  it("signs a fix for the Windows app's page that its own loader takes", async () => {
+    const web = join(root, "web");
+    const page = {
+      "index.html": "<html>",
+      "_expo/static/js/web/[code]-1.js": "page",
+      "metadata.json": "{}",
+      "a.js.map": "{}",
+    };
+    for (const [path, text] of Object.entries(page)) {
+      mkdirSync(join(web, path, ".."), { recursive: true });
+      writeFileSync(join(web, path), text);
+    }
+    const out = join(root, "windows-out");
+    const { id, stderr } = await new Promise((resolve) =>
+      execFile(
+        process.execPath,
+        [script, "windows", web, configFile, out, COMMIT],
+        { encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home } },
+        (_, stdout, err) => resolve({ id: stdout.trim(), stderr: err }),
+      ),
+    );
+    expect(stderr).toBe("");
+    const signed = {
+      text: readFileSync(join(out, id, "manifest.json"), "utf8"),
+      signature: readFileSync(join(out, id, "manifest.json.sig"), "utf8"),
+    };
+    const certificate = publicKey.export({ type: "spki", format: "pem" });
+    const manifest = readManifest(signed, { certificate, runtime: "w1.0.2" });
+    expect(manifest).toMatchObject({ id });
+    expect(manifest.files.map((file) => file.path)).toEqual(["_expo/static/js/web/[code]-1.js", "index.html"]);
+    expect(readFileSync(join(out, id, "_expo/static/js/web/[code]-1.js"), "utf8")).toBe("page");
+    expect(existsSync(join(out, id, "a.js.map"))).toBe(false);
+  });
+
   it("refuses a platform it doesn't know and an export without the platform asked for", async () => {
-    expect((await run("web")).stderr).toContain("usage: update-manifest.mjs <ios|android>");
+    expect((await run("web")).stderr).toContain("usage: update-manifest.mjs <ios|android|windows>");
     const iosOnly = join(root, "ios-only");
     mkdirSync(iosOnly);
     writeFileSync(

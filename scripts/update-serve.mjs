@@ -4,7 +4,7 @@
 //
 //   node scripts/update-serve.mjs <public dir> [--port <n>]       until stopped, on 127.0.0.1 (default port 8787; an emulator
 //                                                                 reaches it as 10.0.2.2)
-//   node scripts/update-serve.mjs <public dir> --check <ios|android> <runtime> <update id> <app dir>
+//   node scripts/update-serve.mjs <public dir> --check <ios|android|windows> <runtime> <update id> <app dir>
 //                                                                 on a free port, runs scripts/update-check.mjs against it once
 //                                                                 and exits with its code (release.sh update --dry-run)
 //
@@ -71,7 +71,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [root, option, ...rest] = process.argv.slice(2);
   const usage = () => {
     console.error(
-      "usage: update-serve.mjs <public dir> [--port <n>] | <public dir> --check <ios|android> <runtime> <update id> <app dir>",
+      "usage: update-serve.mjs <public dir> [--port <n>] | <public dir> --check <ios|android|windows> <runtime> <update id> <app dir>",
     );
     process.exit(2);
   };

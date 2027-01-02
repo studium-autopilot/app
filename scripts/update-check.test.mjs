@@ -40,12 +40,22 @@ function update(runtime, bundlePath, key = privateKey) {
 }
 // iOS's runtime 4 and Android's a1 on one site, as update-site.mjs keeps them; runtime-x1 is an Android runtime that was given iOS's
 // bundle, which an Android binary must never run; runtimes 5 and a2 are signed with the other key.
+/** A fix for the Windows app's page, whose one file is listed with `text`'s hash. */
+function pageFix(runtime, text) {
+  const files = [{ path: "index.html", sha256: createHash("sha256").update(text).digest("hex"), size: text.length }];
+  const manifest = JSON.stringify({ id: ID, platform: "windows", runtimeVersion: runtime, files });
+  const sig = sign("sha256", Buffer.from(manifest), privateKey).toString("base64");
+  const signature = `sig="${sig}", keyid="main", alg="rsa-v1_5-sha256"`;
+  return { bundle: Buffer.from("the page"), bundlePath: "index.html", manifest, signature };
+}
 const RUNTIMES = {
   4: update("4", "_expo/static/js/ios/entry-1.hbc"),
   a1: update("a1", "_expo/static/js/android/entry-2.hbc"),
   x1: update("x1", "_expo/static/js/ios/entry-1.hbc"),
   5: update("5", "_expo/static/js/ios/entry-1.hbc", otherKey),
   a2: update("a2", "_expo/static/js/android/entry-2.hbc", otherKey),
+  "w2.0.0": pageFix("w2.0.0", "the page"),
+  "w2.0.1": pageFix("w2.0.1", "another page"),
 };
 
 // The update address, with the layout of scripts/update-site.mjs: runtime-<n>/ at the root. `refuse` stands in for Cloudflare's
@@ -225,9 +235,17 @@ describe("update-check.mjs", () => {
     expect(result.stderr).toContain("signature doesn't verify");
   });
 
+  it("checks a fix for the Windows app's page, file by file", async () => {
+    cacheControl = "no-cache";
+    const good = await check({ platform: "windows", runtime: "w2.0.0" });
+    expect(good.stderr).toBe("");
+    expect(good.stdout).toBe(`ok: update ${ID} for runtime w2.0.0, 1 files, no-cache\n`);
+    expect((await check({ platform: "windows", runtime: "w2.0.1" })).stderr).toContain("index.html: hash differs");
+  });
+
   it("refuses a platform it doesn't know", async () => {
     const result = await check({ platform: "web", runtime: "4" });
     expect(result.code).toBe(1);
-    expect(result.stderr).toContain("usage: update-check.mjs [--platform <ios|android>]");
+    expect(result.stderr).toContain("usage: update-check.mjs [--platform <ios|android|windows>]");
   });
 });

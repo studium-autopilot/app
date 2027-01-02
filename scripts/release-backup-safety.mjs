@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 
-const RUNTIME_ID = "(?:[0-9]+|a[0-9]+)";
+const RUNTIME_ID = "(?:[0-9]+|a[0-9]+|w[0-9]+\\.[0-9]+\\.[0-9]+)";
 const SAFE_SEGMENT = /^[A-Za-z0-9._@+-]+$/;
 const WINDOWS_RESERVED = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)/i;
 const ALLOWED_KEY = new RegExp(

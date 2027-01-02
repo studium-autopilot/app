@@ -48,3 +48,6 @@ scripts/release.sh backup pull [--force]                         # on a new PC
   cancelled; Philip can expire a bad TestFlight build.
 - **OTA:** expo-updates rolls back an update that crashes at launch; any other is replaced by publishing
   `release.sh update [--platform android] <good commit>`. Serving nothing new rolls nothing back.
+- **Windows, between two Store versions:** `release.sh update --platform windows <commit>` replaces the page of exactly that version.
+  The main process (sign-in, mail connection, files, sync keys) is fixed by the Store only; the script says when a fix needs it. A
+  page that crashes at launch gives way to the one before by itself; any other is replaced by publishing the good commit again.

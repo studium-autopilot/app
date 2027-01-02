@@ -9,6 +9,8 @@ export const PLATFORMS = {
   ios: { name: "iOS", userAgent: "Studium%20Autopilot/4 CFNetwork/1568.100.1 Darwin/24.0.0" },
   // OkHttp's default, `okhttp/<version>`: expo-updates downloads with OkHttp 4.9.2 (its build.gradle, React Native's too).
   android: { name: "Android", userAgent: "okhttp/4.9.2" },
+  // The Windows app's own (packages/uni's `userAgent`), which asks for fixes of its page (apps/desktop/src/main/pageUpdate).
+  windows: { name: "Windows", userAgent: "StudiumAutopilot/2.0.0-windows (+https://github.com/studium-autopilot)" },
 };
 
 /** The headers of a device's manifest request (Expo Updates protocol 1), without the user agent. */
