@@ -12,7 +12,7 @@ import { displayLineHeight, PRESSED_OPACITY, Txt, useTheme } from "../../../../u
 import type { From } from "../ground/scene";
 import { splitName } from "../model/programmeName";
 import { SIDE } from "../parts/place";
-import { FADES, LEAVE } from "../parts/Show";
+import { FADES, hiddenUnless, LEAVE } from "../parts/Show";
 
 /** The other names have gone by then (`part`), in ms: the chosen one flies over empty keys. */
 const HUSH = 80;
@@ -70,7 +70,7 @@ export function FlownTitle({
   }));
   const { name, degree } = splitName(title);
   return (
-    <Animated.View style={[styles.flown, style]} pointerEvents={on ? "auto" : "none"}>
+    <Animated.View style={[styles.flown, style]} pointerEvents={on ? "auto" : "none"} {...hiddenUnless(on)}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"

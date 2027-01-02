@@ -1,6 +1,6 @@
 import type { Skia } from "@shopify/react-native-skia";
 import { expect, it } from "vitest";
-import type { When } from "./art";
+import type { When } from "./moments";
 import type { WorldFonts } from "./fonts";
 import type { WorldInk } from "./ink";
 import type { WorldPaints } from "./paints";
@@ -13,7 +13,7 @@ const anything: unknown = new Proxy(() => anything, {
   apply: () => anything,
 });
 const COLUMN = 65;
-const NEWS: When = (_box, _week, change) => (change === "news" ? 3 : 0.5);
+const WHEN: When = { kind: "completing", news: "makro 2026-11-18", gone: 0 };
 
 function box(look: RoadBox["look"], text: string): RoadBox {
   const line = { text, x: 5, y: 12, room: 50, size: 12, bold: true, tone: "text", struck: false, marked: false };
@@ -36,7 +36,7 @@ function road(key: string, boxes: RoadBox[]): Road {
 
 function tiles(now: Road, from: Road | null) {
   const look = { ink: anything as WorldInk, fonts: anything as WorldFonts, paints: anything as WorldPaints };
-  return roadArt(anything as typeof Skia, now, look, COLUMN, { from, when: NEWS }).weeks[0]?.blocks ?? [];
+  return roadArt(anything as typeof Skia, now, look, COLUMN, { from, when: WHEN }).weeks[0]?.blocks ?? [];
 }
 
 const usual = box("lecture", "Makro II");

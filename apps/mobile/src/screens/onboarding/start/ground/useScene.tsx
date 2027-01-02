@@ -13,7 +13,7 @@ import { barPlace, headTop, titleLine } from "../parts/place";
 import { Show } from "../parts/Show";
 import { fly, flyIn, wait } from "../world/flights";
 import { Ground } from "../world/Ground";
-import { FIRST } from "../world/rehearsal";
+import { FIRST } from "../world/rehearsed";
 import { before, shotOf, type Place, type Step } from "../world/shots";
 import { useWorld } from "../world/useWorld";
 import { weekStart } from "../world/view";
@@ -94,7 +94,7 @@ export function useScene(input: SceneInput): Scene {
   const reads = useScreenReader();
   const plain = frame.large || reads === true;
   const dawn = useDawn({
-    ...{ art: roads.first, paints: look.paints, frame, cam: begins, today: column, still },
+    ...{ art: roads.first, look, frame, cam: begins, today: column, still },
     hidden: listed,
   });
   const names = useNames({
@@ -102,7 +102,7 @@ export function useScene(input: SceneInput): Scene {
     moves: moves && !plain,
     early: moves && !plain && !still && place === "start",
     onLaid: (first, far) =>
-      roads.first ? warmRest(roads.first, look.paints(), frame, column, first, far) : Promise.resolve(),
+      roads.first ? warmRest(roads.first, look, frame, column, first, far) : Promise.resolve(),
   });
   const now = useRef({ place, shot, lift: dawn.lift, leave: names.leave });
   useEffect(() => {
@@ -190,7 +190,7 @@ export function useScene(input: SceneInput): Scene {
           <Show on={!(listed && plain)} atOnce early still style={StyleSheet.absoluteFill}>
             <Ground
               world={world}
-              paints={look.paints()}
+              look={look}
               width={frame.width}
               height={frame.height}
               under={frame.names - 14}
