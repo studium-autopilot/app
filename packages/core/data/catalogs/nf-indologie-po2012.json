@@ -1,0 +1,421 @@
+{
+  "id": "nf-indologie-po2012",
+  "programme": "Nebenfach Indologie/South Asian Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "indologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aow2012",
+    "role": "minor",
+    "subject": "indologie",
+    "name": "Indologie/South Asian Studies",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Indologie/South Asian Studies 2012",
+        "ref": "§ 1",
+        "page": "S. 1190",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT Nebenfach Indologie/South Asian Studies 2012",
+        "ref": "§ 3 Abs. 2",
+        "page": "S. 1192",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT Hauptfach Indologie/South Asian Studies 2023",
+        "ref": "§ 3",
+        "page": "S. 217",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Indologie/South Asian Studies (AmtlBek 2012 Nr. 15, S. 1190–1194)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 15, S. 1088–1108; geändert 2019 Nr. 14, S. 374–376)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch Nebenfach Indologie/South Asian Studies (24.10.2018)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "major",
+      "title": "Besonderer Teil Hauptfach Indologie/South Asian Studies (AmtlBek 2023 Nr. 14, S. 216–220)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "successor",
+      "title": "Besonderer Teil Nebenfach Indologie / South Asian Studies (AmtlBek 2023 Nr. 15, S. 242–246)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2023/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "INDBN 01",
+      "title": "Modernes Indien",
+      "titleEn": "Modernes Indien",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat mit schriftlicher Fassung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 02",
+      "title": "Indische Sprache I",
+      "titleEn": "Indische Sprache I",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 03",
+      "title": "Gesellschaft und Kultur Indiens",
+      "titleEn": "Gesellschaft und Kultur Indiens",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 04",
+      "title": "Indische Sprache II",
+      "titleEn": "Indische Sprache II",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei Klausuren oder mündliche Prüfungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 05",
+      "title": "Religion und Philosophie in Indien",
+      "titleEn": "Religion und Philosophie in Indien",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur; Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 06",
+      "title": "Indische Sprache III",
+      "titleEn": "Indische Sprache III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "zwei schriftliche oder mündliche Prüfungen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INDBN 07",
+      "title": "Forschungs- und Berufsfelder",
+      "titleEn": "Forschungs- und Berufsfelder",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Protokoll",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "firstYear",
+          "name": "1. Studienjahr (Orientierungsprüfung)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INDBN 01",
+              "INDBN 02"
+            ]
+          }
+        },
+        {
+          "id": "laterYears",
+          "name": "2. und 3. Studienjahr",
+          "ects": {
+            "min": 42,
+            "max": 42
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INDBN 03",
+              "INDBN 04",
+              "INDBN 05",
+              "INDBN 06",
+              "INDBN 07"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "firstYear",
+              "laterYears"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "INDBN 01",
+          "INDBN 02"
+        ],
+        "requiredEcts": 18,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "INDBN 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 7.5,
+          "code": "INDBN 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 7.5,
+          "code": "INDBN 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "INDBN 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "INDBN 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 7.5,
+          "code": "INDBN 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 7.5,
+          "code": "INDBN 04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "INDBN 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "INDBN 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "INDBN 05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "INDBN 06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "INDBN 07"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note; no sentence says so for the Fachnote. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "INDBN 05",
+        "INDBN 06"
+      ],
+      "note": "INDBN 05 starts in summer by its page, and the ordinance puts it in FS 4 and 5; the handbook's plan has FS 3 and 4. INDBN 06 starts in summer by its page too, but both plans have it in FS 5 and 6, so no term is given."
+    },
+    {
+      "id": "orientationRetake",
+      "modules": [],
+      "note": "The Orientierungsprüfung's exams are due by the end of FS 2, may be retaken only once and the claim is lost after FS 3 (AT § 9). The catalog shows FS 3, the exam rules the single retake."
+    },
+    {
+      "id": "zwischenpruefung",
+      "modules": [],
+      "note": "A part has one deadline rule, which the Orientierungsprüfung takes; the Zwischenprüfung (due after FS 4, lost after FS 6) is a note."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    },
+    {
+      "id": "languages",
+      "modules": [
+        "INDBN 02",
+        "INDBN 04",
+        "INDBN 06"
+      ],
+      "note": "The ordinance names Hindi; another Indian language can take its place from INDBN 04 on."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "The Zwischenprüfung is INDBN 03 and 04: due after FS 4, lost after FS 6.",
+      "source": "Besonderer Teil Nebenfach Indologie/South Asian Studies (AmtlBek 2012 Nr. 15, S. 1190–1194), § 9 Abs. 2, S. 1193"
+    },
+    {
+      "note": "Lost after FS 6.",
+      "source": "Allgemeiner Teil B.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 15, S. 1088–1108; geändert 2019 Nr. 14, S. 374–376), § 13 S. 3, S. 1095"
+    },
+    {
+      "note": "From INDBN 04 on another Indian language can replace Hindi if it is offered; talk to the advisers at the end of FS 2.",
+      "source": "Besonderer Teil Nebenfach Indologie/South Asian Studies (AmtlBek 2012 Nr. 15, S. 1190–1194), § 8 Abs. 1, S. 1193"
+    },
+    {
+      "note": "English at B2 is recommended.",
+      "source": "Modulhandbuch Nebenfach Indologie/South Asian Studies (24.10.2018), Besonderheiten beim Spracherwerb, S. 6"
+    },
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once.",
+      "source": "Allgemeiner Teil B.A. Asien- und Orientwissenschaften (AmtlBek 2012 Nr. 15, S. 1088–1108; geändert 2019 Nr. 14, S. 374–376), § 9 S. 2, S. 1094"
+    }
+  ]
+}

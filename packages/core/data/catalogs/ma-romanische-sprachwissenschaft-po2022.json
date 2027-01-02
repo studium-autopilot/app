@@ -1,0 +1,1014 @@
+{
+  "id": "ma-romanische-sprachwissenschaft-po2022",
+  "programme": "M.A. Romanische Sprachwissenschaft",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–134)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Romanische Sprachwissenschaft (03.12.2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "RSW_MA_MHS",
+      "title": "Methodenmodul Sprachwissenschaft: Hauptsprache",
+      "titleEn": "Methodenmodul Sprachwissenschaft: Hauptsprache",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Portfolio (20 %) und Hausarbeit (80 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_DSWNS",
+      "title": "Deskriptive Sprachwissenschaft: Nebensprache I",
+      "titleEn": "Deskriptive Sprachwissenschaft: Nebensprache I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_THS",
+      "title": "Theoriemodul Sprachwissenschaft: Hauptsprache",
+      "titleEn": "Theoriemodul Sprachwissenschaft: Hauptsprache",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit und Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_ANSN",
+      "title": "Aufbaumodul Sprachwissenschaft: Nebensprache I",
+      "titleEn": "Aufbaumodul Sprachwissenschaft: Nebensprache I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_VHS",
+      "title": "Vertiefung Sprachwissenschaft: Hauptsprache",
+      "titleEn": "Vertiefung Sprachwissenschaft: Hauptsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_MPP",
+      "title": "Modul Praxis- und Projektstudien",
+      "titleEn": "Modul Praxis- und Projektstudien",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Praktikum (9 CP) und Projektbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_SKH",
+      "title": "Sprachkompetenz Hauptsprache",
+      "titleEn": "Sprachkompetenz Hauptsprache",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_SKN a",
+      "title": "Sprachkompetenz Nebensprache A",
+      "titleEn": "Sprachkompetenz Nebensprache A",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "fr",
+        "es",
+        "it",
+        "pt"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_SKN b",
+      "title": "Sprachkompetenz Nebensprache B",
+      "titleEn": "Sprachkompetenz Nebensprache B",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [],
+      "languages": [
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_EM1",
+      "title": "Literatur-/Kultur-/Medienwissenschaft Romanistik",
+      "titleEn": "Literatur-/Kultur-/Medienwissenschaft Romanistik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_EM2",
+      "title": "Sprach-/Kommunikationswissenschaft (interdisziplinär)",
+      "titleEn": "Sprach-/Kommunikationswissenschaft (interdisziplinär)",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_EM3",
+      "title": "Sprach-/Kommunikationswissenschaft",
+      "titleEn": "Sprach-/Kommunikationswissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_EM4",
+      "title": "Sprachgeschichte",
+      "titleEn": "Sprachgeschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_EM5",
+      "title": "Fremdsprachendidaktik und Bildungswissenschaften",
+      "titleEn": "Fremdsprachendidaktik und Bildungswissenschaften",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Hausarbeit oder Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "RSW_MA_AB",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr",
+        "es",
+        "it"
+      ],
+      "assessment": "Masterarbeit (80 %) und mündliche Prüfung (60 Min., 20 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-01",
+      "title": "Grundlagen der Digital Humanities",
+      "titleEn": "Grundlagen der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Modulprüfung: Klausur (120 Min.) oder mündliche Prüfung (45 Min.); drei Übungen ohne Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-02",
+      "title": "Werkzeuge und Anwendungen der Digital Humanities",
+      "titleEn": "Werkzeuge und Anwendungen der Digital Humanities",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Digitales Werkzeug (6 LP): Computeranwendung und Dokumentation, Portfolio, Klausur (90 Min.) oder mündliche Prüfung (30 Min.); weitere Werkzeuge unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MA-DiHu-03",
+      "title": "Praxis der Digital Humanities",
+      "titleEn": "Praxis der Digital Humanities",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Studienprojekt: Computeranwendung und Dokumentation oder Hausarbeit; Kolloquium 'Digital Humanities in der Praxis' mit Präsentation, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Ohne Profillinie"
+    },
+    {
+      "id": "digitalHumanities",
+      "name": "Profillinie Digital Humanities"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "trackChoiceStudySemester": 1,
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Romanische Sprachwissenschaft",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_MHS",
+              "RSW_MA_DSWNS",
+              "RSW_MA_THS"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefung: Haupt- oder Nebensprache",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "RSW_MA_VHS",
+              "RSW_MA_ANSN"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "mainLanguage",
+          "name": "Sprachkompetenz Hauptsprache",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_SKH"
+            ]
+          }
+        },
+        {
+          "id": "secondLanguage",
+          "name": "Sprachkompetenz Nebensprache",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "RSW_MA_SKN a",
+              "RSW_MA_SKN b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis- und Projektstudien",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_MPP"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Ergänzungsbereich",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "RSW_MA_EM1",
+              "RSW_MA_EM2",
+              "RSW_MA_EM3",
+              "RSW_MA_EM4",
+              "RSW_MA_EM5"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_AB"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "core",
+              "deepening",
+              "mainLanguage",
+              "secondLanguage",
+              "electives"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "RSW_MA_AB",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "RSW_MA_MHS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "RSW_MA_DSWNS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "RSW_MA_SKH"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 4,
+          "blocks": [
+            "secondLanguage"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "RSW_MA_MHS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "RSW_MA_THS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "RSW_MA_SKH"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "secondLanguage"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 9,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "deepening"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "RSW_MA_MPP"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "electives"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "RSW_MA_AB"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "deepening"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "RSW_MA_AB"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3,
+          "compulsory": true
+        }
+      ]
+    },
+    "digitalHumanities": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Romanische Sprachwissenschaft",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_MHS",
+              "RSW_MA_DSWNS",
+              "RSW_MA_THS"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefung: Haupt- oder Nebensprache",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "RSW_MA_VHS",
+              "RSW_MA_ANSN"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "mainLanguage",
+          "name": "Sprachkompetenz Hauptsprache",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_SKH"
+            ]
+          }
+        },
+        {
+          "id": "secondLanguage",
+          "name": "Sprachkompetenz Nebensprache",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "RSW_MA_SKN a",
+              "RSW_MA_SKN b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "dhFoundations",
+          "name": "Digital Humanities: Grundlagen",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-01"
+            ]
+          }
+        },
+        {
+          "id": "dhTools",
+          "name": "Digital Humanities: Werkzeuge",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-02"
+            ]
+          }
+        },
+        {
+          "id": "dhPractice",
+          "name": "Digital Humanities: Praxis",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MA-DiHu-03"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "RSW_MA_AB"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "dhFoundations"
+            ],
+            "weight": 0.06
+          },
+          {
+            "blocks": [
+              "dhTools"
+            ],
+            "weight": 0.06
+          },
+          {
+            "blocks": [
+              "dhPractice"
+            ],
+            "weight": 0.08
+          },
+          {
+            "blocks": [
+              "core",
+              "deepening",
+              "mainLanguage",
+              "secondLanguage"
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      "thesis": "RSW_MA_AB",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "RSW_MA_MHS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "RSW_MA_DSWNS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 2,
+          "code": "RSW_MA_SKH"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 4,
+          "blocks": [
+            "secondLanguage"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "RSW_MA_MHS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "RSW_MA_THS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "RSW_MA_SKH"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 5,
+          "blocks": [
+            "secondLanguage"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "RSW_MA_THS"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "deepening"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "MA-DiHu-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MA-DiHu-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "RSW_MA_AB"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 3,
+          "blocks": [
+            "deepening"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 27,
+          "code": "RSW_MA_AB"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note4",
+      "modules": [
+        "RSW_MA_AB"
+      ],
+      "note": "The handbook calls the thesis RSW_MA_AB, once RSW_MA_ABM, and ANSN once ANS."
+    },
+    {
+      "id": "note5",
+      "modules": [],
+      "note": "The handbook's Nebensprachen include Portuguese; § 7 names French, Spanish and Italian as languages of study and exams and allows further ones."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "MRPO § 35 Abs. 2 S. 2 applies § 19 Abs. 3 S. 2 to the Gesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "RSW_MA_MHS",
+        "RSW_MA_DSWNS",
+        "RSW_MA_THS",
+        "RSW_MA_ANSN",
+        "RSW_MA_VHS",
+        "RSW_MA_SKH",
+        "RSW_MA_SKN a",
+        "RSW_MA_SKN b",
+        "RSW_MA_EM1",
+        "RSW_MA_EM2",
+        "RSW_MA_EM3",
+        "RSW_MA_EM4",
+        "RSW_MA_EM5"
+      ],
+      "note": "The handbook names no term (\"once a year\" or nothing), so none is given; the plan is the handbook's."
+    },
+    {
+      "id": "digitalHumanities",
+      "modules": [
+        "MA-DiHu-01",
+        "MA-DiHu-02",
+        "MA-DiHu-03"
+      ],
+      "note": "MA-DiHu-01 to 03 carry the facts of the faculty's other masters with this Profillinie. MA-DiHu-02 stands for the ordinance's 02.1 (Text), 02.2 (Raum) and 02.3 (Objekt), of which one is taken."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "The ordinance allows additional CP from the modules of the programme without a number, so there is no limit here."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Who has Portuguese as Nebensprache takes RSW_MA_VHS: RSW_MA_ANSN isn't offered for it.",
+      "source": "Modulhandbuch M.A. Romanische Sprachwissenschaft (03.12.2021), RSW_MA_ANSN, S. 13"
+    },
+    {
+      "note": "Latin has to be proven before the Masterarbeit.",
+      "source": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203), § 12, S. 202"
+    },
+    {
+      "note": "RSW_MA_ANSN: another Romance language at A2 has to be proven when the exam is registered.",
+      "source": "Modulhandbuch M.A. Romanische Sprachwissenschaft (03.12.2021), RSW_MA_ANSN, S. 13"
+    },
+    {
+      "note": "MA-DiHu-02: one of the directions Text, Raum and Objekt.",
+      "source": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203), § 5 Abs. 1 S. 6, S. 199"
+    },
+    {
+      "note": "Without the Profillinie a Praktikum of 9 CP is part of RSW_MA_MPP.",
+      "source": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203), § 5 Abs. 2 S. 1, S. 199"
+    },
+    {
+      "note": "A lost right to examination in the M.Ed. in the same Hauptsprache ends the right here too.",
+      "source": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203), § 9 Abs. 1, S. 201"
+    },
+    {
+      "note": "The Profillinie is entered on the certificate only on application.",
+      "source": "Besonderer Teil M.A. Romanische Sprachwissenschaft (AmtlBek 2022 Nr. 5, S. 196–203), § 14, S. 203"
+    }
+  ]
+}

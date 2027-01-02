@@ -2,14 +2,17 @@
  * The Master programmes. One line each, by name, as the picker lists them; a new catalog of this degree goes here.
  */
 import maComputerlinguistik from "../../../../data/catalogs/ma-computerlinguistik-po2013.json";
+import maCulturesGlobalSouth from "../../../../data/catalogs/ma-cultures-of-the-global-south-po2022.json";
 import maDeutscheLiteratur from "../../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import maEkw from "../../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
 import maEnglishLiteratures from "../../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maInterkulturelleStudien from "../../../../data/catalogs/ma-interkulturelle-deutsch-franzoesische-studien-po2022.json";
 import maLiteraturKulturtheorie from "../../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
 import maMedienwissenschaft2019 from "../../../../data/catalogs/ma-medienwissenschaft-po2019.json";
 import maMedienwissenschaft2026 from "../../../../data/catalogs/ma-medienwissenschaft-po2026.json";
 import maPeaceResearch from "../../../../data/catalogs/ma-peace-research-and-international-relations-po2024.json";
 import maPublicPolicy from "../../../../data/catalogs/ma-public-policy-and-social-change-po2022.json";
+import maRomanischeSprachwissenschaft from "../../../../data/catalogs/ma-romanische-sprachwissenschaft-po2022.json";
 import mscAccounting from "../../../../data/catalogs/msc-accounting-and-finance-po2023.json";
 import mscAdvancedBiochemistry from "../../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
 import mscBee from "../../../../data/catalogs/msc-biodiversity-ecology-and-evolution-po2024.json";
@@ -36,13 +39,16 @@ import { programme, type Bundled } from "./entry";
 
 export const MASTER: readonly Bundled[] = [
   programme("master", maComputerlinguistik),
+  programme("master", maCulturesGlobalSouth),
   programme("master", maDeutscheLiteratur),
   programme("master", maEkw),
   programme("master", maEnglishLiteratures),
+  programme("master", maInterkulturelleStudien),
   programme("master", maLiteraturKulturtheorie),
   programme("master", maMedienwissenschaft2026),
   programme("master", maMedienwissenschaft2019),
   programme("master", maPeaceResearch),
+  programme("master", maRomanischeSprachwissenschaft),
   programme("master", mscAccounting),
   programme("master", mscAdvancedBiochemistry),
   // Renamed with PO 2026, which keeps its students under PO 2012 until 31.03.2030 (BT Advanced Biochemistry § 15 S. 3).

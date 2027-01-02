@@ -34,6 +34,7 @@ export function onePerDay(milestones: readonly Milestone[]): DayMilestone[] {
       {
         ...rest,
         done,
+        ...(same.some((other) => other.compulsory) ? { compulsory: true as const } : {}),
         ...(reached ? { reached } : {}),
         ...(parts.length > 0 ? { parts } : {}),
         ...(rules.length === 1 ? { rule: rules[0] } : rules.length > 1 ? { rules } : {}),

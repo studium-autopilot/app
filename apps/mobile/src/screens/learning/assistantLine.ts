@@ -4,7 +4,7 @@
  * connection, as the privacy policy promises; the share is „Alles verstanden nach“, as the settings sheet names it.
  */
 import { shownChanges, type AssistantChange, type UndoOutcome } from "../../state/assistantChanges";
-import { count, joinParts, plural } from "../../ui/text";
+import { count, joinParts, listed, plural } from "../../ui/text";
 import { connectionName } from "../settings/assistantText";
 import { cardParts } from "./assistantCards";
 
@@ -17,9 +17,6 @@ export interface AssistantLine {
   undoable: boolean;
 }
 
-export const names = (list: readonly string[]) =>
-  list.length < 2 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} und ${list.at(-1)}`;
-
 /**
  * Who sent what a line shows: „Von deinem Assistenten (claude.ai)“, „Von claude.ai und chatgpt.com“ when several connections did,
  * „Von deinem Assistenten“ when the listing no longer named it. Also the deck line's (`deckArrivalLine.ts`).
@@ -27,7 +24,7 @@ export const names = (list: readonly string[]) =>
 export function fromTitle(senders: readonly AssistantChange["from"][]): string {
   const all = [...new Set(senders.map((from) => (from ? connectionName(from) : null)))];
   const known = all.filter((name): name is string => name !== null);
-  if (known.length > 1 || (known.length === 1 && all.length > 1)) return `Von ${names(known)}`;
+  if (known.length > 1 || (known.length === 1 && all.length > 1)) return `Von ${listed(known)}`;
   return known.length ? `Von deinem Assistenten (${known[0]})` : "Von deinem Assistenten";
 }
 
@@ -58,7 +55,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
   const listsKept = [...new Set(opened.flatMap((record) => (record.listKept && record.module ? [record.module] : [])))];
   const meta = joinParts(
     shown.length > 1 ? count(shown.length, "Änderung", "Änderungen") : null,
-    added.length ? `Kapitel für ${names(added)} angelegt` : null,
+    added.length ? `Kapitel für ${listed(added)} angelegt` : null,
     ticked ? `${count(ticked, "Kapitel", "Kapitel")} abgehakt` : null,
     unticked ? `${count(unticked, "Haken", "Haken")} entfernt` : null,
     share ? `Alles verstanden nach ${share[1]} %` : null,
@@ -73,7 +70,7 @@ export function assistantLine(records: readonly AssistantChange[], now: number):
       ? `${count(decksKept, "Stapel", "Stapel")} hattest du seitdem selbst geändert, ${plural(decksKept, "er bleibt", "sie bleiben")}`
       : null,
     listsKept.length
-      ? `${names(listsKept)} ${plural(listsKept.length, "hatte", "hatten")} schon Kapitel, die bleiben`
+      ? `${listed(listsKept)} ${plural(listsKept.length, "hatte", "hatten")} schon Kapitel, die bleiben`
       : null,
     missing ? `${count(missing, "Kapitel", "Kapitel")} nicht mehr in deiner Liste` : null,
     kept ? `${count(kept, "Kapitel", "Kapitel")} hattest du selbst geändert` : null,
@@ -118,5 +115,5 @@ export function undoToast(outcome: UndoOutcome): string {
   ].filter((part): part is string => part !== null);
   const stays =
     items > 1 ? "die bleiben" : cardsKept || listsKept ? "die bleibt" : decksKept ? "der bleibt" : "das bleibt";
-  return `Rückgängig gemacht. ${names(which)} hast du seitdem selbst ${did}, ${stays}.`;
+  return `Rückgängig gemacht. ${listed(which)} hast du seitdem selbst ${did}, ${stays}.`;
 }

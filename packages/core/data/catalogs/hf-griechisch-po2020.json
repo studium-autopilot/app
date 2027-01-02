@@ -1,0 +1,596 @@
+{
+  "id": "hf-griechisch-po2020",
+  "programme": "B.A. Griechisch",
+  "university": "Universität Tübingen",
+  "department": "klassische-philologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aku2012",
+    "role": "major",
+    "subject": "griechisch",
+    "name": "Griechisch",
+    "sources": [
+      {
+        "doc": "BT B.A. Griechisch 2020",
+        "ref": "§ 3 Abs. 2 S. 1",
+        "page": "S. 88",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      },
+      {
+        "doc": "AT B.A. Altertums- und Kunstwissenschaften 2012",
+        "ref": "§ 3 Abs. 1 S. 6",
+        "page": "S. 989",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Griechisch (AmtlBek 2020 Nr. 5, S. 87–92)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Altertums- und Kunstwissenschaften (AmtlBek 2012 Nr. 15, S. 987–1007; geändert 2020 Nr. 1, S. 10–12)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Griechisch, Hauptfach (Stand 25.10.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb2",
+      "title": "Modulhandbuch B.A. Griechisch, Nebenfach (Stand 25.10.2019)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GRI-LAT-BA-01",
+      "title": "Einführungsmodul",
+      "titleEn": "Einführungsmodul",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-LAT-BA-03",
+      "title": "Basismodul Latinum",
+      "titleEn": "Basismodul Latinum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) und mündliche Prüfung (15 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-04",
+      "title": "Griechische Sprache I",
+      "titleEn": "Griechische Sprache I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-05",
+      "title": "Griechische Sprache II",
+      "titleEn": "Griechische Sprache II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-06",
+      "title": "Griechische Literatur I",
+      "titleEn": "Griechische Literatur I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-07",
+      "title": "Griechische Literatur II",
+      "titleEn": "Griechische Literatur II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) und Hausarbeit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-11",
+      "title": "Spezialisierungsmodul Griechische Literatur",
+      "titleEn": "Spezialisierungsmodul Griechische Literatur",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit oder Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-LAT-BA-08",
+      "title": "Importmodul I: Alte Geschichte",
+      "titleEn": "Importmodul I: Alte Geschichte",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-LAT-BA-09",
+      "title": "Importmodul II: Klassische Archäologie",
+      "titleEn": "Importmodul II: Klassische Archäologie",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-LAT-BA-10",
+      "title": "Importmodul III: Antike Philosophie",
+      "titleEn": "Importmodul III: Antike Philosophie",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Veranstaltung, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-12",
+      "title": "Alternativmodul Griechisch",
+      "titleEn": "Alternativmodul Griechisch",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GRI-BA-15",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "introduction",
+          "name": "Einführungsmodul",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-LAT-BA-01"
+            ]
+          }
+        },
+        {
+          "id": "otherLanguage",
+          "name": "Latinum oder Alternativmodul Griechisch",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GRI-LAT-BA-03",
+              "GRI-BA-12"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "subject",
+          "name": "Griechische Sprache und Literatur",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BA-04",
+              "GRI-BA-05",
+              "GRI-BA-06",
+              "GRI-BA-07",
+              "GRI-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "imports",
+          "name": "Importmodule: zwei aus drei, keins aus dem Nebenfach",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GRI-LAT-BA-08",
+              "GRI-LAT-BA-09",
+              "GRI-LAT-BA-10"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GRI-BA-15"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 21,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "subject"
+            ],
+            "weight": 0.8
+          }
+        ]
+      },
+      "thesis": "GRI-BA-15",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "GRI-LAT-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GRI-BA-04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "otherLanguage"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GRI-LAT-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "GRI-BA-04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "otherLanguage"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GRI-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "GRI-BA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "imports"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "GRI-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "GRI-BA-06"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 9,
+          "blocks": [
+            "imports"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "GRI-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "GRI-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "GRI-BA-15"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "The handbook's table 2.3 gives the areas weights (3, 7, 9 and 4 of 23; Nebenfach other ones) that contradict § 12 of the ordinance: it gives a weight to the ungraded Einführungsmodul. The ordinance's rule is used."
+    },
+    {
+      "id": "note6",
+      "modules": [
+        "GRI-BA-12"
+      ],
+      "note": "GRI-BA-12: the handbook's table on p. 7 calls it 'Modul Lektüre Griechisch', the ordinance and the module page Alternativmodul Griechisch."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note; no sentence says so for the Fachnote. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "thirdSemester",
+      "modules": [
+        "GRI-LAT-BA-08",
+        "GRI-LAT-BA-09"
+      ],
+      "note": "The handbook offers GRI-LAT-BA-08 and GRI-LAT-BA-09 \"at least every third semester\": no term is given."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "GRI-LAT-BA-01",
+        "GRI-LAT-BA-03",
+        "GRI-BA-04",
+        "GRI-BA-05",
+        "GRI-BA-07",
+        "GRI-BA-11",
+        "GRI-LAT-BA-10",
+        "GRI-BA-12"
+      ],
+      "note": "The handbook says \"at least once a year\" for these, without a term: `offered` is the term of the plan's semester for a start in winter, for a module over two semesters the one it starts in."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Latinum and Graecum by the registration of the Bachelorarbeit; the Latinum can be earned in GRI-LAT-BA-03.",
+      "source": "Besonderer Teil B.A. Griechisch (AmtlBek 2020 Nr. 5, S. 87–92), § 2 Abs. 3 S. 1, S. 88"
+    },
+    {
+      "note": "Who starts without the Graecum earns it in GRI-LAT-BA-02; its 12 CP count in the ÜbK.",
+      "source": "Besonderer Teil B.A. Griechisch (AmtlBek 2020 Nr. 5, S. 87–92), § 3 Abs. 4 S. 2, S. 90"
+    },
+    {
+      "note": "With Alte Geschichte or Klassische Archäologie as Nebenfach the other two Importmodule have to be taken.",
+      "source": "Modulhandbuch B.A. Griechisch, Hauptfach (Stand 25.10.2019), 2.1, Fußnote *, S. 5"
+    },
+    {
+      "note": "English at B1-B2 by the registration of the Bachelorarbeit (usually shown by the Abitur).",
+      "source": "Besonderer Teil B.A. Griechisch (AmtlBek 2020 Nr. 5, S. 87–92), § 2 Abs. 3 S. 3, S. 88"
+    }
+  ]
+}

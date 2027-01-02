@@ -1,5 +1,5 @@
 /**
- * Contacts for the departments whose students in the app are all Lehramt students: Philologisches Seminar (Latein),
+ * Contacts for Philologisches Seminar (Latein and Griechisch) and the departments whose students in the app are all Lehramt students:
  * Katholisch-Theologische Fakultät and Zentrum für Islamische Theologie.
  */
 import type { Contact } from "../types";
@@ -35,12 +35,13 @@ const theologyPruefungsamt = (department: string): Contact => ({
 });
 
 export const LEHRAMT_CONTACTS: readonly Contact[] = [
-  // ── Klassische Philologie (Latein) ─────────────────────────────────────────
+  // ── Klassische Philologie ──────────────────────────────────────────────────
   {
     id: "klassische-philologie-studienfachberatung",
     department: "klassische-philologie",
+    programmes: ["bed-latein", "med-latein", "hf-latein", "nf-latein"],
     name: "Studienfachberatung Latein",
-    about: "Studienorganisation Latein (B.Ed./M.Ed.)",
+    about: "Studienorganisation Latein in allen Abschlüssen",
     address: tuebingen("Wilhelmstraße 36"),
     room: "EG, Zimmer 21",
     hours: [{ kind: "office", slots: slots([1], "15:00", "16:00") }],
@@ -59,6 +60,35 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
     source: source(`${KLASSPHIL}/studium/fachstudienberatung/`),
   },
   {
+    id: "klassische-philologie-griechisch-studienfachberatung",
+    department: "klassische-philologie",
+    programmes: ["bed-griechisch", "hf-griechisch", "nf-griechisch"],
+    name: "Studienfachberatung Griechisch",
+    about: "Studienorganisation Griechisch in allen Abschlüssen",
+    address: tuebingen("Wilhelmstraße 36"),
+    room: "EG, Zimmer 19",
+    hours: [{ kind: "office", slots: slots([2], "11:00", "12:00") }],
+    people: [{ name: "Dr. Laura Bottenberg", role: "Studienberatung Griechisch" }],
+    email: "laura.bottenberg@uni-tuebingen.de",
+    phone: "+49 7071 29-73239",
+    web: `${KLASSPHIL}/studium/fachstudienberatung/`,
+    source: source(`${KLASSPHIL}/studium/fachstudienberatung/`),
+  },
+  {
+    id: "klassische-philologie-latinum",
+    department: "klassische-philologie",
+    name: "Beratung Latinum",
+    about: "Lateinkurse und Anmeldung zur Ergänzungsprüfung",
+    address: tuebingen("Wilhelmstraße 36"),
+    room: "EG, Zimmer 20",
+    hours: [{ kind: "mail", slots: [] }],
+    people: [{ name: "Dr. Simon Grund", role: "Latinum" }],
+    email: "latinum@philologie.uni-tuebingen.de",
+    phone: "+49 7071 29-72942",
+    web: `${KLASSPHIL}/studium/latinum-1/`,
+    source: source(`${KLASSPHIL}/studium/fachstudienberatung/`),
+  },
+  {
     id: "klassische-philologie-graecum",
     department: "klassische-philologie",
     name: "Beratung Graecum",
@@ -74,7 +104,7 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
   },
   {
     ...philPruefungsamt("klassische-philologie", [
-      { name: "Lisa-Marie van Wiele", role: "Latein", phone: "+49 7071 29-72573", room: "Raum 1.25" },
+      { name: "Lisa-Marie van Wiele", role: "Latein und Griechisch", phone: "+49 7071 29-72573", room: "Raum 1.25" },
     ]),
     source: source(`${ZPA}/kontakt/`),
   },

@@ -1,0 +1,924 @@
+{
+  "id": "ma-cultures-of-the-global-south-po2022",
+  "programme": "M.A. Cultures of the Global South",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 113–134)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.A. Cultures of the Global South, English (30.05.2022)",
+      "url": "https://uni-tuebingen.de/forschung/zentren-und-institute/interdisciplinary-centre-for-global-south-studies/about-us/study/ma-cultures-of-the-global-south/"
+    },
+    {
+      "id": "mhb2",
+      "title": "Modulhandbuch M.A. Cultures of the Global South (11.05.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "CGS_MA-01",
+      "title": "Literatur- und Kulturtheorie des Globalen Südens",
+      "titleEn": "Literary and cultural theories of the Global South",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en",
+        "fr",
+        "es"
+      ],
+      "assessment": "Klausur (90 Min.) oder mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-02a",
+      "title": "Anglophone Literaturen und Kulturen des Globalen Südens",
+      "titleEn": "Anglophone literatures and cultures of the Global South",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-02b",
+      "title": "Frankophone Literaturen und Kulturen des Globalen Südens",
+      "titleEn": "Francophone literatures and cultures of the Global South",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr",
+        "en",
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-02c",
+      "title": "Literaturen und Kulturen Lateinamerikas",
+      "titleEn": "Latin American literatures and cultures",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "en",
+        "de",
+        "pt"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-03a",
+      "title": "Theoretical Foundations and New Approaches in Social and Cultural Anthropology",
+      "titleEn": "Theoretical Foundations and New Approaches in Social and Cultural Anthropology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-03b",
+      "title": "Medien-, Film- und Kommunikationswissenschaften",
+      "titleEn": "Media, Film and Communication Studies",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en",
+        "fr",
+        "es"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-03c",
+      "title": "Gesellschaft und Geschichte",
+      "titleEn": "Society and History",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-03d",
+      "title": "Political Science: Analyzing Armed Conflicts",
+      "titleEn": "Political Science: Analyzing Armed Conflicts",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-04a",
+      "title": "Projektstudien",
+      "titleEn": "Project",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Projektbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-04b",
+      "title": "Praxisstudien",
+      "titleEn": "Internship",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [],
+      "assessment": "Praktikumsbericht, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-05",
+      "title": "Profilbezogene interdisziplinäre Ergänzung",
+      "titleEn": "Profile-related interdisciplinary extension",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "fr",
+        "es"
+      ],
+      "assessment": "keine Note",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06a",
+      "title": "Vertiefung Anglophone Literaturen und Kulturen des Globalen Südens",
+      "titleEn": "Specialization Anglophone literatures and cultures of the Global South",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06b",
+      "title": "Vertiefung Frankophone Literaturen und Kulturen des Globalen Südens",
+      "titleEn": "Specialization Francophone literatures and cultures of the Global South",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "fr"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06c",
+      "title": "Vertiefung Literaturen und Kulturen Lateinamerikas",
+      "titleEn": "Specialization Latin American literatures and cultures",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06d",
+      "title": "Vertiefungsmodul Ethnologie",
+      "titleEn": "Specialization Ethnology",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06e",
+      "title": "Vertiefungsmodul Gesellschaft und Geschichte",
+      "titleEn": "Specialization History and Society",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-06f",
+      "title": "Theorie und Forschungsmethoden",
+      "titleEn": "Theory and Research Methods",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-MCPS",
+      "title": "Mídia, Cultura e Produção de Sentido",
+      "titleEn": "Mídia, Cultura e Produção de Sentido",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "pt",
+        "en"
+      ],
+      "assessment": "Hausarbeit; an der Universidade Federal Fluminense",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-ETC",
+      "title": "Estéticas e Tecnologias da Comunicação",
+      "titleEn": "Estéticas e Tecnologias da Comunicação",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "pt",
+        "en"
+      ],
+      "assessment": "Hausarbeit; an der Universidade Federal Fluminense",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-STP",
+      "title": "Seminário Temático de Pesquisa",
+      "titleEn": "Seminário Temático de Pesquisa",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [],
+      "languages": [
+        "pt",
+        "en"
+      ],
+      "assessment": "Hausarbeit; an der Universidade Federal Fluminense",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "CGS_MA-07",
+      "title": "Masterarbeit",
+      "titleEn": "Final examinations/thesis",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en",
+        "fr",
+        "es"
+      ],
+      "assessment": "Masterarbeit und mündliche Prüfung (60 Min.)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Ohne Doppelabschluss"
+    },
+    {
+      "id": "brazil",
+      "name": "Doppelabschluss Schwerpunkt Brasilien"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 12,
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Grundlagenphase",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-01"
+            ]
+          }
+        },
+        {
+          "id": "literatures",
+          "name": "Aufbauphase: Literaturen und Kulturen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-02a",
+              "CGS_MA-02b",
+              "CGS_MA-02c"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "neighbours",
+          "name": "Aufbauphase: Nachbarfach",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-03a",
+              "CGS_MA-03b",
+              "CGS_MA-03c",
+              "CGS_MA-03d"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis- und Projektstudien",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-04a",
+              "CGS_MA-04b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "interdisciplinary",
+          "name": "Mobilitätsfenster: Profilbezogene interdisziplinäre Ergänzung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-05"
+            ]
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Mobilitätsfenster: Vertiefungsphase",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-06a",
+              "CGS_MA-06b",
+              "CGS_MA-06c",
+              "CGS_MA-06d",
+              "CGS_MA-06e",
+              "CGS_MA-06f"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-07"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "foundation",
+              "literatures",
+              "neighbours",
+              "specialisation"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "CGS_MA-07",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "CGS_MA-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 18,
+          "blocks": [
+            "literatures"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "literatures"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "neighbours"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "practice"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "CGS_MA-05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 24,
+          "blocks": [
+            "specialisation"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "CGS_MA-07"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3,
+          "compulsory": true
+        }
+      ]
+    },
+    "brazil": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 12,
+      "blocks": [
+        {
+          "id": "foundation",
+          "name": "Grundlagenphase",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-01"
+            ]
+          }
+        },
+        {
+          "id": "literatures",
+          "name": "Aufbauphase: Literaturen und Kulturen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-02a",
+              "CGS_MA-02b",
+              "CGS_MA-02c"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "neighbours",
+          "name": "Aufbauphase: Nachbarfach",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-03a",
+              "CGS_MA-03b",
+              "CGS_MA-03c",
+              "CGS_MA-03d"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Praxis- und Projektstudien",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "CGS_MA-04a",
+              "CGS_MA-04b"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "niteroi",
+          "name": "Mobilitätsfenster: Universidade Federal Fluminense",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-MCPS",
+              "CGS_MA-ETC",
+              "CGS_MA-STP"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "CGS_MA-07"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.4
+          },
+          {
+            "blocks": [
+              "foundation",
+              "literatures",
+              "neighbours",
+              "niteroi"
+            ],
+            "weight": 0.6
+          }
+        ]
+      },
+      "thesis": "CGS_MA-07",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "CGS_MA-01"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 18,
+          "blocks": [
+            "literatures"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "literatures"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "neighbours"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "practice"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "CGS_MA-MCPS"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "CGS_MA-ETC"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "CGS_MA-STP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "CGS_MA-07"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3,
+          "compulsory": true
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "§ 3 Abs. 4 S. 2 prints 180 CP for a degree of four semesters whose table gives 120. 120 is used; the ordinance on the exam office's page still has the mistake."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The profiles Lateinamerikastudien and Afrikastudien have the same modules as the degree without a profile and are entered on the certificate on application: a note, no track."
+    },
+    {
+      "id": "note3",
+      "modules": [
+        "CGS_MA-STP"
+      ],
+      "note": "The third module in Niterói is CGS_MA-ME in the handbook's tables (6 CP) and CGS_MA-STP on its page, whose ECTS field prints 12 while its work load is 180 h and its table 6 CP. 6 is used; the code is the page's."
+    },
+    {
+      "id": "note4",
+      "modules": [
+        "CGS_MA-ETC"
+      ],
+      "note": "'Comuniçãsao' on the page of CGS_MA-ETC is a misprint; the plan on p. 9 has 'Comunicação'."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "MRPO § 35 Abs. 2 S. 2 applies § 19 Abs. 3 S. 2 to the Gesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "CGS_MA-03c",
+        "CGS_MA-06e",
+        "CGS_MA-06f",
+        "CGS_MA-MCPS",
+        "CGS_MA-ETC",
+        "CGS_MA-STP"
+      ],
+      "note": "The handbook names no term (\"once a year\" or nothing), so none is given; the plan is the handbook's. CGS_MA-06f \"starts every summer semester\", while the plan has it abroad in FS 3, a winter semester."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "languages",
+      "modules": [
+        "CGS_MA-04a",
+        "CGS_MA-04b"
+      ],
+      "note": "The teacher sets the language among those printed; the handbook prints none for CGS_MA-04a and 04b."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "CGS_MA-06d needs CGS_MA-03a, CGS_MA-06e needs CGS_MA-03c.",
+      "source": "Modulhandbuch M.A. Cultures of the Global South (11.05.2022), CGS_MA-03a, S. 14"
+    },
+    {
+      "note": "Two languages have to be proven when the thesis is registered: C1 and B2.",
+      "source": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481), § 3 Abs. 3 S. 1, S. 475"
+    },
+    {
+      "note": "The profile Lateinamerikastudien or Afrikastudien needs three modules on the region, the semester abroad included, and an application to the exam office.",
+      "source": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481), § 12, S. 480"
+    },
+    {
+      "note": "In Brazil an exam is passed from 7.0 on; the grades are converted by Anlage 1 and recognised as a whole.",
+      "source": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481), § 13 Abs. 2 S. 1, S. 480"
+    },
+    {
+      "note": "In the profile Brasilien the thesis is written in English, Spanish or Portuguese and has one supervisor at each university.",
+      "source": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481), § 9 Abs. 4 S. 1, S. 479"
+    },
+    {
+      "note": "Whoever may skip the semester abroad gets other modules from the Prüfungsausschuss.",
+      "source": "Besonderer Teil M.A. Cultures of the Global South (AmtlBek 2022 Nr. 14, S. 473–481), § 5 Abs. 2 S. 5, S. 477"
+    }
+  ]
+}

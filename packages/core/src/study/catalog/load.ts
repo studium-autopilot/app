@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import { isModuleCode } from "../../moduleCode";
 import { catalogIssues } from "../rules/check";
-import { FACULTIES, ORIENTATION_KINDS, PART_ROLES, type ProgrammeCatalog } from "../rules/types";
+import { FACULTIES, ORIENTATION_KINDS, PART_ROLES, TEACHING_LANGUAGES, type ProgrammeCatalog } from "../rules/types";
 import { FRAME_IDS } from "./frames/index";
 
 const code = v.pipe(v.string(), v.check(isModuleCode, "not a module code"));
@@ -25,7 +25,7 @@ const ModuleSchema = v.object({
   areas: v.array(v.string()),
   recommendedSemester: count,
   offered: v.array(v.picklist(["winter", "summer"])),
-  languages: v.array(v.picklist(["de", "en"])),
+  languages: v.array(v.picklist(TEACHING_LANGUAGES)),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
 });
@@ -83,7 +83,11 @@ const TrackRulesSchema = v.object({
   ),
   thesis: v.exactOptional(code),
   modelPlan: v.array(PlanEntrySchema),
-  milestones: v.exactOptional(v.array(v.object({ kind: v.literal("studyAbroad"), studySemester: count }))),
+  milestones: v.exactOptional(
+    v.array(
+      v.object({ kind: v.literal("studyAbroad"), studySemester: count, compulsory: v.exactOptional(v.literal(true)) }),
+    ),
+  ),
 });
 
 const SourceSchema = v.object({

@@ -1,6 +1,6 @@
 import { berlinToUtc } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { averageGrade, distance, freeGrade, instant, shortDate } from "./format";
+import { averageGrade, distance, freeGrade, instant, listed, shortDate } from "./format";
 
 const TODAY = "2026-11-09";
 
@@ -28,5 +28,12 @@ describe("format academic & Berlin-time invariants", () => {
   it("formats instants in Berlin wall time", () => {
     expect(instant(berlinToUtc(TODAY, 14 * 60 + 32), TODAY)).toBe("14:32");
     expect(instant(berlinToUtc("2026-11-08", 9 * 60), TODAY)).toBe("gestern, 09:00");
+  });
+});
+
+describe("listed", () => {
+  it('sets the last name off with "und", whatever the number', () => {
+    expect([[], ["Deutsch"], ["Deutsch", "Spanisch"]].map(listed)).toEqual(["", "Deutsch", "Deutsch und Spanisch"]);
+    expect(listed(["Deutsch", "Spanisch", "Portugiesisch"])).toBe("Deutsch, Spanisch und Portugiesisch");
   });
 });

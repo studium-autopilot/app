@@ -1,5 +1,5 @@
 /**
- * Pages, buildings and libraries for Philologisches Seminar (Latein), Katholisch-Theologische Fakultät and Zentrum für
+ * Pages, buildings and libraries for Philologisches Seminar (Latein and Griechisch), Katholisch-Theologische Fakultät and Zentrum für
  * Islamische Theologie.
  */
 import type { Place, Portal, Source } from "../types";
@@ -16,18 +16,18 @@ const readToday = <Entry extends { source: Source }>(entry: Entry): Entry => ({
 });
 
 export const LEHRAMT_LINKS: readonly Portal[] = [
-  // Klassische Philologie (Latein)
+  // Klassische Philologie
   deptLink(
     "klassische-philologie",
     "studienbeginn",
-    "Studienbeginn Latein",
+    "Studienbeginn Philologisches Seminar",
     "Einführung, Sprachvoraussetzungen und Stundenplan",
     `${KLASSPHIL}/studium/allgemeine-informationen/`,
   ),
   deptLink(
     "klassische-philologie",
     "ordnungen",
-    "Ordnungen & Modultabellen Latein",
+    "Ordnungen & Modultabellen",
     "Prüfungsordnungen, Modulhandbücher und Modultabellen",
     `${KLASSPHIL}/studium/studiengaenge/studienordnungen-griechisch-und-latein/`,
   ),
@@ -40,15 +40,27 @@ export const LEHRAMT_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "klassische-philologie",
-    "beratung",
-    "Mentorium Latein",
-    "Hilfe bei Metrik und Prosodie, Ratgeber für Hausarbeiten",
-    `${KLASSPHIL}/studium/mentorium-latein/`,
+    "latinum-sprachkurse",
+    "Latinum",
+    "Kurse, Anmeldung und Ablauf der Prüfung",
+    `${KLASSPHIL}/studium/latinum-1/`,
+    undefined,
+    "2027-01-02",
   ),
+  {
+    ...deptLink(
+      "klassische-philologie",
+      "beratung",
+      "Mentorium Latein",
+      "Hilfe bei Metrik und Prosodie, Ratgeber für Hausarbeiten",
+      `${KLASSPHIL}/studium/mentorium-latein/`,
+    ),
+    programmes: ["bed-latein", "med-latein", "hf-latein", "nf-latein"],
+  },
   deptLink(
     "klassische-philologie",
     "faq",
-    "FAQ Latein",
+    "FAQ Philologisches Seminar",
     "Fragen zu Studium, Graecum und Prüfungen",
     `${KLASSPHIL}/studium/faq/`,
   ),

@@ -16,6 +16,9 @@ export const WISO_SOZ =
   "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften";
 export const PHIL = "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche";
 export const EVTHEOL = "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet";
+/** A page of the Seminar für Religionswissenschaft und Judaistik. */
+export const judaistikPage = (path: string) =>
+  `${EVTHEOL}/lehrstuehle-und-institute/religionswissenschaft-und-judaistik/religionswissenschaft-und-judaistik/${path}`;
 export const JURA = "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet";
 export const TUESE =
   "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese";

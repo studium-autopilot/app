@@ -12,7 +12,7 @@ describe("personActions", () => {
 
     const sauer = pruefungsamt!.people![0]!;
     const actions = personActions(sauer);
-    expect(actions.meta).toBe("B.A. & M.A. Germanistik · Raum\u00a01.23");
+    expect(actions.meta).toBe("B.A. & M.A. am Deutschen Seminar · Raum\u00a01.23");
     expect(actions.email).toBeNull();
     expect(actions.phone).toEqual({
       display: "+49\u00a07071\u00a029-74343",

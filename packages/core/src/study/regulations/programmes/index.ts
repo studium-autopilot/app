@@ -28,6 +28,8 @@ import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { ISLAMISCHE_RELIGIONSLEHRE_RULES } from "./islamischeReligionslehre";
 import { JURA_RULES } from "./jura";
 import { KATHOLISCHE_THEOLOGIE_RULES } from "./katholischeTheologie";
+import { KLASSISCHE_PHILOLOGIE_RULES } from "./klassischePhilologie";
+import { KLEINE_SPRACHFAECHER_RULES } from "./kleineSprachfaecher";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { LATEIN_RULES } from "./latein";
@@ -44,6 +46,8 @@ import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
+import { ROMANISTIK_BACHELOR_RULES } from "./romanistikBachelor";
+import { ROMANISTIK_STUDIES_RULES } from "./romanistikStudies";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPORTWISSENSCHAFT_BACHELOR_RULES } from "./sportwissenschaftBachelor";
@@ -92,11 +96,15 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...JURA_RULES,
   ...KATHOLISCHE_THEOLOGIE_RULES,
   ...KUNSTGESCHICHTE_RULES,
+  ...KLASSISCHE_PHILOLOGIE_RULES,
+  ...KLEINE_SPRACHFAECHER_RULES,
   ...LATEIN_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,
+  ...ROMANISTIK_BACHELOR_RULES,
+  ...ROMANISTIK_STUDIES_RULES,
   ...SOZIOLOGIE_RULES,
   ...SPORTWISSENSCHAFT_RULES,
   ...SPORTWISSENSCHAFT_BACHELOR_RULES,

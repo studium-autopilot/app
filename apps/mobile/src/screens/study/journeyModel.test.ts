@@ -140,5 +140,11 @@ describe("milestoneLine", () => {
     const view = journeyView(study, prog, "2028-01-01", (kind) => kind);
     expect(view.milestones).toHaveLength(1);
     expect(view.milestones[0]?.state).toBe("option");
+    // One subject asks for the semester abroad, the other only recommends it: it isn't "freiwillig" any more.
+    const [recommended, other] = prog.milestones;
+    const merged = onePerDay([recommended!, { ...other!, compulsory: true }]);
+    expect(milestoneMeta(merged[0]!)).toBe("Pflicht, meist in diesem Semester");
+    const asked = { ...prog, milestones: [recommended!, { ...other!, compulsory: true as const }] };
+    expect(journeyView(study, asked, "2027-09-01", (kind) => kind).milestones[0]?.state).not.toBe("option");
   });
 });

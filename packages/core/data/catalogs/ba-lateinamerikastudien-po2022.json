@@ -1,0 +1,1036 @@
+{
+  "id": "ba-lateinamerikastudien-po2022",
+  "programme": "B.A. Lateinamerikastudien",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Lateinamerikastudien (AmtlBek 2022 Nr. 14, S. 457–462)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Bachelorrahmenprüfungsordnung, Allgemeiner Teil (BRPO 2021, AmtlBek 2021 Nr. 4, S. 68–89)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Lateinamerikastudien (01.06.2022)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "LA_BA_FWE",
+      "title": "Fachwissenschaftlicher Einstieg",
+      "titleEn": "Fachwissenschaftlicher Einstieg",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "drei schriftliche Prüfungsanteile, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_L 1",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_L 2",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "zwei Textanalysen und Essay (etwa 10 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_L 3",
+      "title": "Literatur- und Kulturwissenschaft III",
+      "titleEn": "Literatur- und Kulturwissenschaft III",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "zwei Textanalysen und Essay (etwa 10 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_S 1",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_S 2",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "Hausarbeit (15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 1s",
+      "title": "Sprachpraxis I – Spanisch",
+      "titleEn": "Sprachpraxis I – Spanisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 2s",
+      "title": "Sprachpraxis II – Spanisch",
+      "titleEn": "Sprachpraxis II – Spanisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 3s",
+      "title": "Sprachpraxis III – Spanisch",
+      "titleEn": "Sprachpraxis III – Spanisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 1p",
+      "title": "Sprachpraxis I – Portugiesisch",
+      "titleEn": "Sprachpraxis I – Portugiesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "pt",
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 2p",
+      "title": "Sprachpraxis II – Portugiesisch",
+      "titleEn": "Sprachpraxis II – Portugiesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "pt",
+        "de"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_P 3p",
+      "title": "Sprachpraxis III – Portugiesisch",
+      "titleEn": "Sprachpraxis III – Portugiesisch",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "pt"
+      ],
+      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_IPLW",
+      "title": "Individuelle Profilbildung Literaturwissenschaft",
+      "titleEn": "Individuelle Profilbildung Literaturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Hausarbeit (etwa 20 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_IPSW",
+      "title": "Individuelle Profilbildung Sprachwissenschaft",
+      "titleEn": "Individuelle Profilbildung Sprachwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_IPKW",
+      "title": "Individuelle Profilbildung Kulturwissenschaft",
+      "titleEn": "Individuelle Profilbildung Kulturwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de"
+      ],
+      "assessment": "zwei Klausuren; Portfolio, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_PS",
+      "title": "Projektstudien",
+      "titleEn": "Projektstudien",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "Projektbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_PRAX",
+      "title": "Praxisstudien",
+      "titleEn": "Praxisstudien",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt",
+        "de"
+      ],
+      "assessment": "Praktikumsbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPa",
+      "title": "Ethnologie I",
+      "titleEn": "Ethnologie I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPb",
+      "title": "Ethnologie II",
+      "titleEn": "Ethnologie II",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPc",
+      "title": "Einführung in die Geschichte der Neuzeit",
+      "titleEn": "Einführung in die Geschichte der Neuzeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (10 bis 15 Seiten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPd",
+      "title": "Medienwissenschaft",
+      "titleEn": "Medienwissenschaft",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.) oder Werkstück",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPe",
+      "title": "Gesellschaftswissenschaften I",
+      "titleEn": "Gesellschaftswissenschaften I",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en",
+        "es",
+        "pt"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPf",
+      "title": "Gesellschaftswissenschaften II",
+      "titleEn": "Gesellschaftswissenschaften II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en",
+        "es",
+        "pt"
+      ],
+      "assessment": "Hausarbeit oder Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPg",
+      "title": "Wirtschaftswissenschaft",
+      "titleEn": "Wirtschaftswissenschaft",
+      "ects": 24,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach gewähltem Modul",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPA 1",
+      "title": "Wahlpflichtmodul Ausland 1",
+      "titleEn": "Wahlpflichtmodul Ausland 1",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt"
+      ],
+      "assessment": "Klausur, Hausarbeit oder Werkstück an der Gasthochschule",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_WPA 2",
+      "title": "Wahlpflichtmodul Ausland 2",
+      "titleEn": "Wahlpflichtmodul Ausland 2",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "pt"
+      ],
+      "assessment": "Klausur, Hausarbeit oder Werkstück an der Gasthochschule",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "LA_BA_BA",
+      "title": "Abschlussmodul",
+      "titleEn": "Abschlussmodul",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "es",
+        "de",
+        "pt"
+      ],
+      "assessment": "Bachelorarbeit; Portfolio, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Lateinamerikastudien"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "entry",
+          "name": "Fachwissenschaftlicher Einstieg",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_FWE"
+            ]
+          }
+        },
+        {
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_L 1",
+              "LA_BA_L 2",
+              "LA_BA_L 3"
+            ]
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_S 1",
+              "LA_BA_S 2"
+            ]
+          }
+        },
+        {
+          "id": "spanish",
+          "name": "Sprachpraxis Spanisch",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_P 1s",
+              "LA_BA_P 2s",
+              "LA_BA_P 3s"
+            ]
+          }
+        },
+        {
+          "id": "portuguese",
+          "name": "Sprachpraxis Portugiesisch",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_P 1p",
+              "LA_BA_P 2p",
+              "LA_BA_P 3p"
+            ]
+          }
+        },
+        {
+          "id": "profile",
+          "name": "Individuelle Profilbildung",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "LA_BA_IPLW",
+              "LA_BA_IPSW",
+              "LA_BA_IPKW"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "interdisciplinary",
+          "name": "Interdisziplinärer Wahlpflichtbereich",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "LA_BA_WPa",
+              "LA_BA_WPb",
+              "LA_BA_WPc",
+              "LA_BA_WPd",
+              "LA_BA_WPe",
+              "LA_BA_WPf",
+              "LA_BA_WPg"
+            ]
+          }
+        },
+        {
+          "id": "abroad",
+          "name": "Mobilitätsfenster",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_WPA 1",
+              "LA_BA_WPA 2"
+            ]
+          }
+        },
+        {
+          "id": "practice",
+          "name": "Projektstudien oder Praxisstudien (ÜbK)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "LA_BA_PS",
+              "LA_BA_PRAX"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen (LA_BA_ÜBK)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "LA_BA_BA"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "literature",
+              "linguistics",
+              "spanish",
+              "portuguese",
+              "profile",
+              "interdisciplinary",
+              "abroad",
+              "practice",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "LA_BA_BA",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "LA_BA_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LA_BA_L 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "LA_BA_S 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "LA_BA_P 1s"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "LA_BA_FWE"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "LA_BA_L 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "LA_BA_S 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "LA_BA_P 1s"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "LA_BA_P 1p"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "interdisciplinary"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "practice"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LA_BA_L 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "LA_BA_S 2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "LA_BA_P 2s"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "LA_BA_P 1p"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "LA_BA_P 2p"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "practice"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "LA_BA_L 3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "LA_BA_P 2s"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "LA_BA_P 2p"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 12,
+          "blocks": [
+            "interdisciplinary"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "LA_BA_WPA 1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "LA_BA_WPA 2"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "profile"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LA_BA_P 3s"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "LA_BA_P 3p"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "LA_BA_BA"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 5,
+          "compulsory": true
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "LA_BA_WPg"
+      ],
+      "note": "LA_BA_WPg is 12 or 24 CP in the ordinance's table and 24 in the handbook, which fills the whole area; 24 is used. Its courses are those of the Nebenfach Wirtschaftswissenschaft."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "LA_BA_WPa"
+      ],
+      "note": "LA_BA_WPa and WPb are ungraded in the handbook although the ordinance names an exam for both; with them the interdisciplinary area has only 12 graded CP."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "'WPa and WPb only together' can't be said by a choose block: a note. Every other choice of 24 CP is one of the twelve-CP modules or WPg alone, so half a pair can't fill the area."
+    },
+    {
+      "id": "note5",
+      "modules": [],
+      "note": "The handbook's list of conditions for the thesis is longer than § 10 (it adds the two 'WPI', which don't exist in these rules); the ordinance's 60 CP rule."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "BRPO § 35 Abs. 2 S. 2 applies § 19 Abs. 3 S. 2 to the Gesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "LA_BA_WPa and LA_BA_WPb can only be taken together.",
+      "source": "Besonderer Teil B.A. Lateinamerikastudien (AmtlBek 2022 Nr. 14, S. 457–462), § 4 Abs. 1 S. 3, S. 459"
+    },
+    {
+      "note": "Spanish at B1 is needed for LA_BA_L 1, S 1 and P 1s, Portuguese at B1 for P 1p.",
+      "source": "Besonderer Teil B.A. Lateinamerikastudien (AmtlBek 2022 Nr. 14, S. 457–462), § 7 S. 1, S. 460"
+    },
+    {
+      "note": "The Propädeutika 1 and 2 (9 CP) can count as the 9 CP of LA_BA_ÜBK.",
+      "source": "Modulhandbuch B.A. Lateinamerikastudien (01.06.2022), Legende, S. 7"
+    },
+    {
+      "note": "Who is freed from the semester abroad takes other modules of the interdisciplinary area or the Profilbildung with 24 CP instead.",
+      "source": "Modulhandbuch B.A. Lateinamerikastudien (01.06.2022), 1.1, **, S. 5"
+    },
+    {
+      "note": "What to take abroad is agreed in a learning agreement before leaving.",
+      "source": "Modulhandbuch B.A. Lateinamerikastudien (01.06.2022), 1, S. 3"
+    },
+    {
+      "note": "The thesis is written in German, Spanish or Portuguese.",
+      "source": "Besonderer Teil B.A. Lateinamerikastudien (AmtlBek 2022 Nr. 14, S. 457–462), § 9 Abs. 3, S. 461"
+    }
+  ]
+}

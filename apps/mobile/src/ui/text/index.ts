@@ -29,6 +29,7 @@ export {
   instant,
   interval,
   joinParts,
+  listed,
   keepParts,
   keepRoom,
   keepsWhole,

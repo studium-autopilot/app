@@ -204,8 +204,9 @@ export function composedCatalog(
   given: readonly ProgrammeCatalog[],
   missing: readonly PartRole[],
 ): ProgrammeCatalog {
+  // The other Fachgebiet: a Hauptfach's Nebenfach or the second Lehramt subject, never the Bildungswissenschaften.
   const parts = given.map((own) =>
-    besideSubject(own, given.find(({ id, part }) => id !== own.id && part?.role === own.part?.role)?.part?.subject),
+    besideSubject(own, given.find(({ id, part }) => id !== own.id && part?.role !== "education")?.part?.subject),
   );
   const [head] = parts;
   if (!head) throw new Error("A degree needs a part");

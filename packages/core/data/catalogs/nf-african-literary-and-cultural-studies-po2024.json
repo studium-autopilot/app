@@ -1,0 +1,425 @@
+{
+  "id": "nf-african-literary-and-cultural-studies-po2024",
+  "programme": "Nebenfach African Literary and Cultural Studies (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "anglistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "african-literary-and-cultural-studies",
+    "name": "African Literary and Cultural Studies",
+    "sources": [
+      {
+        "doc": "BT Nebenfach African Literary and Cultural Studies 2024",
+        "ref": "§ 1",
+        "page": "S. 280",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+      },
+      {
+        "doc": "BT Nebenfach African Literary and Cultural Studies 2024",
+        "ref": "§ 3 Abs. 2 S. 2",
+        "page": "S. 281",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2024/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach African Literary and Cultural Studies (AmtlBek 2024 Nr. 14, S. 280–283)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Kombirahmenprüfungsordnung, Allgemeiner Teil (KRPO 2021, AmtlBek 2021 Nr. 4, S. 90–112; geändert 2021 Nr. 21, S. 573)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook B.A. Minor African Literary and Cultural Studies (06.03.2024)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ALCS-01",
+      "title": "Introduction to African Literatures and Cultures",
+      "titleEn": "Introduction to African Literatures and Cultures",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung (30 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-02",
+      "title": "Academic Writing/African Languages",
+      "titleEn": "Academic Writing/African Languages",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.), bei den Sprachen auch mündlich; zählt nicht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-03A",
+      "title": "Advanced Module: African Literatures and Cultures",
+      "titleEn": "Advanced Module: African Literatures and Cultures",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-03B",
+      "title": "Advanced Module: Littératures et cultures d’Afrique",
+      "titleEn": "Advanced Module: Littératures et cultures d’Afrique",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en",
+        "fr",
+        "de"
+      ],
+      "assessment": "zusammengesetzte Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-04",
+      "title": "Interdisciplinary Electives",
+      "titleEn": "Interdisciplinary Electives",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "en",
+        "fr",
+        "de"
+      ],
+      "assessment": "Hausarbeit, je nach Fach auch anders",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-05A",
+      "title": "Focus Module: African Literatures and Cultures",
+      "titleEn": "Focus Module: African Literatures and Cultures",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-05B",
+      "title": "Focus Module: Littératures et cultures d’Afrique",
+      "titleEn": "Focus Module: Littératures et cultures d’Afrique",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "en",
+        "fr",
+        "de"
+      ],
+      "assessment": "Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ALCS-06",
+      "title": "African Diasporas",
+      "titleEn": "African Diasporas",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder mündliche Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 12,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "basicIntroduction",
+          "name": "Basic Module Introduction",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ALCS-01"
+            ]
+          }
+        },
+        {
+          "id": "languages",
+          "name": "Basic Module Academic Writing/African Languages",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ALCS-02"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Advanced Module (03A or 03B)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ALCS-03A",
+              "ALCS-03B"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Advanced Module Interdisciplinary Electives",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ALCS-04"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Focus Module (05A or 05B)",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ALCS-05A",
+              "ALCS-05B"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "diasporas",
+          "name": "Focus Module African Diasporas",
+          "ects": {
+            "min": 9,
+            "max": 9
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ALCS-06"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "basicIntroduction",
+              "advanced",
+              "electives",
+              "focus",
+              "diasporas"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "ALCS-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 12,
+          "code": "ALCS-02"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 9,
+          "blocks": [
+            "advanced"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "ALCS-04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 9,
+          "blocks": [
+            "focus"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "ALCS-06"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note3",
+      "modules": [
+        "ALCS-02"
+      ],
+      "note": "ALCS-02: two of Academic Writing (graded, the English department's EAS_BA_09), KiSwahili and Wolof (both ungraded), 6 CP each; the module's weight is 00. It is ungraded here."
+    },
+    {
+      "id": "note4",
+      "modules": [],
+      "note": "The page of module 06 prints 'obligatory / elective'; ordinance and overview say compulsory."
+    },
+    {
+      "id": "note5",
+      "modules": [],
+      "note": "Module 01 is called a prerequisite of module 07, which doesn't exist."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "KRPO § 35 Abs. 3 S. 2 applies § 19 Abs. 2 and 3 S. 2 to the Fachgesamtnote, not the sentence with the cut after two decimals. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "offered",
+      "modules": [
+        "ALCS-04",
+        "ALCS-05A",
+        "ALCS-05B",
+        "ALCS-06"
+      ],
+      "note": "The handbook names no term (\"once a year\" or nothing), so none is given; the plan is the handbook's."
+    },
+    {
+      "id": "codes",
+      "modules": [
+        "ALCS-01",
+        "ALCS-02",
+        "ALCS-03A",
+        "ALCS-03B",
+        "ALCS-04",
+        "ALCS-05A",
+        "ALCS-05B",
+        "ALCS-06"
+      ],
+      "note": "The handbook prints bare numbers (01 to 06); the catalog puts ALCS- before them."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "03B and 05B need French at B2.",
+      "source": "Besonderer Teil Nebenfach African Literary and Cultural Studies (AmtlBek 2024 Nr. 14, S. 280–283), § 7, S. 282"
+    },
+    {
+      "note": "Academic Writing is compulsory within module 02 for who hasn't done it in the Hauptfach.",
+      "source": "Module Handbook B.A. Minor African Literary and Cultural Studies (06.03.2024), Modulbeschreibung 02, S. 12"
+    },
+    {
+      "note": "Who speaks an African language replaces that part by interdisciplinary courses.",
+      "source": "Module Handbook B.A. Minor African Literary and Cultural Studies (06.03.2024), Modulbeschreibung 02, S. 12"
+    }
+  ]
+}

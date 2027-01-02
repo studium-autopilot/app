@@ -1,0 +1,397 @@
+{
+  "id": "nf-franzoesisch-po2016",
+  "programme": "Nebenfach Französisch (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "romanistik",
+  "faculty": "phil",
+  "part": {
+    "frame": "neuphil2017",
+    "role": "minor",
+    "subject": "franzoesisch",
+    "name": "Französisch",
+    "sources": [
+      {
+        "doc": "BT B.A. Französisch 2012",
+        "ref": "§ 3 Abs. 3",
+        "page": "S. 865",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "AT B.A. Neuphilologie 2017",
+        "ref": "§ 3 Abs. 1 S. 10",
+        "page": "S. 178",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2017/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Französisch (AmtlBek 2012 Nr. 14, S. 863–868; geändert 2016 Nr. 23, S. 681–684 und 2017 Nr. 7, S. 217)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Neuphilologie (AmtlBek 2017 Nr. 7, S. 175–196)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Französisch, Haupt- und Nebenfach (16.03.2018)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "successor",
+      "title": "Besonderer Teil Nebenfach Französisch (AmtlBek 2022 Nr. 8, S. 337–341)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "FRA_BA_LKW I",
+      "title": "Literatur- und Kulturwissenschaft I",
+      "titleEn": "Literatur- und Kulturwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_LKW II",
+      "title": "Literatur- und Kulturwissenschaft II",
+      "titleEn": "Literatur- und Kulturwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_SW I",
+      "title": "Sprachwissenschaft I",
+      "titleEn": "Sprachwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_SW II",
+      "title": "Sprachwissenschaft II",
+      "titleEn": "Sprachwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_SP I",
+      "title": "Sprachpraxis I",
+      "titleEn": "Sprachpraxis I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_SP II",
+      "title": "Sprachpraxis II",
+      "titleEn": "Sprachpraxis II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "FRA_BA_VT",
+      "title": "Vertiefung",
+      "titleEn": "Vertiefung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "fr"
+      ],
+      "assessment": "Klausur (60 bis 90 Min.) und Portfolio",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Module I (1. Studienjahr)",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BA_LKW I",
+              "FRA_BA_SW I",
+              "FRA_BA_SP I"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Module II und Vertiefung",
+          "ects": {
+            "min": 36,
+            "max": 36
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "FRA_BA_LKW II",
+              "FRA_BA_SW II",
+              "FRA_BA_SP II",
+              "FRA_BA_VT"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "advanced"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "FRA_BA_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "FRA_BA_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "FRA_BA_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "FRA_BA_LKW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "FRA_BA_SW I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "FRA_BA_SP I"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "FRA_BA_LKW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "FRA_BA_SW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 2,
+          "code": "FRA_BA_SP II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "FRA_BA_LKW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "FRA_BA_SW II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 4,
+          "code": "FRA_BA_SP II"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "FRA_BA_VT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "FRA_BA_VT"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The amendment of 2016 replaced the whole module table; before it the codes were FRA-BA-01 and so on. Its predecessor ran out four years after 30.09.2016, so nobody studies under it."
+    },
+    {
+      "id": "gradeTruncation",
+      "modules": [],
+      "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note; no sentence says so for the Fachnote. The catalog cuts; the rules leave it open (cut: null)."
+    },
+    {
+      "id": "sameCodes",
+      "modules": [],
+      "note": "The PO of 2022 prints FRA_BA_PS and FRA_BA_BA for other modules; these carry ROM16- before the printed code. They belong to the Hauptfach."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Französisch at B1 is needed to register the exams of LKW I and SW I and to take SP I; the Propädeutikum in FS 1 leads there.",
+      "source": "Besonderer Teil B.A. Französisch (AmtlBek 2012 Nr. 14, S. 863–868; geändert 2016 Nr. 23, S. 681–684 und 2017 Nr. 7, S. 217), § 2 Abs. 3 S. 2 (2016), S. 681"
+    },
+    {
+      "note": "For a later Master in Romance studies a second Romance language or Latin is strongly recommended, not required.",
+      "source": "Besonderer Teil B.A. Französisch (AmtlBek 2012 Nr. 14, S. 863–868; geändert 2016 Nr. 23, S. 681–684 und 2017 Nr. 7, S. 217), § 2 Abs. 4 (2016), S. 681"
+    },
+    {
+      "note": "These rules end on 31.03.2028; then the PO of 2022 applies and the modules done so far are transferred.",
+      "source": "Besonderer Teil Nebenfach Französisch (AmtlBek 2022 Nr. 8, S. 337–341), § 10 S. 3 (2022), S. 340"
+    }
+  ]
+}
