@@ -201,7 +201,7 @@ export function agentProgress(data: StudyData, today: IsoDate): AgentProgress {
                   mean: null,
                   ...(group.mean !== null ? { points: group.mean } : {}),
                 }
-              : { weight: group.weight, ects: group.ects, mean: group.mean },
+              : { weight: group.weight, ects: group.ects, mean: group.open ? null : group.mean },
           ),
       ...(german !== undefined ? { target: german } : {}),
       ...(points ? { outlook: "none" as const } : outlookOf(data, german)),

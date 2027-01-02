@@ -174,10 +174,15 @@ describe("Zahnmedizin has no Gesamtnote", () => {
     };
     expect(tile(dentistry, graded)).toMatchObject({ label: "Nachweise Z3", value: "1 / 32", sub: "App-Zählung" });
     expect(tile(medicine, [])).toMatchObject({ label: "Nachweise M1", value: "0 / 18", sub: "App-Zählung" });
-    expect(tile(medicine, [{ code: "HM-M1", status: "passed", grade: 2.5 }])).toMatchObject({
-      label: "Gesamtnote",
-      value: "2,50",
-    });
+    // After the M1 there is no Gesamtnote either, before the M3.
+    const first: ModuleState = { code: "HM-M1", status: "passed", grade: 2.5 };
+    expect(tile(medicine, [first])).toMatchObject({ label: "Nachweise M2" });
+    const two = screens(medicine, "WS 2022/23", [first, { code: "HM-M2", status: "passed", grade: 2 }]);
+    expect(two.summary).toContain("noch keine GesamtnoteM1 2,5 · M2 2,0");
+    expect(two.grades).toContain("M1 2,5 · M2 2,0");
+    expect(two.summary + two.grades).not.toMatch(/2,25/);
+    const all = (["HM-M1", "HM-M2", "HM-M3"] as const).map((code) => ({ ...first, code }));
+    expect(tile(medicine, all)).toMatchObject({ label: "Gesamtnote", value: "2,50" });
   });
 
   it("and the Z2's two decimals stay as they are", () => {

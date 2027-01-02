@@ -34,8 +34,10 @@ export interface OrientationStatus {
   due?: IsoDate;
   /** End of the deadline's study semester (leave semesters skipped). Semester periods are fixed, so this is never an estimate. */
   deadline: IsoDate;
-  /** `deadline` counts from a failed part whose semester the app doesn't know: failed earlier than assumed, it is an earlier day. */
+  /** A part was failed in a semester the app doesn't know: `deadline` is the outer limit, never the student's certain last day. */
   assumed?: true;
+  /** With `assumed`, while it lies ahead: the last day if the part was failed in the study semester before the current one. */
+  earlier?: IsoDate;
   /**
    * Repeat exams written in the first four weeks of the next semester still count to the semester before (BRPO § 26 (6)),
    * which matters for a Nachholtermin right after the deadline.
@@ -225,8 +227,11 @@ function orientation(
   const ects = Math.min(ectsOf(passed), rule.requiredEcts - shortfall);
   const endOf = (n: number) => nthStudySemester(data.profile, data.calendar, today, n).end;
   const met = ects >= rule.requiredEcts;
-  const last = met ? { n: rule.deadlineStudySemester, assumed: false } : lastSemester(data, rule, today);
+  const last: ReturnType<typeof lastSemester> = met
+    ? { n: rule.deadlineStudySemester, assumed: false }
+    : lastSemester(data, rule, today);
   const deadline = endOf(last.n);
+  const earlier = last.earlier === undefined ? undefined : endOf(last.earlier);
   return {
     kind: orientationKind(rule),
     ects,
@@ -236,33 +241,31 @@ function orientation(
     ...(rule.dueStudySemester !== undefined ? { due: endOf(rule.dueStudySemester) } : {}),
     deadline,
     ...(last.assumed ? { assumed: true as const } : {}),
+    ...(earlier !== undefined && earlier >= today ? { earlier } : {}),
     resitGraceUntil: addDays(deadline, 28),
   };
 }
 
 /**
  * The last study semester for what is still missing: the rule's, or an earlier one where a failed part has to be repeated soon
- * (`repeatWithinSemesters`). Counted from the plan's semester for the part, since a failed module's own semester may be when it was
- * failed or when its repeat is planned. Once that is over, the repeat can only be now. Both are `assumed` unless it is the earliest day
- * there is, the repeat of a part failed in the first semester.
+ * (`repeatWithinSemesters`). The app knows no semester of a failure (a module's own may be its repeat's), only that it had begun:
+ * sure in the first study semester. Later the day is the outer limit, for a part failed in the current one (`assumed`), and
+ * `earlier` the last semester for a part failed in the one before.
  */
 function lastSemester(
-  { catalog, modules, profile }: EctsData,
+  { modules, profile }: EctsData,
   rule: OrientationRule,
   today: IsoDate,
-): { n: number; assumed: boolean } {
+): { n: number; assumed: boolean; earlier?: number } {
   const within = rule.repeatWithinSemesters;
-  if (within === undefined) return { n: rule.deadlineStudySemester, assumed: false };
-  const current = semesterOfDate(today);
-  // A leave semester has no number of its own: the next study semester is the one a part is repeated in.
-  const onLeave = profile.leaveSemesters.includes(current) ? 1 : 0;
-  const now = (studySemesterNumber(profile, today, current) ?? 1) + onLeave;
-  const repeats = trackRules(catalog, profile.track).modelPlan.flatMap((entry) => {
-    const state =
-      entry.kind === "module" && rule.modules.includes(entry.code) ? stateOf(modules, entry.code) : undefined;
-    const failed = state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
-    return failed ? [Math.max(entry.studySemester + within, now)] : [];
+  const failed = rule.modules.some((code) => {
+    const state = stateOf(modules, code);
+    return state && !isDone(state.status) && (state.status === "failed" || (state.attempt ?? 1) > 1);
   });
-  const n = Math.min(rule.deadlineStudySemester, ...repeats);
-  return { n, assumed: repeats.length > 0 && n > 1 + within };
+  if (within === undefined || !failed) return { n: rule.deadlineStudySemester, assumed: false };
+  // A leave semester has the number of the one before, whose exams are the last a part can have been failed in.
+  const begun = Math.max(1, studySemesterNumber(profile, today, semesterOfDate(today)) ?? 1);
+  const n = Math.min(rule.deadlineStudySemester, begun + within);
+  if (begun === 1) return { n, assumed: false };
+  return { n, assumed: true, ...(begun - 1 + within < n ? { earlier: begun - 1 + within } : {}) };
 }

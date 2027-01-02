@@ -58,9 +58,9 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Universitätsprüfung",
         wording:
-          "Zulassung beantragen bis 30. Juni für die Prüfung im Herbst, bis 15. Dezember für die im Frühjahr. Eine Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr; beantrage sie mindestens zwei Wochen davor. Bei Krankheit gelten für den Rücktritt die Regeln der Staatsprüfung entsprechend; darüber entscheidet die Universität. Einsicht auf Antrag innerhalb von sechs Monaten",
+          "Zulassung beantragen bis 30. Juni für die Prüfung im Herbst, bis 15. Dezember für die im Frühjahr. Eine Studienarbeit muss bis 31. Juli zugeteilt sein für die mündliche Prüfung im Herbst, bis 15. Februar für die im Frühjahr; beantrage sie mindestens zwei Wochen davor. Ob Klausur oder Studienarbeit, legt der Schwerpunktbereich fest oder überlässt dir die Wahl; er kann Studienarbeiten auch früher zum letzten Mal ausgeben (4a: am 16. Juni 2027). Bei Krankheit gelten für den Rücktritt die Regeln der Staatsprüfung entsprechend; darüber entscheidet die Universität. Einsicht auf Antrag innerhalb von sechs Monaten",
         sources: [
-          studPro("§ 16 Abs. 2, § 17 Abs. 3 S. 3", "S. 10"),
+          studPro("§ 15 Abs. 1, § 16 Abs. 2, § 17 Abs. 3 S. 3", "S. 9 f."),
           studPro("§ 21, § 23", "S. 12"),
           japro("§ 30", "S. 19"),
         ],
@@ -68,8 +68,12 @@ export const STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES: readonly StudyRules[] = [
       {
         title: "Zulassung zur Staatsprüfung",
         wording:
-          "Drei Übungen für Fortgeschrittene, Grundlagenfach, Seminar, Schlüsselqualifikation, Fremdsprache und praktische Studienzeit, dazu die zwei Semester davor in Tübingen eingeschrieben. Über die Zulassung entscheidet das Landesjustizprüfungsamt. Der Antrag muss dort bis zum Ende der Meldefrist eingehen, einen späteren lehnt es ab. Die Frist steht in der Ausschreibung jeder Prüfung, zuletzt 30. April 2026 für den Herbst und 31. Oktober 2026 für das Frühjahr. Wer sie beim nächsten Termin wiederholt, hat andere Fristen: nach der mündlichen Prüfung bis eine Woche nach Bekanntgabe des Ergebnisses, nach nicht bestandener schriftlicher Prüfung die Frist im Prüfungsbescheid",
-        sources: [japro("§ 9 Abs. 1 und 2", "S. 9"), announcement("Abschnitt C Nr. 1", "S. 2")],
+          "Drei Übungen für Fortgeschrittene, Grundlagenfach, Seminar, Schlüsselqualifikation, Fremdsprache und praktische Studienzeit, dazu die zwei Semester davor in Tübingen eingeschrieben. Über die Zulassung entscheidet das Landesjustizprüfungsamt. Der Antrag muss dort bis zum Ende der Meldefrist eingehen, einen späteren lehnt es ab. Die Frist steht in der Ausschreibung jeder Prüfung: 31. Oktober 2026 für das Frühjahr 2027, 30. April 2027 für den Herbst 2027. Wer sie beim nächsten Termin wiederholt, hat andere Fristen: nach der mündlichen Prüfung bis eine Woche nach Bekanntgabe des Ergebnisses, nach nicht bestandener schriftlicher Prüfung die Frist im Prüfungsbescheid",
+        sources: [
+          japro("§ 9 Abs. 1 und 2", "S. 9"),
+          announcement("Abschnitt C Nr. 1", "S. 2"),
+          ljpa("Terminübersicht Herbst 2027"),
+        ],
       },
       {
         title: "Krankheit und Nachteilsausgleich in der Staatsprüfung",

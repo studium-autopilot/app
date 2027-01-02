@@ -11,6 +11,7 @@ import { semesterDates } from "../semester/calendar";
 import { nextSemester, semesterOfDate } from "../semester/semesterName";
 import { nthStudySemester, type StudyTimeline } from "../semester/studySemesters";
 import { placement, trackRules } from "./track";
+import type { ProgrammeCatalog } from "./types";
 
 export interface StateExamStatus {
   module: ModuleCode;
@@ -105,4 +106,12 @@ export function stateExams(
     const inNow = dayIn(now);
     return inNow !== undefined && inNow >= today ? inNow : dayIn(nextSemester(now));
   }
+}
+
+/** Whether the degree has a Gesamtnote a Zielnote could be for: not with a Fachnote in Punkten, nor where the ordinance forms none. */
+export function formsGesamtnote(catalog: Pick<ProgrammeCatalog, "composition" | "rules">): boolean {
+  return (
+    !catalog.composition?.parts.some((part) => part.scale) &&
+    Object.values(catalog.rules).some((rules) => rules.grade.groups.length > 0 || rules.grade.parts !== undefined)
+  );
 }

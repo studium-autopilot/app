@@ -220,6 +220,15 @@ describe("grades", () => {
     // (2.5 + 2 + 1) / 3 = 1.833…
     expect(graded(medicine, { "HM-M1": 2.5, "HM-M2": 2, "HM-M3": 1, "HM-30": 4, "HM-16": 3 }).grade).toBe(1.83);
     expect(graded(medicine, { "HM-30": 1 }).grade).toBeNull();
+    // ÄApprO § 33: formed from all three, so before the last one each stands by its name and no mean of some is a grade.
+    expect(graded(medicine, { "HM-M1": 2.5, "HM-M2": 2 })).toMatchObject({
+      grade: null,
+      partial: [
+        { name: "M1", grade: 2.5 },
+        { name: "M2", grade: 2 },
+      ],
+      groups: [{ open: true }],
+    });
   });
 
   it("form none at all in Zahnmedizin", () => {

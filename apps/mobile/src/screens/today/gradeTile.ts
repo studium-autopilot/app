@@ -8,7 +8,7 @@ import {
   type OverallGrade,
   type StudyData,
 } from "@studium-autopilot/core";
-import { averageGrade, count, freeGrade, typedGrade } from "../../ui/text";
+import { averageGrade, count, freeGrade, joinParts, typedGrade } from "../../ui/text";
 
 export interface GradeTile {
   /** The grade, or the state in words while there is none. */
@@ -35,6 +35,13 @@ export function gradeTile(grade: OverallGrade, target: number | null, scale?: Gr
   // No Zielnote under it: without a Gesamtnote there is nothing it measures.
   if (grade.mixedScales || grade.none)
     return { value: "keine Gesamtnote", words: true, ...(lacking ? { sub: lacking } : {}) };
+  // One of a Staatsexamen's exams is no Gesamtnote: each by its name.
+  if (grade.partial) {
+    const exams = grade.partial.map(
+      (exam) => `${exam.name} ${scale ? typedGrade(exam.grade, scale) : freeGrade(exam.grade)}`,
+    );
+    return { value: "noch keine Gesamtnote", words: true, sub: joinParts(...exams, lacking) };
+  }
   const missing = lacking ?? goal;
   return { value: "noch keine Note", words: true, ...(missing ? { sub: missing } : {}) };
 }

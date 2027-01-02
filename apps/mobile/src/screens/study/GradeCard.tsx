@@ -133,7 +133,9 @@ export function GradeCard({ study }: { study: StudyData }) {
   const apart = overall.mixedScales === true;
   if (
     overall.none ||
-    (apart ? !parts.some((part) => part.mean !== null) : overall.grade === null && target === undefined)
+    (apart
+      ? !parts.some((part) => part.mean !== null)
+      : overall.grade === null && !overall.partial && target === undefined)
   )
     return null;
   const missing = catalog.composition?.missing ?? [];
@@ -169,6 +171,9 @@ export function GradeCard({ study }: { study: StudyData }) {
   const needed = outlook.kind === "needs" ? outlook.average : null;
   const said = outlookText(outlook, scale, missing);
   const weighted = parts.length > 1;
+  // Exams in one group (M1 to M3) have no grade together before the last one: each by its name.
+  const exams = weighted ? [] : (overall.partial ?? []);
+  const examNames = joinParts(...exams.map((exam) => `${exam.name} ${typedGrade(exam.grade, scale)}`));
   const provisional = gradeProvisional(parts, catalog);
   const zielnote = (
     <RowGroup>
@@ -191,7 +196,7 @@ export function GradeCard({ study }: { study: StudyData }) {
   const marks: GradeMark[] = [
     ...(weighted
       ? parts.flatMap((part) => (part.mean === null ? [] : [{ value: part.mean, kind: "part" as const }]))
-      : []),
+      : exams.map((exam) => ({ value: exam.grade, kind: "part" as const }))),
     ...(target !== undefined ? [{ value: target, kind: "target" as const }] : []),
     ...(needed !== null ? [{ value: needed, kind: "needed" as const }] : []),
     ...(overall.grade !== null ? [{ value: overall.grade, kind: "overall" as const }] : []),
@@ -227,7 +232,7 @@ export function GradeCard({ study }: { study: StudyData }) {
             parts={weighted || catalog.composition ? parts : parts.map((part) => ({ ...part, name: "Benotet" }))}
             shares={weighted}
             unit={unitOf(catalog)}
-            value={partValue}
+            value={(part) => examNames || partValue(part)}
           />
           <MissingParts missing={missing} />
         </View>

@@ -3,16 +3,17 @@ import { describe, expect, it } from "vitest";
 import { agentModules, agentProfile, agentProgress } from "../../../core/src/agent/progress";
 import { profileInCatalog } from "../../../core/src/study/catalog/lookup";
 import { bundledCatalog } from "../../../core/src/study/catalog/registry";
+import type { ModuleState } from "../../../core/src/study/plan/status";
 import { studyData } from "../../../core/src/study/testFixtures";
 import { NOTES } from "../notes";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
 
 const TODAY = "2027-01-02";
 
-async function answer(programme: string, tool: string) {
+async function answer(programme: string, tool: string, modules: readonly ModuleState[] = []) {
   const catalog = bundledCatalog(programme);
   const profile = profileInCatalog(catalog, { programme, studyStart: "WS 2026/27", track: "open", leaveSemesters: [] });
-  const data = studyData({ catalog, profile, modules: [] });
+  const data = studyData({ catalog, profile, modules });
   const snapshot = {
     ...(await demoSnapshotAt()),
     profile: agentProfile(data, TODAY),
@@ -41,6 +42,16 @@ describe("a student of medicine or dentistry", () => {
     ]);
     expect(note).toContain(NOTES.stateExams);
     expect(note).not.toContain(NOTES.noGesamtnote);
+  });
+
+  it("gets M1 and M2 as they are, never their mean as a Gesamtnote", async () => {
+    const graded = (code: string, grade: number): ModuleState => ({ code, status: "passed", grade });
+    const two = [graded("HM-M1", 2.5), graded("HM-M2", 2)];
+    const { grade, note } = await answer("stex-humanmedizin-po2016", "study_progress", two);
+    expect(JSON.stringify(grade)).not.toMatch(/"(?:current|mean)"/);
+    expect(note).toContain(NOTES.examsApart);
+    const all = await answer("stex-humanmedizin-po2016", "study_progress", [...two, graded("HM-M3", 1)]);
+    expect(all.grade).toMatchObject({ current: 1.83 });
   });
 
   it("is told that Zahnmedizin forms no Gesamtnote, and its first proof is due", async () => {
