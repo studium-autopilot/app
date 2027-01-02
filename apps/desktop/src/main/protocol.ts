@@ -43,25 +43,50 @@ export function exportFile(root: string, pathname: string): string | null {
   return extname(full) ? full : null;
 }
 
+/** What the files of a fixed page are, which are served from memory; a web export holds no other kinds. */
+const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".wasm": "application/wasm",
+};
+
 export interface Fetcher {
   fetch(url: string): Promise<Response>;
 }
 
 /**
- * The protocol handler: the export's file, or `index.html` for a route, each with the CSP. In a build that takes no launch switches
+ * The protocol handler: the export's file, or `index.html` for a route, each with the CSP. `fixed` gives the files of an urgent fix
+ * (`pageUpdate/store.ts`) while the window shows one: then only they are served, under the same rules. In a build that takes no launch switches
  * (`launch.ts`) a page is never served with a query: the web harness's switches are read from the page's address, and a page that
  * put one there itself (`history.replaceState`) and reloads would otherwise start in demo mode or on another date.
  */
-export function serveExport(root: string, net: Fetcher, switches: boolean): (request: Request) => Promise<Response> {
+export function serveExport(
+  root: string,
+  net: Fetcher,
+  switches: boolean,
+  fixed: () => ReadonlyMap<string, Uint8Array> | null = () => null,
+): (request: Request) => Promise<Response> {
   return async (request) => {
     const url = new URL(request.url);
     if (url.host !== "studium") return new Response(null, { status: 404 });
     const candidate = exportFile(root, url.pathname);
-    const isFile = candidate !== null && (await stat(candidate).catch(() => null))?.isFile() === true;
+    const files = fixed();
+    const named = candidate === null ? "" : relative(root, candidate).split(sep).join("/");
+    const isFile =
+      candidate !== null && (files ? files.has(named) : (await stat(candidate).catch(() => null))?.isFile() === true);
     if (candidate !== null && !isFile && !candidate.endsWith(".html")) return new Response(null, { status: 404 });
     const file = isFile && candidate ? candidate : join(root, "index.html");
     if (!switches && url.search !== "" && file.endsWith(".html")) return new Response(null, { status: 404 });
-    const response = await net.fetch(pathToFileURL(file).href);
+    const response = files
+      ? new Response(files.get(isFile ? named : "index.html") as Uint8Array<ArrayBuffer> | undefined, {
+          headers: { "content-type": CONTENT_TYPES[extname(file)] ?? "application/octet-stream" },
+        })
+      : await net.fetch(pathToFileURL(file).href);
     const headers = new Headers(response.headers);
     headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
     headers.set("X-Content-Type-Options", "nosniff");
