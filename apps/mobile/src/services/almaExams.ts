@@ -64,19 +64,23 @@ export function withAlmaExams(
   catalog: ProgrammeCatalog,
   calendar: SemesterCalendar,
 ): readonly StudyEvent[] {
-  const listed = new Map<string, Listed>();
+  const entries: Listed[] = [];
   for (const page of enrollments ? [enrollments, ...(enrollments.earlier ?? [])] : []) {
     for (const entry of page.exams ?? []) {
       const key = entryKey(entry);
       const semester = entry.semester ?? page.semester;
-      // The same row read twice is one, by the reading that names its semester.
-      const seen = listed.get(key);
-      if (seen && (seen.semester !== null || semester === null)) continue;
-      listed.set(key, { entry, on: page.on, semester, key, code: entryModule(entry, catalog) });
+      const its = { entry, on: page.on, semester, key, code: entryModule(entry, catalog) };
+      // The same row read twice is one, by the reading that names its semester; without a day, two semesters are two exams.
+      const seen = entries.findIndex(
+        (one) =>
+          one.key === key &&
+          (entry.dates.length > 0 || one.semester === null || semester === null || one.semester === semester),
+      );
+      if (seen < 0) entries.push(its);
+      else if (entries[seen]?.semester === null && semester !== null) entries[seen] = its;
     }
   }
-  if (!listed.size) return dates;
-  const entries = [...listed.values()];
+  if (!entries.length) return dates;
   const exams = dates.filter(isExam);
   const claims = new Map(
     (["central", "own", "ilias"] as const).flatMap((source) => [
@@ -152,7 +156,7 @@ function standsFor(
   const words = date.title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return (
     entries.every((other) => other.code === code || !other.entry.dates.includes(day)) &&
-    words.every((word) => EXAM_WORD.test(word) || names.includes(word))
+    words.every((word) => EXAM_WORD.test(word) || new RegExp(`${word}(?!\\d)`, "u").test(names))
   );
 }
 

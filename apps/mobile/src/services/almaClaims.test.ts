@@ -39,7 +39,7 @@ function pruefungen(data: StudyData, check: EnrollmentCheck) {
     return {
       event: one.event,
       says: `${one.event.source} ${one.date} ${pill?.label ?? "–"}`,
-      withdrawBy: withdrawDay(procedure, geographie, one, registration.registered, TODAY),
+      withdrawBy: withdrawDay(procedure, geographie, one, registration.registered, TODAY)?.day ?? null,
     };
   });
   return { rows, left: almaLeftOver(shownExams(overview, past), check) };
@@ -94,7 +94,7 @@ describe("the registrations of Alma's page over every combination", () => {
             });
             expect(new Set(claims).size, name).toBe(claims.length);
 
-            const reminded = new Map(remindedDates(data, TODAY).map((item) => [item.event.id, item.withdrawBy]));
+            const reminded = new Map(remindedDates(data, TODAY).map((item) => [item.event.id, item.withdrawBy?.day]));
             for (const one of exams) {
               const key = entryKey(one);
               const carriers = rows.filter(({ event }) => (event.alma ?? event.almaStatus)?.entry === key);
@@ -147,16 +147,19 @@ describe("the cases by name", () => {
       expect(data.events, title).toMatchObject([{ source: "own", title, moduleCode: "GEO 14", start: DAY }]);
       const exams = remindedDates(data, TODAY).filter((item) => item.kind === "exam");
       expect(
-        exams.map((item) => item.withdrawBy),
+        exams.map((item) => item.withdrawBy?.day),
         title,
       ).toEqual(["2027-02-02"]);
       expect(titles(data, check), title).toEqual([]);
     }
-    const spanish = study({ enrollments: check, own: own("Klausur Spanisch") });
-    expect(spanish.events.map((event) => [event.source, event.moduleCode])).toEqual([
-      ["own", undefined],
-      ["alma", "GEO 14"],
-    ]);
+    for (const title of ["Klausur Spanisch", "Klausur GEO1"])
+      expect(
+        study({ enrollments: check, own: own(title) }).events.map((event) => [event.source, event.moduleCode]),
+        title,
+      ).toEqual([
+        ["own", undefined],
+        ["alma", "GEO 14"],
+      ]);
   });
 
   it('a refusal wins over the student\'s own "angemeldet", which stays stored', () => {
@@ -228,6 +231,16 @@ describe("the cases by name", () => {
       `central ${DAY} angemeldet`,
       "central 2027-02-17 –",
     ]);
+  });
+
+  it("a module refused without a day in two semesters is refused in this one too, whichever Alma lists first", () => {
+    const rows = ["SS 2026", "WS 2026/27"].map((semester) => entry({ ...refused, dates: [], semester }));
+    for (const exams of [rows, [...rows].reverse()]) {
+      const check = page(exams);
+      const data = study({ enrollments: check, central: [exam("central", DAY)], modules: [ticked] });
+      expect(says(data, check)).toEqual([`central ${DAY} nicht zugelassen`]);
+      expect(titles(data, check)).toHaveLength(2);
+    }
   });
 
   it("the same row read again without any semester is one exam", () => {
