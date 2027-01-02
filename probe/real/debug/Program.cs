@@ -120,7 +120,21 @@ static class Program {
     switch (args.Length == 1 ? args[0] : "") {
       case "-Embedding": Serve(); return 0;
       case "check": Check(); return 0;
+      case "self": Self(); return 0;
       default: return 2;
+    }
+  }
+
+  [DllImport("ole32.dll")] static extern int CreateStreamOnHGlobal(IntPtr g, bool free, out System.Runtime.InteropServices.ComTypes.IStream s);
+  [DllImport("ole32.dll")] static extern int CoMarshalInterface(System.Runtime.InteropServices.ComTypes.IStream s, [MarshalAs(UnmanagedType.LPStruct)] Guid iid, IntPtr o, uint where, IntPtr x, uint flags);
+  [DllImport("api-ms-win-ro-typeresolution-l1-1-0.dll", CharSet = CharSet.Unicode)] static extern int RoGetMetaDataFile([MarshalAs(UnmanagedType.HString)] string name, IntPtr d, [MarshalAs(UnmanagedType.HString)] out string file, out IntPtr import, out uint token);
+  static void Self() {
+    try { string file; IntPtr i; uint t; int h = RoGetMetaDataFile("Microsoft.Windows.Widgets.Providers.IWidgetProvider", IntPtr.Zero, out file, out i, out t); Dbg.Say("metadata " + h.ToString("x8") + " " + file); } catch (Exception e) { Dbg.Say("metadata " + e); }
+    var unknown = Marshal.GetIUnknownForObject(new Provider());
+    foreach (var type in new[] { typeof(IWidgetProvider) }) {
+      var iid = type.GUID; IntPtr face; int q = Marshal.QueryInterface(unknown, ref iid, out face); Dbg.Say("asked for " + type.Name + " " + iid + ": " + q.ToString("x8"));
+      System.Runtime.InteropServices.ComTypes.IStream stream; CreateStreamOnHGlobal(IntPtr.Zero, true, out stream);
+      Dbg.Say("packed for another process: " + CoMarshalInterface(stream, iid, unknown, 0, IntPtr.Zero, 0).ToString("x8"));
     }
   }
 
