@@ -1,9 +1,15 @@
+import { spawn } from "node:child_process";
+import { EventEmitter } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { PassThrough } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { shareDocuments } from "./share";
+import { shareDocuments, shareWindow } from "./share";
+
+vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
+vi.mock("../helper", () => ({ WINDOWS_HELPER: "reminders.exe" }));
 
 let base: string;
 let copies: string;
@@ -65,4 +71,28 @@ it("hands out nothing from outside the student's folder", async () => {
   ]);
   await expect(sharing).rejects.toThrow("path refused");
   expect(show).not.toHaveBeenCalled();
+});
+
+it("ends the share before only once the new window is there, which Windows otherwise never opens", async () => {
+  const programs = [0, 1, 2].map(() =>
+    Object.assign(new EventEmitter(), { stdin: new PassThrough(), stdout: new PassThrough(), kill: vi.fn() }),
+  );
+  for (const program of programs) vi.mocked(spawn).mockReturnValueOnce(program as never);
+  const [first, second, third] = programs as [(typeof programs)[0], (typeof programs)[0], (typeof programs)[0]];
+  const show = shareWindow(() => ({ getNativeWindowHandle: () => Buffer.alloc(8) }) as never);
+  const share = () => show?.({ title: "x", files: [] });
+
+  const one = share();
+  first.stdout.write("open");
+  await one;
+  const two = share();
+  expect(first.kill).not.toHaveBeenCalled();
+  second.stdout.write("open");
+  await two;
+  expect(first.kill).toHaveBeenCalledOnce();
+
+  const failing = share();
+  third.emit("exit", 1);
+  await expect(failing).rejects.toThrow("no share window");
+  expect(second.kill).not.toHaveBeenCalled();
 });

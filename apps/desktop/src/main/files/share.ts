@@ -30,7 +30,7 @@ async function withinReach(file: string, copies: string): Promise<string> {
 
 /**
  * The share window over `window`. The program that opens it says so and lives on for the one the student picks, which takes the files
- * from it; the next share ends it.
+ * from it. The next share ends it, but only once its own window is there: Windows opens none after the one before lost its program.
  */
 export function shareWindow(window: () => BrowserWindow): Sharer["show"] {
   const program = WINDOWS_HELPER;
@@ -38,10 +38,12 @@ export function shareWindow(window: () => BrowserWindow): Sharer["show"] {
   let last: ChildProcess | null = null;
   return (what) =>
     new Promise<void>((resolve, reject) => {
-      last?.kill();
       const child = spawn(program, ["share"], { stdio: ["pipe", "pipe", "ignore"] });
-      last = child;
-      child.stdout.once("data", () => resolve());
+      child.stdout.once("data", () => {
+        last?.kill();
+        last = child;
+        resolve();
+      });
       child.once("error", reject);
       child.once("exit", () => reject(new Error("no share window")));
       // A program that ended early closes the pipe; its end is reported above.
