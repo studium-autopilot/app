@@ -23,9 +23,12 @@ export const GESCHICHTE_MASTER_RULES: readonly StudyRules[] = [
     procedure: "mrpo2021-uni",
     allExamsBy: null,
     trackChoice: {
+      // "im ersten Semester": its last day, in a winter semester. Without it the app would call the choice missed on the first day.
       studySemester: 1,
+      months: [3],
+      day: 31,
       wording:
-        "Im 1. Fachsemester ist eine Studienberatung zum angestrebten Masterprofil Pflicht; einen Stichtag für die Wahl nennt die Ordnung nicht",
+        "Im 1. Fachsemester ist eine Studienberatung zum angestrebten Masterprofil Pflicht; für die Wahl selbst nennt die Ordnung keinen Tag",
       sources: [{ ...BT_2024, ref: "§ 9", page: "S. 263" }],
     },
     thesis: {

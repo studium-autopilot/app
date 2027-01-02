@@ -264,6 +264,11 @@ describe("the humanities programmes' deadlines", () => {
     expect(orientation(basics.slice(1))).toMatchObject({ required: 33, met: false, deadline: "2028-03-31" });
   });
 
+  it("give Geschichte's Profillinie the whole first semester, which has the compulsory advice (BT § 9), not its first day", () => {
+    const choice = studyRulesOf("ma-geschichtswissenschaft-po2024")?.trackChoice;
+    expect(choice).toMatchObject({ studySemester: 1, months: [3], day: 31 });
+  });
+
   it("let a student withdraw as many working days before as the general part says, over a weekend and Easter", () => {
     const procedure = (id: string) => {
       const found = examProcedureOf(id);
