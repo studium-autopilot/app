@@ -79,14 +79,14 @@ if ($What -eq 'act') {
       foreach ($e in $w.FindAll('Descendants', $all)) { if ($e.Current.Name -eq $name) { $r = $e.Current.BoundingRectangle; Press ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return "clicked $name in '$($w.Current.Name)'" } } }; "no $name in the share window" }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. New documents of a module.'; Film; Open-App '/unterlagen/neu'; Drive state; Start-Sleep 3
   function Helpers { "helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count)" }
-  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 7; Shot '1-share-all'; Helpers
-  Say 'Closed with its X.'; Press 751 118; Start-Sleep 3; Shot '2-closed'; Helpers
-  Say 'Again, and then a click in the app.'; Tap 'Alle teilen'; Start-Sleep 7; Press 900 60; Start-Sleep 3; Shot '3-click-in-the-app'; Helpers; Press 900 60; Start-Sleep 1
-  Say 'Shared again while that window is still open.'; Tap 'Alle teilen'; Start-Sleep 7; Shot '4-shared-again'; Helpers
-  Say 'A program picked.'; Press 704 388; Start-Sleep 9; Shot '5-program'; Helpers; Start-Sleep 15; Helpers; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
+  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 10; Shot '1-share-all'; Helpers
+  Say 'Closed with its X.'; Press 818 138; Start-Sleep 4; Shot '2-closed'; Helpers
+  Say 'Again, and then a click in the app.'; Tap 'Alle teilen'; Start-Sleep 8; Press 650 58; Start-Sleep 2; Shot '3-click-in-the-app'; Helpers
+  Say 'Shared again while that window is still open.'; Tap 'Alle teilen'; Start-Sleep 18; Shot '4-shared-again'; Helpers
+  Say 'A program picked.'; Press 771 410; Start-Sleep 9; Shot '5-program'; Helpers; Start-Sleep 10; Helpers; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
   Say 'The app goes on.'; Press 300 15; Start-Sleep 2; Shot '6-app'
   $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
-  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 6; Shot '7-share-one'; Helpers; Press 751 118; Start-Sleep 2; Helpers; End-Film
+  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 9; Shot '7-share-one'; Helpers; Press 818 138; Start-Sleep 3; Shot '8-closed'; Helpers; End-Film
 } elseif ($What -eq 'film') {
   $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
