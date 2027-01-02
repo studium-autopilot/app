@@ -150,3 +150,13 @@ export function expectAllKept(
   expect(new Set(files.map((file) => file.path)).size).toBe(files.length);
   expect(files.find((file) => file.sha256 === notes)?.edited).toBe(true);
 }
+
+/** What the server has as this blob, as text. */
+export const held = ({ files }: { files: Map<string, Uint8Array> }, sha: string): string | undefined => {
+  const bytes = files.get(`studium-autopilot/blobs/${sha}`);
+  return bytes && new TextDecoder().decode(bytes);
+};
+
+/** The hashes the server's manifest names. */
+export const named = (server: Parameters<typeof onServer>[0]): string[] =>
+  onServer(server).manifest?.files.map((file) => file.sha256) ?? [];
