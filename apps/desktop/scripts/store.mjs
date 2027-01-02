@@ -4,7 +4,7 @@
  * hosts and updates it, so it carries no signature, no update source and no installer script of ours.
  */
 import { createHash } from "node:crypto";
-import { builderConfig } from "./installer.mjs";
+import { builderConfig, PRODUCT_NAME } from "./installer.mjs";
 
 /**
  * The placeholder identity: what `storeIdentity.mjs` holds until Philip sends Partner Center's values, and the identity a
@@ -96,6 +96,9 @@ export function storeVersion(version) {
 export const storePackageName = (version, commit, placeholder) =>
   `Studium-Autopilot-${version}-${commit}${placeholder ? "-placeholder-identity-not-for-submission" : ""}.appx`;
 
+/** The app's link scheme (`scheme` in `apps/mobile/app.config.ts`). */
+export const LINK_SCHEME = "studiumautopilot";
+
 /** The Application Id in the manifest: letters and digits, starting with a letter (unlike the identity name). */
 export const APPLICATION_ID = "StudiumAutopilot";
 /**
@@ -124,6 +127,8 @@ export function storeConfig({ version, commit, icon, output, assets, identity, p
     extraMetadata: { ...release.extraMetadata, description: STORE_DESCRIPTION },
     directories: { output, buildResources: assets },
     win: { ...release.win, target: [{ target: "appx", arch: ["x64"] }] },
+    // Links to the app; the installer writes the same itself (`installer.nsh`).
+    protocols: [{ name: PRODUCT_NAME, schemes: [LINK_SCHEME] }],
     appx: {
       identityName: identity.identityName,
       publisher: identity.publisher,

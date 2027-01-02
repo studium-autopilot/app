@@ -26,6 +26,7 @@ import {
 } from "electron";
 // The platform over WebCrypto and the web streams, its own entry so the app's client bundle stays without it.
 import { webPlatform, type WebGlobals } from "@studium-autopilot/connector/web";
+import { linkedPage } from "@studium-autopilot/bridge";
 import { systemClock } from "@studium-autopilot/core";
 import { userAgent, type FetchLike } from "@studium-autopilot/uni";
 import { createCentralGet } from "./central";
@@ -84,7 +85,7 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
-function start(profileFolder: string | null, query: string): void {
+function start(profileFolder: string | null, query: string, link: string | null): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -168,10 +169,9 @@ function start(profileFolder: string | null, query: string): void {
   });
   const toasts = createToasts({
     create: (options) => new Notification(options),
+    startedWith: linkedPage(link),
     opened: () => {
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
+      toFront();
       toPage?.(CHANNELS.notificationsOpened);
     },
     onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
@@ -214,6 +214,19 @@ function start(profileFolder: string | null, query: string): void {
   // them, `RefreshButton`), and Ctrl+Shift+I opens no developer tools.
   Menu.setApplicationMenu(null);
   const window = new BrowserWindow(windowOptions(join(__dirname, "preload.cjs"), switches));
+  const toFront = () => {
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+  };
+  // A second start brings this window to the front and hands over the link it was started with, if any, read anew here; the rest of
+  // its command line is never read.
+  app.on("second-instance", (_event, _argv, _folder, handed) => {
+    if (window.isDestroyed()) return;
+    const route = linkedPage((handed as { link?: unknown } | null)?.link);
+    if (route === null) toFront();
+    else toasts.open(route);
+  });
   window.removeMenu();
   guardContents(window.webContents, switches, (url) => shell.openExternal(url));
   // Strg + Plus, Minus and 0, and Strg with the wheel (which Electron leaves to the app), step the size (`zoom.ts`); the window's
@@ -283,25 +296,23 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query } = launch;
+  const { profileFolder, query, link } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
   // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
   if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);
-  if (!app.requestSingleInstanceLock()) app.quit();
+  if (!app.requestSingleInstanceLock({ link })) app.quit();
   else {
     protocol.registerSchemesAsPrivileged([
       { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
     ]);
-    // A second start's command line is never read: it only brings this window to the front.
-    app.on("second-instance", () => BrowserWindow.getAllWindows()[0]?.focus());
     app.on("window-all-closed", () => app.quit());
     // Every session is set up before the start loads a page or reaches the network in it; a failure ends the app.
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query),
+      () => start(profileFolder, query, link),
       console.error,
     );
   }

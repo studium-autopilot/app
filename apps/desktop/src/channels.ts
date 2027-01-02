@@ -52,7 +52,7 @@ export const CHANNELS = {
   notificationsReplace: "notifications:replace",
   notificationsPresent: "notifications:present",
   notificationsTakeOpened: "notifications:take-opened",
-  /** Main process to renderer, without arguments: a notification was clicked (`DesktopNotifications.onOpened`). */
+  /** Main process to renderer, without arguments: a notification or a link was clicked (`DesktopNotifications.onOpened`). */
   notificationsOpened: "notifications:opened",
   /** Main process to renderer, with a uni request's id alone: the university's answer to it is arriving (`DesktopUni.onAnswered`). */
   uniAnswered: "uni:answered",

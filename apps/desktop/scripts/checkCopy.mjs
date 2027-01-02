@@ -29,6 +29,8 @@ export function refusedStarts(folder, [debugging, inspect]) {
     { arg: "--ignore-certificate-errors" },
     { arg: `-remote-debugging-port=${debugging}`, port: debugging },
     { arg: `/remote-debugging-port=${debugging}`, port: debugging },
+    { arg: `studiumautopilot://termine --remote-debugging-port=${debugging}`, port: debugging },
+    { arg: "studiumautopilot://abgleich?code=1" },
   ];
 }
 
