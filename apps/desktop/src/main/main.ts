@@ -86,7 +86,7 @@ const nodeFetch: FetchLike = (url, init) =>
 
 /** The student starts the app once more: its window comes to the front (`start` says how), also when that was before it had one. */
 let asked = false;
-let openWindow = () => void (asked = true);
+let openWindow = (): void => void (asked = true);
 
 function start(profileFolder: string | null, query: string, background: boolean): void {
   const profile = profileOf(
