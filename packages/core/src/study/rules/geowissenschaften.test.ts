@@ -8,6 +8,9 @@ import aegJson from "../../../data/catalogs/msc-applied-environmental-geoscience
 import bscGeoJson from "../../../data/catalogs/bsc-geowissenschaften-po2021.json";
 import bscOekoJson from "../../../data/catalogs/bsc-geooekologie-po2021.json";
 import bscUmweltJson from "../../../data/catalogs/bsc-umweltnaturwissenschaften-po2021.json";
+import humanJson from "../../../data/catalogs/ma-humangeographie-global-studies-po2021.json";
+import minorJson from "../../../data/catalogs/nf-geographie-po2021.json";
+import physicalJson from "../../../data/catalogs/msc-physische-geographie-po2021.json";
 import mscGeoJson from "../../../data/catalogs/msc-geowissenschaften-po2021.json";
 import mscOekoJson from "../../../data/catalogs/msc-geooekologie-po2021.json";
 import type { ModuleState } from "../plan/status";
@@ -194,6 +197,26 @@ describe("the modules the Geosciences programmes share", () => {
   it("recommend M 246 from the 3rd semester on, as its handbook sheets do", () => {
     for (const catalog of [mscGeo, aeg, mscOeko])
       expect(catalog.modules.find((m) => m.code === "M 246")?.recommendedSemester, catalog.id).toBe(3);
+  });
+});
+
+describe("the terms of the nine catalogs", () => {
+  const geography = [physicalJson, humanJson, minorJson] as unknown as ProgrammeCatalog[];
+  const offeredIn = (studySemester: number) => (studySemester % 2 === 1 ? "winter" : "summer");
+
+  it("plan a module only in a term it is offered in; GEO 83 alone follows a handbook that contradicts itself", () => {
+    const wrongTerm = [bscGeo, bscUmwelt, bscOeko, mscGeo, aeg, mscOeko, ...geography].flatMap((catalog) => {
+      const planned = Object.values(catalog.rules).flatMap((rules) =>
+        rules.modelPlan.flatMap((e) => (e.kind === "module" ? [{ code: e.code, semester: e.studySemester }] : [])),
+      );
+      const recommended = catalog.modules.map((m) => ({ code: m.code, semester: m.recommendedSemester }));
+      return [...planned, ...recommended]
+        .filter(
+          ({ code, semester }) => !catalog.modules.find((m) => m.code === code)?.offered.includes(offeredIn(semester)),
+        )
+        .map(({ code, semester }) => `${catalog.id} ${code} ${semester}`);
+    });
+    expect(wrongTerm).toEqual(["ma-humangeographie-global-studies-po2021 GEO 83 2"]);
   });
 });
 
