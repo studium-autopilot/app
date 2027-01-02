@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CourseSeries, Session } from "../events/types";
 import type { Timetable } from "../study/timetable/sessions";
-import { courseGroups, NO_GROUP, withMyGroups, type IliasGroupText } from "./myGroups";
+import { correctedKey, courseGroups, NO_GROUP, withMyGroups, type IliasGroupText } from "./myGroups";
 
 const SEMESTER = "WS 2026/27";
 const series = (id: string, kind: CourseSeries["kind"], extra: Partial<CourseSeries> = {}): CourseSeries => ({
@@ -91,7 +91,7 @@ describe("courseGroups and withMyGroups", () => {
 
   it("finds a group named by its number alone through the dated sessions inside it", () => {
     const at = (date: string) => ({ date, startMinute: 615, endMinute: 705 });
-    const group = { ...ilias("Gruppe 1"), dates: [at("2026-10-27"), at("2026-11-03")] };
+    const group = { ...ilias("Gruppe 1"), dates: [at("2026-10-27"), at("2026-11-03"), at("2026-11-10")] };
     const [x100] = courseGroups(CENTRAL, NO_ALMA, [group], new Map(), SEMESTER);
     expect(x100?.mine).toEqual({ seriesId: "central:x100-t5", via: "ilias", label: "Gruppe 1" });
     expect(courseGroups(CENTRAL, NO_ALMA, [ilias("Gruppe 1")], new Map(), SEMESTER)[0]?.mine).toBeNull();
@@ -104,8 +104,33 @@ describe("courseGroups and withMyGroups", () => {
       courseGroups(CENTRAL, NO_ALMA, [group], new Map(chosen), SEMESTER)[0];
     expect(mine(deadline)).toMatchObject({ mine: null, candidates: [] });
     expect(mine(deadline, [[X100, "central:x100-t4"]])?.mine).toEqual({ seriesId: "central:x100-t4", via: "choice" });
-    const dated = { ...deadline, dates: [at("2026-10-20"), at("2026-10-27")] };
+    const dated = { ...deadline, dates: [at("2026-10-20"), at("2026-10-27"), at("2026-11-03")] };
     expect(mine(dated)?.mine).toMatchObject({ seriesId: "central:x100-t4", via: "ilias" });
+  });
+
+  it("keeps the student's correction of ILIAS until ILIAS names another group", () => {
+    const named = (title: string, chosen: string, against: string) =>
+      courseGroups(
+        CENTRAL,
+        NO_ALMA,
+        [ilias(title)],
+        new Map([
+          [X100, chosen],
+          [correctedKey(X100), against],
+        ]),
+        SEMESTER,
+      )[0];
+    const fifth = "Gruppe 1: Dienstag 10 - 12";
+    expect(named(fifth, "central:x100-t4", "central:x100-t5")).toMatchObject({
+      mine: { seriesId: "central:x100-t4", via: "choice" },
+      ilias: "central:x100-t5",
+    });
+    expect(named(fifth, NO_GROUP, "central:x100-t5")).toMatchObject({ mine: null, declined: true });
+    const fourth = "Gruppe 2: Dienstag 8 - 10";
+    expect(named(fourth, "central:x100-t5", "central:x100-t5")?.mine).toMatchObject({
+      seriesId: "central:x100-t4",
+      via: "ilias",
+    });
   });
 
   it("only marks a group its description names in passing, and never one Alma cancelled", () => {

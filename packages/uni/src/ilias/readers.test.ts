@@ -42,6 +42,17 @@ describe("readMemberships", () => {
     });
   });
 
+  it("keeps the lines of a description, and its text in one line", () => {
+    const box = '<div class="il-item-description">';
+    const html = memberships.split(box).join(`${box}Dienstag 10 - 12 Uhr<br>Abgabe:\n  montags <p>HS 11</p>`);
+    expect(html).not.toBe(memberships);
+    const result = readMemberships(parseHtml(html), MEMBERSHIPS_URL);
+    if (result.kind !== "ok") throw new Error(result.kind);
+    const described = result.value.groups.find((group) => group.descriptionLines);
+    expect(described?.descriptionLines).toMatch(/^Dienstag 10 - 12 Uhr\nAbgabe:\nmontags\nHS 11/);
+    expect(described?.description).toMatch(/^Dienstag 10 - 12 Uhr Abgabe: montags HS 11/);
+  });
+
   it("resolves generic catalog module codes when a catalog is passed and stays backward-compatible without one", () => {
     const withGeneric = memberships
       .replace(">B110 Beispielkurs Betriebswirtschaft<", ">OC1 Organische Chemie I<")

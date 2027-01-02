@@ -256,7 +256,7 @@ export type ChangeKind = "new" | "page" | "description";
 export interface GroupRow {
   refId: string;
   title: string;
-  /** Often holds the time and room ("Dienstag, 16:15 - 17:45 Uhr, Raum 0.12"). */
+  /** Often holds the time and room ("Dienstag, 16:15 - 17:45 Uhr, Raum 0.12"), with its line breaks. */
   description: string;
   /** The heading it is listed under: usually its course or folder, sometimes a semester. */
   heading: string;

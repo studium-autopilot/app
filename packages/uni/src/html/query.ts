@@ -103,15 +103,26 @@ export function byId(root: ElementNode, id: string): ElementNode | null {
 
 /** Visible text: block elements separate words, script/style/template/noscript are skipped, whitespace collapsed. */
 export function textOf(node: HtmlNode | null): string {
+  return visibleText(node).replace(/\s+/g, " ").trim();
+}
+
+/** `textOf` with its lines: each block element, `<br>` and line break of the text starts one. */
+export function linesOf(node: HtmlNode | null): string {
+  return visibleText(node)
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\s*\n\s*/g, "\n")
+    .trim();
+}
+
+function visibleText(node: HtmlNode | null): string {
   if (!node) return "";
-  if (node.type === "text") return node.text.replace(/\s+/g, " ").trim();
   const parts: string[] = [];
-  const pending: (HtmlNode | " ")[] = [node];
+  const pending: (HtmlNode | "\n")[] = [node];
   while (pending.length) {
     const item = pending.pop();
     if (item === undefined) break;
-    if (item === " ") {
-      parts.push(" ");
+    if (item === "\n") {
+      parts.push("\n");
       continue;
     }
     if (item.type === "text") {
@@ -120,11 +131,11 @@ export function textOf(node: HtmlNode | null): string {
     }
     if (HIDDEN_TEXT.has(item.name)) continue;
     const block = BLOCK.has(item.name);
-    if (block) pending.push(" ");
+    if (block) pending.push("\n");
     for (let i = item.children.length - 1; i >= 0; i--) pending.push(item.children[i] as HtmlNode);
-    if (block) pending.push(" ");
+    if (block) pending.push("\n");
   }
-  return parts.join("").replace(/\s+/g, " ").trim();
+  return parts.join("");
 }
 
 /** Text content as written, including script bodies (for reading values out of inline scripts). */

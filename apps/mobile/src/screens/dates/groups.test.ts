@@ -68,7 +68,14 @@ describe("a group ILIAS names only as a guess", () => {
     expect(labels(course({ candidates: ["a", "b"] }))).toEqual([["eine von diesen"], ["eine von diesen"]]);
   });
 
-  it("isn't marked where ILIAS names another for sure", () => {
-    expect(labels(course({ mine: { seriesId: "b", via: "ilias" } }))).toEqual([[], ["laut ILIAS"]]);
+  it("isn't marked where ILIAS names another for sure, which the student can still correct", () => {
+    const sure = course({ mine: { seriesId: "b", via: "ilias" }, ilias: "b" });
+    expect(labels(sure)).toEqual([[], ["laut ILIAS"]]);
+    expect(groupFixed(sure)).toBe(false);
+    expect(groupIntro(sure)).toContain("Stimmt das nicht, wähle deine Gruppe");
+    const corrected = course({ mine: { seriesId: "a", via: "choice" }, ilias: "b", candidates: [] });
+    expect(labels(corrected)).toEqual([[], ["laut ILIAS"]]);
+    expect(groupIntro(corrected)).toContain("statt der aus ILIAS");
+    expect(groupFixed(course({ mine: { seriesId: "alma", via: "alma" } }))).toBe(true);
   });
 });

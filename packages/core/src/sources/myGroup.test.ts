@@ -82,9 +82,10 @@ it("reads past a long line of dashes at once", () => {
 it("takes the slot most of a group's sessions share, and none from a single or a split run", () => {
   const at = (date: string, startMinute = 615) => ({ date, startMinute, endMinute: startMinute + 90 });
   const slot = { weekday: 2, startMinute: 615, endMinute: 705 };
-  expect(slotOfDates([at("2026-10-20"), at("2026-10-27"), at("2026-11-04", 855)])).toEqual(slot);
-  expect(slotOfDates([at("2026-10-20")])).toBeNull();
-  expect(slotOfDates([at("2026-10-20"), at("2026-10-27"), at("2026-10-22"), at("2026-10-29")])).toBeNull();
+  const weekly = [at("2026-10-20"), at("2026-10-27"), at("2026-11-03")];
+  expect(slotOfDates([...weekly, at("2026-11-11", 855), at("2026-11-18", 855)])).toEqual(slot);
+  expect(slotOfDates(weekly.slice(1))).toBeNull();
+  expect(slotOfDates([...weekly, at("2026-10-22"), at("2026-10-29"), at("2026-11-05")])).toBeNull();
 });
 
 it("names a group as ILIAS does, the number first or last", () => {

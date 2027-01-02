@@ -71,7 +71,8 @@ export interface StudyActions {
   followGroup(groupId: string, follows: boolean): Promise<void>;
   hideTopic(topic: EventTopic, hidden: boolean): Promise<void>;
   /** The student's exercise or tutorial group of a course (`CourseGroups.key`); null forgets the choice. */
-  chooseGroup(courseKey: string, seriesId: string | null): Promise<void>;
+  /** `ilias`: the group ILIAS names, which the choice corrects. */
+  chooseGroup(courseKey: string, seriesId: string | null, ilias: string | null): Promise<void>;
   addTodo(input: { text: string; moduleCode?: ModuleCode; due?: IsoDate }): Promise<void>;
   setTodoDone(id: string, done: boolean): Promise<void>;
   deleteTodo(id: string): Promise<void>;

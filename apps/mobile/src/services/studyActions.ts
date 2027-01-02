@@ -5,6 +5,7 @@
  */
 import {
   catalogOf,
+  correctedKey,
   isGradeCompatible,
   moduleScale,
   type EventState,
@@ -162,15 +163,30 @@ export async function setTopicHidden(rt: Runtime, topic: EventTopic, hidden: boo
   rt.user = { ...rt.user, hiddenTopics: next };
 }
 
-/** The student's group of a course (`CourseGroups.key`); null forgets the choice. Their ILIAS group, if any, still wins. */
-export async function chooseGroup(rt: Runtime, courseKey: string, seriesId: string | null): Promise<void> {
-  await writeRows(rt, (tx, at) =>
-    seriesId === null
-      ? userRepo.deleteGroupChoice(tx, courseKey, at)
-      : userRepo.putGroupChoice(tx, courseKey, seriesId, at),
-  );
+/**
+ * The student's group of a course (`CourseGroups.key`); null forgets the choice. `ilias`: the group ILIAS names, which the choice
+ * corrects (`correctedKey`).
+ */
+export async function chooseGroup(
+  rt: Runtime,
+  courseKey: string,
+  seriesId: string | null,
+  ilias: string | null,
+): Promise<void> {
+  const rows = [
+    [courseKey, seriesId],
+    [correctedKey(courseKey), seriesId === null ? null : ilias],
+  ] as const;
   const next = new Map(rt.user.groupChoices);
-  if (seriesId === null) next.delete(courseKey);
-  else next.set(courseKey, seriesId);
+  await writeRows(rt, async (tx, at) => {
+    for (const [key, value] of rows) {
+      if (value !== null) await userRepo.putGroupChoice(tx, key, value, at);
+      else if (next.has(key)) await userRepo.deleteGroupChoice(tx, key, at);
+    }
+  });
+  for (const [key, value] of rows) {
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+  }
   rt.user = { ...rt.user, groupChoices: next };
 }
