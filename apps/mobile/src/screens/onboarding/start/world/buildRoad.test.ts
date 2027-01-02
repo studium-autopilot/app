@@ -61,6 +61,13 @@ describe("the road of a semester", () => {
     const first = (built: Road) => weekOf(built, 1)?.boxes[0]?.lines[0]?.text;
     expect(first(road({ ...wide, codes: true }))).toMatch(new RegExp(`^${code}`));
     expect(first(road(wide))).not.toContain(code);
+    // Three modules that share a box: each strip still says whose it is.
+    const codes = bundledCatalog().modules.flatMap((one) => (one.code.length === 4 ? [one.code] : []));
+    const three = timetable.series.map((one, i) => ({ ...one, moduleCode: codes[i] }));
+    const beside = timetable.series.map(({ id }) => session(id, "2026-11-18", "10:15", "11:45"));
+    const shared = { series: three, sessions: beside };
+    const strips = weekOf(road({ ...wide, timetable: shared, measure: coded, codes: true }), 1)?.boxes ?? [];
+    expect(strips.map((strip) => text(strip)?.slice(0, 4)).sort()).toEqual(codes.slice(0, 3).sort());
   });
 
   it("tells two sessions of one module apart by their kind, also where its code is shortened", () => {

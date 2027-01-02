@@ -10,6 +10,7 @@ import {
   parallelFrame,
   parallelLayout,
   struckRuns,
+  type BoxContent,
   type Drawn,
   type RoomStyle,
 } from "../../../../ui/charts/pure";
@@ -46,6 +47,10 @@ function lookOf(item: GridItem, maybe: BoxWords["maybe"]): RoadBox["look"] {
   return item.kind === "lecture" ? "lecture" : "outlined";
 }
 
+/** The module's code, with the whole name beside it where both fit; none where the week shows no codes. */
+const codeLine = ({ code, shortCode, head }: BoxContent, item: GridItem): string[] =>
+  code ? [[shortCode ?? item.moduleCode, head].filter(Boolean).join(" ")] : [];
+
 /** What Heute draws as one box: one tile, or for sessions that share a box a tile for each of its strips. */
 export function tilesOf(drawn: Drawn, words: BoxWords): RoadBox[] {
   return drawn.kind === "many" ? stripsOf(drawn, words) : [tileOf(drawn, words)];
@@ -75,8 +80,7 @@ function tileOf(drawn: Drawn, words: BoxWords): RoadBox {
   const pale = quiet || first.placeholder;
   const struck = first.cancelReason !== null && !quiet;
   const tone = pale ? "muted" : first.exception ? "text" : "lead";
-  if (content.code)
-    set.say([content.shortCode ?? first.moduleCode, content.head].filter(Boolean).join(" "), true, tone, struck);
+  for (const line of codeLine(content, first)) set.say(line, true, tone, struck);
   if (content.kind?.ownLine) set.say(content.kind.label, false, "muted");
   for (const line of content.name) set.say(line, true, tone, struck);
   struckRuns(content.note ?? []).forEach((parts) => {
@@ -118,7 +122,8 @@ function stripsOf(drawn: Drawn, words: BoxWords): RoadBox[] {
     const struck = own.every((item) => item.cancelReason === "cancelled");
     const plain = past || isQuiet(one) || one.placeholder || own.some((item) => item.exception);
     const set = begin();
-    for (const line of content.name) set.say(line, true, plain ? "text" : "lead", struck);
+    for (const line of [...codeLine(content, one), ...content.name])
+      set.say(line, true, plain ? "text" : "lead", struck);
     for (const line of content.note ?? [])
       set.say(line, struck || !!one.unofficial, struck ? "change" : one.unofficial ? "text" : "muted");
     for (const line of [...(content.room ?? []), ...details.flat()]) set.say(line, false, "muted");
