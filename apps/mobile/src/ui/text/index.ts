@@ -45,6 +45,7 @@ export {
   percent,
   plural,
   progressText,
+  sharedRegistration,
   shortDate,
   time,
   timeRange,

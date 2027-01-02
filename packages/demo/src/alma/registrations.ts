@@ -1,7 +1,7 @@
 /**
  * The demo student's exam registrations on Alma's page "Belegungen", from the day the Haupttermin's window of the central
- * snapshot's semester opens: E230 (Makro II), whose date the central data still has to follow, so Prüfungen's checklist ticks it
- * "laut Alma" while B180 stays to register. The worst case adds an exam of no module of the student's, with the longest title,
+ * snapshot's semester opens: E230 (Makro II), whose day only Alma names, so Prüfungen dates it "laut Alma" and its checklist
+ * ticks it while B180 stays to register. The worst case adds an exam of no module of the student's, with the longest title,
  * which Prüfungen lists under "Weitere Belegungen in Alma".
  */
 import type { DemoDay } from "../dates";

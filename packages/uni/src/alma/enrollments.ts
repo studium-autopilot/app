@@ -4,10 +4,10 @@
  *
  * Measured on two real pages: the empty list (09.11.2026) and one with an exam registration (07.12.2026, anonymised as
  * `fixtures/alma/enrollments-exam.html`). Each registration is a unit (`div.datatable`) whose caption reads "Prüfung: <code>
- * <title>", with one row per sitting: its days, "Ihr aktueller Status:" and "Semester der Leistung:". A unit of another kind
- * (a course, not seen yet) or an exam unit whose rows lack those labels is kept as an `other` entry under its caption: never
- * dropped, never guessed into an exam's state. A table outside the units makes the page `unknown`, so the app never shows a
- * state it guessed.
+ * <title>", with one row per sitting: its days, each with its "Prüfungsform:", "Ihr aktueller Status:" and "Semester der
+ * Leistung:". A unit of another kind (a course, not seen yet) or an exam unit whose rows lack the status is kept as an `other`
+ * entry under its caption: never dropped, never guessed into an exam's state. A table outside the units makes the page `unknown`,
+ * so the app never shows a state it guessed.
  */
 import {
   formatSemesterName,
@@ -39,6 +39,8 @@ export interface AlmaExamEntry {
   semester: SemesterName | null;
   /** The days the row lists, in its order; empty when it lists none. */
   dates: IsoDate[];
+  /** Alma's form of the exam on those days ("Klausur"), where the row names a single one. */
+  form?: string;
 }
 
 /** A unit the app doesn't model (a course, an unknown kind), by its caption. */
@@ -56,6 +58,7 @@ const TERM = "studentOverviewForm:enrollmentsDiv:termSelector:termPeriodDropDown
 const NOTHING = "Sie haben bisher keine Veranstaltungen belegt und keine Prüfungen angemeldet.";
 const EXAM = /^Prüfung:\s*(.+)$/;
 const STATUS_LABEL = "Ihr aktueller Status:";
+const FORM_LABEL = /^Prüfungsform:\s*(.+)$/;
 const SEMESTER_LABEL = "Semester der Leistung:";
 const DAY = /(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])/g;
 
@@ -101,6 +104,7 @@ function readUnit(unit: ElementNode): { kind: "exam"; entries: AlmaExamEntry[] }
     const statusText = labelled(row, STATUS_LABEL);
     if (!statusText) return { kind: "other", title: caption };
     const cell = findFirst(row, (e) => e.name === "td");
+    const form = cell && formIn(cell);
     entries.push({
       title,
       moduleCode: moduleCodeInText(title),
@@ -108,6 +112,7 @@ function readUnit(unit: ElementNode): { kind: "exam"; entries: AlmaExamEntry[] }
       statusText,
       semester: rowSemester(labelled(row, SEMESTER_LABEL)),
       dates: cell ? daysIn(textOf(cell)) : [],
+      ...(form ? { form } : {}),
     });
   }
   return { kind: "exam", entries };
@@ -117,6 +122,13 @@ function readUnit(unit: ElementNode): { kind: "exam"; entries: AlmaExamEntry[] }
 function labelled(row: ElementNode, label: string): string {
   const owner = findFirst(row, (e) => e.children.some((child) => child.type === "text" && child.text.includes(label)));
   return owner ? textOf(findFirst(owner, (e) => e.name === "span" && hasClass(e, "textBold"))) : "";
+}
+
+/** "Prüfungsform: Klausur" under each day; null where the row names none, or several. */
+function formIn(cell: ElementNode): string | null {
+  const forms = findAll(cell, (e) => e.name === "div").flatMap((e) => FORM_LABEL.exec(textOf(e))?.[1] ?? []);
+  const [form, ...others] = new Set(forms);
+  return form !== undefined && !others.length ? form : null;
 }
 
 /** "Do 14.03.27", "14.03.2027" → "2027-03-14"; days that don't exist are left out. */

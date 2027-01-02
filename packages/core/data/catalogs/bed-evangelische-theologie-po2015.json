@@ -9,6 +9,11 @@
     "role": "subject",
     "subject": "evangelische-theologie",
     "name": "Evangelische Theologie",
+    "excludes": [
+      "islamische-religionslehre",
+      "katholische-theologie",
+      "philosophie"
+    ],
     "sources": [
       {
         "doc": "AT B.Ed. 2015",
@@ -23,6 +28,13 @@
         "page": "S. 1051",
         "kind": "ordinance",
         "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+      },
+      {
+        "doc": "RahmenVO-KM 2015",
+        "ref": "§ 6 Abs. 5",
+        "page": "GBl. 2015, S. 424",
+        "kind": "ordinance",
+        "url": "https://www.landtag-bw.de/resource/blob/74736/4585d3612b63eac3fad3e09922de4e14/GBl201513.pdf"
       }
     ]
   },
