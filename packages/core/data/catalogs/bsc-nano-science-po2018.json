@@ -1,0 +1,798 @@
+{
+  "id": "bsc-nano-science-po2018",
+  "programme": "B.Sc. Nano-Science",
+  "university": "Universität Tübingen",
+  "department": "nano-science",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Nano-Science, Besonderer Teil (AmtlBek 14/2018, S. 570)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-bsc/"
+    },
+    {
+      "id": "at",
+      "title": "Studien- und Prüfungsordnung B.Sc. Nano-Science, Allgemeiner Teil (AmtlBek 19/2013, S. 917)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-bsc/"
+    },
+    {
+      "id": "bt2025",
+      "title": "Studien- und Prüfungsordnung B.Sc. Nano-Science 2025, Besonderer Teil, § 12 Übergang (AmtlBek 5/2025, S. 95)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/nano-science-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.Sc. Nano-Science (2018)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/studium/nano-science/bachelor-nano-science/ordnungen/"
+    },
+    {
+      "id": "thesis",
+      "title": "Anmeldung der Bachelorarbeit, Hinweise für PO 2018",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/studium/nano-science/bachelor-nano-science/anmeldung-bachelorarbeit/"
+    },
+    {
+      "id": "changes",
+      "title": "Aktuelle Änderungen im Bachelor Nano-Science (Chemie II und III)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/biologie/studium/nano-science/bachelor-nano-science/aktuelle-aenderungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "NANOBI",
+      "title": "Biologie I/II für Nano-Science",
+      "titleEn": "Biologie I/II für Nano-Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausur, Portfolio aus Einzelprotokollen zum Praktikum",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOMBI",
+      "title": "Molekularbiologie I für Nano-Science",
+      "titleEn": "Molekularbiologie I für Nano-Science",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOMBII",
+      "title": "Molekularbiologie II für Nano-Science",
+      "titleEn": "Molekularbiologie II für Nano-Science",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOPI",
+      "title": "Physik I für Nano-Science",
+      "titleEn": "Physik I für Nano-Science",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOPII",
+      "title": "Physik II für Nano-Science",
+      "titleEn": "Physik II für Nano-Science",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Übungen (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOPIII",
+      "title": "Physik III für Nano-Science",
+      "titleEn": "Physik III für Nano-Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOQM",
+      "title": "Quantenmechanik und Theoretische Chemie",
+      "titleEn": "Quantenmechanik und Theoretische Chemie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOPP",
+      "title": "Physik-Praktikum",
+      "titleEn": "Physik-Praktikum",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Protokolle, regelmäßige und aktive Teilnahme (Benotung nicht bestätigt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOCI",
+      "title": "Chemie I für Nano-Science",
+      "titleEn": "Chemie I für Nano-Science",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOCIII",
+      "title": "Chemie III für Nano-Science",
+      "titleEn": "Chemie III für Nano-Science",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Abschlussklausuren in Physikalischer Chemie und Festkörperchemie",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOI",
+      "title": "Nano-Science I",
+      "titleEn": "Nano-Science I",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Teilnahme (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOV",
+      "title": "Vertiefungsmodul",
+      "titleEn": "Vertiefungsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Teilnahme (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANONP",
+      "title": "Nano-Science Projekt-Praktikum",
+      "titleEn": "Nano-Science Projekt-Praktikum",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Laborbericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOB",
+      "title": "Bachelorarbeit",
+      "titleEn": "Bachelorarbeit",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANOOM",
+      "title": "Optionsmodul",
+      "titleEn": "Optionsmodul",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-CII",
+      "title": "Chemie II für Nano-Science (mit OC-Praktikum)",
+      "titleEn": "Chemie II für Nano-Science (mit OC-Praktikum)",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (AC1, OC1b)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-NII",
+      "title": "Nano-Science II",
+      "titleEn": "Nano-Science II",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-NIII",
+      "title": "Nano-Science III",
+      "titleEn": "Nano-Science III",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Seminarvortrag, Versuchsprotokoll (Benotung nicht bestätigt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-ETH",
+      "title": "Ethik in den Nanowissenschaften",
+      "titleEn": "Ethik in den Nanowissenschaften",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-MI",
+      "title": "Mathematik für Naturwissenschaftler I",
+      "titleEn": "Mathematik für Naturwissenschaftler I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-MII",
+      "title": "Mathematik für Naturwissenschaftler II",
+      "titleEn": "Mathematik für Naturwissenschaftler II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "NANO18-SQ",
+      "title": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "titleEn": "Überfachliche berufsfeldorientierte Kompetenzen",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach Veranstaltung (Benotung nicht bestätigt)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "B.Sc. Nano-Science"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 150,
+            "max": 150
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NANOBI",
+              "NANOMBI",
+              "NANOMBII",
+              "NANOPI",
+              "NANOPII",
+              "NANOPIII",
+              "NANOQM",
+              "NANOPP",
+              "NANOCI",
+              "NANO18-CII",
+              "NANOCIII",
+              "NANOI",
+              "NANO18-NII",
+              "NANO18-NIII",
+              "NANO18-ETH",
+              "NANO18-MI",
+              "NANO18-MII",
+              "NANOV",
+              "NANONP"
+            ]
+          }
+        },
+        {
+          "id": "options",
+          "name": "Optionsmodul",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own",
+            "module": "NANOOM"
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche berufsfeldorientierte Kompetenzen",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "NANO18-SQ"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "NANOB"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.2
+          },
+          {
+            "blocks": [
+              "compulsory"
+            ],
+            "weight": 0.8
+          }
+        ],
+        "weighting": "share"
+      },
+      "thesis": "NANOB",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "NANOCI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 12,
+          "code": "NANOPI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "NANOBI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "NANO18-MI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "NANO18-CII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "NANOPII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NANOI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "NANOBI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "NANO18-MII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "NANO18-CII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "NANOPIII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "NANOMBI"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "NANO18-NII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "NANOQM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NANOCIII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "NANOPP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 12,
+          "code": "NANOMBII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "NANO18-NII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "NANOQM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "NANOCIII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "NANO18-NIII"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "NANO18-ETH"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "NANOOM"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "NANO18-SQ"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "NANOV"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "NANONP"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 12,
+          "code": "NANOB"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 3,
+          "code": "NANO18-SQ"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "gradedPracticals",
+      "modules": [
+        "NANOPP",
+        "NANO18-NIII"
+      ],
+      "note": "The handbook marks ungraded modules, but not these two, and doesn't say they are graded. Taken as graded, as under PO 2025, and shown as not confirmed. The thesis leaflet settles the Projekt-Praktikum (graded) and the Vertiefungsmodul (ungraded)."
+    },
+    {
+      "id": "keySkillsGraded",
+      "modules": [
+        "NANO18-SQ"
+      ],
+      "note": "Neither document says whether the 6 CP from the Studium Professionale are graded; taken as ungraded and shown as not confirmed."
+    },
+    {
+      "id": "nanoIIITerm",
+      "modules": [
+        "NANO18-NIII"
+      ],
+      "note": "The sheet of Nano-Science III says summer, the table and the plan put it in semester 5, a winter semester. The catalog keeps semester 5 and names no term."
+    },
+    {
+      "id": "codes",
+      "modules": [],
+      "note": "Neither the ordinance nor the handbook prints codes. Modules that kept title and CP take the codes of PO 2025, the others their own with NANO18-."
+    },
+    {
+      "id": "handbookExams",
+      "modules": [
+        "NANOB"
+      ],
+      "note": "The handbook of 2018 still asks for an Orientierungs- and a Zwischenprüfung before the thesis; the ordinance of 2018 has neither."
+    },
+    {
+      "id": "changes",
+      "modules": [
+        "NANO18-CII",
+        "NANOCIII"
+      ],
+      "note": "The department's page of changes: OCNano replaces the organic lecture of Chemie II since WS 2025/26, AC3b (both parts) the lecture Festkörperchemie of Chemie III."
+    },
+    {
+      "id": "twoSemesters",
+      "modules": [],
+      "note": "A module over two semesters names both terms and stands in the semester its plan begins in."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An imported exam follows the programme it comes from, its last day to withdraw included: 'Werden Prüfungsleistungen aus anderen Studiengängen importiert, so gelten für die Abmeldung, Versäumnis, Rücktritt, Täuschung und Ordnungsverstoß hinsichtlich dieser Prüfungsleistungen die Bestimmungen des Studienganges, aus dem die Prüfung stammt.' The Optionsmodul's courses come from Biologie, Chemie and Physik, whose ordinances ask for up to six working days before an oral exam.",
+      "source": "AT 2013 § 33 Abs. 5, AmtlBek S. 934"
+    },
+    {
+      "note": "Neither the BT nor the AT sets an Orientierungsprüfung, a Zwischenprüfung, a last study semester or a limit for additional modules; PO 2018 itself ends on 30.09.2030.",
+      "source": "BT 2018 §§ 7–9, AmtlBek 14/2018 S. 573; BT 2025 § 12 S. 3"
+    },
+    {
+      "note": "Bachelorarbeit: 10 weeks processing time by the department's leaflet, 12 by the handbook.",
+      "source": "Hinweise zur Anmeldung der Bachelorarbeit, PO 2018; MHB 2018 p. 36"
+    },
+    {
+      "note": "Before the thesis the department wants 120 CP from the semesters before, the Projekt-Praktikum and the Vertiefungsmodul (135 CP together).",
+      "source": "Hinweise zur Anmeldung der Bachelorarbeit, PO 2018; BT 2018 § 10"
+    },
+    {
+      "note": "The department advises against a semester abroad in the Bachelor, so the catalog has no milestone.",
+      "source": "FAQ für Studieninteressierte, 02.01.2027"
+    }
+  ]
+}

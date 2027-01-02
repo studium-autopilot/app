@@ -1,12 +1,13 @@
 /**
  * The exam rules of the Mathematisch-Naturwissenschaftliche Fakultät's programmes that still have an Allgemeiner Teil of their
- * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), B.Sc. Biochemie (AT 2014),
- * M.Sc. Biochemistry (AT 2012), M.Sc. Kognitionswissenschaft (AT 2012), M.Sc. Mathematik and Mathematical Physics (AT 2019) and
- * M.Sc. Astro and Particle Physics (AT 2017). Each with its paragraph and the page of the Amtliche Bekanntmachungen it stands on
- * (read 12.12.2026 and 01.01.2027); what an AT doesn't say is null, never a Rahmenordnung's value. None of them has an
- * Überdenkung, a deadline for a Nachteilsausgleich (the AT lets the Prüfungsausschuss allow another form on a medical certificate)
- * or a grace period for retakes; each counts a retake's deadline in semesters after a failed attempt (which one, `fromPrevious`
- * says).
+ * own, from before the 2021 Rahmenordnungen: B.Sc. Physik (AT 2013), B.Sc. Chemie (AT 2014), M.Sc. Chemie (AT 2012), B.Sc.
+ * Biochemie (AT 2014), M.Sc. Biochemistry (AT 2012), B.Sc. Nano-Science (AT 2013), M.Sc. Nano-Science (AT 2014), M.Sc.
+ * Kognitionswissenschaft (AT 2012), M.Sc. Mathematik and Mathematical Physics (AT 2019) and M.Sc. Astro and Particle Physics
+ * (AT 2017). Each with its
+ * paragraph and the page of the Amtliche Bekanntmachungen it stands on (read 12.12.2026 and 02.01.2027); what an AT doesn't say is
+ * null, never a Rahmenordnung's value. None of them has an Überdenkung, a deadline for a Nachteilsausgleich (the AT lets the
+ * Prüfungsausschuss allow another form on a medical certificate) or a grace period for retakes; each counts a retake's deadline in
+ * semesters after a failed attempt (which one, `fromPrevious` says).
  */
 import { INFO_CERTIFICATE } from "./generalPartBuilders";
 import type { ExamProcedure, IllnessRule, RuleSource } from "./types";
@@ -121,6 +122,27 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
     },
   }),
   ownPart({
+    id: "chemie-msc-at2012",
+    name: "AT Chemie M.Sc. 2012",
+    url: `${SATZUNGEN}chemie-msc/`,
+    writtenWorkingDays: 1,
+    // Every exam of the programme is its own, so § 25 Abs. 5 (an imported exam follows its own programme) changes no day.
+    oralWorkingDays: 3,
+    // Two retakes, each "in dem auf die nicht bestandene Prüfung folgenden Semester, spätestens jedoch in dem darauf folgenden":
+    // the B.Sc. Physik's wording, read the same way.
+    retakes: [2, 2],
+    fromPrevious: true,
+    paragraphs: {
+      withdrawal: ["§ 25 Abs. 1 S. 3 und 4", "S. 349"],
+      illness: ["§ 25 Abs. 2", "S. 349"],
+      noShow: ["§ 25 Abs. 1 und 3", "S. 349"],
+      retake: ["§ 19 Abs. 1 und 2", "S. 346 f."],
+      passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 343, 346"],
+      inspection: ["§ 28 Abs. 2", "S. 351"],
+      disadvantage: ["§ 10 Abs. 4", "S. 341"],
+    },
+  }),
+  ownPart({
     id: "biochemie-bsc-at2014",
     name: "AT Biochemie B.Sc. 2014",
     url: `${SATZUNGEN}biochemie-bsc/`,
@@ -218,6 +240,47 @@ export const MATHNAT_GENERAL_PARTS: readonly ExamProcedure[] = [
       passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 154, 156"],
       inspection: ["§ 28 Abs. 2", "S. 161"],
       disadvantage: ["§ 10 Abs. 4", "S. 151"],
+    },
+  }),
+  ownPart({
+    id: "nano-science-bsc-at2013",
+    name: "AT Nano-Science B.Sc. 2013",
+    url: `${SATZUNGEN}nano-science-bsc/`,
+    writtenWorkingDays: 1,
+    // § 33 Abs. 1 S. 4 says three, but an exam imported from another programme follows that programme's ordinance (Abs. 5), and the
+    // courses from Biologie, Chemie and Physik need up to six: no day rather than one that is three days too late.
+    oralWorkingDays: null,
+    // The B.Sc. Physik's wording, read the same way.
+    retakes: [2, 2],
+    fromPrevious: true,
+    paragraphs: {
+      withdrawal: ["§ 33 Abs. 1 S. 3", "S. 934"],
+      illness: ["§ 33 Abs. 2", "S. 934"],
+      noShow: ["§ 33 Abs. 1 und 3", "S. 934"],
+      retake: ["§ 27 Abs. 1 und 2", "S. 931"],
+      passing: ["§ 22 Abs. 3, § 26 Abs. 1", "S. 928, 930"],
+      inspection: ["§ 36 Abs. 2", "S. 936"],
+      disadvantage: ["§ 18 Abs. 4", "S. 925 f."],
+    },
+  }),
+  ownPart({
+    id: "nano-science-msc-at2014",
+    name: "AT Nano-Science M.Sc. 2014",
+    url: `${SATZUNGEN}nano-science-msc/`,
+    writtenWorkingDays: 2,
+    // § 25 Abs. 1 S. 4 says four; the same clause on imported exams (Abs. 5) as in the B.Sc., and the Focus Modules are made of them.
+    oralWorkingDays: null,
+    retakes: [2, 2],
+    // Both retakes "spätestens jedoch im übernächsten Semester nach der erstmals nicht bestandenen Prüfung".
+    fromPrevious: false,
+    paragraphs: {
+      withdrawal: ["§ 25 Abs. 1 S. 3", "S. 127"],
+      illness: ["§ 25 Abs. 2", "S. 127"],
+      noShow: ["§ 25 Abs. 1 und 3", "S. 127"],
+      retake: ["§ 19 Abs. 1 und 2", "S. 124"],
+      passing: ["§ 14 Abs. 3, § 18 Abs. 1", "S. 121, 123"],
+      inspection: ["§ 28 Abs. 2", "S. 129"],
+      disadvantage: ["§ 10 Abs. 4", "S. 118"],
     },
   }),
 ];

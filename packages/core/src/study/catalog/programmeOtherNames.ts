@@ -75,6 +75,7 @@ export const OTHER_NAMES: Readonly<Record<string, string>> = {
   management: "wirtschaftswissenschaften betriebswirtschaftslehre",
   "mathematical physics": "mathematische physik",
   microbiology: "mikrobiologie biologie",
+  "nano science": "nanoscience nanowissenschaften",
   "peace research and international relations": "friedensforschung internationale beziehungen politikwissenschaft",
   wirtschaftswissenschaft: "wirtschaftswissenschaften economics business",
 };

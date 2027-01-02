@@ -135,6 +135,8 @@ describe("searchProgrammes", () => {
     expect(names("medical informatics")).toEqual(
       expect.arrayContaining(["B.Sc. Medizininformatik", "M.Sc. Medizininformatik/Medical Informatics"]),
     );
+    for (const word of ["Nanoscience", "Nanowissenschaften", "nano"])
+      expect(names(word), word).toEqual(["B.Sc. Nano-Science", "M.Sc. Nano-Science"]);
     expect(names("Betriebswirtschaftslehre")).toContain("B.Sc. International Business Administration");
     expect(names("Volkswirtschaftslehre")).toContain("B.Sc. Economics and Business Administration");
     // The faculty's own word, in both numbers, finds its programmes before the Lehramt subject that is named so.

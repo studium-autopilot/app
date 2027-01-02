@@ -82,7 +82,8 @@ export interface Contact {
   name: string;
   /** What a student comes here for, a few words. */
   about: string;
-  address: Address;
+  /** Absent where the office names no building to visit (a state office that answers by phone). */
+  address?: Address;
   /** Building part, floor or room of the office ("3. OG", "Büro 113"). */
   room?: string;
   hours: readonly OfficeHours[];

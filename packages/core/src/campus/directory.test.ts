@@ -200,11 +200,30 @@ describe("campusDirectory", () => {
     expect(ids(department("msc-physik-po2025", "-studienfachberatung"))).toEqual(["physik-studienfachberatung"]);
   });
 
+  it("gives each Nano-Science degree its own coordinator, in the building they sit in, and both the same offices", () => {
+    const own = (id: Parameters<typeof campusDirectory>[0]) =>
+      campusDirectory(id).contacts.filter((c) => c.department === "nano-science");
+    const advice = (id: Parameters<typeof campusDirectory>[0]) =>
+      own(id)
+        .filter((c) => c.id.endsWith("-studienfachberatung"))
+        .map((c) => [c.people?.[0]?.name, c.address?.street]);
+    for (const po of ["bsc-nano-science-po2025", "bsc-nano-science-po2018"] as const)
+      expect(advice(po)).toEqual([["Dr. Anita Jannasch", "Auf der Morgenstelle 32"]]);
+    for (const po of ["msc-nano-science-po2025", "msc-nano-science-po2014"] as const)
+      expect(advice(po)).toEqual([["Dr. Claudio Schrenk", "Auf der Morgenstelle 18"]]);
+    expect(ids(own("bsc-nano-science-po2025"))).not.toContain("nano-science-independent-studies");
+    expect(ids(own("msc-nano-science-po2025"))).not.toContain("nano-science-bachelorarbeit");
+    for (const po of ["bsc-nano-science-po2025", "msc-nano-science-po2025"] as const)
+      expect(own(po).find((c) => c.id === "nano-science-pruefungsamt")?.email).toBe(
+        "pruefungsamt.nano-science@uni-tuebingen.de",
+      );
+  });
+
   it("gives each Lehramt student their own subject's adviser and pages, and NwT's only to NwT", () => {
     const advisers = (id: Parameters<typeof campusDirectory>[0], department: string) =>
       campusDirectory(id)
         .contacts.filter((c) => c.department === department && c.id.endsWith("-studienfachberatung"))
-        .map((c) => `${c.email ?? ""}, ${c.address.street}`);
+        .map((c) => `${c.email ?? ""}, ${c.address?.street}`);
     const nwt = "johannes.bleibel@uni-tuebingen.de, Auf der Morgenstelle 14";
     expect(advisers("bed-informatik-po2021", "informatik")).toEqual(["lehramt@inf.uni-tuebingen.de, Sand 14"]);
     expect(advisers("bsc-informatik-po2021", "informatik")).toEqual([
@@ -226,7 +245,7 @@ describe("campusDirectory", () => {
       const advice = contacts.filter((c) => c.id.endsWith("-studienfachberatung"));
       const office = contacts.find((c) => c.id === "sportwissenschaft-pruefungsamt");
       return [
-        ...advice.map((c) => `${c.people?.map((p) => p.name).join()}, ${c.address.street}`),
+        ...advice.map((c) => `${c.people?.map((p) => p.name).join()}, ${c.address?.street}`),
         office?.people?.map((p) => p.phone).join(),
       ];
     };

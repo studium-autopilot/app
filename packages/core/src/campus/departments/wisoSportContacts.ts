@@ -2,7 +2,7 @@
  * Contacts for Sportwissenschaft (B.Sc. with its four Profile, and Lehramt Sport). The advisers' rooms and hours are those of the
  * institute's list for WS 2026/27 (12.10.2026 to 06.02.2027), linked as "Sprechzeiten (PDF)" from each adviser's page.
  */
-import type { Contact, OfficeHours, Person } from "../types";
+import type { Address, Contact, OfficeHours, Person } from "../types";
 import { WISO_SOZ, ZPA_COUNTER_HOURS, ZPA_WISO, slots, tuebingen } from "./helpers";
 
 const SPORT = `${WISO_SOZ}/sportwissenschaft`;
@@ -12,7 +12,11 @@ const CHECKED = "2026-12-29";
 const adviser = (
   key: string,
   scope: Pick<Contact, "for" | "programmes">,
-  entry: Pick<Contact, "address" | "room"> & { hours: OfficeHours; person: Person & { email: string; phone: string } },
+  entry: Pick<Contact, "room"> & {
+    address: Address;
+    hours: OfficeHours;
+    person: Person & { email: string; phone: string };
+  },
 ): Contact => ({
   id: `sportwissenschaft-${key}-studienfachberatung`,
   department: "sportwissenschaft",

@@ -10,6 +10,7 @@ import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
+import { CHEMIE_MASTER_RULES } from "./chemieMaster";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
 import { EKW_RULES } from "./ekw";
@@ -39,6 +40,7 @@ import { MATHEMATIK_RULES } from "./mathematik";
 import { MATHEMATIK_BSC_MSC_RULES } from "./mathematikBscMsc";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
+import { NANO_SCIENCE_RULES } from "./nanoScience";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { NWT_RULES } from "./nwt";
 import { PHILOSOPHIE_RULES } from "./philosophie";
@@ -86,8 +88,10 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...PHYSIK_RULES,
   ...NWT_RULES,
   ...CHEMIE_RULES,
+  ...CHEMIE_MASTER_RULES,
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
+  ...NANO_SCIENCE_RULES,
   ...GEOGRAPHIE_RULES,
   ...GEOGRAPHIE_MASTER_RULES,
   ...GEOWISSENSCHAFTEN_RULES,

@@ -22,6 +22,20 @@ export const AT_CHEMIE_2014 = ordinance("AT Chemie B.Sc. 2014", `${SATZUNGEN}che
 export const BT_CHEMIE_2014 = ordinance("BT Chemie B.Sc. 2014", `${SATZUNGEN}chemie-bsc/`);
 export const BT_CHEMIE_2025 = ordinance("BT Chemie B.Sc. 2025", `${SATZUNGEN}chemie-bsc/`);
 
+export const AT_CHEMIE_MSC_2012 = ordinance("AT Chemie M.Sc. 2012", `${SATZUNGEN}chemie-msc/`);
+/** The faculty's page lacks the amendment; the department's has it. */
+export const AENDS_CHEMIE_MSC_2016 = ordinance("1. ÄndS Chemie M.Sc. 2016", amtlBek(2016));
+export const BT_CHEMIE_MSC_2012 = ordinance("BT Chemie M.Sc. 2012", `${SATZUNGEN}chemie-msc/`);
+export const BT_CHEMIE_MSC_2025 = ordinance("BT Chemie M.Sc. 2025", `${SATZUNGEN}chemie-msc/`);
+
+export const AT_NANO_BSC_2013 = ordinance("AT Nano-Science B.Sc. 2013", `${SATZUNGEN}nano-science-bsc/`);
+export const BT_NANO_BSC_2018 = ordinance("BT Nano-Science B.Sc. 2018", `${SATZUNGEN}nano-science-bsc/`);
+export const BT_NANO_BSC_2025 = ordinance("BT Nano-Science B.Sc. 2025", `${SATZUNGEN}nano-science-bsc/`);
+export const AT_NANO_MSC_2014 = ordinance("AT Nano-Science M.Sc. 2014", `${SATZUNGEN}nano-science-msc/`);
+/** The reading version with the amendments of 2016 and 2018; it prints no pages of the Amtliche Bekanntmachungen. */
+export const BT_NANO_MSC_2014 = ordinance("BT Nano-Science M.Sc. 2014 (Lesefassung)", `${SATZUNGEN}nano-science-msc/`);
+export const BT_NANO_MSC_2025 = ordinance("BT Nano-Science M.Sc. 2025", `${SATZUNGEN}nano-science-msc/`);
+
 export const AT_BIOCHEMIE_2014 = ordinance("AT Biochemie B.Sc. 2014", `${SATZUNGEN}biochemie-bsc/`);
 export const BT_BIOCHEMIE_2014 = ordinance("BT Biochemie B.Sc. 2014", `${SATZUNGEN}biochemie-bsc/`);
 export const AT_BIOCHEMISTRY_2012 = ordinance("AT Biochemistry M.Sc. 2012", `${SATZUNGEN}biochemistry-msc/`);

@@ -23,6 +23,8 @@ import bscMathematik2020 from "../../../../data/catalogs/bsc-mathematik-po2020.j
 import bscMathematik2026 from "../../../../data/catalogs/bsc-mathematik-po2026.json";
 import bscMedieninformatik from "../../../../data/catalogs/bsc-medieninformatik-po2021.json";
 import bscMedizininformatik from "../../../../data/catalogs/bsc-medizininformatik-po2021.json";
+import bscNano2018 from "../../../../data/catalogs/bsc-nano-science-po2018.json";
+import bscNano2025 from "../../../../data/catalogs/bsc-nano-science-po2025.json";
 import bscPhysik2013 from "../../../../data/catalogs/bsc-physik-po2013.json";
 import bscPhysik2022 from "../../../../data/catalogs/bsc-physik-po2022.json";
 import bscPsy2021 from "../../../../data/catalogs/bsc-psychologie-po2021.json";
@@ -112,6 +114,8 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", hfMedienwissenschaft2026),
   programme("bachelor", hfMedienwissenschaft2019),
   programme("bachelor", bscMedizininformatik),
+  programme("bachelor", bscNano2025),
+  programme("bachelor", bscNano2018),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
   programme("bachelor", bscPsy2026),

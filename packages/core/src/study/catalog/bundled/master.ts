@@ -20,6 +20,8 @@ import mscBee from "../../../../data/catalogs/msc-biodiversity-ecology-and-evolu
 import mscBiochemistry2012 from "../../../../data/catalogs/msc-biochemistry-po2012.json";
 import mscBioinformatik from "../../../../data/catalogs/msc-bioinformatik-po2021.json";
 import mscCib from "../../../../data/catalogs/msc-cellular-and-immunological-biosciences-po2024.json";
+import mscChemie2012 from "../../../../data/catalogs/msc-chemie-po2012.json";
+import mscChemie2025 from "../../../../data/catalogs/msc-chemie-po2025.json";
 import mscDataScience from "../../../../data/catalogs/msc-data-science-in-business-and-economics-po2023.json";
 import mscEconomics from "../../../../data/catalogs/msc-economics-po2023.json";
 import mscEconomicsFinance from "../../../../data/catalogs/msc-economics-and-finance-po2023.json";
@@ -42,6 +44,8 @@ import mscMathematik2026 from "../../../../data/catalogs/msc-mathematik-po2026.j
 import mscMedieninformatik from "../../../../data/catalogs/msc-medieninformatik-po2021.json";
 import mscMedizininformatik from "../../../../data/catalogs/msc-medizininformatik-po2021.json";
 import mscMib from "../../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
+import mscNano2014 from "../../../../data/catalogs/msc-nano-science-po2014.json";
+import mscNano2025 from "../../../../data/catalogs/msc-nano-science-po2025.json";
 import mscPhysik from "../../../../data/catalogs/msc-physik-po2025.json";
 import mscPhysischeGeographie from "../../../../data/catalogs/msc-physische-geographie-po2021.json";
 import mscPsy2021 from "../../../../data/catalogs/msc-psychologie-po2021.json";
@@ -69,6 +73,8 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscBee),
   programme("master", mscBioinformatik),
   programme("master", mscCib),
+  programme("master", mscChemie2025),
+  programme("master", mscChemie2012),
   programme("master", mscDataScience),
   programme("master", mscEconomics),
   programme("master", mscEconomicsFinance),
@@ -90,6 +96,8 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscMedieninformatik),
   programme("master", mscMedizininformatik),
   programme("master", mscMib),
+  programme("master", mscNano2025),
+  programme("master", mscNano2014),
   programme("master", mscPhysik),
   programme("master", mscPhysischeGeographie),
   programme("master", mscPsy2024),

@@ -30,6 +30,22 @@ export const MATHNAT_LINKS_B: readonly Portal[] = [
   ),
   deptLink(
     "chemie",
+    "master",
+    "Master of Science Chemie",
+    "Studienplan, Modulhandbuch und Änderungen",
+    `${CHEM}/lehre/waehrend-des-studiums/studiengaenge/master-of-science/`,
+    ["master"],
+  ),
+  deptLink(
+    "chemie",
+    "pruefungsanmeldung",
+    "Prüfungsanmeldung M.Sc. Chemie",
+    "Formular ans Sekretariat des Instituts, möglichst fünf Wochen vorher",
+    `${CHEM}/institute/chemisches-zentralinstitut/institut/pruefungsamt/`,
+    ["master"],
+  ),
+  deptLink(
+    "chemie",
     "ordnungen",
     "Prüfungsordnungen Chemie",
     "Aktuelle Satzungen und Ordnungen",
