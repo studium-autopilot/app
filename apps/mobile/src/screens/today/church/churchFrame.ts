@@ -2,8 +2,8 @@
 export interface ChurchFacts {
   /** Stones laid (`laidStones`). */
   laid: number;
-  /** The modules the student takes this semester: that many hewn blocks wait beside the church. */
-  waiting: number;
   /** Minutes after midnight, for the clock. */
   minute: number;
+  /** 1–12, for the snow on its roofs. */
+  month: number;
 }

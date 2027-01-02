@@ -3,6 +3,7 @@ import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import { RADIUS, RIVER } from "../../../ui/tokens";
 import { Boat, BOAT, GRIP, Pole, Wake } from "./art/Boat";
+import type { Cargo } from "./art/Cargo";
 import { clothPath, poleOf, type FlagKind } from "./art/Marks";
 import { flagScale } from "./flags";
 import type { Frame } from "./frame";
@@ -13,19 +14,24 @@ import { swing, useLoop } from "../scene/useLoop";
 const NATIVE = Platform.OS !== "web";
 /** The boat stands a little larger on a phone's picture, or its people would be specks. */
 const PHONE_BOAT = 1.16;
+/** And larger than the land behind it: it is the nearest thing, and its books are to be counted. */
+const LOADED = 1.32;
+/** From the bow to the pole behind the stern. */
+const STERN = 47;
 /** Room around the boat for the swinging pole and the wake. */
 const MARGIN = 24;
 
-/** The boat, gliding to `x`; it rocks on the water, and its punter works the pole unless it is moored. */
+/** The boat, gliding to where the `x` of its day is; it rocks on the water, and its punter works the pole unless it is moored. */
 export function MovingBoat({
   frame,
   light,
-  x,
+  x: day,
   moving,
   moored,
   cold,
   snowed,
   glide,
+  cargo,
 }: {
   frame: Frame;
   light: Light;
@@ -35,8 +41,11 @@ export function MovingBoat({
   cold: boolean;
   snowed: boolean;
   glide: boolean;
+  cargo: Cargo;
 }) {
-  const s = frame.s > 1 ? frame.s : PHONE_BOAT;
+  const s = (frame.s > 1 ? frame.s : PHONE_BOAT) * LOADED;
+  // In the first weeks it waits where its stern and pole are still in the picture.
+  const x = Math.max(STERN * s, day);
   const place = useRef(new Animated.Value(x)).current;
   useEffect(() => {
     if (!glide) {
@@ -96,7 +105,7 @@ export function MovingBoat({
           </Svg>
         </Animated.View>
         <Svg style={layer} viewBox={viewBox}>
-          <Boat s={s} light={light} cold={cold} snowed={snowed} />
+          <Boat s={s} light={light} cold={cold} snowed={snowed} cargo={cargo} />
         </Svg>
       </Animated.View>
     </Animated.View>

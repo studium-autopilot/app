@@ -56,8 +56,9 @@ describe("PanoramaScene", () => {
         }}
         today={"2027-02-05" as IsoDate}
         looked={null}
-        desk={{ books: [], cards: false, idle: true, working: false }}
-        church={{ waiting: 0, minute: 600 }}
+        cargo={{ kind: "nothing" }}
+        waiting={0}
+        minute={600}
         stones={{ shown: 50, falling: [], onLanded: () => {} }}
         hill={null}
         done={false}

@@ -2,18 +2,20 @@ import { addDays, type IsoDate } from "@studium-autopilot/core";
 import { useId, useMemo } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import Svg from "react-native-svg";
-import type { ChurchFacts } from "../church/churchFrame";
-import { townShapes } from "../church/backdrop";
+import { pile } from "../church/yardShapes";
+import { castleHillShapes, castleShapes, castleTreeShapes } from "../front/castleShapes";
+import { frontShapes } from "../front/frontShapes";
+import { willowShapes } from "../front/willowShapes";
 import { churchShapes } from "../church/churchShapes";
 import { FallingStones } from "../church/FallingStones";
 import type { useNewStones } from "../church/useNewStones";
-import { deskShapes, type DeskFacts } from "../desk/deskShapes";
 import type { HillView } from "../hill/hillModel";
 import { birdShapes, hillShapes } from "../hill/landShapes";
 import { useWalk } from "../hill/useWalk";
 import { Walker } from "../hill/Walker";
 import { walkShapes } from "../hill/walkShapes";
 import { RisingLanterns, Snowfall } from "../river/Air";
+import type { Cargo } from "../river/art/Cargo";
 import { Flag, Pole, WrittenLantern } from "../river/art/Marks";
 import { Clouds, Sky } from "../river/art/Sky";
 import { Water } from "../river/art/Water";
@@ -24,8 +26,7 @@ import type { River } from "../river/riverModel";
 import { Layers } from "../scene/Layers";
 import { swing, useLoop } from "../scene/useLoop";
 import type { SkyNow } from "../scene/useSky";
-import { castleShapes } from "./castleShapes";
-import { placesIn } from "./places";
+import { placesIn, placesOfWillows } from "./places";
 
 export interface PanoramaSceneProps {
   river: River;
@@ -34,8 +35,12 @@ export interface PanoramaSceneProps {
   today: IsoDate;
   /** The week's Monday the student looks at; null, the boat is at today. */
   looked: IsoDate | null;
-  desk: DeskFacts;
-  church: Pick<ChurchFacts, "waiting" | "minute">;
+  /** Today's Lernen. */
+  cargo: Cargo;
+  /** The semester's modules, as blocks on the quay. */
+  waiting: number;
+  /** Minutes after midnight, for the church's clock. */
+  minute: number;
   stones: ReturnType<typeof useNewStones>;
   /** The way to the Gesamtnote; null where the app knows none of the programme's grades. */
   hill: Pick<HillView, "here" | "goal" | "reached"> | null;
@@ -51,11 +56,11 @@ export interface PanoramaSceneProps {
 const NO_WAY = { here: 0, goal: null, reached: false };
 
 /**
- * Tübingen from the Neckar, the one picture on Heute: Lernen on the wall, ECTS as the Stiftskirche, the Gesamtnote as the way up
+ * Tübingen from the Neckar, the one picture on Heute: Lernen in the boat, ECTS as the Stiftskirche, the Gesamtnote as the way up
  * the Österberg and the semester as the river, in the light of this minute. What stands still is drawn once.
  */
 export function PanoramaScene(props: PanoramaSceneProps) {
-  const { river, frame, sky, today, looked, desk, church, stones, hill, done, inFront, still } = props;
+  const { river, frame, sky, today, looked, cargo, waiting, minute, stones, hill, done, inFront, still } = props;
   const { light } = sky;
   const { width, height, s, lane } = frame;
   const moving = inFront && !still;
@@ -70,8 +75,13 @@ export function PanoramaScene(props: PanoramaSceneProps) {
   const way = hill ?? NO_WAY;
   const { from, onArrived } = useWalk(way.here, inFront, still);
   const land = useMemo(
-    () => [...castleShapes(frame, light, month), ...hillShapes(places.hill, light, month)],
-    [frame, places, light, month],
+    () => [
+      ...castleHillShapes(places.castle, light, month),
+      ...castleShapes(places.castle, light, month),
+      ...castleTreeShapes(places.castle, light, month),
+      ...hillShapes(places.hill, light, month),
+    ],
+    [places, light, month],
   );
   const path = useMemo(
     () =>
@@ -87,21 +97,27 @@ export function PanoramaScene(props: PanoramaSceneProps) {
   );
   const birds = useMemo(() => birdShapes(places.hill, light), [places, light]);
   // The last house may reach past its end, so its drawing is as wide as the picture.
-  const townFrame = useMemo(() => ({ ...places.town, width }), [places, width]);
-  const town = useMemo(() => townShapes(places.town, light), [places, light]);
-  const { waiting, minute } = church;
+  const frontFrame = useMemo(() => ({ ...places.front, width }), [places, width]);
+  // The willows hang over the wall to the water.
+  const bankFrame = useMemo(() => ({ ...places.front, width, height }), [places, width, height]);
+  const front = useMemo(
+    () => [...frontShapes(places.front, light, month, places.church), ...pile(places.yard, light, waiting)],
+    [places, light, month, waiting],
+  );
+  const willows = useMemo(
+    () => placesOfWillows(s > 1).flatMap((spot, i) => willowShapes(bankFrame, light, month, `willow${i}`, spot)),
+    [bankFrame, light, month, s],
+  );
   const { shown: laid, falling, onLanded } = stones;
   const built = useMemo(
-    () => churchShapes(places.church, light, { laid, waiting, minute }),
-    [places, light, laid, waiting, minute],
-  );
-  const { books, cards, idle, working } = desk;
-  const student = useMemo(
-    () => deskShapes(places.desk, light, { books, cards, idle, working }),
-    [places, light, books, cards, idle, working],
+    () => churchShapes(places.church, light, { laid, minute, month }),
+    [places, light, laid, minute, month],
   );
   // What moves on the hill stands still in the water: nobody sees it there.
-  const mirrored = useMemo(() => [...land, ...path, ...town, ...built, ...student], [land, path, town, built, student]);
+  const mirrored = useMemo(
+    () => [...land, ...path, ...built, ...front, ...willows],
+    [land, path, built, front, willows],
+  );
   const drift = useLoop(90_000, moving);
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const flags = flagsOf(river, frame, week?.monday ?? shown);
@@ -120,7 +136,6 @@ export function PanoramaScene(props: PanoramaSceneProps) {
       <Layers frame={places.hill} shapes={birds} moving={moving} />
       <Layers frame={places.hill} shapes={land} moving={moving} />
       <Layers frame={places.hill} shapes={path} moving={moving} />
-      <Layers frame={townFrame} shapes={town} moving={false} />
       <Layers frame={places.church} shapes={built} moving={moving} />
       {hill ? (
         <Walker
@@ -144,10 +159,11 @@ export function PanoramaScene(props: PanoramaSceneProps) {
           onLanded={onLanded}
         />
       ) : null}
-      <Layers frame={places.desk} shapes={student} moving={moving} />
+      <Layers frame={frontFrame} shapes={front} moving={false} />
       <Svg {...size} style={StyleSheet.absoluteFill}>
         <Water id={id} frame={frame} light={light} month={month} shapes={mirrored} />
       </Svg>
+      <Layers frame={bankFrame} shapes={willows} moving={false} />
       <Ripples frame={frame} light={light} moving={moving} />
       <Svg {...size} style={StyleSheet.absoluteFill}>
         {/* Two exams of one day share their lantern. */}
@@ -166,7 +182,8 @@ export function PanoramaScene(props: PanoramaSceneProps) {
       <MovingBoat
         frame={frame}
         light={light}
-        x={Math.max(46 * s, frame.x(shown))}
+        x={frame.x(shown)}
+        cargo={cargo}
         moving={moving}
         moored={pause}
         cold={cold}
