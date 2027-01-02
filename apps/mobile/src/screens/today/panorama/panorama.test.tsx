@@ -9,6 +9,7 @@ vi.mock("expo-haptics", async () => (await import("../../../ui/testing/rnMocks")
 vi.mock("expo-router", async () => (await import("../../../ui/testing/rnMocks")).rnMocks.expoRouter);
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
+vi.mock("react-native-svg", () => ({ default: () => null, Path: () => null, G: () => null, Circle: () => null }));
 
 import { bundledCatalog } from "@studium-autopilot/core";
 import { deskView } from "../desk/deskModel";
@@ -23,6 +24,7 @@ import { castleShapes } from "./castleShapes";
 import { numbersOf } from "./numberModel";
 import { PanoramaHead } from "./PanoramaHead";
 import { placesIn } from "./places";
+import { Ports } from "./Ports";
 
 const river: River = { start: "2026-10-12" as IsoDate, days: 175, weeks: [], ahead: [], written: [] };
 const ects = { earned: 51, total: 180, complete: false } as EctsSummary;
@@ -122,5 +124,25 @@ describe("PanoramaHead", () => {
   it("lets a finger through to the river everywhere but on the magnifier", () => {
     const views = head("Anna").findAllByType("View");
     expect(views[0]?.style.pointerEvents).toBe("box-none");
+  });
+});
+
+describe("Ports", () => {
+  it("never cuts a date for the long title beside it", () => {
+    const port = {
+      key: "a",
+      entry: null,
+      kind: null,
+      when: "Mi 25.11.",
+      what: "Feedback: Abgabe Übungsblatt 4",
+      near: false,
+    };
+    const ui = renderUi(<Ports ports={[port]} inset={16} stacked={false} flat onOpen={() => {}} />, {
+      width: 1280,
+      height: 800,
+      fontScale: 1,
+    });
+    const [when, what] = ui.findAllByType("Text");
+    expect([when?.style.flexShrink, what?.style.flexShrink]).toEqual([0, 1]);
   });
 });

@@ -71,7 +71,7 @@ function PortCell({
           variant="denseTitle"
           tabular
           fit={stacked ? undefined : 0.85}
-          style={near ? { color: theme.ink(colors.warn, ground) } : null}
+          style={[flat ? styles.whole : null, near ? { color: theme.ink(colors.warn, ground) } : null]}
         >
           {when}
         </Txt>
@@ -99,6 +99,8 @@ const styles = StyleSheet.create({
   beside: { flex: 1, minWidth: 0 },
   words: { flex: 1, minWidth: 0 },
   flat: { flexDirection: "row", alignItems: "baseline", gap: SPACE.m },
+  // Beside a long title the title gives way, not the date.
+  whole: { flexShrink: 0 },
   line: { flexShrink: 1 },
   lineBefore: { borderLeftWidth: StyleSheet.hairlineWidth },
   lineOver: { borderTopWidth: StyleSheet.hairlineWidth },
