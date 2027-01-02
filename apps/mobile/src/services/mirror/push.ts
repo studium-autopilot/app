@@ -2,7 +2,8 @@
  * One push to the student's server, separate from the document sync: after each refresh, in the
  * foreground and in the background task with the budget left. Nothing goes unless the student switched it on after the consent.
  * An unchanged tree sends nothing at all. Otherwise: the server's manifest (another device's stops the push; one that isn't the
- * last this device wrote makes it check every blob again), the folders once, HEAD for each blob it doesn't know and PUT for each
+ * last this device wrote makes it check every blob again), the folders once, HEAD for each blob it doesn't know (one the server
+ * has only a part of counts as missing) and PUT for each
  * missing one that fits the budget, the manifest naming what is up and what stays (`mirrorKeep.ts`: a file this device can't show
  * just now is no reason to take it off the server), then DELETE for the blobs it took off. A push that
  * stops anywhere just runs again; it never fails the refresh. One at a time. Signing out, the switch off, another server or the
@@ -23,7 +24,7 @@ import {
 } from "@studium-autopilot/uni";
 import { mirrorHttp, type MirrorHttp } from "../../native/mirrorHttp";
 import { setDevice, type Runtime } from "../runtime";
-import { blobOf, diskEntries, type DiskEntries } from "./entries";
+import { blobOf, diskEntries, placeOf, type DiskEntries } from "./entries";
 import { mirrorKeychain } from "./keychain";
 import type { MirrorProblem, MirrorValues } from "./values";
 
@@ -122,6 +123,10 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const http = storedHttp(rt);
   // The files move between the device and iCloud Drive: their paths change under the push.
   if (!http || rt.device.documentStorage.moving || rt.docs.storageSettling) return;
+  const place = await placeOf(rt);
+  const before = rt.device.mirror.place;
+  // Notes from another folder are none these files go on from: forgotten, the worst is a copy too many on the server.
+  if (place !== null && place !== before) await save(rt, before === null ? { place } : { place, mine: {}, hashes: {} });
   const m = rt.device.mirror;
   const address = m.address;
   const live = () => {
@@ -137,13 +142,19 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   };
   const writer = m.writer ?? "";
   const disk = await diskEntries(rt);
+  const inPlace = async () => {
+    if ((await placeOf(rt)) !== place) throw new Stopped();
+  };
+  await inPlace();
   const known = new Set(m.known);
   // What this device has, whatever the server holds beyond it: that alone never asks for a push.
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
   const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted.keys()].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
   const settled = [...disk.entries, ...m.named].every((file) => known.has(file.sha256));
-  const idle = settled && m.drops.length === 0 && m.unnamed.length === 0;
+  // An older version of the app took a part of a file for the whole: what it left as known is asked for once.
+  const older = m.named.length === 0 && m.known.length > 0;
+  const idle = settled && !older && m.drops.length === 0 && m.unnamed.length === 0;
   if (idle && treeSha === m.treeSha && !m.takeOver && m.problem === null) {
     live();
     await save(rt, { hashes: disk.hashes });
@@ -151,7 +162,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   }
   const budget = timedSignal(deadline - rt.deps.clock.now(), cancel);
   try {
-    await contact(rt, http, { deadline, signal: budget.signal, cancel, live, disk, treeSha, known, writer });
+    await contact(rt, http, { deadline, signal: budget.signal, cancel, live, inPlace, disk, treeSha, known, writer });
   } finally {
     budget.done();
   }
@@ -165,6 +176,8 @@ interface Push {
   cancel: AbortSignal;
   /** Throws `Stopped` when the push may write nothing more. */
   live(): void;
+  /** Throws `Stopped` when the files aren't in the folder they were listed in any more. */
+  inPlace(): Promise<void>;
   disk: DiskEntries;
   /** See `MirrorValues.treeSha`. */
   treeSha: string;
@@ -175,7 +188,7 @@ interface Push {
 async function contact(
   rt: Runtime,
   http: MirrorHttp,
-  { deadline, signal, cancel, live, disk, treeSha, writer, ...start }: Push,
+  { deadline, signal, cancel, live, inPlace, disk, treeSha, writer, ...start }: Push,
 ): Promise<void> {
   const m = rt.device.mirror;
   const { entries, hashes, deleted, replaced } = disk;
@@ -220,14 +233,25 @@ async function contact(
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
   const gone = new Set<string>();
-  for (const { sha256: sha } of [...entries, ...server, ...m.unnamed.map((one) => one.file)]) {
+  // There, but not whole, or nothing says that it is: neither known, so it goes up again and replaces nothing, nor gone.
+  const unproven = new Set<string>();
+  const here = new Set(entries.map((entry) => entry.sha256));
+  const listed = new Set(server.map((file) => file.sha256));
+  for (const { sha256: sha, size } of [...entries, ...server, ...m.unnamed.map((one) => one.file)]) {
     if (over()) break;
-    if (known.has(sha) || gone.has(sha)) continue;
+    if (known.has(sha) || gone.has(sha) || unproven.has(sha)) continue;
     const head = await http({ method: "HEAD", path: `blobs/${sha}`, signal });
     if (head === null && over()) break;
     const problem = problemOf(head, [200, 404]);
     if (problem) return stop(problem, { contactAt, known: [...known] });
-    (head?.status === 200 ? known : gone).add(sha);
+    // Some servers keep what arrived of an upload that was cut off (rclone). One that names no size is taken at its word only for
+    // what a manifest names, which was confirmed before.
+    const whole = head?.size === undefined ? listed.has(sha) : head?.size === size;
+    if (head?.status !== 200) gone.add(sha);
+    else if (whole) known.add(sha);
+    // A part no manifest names, of a file this device no longer has like that: nothing can complete it.
+    else if (head.size !== undefined && !here.has(sha) && !listed.has(sha)) gone.add(sha);
+    else unproven.add(sha);
   }
   const current: MirrorEntry[] = [...entries];
   let { unnamed, mine } = underNewIds(m, replaced);
@@ -254,6 +278,7 @@ async function contact(
     let blob: Awaited<ReturnType<typeof blobOf>> = null;
     for (const one of current.filter((entry) => entry.sha256 === planned.sha256))
       blob ??= await blobOf(rt, one, hashes);
+    await inPlace();
     if (!blob) continue;
     const { id } = blob.entry;
     current[current.findIndex((entry) => entry.id === id)] = blob.entry;
@@ -323,8 +348,9 @@ async function contact(
     mine: mineAfter(mine, { entries: current, known, deleted, open }),
   });
 
-  // Only once the new manifest is up: until then the old one names them.
-  for (const blob of [...dropping]) {
+  // Only once the new manifest is up: until then the old one names them. And only while every file of this device is up and whole:
+  // what one of them replaced may be the last whole version there.
+  for (const blob of pending === 0 ? [...dropping] : []) {
     if (over()) break;
     const answer = await http({ method: "DELETE", path: `blobs/${blob}`, signal });
     if (problemOf(answer, [200, 204, 404])) break;

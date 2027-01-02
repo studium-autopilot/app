@@ -40,8 +40,10 @@ export interface MirrorValues {
   unnamed: readonly MirrorUnnamed[];
   /** What the manifest last sent names: should it be cut off on its way, nothing else knows the files only the server has. */
   named: readonly ManifestFile[];
-  /** The annotated files this device put there (`mirrorKeep.ts`). */
+  /** The annotated files this device put there (`mirrorKeep.ts`), from the folder `place` only. */
   mine: MirrorMine;
+  /** The folder `mine` is about (`placeOf`): in another one, the same download's file holds other notes. */
+  place: string | null;
   /**
    * Hashes of files the student changed, by document id, with the size and time they had when hashed: read once per change. Each
    * counts only for the download it was made of (absent in those from before that was kept, which only the size and time place).
@@ -73,6 +75,7 @@ export const NO_MIRROR: MirrorValues = {
   unnamed: [],
   named: [],
   mine: {},
+  place: null,
   hashes: {},
   files: 0,
   total: 0,
