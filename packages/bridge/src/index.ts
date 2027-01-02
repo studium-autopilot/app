@@ -1,3 +1,4 @@
+export * from "./appLink";
 export * from "./desktopBridge";
 export * from "./desktopConnector";
 export * from "./desktopCreation";

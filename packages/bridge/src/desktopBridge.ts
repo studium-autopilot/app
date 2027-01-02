@@ -242,9 +242,9 @@ export interface DesktopNotifications {
   replace(plan: readonly DesktopReminder[]): Promise<void>;
   /** Shows one right away. */
   present(notification: DesktopNotification): Promise<void>;
-  /** The route of the notification the student clicked, once; null when none waits. */
+  /** The route of the notification the student clicked or of the link that opened the app, once; null when none waits. */
   takeOpened(): Promise<string | null>;
-  /** Runs `listener` when one was clicked (`takeOpened`). Returns the unsubscribe. */
+  /** Runs `listener` when one waits (`takeOpened`). Returns the unsubscribe. */
   onOpened(listener: () => void): () => void;
 }
 

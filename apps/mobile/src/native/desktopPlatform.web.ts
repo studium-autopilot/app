@@ -34,10 +34,10 @@ export const onWindowClosing = (flush: () => Promise<void>): (() => void) =>
   desktopBridge()?.relay.onQuitting(flush) ?? (() => undefined);
 
 /**
- * Runs `open` with the page of a notification the student clicked, also one clicked before the page had loaded. Outside the app
- * nothing. Returns the unsubscribe.
+ * Runs `open` with the page of a notification the student clicked or of a link that opened the app, also one from before the page
+ * had loaded. Outside the app nothing. Returns the unsubscribe.
  */
-export const onNotificationOpened = (open: (route: string) => void): (() => void) => {
+export const onOpenedFromOutside = (open: (route: string) => void): (() => void) => {
   const notifications = desktopBridge()?.notifications;
   if (!notifications) return () => undefined;
   const take = () =>

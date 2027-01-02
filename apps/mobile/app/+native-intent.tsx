@@ -1,9 +1,7 @@
-import { approvalTokenOf } from "@studium-autopilot/connector/client";
 import { Platform } from "react-native";
-import { CONNECTOR_ORIGIN } from "../src/services/connector/deps";
 import { launchUrlArgs } from "../src/runtime/launchUrl";
+import { holdOutsideLink } from "../src/runtime/outsideLink";
 import { replacedPath } from "../src/runtime/pages";
-import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 
 /**
  * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). A debug
@@ -15,25 +13,11 @@ import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
  * alone once the app's pages have shown: the router's own way went back to the pages and closed an open sheet, a half-written
  * mail with it (A8-2). A link to the first start (the Obsidian plugin still sends one) goes the router's way, as on iOS: its
  * guard shows Heute to a student who is set up and the first start to a new one, and nothing reads the link's parameters.
- * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
- * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
+ * The connector's link to approve a sign-in is held on every platform (`outsideLink.ts`). The Windows app has no such file's call: its
+ * links come through the main process (`onOpenedFromOutside`).
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   if (launchUrlArgs(path)) return "/";
-  const approval = approvalRoute(path);
-  if (approval !== null) {
-    holdStartLink(approval);
-    return initial ? "/" : "";
-  }
-  if (Platform.OS === "android" && !/^\/einrichtung(?:[/?#]|$)/.test(routeOfLink(path))) {
-    holdStartLink(replacedPath(path));
-    return initial ? "/" : "";
-  }
+  if (holdOutsideLink(path, Platform.OS === "android")) return initial ? "/" : "";
   return replacedPath(path);
-}
-
-/** The approval sheet's route for the connector's link, or null for any other link; a path alone is read as the connector's. */
-function approvalRoute(path: string): string | null {
-  const token = approvalTokenOf(path.startsWith("/") ? `${CONNECTOR_ORIGIN}${path}` : path, CONNECTOR_ORIGIN);
-  return token === null ? null : `/ki-bestaetigen?anfrage=${token}`;
 }

@@ -67,6 +67,12 @@ const realDocuments = join(powershell("[Environment]::GetFolderPath('MyDocuments
 const realAppData = join(appData, PRODUCT_NAME);
 const realFolders = () => [realDocuments, realAppData].filter((folder) => existsSync(folder));
 
+/** What Windows starts for a link to the app (`installer.nsh`), or "" without the entry. */
+const linkCommand = () =>
+  powershell(
+    "(Get-ItemProperty 'HKCU:\\Software\\Classes\\studiumautopilot\\shell\\open\\command' -ErrorAction SilentlyContinue).'(default)'",
+  );
+
 /** Remote addresses of TCP connections the app's processes hold, except this PC's own. */
 function offMachineConnections() {
   const out = powershell(
@@ -145,6 +151,9 @@ try {
   );
   step(`uninstall entry's Publisher: ${JSON.stringify(publisher)}`);
   if (publisher !== PUBLISHER) fail(`Publisher ${JSON.stringify(publisher)}, not ${JSON.stringify(PUBLISHER)}`);
+  const links = linkCommand();
+  step(`links to the app start ${links}`);
+  if (links !== `"${exe}" "%1"`) fail("the command for links to the app");
   if (appRunning()) fail("the silent install started the app (with the real profile)");
   if (existsSync(updaterCopy)) fail(`the installer left its copy for an updater: ${updaterCopy}`);
   step(`no ${updaterCopy}`);
@@ -254,7 +263,8 @@ try {
     900_000,
   );
   if (existsSync(updaterCopy)) fail(`the uninstall left ${updaterCopy}`);
-  step(`uninstalled: ${installDir} gone, Start-menu entry gone`);
+  if (linkCommand() !== "") fail(`the uninstall left the links' entry: ${linkCommand()}`);
+  step(`uninstalled: ${installDir} gone, Start-menu entry gone, links' entry gone`);
   if (!existsSync(documents) || readdirSync(documents).length === 0)
     fail("the profile's documents went with the uninstall");
   step(

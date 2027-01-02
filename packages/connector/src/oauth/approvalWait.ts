@@ -42,14 +42,15 @@ export async function approvalWait(deps: ServerDeps, request: HttpRequest): Prom
   if (answer === null) {
     const started = found.expiresAt - LIFETIMES.session;
     const refresh = now - started < WAIT_REFRESH.soonFor ? WAIT_REFRESH.soon : WAIT_REFRESH.later;
-    const open = appOpenLink(found.approval, request.header("user-agent"));
+    const browser = request.header("user-agent");
     return page(deps, {
       kind: "approval-wait",
       ...signInView(sealed, found),
       wait: waitAddress(sealed),
       refresh,
       link: approvalLink(issuer, found.approval),
-      open,
+      open: appOpenLink(found.approval, browser),
+      windows: /\bWindows NT\b/.test(browser ?? ""),
     });
   }
   // Only known clients get here, whose own metadata document vouches for the redirect: Nein goes back to the client.
