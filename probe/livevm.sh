@@ -16,5 +16,5 @@ for i in $(seq 300); do
   [ "$i" -lt 300 ] || { touch $work/stopped; echo "no round $n"; exit 0; }
 done
 mkdir -p "$work/share/in/$n"; git archive FETCH_HEAD probe | tar x -C "$work/share/in/$n"; touch "$work/share/in/$n.ready"
-for i in $(seq 400); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
+for i in $(seq 900); do [ -e "$work/share/out/$n.done" ] && break; sleep 1; done
 cp -r "$work/share/out/$n/." "out/$n/" || echo "round $n gave nothing"; tr -d '\r\000' < "out/$n/log.txt" | head -150 || true; cat "out/$n/errors.txt" "out/$n/limit.txt" 2>/dev/null | head -20 || true
