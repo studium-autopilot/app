@@ -97,7 +97,7 @@ describe("the documents' text for the assistant", () => {
 
   it("goes again once a PDF whose reading failed is read at a later start (bug: not until another file changed)", async () => {
     const env = createTestEnvironment();
-    const { pageTexts } = env.deps({ now: () => NOON });
+    const pageTexts = env.deps({ now: () => NOON }).pageTexts ?? expect.fail("fixture: nothing reads PDFs");
     let failing: string | null = null;
     const link = await linked(null, env, {
       pageTexts: (path) => (path === (failing ??= path) ? Promise.reject(new Error("crashed")) : pageTexts(path)),
