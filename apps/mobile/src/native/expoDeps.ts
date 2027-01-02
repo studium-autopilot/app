@@ -24,7 +24,6 @@ import { nativeLinkProof } from "./keyAttest";
 import { secureRandom, sha256 } from "./crypto";
 import { deviceMarker, excludeFromBackup, iCloudDrive, pageTexts, studentFolder } from "./documentFiles";
 import { iCloudSync } from "./iCloudSync";
-import { nativeMailSockets } from "./mailSockets";
 import { createExpoFiles } from "./expoFiles";
 import { createWebFiles } from "./webFiles";
 import { createExpoNotifier } from "./expoNotifier";
@@ -32,6 +31,7 @@ import { createKeychainStore } from "./expoSecrets";
 import { CENTRAL_MAX_BYTES, createExpoTransport, postJson } from "./expoTransport";
 import { readLaunchArgs } from "../runtime/launchArgs";
 import { openPlatform, sealPlatform, sha256Bytes } from "./sealing";
+import { trialUniversity } from "./trialUniversity";
 import { writeWidgetSnapshot } from "./widgets";
 
 export function createExpoDeps(): AppStoreDeps {
@@ -41,7 +41,8 @@ export function createExpoDeps(): AppStoreDeps {
   // Without the document-files module documents can't live where other apps reach them, and never only inside the app: the
   // files live in memory, and only the demo signs in (`UniLoginForm`). Android's `createExpoFiles` is `expoFiles.android.ts`.
   const files = studentFolder ? createExpoFiles({ folder: studentFolder, excludeFromBackup }) : createWebFiles(sha256);
-  const transport = createExpoTransport(files, clock);
+  const central = createExpoTransport(files, clock);
+  const transport = trialUniversity(clock, (path, bytes) => files.writeBytes(path, bytes));
   const utf8 = new TextDecoder();
   const linkProof = nativeLinkProof();
   const secrets = createKeychainStore();
@@ -51,7 +52,7 @@ export function createExpoDeps(): AppStoreDeps {
     openSearchDb: () => openSearchDb(excludeFromBackup),
     secrets,
     transport,
-    centralGet: (url) => transport.get(url, CENTRAL_MAX_BYTES),
+    centralGet: (url) => central.get(url, CENTRAL_MAX_BYTES),
     postJson,
     sha256,
     utf8: (bytes) => utf8.decode(bytes),
@@ -60,7 +61,7 @@ export function createExpoDeps(): AppStoreDeps {
     ...(deviceMarker ? { deviceMarker } : {}),
     ...(iCloudDrive ? { iCloud: iCloudDrive } : {}),
     // The sync names files relative to the container; PDFKit wants the file URI, and a file evicted from iCloud Drive its bytes.
-    mailSockets: nativeMailSockets(),
+    mailSockets: null,
     pageTexts: async (path) =>
       (await files.ensureLocal(path)) === "local" ? pageTexts(files.uri(path)) : "unavailable",
     notifier: createExpoNotifier(),
