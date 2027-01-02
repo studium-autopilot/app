@@ -174,7 +174,21 @@ describe("campusDirectory", () => {
       bachelor,
     ]);
     expect(sportFor("bsc-sportwissenschaft-coaching-im-sport-po2026")).toEqual(["Dr. Jannika John, Sand 14", bachelor]);
+    expect(sportFor("msc-sportmanagement-po2018")).toEqual(management);
+    expect(sportFor("msc-sportwissenschaft-po2026")).toEqual(["Dr. Alexander Schurr, Sand 14", bachelor]);
     expect(sportFor("bed-sport-po2026")).toEqual(["PD Dr. Andreas Hoffmann, Wächterstraße 67", "+49 7071 29-76815"]);
+  });
+
+  it("gives each programme of the archaeological sciences the people its page names for it", () => {
+    const people = (id: string) =>
+      campusDirectory(id)
+        .contacts.filter((c) => c.id.startsWith("naturwissenschaftliche-archaeologie-"))
+        .map((c) => [c.id.split("-").pop(), ...(c.people ?? []).map((person) => person.name.split(" ").pop())]);
+    const office = ["pruefungsamt", "Damberg"];
+    expect(people("nf-palaeoanthropologie-po2015")).toEqual([["studienfachberatung", "Singh", "Miller"], office]);
+    expect(people("msc-palaeolithic-archaeology-po2022")).toContainEqual(["palaeolithic", "Venditti"]);
+    const ashe = people("msc-archaeological-sciences-and-human-evolution-po2021");
+    expect(ashe.map(([id]) => id)).toEqual(["studienfachberatung", "pruefungsamt", "fachschaft"]);
   });
 
   it("shows the Praktikumsbüro of the B.Sc.'s Berufsfeldpraktikum only to B.Sc. Sportwissenschaft students", () => {

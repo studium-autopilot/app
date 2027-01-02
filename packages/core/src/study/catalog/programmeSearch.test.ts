@@ -129,6 +129,11 @@ describe("searchProgrammes", () => {
     // The Profil's name until the PO 2018, which its older students still use.
     expect(names("Sportpublizistik")).toEqual(["B.Sc. Sportwissenschaft mit dem Profil Medien und Kommunikation"]);
     expect(names("sports science")).toContain("B.Sc. Sportwissenschaft mit dem Profil Coaching im Sport");
+    expect(names("musicology")[0]).toBe("B.A. Musikwissenschaft");
+    expect(names("classical archaeology")).toContain("Nebenfach Klassische Archäologie (Bachelor)");
+    expect(names("MADRE")).toEqual(["M.A. Demokratie und Regieren in Europa"]);
+    expect(names("Demokratie Europäische Union")).toEqual(["M.A. Demokratie und Regieren in Europa"]);
+    expect(names("ASHE")[0]).toBe("M.Sc. Archaeological Sciences and Human Evolution");
     // The subject as a whole word only: Schulpsychologie is none.
     expect(inList("psychology")).toEqual(["B.Sc. Psychologie", "M.Sc. Psychologie"]);
   });

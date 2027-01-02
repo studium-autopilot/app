@@ -1,0 +1,393 @@
+{
+  "id": "nf-palaeoanthropologie-po2015",
+  "programme": "Nebenfach Paläoanthropologie (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "naturwissenschaftliche-archaeologie",
+  "faculty": "mathnat",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "palaeoanthropologie",
+    "name": "Paläoanthropologie",
+    "sources": [
+      {
+        "doc": "BT Nebenfach Paläoanthropologie 2015",
+        "ref": "§ 1, § 3",
+        "page": "S. 722 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2015/"
+      },
+      {
+        "doc": "KRPO 2021",
+        "ref": "§ 3 Abs. 1 S. 1 und 2",
+        "page": "S. 92",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Nebenfach Paläoanthropologie 2015 (AmtlBek 2015 Nr. 17, S. 722–725)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil Nebenfach Paläoanthropologie 2015 (AmtlBek 2015 Nr. 17, S. 706–721)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "PAL-1",
+      "title": "Osteologie I – Skelettanatomie des Menschen",
+      "titleEn": "Osteologie I – Skelettanatomie des Menschen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min., 50 %) und mündliche Prüfung (15 Min., 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-2",
+      "title": "Einführung in die Statistik",
+      "titleEn": "Einführung in die Statistik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-3",
+      "title": "Biologie für Archäologen",
+      "titleEn": "Biologie für Archäologen",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-4",
+      "title": "Osteologie II – Alters- und Geschlechtsbestimmung",
+      "titleEn": "Osteologie II – Alters- und Geschlechtsbestimmung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-5",
+      "title": "Evolution und Quartärökologie",
+      "titleEn": "Evolution und Quartärökologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-6",
+      "title": "Molekular- und Humangenetik",
+      "titleEn": "Molekular- und Humangenetik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-7",
+      "title": "Vertebratenpaläontologie",
+      "titleEn": "Vertebratenpaläontologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-8",
+      "title": "Osteologie III – Fossilgeschichte",
+      "titleEn": "Osteologie III – Fossilgeschichte",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-9",
+      "title": "Biologische Grundlagen der Menschwerdung – Evolution der Primaten",
+      "titleEn": "Biologische Grundlagen der Menschwerdung – Evolution der Primaten",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "PAL-10",
+      "title": "Wahlpflichtmodul",
+      "titleEn": "Wahlpflichtmodul",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule 1 bis 9",
+          "ects": {
+            "min": 54,
+            "max": 54
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "PAL-1",
+              "PAL-2",
+              "PAL-3",
+              "PAL-4",
+              "PAL-5",
+              "PAL-6",
+              "PAL-7",
+              "PAL-8",
+              "PAL-9"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "PAL-10"
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "PAL-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PAL-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PAL-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "PAL-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "PAL-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PAL-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "PAL-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PAL-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "PAL-9"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "PAL-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "PAL-4"
+      ],
+      "note": "The handbook is behind the university login (Studium › Bachelors › Paläoanthropologie). Unverified without it: the codes, exam forms and terms of PAL-4 and 6 to 9, which modules are ungraded, and the list of electives."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "PAL-1",
+        "PAL-2",
+        "PAL-5"
+      ],
+      "note": "Codes: numbers of the ordinance's table. The NWA handbook of 2021 cites PAL-1 Osteologie I, PAL-2 Biologie für Archäologen, PAL-5 Evolution und Quartärökologie and PAL-10a Betreuung von Sammlungen, so today's PAL-2 is the ordinance's number 3; the statistics module's code is then open too."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "German and English have to be shown for the final examination.",
+      "source": "Besonderer Teil Nebenfach Paläoanthropologie 2015 (AmtlBek 2015 Nr. 17, S. 722–725), § 9 Nr. 2, S. 725"
+    }
+  ]
+}

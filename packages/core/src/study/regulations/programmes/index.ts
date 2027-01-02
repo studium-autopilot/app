@@ -5,9 +5,11 @@
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
 import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
+import { ARCHAEOLOGICAL_SCIENCES_RULES } from "./archaeologicalSciences";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
+import { BIOLOGIE_2012_RULES } from "./biologie2012";
 import { CHEMIE_RULES } from "./chemie";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
@@ -25,11 +27,13 @@ import { GESCHICHTE_RULES } from "./geschichte";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
+import { KLASSISCHE_ARCHAEOLOGIE_RULES } from "./klassischeArchaeologie";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { MATHEMATIK_RULES } from "./mathematik";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
+import { MUSIKWISSENSCHAFT_RULES } from "./musikwissenschaft";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
 import { PHILOSOPHIE_RULES } from "./philosophie";
 import { PHYSIK_RULES } from "./physik";
@@ -39,7 +43,9 @@ import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
+import { SOCIAL_SCIENCES_MASTER_RULES } from "./socialSciencesMasters";
 import { SOZIOLOGIE_RULES } from "./soziologie";
+import { SPORT_MASTER_RULES } from "./sportMasters";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPORTWISSENSCHAFT_BACHELOR_RULES } from "./sportwissenschaftBachelor";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
@@ -74,6 +80,8 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...CHEMIE_RULES,
   ...BIOCHEMIE_RULES,
   ...BIOLOGIE_RULES,
+  ...BIOLOGIE_2012_RULES,
+  ...ARCHAEOLOGICAL_SCIENCES_RULES,
   ...GEOGRAPHIE_RULES,
   ...ANGLISTIK_AMERIKANISTIK_RULES,
   ...BILDUNGSWISSENSCHAFTEN_RULES,
@@ -82,13 +90,17 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...EVTHEOL_RULES,
   ...GESCHICHTE_RULES,
   ...JURA_RULES,
+  ...KLASSISCHE_ARCHAEOLOGIE_RULES,
   ...KUNSTGESCHICHTE_RULES,
   ...MATHEMATIK_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
+  ...MUSIKWISSENSCHAFT_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,
+  ...SOCIAL_SCIENCES_MASTER_RULES,
   ...SPORTWISSENSCHAFT_RULES,
   ...SPORTWISSENSCHAFT_BACHELOR_RULES,
+  ...SPORT_MASTER_RULES,
   ...UFG_RULES,
 ];

@@ -1,0 +1,1111 @@
+{
+  "id": "nf-evangelische-theologie-po2014",
+  "programme": "Nebenfach Evangelische Theologie (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "evtheol",
+  "faculty": "evtheol",
+  "part": {
+    "frame": "krpo2021",
+    "role": "minor",
+    "subject": "evangelische-theologie",
+    "name": "Evangelische Theologie",
+    "sources": [
+      {
+        "doc": "BT Bachelor-Nebenfach Evangelische Theologie 2014",
+        "ref": "§ 1, § 3",
+        "page": "S. 351–353",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2014/"
+      },
+      {
+        "doc": "KRPO 2021",
+        "ref": "§ 3 Abs. 1 S. 1 und 2",
+        "page": "S. 92",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil Bachelor-Nebenfach Evangelische Theologie 2014 (AmtlBek 2014 Nr. 10, S. 351–354)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil Bachelor-Nebenfach Evangelische Theologie 2014 (AmtlBek 2014 Nr. 10, S. 334–350)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Nebenfach Evangelische Theologie (ab WS 2018/19, Stand 15.04.2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/evangelisch-theologische-fakultaet/studium/studien-und-pruefungsordnungen/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "EVTH-N1",
+      "title": "Basismodul Theologie allgemein",
+      "titleEn": "Basismodul Theologie allgemein",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-AT",
+      "title": "Basismodul Schwerpunktbereich Altes Testament",
+      "titleEn": "Basismodul Schwerpunktbereich Altes Testament",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-BA",
+      "title": "Basismodul Schwerpunktbereich Biblische Archäologie",
+      "titleEn": "Basismodul Schwerpunktbereich Biblische Archäologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-NT",
+      "title": "Basismodul Schwerpunktbereich Neues Testament",
+      "titleEn": "Basismodul Schwerpunktbereich Neues Testament",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-KG",
+      "title": "Basismodul Schwerpunktbereich Kirchengeschichte",
+      "titleEn": "Basismodul Schwerpunktbereich Kirchengeschichte",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-ST",
+      "title": "Basismodul Schwerpunktbereich Systematische Theologie",
+      "titleEn": "Basismodul Schwerpunktbereich Systematische Theologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Proseminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N2-PT",
+      "title": "Basismodul Schwerpunktbereich Praktische Theologie",
+      "titleEn": "Basismodul Schwerpunktbereich Praktische Theologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-AT",
+      "title": "Aufbaumodul Schwerpunktbereich Altes Testament",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Altes Testament",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-BA",
+      "title": "Aufbaumodul Schwerpunktbereich Biblische Archäologie",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Biblische Archäologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-NT",
+      "title": "Aufbaumodul Schwerpunktbereich Neues Testament",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Neues Testament",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-KG",
+      "title": "Aufbaumodul Schwerpunktbereich Kirchengeschichte",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Kirchengeschichte",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-ST",
+      "title": "Aufbaumodul Schwerpunktbereich Systematische Theologie",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Systematische Theologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N3-PT",
+      "title": "Aufbaumodul Schwerpunktbereich Praktische Theologie",
+      "titleEn": "Aufbaumodul Schwerpunktbereich Praktische Theologie",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Seminararbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N4",
+      "title": "Aufbaumodul Theologie allgemein",
+      "titleEn": "Aufbaumodul Theologie allgemein",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesungsprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "EVTH-N5",
+      "title": "Vertiefungsmodul",
+      "titleEn": "Vertiefungsmodul",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "keine Prüfung",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "at",
+      "name": "Schwerpunktbereich Altes Testament"
+    },
+    {
+      "id": "ba",
+      "name": "Schwerpunktbereich Biblische Archäologie"
+    },
+    {
+      "id": "nt",
+      "name": "Schwerpunktbereich Neues Testament"
+    },
+    {
+      "id": "kg",
+      "name": "Schwerpunktbereich Kirchengeschichte"
+    },
+    {
+      "id": "st",
+      "name": "Schwerpunktbereich Systematische Theologie"
+    },
+    {
+      "id": "pt",
+      "name": "Schwerpunktbereich Praktische Theologie"
+    }
+  ],
+  "undecidedTrack": "at",
+  "trackChoiceStudySemester": 2,
+  "rules": {
+    "at": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-AT",
+              "EVTH-N3-AT"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-AT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-AT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-AT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    },
+    "ba": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-BA",
+              "EVTH-N3-BA"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-BA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-BA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-BA"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    },
+    "nt": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-NT",
+              "EVTH-N3-NT"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-NT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-NT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-NT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    },
+    "kg": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-KG",
+              "EVTH-N3-KG"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-KG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-KG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-KG"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    },
+    "st": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-ST",
+              "EVTH-N3-ST"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-ST"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-ST"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-ST"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    },
+    "pt": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "general",
+          "name": "Theologie allgemein",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N1",
+              "EVTH-N4"
+            ]
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Schwerpunktbereich",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N2-PT",
+              "EVTH-N3-PT"
+            ]
+          }
+        },
+        {
+          "id": "deepening",
+          "name": "Vertiefungsmodul",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "EVTH-N5"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "general",
+              "focus"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "EVTH-N1"
+        ],
+        "requiredEcts": 12,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "EVTH-N1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "EVTH-N2-PT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "EVTH-N2-PT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 15,
+          "code": "EVTH-N3-PT"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "EVTH-N4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "EVTH-N5"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "Codes: the handbook numbers 1, 2.AT to 2.PT, 3.AT to 3.PT, 4 and 5; EVTH-N keeps them apart from the bundled EVTH-B and EVTH-M."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "For Biblische Archäologie the ordinance asks for the Hebraicum, the handbook for Hebraicum or Graecum."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "The faculty's page calls the handbook 'Stand 08.05.2021', its title page 15 April 2021. The handbook of 2014 has the same modules and CP."
+    },
+    {
+      "id": "note4",
+      "modules": [],
+      "note": "The handbook's plan puts module 1 in FS 1 and 2; the ordinance's table recommends FS 1."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Modules 1 and 4 must not come from the chosen focus, and modules 1, 4 and 5 together need at least three other disciplines.",
+      "source": "Besonderer Teil Bachelor-Nebenfach Evangelische Theologie 2014 (AmtlBek 2014 Nr. 10, S. 351–354), § 3 Abs. 2, **, S. 353"
+    },
+    {
+      "note": "The focus asks for a language: Altes Testament and Biblische Archäologie Hebraicum, Neues Testament Graecum, Kirchengeschichte and Systematische Theologie Latinum, Praktische Theologie Latinum or Graecum. Learning it later doesn't count against the standard period (one semester for the Hebraicum, two for the others).",
+      "source": "Besonderer Teil Bachelor-Nebenfach Evangelische Theologie 2014 (AmtlBek 2014 Nr. 10, S. 351–354), § 2 Abs. 3, S. 352"
+    },
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice.",
+      "source": "Allgemeiner Teil Bachelor-Nebenfach Evangelische Theologie 2014 (AmtlBek 2014 Nr. 10, S. 334–350), § 9 S. 2, S. 339"
+    },
+    {
+      "note": "Modules 3, 4 and 5 need the Basismodul before them.",
+      "source": "Modulhandbuch B.A. Nebenfach Evangelische Theologie (ab WS 2018/19, Stand 15.04.2021), Modul 4, S. 20"
+    }
+  ]
+}

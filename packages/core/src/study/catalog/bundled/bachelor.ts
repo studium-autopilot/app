@@ -9,6 +9,7 @@ import hfPhil2026 from "../../../../data/catalogs/hf-philosophie-po2026.json";
 import baSozialeArbeit from "../../../../data/catalogs/ba-soziale-arbeit-und-weiterbildung-po2026.json";
 import bscBiochemie2014 from "../../../../data/catalogs/bsc-biochemie-po2014.json";
 import bscBioinformatik from "../../../../data/catalogs/bsc-bioinformatik-po2021.json";
+import bscBiologie2012 from "../../../../data/catalogs/bsc-biologie-po2012.json";
 import bscBiologie from "../../../../data/catalogs/bsc-biologie-po2024.json";
 import bscChemie2014 from "../../../../data/catalogs/bsc-chemie-po2014.json";
 import bscChemie2025 from "../../../../data/catalogs/bsc-chemie-po2025.json";
@@ -40,10 +41,13 @@ import hfGermanistik from "../../../../data/catalogs/hf-germanistik-po2022.json"
 import hfGeschichtswissenschaft2012 from "../../../../data/catalogs/hf-geschichtswissenschaft-po2012.json";
 import hfGeschichtswissenschaft from "../../../../data/catalogs/hf-geschichtswissenschaft-po2024.json";
 import hfInternationaleLiteraturen from "../../../../data/catalogs/hf-internationale-literaturen-po2022.json";
+import hfKlassischeArchaeologie2012 from "../../../../data/catalogs/hf-klassische-archaeologie-po2012.json";
+import hfKlassischeArchaeologie from "../../../../data/catalogs/hf-klassische-archaeologie-po2021.json";
 import hfKoreanistik2019 from "../../../../data/catalogs/hf-koreanistik-po2019.json";
 import hfKunstgeschichte2020 from "../../../../data/catalogs/hf-kunstgeschichte-po2020.json";
 import hfMedienwissenschaft2019 from "../../../../data/catalogs/hf-medienwissenschaft-po2019.json";
 import hfMedienwissenschaft2026 from "../../../../data/catalogs/hf-medienwissenschaft-po2026.json";
+import hfMusikwissenschaft from "../../../../data/catalogs/hf-musikwissenschaft-po2020.json";
 import hfPolitik2018 from "../../../../data/catalogs/hf-politikwissenschaft-po2018.json";
 import hfPolitik2019 from "../../../../data/catalogs/hf-politikwissenschaft-po2019.json";
 import hfPolitik from "../../../../data/catalogs/hf-politikwissenschaft-po2024.json";
@@ -88,6 +92,7 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscBiochemie2014),
   programme("bachelor", bscBioinformatik),
   programme("bachelor", bscBiologie),
+  programme("bachelor", bscBiologie2012),
   programme("bachelor", bscChemie2025),
   programme("bachelor", bscChemie2014),
   programme("bachelor", ecoba),
@@ -95,12 +100,15 @@ export const BACHELOR: readonly Bundled[] = [
   programme("bachelor", bscInformatik),
   programme("bachelor", bscIba),
   programme("bachelor", bscIe),
+  programme("bachelor", hfKlassischeArchaeologie),
+  programme("bachelor", hfKlassischeArchaeologie2012),
   programme("bachelor", bscKognitionswissenschaft),
   programme("bachelor", hfKoreanistik2019),
   programme("bachelor", hfKunstgeschichte2020),
   programme("bachelor", bscMedieninformatik),
   programme("bachelor", hfMedienwissenschaft2026),
   programme("bachelor", hfMedienwissenschaft2019),
+  programme("bachelor", hfMusikwissenschaft),
   programme("bachelor", bscPhysik2022),
   programme("bachelor", bscPhysik2013),
   programme("bachelor", bscPsy2026),

@@ -34,12 +34,13 @@ import { EKW_BA_2018 } from "./generalPartsEkw";
 import { EW_NF_GENERAL_PARTS } from "./generalPartsEwNf";
 import { GESCHICHTE_GENERAL_PARTS } from "./generalPartsGeschichte";
 import { JURA_NF_2020 } from "./generalPartsJura";
+import { MASTER_MINOR_GENERAL_PARTS } from "./generalPartsMasterMinor";
 import { MATHNAT_GENERAL_PARTS } from "./generalPartsMathNat";
 import { MEW_BA_GENERAL_PARTS } from "./generalPartsMedienwissenschaft";
 import { NEUPHILOLOGIE_GENERAL_PARTS } from "./generalPartsNeuphilologie";
 import { POL_GENERAL_PARTS } from "./generalPartsPol";
 import { RHETORIK_GENERAL_PARTS, withRhetorikRetakes } from "./generalPartsRhetorik";
-import { SOZ_BA_2018 } from "./generalPartsSoziologie";
+import { SOZ_BA_2018, withDiversityRetakes } from "./generalPartsSoziologie";
 import { SPORT_BSC_2018 } from "./generalPartsSport";
 import { UFG_GENERAL_PARTS } from "./generalPartsUfg";
 import { AT_BED, AT_MED, atBed, atMed } from "./lehramtSources";
@@ -79,6 +80,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   rahmenordnung("krpo2021-uni", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021),
   withRhetorikRetakes(rahmenordnung("krpo2021-rhetorik", "KRPO 2021", KRPO_PAGES, null, AMTLBEK_2021)),
   rahmenordnung("mrpo2021-uni", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021),
+  withDiversityRetakes(rahmenordnung("mrpo2021-soz-div", "MRPO 2021", MRPO_PAGES, null, AMTLBEK_2021)),
   rahmenordnung("brpo2021-psychologie", "BRPO 2021", BRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("mrpo2021-psychologie", "MRPO 2021", MRPO_PAGES, PSY_CERTIFICATE, AMTLBEK_2021),
   rahmenordnung("brpo2021-informatik", "BRPO 2021", BRPO_PAGES, INFO_CERTIFICATE, AMTLBEK_2021),
@@ -99,6 +101,7 @@ export const GENERAL_PARTS: readonly ExamProcedure[] = [
   JURA_NF_2020,
   SOZ_BA_2018,
   SPORT_BSC_2018,
+  ...MASTER_MINOR_GENERAL_PARTS,
   ...MATHNAT_GENERAL_PARTS,
   ...ALTERTUM_GENERAL_PARTS,
   ...EW_NF_GENERAL_PARTS,

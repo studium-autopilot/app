@@ -1,0 +1,427 @@
+{
+  "id": "msc-palaeolithic-archaeology-po2022",
+  "programme": "M.Sc. Palaeolithic Archaeology",
+  "university": "Universität Tübingen",
+  "department": "naturwissenschaftliche-archaeologie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Palaeolithic Archaeology 2022 (AmtlBek 2022 Nr. 29, S. 789–795)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/"
+    },
+    {
+      "id": "at",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 2021 Nr. 4, S. 112–133)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "ART 01",
+      "title": "Theories and Methods in Archaeology",
+      "titleEn": "Theories and Methods in Archaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 02",
+      "title": "Introduction to Stone Age Archaeology",
+      "titleEn": "Introduction to Stone Age Archaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 03",
+      "title": "Stone Age Society and Ideology",
+      "titleEn": "Stone Age Society and Ideology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04a",
+      "title": "Introduction to Archaeobotany and Palaeoethnobotany",
+      "titleEn": "Introduction to Archaeobotany and Palaeoethnobotany",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04b",
+      "title": "Introduction to Archaeometry",
+      "titleEn": "Introduction to Archaeometry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04c",
+      "title": "Introduction to Geoarchaeology",
+      "titleEn": "Introduction to Geoarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04d",
+      "title": "Introduction to Paleoanthropology",
+      "titleEn": "Introduction to Paleoanthropology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04e",
+      "title": "Introduction to Paleogenetics",
+      "titleEn": "Introduction to Paleogenetics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 04f",
+      "title": "Introduction to Zooarchaeology",
+      "titleEn": "Introduction to Zooarchaeology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "schriftlich",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 05",
+      "title": "Archaeological Practices 1: Fieldworks, Laboratories and Excursions",
+      "titleEn": "Archaeological Practices 1: Fieldworks, Laboratories and Excursions",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "keine Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "ART 14",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Masterarbeit (20 CP) und Abschlusskolloquium (30 Min., 10 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Palaeolithic Archaeology"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "tuebingen",
+          "name": "Pflichtmodule in Tübingen",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ART 01",
+              "ART 02",
+              "ART 03",
+              "ART 05"
+            ]
+          }
+        },
+        {
+          "id": "introduction",
+          "name": "Eine Einführung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ART 04a",
+              "ART 04b",
+              "ART 04c",
+              "ART 04d",
+              "ART 04e",
+              "ART 04f"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "rome",
+          "name": "Module der Sapienza Università di Roma",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "aix",
+          "name": "Module der Aix-Marseille Université",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "ART 14"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "tuebingen",
+              "introduction",
+              "rome",
+              "aix",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "ART 14",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ART 01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ART 02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ART 03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "ART 05"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "introduction"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 30,
+          "blocks": [
+            "rome"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 30,
+          "blocks": [
+            "aix"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "ART 14"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 2
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [],
+      "note": "The programme's handbook isn't public; the modules in Rome and Aix-Marseille (30 CP each) are therefore entered by the student."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "ART 01"
+      ],
+      "note": "ART 01, 02, 03 and 04a to 04f carry the titles of ASHE-2, 3f, 9f and the ASHE introductions but have their own codes and partly other exam forms, so they are modules of their own."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Terms follow the recommended semester (the programme starts in winter)."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Exams in Rome and Aix-Marseille follow the rules there: passed from 10 (Aix-Marseille) and 18 (Rome).",
+      "source": "Besonderer Teil M.Sc. Palaeolithic Archaeology 2022 (AmtlBek 2022 Nr. 29, S. 789–795), § 12 Abs. 3 S. 1, S. 793"
+    },
+    {
+      "note": "Their grades are converted by the table in Anlage 1; the app takes the German grade the student enters.",
+      "source": "Besonderer Teil M.Sc. Palaeolithic Archaeology 2022 (AmtlBek 2022 Nr. 29, S. 789–795), § 13, S. 793"
+    },
+    {
+      "note": "If the thesis is written at a partner university, that university's rules apply.",
+      "source": "Besonderer Teil M.Sc. Palaeolithic Archaeology 2022 (AmtlBek 2022 Nr. 29, S. 789–795), § 8 Abs. 1 S. 2, S. 792"
+    }
+  ]
+}

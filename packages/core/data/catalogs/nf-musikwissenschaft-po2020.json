@@ -1,0 +1,388 @@
+{
+  "id": "nf-musikwissenschaft-po2020",
+  "programme": "Nebenfach Musikwissenschaft (Bachelor)",
+  "university": "Universität Tübingen",
+  "department": "musikwissenschaft",
+  "faculty": "phil",
+  "part": {
+    "frame": "aku2012",
+    "role": "minor",
+    "subject": "musikwissenschaft",
+    "name": "Musikwissenschaft",
+    "sources": [
+      {
+        "doc": "AT B.A. Altertums- und Kunstwissenschaften 2012",
+        "ref": "§ 1 Abs. 5 S. 3, § 3 Abs. 1",
+        "page": "S. 988 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Musikwissenschaft, Zweite Änderungssatzung 2020",
+        "ref": "§ 3",
+        "page": "S. 95 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Musikwissenschaft 2012 (AmtlBek 2012 Nr. 15, S. 1058–1065), mit den Änderungssatzungen von 2017 (AmtlBek 2017 Nr. 15, S. 442–446) und 2020 (AmtlBek 2020 Nr. 5, S. 95–96)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Altertums- und Kunstwissenschaften 2012 (AmtlBek 2012 Nr. 15, S. 987–1007), mit der Ersten Änderungssatzung (AmtlBek 2020 Nr. 1, S. 10–12)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Musikwissenschaft, Nebenfach (2020)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "MUW-BA-01",
+      "title": "Musiklehre I",
+      "titleEn": "Musiklehre I",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio aus drei Tests (Harmonielehre I, Kontrapunkt I, Allgemeine Musiklehre), unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-02-NF",
+      "title": "Musikgeschichte I",
+      "titleEn": "Musikgeschichte I",
+      "ects": 9,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio mit einem Test in Notations- und Quellenkunde, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-03",
+      "title": "Grundlagen Musikwissenschaft I",
+      "titleEn": "Grundlagen Musikwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio (Kurzhausarbeit, kleinere Aufgaben); Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-05-NF",
+      "title": "Musikgeschichte II",
+      "titleEn": "Musikgeschichte II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Test in Werkanalyse I",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-06",
+      "title": "Grundlagen Musikwissenschaft II",
+      "titleEn": "Grundlagen Musikwissenschaft II",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (12 bis 15 Seiten); Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-07-NF",
+      "title": "Angewandte Musikwissenschaft",
+      "titleEn": "Angewandte Musikwissenschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit; praktischer Beitrag und Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MUW-BA-08",
+      "title": "Vertiefung Musikwissenschaft I",
+      "titleEn": "Vertiefung Musikwissenschaft I",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit (12 bis 15 Seiten); Testat, drei Abstracts zu Gastvorträgen und Referat mit Thesenblatt, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Nebenfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 60,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "ungraded",
+          "name": "Musiklehre I und Musikgeschichte I",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-BA-01",
+              "MUW-BA-02-NF"
+            ]
+          }
+        },
+        {
+          "id": "core",
+          "name": "Grundlagen, Vertiefung und Anwendung",
+          "ects": {
+            "min": 45,
+            "max": 45
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MUW-BA-03",
+              "MUW-BA-05-NF",
+              "MUW-BA-06",
+              "MUW-BA-07-NF",
+              "MUW-BA-08"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "MUW-BA-01",
+          "MUW-BA-03"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3
+      },
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MUW-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "MUW-BA-02-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MUW-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MUW-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MUW-BA-02-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "MUW-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MUW-BA-05-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MUW-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "MUW-BA-05-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MUW-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 9,
+          "code": "MUW-BA-07-NF"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "MUW-BA-08"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 6,
+          "code": "MUW-BA-08"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "MUW-BA-05-NF"
+      ],
+      "note": "MUW-BA-05-NF: the handbook's description (p. 13) still prints 12 CP and 360 h, the version of 2017; the ordinance of 2020 and the handbook's own overviews (p. 5, 7, 8) have 9, which alone gives 60."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "The table of 2020 (S. 96) has its CP column shifted in the text; read on the rendered page and equal to the handbook's."
+    },
+    {
+      "id": "appliedTerm",
+      "modules": [
+        "MUW-BA-07-NF"
+      ],
+      "note": "The module description says every summer semester, the plan begins the module in the 5th, a winter semester: no term is named, the plan is the handbook's."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice.",
+      "source": "Allgemeiner Teil B.A. Altertums- und Kunstwissenschaften 2012 (AmtlBek 2012 Nr. 15, S. 987–1007), mit der Ersten Änderungssatzung (AmtlBek 2020 Nr. 1, S. 10–12), § 9 S. 2, S. 993"
+    },
+    {
+      "note": "The exam of MUW-BA-03 needs proof of English (B1) and another foreign language (A2), so both are due in the first year.",
+      "source": "Besonderer Teil B.A. Musikwissenschaft 2012 (AmtlBek 2012 Nr. 15, S. 1058–1065), mit den Änderungssatzungen von 2017 (AmtlBek 2017 Nr. 15, S. 442–446) und 2020 (AmtlBek 2020 Nr. 5, S. 95–96), § 9a (2017), S. 445"
+    }
+  ]
+}

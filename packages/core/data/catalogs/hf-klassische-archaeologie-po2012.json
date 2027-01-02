@@ -1,0 +1,577 @@
+{
+  "id": "hf-klassische-archaeologie-po2012",
+  "programme": "B.A. Klassische Archäologie",
+  "university": "Universität Tübingen",
+  "department": "klassische-archaeologie",
+  "faculty": "phil",
+  "part": {
+    "frame": "aku2012",
+    "role": "major",
+    "subject": "klassische-archaeologie",
+    "name": "Klassische Archäologie",
+    "sources": [
+      {
+        "doc": "AT B.A. Altertums- und Kunstwissenschaften 2012",
+        "ref": "§ 1 Abs. 5, § 3 Abs. 1",
+        "page": "S. 988 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      },
+      {
+        "doc": "BT B.A. Klassische Archäologie 2012",
+        "ref": "§ 3",
+        "page": "S. 1039 f.",
+        "kind": "ordinance",
+        "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2012/"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil B.A. Klassische Archäologie 2012 (AmtlBek 2012 Nr. 15, S. 1037–1043), mit der Ersten Änderungssatzung (AmtlBek 2021 Nr. 7, S. 212–215)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil B.A. Altertums- und Kunstwissenschaften 2012 (AmtlBek 2012 Nr. 15, S. 987–1007), mit der Ersten Änderungssatzung (AmtlBek 2020 Nr. 1, S. 10–12)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch B.A. Klassische Archäologie (2012)",
+      "url": "https://uni-tuebingen.de/fakultaeten/philosophische-fakultaet/fachbereiche/altertums-und-kunstwissenschaften/institut-fuer-klassische-archaeologie/studium/downloads/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "KLA-BA-01",
+      "title": "Einführungsmodul",
+      "titleEn": "Einführungsmodul",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit mit Referat (5 LP) und Klausur, Referat oder Essay in der Übung (4 LP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-02",
+      "title": "Griechische Archäologie",
+      "titleEn": "Griechische Archäologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung zur Vorlesung (15 Min.) und Hausarbeit mit Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-03",
+      "title": "Römische Archäologie",
+      "titleEn": "Römische Archäologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung zur Vorlesung (15 Min.) und Hausarbeit mit Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-04",
+      "title": "Importmodul 1: Alte Geschichte",
+      "titleEn": "Importmodul 1: Alte Geschichte",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "siehe Modulhandbuch des gewählten Faches",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-05",
+      "title": "Vertiefung: Kulturkontakte – Kulturtransfer",
+      "titleEn": "Vertiefung: Kulturkontakte – Kulturtransfer",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung zur Vorlesung (15 Min.) und Hausarbeit mit Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-06",
+      "title": "Vertiefung: Antike Numismatik",
+      "titleEn": "Vertiefung: Antike Numismatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "mündliche Prüfung zur Vorlesung (15 Min.) und Hausarbeit mit Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-07",
+      "title": "Importmodul 2: Klassische Philologie",
+      "titleEn": "Importmodul 2: Klassische Philologie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "siehe Modulhandbuch des gewählten Faches",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-08-2012",
+      "title": "Vertiefung: Kontext und Funktion",
+      "titleEn": "Vertiefung: Kontext und Funktion",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit mit Referat (8 LP) und Referat (4 LP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-09",
+      "title": "Vertiefung: Bildsprache",
+      "titleEn": "Vertiefung: Bildsprache",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit mit Referat (5 LP) und Referat (4 LP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-10",
+      "title": "Prüfungsmodul",
+      "titleEn": "Prüfungsmodul",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bachelorarbeit (12 LP) und mündliche Prüfung (30 Min., 3 LP)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-11",
+      "title": "Berufsfeldorientierte Zusatzqualifikationen der Klassischen Archäologie",
+      "titleEn": "Berufsfeldorientierte Zusatzqualifikationen der Klassischen Archäologie",
+      "ects": 13,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat im Seminar Museumsdidaktik; Teilnahme und Präsentation, unbenotet",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "KLA-BA-12",
+      "title": "Überfachliche berufsfeldorientierte Zusatzqualifikationen",
+      "titleEn": "Überfachliche berufsfeldorientierte Zusatzqualifikationen",
+      "ects": 8,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "je nach Angebot, unbenotet",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Hauptfach"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": null,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "basics",
+          "name": "Einführung und Grundlagen",
+          "ects": {
+            "min": 27,
+            "max": 27
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-BA-01",
+              "KLA-BA-02",
+              "KLA-BA-03"
+            ]
+          }
+        },
+        {
+          "id": "advanced",
+          "name": "Vertiefung",
+          "ects": {
+            "min": 39,
+            "max": 39
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-BA-05",
+              "KLA-BA-06",
+              "KLA-BA-08-2012",
+              "KLA-BA-09"
+            ]
+          }
+        },
+        {
+          "id": "imports",
+          "name": "Importmodule",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-BA-04",
+              "KLA-BA-07"
+            ]
+          }
+        },
+        {
+          "id": "subjectSkills",
+          "name": "Zusatzqualifikationen der Klassischen Archäologie",
+          "ects": {
+            "min": 13,
+            "max": 13
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-BA-11"
+            ]
+          }
+        },
+        {
+          "id": "keySkills",
+          "name": "Überfachliche Zusatzqualifikationen",
+          "ects": {
+            "min": 8,
+            "max": 8
+          },
+          "pool": {
+            "kind": "own",
+            "module": "KLA-BA-12"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Prüfungsmodul",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "KLA-BA-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "basics",
+              "advanced",
+              "imports"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "KLA-BA-01",
+          "KLA-BA-02",
+          "KLA-BA-03"
+        ],
+        "requiredEcts": 27,
+        "deadlineStudySemester": 3
+      },
+      "thesis": "KLA-BA-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 5,
+          "code": "KLA-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "KLA-BA-02"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "KLA-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 4,
+          "code": "KLA-BA-01"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "KLA-BA-03"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "KLA-BA-04"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 3,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "KLA-BA-05"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "KLA-BA-04"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 5,
+          "code": "KLA-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "KLA-BA-06"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 3,
+          "code": "KLA-BA-07"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 5,
+          "blocks": [
+            "keySkills"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 12,
+          "code": "KLA-BA-08-2012"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "KLA-BA-07"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 5,
+          "code": "KLA-BA-11"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 9,
+          "code": "KLA-BA-09"
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "KLA-BA-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "KLA-BA-07",
+        "KLA-BA-08-2012"
+      ],
+      "note": "KLA-BA-08 has 12 CP here and 9 in the version of 2021: KLA-BA-08-2012 keeps one code for one module. KLA-BA-07 (9 CP) has no successor with the same code (now 07-A and 07-B)."
+    },
+    {
+      "id": "note2",
+      "modules": [
+        "KLA-BA-01"
+      ],
+      "note": "KLA-BA-01 to 06, 09, 10, 11 and 12 are the same in both versions by title, CP and grading; only the exam forms moved (oral exams on the lectures were graded)."
+    },
+    {
+      "id": "note3",
+      "modules": [],
+      "note": "Which version somebody in FS 12 or higher studies is not visible from the start semester alone, because they could switch until 31.03.2022: the app should ask."
+    },
+    {
+      "id": "allExamsBy",
+      "modules": [],
+      "note": "The ordinance sets no study semester by which all exams must be passed."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    },
+    {
+      "id": "titleEn",
+      "modules": [],
+      "note": "Ordinance and handbook print no English module titles; titleEn repeats the printed one."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "An exam of the Orientierungsprüfung can be repeated only once, in the next semester; all others twice.",
+      "source": "Allgemeiner Teil B.A. Altertums- und Kunstwissenschaften 2012 (AmtlBek 2012 Nr. 15, S. 987–1007), mit der Ersten Änderungssatzung (AmtlBek 2020 Nr. 1, S. 10–12), § 9 S. 2, S. 993"
+    },
+    {
+      "note": "Zwischenprüfung: KLA-BA-04, 05 and 06 by the end of FS 4, at the latest FS 6, or the right to be examined is lost. Everybody under this version is past both.",
+      "source": "Besonderer Teil B.A. Klassische Archäologie 2012 (AmtlBek 2012 Nr. 15, S. 1037–1043), mit der Ersten Änderungssatzung (AmtlBek 2021 Nr. 7, S. 212–215), § 9 Abs. 3, S. 1042"
+    },
+    {
+      "note": "The Latinum is due before the final examination; learning it later adds one semester that doesn't count.",
+      "source": "Besonderer Teil B.A. Klassische Archäologie 2012 (AmtlBek 2012 Nr. 15, S. 1037–1043), mit der Ersten Änderungssatzung (AmtlBek 2021 Nr. 7, S. 212–215), § 2 Abs. 3, S. 1038"
+    },
+    {
+      "note": "The import modules must not come from the student's own Nebenfach (Geschichte, Latein, Griechisch).",
+      "source": "Besonderer Teil B.A. Klassische Archäologie 2012 (AmtlBek 2012 Nr. 15, S. 1037–1043), mit der Ersten Änderungssatzung (AmtlBek 2021 Nr. 7, S. 212–215), § 3 Abs. 2, Anm. 1, S. 1039"
+    }
+  ]
+}

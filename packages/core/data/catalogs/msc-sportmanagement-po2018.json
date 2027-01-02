@@ -1,0 +1,911 @@
+{
+  "id": "msc-sportmanagement-po2018",
+  "programme": "M.Sc. Sportmanagement",
+  "university": "Universität Tübingen",
+  "department": "sportwissenschaft",
+  "faculty": "wiso",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Besonderer Teil M.Sc. Sportmanagement 2018 (AmtlBek 2018 Nr. 16, S. 681–685)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "change",
+      "title": "Besonderer Teil M.Sc. Sportmanagement, Erste Änderungssatzung (AmtlBek 2020 Nr. 28, S. 784–786)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2020/"
+    },
+    {
+      "id": "at",
+      "title": "Allgemeiner Teil M.Sc. Sportmanagement 2018 (AmtlBek 2018 Nr. 16, S. 663–680)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2018/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Sportmanagement (14.07.2020)",
+      "url": "https://uni-tuebingen.de/fakultaeten/wirtschafts-und-sozialwissenschaftliche-fakultaet/faecher/fachbereich-sozialwissenschaften/sportwissenschaft/studium/studiengaenge/"
+    },
+    {
+      "id": "successor",
+      "title": "Besonderer Teil M.Sc. Sportmanagement 2026 (AmtlBek 2026 Nr. 3, S. 35–40)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2026/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "SPW-MS-1",
+      "title": "Qualitative und quantitative Forschungsmethoden",
+      "titleEn": "Qualitative und quantitative Forschungsmethoden",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MS-2",
+      "title": "Individuen und Gruppen im Sport",
+      "titleEn": "Individuen und Gruppen im Sport",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MS-3",
+      "title": "Sportorganisationen und Gesellschaft",
+      "titleEn": "Sportorganisationen und Gesellschaft",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-4",
+      "title": "Sportangebot und -nachfrage",
+      "titleEn": "Sportangebot und -nachfrage",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-5",
+      "title": "Sportmedien und -kommunikation",
+      "titleEn": "Sportmedien und -kommunikation",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-6",
+      "title": "Sportrechte und -vermarktung",
+      "titleEn": "Sportrechte und -vermarktung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-7",
+      "title": "Angewandtes Sportmanagement",
+      "titleEn": "Angewandtes Sportmanagement",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolio",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-8",
+      "title": "Sportmanagement-Forschung",
+      "titleEn": "Sportmanagement-Forschung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Projektarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-9S1",
+      "title": "Lehr- und Eigenrealisationskompetenz im Sport",
+      "titleEn": "Lehr- und Eigenrealisationskompetenz im Sport",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.) und praktische Prüfung; Klausur (90 Min.) und Lehrprobe",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-9S2",
+      "title": "Naturwissenschaftliche Aspekte des Sports",
+      "titleEn": "Naturwissenschaftliche Aspekte des Sports",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "3 Klausuren (je 60 Min.), nur zusammen zu bestehen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "SPW-MSM-10",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Masterarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B330A",
+      "title": "Accounting Information and Strategic Cost Management 1",
+      "titleEn": "Accounting Information and Strategic Cost Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B380",
+      "title": "Corporate Reporting",
+      "titleEn": "Corporate Reporting",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 60 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B403",
+      "title": "Topics in International Financial Reporting and Risk Management",
+      "titleEn": "Topics in International Financial Reporting and Risk Management",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Presentation, Term Paper",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B430A",
+      "title": "Managerial Accounting and Cost Analysis",
+      "titleEn": "Managerial Accounting and Cost Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (60 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B321",
+      "title": "Aspects of Marketing Management 1",
+      "titleEn": "Aspects of Marketing Management 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur 60 min oder mündlich oder Assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B432A",
+      "title": "Organizational Economics",
+      "titleEn": "Organizational Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B425",
+      "title": "Data Science and Marketing 1",
+      "titleEn": "Data Science and Marketing 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam or oral examination, or assignments or presentation or online assessment",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E450A",
+      "title": "Game Theory and Industrial Organization",
+      "titleEn": "Game Theory and Industrial Organization",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "J200",
+      "title": "Privatrecht",
+      "titleEn": "Civil Law",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur 120 min",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B421",
+      "title": "eBusiness",
+      "titleEn": "eBusiness",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written exam, or oral examination, or assignments",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B451A",
+      "title": "Unternehmensbesteuerung",
+      "titleEn": "Business Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B452",
+      "title": "Internationale Unternehmensbesteuerung",
+      "titleEn": "International Business Taxation",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Vorlesung: Klausur (60 Minuten)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "E432",
+      "title": "Advanced Labour Economics",
+      "titleEn": "Advanced Labour Economics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lecture: Written Exam (90 minutes)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "sportBachelor",
+      "name": "Nach einem Bachelor in Sportwissenschaft"
+    },
+    {
+      "id": "economicsBachelor",
+      "name": "Nach einem Bachelor in Wirtschaftswissenschaft"
+    }
+  ],
+  "undecidedTrack": "sportBachelor",
+  "rules": {
+    "sportBachelor": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule 1 bis 8",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MS-1",
+              "SPW-MS-2",
+              "SPW-MS-3",
+              "SPW-MSM-4",
+              "SPW-MSM-5",
+              "SPW-MSM-6",
+              "SPW-MSM-7",
+              "SPW-MSM-8"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Wirtschaftswissenschaft 1 und 2",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B330A",
+              "B380",
+              "B403",
+              "B430A",
+              "B321",
+              "B432A",
+              "B425",
+              "E450A",
+              "J200",
+              "B421",
+              "B451A",
+              "B452",
+              "E432"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MSM-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "basics"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SPW-MSM-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SPW-MS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-MSM-4"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "basics"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-MSM-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MSM-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MSM-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MSM-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSM-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSM-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SPW-MSM-10"
+        }
+      ]
+    },
+    "economicsBachelor": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": null,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule 1 bis 8",
+          "ects": {
+            "min": 78,
+            "max": 78
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MS-1",
+              "SPW-MS-2",
+              "SPW-MS-3",
+              "SPW-MSM-4",
+              "SPW-MSM-5",
+              "SPW-MSM-6",
+              "SPW-MSM-7",
+              "SPW-MSM-8"
+            ]
+          }
+        },
+        {
+          "id": "basics",
+          "name": "Sportwissenschaft 1 und 2",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MSM-9S1",
+              "SPW-MSM-9S2"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Masterarbeit",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "SPW-MSM-10"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "thesis"
+            ],
+            "weight": 0.25
+          },
+          {
+            "blocks": [
+              "compulsory",
+              "basics"
+            ],
+            "weight": 0.75
+          }
+        ]
+      },
+      "thesis": "SPW-MSM-10",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "SPW-MS-2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 3,
+          "code": "SPW-MSM-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-MSM-9S1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 4,
+          "code": "SPW-MSM-9S2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MS-1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "SPW-MSM-4"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 3,
+          "code": "SPW-MSM-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "SPW-MSM-7"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-MSM-9S1"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 2,
+          "code": "SPW-MSM-9S2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MS-3"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "SPW-MSM-5"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSM-6"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "SPW-MSM-8"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "SPW-MSM-10"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "note1",
+      "modules": [
+        "SPW-MS-1",
+        "SPW-MSM-4",
+        "SPW-MSM-9S1"
+      ],
+      "note": "Codes: the handbook numbers its modules 1 to 10 and both masters use the same numbers. Modules 1 to 3 are the same modules in both (the handbook: courses shared with the other M.Sc.) and get SPW-MS-1 to -3; the rest SPW-MSM-4 to -10. 9_Sportwiss 1/2 become SPW-MSM-9S1/-9S2."
+    },
+    {
+      "id": "note2",
+      "modules": [],
+      "note": "9_Wiwi 1 and 9_Wiwi 2 are places for two economics modules, no modules of their own; the student's own modules (their real codes) fill the block."
+    },
+    {
+      "id": "economicsCodes",
+      "modules": [
+        "B430A",
+        "B432A",
+        "E450A",
+        "B330A",
+        "B451A"
+      ],
+      "note": "The sport handbook prints B330, B430a, B432a, B451 and E450a where Wirtschaftswissenschaft's handbooks (Bachelor 24.03.2026, Master 2025) have B330A, B430A, B432A, B451A and E450A with the same titles and 6 CP; the department's codes are used. B300, B301, B412, B460, B461, B481, E426 and E453a are in neither of them any more, so the list leaves them out and a student who passed one enters it by hand."
+    },
+    {
+      "id": "renamed",
+      "modules": [
+        "B425",
+        "B432A"
+      ],
+      "note": "The list of 2020 calls B425 Advanced Marketing Research and B432a Managerial Economics and Organizational Architecture; the codes carry their present titles. B464 was Strategy and Innovation then and is another module today, so it is left out."
+    },
+    {
+      "id": "additional",
+      "modules": [],
+      "note": "Neither part of the ordinance says anything about CP beyond the degree."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "SPW-MSM-7 can be replaced by module 7 of M.Sc. Sportwissenschaft (Leistung und Training) when places are free.",
+      "source": "Modulhandbuch M.Sc. Sportmanagement (14.07.2020), Modul 7, S. 14"
+    },
+    {
+      "note": "The three exams of 9_Sportwiss 2 need to be passed only in their sum.",
+      "source": "Modulhandbuch M.Sc. Sportmanagement (14.07.2020), Modul 9_Sportwiss. 2, S. 19"
+    },
+    {
+      "note": "Before WS 2021/22 only a sport Bachelor was admitted and there was no choice; the amendment adds the second track and changes nothing in the first.",
+      "source": "Besonderer Teil M.Sc. Sportmanagement, Erste Änderungssatzung (AmtlBek 2020 Nr. 28, S. 784–786), Art. 1 Nr. 1, S. 784"
+    },
+    {
+      "note": "A module already taken in the Bachelor can't be taken again.",
+      "source": "Besonderer Teil M.Sc. Sportmanagement 2018 (AmtlBek 2018 Nr. 16, S. 681–685), § 3 Abs. 3 S. 1, S. 683"
+    }
+  ]
+}
