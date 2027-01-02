@@ -6,13 +6,14 @@ import { describe, expect, it } from "vitest";
 import { agentModules, agentProfile, agentProgress } from "../../../core/src/agent/progress";
 import { bundledCatalog } from "../../../core/src/study/catalog/registry";
 import { profileInCatalog } from "../../../core/src/study/catalog/lookup";
+import type { ModuleState } from "../../../core/src/study/plan/status";
 import { studyData } from "../../../core/src/study/testFixtures";
 import { NOTES } from "../notes";
 import { callTool, demoSnapshotAt, recordOf, testHandler } from "../testing";
 
 const TODAY = "2026-12-29";
 
-async function answer(args: Record<string, unknown> = {}) {
+async function answer(args: Record<string, unknown> = {}, more: readonly ModuleState[] = []) {
   const catalog = bundledCatalog("stex-rechtswissenschaft-po2019");
   const profile = profileInCatalog(catalog, {
     programme: catalog.id,
@@ -20,7 +21,7 @@ async function answer(args: Record<string, unknown> = {}) {
     track: "open",
     leaveSemesters: [],
   });
-  const data = studyData({ catalog, profile, modules: [{ code: "OP GL", status: "passed", grade: 9 }] });
+  const data = studyData({ catalog, profile, modules: [{ code: "OP GL", status: "passed", grade: 9 }, ...more] });
   const snapshot = {
     ...(await demoSnapshotAt()),
     profile: agentProfile(data, TODAY),
@@ -52,6 +53,17 @@ describe("study_progress of a Staatsexamen", () => {
       expect.objectContaining({ kind: "intermediateExam", date: "2028-09-30", state: "open" }),
     );
     expect(body.note).toContain("Zwischenprüfung by the end of study semester 4");
+  });
+
+  it("gives no Gesamtnote while one of the two exams has no grade, and says so", async () => {
+    const university = { code: "UP SPB", status: "passed", grade: 11.47 } as const;
+    const { body } = await answer({}, [university]);
+    expect(body.grade).not.toHaveProperty("current");
+    expect(body.modules).toContainEqual(expect.objectContaining({ code: "UP SPB", grade: 11.47 }));
+    expect(body.note).toContain(NOTES.examsApart);
+    const both = await answer({}, [university, { code: "StP", status: "passed", grade: 9.13 }]);
+    expect(both.body.grade).toMatchObject({ current: 9.83, scale: "punkte" });
+    expect(both.body.note).not.toContain(NOTES.examsApart);
   });
 
   it("keeps it so for a module asked for by name", async () => {

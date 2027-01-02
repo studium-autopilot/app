@@ -86,6 +86,13 @@ describe("Studium of a Staatsexamen", () => {
     expect(screens(passed("ZP ZR", "ZP StR", "ZP ÖR")).summary).toContain("Zwischenprüfungbestanden");
   });
 
+  it("calls one exam's points no Gesamtnote: it stands by its name until both are graded", () => {
+    const { summary, grades } = screens([{ code: "UP SPB", status: "passed", grade: 11.47 }]);
+    expect(summary).toContain("Gesamtnotenoch keine GesamtnoteUni-Prüfung 11,47 Punkte");
+    expect(grades).toContain("11,47 Punkte");
+    expect(grades).not.toContain("Gesamtnote");
+  });
+
   it("fills two of three slots for three Klausuren without the Grundlagenfach", () => {
     const { progress } = screens(passed("OP ZR", "OP StR", "OP ÖR"));
     expect(progress.ects.orientation).toMatchObject({ met: false, ects: 2, required: 3 });
@@ -102,6 +109,11 @@ describe("Studium of a Staatsexamen", () => {
     expect(screens([], "WS 2025/26").view.milestones[0]?.detail).toBe("spätestens bis 31.03.2027 · 0 / 3 Leistungen");
     const failed = screens([{ code: "OP GL", status: "failed" }]).view.milestones[0];
     expect(failed?.detail).toBe("spätestens bis 30.09.2027 · 0 / 3 Leistungen");
+    // In the second it may have been failed in the first or only now: both last days, neither as the student's own.
+    const second = screens([{ code: "OP GL", status: "failed" }], "SS 2026").view.milestones[0];
+    expect(second?.detail).toBe(
+      "Wiederholung nur im Fachsemester nach dem Fehlversuch: lag er im letzten Fachsemester, bis 31.03.2027, sonst längstens bis 30.09.2027 · 0 / 3 Leistungen",
+    );
     // In the third semester the app can't know when it was failed, so it calls no day the last.
     const later = screens([{ code: "OP GL", status: "failed" }], "WS 2025/26").view.milestones[0];
     expect(later?.detail).toBe(

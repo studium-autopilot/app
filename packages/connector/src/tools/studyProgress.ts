@@ -160,6 +160,10 @@ function onGermanScale(grade: Grade): Pick<Grade, "current" | "target" | "outloo
 const GERMAN_BEST = 1;
 const GERMAN_PASS = 4;
 
+/** Some of the exams are graded, but the app formed no Gesamtnote yet. */
+const lacksExam = (grade: Grade): boolean =>
+  (grade.points ?? grade).current === null && grade.groups.some((group) => (group.points ?? group.mean) !== null);
+
 /** The notes a result needs: why there is no Gesamtnote, what Punkte are, what proofs count and which day is the last, each only where it applies. */
 function resultNote(
   grade: Grade | undefined,
@@ -177,6 +181,7 @@ function resultNote(
     grade?.mixedScales ? NOTES.noOverall : "",
     punkte ? NOTES.punkte : "",
     key === "proofs" ? NOTES.proofs : "",
+    key === "proofs" && grade && lacksExam(grade) ? NOTES.examsApart : "",
     milestones.some(({ kind }) => kind === "intermediateExam") ? NOTES.intermediateExam : "",
   ].filter(Boolean);
   return notes.length ? notes.join(" ") : undefined;

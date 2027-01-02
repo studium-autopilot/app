@@ -10,6 +10,7 @@
  * `mixedScales`). The Zielnote outlook is `targetOutlook`.
  */
 import type { ModuleCode } from "../../moduleCode";
+import { moduleShortName, unitOf } from "../catalog/lookup";
 import { isValidGrade, truncateDecimals } from "../plan/gradeInput";
 import { isDone, stateOf, type ModuleState } from "../plan/status";
 import { countedEcts } from "./cap";
@@ -40,6 +41,11 @@ export interface OverallGrade {
    * Fachnote in Punkten counts in the Gesamtnote; each part's Fachnote stays on its own scale.
    */
   mixedScales?: true;
+  /**
+   * A Staatsexamen's exams with a grade while another still has none: its ordinance forms the Gesamtnote only from all of them (law:
+   * JAPrO § 34), so `grade` is null and each stands by its name.
+   */
+  partial?: readonly { name: string; grade: number }[];
   /** Passed modules whose grade is not a grade step, or any done module with a grade outside the scale. */
   invalid: readonly ModuleCode[];
   /** Passed graded modules without a grade yet. */
@@ -120,14 +126,19 @@ export function overallGrade(
   const entries = rule.groups.map(() => [] as { ects: number; grade: number }[]);
   const invalid: ModuleCode[] = [];
   const missing: ModuleCode[] = [];
+  const stateExam = unitOf(catalog) === "proof";
+  const exams: { name: string; grade: number | null }[] = [];
   const shares = blockShares(catalog, states, choice, courses);
   const share = (block: BlockId) => shares.get(block) ?? 1;
   for (const module of catalog.modules) {
     const state = stateOf(states, module.code);
-    if (!state || !isDone(state.status) || !module.graded) continue;
+    if (!module.graded || !(stateExam || (state && isDone(state.status)))) continue;
     const block = assignment(catalog, module, state, choice)?.block.id;
     const group = block === undefined ? -1 : rule.groups.findIndex((g) => g.blocks.includes(block));
     if (block === undefined || group < 0) continue;
+    const exam = { name: moduleShortName(catalog, module.code), grade: null as number | null };
+    exams.push(exam);
+    if (!state || !isDone(state.status)) continue;
     if (state.grade === undefined) {
       if (state.status === "passed") missing.push(module.code);
       continue;
@@ -139,6 +150,7 @@ export function overallGrade(
       invalid.push(module.code);
       continue;
     }
+    exam.grade = state.grade;
     entries[group]?.push({ ects: module.ects * share(block), grade: state.grade });
   }
   for (const course of gradedCourses(catalog, states, courses, choice)) {
@@ -179,6 +191,10 @@ export function overallGrade(
     sum += weightOf(g, index) * g.mean;
   });
   const raw = weight > 0 ? sum / weight : null;
+  if (raw !== null && stateExam && exams.some((exam) => exam.grade === null)) {
+    const partial = exams.flatMap(({ name, grade }) => (grade === null ? [] : [{ name, grade }]));
+    return { grade: null, groups, partial, invalid, missing };
+  }
   return { grade: raw === null ? null : truncateDecimals(raw, scale.decimals), groups, invalid, missing };
 }
 
