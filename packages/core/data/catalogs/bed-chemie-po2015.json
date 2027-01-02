@@ -284,7 +284,71 @@
               "ALAP"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Ausgleichsmodul Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ALAP"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "nwt"
+              ],
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ausgleichsmodul",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "PLA",
+                      "ALAP"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "PLA"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "modelPlan": [
@@ -410,7 +474,71 @@
               "ALAP"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "physik"
+              ],
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Ausgleichsmodul Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "ALAP"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "subjects": [
+                "nwt"
+              ],
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik oder Ausgleichsmodul",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "choose",
+                    "codes": [
+                      "PLA",
+                      "ALAP"
+                    ],
+                    "count": 1
+                  }
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "physics",
+                  "name": "Physik",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "PLA"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "thesis",
@@ -554,16 +682,20 @@
         "ALAP"
       ],
       "note": "The BT 2015 table gives no exam forms; ALAP keeps PO 2025's facts. The BT 2025 table gives it a written and an oral Prüfungsleistung, the handbook only ungraded Studienleistungen; the BT governs (AT § 10 (6) S. 2), so the catalog grades ALAP and counts it in the Fachnote; where Alma shows ALAP passed without a grade, the Fachnote lacks it until one is entered."
+    },
+    {
+      "id": "physicsBesideNwt",
+      "modules": [
+        "PLA",
+        "ALAP"
+      ],
+      "note": "Beside Physik the student takes ALAP, beside any other subject PLA. Beside NwT physics counts in only one of the two subjects, and the other takes its replacement (MHB Chemie § 2.1; BT NwT 2025 § 3 Abs. 2 S. 4, 5): the catalog keeps the choice here and in NwT, and doesn't check that one of them is the replacement."
     }
   ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "In the combination with Physik, ALAP replaces PLA; otherwise PLA. Where AT § 3 (3) S. 3 frees PLA's CP, ALAP is taken instead.",
-      "source": "BT § 3 (2) S. 3-4, (3); AT § 3 (3) S. 3"
     },
     {
       "note": "Admission to the Bachelorarbeit in Chemie: the BT leaves it to the handbook, and the department publishes none for PO 2015. The 2025 handbook asks for ACLA1, OCLA1, PCLA1 and PLA (or ALAP) completed, and the lab courses of at least two of ACLA2, OCLA2, PCLA2 and FDCB2, among them the one in the field of the thesis; PO 2015 has no FDCB2 (its Fachdidaktik is the single module FDCB), so of ACLA2, OCLA2 and PCLA2.",

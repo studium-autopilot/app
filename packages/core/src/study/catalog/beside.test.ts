@@ -1,6 +1,6 @@
 /**
- * Blocks the other subject settles, in the bundled Lehramt catalogs: NwT under PO 2025 and PO 2015 and Informatik beside each
- * kind of second subject, from either side, against the ordinances' sentences; what a student stored for a module that no longer
+ * Blocks the other subject settles, in the bundled Lehramt catalogs: NwT under PO 2025 and PO 2015, Informatik, the sciences,
+ * Wirtschaftswissenschaft and the Romance languages beside each kind of second subject, from either side, against the ordinances' sentences; what a student stored for a module that no longer
  * applies stays. Students are invented.
  */
 import { describe, expect, it } from "vitest";
@@ -18,8 +18,7 @@ const nwt = "bed-nwt-po2025";
 const nwt2015 = "bed-nwt-po2015";
 const informatik = "bed-informatik-po2021";
 const italienisch = "bed-italienisch-po2022";
-const ELECTIVES = ["ITA_BE_L III", "ITA_BE_S III K", "ITA_BE_S III", "ITA_BE_L III K"];
-const BOTH = "Fachwissenschaftlicher Einstieg und Wahlpflichtmodule";
+const ONE_OF_BOTH = "Fachwissenschaftlicher Einstieg (nur in einer der beiden Sprachen)";
 const beside = (id: string, other?: string) => catalogOf({ programme: id, parts: other ? [id, other] : [id] });
 /** Name and pool of the part's own block, by track, whichever place the part has in the degree. */
 const blockOf = (catalog: ProgrammeCatalog, part: string, id: string) =>
@@ -57,9 +56,38 @@ describe.each([
   [informatik, nwt, "mathematics", ["Mathematik für Informatik 1", "modules", "INFM1010"]],
   // BT § 3 Abs. 2 S. 5 (AmtlBek 8/2022, S. 289): only beside another Romance language may FWE be taken there instead.
   [italienisch, "bed-latein-po2015", "entry", ["Fachwissenschaftlicher Einstieg", "modules", "ITA_BE_FWE"]],
-  [italienisch, "bed-latein-po2015", "electives", ["Wahlpflichtmodule", "choose", ...ELECTIVES]],
-  [italienisch, "bed-franzoesisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
-  [italienisch, "bed-spanisch-po2022", "electives", [BOTH, "choose", "ITA_BE_FWE", ...ELECTIVES]],
+  [italienisch, "bed-franzoesisch-po2022", "entry", [ONE_OF_BOTH, "choose", "ITA_BE_FWE"]],
+  [
+    "bed-franzoesisch-po2022",
+    "bed-deutsch-po2022",
+    "entry",
+    ["Fachwissenschaftlicher Einstieg", "modules", "FRA_BE_FWE"],
+  ],
+  ["bed-franzoesisch-po2022", "bed-spanisch-po2022", "entry", [ONE_OF_BOTH, "choose", "FRA_BE_FWE"]],
+  ["bed-spanisch-po2022", "bed-englisch-po2022", "entry", ["Fachwissenschaftlicher Einstieg", "modules", "SPA_BE_FWE"]],
+  // The sciences beside each other: BT Biologie § 3 Abs. 2 S. 4, BT Physik § 3 Abs. 1 S. 4, the Chemie handbook's 2.1.
+  [
+    "bed-biologie-po2015",
+    "bed-chemie-po2015",
+    "chemistry",
+    ["Biochemie (mit Fach Chemie statt Chemie)", "modules", "Bio107"],
+  ],
+  [
+    "bed-biologie-po2024",
+    "bed-chemie-po2025",
+    "chemistry",
+    ["Biochemie (mit Fach Chemie statt Chemie)", "modules", "Bio-BCH"],
+  ],
+  ["bed-chemie-po2015", "bed-physik-po2015", "physics", ["Ausgleichsmodul Physik", "modules", "ALAP"]],
+  ["bed-chemie-po2025", nwt, "physics", ["Physik oder Ausgleichsmodul", "choose", "PLA", "ALAP"]],
+  ["bed-chemie-po2025", "bed-deutsch-po2022", "physics", ["Physik", "modules", "PLA"]],
+  [
+    "bed-physik-po2015",
+    "bed-mathematik-po2018",
+    "mathematics",
+    ["Elektronik (statt Mathematik 1)", "modules", "BNWT11"],
+  ],
+  ["bed-physik-po2025", "bed-mathematik-po2026", "freeChoice", ["Wahlveranstaltungen (statt Mathematik 2)", "own"]],
 ])("%s beside %s", (id, other, block, expected) => {
   it(`has in ${block}: ${expected.join(" ")}, as first and as second subject`, () => {
     for (const catalog of [beside(id, other), beside(other, id)])
@@ -74,7 +102,9 @@ describe("a block the other subject settles", () => {
       [nwt, "physics"],
       [nwt2015, "sciences"],
       [informatik, "mathematics"],
-      [italienisch, "electives"],
+      [italienisch, "entry"],
+      ["bed-biologie-po2015", "chemistry"],
+      ["bed-chemie-po2025", "physics"],
     ] as const)
       for (const catalog of [beside(id), bundledCatalog(id)])
         for (const [, kind] of blockOf(catalog, id, block)) expect(kind, id).toBe("choose");
@@ -101,6 +131,29 @@ describe("a block the other subject settles", () => {
       ["ITA_BE_FWE", 1, 4],
       ["ITA_BE_FWE", 2, 2],
     ]);
+  });
+
+  it("puts a replacement into the semester it is offered in where the slot's term doesn't have it", () => {
+    const plan = (id: string, other: string, own: RegExp) =>
+      trackRules(beside(id, other), "open").modelPlan.flatMap((e) => {
+        const name = e.kind === "module" ? e.code : e.blocks.join();
+        return own.test(name) ? [[name, e.studySemester, e.ects]] : [];
+      });
+    // Chemie's winter slot, Biochemie in the summer.
+    expect(plan("bed-biologie-po2024", "bed-chemie-po2025", /^(Bio-BCH|chemistry)$/)).toEqual([["Bio-BCH", 2, 9]]);
+    expect(plan("bed-physik-po2025", "bed-mathematik-po2026", /^(BNWT11|freeChoice|PHY-BLP10[78])$/)).toEqual([
+      ["freeChoice", 1, 6],
+      ["BNWT11", 2, 6],
+    ]);
+  });
+
+  it("has students of Politikwissenschaft choose a BWL or VWL module in Wirtschaftswissenschaft's Modul 10 (MHB Modul 10)", () => {
+    const other = "bed-politikwissenschaft-po2018";
+    for (const [, kind, ...codes] of blockOf(beside("bed-wiwi-po2015", other), "bed-wiwi-po2015", "politics")) {
+      expect(kind).toBe("choose");
+      expect(codes).toContain("B220");
+      expect(codes.filter((code) => code?.startsWith("POL") || code?.startsWith("APOL"))).toEqual([]);
+    }
   });
 
   it("puts the modules into the student's semesters unasked, none left to choose", () => {

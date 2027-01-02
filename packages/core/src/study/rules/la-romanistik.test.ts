@@ -72,8 +72,19 @@ describe("B.Ed. Französisch and Spanisch, PO 2022", () => {
       [],
       "withoutThesis",
     );
-    expect(failing(check)).toEqual(["electives"]);
+    expect(check.ok).toBe(false);
     expect(total(check)).toBe(75);
+  });
+
+  it("pairs a Schwerpunktmodul of one field with one of the other, never two of Literatur- und Kulturwissenschaft (BT § 3 Abs. 2 S. 4)", () => {
+    for (const [catalog, lang] of [
+      [bedFra2022, "FRA"],
+      [bedSpa2022, "SPA"],
+    ] as const) {
+      const codes = [...bed2022Subject(lang), `${lang}_BE_FWE`, `${lang}_BE_L III`, `${lang}_BE_L III K`];
+      const check = planCheck(catalog, planned(...codes), [], "withoutThesis");
+      expect(failing(check)).toEqual(["literature", "linguistics"]);
+    }
   });
 
   it("gives the Fachnote by CP with one decimal, the ungraded Einstieg and the thesis outside (BT § 8)", () => {
@@ -112,6 +123,14 @@ describe("B.Ed. Französisch and Spanisch, PO 2015", () => {
   it("passes a complete plan with 81 CP, or 87 with the Bachelorarbeit", () => {
     expect(failing(planCheck(bedFra2015, planned(...subject("FRA")), [], "withoutThesis"))).toEqual([]);
     expect(total(planCheck(bedSpa2015, planned(...subject("SPA"), "SPA_BE_BA"), [], "withThesis"))).toBe(87);
+  });
+
+  it("takes one of LKW IIIa/IIIb and one of SW IIIa/IIIb, never both of one field (BT § 3 as amended 2016)", () => {
+    const codes = subject("FRA").map((code) => (code === "FRA_BE_SW IIIa" ? "FRA_BE_LKW IIIa" : code));
+    expect(failing(planCheck(bedFra2015, planned(...codes), [], "withoutThesis"))).toEqual([
+      "literature",
+      "linguistics",
+    ]);
   });
 
   it("leaves out the first year and weighs LKW IIIa/b, SW IIIa/b and the Fachdidaktik double, SP III once (BT § 8 as amended 2016)", () => {

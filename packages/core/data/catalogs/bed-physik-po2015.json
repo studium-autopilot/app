@@ -199,6 +199,23 @@
       ],
       "assessment": "Bachelorarbeit",
       "countsTowardDegree": true
+    },
+    {
+      "code": "BNWT11",
+      "title": "Elektronik",
+      "titleEn": "Elektronik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
     }
   ],
   "areas": [],
@@ -278,7 +295,41 @@
               "BLP07",
               "BLP08"
             ]
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "mathematik"
+              ],
+              "blocks": [
+                {
+                  "id": "freeChoice",
+                  "name": "Wahlveranstaltungen (statt Mathematik 2)",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "own"
+                  }
+                },
+                {
+                  "id": "mathematics",
+                  "name": "Elektronik (statt Mathematik 1)",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT11"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "modelPlan": [
@@ -420,7 +471,41 @@
               "BLP07",
               "BLP08"
             ]
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "mathematik"
+              ],
+              "blocks": [
+                {
+                  "id": "freeChoice",
+                  "name": "Wahlveranstaltungen (statt Mathematik 2)",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "own"
+                  }
+                },
+                {
+                  "id": "mathematics",
+                  "name": "Elektronik (statt Mathematik 1)",
+                  "ects": {
+                    "min": 6,
+                    "max": 6
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "BNWT11"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "thesis",
@@ -537,15 +622,19 @@
     "passedUpTo": 4,
     "decimals": 1
   },
-  "gaps": [],
+  "gaps": [
+    {
+      "id": "besideMathematics",
+      "modules": [
+        "BNWT11"
+      ],
+      "note": "Beside Mathematik the modules BLP07 and BLP08 drop out; Elektronik and 6 CP of free choice take their place (BT § 3 (1) S. 4, (3); MHB 1.2.5). The free choice is open: the handbook names a page with courses anyone may take (https://uni-tuebingen.de/de/207603) and lets the Studiendekan approve others, so the student enters the course. No plan is printed for this combination; the app keeps the two slots of the mathematics modules, with Elektronik in the summer one (the NwT handbook offers it only then). The BT prints NWT06E for Elektronik, a code neither NwT handbook has; the catalog uses BNWT11, as the BT of 2025 does for the same module."
+    }
+  ],
   "unchecked": [
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "In the combination with Mathematik, BLP07 and BLP08 drop out; their 12 CP are replaced by Elektronik (NWT06E, 6 CP) and 6 CP from the handbook's list.",
-      "source": "BT § 3 (1) S. 4, (3); AT § 3 (3)"
     },
     {
       "note": "Admission to the Bachelorarbeit in Physik needs the CP of all modules the BT table schedules up to the 5th semester.",

@@ -295,7 +295,16 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 16,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "literature",
+            "linguistics"
+          ],
+          "min": 18,
+          "max": 18
+        }
+      ],
       "grade": {
         "groups": [
           {
@@ -306,7 +315,8 @@
           },
           {
             "blocks": [
-              "focus",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 2
@@ -349,20 +359,35 @@
           }
         },
         {
-          "id": "focus",
-          "name": "Wahlpflichtmodule",
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft IIIa oder IIIb",
           "ects": {
-            "min": 18,
-            "max": 18
+            "min": 6,
+            "max": 12
           },
           "pool": {
             "kind": "choose",
             "codes": [
               "ITA_BE_LKW IIIa",
-              "ITA_BE_SW IIIb",
-              "ITA_BE_SW IIIa",
               "ITA_BE_LKW IIIb"
-            ]
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft IIIa oder IIIb",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_SW IIIa",
+              "ITA_BE_SW IIIb"
+            ],
+            "count": 1
           }
         },
         {
@@ -470,7 +495,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -484,7 +510,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -500,7 +527,16 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 16,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "literature",
+            "linguistics"
+          ],
+          "min": 18,
+          "max": 18
+        }
+      ],
       "grade": {
         "groups": [
           {
@@ -511,7 +547,8 @@
           },
           {
             "blocks": [
-              "focus",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 2
@@ -554,20 +591,35 @@
           }
         },
         {
-          "id": "focus",
-          "name": "Wahlpflichtmodule",
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft IIIa oder IIIb",
           "ects": {
-            "min": 18,
-            "max": 18
+            "min": 6,
+            "max": 12
           },
           "pool": {
             "kind": "choose",
             "codes": [
               "ITA_BE_LKW IIIa",
-              "ITA_BE_SW IIIb",
-              "ITA_BE_SW IIIa",
               "ITA_BE_LKW IIIb"
-            ]
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft IIIa oder IIIb",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "ITA_BE_SW IIIa",
+              "ITA_BE_SW IIIb"
+            ],
+            "count": 1
           }
         },
         {
@@ -690,7 +742,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -704,7 +757,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -758,10 +812,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "ITA_BE_LKW IIIa only with ITA_BE_SW IIIb, ITA_BE_LKW IIIb only with ITA_BE_SW IIIa.",
-      "source": "BT § 3 Abs. 2 as amended (AmtlBek 23/2016, S. 685)"
     },
     {
       "note": "IIIa/b and SP III need basic Latin and a second Romance language at A2.",

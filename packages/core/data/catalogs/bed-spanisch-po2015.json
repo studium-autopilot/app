@@ -40,7 +40,7 @@
       "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, kumulierte Fassung (Stand 05.08.2026): its table of contents still publishes this Besonderer Teil as \"II 22 Spanisch (auslaufend)\" (S. 263) beside the Neufassung for a start from WS 2022/23 (S. 274); students who began earlier keep it until 31.03.2028 (BT B.Ed. Spanisch 2022 § 9 S. 3, AmtlBek 8/2022, S. 296)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
     },
-  {
+    {
       "id": "at",
       "title": "Studien- und Prüfungsordnung B.Ed. Lehramt Gymnasium, Allgemeiner Teil (AmtlBek 14/2015, S. 470; kumulierte Fassung Stand 05.08.2026)",
       "url": "https://uni-tuebingen.de/einrichtungen/zentrale-einrichtungen/tuebingen-school-of-education-tuese/studium/informationen-fuer-lehramtsstudierende/pruefungsordnungen/"
@@ -300,7 +300,16 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 16,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "literature",
+            "linguistics"
+          ],
+          "min": 18,
+          "max": 18
+        }
+      ],
       "grade": {
         "groups": [
           {
@@ -311,7 +320,8 @@
           },
           {
             "blocks": [
-              "focus",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 2
@@ -354,20 +364,35 @@
           }
         },
         {
-          "id": "focus",
-          "name": "Wahlpflichtmodule",
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft IIIa oder IIIb",
           "ects": {
-            "min": 18,
-            "max": 18
+            "min": 6,
+            "max": 12
           },
           "pool": {
             "kind": "choose",
             "codes": [
               "SPA_BE_LKW IIIa",
-              "SPA_BE_SW IIIb",
-              "SPA_BE_SW IIIa",
               "SPA_BE_LKW IIIb"
-            ]
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft IIIa oder IIIb",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_BE_SW IIIa",
+              "SPA_BE_SW IIIb"
+            ],
+            "count": 1
           }
         },
         {
@@ -463,7 +488,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -477,7 +503,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -493,7 +520,16 @@
       "regularStudySemesters": 6,
       "maxStudySemesters": 12,
       "additionalMaxEcts": 16,
-      "sums": [],
+      "sums": [
+        {
+          "blocks": [
+            "literature",
+            "linguistics"
+          ],
+          "min": 18,
+          "max": 18
+        }
+      ],
       "grade": {
         "groups": [
           {
@@ -504,7 +540,8 @@
           },
           {
             "blocks": [
-              "focus",
+              "literature",
+              "linguistics",
               "didactics"
             ],
             "weight": 2
@@ -547,20 +584,35 @@
           }
         },
         {
-          "id": "focus",
-          "name": "Wahlpflichtmodule",
+          "id": "literature",
+          "name": "Literatur- und Kulturwissenschaft IIIa oder IIIb",
           "ects": {
-            "min": 18,
-            "max": 18
+            "min": 6,
+            "max": 12
           },
           "pool": {
             "kind": "choose",
             "codes": [
               "SPA_BE_LKW IIIa",
-              "SPA_BE_SW IIIb",
-              "SPA_BE_SW IIIa",
               "SPA_BE_LKW IIIb"
-            ]
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "linguistics",
+          "name": "Sprachwissenschaft IIIa oder IIIb",
+          "ects": {
+            "min": 6,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "SPA_BE_SW IIIa",
+              "SPA_BE_SW IIIb"
+            ],
+            "count": 1
           }
         },
         {
@@ -671,7 +723,8 @@
           "studySemester": 5,
           "ects": 12,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -685,7 +738,8 @@
           "studySemester": 6,
           "ects": 6,
           "blocks": [
-            "focus"
+            "literature",
+            "linguistics"
           ]
         },
         {
@@ -746,10 +800,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "The 18 CP of Wahlpflichtmodule are either SPA_BE_LKW IIIa with SPA_BE_SW IIIb or SPA_BE_LKW IIIb with SPA_BE_SW IIIa.",
-      "source": "BT B.Ed. Spanisch 2015 § 3 Abs. 2 footnote (AmtlBek 23/2016, S. 687)"
     },
     {
       "note": "Admission to the Bachelorarbeit in Spanisch needs the CP of every module planned up to the 4th semester.",

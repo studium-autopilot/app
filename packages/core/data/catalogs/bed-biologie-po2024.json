@@ -353,7 +353,30 @@
               "Bio-BCH"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "chemistry",
+                  "name": "Biochemie (mit Fach Chemie statt Chemie)",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "Bio-BCH"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "modelPlan": [
@@ -501,7 +524,30 @@
               "Bio-BCH"
             ],
             "count": 1
-          }
+          },
+          "beside": [
+            {
+              "subjects": [
+                "chemie"
+              ],
+              "blocks": [
+                {
+                  "id": "chemistry",
+                  "name": "Biochemie (mit Fach Chemie statt Chemie)",
+                  "ects": {
+                    "min": 9,
+                    "max": 9
+                  },
+                  "pool": {
+                    "kind": "modules",
+                    "codes": [
+                      "Bio-BCH"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "thesis",
@@ -665,10 +711,6 @@
     {
       "note": "This catalog's grade is the subject's Abschlussnote, without the Bachelorarbeit. The B.Ed. grade weights the two subjects 43 % each, Bildungswissenschaften 9 % and the Bachelorarbeit 5 %, and keeps one decimal.",
       "source": "AT § 21 (2)"
-    },
-    {
-      "note": "Students combining Biologie with Chemie must take Bio-BCH Biochemie, not Bio-CHE.",
-      "source": "BT § 3 (2) S. 4 (AmtlBek 3/2024)"
     },
     {
       "note": "Admission to the Bachelorarbeit in Biologie needs the ECTS of at least 10 of the modules in the BT table.",
