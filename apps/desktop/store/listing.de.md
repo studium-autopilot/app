@@ -5,8 +5,8 @@ block under its heading; the limit in the heading's comment is Microsoft's, and 
 block against it. Field names are Partner Center's (English UI).
 
 The text follows the App Store's (same promise, same section names), but every claim is about the Windows app as it is: where the
-iPhone app does more (notifications, widgets, search in documents, changed pages, AI assistants, sync), the text leaves it out or
-says under GUT ZU WISSEN that the Windows app lacks it.
+iPhone app does more (notifications, widgets, AI assistants, sync), the text leaves it out or says under GUT ZU WISSEN that the
+Windows app lacks it.
 
 ## Properties › Category
 
@@ -80,7 +80,7 @@ DEINE DATEN
 GUT ZU WISSEN
 • ILIAS und Alma sind nur im Netz der Universität oder über eduVPN erreichbar.
 • Ohne Uni-Login ausprobieren: Der Benutzername „demo“ mit einem beliebigen Passwort zeigt ein erfundenes Studium.
-• Mitteilungen, KI-Assistenten, die Suche im Text deiner Unterlagen und den Abgleich mit iPhone und iPad hat die Windows-App noch nicht.
+• Mitteilungen, KI-Assistenten und den Abgleich mit iPhone und iPad hat die Windows-App noch nicht.
 
 Studium Autopilot ist ein privates Projekt eines Studenten und kein offizielles Angebot der Eberhard Karls Universität Tübingen.
 ```

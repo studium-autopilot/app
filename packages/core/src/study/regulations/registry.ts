@@ -19,8 +19,11 @@ export function studyRulesOf(catalogId: string): StudyRules | null {
   return composed.get(catalogId) ?? null;
 }
 
+export function generalPart(id: string | undefined): ExamProcedure | null {
+  return GENERAL_PARTS.find((part) => part.id === id) ?? null;
+}
+
 /** The exam rules of the programme's general part (BRPO 2021 for the Bachelor programmes). */
 export function examProcedureOf(catalogId: string): ExamProcedure | null {
-  const procedure = studyRulesOf(catalogId)?.procedure;
-  return GENERAL_PARTS.find((part) => part.id === procedure) ?? null;
+  return generalPart(studyRulesOf(catalogId)?.procedure);
 }
