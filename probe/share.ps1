@@ -23,3 +23,9 @@ function AppWin { Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue 
 function Tall { $m = AppWin; [void][Probe.Move]::ShowWindow($m.MainWindowHandle, 9); [void][Probe.Move]::SetWindowPos($m.MainWindowHandle, [IntPtr]::Zero, 300, 20, 1300, 1340, 0x40); Start-Sleep 2 }
 function Front { Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.Interaction]::AppActivate((AppWin).Id); Start-Sleep 1 }
 $group = '^Neue Unterlagen von .* teilen$'
+# The list of new documents, as soon as the page carries it.
+function To-New { Tall; Front; foreach ($i in 1..15) { if (Has $group) { break }; if (Has 'neue Unterlagen$') { Press 'neue Unterlagen$' (App); Start-Sleep 3 } else { Start-Sleep 2 } }; "new documents: $(Has $group)" }
+function App-Again { if (-not (AppWin)) { $script:p = Get-AppxPackage *StudiumAutopilot*; Start-App } }
+function Ctl-Build { if (Test-Path C:\t\ctl.exe) { return }; $fw = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319"; function Gac($n) { (Get-ChildItem "$env:SystemRoot\Microsoft.NET\assembly\GAC_MSIL\$n\*\$n.dll" | Select-Object -First 1).FullName }
+  & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /out:C:\t\ctl.exe "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$(Gac System.Runtime)" "/r:$(Gac System.Runtime.InteropServices.WindowsRuntime)" /r:C:\Windows\System32\WinMetadata\Windows.ApplicationModel.winmd /r:C:\Windows\System32\WinMetadata\Windows.Foundation.winmd /r:C:\Windows\System32\WinMetadata\Windows.Storage.winmd "$Probe\Ctl.cs" }
+function Docs { Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | % { $_.FullName } }
