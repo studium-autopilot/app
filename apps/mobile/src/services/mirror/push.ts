@@ -224,10 +224,12 @@ async function contact(
   }
   // Without `named`, what is known comes from a version of the app that could take a deleted blob for one that is there.
   if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0) known = new Set();
-  // What is still to be deleted goes only for notes that are there now, not for those that were at the last push.
-  if (m.drops.length > 0) for (const file of m.named) if (file.edited) known.delete(file.sha256);
-  // Confirmed by a push that ended before its manifest: asked again before it replaces anything.
-  const confirmed = new Set(m.unnamed.map(({ file }) => file.sha256).filter((sha256) => known.delete(sha256)));
+  // Notes that replace others go by what is there now, not by what a push before confirmed: one that ended before its manifest,
+  // or before it deleted what it replaced.
+  const again = [
+    ...(m.drops.length > 0 ? m.named.filter((file) => file.edited) : []),
+    ...m.unnamed.map((one) => one.file),
+  ];
   // No manifest: the folder may be gone too (deleted on the server by hand).
   if (m.foldersAt !== m.address || remote.status === 404) {
     for (const path of ["", "blobs/"]) {
@@ -242,7 +244,16 @@ async function contact(
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
   const head = (sha: string) => http({ method: "HEAD", path: `blobs/${sha}`, signal });
-  const asked = await askForBlobs({ entries, server, unnamed: m.unnamed, deleted, known, confirmed, head, over });
+  const asked = await askForBlobs({
+    entries,
+    server,
+    unnamed: m.unnamed,
+    deleted,
+    known,
+    again: new Set(again.map((file) => file.sha256)),
+    head,
+    over,
+  });
   if (asked.problem) return stop(asked.problem, { contactAt, known: [...known] });
   const { gone } = asked;
   const current: MirrorEntry[] = [...entries];

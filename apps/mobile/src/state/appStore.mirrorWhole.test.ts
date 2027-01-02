@@ -147,6 +147,35 @@ describe("an upload that broke off, on a server that keeps what arrived", () => 
     },
   );
 
+  it.each([
+    [false, false],
+    [true, false],
+    [true, true],
+  ])(
+    "names notes the server confirmed before it was full, also when the file is out of reach (no sizes: %s, a HEAD fails: %s)",
+    async (tellsNoSize, headFails) => {
+      const { env, store, state, server, documents, annotated } = await copied();
+      Object.assign(state, { tellsNoSize, full: true });
+      writeFileSync(annotated, MORE);
+      await refreshed(store, state);
+      expect(held(server, shaOf(MORE))).toBe(MORE);
+      Object.assign(state, { full: false, folder: null });
+      await until(() => renameSync(documents, join(env.root, "Documents-out")));
+      if (headFails) {
+        const answers = server.fetch;
+        server.fetch = async (url, init) => {
+          if (init.method !== "HEAD") return answers(url, init);
+          server.fetch = answers;
+          return { status: 503, url, text: async () => "" };
+        };
+        await refreshed(store, state);
+      }
+      await refreshed(store, state);
+      await refreshed(store, state);
+      expect(named(server)).toContain(shaOf(MORE));
+    },
+  );
+
   it.each(["writes more", "deletes the file"])(
     "leaves a server alone that tells no sizes, once the student %s (bug: asked at every refresh)",
     async (then) => {
