@@ -35,6 +35,7 @@ it.each(["moves the file", "renames the file", "moves its folder", "deletes the 
     await until(() => renameSync(to, from));
     for (let i = 0; i < 2; i++) await refreshed(store, state);
     stays();
+    expect(server.requests.slice(asked).filter((one) => /^PUT .*blobs/.test(one))).toEqual([]);
   },
 );
 
