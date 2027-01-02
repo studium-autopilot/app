@@ -1,5 +1,6 @@
 import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
+import { checkPolicy } from "./smokePolicy.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
 /**
  * The Windows app's smoke test (docs/desktop.md): builds the main process and preload, starts Electron from source
@@ -129,26 +130,7 @@ try {
     reach.node !== "undefined"
   )
     fail("bridge without Node");
-  // From a timer: what Playwright evaluates itself is exempt from the page's policy.
-  const runs = await page.evaluate(
-    () =>
-      new Promise((done) => {
-        setTimeout(async () => {
-          const empty = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]);
-          const wasm = await WebAssembly.compile(empty).then(
-            () => true,
-            () => false,
-          );
-          try {
-            done({ wasm, eval: new Function("return true")() });
-          } catch {
-            done({ wasm, eval: false });
-          }
-        });
-      }),
-  );
-  step(`policy ${JSON.stringify(runs)}`);
-  if (!runs.wasm || runs.eval) fail("WebAssembly without eval");
+  await checkPolicy(page, step, fail);
 
   await page.getByText("Abgabe Übungsblatt 4").first().waitFor({ timeout: 60_000 });
   step("Heute shows the next deadline");
