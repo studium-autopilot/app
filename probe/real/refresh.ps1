@@ -1,0 +1,46 @@
+# The refresh while the app is closed, with the real app's package and its demo. refresh.ps1 act | timed | never
+param([string]$Package, [string]$Out, [string]$What)
+New-Item -ItemType Directory -Force $Out, C:\share | Out-Null
+Stop-Process -Name WWAHost, wsl, WindowsTerminal -Force -ErrorAction SilentlyContinue
+& "$Package\setup.ps1" -From $Package -Share C:\share | Select-Object -Last 1
+. C:\probe\lib.ps1
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -ReferencedAssemblies System.Runtime.WindowsRuntime, 'C:\Windows\System32\WinMetadata\Windows.ApplicationModel.winmd', 'C:\Windows\System32\WinMetadata\Windows.Foundation.winmd' -IgnoreWarnings -TypeDefinition @'
+using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
+public class Hand {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, IntPtr e);
+  delegate bool Each(IntPtr w, IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(Each e, IntPtr l); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr w);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w, out uint p); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr w, StringBuilder t, int n);
+  public static string Visible(int[] pids) { var all = new List<string>(); EnumWindows((w, l) => { uint p; GetWindowThreadProcessId(w, out p); if (IsWindowVisible(w) && Array.IndexOf(pids, (int)p) >= 0) { var t = new StringBuilder(99); GetWindowText(w, t, 99); all.Add("'" + t + "'"); } return true; }, IntPtr.Zero); return string.Join(",", all.ToArray()); }
+  // As Windows' timed task does: the package's COM class, then Run.
+  public static void RunTask() { ((Windows.ApplicationModel.Background.IBackgroundTask)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("B0A3E5C7-0F4D-4E5B-8E52-6C1A7F0D2E94")))).Run(null); }
+}
+'@
+function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); try { $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out\$n.png") } catch { "no picture: $_" } }
+function Runs { @(Get-Process 'Studium Autopilot' -ErrorAction SilentlyContinue) }
+function Time { (Get-Date).ToUniversalTime().ToString('HH:mm:ss') }
+$stamp = "$env:LOCALAPPDATA\Packages\$family\LocalCache\Roaming\Studium Autopilot\data\windows-refresh.txt"
+# Watches one run without a window: seconds until it ended, every window seen, and the most memory.
+function Watch-Run($seconds) { $t = Get-Date; $seen = @(); $most = 0
+  while (((Get-Date) - $t).TotalSeconds -lt $seconds) { $r = Runs; if (-not $r) { break }; $w = [Hand]::Visible([int[]]$r.Id); if ($w) { $seen += $w }; $m = ($r | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB; if ($m -gt $most) { $most = $m }; Start-Sleep -Milliseconds 500 }
+  "$(Time) ran $([int]((Get-Date) - $t).TotalSeconds) s, windows seen: [$(($seen | Select-Object -Unique) -join ' ')], at most $([int]$most) MB, still runs: $([bool](Runs))" }
+Open-App '/'; Drive state | Out-Null; Start-Sleep 5; "file after the first start: $(Test-Path $stamp)"; Drive quit; Start-Sleep 6; "app runs: $([bool](Runs))"
+if ($What -eq 'act') {
+  '--- too early'; [Hand]::RunTask(); Start-Sleep 5; "started within the hour: $([bool](Runs))"
+  '--- due'; Set-Content $stamp 0 -NoNewline; Start-Sleep 2; "$(Time) task"; [Hand]::RunTask(); Start-Sleep 2; "started: $([bool](Runs))"; Watch-Run 240; "stamp $(Get-Content $stamp)"
+  '--- the log in the app'; Open-App '/einstellungen/daten'; Drive state; Drive shot "$Out\after-refresh.png"; Drive quit; Start-Sleep 6
+  '--- opened while it refreshes'; Set-Content $stamp 0 -NoNewline; Start-Sleep 1; [Hand]::RunTask(); while (-not (Runs)) { Start-Sleep -Milliseconds 100 }; Start-Sleep -Milliseconds 1500; "before: windows [$([Hand]::Visible([int[]](Runs).Id))]"
+  $t = Get-Date; "started as $([Start]::App($id, ''))"; while (-not [Hand]::Visible([int[]](Runs).Id) -and ((Get-Date) - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 50 }; "window after $([int]((Get-Date) - $t).TotalMilliseconds) ms"; Start-Sleep 4; Shot 'opened-meanwhile'; Start-Sleep 90; "still open: [$([Hand]::Visible([int[]](Runs).Id))]"; Shot 'opened-later'
+  Runs | Stop-Process -Force; Start-Sleep 3
+  '--- opened while it quits, 8 tries'; foreach ($wait in 0, 50, 100, 200, 300, 500, 800, 1200) { Set-Content $stamp 0 -NoNewline; Start-Sleep 1; [Hand]::RunTask(); $n = 0; while ((Runs).Count -lt 3 -and $n++ -lt 100) { Start-Sleep -Milliseconds 100 }
+    while ((Runs).Count -ge 3) { Start-Sleep -Milliseconds 20 }; Start-Sleep -Milliseconds $wait; [void][Start]::App($id, ''); Start-Sleep 9; "after $wait ms: window [$([Hand]::Visible([int[]](@(Runs | % Id) + 0)))]"; Runs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
+  '--- click on news after the app quit'; Open-App '/'; Drive present '/einstellungen/mitteilungen'; Start-Sleep 5; "app runs: $([bool](Runs))"
+  foreach ($k in 0x5B, 0x4E) { [Hand]::keybd_event($k, 0, 0, [IntPtr]::Zero) }; foreach ($k in 0x4E, 0x5B) { [Hand]::keybd_event($k, 0, 2, [IntPtr]::Zero) }; Start-Sleep 5; Shot 'news'
+  [void][Hand]::SetCursorPos(790, 275); Start-Sleep -Milliseconds 500; [Hand]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Hand]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 25; Shot 'news-clicked'; "app runs: $([bool](Runs))"
+} else {
+  if ($What -eq 'never') { Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\$family" -Name Disabled, DisabledByUser, SleepDisabled -Value 1 -Type DWord; 'set to Never, as the switch in Windows writes it' }
+  Set-Content $stamp 0 -NoNewline; "$(Time) waiting for Windows"; $t = Get-Date
+  while (-not (Runs) -and ((Get-Date) - $t).TotalMinutes -lt 34) { Start-Sleep 1 }; "$(Time) started by Windows: $([bool](Runs))"; if (Runs) { Watch-Run 240 } }
+Copy-Item "$d\*.log" $Out; '--- watch.log'; Get-Content "$d\watch.log" | % { $_.Substring(0, [Math]::Min(300, $_.Length)) }

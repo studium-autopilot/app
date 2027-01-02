@@ -17,5 +17,6 @@ if (what === "plan") {
   const plan = rest.map((one) => { const [label, after] = one.split("="); return { id: label, at: now + Number(after) * 1000, title: "Frist morgen", body: `Abgabe ${label} in S100 morgen, 12:00`, route: "/einstellungen/mitteilungen" }; });
   await run(`studiumDesktop.notifications.replace(${JSON.stringify(plan)})`); console.log(`plan handed over, t0 ${Math.floor(now / 1000)}`);
 }
-if (what === "quit" || what === "plan") { await Promise.race([send("Browser.close"), sleep(3000)]); console.log("closed"); }
+if (what === "present") { await run(`studiumDesktop.notifications.present({ title: "Neue Unterlagen", body: "3 neue Unterlagen in S100", route: ${JSON.stringify(rest[0])} })`); await sleep(1500); }
+if (what === "quit" || what === "plan" || what === "present") { await Promise.race([send("Browser.close"), sleep(3000)]); console.log("closed"); }
 process.exit(0);
