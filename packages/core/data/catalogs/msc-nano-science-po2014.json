@@ -342,7 +342,7 @@
         "de",
         "en"
       ],
-      "assessment": "Bericht zum Laborpraktikum",
+      "assessment": "je nach Veranstaltung: Vortrag, Protokoll oder mündliche Prüfung",
       "countsTowardDegree": true
     },
     {
@@ -659,7 +659,6 @@
     {
       "id": "terms",
       "modules": [
-        "BWMA",
         "CWMA",
         "NANO-M8",
         "NANO-M10"
