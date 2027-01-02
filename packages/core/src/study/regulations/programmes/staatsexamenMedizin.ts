@@ -17,8 +17,8 @@ import {
 } from "../generalPartsMedizin";
 import type { StudyRules } from "../types";
 
-const APPLICATION =
-  "Der Antrag muss bis 10. Januar (Prüfung im Frühjahr) oder 10. Juni (Prüfung im Herbst) beim Landesprüfungsamt eingegangen sein. Über „Medizin Online“ reicht das Abschicken; Ausdruck und Unterlagen gehen per Post hin. Fehlende Nachweise nimmt das Amt noch bis zu einem eigenen Stichtag an. Ob du zugelassen wirst, entscheidet das Landesprüfungsamt, nicht die App";
+const application = (portal: string) =>
+  `Der Antrag muss bis 10. Januar (Prüfung im Frühjahr) oder 10. Juni (Prüfung im Herbst) beim Landesprüfungsamt eingegangen sein. Über „${portal}“ reicht das Abschicken; Ausdruck und Unterlagen gehen per Post hin. Fehlende Nachweise nimmt das Amt noch bis zu einem eigenen Stichtag an. Ob du zugelassen wirst, entscheidet das Landesprüfungsamt, nicht die App`;
 
 const WITHDRAWAL =
   "Krank oder verhindert: die Gründe unverzüglich dem Landesprüfungsamt mitteilen. Es genehmigt den Rücktritt nur aus wichtigem Grund und kann ein Attest einer bestimmten Ärztin oder eines bestimmten Arztes verlangen. Ohne Genehmigung ist die Prüfung nicht bestanden";
@@ -62,7 +62,7 @@ export const STAATSEXAMEN_MEDIZIN_RULES: readonly StudyRules[] = [
       },
       {
         title: "Antrag für M1, M2 und M3",
-        wording: APPLICATION,
+        wording: application("Medizin Online"),
         sources: [aeappro("§ 10 Abs. 1, 3 und 4"), lpaHm("Medizin Online")],
       },
       {
@@ -139,8 +139,8 @@ export const STAATSEXAMEN_MEDIZIN_RULES: readonly StudyRules[] = [
       },
       {
         title: "Antrag für Z1, Z2 und Z3",
-        wording: APPLICATION,
-        sources: [zappro("§ 19 Abs. 3, § 20"), lpaZm("Antrag auf Zulassung")],
+        wording: application("Zahnmedizin Online"),
+        sources: [zappro("§ 19 Abs. 3, § 20"), lpaZm("Zahnmedizin Online")],
       },
       {
         title: "Famulatur und Strahlenschutz",

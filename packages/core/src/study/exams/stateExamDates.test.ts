@@ -59,6 +59,21 @@ describe("state exam dates", () => {
     expect(next.join()).not.toContain("Antrag");
   });
 
+  it("name the next sitting after an application or a failed attempt, not the later one the plan names", () => {
+    const m1 = (status: ModuleState["status"], plannedSemester: string, attempt = 1): ModuleState[] => [
+      { code: "HM-M1", status, plannedSemester, attempt },
+    ];
+    const at = (today: IsoDate, modules: ModuleState[]) => days(medicine("SS 2025", modules), today, "HM-M1");
+    expect(at("2027-01-12", m1("registered", "SS 2027"))).toContain("2027-03-16 M1 schriftlich, 1. Tag");
+    expect(at("2027-01-12", m1("registered", "SS 2027"))).toContain(
+      "2027-02-11 M1: letzter Tag für fehlende Nachweise",
+    );
+    for (const state of [m1("failed", "WS 2027/28"), m1("planned", "WS 2027/28", 2)])
+      expect(at("2027-05-03", state)).toContain("2027-08-24 M1 schriftlich, 1. Tag");
+    // After the third attempt no sitting is the student's.
+    expect(at("2027-05-03", m1("failed", "WS 2026/27", 3))).toEqual([]);
+  });
+
   it("remind until the exam is passed", () => {
     const reminded = (modules: ModuleState[]) => {
       const data = { ...medicine("SS 2025", modules), eventStates: [] };

@@ -9,7 +9,8 @@ import {
 import type { ReactNode } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { openPageLink } from "../../runtime/navigation";
-import { examLabel, useModuleColour } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
+import { useModuleColour } from "../model/modules";
 import {
   Button,
   Card,

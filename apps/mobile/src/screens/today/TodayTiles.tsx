@@ -32,7 +32,7 @@ import { useMissingData } from "./useDataState";
 import { breakName } from "../model/calendarNames";
 import { deadlineWhen, eventHref, eventTitle, examSittingLabel, weeksText } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
-import { examLabel } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
 
 /** The semester tile's value and sub-line; the semester strip's header says the same where the strip replaces the tile. */
 export function semesterValue(position: WeekPosition, today: IsoDate): { value: string; sub: string } {

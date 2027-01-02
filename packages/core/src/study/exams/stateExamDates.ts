@@ -76,7 +76,7 @@ export function stateExamEvents(data: StateExamData, today: IsoDate): StudyEvent
   const exams = DATES[catalog.id];
   if (!exams) return [];
   const timeline = studyTimeline(profile, calendar, today, trackRules(catalog, profile.track).regularStudySemesters);
-  const applications = new Map(stateExams(data, timeline, today).map((exam) => [exam.module, exam.applyBy]));
+  const statuses = new Map(stateExams(data, timeline, today).map((exam) => [exam.module, exam]));
   return exams.flatMap(({ module, application, sittings }) => {
     const event = (
       semester: SemesterName,
@@ -98,7 +98,7 @@ export function stateExamEvents(data: StateExamData, today: IsoDate): StudyEvent
       sourceText: source,
       checkedOn: bundled.checkedOn,
     });
-    const applyBy = applications.get(module);
+    const { applyBy, repeat } = statuses.get(module) ?? {};
     const facts = catalog.modules.find((m) => m.code === module);
     const state = stateOf(modules, module);
     const planned = facts && placement(catalog, timeline, facts, state, profile.track)?.semester;
@@ -106,13 +106,17 @@ export function stateExamEvents(data: StateExamData, today: IsoDate): StudyEvent
     const ahead = (one: Sitting | undefined) =>
       one?.events.some((row) => (row.end ?? row.start) >= today) ? one : undefined;
     const own = at(planned);
-    // The planned semester's while any of it lies ahead. Then what the next application is for, and for an exam registered or failed
-    // later than planned the next one there is: after a failed one the office itself summons to it.
-    const late = state !== undefined && ["registered", "running", "failed"].includes(state.status);
+    // Registered or summoned to a repeat, the next one there is, whatever semester the plan names. Else the planned semester's while
+    // any of it lies ahead, then what the next application is for.
+    const next = repeat === "summons" || state?.status === "registered" || state?.status === "running";
     const sitting =
       application === undefined || (state && isDone(state.status))
         ? own
-        : (ahead(own) ?? ahead(at(applyBy && semesterOfDate(applyBy))) ?? (late ? sittings.find(ahead) : undefined));
+        : repeat === "over"
+          ? undefined
+          : next
+            ? sittings.find(ahead)
+            : (ahead(own) ?? ahead(at(applyBy && semesterOfDate(applyBy))));
     return [
       ...(application && applyBy !== undefined
         ? [

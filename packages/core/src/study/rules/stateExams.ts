@@ -20,13 +20,20 @@ export interface StateExamStatus {
   missing: readonly ModuleCode[];
   /**
    * The day an application has to have arrived by: the printed one in the exam's planned semester, and once that semester is over
-   * the next one. Absent once the student is registered or has passed, and after a failed attempt, where the office itself summons
-   * to the next date.
+   * the next one. Absent once the student is registered or has passed, and for a repeat.
    */
   applyBy?: IsoDate;
+  /**
+   * After a failed attempt: the office itself summons to the next date, whatever semester the student plans it for (`summons`), or
+   * both repeats are used up (`over`).
+   */
+  repeat?: "summons" | "over";
   /** The end of the last study semester the university's ordinance names, and whether only the application has to be in by then. */
   latest?: { date: IsoDate; applied: boolean; met: boolean };
 }
+
+/** Each state exam can be repeated twice (§ 20 Abs. 1 ÄApprO, §§ 38, 54, 78 ZApprO). */
+const STATE_EXAM_ATTEMPTS = 3;
 
 export function stateExams(
   data: Pick<StudyData, "catalog" | "calendar" | "profile" | "modules">,
@@ -48,8 +55,17 @@ export function stateExams(
         rule.requires.includes(id) && (pool.kind === "modules" || pool.kind === "choose") ? pool.codes : [],
       ),
     ];
-    const status = stateOf(data.modules, rule.module)?.status ?? "open";
-    const day = status === "open" ? applicationDay(rule.module, rule.applyBy) : undefined;
+    const state = stateOf(data.modules, rule.module);
+    const status = state?.status ?? "open";
+    const attempt = state?.attempt ?? 1;
+    const waiting = status === "open" || status === "planned";
+    const repeat =
+      status === "failed" && attempt >= STATE_EXAM_ATTEMPTS
+        ? "over"
+        : status === "failed" || (waiting && attempt > 1)
+          ? "summons"
+          : undefined;
+    const day = waiting && !repeat ? applicationDay(rule.module, rule.applyBy) : undefined;
     // An exam can't be applied for on the day its predecessor is: a plan that lies behind leaves the later one without a day.
     const applyBy = day !== undefined && (before?.applyBy === undefined || before.applyBy < day) ? day : undefined;
     before = {
@@ -58,13 +74,14 @@ export function stateExams(
       required,
       missing: required.filter((code) => !passed(code)),
       ...(applyBy === undefined ? {} : { applyBy }),
+      ...(repeat === undefined ? {} : { repeat }),
       ...(rule.latest === undefined
         ? {}
         : {
             latest: {
               date: nthStudySemester(profile, calendar, today, rule.latest.studySemester).end,
               applied: rule.latest.applied === true,
-              met: passed(rule.module) || (rule.latest.applied === true && status !== "open"),
+              met: passed(rule.module) || (rule.latest.applied === true && (!waiting || repeat !== undefined)),
             },
           }),
     };

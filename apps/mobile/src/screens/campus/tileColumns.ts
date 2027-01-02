@@ -144,7 +144,7 @@ const SUFFIX_SYMBOLS: readonly (readonly [string, SFSymbol])[] = [
   ["-ausland", "person.3"],
   ["-fachschaft", "person.3"],
   ["-landespruefungsamt", "building.columns"],
-  ["-medizin-online", "doc.text"],
+  ["medizin-online", "doc.text"],
   ["-moses", "calendar"],
   ["-simed", "calendar"],
   ["-zamed", "calendar"],

@@ -7,7 +7,8 @@ import { ExamRow, examTitle } from "../dates/ExamRow";
 import { examPills, examReadiness, examRegistration } from "../dates/examState";
 import { withdrawDay } from "../dates/withdrawal";
 import { useOpenExam } from "../dates/useOpenExam";
-import { examLabel, useModuleColour } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
+import { useModuleColour } from "../model/modules";
 import { cardShared, examPin, soonExams, type ExamTime } from "./examTime";
 
 /**

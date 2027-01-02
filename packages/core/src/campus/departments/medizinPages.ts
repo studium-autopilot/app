@@ -68,11 +68,19 @@ export const MEDIZIN_LINKS: readonly Portal[] = [
     "Termine, Merkblätter und Anträge für Z1, Z2 und Z3",
     `${RP}/zahnmedizin/`,
   ),
-  ...both(
-    "medizin-online",
+  entry(
+    "medizin",
+    "online",
     "Medizin Online",
     "Antrag auf Zulassung zur Staatsprüfung",
     `${RP}/ausbildung-medizin/seiten/medizin-online/`,
+  ),
+  entry(
+    "zahnmedizin",
+    "online",
+    "Zahnmedizin Online",
+    "Antrag auf Zulassung zur Staatsprüfung",
+    `${RP}/ausbildung-zahnarzt-2/zahnmedizin-online/`,
   ),
   ...both(
     "pruefungsamt",

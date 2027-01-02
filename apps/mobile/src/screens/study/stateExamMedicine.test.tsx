@@ -3,6 +3,7 @@
  * without a Gesamtnote, and where the timetable is, since the app can't have it.
  */
 import {
+  berlinToUtc,
   bundledCatalog,
   formsGesamtnote,
   overallGrade,
@@ -11,6 +12,7 @@ import {
   type Exam,
   publishedCalendar,
   studyProgress,
+  widgetSnapshot,
   type ModuleState,
   type StudyData,
 } from "@studium-autopilot/core";
@@ -26,7 +28,9 @@ vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rn
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
-import { elsewhereText, planElsewhere } from "../model/planElsewhere";
+import { emptyWeekText } from "../../../widgets/today";
+import { createStudyView, type StudyInput } from "../../services/studyView";
+import { elsewhereText, facultyExamines, planElsewhere } from "../model/planElsewhere";
 import { chipLabel } from "../dates/calendarModel";
 import { examLabel } from "../model/moduleNames";
 import { weeksText } from "../model/events";
@@ -35,9 +39,8 @@ import { standingTile } from "../today/gradeTile";
 import { GradeCard } from "./GradeCard";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { journeySteps } from "./journeySteps";
-import { StateExams } from "./StateExams";
+import { stateExamLine, StateExams } from "./StateExams";
 import { modelPlanGrid, planColumns } from "./semesterPlan";
-import { stateExamLine } from "./stateExamText";
 import { attemptChoices, moduleItems } from "./studyModel";
 import { studyRuleGroups } from "./studyRules";
 import { StudySummary } from "./StudySummary";
@@ -91,7 +94,10 @@ describe("state exams on Studium", () => {
     const first = (status: ModuleState["status"], grade?: number, today = TODAY) =>
       screens(medicine, "SS 2025", [{ code: "HM-M1", status, ...(grade ? { grade } : {}) }], today).lines[0];
     expect(first("registered")).toMatchObject({ next: "angemeldet" });
+    expect(first("planned")).toMatchObject({ next: "Antrag bis 10.01.2027" });
     expect(first("failed")?.next).toContain("lädt dich das Landesprüfungsamt");
+    const last = screens(medicine, "SS 2025", [{ code: "HM-M1", status: "failed", attempt: 3 }]).lines[0];
+    expect(last?.next).toBe("nicht bestanden: Wie es weitergeht, sagt dir das Landesprüfungsamt");
     expect(first("passed", 2.5)).toMatchObject({ next: "bestanden · 2,5", tone: "good" });
     expect(first("open", undefined, "2027-01-11")).toMatchObject({
       next: "Antragsfrist war der 10.01.2027",
@@ -214,6 +220,25 @@ describe("a state exam's days", () => {
   });
 });
 
+it("the widgets name the portal on a teaching day instead of calling it free", () => {
+  const { study } = screens(medicine, "WS 2024/25");
+  const data = { ...study, events: [], eventStates: [] } as StudyData;
+  const clock = { now: () => berlinToUtc("2027-01-12", 600) };
+  const empty = (name?: string) =>
+    emptyWeekText(
+      widgetSnapshot(data, { series: [], sessions: [] }, clock, name).weeks[0]?.empty ?? null,
+      "2027-01-12",
+    );
+  expect(empty(planElsewhere(medicine).timetable?.name)).toBe("Stundenplan: Moses-Med");
+  expect(empty()).toBe("Keine Lehrveranstaltungen");
+});
+
+it("only what the faculty examines is looked up in its portal", () => {
+  const examined = medicine.modules.filter(facultyExamines).map((module) => module.code);
+  expect(examined).toEqual(expect.arrayContaining(["HM-01", "HM-11", "HM-30"]));
+  for (const code of ["HM-10", "HM-EH", "HM-KPD", "HM-FAM", "HM-PJ", "HM-BP1"]) expect(examined).not.toContain(code);
+});
+
 describe("attempts", () => {
   it("offer Humanmedizin's once-only fourth, but not in a state exam", () => {
     expect(attemptChoices(medicine, "HM-06", undefined)).toEqual(["1", "2", "3", "4"]);
@@ -225,4 +250,39 @@ describe("attempts", () => {
 it("Heute's line counts Zahnmedizin's first proof", () => {
   expect(deadlinesLine(screens(dentistry, "WS 2026/27").progress.ects)).toBe("1. LN 0 / 1");
   expect(deadlinesLine(screens(dentistry, "WS 2026/27", passed("ZM-06")).progress.ects)).toBe("1. LN erbracht");
+});
+
+const NONE = { series: [], sessions: [] };
+const input = (programme: string): StudyInput => {
+  const catalog = bundledCatalog(programme);
+  return {
+    catalog,
+    calendar: publishedCalendar(),
+    profile: profileInCatalog(catalog, { programme, studyStart: "SS 2025", track: "open", leaveSemesters: [] }),
+    modules: [],
+    central: [],
+    offers: [],
+    interests: { followedGroups: new Set(), hiddenTopics: new Set(), inDepartment: false },
+    ilias: [],
+    own: [],
+    eventStates: [],
+    courses: [],
+    memberships: [],
+    timetables: { central: NONE, alma: NONE },
+    hiddenSeries: new Set(),
+    iliasGroups: [],
+    groupChoices: new Map(),
+    today: "2027-01-02",
+  };
+};
+
+it("lists the M1's application and days for a student of medicine, and none for another programme", () => {
+  const view = createStudyView();
+  const given = input("stex-humanmedizin-po2016");
+  const study = view.study(given);
+  expect(study.events.map((event) => event.title)).toEqual(
+    expect.arrayContaining(["Antrag auf Zulassung: M1", "M1 schriftlich, 1. Tag"]),
+  );
+  expect(view.study(given)).toBe(study);
+  expect(createStudyView().study(input("ecoba-po2023")).events).toEqual([]);
 });

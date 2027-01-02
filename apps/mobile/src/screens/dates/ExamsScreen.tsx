@@ -29,7 +29,7 @@ import {
   useTheme,
 } from "../../ui";
 import { eventHref } from "../model/events";
-import { examLabel } from "../model/modules";
+import { examLabel } from "../model/moduleNames";
 import { planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";

@@ -133,6 +133,24 @@ describe("state exams", () => {
       ).toBeUndefined();
   });
 
+  it("keep their day while the exam is only planned: nobody has applied yet", () => {
+    const planned = (code: string): ModuleState[] => [{ code, status: "planned" }];
+    expect(exam(medicine, "HM-M1", "SS 2025", "2027-01-02", planned("HM-M1")).applyBy).toBe("2027-01-10");
+    const third = exam(dentistry, "ZM-Z3", "WS 2022/23", "2027-01-02", planned("ZM-Z3"));
+    expect(third).toMatchObject({ applyBy: "2027-06-10", latest: { applied: true, met: false } });
+  });
+
+  it("are repeated on the office's summons, however the repeat is planned, and twice at most", () => {
+    const repeat = (status: ModuleState["status"], attempt?: number) =>
+      exam(medicine, "HM-M1", "SS 2025", "2027-05-03", [{ code: "HM-M1", status, ...(attempt ? { attempt } : {}) }]);
+    for (const state of [repeat("failed"), repeat("failed", 2), repeat("planned", 2), repeat("open", 3)]) {
+      expect(state.repeat).toBe("summons");
+      expect(state.applyBy).toBeUndefined();
+    }
+    expect(repeat("failed", 3).repeat).toBe("over");
+    expect(repeat("registered", 3).repeat).toBeUndefined();
+  });
+
   it("never name one day for two exams in a row", () => {
     // Both planned semesters are over: the M2 can only follow the M1.
     const [first, second] = studyProgress(data(medicine, "WS 2018/19"), "2026-11-02").stateExams;

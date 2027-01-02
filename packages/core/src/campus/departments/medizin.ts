@@ -38,6 +38,7 @@ const INFODESK: Omit<Contact, "id" | "department"> = {
   source,
 };
 
+const DENTISTRY_OFFICE = `${RP}/ausbildung-zahnarzt/seiten/ansprechpartner/`;
 const STATE_OFFICE: Omit<Contact, "id" | "department"> = {
   name: "Landesprüfungsamt",
   about: "Staatsprüfungen: Antrag, Zulassung, Nachteilsausgleich, Rücktritt, Zeugnis. Unterlagen nur per Post",
@@ -183,7 +184,15 @@ export const MEDIZIN_CONTACTS: readonly Contact[] = [
     web: `${HM}/pruefungsamt_hm-zm`,
     source: { url: `${HM}/pruefungsamt_hm-zm`, checked: CHECKED },
   },
-  { id: "zahnmedizin-landespruefungsamt", department: "zahnmedizin", ...STATE_OFFICE },
+  {
+    id: "zahnmedizin-landespruefungsamt",
+    department: "zahnmedizin",
+    ...STATE_OFFICE,
+    people: [{ name: "Annika Haake", phone: "+49 711 904-39229" }],
+    phone: "+49 711 904-39229",
+    web: DENTISTRY_OFFICE,
+    source: { url: DENTISTRY_OFFICE, checked: "2027-01-02" },
+  },
   {
     id: "zahnmedizin-fachschaft",
     department: "zahnmedizin",

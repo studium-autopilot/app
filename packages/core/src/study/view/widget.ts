@@ -63,12 +63,20 @@ export interface WidgetDue {
   resit: boolean;
 }
 
+/** As the week grid's, or the portal that holds the timetable where the app can't have it: no widget calls such a day free. */
+export type WidgetEmptyWeek = EmptyWeek | { kind: "elsewhere"; portal: string };
+
 export interface WidgetSnapshot {
   /** Instant of writing (ms since epoch). */
   generatedAt: number;
   today: IsoDate;
   /** The plan week and the two after it. */
-  weeks: readonly { monday: IsoDate; isoWeek: number; empty: EmptyWeek | null; sessions: readonly WidgetSession[] }[];
+  weeks: readonly {
+    monday: IsoDate;
+    isoWeek: number;
+    empty: WidgetEmptyWeek | null;
+    sessions: readonly WidgetSession[];
+  }[];
   /** Every open deadline Heute's tile may name (`matters`) and every exam of the chosen sittings, interim tests flagged. */
   due: readonly WidgetDue[];
 }
@@ -91,7 +99,12 @@ function dueRow(data: StudyData, kind: WidgetDue["kind"], event: StudyEvent, end
   };
 }
 
-export function widgetSnapshot(data: StudyData, timetable: Timetable, clock: Clock): WidgetSnapshot {
+export function widgetSnapshot(
+  data: StudyData,
+  timetable: Timetable,
+  clock: Clock,
+  timetableIn?: string,
+): WidgetSnapshot {
   const generatedAt = clock.now();
   const now = toBerlin(generatedAt);
   const today = now.date;
@@ -116,7 +129,11 @@ export function widgetSnapshot(data: StudyData, timetable: Timetable, clock: Clo
       placeholder: item.placeholder,
       ...(item.startsOn !== undefined ? { startsOn: item.startsOn } : {}),
     }));
-    return { monday: grid.monday, isoWeek: grid.isoWeek, empty: grid.empty, sessions };
+    const empty: WidgetEmptyWeek | null =
+      timetableIn !== undefined && grid.empty?.kind === "noSessions"
+        ? { kind: "elsewhere", portal: timetableIn }
+        : grid.empty;
+    return { monday: grid.monday, isoWeek: grid.isoWeek, empty, sessions };
   });
   const due = [
     ...deadlines(data, today)
