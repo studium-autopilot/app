@@ -57,11 +57,11 @@ describe("B.Sc. Hebammenwissenschaft", () => {
   });
 
   it("counts the thesis and the modules of the state exam twice and cuts after one decimal", () => {
-    // (6 · 3,3 + 2 · 6 · 1,3 + 2 · 15 · 1,0) / (6 + 12 + 30) = 65,4 / 48 = 1,3625, cut to 1,3.
+    // (6 · 3,3 + 2 · 6 · 2,0 + 2 · 15 · 1,0) / (6 + 12 + 30) = 73,8 / 48 = 1,5375, cut to 1,5 (each once: 1,47, cut to 1,4).
     const grade = (id: ProgrammeId, transcript: readonly ModuleState[]) =>
       overallGrade(bundledCatalog(id), transcript, "standard", []).grade;
-    expect(grade(PO2024, [passed("HEB-1.2", 3.3), passed("HEB-6.1", 1.3), passed("HEB-7.3", 1.0)])).toBe(1.3);
-    expect(grade(PO2020, [passed("HEB20-1.3", 3.3), passed("HEB20-6.1", 1.3), passed("HEB20-7.2", 1.0)])).toBe(1.3);
+    expect(grade(PO2024, [passed("HEB-1.2", 3.3), passed("HEB-6.1", 2.0), passed("HEB-7.3", 1.0)])).toBe(1.5);
+    expect(grade(PO2020, [passed("HEB20-1.3", 3.3), passed("HEB20-6.1", 2.0), passed("HEB20-7.2", 1.0)])).toBe(1.5);
   });
 
   it("has modules due by the 3rd semester, which are no Orientierungsprüfung", () => {
