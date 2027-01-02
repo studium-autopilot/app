@@ -5,11 +5,13 @@
 export const deniedText = (system: "ios" | "android"): string =>
   `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
 
-/** Under "Mitteilungen erlauben": what rings, and in the Windows app (`desktop`) when, as it must run for it (docs/desktop.md). */
-export const allowDetail = (desktop: boolean): string =>
-  desktop
-    ? "Solange die App offen ist, auch minimiert. Verpasstes der letzten 24 Stunden kommt beim nächsten Start."
-    : "Pflichtfristen, Prüfungen, Unterlagen und Änderungen";
+/** Under "Mitteilungen erlauben": what rings, and in the Windows app (`desktop`) when: closed too, or only while it runs (docs/desktop.md). */
+export const allowDetail = (desktop: boolean, whenClosed: boolean): string => {
+  if (!desktop) return "Pflichtfristen, Prüfungen, Unterlagen und Änderungen";
+  return whenClosed
+    ? "Auch wenn die App geschlossen ist. War der PC aus, kommt Verpasstes der letzten 24 Stunden nach dem Einschalten."
+    : "Solange die App offen ist, auch minimiert. Verpasstes der letzten 24 Stunden kommt beim nächsten Start.";
+};
 
 /** When "Neue Unterlagen" rings; the Windows app (`desktop`) has no background refresh. */
 export const newDocumentsDetail = (desktop: boolean): string =>

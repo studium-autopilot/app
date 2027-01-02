@@ -40,6 +40,7 @@ const bridge: DesktopBridge = {
   appVersion: info?.appVersion ?? "",
   documentsFolder: info?.documentsFolder ?? "",
   attachmentsFolder: info?.attachmentsFolder ?? "",
+  remindersWhenClosed: info?.remindersWhenClosed ?? false,
   uni: {
     text: call(CHANNELS.uniText),
     download: call(CHANNELS.uniDownload),

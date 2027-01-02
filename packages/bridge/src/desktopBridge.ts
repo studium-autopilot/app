@@ -217,8 +217,9 @@ export interface DesktopReminder extends DesktopNotification {
 }
 
 /**
- * The student's reminders (`apps/desktop/src/main/notifier.ts`): the main process keeps the plan and shows each one when it is due
- * while the app runs, and what it missed in the last 24 hours at the next start.
+ * The student's reminders: in the Store package Windows holds the plan and shows each one when it is due
+ * (`apps/desktop/src/main/windowsReminders.ts`). Otherwise the main process does while the app runs (`notifier.ts`). What was missed in
+ * the last 24 hours shows afterwards.
  */
 export interface DesktopNotifications {
   /** The whole plan instead of the one before; empty while the student's switch is off. */
@@ -272,6 +273,8 @@ export interface DesktopBridge {
   readonly documentsFolder: string;
   /** The folder of `DESKTOP_ATTACHMENTS` on disk, for the `file://` URIs of opened mail attachments. */
   readonly attachmentsFolder: string;
+  /** Windows itself holds the reminders and shows them while the app is closed: the Store package only. */
+  readonly remindersWhenClosed: boolean;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
   readonly suggestions: DesktopSuggestions;

@@ -1,5 +1,5 @@
 import { Linking, Platform } from "react-native";
-import { desktopScreens } from "../../native/desktopPlatform";
+import { desktopScreens, remindersWhenClosed } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
 import { allowDetail, deniedText, newDocumentsDetail } from "./notificationText";
 import { RowGroup, SettingRow } from "../../ui";
@@ -18,6 +18,7 @@ export function NotificationSettings() {
   // While the system hasn't answered, neither on nor off is true, so the others don't grey either.
   const off = notifications !== "on" && notifications !== "unknown";
   const desktop = desktopScreens();
+  const allowed = allowDetail(desktop, remindersWhenClosed());
   return (
     <RowGroup>
       {notifications === "denied" ? (
@@ -31,12 +32,12 @@ export function NotificationSettings() {
           onPress={() => void Linking.openSettings()}
         />
       ) : notifications === "unknown" ? (
-        <SettingRow symbol="bell" title="Mitteilungen erlauben" detail={allowDetail(desktop)} state="Wird geprüft" />
+        <SettingRow symbol="bell" title="Mitteilungen erlauben" detail={allowed} state="Wird geprüft" />
       ) : (
         <SettingRow
           symbol="bell"
           title="Mitteilungen erlauben"
-          detail={allowDetail(desktop)}
+          detail={allowed}
           active={notifications === "on"}
           toggle={{ value: notifications === "on", onChange: (on) => void actions.settings.setNotifications(on) }}
         />

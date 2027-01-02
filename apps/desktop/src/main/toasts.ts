@@ -21,6 +21,8 @@ export interface ToastDeps {
 
 export interface Toasts {
   show(notification: DesktopNotification): void;
+  /** A click on a reminder Windows showed for the app (`handover.ts`): opens its page as a click on one of these does. */
+  clicked(route: string): void;
   /** The clicked notification's route, once; null when none waits. */
   takeOpened(): string | null;
 }
@@ -28,13 +30,15 @@ export interface Toasts {
 export function createToasts({ create, opened, onFailed }: ToastDeps): Toasts {
   const shown: Toast[] = [];
   let waiting: string | null = null;
+  const clicked = (route: string) => {
+    waiting = route;
+    opened();
+  };
   return {
+    clicked,
     show({ title, body, route }) {
       const toast = create({ title, body, silent: true });
-      toast.once("click", () => {
-        waiting = route;
-        opened();
-      });
+      toast.once("click", () => clicked(route));
       toast.on("failed", (_event, reason) => onFailed(reason));
       shown.push(toast);
       if (shown.length > KEPT) shown.shift();

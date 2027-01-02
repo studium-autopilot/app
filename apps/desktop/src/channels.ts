@@ -87,6 +87,7 @@ export interface DesktopInfo {
   appVersion: string;
   documentsFolder: string;
   attachmentsFolder: string;
+  remindersWhenClosed: boolean;
 }
 
 /** Channels the main process sends to the page (one-way, never invoked). */

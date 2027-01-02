@@ -82,8 +82,8 @@ export const takesSwitches = (build: BuildKind, packaged: boolean): boolean =>
 const isFilePath = (arg: string): boolean => /^(?:[A-Za-z]:\\|\\\\[^\\])/.test(arg);
 
 /**
- * How Windows starts the installed app for a click on a notification left from before it was closed (COM's own argument; Electron
- * registers the app for it). It names no page: the app opens as from the Start menu.
+ * How Windows starts the app for a click on a notification while it is closed (COM's own argument). It names no page: a reminder's
+ * comes through COM afterwards (`handover.ts`), and for any other notification the app opens as from the Start menu.
  */
 const isNotificationClick = (arg: string): boolean => arg === "-Embedding";
 

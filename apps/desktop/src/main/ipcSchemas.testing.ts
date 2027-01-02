@@ -27,7 +27,12 @@ export function setupHarness() {
     throw new Error("handler body should not have run");
   };
   const deps = {
-    info: { appVersion: "1.0.11", documentsFolder: "C:\\Docs", attachmentsFolder: "C:\\Temp" },
+    info: {
+      appVersion: "1.0.11",
+      documentsFolder: "C:\\Docs",
+      attachmentsFolder: "C:\\Temp",
+      remindersWhenClosed: false,
+    },
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
     central: rejectTouch,
     suggest: rejectTouch,

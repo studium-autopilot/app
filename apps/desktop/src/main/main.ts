@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { connect as connectTcp } from "node:net";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   BrowserWindow,
   Menu,
@@ -35,6 +35,8 @@ import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
+import { routeOfClick } from "./handover";
+import { runHelper } from "./helper";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
@@ -56,6 +58,7 @@ import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
+import { createWindowsReminders } from "./windowsReminders";
 import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
@@ -63,6 +66,8 @@ declare const SA_BUILD: BuildKind;
 const build: BuildKind = SA_BUILD;
 /** `APP_ID` of `scripts/installer.mjs`, written in by the build too. */
 declare const SA_APP_ID: string;
+/** `CLICK_CLASS_ID` of `scripts/storeExtensions.mjs`. */
+declare const SA_CLICK_CLASS_ID: string;
 const APP_ID = SA_APP_ID;
 const switches = takesSwitches(build, app.isPackaged);
 const launch = launchOf(process.argv, {
@@ -178,16 +183,26 @@ function start(profileFolder: string | null, query: string): void {
     },
     onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
   });
-  const reminders = createNotifier({
-    plan: planFile(join(profile.data, "reminders.json")),
-    clock: systemClock,
-    show: toasts.show,
-    onError: (error) =>
-      console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code),
-  });
+  // Only a Store package has the identity Windows takes reminders from (`scripts/storeExtensions.mjs`).
+  const remindersWhenClosed = process.windowsStore === true;
+  const onError = (error: unknown) =>
+    console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code);
+  const reminders = remindersWhenClosed
+    ? createWindowsReminders({ run: runHelper(join(dirname(process.execPath), "reminders.exe")), onError })
+    : createNotifier({
+        plan: planFile(join(profile.data, "reminders.json")),
+        clock: systemClock,
+        show: toasts.show,
+        onError,
+      });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
-    info: { appVersion: app.getVersion(), documentsFolder: profile.documents, attachmentsFolder: attachments },
+    info: {
+      appVersion: app.getVersion(),
+      documentsFolder: profile.documents,
+      attachmentsFolder: attachments,
+      remindersWhenClosed,
+    },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
     suggest: createSuggestionPost((url, init) => fetch(url, init)),
@@ -273,6 +288,14 @@ function start(profileFolder: string | null, query: string): void {
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
   reminders.check();
+  if (remindersWhenClosed) {
+    // A click can have started the app. Electron takes it from Windows only once it was asked for notifications at all.
+    Notification.isSupported();
+    Notification.handleActivation((click) => {
+      const route = routeOfClick(click.arguments);
+      if (route !== null) toasts.clicked(route);
+    });
+  }
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -287,6 +310,8 @@ if (launch.kind === "refused") {
   const { profileFolder, query } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
+  // The class the package's manifest names for clicks.
+  if (process.windowsStore) app.setToastActivatorCLSID(SA_CLICK_CLASS_ID);
   // Windows files a notification under the app it knows by this id, the installer's. A Store package has its own from Windows, and a
   // start from source must not take it: Windows would send the installed app's clicks to the bare Electron.
   if (app.isPackaged && !process.windowsStore) app.setAppUserModelId(APP_ID);

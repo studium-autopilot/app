@@ -16,6 +16,9 @@ const harnessDesktop =
  */
 export const desktopScreens = (): boolean => harnessDesktop || insideDesktopApp();
 
+/** Whether reminders ring while the app is closed: in the Store package, which the harness shows, not in the installer's app. */
+export const remindersWhenClosed = (): boolean => desktopBridge()?.remindersWhenClosed ?? true;
+
 /**
  * Darstellung for the Windows app's window: react-native-web has no `Appearance.setColorScheme`, and its `useColorScheme` follows
  * the page's `prefers-color-scheme`, which the main process sets for Hell and Dunkel. Outside the app nothing (the harness takes
