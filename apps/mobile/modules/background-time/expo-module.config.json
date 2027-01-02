@@ -1,7 +1,10 @@
 {
-  "platforms": ["apple"],
+  "platforms": ["apple", "android"],
   "apple": {
     "modules": ["BackgroundTimeModule"],
     "appDelegateSubscribers": ["AppRefreshSubscriber"]
+  },
+  "android": {
+    "modules": ["io.github.pdotwalt.studiumautopilot.backgroundtime.BackgroundTimeModule"]
   }
 }

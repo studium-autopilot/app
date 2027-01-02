@@ -262,7 +262,8 @@ const config: ExpoConfig = {
     // Android's own runtime line: its native code differs from iOS's runtime 12, and no update may cross between them. Raise it
     // (a8, …) in the commit that changes Android's native code; its binary asks runtime-a7/ on the site above (withUpdateUrl).
     // a5 has a4's native code: only comments in the modules and plugins changed, which the fingerprint reads too. a6 updates
-    // expo-background-task and expo-task-manager. a7 adds react-native-svg, as iOS's runtime 12 does.
+    // expo-background-task and expo-task-manager. a7 adds react-native-svg, as iOS's runtime 12 does,
+    // and the wait that lets the nightly refresh go on without a screen (modules/background-time).
     runtimeVersion: "a7",
     // The connector's `/approve/<token>` as a verified App Link (its assetlinks.json names this package and its signing
     // certificates): the approval sheet opens without a chooser. Only that path; the app's own scheme needs no filter here.

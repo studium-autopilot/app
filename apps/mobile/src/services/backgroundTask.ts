@@ -12,28 +12,24 @@
  */
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
-import { AppRegistry, Platform } from "react-native";
 import { inAppRefresh } from "../native/backgroundTime";
+import type { NightTimers } from "../native/nightTimers";
 
 const BACKGROUND_REFRESH_TASK = "studium-autopilot-refresh";
 /** Minutes; the system treats it as a lower bound, not a schedule. */
 const MINIMUM_INTERVAL_MINUTES = 60;
 /**
- * Android pauses JavaScript timers in the background unless a headless JS task runs, so expo-task-manager starts one under this
- * key while a run lasts. Its own registers a task that ends at once, and the timers stopped with it: the budget, the throttles'
- * waits and the requests' time limits never fired, and a run hung until the app came to the front. This one never ends by itself;
- * expo-task-manager ends it from native code when the run is done. Registered after expo-task-manager's (its import above), so
- * this one is used.
+ * `run` gets a signal that fires when iOS ends the task before it is done (never on Android), and whether this is iOS's short app
+ * refresh. `timers`: Android's, whose JavaScript timers stand still in the background.
  */
-const KEEP_TIMERS_TASK = "expo-task-manager";
-
-/** `run` gets a signal that fires when iOS ends the task before it is done (never on Android), and whether this is iOS's short app refresh. */
-export function defineBackgroundRefresh(run: (expired: AbortSignal, short: boolean) => Promise<void>): void {
+export function defineBackgroundRefresh(
+  run: (expired: AbortSignal, short: boolean) => Promise<void>,
+  timers: NightTimers | null = null,
+): void {
   if (TaskManager.isTaskDefined(BACKGROUND_REFRESH_TASK)) return;
-  if (Platform.OS === "android")
-    AppRegistry.registerHeadlessTask(KEEP_TIMERS_TASK, () => () => new Promise<void>(() => undefined));
   TaskManager.defineTask(BACKGROUND_REFRESH_TASK, async () => {
     const expired = new AbortController();
+    const release = timers?.hold();
     const subscription = BackgroundTask.addExpirationListener(() => expired.abort());
     try {
       await run(expired.signal, inAppRefresh());
@@ -42,6 +38,7 @@ export function defineBackgroundRefresh(run: (expired: AbortSignal, short: boole
       return BackgroundTask.BackgroundTaskResult.Failed;
     } finally {
       subscription.remove();
+      release?.();
     }
   });
 }

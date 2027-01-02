@@ -1,0 +1,16 @@
+// A wait for the nightly refresh that needs no screen (`src/native/nightTimers.ts`).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.backgroundtime"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}

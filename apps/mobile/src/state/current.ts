@@ -5,13 +5,16 @@
  */
 import { createExpoDeps } from "../native/expoDeps";
 import { showNotificationsInForeground } from "../native/expoNotifier";
+import { nativeNightTimers } from "../native/nightTimers";
 import { arrivalOver } from "../runtime/arrival";
 import { defineBackgroundRefresh } from "../services/backgroundTask";
 import { createAppStore } from "./appStore";
 
+// Before the store: what it sets from now on is a timer that also fires at night.
+const timers = nativeNightTimers();
 export const store = createAppStore({ ...createExpoDeps(), questionMayCome: arrivalOver });
 // A database that can't be opened shows on the screens (`failed`); `ready` rejecting must not be an unhandled rejection too.
 void store.ready.catch(() => undefined);
 
-defineBackgroundRefresh((expired, short) => store.backgroundRefresh(expired, short));
+defineBackgroundRefresh((expired, short) => store.backgroundRefresh(expired, short), timers);
 showNotificationsInForeground();
