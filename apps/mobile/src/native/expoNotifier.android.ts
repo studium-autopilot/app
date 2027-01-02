@@ -1,16 +1,18 @@
 /**
  * Android's `Notifier` on expo-notifications: the same plan and texts as iOS (`expoNotifier.ts`), each notification in the
- * channel of its switch (`NotificationTarget`), with the page a tap opens. No notification shows on a secure lock screen, under
- * any of the student's lock-screen settings: the app's native part makes each one secret (plugins/android/notifications), and
- * the shade shows it whole after unlock. The channels ask to be secret too, but Android leaves a channel's lock-screen setting to
- * the student and ignores an app's (a new channel reads "no override"), so the notification's own visibility is what counts.
- * Silent as iOS's, which plays no sound for them either; a banner as iOS's (high importance). Date triggers run on inexact
- * alarms: the app holds no exact-alarm permission, so a reminder may come some minutes late (at most an hour, Android's limit
- * for an inexact alarm).
+ * channel of its switch (`NotificationTarget`), with the page a tap opens. The lock screen shows them as an iPhone's does, in the
+ * neutral words of `notificationText.ts`; a student who hides sensitive content there gets Android's own placeholder (private:
+ * plugins/android/notifications). The channels ask for the same, but Android leaves a channel's lock-screen setting to the
+ * student and ignores an app's (a new channel reads "no override"), so the notification's own visibility is what counts.
+ * Silent as iOS's, which plays no sound for them either; a banner as iOS's (high importance). A reminder rings on time once the
+ * student has allowed exact alarms ("Pünktlich erinnern", `punctual`), which expo-notifications then plans by itself; without, up to
+ * an hour late (Android's limit for an inexact alarm), later still while the battery saver is on.
  */
 import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 import { androidPermission, keystoreAskedMark, type AskedMark } from "./expoNotifierPermission.android";
 import type { NotificationChannelId, NotificationContent, Notifier } from "./notifier";
+import { movePlan, type ReminderSystem } from "./pendingReminders";
 
 export { showNotificationsInForeground } from "./expoNotifierForeground";
 
@@ -38,7 +40,7 @@ function setUpChannels(): Promise<void> {
       Notifications.setNotificationChannelAsync(id, {
         ...channel,
         importance: Notifications.AndroidImportance.HIGH,
-        lockscreenVisibility: Notifications.AndroidNotificationVisibility.SECRET,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
         sound: null,
         enableVibrate: false,
         showBadge: false,
@@ -46,6 +48,30 @@ function setUpChannels(): Promise<void> {
     ),
   ).then(() => undefined);
 }
+
+/** Its moment has passed. expo says it as `value` on Android (`DateTrigger` in its NotificationTriggers.kt). */
+const isOver = (trigger: Notifications.NotificationTrigger): boolean =>
+  trigger !== null && "value" in trigger && typeof trigger.value === "number" && trigger.value <= Date.now();
+
+const reminders: ReminderSystem<Notifications.NotificationRequest> = {
+  // Without exact alarms Android may ring one up to an hour late and lists it until then: the new plan no longer has it, and it
+  // must still come.
+  pending: async () =>
+    (await Notifications.getAllScheduledNotificationsAsync()).filter(({ trigger }) => !isOver(trigger)),
+  // Every one is set again, in place: an alarm set before the student allowed exact ones would stay late.
+  same: () => false,
+  add: (n) =>
+    Notifications.scheduleNotificationAsync({
+      identifier: n.id,
+      content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: n.target.channel },
+    }),
+  remove: (id) => Notifications.cancelScheduledNotificationAsync(id),
+  limit: Infinity,
+};
+
+/** Android 12: the first version that asks the student about exact alarms. */
+const ASKS_EXACT_ALARMS = 31;
 
 export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Notifier {
   // Each notification names its channel, and one whose channel is missing lands in expo's fallback channel, outside the one the
@@ -72,17 +98,18 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
     replaceScheduled(list) {
       const run = replacing.then(async () => {
         await ready();
-        await Notifications.cancelAllScheduledNotificationsAsync();
-        for (const n of list) {
-          await Notifications.scheduleNotificationAsync({
-            identifier: n.id,
-            content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
-            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: n.target.channel },
-          });
-        }
+        // Nothing planned means reminders are switched off: everything goes, whatever Android says is pending.
+        await (list.length ? movePlan(reminders, list) : Notifications.cancelAllScheduledNotificationsAsync());
       });
       replacing = run.catch(() => undefined);
       return run;
+    },
+    punctual: {
+      allowed: async () =>
+        Number(Platform.Version) < ASKS_EXACT_ALARMS
+          ? null
+          : (await Notifications.getExactAlarmPermissionsAsync()).granted,
+      open: async () => void (await Notifications.requestExactAlarmPermissionsAsync()),
     },
     async present(n) {
       await ready();

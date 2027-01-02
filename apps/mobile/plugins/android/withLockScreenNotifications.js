@@ -1,9 +1,9 @@
 /**
- * A secure lock screen shows none of the app's notifications, under every lock-screen setting of the student's (rule 10,
- *), and a tap opens the page the notification is about: copies `notifications/*.kt` into the
- * app's sources and declares their receiver in place of expo-notifications' own, with the same actions (scheduling, the alarm,
- * the reboot, an app update). expo-notifications sends each of them to the app's receiver that answers the action, so with its
- * own removed every notification is built through `LockScreenPresentation`.
+ * The lock screen shows the app's notifications as the student's lock-screen setting says, in words made for it (rule 10), and a
+ * tap opens the page the notification is about: copies `notifications/*.kt` into the app's sources and declares their receiver in
+ * place of expo-notifications' own, with the same actions (scheduling, the alarm, the reboot, an app update). expo-notifications
+ * sends each of them to the app's receiver that answers the action, so with its own removed every notification is built through
+ * `LockScreenPresentation`.
  */
 // Expo loads config plugins with require(), so this file is CommonJS and runs in Node.
 /* global require, module, __dirname */

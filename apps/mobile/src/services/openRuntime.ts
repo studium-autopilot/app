@@ -80,6 +80,7 @@ export async function openRuntime(
     learning,
     // Asked only once the first screen stands (`createAppStore`): iOS may leave the question open for minutes.
     notifications: device.notificationsOn ? "unknown" : "off",
+    punctualReminders: null,
     answers: openAnswers(),
     docs: {
       store: await openDocumentStore(db, stamper),

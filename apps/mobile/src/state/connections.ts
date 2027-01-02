@@ -163,6 +163,8 @@ export interface ConnectionsSnapshot {
    * "unknown" (iOS hasn't answered since the launch) claims neither.
    */
   notifications: "on" | "off" | "undetermined" | "denied" | "unknown";
+  /** Android: whether reminders ring on time (`Notifier.punctual`); null where there is nothing to allow, or not known yet. */
+  punctualReminders: boolean | null;
   /** The last 20 finished refreshes, newest first. */
   refreshRuns: readonly RefreshRun[];
 }

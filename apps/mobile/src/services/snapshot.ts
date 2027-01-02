@@ -243,6 +243,7 @@ export function createSnapshotBuilder(
           rt.uni.refresh,
           central(rt.device.central),
           rt.notifications,
+          rt.punctualReminders,
           rt.device.refreshRuns,
         ),
         settings(

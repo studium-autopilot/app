@@ -178,7 +178,7 @@ const actionsOf = (receiver: Receiver) =>
   (receiver["intent-filter"] ?? []).flatMap((filter) => filter.action.map((a) => a.$["android:name"] ?? ""));
 
 describe("Android's lock-screen notifications (rule 10)", () => {
-  // Every notification is built by the app's receiver, which makes it secret (LockScreenPresentation.kt). With expo's receiver
+  // Every notification is built by the app's receiver, which says what the lock screen shows of it (LockScreenPresentation.kt). With expo's receiver
   // beside it, the order of the manifest would decide which one builds a notification.
   it("replace expo-notifications' receiver with the app's, for every action expo's own answers", async () => {
     const expo = expoReceiver();
@@ -246,6 +246,37 @@ describe("Android's lock-screen notifications (rule 10)", () => {
     } finally {
       rmSync(projectRoot, { recursive: true, force: true });
     }
+  });
+});
+
+// Reminders on time ask the student (expoNotifier.android.ts); the permission that asks nobody is for alarm clocks and calendars.
+it("Android may ask for exact alarms, and never takes them unasked", () => {
+  expect(config.android?.permissions).toEqual(["android.permission.SCHEDULE_EXACT_ALARM"]);
+});
+
+describe("Android's German activity", () => {
+  const GERMAN_PLUGIN = "./plugins/android/withGermanActivity";
+  type GermanPlugin = (config: ExpoConfig) => {
+    mods: { android: { mainActivity: Mod<GradleFile>; appBuildGradle: Mod<GradleFile> } };
+  };
+
+  it("starts with German, and the bundle keeps the German texts for every phone, once per prebuild", async () => {
+    expect(config.plugins).toContain(GERMAN_PLUGIN);
+    const bare = { name: config.name, slug: config.slug };
+    const run = async (modName: "mainActivity" | "appBuildGradle", contents: string) => {
+      const modRequest = { platform: "android", modName, projectRoot: ".", nextMod: async (next: unknown) => next };
+      const mod = (require(`${GERMAN_PLUGIN}.js`) as GermanPlugin)(bare).mods.android[modName];
+      const modResults = { language: modName === "mainActivity" ? "kt" : "groovy", contents };
+      return (await mod({ ...bare, modResults, modRequest })).modResults.contents;
+    };
+    const activity = await run("mainActivity", "class MainActivity : ReactActivity() {\n}\n");
+    expect(activity).toMatch(
+      /ReactActivity\(\) \{\n[\s\S]*override fun attachBaseContext[\s\S]*Locale\.GERMANY[\s\S]*\n\}\n$/,
+    );
+    expect(await run("mainActivity", activity)).toBe(activity);
+    const gradle = await run("appBuildGradle", "android {\n}\n");
+    expect(gradle).toMatch(/^android \{\n[\s\S]*bundle \{ language \{ enableSplit = false \} \}[\s\S]*\n\}\n$/);
+    expect(await run("appBuildGradle", gradle)).toBe(gradle);
   });
 });
 

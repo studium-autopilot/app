@@ -6,6 +6,7 @@
     "android.permission.POST_NOTIFICATIONS": "expo-notifications: the local reminders of deadlines, exams and study time (Android 13 asks).",
     "android.permission.RECEIVE_BOOT_COMPLETED": "expo-notifications, expo-task-manager and WorkManager: reminders and the refresh scheduled again after a restart.",
     "android.permission.WAKE_LOCK": "WorkManager: the background refresh finishes while the screen is off.",
+    "android.permission.SCHEDULE_EXACT_ALARM": "expo-notifications: reminders to the minute, once the student allows it in Android's settings (\"Pünktlich erinnern\").",
     "android.permission.VIBRATE": "The template and expo-haptics: the app's haptic feedback and a reminder's vibration.",
     "io.github.pdotwalt.studiumautopilot.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION": "androidx.core: the app's own signature permission that keeps its runtime receivers private."
   },

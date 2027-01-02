@@ -20,8 +20,7 @@ import { openStorage, settleStorage } from "../services/documentStorage";
 import { backgroundHold } from "../services/backgroundHold";
 import { connectorIdle } from "../services/connector/idle";
 import { clearAttachments } from "../services/mail";
-import { askSystem } from "../services/notificationAnswer";
-import { replanNotifications } from "../services/notifications";
+import { learnAnswers, replanNotifications } from "../services/notifications";
 import { openRuntime } from "../services/openRuntime";
 
 import { sendProgrammeRequest } from "../services/programmeRequest";
@@ -120,7 +119,7 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
   /** The system's question about notifications stands over the app's screens, never over the splash. */
   const questionMayCome = () => ready.then(() => deps.questionMayCome?.());
   /** Einstellungen shows the system's answer once it is there; no screen waits for it. */
-  const learnAnswer = async (r: Runtime) => void (r.notifications === "unknown" && (await askSystem(r)));
+  const learnAnswer = (r: Runtime) => learnAnswers(r, () => builder.study(r));
 
   async function init(): Promise<void> {
     // Every synced write (a stamp of the device's clock) asks for a sync a few seconds later.
