@@ -339,7 +339,7 @@ const config: ExpoConfig = {
     "expo-background-task",
     // Local notifications only: without a server there is no push, so no aps-environment entitlement (the plugin's default).
     ["expo-notifications", { enableRemoteNotifications: false }],
-    // Android: no notification on a secure lock screen (secret, rule 10), and a tap opens its page.
+    // Android: the lock screen shows notifications as the student set it there (rule 10: no titles), and a tap opens the page.
     "./plugins/android/withLockScreenNotifications",
     // Android: the system's dialogs in the app are German, as on iOS (CFBundleLocalizations).
     "./plugins/android/withGermanActivity",

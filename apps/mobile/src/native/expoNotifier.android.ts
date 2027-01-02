@@ -1,12 +1,12 @@
 /**
  * Android's `Notifier` on expo-notifications: the same plan and texts as iOS (`expoNotifier.ts`), each notification in the
- * channel of its switch (`NotificationTarget`), with the page a tap opens. No notification shows on a secure lock screen, under
- * any of the student's lock-screen settings: the app's native part makes each one secret (plugins/android/notifications), and
- * the shade shows it whole after unlock. The channels ask to be secret too, but Android leaves a channel's lock-screen setting to
- * the student and ignores an app's (a new channel reads "no override"), so the notification's own visibility is what counts.
- * Silent as iOS's, which plays no sound for them either; a banner as iOS's (high importance). Date triggers run on inexact
- * alarms: the app holds no exact-alarm permission, so a reminder may come some minutes late (at most an hour, Android's limit
- * for an inexact alarm).
+ * channel of its switch (`NotificationTarget`), with the page a tap opens. The lock screen shows them as an iPhone's does, in the
+ * neutral words of `notificationText.ts`; a student who hides sensitive content there gets Android's own placeholder (private:
+ * plugins/android/notifications). The channels ask for the same, but Android leaves a channel's lock-screen setting to the
+ * student and ignores an app's (a new channel reads "no override"), so the notification's own visibility is what counts.
+ * Silent as iOS's, which plays no sound for them either; a banner as iOS's (high importance). A reminder rings on time once the
+ * student has allowed exact alarms ("Pünktlich erinnern", `punctual`), which expo-notifications then plans by itself; without, up to
+ * an hour late (Android's limit for an inexact alarm), later still while the battery saver is on.
  */
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
@@ -39,7 +39,7 @@ function setUpChannels(): Promise<void> {
       Notifications.setNotificationChannelAsync(id, {
         ...channel,
         importance: Notifications.AndroidImportance.HIGH,
-        lockscreenVisibility: Notifications.AndroidNotificationVisibility.SECRET,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
         sound: null,
         enableVibrate: false,
         showBadge: false,

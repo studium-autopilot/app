@@ -178,7 +178,7 @@ const actionsOf = (receiver: Receiver) =>
   (receiver["intent-filter"] ?? []).flatMap((filter) => filter.action.map((a) => a.$["android:name"] ?? ""));
 
 describe("Android's lock-screen notifications (rule 10)", () => {
-  // Every notification is built by the app's receiver, which makes it secret (LockScreenPresentation.kt). With expo's receiver
+  // Every notification is built by the app's receiver, which says what the lock screen shows of it (LockScreenPresentation.kt). With expo's receiver
   // beside it, the order of the manifest would decide which one builds a notification.
   it("replace expo-notifications' receiver with the app's, for every action expo's own answers", async () => {
     const expo = expoReceiver();

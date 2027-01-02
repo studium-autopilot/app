@@ -6,12 +6,12 @@ import expo.modules.notifications.notifications.model.NotificationBehaviorRecord
 import expo.modules.notifications.service.delegates.ExpoPresentationDelegate
 
 /**
- * How the app's notifications are built on top of expo's: a tap opens the page each is about ([tapIntent]), and no notification
- * shows on a secure lock screen at all (rule 10), whatever the student chose for sensitive content there. A private notification
- * with a neutral public version would not do: Android's default lock-screen setting shows every notification whole, so the
- * public version would only count when the student hides sensitive content. Secret hides it under every setting; after unlock
- * the shade shows it whole, as iOS shows its previews only when unlocked by default. The notification's own visibility decides:
- * Android keeps a channel's lock-screen setting for the student and ignores the one an app asks for (expoNotifier.android.ts).
+ * How the app's notifications are built on top of expo's: a tap opens the page each is about ([tapIntent]), and the lock screen
+ * shows each as an iPhone's does (Philip, 02.01.2027), since its words are made to be read there by anyone near the phone: kinds
+ * and module codes, never a course's or an assignment's title (src/services/notificationText.ts; expoNotifier.android.test.ts
+ * holds it). Private, not public: a student who hides sensitive content on the lock screen gets Android's "contents hidden"
+ * there instead. The notification says it itself: Android keeps a channel's lock-screen setting for the student and ignores the
+ * one an app asks for.
  */
 class LockScreenPresentation(context: Context) : ExpoPresentationDelegate(context) {
   override suspend fun createNotification(
@@ -19,7 +19,7 @@ class LockScreenPresentation(context: Context) : ExpoPresentationDelegate(contex
     notificationBehavior: NotificationBehaviorRecord?,
   ): android.app.Notification {
     val built = super.createNotification(notification, notificationBehavior)
-    built.visibility = android.app.Notification.VISIBILITY_SECRET
+    built.visibility = android.app.Notification.VISIBILITY_PRIVATE
     tapIntent(context, notification)?.let { built.contentIntent = it }
     return built
   }
