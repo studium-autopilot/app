@@ -36,14 +36,24 @@ describe("--expect-in-view", () => {
       <div style="${cut}">Volkswirtschaftslehre</div>
       <div style="width:300px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis">Statistik</div>
       <div style="height:20px; line-height:20px; width:60px; overflow:hidden">Erste Zeile und zweite</div>
+      <button aria-label="Betriebswirtschaftslehre" style="${cut}">Betriebswirtschafts&shy;lehre</button>
+      <button aria-label="Recht" style="width:200px">Recht</button>
       <button aria-label="Zu heute" style="width:20px; height:20px"></button>
       <button aria-label="Weg" style="width:20px; height:20px; opacity:0"></button>
       <div style="margin-top:400px">Unten</div>`);
     const seen = await inView(page);
     const shows = (text) => holds(checkOf("expect-in-view", text), seen);
-    expect(["Prüfungsphase", "Statistik", "Zu heute"].filter((text) => !shows(text))).toEqual([]);
+    expect(["Prüfungsphase", "Statistik", "Recht", "Zu heute"].filter((text) => !shows(text))).toEqual([]);
     expect(
-      ["Versteckt", "Durchsichtig", "Volkswirtschaftslehre", "Erste Zeile und zweite", "Weg", "Unten"].filter(shows),
+      [
+        "Versteckt",
+        "Durchsichtig",
+        "Volkswirtschaftslehre",
+        "Betriebswirtschaftslehre",
+        "Erste Zeile und zweite",
+        "Weg",
+        "Unten",
+      ].filter(shows),
     ).toEqual([]);
     await page.close();
   });

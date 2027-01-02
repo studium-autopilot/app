@@ -1,5 +1,5 @@
 /** Journey definitions (onboardingToday) for scripts/journeys.mjs. */
-import { aria, ecoba, expect, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
+import { aria, ecoba, expect, inView, IPHONE, MENU, monday, next, showAll, tab, tap } from "../journeys-args.mjs";
 
 export const onboardingTodayJourneys = [
   // Termine, Prüfungen
@@ -74,6 +74,8 @@ export const onboardingTodayJourneys = [
         "Tutorien-Anmeldung S100 Mathe (ILIAS) Gruppe 2 · läuft seit Do 15.10., 18:00",
         "Prüfungsanmeldung Haupttermin WS 2026/27 öffnet in 21 Tagen · bis Mo 18.01.",
       ),
+      // The link brings the open registrations into sight, under a month as tall as the screen.
+      ...inView("Tutorien-Anmeldung S100 Mathe (ILIAS)"),
       "--tap-exact",
       "In Alma öffnen",
       ...expect("# opened: https://alma.uni-tuebingen.de/"),

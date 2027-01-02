@@ -35,6 +35,7 @@ export interface MonthGridProps {
 /** A canvas' cells this wide hold titles; narrower ones, and a phone's at any width (they are lower), hold module codes. */
 const TITLED = 84;
 const CODES = 2;
+const CODES_PAD = 3;
 /** What the day's number and the paddings take of a titled cell's first line. */
 const BESIDE = 38;
 
@@ -152,7 +153,7 @@ function Week({
               {titled ? null : (
                 <View style={[styles.codes, inMonth ? null : styles.outside]}>
                   {codes.slice(0, codes.length > CODES ? CODES - 1 : CODES).map((entry) => (
-                    <CodeChip key={entry.id} entry={entry} />
+                    <CodeChip key={entry.id} entry={entry} width={cell - 2 * CODES_PAD} />
                   ))}
                   {codes.length > CODES ? (
                     <Txt variant="mini" tone="muted" center>
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
   weekName: { flex: 1, minWidth: 0, textAlign: "right", paddingRight: 3 },
   lanes: { position: "absolute", left: 0, right: 0 },
   corner: { position: "absolute", right: 4, top: 6 },
-  codes: { gap: 1, paddingHorizontal: 3 },
+  codes: { gap: 1, paddingHorizontal: CODES_PAD },
   outside: { opacity: 0.5 },
   dot: { alignItems: "center", paddingTop: 3 },
 });
