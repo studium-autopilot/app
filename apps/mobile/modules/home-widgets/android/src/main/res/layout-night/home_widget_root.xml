@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Each scheme's root has only its own slot. A drawing fills both, and Android skips what isn't there, so the launcher switches
+     between light and dark by itself, on every Android version (HomeWidget.kt). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+  <FrameLayout
+    android:id="@id/home_widget_dark"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+</FrameLayout>

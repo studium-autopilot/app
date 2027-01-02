@@ -15,9 +15,8 @@ interface HeldLink {
 }
 
 let held: HeldLink | null = null;
-// Whether the student has seen the app's pages since its process started. A tap after Android ended the process reaches the
-// router as a link to the running app (Android hands it the restored activity's old link as the start one), so the router's own
-// flag can't tell a start from a running app; this can.
+// Whether the student has seen the app's pages since its process started. The router's own flag says only which way a link came:
+// one can also reach the app as a running one while it still starts.
 let shown = false;
 const listeners = new Set<() => void>();
 

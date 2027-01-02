@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- not_keyguard: from Android 16's second update on, a home-screen widget could otherwise be put on the lock screen, which never
+     shows what this one may (AGENTS.md). updatePeriodMillis 0: the widget sets its own alarms, which don't wake the phone. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/home_widget_learn_description"
+  android:initialLayout="@layout/home_widget_root"
+  android:minWidth="130dp"
+  android:minHeight="130dp"
+  android:minResizeWidth="130dp"
+  android:minResizeHeight="130dp"
+  android:previewImage="@drawable/home_widget_learn_preview"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="2"
+  android:targetCellHeight="2"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen|not_keyguard" />
