@@ -1,0 +1,5 @@
+﻿# Round 13: the board without its news, for the film.
+param([string]$Out, [string]$Probe)
+. "$Probe\store\lib.ps1"; Up; Start-Sleep 2; Click 965 54; Start-Sleep 4; Shot '1-settings'; Names (Board) | Select-Object -First 40; Press '[Ss]how or hide feeds|[Ff]eeds' (Board); Start-Sleep 3; Shot '2-feeds'; Names (Board) | Select-Object -First 40
+'== film'; $t = [Diagnostics.Stopwatch]::StartNew(); [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip' -OutFile C:\ff.zip -UseBasicParsing; New-Item -ItemType Directory -Force C:\ff | Out-Null; & tar.exe -xf C:\ff.zip -C C:\ff --strip-components=1; "$([int]$t.Elapsed.TotalSeconds) s, $(Test-Path C:\ff\bin\ffmpeg.exe)"
+& C:\ff\bin\ffmpeg.exe -hide_banner -loglevel error -f gdigrab -framerate 10 -t 3 -i desktop -pix_fmt yuv420p "$Out\try.mp4" 2>&1 | Select-Object -First 5; (Get-Item "$Out\try.mp4").Length
