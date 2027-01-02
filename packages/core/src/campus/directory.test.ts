@@ -205,6 +205,36 @@ describe("campusDirectory", () => {
     for (const id of ["bed-sport-po2015", "bed-sport-po2026", "med-sport-po2018"]) expect(office(id), id).toBe(false);
   });
 
+  it("gives each degree of the theologies its own adviser and pages, and the Lehramt's only to the Lehramt", () => {
+    const own = (id: Parameters<typeof campusDirectory>[0], department: string) => {
+      const { contacts, links } = campusDirectory(id);
+      const mine = (entry: { department?: string }) => entry.department === department;
+      return [
+        ...contacts.filter((c) => mine(c) && c.id.endsWith("-studienfachberatung")).map((c) => c.email),
+        ...ids(links.filter(mine)).filter((id) => /-(?:lehramt|bachelor|master|studium)$/.test(id)),
+      ];
+    };
+    const catholic = "studienberatung@kath-theologie.uni-tuebingen.de";
+    expect(own("hf-katholische-theologie-po2015", "kaththeol")).toEqual([catholic, "kaththeol-ba-studium"]);
+    expect(own("magister-theologiae-po2015", "kaththeol")).toEqual([catholic, "kaththeol-magister-studium"]);
+    expect(own("theologische-hauptpruefung-po2015", "kaththeol")).toEqual([
+      catholic,
+      "kaththeol-hauptpruefung-studium",
+    ]);
+    expect(own("bed-katholische-theologie-po2015", "kaththeol")).toEqual([
+      catholic,
+      "kaththeol-bachelor",
+      "kaththeol-master",
+    ]);
+    const advisers = {
+      "hf-islamische-theologie-po2023": ["abdelaali.el-maghraoui@zith.uni-tuebingen.de", "zith-hauptfach-studium"],
+      "nf-islamische-theologie-po2023": ["abdelaali.el-maghraoui@zith.uni-tuebingen.de", "zith-nebenfach-studium"],
+      "ma-islamische-praktische-theologie-po2020": ["mahmoud.abdallah@zith.uni-tuebingen.de", "zith-master"],
+      "bed-islamische-religionslehre-po2020": ["joerg-imran.schroeter@uni-tuebingen.de", "zith-lehramt"],
+    } as const;
+    for (const [id, expected] of Object.entries(advisers)) expect(own(id, "zith"), id).toEqual(expected);
+  });
+
   it("scopes neuphilologie entries to M.A. Literatur- und Kulturtheorie without B.A. Internationale Literaturen", () => {
     const neuphil = campusDirectory("ma-literatur-und-kulturtheorie-po2022");
     const deptContacts = neuphil.contacts.filter((c) => c.department === "neuphilologie");

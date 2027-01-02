@@ -108,6 +108,24 @@ describe("studyRuleGroups: Zusatzleistungen", () => {
   });
 });
 
+describe("studyRuleGroups: an ordinance's own rules", () => {
+  const groups = (catalog: StudyData["catalog"]) =>
+    studyRuleGroups({ catalog, profile: { track: "standard" } } as unknown as StudyData, progress, (kind) => kind);
+
+  it("puts the languages first, and names the part whose rule it is in a degree made of parts", () => {
+    replaced.additional = undefined;
+    replaced.allExamsBy = undefined;
+    const [magister] = groups(bundledCatalog("magister-theologiae-po2015"));
+    expect(magister?.title).toBe("Sprachnachweise");
+    expect(plain(magister?.lines[0]?.text)).toMatch(/^Latein, Griechisch und Hebräisch vor der Grundlagenphase/);
+    const parts = ["hf-religionswissenschaft-po2023", "nf-katholische-theologie-po2015"] as const;
+    const [composed] = groups(catalogOf({ programme: parts[0], parts }));
+    expect(plain(composed?.lines[0]?.text)).toMatch(
+      /^Katholische Theologie: Latein, \(Bibel-\)Griechisch oder Hebräisch/,
+    );
+  });
+});
+
 describe("studyRuleGroups: all exams by", () => {
   // The Informatik department's Besondere Teile keep the Prüfungsanspruch where the student isn't at fault (Bachelors § 14 S. 2,
   // KogWis § 12 S. 2, Masters § 14 S. 2, Machine Learning § 13 S. 2), and so do Psychologie's (B.Sc. § 13 S. 2, polyvalent

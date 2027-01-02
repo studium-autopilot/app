@@ -24,7 +24,7 @@ import {
   poLabel,
   poMeta,
   programmeGroups,
-  renamedLine,
+  programmeLine,
   rowNames,
   studyStartChoices,
   type PickerRow,
@@ -42,7 +42,7 @@ import { studyYears } from "./onboardingSteps";
  * where the student picks their programme from the university's list: one the app doesn't have picks the app's restricted mode,
  * one it has picks its family, as a row of the list would. A row leaves out the degree every
  * programme of its tab starts with ("M.Sc." under Master: `rowNames`), so fewer names wrap. A renamed programme has a row under
- * each name, the former one saying what it is called now (`renamedLine`); both rows are the one programme, so both carry its
+ * each name, the former one saying what it is called now (`programmeLine`); both rows are the one programme, so both carry its
  * mark, and the study start decides the PO as for any other. Above it all a search field: while something is typed, the
  * programmes of every degree it finds (`programmeHits`) stand in for the tabs and their list, and "Mein Studiengang fehlt" stays
  * under them. Also the Studiengang sheet of Einstellungen.
@@ -79,12 +79,12 @@ export function ProgrammeStep({
     onPicked(family);
   };
   const programmeRow = (one: PickerRow, title: string) => {
-    const renamed = renamedLine(one);
+    const line = programmeLine(one);
     return (
       <Row
         key={`${one.family.family} ${one.name}`}
         title={title}
-        {...(renamed ? { meta: renamed } : {})}
+        {...(line ? { meta: line } : {})}
         end={{ kind: "pick", picked: current === one.family.family }}
         onPress={() => pick(one.family)}
       />

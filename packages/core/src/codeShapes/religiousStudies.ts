@@ -6,7 +6,8 @@ export const RELIGIOUS_STUDIES_SHAPES: readonly CodeShape[] = [
     // Katholisch-Theologische Fakultät, printed with a space: BAOS 1 and BAHS 5.1 (B.A. Hauptfach), NFOS 1 and NFHS 5.2 (Nebenfach),
     // MOP 1, MGP 9 and MVP 3 (Magister and Theologische Hauptprüfung). No other handbook prints these letters before a number.
     department: "kaththeol",
-    pattern: "(?:BAOS [1-4]|BAHS (?:5\\.[1-6]|[1-4]|[67])|NFOS [12]|NFHS (?:5\\.[12]|[1-4])|MOP [1-5]|MGP [1-9]|MVP [1-9])",
+    pattern:
+      "(?:BAOS [1-4]|BAHS (?:5\\.[1-6]|[1-4]|[67])|NFOS [12]|NFHS (?:5\\.[12]|[1-4])|MOP [1-5]|MGP [1-9]|MVP [1-9])",
     inText: true,
     examples: ["BAOS 1", "BAHS 5.6", "NFHS 5.1", "MOP 5", "MGP 9", "MVP 1"],
   },

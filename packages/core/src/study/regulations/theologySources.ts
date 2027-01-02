@@ -36,6 +36,12 @@ export const magisterHandbook = from(
   `${KATHTHEOL}modulhandbuecher-der-derzeit-angebotenen-studiengaenge/`,
   "handbook",
 );
+export const kathBaHandbook = (part: "Hauptfach" | "Nebenfach") =>
+  from(
+    `Modulhandbuch B.A. Katholische Theologie, ${part} 2026`,
+    `${KATHTHEOL}modulhandbuecher-der-derzeit-angebotenen-studiengaenge/`,
+    "handbook",
+  );
 /** AmtlBek 2018 Nr. 22, S. 958-975. */
 export const iptAt = from("AT M.A. Praktische Islamische Theologie 2018", `${AMTLBEK}2018/`);
 /** AmtlBek 2018 Nr. 22, S. 976-980. */

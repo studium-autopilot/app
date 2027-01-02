@@ -10,8 +10,7 @@ const HF = bt("BT B.A. Islamische Theologie (Hauptfach) 2023", 2023);
 const NF = bt("BT B.A. Islamische Theologie (Nebenfach) 2023", 2023);
 const krpo = bt("KRPO 2021", 2021);
 
-const baPo = (source: RuleSource) =>
-  ({ name: "PO 2023", from: "WS 2022/23", until: null, sources: [source] }) as const;
+const baPo = (source: RuleSource) => ({ name: "PO 2023", from: "WS 2022/23", until: null, sources: [source] }) as const;
 
 export const ISLAMISCHE_THEOLOGIE_RULES: readonly StudyRules[] = [
   {

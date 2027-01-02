@@ -1,4 +1,4 @@
-import { isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
+import { catalogOf, isOtherProgramme, semesterOfDate, studySemesterNumber } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
@@ -33,7 +33,13 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
   const known = !unanswered && !other;
-  const plan = useMemo(() => (known ? planOf(study, draft.track) : null), [known, study, draft.track]);
+  // The start as typed, before it is stored: where modules run only every second year, it decides which plan is the student's.
+  const start = started ? draft.studyStart : null;
+  const catalog = useMemo(() => catalogOf({ ...study.profile, studyStart: start }), [study.profile, start]);
+  const plan = useMemo(
+    () => (known ? planOf({ catalog, profile: study.profile }, draft.track) : null),
+    [known, catalog, study.profile, draft.track],
+  );
   const now = started
     ? studySemesterNumber(
         { ...study.profile, studyStart: draft.studyStart, leaveSemesters: [] },
@@ -41,7 +47,10 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
         semesterOfDate(today),
       )
     : null;
-  const id = known ? `${study.catalog.id} ${typeof draft.track === "string" ? draft.track : ""}` : "none";
+  const moved = catalog !== catalogOf({ ...study.profile, studyStart: null });
+  const id = known
+    ? `${catalog.id} ${typeof draft.track === "string" ? draft.track : ""}${moved ? " odd" : ""}`
+    : "none";
   const empty = other ? NO_PLAN : known ? NO_TRACK_PLAN : "Hier entsteht dein Musterstudienplan.";
   if (size === "strip")
     return (
