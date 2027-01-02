@@ -1,0 +1,27 @@
+// Android's home-screen widgets (`src/native/widgets.android.ts`), drawn with Android's own widget views.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.pdotwalt.studiumautopilot'
+version = '1.0.0'
+
+// The app's display serif, from the one file the app itself loads: a widget is drawn by the launcher, which finds only resources.
+def fontResources = layout.buildDirectory.dir("generated/home-widgets/res").get().asFile
+def fonts = tasks.register("widgetFonts", Copy) {
+  from file("$projectDir/../../../assets/fonts/VollkornLF-Medium.ttf")
+  rename { "home_widget_display.ttf" }
+  into new File(fontResources, "font")
+}
+
+android {
+  namespace "io.github.pdotwalt.studiumautopilot.homewidgets"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  sourceSets.main.res.srcDirs += fontResources
+}
+
+tasks.named("preBuild") { dependsOn fonts }

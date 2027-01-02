@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The names and descriptions of the iOS widgets (app.config.ts), and what their layouts say before the app wrote anything;
+       apps/mobile/widgets/androidWidgets.test.ts compares them. -->
+  <string name="home_widget_next">Nächste Frist</string>
+  <string name="home_widget_next_description">Die nächste Frist oder Prüfung.</string>
+  <string name="home_widget_next_none">Noch keine Termine</string>
+  <string name="home_widget_learn">Lernen</string>
+  <string name="home_widget_learn_description">Deine Lernzeit heute und die fälligen Karten.</string>
+  <string name="home_widget_learn_none">Noch nichts geplant</string>
+
+  <item type="id" name="home_widget_light" />
+  <item type="id" name="home_widget_dark" />
+  <dimen name="home_widget_radius">16dp</dimen>
+</resources>

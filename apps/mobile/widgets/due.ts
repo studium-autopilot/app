@@ -3,6 +3,7 @@
  * and drops a row once it passed, for days without the app running.
  */
 import { addDays, daysBetween, type BerlinTime, type WidgetDue, type WidgetSnapshot } from "@studium-autopilot/core";
+import { eventRoute } from "../src/services/notificationTarget";
 import { nameForms } from "../src/ui/charts/pure";
 import { dayMonth, distance, joinParts, plural, shortDate, time } from "../src/ui/text";
 import { inlineLine, lockLine, setText, type Room } from "./fit";
@@ -128,6 +129,7 @@ function item(due: WidgetDue, at: BerlinTime, fit: DueFit): DueItem {
     // a title without a code by its first words where it doesn't fit ("Anmeldefrist Steuern… heute"): the countdown stays whole.
     // "Frist B110 in 28 Tagen" says of a period too that it is due then; with "endet" it ran past the line.
     inline: due.moduleCode === undefined ? inlineLine(due.title ?? coded, countdown, fit.inline) : `${coded} ${soon}`,
+    route: eventRoute(due.id),
   };
 }
 

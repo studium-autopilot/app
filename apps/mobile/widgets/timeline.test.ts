@@ -34,6 +34,7 @@ function session(date: string, start: string, end: string, extra: Partial<Widget
 }
 
 const due = (kind: WidgetDue["kind"], start: string, end: string, extra: Partial<WidgetDue> = {}): WidgetDue => ({
+  id: `${kind}-${end}`,
   kind,
   start,
   end,

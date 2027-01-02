@@ -84,6 +84,8 @@ export interface DueItem {
   dialUnit: string;
   /** One line above the clock: "Frist B110 in 3 Tagen"; a central title only without a module code, and only where it fits ("Frist heute"). */
   inline: string;
+  /** The page a tap opens (Android; an iOS widget opens the app as it was): the event's. */
+  route: string;
 }
 
 export interface NextProps {
@@ -137,6 +139,8 @@ export interface LearnProps {
   inline: string;
   /** Cards due, for the round lock-screen widget. */
   count: string;
+  /** The page a tap opens (Android, as `DueItem.route`): the Lernplan, or Karteikarten when only cards wait. */
+  route: string;
 }
 
 export interface SessionRow {

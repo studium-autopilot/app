@@ -16,9 +16,9 @@ import { SMALLEST_SIZES, type WidgetSizes } from "./size";
 import { nextProps, todayProps } from "./today";
 import { weekProps } from "./week";
 
-const DAYS = 7;
+export const TIMELINE_DAYS = 7;
 /** WidgetKit keeps a timeline in memory; a week of entries for a busy timetable stays far below this. */
-const MAX_ENTRIES = 60;
+export const TIMELINE_MAX_ENTRIES = 60;
 
 export interface TimelineEntry<P> {
   date: Date;
@@ -44,7 +44,7 @@ function timeline<P>(instants: readonly number[], propsAt: (at: BerlinTime, ms: 
     if (json === previous) continue;
     previous = json;
     entries.push({ date: new Date(ms), props });
-    if (entries.length === MAX_ENTRIES) break;
+    if (entries.length === TIMELINE_MAX_ENTRIES) break;
   }
   return entries;
 }
@@ -64,10 +64,10 @@ export function widgetTimelines(
   const colours = widgetColours(colourSet);
   const from = toBerlin(now);
   // A week of Berlin wall time, not 7 × 24 h: across the clock change in October that is an hour more, in March an hour less.
-  const until = berlinToUtc(addDays(from.date, DAYS), from.minute);
+  const until = berlinToUtc(addDays(from.date, TIMELINE_DAYS), from.minute);
   const upcoming = (ms: number) => ms > now && ms <= until;
-  const midnights = Array.from({ length: DAYS }, (_, i) => berlinToUtc(addDays(from.date, i + 1), 0));
-  const duePasses = dueChanges(snapshot, from, DAYS)
+  const midnights = Array.from({ length: TIMELINE_DAYS }, (_, i) => berlinToUtc(addDays(from.date, i + 1), 0));
+  const duePasses = dueChanges(snapshot, from, TIMELINE_DAYS)
     .map((t) => berlinToUtc(t.date, t.minute))
     .filter(upcoming);
   const sessionEnds = snapshot.weeks

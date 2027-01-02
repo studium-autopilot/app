@@ -45,6 +45,8 @@ export interface WidgetSession {
 
 /** An open deadline or exam: one row each, whatever the widget shows of it. */
 export interface WidgetDue {
+  /** The event's id: a tap opens its page. */
+  id: string;
   kind: "deadline" | "exam" | "interimTest";
   /** First and last day; the same day for a single date. */
   start: IsoDate;
@@ -76,6 +78,7 @@ export interface WidgetSnapshot {
 function dueRow(data: StudyData, kind: WidgetDue["kind"], event: StudyEvent, end: IsoDate, resit: boolean): WidgetDue {
   const title = lockScreenTitle(event);
   return {
+    id: event.id,
     kind,
     start: event.start,
     end,
