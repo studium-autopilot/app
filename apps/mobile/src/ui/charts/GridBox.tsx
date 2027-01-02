@@ -11,6 +11,7 @@ import { textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { SPACE, TYPE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
+import { pastLook } from "../tokens/pastLook";
 import { boxFrame, gridBoxContent } from "./weekBoxes";
 import { TINY } from "./weekPlacement";
 import { exceptionText, struckRuns, type UsualSlot } from "./exceptionLines";
@@ -21,6 +22,8 @@ import { RADIUS } from "../tokens/radius";
 
 export interface GridBoxProps {
   item: GridItem;
+  /** On a day gone by of the week shown (`pastLook`). */
+  past?: boolean;
   name: string;
   top: number;
   left: number;
@@ -37,6 +40,8 @@ export interface GridBoxProps {
   onPress?: (item: GridItem) => void;
 }
 
+const same = (colour: string) => colour;
+
 /**
  * One session in the week grid, drawn by kind and state (lecture filled, exercise outlined, exception warn).
  * What it says follows `boxContent`: the module's name first, in every box (Philip, 16.11.: no legend of the modules), then a
@@ -44,6 +49,7 @@ export interface GridBoxProps {
  */
 export function GridBox({
   item,
+  past = false,
   name,
   top,
   left,
@@ -65,10 +71,11 @@ export function GridBox({
   if (item.exception) background = theme.tint(colors.warn, "exception");
   if (quietCancel) background = colors.surface2;
   if (item.placeholder) background = "transparent";
+  const { fill, edge: line } = past ? pastLook(colors.card) : { fill: same, edge: same };
   const outlined = !filled && !item.exception && !quietCancel;
   // A session as planned writes its module (code and name) as `leadColour` says: in dark in the module's colour, as the edge
   // beside it. A changed, cancelled or later one keeps the plain tones, its state is the message.
-  const headColour = item.placeholder || item.exception || quietCancel ? null : theme.leadColour(module);
+  const headColour = item.placeholder || item.exception || quietCancel || past ? null : theme.leadColour(module);
   const tiny = width < TINY;
   const fullException = exceptionText(item, usual);
   const scale = textScale("small", useWindowDimensions().fontScale);
@@ -93,12 +100,12 @@ export function GridBox({
           left,
           width,
           height,
-          backgroundColor: background,
+          backgroundColor: fill(background),
           // A placeholder has no fill; its dashed edge in the muted text colour keeps it a box in dark too. iOS draws a dashed
           // border only when all four sides match, so its left side takes the same colour and width.
-          borderLeftColor: item.placeholder ? colors.muted : edge,
+          borderLeftColor: item.placeholder ? colors.muted : line(edge),
           // An outlined box's frame is the quiet line (`edgeColour`); its left edge stays the module's colour, as a lecture's.
-          borderColor: item.placeholder ? colors.muted : outlined ? theme.edgeColour(module) : "transparent",
+          borderColor: item.placeholder ? colors.muted : outlined ? line(theme.edgeColour(module)) : "transparent",
           borderStyle: item.placeholder || item.online ? "dashed" : "solid",
           borderWidth: item.placeholder || outlined || item.online ? 1 : 0,
           borderLeftWidth: item.placeholder ? 1 : 3,
@@ -110,6 +117,7 @@ export function GridBox({
       {content ? (
         <Lines
           item={item}
+          past={past}
           content={content}
           headColour={headColour}
           lineHeight={frame.line}
@@ -128,6 +136,7 @@ export function GridBox({
  */
 function Lines({
   item,
+  past,
   content,
   headColour,
   lineHeight,
@@ -135,6 +144,7 @@ function Lines({
   roomColour,
 }: {
   item: GridItem;
+  past: boolean;
   content: BoxContent;
   headColour: string | null;
   lineHeight: number;
@@ -145,7 +155,7 @@ function Lines({
   const { colors } = theme;
   const quietCancel = item.cancelReason === "break" || item.cancelReason === "dayOff";
   const struck = item.cancelReason !== null && !quietCancel;
-  const tone = item.placeholder || quietCancel ? "muted" : "text";
+  const tone = item.placeholder || quietCancel || past ? "muted" : "text";
   // Every line `lineHeight` points high; the text keeps its size, but where the box sets it smaller to name its module.
   const height =
     size < 1

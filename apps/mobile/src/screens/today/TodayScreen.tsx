@@ -148,7 +148,7 @@ export function TodayScreen() {
 
   // A week without sessions leads to the next one with (`QuietWeek`).
   const showWeek = (shown: IsoDate) => setAway(Math.round(daysBetween(week.monday, shown) / 7));
-  const weekLabel = away !== 0 ? `KW ${isoWeek(monday).week}` : week.shifted ? "Nächste Woche" : "Woche";
+  const weekLabel = away !== 0 ? `KW ${isoWeek(monday).week}` : week.shifted ? "Nächste Woche" : "Diese Woche";
   const weekRange = (
     <WeekSwitch
       range={regular ? dateRange(monday, addDays(monday, 4), today) : undefined}

@@ -10,7 +10,7 @@ import type { CourseKind, CourseSeries } from "../events/types";
 import type { ModuleCode } from "../moduleCode";
 import { weekday } from "../time/isoDate";
 import type { Timetable } from "../study/timetable/sessions";
-import { groupLabel, matchMyGroup, parseGroupSlot, type GroupOffer } from "./myGroup";
+import { groupLabel, matchMyGroup, parseGroupSlot, slotOfDates, type GroupDate, type GroupOffer } from "./myGroup";
 import { isGroupKind } from "./sameSlot";
 import { compareText } from "./order";
 
@@ -21,6 +21,8 @@ export interface IliasGroupText {
   moduleCode: ModuleCode | null;
   /** From the page's heading; null: the current semester. */
   semester: string | null;
+  /** The dated sessions inside the group, for one whose text names no time. */
+  dates?: readonly GroupDate[];
 }
 
 export interface MyGroup {
@@ -120,7 +122,7 @@ export function courseGroups(
 
   for (const group of ilias) {
     const match = matchMyGroup(
-      parseGroupSlot(`${group.title} · ${group.description}`),
+      parseGroupSlot(`${group.title} · ${group.description}`) ?? slotOfDates(group.dates ?? []),
       group.moduleCode,
       group.semester ?? semester,
       offers,
