@@ -1,0 +1,28 @@
+# A test of its own branch only (never merged): one arm64 test build with #291, #293 and #311 for the test phone. Demo data only.
+name: Probe, test build for the phone
+on:
+  push:
+    branches: [probe/galaxy]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: pnpm }
+      - env: { EXPO_PUBLIC_SA_DEBUG: "1" }
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          pnpm install --frozen-lockfile
+          cd apps/mobile && npx expo prebuild --platform android --clean --no-install
+          cd android && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a -q
+          mkdir -p ../../../apk && cp app/build/outputs/apk/release/app-release.apk ../../../apk/galaxy.apk
+          sha256sum ../../../apk/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: galaxy-apk, path: apk, retention-days: 3 }
