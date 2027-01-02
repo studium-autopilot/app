@@ -9,23 +9,14 @@ export function tileColumns(asked: number, largeText: boolean): number {
 }
 
 /**
- * Tiles in rows of `columns`, equal height per row; equal width unless `weights` gives each column its share. At accessibility text
- * sizes half as many per row, equal width: "Bewerbun-gsschluss" broke inside the word in a phone's half.
+ * Tiles in rows of `columns`, equal in height per row and in width. At accessibility text sizes half as many per row:
+ * "Bewerbun-gsschluss" broke inside the word in a phone's half.
  */
-export function TileGrid({
-  columns: asked,
-  weights: askedWeights,
-  children,
-}: {
-  columns: number;
-  weights?: readonly number[];
-  children: ReactNode;
-}) {
+export function TileGrid({ columns: asked, children }: { columns: number; children: ReactNode }) {
   const { largeText, regular } = useLayout();
   // A phone's tiles 8 pt apart, as Obsidian's; an iPad's 12.
   const gap = regular ? SPACE.m : SPACE.s;
   const columns = tileColumns(asked, largeText);
-  const weights = largeText ? undefined : askedWeights;
   const tiles = Children.toArray(children).filter(isValidElement);
   const rows: ReactNode[][] = [];
   for (let i = 0; i < tiles.length; i += columns) rows.push(tiles.slice(i, i + columns));
@@ -34,15 +25,12 @@ export function TileGrid({
       {rows.map((row, r) => (
         <View key={r} style={[styles.row, { gap }]}>
           {row.map((tile, c) => (
-            <View key={c} style={[styles.cell, weights?.[c] !== undefined ? { flex: weights[c] } : null]}>
+            <View key={c} style={styles.cell}>
               {tile}
             </View>
           ))}
           {Array.from({ length: columns - row.length }, (_, i) => (
-            <View
-              key={`gap${i}`}
-              style={[styles.cell, weights?.[row.length + i] !== undefined ? { flex: weights[row.length + i] } : null]}
-            />
+            <View key={`gap${i}`} style={styles.cell} />
           ))}
         </View>
       ))}

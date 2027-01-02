@@ -10,7 +10,7 @@ import { RADIUS, SPACE } from "../tokens/theme";
 import { useTheme } from "../tokens/useTheme";
 
 const CELL = 26;
-/** A cell without its number: a tile as the semester strip's. */
+/** A cell without its number: a small tile. */
 const BARE_CELL = 16;
 const CELL_GAP = 2;
 /** A pin: the module line and one line under it; on a phone the module line alone (the rows under the strip have the day). */

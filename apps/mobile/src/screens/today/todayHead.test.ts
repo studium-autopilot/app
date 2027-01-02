@@ -1,87 +1,58 @@
 import { describe, expect, it } from "vitest";
 import { displayWidth, textWidth } from "../../ui/text";
-import { semesterForms, todayHead, type HeadInput } from "./todayHead";
+import { dateIn, greetingIn, type GreetingInput } from "./todayHead";
 
-const phone = (over: Partial<HeadInput> = {}): HeadInput => ({
-  date: "2026-11-16",
+/** An iPhone's card less the words' inset, and the magnifier's place. */
+const phone = (over: Partial<GreetingInput> = {}): GreetingInput => ({
   minute: 9 * 60,
-  second: semesterForms(3, "WS 2026/27"),
-  width: 361,
-  aside: 36,
-  greetingSize: 28,
-  dateSize: 14,
-  secondSize: 12,
+  width: 329,
+  aside: 32,
+  size: 28,
   ...over,
 });
 const names = [undefined, "Anna", "Maria Johanna Katharina", "Friedrich-Wilhelm", "Donaudampfschifffahrtsgesellschaft"];
 
-describe("todayHead", () => {
+describe("greetingIn", () => {
   it("leaves the search button its place on the first line, for every name, width and text size", () => {
-    for (const name of names) {
-      for (const width of [288, 361, 408]) {
-        for (const scale of [1, 1.35, 1.7]) {
-          const input = phone({
-            name,
-            width,
-            greetingSize: 28 * Math.min(scale, 1.5),
-            dateSize: 14 * scale,
-            secondSize: 12 * scale,
-          });
-          const head = todayHead(input);
-          const [first = "", ...rest] = head.greeting.split("\n");
-          const date = textWidth(head.date, "semibold", input.dateSize);
-          const second = textWidth(head.second ?? "", "regular", input.secondSize);
-          const said = `${name} ${width} ×${scale}: ${JSON.stringify(head)}`;
-          expect(head.beside, said).toBe(0);
-          expect(displayWidth(first, head.greetingSize), said).toBeLessThanOrEqual(width - input.aside);
-          expect(head.oneLine ? date + 12 + second : Math.max(date, second), said).toBeLessThanOrEqual(width);
-          for (const line of rest) expect(displayWidth(line, head.greetingSize), said).toBeLessThanOrEqual(width);
+    for (const name of names)
+      for (const width of [256, 329, 376, 860])
+        for (const scale of [1, 1.35, 1.5]) {
+          const input = phone({ name, width, size: 28 * scale });
+          const { lines, size } = greetingIn(input);
+          const said = `${name} ${width} ×${scale}: ${lines.join("/")} at ${size}`;
+          lines.forEach((line, i) =>
+            expect(displayWidth(line, size), said).toBeLessThanOrEqual(i === 0 ? width - input.aside : width),
+          );
         }
+  });
+
+  it("keeps a size above nothing where there is no room at all", () => {
+    for (const width of [0, 1, 32]) expect(greetingIn(phone({ name: "Anna", width })).size).toBeGreaterThan(0);
+  });
+
+  it("keeps the greeting with the name on one line at an ordinary text size, at any hour", () => {
+    for (const minute of [60, 9 * 60, 17 * 60, 20 * 60])
+      for (const name of ["", "Anna", "Philip"]) {
+        const { lines } = greetingIn(phone({ name, minute }));
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toContain(name);
       }
-    }
   });
 
-  it("keeps the greeting with the name on one line at an ordinary text size, the date and the semester whole under it", () => {
-    // Philip's iPhone, 29.12.: a step above the ordinary size, "Philip" stood on a line of its own.
-    for (const minute of [60, 9 * 60, 17 * 60, 20 * 60]) {
-      const head = todayHead(
-        phone({
-          name: "Philip",
-          minute,
-          date: "2026-12-29",
-          width: 384,
-          greetingSize: 31,
-          dateSize: 14.5,
-          secondSize: 13.5,
-        }),
-      );
-      expect(head).toMatchObject({ date: "Dienstag, 29. Dezember", second: "3. FS · WS 2026/27", oneLine: true });
-      expect(head.greeting).not.toContain("\n");
-    }
+  it("puts a long name under the greeting's words, and breaks it only between words or after its hyphen", () => {
+    const lines = (name: string, width: number) => greetingIn(phone({ name, width })).lines;
+    expect(lines("Maria Johanna Katharina", 329)).toEqual(["Guten Morgen,", "Maria Johanna Katharina"]);
+    expect(lines("Maria Johanna Katharina", 250)).toEqual(["Guten Morgen,", "Maria Johanna", "Katharina"]);
+    expect(lines("Friedrich-Wilhelm", 200)).toEqual(["Guten Morgen,", "Friedrich-", "Wilhelm"]);
   });
+});
 
-  it("gives the date and the semester a line each where they don't fit beside each other", () => {
-    const large = phone({ date: "2026-09-24", width: 304, dateSize: 30, secondSize: 28 });
-    expect(todayHead(large)).toMatchObject({ date: "Do, 24. September", second: "3. FS · WS 2026/27", oneLine: false });
-    expect(todayHead(phone({ width: 288 })).oneLine).toBe(true);
-  });
-
-  it("shortens the semester before the date", () => {
-    const tight = phone({ date: "2026-09-24", width: 304, dateSize: 13, second: semesterForms(12, "WS 2026/27") });
-    expect(todayHead(tight)).toMatchObject({ date: "Donnerstag, 24. September", second: "12. FS · WS 26/27" });
-  });
-
-  it("keeps the date beside the greeting where the page names the semester elsewhere, as on an iPad", () => {
-    const { second: _, ...ipad } = phone({ name: "Philip", width: 780, greetingSize: 34 });
-    expect(todayHead(ipad)).toMatchObject({ beside: 1, second: null, date: "Montag, 16. November 2026" });
-  });
-
-  it("takes the button's room from the first line only", () => {
-    const { second: _, ...wide } = phone({ name: "Maria Johanna Katharina" });
-    const without = todayHead({ ...wide, aside: 0 });
-    const withButton = todayHead(wide);
-    expect(withButton.greeting).toBe("Guten Morgen,\nMaria Johanna Katharina");
-    expect(withButton.greeting).toBe(without.greeting);
-    expect(withButton.date.length).toBeLessThanOrEqual(without.date.length);
+describe("dateIn", () => {
+  it("says the day as long as it fits", () => {
+    expect(dateIn("2026-12-16", 329, 13)).toBe("Mittwoch, 16. Dezember");
+    expect(dateIn("2026-12-16", 120, 13)).toBe("Mi, 16. Dezember");
+    expect(dateIn("2026-12-16", 40, 13)).toBe("Mi, 16.12.");
+    const long = dateIn("2026-09-24", 200, 30);
+    expect(textWidth(long, "semibold", 30)).toBeLessThanOrEqual(200);
   });
 });

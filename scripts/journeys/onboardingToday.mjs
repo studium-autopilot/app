@@ -137,7 +137,7 @@ export const onboardingTodayJourneys = [
       ...ecoba,
       ...next(4),
       ...tap("Später"),
-      ...expect("1. FS · WS 2026/27"),
+      ...expect("Woche 6 von 16"),
       ...MENU,
       "--tap-exact",
       "Termine",

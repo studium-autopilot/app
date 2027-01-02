@@ -84,7 +84,7 @@ export const studyJourneys = [
     ],
   },
   {
-    // Heute's tiles land where their fact is: at Studium's top, and ≡ leads back to Heute.
+    // Heute's cards land where their fact is: at Studium's top, and ≡ leads back to Heute.
     id: "heute-to-studium",
     area: "studium",
     covers: ["studium-balance"],
@@ -96,7 +96,7 @@ export const studyJourneys = [
       ...MENU,
       ...tap("Heute"),
       ...aria('heading "Guten Tag'),
-      ...tap("ECTS 51 / 180"),
+      ...tap("51 ECTS von 180"),
       ...expect("GESAMTNOTE 2,16 vorläufig ECTS 51 / 180"),
     ],
   },

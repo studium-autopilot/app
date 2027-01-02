@@ -35,3 +35,13 @@ export function usePageTop(scroll: RefObject<ScrollViewInstance | null>, top: nu
   }, [rising, scroll, top]);
   return rising !== 0;
 }
+
+/**
+ * A page whose content begins `top` points under the safe area, above it when negative. With its `own` head, a card that ends in
+ * a hard edge, the page takes the lift from the inset it holds itself: iOS's scroll view counts a negative margin twice, and the
+ * card's edge lay in the fade under the clock (`StatusBand`).
+ */
+export function pageStart(insetTop: number, top: number, own: boolean): { inset: number; top: number } {
+  const lift = own ? Math.min(0, top) : 0;
+  return { inset: insetTop + lift, top: top - lift };
+}
