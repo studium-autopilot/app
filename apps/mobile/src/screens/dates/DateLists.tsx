@@ -16,6 +16,7 @@ import {
   SPACE,
   useLayout,
 } from "../../ui";
+import { planElsewhere } from "../model/planElsewhere";
 import { ElsewhereNote } from "../shared/ElsewhereNote";
 import { EventRow } from "../shared/EventRow";
 import { dateKey, type CalendarDate } from "./calendarDates";
@@ -192,7 +193,11 @@ export function DateLists({
         <LockCard
           lock={lock}
           title="Abgaben aus ILIAS"
-          text="Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."
+          text={
+            planElsewhere(study.catalog).documents
+              ? "Mit deinem Uni-Login kommen die Abgabetermine der Kurse dazu, die in ILIAS sind."
+              : "Mit deinem Uni-Login kommen die Abgabetermine deiner Kurse dazu."
+          }
         />
       ) : null}
     </Section>

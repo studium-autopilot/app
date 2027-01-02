@@ -16,7 +16,7 @@ import type { FileSelection } from "../documents/FolderByKind";
 import { ModuleFiles, moduleFolderId, ModuleWeekPlan } from "../documents/ModuleIlias";
 import { newCount } from "../documents/treeModel";
 import { useTreeMemory } from "../documents/useTreeOpen";
-import { facultyExamines, planElsewhere } from "../model/planElsewhere";
+import { awaitsExam, planElsewhere } from "../model/planElsewhere";
 import { useNow } from "../model/useNow";
 import { ModuleColumns, useSideBySide } from "./ModuleColumns";
 import { moduleHeadline } from "./moduleHeadline";
@@ -25,7 +25,7 @@ import { ModuleNext } from "./ModuleNext";
 import { ModuleParts, nothingFromIlias } from "./ModuleParts";
 import { ModuleStanding } from "./ModuleStanding";
 import { OwnCourses } from "./OwnCourses";
-import { hasExam, moduleAgenda } from "./studyModel";
+import { moduleAgenda } from "./studyModel";
 
 /**
  * A module's page, the one place for a module (Philip, 11.11.: every entry leads here, as each module note was in Obsidian),
@@ -81,7 +81,7 @@ export function ModuleDetail({
   const hasCoursePage = documents.coursePages.some((page) => page.folderId === moduleFolderId(code));
   const isStateExam = trackRules(study.catalog, study.profile.track).stateExams?.some((exam) => exam.module === code);
   const examsIn = isStateExam ? undefined : planElsewhere(study.catalog).exams?.name;
-  const examExpected = hasExam(study.catalog, module) && (examsIn === undefined || facultyExamines(module));
+  const examExpected = awaitsExam(study.catalog, study.profile.track, module);
   const exam = examExpected ? examOf(study, today, code) : null;
   const headline = moduleHeadline(state, exam, examExpected, running);
   const week = documents.coursePages.some(

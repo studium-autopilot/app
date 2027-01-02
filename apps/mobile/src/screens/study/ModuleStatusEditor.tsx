@@ -65,7 +65,7 @@ function GradeField({
   const shown = (value: number | undefined) =>
     value === undefined
       ? ""
-      : points
+      : points || scale.twoDecimals
         ? gradeDraft(value, scale)
         : input === "decimal"
           ? freeGrade(value)

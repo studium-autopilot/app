@@ -2,7 +2,15 @@
  * What of a student's plan stands in a portal the app doesn't read (`Portal.holds`: Moses-Med's timetable, the faculty's exam
  * dates in SIMED or ZAMED, the files of Pharmazie's courses in Moodle). Lists that would hold it say so there, since an empty day isn't a free one. Pure.
  */
-import { campusDirectory, type ModuleFacts, type Portal, type ProgrammeCatalog } from "@studium-autopilot/core";
+import {
+  campusDirectory,
+  trackRules,
+  type ModuleFacts,
+  type Portal,
+  type ProgrammeCatalog,
+  type TrackChoice,
+} from "@studium-autopilot/core";
+import { hasExam } from "../study/studyModel";
 
 export interface PlanElsewhere {
   timetable?: Portal;
@@ -26,9 +34,20 @@ export function loginBrings(catalog: ProgrammeCatalog): string {
   return before ? `${before} und Postfach` : "Postfach";
 }
 
+/** What the login brings to Heute, as its card says it: Pharmazie's files aren't in ILIAS, Medizin's timetable isn't in Alma. */
+export function loginCardText(catalog: ProgrammeCatalog): string {
+  const { timetable, documents } = planElsewhere(catalog);
+  if (documents) return "Mit deinem Uni-Login kommen dein Stundenplan aus Alma und dein Postfach dazu.";
+  return `Mit deinem Uni-Login kommen Abgaben und Unterlagen aus ILIAS${timetable ? "" : " und dein Stundenplan aus Alma"} dazu.`;
+}
+
 /** Whether the faculty examines a Leistung itself, by what its plan says of it: not the PJ, a Famulatur or Erste Hilfe. */
 export const facultyExamines = ({ assessment }: Pick<ModuleFacts, "assessment">): boolean =>
   /prüfung|Klausur|Theorie|OSCE/i.test(assessment) && !/keine eigene Prüfung/.test(assessment);
+
+/** Whether an exam of its own may still get a date: in a programme with state exams not a Famulatur or the Praktisches Jahr. */
+export const awaitsExam = (catalog: ProgrammeCatalog, track: TrackChoice, module: ModuleFacts): boolean =>
+  hasExam(catalog, module) && (!trackRules(catalog, track).stateExams || facultyExamines(module));
 
 /** The sentence each list says it with; null where the app has everything itself. */
 export function elsewhereText(

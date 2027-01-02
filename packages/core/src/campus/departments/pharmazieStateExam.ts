@@ -141,7 +141,7 @@ export const PHARMAZIE_STATE_EXAM_PLACES: readonly Place[] = [
     department,
     for: ONLY,
     name: "Pharmazeutisches Institut",
-    about: "Auf der Morgenstelle 8 (Gebäude B): Praktika, Prüfungsamt, Sekretariate",
+    about: "Gebäude B: Praktika, Prüfungsamt, Sekretariate",
     address: HOUSE,
     source: { url: `${INSTITUTE}/`, checked: CHECKED },
   },

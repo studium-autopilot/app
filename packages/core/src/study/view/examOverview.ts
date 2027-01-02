@@ -13,7 +13,7 @@ import { allExams, examSemester, examsInChosenSitting, notStudentsExam, type Exa
 import { closingDay, phaseOf, type Registration } from "../exams/registrations";
 import { visibleEvents } from "../exams/relevance";
 import { isDone, stateOf } from "../plan/status";
-import { inPlan, placement, trackRules } from "../rules/track";
+import { inPlan, placedSemesters, trackRules } from "../rules/track";
 import type { ExamPeriod, ExamSitting } from "../semester/calendar";
 import { studyTimeline } from "../semester/studySemesters";
 import { attemptsExhausted, resitDue } from "./resitDue";
@@ -78,7 +78,7 @@ export function examOverview(data: StudyData, today: IsoDate): ExamOverview {
     )
       continue;
     const thisSemester =
-      placement(data.catalog, timeline, module, state, data.profile.track)?.semester === semester ||
+      placedSemesters(data.catalog, timeline, module, state, data.profile.track).includes(semester) ||
       state?.status === "registered" ||
       state?.status === "running";
     if (thisSemester) current.add(module.code);

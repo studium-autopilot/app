@@ -13,7 +13,7 @@ import {
 } from "@studium-autopilot/core";
 import { describe, expect, it, vi } from "vitest";
 import { renderUi } from "../../ui/testing/renderUi";
-import { milestoneLabel } from "../../ui/text";
+import { markLabel, markValue, milestoneLabel } from "../../ui/text";
 
 vi.mock("react-native", async () => (await import("../../ui/testing/rnMocks")).rnMocks.reactNative);
 vi.mock("react-native-safe-area-context", async () => (await import("../../ui/testing/rnMocks")).rnMocks.safeArea);
@@ -23,7 +23,8 @@ vi.mock("expo-router", async () => (await import("../../ui/testing/rnMocks")).rn
 vi.mock("expo-router/react-navigation", () => ({ useHeaderHeight: () => 0 }));
 vi.mock("expo-font", () => ({ useFonts: () => [true, null] }));
 
-import { elsewhereText, loginBrings, planElsewhere } from "../model/planElsewhere";
+import { examsModel } from "../dates/datesModel";
+import { awaitsExam, elsewhereText, loginBrings, loginCardText, planElsewhere } from "../model/planElsewhere";
 import { GradeCard } from "./GradeCard";
 import { journeyView, type MilestoneName } from "./journeyModel";
 import { regulationLine } from "./regulationLine";
@@ -53,6 +54,7 @@ function screens(studyStart: string, modules: readonly ModuleState[] = []) {
   const progress = studyProgress(study, TODAY);
   const name: MilestoneName = (kind, _part, index) => milestoneLabel(pharmacy, profile.track, kind, index);
   return {
+    dateToFollow: examsModel({ ...study, events: [], eventStates: [] }, TODAY).overview.dateToFollow,
     view: journeyView(study, progress, TODAY, name),
     lines: progress.stateExams.map((_, index) => stateExamLine(study, progress.stateExams, index, TODAY)),
     rules: studyRuleGroups(study, progress, name),
@@ -109,10 +111,23 @@ describe("grades", () => {
     expect(module && regulationLine(pharmacy, module, undefined, "main")).toBe(
       "Pharmazeutische Chemie und Analytik · 40 % der Fachnote",
     );
+    expect([markLabel(2.15, pharmacy.grades), markValue(2.15, pharmacy.grades)]).toEqual(["Note 2,15", "2,15"]);
     expect(validateModuleGrade("2,15", "passed", pharmacy.grades)).toEqual({ kind: "grade", value: 2.15 });
     expect(validateModuleGrade("4,3", "passed", pharmacy.grades)).toMatchObject({ kind: "invalid" });
     expect(validateModuleGrade("4,5", "failed", pharmacy.grades)).toEqual({ kind: "grade", value: 4.5 });
   });
+});
+
+it("waits for an exam's date in every semester of a course, never for a Famulatur's or the training's", () => {
+  const third = ["PHARM-3.1", "PHARM-3.2", "PHARM-3.3", "PHARM-4.1", "PHARM-4.2"];
+  expect([...screens("WS 2025/26").dateToFollow].sort()).toEqual(third);
+  expect(screens("WS 2022/23").dateToFollow).toEqual([]);
+  const waits = (code: string) => {
+    const module = catalogModule(pharmacy, code);
+    return module !== undefined && awaitsExam(pharmacy, "main", module);
+  };
+  expect(["PHARM-E1", "PHARM-K1", "PHARM-P2", "PHARM-P3"].every(waits)).toBe(true);
+  expect(["PHARM-P1", "PHARM-FAM", "PHARM-PA", "PHARM-BU"].some(waits)).toBe(false);
 });
 
 it("offers four attempts in a module and three in a state exam", () => {
@@ -134,4 +149,5 @@ it("has its timetable from Alma and says that its files are in Moodle", () => {
   expect(elsewhereText(planElsewhere(pharmacy), "documents")).toContain("liegen meist in Moodle");
   expect(elsewhereText(planElsewhere(bundledCatalog("stex-humanmedizin-po2016")), "documents")).toBeNull();
   expect(loginBrings(pharmacy)).toBe("Stundenplan und Postfach");
+  expect(loginCardText(pharmacy)).toBe("Mit deinem Uni-Login kommen dein Stundenplan aus Alma und dein Postfach dazu.");
 });

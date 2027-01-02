@@ -1,5 +1,6 @@
 /** What Prüfungen lists. */
 import {
+  catalogModule,
   doneInEarlierSemester,
   examOverview,
   moduleProcedureOf,
@@ -19,6 +20,7 @@ import {
   type StudyData,
 } from "@studium-autopilot/core";
 import { examSeason, type ExamSeason } from "../../ui/charts/pure";
+import { awaitsExam } from "../model/planElsewhere";
 import { examResults, type ExamResult } from "./examState";
 import { examPath } from "../model/events";
 
@@ -49,7 +51,12 @@ export interface ExamsModel {
 
 export function examsModel(study: StudyData, today: IsoDate): ExamsModel {
   const semester = semesterDates(study.calendar, semesterOfDate(today));
-  const overview = examOverview(study, today);
+  const all = examOverview(study, today);
+  const awaits = (code: ModuleCode) => {
+    const module = catalogModule(study.catalog, code);
+    return !module || awaitsExam(study.catalog, study.profile.track, module);
+  };
+  const overview = { ...all, dateToFollow: all.dateToFollow.filter(awaits) };
   const inPeriods = new Set(overview.periods.flatMap((p) => p.exams.map((e) => e.event.id)));
   const written = examsInChosenSitting(study, today).filter(
     (e) => e.date < today && e.date >= semester.start && !e.interimTest && !doneInEarlierSemester(e, study),

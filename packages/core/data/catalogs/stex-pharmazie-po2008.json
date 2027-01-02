@@ -144,7 +144,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 70 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 70 Std., Praktikum 168 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0110",
@@ -173,7 +173,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 21 Std., Praktikum 140 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 21 Std., Praktikum 140 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0170",
@@ -199,7 +199,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 21 Std., Seminare 28 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 21 Std., Seminare 28 Std., Praktikum 168 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0180",
@@ -228,7 +228,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 42 Std., Praktikum 168 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 42 Std., Praktikum 168 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0120",
@@ -273,7 +273,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 21 Std., Praktika 56 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 21 Std., Praktika 56 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHB0210",
@@ -300,7 +300,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesungen 98 Std., Seminar 28 Std., Praktika 42 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesungen 98 Std., Seminar 28 Std., Praktika 42 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PKT0115",
@@ -329,7 +329,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 42 Std., Praktikum 147 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 42 Std., Praktikum 147 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHB0110",
@@ -355,7 +355,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 14 Std., Übung 14 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 14 Std., Übung 14 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHT0110",
@@ -378,7 +378,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 42 Std., Praktikum 28 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 42 Std., Praktikum 28 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHY-EPCP",
@@ -402,7 +402,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesung 28 Std., Praktikum 28 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesung 28 Std., Praktikum 28 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "CHE-PC0270",
@@ -426,7 +426,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Vorlesungen 42 Std., Praktikum 70 Std.; schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
+      "assessment": "Vorlesungen 42 Std., Praktikum 70 Std.; Prüfung schriftlich, mündlich oder praktisch, wie zu Beginn angekündigt",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHT0410",
@@ -467,7 +467,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet E)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet E",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0460",
@@ -494,7 +494,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet I",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PKT0530",
@@ -516,7 +516,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet H)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet H",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0610",
@@ -539,7 +539,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet G)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet G",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHB0620",
@@ -563,7 +563,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet F)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet F",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHT0730",
@@ -588,7 +588,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet F)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet F",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PHT0710",
@@ -610,7 +610,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet H)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet H",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PMC0810",
@@ -633,7 +633,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet I",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PKT0830"
@@ -654,7 +654,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet I)",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet I",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PKT0840"
@@ -674,7 +674,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "Bescheinigung (Stoffgebiet I); die Vorlesung gibt es nur im Sommersemester",
+      "assessment": "Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet I; die Vorlesung gibt es nur im Sommersemester",
       "countsTowardDegree": true,
       "courses": [
         "PHA-PKT0710",
@@ -697,7 +697,7 @@
       "languages": [
         "de"
       ],
-      "assessment": "112 Std.; Bescheinigung (Stoffgebiet K)",
+      "assessment": "112 Std.; Klausur oder Kolloquium, wie zu Beginn angekündigt; Stoffgebiet K",
       "countsTowardDegree": true
     },
     {
