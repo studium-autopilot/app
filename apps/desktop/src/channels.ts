@@ -33,6 +33,7 @@ export const CHANNELS = {
   fileReadBytes: "file:read-bytes",
   fileWriteBytes: "file:write-bytes",
   fileEnsureLocal: "file:ensure-local",
+  filePageTexts: "file:page-texts",
   fileRemoveTree: "file:remove-tree",
   fileOpenWriter: "file:open-writer",
   fileWriteChunk: "file:write-chunk",

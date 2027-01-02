@@ -7,6 +7,8 @@ but no Windows-only features.
 - **Mail:** certificates are checked against Node's bundled Mozilla roots, never Windows' store, so a TLS-inspection root isn't
   trusted.
 - **Sync relay:** a locked or unreadable `studium.db` is never taken for a new install.
+- **PDF text** (search, changed pages): PDFium as WebAssembly in a process of its own, one PDF at a time, with limits on time, memory
+  and size. A PDF past them counts as one without text.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands
