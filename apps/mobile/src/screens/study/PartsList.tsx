@@ -113,7 +113,9 @@ export function PartsList({
                   <Txt variant="title500" style={styles.flex}>
                     {block.name}
                   </Txt>
-                  <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular>
+                  {/* Shrinks too: a name that alone does is given what the numbers leave and never moves them below it, at large
+                      text one letter a line. */}
+                  <Txt variant="meta" tone={check?.state === "over" ? "warn" : "muted"} tabular style={styles.shrink}>
                     {numbers}
                   </Txt>
                 </View>
@@ -174,4 +176,5 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: SPACE.s },
   line: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: SPACE.s },
   flex: { flexGrow: 1, flexShrink: 1 },
+  shrink: { flexShrink: 1 },
 });

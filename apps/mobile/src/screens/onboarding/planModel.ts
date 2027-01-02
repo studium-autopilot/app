@@ -142,15 +142,32 @@ export function blockLines(block: Pick<PlanBlock, "name" | "brief">, width: numb
   return whole ? [whole] : lines;
 }
 
+/** The height of a line of a module's name, and the most of them a block shows. */
+const NAME_LINE = 16;
+const NAME_LINES = 4;
+
+/** How many lines of its name a block `height` high shows whole. */
+export const nameLines = (height: number, fontScale: number): number =>
+  Math.max(0, Math.min(NAME_LINES, Math.floor((height - 4) / (NAME_LINE * fontScale))));
+
 /** The narrowest column whose blocks can say what they are in a Staatsexamen. */
 const NAMED_COLUMN = 72;
 
 /**
- * Whether a plan `width` wide has the room for its modules' names. Only asked for a Staatsexamen: its eight to twelve semesters of
- * many small blocks left most of them blank on a smaller iPad or window. Then the plan is drawn as on a phone, with the semester in words.
+ * Whether a plan drawn in `area` has the room for its modules' names. Only asked for a Staatsexamen: its eight to twelve semesters
+ * of many small blocks left most of them blank on a smaller iPad or window, too narrow for a name or too low for a line of one.
+ * Then the plan is drawn as on a phone, with the semester in words.
  */
-export const namesFit = (plan: readonly PlanSemester[], width: number, unit: AmountUnit): boolean =>
-  unit === "ects" || width / plan.length >= NAMED_COLUMN;
+export function namesFit(
+  plan: readonly PlanSemester[],
+  area: { width: number; height: number },
+  unit: AmountUnit,
+  fontScale: number,
+): boolean {
+  if (unit === "ects") return true;
+  const { scale, gap } = blockScale(plan, area.height, unit);
+  return area.width / plan.length >= NAMED_COLUMN * fontScale && nameLines(scale - gap, fontScale) > 0;
+}
 
 /** The tallest semester, in ECTS at least a full one's: what the stage's height stands for. */
 export const planHeight = (plan: readonly PlanSemester[], unit: AmountUnit = "ects"): number =>

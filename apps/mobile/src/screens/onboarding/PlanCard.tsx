@@ -6,13 +6,13 @@ import {
   unitOf,
 } from "@studium-autopilot/core";
 import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSnapshotSelector } from "../../state/store";
 import { amount, count, SPACE, Txt } from "../../ui";
 import { useNow } from "../model/useNow";
 import type { Flow } from "./flow";
 import { programmeName } from "./OnboardingSummary";
-import { PlanChart } from "./PlanChart";
+import { numbersRow, PlanChart } from "./PlanChart";
 import { namesFit, planOf, semesterLine } from "./planModel";
 import { Marks, MarkTiles, StageCard } from "./StageCards";
 
@@ -35,6 +35,7 @@ export type PlanSize =
 export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
   const study = useSnapshotSelector((s) => s.study);
   const { today } = useNow();
+  const { fontScale } = useWindowDimensions();
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const { draft, unanswered, started } = flow;
   const other = !unanswered && isOtherProgramme(study.profile);
@@ -83,7 +84,8 @@ export function PlanCard({ flow, size }: { flow: Flow; size: PlanSize }) {
     );
   const total = plan?.reduce((sum, s) => sum + s.blocks.reduce((of, block) => of + block.ects, 0), 0) ?? 0;
   const wide = size === "named";
-  const named = wide && (!plan || !room.width || namesFit(plan, room.width, unit));
+  const area = { width: room.width, height: room.height - numbersRow(fontScale) };
+  const named = wide && (!plan || !room.width || namesFit(plan, area, unit, fontScale));
   const line = plan && !named ? semesterLine(plan, now ?? 1) : null;
   return (
     <StageCard
