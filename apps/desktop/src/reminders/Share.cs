@@ -25,6 +25,8 @@ interface IDataTransferManagerInterop {
 static class Share {
   /// <summary>A mail that stays open in the program the student picked: that one has the files long before.</summary>
   const int LongestMs = 10 * 60000;
+  /// <summary>Windows asks for the files as its window opens, about a second after the call.</summary>
+  const int OpensWithinMs = 15000;
   static Guid managerId = new Guid("A5CAEE9B-8708-49D1-8D36-67D25A8DA00C");
 
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Edges edges);
@@ -49,16 +51,21 @@ static class Share {
     GetWindowRect(new IntPtr(long.Parse(what.GetNamedString("window"))), out app);
     Exception failure = null;
     using (var cover = new Form { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Opacity = 0.01, Bounds = Rectangle.FromLTRB(app.Left, app.Top, app.Right, app.Bottom) })
-    using (var longest = new System.Windows.Forms.Timer { Interval = LongestMs }) {
+    using (var longest = new System.Windows.Forms.Timer { Interval = LongestMs })
+    using (var opens = new System.Windows.Forms.Timer { Interval = OpensWithinMs }) {
       Action end = () => cover.BeginInvoke(new Action(cover.Close));
       longest.Tick += delegate { cover.Close(); };
       longest.Start();
+      opens.Tick += delegate { failure = new TimeoutException(); cover.Close(); };
+      // A click beside the share window closes that one; the app must never lie under this one without it.
+      cover.MouseDown += delegate { cover.Close(); };
       cover.Shown += delegate {
         try {
           SetForegroundWindow(cover.Handle);
           var windows = (IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager));
           var manager = windows.GetForWindow(cover.Handle, ref managerId);
           manager.DataRequested += (sender, asked) => {
+            cover.BeginInvoke(new Action(opens.Stop));
             var data = asked.Request.Data;
             data.Properties.Title = what.GetNamedString("title");
             data.SetStorageItems(files);
@@ -67,6 +74,7 @@ static class Share {
           };
           // The app is the student's again while the program they picked takes the files.
           manager.TargetApplicationChosen += delegate { cover.BeginInvoke(new Action(() => cover.Size = new System.Drawing.Size(1, 1))); };
+          opens.Start();
           windows.ShowShareUIForWindow(cover.Handle);
         } catch (Exception error) { failure = error; cover.Close(); }
       };

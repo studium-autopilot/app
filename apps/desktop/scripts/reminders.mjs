@@ -12,5 +12,12 @@ export const buildReminders = (output = REMINDERS_EXE) =>
       join(here, "src", "reminders", file),
     ),
     output,
-    winrt: ["Windows.ApplicationModel", "Windows.Data", "Windows.Foundation", "Windows.Networking", "Windows.Storage", "Windows.UI"],
+    winrt: [
+      "Windows.ApplicationModel",
+      "Windows.Data",
+      "Windows.Foundation",
+      "Windows.Networking",
+      "Windows.Storage",
+      "Windows.UI",
+    ],
   });
