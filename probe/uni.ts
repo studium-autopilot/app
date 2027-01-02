@@ -1,6 +1,6 @@
 // The invented university as the main process's `fetch`: any "zx…" account is its one student. `mode` says how the IdP answers the password.
 import { createDemoTransport } from "../packages/demo/src/index";
-const university = createDemoTransport({ clock: { now: () => Date.now() } });
+const university = createDemoTransport({ clock: { now: () => Date.now() }, documentRevision: process.env.PART === "rule" ? 1 : 2 });
 const CONSENT = '<html><body><form id="attributeRelease" action="/idp/x" method="post"><input type="radio" name="_shib_idp_consentOptions" value="x"></form></body></html>';
 const REJECTED = '<html><body><form action="/idp/profile/SAML2/Redirect/SSO?execution=e1s2" method="post"><p class="form-element form-error">The username or password you entered was incorrect.</p><input name="j_username"><input name="j_password" type="password"></form></body></html>';
 const state = { mode: "ok" as "ok" | "consent" | "rejected", passwords: [] as string[], last: 0, trace: [] as string[], count: 0 };
@@ -35,6 +35,8 @@ g.fetch = async (input: unknown, init: any = {}) => {
   if (/shib|idp\.|login|alma/.test(url)) state.trace.push(`${init.method ?? "GET"} ${url.slice(8, 80)} ${answer.status}`);
   return Object.defineProperty(new Response(bytes.length && answer.status !== 302 ? (bytes as BodyInit) : null, { status: answer.status, headers: answer.headers }), "url", { value: answer.url });
 };
+// From here on ILIAS has a new version of one file.
+g.saNext = () => university.publishNewVersions();
 g.saForget = () => university.clearCookies(["ovidius.uni-tuebingen.de", "idp.uni-tuebingen.de", "alma.uni-tuebingen.de"]);
 // The test's own authority, trusted only once the probe says so: before, its certificate is one nobody knows.
 g.saTrust = (pem: string) => { const tls = process.getBuiltinModule("node:tls") as any; tls.setDefaultCACertificates([...tls.getCACertificates("default"), pem]); };
