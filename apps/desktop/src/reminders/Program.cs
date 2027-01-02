@@ -3,7 +3,7 @@
  * package: Windows takes them from an app with a package identity. It has no words and no time zone of its own and never uses the network.
  *
  *   reminders.exe sync      the app's whole plan from standard input instead of the one before
- *   reminders.exe settle    shows what Windows dropped because the PC was off, marked as missed
+ *   reminders.exe settle    shows what Windows didn't because the PC was off or asleep, marked as missed
  *   reminders.exe check     answers the cases of scripts/remindersCheck.mjs
  *   reminders.exe -Embedding   Windows' timed task: settle, and over
  *
@@ -105,7 +105,8 @@ static class Program {
     long now = Now;
     if (!plan.Any(one => one.At <= now)) return;
     var notifier = ToastNotificationManager.CreateToastNotifier();
-    var waiting = new HashSet<string>(notifier.GetScheduledToastNotifications().Select(toast => toast.Tag));
+    var held = notifier.GetScheduledToastNotifications();
+    var waiting = new HashSet<string>(held.Select(toast => toast.Tag));
     var listed = new HashSet<string>(ToastNotificationManager.History.GetHistory().Select(toast => toast.Tag));
     var left = new List<Reminder>(); var missed = new List<Reminder>();
     foreach (var one in plan) {
@@ -115,6 +116,9 @@ static class Program {
     }
     // Saved before they show: a crash between the two loses one rather than ringing it every quarter of an hour.
     if (left.Count < plan.Count) Plan.Save(left);
+    // What is settled must not come from Windows as well.
+    var wait = new HashSet<string>(left.Select(one => one.Tag));
+    foreach (var toast in held) if (!wait.Contains(toast.Tag)) notifier.RemoveFromSchedule(toast);
     foreach (var one in missed) notifier.Show(new ToastNotification(Toast(one.LateAt(now), one.Json)) { Tag = one.Tag, Group = Group });
   }
 
