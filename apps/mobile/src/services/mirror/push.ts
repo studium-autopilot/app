@@ -118,14 +118,6 @@ async function followFolder(rt: Runtime): Promise<string | null> {
   return place;
 }
 
-/** Before a sync looks for deleted files, whether the switch is on or not: what is deleted in this folder isn't in another one. */
-export async function settleMirrorFolder(rt: Runtime): Promise<void> {
-  if (rt.device.mirror.address === null || (await placeOf(rt)) === rt.device.mirror.place) return;
-  // One that runs began in the other folder, and would note its files for this one.
-  await stopMirrorPush(rt);
-  await followFolder(rt);
-}
-
 async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise<void> {
   const http = storedHttp(rt);
   // The files move between the device and iCloud Drive: their paths change under the push.
@@ -153,7 +145,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const known = new Set(m.known);
   // What this device has, whatever the server holds beyond it: that alone never asks for a push.
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
-  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted.keys()].sort().join()}`));
+  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
   const settled = [...disk.entries, ...m.named].every((file) => known.has(file.sha256));
   // An older version of the app took a part of a file for the whole: what it left as known is asked for once.
@@ -350,7 +342,7 @@ async function contact(
     hashes,
     treeSha,
     unnamed: open,
-    mine: mineAfter(mine, { entries: current, known, deleted, open }),
+    mine: mineAfter(mine, { entries: current, known, open }),
   });
 
   // Only once the new manifest is up: until then the old one names them. And only while all it names and every file of this device

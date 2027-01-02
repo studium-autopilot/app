@@ -17,9 +17,9 @@ describe("the versions this device put on the student's server", () => {
       files: [["S100/1.pdf", "d", false]],
       drops: [sha("b"), sha("c")],
     });
-    expect(settle({ deleted: new Map([["1", 1]]) })).toMatchObject({ files: [], drops: [sha("b"), sha("c")] });
-    // The file is out of reach since: the last version up is the one with all the notes.
-    expect(settle({})).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [sha("b")] });
+    // The file is out of reach or deleted since: the last version up is the one with all the notes.
+    for (const deleted of [new Set<string>(), new Set(["1"])])
+      expect(settle({ deleted })).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [sha("b")] });
     // It never arrived, or the manifest did and only its answer got lost.
     expect(settle({ gone: new Set([sha("c")]) }).files).toEqual([["S100/1.pdf", "b", false]]);
     expect(settle({ server: [there(second)] })).toMatchObject({ files: [["S100/1.pdf", "c", false]], drops: [] });
@@ -90,18 +90,16 @@ describe("the versions this device put on the student's server", () => {
       });
   });
 
-  it("knows an upload for this device's until it is settled, and forgets a deleted file's versions then", () => {
+  it("knows an upload for this device's until it is settled, and keeps the versions of a file it has no more", () => {
     const first = entry("1", sha("b"), { ilias: sha("a") });
     const second = entry("1", sha("c"), { ilias: sha("a") });
     const both = mineBefore({}, [first, second]);
     const known = new Set([sha("c")]);
     const open = [{ file: there(first), downloadedAt: 1 }];
-    const settled = { entries: [second], known, deleted: new Map(), open };
+    const settled = { entries: [second], known, open };
     expect(mineAfter(both, settled)).toEqual(both);
     expect(mineAfter(both, { ...settled, open: [] })[1]?.versions).toEqual([sha("c")]);
-    const gone = { ...settled, entries: [], deleted: new Map([["1", 1]]) };
-    expect(mineAfter(both, gone)).toEqual({ 1: { versions: [sha("b")], downloadedAt: 1 } });
-    expect(mineAfter(both, { ...gone, open: [] })).toEqual({});
+    expect(mineAfter(both, { ...settled, entries: [], open: [] })).toEqual(both);
     // What the student undid is no version of what they write next.
     expect(mineAfter(both, { ...settled, entries: [entry("1", sha("c"))] })).toEqual({});
   });
@@ -131,7 +129,6 @@ describe("the versions this device put on the student's server", () => {
       mineAfter(mine, {
         entries,
         known: new Set([sha("a"), sha("e")]),
-        deleted: new Map(),
         open: [],
       }),
     ).toEqual({

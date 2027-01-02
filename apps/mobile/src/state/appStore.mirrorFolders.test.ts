@@ -1,10 +1,10 @@
-/** The same document's notes in two folders on the student's server: neither goes on from the other, and a deletion counts only in its own. */
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+/** The same document's notes in two folders on the student's server: neither goes on from the other, and a deletion in one takes no notes of the other. */
+import { cpSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openNodeDb } from "../data/testing/nodeDb";
 import { DEMO_REFRESH_TEST_MS } from "./testing/connectorStore";
-import { closeStores, copied, held, HOUR, named, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
+import { closeStores, copied, held, named, pdfs, refreshed, shaOf } from "./testing/mirrorCopied";
 import { onServer, pushed } from "./testing/mirrorStore";
 import { until } from "./testing/until";
 
@@ -62,69 +62,28 @@ describe("notes in the same file of two folders", () => {
     expect(onServer(server).blobs).toEqual(expect.arrayContaining([notes, shaOf(SECOND)]));
   });
 
-  it.each(["the app ends before it notes the folder", "ILIAS renames the file"])(
-    "stay when the student deletes the file in a copy of the folder while the switch is off (%s)",
-    async (then) => {
-      const { env, store, state, server, open, documents, annotated, notes } = await copied();
-      const [first, second] = [join(env.root, "Documents-first"), join(env.root, "Documents-second")];
-      await store.actions.mirror.setMirrorOn(false);
-      const db = openNodeDb(env.dbPath);
-      const [stored] = await db.all<{ value: string }>("SELECT value FROM device_value WHERE key = 'mirror'");
-      cpSync(documents, second, { recursive: true, preserveTimestamps: true });
-      await until(() => renameSync(documents, first));
-      await until(() => renameSync(second, documents));
-      state.folder = "B";
-      await refreshed(store, state);
-      rmSync(annotated);
-      await refreshed(store, state);
-      await closeStores();
-      if (then === "ILIAS renames the file")
-        await db.run(
-          "UPDATE doc_document SET data = json_set(data, '$.name', 'Neuer Name.pdf') WHERE json_extract(data, '$.deletedAt') IS NOT NULL",
-        );
-      else await db.run("UPDATE device_value SET value = ? WHERE key = 'mirror'", [stored?.value ?? ""]);
-      await db.close();
-      await until(() => renameSync(documents, second));
-      await until(() => renameSync(first, documents));
-      state.folder = "A";
-      const again = await open(env);
-      await again.actions.mirror.setMirrorOn(true);
-      await pushed(again);
-      await refreshed(again, state);
-      expect(existsSync(annotated)).toBe(true);
-      expect(held(server, notes)).toBe("the student's notes");
-    },
-  );
-
   it.each([true, false])(
-    "stay when only refreshes that end early saw the folder a file was deleted in (switch on: %s)",
+    "stay when the student deletes the file in a copy of the folder (switch on meanwhile: %s)",
     async (on) => {
-      const { env, store, state, server, open, documents, annotated, notes } = await copied();
+      const { env, store, state, server, documents, annotated, notes } = await copied();
       const [first, second] = [join(env.root, "Documents-first"), join(env.root, "Documents-second")];
-      if (!on) await store.actions.mirror.setMirrorOn(false);
+      await store.actions.mirror.setMirrorOn(on);
       cpSync(documents, second, { recursive: true, preserveTimestamps: true });
       await until(() => renameSync(documents, first));
       await until(() => renameSync(second, documents));
       state.folder = "B";
-      state.now += HOUR;
-      await store.backgroundRefresh(AbortSignal.abort());
+      writeFileSync(pdfs(documents).sort()[1] ?? "", "other notes, so that the app copies from here");
+      await refreshed(store, state);
       rmSync(annotated);
-      state.now += HOUR;
-      await store.backgroundRefresh(AbortSignal.abort());
-      await closeStores();
-      const db = openNodeDb(env.dbPath);
-      const DELETED = "json_extract(data, '$.deletedAt') IS NOT NULL";
-      expect(await db.all(`SELECT id FROM doc_document WHERE ${DELETED}`)).toHaveLength(1);
-      await db.run(`UPDATE doc_document SET data = json_set(data, '$.name', 'Neuer Name.pdf') WHERE ${DELETED}`);
-      await db.close();
+      await refreshed(store, state);
       await until(() => renameSync(documents, second));
       await until(() => renameSync(first, documents));
       state.folder = "A";
-      const again = await open(env);
-      await again.actions.mirror.setMirrorOn(true);
-      await pushed(again);
-      await refreshed(again, state);
+      await store.actions.mirror.setMirrorOn(true);
+      await pushed(store);
+      await refreshed(store, state);
       expect(held(server, notes)).toBe("the student's notes");
+      expect(named(server).filter((sha) => sha === notes)).toHaveLength(1);
     },
   );
 

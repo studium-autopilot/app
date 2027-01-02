@@ -20,7 +20,7 @@ interface BlobQuestion {
   /** The files the server's manifest names. */
   server: readonly ManifestFile[];
   unnamed: MirrorValues["unnamed"];
-  deleted: ReadonlyMap<string, unknown>;
+  deleted: ReadonlySet<string>;
   /** Blobs that are there and whole: what is asked for joins or leaves them. */
   known: Set<string>;
   /** Blobs to ask for although they are known. */
@@ -45,7 +45,7 @@ export async function askForBlobs({
   // One that is there, but not whole, or nothing says that it is, is neither known, so it goes up again and replaces nothing, nor gone.
   const asked = new Set<string>();
   const here = new Set(entries.map((entry) => entry.sha256));
-  const settled = new Set([...entries.map((entry) => entry.id), ...deleted.keys()]);
+  const settled = new Set([...entries.map((entry) => entry.id), ...deleted]);
   const listed = new Set(server.map((file) => file.sha256));
   for (const { sha256: sha, size, ...one } of [...entries, ...server, ...unnamed.map(({ file }) => file)]) {
     if (over()) break;

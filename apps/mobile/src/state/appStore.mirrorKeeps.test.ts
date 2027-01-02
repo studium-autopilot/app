@@ -104,7 +104,7 @@ describe("the copy on the student's server", () => {
     expect(onServer(server)).toEqual(before);
   });
 
-  it("follows the student: more notes replace theirs without a second copy, a deleted file goes", async () => {
+  it("follows the student: more notes replace theirs without a second copy", async () => {
     const { store, state, server, annotated, notes, before } = await copied();
     writeFileSync(annotated, "the student's notes, and more of them");
     await refreshed(store, state);
@@ -112,11 +112,6 @@ describe("the copy on the student's server", () => {
     expect(onServer(server).blobs).toContain(more);
     expect(onServer(server).blobs).not.toContain(notes);
     expect(onServer(server).manifest?.files).toHaveLength(before.manifest?.files.length ?? 0);
-
-    rmSync(annotated);
-    await refreshed(store, state);
-    expect(onServer(server).blobs).not.toContain(more);
-    expect(onServer(server).manifest?.files).toHaveLength((before.manifest?.files.length ?? 0) - 1);
   });
 
   it.each(["writes on", "deletes the file", "loses the folder"])(
@@ -141,9 +136,9 @@ describe("the copy on the student's server", () => {
       await refreshed(store, state);
       const { blobs, manifest } = onServer(server);
       expect(blobs).not.toContain(notes);
-      expect(blobs.includes(more)).toBe(then === "loses the folder");
+      expect(blobs.includes(more)).toBe(then !== "writes on");
       expect(blobs.includes(shaOf("the student's notes, all of them"))).toBe(then === "writes on");
-      expect(manifest?.files).toHaveLength(then === "deletes the file" ? count - 1 : count);
+      expect(manifest?.files).toHaveLength(count);
       expect(new Set(manifest?.files.map((file) => file.sha256))).toEqual(new Set(blobs));
     },
   );

@@ -37,7 +37,7 @@ export function keep(input: Partial<MirrorKeepInput>) {
     entries,
     server,
     unnamed: [],
-    deleted: new Map(),
+    deleted: new Set(),
     replaced: new Map(),
     known: new Set([...entries, ...server].map((file) => file.sha256)),
     gone: new Set(),
