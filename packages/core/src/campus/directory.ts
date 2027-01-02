@@ -108,7 +108,9 @@ export function campusDirectory(programme: DirectoryInput): CampusDirectory {
       .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family)))
       .map((contact) => forDegree(contact, degreesFor(scope, contact.department))),
     places: PLACES.filter(own).filter((place) => shownTo(degreesFor(scope, place.department))(place)),
-    links: STUDY_LINKS.filter(own).filter((link) => shownTo(degreesFor(scope, link.department))(link)),
+    links: STUDY_LINKS.filter(own)
+      .filter((link) => shownTo(degreesFor(scope, link.department))(link))
+      .filter(({ programmes }) => !programmes || programmes.some((family) => scope.families.has(family))),
     portals: PORTALS.filter(own).filter((portal) => shownTo(degreesFor(scope, portal.department))(portal)),
   };
 }
