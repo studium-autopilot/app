@@ -12,7 +12,7 @@ import { basename, join, relative } from "node:path";
 import type { DesktopFolderPick, DesktopFolderState } from "@studium-autopilot/bridge";
 import { escapes } from "./confine";
 import { NoRoom, clearTree, copyTree, type CopyIo } from "./folderCopy";
-import { stagingName } from "./staging";
+import { removeStaleStaging, stagingName } from "./staging";
 import type { Turns } from "./turns";
 
 interface Saved {
@@ -121,7 +121,10 @@ export function createHome(deps: HomeDeps): Home {
     folder,
     state,
     async resume() {
-      if (saved.move) await finish(saved.move);
+      if (!saved.move) return;
+      // The file that was being copied then.
+      await removeStaleStaging(saved.move.to, Date.now());
+      await finish(saved.move);
     },
     async moveInto(picked) {
       if (running) return "failed";

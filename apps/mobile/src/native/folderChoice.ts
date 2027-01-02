@@ -17,7 +17,7 @@ export type FolderState =
  * The picker's answer. `notLocal` is a cloud provider's folder, which Android's side refuses before it takes a grant; on Windows the documents
  * can't go to a `refused` one, and `full` and `failed` left them where they were.
  */
-export type PickResult = { kind: "picked" | "cancelled" } | { kind: PickProblem };
+export type PickResult = { kind: "picked"; uri: string; name: string } | { kind: "cancelled" } | { kind: PickProblem };
 export type PickProblem = "notLocal" | "refused" | "full" | "failed";
 
 export interface FolderChoice {

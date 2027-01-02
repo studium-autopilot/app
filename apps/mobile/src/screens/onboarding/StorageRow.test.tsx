@@ -39,10 +39,11 @@ it("opens the folder dialog on Windows, but not while the sign-in runs or the do
     problem: null,
     pick,
   });
-  const press = (locked: boolean, moving: boolean) =>
-    renderUi(<StorageRow value="device" locked={locked} folder={folder(moving)} onChange={() => undefined} />)
-      .findAllByType("Pressable")[0]
-      ?.props.onPress?.();
+  const press = (locked: boolean, moving: boolean) => {
+    const row = <StorageRow value="device" locked={locked} folder={folder(moving)} onChange={() => undefined} />;
+    const { onPress } = renderUi(row).findAllByType("Pressable")[0]?.props ?? {};
+    if (typeof onPress === "function") onPress();
+  };
   press(true, false);
   press(false, true);
   expect(pick).not.toHaveBeenCalled();
