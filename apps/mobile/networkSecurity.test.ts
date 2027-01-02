@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CENTRAL_BASE_URL } from "@studium-autopilot/core";
+import { CENTRAL_BASE_URL, SUGGESTION_URL } from "@studium-autopilot/core";
 import { MAIL_SERVERS, SERVICE_HOSTS } from "@studium-autopilot/uni";
 import type { ExpoConfig } from "expo/config";
 import { describe, expect, it } from "vitest";
@@ -27,9 +27,20 @@ const modRequest = { platform: "android", nextMod: async (next: unknown) => next
 const KNOWN_HOSTS = [
   ...Object.values(SERVICE_HOSTS).flat(),
   ...Object.values(MAIL_SERVERS).map((server) => server.host),
-  ...[CENTRAL_BASE_URL, CONNECTOR_ORIGIN, RELAY_ORIGIN, config.updates?.url ?? ""].map((url) => new URL(url).hostname),
+  ...[CENTRAL_BASE_URL, SUGGESTION_URL, CONNECTOR_ORIGIN, RELAY_ORIGIN, config.updates?.url ?? ""].map(
+    (url) => new URL(url).hostname,
+  ),
 ];
+/** Hosts of named addresses that only open in the browser or a store, which have rules of their own. */
+const OPENED_OUTSIDE = ["app.eduvpn.org", "apps.apple.com", "github.com", "play.google.com"];
 const isUnder = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
+
+/** The TypeScript a device runs, below `folder`: no tests, no stand-ins, nothing only the browser or the Windows app loads. */
+const deviceFiles = (folder: string) =>
+  readdirSync(join(mobile, folder), { recursive: true, encoding: "utf8" })
+    .map((file) => `${folder}/${file.replaceAll("\\", "/")}`)
+    .filter((file) => /\.tsx?$/.test(file) && !/\.(test|web)\.|\/testing[./]|\/(web|desktop)[A-Z]/.test(file));
+const read = (file: string) => readFileSync(join(mobile, file), "utf8");
 
 /** The file a build variant gets. */
 async function written(variant: string): Promise<string> {
@@ -55,15 +66,13 @@ describe("Android's network rules", () => {
   });
 
   it("knows every way out of the app: a new one brings its host into KNOWN_HOSTS", () => {
-    const files = ["src", "app"].flatMap((folder) =>
-      readdirSync(join(mobile, folder), { recursive: true, encoding: "utf8" }).map((file) => `${folder}/${file}`),
-    );
-    const device = files.filter((file) => /\.tsx?$/.test(file) && !/\.(test|web)\.|\/testing\/|\/web[A-Z]/.test(file));
-    const connects = /from "expo\/fetch"|XMLHttpRequest|\bWebSocket\b(?= as|\()|downloadFileAsync|uploadAsync/;
-    expect(device.filter((file) => connects.test(readFileSync(join(mobile, file), "utf8"))).sort()).toEqual([
+    const connects =
+      /\bfetch\(|from "expo\/fetch"|XMLHttpRequest|\bWebSocket\b(?= as|\()|downloadFileAsync|uploadAsync/;
+    const device = ["src", "app"].flatMap(deviceFiles);
+    expect(device.filter((file) => connects.test(read(file))).sort()).toEqual([
       "src/debug/emulatorRelay.ts", // the relay
       "src/native/expoDeps.ts", // the connector, the student's own server
-      "src/native/expoTransport.ts", // the university, the meal plans, the central data
+      "src/native/expoTransport.ts", // the university, the meal plans, the central data, "Fehlt etwas?"
       "src/native/relayLive.ts", // the relay
     ]);
     const mail = readFileSync(
@@ -79,6 +88,19 @@ describe("Android's network rules", () => {
         .map((server) => server.host)
         .sort(),
     );
+  });
+
+  it("sorts every named address in the code: on the list, or only opened outside the app", () => {
+    const packages = readdirSync(join(mobile, "../../packages")).map((name) => `../../packages/${name}/src`);
+    const named = ["src", "app", ...packages]
+      .flatMap(deviceFiles)
+      .flatMap((file) =>
+        Array.from(read(file).matchAll(/\b[A-Z_]*(?:URL|ORIGIN) =\s*"(https:[^"]+)"/g), (match) => match[1]),
+      )
+      .map((url) => new URL(url ?? "").hostname);
+    expect(named).toContain(new URL(SUGGESTION_URL).hostname);
+    const elsewhere = named.filter((host) => !KNOWN_DOMAINS.some((domain) => isUnder(host, domain)));
+    expect([...new Set(elsewhere)].sort()).toEqual(OPENED_OUTSIDE);
   });
 
   it("trusts an authority the student installed only for other hosts", async () => {
