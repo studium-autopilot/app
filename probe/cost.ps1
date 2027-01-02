@@ -1,5 +1,5 @@
 # What the real app costs while it runs for a refresh: its demo, three starts of 60 s, memory of all its processes and CPU time.
-npx electron --version; $exe = (node -p "require('electron')"); "electron: $exe"
+npx electron --version; $exe = (node -p "require('electron')") | Select-Object -Last 1; "electron: $exe"
 foreach ($run in 1..3) {
   $before = @(Get-Process electron -ErrorAction SilentlyContinue).Count; $began = Get-Date
   Start-Process $exe -ArgumentList 'apps\desktop', "--sa-profile=$env:TEMP\cost$run", '"--sa-query=?saDemo=1&saDate=2026-11-16"'
