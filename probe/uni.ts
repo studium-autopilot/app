@@ -1,0 +1,21 @@
+// The invented university as the main process's `fetch`: any "zx…" account is its one student. `mode` says how the IdP answers the password.
+import { createDemoTransport } from "../packages/demo/src/index";
+const university = createDemoTransport({ clock: { now: () => Date.now() } });
+const CONSENT = '<html><body><form id="attributeRelease" action="/idp/x" method="post"><input type="radio" name="_shib_idp_consentOptions" value="x"></form></body></html>';
+const REJECTED = '<html><body><form action="/idp/profile/SAML2/Redirect/SSO?execution=e1s2" method="post"><p class="form-element form-error">The username or password you entered was incorrect.</p><input name="j_username"><input name="j_password" type="password"></form></body></html>';
+const state = { mode: "ok" as "ok" | "consent" | "rejected", passwords: [] as string[] };
+const g = globalThis as any;
+g.saUni = state;
+g.fetch = async (input: unknown, init: any = {}) => {
+  const url = String(input);
+  const body = init.body == null ? null : String(init.body);
+  if (!/\/\/[a-z.-]*uni-tuebingen\.de\//.test(url)) throw new TypeError("offline");
+  if (body?.includes("j_password=") || body?.includes("asdf=")) {
+    state.passwords.push(`${new URL(url).host} ${state.mode}`);
+    if (url.includes("idp.") && state.mode !== "ok") return Object.defineProperty(new Response(state.mode === "consent" ? CONSENT : REJECTED, { headers: { "content-type": "text/html; charset=utf-8" } }), "url", { value: url });
+  }
+  const answer = await university.download({ url, method: init.method ?? "GET", headers: {}, body: body?.replace(/\b(j_username|asdf)=zx[a-z0-9]+/g, "$1=demo") ?? null, redirect: "manual", timeoutMs: 60_000, maxBytes: 50_000_000, signal: null, destination: "x" } as never);
+  const bytes = university.files.get("x")!;
+  return Object.defineProperty(new Response(bytes.length && answer.status !== 302 ? (bytes as BodyInit) : null, { status: answer.status, headers: answer.headers }), "url", { value: answer.url });
+};
+g.saForget = () => university.clearCookies(["ovidius.uni-tuebingen.de", "idp.uni-tuebingen.de", "alma.uni-tuebingen.de"]);
