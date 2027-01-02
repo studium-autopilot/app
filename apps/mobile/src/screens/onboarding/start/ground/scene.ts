@@ -1,7 +1,27 @@
 import type { ReactNode } from "react";
 import type { SharedValue } from "react-native-reanimated";
 import type { Travelled } from "../pages/Opening";
+import type { NameItem } from "../world/names";
 import type { Frame, Place, Step } from "../world/shots";
+
+/** Where a tapped name's first line stood on its key, and how large: it flies on from there as the next page's title. */
+export interface From {
+  x: number;
+  /** Its baseline. */
+  base: number;
+  size: number;
+}
+
+/** A list the student chooses from, whoever draws it. */
+export interface ListInput {
+  on: boolean;
+  /** Changes with every other list: the page begins at its top again. */
+  page: string;
+  items: readonly NameItem[];
+  note: string | null;
+  /** `from` is null where the name doesn't fly. */
+  onChoose: (key: string, from: From | null) => void;
+}
 
 /** Where the student is, which is all the ground goes by: it follows the pages and never leads them. */
 export interface SceneInput {
@@ -18,6 +38,7 @@ export interface SceneInput {
   lift: SharedValue<number>;
   /** Where the page's words in the sky end. */
   spoken: SharedValue<number>;
+  list: ListInput;
 }
 
 /**
@@ -28,10 +49,12 @@ export interface Scene {
   view: ReactNode;
   /** The finger's reach over the road, between the picture and the words; null where nothing can be pushed. */
   hand: ReactNode;
+  /** The list to choose from, over the picture. */
+  rows: ReactNode;
   travelled: Travelled | null;
 }
 
-/** Where the camera stands for a page; null over the programmes, which have a place of their own. */
+/** Where the camera stands for a page; null over a list, which has a place of its own. */
 export function placeOf({ step, reading, away }: Pick<SceneInput, "step" | "reading" | "away">): Place | null {
   if (step === "programme") return null;
   if (step !== "login") return step;

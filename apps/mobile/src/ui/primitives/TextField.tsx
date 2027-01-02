@@ -76,10 +76,12 @@ export interface BareFieldProps extends Omit<TextInputProps, "style" | "placehol
   /** Says what the field takes, in it and to a screen reader: it has no label beside it. */
   name: string;
   height: number;
+  /** Something stands before the text: the field begins right at it. */
+  flush?: boolean;
 }
 
 /** A text input without a frame of its own, for a surface that is the frame. */
-export function BareField({ name, height, ...rest }: BareFieldProps) {
+export function BareField({ name, height, flush, ...rest }: BareFieldProps) {
   const { colors, scheme } = useTheme();
   return (
     <TextInput
@@ -89,7 +91,7 @@ export function BareField({ name, height, ...rest }: BareFieldProps) {
       placeholderTextColor={colors.muted}
       {...selectionColours(colors, Platform.OS)}
       maxFontSizeMultiplier={1.3}
-      style={[styles.bare, { height, color: colors.text }]}
+      style={[styles.bare, flush ? styles.flush : null, { height, color: colors.text }]}
       {...rest}
     />
   );
@@ -97,6 +99,7 @@ export function BareField({ name, height, ...rest }: BareFieldProps) {
 
 const styles = StyleSheet.create({
   bare: { fontSize: TYPE.body, paddingHorizontal: 18 },
+  flush: { paddingHorizontal: 0 },
   field: { gap: SPACE.xs },
   input: {
     fontSize: TYPE.body,
