@@ -4,7 +4,8 @@ import { berlinToUtc, type WidgetSnapshot } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
 import config from "../app.config";
 import { androidWidgets } from "./androidWidgets";
-import { SMALLEST_SIZES } from "./size";
+import { todayRows } from "./fit";
+import { SMALLEST_SIZES, widgetSizes } from "./size";
 import { widgetTimelines } from "./timeline";
 
 const now = berlinToUtc("2026-11-09", 9 * 60 + 30);
@@ -25,8 +26,9 @@ const snapshot: WidgetSnapshot = {
     },
   ],
 };
+const NONE = { next: [], today: [], week: [] };
 const written = (placed: { width: number; height: number }[] = []) =>
-  androidWidgets(snapshot, undefined, undefined, { next: placed });
+  androidWidgets(snapshot, undefined, undefined, { ...NONE, next: placed });
 
 describe("Android's widget entries", () => {
   it("are the iOS widgets' own, without the colours each of those carries", () => {
@@ -48,10 +50,30 @@ describe("Android's widget entries", () => {
     expect(size(2)).toBeGreaterThan(size(1));
   });
 
+  it("set Heute's rows and the week's boxes for their own widget's size", () => {
+    const today = { width: 340, height: 220 };
+    const week = { width: 340, height: 420 };
+    const sized = androidWidgets(snapshot, undefined, undefined, { next: [], today: [today], week: [week] });
+    expect(sized.today.map(({ width }) => width)).toEqual([270, 321, 340]);
+    const ios = widgetTimelines(snapshot, undefined, undefined, { ...SMALLEST_SIZES, medium: today, large: week });
+    expect(ios.today[0]?.props).toMatchObject(sized.today.at(-1)?.entries[0]?.props ?? {});
+    expect(ios.week[0]?.props).toMatchObject(sized.week.at(-1)?.entries[0]?.props ?? {});
+  });
+
+  it("let a taller Heute show more sessions, and an iPhone's and iPad's the three it had", () => {
+    expect(todayRows({ width: 340, height: 380 }).rows).toBe(8);
+    for (const screen of [
+      { width: 375, height: 667 },
+      { width: 430, height: 932 },
+      { width: 1024, height: 1366 },
+    ])
+      expect(todayRows(widgetSizes(screen).medium).rows).toBe(3);
+  });
+
   it("end after the week they cover, and where the list was cut", () => {
     expect(written().next[0]?.until).toBe(berlinToUtc("2026-11-16", 9 * 60 + 30));
     const cards = Array.from({ length: 101 }, (_, i) => ({ from: now + i * 3_600_000, count: i }));
-    const { learn } = androidWidgets(snapshot, { plan: [], cards }, undefined, { next: [] });
+    const { learn } = androidWidgets(snapshot, { plan: [], cards }, undefined, NONE);
     expect(learn[0]?.until).toBe(now + 59 * 3_600_000);
   });
 
@@ -59,7 +81,7 @@ describe("Android's widget entries", () => {
     expect(written().next[0]?.entries[0]?.props.items[0]?.route).toBe("/termine/central%3Asteuern");
     expect(written().learn[0]?.entries[0]?.props.route).toBe("/lernplan");
     const cards = [{ from: now, count: 3 }];
-    const { learn } = androidWidgets(snapshot, { plan: [], cards }, undefined, { next: [] });
+    const { learn } = androidWidgets(snapshot, { plan: [], cards }, undefined, NONE);
     expect(learn[0]?.entries[0]?.props.route).toBe("/karteikarten");
   });
 });
@@ -89,6 +111,8 @@ describe("Android's widget declarations", () => {
     for (const [id, name] of [
       ["next", "NextDateWidget"],
       ["learn", "LearnWidget"],
+      ["today", "TodayWidget"],
+      ["week", "WeekWidget"],
     ]) {
       const widget = ios.find((entry) => entry.name === name);
       expect([text(`home_widget_${id}`), text(`home_widget_${id}_description`)]).toEqual([

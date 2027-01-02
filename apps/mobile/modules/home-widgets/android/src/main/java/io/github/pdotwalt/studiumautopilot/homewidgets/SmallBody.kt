@@ -14,7 +14,7 @@ internal class Line(val text: String, val colour: Int, val bold: Boolean = false
 
 internal fun JSONObject.colour(key: String): Int = Color.parseColor(getString(key))
 
-/** What the small widgets draw (`home_widget_small.xml`), top to bottom; a part left out takes no room. */
+/** What the small widgets (`home_widget_small.xml`) and the tile of "Heute" draw, top to bottom; a part left out takes no room. */
 internal class SmallBody(
   private val card: Int,
   private val dot: Int?,
@@ -26,8 +26,10 @@ internal class SmallBody(
   private val line: Line? = null,
   private val note: Line? = null,
   private val message: Line? = null,
-) {
-  fun views(context: Context) = RemoteViews(context.packageName, R.layout.home_widget_small).apply {
+) : Body {
+  override fun views(context: Context) = RemoteViews(context.packageName, R.layout.home_widget_small).also(::fill)
+
+  fun fill(views: RemoteViews) = with(views) {
     setInt(R.id.home_widget_card, "setColorFilter", card)
     if (dot == null) setViewVisibility(R.id.home_widget_dot, View.GONE) else setInt(R.id.home_widget_dot, "setColorFilter", dot)
     text(R.id.home_widget_label, label)
@@ -54,9 +56,9 @@ internal class SmallBody(
 
   companion object {
     /** The widget's name and a sentence, where there is no entry to show. */
-    fun message(title: String, text: String, colours: JSONObject): SmallBody {
+    fun message(title: String, text: String, colours: JSONObject, card: Int = colours.colour("card")): SmallBody {
       val muted = colours.colour("muted")
-      return SmallBody(colours.colour("card"), null, Line(title, muted), message = Line(text, muted))
+      return SmallBody(card, null, Line(title, muted), message = Line(text, muted))
     }
 
     /** Before the app wrote anything, its colours too. */

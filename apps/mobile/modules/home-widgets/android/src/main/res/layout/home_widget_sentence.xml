@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What stands in the place of sessions where there are none. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/home_widget_sentence"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:ellipsize="end"
+  android:maxLines="4"
+  android:paddingTop="4dp"
+  android:textSize="13dp" />

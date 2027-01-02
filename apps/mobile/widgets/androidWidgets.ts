@@ -9,13 +9,15 @@ import { addDays, berlinToUtc, toBerlin, type WidgetSnapshot } from "@studium-au
 import type { WidgetLearning } from "../src/services/widgetLearning";
 import type { ColourSet } from "../src/ui/tokens";
 import { widgetColours } from "./colours";
-import type { LearnProps, NextProps, WidgetColours } from "./props";
-import { SMALLEST_SIZES, type WidgetSize } from "./size";
+import type { LearnProps, NextProps, TodayProps, WeekProps, WidgetColours } from "./props";
+import { SMALLEST_SIZES, type WidgetSize, type WidgetSizes } from "./size";
 import { type TimelineEntry, TIMELINE_DAYS, TIMELINE_MAX_ENTRIES, widgetTimelines } from "./timeline";
 
 /** The sizes of the widgets on the student's home screens, in dp, by widget. */
 export interface PlacedSizes {
   next: readonly WidgetSize[];
+  today: readonly WidgetSize[];
+  week: readonly WidgetSize[];
 }
 
 /** One widget's entries, their texts set for a widget of this size or larger. */
@@ -32,6 +34,8 @@ export interface AndroidWidgets {
   /** What a widget says after `until`. */
   outdated: string;
   next: AndroidTimeline<NextProps>[];
+  today: AndroidTimeline<TodayProps>[];
+  week: AndroidTimeline<WeekProps>[];
   learn: AndroidTimeline<LearnProps>[];
 }
 
@@ -39,7 +43,11 @@ export interface AndroidWidgets {
 const MAX_SIZES = 4;
 
 /** The smallest a widget can be made (`minResizeWidth` and `minResizeHeight` in `res/xml`), and the smallest iPhone's. */
-const ALWAYS = { next: [{ width: 130, height: 130 }, SMALLEST_SIZES.small] };
+const ALWAYS: PlacedSizes = {
+  next: [{ width: 130, height: 130 }, SMALLEST_SIZES.small],
+  today: [{ width: 270, height: 130 }, SMALLEST_SIZES.medium],
+  week: [{ width: 250, height: 250 }, SMALLEST_SIZES.large],
+};
 
 /** In whole dp, each size once. */
 function sizesToSet(placed: readonly WidgetSize[], always: readonly WidgetSize[]): WidgetSize[] {
@@ -74,12 +82,15 @@ export function androidWidgets(
   const from = toBerlin(snapshot.generatedAt);
   const weekEnd = berlinToUtc(addDays(from.date, TIMELINE_DAYS), from.minute);
   const { light, dark } = widgetColours(colourSet);
-  const timelines = (small: WidgetSize) => widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, small });
+  const timelines = (sizes: Partial<WidgetSizes>) =>
+    widgetTimelines(snapshot, learning, colourSet, { ...SMALLEST_SIZES, ...sizes });
   return {
     colours: { light, dark },
     outdated: "Öffne die App, damit hier wieder der aktuelle Stand steht.",
-    next: sizesToSet(placed.next, ALWAYS.next).map((size) => set(size, timelines(size).next, weekEnd)),
+    next: sizesToSet(placed.next, ALWAYS.next).map((size) => set(size, timelines({ small: size }).next, weekEnd)),
+    today: sizesToSet(placed.today, ALWAYS.today).map((size) => set(size, timelines({ medium: size }).today, weekEnd)),
+    week: sizesToSet(placed.week, ALWAYS.week).map((size) => set(size, timelines({ large: size }).week, weekEnd)),
     // Its texts don't depend on its size.
-    learn: [set(SMALLEST_SIZES.small, timelines(SMALLEST_SIZES.small).learn, weekEnd)],
+    learn: [set(SMALLEST_SIZES.small, timelines({}).learn, weekEnd)],
   };
 }

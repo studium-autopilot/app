@@ -10,13 +10,15 @@ class HomeWidgetsModule : Module() {
     Name("HomeWidgets")
 
     Function("sizes") {
-      mapOf("next" to NextDateWidget().placedSizes(context()).map { mapOf("width" to it.width, "height" to it.height) })
+      mapOf("next" to NextDateWidget(), "today" to TodayWidget(), "week" to WeekWidget()).mapValues { (_, widget) ->
+        widget.placedSizes(context()).map { mapOf("width" to it.width, "height" to it.height) }
+      }
     }
 
     Function("write") { widgets: String ->
       val context = context()
       Entries.write(context, widgets)
-      for (widget in listOf(NextDateWidget(), LearnWidget())) widget.redraw(context)
+      for (widget in listOf(NextDateWidget(), LearnWidget(), TodayWidget(), WeekWidget())) widget.redraw(context)
     }
   }
 
