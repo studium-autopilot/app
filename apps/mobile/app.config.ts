@@ -314,8 +314,9 @@ const config: ExpoConfig = {
     // The app's own backup rules: Google's backup (end-to-end encrypted only) and a device transfer take the database alone. It
     // runs after every other plugin's manifest step (registered first), so no library's rules replace it.
     "./plugins/android/withBackupRules",
-    // No http:// from the app, whatever a library's manifest asks (rule 10).
-    "./plugins/android/withNoCleartext",
+    // No http:// from the app, whatever a library's manifest asks (rule 10), and an authority the student installed counts only for
+    // their own server.
+    "./plugins/android/withNetworkSecurity",
     "expo-router",
     "expo-status-bar",
     // The plugin writes the launch screen's colour only together with an image. The image is the icon's mark without its square,
