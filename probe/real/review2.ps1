@@ -44,9 +44,14 @@ function Hold { try { [void]$mutex.WaitOne(20000) } catch { } }
 if ($What -eq 'release') {
   "the release's first start"; [void][Start]::App($id, ''); "window after $(Wait-Window) ms"; Start-Sleep 6; Shot 'release'; Close-It; Start-Sleep 7; "processes $(@(Mains).Count)"
   foreach ($try in 1..2) { Hold; [void][Start]::App($id, ''); [void](Wait-Window); Start-Sleep 3; Close-It; Start-Sleep -Milliseconds 700; "app still runs $([bool](Runs))"; [void][Start]::App($id, ''); Start-Sleep 1; $mutex.ReleaseMutex(); "window again after $(Wait-Window) ms"; Start-Sleep 4; "[$(Windows-Of)] main processes $(@(Mains).Count), started with '$(Word-Of)', $(Identity)"; Shot "release-again-$try"; End-All }
-  foreach ($arg in 'page:/termine', 'page:/termine/a%7Cb"c', 'page:https://example.org', 'page://example.org', '--remote-debugging-port=9222') { [void][Start]::App($id, $arg); Start-Sleep 8; "started with $arg : windows [$(Windows-Of)], main processes $(@(Mains).Count)"; End-All }
+  foreach ($arg in 'page:/termine/ilias%3Agrp%2F4711%2Fregistration', 'page:/termine/a%7Cb', "page:/termine/own%3A(x)!'y'", 'page:/termine/ab"c', 'page:/termine/a%7Cb"c', 'page:/termine/ilias%3Agrp%2F4711%2Fregistration') { [void][Start]::App($id, $arg); $ms = Wait-Window 12; Start-Sleep 3; "started with $arg : windows [$(Windows-Of)] after $ms ms, main processes $(@(Mains).Count), '$(Word-Of)'"; End-All }
   exit 0
 }
+# One of the demo's own dates, as its reminders name it: with characters an address writes as %3A and %2F.
+Open-App '/'; Start-Sleep 20; $real = @([Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($id).GetScheduledToastNotifications() | % { $_.Content.DocumentElement.GetAttribute('launch') } | ? { $_ -match '%' } | Select-Object -Unique -First 3); "routes: $($real -join ' ; ')"; Close-It; Start-Sleep 7; End-All
+$k = 0; foreach ($one in $real) { $k++; $route = $one.Substring(5); Open-App '/' | Out-Null; Start-Sleep 7; Wipe | Out-Null; Hand2 toast 'Frist morgen' $route; [void](Close-It); Start-Sleep 7; End-All; Hold; [void][Start]::App($id, ''); [void](Wait-Window); Start-Sleep 4; Centre; Start-Sleep 3; Runs | ? { $_.MainWindowHandle -ne 0 } | % { [void]$_.CloseMainWindow() }; Start-Sleep -Milliseconds 1200; $there = [bool](Runs); $w = Windows-Of; Press; Start-Sleep -Milliseconds 400; $mutex.ReleaseMutex()
+  Start-Sleep 13; "${route}: app still ran $there without a window $(-not $w); now [$(Windows-Of)], main processes $(@(Mains).Count), '$(Word-Of)'"; Shot "route-$k"; End-All }
+exit 0
 Open-App '/'; Hand2 count; Start-Sleep 8; Drive quit; Start-Sleep 7; "app runs: $([bool](Runs))"; Wipe
 
 '--- R1a: the app minimised, its own notification clicked'

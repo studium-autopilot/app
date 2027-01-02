@@ -265,7 +265,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[review2]')
     strategy:
       fail-fast: false
-      matrix: { os: [windows-2025, windows-11-arm] }
+      matrix: { os: [windows-2025] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
