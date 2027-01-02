@@ -8,7 +8,6 @@ const line = (studyStart: string, code: string) => {
   return factLine(
     own.modules.find((m) => m.code === code)!,
     false,
-    "ects",
   ).replace(/\u00a0/g, " ");
 };
 

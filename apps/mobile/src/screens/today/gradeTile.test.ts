@@ -49,12 +49,6 @@ describe("gradeTile", () => {
       sub: "Zielnote 14 Punkte",
     });
     expect(gradeTile(overall(null), null, GRADES)).toEqual({ value: "noch keine Note", words: true });
-    const partial = [{ name: "Uni-Prüfung", grade: 11.47 }];
-    expect(gradeTile({ ...overall(null, ["StP"]), partial }, 14, POINTS)).toEqual({
-      value: "noch keine Gesamtnote",
-      words: true,
-      sub: "Uni-Prüfung 11,47 Punkte · 1 Note fehlt",
-    });
   });
 
   it("says a degree with a Fachnote in Punkten has no Gesamtnote, whatever is graded or missing", () => {
