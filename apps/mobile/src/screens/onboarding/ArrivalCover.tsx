@@ -24,7 +24,7 @@ import { Button, SPACE, Txt, useLayout, useReduceMotion, useTheme } from "../../
 import { useNow } from "../model/useNow";
 import { afterFrames, holdInFront } from "./coverHold";
 import { PlanChart } from "./PlanChart";
-import { planOf, semesterLine } from "./planModel";
+import { pastPlan, planOf, semesterLine } from "./planModel";
 import { StageCard } from "./StageCards";
 import { useStageRoom } from "./stageRoom";
 import { useScreenReader } from "./useScreenReader";
@@ -145,7 +145,7 @@ function ArrivalPlan() {
   const n = studySemesterNumber(study.profile, today, semesterOfDate(today));
   const plan = planOf(study, study.profile.track ?? "open");
   if (!plan) return null;
-  const line = regular ? null : semesterLine(plan, n ?? 1);
+  const line = regular && !pastPlan(plan, n) ? null : semesterLine(plan, n ?? 1);
   return (
     <StageCard label={programme} end={n ? `${n}. Fachsemester` : undefined}>
       <PlanChart
