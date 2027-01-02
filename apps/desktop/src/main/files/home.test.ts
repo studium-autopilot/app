@@ -7,6 +7,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -26,6 +27,8 @@ afterEach(() => rmSync(base, { recursive: true, force: true }));
 
 it("moves everything with its times, and the app's paths follow, also after a restart", async () => {
   const { home, states, files } = start();
+  // Windows' times are finer than a millisecond; the app knows its files by the whole one below.
+  utimesSync(join(old, "S100 Mathe/Blatt 1.pdf"), WRITTEN, WRITTEN.getTime() / 1000 + 0.0008);
   chmodSync(join(old, "Eigene Notizen.docx"), 0o444);
 
   expect(await home.moveInto(usb)).toBe("picked");
