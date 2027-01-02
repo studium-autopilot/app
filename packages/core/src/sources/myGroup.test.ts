@@ -47,6 +47,8 @@ describe("parseGroupSlot", () => {
     "Dienstag 8 - 13 Uhr",
     "Dienstag 8 c.t. - 13 Uhr",
     "Dienstag 8 Uhr - 13",
+    "Dienstag 8 Uhr - 13.10 Uhr",
+    "Dienstag 8 Uhr - 13.20",
     "Dienstag 8:00 - 13:00 Uhr",
     "Dienstag 14.10 - 19.15 Uhr",
   ])("doesn't guess from %s", (text) => {

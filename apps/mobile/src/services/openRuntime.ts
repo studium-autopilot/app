@@ -117,6 +117,7 @@ export async function openRuntime(
         outcome: null,
         lastSuccessAt: device.lastSuccessAt,
         feedsReadAt: device.feedsReadAt ?? feedsReadBefore(device.refreshRuns, device.lastSuccessAt),
+        documentsReadAt: device.documentsReadAt,
         problem: device.lastProblem,
         closed: device.lastClosed,
       },

@@ -87,6 +87,7 @@ export async function wipeAll(rt: Runtime): Promise<void> {
     outcome: null,
     lastSuccessAt: null,
     feedsReadAt: NEVER_READ,
+    documentsReadAt: null,
     problem: null,
     closed: null,
   };

@@ -165,6 +165,7 @@ export async function runRefresh(
   let downloads = 0;
   let unknownItems = 0;
   let left: number | null = null;
+  let documentsRead = false;
   let feeds: FeedLog = {};
   let knownModules: number | null = null;
   let closed = request.scope === "documents" ? almaAsBefore(rt.uni.refresh) : OPEN;
@@ -230,6 +231,7 @@ export async function runRefresh(
       downloads = documents.downloads;
       unknownItems = documents.unknownItems;
       left = leftFor(documents.report, request.expired);
+      documentsRead = documents.report !== null && documents.problem === null && !request.expired?.aborted;
       if (documents.report && documents.report.listed + documents.report.downloaded > 0) reached++;
       problems.push(documents.problem);
       closed = closing(closed, "ilias", documents.problem);
@@ -288,6 +290,7 @@ export async function runRefresh(
     const marks = {
       feedsReadAt,
       ...(problem === null && !cut ? { lastSuccessAt: clock.now() } : {}),
+      ...(documentsRead && !cut ? { documentsReadAt: clock.now() } : {}),
       lastProblem: problem,
       lastClosed: shut,
     };
@@ -303,6 +306,7 @@ export async function runRefresh(
       downloaded: downloads,
       outcome,
       lastSuccessAt: rt.device.lastSuccessAt,
+      documentsReadAt: rt.device.documentsReadAt,
       problem,
       closed: shut,
     };
