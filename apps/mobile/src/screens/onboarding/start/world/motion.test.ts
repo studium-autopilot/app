@@ -14,6 +14,7 @@ class Remembered<T> {
   }
 }
 
+const { stopped } = vi.hoisted(() => ({ stopped: [] as unknown[] }));
 vi.mock("react", () => ({ useState: <T>(make: () => T) => [make()] }));
 vi.mock("react-native-worklets", () => ({ scheduleOnUI: (run: () => void) => run() }));
 vi.mock("react-native-reanimated", () => {
@@ -21,10 +22,14 @@ vi.mock("react-native-reanimated", () => {
   const ease = () => 0;
   return {
     useSharedValue: <T>(first: T) => new Remembered(first),
-    cancelAnimation: () => undefined,
+    cancelAnimation: (value: unknown) => stopped.push(value),
     Easing: { linear: ease, quad: ease, in: ease, out: ease, inOut: ease, bezier: ease },
-    ...{ withSpring: (to: number) => to, withTiming: (to: number) => to, withDelay: last, withRepeat: last },
+    ...{ withSpring: (to: number) => to, withDelay: last, withRepeat: last },
     withSequence: (...all: number[]) => all[all.length - 1],
+    withTiming: (to: number, _how?: unknown, ended?: (finished: boolean) => void) => {
+      ended?.(true);
+      return to;
+    },
   };
 });
 
@@ -107,8 +112,11 @@ describe("a road laid in another's place", () => {
 it("ends the wave where the university has answered, and brings cleared tiles back", () => {
   wait(world, true);
   expect(world.swell.value).toBe(1);
+  expect(stopped).not.toContain(world.wave);
   wait(world, false);
   expect(world.swell.value).toBe(0);
+  // Running on unseen it would have every frame drawn anew.
+  expect(stopped).toContain(world.wave);
   clearFor(world, { x: 1, y: 2 });
   clearFor(world, null);
   expect([world.spot.value, world.cleared.value]).toEqual([{ x: 1, y: 2 }, 0]);

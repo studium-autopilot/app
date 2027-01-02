@@ -14,9 +14,11 @@ import type { Road, RoadKind } from "./roadModel";
 /** A working day in the middle of its week. */
 const MIDDLE = 2;
 
+/** The first exams are written while the lectures still run: such a week is one of lectures. */
 export function kindOf(week: SemesterWeek): RoadKind {
+  if (week.kind === "lecture") return "lecture";
   if (week.examPeriod) return "exam";
-  return week.kind === "lecture" ? "lecture" : week.kind === "break" ? "break" : "free";
+  return week.kind === "break" ? "break" : "free";
 }
 
 /** The weeks of the semester the student is in, and of the next one. */
@@ -33,11 +35,7 @@ export function weeksOf(calendar: SemesterCalendar, today: IsoDate): { own: numb
  */
 export function roadBegins(calendar: SemesterCalendar, today: IsoDate): IsoDate {
   const now = planWeek(today).monday;
-  const next = weeksOf(calendar, today).weeks.find((week) => {
-    const kind = kindOf(week);
-    return week.monday >= now && (kind === "lecture" || kind === "exam");
-  });
-  return next?.monday ?? now;
+  return weeksOf(calendar, today).weeks.find((week) => week.monday >= now && week.kind === "lecture")?.monday ?? now;
 }
 
 /** The day one stands before: today, a Monday on a weekend, and the middle of a week that is still to come. */

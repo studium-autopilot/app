@@ -1,4 +1,5 @@
 import {
+  cancelAnimation,
   Easing,
   withDelay,
   withRepeat,
@@ -63,5 +64,9 @@ export function wait(world: World, on: boolean): void {
     world.wave.value = 0;
     world.wave.value = withRepeat(withTiming(600, { duration: 600_000, easing: Easing.linear }), -1, false);
   }
-  world.swell.value = withTiming(on ? 1 : 0, { duration: on ? 200 : 320 });
+  world.swell.value = withTiming(on ? 1 : 0, { duration: on ? 200 : 320 }, (finished) => {
+    "worklet";
+    // Flat now: left running it would have the whole road drawn anew for every frame, seen by nobody.
+    if (finished && !on) cancelAnimation(world.wave);
+  });
 }

@@ -1,6 +1,6 @@
 import { addDays, bundledCatalog, moduleShortCode, PROGRAMMES } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { road, session, timetable, TODAY } from "./fixtures";
+import { EXAMS, road, session, timetable, TODAY } from "./fixtures";
 import type { Road, RoadBox } from "./roadModel";
 
 const weekOf = (built: Road, index: number) => built.weeks.find((week) => week.index === index);
@@ -96,6 +96,29 @@ describe("the road of a semester", () => {
     });
   });
 
+  it("keeps the lectures of a week in which the first exams are written", () => {
+    const today = "2027-02-02";
+    const sessions = [
+      session("beispiel", "2027-02-01", "08:15", "09:45"),
+      session("probe", "2027-02-04", "10:15", "11:45"),
+    ];
+    const week = weekOf(road({ calendar: EXAMS, today, timetable: { ...timetable, sessions } }), 0);
+    expect([week?.monday, week?.kind, week?.boxes.length]).toEqual(["2027-02-01", "lecture", 2]);
+  });
+
+  it("stands a flag beside what begins at the same hour, whenever the day begins", () => {
+    const sessions = [
+      session("probe", "2026-11-12", "10:15", "11:45"),
+      session("muster", "2026-11-12", "16:15", "17:45"),
+    ];
+    const flags = [{ date: "2026-11-12", kind: "deadline" as const, minute: 975 }];
+    const built = road({ timetable: { ...timetable, sessions }, flags });
+    const week = weekOf(built, 0);
+    const box = week?.boxes.find((one) => text(one)?.includes("Musterlehre"));
+    const down = (1 - (week?.flags[0]?.up ?? 0)) * built.depth * 68;
+    expect(Math.abs(down - (box?.y ?? 0))).toBeLessThan(6);
+  });
+
   it("stands a flag on its day, an earlier hour further up", () => {
     const flag = (minute: number) => ({ date: addDays(TODAY, 1), kind: "deadline" as const, minute });
     const [early, late] = weekOf(road({ flags: [flag(600), flag(1000)] }), 0)?.flags ?? [];
@@ -116,5 +139,13 @@ describe("a road before its hours are known", () => {
     const built = road({ timetable: null, modules });
     expect(built.dated).toBe(false);
     expect(weekOf(built, 0)?.boxes.map((box) => box.of)).toEqual(["Beispielkunde", "Musterlehre"]);
+  });
+
+  it("lays no modules side by side where the hours are known and only begin later, or are over", () => {
+    const modules = [{ name: "Beispielkunde", colour: 1 }];
+    const later = road({ modules, today: "2026-11-04" });
+    expect([later.dated, weekOf(later, 0)?.boxes.length, weekOf(later, 1)?.boxes.length]).toEqual([true, 0, 4]);
+    const over = road({ calendar: EXAMS, modules, today: "2027-03-10" });
+    expect([over.dated, over.weeks.some((week) => week.index >= 0 && week.boxes.length > 0)]).toEqual([true, false]);
   });
 });
