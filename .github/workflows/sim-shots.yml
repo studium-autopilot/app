@@ -224,10 +224,17 @@ jobs:
         run: |
           start=$(date +%s)
           udid=$(xcrun simctl list devices available | grep -F "    $DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          # German, as the students' devices: system sheets, dates and the keyboard's keys are found by their German names.
+          prefs=~/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences
+          mkdir -p "$prefs"
+          defaults write "$prefs/.GlobalPreferences.plist" AppleLanguages -array de-DE
+          defaults write "$prefs/.GlobalPreferences.plist" AppleLocale de_DE
+          defaults write "$prefs/.GlobalPreferences.plist" AppleKeyboards -array "de_DE@sw=QWERTZ-German;hw=Automatic" "emoji@sw=Emoji"
           xcrun simctl bootstatus "$udid" -b > /dev/null
+          xcrun simctl spawn "$udid" defaults read -g AppleLanguages | grep -q de-DE || echo "::warning::the simulator is not in German"
           echo "booted after $(( $(date +%s) - start )) s"
           # iOS goes on starting its services for minutes; the UI test driver needs a calm machine to start in time.
-          until [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 8 ] || [ $(( $(date +%s) - start )) -gt 420 ]; do sleep 5; done
+          until [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 25 ] || [ $(( $(date +%s) - start )) -gt 420 ]; do sleep 5; done
           echo "load $(sysctl -n vm.loadavg) after $(( $(date +%s) - start )) s"
 
       - name: Own command
