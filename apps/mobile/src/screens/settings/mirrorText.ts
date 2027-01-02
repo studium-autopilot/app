@@ -8,9 +8,6 @@ import type { IsoDate } from "@studium-autopilot/core";
 import type { MirrorCheck, MirrorSnapshot } from "../../state/mirror";
 import { count, instant, joinParts } from "../../ui/text";
 
-/** Where the copy would be set up, in the Windows app, which can't make one yet (`native/desktopDeps.ts`). */
-export const NO_MIRROR_ON_WINDOWS = "Gibt es in der Windows-App noch nicht";
-
 export const MIRROR_CONSENT_PARTS: readonly { label: string; text: string }[] = [
   {
     label: "Was auf deinen Server geht",
@@ -45,6 +42,7 @@ export const MIRROR_CONSENT_PARTS: readonly { label: string; text: string }[] = 
 export const CHECK_TEXT: Readonly<Record<MirrorCheck, string>> = {
   ok: "Verbindung geprüft: Schreiben, Lesen und Löschen gehen.",
   address: "Gib eine Adresse mit https:// ein, ohne Leerzeichen, ? oder #.",
+  declined: "Du hast die Adresse nicht bestätigt.",
   "no-password": "Gib Benutzername und Passwort ein.",
   unreachable: "Server nicht erreichbar. Prüf die Adresse, und ob eduVPN ihn gerade verdeckt.",
   login: "Der Server lehnt Benutzername oder Passwort ab.",

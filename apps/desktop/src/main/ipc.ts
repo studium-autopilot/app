@@ -19,6 +19,7 @@ import type { MainFiles } from "./files/documents";
 import { parseIpcArgs, type IpcArgs, type IpcResult } from "./ipcSchemas";
 import type { MailGate } from "./mail/gate";
 import type { MainNotifier } from "./notifier";
+import type { OwnServer } from "./ownServer";
 import type { MainRelay } from "./relay/mainRelay";
 import type { Databases } from "./store/database";
 import type { Vault } from "./store/secrets";
@@ -36,6 +37,8 @@ export interface IpcDeps {
   suggest(json: string): Promise<number | null>;
   /** The AI connector (`connectorHttp.ts`): to its one address. */
   connector: DesktopConnector["send"];
+  /** The copy on the student's own server (`ownServer.ts`): only to an address they confirmed. */
+  ownServer: OwnServer;
   databases: Databases;
   secrets: Vault;
   files: MainFiles;
@@ -91,8 +94,13 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   ) => handleWithEvent(channel, (_event, ...args) => run(...args));
 
   const aborts = new Map<number, AbortController>();
+  const mirrorAborts = new Map<number, AbortController>();
   // An id still in flight is refused: a second request under it would take the first one's abort, and its end would drop it.
-  const withAbort = async <T>(id: number, work: (signal: AbortSignal) => Promise<T>): Promise<T> => {
+  const withAbort = async <T>(
+    id: number,
+    work: (signal: AbortSignal) => Promise<T>,
+    aborts: Map<number, AbortController>,
+  ): Promise<T> => {
     if (aborts.has(id)) throw new TypeError("bad id: in use");
     const controller = new AbortController();
     aborts.set(id, controller);
@@ -112,10 +120,14 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
     if (!event.sender.isDestroyed()) event.sender.send(CHANNELS.uniAnswered, id);
   };
   handleWithEvent(CHANNELS.uniText, (event, id, request) =>
-    withAbort(id, (signal) => wired(request.url, () => deps.gate.text(request, signal, answered(event, id)))),
+    withAbort(id, (signal) => wired(request.url, () => deps.gate.text(request, signal, answered(event, id))), aborts),
   );
   handleWithEvent(CHANNELS.uniDownload, (event, id, request) =>
-    withAbort(id, (signal) => wired(request.url, () => deps.gate.download(request, signal, answered(event, id)))),
+    withAbort(
+      id,
+      (signal) => wired(request.url, () => deps.gate.download(request, signal, answered(event, id))),
+      aborts,
+    ),
   );
   handle(CHANNELS.uniAbort, (id) => {
     aborts.get(id)?.abort();
@@ -124,6 +136,11 @@ export function registerIpc(ipc: IpcMain, deps: IpcDeps): void {
   handle(CHANNELS.centralGet, (url) => wired(url, () => deps.central(url)));
   handle(CHANNELS.suggestionSend, (json) => deps.suggest(json));
   handle(CHANNELS.connectorSend, (request) => deps.connector(request));
+  handle(CHANNELS.mirrorConfirm, (address) => deps.ownServer.confirm(address));
+  handle(CHANNELS.mirrorSend, (id, request) =>
+    withAbort(id, (signal) => deps.ownServer.send(request, signal), mirrorAborts),
+  );
+  handle(CHANNELS.mirrorAbort, (id) => mirrorAborts.get(id)?.abort());
 
   const db = deps.databases;
   handle(CHANNELS.dbOpen, (name) => db.open(name));

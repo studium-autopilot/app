@@ -6,8 +6,10 @@
  * "Fehlt etwas?" goes out through the main process too, once the student sends it, and the AI connector (`desktopConnector.ts`), from
  * the student's consent on. A PC has no attestation, so it links an assistant through a proof of work.
  *
- * What stays as on web for now: no mirror to the student's server and no sync between devices (each
- * absent, so the app hides or disables them, as in a binary without the module). Our sync relay's backend (`desktopRelay.ts`) is the
+ * The copy on the student's own server goes out there as well, only to an address they confirmed in the main process's window.
+ *
+ * What stays as on web for now: no sync between devices through iCloud (absent, so the app hides it, as in a binary without the
+ * module). Our sync relay's backend (`desktopRelay.ts`) is the
  * main process's; its secrets are the main process's alone.
  * Demo mode works as everywhere, on its fake university.
  */
@@ -16,6 +18,7 @@ import { serialDb, type Db } from "../data/db";
 import { CONNECTOR_ORIGIN, type ConnectorDeps } from "../services/connector/deps";
 import type { AppStoreDeps } from "../services/runtime";
 import { WINDOW_SYNC_EVERY_MS, type DesktopBridge, type DesktopDb, type DesktopDbName } from "./desktopBridge";
+import { desktopMirrorFetch } from "./mirrorHttp";
 import { desktopConnectorHttp } from "./desktopConnector";
 import { desktopCreation } from "./desktopCreation";
 import { createDesktopFiles } from "./desktopFiles";
@@ -90,6 +93,7 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     onFolderChange: (listener) => void folderChoice?.onChange?.(() => listener()),
     pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",
     connector: desktopConnector(bridge),
+    mirror: { fetch: desktopMirrorFetch(bridge.mirror), confirm: (address) => bridge.mirror.confirm(address) },
     mailSockets: desktopMailSockets(bridge.mail),
     notifier: desktopNotifier(bridge.notifications),
     windowInFront: () => document.hasFocus(),

@@ -55,6 +55,7 @@ beforeEach(() => {
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
       suggest: async () => 201,
       connector: async () => null,
+      ownServer: { confirm: async () => false, send: async () => null },
       databases,
       secrets: {} as Vault,
       files: createMainFiles({ documents, tmp: join(base, "tmp"), attachments }),

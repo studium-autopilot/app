@@ -7,8 +7,9 @@ import { readManifest } from "@studium-autopilot/uni";
 import { mirrorHttp, parseMirrorAddress, basicAuthorization, type MirrorHttp } from "../../native/mirrorHttp";
 import { randomId } from "../randomId";
 import { setDevice, type Runtime } from "../runtime";
+import { problemOf, type AnswerProblem } from "./answers";
 import { mirrorKeychain } from "./keychain";
-import { problemOf, serverHttp, stopMirrorPush, storedHttp, type AnswerProblem } from "./push";
+import { serverHttp, stopMirrorPush, storedHttp } from "./push";
 import { FRESH_SERVER, NO_MIRROR, type MirrorProblem, type MirrorValues } from "./values";
 
 export interface MirrorLogin {
@@ -17,8 +18,8 @@ export interface MirrorLogin {
   password: string;
 }
 
-/** What a check found: `ok`, the address the parser refused, a problem, or another device's manifest there (`other-device`). */
-export type MirrorCheck = "ok" | "address" | "no-password" | Exclude<MirrorProblem, "app">;
+/** What a check found: `ok`, the address the parser refused or the student didn't confirm, a problem, or another device's manifest there (`other-device`). */
+export type MirrorCheck = "ok" | "address" | "declined" | "no-password" | Exclude<MirrorProblem, "app">;
 
 const PROBE_TEXT = "Studium Autopilot: Verbindung geprüft";
 
@@ -51,7 +52,7 @@ async function probe(
   if (removeProblem) return removeProblem;
   const manifest = await http({ method: "GET", path: "manifest.json" });
   const other = manifest?.status === 200 ? readManifest(manifest.body) : null;
-  return other && other.writer !== writer ? "other-device" : "ok";
+  return other === "newer" || (other && other.writer !== writer) ? "other-device" : "ok";
 }
 
 /** Only for HTTP with the typed password, before anything is stored. */
@@ -63,14 +64,17 @@ function typedHttp(rt: Runtime, login: MirrorLogin): MirrorHttp | null {
   return mirrorHttp(address, async () => header, send);
 }
 
+const agreed = async (rt: Runtime, address: string) => (await rt.deps.mirror?.confirm?.(address)) ?? true;
+
 /** "Verbindung prüfen" in the sheet, with what the student typed; nothing is stored. */
 export async function checkTyped(rt: Runtime, login: MirrorLogin): Promise<MirrorCheck> {
   if (inDemo(rt)) return "unreachable";
   if (!login.password) return "no-password";
   const http = typedHttp(rt, login);
-  return http
-    ? probe(rt, http, rt.device.mirror.address === parseMirrorAddress(login.address) ? rt.device.mirror.writer : null)
-    : "address";
+  const address = parseMirrorAddress(login.address);
+  if (!http || address === null) return "address";
+  if (!(await agreed(rt, address))) return "declined";
+  return probe(rt, http, rt.device.mirror.address === address ? rt.device.mirror.writer : null);
 }
 
 /** "Verbindung prüfen" in Einstellungen, with what is stored; the line shows the outcome. */
@@ -120,7 +124,7 @@ export async function setMirrorOn(rt: Runtime, on: boolean): Promise<void> {
   await save(rt, { on });
 }
 
-/** "Dieses Gerät übernehmen": the next push writes over the other device's manifest and deletes what only it named. */
+/** "Dieses Gerät übernehmen": the next push goes on from the other device's manifest; what only that one had stays. */
 export async function takeOverMirror(rt: Runtime): Promise<void> {
   await save(rt, { takeOver: true, problem: null });
 }

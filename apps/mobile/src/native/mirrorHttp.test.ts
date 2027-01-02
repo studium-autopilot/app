@@ -141,6 +141,16 @@ describe("mirrorHttp", () => {
     );
   });
 
+  it("tells the size a HEAD names, and none when the server names none or would compress", async () => {
+    const head = (headers: Record<string, string>) => {
+      const { send } = recording({ headers: { get: (name) => headers[name] ?? null } });
+      return mirrorHttp(ADDRESS, AUTH, send)({ method: "HEAD", path: `blobs/${SHA}` });
+    };
+    expect(await head({ "content-length": "12" })).toEqual({ status: 200, body: "", size: 12 });
+    expect(await head({ "content-length": "12", "content-encoding": "gzip" })).toEqual({ status: 200, body: "" });
+    expect(await head({})).toEqual({ status: 200, body: "" });
+  });
+
   it("works against the stand-in server: folders, a blob, the manifest, and a wrong password is a 401", async () => {
     const server = createWebMirror("up", { address: ADDRESS, user: "student", password: "geheim" });
     const http = mirrorHttp(ADDRESS, AUTH, server.fetch);

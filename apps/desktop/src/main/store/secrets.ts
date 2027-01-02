@@ -4,7 +4,8 @@
  * kept in one JSON file of base64 ciphertexts in the app-data folder; nothing in it is readable without the user's login.
  *
  * The stored university password never goes to the renderer: reading it there gives a placeholder (`uni/password.ts` swaps it
- * back inside the login form POST only). Saving a new one starts the main process's login rules over.
+ * back inside the login form POST only). Saving a new one starts the main process's login rules over. The same holds for the password
+ * of the student's own server (`ownServer.ts` swaps it back); deleting that one also forgets the addresses they confirmed.
  */
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { MAIN_PROCESS_SECRET } from "@studium-autopilot/bridge";
@@ -25,9 +26,12 @@ export interface Vault {
 export const PASSWORD_KEY = "uni.password";
 /** The stored user name: the mail gate sends the stored password with it only (`mail/line.ts`). */
 export const USERNAME_KEY = "uni.username";
+/** The password of the student's own server (`services/mirror/keychain.ts`), and the addresses they confirmed it for (`ownServer.ts`). */
+export const MIRROR_PASSWORD_KEY = "mirror.password";
+export const MIRROR_ADDRESSES_KEY = "main.mirror-addresses";
 export const SECRET_KEY_PATTERN = /^[A-Za-z0-9._:-]{1,100}$/;
 export const MAX_SECRET_VALUE = 64 * 1024;
-export const RELAY_SECRET_ERROR = "the relay's secrets stay in the main process: use the relay channels";
+export const MAIN_SECRET_ERROR = "the main process's own secrets stay there: use its channels";
 
 export function checkKey(key: unknown): string {
   if (typeof key !== "string" || !SECRET_KEY_PATTERN.test(key)) throw new TypeError("bad secret key");
@@ -131,26 +135,26 @@ export function createVault(file: string, cipher: Cipher): Vault {
 
 /**
  * A key the renderer may name: any but the sync relay's (`relay.space` holds S and the device token T, docs/desktop.md › Sync
- * relay), which only `relay/mainRelay.ts` reads and writes, in either letter case.
+ * relay), which only `relay/mainRelay.ts` reads and writes, and `ownServer.ts`'s addresses, in either letter case.
  */
 function rendererKey(key: unknown): string {
   const checked = checkKey(key);
-  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError(RELAY_SECRET_ERROR);
+  if (MAIN_PROCESS_SECRET.test(checked)) throw new TypeError(MAIN_SECRET_ERROR);
   return checked;
 }
 
-/** What the renderer gets: the vault without the relay's items, with the password behind its placeholder. */
+/** What the renderer gets: the vault without the main process's own items, with both passwords behind the placeholder. */
 export function rendererSecrets(vault: Vault, placeholder: string, onPasswordSaved: () => Promise<void>): Vault {
   return {
     async get(key) {
       const checked = rendererKey(key);
       const value = await vault.get(checked);
-      return checked === PASSWORD_KEY && value ? placeholder : value;
+      return (checked === PASSWORD_KEY || checked === MIRROR_PASSWORD_KEY) && value ? placeholder : value;
     },
     async set(key, value) {
+      // The placeholder back (a save of what was read) keeps the stored password.
+      if (value === placeholder) return;
       if (rendererKey(key) === PASSWORD_KEY) {
-        // The placeholder back (a save of what was read) keeps the stored password.
-        if (value === placeholder) return;
         await vault.set(key, value);
         await onPasswordSaved();
         return;
@@ -161,6 +165,7 @@ export function rendererSecrets(vault: Vault, placeholder: string, onPasswordSav
       const checked = rendererKey(key);
       await vault.delete(checked);
       if (checked === PASSWORD_KEY) await onPasswordSaved();
+      if (checked === MIRROR_PASSWORD_KEY) await vault.delete(MIRROR_ADDRESSES_KEY);
     },
   };
 }

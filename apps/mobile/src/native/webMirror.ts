@@ -63,7 +63,12 @@ export function createWebMirror(
       if (!url.startsWith(address)) throw new TypeError("Network request failed");
       const path = url.slice(address.length);
       requests.push(`${init.method} ${path}`);
-      const answer = (status: number, body = "") => ({ status, url, text: async () => body });
+      const answer = (status: number, body = "", size?: number) => ({
+        status,
+        url,
+        headers: { get: (name: string) => (name === "content-length" && size !== undefined ? String(size) : null) },
+        text: async () => body,
+      });
       if (init.headers.authorization !== expected) return answer(401);
       switch (init.method) {
         case "MKCOL":
@@ -80,7 +85,7 @@ export function createWebMirror(
           return answer(existed ? 204 : 201);
         }
         case "HEAD":
-          return answer(files.has(path) || folders.has(path) ? 200 : 404);
+          return answer(files.has(path) || folders.has(path) ? 200 : 404, "", files.get(path)?.length);
         case "GET": {
           const bytes = files.get(path);
           return bytes ? answer(200, decoder.decode(bytes)) : answer(404);

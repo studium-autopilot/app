@@ -45,9 +45,10 @@ export const DESKTOP_ATTACHMENTS = "tmp/postfach";
 
 /**
  * The secrets the renderer can't name (`secrets.get`, `set`, `delete` refuse them, in either letter case): the sync relay's items,
- * `relay.space` with the space key S and the device token T among them, which the main process alone reads (› `DesktopRelay`).
+ * `relay.space` with the space key S and the device token T among them, which the main process alone reads (› `DesktopRelay`), and the
+ * addresses of the student's own server they confirmed (› `DesktopMirror`).
  */
-export const MAIN_PROCESS_SECRET = /^relay\./i;
+export const MAIN_PROCESS_SECRET = /^(?:relay|main)\./i;
 
 /**
  * How often the Windows app's window coming to the front syncs through the relay at most: the focus (the main process's
@@ -309,6 +310,28 @@ export type DesktopZoomChange = (typeof DESKTOP_ZOOM_CHANGES)[number];
 export const DESKTOP_ZOOM_REQUESTS = [...DESKTOP_ZOOM_CHANGES, "get"] as const;
 export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
+/** One request to the student's own server as the page asks for it (`MirrorFetch`). */
+export interface DesktopMirrorRequest {
+  method: "HEAD" | "GET" | "PUT" | "DELETE" | "MKCOL";
+  /** The whole address; the main process sends only below `studium-autopilot/` of one the student confirmed, and only the app's paths. */
+  url: string;
+  headers: Readonly<Record<string, string>>;
+  body?: Uint8Array | string;
+}
+
+/**
+ * The copy on the student's own server, sent by the main process (`mirror/mirrorHttp.ts` holds the rules for all platforms). The page
+ * can't choose where the documents go: a new address counts only once the student agreed in the main process's window. The stored
+ * password never crosses: the page's login carries the placeholder, which the main process replaces.
+ */
+export interface DesktopMirror {
+  /** Asks the student about a new address; true at once for one they confirmed before. */
+  confirm(address: string): Promise<boolean>;
+  /** The server's answer, or null when none came or nothing was sent. `id` names the request for `abort`, chosen by the page. */
+  send(id: number, request: DesktopMirrorRequest): Promise<{ status: number; body: string; size?: number } | null>;
+  abort(id: number): Promise<void>;
+}
+
 export interface DesktopBridge {
   readonly version: 1;
   /** The app's own version ("1.0.11"), as the phones know theirs. */
@@ -321,6 +344,7 @@ export interface DesktopBridge {
   readonly central: DesktopCentral;
   readonly suggestions: DesktopSuggestions;
   readonly connector: DesktopConnector;
+  readonly mirror: DesktopMirror;
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;
