@@ -4,8 +4,8 @@
  *
  * The hosts the app knows by name (`KNOWN_DOMAINS`) need a certificate from the system's authorities, Android's default. Any other
  * host can only be the student's own server (`src/native/mirrorHttp.ts`): there an authority the student installed on the device
- * counts too, as it does on iOS. A wrong host name or an expired certificate is refused on both. `app.config.test.ts` holds the
- * list against the addresses in the code.
+ * counts too, as it does on iOS. A wrong host name or an expired certificate is refused on both. `networkSecurity.test.ts` holds
+ * the list against the addresses in the code.
  *
  * With such a config Android no longer reads the manifest's `usesCleartextTraffic`, so a development build, which loads its
  * JavaScript from Metro over `http://`, gets its own copy that lets other hosts use it.
@@ -19,8 +19,17 @@ const { mkdirSync, writeFileSync } = require("node:fs");
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- as above
 const { join } = require("node:path");
 
-/** Each with its subdomains: the university, the meal plans, the app's own services, the central data. */
-const KNOWN_DOMAINS = ["uni-tuebingen.de", "my-stuwe.de", "studium-autopilot.de", "studium-autopilot.github.io"];
+/**
+ * Each with its subdomains: the university, the meal plans, the app's own services, the central data, "Fehlt etwas?". The last by
+ * its full name: a student's own server can be another one under `ts.net`.
+ */
+const KNOWN_DOMAINS = [
+  "uni-tuebingen.de",
+  "my-stuwe.de",
+  "studium-autopilot.de",
+  "studium-autopilot.github.io",
+  "studium.tail32828b.ts.net",
+];
 
 const NAME = "sa_network_security";
 
