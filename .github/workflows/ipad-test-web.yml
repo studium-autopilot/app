@@ -1,10 +1,10 @@
 name: iPad test, web journeys
 
-# Only for the branch test/ipad-2027-01-02, never for main: the merged screens walked through in Chromium, and pictures at an iPad's size.
+# Only for the branch test/ipad-2027-01-02-v2, never for main: the merged screens walked through in Chromium, and pictures at an iPad's size.
 
 on:
   push:
-    branches: [test/ipad-2027-01-02]
+    branches: [test/ipad-2027-01-02-v2]
 
 permissions:
   contents: read

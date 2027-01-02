@@ -1,11 +1,11 @@
 name: iPad test app
 
-# Only for the branch test/ipad-2027-01-02, never for main: the unsigned parts of "SA 2.0 Test", a test app beside the real one.
+# Only for the branch test/ipad-2027-01-02-v2, never for main: the unsigned parts of "SA 2.0 Test", a test app beside the real one.
 # Signing happens on the PC. The native part is built when the commit message says [native], the script on every push.
 
 on:
   push:
-    branches: [test/ipad-2027-01-02]
+    branches: [test/ipad-2027-01-02-v2]
 
 permissions:
   contents: read
@@ -53,6 +53,45 @@ jobs:
           path: |
             ${{ runner.temp }}/script.tgz
             ${{ runner.temp }}/commit.txt
+          retention-days: 2
+          compression-level: 0
+
+  # The screenshot build's script and native fingerprint, for the simulator run on the Mac (`scripts/mac-build-sim.sh` takes both
+  # from its cache).
+  sim-script:
+    if: "!contains(github.event.head_commit.message, '[web only]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SA_TEST_APP: ""
+      EXPO_PUBLIC_SA_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Script and fingerprint
+        run: |
+          out=$RUNNER_TEMP/sim
+          mkdir -p "$out"
+          node scripts/fingerprint.mjs ios apps/mobile > "$RUNNER_TEMP/fingerprint.txt"
+          cd apps/mobile
+          NODE_ENV=production npx expo export:embed --platform ios --dev false --reset-cache --bytecode \
+            --entry-file "$(node -p "require.resolve('expo-router/entry.js')")" \
+            --bundle-output "$out/main.jsbundle" --assets-dest "$out"
+          tar -czf "$RUNNER_TEMP/sim.tgz" -C "$out" .
+          cat "$RUNNER_TEMP/fingerprint.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sim-script
+          path: |
+            ${{ runner.temp }}/sim.tgz
+            ${{ runner.temp }}/fingerprint.txt
           retention-days: 2
           compression-level: 0
 
