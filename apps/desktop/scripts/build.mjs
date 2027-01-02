@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { releaseEnv } from "./installer.mjs";
+import { APP_ID, releaseEnv } from "./installer.mjs";
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)));
 const root = join(here, "..", "..");
@@ -27,7 +27,7 @@ const common = {
   external: ["electron"],
   sourcemap: "linked",
   logLevel: "warning",
-  define: { SA_BUILD: JSON.stringify(kind) },
+  define: { SA_BUILD: JSON.stringify(kind), SA_APP_ID: JSON.stringify(APP_ID) },
 };
 await build({ ...common, entryPoints: [join(here, "src/main/main.ts")], outfile: join(here, "dist/main.cjs") });
 await build({

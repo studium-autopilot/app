@@ -107,6 +107,15 @@ export interface DesktopCentral {
   get(url: string): Promise<Wired<{ status: number; bytes: Uint8Array }>>;
 }
 
+/**
+ * "Fehlt etwas?" (`AppStoreDeps.postJson`), sent by the main process: the page gives the body, never an address, and it goes to the
+ * phones' receiver (`SUGGESTION_URL`) alone.
+ */
+export interface DesktopSuggestions {
+  /** The receiver's HTTP status, or null when nothing arrived there. */
+  send(json: string): Promise<number | null>;
+}
+
 export interface DesktopDb {
   /** Opens (or returns the open) file and gives its handle. */
   open(name: DesktopDbName): Promise<number>;
@@ -193,6 +202,35 @@ export interface DesktopRelay {
   onQuitting(flush: () => Promise<void>): () => void;
 }
 
+/** A notification as Windows shows it, and the page of the app a click on it opens. */
+export interface DesktopNotification {
+  title: string;
+  body: string;
+  /** `/termine/…`: a path of the app, never another address. */
+  route: string;
+}
+
+export interface DesktopReminder extends DesktopNotification {
+  id: string;
+  /** Instant (ms). */
+  at: number;
+}
+
+/**
+ * The student's reminders (`apps/desktop/src/main/notifier.ts`): the main process keeps the plan and shows each one when it is due
+ * while the app runs, and what it missed in the last 24 hours at the next start.
+ */
+export interface DesktopNotifications {
+  /** The whole plan instead of the one before; empty while the student's switch is off. */
+  replace(plan: readonly DesktopReminder[]): Promise<void>;
+  /** Shows one right away. */
+  present(notification: DesktopNotification): Promise<void>;
+  /** The route of the notification the student clicked, once; null when none waits. */
+  takeOpened(): Promise<string | null>;
+  /** Runs `listener` when one was clicked (`takeOpened`). Returns the unsubscribe. */
+  onOpened(listener: () => void): () => void;
+}
+
 /** Darstellung for the window: Windows' own appearance ("system"), or Hell or Dunkel whatever Windows uses. */
 export const DESKTOP_APPEARANCES = ["system", "light", "dark"] as const;
 export type DesktopAppearance = (typeof DESKTOP_APPEARANCES)[number];
@@ -228,17 +266,21 @@ export type DesktopZoomRequest = (typeof DESKTOP_ZOOM_REQUESTS)[number];
 
 export interface DesktopBridge {
   readonly version: 1;
+  /** The app's own version ("1.0.11"), as the phones know theirs. */
+  readonly appVersion: string;
   /** The student's folder in Explorer (`Documents\Studium Autopilot`), for `file://` URIs; `Documents/…` paths land here. */
   readonly documentsFolder: string;
   /** The folder of `DESKTOP_ATTACHMENTS` on disk, for the `file://` URIs of opened mail attachments. */
   readonly attachmentsFolder: string;
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
+  readonly suggestions: DesktopSuggestions;
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;
   readonly mail: DesktopMail;
   readonly relay: DesktopRelay;
+  readonly notifications: DesktopNotifications;
   readonly window: DesktopWindow;
 }
 

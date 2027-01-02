@@ -75,6 +75,9 @@ export const hostsSchema = v.pipe(
 
 export const centralUrlSchema = boundedString("url", 1024);
 
+/** A request's JSON: the receiver takes at most 4 KB. */
+export const suggestionSchema = boundedString("suggestion", 4096);
+
 export const appPathSchema = v.pipe(v.string("bad path"), v.check(isAppPath, "bad path"));
 
 export const fileUriSchema = v.pipe(
@@ -118,6 +121,39 @@ export const mailServerSchema = v.picklist(MAIL_SERVERS, "bad mail server");
 export const appearanceSchema = v.picklist(DESKTOP_APPEARANCES, "bad appearance");
 
 export const zoomRequestSchema = v.picklist(DESKTOP_ZOOM_REQUESTS, "bad zoom");
+
+/** More than the plan ever holds (`IOS_PENDING_LIMIT` in the app's `notificationPlan.ts`, 64). */
+const MAX_REMINDERS = 200;
+/** Windows shows a few lines; a longer text is cut, so one long title of the student's own never costs the whole plan. */
+const shownText = (max: number) =>
+  v.pipe(
+    boundedString("notification", MAX_SQL_CHARS),
+    v.transform((text) => text.slice(0, max)),
+  );
+
+const notificationEntries = {
+  title: shownText(200),
+  body: shownText(1000),
+  /** A path of the app's own pages: one slash first, then no address, query or backslash. */
+  route: v.pipe(boundedString("route", 4096), v.regex(/^\/(?![/\\])[^\s?#\\]*$/, "bad route")),
+};
+
+export const notificationSchema = v.strictObject(notificationEntries, "bad notification");
+
+export const reminderListSchema = v.pipe(
+  v.array(
+    v.strictObject(
+      {
+        ...notificationEntries,
+        id: boundedString("id", 4096),
+        at: v.pipe(v.number("bad time"), v.safeInteger("bad time")),
+      },
+      "bad reminder",
+    ),
+    "bad reminders",
+  ),
+  v.maxLength(MAX_REMINDERS, "bad reminders"),
+);
 
 const allowedHostsInputSchema = v.custom<readonly string[]>(
   (value) =>

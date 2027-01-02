@@ -27,9 +27,10 @@ export function setupHarness() {
     throw new Error("handler body should not have run");
   };
   const deps = {
-    info: { documentsFolder: "C:\\Docs", attachmentsFolder: "C:\\Temp" },
+    info: { appVersion: "1.0.11", documentsFolder: "C:\\Docs", attachmentsFolder: "C:\\Temp" },
     gate: { text: rejectTouch, download: rejectTouch, clearCookies: rejectTouch },
     central: rejectTouch,
+    suggest: rejectTouch,
     databases: {
       open: rejectTouch,
       exec: rejectTouch,
@@ -94,6 +95,8 @@ export function setupHarness() {
     },
     relayFlushed: rejectTouch,
     setAppearance: rejectTouch,
+    reminders: { replace: rejectTouch },
+    toasts: { show: rejectTouch, takeOpened: rejectTouch },
     zoom: rejectTouch,
   } as unknown as IpcDeps;
 

@@ -29,6 +29,7 @@ import {
   hostsSchema,
   labelSchema,
   mailServerSchema,
+  notificationSchema,
   positiveIdSchema,
   positiveTimeoutSchema,
   relayCodeSchema,
@@ -36,11 +37,13 @@ import {
   relayNameSchema,
   relaySlotSchema,
   relayTextSchema,
+  reminderListSchema,
   rendererSecretKeySchema,
   secretValueSchema,
   sinceSchema,
   sqlParamsSchema,
   sqlSchema,
+  suggestionSchema,
   switchSchema,
   syncFileSchema,
   waitSchema,
@@ -61,6 +64,7 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.uniAbort]: oneId,
   [CHANNELS.uniClearCookies]: args(hostsSchema),
   [CHANNELS.centralGet]: args(centralUrlSchema),
+  [CHANNELS.suggestionSend]: args(suggestionSchema),
 
   [CHANNELS.dbOpen]: args(dbNameSchema),
   [CHANNELS.dbExec]: args(positiveIdSchema, sqlSchema),
@@ -104,6 +108,10 @@ export const IPC_ARG_SCHEMAS = {
   [CHANNELS.windowAppearance]: args(appearanceSchema),
   [CHANNELS.windowZoom]: args(zoomRequestSchema),
 
+  [CHANNELS.notificationsReplace]: args(reminderListSchema),
+  [CHANNELS.notificationsPresent]: args(notificationSchema),
+  [CHANNELS.notificationsTakeOpened]: noArgs,
+
   [CHANNELS.relayAvailability]: noArgs,
   [CHANNELS.relayList]: args(sinceSchema),
   [CHANNELS.relayRead]: args(syncFileSchema, waitSchema),
@@ -135,6 +143,7 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
   [CHANNELS.uniAbort]: void;
   [CHANNELS.uniClearCookies]: void;
   [CHANNELS.centralGet]: Wired<HttpBytes>;
+  [CHANNELS.suggestionSend]: number | null;
 
   [CHANNELS.dbOpen]: number;
   [CHANNELS.dbExec]: void;
@@ -177,6 +186,10 @@ export interface IpcResultMap extends Record<InvokeChannel, unknown> {
 
   [CHANNELS.windowAppearance]: void;
   [CHANNELS.windowZoom]: DesktopZoom;
+
+  [CHANNELS.notificationsReplace]: void;
+  [CHANNELS.notificationsPresent]: void;
+  [CHANNELS.notificationsTakeOpened]: string | null;
 
   [CHANNELS.relayAvailability]: SyncAvailability;
   [CHANNELS.relayList]: SyncList;

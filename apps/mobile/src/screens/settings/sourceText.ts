@@ -101,14 +101,14 @@ export function websiteSpoken(website: SourceWebsite): string {
 }
 
 /**
- * Where hiding a topic or a group shows. The Windows app has no reminders and no widgets; Android has no widgets, since
+ * Where hiding a topic or a group shows. The Windows app has no widgets, and neither has Android, since
  * expo-widgets there can neither open the app from a widget nor keep a timeline.
  */
 const TOPIC_PLACES: Readonly<Record<DeviceWord, string>> = {
   iPhone: "Termine, Heute, Erinnerungen und Widgets",
   iPad: "Termine, Heute, Erinnerungen und Widgets",
   Android: "Termine, Heute und Erinnerungen",
-  PC: "Termine und Heute",
+  PC: "Termine, Heute und Erinnerungen",
 };
 
 /** Whether the central data covers the student's department(s) (before `quellen.json` arrives, `inDepartment` is the fallback). */

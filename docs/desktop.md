@@ -9,6 +9,11 @@ but no Windows-only features.
 - **Sync relay:** a locked or unreadable `studium.db` is never taken for a new install.
 - **PDF text** (search, changed pages): PDFium as WebAssembly in a process of its own, one PDF at a time, with limits on time, memory
   and size. A PDF past them counts as one without text.
+- **Reminders:** Windows takes none for later, so the main process keeps the phones' plan (`data\reminders.json`) and shows each one
+  while the app runs; what came due in the last 24 hours before a start shows then, marked as missed. Outside the Store package,
+  Electron writes a Start menu shortcut and a COM entry (`HKCU\Software\Classes\CLSID`) with the first one, a build from source too.
+- **"Fehlt etwas?":** the page hands the main process the request's JSON, never an address; it goes to `SUGGESTION_URL` alone. A
+  missing programme a version without it kept on the PC isn't sent until the student names it again.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
 
 ## Commands
