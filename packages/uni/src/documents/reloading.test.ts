@@ -171,6 +171,21 @@ describe("a file on the device whose newer version loads while its listing chang
     },
   );
 
+  it("stays at its new place when only the note of the finished move can't be cleared (bug: it went back without its row)", async () => {
+    const after = await reload(async ({ h }) => {
+      const update = h.store.updateSyncState;
+      h.store.updateSyncState = async (change) => {
+        if (change(await h.store.syncState()).moving) return update(change);
+        h.store.updateSyncState = update;
+        throw new Error("database or disk is full");
+      };
+      const deps = { fs: h.fs, store: h.store, tree: await loadTree(h.store) };
+      expect(await relocateDocument(deps, "1001", { name: "B110 Neu.pdf" })).toMatchObject({ name: "B110 Neu.pdf" });
+      expect(documentFiles(h.fs)).toEqual([expect.stringContaining("B110 Neu.pdf")]);
+    });
+    await inItsPlace(after, V2);
+  });
+
   it("stays in the search, the student's mirror and the versions they have seen", async () => {
     await reload(async ({ h }) => {
       const index = createMemorySearchIndex();
