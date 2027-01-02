@@ -129,6 +129,10 @@ describe("Katholische Theologie", () => {
   it("counts BAOS 3 no more than an exam with fewer CP, and cuts the exams' mean before it is weighed", () => {
     // (1,0 + 3,0) / 2 = 2,0, where CP would give (6 · 1,0 + 9 · 3,0) / 15 = 2,2.
     expect(grade(HF_KATH, transcript(["BAOS 1", 1.0], ["BAOS 3", 3.0]))).toBe(2);
+    // In the whole degree too, where the Fachnote comes from the composed rules.
+    const degree = catalogOf({ programme: HF_KATH, parts: [HF_KATH, NF_REL] });
+    const whole = overallGrade(degree, transcript(["BAOS 1", 1.0], ["BAOS 3", 3.0]), "standard");
+    expect([whole.grade, whole.parts?.[0]?.mean]).toEqual([2, 2]);
     // 6,4 / 3 = 2,133… → 2,1; 0,75 · 2,1 + 0,25 · 2,0 = 2,075 → 2,0. Uncut it would be 2,1.
     const cut = transcript(["BAOS 1", 1.7], ["BAOS 2", 2.0], ["BAOS 4", 2.7], ["BAHS 7", 2.0]);
     expect(grade(HF_KATH, cut)).toBe(2);
