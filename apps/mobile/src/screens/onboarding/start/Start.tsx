@@ -107,7 +107,7 @@ export function Start({ start, arrival, onLanded }: StartProps) {
     ...{ on: step === "programme", page: lists.key, onChoose: choose },
     ...{ items: lists.listing.items, note: lists.listing.note },
   };
-  const track = start.track ?? "open";
+  const track = start.track ?? start.settled;
   const own = useOwn({ semester: step === "semester" || step === "week" ? semester : null, first: flow.first, track });
   const say = (n: number) => {
     if (n < 1 || n === semester) return;

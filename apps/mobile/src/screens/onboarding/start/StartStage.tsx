@@ -1,3 +1,4 @@
+import { usePathname } from "expo-router";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { endArrival, raiseArrival, useArrival } from "../../../runtime/arrival";
@@ -34,12 +35,14 @@ export function StartStage() {
 function Asked({ onLanded }: { onLanded: () => void }) {
   const start = useFirstStart();
   const arrival = useArrival();
+  // The one page of the navigator the first start opens lies under this: the Windows app's way to the student's other devices.
+  const joining = usePathname() === "/verbinden";
   useEffect(() => {
     holdBack(["heute", "lists"]);
     return () => holdBack([]);
   }, []);
   return (
-    <View style={styles.stage} accessibilityViewIsModal>
+    <View style={[styles.stage, joining ? styles.aside : null]} accessibilityViewIsModal={!joining}>
       <Start
         start={start}
         arrival={arrival}
@@ -52,4 +55,4 @@ function Asked({ onLanded }: { onLanded: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({ stage: { ...StyleSheet.absoluteFill, zIndex: 10 } });
+const styles = StyleSheet.create({ stage: { ...StyleSheet.absoluteFill, zIndex: 10 }, aside: { display: "none" } });

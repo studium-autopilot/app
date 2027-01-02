@@ -14,6 +14,8 @@ import type { Frame } from "../world/shots";
 
 /** The week's own title and days over its hours, and the card's padding, in points. */
 const HEAD = 62;
+/** The line over it while it is only possible. */
+const MAYBE = 26;
 const WIDEST = 1100;
 
 /**
@@ -30,7 +32,7 @@ export function OwnWeek({ own, frame, still, foot }: { own: Own | null; frame: F
   const grid = useMemo(() => {
     if (!own) return null;
     const source = { published, calendar, catalog: own.catalog, today };
-    const timetable = own.open ? openWeek(source, own.profile).timetable : startWeek(source, own.profile);
+    const timetable = own.open && own.unsaid ? openWeek(source, own.profile).timetable : startWeek(source, own.profile);
     return withShortCodes(
       weekGrid(timetable, calendar, planWeek(today).monday, { date: today, minute: 0 }),
       own.catalog,
@@ -38,11 +40,16 @@ export function OwnWeek({ own, frame, still, foot }: { own: Own | null; frame: F
   }, [own, published, calendar, today]);
   if (!own || !grid) return null;
   const top = foot + SPACE.l;
-  const room = frame.height - overBar(frame) - top - HEAD - SPACE.m;
+  const room = frame.height - overBar(frame) - top - HEAD - SPACE.m - (own.open && own.unsaid ? MAYBE : 0);
   const hours = (grid.endMinute - grid.startMinute) / 60;
   const usual = hourAtSize(38, textScale("small", fontScale));
   return (
     <Show key={`${own.catalog.id} ${own.semester} ${own.track}`} on still={still} style={[styles.page, { top }]}>
+      {own.open && own.unsaid && !grid.empty ? (
+        <Txt variant="meta" tone="muted" style={styles.maybe}>
+          Was davon deins ist, hängt von der Variante ab.
+        </Txt>
+      ) : null}
       <Card>
         {grid.empty ? (
           <View style={styles.modules}>
@@ -72,4 +79,5 @@ export function OwnWeek({ own, frame, still, foot }: { own: Own | null; frame: F
 const styles = StyleSheet.create({
   page: { position: "absolute", left: SIDE - SPACE.s, right: SIDE - SPACE.s, maxWidth: WIDEST, pointerEvents: "none" },
   modules: { gap: SPACE.s },
+  maybe: { paddingHorizontal: SPACE.s, paddingBottom: SPACE.s },
 });

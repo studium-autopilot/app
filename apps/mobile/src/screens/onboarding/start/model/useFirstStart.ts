@@ -70,6 +70,8 @@ export function useFirstStart() {
   const finishing = useRef(false);
   return {
     ...{ login, said, degree, other, catalog, track },
+    /** The demo's sign-in has answered it: its student is set up, and nothing said here would change them. */
+    settled: onboarded ? profile.track : null,
     /** The year of the regulations. */
     po: other ? null : Number(/-po(\d{4})$/.exec(programmeOf(profile))?.[1]) || null,
     pickTrack: (id: TrackChoice) => setPicked({ id, of: catalog.id }),

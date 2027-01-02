@@ -27,13 +27,17 @@ export interface Own {
   profile: StudyProfile;
   /** What the plan has in this semester, for a programme whose hours aren't published. */
   modules: readonly LaneModule[];
-  /** What this semester holds hangs on a Variante the student hasn't said. */
+  /** What this semester holds hangs on a Variante: the student hasn't said one, or said that it is open. */
   open: boolean;
+  /** They haven't said anything of it yet. */
+  unsaid: boolean;
 }
 
 /** Null while the semester isn't said, and for a programme the app doesn't have. */
-export function useOwn(input: { semester: number | null; first: number; track: TrackChoice }): Own | null {
-  const { semester, first, track } = input;
+export function useOwn(input: { semester: number | null; first: number; track: TrackChoice | null }): Own | null {
+  const { semester, first } = input;
+  const track = input.track ?? "open";
+  const unsaid = input.track === null;
   const { profile, answered } = useSnapshotSelector(
     // Once the student is set up, as the demo's sign-in does it, a profile without a programme is an EcoBA one (`programmeOf`).
     (s) => ({ profile: s.study.profile, answered: s.onboarded || s.study.profile.programme !== undefined }),
@@ -50,6 +54,7 @@ export function useOwn(input: { semester: number | null; first: number; track: T
       profile: { ...profile, studyStart: startOf(today, semester), track, leaveSemesters: [] },
       modules: names.slice(0, MODULES).map((name, i) => ({ name, colour: (i % COLOURS) + 1 })),
       open: blocks.some((block) => block.open),
+      unsaid,
     };
-  }, [semester, first, track, profile, answered, today]);
+  }, [semester, first, track, unsaid, profile, answered, today]);
 }
