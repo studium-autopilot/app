@@ -36,10 +36,12 @@ it("asks for it once ILIAS answered the documents, and at once where they aren't
 });
 
 it("has read the courses only when no page of theirs is left for later, files aside", () => {
-  const report = (containers: number, downloads: number) =>
-    ({ stop: { reason: "budget" }, pending: { containers, downloads } }) as SyncReport;
+  const report = (containers: number, downloads: number, listed = 5) =>
+    ({ stop: { reason: "budget" }, listed, pending: { containers, downloads } }) as SyncReport;
   expect(coursesRead({ ...NO_DOCUMENTS, report: report(3, 0) })).toBe(false);
   expect(coursesRead({ ...NO_DOCUMENTS, report: report(0, 12) })).toBe(true);
   expect(coursesRead({ ...NO_DOCUMENTS, report: report(0, 0), problem: "offline" })).toBe(false);
+  // The time ran out before the memberships page: an empty tree has nothing left either.
+  expect(coursesRead({ ...NO_DOCUMENTS, report: report(0, 0, 0) })).toBe(false);
   expect(coursesRead(NO_DOCUMENTS)).toBe(false);
 });

@@ -23,9 +23,12 @@ export interface DocumentStepResult {
 
 export const NO_DOCUMENTS: DocumentStepResult = { problem: null, report: null, downloads: 0, unknownItems: 0 };
 
-/** Every course page due was read: no problem at ILIAS, and none left for later when the time ran out. Files may still be. */
+/**
+ * Every course page due was read: no problem at ILIAS, and none left for later when the time ran out. Files may still be. A run
+ * out of time before its first page knows of none left, so one it read must show that it asked.
+ */
 export const coursesRead = ({ problem, report }: DocumentStepResult): boolean =>
-  problem === null && report !== null && report.pending.containers === 0;
+  problem === null && report !== null && report.listed > 0 && report.pending.containers === 0;
 
 /**
  * What the documents found at ILIAS, for a part beside them that would ask it anew: whether it answered, or that there is no way
