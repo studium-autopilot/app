@@ -1,3 +1,4 @@
+import { checkPdfText } from "./smokePdf.mjs";
 import { checkFirstStartAndRelay } from "./smokeRelay.mjs";
 import { checkUnsentMail } from "./smokeUnsent.mjs";
 /**
@@ -14,6 +15,7 @@ import { checkUnsentMail } from "./smokeUnsent.mjs";
  *   `apps/desktop/src/main/mail/*.test.ts` against local fake servers instead) opens a mail, and its attachment is written into
  *   the profile's `Temp\Studium Autopilot\postfach`, with the Mark-of-the-Web, and handed to Windows' program from there. The main
  *   process's `shell` is replaced first, so the smoke starts no program on the PC; nothing lands in the student's folder.
+ * - the PDFs' text (`smokePdf.mjs`): the new version names its changed pages, a word inside a PDF is found and opens it;
  * - Neuer Termin's Datum and Von take a click on their digits, then digits typed key by key, and the Termin is added;
  * - a module's "Datei hinzufügen" puts the file the chooser gives into the module's folder, whole and with the Mark-of-the-Web,
  *   and the module page then shows "Eigene Dateien";
@@ -215,6 +217,8 @@ try {
   if (!existsSync(openedPath) || !/^ZoneId=3\r?$/m.test(attachmentZone)) fail("attachment file or its mark");
   if (filesUnder(documents).some((file) => file.name.startsWith("Merkblatt")))
     fail("an attachment in the student's folder");
+
+  await checkPdfText({ app, page, query: QUERY, step, fail });
 
   // "Datei hinzufügen": a file the chooser gives lands in the module's folder, whole and with the Mark-of-the-Web.
   const own = join(profile, "Probeklausur-B180.txt");
