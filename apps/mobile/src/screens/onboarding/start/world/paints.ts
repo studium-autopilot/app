@@ -1,4 +1,4 @@
-import type { SkFont, SkImage, SkPaint, SkRect, Skia as SkiaApi } from "@shopify/react-native-skia";
+import type { SkFont, SkImage, SkPaint, SkPathBuilder, SkRect, Skia as SkiaApi } from "@shopify/react-native-skia";
 import { withAlpha } from "../../../../ui/tokens";
 import type { WorldFonts } from "./fonts";
 import type { WorldInk } from "./ink";
@@ -7,6 +7,8 @@ import type { SlabKind } from "./slabs";
 
 /** The paints of a frame, made once and handed to every frame. */
 export interface WorldPaints extends Scenery {
+  /** Draws the shapes that are others in every frame. */
+  pen: SkPathBuilder;
   key: Readonly<Record<SlabKind, Readonly<Record<"top" | "side" | "rim", SkPaint>>>>;
   onToday: SkPaint;
   number: SkPaint;
@@ -92,6 +94,7 @@ export function worldPaints(api: typeof SkiaApi, ink: WorldInk, fonts: WorldFont
   );
   return {
     ...sceneryOf(api, { night: ink.night, page: ink.sky }, at),
+    pen: api.PathBuilder.Make(),
     key: { plain: key(ink.key.plain), exam: key(ink.key.exam), today: key(ink.key.today) },
     onToday: fill(ink.onToday),
     number: fill(ink.number),

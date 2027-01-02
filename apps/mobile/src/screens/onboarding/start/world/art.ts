@@ -1,10 +1,13 @@
-import type { SkPicture } from "@shopify/react-native-skia";
+import type { SkPaint, SkPicture } from "@shopify/react-native-skia";
 import type { Road, RoadBox, RoadKind, RoadWeek } from "./roadModel";
+import type { Outline } from "./sides";
 import type { SlabPart } from "./slabs";
 
 /** One side of a tile. */
 export interface Face {
   side: SkPicture;
+  /** The same as outlines, for as long as it stands whole before the camera (`drawSide`). */
+  solid: readonly { outline: Outline; paint: SkPaint }[];
   top: SkPicture;
   /** The top as it shines at night on the road; null by day. */
   lit: SkPicture | null;

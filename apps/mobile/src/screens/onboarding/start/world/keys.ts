@@ -2,8 +2,8 @@ import type { SkCanvas } from "@shopify/react-native-skia";
 import type { RoadArt, WeekArt } from "./art";
 import { PER_UNIT, planeMatrix, project } from "./camera";
 import type { WorldPaints } from "./paints";
-import { DAY_DEPTH, drawDate, drawKey, drawWide, kindOfDay } from "./slabs";
-import { DAY_HEIGHT, layersOf, NEAREST, plane, ramp, waveAt, type WorldView } from "./view";
+import { DAY_DEPTH, drawDate, drawKey, drawKeySide, drawWide, kindOfDay } from "./slabs";
+import { DAY_HEIGHT, NEAREST, plane, ramp, waveAt, type WorldView } from "./view";
 
 /** The light of today's key on the ground, under everything else. */
 export function drawGlow(canvas: SkCanvas, road: RoadArt, paints: WorldPaints, view: WorldView, x: number): void {
@@ -66,12 +66,7 @@ export function drawLoose(
     const column = day.x / PER_UNIT;
     const mine = column === held ? lift * (1 - 0.72 * down) : lift;
     const kind = kindOfDay(week, day.today, bare && join < 0.5);
-    const layers = layersOf(view.cam, x, y, mine);
-    for (let layer = 0; layer < layers; layer++) {
-      plane(canvas, view, (mine * layer) / layers, x, y);
-      drawKey(canvas, paints, kind, "side", column, deep, join);
-      canvas.restore();
-    }
+    drawKeySide(canvas, paints, kind, view, { column, deep, join, x, y, from: 0, to: mine });
     plane(canvas, view, mine, x, y);
     drawKey(canvas, paints, kind, "top", column, deep, join);
     if (bare) drawDate(canvas, week, day, paints, alpha * there);
@@ -122,12 +117,16 @@ export function drawDays(
     drawLoose(canvas, week, paints, view, { x, y, deep, lift, join: 0, alpha: quiet, full: 0, there: 1 });
     return;
   }
-  const layers = layersOf(cam, x, y, lift);
-  for (let layer = -1; layer <= layers; layer++) {
-    plane(canvas, view, layer < 0 ? 0 : (lift * layer) / layers, x, y);
-    canvas.drawPicture(ready[layer < 0 ? "shadow" : layer === layers ? "top" : "side"]);
-    canvas.restore();
+  plane(canvas, view, 0, x, y);
+  canvas.drawPicture(ready.shadow);
+  canvas.restore();
+  for (const day of week.days) {
+    const kind = kindOfDay(week, day.today, open < 0.5);
+    drawKeySide(canvas, paints, kind, view, { column: day.x / PER_UNIT, deep, join: 0, x, y, from: 0, to: lift });
   }
+  plane(canvas, view, lift, x, y);
+  canvas.drawPicture(ready.top);
+  canvas.restore();
 }
 
 /** The week we stand on: its near end lies behind the camera, so its keys are drawn only as far as they are seen. */

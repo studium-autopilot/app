@@ -3,7 +3,8 @@ import type { Block, Face, WeekArt } from "./art";
 import { depthOf, PER_UNIT } from "./camera";
 import type { WorldPaints } from "./paints";
 import { STANDS } from "./roadModel";
-import { BOX_HEIGHT, DAY_HEIGHT, layersOf, NEAREST, plane, ramp, risen, waveAt, type WorldView } from "./view";
+import { drawSide } from "./sides";
+import { BOX_HEIGHT, DAY_HEIGHT, NEAREST, plane, ramp, risen, waveAt, type WorldView } from "./view";
 
 /** How long a tile takes to turn over, and how high it is lifted for it. */
 const TURN = 0.46;
@@ -74,7 +75,8 @@ export function drawBlocks(
   if (alive < 0.02) return;
   const ground = DAY_HEIGHT * 0.3 * view.haze;
   const passing = depthOf(cam, y) < NEAREST;
-  const layers = passing ? 18 : layersOf(cam, x, y, BOX_HEIGHT * view.haze);
+  // What is half behind the camera has no outline on the screen: there the side is drawn as the tile laid over itself.
+  const layers = passing ? 18 : 0;
   // On its way into Heute a block gives up its night light and takes Heute's own colour.
   const lit = ramp(view.haze, 0.05, 0.9);
   if (alive < 0.98) {
@@ -106,6 +108,10 @@ export function drawBlocks(
     if (before < 0.02) continue;
     const small = block.comes === STANDS ? before : Math.min(before, since / 0.16);
     const over = base + (1 - down) * DROP * view.haze;
+    const grown = small < 1 ? { x: face.x, y: face.y, by: small } : undefined;
+    if (!passing && lift > 0.001)
+      for (const { outline, paint } of face.solid)
+        drawSide(canvas, paints.pen, paint, view, { outline, x, y, from: over, to: over + lift, grown });
     for (let layer = 0; layer < layers; layer++) {
       plane(canvas, view, over + (lift * layer) / layers, x, y);
       if (small < 1) {

@@ -5,8 +5,8 @@ import { depthOf, PER_UNIT, project } from "./camera";
 import { drawLoose } from "./keys";
 import { placeOf, ROW_DEEP, ROW_PITCH, type NameList, type NameRow } from "./names";
 import type { WorldPaints } from "./paints";
-import { DAY_DEPTH, drawKey, drawWide } from "./slabs";
-import { DAY_HEIGHT, layersOf, plane, ramp, ROW_HEIGHT, weekStart, type WorldView } from "./view";
+import { DAY_DEPTH, drawKey, drawWide, drawWideSide } from "./slabs";
+import { DAY_HEIGHT, plane, ramp, ROW_HEIGHT, weekStart, type WorldView } from "./view";
 
 /** The words on a programme's key. */
 function drawWords(canvas: SkCanvas, row: NameRow, paints: WorldPaints, alpha: number, blue: boolean): void {
@@ -43,18 +43,13 @@ function drawRow(
   const held = press && press.on === "row" && press.at === row.rank ? down : 0;
   const lift = ROW_HEIGHT * there * (1 - 0.78 * held);
   const key = paints.key.plain;
-  const layers = there > 0.5 ? layersOf(view.cam, x, y, lift) : 1;
   if (there > 0.6) {
     plane(canvas, view, 0, x, y);
     drawWide(canvas, paints, "plain", "shadow", deep);
     canvas.restore();
   }
   key.side.setAlphaf(there);
-  for (let layer = 0; layer < layers; layer++) {
-    plane(canvas, view, (lift * layer) / layers, x, y);
-    drawWide(canvas, paints, "plain", "side", deep);
-    canvas.restore();
-  }
+  drawWideSide(canvas, paints, view, deep, { x, y, from: 0, to: lift });
   key.side.setAlphaf(1);
   plane(canvas, view, lift, x, y);
   key.top.setAlphaf(there);

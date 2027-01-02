@@ -2,6 +2,8 @@ import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
 import type { WeekArt } from "./art";
 import { PER_UNIT } from "./camera";
 import type { WorldPaints } from "./paints";
+import { drawSide, outlineOf, type Side } from "./sides";
+import type { WorldView } from "./view";
 
 /** A day's key in the bare calendar is this deep. */
 export const DAY_DEPTH = 1.42;
@@ -107,9 +109,37 @@ export function drawKey(
   drawPart(canvas, paints, kind, part, cutOf(column, deep, join));
 }
 
-export function drawWide(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, part: SlabPart, deep: number): void {
+/** What a key stands on between two heights. */
+type Stands = Omit<Side, "outline" | "grown">;
+
+function drawCut(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, view: WorldView, cut: Cut, at: Stands): void {
   "worklet";
-  drawPart(canvas, paints, kind, part, {
+  const outline = outlineOf({
+    x: cut.x + cut.left,
+    y: -cut.deep,
+    width: cut.width - cut.left - cut.right,
+    height: cut.deep,
+    left: cut.roundLeft,
+    right: cut.roundRight,
+  });
+  drawSide(canvas, paints.pen, paints.key[kind].side, view, { ...at, outline });
+}
+
+/** One key's side, before its top is laid on it. */
+export function drawKeySide(
+  canvas: SkCanvas,
+  paints: WorldPaints,
+  kind: SlabKind,
+  view: WorldView,
+  key: { column: number; deep: number; join: number } & Stands,
+): void {
+  "worklet";
+  drawCut(canvas, paints, kind, view, cutOf(key.column, key.deep, key.join), key);
+}
+
+const wideCut = (deep: number): Cut => {
+  "worklet";
+  return {
     x: 0,
     width: 5 * PER_UNIT,
     deep,
@@ -117,7 +147,17 @@ export function drawWide(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, 
     right: INSET,
     roundLeft: ROUND,
     roundRight: ROUND,
-  });
+  };
+};
+
+export function drawWideSide(canvas: SkCanvas, paints: WorldPaints, view: WorldView, deep: number, at: Stands): void {
+  "worklet";
+  drawCut(canvas, paints, "plain", view, wideCut(deep), at);
+}
+
+export function drawWide(canvas: SkCanvas, paints: WorldPaints, kind: SlabKind, part: SlabPart, deep: number): void {
+  "worklet";
+  drawPart(canvas, paints, kind, part, wideCut(deep));
 }
 
 type Row = Pick<WeekArt, "days" | "kind" | "index">;

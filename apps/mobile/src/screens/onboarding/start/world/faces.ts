@@ -7,6 +7,7 @@ import type { WorldFonts } from "./fonts";
 import type { WorldInk } from "./ink";
 import { record, type Api, type Canvas } from "./record";
 import type { RoadBox } from "./roadModel";
+import { outlineOf } from "./sides";
 
 /** A tile made of these boxes: its side and its top, by day and by night, with words or without. */
 export function faceOf(
@@ -28,6 +29,13 @@ export function faceOf(
           paint.setColor(api.Color(ink.box(box.look, box.colour, box.past).side));
           canvas.drawRRect(rounded(box, scale, height, 0), paint);
         }
+      }),
+      solid: boxes.map((box) => {
+        const { rect, rx } = rounded(box, scale, height, 0);
+        const paint = api.Paint();
+        paint.setAntiAlias(true);
+        paint.setColor(api.Color(ink.box(box.look, box.colour, box.past).side));
+        return { outline: outlineOf({ ...rect, left: rx, right: rx }), paint };
       }),
       top: tops(false, always),
       lit: ink.night ? tops(true, always) : null,
