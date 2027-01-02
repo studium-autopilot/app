@@ -10,7 +10,7 @@
  */
 import * as Notifications from "expo-notifications";
 import { androidPermission, keystoreAskedMark, type AskedMark } from "./expoNotifierPermission.android";
-import type { NotificationChannelId, NotificationContent, Notifier } from "./notifier";
+import { notificationData, type NotificationChannelId, type Notifier } from "./notifier";
 
 export { showNotificationsInForeground } from "./expoNotifierForeground";
 
@@ -24,13 +24,6 @@ export const CHANNELS: Record<NotificationChannelId, { name: string; description
   ilias: { name: "Änderungen in ILIAS", description: "Kursseiten, Texte und neue Einträge" },
   documents: { name: "Neue Unterlagen", description: "Nach einer Aktualisierung im Hintergrund" },
 };
-
-/** What the notification carries for the app's native part: the page a tap opens (plugins/android/notifications). */
-export interface NotificationData {
-  route: string;
-}
-
-export const notificationData = (n: NotificationContent): NotificationData => ({ route: n.target.route });
 
 function setUpChannels(): Promise<void> {
   return Promise.all(
@@ -76,7 +69,7 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
         for (const n of list) {
           await Notifications.scheduleNotificationAsync({
             identifier: n.id,
-            content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
+            content: { title: n.title, body: n.body, ...notificationData(n) },
             trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: n.target.channel },
           });
         }
@@ -87,7 +80,7 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
     async present(n) {
       await ready();
       await Notifications.scheduleNotificationAsync({
-        content: { title: n.title, body: n.body, data: { ...notificationData(n) } },
+        content: { title: n.title, body: n.body, ...notificationData(n) },
         trigger: { channelId: n.target.channel },
       });
     },

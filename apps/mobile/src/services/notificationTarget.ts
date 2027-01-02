@@ -1,9 +1,10 @@
 /**
  * Where each notification belongs (`NotificationTarget`): the channel of its switch in Einstellungen › Mitteilungen, and the page
- * it is about, which a tap opens on Android. A reminder and a single moved date open the date; several moved dates Termine;
+ * it is about, which a tap opens. A reminder and a single moved date open the date; several moved dates Termine;
  * timetable and ILIAS changes the page Änderungen; new documents the page of what's new in Unterlagen.
  */
 import type { NotificationTarget } from "../native/notifier";
+import { overPage } from "../runtime/pages";
 import type { DateChange } from "./dateChanges";
 
 /** The event detail as a path (`eventHref` as a link): `/termine/<id>`, the id escaped as a path segment. */
@@ -16,7 +17,7 @@ export const reminderTarget = (eventId: string): NotificationTarget => ({
 
 export const dateChangesTarget = (changes: readonly DateChange[]): NotificationTarget => {
   const only = changes.length === 1 ? changes[0] : undefined;
-  return { channel: "dates", route: only ? eventRoute(only.item.event.id) : "/termine" };
+  return { channel: "dates", route: only ? eventRoute(only.item.event.id) : overPage("/termine") };
 };
 
 export const TIMETABLE_CHANGES_TARGET: NotificationTarget = { channel: "timetable", route: "/aenderungen" };

@@ -101,6 +101,11 @@ export function replacedPath(path: string): string {
   return /^\/unterlagen(?:\/kursseite)?\/?(?:[?#]|$)/.test(route) ? "/studium" : path;
 }
 
+/** A page of ≡ opened over the page the student is on: `von=link` gives its head the way back (`useOpenedOver`). */
+export function overPage(href: string): string {
+  return `${href}${href.includes("?") ? "&" : "?"}von=link`;
+}
+
 /**
  * A deep link (`-saRoute`) opens the way taps do: a detail screen on top of its page (a topic of Einstellungen on its list), so
  * back leads there. Returns the screens to push after Heute, which is always the first.

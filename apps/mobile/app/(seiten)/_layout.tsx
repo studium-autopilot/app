@@ -8,7 +8,15 @@ import { SyncNoteView } from "../../src/screens/shell/SyncNote";
 import { pageStackOptions } from "../../src/runtime/stackOptions";
 import { usePageShortcuts } from "../../src/runtime/usePageKeys";
 import { useSnapshotSelector } from "../../src/state/store";
-import { PageTopProvider, SheetCoverProvider, StatusBand, usePosterUp, useSheetCount, useTheme } from "../../src/ui";
+import {
+  CardInsets,
+  PageTopProvider,
+  SheetCoverProvider,
+  StatusBand,
+  usePosterUp,
+  useSheetCount,
+  useTheme,
+} from "../../src/ui";
 
 /** Heute is where the app starts and stays at the bottom of the history; a deep link to another page keeps it underneath. */
 export const unstable_settings = { initialRouteName: "index" };
@@ -32,14 +40,16 @@ export default function PagesLayout() {
   const poster = usePosterUp();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <SheetCoverProvider value={reportSheet}>
-        <PageTopProvider value={tops}>
-          <Stack screenOptions={pageStackOptions(colors)} />
-        </PageTopProvider>
-      </SheetCoverProvider>
-      {poster ? null : <StatusBand covered={covered} />}
-      <SyncNoteView />
-      <NavControls onOpen={open} />
+      <CardInsets>
+        <SheetCoverProvider value={reportSheet}>
+          <PageTopProvider value={tops}>
+            <Stack screenOptions={pageStackOptions(colors)} />
+          </PageTopProvider>
+        </SheetCoverProvider>
+        {poster ? null : <StatusBand covered={covered} />}
+        <SyncNoteView />
+        <NavControls onOpen={open} />
+      </CardInsets>
     </View>
   );
 }

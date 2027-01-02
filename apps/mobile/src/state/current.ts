@@ -5,7 +5,9 @@
  */
 import { createExpoDeps } from "../native/expoDeps";
 import { showNotificationsInForeground } from "../native/expoNotifier";
+import { openTappedNotifications } from "../native/expoNotifierTap";
 import { arrivalOver } from "../runtime/arrival";
+import { holdStartLink } from "../runtime/startLink";
 import { defineBackgroundRefresh } from "../services/backgroundTask";
 import { createAppStore } from "./appStore";
 
@@ -15,3 +17,5 @@ void store.ready.catch(() => undefined);
 
 defineBackgroundRefresh((expired, short) => store.backgroundRefresh(expired, short));
 showNotificationsInForeground();
+// Held until the root layout can open it: the tap that starts the app comes before the student's data are read.
+openTappedNotifications(holdStartLink);

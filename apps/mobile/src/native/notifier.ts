@@ -8,11 +8,20 @@ export type NotificationPermission = "granted" | "denied" | "undetermined";
  */
 export type NotificationChannelId = "dates" | "timetable" | "ilias" | "documents";
 
-/** Where a notification belongs: its channel, and the page a tap on it opens (Android; iOS opens the app as it was). */
+/** Where a notification belongs: its channel, and the page a tap on it opens. */
 export interface NotificationTarget {
   channel: NotificationChannelId;
   route: string;
 }
+
+/** What a notification carries besides its text: the page a tap opens (`expoNotifierTap.ts`, Android: plugins/android/notifications). */
+export interface NotificationData {
+  route: string;
+}
+
+export const notificationData = (n: NotificationContent) => ({
+  data: { route: n.target.route } satisfies NotificationData,
+});
 
 export interface NotificationContent {
   title: string;

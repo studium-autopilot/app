@@ -1,9 +1,10 @@
 import { examOverview, lastDay, registrationRow, type StudyEvent } from "@studium-autopilot/core";
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams, type Href } from "expo-router";
 import { useMemo } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../state/store";
 import { goBack, openPageLink } from "../../runtime/navigation";
+import { overPage } from "../../runtime/pages";
 import { pageEvent } from "../../services/sharedWindows";
 import {
   Button,
@@ -81,8 +82,9 @@ export function EventDetailScreen() {
       </Screen>
     );
   }
-  // A link that names an exam (a notification, Termine, a module's next date) opens its row on Prüfungen.
-  if (listed) return <Redirect href={examPath(event.id)} />;
+  // A link that names an exam (a notification, Termine, a module's next date) opens its row on Prüfungen, with the way back to
+  // the page it was opened over: over a half-written mail nothing else showed one.
+  if (listed) return <Redirect href={overPage(examPath(event.id)) as Href} />;
   return <EventDetail event={event} />;
 }
 
