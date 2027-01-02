@@ -1,0 +1,4 @@
+param([string]$Out, [string]$Probe)
+. "$Probe\share.ps1"; if (-not (Get-AppxPackage *StudiumAutopilot*)) { 'installer version is there, not the package'; Close-App; Get-Process | ? { $_.Path -like "$env:LOCALAPPDATA\Programs*" } | Stop-Process -Force; Install; $script:p = Get-AppxPackage *StudiumAutopilot*; Start-App; foreach ($i in 1..15) { if (There 'Studiengang suchen') { break }; Press '^Los geht' (App); Start-Sleep 3 }; Steps; Start-Sleep 12 }
+App-Again; Clear-Desk
+foreach ($ms in 120, 250, 600, 1200) { "--- two presses, $ms ms apart"; (New-Object -ComObject Shell.Application).Windows() | % { $_.Quit() }; To-New; Share-It; Start-Sleep -Milliseconds $ms; Click $gx $gy; foreach ($i in 2, 3) { Start-Sleep $i; State "+$i s" }; Explorers; Shot "two-$ms"; Away; Start-Sleep 2; State 'away' }
