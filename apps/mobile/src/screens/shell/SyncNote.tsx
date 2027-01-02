@@ -20,7 +20,6 @@ import {
   useReduceMotion,
   useTheme,
 } from "../../ui";
-import { FOLDER_LOST_NOTE } from "../onboarding/folderText";
 import { useNavBar } from "./NavControls";
 import { capsule } from "./capsule";
 import { floatShadow, floatSurface } from "./floatLook";
@@ -83,7 +82,7 @@ function useSyncNote(refresh: ConnectionsSnapshot["refresh"], announce: boolean)
 function noteText(note: SyncNote, interactive: "consent" | "mfa" | null): string {
   if (note.kind === "loading") return refreshRunningText(note.files);
   if (note.kind === "done") return refreshDoneText(note.downloaded);
-  if (note.folderLost) return FOLDER_LOST_NOTE;
+  if (note.folderLost) return refreshProblemText("folder-gone", null);
   return note.problem ? refreshProblemText(note.problem, note.closed, interactive) : "Aktualisieren fehlgeschlagen";
 }
 

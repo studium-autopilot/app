@@ -15,7 +15,8 @@ afterEach(async () => {
   while (stores.length) await stores.pop()?.close();
 });
 
-/** A student whose app iOS stops at once on leaving; `files` says what a download does, `asked` counts the requests to the university. */
+/** A student whose app iOS stops at once on leaving; `files` says what a download does, `asked` counts the requests to the university, `held`
+ * how often the app asked iOS for time. */
 async function student() {
   const env = createTestEnvironment();
   const setUp = createAppStore({ ...env.deps(clock), autoRefresh: false });
@@ -28,7 +29,7 @@ async function student() {
     clock,
     writeFile: (destination, bytes) => env.deps(clock).files.writeBytes(destination, bytes),
   });
-  const world = { loading: 0, asked: 0 };
+  const world = { loading: 0, asked: 0, held: 0 };
   const start = (files: "hang" | "load" | Promise<void>, autoRefresh = true) => {
     const store = createAppStore({
       ...env.deps(clock),
@@ -59,7 +60,11 @@ async function student() {
         },
       },
       // The app stops 5 s before the end of its time: here at once.
-      backgroundTime: { begin: async () => 1, end: async () => undefined, remainingMs: async () => 5_000 },
+      backgroundTime: {
+        begin: async () => ++world.held,
+        end: async () => undefined,
+        remainingMs: async () => 5_000,
+      },
     });
     stores.push(store);
     return store;
@@ -74,7 +79,10 @@ it("goes on at the next launch with a refresh that was stopped on leaving, and n
   await left.ready;
   await until(() => expect(world.loading).toBeGreaterThan(0));
   await left.background();
+  const { held } = world;
   await until(() => expect(refresh(left).running).toBe(false));
+  // No upload begins in the last seconds: it goes with the refresh below.
+  expect(world.held).toBe(held);
   expect(refresh(left)).toMatchObject({ problem: null, lastSuccessAt: null, outcome: "partial" });
   await stores.pop()?.close();
 

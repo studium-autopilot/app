@@ -6,6 +6,7 @@
  */
 import {
   downloadDocument,
+  finishMoveAfterLaunch,
   markChangesSeen as markSeenInStore,
   markSeen,
   iliasMemberships,
@@ -29,6 +30,17 @@ import { adoptDatabase, containerMarked } from "./sync/deviceId";
 import { buildDocumentsSnapshot, pageTextsOf } from "./documentsView";
 export { EMPTY_DOCUMENTS, buildDocumentsSnapshot, pageTextsOf } from "./documentsView";
 
+/** What the files' folder doesn't hold is to be loaded again. In turn with a tap, which may be moving the file it loaded. */
+export function checkFiles(rt: Runtime): ReturnType<typeof recoverAfterRestore> {
+  return rt.docs.placing.local(() => recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock));
+}
+
+/** At launch: what a kill in the middle of a move left (`finishMoveAfterLaunch`), if the files' folder can be read. */
+export async function settleMove(rt: Runtime): Promise<void> {
+  if (!(await rt.docs.store.syncState()).moving) return;
+  if ((await rt.deps.deviceMarker?.folder?.()) !== null) await finishMoveAfterLaunch(rt.docs.store, rt.deps.files);
+}
+
 export async function adoptContainer(rt: Runtime): Promise<void> {
   const marker = rt.deps.deviceMarker;
   if (!marker || (await marker.present())) return;
@@ -36,7 +48,7 @@ export async function adoptContainer(rt: Runtime): Promise<void> {
   const folder = marker.folder ? await marker.folder() : undefined;
   rt.docs.containerUnchecked = folder === null;
   if (rt.docs.containerUnchecked) return;
-  const { onDisk } = await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+  const { onDisk } = await checkFiles(rt);
   await rt.deps.excludeFromBackup?.(onDisk.map((path) => rt.deps.files.uri(path)));
   if (folder) await setDevice(rt, "checkedFolder", folder);
   if (await marker.set()) await containerMarked(rt);
@@ -159,9 +171,8 @@ export async function settleContainer(rt: Runtime): Promise<boolean> {
   if (checked) await adoptContainer(rt);
   if (rt.docs.containerUnchecked) return false;
   const folder = await rt.deps.deviceMarker?.folder?.();
-  if (folder === null) return false;
-  if (folder !== undefined && folder !== rt.device.checkedFolder) {
-    await recoverAfterRestore(rt.docs.store, rt.deps.files, rt.deps.clock);
+  if (typeof folder === "string" && folder !== rt.device.checkedFolder) {
+    await checkFiles(rt);
     await setDevice(rt, "checkedFolder", folder);
     checked = true;
   }
@@ -169,11 +180,11 @@ export async function settleContainer(rt: Runtime): Promise<boolean> {
     await refreshDocumentsView(rt);
     rt.changed();
   }
-  return true;
+  return folder !== null;
 }
 
-/** Ends a refresh's documents with a problem, which the sync note words as the lost folder (`withFolderLost`). */
-class FolderGoneError extends Error {
+/** Ends a refresh's documents with the problem "folder-gone" (`refresh.ts`). */
+export class FolderGoneError extends Error {
   override name = "FolderGoneError";
 }
 

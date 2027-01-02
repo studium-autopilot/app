@@ -148,4 +148,15 @@ describe("the SQLite document store", () => {
       newVersion: null,
     });
   });
+
+  it("drops the hint on a new version another device's student has seen, also while a newer one loads", async () => {
+    const db = openNodeDb();
+    await migrate(db);
+    const store = await openDocumentStore(db);
+    const newVersion = { changedPages: [{ from: 2, to: 3 }], removedPages: 0, previousSha: "old", at: 5 };
+    await store.putDocument({ ...row("1001"), file: "downloading", downloadStartedAt: 90 });
+    await store.putState({ id: "1001", seenAt: 50, seenSha: "old", newVersion, updatedAt: 50 });
+    await store.applySeen({ id: "1001", seenAt: 70, seenSha: "a", t: 500, by: "dPad" });
+    expect(await store.state("1001")).toMatchObject({ seenSha: "a", newVersion: null });
+  });
 });

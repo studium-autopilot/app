@@ -6,78 +6,10 @@
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { afterEach, expect, it } from "vitest";
-import { createDemoTransport } from "@studium-autopilot/demo";
-import type { Transport } from "@studium-autopilot/uni";
-import { openNodeDb } from "../data/testing/nodeDb";
+import { expect, it } from "vitest";
 import { createTestEnvironment, type TestEnvironment } from "../services/testing/nodeDeps";
-import { createAppStore, type AppStoreHandle } from "./appStore";
+import { clock, counts, openFolder, stores, student, time, withFiles } from "./testing/studentFiles";
 import { until } from "./testing/until";
-
-/** Monday 9 November 2026, 10:00 in Berlin. */
-const START = Date.UTC(2026, 10, 9, 9, 0);
-let now = START;
-const clock = { now: () => now };
-
-const stores: AppStoreHandle[] = [];
-afterEach(async () => {
-  now = START;
-  while (stores.length) await stores.pop()?.close();
-});
-
-/** A student (no demo: its documents never change by a visit) whose files are on the device. */
-async function student(
-  env: TestEnvironment,
-  more: Partial<Parameters<typeof createAppStore>[0]> = {},
-  through: (transport: Transport) => Transport = (transport) => transport,
-) {
-  const setUp = createAppStore({ ...env.deps(clock), ...more, autoRefresh: false });
-  await setUp.actions.study.completeOnboarding({ studyStart: "WS 2025/26", track: "open" });
-  await setUp.close();
-  await env.secrets.set("uni.username", "demo");
-  await env.secrets.set("uni.password", "x");
-  const deps = env.deps(clock);
-  const transport = createDemoTransport({
-    clock,
-    writeFile: (destination, bytes) => deps.files.writeBytes(destination, bytes),
-  });
-  const central = JSON.stringify({ schema: 1, erstellt: "2026-11-09", dateien: {}, pause: false });
-  const store = createAppStore({
-    ...deps,
-    ...more,
-    autoRefresh: false,
-    sleep: async () => undefined,
-    transport: through(transport),
-    // With a problem in the last refresh an opened folder asks nothing.
-    centralGet: async () => ({ status: 200, bytes: new TextEncoder().encode(central) }),
-  });
-  stores.push(store);
-  await store.ready;
-  return store;
-}
-
-async function counts(env: TestEnvironment) {
-  const db = openNodeDb(env.dbPath);
-  const n = async (where: string) =>
-    (await db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM doc_document WHERE json_extract(data, '$.${where}`))?.n;
-  try {
-    return { deleted: await n("deletedAt') IS NOT NULL"), local: (await n("file') = 'local'")) ?? 0 };
-  } finally {
-    await db.close();
-  }
-}
-
-/** The folder `openFolder` opens, one with files. */
-function withFiles(store: AppStoreHandle) {
-  const { documents } = store.getSnapshot();
-  const folder = documents.modules
-    .flatMap((module) => documents.folder(module.id)?.folders ?? [])
-    .find((one) => (documents.folder(one.id)?.files.length ?? 0) > 0);
-  if (!folder) throw new Error("fixture: no folder with files");
-  return { id: folder.id, files: () => store.getSnapshot().documents.folder(folder.id)?.files ?? [] };
-}
-
-const openFolder = (store: AppStoreHandle) => store.actions.documents.visitFolders([withFiles(store).id]);
 
 /** iCloud Drive as a folder of the test's; `listed`: runs once a move there has begun, which waits for it. */
 function iCloudIn(env: TestEnvironment, listed: () => Promise<void>) {
@@ -107,6 +39,32 @@ it("shows a file deleted in the Files app as one to load, also in a folder read 
   expect(files()[0]?.uri).toBeNull();
 });
 
+it("is read to its end also when the student leaves the app", async () => {
+  const env = createTestEnvironment();
+  const held = new Set<number>();
+  let asked = 0;
+  let during: number | undefined;
+  const backgroundTime = {
+    begin: async () => (held.add(++asked), asked),
+    end: async (id: number) => void held.delete(id),
+    remainingMs: async () => 30_000,
+  };
+  const store = await student(env, { backgroundTime }, (transport) => ({
+    ...transport,
+    text: (request) => {
+      during = held.size;
+      return transport.text(request);
+    },
+  }));
+  await store.actions.account.refresh();
+  await until(() => expect(held.size).toBe(0));
+  time.now += 2 * 3_600_000;
+  during = undefined;
+  await openFolder(store);
+  expect(during).toBe(1);
+  expect(held.size).toBe(0);
+});
+
 it("makes a file it loaded searchable by its text", async () => {
   const env = createTestEnvironment();
   let filesLoad = false;
@@ -119,7 +77,7 @@ it("makes a file it loaded searchable by its text", async () => {
   }));
   await store.actions.account.refresh();
   filesLoad = true;
-  now += 2 * 3_600_000;
+  time.now += 2 * 3_600_000;
   const found = async (word: string) => {
     const result = await store.actions.documents.searchDocuments(word);
     return result.kind === "ok" ? result.unindexed : null;
@@ -172,7 +130,7 @@ it("lets no move to iCloud Drive begin while added files are being written, also
 
   let release = () => {};
   hold = new Promise((resolve) => (release = resolve));
-  now += 3_600_000;
+  time.now += 3_600_000;
   // The opened folder's page is on its way when the student adds a file, and a refresh begins while that waits for its turn.
   const opening = openFolder(store);
   await until(() => expect(held).toBe(true));
@@ -225,18 +183,19 @@ it("counts no file as deleted while Android can't read the folder (an SD card ta
 
   await until(() => renameSync(join(env.root, "Documents"), join(env.root, "Documents-out")));
   there = false;
-  now += 3_600_000;
+  time.now += 3_600_000;
   await openFolder(store);
   expect(await counts(env)).toEqual({ deleted: 0, local });
   await store.actions.account.refresh();
   expect(await counts(env)).toEqual({ deleted: 0, local });
   const { refresh, refreshRuns } = store.getSnapshot().connections;
-  expect(refresh.problem).not.toBeNull();
+  // Not "server": the module pages would say that the university doesn't answer.
+  expect(refresh.problem).toBe("folder-gone");
   expect(refreshRuns[0]?.failure).toEqual({ step: "documents", error: "FolderGoneError" });
 
   renameSync(join(env.root, "Documents-out"), join(env.root, "Documents"));
   there = true;
-  now += 3_600_000;
+  time.now += 3_600_000;
   await store.actions.account.refresh();
   expect(await counts(env)).toEqual({ deleted: 0, local });
   expect(store.getSnapshot().connections.refresh.problem).toBeNull();

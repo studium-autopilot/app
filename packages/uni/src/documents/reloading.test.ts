@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { mirrorCandidates } from "./mirrorManifest";
-import { markSeen } from "./queries";
+import { documentsView, markSeen } from "./queries";
 import { recoverAfterRestore, recoverDownloads } from "./localFiles";
-import { finishMove, relocateDocument } from "./relocate";
+import { finishMove, relocateDocument, setMoving } from "./relocate";
 import { searchDocuments, updateSearchIndex } from "./search";
 import { DATE, FILE, script, SECOND, world } from "./tapTesting";
 import { createMemorySearchIndex, documentFiles, membershipsPage, pdf, serve, type PageItem } from "./testing";
-import { documentPath, loadTree } from "./tree";
+import { documentPath, loadTree, takenNames } from "./tree";
+import type { DocumentRow } from "./types";
 
 const HOUR = 3600 * SECOND;
 const NEW_DATE = "19. Okt 2026, 09:31";
@@ -145,6 +146,31 @@ describe("a file on the device whose newer version loads while its listing chang
     expect((await gone.synced()).deletedByStudent).toBe(1);
   });
 
+  it.each([
+    ["the same file", V1, false],
+    ["a newer one", V2, false],
+    ["a newer one, and another device had moved it already", V2, true],
+  ])(
+    "goes back where its row says when the database refuses the new one, and %s loads (bug: it was lost there)",
+    async (_, loaded, moved) => {
+      const after = await reload(async ({ h }) => {
+        h.ilias.files.set("1001", loaded);
+        const [path = ""] = documentFiles(h.fs);
+        if (moved) h.fs.edit(path.replace(/[^/]+$/, "B110 Neu.pdf"), V1);
+        const put = h.store.putDocument;
+        h.store.putDocument = async () => {
+          h.store.putDocument = put;
+          throw new Error("database or disk is full");
+        };
+        const deps = { fs: h.fs, store: h.store, tree: await loadTree(h.store) };
+        expect(await relocateDocument(deps, "1001", { name: "B110 Neu.pdf" })).toBeNull();
+        expect(documentFiles(h.fs)).toEqual([path]);
+        expect((await h.store.syncState()).moving).toBeNull();
+      });
+      await inItsPlace(after, loaded);
+    },
+  );
+
   it("stays in the search, the student's mirror and the versions they have seen", async () => {
     await reload(async ({ h }) => {
       const index = createMemorySearchIndex();
@@ -207,7 +233,8 @@ it("a file moved while it loaded is no longer loading after the app was killed i
       h.store.putDocument = put;
       const now = h.clock.now();
       await recoverDownloads({ fs: h.fs, store: h.store, tree: await loadTree(h.store), now }, now);
-      if (restored) await recoverAfterRestore(h.store, h.fs, h.clock);
+      // Its file is found where the move put it (bug: it was to load a second time, beside itself).
+      if (restored) expect((await recoverAfterRestore(h.store, h.fs, h.clock)).redownload).toBe(0);
       const next = { fs: h.fs, store: h.store, tree: await loadTree(h.store) };
       await finishMove(next);
       expect(await h.store.document("1001")).toMatchObject({
@@ -218,6 +245,41 @@ it("a file moved while it loaded is no longer loading after the app was killed i
       });
       expect(documentFiles(h.fs)).toEqual([documentPath(next.tree, "1001")]);
     });
+});
+
+it("a file on the device stays in its folder when it leaves ILIAS while a newer version of it loads", async () => {
+  await reload(async (w) => {
+    serve(w.h, "20", "fold", []);
+    await syncNow(w);
+    expect(w.row()).toMatchObject({ file: "downloading", removedAt: expect.any(Number) });
+    const view = await documentsView(w.h.store);
+    expect(view.folders.get("20")?.map((one) => one.id)).toEqual(["1001"]);
+    // Its name stays taken: another file never lands on it.
+    expect([...takenNames(await loadTree(w.h.store), "20")]).toHaveLength(1);
+  });
+});
+
+it("a cut-off move brings back neither a version that was replaced since nor a row that is gone", async () => {
+  await reload(async ({ h }) => {
+    const row = await h.store.document("1001");
+    const [from = ""] = documentFiles(h.fs);
+    if (!row) throw new Error("fixture: no row");
+    const settle = async (now: DocumentRow | null) => {
+      if (now) await h.store.putDocument(now);
+      else await h.store.deleteDocument("1001");
+      await setMoving(h.store, { kind: "document", row: { ...row, name: "Alt.pdf" }, from });
+      const tree = await loadTree(h.store);
+      await finishMove({ fs: h.fs, store: h.store, tree });
+      expect((await h.store.syncState()).moving).toBeNull();
+      expect(tree.documents.get("1001") ?? null).toEqual(now);
+      expect(await h.store.document("1001")).toEqual(now);
+    };
+    // The disk shows the move as made: nothing where the file was, a file where it should go.
+    await h.fs.move(from, from.replace(/[^/]+$/, "Alt.pdf"));
+    await settle({ ...row, name: "Neu.pdf", sha256: "another version" });
+    await settle(null);
+    await h.store.putDocument(row);
+  });
 });
 
 describe("a load that ends badly after ILIAS listed a newer upload", () => {

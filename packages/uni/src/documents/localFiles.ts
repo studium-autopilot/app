@@ -8,6 +8,7 @@
  */
 import type { Clock } from "@studium-autopilot/core";
 import { DOCUMENTS_DIR, joinPath, tempPathOf, type FileSystem } from "./fileSystem";
+import { finishMove } from "./relocate";
 import type { DocumentStore } from "./store";
 import { isSyncedFile } from "./syncedFile";
 import { containerPath, documentPath, hasFile, loadTree, patchDocument, rootPath, type DocumentTree } from "./tree";
@@ -38,6 +39,14 @@ export async function recoverDownloads(deps: LocalFilesDeps, startedBefore: numb
 export async function recoverAfterLaunch(store: DocumentStore, fs: FileSystem, clock: Clock): Promise<number> {
   const now = clock.now();
   return recoverDownloads({ fs, store, tree: await loadTree(store), now }, now);
+}
+
+/**
+ * At app launch, once the files' folder is open: a move that was cut off by a kill is written to its row, so the file opens from
+ * where it is before the first sync. Not while the folder can't be read: the move would count as never made.
+ */
+export async function finishMoveAfterLaunch(store: DocumentStore, fs: FileSystem): Promise<void> {
+  await finishMove({ fs, store, tree: await loadTree(store) });
 }
 
 /** Local documents split by whether their file is still on disk. */
@@ -84,6 +93,8 @@ export async function recoverAfterRestore(
   clock: Clock,
 ): Promise<{ redownload: number; onDisk: string[] }> {
   const deps = { fs, store, tree: await loadTree(store), now: clock.now() };
+  // A file a killed run moved is not where its row says: looked for there, it would load a second time beside itself.
+  await finishMove(deps);
   const { onDisk, missing } = await localFiles(deps);
   for (const id of missing) await forgetFile(deps, id, null);
   return { redownload: missing.length, onDisk };

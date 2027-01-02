@@ -79,6 +79,3 @@ export function folderSettingRow(
 /** The row's line for a lost folder. */
 export const FOLDER_LOST_TEXT =
   "Die App erreicht den Ordner nicht mehr. Tippen und ihn neu wählen, die Dateien darin bleiben.";
-
-/** The sync note after a refresh while the folder is lost (`withFolderLost`): no documents came, and where to pick it again. */
-export const FOLDER_LOST_NOTE = "Ordner für Unterlagen fehlt. Wähl ihn in Einstellungen › Unterlagen und Daten neu.";
