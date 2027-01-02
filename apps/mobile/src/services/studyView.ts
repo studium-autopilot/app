@@ -7,6 +7,7 @@
  * The Alma series go along as `almaSeries`, so a central date of a module outside the catalog reaches a student who takes it.
  * A central date for one weekday's parallel groups (`fuer`) stays only for the student's own group (`forMyGroups`), by the same
  * courses and groups the timetable keeps (`groups`), so the week and the dates never disagree about which group is theirs.
+ * The exams the student is registered for in Alma join them last, where no other source has them (`withAlmaExams`).
  */
 import {
   courseGroups,
@@ -38,6 +39,8 @@ import {
   type StudyProfile,
   type Timetable,
 } from "@studium-autopilot/core";
+import type { EnrollmentCheck } from "../state/connections";
+import { withAlmaExams } from "./almaExams";
 import { memo } from "./memo";
 
 export interface StudyInput {
@@ -51,6 +54,8 @@ export interface StudyInput {
   interests: Interests;
   ilias: readonly StudyEvent[];
   own: readonly StudyEvent[];
+  /** Alma's page "Belegungen", as this device read it last. */
+  enrollments: EnrollmentCheck | null;
   eventStates: readonly EventState[];
   courses: readonly OwnCourse[];
   /** ILIAS courses and groups with a module, for "Dieses Semester". */
@@ -164,6 +169,7 @@ export function createStudyView(): StudyView {
       ...own,
     ],
   );
+  const withAlma = memo(withAlmaExams);
   // Every weekday's date of a sheet, also those `forMyGroups` left out: a tick switched off clears them too (`StudyData.groupDates`).
   const groupDates = memo((dates: readonly StudyEvent[]): readonly StudyEvent[] =>
     dates.filter((event) => event.forGroups !== undefined),
@@ -250,7 +256,12 @@ export function createStudyView(): StudyView {
         input.today,
       );
       const dates = followed(input.central, input.offers, input.interests, input.ilias);
-      const all = events(dates, input.own, groupDays(courses, alma));
+      const all = withAlma(
+        events(dates, input.own, groupDays(courses, alma)),
+        input.enrollments,
+        input.catalog,
+        input.calendar,
+      );
       return study(
         input.catalog,
         input.calendar,

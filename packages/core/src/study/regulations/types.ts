@@ -8,6 +8,7 @@
  */
 import type { ModuleCode } from "../../moduleCode";
 import type { IsoDate } from "../../time/isoDate";
+import type { ModuleCode } from "../../moduleCode";
 import type { SemesterName } from "../semester/semesterName";
 
 /**
@@ -144,12 +145,30 @@ export interface PartAdditional {
   maxEcts: number | null;
 }
 
+/** The exams of the Orientierungsprüfung where the ordinance gives them another retake rule than the programme's other exams. */
+export interface OrientationRetake extends RetakeRule {
+  modules: readonly ModuleCode[];
+}
+
+/**
+ * Modules of other programmes whose ordinance, by the student's own one, rules withdrawal, illness, no-show and cheating ("gelten
+ * … die Bestimmungen des Studienganges, aus dem die Prüfung stammt"). Everything else, the retakes too, stays the programme's.
+ */
+export interface ImportedExams extends Sourced {
+  modules: readonly ModuleCode[];
+  /** The general part of the programme they come from (`ExamProcedure.id`). */
+  procedure: string;
+}
+
 /** The rules of one programme over the whole study, next to its catalog (same id). */
 export interface StudyRules {
   catalogId: string;
   po: PoValidity;
   /** The general part whose exam rules apply. */
   procedure: string;
+  /** Exams the general part's rules don't hold for (`moduleProcedureOf` applies both); absent where there are none. */
+  orientationRetake?: OrientationRetake;
+  importedExams?: ImportedExams;
   /**
    * All exams by the end of this study semester (the catalog's `maxStudySemesters`); `wording` for an extension that applies to
    * the whole degree, `byPart` where tied parts in a composed degree differ on their exception.

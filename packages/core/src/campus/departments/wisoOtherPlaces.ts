@@ -106,9 +106,17 @@ export const WISO_OTHER_PLACES: readonly Place[] = [
     "sportwissenschaft",
     "sand-14",
     "Sand 14",
-    "Institut für Sportwissenschaft (Verwaltung und Postanschrift)",
+    "Verwaltung des IfS, Praktikumsbüro, Seminare",
     tuebingen("Sand 14", "72076"),
-    `${MAPS}/karte-c-sand-aussenbereiche-innenstadt/sand-13-und-14/`,
+    `${WISO_SOZ}/sportwissenschaft/institut/newsfullview-aktuelles/article/umzug-in-das-gebaeude-sand-14/`,
+  ),
+  deptPlace(
+    "sportwissenschaft",
+    "waechterstrasse-67",
+    "Wächterstraße 67",
+    "Büros des IfS, Auslandsstudium",
+    tuebingen("Wächterstraße 67"),
+    `${WISO_SOZ}/sportwissenschaft/institut/newsfullview-aktuelles/article/umzug-in-das-gebaeude-sand-14/`,
   ),
 
   // Evangelische Theologie
@@ -177,7 +185,7 @@ export const WISO_OTHER_PORTALS: readonly Portal[] = [
     "sportwissenschaft",
     "bibliothek",
     "Bibliothek Sportwissenschaft",
-    "Wilhelmstraße 124, 1. OG · Räume 50–53",
+    "Wilhelmstraße 124, 1. OG · in den Semesterferien Mo–Do 10–13 Uhr",
     `${WISO_SOZ}/sportwissenschaft/institut/bibliothek/`,
   ),
   deptPortal(

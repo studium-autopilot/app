@@ -11,6 +11,7 @@ import { gradeTile } from "./gradeTile";
 import { learnTileText } from "./learnTileText";
 import { MiniTile, TilePair } from "./MiniTile";
 import { useMissingData } from "./useDataState";
+import { useNoExamReason } from "./useNoExamReason";
 import { deadlineWhen, eventHref, eventTitle } from "../model/events";
 import { useOpenExam } from "../dates/useOpenExam";
 import { distance, endsSoon, guessWord, deadlinesLine, joinParts, shortDate, SPACE, unitName } from "../../ui";
@@ -31,6 +32,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
   const overall = gradeTile(tiles.grade, tiles.targetGrade, study.catalog.grades);
   const missing = useMissingData();
   const none = noDeadline(missing);
+  const examless = noExam(missing, useNoExamReason(today));
   const soon = deadline ? endsSoon(deadline.keyDate, today) : false;
   const deadlineTile = (
     <MiniTile
@@ -60,7 +62,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
           half
           category="exam"
           onPress={exam ? () => openExam(exam.event.id) : () => openPage("/pruefungen")}
-          title={exam ? eventTitle(exam.event) : noExam(missing)}
+          title={exam ? eventTitle(exam.event) : examless.value}
           sub={
             exam
               ? joinParts(
@@ -69,7 +71,7 @@ export function TodayGlance({ tiles, today }: { tiles: DashboardTiles; today: Is
                   examTileTime(exam, today),
                   guessWord(exam),
                 )
-              : undefined
+              : examless.sub
           }
         />
         <LearnTile />

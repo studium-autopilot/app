@@ -41,6 +41,7 @@ import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
+import { SPORTWISSENSCHAFT_BACHELOR_RULES } from "./sportwissenschaftBachelor";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
 import { STAATSEXAMEN_RECHTSWISSENSCHAFT_RULES } from "./staatsexamenRechtswissenschaft";
 import { UFG_RULES } from "./ufg";
@@ -90,5 +91,6 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...ROMANISTIK_RULES,
   ...SOZIOLOGIE_RULES,
   ...SPORTWISSENSCHAFT_RULES,
+  ...SPORTWISSENSCHAFT_BACHELOR_RULES,
   ...UFG_RULES,
 ];

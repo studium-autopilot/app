@@ -111,8 +111,9 @@ const MILESTONE_LABEL: Readonly<Record<Exclude<MilestoneKind, "thesis" | "thesis
 };
 
 /**
- * The Studienverlauf's milestones; the thesis under the name of its block in the regulations (EcoBA: "Bachelorarbeit"), its
- * topic choice with it ("Bachelorarbeit: Themenwahl"); a further exam with a deadline (`index`) under its own name.
+ * The Studienverlauf's milestones; the thesis under the name of its own block in the regulations (EcoBA:
+ * "Bachelorarbeit"), or its title where it shares a block with other modules (Sportwissenschaft's Profilbereich). Its topic
+ * choice goes with it ("Bachelorarbeit: Themenwahl"); a further exam with a deadline (`index`) under its own name.
  */
 export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, kind: MilestoneKind, index = 0): string {
   const rules = trackRules(catalog, track);
@@ -125,9 +126,8 @@ export function milestoneLabel(catalog: ProgrammeCatalog, track: TrackChoice, ki
   if (orientation) return ORIENTATION_LABEL[orientationKind(orientation)].name;
   if (kind !== "thesis" && kind !== "thesisAllocation") return MILESTONE_LABEL[kind];
   const { blocks, thesis } = rules;
-  const name =
-    blocks.find(({ pool }) => pool.kind === "modules" && thesis !== undefined && pool.codes.includes(thesis))?.name ??
-    "Abschlussarbeit";
+  const own = blocks.find(({ pool }) => pool.kind === "modules" && pool.codes.length === 1 && pool.codes[0] === thesis);
+  const name = own?.name ?? catalog.modules.find((module) => module.code === thesis)?.title ?? "Abschlussarbeit";
   return kind === "thesis" ? name : `${name}: Themenwahl`;
 }
 

@@ -3,14 +3,20 @@
  * cards), which attempt it is, and the result once it is written, and which of it shows as pills. Only data the app has: module
  * states, the exam registration windows, Alma's page "Belegungen" (`almaEnrollments.ts`), the study plans and the decks.
  */
-import type { Exam, ModuleCode, PlanStatusKind, Registration } from "@studium-autopilot/core";
+import {
+  isRegistered,
+  type Exam,
+  type ModuleCode,
+  type PlanStatusKind,
+  type Registration,
+} from "@studium-autopilot/core";
 import type { PlanModule } from "../../services/planView";
 import type { DeckRow } from "../../state/learning";
 import type { Tone } from "../../ui/text";
-import type { AlmaExamState } from "./almaEnrollments";
+import { carriedState, type AlmaExamState } from "./almaEnrollments";
 
 export interface ExamRegistration {
-  /** The student set the module to "angemeldet", or Alma's page "Belegungen" lists the exam as registered. */
+  /** Alma's page "Belegungen" lists the exam as registered, or the student set the module to "angemeldet" (`isRegistered`). */
   registered: boolean;
   /** What Alma's page says about the exam (`almaExamState`); null where it says nothing. */
   alma: AlmaExamState | null;
@@ -25,7 +31,7 @@ export function examRegistration(
   window: Registration | null,
   alma: AlmaExamState | null,
 ): ExamRegistration {
-  const registered = exam.moduleStatus === "registered" || (!exam.interimTest && alma?.kind === "registered");
+  const registered = isRegistered(exam);
   const missing =
     !registered &&
     !exam.interimTest &&
@@ -33,7 +39,7 @@ export function examRegistration(
     window !== null &&
     window.phase !== "upcoming" &&
     alma?.kind === "absent";
-  return { registered, alma: exam.interimTest ? null : alma, missing, window };
+  return { registered, alma: exam.interimTest ? null : (carriedState(exam.event) ?? alma), missing, window };
 }
 
 export interface Readiness {
@@ -97,7 +103,7 @@ const RESULT_PILL: Readonly<Record<ExamResult, StatePill>> = {
  * status for the grade, instead of "angemeldet" (audit 05.12.: S100 read "angemeldet" two weeks after its exam).
  */
 export function resultOpen(exam: Exam, registration: ExamRegistration, result: ExamResult | undefined): boolean {
-  return registration.registered && !exam.interimTest && !exam.open && result === undefined;
+  return registration.registered && !exam.open && result === undefined;
 }
 
 /**
@@ -118,7 +124,7 @@ export function examPills(
   const pills: StatePill[] = [];
   if (result) pills.push(RESULT_PILL[result]);
   else if (resultOpen(exam, registration, result)) pills.push({ label: "Ergebnis offen", tone: "neutral" });
-  else if (registration.registered && !exam.interimTest) pills.push({ label: "angemeldet", tone: "good" });
+  else if (registration.registered) pills.push({ label: "angemeldet", tone: "good" });
   else if (registration.alma?.kind === "status") pills.push({ label: registration.alma.text, tone: "warn" });
   else if (registration.missing) pills.push({ label: "nicht angemeldet", tone: "warn" });
   if (attempt !== undefined && attempt >= 2 && exam.open && !exam.interimTest) {

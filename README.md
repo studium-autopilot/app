@@ -2,7 +2,7 @@
 
 **The study app for the University of Tübingen.** One university login brings course files from ILIAS, deadlines, exams
 and the timetable, grades and ECTS, flashcards, Mensa menus and university mail into one place — on iPhone, iPad, Mac
-and Windows, with Android built from the same codebase. It bundles **156 examination-regulation catalogs across 115
+and Windows, with Android built from the same codebase. It bundles **163 examination-regulation catalogs across 119
 programmes in 29 departments** (Bachelor, Master, Lehramt, Staatsexamen in law, Nebenfach) and works for every other programme at the
 university too.
 

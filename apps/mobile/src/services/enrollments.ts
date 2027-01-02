@@ -5,9 +5,9 @@
  * reader doesn't know counts as read (`unknown`), shows nothing and goes to the refresh log, as do units it doesn't model. The
  * refresh reads it while the documents sync (Alma and ILIAS each have their own throttle; their logins take turns).
  */
-import type { IsoDate } from "@studium-autopilot/core";
-import type { Alma } from "@studium-autopilot/uni";
-import type { EnrollmentCheck, FeedLog, RefreshProblem } from "../state/connections";
+import { nextSemester, type IsoDate } from "@studium-autopilot/core";
+import type { Alma, AlmaExamEntry } from "@studium-autopilot/uni";
+import type { EnrollmentCheck, EnrollmentPage, FeedLog, RefreshProblem } from "../state/connections";
 import type { FeedResult } from "./feeds";
 import { problemOfError, problemOfRead } from "./problems";
 import { reach } from "./refreshStatus";
@@ -33,8 +33,44 @@ export async function enrollmentStep(
   if (enrollments.kind === "problem") return { problem: enrollments.problem, log: {}, reached: 0 };
   if (enrollments.kind !== "ok") return NO_ENROLLMENTS;
   reach(rt);
-  await setDevice(rt, "enrollments", enrollments.value);
+  await setDevice(rt, "enrollments", withEarlier(enrollments.value, rt.device.enrollments));
   return { problem: null, log: enrollmentLog(enrollments.value), reached: 1 };
+}
+
+/**
+ * A read with the registrations of the reads before it that it doesn't withdraw (`withdrawn`), so an exam's day stays where the
+ * page says nothing about it.
+ */
+export function withEarlier(now: EnrollmentCheck, before: EnrollmentCheck | null): EnrollmentCheck {
+  if (!before) return now;
+  const pages = [{ on: before.on, semester: before.semester, exams: before.exams }, ...(before.earlier ?? [])];
+  const earlier = pages.flatMap((page) => {
+    const exams = (page.exams ?? []).filter((exam) => !withdrawn(exam, page, now));
+    return exams.length ? [{ ...page, exams }] : [];
+  });
+  return earlier.length ? { ...now, earlier } : now;
+}
+
+/**
+ * Whether a read takes an earlier registration away: it lists the same exam anew (moved, refused), or its semester's page no
+ * longer lists one whose day is still ahead (one whose day has passed was written). A page without a semester withdraws only what
+ * it lists anew (one the app can't read, nothing), and the next semester's page nothing else of the semester before, whose
+ * Nachholtermine run into April.
+ */
+function withdrawn(exam: AlmaExamEntry, page: EnrollmentPage, now: EnrollmentCheck): boolean {
+  const semester = exam.semester ?? page.semester;
+  // Without a semester it dates nothing (`withAlmaExams`).
+  if (semester === null) return true;
+  const anew = (now.exams ?? []).some((row) => {
+    const its = row.semester ?? now.semester;
+    // A row whose semester the app can't read dates nothing either: it replaces the day only where it says otherwise.
+    const same = row.status !== "other" && row.dates.join() === exam.dates.join();
+    return row.title === exam.title && (its === null ? !same : its === semester);
+  });
+  if (anew || now.semester === null) return anew;
+  const shown = page.semester ?? semester;
+  if (shown === now.semester) return exam.dates.some((day) => day >= now.on);
+  return shown !== nextSemester(now.semester, -1);
 }
 
 /** One read, on `today`; the refresh skips it when the stored one is today's. */

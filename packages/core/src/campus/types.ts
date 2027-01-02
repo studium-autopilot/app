@@ -73,6 +73,8 @@ export interface Contact {
   department?: string;
   /** The degrees this is for; absent: everyone's. */
   for?: readonly Degree[];
+  /** Only for these programmes, by their family (the id without the PO), where a department has an adviser per programme. */
+  programmes?: readonly string[];
   name: string;
   /** What a student comes here for, a few words. */
   about: string;
