@@ -128,8 +128,8 @@ describe("the end of what the entries know", () => {
     expect(ended.next.at(-1)?.props).toMatchObject({ items: [], empty: "App öffnen", outdated: OUTDATED });
     expect(ended.today.at(-1)?.props).toMatchObject({ sessions: [], deadline: [], noDeadline: "", empty: OUTDATED });
     expect(ended.week.at(-1)?.props).toMatchObject({ days: [], hours: [], empty: OUTDATED });
-    expect(ended.nextClass.at(-1)?.props).toEqual({ items: [], empty: "App öffnen" });
-    expect(ended.learn.at(-1)?.props).toMatchObject({ inline: "App öffnen", count: "–", outdated: OUTDATED });
+    expect(ended.nextClass.at(-1)?.props).toEqual({ items: [], empty: "App öffnen", outdated: OUTDATED });
+    expect(ended.learn.at(-1)?.props).toMatchObject({ inline: "App öffnen", count: "App", outdated: OUTDATED });
   });
 
   it("lets Nächste Frist count on to the last date it knows, at most four weeks", () => {

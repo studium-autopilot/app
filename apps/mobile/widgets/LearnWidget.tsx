@@ -45,7 +45,7 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
               {ready ? props.count : "–"}
             </Text>
             <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>
-              {ready && props.count === "1" ? "Karte" : "Karten"}
+              {ready && props.outdated ? "öffnen" : ready && props.count === "1" ? "Karte" : "Karten"}
             </Text>
           </VStack>
         </ZStack>

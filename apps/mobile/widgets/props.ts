@@ -88,7 +88,7 @@ export interface DueItem {
 
 export interface NextProps {
   colours: WidgetColours;
-  /** In the last entry only (`withEnds`): the home-screen widget says this and nothing else. */
+  /** In the last entry only (`withEnds`): the home-screen widget says this and nothing else, the round one "App öffnen". */
   outdated?: string;
   items: DueItem[];
   /** Shown when `items` is empty. */
@@ -119,6 +119,8 @@ export interface ClassItem {
 }
 
 export interface ClassProps {
+  /** As `NextProps.outdated`. */
+  outdated?: string;
   items: ClassItem[];
   /** Shown when `items` is empty: "vorlesungsfrei", "Keine Lehrveranstaltungen". */
   empty: string;

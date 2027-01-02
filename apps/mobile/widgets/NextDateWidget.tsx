@@ -35,6 +35,7 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
     const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
     const lock = props && props.items ? props.items[0] : undefined;
     const empty = props && props.empty ? props.empty : "Noch keine Termine";
+    const outdated = props && props.outdated;
     if (family === "accessoryInline") {
       return <Text modifiers={[clear]}>{lock ? lock.inline : empty}</Text>;
     }
@@ -46,7 +47,7 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
             <Text
               modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}
             >
-              {lock ? lock.code : "Frist"}
+              {lock ? lock.code : outdated ? "App" : "Frist"}
             </Text>
             <Text
               modifiers={[
@@ -56,7 +57,7 @@ const NextDateWidget = (props: NextProps, environment: WidgetEnvironment) => {
                 minimumScaleFactor(0.5),
               ]}
             >
-              {lock ? lock.dialValue : "–"}
+              {lock ? lock.dialValue : outdated ? "öffnen" : "–"}
             </Text>
             {lock && lock.dialUnit ? (
               <Text modifiers={[font({ size: 11 }), secondary, lineLimit(1), minimumScaleFactor(0.7)]}>

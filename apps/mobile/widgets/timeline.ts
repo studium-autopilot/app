@@ -18,7 +18,7 @@ import { nextProps, todayProps } from "./today";
 import { weekProps } from "./week";
 
 const DAYS = 7;
-/** "Nächste Frist" counts on past the week: the snapshot holds every open date, but only this week's and next week's sessions. */
+/** "Nächste Frist" counts on past the week: the snapshot holds every open date, but only three weeks of sessions. */
 const NEXT_DAYS = 28;
 /** WidgetKit keeps a timeline in memory; a week of entries for a busy timetable stays far below this. */
 const MAX_ENTRIES = 60;
@@ -118,11 +118,11 @@ export function withEnds(timelines: WidgetTimelines, generatedAt: number): Widge
     const date = timeline.length === MAX_ENTRIES ? last.date : new Date(after);
     return [...timeline.filter((entry) => entry.date < date), { date, props: { ...last.props, ...outdated } }];
   };
-  const none = { items: [], empty: OUTDATED_SHORT };
+  const none = { items: [], empty: OUTDATED_SHORT, outdated: OUTDATED };
   const lastDate = timelines.next.at(-1);
   const noDate = lastDate?.props.items.length === 0 ? Math.max(week, lastDate.date.getTime()) : undefined;
   return {
-    next: end(timelines.next, { ...none, outdated: OUTDATED }, noDate ?? daysAfter(generatedAt, NEXT_DAYS)),
+    next: end(timelines.next, none, noDate ?? daysAfter(generatedAt, NEXT_DAYS)),
     today: end(timelines.today, {
       heading: "Heute",
       sessions: [],
@@ -134,7 +134,7 @@ export function withEnds(timelines: WidgetTimelines, generatedAt: number): Widge
     week: end(timelines.week, { heading: "Woche", weekLabel: "", days: [], hours: [], empty: OUTDATED }),
     nextClass: end(timelines.nextClass, none),
     learn: end(timelines.learn, {
-      ...{ value: OUTDATED_SHORT, cards: "", progress: "", line: OUTDATED_SHORT, inline: OUTDATED_SHORT, count: "–" },
+      ...{ value: OUTDATED_SHORT, cards: "", progress: "", line: OUTDATED_SHORT, inline: OUTDATED_SHORT, count: "App" },
       outdated: OUTDATED,
     }),
   };
