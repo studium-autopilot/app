@@ -124,11 +124,14 @@ export const zoomRequestSchema = v.picklist(DESKTOP_ZOOM_REQUESTS, "bad zoom");
 
 /** More than the plan ever holds (`IOS_PENDING_LIMIT` in the app's `notificationPlan.ts`, 64). */
 const MAX_REMINDERS = 200;
-/** Windows shows a few lines; a longer text is cut, so one long title of the student's own never costs the whole plan. */
+/**
+ * Windows shows a few lines; a longer text is cut, so one long title of the student's own never costs the whole plan. Neither does a
+ * character Windows refuses: a control character, or half an emoji where the cut fell.
+ */
 const shownText = (max: number) =>
   v.pipe(
     boundedString("notification", MAX_SQL_CHARS),
-    v.transform((text) => text.slice(0, max)),
+    v.transform((text) => text.slice(0, max).replace(/(?![\n\t])[\p{Cs}\p{Cc}]/gu, "")),
   );
 
 const notificationEntries = {

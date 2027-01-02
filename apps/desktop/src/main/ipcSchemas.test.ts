@@ -63,6 +63,12 @@ describe("IPC Valibot schemas and boundary contract", () => {
     expect(plan).toEqual([REMINDER, { ...REMINDER, title: "x".repeat(200) }]);
   });
 
+  it("takes characters Windows refuses out of a reminder: half an emoji at the cut, a control character", () => {
+    const words = { title: `${"x".repeat(199)}😀`, body: "Übung\u0001 😀\n2" };
+    const [plan] = parseIpcArgs(CHANNELS.notificationsReplace, [[{ ...REMINDER, ...words }]]);
+    expect(plan).toEqual([{ ...REMINDER, title: "x".repeat(199), body: "Übung 😀\n2" }]);
+  });
+
   it("rejects malformed uni, central, db, mail, and window payloads before any handler runs", async () => {
     const { invoke, touched } = setupHarness();
     const cases: [InvokeChannel, unknown[], RegExp][] = [
