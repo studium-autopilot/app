@@ -49,7 +49,7 @@ export function mailAccess(rt: Runtime): MailAccess {
       })
     : createImapMailbox({
         sockets: rt.deps.mailSockets!,
-        credentials: { username: userName!, readPassword: () => rt.credentials.password() },
+        credentials: { username: userName!, readPassword: () => rt.credentials.password(userName!) },
         loginStore: loginStoreOf(rt),
         clock: rt.deps.clock,
         sleep: sleepFor(rt),
