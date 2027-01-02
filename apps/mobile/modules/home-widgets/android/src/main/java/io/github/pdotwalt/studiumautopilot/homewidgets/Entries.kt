@@ -59,16 +59,20 @@ internal class Entries private constructor(private val root: JSONObject) {
   }
 }
 
+/** A clock the network corrects by less leaves the first entry right. */
+private const val CLOCK_SLACK_MS = 10 * 60_000L
+
 internal class Timeline(private val json: JSONObject) {
   val width: Double = json.getDouble("width")
   val height: Double = json.getDouble("height")
   private val until: Long = json.getLong("until")
   private val entries = json.getJSONArray("entries").let { all -> List(all.length()) { all.getJSONObject(it) } }
 
-  /** The entry due at [now]; the first before its time (a clock set back), null once the entries have ended. */
+  /** The entry due at [now]; null once the entries have ended, and when the clock was set back to before the first was written. */
   fun at(now: Long): JSONObject? {
-    if (now >= until) return null
-    return (entries.lastOrNull { it.getLong("at") <= now } ?: entries.firstOrNull())?.getJSONObject("props")
+    val first = entries.firstOrNull() ?: return null
+    if (now >= until || now < first.getLong("at") - CLOCK_SLACK_MS) return null
+    return (entries.lastOrNull { it.getLong("at") <= now } ?: first).getJSONObject("props")
   }
 
   fun nextChange(now: Long): Long? = (entries.map { it.getLong("at") } + until).filter { it > now }.minOrNull()
