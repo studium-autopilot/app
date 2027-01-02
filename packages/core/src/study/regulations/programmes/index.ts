@@ -11,6 +11,7 @@ import { BIOLOGIE_RULES } from "./biologie";
 import { CHEMIE_RULES } from "./chemie";
 import { DEUTSCH_OLD_RULES } from "./deutschOld";
 import { DEUTSCH_RULES } from "./deutsch";
+import { EDUCATION_MASTER_RULES } from "./educationMasters";
 import { EKW_RULES } from "./ekw";
 import { EKW_PART_RULES } from "./ekwParts";
 import { ENGLISCH_LEHRAMT_RULES } from "./englischLehramt";
@@ -22,6 +23,7 @@ import { EVTHEOL_RULES } from "./evtheol";
 import { GEOGRAPHIE_RULES } from "./geographie";
 import { GERMANISTIK_RULES } from "./germanistik";
 import { GESCHICHTE_RULES } from "./geschichte";
+import { HECTOR_INSTITUT_RULES } from "./hectorInstitut";
 import { INFORMATIK_RULES } from "./informatik";
 import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { JURA_RULES } from "./jura";
@@ -39,6 +41,7 @@ import { POLITIKWISSENSCHAFT_PART_RULES } from "./politikwissenschaftParts";
 import { PSYCHOLOGIE_RULES } from "./psychologie";
 import { RHETORIK_RULES } from "./rhetorik";
 import { ROMANISTIK_RULES } from "./romanistik";
+import { SCHULPSYCHOLOGIE_RULES } from "./schulpsychologie";
 import { SOZIOLOGIE_RULES } from "./soziologie";
 import { SPORTWISSENSCHAFT_RULES } from "./sportwissenschaft";
 import { SPRACHWISSENSCHAFT_RULES } from "./sprachwissenschaft";
@@ -59,9 +62,12 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...INTERNATIONALE_LITERATUREN_RULES,
   ...RHETORIK_RULES,
   ...PSYCHOLOGIE_RULES,
+  ...SCHULPSYCHOLOGIE_RULES,
   ...INFORMATIK_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_NF_RULES,
+  ...EDUCATION_MASTER_RULES,
+  ...HECTOR_INSTITUT_RULES,
   ...ETHNOLOGIE_RULES,
   ...KOREANISTIK_RULES,
   ...POLITIKWISSENSCHAFT_RULES,
