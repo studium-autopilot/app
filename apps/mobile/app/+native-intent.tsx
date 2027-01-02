@@ -8,15 +8,15 @@ import { holdStartLink, routeOfLink } from "../src/runtime/startLink";
 /**
  * Links from outside the app (`studiumautopilot://…`) to a page that is gone land where it went (`replacedPath`). A debug
  * build's start URL (`launchUrl.ts`) opens Heute: its arguments are read at start, and its route is opened after the first start.
- * On Android every link from outside, a tapped notification's too, is held and pushed by the root layout (`startLink.ts`). One
- * that starts the app opens Heute, and its page once the store is ready (R2-3): opened straight away, the guards sent it to the
- * first start before the store knew the student was set up, and from there to Heute. One that reaches the running app opens
- * nothing here (an empty path, which the router skips); the root layout pushes it over the page the student is on, its page
- * alone once the app's pages have shown: the router's own way went back to the pages and closed an open sheet, a half-written
- * mail with it (A8-2). A link to the first start (the Obsidian plugin still sends one) goes the router's way, as on iOS: its
- * guard shows Heute to a student who is set up and the first start to a new one, and nothing reads the link's parameters.
- * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md
- * the app) is held on every platform: its sheet is behind the same guards, and a lost one would leave the browser waiting.
+ * Every link from outside, a tapped widget's and on Android a tapped notification's too, is held and pushed by the root layout
+ * (`startLink.ts`). One that starts the app opens Heute, and its page once the store is ready (R2-3): opened straight away, the
+ * guards sent it to the first start before the store knew the student was set up, and from there to Heute. One that reaches the
+ * running app opens nothing here (an empty path, which the router skips); the root layout pushes it over the page the student
+ * is on, its page alone once the app's pages have shown: the router's own way went back to the pages and closed an open sheet,
+ * a half-written mail with it (A8-2). A link to the first start (the Obsidian plugin still sends one) goes the router's way:
+ * its guard shows Heute to a student who is set up and the first start to a new one, and nothing reads the link's parameters.
+ * The connector's link to approve a sign-in (its universal link, App Link or the app's scheme, docs/connector.md the app) is
+ * held too: its sheet is behind the same guards, and a lost one would leave the browser waiting.
  */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   if (launchUrlArgs(path)) return "/";
@@ -25,7 +25,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     holdStartLink(approval);
     return initial ? "/" : "";
   }
-  if (Platform.OS === "android" && !/^\/einrichtung(?:[/?#]|$)/.test(routeOfLink(path))) {
+  if (Platform.OS !== "web" && !/^\/einrichtung(?:[/?#]|$)/.test(routeOfLink(path))) {
     holdStartLink(replacedPath(path));
     return initial ? "/" : "";
   }

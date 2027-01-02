@@ -13,6 +13,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   padding,
+  widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { ClassProps } from "./props";
@@ -21,15 +22,16 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
   "widget";
   const family = environment.widgetFamily;
   const clear = containerBackground("#00000000", "widget");
+  const open = widgetURL("studiumautopilot://");
   const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
   const item = props && props.items ? props.items[0] : undefined;
   const empty = props && props.empty ? props.empty : "Noch kein Stundenplan";
   if (family === "accessoryInline") {
-    return <Text modifiers={[clear]}>{item ? item.inline : empty}</Text>;
+    return <Text modifiers={[clear, open]}>{item ? item.inline : empty}</Text>;
   }
   if (family === "accessoryCircular") {
     return (
-      <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
+      <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear, open]}>
         <AccessoryWidgetBackground />
         <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
           <Text modifiers={[font({ size: 11, weight: "semibold" }), secondary, lineLimit(1), minimumScaleFactor(0.6)]}>
@@ -57,7 +59,7 @@ const NextClassWidget = (props: ClassProps, environment: WidgetEnvironment) => {
     <VStack
       alignment="leading"
       spacing={0}
-      modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+      modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear, open]}
     >
       <Text modifiers={[font({ size: 15, weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.7)]}>
         {item ? item.title : "Nächste Veranstaltung"}

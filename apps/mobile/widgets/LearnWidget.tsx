@@ -15,6 +15,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   padding,
+  widgetURL,
 } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import type { LearnProps } from "./props";
@@ -23,15 +24,16 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
   "widget";
   const family = environment.widgetFamily;
   const ready = !!(props && props.colours);
+  const open = widgetURL("studiumautopilot:/" + (ready && props.route ? props.route : "/lernplan"));
   if (family === "accessoryInline" || family === "accessoryRectangular" || family === "accessoryCircular") {
     const clear = containerBackground("#00000000", "widget");
     const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
     if (family === "accessoryInline") {
-      return <Text modifiers={[clear]}>{ready ? props.inline || "Lernen: " + props.line : "Lernen"}</Text>;
+      return <Text modifiers={[clear, open]}>{ready ? props.inline || "Lernen: " + props.line : "Lernen"}</Text>;
     }
     if (family === "accessoryCircular") {
       return (
-        <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear]}>
+        <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity }), clear, open]}>
           <AccessoryWidgetBackground />
           <VStack spacing={0} modifiers={[padding({ horizontal: 6 })]}>
             <Text
@@ -55,7 +57,7 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
       <VStack
         alignment="leading"
         spacing={0}
-        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear]}
+        modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "leading" }), clear, open]}
       >
         <Text modifiers={[font({ size: 15, weight: "semibold" })]}>Lernen</Text>
         <Text modifiers={[font({ size: 15 }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
@@ -84,6 +86,22 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
     );
   }
   const c = environment.colorScheme === "dark" ? props.colours.dark : props.colours.light;
+  if (props.outdated) {
+    return (
+      <VStack
+        alignment="leading"
+        spacing={4}
+        modifiers={[
+          frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }),
+          containerBackground(c.card, "widget"),
+        ]}
+      >
+        <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted)]}>Lernen</Text>
+        <Spacer />
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted)]}>{props.outdated}</Text>
+      </VStack>
+    );
+  }
   return (
     <VStack
       alignment="leading"
@@ -91,6 +109,7 @@ const LearnWidget = (props: LearnProps, environment: WidgetEnvironment) => {
       modifiers={[
         frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }),
         containerBackground(c.card, "widget"),
+        open,
       ]}
     >
       <HStack spacing={6}>
