@@ -18,8 +18,8 @@ export interface IliasSlot {
 
 /** Never the class, in a title either. */
 const NO_CLASS =
-  /sprechst|sprechzeit|fragest|office hour|consultation hour|einsicht(?!en)|vorbesprech|kick-?off|ersatztermin|nachhol|(?:nach|probe)klausur|lerngruppe|^(?:klausur|exam)\b/i;
-/** They wait for a place in it: also in brackets, which say nothing else about the class. */
+  /sprechst|sprechzeit|fragest|office hour|consultation hour|einsicht(?!en)|vorbesprech|kick-?off|ersatztermin|nachhol|(?:nach|probe)klausur|warteliste|waiting list|lerngruppe|^(?:klausur|exam)\b/i;
+/** They wait for a place in it: in the title also in brackets, which say nothing else about the class. */
 const WAITING = /warteliste|waiting list/i;
 /** What else has a weekday and a time; where one of these stands beside them, not even a guess. */
 const OTHER_USE =
