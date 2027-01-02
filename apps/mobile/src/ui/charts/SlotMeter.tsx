@@ -32,6 +32,7 @@ export function SlotMeter({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 6 },
+  // Many slots (59 ECTS are twenty) go on in a second row.
+  row: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, gap: 6 },
   slot: { width: 14, height: 14, borderRadius: RADIUS.pill, borderWidth: 1.5 },
 });

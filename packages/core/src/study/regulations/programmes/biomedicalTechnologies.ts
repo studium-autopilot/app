@@ -32,7 +32,7 @@ export const BIOMEDICAL_TECHNOLOGIES_RULES: readonly StudyRules[] = [
     },
     additional: {
       maxEcts: null,
-      wording: "nur Module des Studiengangs, ohne Obergrenze",
+      wording: "nur Module des Studiengangs",
       sources: [bt("§ 3 Abs. 3", "S. 484"), { ...MRPO, ref: "§ 2 Abs. 5 S. 2", page: "S. 115" }],
     },
   },

@@ -84,7 +84,7 @@ export const PHARMAZIE_PLACES: readonly Place[] = [
     "pharmazie",
     "morgenstelle-8",
     "Pharmazeutisches Institut",
-    "Auf der Morgenstelle 8",
+    "Studienfachberatung, Büro 9A18",
     HOUSE,
     `${MAPS}/karte-a-morgenstelle/auf-der-morgenstelle-8/`,
   ),

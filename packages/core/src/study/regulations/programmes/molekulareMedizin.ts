@@ -33,7 +33,8 @@ export const MOLEKULARE_MEDIZIN_RULES: readonly StudyRules[] = [
       },
       allocation: null,
     },
-    // The third year is abroad by the ordinance (§ 4 Abs. 3); the Erasmus places for it are given out a year ahead.
+    // The third year is abroad by the ordinance (§ 4 Abs. 3); the Erasmus places for it are given out a year ahead,
+    // while an internship needs no application here, so the app's "freiwillig" fits the application and not the year.
     abroadApplication: {
       studySemester: 3,
       months: [11],

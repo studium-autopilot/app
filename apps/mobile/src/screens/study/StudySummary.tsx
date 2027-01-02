@@ -173,6 +173,6 @@ const styles = StyleSheet.create({
     rowGap: SPACE.xs,
     minHeight: 20,
   },
-  slots: { minHeight: 22, justifyContent: "center" },
+  slots: { minHeight: 22, flexShrink: 1, justifyContent: "center" },
   end: { marginLeft: "auto" },
 });
