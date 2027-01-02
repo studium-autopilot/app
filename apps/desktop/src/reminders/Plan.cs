@@ -23,15 +23,18 @@ class Reminder {
 
   /// <summary>`waiting`: Windows still holds it. `listed`: it lies in the notification centre. `present` is asked only when neither tells.</summary>
   public Outcome Settle(long now, bool waiting, bool listed, Func<bool> present) {
-    // Windows needs a moment at the due time, and a few after the PC wakes.
-    if (waiting || now - At < Plan.GraceMs) return Outcome.Wait;
-    return listed || LateAt(now) == null || present() ? Outcome.Done : Outcome.Missed;
+    if (now - At < (waiting ? Plan.HeldMs : Plan.GraceMs)) return Outcome.Wait;
+    if (LateAt(now) == null) return Outcome.Done;
+    return !waiting && (listed || present()) ? Outcome.Done : Outcome.Missed;
   }
 }
 
 /// <summary>The reminders Windows holds for the app and those whose time has come but isn't settled, in the app's data folder.</summary>
 static class Plan {
+  /// <summary>Windows needs a moment at the due time.</summary>
   public const long GraceMs = 60000;
+  /// <summary>On waking, Windows shows what came due in the last few minutes of the PC's sleep. Older ones it holds on to and never shows.</summary>
+  public const long HeldMs = 600000;
 
   public static string Folder { get {
     return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Studium Autopilot", "data");

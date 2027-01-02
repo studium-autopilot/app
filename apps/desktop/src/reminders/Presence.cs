@@ -15,7 +15,7 @@ class Note {
 
 /// <summary>
 /// Whether the student was signed in and the PC on at a time in the past: then Windows showed a reminder due at that time, also one the
-/// student has wiped away since. Otherwise Windows dropped it. Sleep doesn't matter: Windows shows what came due meanwhile on waking.
+/// student has wiped away since. Otherwise Windows dropped it. Sleep doesn't matter: what Windows doesn't show on waking it still holds (`Plan.HeldMs`).
 /// </summary>
 static class Presence {
   /// <summary>`notes`: oldest first.</summary>

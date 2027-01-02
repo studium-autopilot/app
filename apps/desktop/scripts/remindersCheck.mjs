@@ -1,6 +1,6 @@
 /**
  * Asks the built `reminders.exe` what became of a reminder that was due (`src/reminders/Plan.cs`, `Presence.cs`): shown by Windows, so
- * never again, or dropped because the PC was off, so once more as missed. Run by the smoke test, as only Windows runs the program.
+ * never again, or not because the PC was off or asleep, so once more as missed. Run by the smoke test, as only Windows runs the program.
  */
 import { spawnSync } from "node:child_process";
 import { REMINDERS_EXE } from "./reminders.mjs";
@@ -21,6 +21,12 @@ const OFF = [...MORNING, [-120, "signOut"], [-119, "stop"], [840, "start"], [841
 const CASES = [
   ["it has only just been due", "wait", { after: 30_000 }],
   ["Windows still holds it, a moment after waking", "wait", { after: 3 * MINUTE, waiting: true, notes: MORNING }],
+  [
+    "the PC slept over it, so Windows holds it for good",
+    "missed",
+    { after: 12 * MINUTE, waiting: true, notes: MORNING },
+  ],
+  ["the PC slept for more than a day after it", "done", { after: 24 * HOUR, waiting: true, notes: MORNING }],
   ["it lies in the notification centre", "done", { after: HOUR, listed: true, notes: MORNING }],
   ["it lies there though the PC was off at the time", "done", { after: 15 * HOUR, listed: true, notes: OFF }],
   ["shown and wiped away, the PC still on", "done", { after: HOUR, notes: MORNING }],
