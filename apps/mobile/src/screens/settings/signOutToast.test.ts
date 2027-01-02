@@ -2,20 +2,21 @@ import { describe, expect, it } from "vitest";
 import { signOutAndSay } from "./signOutToast";
 
 describe("signOutAndSay", () => {
-  it("says nothing until the removal has finished, then the success", async () => {
-    const said: string[] = [];
+  it("says at once that it works on it, and the success only when the removal has finished", async () => {
+    const said: [string, boolean][] = [];
     let finish = () => undefined as void;
     const removal = new Promise<void>((resolve) => (finish = resolve));
     const done = signOutAndSay(
       () => removal,
-      (text) => said.push(text),
+      (...what) => said.push(what),
       false,
     );
     await Promise.resolve();
-    expect(said).toEqual([]);
+    // Under way: it stays however long that takes.
+    expect(said).toEqual([["Du wirst abgemeldet …", true]]);
     finish();
     await done;
-    expect(said).toEqual(["Abgemeldet."]);
+    expect(said.slice(1)).toEqual([["Abgemeldet.", false]]);
   });
 
   it("says what failed instead of the success when the removal throws", async () => {
@@ -25,7 +26,7 @@ describe("signOutAndSay", () => {
       (text) => said.push(text),
       true,
     );
-    expect(said).toEqual(["Die Demo ließ sich nicht beenden."]);
+    expect(said).toEqual(["Demo wird beendet …", "Die Demo ließ sich nicht beenden."]);
   });
 
   it("names the demo's end", async () => {
@@ -35,6 +36,6 @@ describe("signOutAndSay", () => {
       (text) => said.push(text),
       true,
     );
-    expect(said).toEqual(["Demo beendet."]);
+    expect(said).toEqual(["Demo wird beendet …", "Demo beendet."]);
   });
 });

@@ -8,6 +8,8 @@ import { useTheme } from "../tokens/useTheme";
 interface ToastMessage {
   text: string;
   action?: { label: string; onPress: () => void };
+  /** What it says is still under way: it stays until the next message, which says how that ended. */
+  working?: boolean;
 }
 
 const ToastContext = createContext<(message: ToastMessage) => void>(() => undefined);
@@ -23,7 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((next: ToastMessage) => {
     if (timer.current) clearTimeout(timer.current);
     setMessage(next);
-    timer.current = setTimeout(() => setMessage(null), 4000);
+    timer.current = next.working ? null : setTimeout(() => setMessage(null), 4000);
   }, []);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   const value = useMemo(() => show, [show]);
