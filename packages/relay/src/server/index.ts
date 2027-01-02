@@ -3,7 +3,7 @@
  * the sweep, over a D1-like database and a bucket passed in. Devices never import this entry; theirs is the package's root.
  */
 export { createRelay, relayRoutes, type CronBudget, type Relay, type RelayReading } from "./relay";
-export { BUDGETS, DEVICE_BUDGETS, OPEN_SHARE, brakeStep, type Step } from "./budgets";
+export { BUDGETS, DEVICE_BUDGETS, NEW_DEVICES_AT, OPEN_SHARE, brakeStep, type Step } from "./budgets";
 export { BRAKE_READ_MS, budgetCounts, openCounts } from "./ledger";
 export { SYNC_PREFIX } from "../protocol";
 export type { RelayDeps } from "./deps";
@@ -18,7 +18,7 @@ export {
 } from "./storage";
 export { metered, type Usage } from "./meter";
 export { readExactly } from "./exactBody";
-export { LIMITS } from "./limits";
+export { LIMITS, OPEN } from "./limits";
 export { liveHub, type LiveHub, type LiveSocket, type RelayLive } from "./live";
 export { LIVE_GONE_MS, LIVE_PING, LIVE_PONG, LIVE_REMOVED, LIVE_REPLACED } from "../live";
 export type { JanitorReport } from "./janitor";

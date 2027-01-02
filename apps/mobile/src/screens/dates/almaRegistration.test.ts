@@ -49,7 +49,9 @@ const b180 = (patch: Partial<ModuleState> = {}): ModuleState => ({ code: "B180",
 
 describe("almaRegistration state transitions", () => {
   it("computes withdrawal deadline and refuses registration for passed, interim-test or 3rd-failed modules", () => {
-    expect(almaRegistration(exam(), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toBe("2027-01-29");
+    expect(almaRegistration(exam(), study([b180({ status: "registered" })]), TODAY)?.withdrawBy).toEqual({
+      day: "2027-01-29",
+    });
     expect(
       almaRegistration(exam({ estimated: true }), study([b180({ status: "registered" })]), TODAY)?.withdrawBy,
     ).toBeNull();
@@ -80,6 +82,27 @@ describe("almaRegistration state transitions", () => {
     expect(examsInChosenSitting(study([withdrawn], [main, resit]) as never, TODAY).map((e) => e.event.id)).toContain(
       "central:b180",
     );
+  });
+});
+
+describe("almaRegistration for exams the ordinance sets apart (B.Sc. Sportwissenschaft 2018)", () => {
+  const catalog = bundledCatalog("bsc-sportwissenschaft-sportmanagement-po2018");
+  const offer = (code: string, patch: Partial<ModuleState>) =>
+    almaRegistration(
+      exam({ id: `central:${code}`, title: `Klausur ${code}`, moduleCode: code, start: "2027-02-05" }),
+      { ...study([{ code, status: "failed", ...patch }]), catalog },
+      TODAY,
+    );
+
+  it("offers no second retake of the Orientierungsprüfung's exam, but one of every other exam", () => {
+    expect(offer("B110", { attempt: 1 })).toMatchObject({ code: "B110" });
+    expect(offer("B110", { attempt: 2 })).toBeNull();
+    expect(offer("B180", { attempt: 2 })).toMatchObject({ code: "B180" });
+  });
+
+  it("gives another programme's exam that programme's last day to withdraw, its own exams theirs", () => {
+    expect(offer("B180", { status: "registered" })?.withdrawBy).toEqual({ day: "2027-02-04" });
+    expect(offer("SPW-BS18-8", { status: "registered" })?.withdrawBy).toEqual({ day: "2027-01-29" });
   });
 });
 

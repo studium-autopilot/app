@@ -33,7 +33,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
         { ...BT_BED_2026, ref: "§ 11 S. 3", page: "S. 279" },
       ],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
@@ -69,7 +69,7 @@ export const MATHEMATIK_RULES: readonly StudyRules[] = [
       until: null,
       sources: [{ ...BT_BED_2026, ref: "§ 11 S. 2", page: "S. 279" }],
     },
-    procedure: "bed2015",
+    procedure: "bed2015-mnf",
     allExamsBy: BED_EXAMS,
     trackChoice: null,
     thesis: {
