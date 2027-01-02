@@ -36,8 +36,11 @@ export interface StationView {
   accessibilityLabel: string;
 }
 
-/** `option`: a step for those who want it (a semester abroad); `passed`: a step the app can't check whose date is behind us. */
-export type DiamondState = "done" | "open" | "missed" | "option" | "passed";
+/**
+ * `option`: a step for those who want it (a semester abroad); `passed`: a step the app can't check whose date is behind us;
+ * `missed` and `unentered`: a past step that isn't done (`Milestone.late`).
+ */
+export type DiamondState = "done" | "open" | "missed" | "unentered" | "option" | "passed";
 
 export interface MilestoneView {
   kind: MilestoneKind;
@@ -189,8 +192,16 @@ export function forecastMilestones(progress: StudyProgress, semester: string): M
 function diamondState(milestone: Milestone): DiamondState {
   if (milestone.done === null) return OPTIONAL.has(milestone.kind) ? "option" : milestone.past ? "passed" : "open";
   if (milestone.done) return "done";
-  return milestone.past ? "missed" : "open";
+  return milestone.late ?? "open";
 }
+
+/** A milestone's detail as its bubble and VoiceOver say it: where no result is entered, that too. */
+export function spokenDetail({ detail, state }: Pick<MilestoneView, "detail" | "state">): string {
+  return joinParts(detail, state === "unentered" && UNENTERED);
+}
+
+/** What the app knows of a past step without a result: that none is entered, not that the student missed it. */
+export const UNENTERED = "nicht eingetragen";
 
 export function journeyView(
   study: StudyData,

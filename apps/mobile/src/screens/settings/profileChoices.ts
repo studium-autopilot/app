@@ -1,9 +1,9 @@
 import {
   compareSemesters,
   compareText,
-  familyOf,
   nextSemester,
   partSlot,
+  precedesPos,
   programmeFamilies,
   PROGRAMMES,
   semesterOfDate,
@@ -46,10 +46,8 @@ export function studyStartChoices(today: IsoDate, reach: readonly SemesterName[]
  * counts by, so a newer PO never passes for the student's own. Null where the start falls under one.
  */
 export function olderPoNote(id: ProgrammeId, start: SemesterName): string | null {
-  const family = familyOf(id, programmeFamilies(PROGRAMMES));
-  const used = family?.pos.find((programme) => programme.id === id);
-  const oldest = family?.pos.at(-1)?.po.from;
-  if (!used || !oldest || compareSemesters(start, oldest) >= 0) return null;
+  const used = PROGRAMMES.find((programme) => programme.id === id);
+  if (!used || !precedesPos(id, start)) return null;
   const since = used.po.from ? ` (seit ${used.po.from})` : "";
   return `Für ${used.part?.name ?? used.name} mit Studienbeginn ${start} hat die App keine Prüfungsordnung. Sie rechnet nach der ${used.po.name}${since}. Gilt für dich eine ältere, können Module, ECTS, Note und Fristen abweichen.`;
 }

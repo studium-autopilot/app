@@ -14,7 +14,9 @@ const NOW_BORDER = 2;
 const TIGHT = 2;
 export function Diamond({ state }: { state: MarkerState }) {
   const { colors } = useTheme();
-  const colour = state === "done" ? colors.good : state === "missed" ? colors.bad : colors.accentText;
+  const colour = { done: colors.good, open: colors.accentText, missed: colors.bad, unentered: colors.borderStrong }[
+    state
+  ];
   return (
     <View style={[styles.diamond, { borderColor: colour, backgroundColor: state === "open" ? colors.card : colour }]} />
   );

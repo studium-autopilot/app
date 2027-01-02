@@ -3,7 +3,8 @@ import { bundledCatalog } from "../catalog/registry";
 import { studyRulesOf } from "../regulations/registry";
 import type { ProgrammeCatalog, TrackRules } from "../rules/types";
 import { profile, state, studyData } from "../testFixtures";
-import { studyProgress } from "./progress";
+import { studyProgress, type MilestoneKind } from "./progress";
+import type { ModuleState } from "../plan/status";
 
 // An invented degree of two bundled programmes whose thesis topic rounds differ: EcoBA's in June/July of the 4th study semester,
 // the B.Sc. Psychologie's in November of the 5th. The composed id gives the first part's thesis rules for all.
@@ -33,6 +34,51 @@ describe("the thesis topic round in a degree made of parts", () => {
     expect(studyRulesOf(degree("PSYTHES").id)?.thesis?.allocation?.studySemester).toBe(4);
     expect(allocation(degree("PSYTHES"))).toMatchObject({ studySemester: 5, months: [11], date: "2028-11-01" });
     expect(allocation(degree("BA302"))).toMatchObject({ studySemester: 4, months: [6, 7] });
+  });
+});
+
+describe("milestones whose day has passed", () => {
+  // B.Sc. Informatik, PO 2021: six semesters, every exam by the end of the tenth.
+  const catalog = bundledCatalog("bsc-informatik-po2021");
+  const rules = Object.values(catalog.rules)[0] as TrackRules;
+  const of = (studyStart: string, modules: ModuleState[] = []) => {
+    const data = studyData({
+      catalog,
+      modules,
+      profile: profile({ studyStart, programme: catalog.id, track: "open" }),
+    });
+    const found = studyProgress(data, "2026-11-16").milestones;
+    return (kind: MilestoneKind) => found.find((m) => m.kind === kind);
+  };
+  const thesis = (status: ModuleState["status"]) => state(rules.thesis ?? "", { status });
+
+  it("says only that no result is entered, and missed where a module of the step is entered as failed", () => {
+    const nothing = of("WS 2021/22");
+    for (const kind of ["orientation", "thesis", "allExams"] as const)
+      expect(nothing(kind), kind).toMatchObject({ done: false, past: true, late: "unentered" });
+    const failed = of("WS 2021/22", [
+      thesis("failed"),
+      state(rules.orientation?.modules[0] ?? "", { status: "failed" }),
+    ]);
+    expect([failed("thesis")?.late, failed("orientation")?.late]).toEqual(["missed", "missed"]);
+  });
+
+  it("leaves the thesis open through its semester and while it is under way", () => {
+    // The sixth semester's lectures have begun, so its first day is behind today.
+    const sixth = of("SS 2024")("thesis");
+    expect(sixth).toMatchObject({ studySemester: 6, past: false });
+    expect(sixth).not.toHaveProperty("late");
+    expect(of("WS 2021/22", [thesis("running")])("thesis")).not.toHaveProperty("late");
+  });
+
+  it("ends the regular study time where it did, not with the semester of today", () => {
+    expect(of("WS 2014/15")("degree")).toMatchObject({ date: "2017-09-30", studySemester: 6, past: true });
+    expect(of("WS 2024/25")("degree")).toMatchObject({ date: "2027-09-30", studySemester: 6, past: false });
+  });
+
+  it("draws no last day for all exams from a PO the student's start comes before", () => {
+    expect(of("WS 2014/15")("allExams")).toBeUndefined();
+    expect(of("WS 2021/22")("allExams")).toMatchObject({ date: "2026-09-30" });
   });
 });
 

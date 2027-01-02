@@ -1,13 +1,14 @@
 import { StyleSheet, View } from "react-native";
 import { RADIUS, SPACE, Txt, useTheme } from "../../ui";
 import { Diamond } from "./JourneyMarks";
-import type { DiamondState } from "./journeyModel";
+import { UNENTERED, type DiamondState } from "./journeyModel";
 
 const KEY: readonly { state: DiamondState; label: string }[] = [
   { state: "done", label: "erledigt" },
   { state: "open", label: "kommt" },
   { state: "option", label: "freiwillig" },
   { state: "passed", label: "vorbei" },
+  { state: "unentered", label: UNENTERED },
   { state: "missed", label: "verpasst" },
 ];
 

@@ -116,12 +116,15 @@ describe("study_progress orientation", () => {
         { kind: "moduleDeadlines", part: "Soziologie", date: "2027-03-31", done: false, past: false, estimated: false },
         { kind: "orientation", part: "Politik", date: "2028-03-31", done: false, past: false, estimated: false },
         { kind: "degree", date: "2029-09-30", done: false, past: false, estimated: false },
+        { kind: "thesis", date: "2026-04-13", done: false, past: true, estimated: false },
       ],
     }));
     expect(out.milestones).toEqual([
       { kind: "moduleDeadlines", part: "Soziologie", date: "2027-03-31", state: "open" },
       { kind: "orientation", part: "Politik", date: "2028-03-31", state: "open" },
       { kind: "degree", date: "2029-09-30", state: "open" },
+      // Past without a result: the app knows only that none is entered, so an assistant never reads it as missed.
+      { kind: "thesis", date: "2026-04-13", state: "unknown", past: true },
     ]);
   });
 });

@@ -74,6 +74,11 @@ export interface Milestone {
   /** Behind today: a deadline's day, a span's last month. */
   past: boolean;
   /**
+   * A step that isn't done and is past: `missed` where an entry says so (a module of it failed), else `unentered`, since then the
+   * app knows only that no result is entered. Absent while the thesis is under way.
+   */
+  late?: "missed" | "unentered";
+  /**
    * Where a done step was reached, as far as the app can tell: the Orientierungsprüfung at the end of the semester of its last
    * module, else its own date; never after today. Absent while it isn't done.
    */
