@@ -14,7 +14,11 @@ import type { OrientationRule, ProgrammeCatalog } from "../rules/types";
 import { compareSemesters, type SemesterName } from "../semester/semesterName";
 import { nthStudySemester } from "../semester/studySemesters";
 
-/** Null where no retake is left, where the rules give no semester, or once the semester the module had to be passed in is over. */
+/**
+ * Null where no retake is left, where the rules give no semester, or once the semester the module had to be passed in is over. Also
+ * where it would be a leave semester of the student's: they take no exams in it and it is no study semester (ZIO § 14 Abs. 4), but
+ * no ordinance says how leave moves "im darauf folgenden Semester", so the app neither names it as the last chance nor a later one.
+ */
 export function latestRetake(
   { catalog, calendar, profile }: Pick<StudyData, "catalog" | "calendar" | "profile">,
   code: ModuleCode,
@@ -22,12 +26,15 @@ export function latestRetake(
   today: IsoDate,
 ): SemesterName | null {
   const procedure = moduleProcedureOf(catalog, code);
-  const latest = procedure && retakeDeadline(procedure, failedIn);
+  const own = procedure && retakeDeadline(procedure, failedIn);
   const rule = orientationRuleOf(trackRules(catalog, profile.track), code);
-  if (!latest || !rule || !needed(catalog, rule, code)) return latest;
-  const last = nthStudySemester(profile, calendar, today, rule.deadlineStudySemester).name;
-  if (compareSemesters(last, failedIn) < 0) return null;
-  return compareSemesters(last, latest) < 0 ? last : latest;
+  const last =
+    rule && needed(catalog, rule, code)
+      ? nthStudySemester(profile, calendar, today, rule.deadlineStudySemester).name
+      : null;
+  if (!own || (last && compareSemesters(last, failedIn) < 0)) return null;
+  const latest = last && compareSemesters(last, own) < 0 ? last : own;
+  return profile.leaveSemesters.includes(latest) ? null : latest;
 }
 
 /** Whether the rule can't be met without the module; one of several to choose from may be repeated later than the deadline. */
