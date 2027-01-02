@@ -114,7 +114,7 @@ describe("the road of a semester", () => {
     const flags = [{ date: "2026-11-12", kind: "deadline" as const, minute: 975 }];
     const built = road({ timetable: { ...timetable, sessions }, flags });
     const week = weekOf(built, 0);
-    const box = week?.boxes.find((one) => text(one)?.includes("Musterlehre"));
+    const box = week?.boxes.find((one) => one.of.startsWith("muster"));
     const down = (1 - (week?.flags[0]?.up ?? 0)) * built.depth * 68;
     expect(Math.abs(down - (box?.y ?? 0))).toBeLessThan(6);
   });
