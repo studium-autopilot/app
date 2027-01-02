@@ -1,9 +1,10 @@
 /*
  * Shows the student's widgets in Windows 11's widget board while the app is closed (docs/desktop.md › Widgets). Only in the Store package:
- * the board takes a provider from an app with a package identity. The app writes every card ahead (`data\windows-widgets.json`); this
- * program picks the one for now. It computes nothing of the student's, and never uses the network.
+ * the board takes a provider from an app with a package identity. The app writes the cards (`data\windows-widgets.json`), each for a
+ * week ahead; this program hands them over. It computes nothing of the student's, and never uses the network.
  *
  *   widgets.exe -Embedding   Windows, for the board: serves it and ends once it has been quiet for a while
+ *   widgets.exe renew        the app, once it wrote new cards: hands them to the board, open or not
  *   widgets.exe check        answers the cases of scripts/widgetsCheck.mjs
  */
 using System;
@@ -45,69 +46,53 @@ static class Cards {
     } catch (IOException) { return ""; }
   }
 
-  /// <summary>A clock the network corrects by less leaves the first entry right.</summary>
-  const long ClockSlack = 10 * 60000;
-
-  /// <summary>The last entry whose time has come; after `until`, or with the clock set back before the first, that the app has to be opened.</summary>
-  public static Card At(string json, string widget, long now) {
+  /// <summary>As the app wrote it, for its whole week ahead: the card picks the entry for now when the board draws it.</summary>
+  public static Card Of(string json, string widget) {
     JsonObject all;
     if (!JsonObject.TryParse(json, out all) || !all.ContainsKey(widget)) return None(widget);
     var one = all.GetNamedObject(widget);
-    var entries = one.GetNamedArray("entries").Select(entry => entry.GetObject()).ToList();
-    bool right = now < (long)one.GetNamedNumber("until") && now >= (long)entries.First().GetNamedNumber("at") - ClockSlack;
-    var current = entries.LastOrDefault(entry => (long)entry.GetNamedNumber("at") <= now) ?? entries.First();
-    var data = right ? current.GetNamedObject("data") : one.GetNamedObject("outdated");
-    return new Card { Template = one.GetNamedObject("template").Stringify(), Data = data.Stringify() };
+    return new Card { Template = one.GetNamedObject("template").Stringify(), Data = one.GetNamedObject("data").Stringify() };
   }
 }
 
 // The class `WIDGETS_CLASS_ID` of scripts/storeExtensions.mjs.
 [ComVisible(true), ClassInterface(ClassInterfaceType.None), Guid("3E9C1F52-6B7A-4D0C-A8E4-91D5C2B7F036"), ComDefaultInterface(typeof(IWidgetProvider))]
 public sealed class Provider : IWidgetProvider {
-  /// <summary>The widgets the board asked for since this program started, by their id: which one each is.</summary>
-  static readonly Dictionary<string, string> known = new Dictionary<string, string>();
-  /// <summary>Those of them the board has in view.</summary>
-  static readonly HashSet<string> open = new HashSet<string>();
+  /// <summary>The widgets on an open board, by their id: which one each is.</summary>
+  static readonly Dictionary<string, string> open = new Dictionary<string, string>();
   static DateTime lastCall = DateTime.UtcNow;
-  static bool settling;
-  static void Called() { lock (known) { lastCall = DateTime.UtcNow; settling = true; } }
+  static void Called() { lock (open) lastCall = DateTime.UtcNow; }
 
   /// <summary>Whether the board is open, or called within `linger`.</summary>
-  public static bool Needed(TimeSpan linger) { lock (known) return open.Count > 0 || DateTime.UtcNow - lastCall < linger; }
+  public static bool Needed(TimeSpan linger) { lock (open) return open.Count > 0 || DateTime.UtcNow - lastCall < linger; }
 
-  /// <summary>
-  /// True once after the board's last call. An opening board asks for every widget and at once takes that back for those below its edge:
-  /// it drops the card they just got, and doesn't ask again when the student scrolls to them. A card sent a moment later it shows.
-  /// </summary>
-  public static bool Settled() {
-    lock (known) {
-      if (!settling || DateTime.UtcNow - lastCall < TimeSpan.FromSeconds(1)) return false;
-      settling = false;
-      return true;
-    }
+  /// <summary>A board that stays open draws the cards again, so that each picks anew.</summary>
+  public static void Redraw() {
+    KeyValuePair<string, string>[] widgets;
+    lock (open) widgets = open.ToArray();
+    try { foreach (var widget in widgets) Show(widget.Key, widget.Value); }
+    catch (COMException) { lock (open) open.Clear(); } // The board is gone.
   }
 
-  /// <summary>A board that stays open gets the cards as their time comes.</summary>
-  public static void Refresh() {
-    KeyValuePair<string, string>[] widgets;
-    lock (known) widgets = known.ToArray();
-    try { foreach (var widget in widgets) Show(widget.Key, widget.Value); }
-    catch (COMException) { lock (known) { known.Clear(); open.Clear(); } } // The board is gone.
+  /// <summary>
+  /// The app wrote new cards. A closed board takes them too, and has to: a card that only peeks in at the edge of an opening board shows
+  /// what the board had before, and the board never asks for it.
+  /// </summary>
+  public static void Renew() {
+    foreach (var widget in WidgetManager.GetDefault().GetWidgetInfos() ?? new WidgetInfo[0])
+      Show(widget.WidgetContext.Id, widget.WidgetContext.DefinitionId);
   }
 
   public void CreateWidget(WidgetContext widget) { Show(widget); }
   public void Activate(WidgetContext widget) {
-    lock (known) open.Add(widget.Id);
+    lock (open) open[widget.Id] = widget.DefinitionId;
     Show(widget);
   }
   public void OnWidgetContextChanged(WidgetContextChangedArgs change) { Show(change.WidgetContext); }
-  public void DeleteWidget(string id, string state) {
-    Deactivate(id);
-    lock (known) known.Remove(id);
-  }
+  public void DeleteWidget(string id, string state) { Deactivate(id); }
   public void Deactivate(string id) {
     Called();
-    lock (known) open.Remove(id);
+    lock (open) open.Remove(id);
   }
 
   /// <summary>A tap opens its page through the app's own link type, and nothing else.</summary>
@@ -123,12 +108,11 @@ public sealed class Provider : IWidgetProvider {
 
   static void Show(WidgetContext widget) {
     Called();
-    lock (known) known[widget.Id] = widget.DefinitionId;
     Show(widget.Id, widget.DefinitionId);
   }
 
   static void Show(string id, string widget) {
-    var card = Cards.At(Cards.Load(), widget, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+    var card = Cards.Of(Cards.Load(), widget);
     WidgetManager.GetDefault().UpdateWidget(new WidgetUpdateRequestOptions(id) { Template = card.Template, Data = card.Data });
   }
 }
@@ -156,6 +140,7 @@ static class Program {
   [MTAThread] static int Main(string[] args) {
     switch (args.Length == 1 ? args[0] : "") {
       case "-Embedding": Serve(); return 0;
+      case "renew": Provider.Renew(); return 0;
       case "check": Check(); return 0;
       default: return 2;
     }
@@ -166,18 +151,17 @@ static class Program {
     int cookie = services.RegisterTypeForComClients(typeof(Provider), RegistrationClassContext.LocalServer, RegistrationConnectionType.MultipleUse);
     for (int second = 1; Provider.Needed(Linger); second++) {
       Thread.Sleep(1000);
-      if (Provider.Settled() || second % 60 == 0) Provider.Refresh();
+      if (second % 60 == 0) Provider.Redraw();
     }
     services.UnregisterTypeForComClients(cookie);
   }
 
-  /// <summary>Standard input: the app's file as text and the cases; a line with the card's data for each.</summary>
+  /// <summary>Standard input: `file`, the app's file as text, and `widget`; standard output: the data its card gets.</summary>
   static void Check() {
     JsonObject input;
     using (var reader = new StreamReader(Console.OpenStandardInput(), new System.Text.UTF8Encoding(false))) input = JsonObject.Parse(reader.ReadToEnd());
     // Not through `Console.OutputEncoding`: a program without a console has none to set.
     using (var writer = new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)))
-      foreach (var one in input.GetNamedArray("cases").Select(value => value.GetObject()))
-        writer.WriteLine(Cards.At(input.GetNamedString("file"), one.GetNamedString("widget"), (long)one.GetNamedNumber("now")).Data);
+      writer.Write(Cards.Of(input.GetNamedString("file"), input.GetNamedString("widget")).Data);
   }
 }
