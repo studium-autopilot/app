@@ -3,7 +3,7 @@ import type { EventState, StudyData, StudyEvent } from "@studium-autopilot/core"
 import { describe, expect, it } from "vitest";
 import { calendarDates } from "../screens/dates/calendarDates";
 import { monthEntries } from "../screens/dates/calendarModel";
-import { chipText, linesHold } from "../ui/charts/chipText";
+import { chipText, linesHold } from "../ui/charts/pure";
 import { dateChanges } from "./dateChanges";
 import { planNotifications, remindedDates } from "./notificationPlan";
 import { notificationText } from "./notificationText";
