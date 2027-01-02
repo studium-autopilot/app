@@ -27,20 +27,8 @@ const rules = (
   po: { name: `PO ${year}`, ...po },
   procedure: own.procedure,
   allExamsBy: null,
-  trackChoice: {
-    studySemester: 2,
-    wording:
-      "Eines der drei Profile; die Ordnung nennt keinen Termin, der Studienverlaufsplan beginnt den Profilbereich im 2. Fachsemester",
-    sources: [
-      {
-        doc: "Modulhandbuch M.A. Allgemeine Rhetorik",
-        ref: "2.2",
-        page: "S. 9-11",
-        kind: "modelPlan",
-        url: PHIL_ORDINANCES,
-      },
-    ],
-  },
+  // No source sets a day for the Profil; the model plan only begins it in the 2nd semester.
+  trackChoice: null,
   thesis: {
     admission: { wording: own.admission.wording, ects: 90, sources: [own.admission.source] },
     allocation: null,

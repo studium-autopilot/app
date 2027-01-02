@@ -296,7 +296,6 @@
     }
   ],
   "undecidedTrack": "theorie",
-  "trackChoiceStudySemester": 2,
   "rules": {
     "theorie": {
       "totalEcts": 120,
