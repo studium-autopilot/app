@@ -6,6 +6,8 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
+import { withAlmaExams } from "../../../services/almaExams";
+import type { EnrollmentCheck } from "../../../state/connections";
 
 const event = (patch: Partial<StudyEvent> & Pick<StudyEvent, "id" | "title" | "start">): StudyEvent => ({
   source: "central",
@@ -70,6 +72,12 @@ export function registrationStudy(
     ...patch,
   } as unknown as StudyData;
 }
+
+/** The study once Alma's page is read, as `studyView` joins it. */
+export const withPage = (study: StudyData, page: EnrollmentCheck | null): StudyData => ({
+  ...study,
+  events: withAlmaExams(study.events, page, study.catalog, study.calendar),
+});
 
 export const running = (code: string): ModuleState => ({ code, status: "running" });
 export const registered = (code: string): ModuleState => ({ code, status: "registered" });
