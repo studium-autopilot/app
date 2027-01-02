@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { UNOFFICIAL_MARK } from "../text/unofficial";
-import { PARALLEL_LINE, parallelLayout, parallelLine, type ParallelEntry } from "./parallelLines";
+import {
+  allOffLine,
+  PARALLEL_LINE,
+  parallelFrame,
+  parallelLayout,
+  parallelLine,
+  type ParallelEntry,
+} from "./parallelLines";
 
 const entry = (name: string, room: string, note: ParallelEntry["note"] = null): ParallelEntry => ({
   code: null,
@@ -26,6 +33,18 @@ describe("two classes at once in a phone's column (58 pt, two hours)", () => {
     const moved = names(entry("Jahresabschluss", "HS 25", { text: `ab 14:30${UNOFFICIAL_MARK}`, face: "bold" }));
     expect(moved).toHaveLength(2);
     expect(moved[1]?.note).toEqual(["ab", `14:30${UNOFFICIAL_MARK}`]);
+  });
+});
+
+describe("a box whose classes all fall out", () => {
+  const line = (column: number) => allOffLine(3, column - parallelFrame(column).inset);
+
+  it("counts them where its line holds the words", () => {
+    expect(line(130)).toBe("3 fallen aus");
+  });
+
+  it("says it in the words of one class in a phone's column, where the count broke onto a second line", () => {
+    expect(line(58)).toBe("Fällt aus");
   });
 });
 

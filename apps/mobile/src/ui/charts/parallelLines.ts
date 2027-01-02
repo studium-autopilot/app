@@ -155,6 +155,15 @@ export function moreLine(groups: readonly ParallelGroup[], sessions: number, wid
 }
 
 /**
+ * What a shared box says whose `sessions` all fall out and whose names don't fit beside "Fällt aus": how many where the line,
+ * `width` wide (measured at 12 pt, as `textWidth`), holds it, else the words alone, as a phone's column does.
+ */
+export function allOffLine(sessions: number, width: number): string {
+  const words = `${sessions} fallen aus`;
+  return textWidth(words, "semibold") <= width ? words : "Fällt aus";
+}
+
+/**
  * `parallelLayout` for `lines` lines of text `text` wide (measured at 12 pt, as `textWidth`): what the large widget's shared box
  * says, whose frame and lines are the widget's own (`widgets/weekShared.ts`).
  */

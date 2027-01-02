@@ -1,7 +1,7 @@
 import type { GridItem } from "@studium-autopilot/core";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { RoomStyle } from "./boxLines";
-import { moreLine, parallelFrame, parallelLayout, parallelLine } from "./parallelLines";
+import { allOffLine, moreLine, parallelFrame, parallelLayout, parallelLine } from "./parallelLines";
 import { textScale, Txt } from "../primitives/Text";
 import { SHRINK } from "../text/textWidth";
 import { MarkedLine } from "../primitives/UnofficialMark";
@@ -57,7 +57,8 @@ export function ParallelBox({
   // it doesn't name too.
   // Three classes that all fall out: no name fits with its "Fällt aus", and "+3" alone said nothing.
   const off = !groups.length && items.every((item) => item.cancelReason !== null);
-  const more = moreLine(groups, items.length, (width - frame.inset) / scale);
+  const room = (width - frame.inset) / scale;
+  const more = moreLine(groups, items.length, room);
   const paler = past ? pastLook(colors.card) : null;
   return (
     <Pressable
@@ -164,7 +165,9 @@ export function ParallelBox({
           ]}
         >
           {off ? (
-            <Txt variant="label" tone="muted" style={line}>{`${items.length} fallen aus`}</Txt>
+            <Txt variant="label" tone="muted" fit={SHRINK} style={line}>
+              {allOffLine(items.length, room)}
+            </Txt>
           ) : (
             <Txt variant="label" fit={SHRINK} style={line}>
               {more.text}
