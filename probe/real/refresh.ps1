@@ -87,6 +87,17 @@ if ($What -eq 'act') {
   Say 'The app goes on.'; Press 300 15; Start-Sleep 2; Shot '6-app'
   $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
   Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 9; Shot '7-share-one'; Helpers; Press 818 138; Start-Sleep 3; Shot '8-closed'; Helpers; End-Film
+} elseif ($What -eq 'again') {
+  . "$Package\win.ps1"; New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'again'; Open-App '/unterlagen/neu'; Drive state | Out-Null; Start-Sleep 3
+  $at = Drive place 'Alle teilen'; "button at $at"; $x, $y = [int[]]($at -split ' ')
+  function Look($n) { Start-Sleep 1; "  helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count), Explorer: $([bool]([Win]::All() -match 'Organisatorisches'))"; "  in front: $([Win]::One([Win]::GetForegroundWindow()))"; [Win]::All() | ? { $_ -match "reminders|Share|Studium" } | % { "    $_" }; Shot $n }
+  Say 'first share'; Press $x $y; Start-Sleep 7; Look 'a1-first'
+  Say 'a click in the app'; Press 650 58; Start-Sleep 2; Look 'a2-clicked'
+  Say 'second share'; Press $x $y; Start-Sleep 9; Look 'a3-second'
+  Say 'third share, with the second in front'; Press $x $y; Start-Sleep 9; Look 'a4-third'; Start-Sleep 8; Look 'a4-later'
+  Say 'Notepad picked'; Press 771 410; Start-Sleep 7; Look 'a5-picked'; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+  Say 'fourth share, closed with its X'; Press 650 58; Start-Sleep 1; Press $x $y; Start-Sleep 7; Look 'a6-fourth'; Press 818 138; Start-Sleep 3; Look 'a7-closed'
+  '--- what the helper saw'; Get-Content C:\share\share-trace.txt
 } elseif ($What -eq 'film') {
   $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; "screen $wide"
   Keys 0x1B; Keys 0x5B, 0x4D; Start-Sleep 2
