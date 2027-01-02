@@ -67,7 +67,7 @@ export const LEHRAMT_CONTACTS: readonly Contact[] = [
     about: "Studienorganisation Griechisch in allen Abschlüssen",
     address: tuebingen("Wilhelmstraße 36"),
     room: "EG, Zimmer 19",
-    hours: [],
+    hours: [{ kind: "office", slots: slots([2], "11:00", "12:00") }],
     people: [{ name: "Dr. Laura Bottenberg", role: "Studienberatung Griechisch" }],
     email: "laura.bottenberg@uni-tuebingen.de",
     phone: "+49 7071 29-73239",

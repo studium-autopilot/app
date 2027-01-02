@@ -177,9 +177,7 @@
       "graded": false,
       "areas": [],
       "recommendedSemester": 3,
-      "offered": [
-        "winter"
-      ],
+      "offered": [],
       "languages": [
         "de"
       ],
@@ -194,9 +192,7 @@
       "graded": false,
       "areas": [],
       "recommendedSemester": 4,
-      "offered": [
-        "summer"
-      ],
+      "offered": [],
       "languages": [
         "de"
       ],
@@ -535,6 +531,14 @@
       "note": "AT § 29 Abs. 2 S. 2 states the cut after two decimals for the Bachelor-Note; no sentence says so for the Fachnote. The catalog cuts; the rules leave it open (cut: null)."
     },
     {
+      "id": "thirdSemester",
+      "modules": [
+        "GRI-LAT-BA-08",
+        "GRI-LAT-BA-09"
+      ],
+      "note": "The handbook offers GRI-LAT-BA-08 and GRI-LAT-BA-09 \"at least every third semester\": no term is given."
+    },
+    {
       "id": "offered",
       "modules": [
         "GRI-LAT-BA-01",
@@ -543,8 +547,6 @@
         "LAT-BA-05",
         "LAT-BA-07",
         "LAT-BA-11",
-        "GRI-LAT-BA-08",
-        "GRI-LAT-BA-09",
         "GRI-LAT-BA-10",
         "LAT-BA-14"
       ],

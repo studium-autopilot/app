@@ -119,6 +119,7 @@ export const LANGUAGES_CONTACTS: readonly Contact[] = [
     room: "Raum 348",
     hours: [],
     people: [
+      { name: "Katharina Hertel und Josephine Burtey", role: "Studienfachberatung" },
       {
         name: "Judith Osché",
         role: "Zentrale Programmkoordination",
@@ -151,6 +152,7 @@ export const LANGUAGES_CONTACTS: readonly Contact[] = [
     hours: [],
     people: [{ name: "Jun.-Prof. Dr. Rebecca Merkelbach", role: "Abteilung Skandinavistik" }],
     email: "rebecca.merkelbach@uni-tuebingen.de",
+    phone: "+49 7071 29-76069",
     web: `${ES}/sections/skandinavistik/studium/`,
     source: source(`${ES}/sections/skandinavistik/personen/`),
   },
@@ -165,6 +167,7 @@ export const LANGUAGES_CONTACTS: readonly Contact[] = [
     hours: [],
     people: [{ name: "Verena Bertram", role: "Erasmus-Koordination" }],
     email: "verena.bertram@uni-tuebingen.de",
+    phone: "+49 7071 29-74274",
     web: `${ES}/sections/skandinavistik/studium/erasmus/`,
     source: source(`${ES}/sections/skandinavistik/studium/erasmus/`),
   },

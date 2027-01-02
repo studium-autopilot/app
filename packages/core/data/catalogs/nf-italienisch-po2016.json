@@ -34,7 +34,7 @@
     },
     {
       "id": "at",
-      "title": "Allgemeiner Teil B.A. Neuphilologie ohne Flexibilitätsfenster (AmtlBek 2017 Nr. 7, S. 175–196)",
+      "title": "Allgemeiner Teil B.A. Neuphilologie (AmtlBek 2017 Nr. 7, S. 175–196)",
       "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/iv-studierende/zentrales-pruefungsamt/geisteswissenschaftliche-faecher/pruefungsordnungen-und-modulhandbuecher/aktuell/"
     },
     {
@@ -141,7 +141,7 @@
         "de",
         "it"
       ],
-      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "assessment": "Klausur (60 bis 90 Min.)",
       "countsTowardDegree": true
     },
     {
@@ -160,7 +160,7 @@
         "de",
         "it"
       ],
-      "assessment": "Kompetenzübergreifende Modulprüfung (Portfolio über mehrere Kurse)",
+      "assessment": "Klausur (60 bis 90 Min.)",
       "countsTowardDegree": true
     },
     {
@@ -352,7 +352,7 @@
     {
       "id": "note2",
       "modules": [],
-      "note": "The amendment of 2016 replaced the whole module table; before it the codes were SPA-BA-01 and so on. Its predecessor ran out four years after 30.09.2016, so nobody studies under it."
+      "note": "The amendment of 2016 replaced the whole module table; before it the codes were ITA-BA-01 and so on. Its predecessor ran out four years after 30.09.2016, so nobody studies under it."
     },
     {
       "id": "note3",

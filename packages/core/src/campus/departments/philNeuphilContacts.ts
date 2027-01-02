@@ -198,7 +198,7 @@ export const PHIL_NEUPHIL_CONTACTS: readonly Contact[] = [
     about: "Praktikum im B.A. und Anerkennung von Auslandsaufenthalten außerhalb des Studiums",
     address: tuebingen("Wilhelmstraße 50"),
     room: "Raum 328",
-    hours: [],
+    hours: [{ kind: "office", slots: slots([4], "15:00", "16:00") }],
     people: [{ name: "Dr. Susanne Gramatzki", role: "Praxisstudien" }],
     email: "susanne.gramatzki@uni-tuebingen.de",
     phone: "+49 7071 29-75754",

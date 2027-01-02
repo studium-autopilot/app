@@ -59,8 +59,17 @@ export const ROMANISTIK_STUDIES_RULES: readonly StudyRules[] = [
     allExamsBy: null,
     trackChoice: {
       studySemester: 2,
-      wording: "Der Doppelabschluss mit Niterói (Brasilien) hat ab dem 2. Fachsemester eigene Module",
-      sources: [{ ...CGS, ref: "§ 5 Abs. 1, Tabelle B", page: "S. 476" }],
+      wording:
+        "Der Doppelabschluss mit Niterói (Brasilien) hat im 3. Fachsemester eigene Module; die Bewerbung ist am Ende des Wintersemesters davor",
+      sources: [
+        { ...CGS, ref: "§ 5 Abs. 1, Tabelle B", page: "S. 476 f." },
+        {
+          doc: "Modulhandbuch M.A. Cultures of the Global South 2022",
+          ref: "Doppelabschluss",
+          page: "S. 4",
+          kind: "handbook",
+        },
+      ],
     },
     thesis: {
       admission: {
