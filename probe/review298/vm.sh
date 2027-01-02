@@ -34,12 +34,14 @@ plan() { ask "Drive plan $1"; t0=$(tr -d '\r\000' < $work/share/watch.log | grep
 missed() { for s in $(seq "$2" 30 "$3"); do at $s "waiting for $1"; seen "SHOWN.*Verpasste.*Abgabe $1" && break; done; sleep 15; shot "$1-missed"; }
 # What our program still keeps, and whether Windows' log tells sleep and sign-ins.
 left='$f = @(Get-ChildItem "$env:LOCALAPPDATA\Packages\$family" -Recurse -Filter windows-reminders.json -ErrorAction SilentlyContinue)[0]; "kept: " + (@(Get-Content $f.FullName -Raw | ConvertFrom-Json | % { $_ } | % { $_.body -replace " in S100.*" }) -join ", ")'
+# The student at the lock screen (the throwaway machine's own password, dockur's default).
+unlock() { qemu "sendkey spc" 1 > /dev/null; sleep 4; for k in a d m i n ret; do qemu "sendkey $k" .3 > /dev/null; done; sleep 6; shot "$1"; }
 case $what in
 night) # A reviewer's night: hibernated, and the PC's clock stands ten hours later on waking. A, B and C came due 10, 8 and 3 hours before; D comes after.
   ask "Stop-Service w32time; Set-Service w32time -StartupType Disabled; (Get-Service w32time).Status"
   plan "A=240 B=7200 C=25200 D=37500"; at 60 "hibernates"; ask "shutdown /h" 3 || true; off 60; docker stop win > /dev/null 2>&1 || true; docker rm win > /dev/null
   at 200 "on again, the clock ten hours later"; boot "$(date -u -d '+10 hours' +%Y-%m-%dT%H:%M:%S)" > /dev/null
-  at 300 "awake"; ask "(Get-Date).ToUniversalTime().ToString('s'); $left"; shot night-after-waking
+  at 300 "awake"; ask "(Get-Date).ToUniversalTime().ToString('s'); $left"; shot night-after-waking; at 400 "unlocks"; unlock night-unlocked; ask "$left"
   for s in 600 900 1200; do at $s "nothing wiped yet"; ask "$left"; done; at 1510 "D is due"; ask "$left"; shot night-D; ask "Wipe"
   for s in $(seq 1600 200 3400); do at $s "nothing may come back"; done; ask "$left"; shot end;;
 out) # A stays in the notification centre, C is wiped away alone, B comes due while nobody is signed in and the PC is on. Then a restart.
@@ -55,6 +57,7 @@ cut) # As the first review's, but the power goes through QEMU itself: a killed c
 sleep) # A real hibernation of a quarter of an hour, the clock left alone. A came due 12 min before waking, E 2 min before; B comes after. Nothing is wiped away.
   plan "A=240 E=840 B=1500"; at 60 "hibernates"; ask "shutdown /h" 3 || true; off 60; docker stop win > /dev/null 2>&1 || true
   at 960 "on again"; docker start win > /dev/null; at 1060 "awake"; ask "(Get-Date).ToUniversalTime().ToString('s'); $left"; shot sleep-after-waking
+  at 1130 "unlocks"; unlock sleep-unlocked; ask "$left"
   for s in 1300 1560 2000 2500 3000; do at $s "nothing wiped"; ask "$left"; done; shot sleep-later
   ask "Open-App"; sleep 60; ask "$left"; shot sleep-app-opened;;
 esac
