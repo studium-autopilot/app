@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10" xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap desktop com rescap">
+  <Identity Name="Probe.ClosedReminders" ProcessorArchitecture="x64" Publisher="CN=Probe" Version="1.0.0.0" />
+  <Properties><DisplayName>Reminder probe</DisplayName><PublisherDisplayName>Probe</PublisherDisplayName><Logo>assets\logo.png</Logo></Properties>
+  <Resources><Resource Language="de-DE" /></Resources>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
+  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+  <Applications>
+    <Application Id="App" Executable="app\Probe.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements BackgroundColor="#2763ba" DisplayName="Reminder probe" Description="Reminder probe" Square150x150Logo="assets\logo.png" Square44x44Logo="assets\logo.png" />
+      <Extensions>
+        <desktop:Extension Category="windows.toastNotificationActivation"><desktop:ToastNotificationActivation ToastActivatorCLSID="1F0C6A52-9D0E-4C0B-8A53-7C1B5D2E9A41" /></desktop:Extension>
+        <com:Extension Category="windows.comServer"><com:ComServer>
+          <com:ExeServer Executable="app\Probe.exe" Arguments="-ToastActivated" DisplayName="Notification click"><com:Class Id="1F0C6A52-9D0E-4C0B-8A53-7C1B5D2E9A41" /></com:ExeServer>
+          <com:ExeServer Executable="app\reminders.exe" Arguments="-task" DisplayName="Background task"><com:Class Id="6B1D3C0E-5F0B-4C57-9B62-2A6F4E1C7D10" /></com:ExeServer>
+        </com:ComServer></com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
