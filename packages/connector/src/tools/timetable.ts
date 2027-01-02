@@ -4,10 +4,11 @@
  * lessons fellow students report otherwise come beside them as `unofficial`, never mixed in.
  */
 import { addDays, agentKnown, berlinToday, daysBetween } from "@studium-autopilot/core";
+import { elsewhereNote } from "../notes";
 import { FIELD_TEXT, NEXT, TOOL_TEXT } from "../text";
 import { matches, moduleNames, resolveModules } from "./modules";
 import { fitGroups } from "./result";
-import { A, B, changeRow, compact, lessonRow, O, output, personal, S } from "./rows";
+import { A, B, changeRow, compact, lessonRow, noteOf, O, output, personal, S } from "./rows";
 import type { ToolDefinition } from "./types";
 
 export const timetable: ToolDefinition = {
@@ -52,7 +53,10 @@ export const timetable: ToolDefinition = {
       to,
       lessons,
       changes: changes.filter((change) => change.date >= from && change.date <= to).map(changeRow),
-      note: from < known.from || to > known.to ? NEXT.known(known.from, known.to) : undefined,
+      note: noteOf(
+        from < known.from || to > known.to ? NEXT.known(known.from, known.to) : undefined,
+        elsewhereNote(snapshot.profile.programme.id),
+      ),
       clamped: args.clamped,
     });
     const value = fitGroups<{ date: string }>(
