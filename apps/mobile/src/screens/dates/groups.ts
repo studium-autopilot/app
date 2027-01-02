@@ -28,9 +28,9 @@ export function missingGroups(courses: readonly CourseGroups[], semester: string
   );
 }
 
-/** The student's group comes from Alma, or from ILIAS and still takes place: the picker shows it and can't change it. */
+/** The student's group comes from Alma: the picker shows it and can't change it. What ILIAS says can be read wrongly. */
 export function groupFixed(course: CourseGroups): boolean {
-  return course.mine?.via === "alma" || (course.mine?.via === "ilias" && !course.mine.cancelled);
+  return course.mine?.via === "alma";
 }
 
 /** Alma cancelled the student's group on ILIAS: the one ILIAS names, or every group its text fits. */
@@ -41,7 +41,7 @@ function iliasGroupCancelled(course: CourseGroups): boolean {
   return course.candidates.length > 0 && course.candidates.every((id) => cancelled.has(id));
 }
 
-/** What decides the student's group, in one sentence: Alma and ILIAS can't be overruled here, a choice can. */
+/** What decides the student's group, in one sentence: Alma can't be overruled here, ILIAS and a choice can. */
 export function groupIntro(course: CourseGroups): string {
   const name = course.mine?.label ?? "einer dieser Gruppen";
   if (course.mine?.via === "alma") return `Laut Alma bist du in ${name}. Ändern kannst du das in Alma.`;
@@ -55,11 +55,16 @@ export function groupIntro(course: CourseGroups): string {
     return "Deine Gruppe laut ILIAS fällt laut Alma aus. Wähle eine andere.";
   }
   if (course.mine?.cancelled) return "Deine gewählte Gruppe fällt laut Alma aus. Wähle eine andere.";
-  if (course.mine?.via === "ilias") return `Laut ILIAS bist du in ${name}. Das gilt, solange ILIAS es so zeigt.`;
+  if (course.mine?.via === "ilias") return `Laut ILIAS bist du in ${name}. Stimmt das nicht, wähle deine Gruppe.`;
+  const corrected = course.ilias !== undefined && course.ilias !== course.mine?.seriesId;
+  if (corrected && course.mine?.via === "choice")
+    return "Du hast diese Gruppe statt der aus ILIAS gewählt. Nennt ILIAS später eine andere, gilt die.";
   if (course.mine?.via === "choice") return "Du hast diese Gruppe gewählt. Nennt ILIAS später deine Gruppe, gilt die.";
   if (course.declined) return "Du hast angegeben, keine dieser Gruppen zu besuchen.";
+  if (new Set(course.candidates).size === 1)
+    return "Laut ILIAS könnte es die markierte Gruppe sein. Wähle deine, dann zeigt deine Woche nur sie.";
   if (course.candidates.length)
-    return "Laut ILIAS ist es eine der markierten Gruppen. Wähle deine, dann zeigt deine Woche nur sie.";
+    return "Laut ILIAS könnte es eine der markierten Gruppen sein. Wähle deine, dann zeigt deine Woche nur sie.";
   return "Wähle deine Gruppe, dann zeigt deine Woche nur sie.";
 }
 
@@ -71,8 +76,17 @@ export function groupPills(course: CourseGroups, offer: GroupOffer): { label: st
   const pills: { label: string; tone: Tone }[] = [];
   if (offer.cancelled) pills.push({ label: "fällt aus", tone: "warn" });
   if (myGroupOf(course, offer.seriesId)?.via === "ilias") pills.push({ label: "laut ILIAS", tone: "good" });
-  if (!offer.cancelled && course.candidates.includes(offer.seriesId))
-    pills.push({ label: "eine von diesen", tone: "neutral" });
+  else if (course.ilias === offer.seriesId && !groupFixed(course)) pills.push({ label: "laut ILIAS", tone: "neutral" });
+  if (
+    !groupFixed(course) &&
+    course.mine?.via !== "ilias" &&
+    !offer.cancelled &&
+    course.candidates.includes(offer.seriesId)
+  )
+    pills.push({
+      label: new Set(course.candidates).size === 1 ? "vielleicht diese" : "eine von diesen",
+      tone: "neutral",
+    });
   return pills;
 }
 

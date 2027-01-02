@@ -13,7 +13,7 @@ import {
   type ModuleCode,
   type ProgrammeCatalog,
 } from "@studium-autopilot/core";
-import { attr, closest, findAll, findFirst, hasClass, previousElementSibling, textOf } from "../html/query";
+import { attr, closest, findAll, findFirst, hasClass, linesOf, previousElementSibling, textOf } from "../html/query";
 import { readFailed, readOk, type Read } from "../html/read";
 import type { ElementNode } from "../html/tree";
 import { resolveUrl } from "../http/url";
@@ -30,6 +30,8 @@ export interface Membership {
   moduleCode: ModuleCode | null;
   url: string;
   description: string;
+  /** The description with its line breaks; absent where it has none. */
+  descriptionLines?: string;
   /**
    * Heading of the group the page lists it under, "" when there is none. By default ILIAS groups by location: the study programme
    * for a course, the parent course or folder for a group (measured 09.11.2026), not the semester.
@@ -102,6 +104,7 @@ export function readMemberships(root: ElementNode, url: string, catalog?: Progra
       ? findFirst(item, (e) => hasClass(e, "il-item-description") || hasClass(e, "il_Description"))
       : null;
     const description = passwordFree(textOf(descriptionBox));
+    const descriptionLines = passwordFree(linesOf(descriptionBox));
     const entry: Membership = {
       refId,
       type,
@@ -109,6 +112,7 @@ export function readMemberships(root: ElementNode, url: string, catalog?: Progra
       moduleCode: membershipModuleCode(title, catalog),
       url: href,
       description,
+      ...(descriptionLines !== description ? { descriptionLines } : {}),
       heading: headingOf(item),
       period: periodOf(item),
     };
