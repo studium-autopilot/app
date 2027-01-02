@@ -152,5 +152,6 @@ export function accessOf(
     ...(lane ? { lane } : {}),
     probe: probeOf(rt),
     contact: contactOf(rt),
+    signal: rt.uni.work.signal,
   });
 }

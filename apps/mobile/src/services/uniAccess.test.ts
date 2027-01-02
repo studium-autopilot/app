@@ -29,6 +29,7 @@ function onBoth(userName = "zxabc01", transport = createDemoTransport({ clock: M
     trigger: "background",
     probe: { websiteAnswers: async () => false },
     contact: createHostContact({ clock: MONDAY }),
+    signal: new AbortController().signal,
   });
   return { access, reads, read };
 }

@@ -69,7 +69,10 @@ export function loginActions(act: Act, work: LoginWork): Pick<AccountActions, "s
       return outcome;
     }),
     removeUniLogin: act(async (r) => {
+      // What runs for the account stops as cleanly as on leaving the app, instead of going on for minutes, still signed in.
+      r.uni.work.abort();
       await work.settled();
+      r.uni.work = new AbortController();
       await closeMailbox(r);
       await clearAttachments(r).catch(() => undefined);
       // Neither deletes anything in iCloud: leaving the demo brings the student's synced data back.

@@ -308,6 +308,9 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
         while (refreshing || r.docs.storageSettling) await (refreshing ?? r.docs.storageSettling);
       },
       addingDone: async () => adding.now,
+      accountSettled: async () => {
+        while (changing.now) await changing.now;
+      },
       holdAdding: adding.hold,
       unawaited,
     }),

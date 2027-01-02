@@ -134,6 +134,8 @@ async function forgetAccountData(rt: Runtime): Promise<void> {
 export async function disconnectUniLogin(rt: Runtime): Promise<void> {
   const access = accessOf(rt, "user");
   await access?.client.logOut().catch(() => undefined);
+  // A login the sign-out cut short may have left Alma's session, and the next account would read this one's pages with it.
+  await access?.almaSession.clearCookies().catch(() => undefined);
   try {
     await rt.credentials.clear();
     await setDevice(rt, "loginState", INITIAL_LOGIN_STATE);

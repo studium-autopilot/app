@@ -8,6 +8,7 @@
  * edited descriptions are noted for the student (`textChanges.ts`) once the container is past its baseline.
  */
 import type { ContainerItem } from "../ilias/items";
+import { inside } from "./circles";
 import { fullDescription } from "./description";
 import { markItemsRemoved, upsertItem } from "./itemRows";
 import { documentFileName, folderName, nameKey, uniqueName, type NamingCatalog } from "./names";
@@ -81,6 +82,14 @@ import {
 } from "./reconcileRows";
 export { documentIdOf, isVisitable, listingKey, newDocumentRow, settleFormerRoots } from "./reconcileRows";
 
+/** Moves the container `id` out of `above` to beside it; false when it can't (`above` is a root, or the file system failed). */
+async function takePlace(deps: ListingDeps, id: string, above: ContainerRow): Promise<boolean> {
+  const row = deps.tree.containers.get(id);
+  if (!row || above.parentId === null) return false;
+  const name = uniqueName(row.name, takenNames(deps.tree, above.parentId, id));
+  return relocateContainer(deps, row, { ...row, parentId: above.parentId, name });
+}
+
 async function upsertContainer(
   deps: ListingDeps,
   note: ChangeNote | null,
@@ -92,6 +101,9 @@ async function upsertContainer(
   const title = item.session?.stableTitle || item.title;
   const hint = item.properties.join(" | ");
   const existing = deps.tree.containers.get(id);
+  // ILIAS has it in `parent`, which the tree still has in it: `parent` left it, and takes its place until its own listing comes.
+  if (existing && inside(deps.tree, parent.id, id) && !(await takePlace(deps, parent.id, existing)))
+    return { changed: false, layout: false };
   const description = fullDescription(item.description, existing?.pageDescription ?? "");
   const fields = {
     courseId: parent.courseId,

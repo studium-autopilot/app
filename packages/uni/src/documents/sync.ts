@@ -26,6 +26,7 @@ import { saveGroups } from "./courseInfo";
 import { DOWNLOAD_LEASE_MS } from "./download";
 import type { Transfers } from "./transfers";
 import type { FileSystem, PageTexts } from "./fileSystem";
+import { settleCircles } from "./circles";
 import { applyCourses, applyLayout, placeGroups } from "./layout";
 import { checkLocalFiles, recoverDownloads } from "./localFiles";
 
@@ -287,6 +288,7 @@ async function syncOn(deps: SyncDeps, placing: Placing): Promise<SyncReport> {
     holding: null,
   };
   await local(async () => {
+    await settleCircles(files);
     await settleFormerRoots({ ...files, catalog: deps.catalog });
     await applyLayout({ ...files, catalog: deps.catalog });
     report.deletedByStudent = await checkLocalFiles(files);

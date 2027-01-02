@@ -259,9 +259,10 @@ export async function runRefresh(
         await guarded("notifications", () => notifyNewDocuments(rt, documents.report as SyncReport), undefined);
     }
   } finally {
-    const found = mostUrgent(problems);
-    // Stopped on leaving with documents still to come: no problem to show, but not up to date either.
-    const cut = request.leaving?.aborted === true;
+    const signedOut = rt.uni.work.signal.aborted;
+    const found = signedOut ? null : mostUrgent(problems);
+    // Stopped on leaving or signing out with documents still to come: no problem to show, but not up to date either.
+    const cut = signedOut || request.leaving?.aborted === true;
     outcome = found === null && !cut ? "done" : reached > 0 ? "partial" : "failed";
     const closedNow = found === "vpn-required" ? vpnClosed(closed) : null;
     const run: RefreshRun = {
