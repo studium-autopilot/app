@@ -14,6 +14,7 @@ import { EKW_SHAPES } from "./codeShapes/ekw";
 import { ENGLISCH_BIWI_SHAPES } from "./codeShapes/englischBiwi";
 import { ERZIEHUNGSWISSENSCHAFT_NF_2018_SHAPES } from "./codeShapes/erziehungswissenschaftNf2018";
 import { EVTHEOL_SHAPES } from "./codeShapes/evtheol";
+import { GEOWISSENSCHAFTEN_SHAPES } from "./codeShapes/geowissenschaften";
 import { GESCHICHTE_SHAPES } from "./codeShapes/geschichte";
 import { INTERNATIONALE_LITERATUREN_SHAPES } from "./codeShapes/internationaleLiteraturen";
 import { KOGNITIONSWISSENSCHAFT_MASTER_SHAPES } from "./codeShapes/kognitionswissenschaftMaster";
@@ -298,6 +299,7 @@ export const CODE_SHAPES: readonly CodeShape[] = [
     inText: true,
     examples: ["GEO 11", "GEO 62", "GEO IMP"],
   },
+  ...GEOWISSENSCHAFTEN_SHAPES,
   ...ANGLISTIK_2016_SHAPES,
   ...EKW_SHAPES,
   ...EKW_2018_SHAPES,

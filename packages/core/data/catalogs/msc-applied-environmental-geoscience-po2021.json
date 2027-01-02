@@ -1,0 +1,1820 @@
+{
+  "id": "msc-applied-environmental-geoscience-po2021",
+  "programme": "M.Sc. Applied & Environmental Geoscience (AEG)",
+  "university": "Universität Tübingen",
+  "department": "geowissenschaften",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Applied & Environmental Geoscience, Besonderer Teil, vom 10.06.2021 (AmtlBek 17/2021, S. 496–501)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/aeg-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Module Handbook M.Sc. Applied & Environmental Geoscience (29.09.26)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/applied-environmental-geoscience/information-for-students/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "M 101",
+      "title": "Scientific Practice",
+      "titleEn": "Scientific Practice",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 103",
+      "title": "Scientific Presentation",
+      "titleEn": "Scientific Presentation",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Posterprojekt und Referate (unbenotet), Teilnahme an acht Institutsseminaren und vier Mastertagen",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 104",
+      "title": "Master Thesis (Abschlussmodul)",
+      "titleEn": "Master Thesis (Abschlussmodul)",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 201",
+      "title": "Groundwater Modeling 1",
+      "titleEn": "Groundwater Modeling 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 207",
+      "title": "Environmental Chemistry",
+      "titleEn": "Environmental Chemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 229",
+      "title": "Global Change",
+      "titleEn": "Global Change",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (2 h, 66 %), Referat (33 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 408",
+      "title": "Geophysik / Geophysics",
+      "titleEn": "Geophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min), Hausarbeit zur Geländeübung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 504",
+      "title": "Hydrologie",
+      "titleEn": "Hydrologie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 506",
+      "title": "Water Treatment",
+      "titleEn": "Water Treatment",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 514",
+      "title": "Introduction to Earth Surface Processes",
+      "titleEn": "Introduction to Earth Surface Processes",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 202",
+      "title": "Hydrogeological Field Investigation Techniques",
+      "titleEn": "Hydrogeological Field Investigation Techniques",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (180 min, 50 %), Bericht zur Geländeübung (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 203",
+      "title": "Groundwater Modeling 2",
+      "titleEn": "Groundwater Modeling 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (180 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 205",
+      "title": "Remediation of Contaminated Sites",
+      "titleEn": "Remediation of Contaminated Sites",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (50 %), Referat (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 206",
+      "title": "Case Studies in Environmental Geosciences",
+      "titleEn": "Case Studies in Environmental Geosciences",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (30 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 208",
+      "title": "Environmental Isotope Chemistry (Environmental Chemistry 2)",
+      "titleEn": "Environmental Isotope Chemistry (Environmental Chemistry 2)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min, 50 %), Hausarbeit (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 209",
+      "title": "Environmental Chemistry Lab (Environmental Chemistry 3)",
+      "titleEn": "Environmental Chemistry Lab (Environmental Chemistry 3)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Laborleistung (40 %), Laborprotokolle und Abschlussbericht (60 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 210",
+      "title": "Environmental Microbiology and Geomicrobiology",
+      "titleEn": "Environmental Microbiology and Geomicrobiology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (45 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 211",
+      "title": "Geomicrobiology Lab Course",
+      "titleEn": "Geomicrobiology Lab Course",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat, Teilnahme am Laborkurs",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 212",
+      "title": "Advanced Geophysics",
+      "titleEn": "Advanced Geophysics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur oder mündliche Prüfung (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 213",
+      "title": "GIS and Remote Sensing",
+      "titleEn": "GIS and Remote Sensing",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 214",
+      "title": "Geotechnical Engineering",
+      "titleEn": "Geotechnical Engineering",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min, 50 %), Hausarbeit zum Laborkurs (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 216",
+      "title": "Atmospheric Physics",
+      "titleEn": "Atmospheric Physics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min, 66 %), Referat (33 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 218",
+      "title": "Environmental Analytical Chemistry",
+      "titleEn": "Environmental Analytical Chemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min, 50 %), Laborprotokoll (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 219",
+      "title": "Earth Processes",
+      "titleEn": "Earth Processes",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 220",
+      "title": "Field Seminars in Applied Geosciences",
+      "titleEn": "Field Seminars in Applied Geosciences",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit zu den Geländeseminaren (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 221",
+      "title": "Environmental and Human Health Risk Assessment of Chemicals",
+      "titleEn": "Environmental and Human Health Risk Assessment of Chemicals",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit, Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 225",
+      "title": "Field Seminars in Applied Geosciences 2",
+      "titleEn": "Field Seminars in Applied Geosciences 2",
+      "ects": 3,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit zu den Geländeseminaren (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 227",
+      "title": "Sustainable Environmental Biotechnology Systems 1",
+      "titleEn": "Sustainable Environmental Biotechnology Systems 1",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Hausarbeiten (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 228",
+      "title": "Sustainable Environmental Biotechnology Systems 2",
+      "titleEn": "Sustainable Environmental Biotechnology Systems 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 230",
+      "title": "Geosphere-Biosphere Interactions",
+      "titleEn": "Geosphere-Biosphere Interactions",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Mündliche Prüfung (20 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 232",
+      "title": "Internship",
+      "titleEn": "Internship",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat zum Praktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 233",
+      "title": "Biotransformation of Pollutants",
+      "titleEn": "Biotransformation of Pollutants",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 236",
+      "title": "Modelling for Sustainable River Management",
+      "titleEn": "Modelling for Sustainable River Management",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit (50 %), Referat (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 238",
+      "title": "Rhizosphere Processes in a Changing World",
+      "titleEn": "Rhizosphere Processes in a Changing World",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat, Laborprotokoll",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 239",
+      "title": "Geo-Bio-Interactions in Tropical Landscapes of Kenya",
+      "titleEn": "Geo-Bio-Interactions in Tropical Landscapes of Kenya",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (15 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 240",
+      "title": "Isotopes in Ecosystem Sciences",
+      "titleEn": "Isotopes in Ecosystem Sciences",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (15 min) und Hausarbeit (je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 242",
+      "title": "Modeling of Reactions, Microbial Dynamics and Bioreactive Transport",
+      "titleEn": "Modeling of Reactions, Microbial Dynamics and Bioreactive Transport",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min, 50 %), Hausarbeit (50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 243",
+      "title": "Tropical Ecology of South America",
+      "titleEn": "Tropical Ecology of South America",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 244",
+      "title": "Geothermal Reservoirs",
+      "titleEn": "Geothermal Reservoirs",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Klausuren (je 45 min, je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 245",
+      "title": "Physical Processes in Surface Waters",
+      "titleEn": "Physical Processes in Surface Waters",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 246",
+      "title": "Scientific Writing of a Thesis",
+      "titleEn": "Scientific Writing of a Thesis",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit oder Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 247",
+      "title": "Drones in Geoscience",
+      "titleEn": "Drones in Geoscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 301",
+      "title": "Physics of the Earth's Surface",
+      "titleEn": "Physics of the Earth's Surface",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min, 70 %), Referat (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 305",
+      "title": "Advanced Field Methods in Geoscience",
+      "titleEn": "Advanced Field Methods in Geoscience",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Bericht zur Geländeübung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 308",
+      "title": "Isotope Geochemistry",
+      "titleEn": "Isotope Geochemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (120 min), Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 312",
+      "title": "Advanced Sedimentology",
+      "titleEn": "Advanced Sedimentology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Hausarbeit, mündliche Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 315",
+      "title": "Glaciology",
+      "titleEn": "Glaciology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat (Poster)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 317",
+      "title": "Data Analysis and Modeling Methods in Geoscience and Environmental Science",
+      "titleEn": "Data Analysis and Modeling Methods in Geoscience and Environmental Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Teile (je 50 %) mit Referat oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 321",
+      "title": "Experimental and Analytical Methods in Geoscience and Environmental Science",
+      "titleEn": "Experimental and Analytical Methods in Geoscience and Environmental Science",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Drei Teile (je 1/3) mit Referat, Hausarbeit oder mündlicher Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 322",
+      "title": "Climate Dynamics",
+      "titleEn": "Climate Dynamics",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat (25 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 324",
+      "title": "Economic Geology",
+      "titleEn": "Economic Geology",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 oder 120 min), je nach Angebot mit Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 325",
+      "title": "Data Analysis and Modeling Methods in Geoscience and Environmental Science 2",
+      "titleEn": "Data Analysis and Modeling Methods in Geoscience and Environmental Science 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Zwei Teile (je 50 %) mit Referat oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 326",
+      "title": "Experimental and Analytical Methods in Geoscience and Environmental Science 2",
+      "titleEn": "Experimental and Analytical Methods in Geoscience and Environmental Science 2",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Drei Teile (je 1/3) mit Referat, Hausarbeit oder mündlicher Prüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 409",
+      "title": "Marine Geology and Geochemistry",
+      "titleEn": "Marine Geology and Geochemistry",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Referat",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 222",
+      "title": "Hydrogeochemical Modeling",
+      "titleEn": "Hydrogeochemical Modeling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "chemistry",
+      "name": "Environmental Chemistry and Environmental Microbiology"
+    },
+    {
+      "id": "physics",
+      "name": "Environmental Physics"
+    },
+    {
+      "id": "hydrogeology",
+      "name": "Hydrogeology"
+    }
+  ],
+  "undecidedTrack": "chemistry",
+  "rules": {
+    "chemistry": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 201",
+              "M 207",
+              "M 229",
+              "M 101",
+              "M 103"
+            ]
+          }
+        },
+        {
+          "id": "spec",
+          "name": "Vertiefungsrichtung: Environmental Chemistry and Environmental Microbiology",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 218",
+              "M 233"
+            ]
+          }
+        },
+        {
+          "id": "specModeling",
+          "name": "Vertiefungsrichtung: Modellierung (M 242, früher M 222)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "M 242",
+              "M 222"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule des Modulhandbuchs",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B 408",
+              "B 504",
+              "B 506",
+              "B 514",
+              "M 202",
+              "M 203",
+              "M 205",
+              "M 206",
+              "M 208",
+              "M 209",
+              "M 210",
+              "M 211",
+              "M 212",
+              "M 213",
+              "M 214",
+              "M 216",
+              "M 219",
+              "M 220",
+              "M 221",
+              "M 225",
+              "M 227",
+              "M 228",
+              "M 230",
+              "M 232",
+              "M 236",
+              "M 238",
+              "M 239",
+              "M 240",
+              "M 243",
+              "M 244",
+              "M 245",
+              "M 246",
+              "M 247",
+              "M 301",
+              "M 305",
+              "M 308",
+              "M 312",
+              "M 315",
+              "M 317",
+              "M 321",
+              "M 322",
+              "M 324",
+              "M 325",
+              "M 326",
+              "M 409"
+            ]
+          }
+        },
+        {
+          "id": "electivesOther",
+          "name": "Weitere Wahlpflichtmodule (auf Antrag)",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 104"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ],
+          "min": 42,
+          "max": 42
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "spec",
+              "specModeling",
+              "electives",
+              "electivesOther",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "M 104",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 201"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 207"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 229"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 218"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 233"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "specModeling"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 24,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "M 101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "M 104"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "M 103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 18,
+          "code": "M 104"
+        }
+      ]
+    },
+    "physics": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 201",
+              "M 207",
+              "M 229",
+              "M 101",
+              "M 103"
+            ]
+          }
+        },
+        {
+          "id": "spec",
+          "name": "Vertiefungsrichtung: Environmental Physics",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 301",
+              "M 216",
+              "M 322"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule des Modulhandbuchs",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B 408",
+              "B 504",
+              "B 506",
+              "B 514",
+              "M 202",
+              "M 203",
+              "M 205",
+              "M 206",
+              "M 208",
+              "M 209",
+              "M 210",
+              "M 211",
+              "M 212",
+              "M 213",
+              "M 214",
+              "M 218",
+              "M 219",
+              "M 220",
+              "M 221",
+              "M 225",
+              "M 227",
+              "M 228",
+              "M 230",
+              "M 232",
+              "M 233",
+              "M 236",
+              "M 238",
+              "M 239",
+              "M 240",
+              "M 242",
+              "M 243",
+              "M 244",
+              "M 245",
+              "M 246",
+              "M 247",
+              "M 305",
+              "M 308",
+              "M 312",
+              "M 315",
+              "M 317",
+              "M 321",
+              "M 324",
+              "M 325",
+              "M 326",
+              "M 409",
+              "M 222"
+            ]
+          }
+        },
+        {
+          "id": "electivesOther",
+          "name": "Weitere Wahlpflichtmodule (auf Antrag)",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 104"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ],
+          "min": 42,
+          "max": 42
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "spec",
+              "electives",
+              "electivesOther",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "M 104",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 201"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 207"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 229"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 301"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "M 216"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "M 322"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 18,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "M 101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "M 104"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "M 103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 18,
+          "code": "M 104"
+        }
+      ]
+    },
+    "hydrogeology": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 7,
+      "additionalMaxEcts": 60,
+      "blocks": [
+        {
+          "id": "core",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 201",
+              "M 207",
+              "M 229",
+              "M 101",
+              "M 103"
+            ]
+          }
+        },
+        {
+          "id": "spec",
+          "name": "Vertiefungsrichtung: Hydrogeology",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 202",
+              "M 205",
+              "M 203"
+            ]
+          }
+        },
+        {
+          "id": "electives",
+          "name": "Wahlpflichtmodule des Modulhandbuchs",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "B 408",
+              "B 504",
+              "B 506",
+              "B 514",
+              "M 206",
+              "M 208",
+              "M 209",
+              "M 210",
+              "M 211",
+              "M 212",
+              "M 213",
+              "M 214",
+              "M 216",
+              "M 218",
+              "M 219",
+              "M 220",
+              "M 221",
+              "M 225",
+              "M 227",
+              "M 228",
+              "M 230",
+              "M 232",
+              "M 233",
+              "M 236",
+              "M 238",
+              "M 239",
+              "M 240",
+              "M 242",
+              "M 243",
+              "M 244",
+              "M 245",
+              "M 246",
+              "M 247",
+              "M 301",
+              "M 305",
+              "M 308",
+              "M 312",
+              "M 315",
+              "M 317",
+              "M 321",
+              "M 322",
+              "M 324",
+              "M 325",
+              "M 326",
+              "M 409",
+              "M 222"
+            ]
+          }
+        },
+        {
+          "id": "electivesOther",
+          "name": "Weitere Wahlpflichtmodule (auf Antrag)",
+          "ects": {
+            "min": 0,
+            "max": 42
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "M 104"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ],
+          "min": 42,
+          "max": 42
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "core",
+              "spec",
+              "electives",
+              "electivesOther",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "M 104",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 201"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 207"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "M 229"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "M 202"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "M 205"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "M 203"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 12,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "M 101"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "M 104"
+        },
+        {
+          "kind": "block",
+          "studySemester": 4,
+          "ects": 6,
+          "blocks": [
+            "electives",
+            "electivesOther"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "M 103"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 18,
+          "code": "M 104"
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "m222",
+      "modules": [
+        "M 222",
+        "M 242"
+      ],
+      "note": "M 222 Hydrogeochemical Modeling was replaced by M 242 Modeling of Reactions, Microbial Dynamics and Bioreactive Transport. It has no sheet any more; it is kept, because students since WS 2021/22 can have it on their transcript."
+    },
+    {
+      "id": "thesis-split",
+      "modules": [],
+      "note": "The study plan lets the thesis (30 CP) begin in semester 3; it is split 12 + 18 so that every semester has 30 CP."
+    },
+    {
+      "id": "chemistry-terms",
+      "modules": [
+        "M 218",
+        "M 233"
+      ],
+      "note": "The ordinance suggests semester 2 for M 218 and M 233; the handbook of 2026 offers both in winter and plans them in semester 1, which is followed."
+    },
+    {
+      "id": "bsc-modules",
+      "modules": [
+        "B 408",
+        "B 504",
+        "B 506",
+        "B 514"
+      ],
+      "note": "The handbook lists four accepted B.Sc. modules (B 408, 504, 506, 514); they fall under the limit of two."
+    },
+    {
+      "id": "economic-geology",
+      "modules": [
+        "M 324"
+      ],
+      "note": "The handbook of the M.Sc. Geowissenschaften (28.09.2026) offers M 324 every summer with a 60 min exam and a presentation, that of the M.Sc. Applied & Environmental Geoscience (29.09.2026) every other summer with a 120 min exam. The catalogs name both lengths."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "At most two modules of bachelor's programmes, only ones not used in the bachelor's.",
+      "source": "BT § 5 Abs. 1 S. 6 (S. 499)"
+    },
+    {
+      "note": "Obligatory or specialization modules already done in the bachelor's are replaced by electives of the same size.",
+      "source": "BT § 5 Abs. 1 S. 7 (S. 499)"
+    },
+    {
+      "note": "The thesis also needs CP in named subjects from the bachelor's or master's (maths, physics, chemistry, geology); missing ones, up to 30 CP, can be made up before registering.",
+      "source": "BT § 10 S. 2 (S. 500)"
+    },
+    {
+      "note": "The thesis starts at the earliest with the second year and is handed in after the fourth month at the earliest.",
+      "source": "BT § 9 Abs. 2 S. 2–3 (S. 500)"
+    }
+  ]
+}

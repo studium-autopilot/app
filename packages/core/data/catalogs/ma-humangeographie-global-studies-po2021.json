@@ -1,0 +1,696 @@
+{
+  "id": "ma-humangeographie-global-studies-po2021",
+  "programme": "M.A. Humangeographie – Global Studies",
+  "university": "Universität Tübingen",
+  "department": "geographie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.A. Humangeographie – Global Studies, Besonderer Teil (AmtlBek 5/2021, S. 161–165)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/humangeographie-global-studies-ma/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.A. Humangeographie – Global Studies (PO 2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/master-humangeographie/downloadbereich/"
+    },
+    {
+      "id": "context",
+      "title": "Leitfaden für Kontextfächer im M.A. Humangeographie – Global Studies (Stand 01.09.2023)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/master-humangeographie/downloadbereich/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GEO 71",
+      "title": "Humangeographische Forschungstrends und Globaler Wandel",
+      "titleEn": "Humangeographische Forschungstrends und Globaler Wandel",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 72",
+      "title": "Methodenkompetenz in der Humangeographie",
+      "titleEn": "Methodenkompetenz in der Humangeographie",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 73",
+      "title": "Methodenspezialisierung",
+      "titleEn": "Methodenspezialisierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "je nach gewähltem Modul",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 76",
+      "title": "Angewandte Geoinformatik",
+      "titleEn": "Angewandte Geoinformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Seminarvortrag mit Ausarbeitung 50 %, Projektarbeit 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 81",
+      "title": "Geographien ökonomischer Strukturen und Prozesse",
+      "titleEn": "Geographien ökonomischer Strukturen und Prozesse",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Referat (90 min)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 82",
+      "title": "Geographien urbaner Strukturen und Prozesse",
+      "titleEn": "Geographien urbaner Strukturen und Prozesse",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 83",
+      "title": "Geländeübung",
+      "titleEn": "Geländeübung",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung (Referat 30 %, Geländeübung 70 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 91",
+      "title": "Vertiefung Wirtschaftsgeographie",
+      "titleEn": "Vertiefung Wirtschaftsgeographie",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Bericht",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 92",
+      "title": "Vertiefung Stadt- und Regionalentwicklung",
+      "titleEn": "Vertiefung Stadt- und Regionalentwicklung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 93",
+      "title": "Berufspraktikum",
+      "titleEn": "Berufspraktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 94",
+      "title": "Internationales Forschungsprojekt",
+      "titleEn": "Internationales Forschungsprojekt",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Portfolioprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 99",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "courseWork",
+      "name": "Vertiefung „by course work“ (GEO 91, 92, 93)"
+    },
+    {
+      "id": "research",
+      "name": "Vertiefung „by research“ (GEO 94)"
+    }
+  ],
+  "undecidedTrack": "courseWork",
+  "rules": {
+    "courseWork": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 71",
+              "GEO 72",
+              "GEO 81",
+              "GEO 82"
+            ]
+          }
+        },
+        {
+          "id": "method",
+          "name": "Methodenspezialisierung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 73",
+              "GEO 76"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "fieldTrip",
+          "name": "Geländeübung (Option B)",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 83"
+            ]
+          }
+        },
+        {
+          "id": "context",
+          "name": "Kontextfächer (GEO KON)",
+          "ects": {
+            "min": 9,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Humangeographische Vertiefung",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 91",
+              "GEO 92",
+              "GEO 93"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 99"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "fieldTrip",
+            "context"
+          ],
+          "min": 21,
+          "max": 21
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "method",
+              "fieldTrip",
+              "context",
+              "specialisation",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "GEO 99",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "GEO 71"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 72"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "method"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "GEO 81"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "GEO 82"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "fieldTrip",
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "GEO 91"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 9,
+          "code": "GEO 92"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "GEO 93"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "GEO 99"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    },
+    "research": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 33,
+            "max": 33
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 71",
+              "GEO 72",
+              "GEO 81",
+              "GEO 82"
+            ]
+          }
+        },
+        {
+          "id": "method",
+          "name": "Methodenspezialisierung",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 73",
+              "GEO 76"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "id": "fieldTrip",
+          "name": "Geländeübung (Option B)",
+          "ects": {
+            "min": 0,
+            "max": 12
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 83"
+            ]
+          }
+        },
+        {
+          "id": "context",
+          "name": "Kontextfächer (GEO KON)",
+          "ects": {
+            "min": 9,
+            "max": 21
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "specialisation",
+          "name": "Internationales Forschungsprojekt",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 94"
+            ]
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 99"
+            ]
+          }
+        }
+      ],
+      "sums": [
+        {
+          "blocks": [
+            "fieldTrip",
+            "context"
+          ],
+          "min": 21,
+          "max": 21
+        }
+      ],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "method",
+              "fieldTrip",
+              "context",
+              "specialisation",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "GEO 99",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "GEO 71"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 72"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "method"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 9,
+          "blocks": [
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "GEO 81"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "GEO 82"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 12,
+          "blocks": [
+            "fieldTrip",
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 30,
+          "code": "GEO 94"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "GEO 99"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "field-trip-season",
+      "modules": [
+        "GEO 83"
+      ],
+      "note": "GEO 83 is planned for FS 2, but its sheet says „jedes Wintersemester“ (handbook, „Häufigkeit des Angebots“). Entered as winter, kept in FS 2 of the plan."
+    },
+    {
+      "id": "graded-by-choice",
+      "modules": [
+        "GEO 73"
+      ],
+      "note": "Whether GEO 73 and the context modules carry a grade depends on the module chosen; GEO 73 is entered as graded."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Context modules may come from bachelor's or master's programmes of the listed subjects; key qualifications don't count.",
+      "source": "Leitfaden Kontextfächer 1 (PDF-S. 1)"
+    },
+    {
+      "note": "A module from another subject as GEO 73 must be part of a master's programme.",
+      "source": "Leitfaden Kontextfächer 2, Sonderfall Geo 73 (PDF-S. 2)"
+    },
+    {
+      "note": "The deadline of FS 8 doesn't apply when a doctorate in Geographie is planned and a supervisor has agreed.",
+      "source": "BT § 10 S. 3 (S. 164)"
+    }
+  ]
+}

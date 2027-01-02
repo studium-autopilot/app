@@ -19,6 +19,7 @@ export const CAMPUS_LINK_DOMAINS: readonly string[] = [
   "calendly.com",
   "fsbiotuebingen.de",
   "fachschaft.geographie-tuebingen.de",
+  "fsgecko-tuebingen.de",
   "fs-biochemie.de",
   "fs-politik.de",
   "fachschaft-sport-tuebingen.com",

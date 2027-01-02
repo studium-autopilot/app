@@ -5,6 +5,7 @@ import maComputerlinguistik from "../../../../data/catalogs/ma-computerlinguisti
 import maDeutscheLiteratur from "../../../../data/catalogs/ma-deutsche-literatur-po2022.json";
 import maEkw from "../../../../data/catalogs/ma-empirische-kulturwissenschaft-po2024.json";
 import maEnglishLiteratures from "../../../../data/catalogs/ma-english-literatures-and-cultures-po2021.json";
+import maHumangeographie from "../../../../data/catalogs/ma-humangeographie-global-studies-po2021.json";
 import maLiteraturKulturtheorie from "../../../../data/catalogs/ma-literatur-und-kulturtheorie-po2022.json";
 import maMedienwissenschaft2019 from "../../../../data/catalogs/ma-medienwissenschaft-po2019.json";
 import maMedienwissenschaft2026 from "../../../../data/catalogs/ma-medienwissenschaft-po2026.json";
@@ -14,6 +15,7 @@ import mscAccounting from "../../../../data/catalogs/msc-accounting-and-finance-
 import mscAdvancedBiochemistry from "../../../../data/catalogs/msc-advanced-biochemistry-po2026.json";
 import mscAstroParticle2017 from "../../../../data/catalogs/msc-astro-and-particle-physics-po2017.json";
 import mscAstroParticle2025 from "../../../../data/catalogs/msc-astro-and-particle-physics-po2025.json";
+import mscAeg from "../../../../data/catalogs/msc-applied-environmental-geoscience-po2021.json";
 import mscBee from "../../../../data/catalogs/msc-biodiversity-ecology-and-evolution-po2024.json";
 import mscBiochemistry2012 from "../../../../data/catalogs/msc-biochemistry-po2012.json";
 import mscBioinformatik from "../../../../data/catalogs/msc-bioinformatik-po2021.json";
@@ -24,6 +26,8 @@ import mscEconomicsFinance from "../../../../data/catalogs/msc-economics-and-fin
 import mscEuropeanEconomics from "../../../../data/catalogs/msc-european-economics-po2023.json";
 import mscEuropeanManagement from "../../../../data/catalogs/msc-european-management-po2023.json";
 import mscGeneralManagement from "../../../../data/catalogs/msc-general-management-po2023.json";
+import mscGeooekologie from "../../../../data/catalogs/msc-geooekologie-po2021.json";
+import mscGeowissenschaften from "../../../../data/catalogs/msc-geowissenschaften-po2021.json";
 import mscInformatik from "../../../../data/catalogs/msc-informatik-po2021.json";
 import mscInternationalBusiness from "../../../../data/catalogs/msc-international-business-po2023.json";
 import mscKlipp from "../../../../data/catalogs/msc-klinische-psychologie-und-psychotherapie-po2023.json";
@@ -39,6 +43,7 @@ import mscMedieninformatik from "../../../../data/catalogs/msc-medieninformatik-
 import mscMedizininformatik from "../../../../data/catalogs/msc-medizininformatik-po2021.json";
 import mscMib from "../../../../data/catalogs/msc-microbiology-and-infection-biology-po2024.json";
 import mscPhysik from "../../../../data/catalogs/msc-physik-po2025.json";
+import mscPhysischeGeographie from "../../../../data/catalogs/msc-physische-geographie-po2021.json";
 import mscPsy2021 from "../../../../data/catalogs/msc-psychologie-po2021.json";
 import mscPsy2024 from "../../../../data/catalogs/msc-psychologie-po2024.json";
 import mscQds from "../../../../data/catalogs/msc-quantitative-data-science-methods-po2023.json";
@@ -49,6 +54,7 @@ export const MASTER: readonly Bundled[] = [
   programme("master", maDeutscheLiteratur),
   programme("master", maEkw),
   programme("master", maEnglishLiteratures),
+  programme("master", maHumangeographie),
   programme("master", maLiteraturKulturtheorie),
   programme("master", maMedienwissenschaft2026),
   programme("master", maMedienwissenschaft2019),
@@ -59,6 +65,7 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscBiochemistry2012, "msc-advanced-biochemistry"),
   programme("master", mscAstroParticle2025),
   programme("master", mscAstroParticle2017),
+  programme("master", mscAeg),
   programme("master", mscBee),
   programme("master", mscBioinformatik),
   programme("master", mscCib),
@@ -68,6 +75,8 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscEuropeanEconomics),
   programme("master", mscEuropeanManagement),
   programme("master", mscGeneralManagement),
+  programme("master", mscGeooekologie),
+  programme("master", mscGeowissenschaften),
   programme("master", mscInformatik),
   programme("master", mscInternationalBusiness),
   programme("master", mscKognitionswissenschaft2022),
@@ -82,6 +91,7 @@ export const MASTER: readonly Bundled[] = [
   programme("master", mscMedizininformatik),
   programme("master", mscMib),
   programme("master", mscPhysik),
+  programme("master", mscPhysischeGeographie),
   programme("master", mscPsy2024),
   programme("master", mscPsy2021),
   programme("master", mscKlipp),

@@ -1,0 +1,552 @@
+{
+  "id": "msc-physische-geographie-po2021",
+  "programme": "M.Sc. Physische Geographie",
+  "university": "Universität Tübingen",
+  "department": "geographie",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung M.Sc. Physische Geographie, Besonderer Teil (AmtlBek 5/2021, S. 166–170)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/physische-geographie-msc/"
+    },
+    {
+      "id": "mrpo",
+      "title": "Masterrahmenprüfungsordnung, Allgemeiner Teil (MRPO 2021, AmtlBek 4/2021)",
+      "url": "https://uni-tuebingen.de/einrichtungen/verwaltung/i-universitaetsentwicklung-struktur-und-recht/abteilung-3-recht/amtliche-bekanntmachungen/2021/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbuch M.Sc. Physische Geographie (Stand 06.01.2021)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/master-physische-geographie/downloadbereich/"
+    },
+    {
+      "id": "context",
+      "title": "Leitfaden für Kontextfächer im M.Sc. Physische Geographie (Stand 30.09.2023, aktualisiert 21.04.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/geowissenschaften/studium/studiengaenge/geographie/master-physische-geographie/downloadbereich/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "GEO 75",
+      "title": "Klimawandel",
+      "titleEn": "Klimawandel",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Seminarvortrag 40 %, Ausarbeitung 40 %, Artikelreview mit Koreferat 20 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 76",
+      "title": "Angewandte Geoinformatik",
+      "titleEn": "Angewandte Geoinformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Seminarvortrag mit Ausarbeitung 50 %, Projektarbeit 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 77",
+      "title": "Geomorphologie und Boden-Landschaftsmodellierung",
+      "titleEn": "Geomorphology and Soil-Landscape Modelling",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Kurzvortrag, Seminararbeit und Ergebnispräsentation, je 33 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 78",
+      "title": "Bodenschutz",
+      "titleEn": "Bodenschutz",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 85",
+      "title": "Planetare Grenzen",
+      "titleEn": "Planetary Boundaries",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 86",
+      "title": "Boden und Landschaft",
+      "titleEn": "Boden und Landschaft",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 87",
+      "title": "Biodiversität und Ökosystemfunktionen",
+      "titleEn": "Biodiversity and Ecosystem Functioning",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bericht, Referat (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 88",
+      "title": "Angewandte Fernerkundung",
+      "titleEn": "Angewandte Fernerkundung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Seminarvortrag 70 %, Ausarbeitung 30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 95",
+      "title": "Forschungsseminar",
+      "titleEn": "Forschungsseminar",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Teilnahme (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 96",
+      "title": "Berufspraktikum",
+      "titleEn": "Berufspraktikum",
+      "ects": 12,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Praktikum (unbenotet)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 97",
+      "title": "Isotopenbasierte Ökosystemanalytik",
+      "titleEn": "Isotope-Based Ecosystem Analysis",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Portfolioprüfung (Vortrag und schriftlicher Bericht, je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "B 302",
+      "title": "Modellierung in den Geo- und Umweltwissenschaften",
+      "titleEn": "Modellierung in den Geo- und Umweltwissenschaften",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 min) oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "M 301",
+      "title": "Physics of the Earth's Surface",
+      "titleEn": "Physics of the Earth's Surface",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Klausur (90 min, 70 %), Referat (30 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "GEO 98",
+      "title": "Masterarbeit",
+      "titleEn": "Masterarbeit",
+      "ects": 30,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Masterarbeit (6 Monate)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "M.Sc. Physische Geographie"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 120,
+      "regularStudySemesters": 4,
+      "maxStudySemesters": 8,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 48,
+            "max": 48
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 75",
+              "GEO 76",
+              "GEO 85",
+              "GEO 86",
+              "GEO 87",
+              "GEO 95",
+              "GEO 96"
+            ]
+          }
+        },
+        {
+          "id": "elective",
+          "name": "Wahlpflichtmodule",
+          "ects": {
+            "min": 24,
+            "max": 24
+          },
+          "pool": {
+            "kind": "choose",
+            "codes": [
+              "GEO 77",
+              "GEO 78",
+              "GEO 88",
+              "GEO 97",
+              "B 302",
+              "M 301"
+            ],
+            "count": 4
+          }
+        },
+        {
+          "id": "context",
+          "name": "Kontextfächer (GEO KON)",
+          "ects": {
+            "min": 18,
+            "max": 18
+          },
+          "pool": {
+            "kind": "own"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Abschlussmodul",
+          "ects": {
+            "min": 30,
+            "max": 30
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "GEO 98"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "elective",
+              "context",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "thesis": "GEO 98",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 75"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "GEO 76"
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 12,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 1,
+          "ects": 6,
+          "blocks": [
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 85"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 86"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "GEO 87"
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 2,
+          "ects": 6,
+          "blocks": [
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "GEO 95"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 12,
+          "code": "GEO 96"
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "elective"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 3,
+          "ects": 6,
+          "blocks": [
+            "context"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 30,
+          "code": "GEO 98"
+        }
+      ],
+      "milestones": [
+        {
+          "kind": "studyAbroad",
+          "studySemester": 3
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1.0,
+      1.3,
+      1.7,
+      2.0,
+      2.3,
+      2.7,
+      3.0,
+      3.3,
+      3.7,
+      4.0,
+      5.0
+    ],
+    "passedUpTo": 4.0,
+    "decimals": 2
+  },
+  "gaps": [
+    {
+      "id": "context-graded",
+      "modules": [],
+      "note": "Whether a context module counts in the grade depends on the module chosen: the student marks the own entry graded or not."
+    },
+    {
+      "id": "code-forms",
+      "modules": [
+        "B 302",
+        "M 301"
+      ],
+      "note": "The tables print B302 and M301, the sheets B 302 and M 301. The sheet's form is taken; B 302 is then the same module as in the three geoscience bachelors."
+    },
+    {
+      "id": "handbook-age",
+      "modules": [],
+      "note": "The only handbook on the programme's page is from 06.01.2021. The six electives may have changed since."
+    },
+    {
+      "id": "shared-sheets",
+      "modules": [
+        "GEO 77",
+        "GEO 85",
+        "GEO 87",
+        "GEO 97"
+      ],
+      "note": "Shared modules have one set of facts: where the handbooks differ in age, the newest sheet counts (M.Sc. Geoökologie, 15.10.2026, before M.Sc. Physische Geographie, 06.01.2021). GEO 77 was a talk (67 %) and a term paper (33 %) in 2021; GEO 77, 85, 87 and 97 are also taught in English now. Their English titles are the newer handbook's."
+    },
+    {
+      "id": "shared-electives",
+      "modules": [
+        "B 302",
+        "M 301"
+      ],
+      "note": "B 302 and M 301 follow the geoscience handbooks of 2026, not this programme's of 2021: the exam of M 301 counts 70 % instead of 50 %, and B 302 has an exam or a term paper."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Context modules must belong to a master's programme or be made for master's students; at most two may come from a bachelor's programme, on written application.",
+      "source": "Leitfaden Kontextfächer 1 (PDF-S. 1)"
+    },
+    {
+      "note": "GEO 97 needs GEO 85 first.",
+      "source": "MHB GEO 97 (PDF-S. 25)"
+    },
+    {
+      "note": "The deadline of FS 8 doesn't apply when a doctorate in Geographie is planned and a supervisor has agreed.",
+      "source": "BT § 10 S. 3 (S. 169)"
+    }
+  ]
+}
