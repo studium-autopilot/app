@@ -11,7 +11,7 @@ import { mkdir, open, realpath, rename, rmdir, writeFile } from "node:fs/promise
 import { basename, dirname, join, relative } from "node:path";
 import type { DesktopFolderPick, DesktopFolderState } from "@studium-autopilot/bridge";
 import { escapes } from "./confine";
-import { NoRoom, clearTree, copyTree, isSameFolder, type CopyIo } from "./folderCopy";
+import { InCloud, NoRoom, clearTree, copyTree, isSameFolder, type CopyIo } from "./folderCopy";
 import { removeStaleStaging } from "./staging";
 import type { Turns } from "./turns";
 
@@ -117,7 +117,7 @@ export function createHome(deps: HomeDeps): Home {
   };
   const stored = (path: string) => (path === deps.fallback ? null : path);
 
-  const finish = ({ from, to }: { from: string; to: string }): Promise<"picked" | "full" | "failed"> =>
+  const finish = ({ from, to }: { from: string; to: string }): Promise<"picked" | "full" | "cloud" | "failed"> =>
     deps.turns.move(async (flip) => {
       running = true;
       deps.changed(state());
@@ -129,6 +129,7 @@ export function createHome(deps: HomeDeps): Home {
           } catch (error) {
             await save({ ...saved, move: null });
             if (error instanceof NoRoom) return "full";
+            if (error instanceof InCloud) return "cloud";
             deps.onError(error);
             return "failed";
           }
