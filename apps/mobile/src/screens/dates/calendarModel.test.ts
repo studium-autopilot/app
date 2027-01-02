@@ -11,7 +11,7 @@ import {
   openWindows,
   whenBesideDay,
 } from "./calendarModel";
-import { examWindow, GENERAL, REENROLMENT, registrationStudy } from "./testing/registrationStudy";
+import { examOn, examWindow, GENERAL, REENROLMENT, registrationStudy } from "./testing/registrationStudy";
 
 const SEMESTER = "2026-10-01";
 const TODAY = "2027-01-14";
@@ -55,9 +55,41 @@ describe("Termine lists every window open today", () => {
     expect(eventWhen(endless, TODAY)).toBe("läuft · seit Mo 02.11.");
   });
 
-  it("the month marks the closing day beside the opening day", () => {
+  it("the month marks a window's closing day, and its opening day only until it is open", () => {
     const study = registrationStudy([], [GENERAL]);
-    expect(monthEntries([GENERAL], study).map((entry) => entry.first)).toEqual(["2026-12-07", "2027-01-18"]);
+    const marks = (today: string) => monthEntries([GENERAL], study, today).map(({ first, opens }) => [first, opens]);
+    expect(marks("2026-12-01")).toEqual([
+      ["2026-12-07", true],
+      ["2027-01-18", undefined],
+    ]);
+    expect(marks(TODAY)).toEqual([["2027-01-18", undefined]]);
+  });
+
+  it("nor does the month keep the opening of a window without an end once it is open", () => {
+    const endless = examWindow("ohne-ende", "2026-11-02", undefined, { title: "Anmeldung ohne Ende" });
+    const marks = (today: string) =>
+      monthEntries([endless], registrationStudy([], []), today).map(({ first, opens }) => [first, opens]);
+    expect(marks("2026-11-02")).toEqual([["2026-11-02", true]]);
+    expect(marks(TODAY)).toEqual([]);
+    // A deadline is its own day, however long ago: it opens nothing.
+    const deadline = { ...endless, registration: undefined } as StudyEvent;
+    expect(monthEntries([deadline], registrationStudy([], []), TODAY)).toHaveLength(1);
+  });
+
+  it("a date nobody has published yet goes into the month as unsure", () => {
+    const exam = examOn("B180", "2027-01-30");
+    const unsure = (patch: Partial<StudyEvent>) =>
+      monthEntries([{ ...exam, ...patch }], registrationStudy([], []), TODAY)[0]?.unsure;
+    expect(unsure({})).toBeUndefined();
+    expect(unsure({ estimated: true })).toBe(true);
+    expect(unsure({ unofficial: true })).toBe(true);
+  });
+
+  it("one that opens and closes the same day is due when it closes", () => {
+    const morning = { ...GENERAL, start: "2027-01-20", end: undefined, startMinute: 540, endMinute: 720 };
+    const [mark, ...more] = monthEntries([morning as StudyEvent], registrationStudy([], []), TODAY);
+    expect(mark?.minute).toBe(720);
+    expect(more).toEqual([]);
   });
 
   it("a narrow cell names a course's registration by its module, last, where the line can break before the code", () => {
@@ -65,11 +97,7 @@ describe("Termine lists every window open today", () => {
     expect(chipLabel(course)).toBe("B290 Anmeldung: Tutorial on Global Strategy");
     expect(chipLabel(course, true)).toBe("Anmeldung B290");
     expect(chipLabel(GENERAL, true)).toBe(GENERAL.title);
-    // Without its time, which took the name's place where the two don't fit together.
-    const timed = { ...course, endMinute: 720 };
-    expect(monthEntries([timed], registrationStudy([], [])).map((entry) => entry.minute)).toEqual([
-      undefined,
-      undefined,
-    ]);
+    const [mark] = monthEntries([course], registrationStudy([], []), TODAY);
+    expect(mark).toMatchObject({ code: "B290", short: "Anmeldung B290" });
   });
 });

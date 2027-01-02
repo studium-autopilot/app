@@ -53,7 +53,8 @@ describe("Termine holds every registration of the former page Anmeldungen", () =
     expect(titles(eventsOn(dates, "2026-11-26"))).toEqual(["Vortrag Versicherungen"]);
     const [closing] = eventsOn(dates, "2026-11-20");
     expect(closing?.window).toMatchObject({ place: "Online-Formular", untilMinute: 720 });
-    expect(new Set(monthEntries(dates, study).map((entry) => entry.id)).size).toBe(monthEntries(dates, study).length);
+    const marks = monthEntries(dates, study, TODAY);
+    expect(new Set(marks.map((entry) => entry.id)).size).toBe(marks.length);
   });
 
   it("one the student is in or has ticked stands below every open one, whenever it closes", () => {

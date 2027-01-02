@@ -177,7 +177,7 @@ function trimmed(words: readonly string[], next: string | undefined): string[] {
  * list and the event give the whole title.
  */
 export function chipText(
-  entry: Pick<MonthEntry, "label" | "short" | "kind">,
+  entry: Pick<MonthEntry, "label" | "short" | "kind" | "code">,
   time: string | null,
   fits: (text: string) => boolean,
 ): string {
@@ -193,6 +193,7 @@ export function chipText(
     timed(bare),
     bare,
     ...(quoted ? [timed(quoted), quoted] : []),
+    ...(entry.code && bare.startsWith(`${entry.code} `) ? [bare.slice(entry.code.length + 1)] : []),
     breakAfterCode(name),
     breakAfterCode(bare),
   ];

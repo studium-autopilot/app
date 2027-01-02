@@ -13,6 +13,12 @@ export interface MonthEntry {
   label: string;
   /** A shorter form of `label` (the name without its subtitle), for a cell too narrow for `label` in two lines (`chipText`). */
   short?: string;
+  /** The module's code, as short as the catalog writes it: all a phone's cell has room for. */
+  code?: string;
+  /** The day a window opens, not the one it closes. */
+  opens?: boolean;
+  /** Estimated or unofficial: its frame is dashed, and an exam has one instead of its solid red. */
+  unsure?: boolean;
   first: IsoDate;
   /** The last day; a period when after `first`. */
   last: IsoDate;
@@ -118,52 +124,21 @@ export function weekLanes(monday: IsoDate, entries: readonly MonthEntry[], lanes
   return { rows };
 }
 
-/** A week's sizes in points as the month grid draws them. */
-export interface WeekSizes {
-  /** The day's number above the lanes. */
-  top: number;
-  /** A line of a chip's text. */
-  line: number;
-  /** What a chip adds to its lines: padding and frame. */
-  chipPad: number;
-  /** The gap under every lane. */
-  gap: number;
-  /** Under the last lane. */
-  bottom: number;
-  /** A quiet week's height. */
-  minHeight: number;
-}
-
 /**
- * A week's height as the grid draws it: the day's number, then each lane up to the last with something in it, as tall as its
- * tallest chip (`linesOf`; "+n" one line) with the gap under it; at least `minHeight`.
+ * The height of a week's lanes as the grid draws them, up to the last with something in it: each as tall as its tallest chip
+ * (`chip`; "+n" and a gap as `least`), with `gap` between two.
  */
-export function weekHeight(
+export function lanesHeight(
   rows: readonly LanePiece[][],
-  linesOf: (piece: Extract<LanePiece, { kind: "entry" }>) => number,
-  sizes: WeekSizes,
+  { chip, least, gap }: { chip: (piece: Extract<LanePiece, { kind: "entry" }>) => number; least: number; gap: number },
 ): number {
   const used = rows.reduce((n, row, i) => (row.some((piece) => piece.kind !== "gap") ? i + 1 : n), 0);
-  let height = sizes.top + sizes.bottom;
-  for (const row of rows.slice(0, used)) {
-    const lines = Math.max(1, ...row.map((piece) => (piece.kind === "entry" ? linesOf(piece) : 1)));
-    height += lines * sizes.line + sizes.chipPad + sizes.gap;
-  }
-  return Math.max(sizes.minHeight, height);
-}
-
-/** Lanes of an iPad's week: three as Obsidian drew them, two where three would push the day's list off the first screen. */
-export const MOST_LANES = 3;
-export const FEWEST_LANES = 2;
-
-/**
- * How many lanes the month's weeks get (orchestrator, 12.11.): three, as in Obsidian, where the month drawn with three
- * (`monthHeight`, the busy weeks deciding) fits `available`, the height its weeks may take while the selected day's line and
- * its first rows stay on the first screen; else two, a fuller day's rest behind "+n", which opens the day on a tap. Philip may
- * overrule it.
- */
-export function laneCount(monthHeight: (lanes: number) => number, available: number): number {
-  return monthHeight(MOST_LANES) <= available ? MOST_LANES : FEWEST_LANES;
+  return rows
+    .slice(0, used)
+    .reduce(
+      (sum, row, i) => sum + (i ? gap : 0) + Math.max(least, ...row.map((p) => (p.kind === "entry" ? chip(p) : least))),
+      0,
+    );
 }
 
 /** The Mondays of a month's grid: from the week of the 1st, four to six weeks, as far as the month's days reach. */
@@ -176,18 +151,6 @@ export function monthWeeks(year: number, month: number): IsoDate[] {
     weeks.push(monday);
   }
   return weeks;
-}
-
-/** The kinds of the entries on any day from `first` to `last`, each once, exams first: what a month's legend names. */
-export function kindsBetween(first: IsoDate, last: IsoDate, entries: readonly MonthEntry[]): ChipKind[] {
-  const kinds = new Set(entries.filter((e) => e.first <= last && e.last >= first).map((e) => e.kind));
-  return [...kinds].sort((a, b) => ORDER[a] - ORDER[b]);
-}
-
-/** The kinds on a day, each once, the most important first: a phone's month draws them as dots, too narrow for titles. */
-export function kindsOn(day: IsoDate, entries: readonly MonthEntry[]): ChipKind[] {
-  const kinds = new Set(entries.filter((e) => e.first <= day && day <= e.last).map((e) => e.kind));
-  return [...kinds].sort((a, b) => ORDER[a] - ORDER[b]);
 }
 
 function compare(a: string, b: string): number {

@@ -6,6 +6,7 @@ import {
   daysBetween,
   doneWithTwin,
   lastDay,
+  moduleShortCode,
   type IsoDate,
   type StudyData,
   type StudyEvent,
@@ -18,6 +19,7 @@ import {
   dayOfMonth,
   EVENT_KIND_LABEL,
   eventKindOf,
+  guessState,
   isPhaseKind,
   sharedRegistration,
   shortDate,
@@ -48,34 +50,37 @@ export function daysOf(event: StudyEvent): IsoDate[] {
 
 /**
  * What the month draws: a period as one bar across its days, every other date as a chip on its day. A deadline's window stays
- * two chips, its opening and its closing day: a window of six weeks as a bar covered the events (Obsidian took the windows out
- * of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
+ * a chip on its closing day, and one on its opening day while that lies ahead: a window of six weeks as a bar covered the events
+ * (Obsidian took the windows out of the month for that, 15.10.). Done deadlines are left out (one submission from the central data and ILIAS with a tick on
  * either, `doneWithTwin`) and registrations the student is in, and so are the phases, an exam period and a lecture-free entry,
- * which lie under the days as bands (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
+ * which are the ground of their days (`dayPhases`). Lectures leave no mark: one on every weekday would say nothing.
  */
-export function monthEntries(events: readonly CalendarDate[], study: StudyData): MonthEntry[] {
+export function monthEntries(events: readonly CalendarDate[], study: StudyData, today: IsoDate): MonthEntry[] {
   const entries: MonthEntry[] = [];
   const done = doneWithTwin(events, study.eventStates);
   for (const event of events) {
     const kind = eventKindOf(event);
     if (isPhaseKind(kind) || done(event) || event.window?.registered) continue;
-    const label = chipLabel(event);
-    const short = chipLabel(event, true);
-    const named = { kind, label, ...(short !== label ? { short } : {}) };
+    const code = event.moduleCode && (moduleShortCode(study.catalog, event.moduleCode) ?? event.moduleCode);
+    const named = {
+      kind,
+      label: chipLabel(event),
+      short: chipLabel(event, true),
+      ...(code ? { code } : {}),
+      ...(guessState(event) ? { unsure: true } : {}),
+    };
     const end = lastDay(event);
     if (end > event.start && !isWindow(event)) entries.push({ id: event.id, ...named, first: event.start, last: end });
     else
       for (const day of daysOf(event)) {
-        // A course's registration shows its name rather than its time, which the day's list has: both fit no cell.
-        const minute =
-          short === `${REGISTRATION} ${event.moduleCode}`
-            ? undefined
-            : day === event.start
-              ? event.startMinute
-              : event.endMinute;
+        const opens = isWindow(event) && (end > event.start || openEnded(event)) && day === event.start;
+        // A window's opening matters until it is open; from then on only its closing day, if it has one, asks something of the student.
+        if (opens && day < today) continue;
+        const minute = clockMinute(event, day);
         entries.push({
           id: `${dateKey(event)}@${day}`,
           ...named,
+          ...(opens ? { opens } : {}),
           first: day,
           last: day,
           ...(minute !== undefined ? { minute } : {}),
@@ -155,9 +160,20 @@ function closingBracket(text: string, open: number): number {
   return -1;
 }
 
-/** An event's time on `day`, for the day's order: when it begins, or when a window closes that opened before; -1 without one. */
+/**
+ * The clock time that counts on `day`: when a window closes, on its last day, also where it opened that same morning (a course's
+ * registration from 09:00 to 12:00 is due at 12:00); else when the event begins, on the day it begins: a workshop "Fr 14:00–19:00,
+ * Sa 09:00–17:00" starts at another time on Saturday, which only its text says. A deadline without an end has its time there.
+ */
+export function clockMinute(event: StudyEvent, day: IsoDate): number | undefined {
+  const closes = isWindow(event) && day === lastDay(event) && (day > event.start || event.endMinute !== undefined);
+  if (closes) return event.endMinute;
+  return day === event.start ? event.startMinute : undefined;
+}
+
+/** An event's time on `day`, for the day's order: `clockMinute`, or when a window closes that opened before; -1 without one. */
 export function minuteOn(event: StudyEvent, day: IsoDate): number {
-  return (isWindow(event) && event.start < day ? event.endMinute : event.startMinute) ?? -1;
+  return (isWindow(event) && event.start < day ? event.endMinute : clockMinute(event, day)) ?? -1;
 }
 
 /** A day's events: what the month draws on it, and a window of up to a week on each of its days. */
@@ -175,7 +191,7 @@ export function eventsOn<T extends StudyEvent>(events: readonly T[], day: IsoDat
 /**
  * VoiceOver's name for a day of the month ("Mi 28., 1 Termin"): what the day's list under the month names (`eventsOn`), which
  * includes a short window's middle days and a ticked deadline the month doesn't draw; the drawn count said 0 for a day that
- * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its band shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
+ * opened a list. Then the day's `lectures`, which the month doesn't mark, and the phase its ground shows ("So 14., 0 Termine, vorlesungsfrei"), which VoiceOver doesn't see.
  */
 export function dayLabel(
   events: readonly StudyEvent[],

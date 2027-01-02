@@ -1,8 +1,9 @@
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
-import { chipColours, type ChipKind, type ChipShape } from "../tokens/chipColours";
+import { chipColours, unsureExamChip, type ChipKind, type ChipShape } from "../tokens/chipColours";
 import type { DateKind } from "../text/labels";
 import { Txt } from "../primitives/Text";
 import { useTheme } from "../tokens/useTheme";
+import { CLEAR_COLOUR } from "../tokens/colour";
 import { RADIUS } from "../tokens/radius";
 
 export type { ChipKind } from "../tokens/chipColours";
@@ -26,6 +27,15 @@ export function useKindColour(): (kind: DateKind) => string {
 /** A frame's and an edge's width. */
 const FRAME = 1.5;
 const EDGE = 3;
+const PAD_Y = 1;
+const LEAST = 18;
+
+/** A chip's height with `text` points of label: a frame comes on top of it. */
+export function chipHeight(kind: ChipKind, text: number, unsure = false): number {
+  const framed = kind === "deadline" || (kind === "exam" && unsure);
+  return Math.max(LEAST, text + 2 * PAD_Y + (framed ? 2 * FRAME : 0));
+}
+
 /** The event's diamond in a chip, centred on the label's first line (small text: 16 pt, growing up to 1.6 times). */
 const CHIP_DOT = 6;
 /** A diamond's side: its diagonal fills the box. */
@@ -34,35 +44,57 @@ const LINE = 16;
 
 /**
  * An event in an iPad's month grid and its legend, shaped by its kind (`chipColours`): an exam solid, a deadline framed,
- * teaching with an edge, an event with a small diamond. The label wraps at whole words and is never cut with "…"; the month
- * gives it at most two lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
+ * teaching with an edge, a single event, mostly optional, as plain text after a small diamond, so what the student must do stands
+ * out. The label fits its lines (`chipText`). A period's bar that goes on past the week's edge (or past a "+n") is drawn open on
  * that side: no frame or edge, no rounding.
  */
 export function EventChip({
   kind,
   label,
+  lines = 1,
+  bar,
+  unsure,
   continuesLeft,
   continuesRight,
 }: {
   kind: ChipKind;
   label?: string;
+  /** The label's lines at most. */
+  lines?: number;
+  /** A period across its days: filled, so it reads as one bar. */
+  bar?: boolean;
+  /** Not published yet (`MonthEntry`). */
+  unsure?: boolean;
   continuesLeft?: boolean;
   continuesRight?: boolean;
 }) {
   const { look } = useTheme();
-  const { shape, fill, mark, text } = chipColours(look, kind);
+  const { shape, fill, mark, text } = kind === "exam" && unsure ? unsureExamChip(look) : chipColours(look, kind);
   const { fontScale } = useWindowDimensions();
   const dotTop = (Math.round(LINE * Math.min(fontScale, 1.6)) - CHIP_DOT) / 2;
   const open = [continuesLeft ? styles.openLeft : null, continuesRight ? styles.openRight : null];
   return (
-    <View style={[styles.chip, { backgroundColor: fill }, SHAPE_STYLE[shape], { borderColor: mark }, open]}>
+    <View
+      style={[
+        styles.chip,
+        { backgroundColor: shape === "diamond" && !bar ? CLEAR_COLOUR : fill },
+        SHAPE_STYLE[shape],
+        { borderColor: mark, borderStyle: unsure && shape === "frame" ? "dashed" : "solid" },
+        open,
+      ]}
+    >
       {shape === "diamond" ? (
         <View style={[styles.dot, { marginTop: dotTop }]}>
           <View style={[DOT_STYLE.diamond, { width: side(CHIP_DOT), height: side(CHIP_DOT), backgroundColor: mark }]} />
         </View>
       ) : null}
       {label ? (
-        <Txt variant="small" style={[styles.label, { color: text }]}>
+        <Txt
+          variant="small"
+          weight={shape === "diamond" ? undefined : "medium"}
+          numberOfLines={lines}
+          style={[styles.label, { color: text }]}
+        >
           {label}
         </Txt>
       ) : null}
@@ -103,8 +135,8 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     borderRadius: RADIUS.chip,
     paddingHorizontal: 4,
-    paddingVertical: 1,
-    minHeight: 18,
+    paddingVertical: PAD_Y,
+    minHeight: LEAST,
     overflow: "hidden",
   },
   label: { flexShrink: 1 },
