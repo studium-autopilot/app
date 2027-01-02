@@ -47,12 +47,14 @@ export const connectionsOf = (
   refresh: RefreshStatus,
   centralStatus: ConnectionsSnapshot["central"],
   notifications: ConnectionsSnapshot["notifications"],
+  punctualReminders: ConnectionsSnapshot["punctualReminders"],
   refreshRuns: ConnectionsSnapshot["refreshRuns"],
 ): ConnectionsSnapshot => ({
   uniLogin: login,
   refresh,
   central: centralStatus,
   notifications,
+  punctualReminders,
   refreshRuns,
 });
 

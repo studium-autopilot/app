@@ -66,6 +66,8 @@ export interface SettingsActions {
   /** Einstellungen › Unterlagen und Daten: iCloud sync on or off. */
   setSync(on: boolean): Promise<void>;
   setNotifications(on: boolean): Promise<void>;
+  /** Android: opens the system's switch for reminders on time (`connections.punctualReminders`). */
+  allowPunctualReminders(): Promise<void>;
   /** Einstellungen › Mitteilungen: one kind of change on or off. */
   setChangeNotifications(kind: "timetable" | "ilias" | "documents", on: boolean): Promise<void>;
   /** ≡'s "Module" row folded or unfolded; the list opens that way next time. */

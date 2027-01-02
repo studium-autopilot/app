@@ -25,6 +25,24 @@ export async function replanNotifications(rt: Runtime, study: () => StudyData): 
   await withAnswer(rt, "plan", (permission) => plan(rt, study, permission));
 }
 
+/**
+ * Android: learns whether reminders ring on time, and plans them anew when the answer is new. So each launch does it once: a permission taken back ends the app and deletes every alarm planned with it.
+ */
+async function keepPunctual(rt: Runtime, study: () => StudyData): Promise<void> {
+  const allowed = (await rt.deps.notifier.punctual?.allowed()) ?? null;
+  if (allowed === rt.punctualReminders) return;
+  rt.punctualReminders = allowed;
+  rt.changed();
+  if (rt.device.notificationsOn && (await askSystem(rt)) === "granted")
+    await runWork(rt, "plan", () => plan(rt, study, "granted"));
+}
+
+/** At launch and at each return to the app: what the system allows, for Einstellungen. */
+export async function learnAnswers(rt: Runtime, study: () => StudyData): Promise<void> {
+  if (rt.notifications === "unknown") await askSystem(rt);
+  await keepPunctual(rt, study);
+}
+
 async function plan(rt: Runtime, study: () => StudyData, permission: NotificationPermission): Promise<void> {
   // An answer that came late finds a student who switched them off meanwhile: that switch has cleared them.
   if (!rt.device.notificationsOn) return;

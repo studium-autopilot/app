@@ -11,6 +11,12 @@ export const deniedText = (system: NotificationSystem): string =>
     ? "Gibt es in der Windows-App noch nicht"
     : `In den ${system === "android" ? "Android" : "iOS"}-Einstellungen ausgeschaltet`;
 
+/** Under "Pünktlich erinnern" (Android): what the permission changes, and what happens without it. */
+export const punctualDetail = (allowed: boolean): string =>
+  allowed
+    ? "Erinnerungen kommen zur geplanten Zeit"
+    : "Ohne diese Erlaubnis kommen Erinnerungen bis zu einer Stunde später, im Energiesparmodus auch noch später";
+
 /** When "Neue Unterlagen" rings; the Windows app (`desktop`) has no background refresh. */
 export const newDocumentsDetail = (desktop: boolean): string =>
   desktop ? "Nach einer Aktualisierung" : "Nach einer Aktualisierung im Hintergrund";

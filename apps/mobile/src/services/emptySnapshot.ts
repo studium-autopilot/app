@@ -76,6 +76,7 @@ export function emptySnapshot(clock: Clock, catalog: ProgrammeCatalog, published
       },
       central: { state: "stale", checkedAt: null, notice: null },
       notifications: "unknown",
+      punctualReminders: null,
       refreshRuns: [],
     },
     settings: {

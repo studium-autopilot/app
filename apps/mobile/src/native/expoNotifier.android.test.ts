@@ -12,8 +12,14 @@ const expo = vi.hoisted(() => ({
     content: { title: string; body: string; data: Record<string, unknown> };
     trigger: Record<string, unknown>;
   }[],
+  exact: false,
+  asked: 0,
 }));
+const platform = vi.hoisted(() => ({ OS: "android", Version: 35 }));
+vi.mock("react-native", () => ({ Platform: platform }));
 vi.mock("expo-notifications", () => ({
+  getExactAlarmPermissionsAsync: async () => ({ granted: expo.exact }),
+  requestExactAlarmPermissionsAsync: async () => void expo.asked++,
   AndroidImportance: { HIGH: 6 },
   AndroidNotificationVisibility: { PUBLIC: 1, PRIVATE: 2, SECRET: 3 },
   SchedulableTriggerInputTypes: { DATE: "date" },

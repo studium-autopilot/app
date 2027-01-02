@@ -218,3 +218,43 @@ describe("the system's own question", () => {
     expect(state(store)).toBe("on");
   });
 });
+
+describe("Android's permission for reminders on time", () => {
+  const withPermission = (env: TestEnvironment, allowed: { now: boolean }) => {
+    const { notifier } = env.deps({ now: () => T0 });
+    return { notifier: { ...notifier, punctual: { allowed: async () => allowed.now, open: async () => undefined } } };
+  };
+
+  it("plans the reminders anew at the next start after it was taken back, and when the student allows it", async () => {
+    const env = await install("granted");
+    const allowed = { now: false };
+    const store = open(env, withPermission(env, allowed));
+    await passing(store.ready);
+    await settle();
+    expect(store.getSnapshot().connections.punctualReminders).toBe(false);
+    expect(env.notifications.scheduled.length).toBeGreaterThan(0);
+
+    env.notifications.scheduled.length = 0;
+    await passing(store.foreground());
+    await settle();
+    expect(env.notifications.scheduled).toEqual([]);
+
+    allowed.now = true;
+    await passing(store.foreground());
+    await settle();
+    expect(store.getSnapshot().connections.punctualReminders).toBe(true);
+    expect(env.notifications.scheduled.length).toBeGreaterThan(0);
+  });
+
+  it("leaves them off while the student has switched notifications off", async () => {
+    const env = await install("granted");
+    const off = open(env);
+    await passing(off.actions.settings.setNotifications(false));
+    await passing(off.close());
+    stores.splice(stores.indexOf(off), 1);
+    const store = open(env, withPermission(env, { now: true }));
+    await passing(store.ready);
+    await settle();
+    expect(env.notifications.scheduled).toEqual([]);
+  });
+});

@@ -1,7 +1,7 @@
 import { Linking, Platform } from "react-native";
 import { desktopScreens } from "../../native/desktopPlatform";
 import { shallowEqual, useActions, useSnapshotSelector } from "../../state/store";
-import { deniedText, newDocumentsDetail } from "./notificationText";
+import { deniedText, newDocumentsDetail, punctualDetail } from "./notificationText";
 import { RowGroup, SettingRow } from "../../ui";
 
 /**
@@ -10,8 +10,12 @@ import { RowGroup, SettingRow } from "../../ui";
  * stands above it). Heute's line "Änderungen" shows the changes either way.
  */
 export function NotificationSettings() {
-  const { notifications, settings } = useSnapshotSelector(
-    (s) => ({ notifications: s.connections.notifications, settings: s.settings }),
+  const { notifications, punctual, settings } = useSnapshotSelector(
+    (s) => ({
+      notifications: s.connections.notifications,
+      punctual: s.connections.punctualReminders,
+      settings: s.settings,
+    }),
     shallowEqual,
   );
   const actions = useActions();
@@ -48,6 +52,18 @@ export function NotificationSettings() {
           detail="Pflichtfristen, Prüfungen, Unterlagen und Änderungen"
           active={notifications === "on"}
           toggle={{ value: notifications === "on", onChange: (on) => void actions.settings.setNotifications(on) }}
+        />
+      )}
+      {punctual === null ? null : (
+        // Android's own switch: its page while it is off, the app's page in its settings to take it back.
+        <SettingRow
+          symbol="clock"
+          title="Pünktlich erinnern"
+          detail={punctualDetail(punctual)}
+          state={punctual ? "An" : "Aus"}
+          active={punctual}
+          onPress={() => void (punctual ? Linking.openSettings() : actions.settings.allowPunctualReminders())}
+          disabled={off}
         />
       )}
       <SettingRow

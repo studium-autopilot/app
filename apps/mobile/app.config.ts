@@ -275,6 +275,9 @@ const config: ExpoConfig = {
       },
     ],
     adaptiveIcon: { foregroundImage: "./assets/splash-icon.png", backgroundColor: "#faf6ee" },
+    // Reminders to the minute (expoNotifier.android.ts), once the student allows it in Android's settings. Never USE_EXACT_ALARM, which
+    // asks nobody: Google Play allows it to alarm clocks and calendars only.
+    permissions: ["android.permission.SCHEDULE_EXACT_ALARM"],
     // What libraries declare and the app never uses; what stays is scripts/android-release.json, each with its reason, and the
     // release build refuses anything else. expo-file-system's storage (up to API 32): the app reads and writes only its own files
     // and the folder the student picks through the system's picker. The template's overlay: only the dev menu draws one.
@@ -338,6 +341,8 @@ const config: ExpoConfig = {
     ["expo-notifications", { enableRemoteNotifications: false }],
     // Android: no notification on a secure lock screen (secret, rule 10), and a tap opens its page.
     "./plugins/android/withLockScreenNotifications",
+    // Android: the system's dialogs in the app are German, as on iOS (CFBundleLocalizations).
+    "./plugins/android/withGermanActivity",
     widgetsPlugin,
   ],
   extra: { eas: { projectId: EXPO_PROJECT_ID } },

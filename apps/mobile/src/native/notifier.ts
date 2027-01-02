@@ -32,6 +32,13 @@ export interface Notifier {
   request(): Promise<NotificationPermission>;
   /** Cancels every pending notification of the app and schedules these instead; calls run whole, one after another. */
   replaceScheduled(list: readonly ScheduledNotification[]): Promise<void>;
+  /** Where the system rings reminders on time only with a permission of its own (Android 12 and later); absent elsewhere. */
+  punctual?: {
+    /** null: this version of the system asks for none. */
+    allowed(): Promise<boolean | null>;
+    /** Opens the system's switch; resolves when the student is back. */
+    open(): Promise<void>;
+  };
   /** Shows one right away (new documents after a background refresh, changes a refresh found). */
   present(notification: NotificationContent): Promise<void>;
 }

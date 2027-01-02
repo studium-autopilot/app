@@ -9,6 +9,7 @@
  * for an inexact alarm).
  */
 import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 import { androidPermission, keystoreAskedMark, type AskedMark } from "./expoNotifierPermission.android";
 import type { NotificationChannelId, NotificationContent, Notifier } from "./notifier";
 
@@ -47,6 +48,9 @@ function setUpChannels(): Promise<void> {
   ).then(() => undefined);
 }
 
+/** Android 12: the first version that asks the student about exact alarms. */
+const ASKS_EXACT_ALARMS = 31;
+
 export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Notifier {
   // Each notification names its channel, and one whose channel is missing lands in expo's fallback channel, outside the one the
   // student can mute for its kind: the channels exist before the first is scheduled or shown. Set again at each start, so their
@@ -83,6 +87,13 @@ export function createExpoNotifier(asked: AskedMark = keystoreAskedMark()): Noti
       });
       replacing = run.catch(() => undefined);
       return run;
+    },
+    punctual: {
+      allowed: async () =>
+        Number(Platform.Version) < ASKS_EXACT_ALARMS
+          ? null
+          : (await Notifications.getExactAlarmPermissionsAsync()).granted,
+      open: async () => void (await Notifications.requestExactAlarmPermissionsAsync()),
     },
     async present(n) {
       await ready();

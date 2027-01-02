@@ -215,6 +215,7 @@ export interface Runtime {
   reference: ReferenceState;
   learning: LearningState;
   notifications: ConnectionsSnapshot["notifications"];
+  punctualReminders: ConnectionsSnapshot["punctualReminders"];
   readonly answers: OpenAnswers;
   readonly docs: DocumentsRuntime;
   readonly uni: UniRuntime;

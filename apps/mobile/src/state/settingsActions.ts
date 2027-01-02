@@ -35,6 +35,7 @@ export function settingsActions(act: Act, effects: SettingsEffects): SettingsAct
     }),
     setSync: act((r, on) => effects.syncs.setOn(r, on)),
     setNotifications: act((r, on) => switchNotifications(r, on, () => effects.study(r))),
+    allowPunctualReminders: act((r) => r.deps.notifier.punctual?.open() ?? Promise.resolve()),
     setChangeNotifications: act((r, kind, on) =>
       setDevice(r, "changeNotifications", { ...r.device.changeNotifications, [kind]: on }),
     ),
