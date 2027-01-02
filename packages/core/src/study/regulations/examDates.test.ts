@@ -36,13 +36,13 @@ describe("exam dates", () => {
       "Schriftliche Ausarbeitung im Seminar oder Vorlesungsprüfung",
       "je nach Veranstaltung",
       "Portfolio (75 %) und praktische Prüfung (25 %)",
+      "Test (2 h, 1/3), Hausarbeit (2/3)",
+      "Tests und Aufgaben, unbenotet",
+      "Prüfung (90 min), Referat (unbenotet)",
+      "Prüfung auf dem Niveau HSK 4, ohne Gewicht",
       "Wird noch bekannt gegeben.",
       "Prüfungsleistung nach Modulhandbuch",
       "Depends on chosen course (table: W/T/P)",
-      "Portfolio: Tests in Harmonielehre II (50 %) und Kontrapunkt II (50 %)",
-      "Test in Werkanalyse I",
-      "siehe Modulhandbuch des gewählten Faches",
-      "Noch nicht bestätigt: Das Modulhandbuch ist nur mit Uni-Login lesbar",
     ])
       expect(mayHaveExamDate(exam), exam).toBe(true);
   });
@@ -55,7 +55,9 @@ describe("exam dates", () => {
       (text) => !mayHaveExamDate(text) && /prüfung|klausur|\bexam|\btest(?!ament)/i.test(text.replace(denied, "")),
     );
     expect(speaksOfExam.sort()).toEqual([
+      "2 Prüfungsleistungen: Hausarbeit oder Referat (je 50 %)",
       "Formative Prüfung (zwei Textanalysen und ein Essay)",
+      "Hausarbeit (12 bis 15 Seiten); Testat, drei Abstracts zu Gastvorträgen und Referat mit Thesenblatt, unbenotet",
       "Hausarbeit; mindestens eine Modulprüfung in DLT-MA-06 oder DLT-MA-07",
       "Kompetenzübergreifende Modulprüfung (Portfolio)",
       "Laborprojekt von 8 Wochen: testiertes Protokoll und mündliche Präsentation, unbenotet",
