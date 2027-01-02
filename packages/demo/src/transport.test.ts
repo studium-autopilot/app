@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_PROGRAMME, matchRecordedDegree } from "@studium-autopilot/core";
 import { almaPasswordLogin } from "@studium-autopilot/uni";
 import { MONDAY, crawl, demoSetup } from "./testing";
 import { createDemoTransport } from "./transport";
@@ -45,6 +46,10 @@ describe("demo transport smoke", () => {
       value: expect.stringContaining("individualTimetableCalendarExport.faces?user="),
     });
     expect((await setup.alma.enrollments()).kind).toBe("ok");
+    const degrees = await setup.alma.degrees();
+    expect(degrees.kind === "ok" && degrees.value.map(matchRecordedDegree)).toMatchObject([
+      { prefill: { programme: DEFAULT_PROGRAMME }, semester: 3 },
+    ]);
     const login = almaPasswordLogin({ username: "someone", readPassword: async () => "x" });
     expect(await login.logIn(setup.almaSession, null)).toEqual({ kind: "rejected" });
   });

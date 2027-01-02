@@ -1,9 +1,11 @@
 /**
  * The demo Alma: sessions by JSESSIONID, the login POST answers 302 to the start page (the real `almaPasswordLogin` sends it
  * with `redirect: "manual"`), logout ends the session, the timetable page carries the feed link and the feed itself needs no
- * session. The page "Belegungen" lists the registrations the variant gives for the day, else nothing. User name "demo" with any
+ * session. "Studienservice" opens on another tab, as the real one did, and its tab's button posts the page's form to open "Meine
+ * Studiengänge". The page "Belegungen" lists the registrations the variant gives for the day, else nothing. User name "demo" with any
  * non-empty password logs in.
  */
+import type { RecordedDegree } from "@studium-autopilot/core";
 import { ALMA_PATHS } from "@studium-autopilot/uni";
 import type { DemoDay } from "../dates";
 import type { DocumentRevision } from "../documents/files";
@@ -22,12 +24,15 @@ import {
   ALMA_FEED_USER,
   ALMA_START,
   almaEnrollmentsPage,
+  almaStudyServicePage,
   almaHomePage,
   almaRejectedPage,
   almaStartPage,
   almaTimetablePage,
+  STUDY_TAB,
   type DemoRegistration,
 } from "./pages";
+import { DEMO_DEGREES } from "./degrees";
 import { almaEmptyFeed, almaTimetableFeed, DEMO_EXCEPTIONS, type AlmaException, type AlmaSeries } from "./timetable";
 
 export function createAlmaServer(deps: {
@@ -41,6 +46,8 @@ export function createAlmaServer(deps: {
   empty?: true;
   /** The exam registrations the page "Belegungen" lists on a day; none by default. */
   registrations?: (day: DemoDay) => readonly DemoRegistration[];
+  /** What "Meine Studiengänge" lists; by default the demo student's degree. */
+  degrees?: readonly RecordedDegree[];
 }): (request: DemoRequest) => DemoReply {
   const sessions = new Set<string>();
   let counter = 0;
@@ -81,6 +88,14 @@ export function createAlmaServer(deps: {
       if (!loggedIn) return anonymous();
       const day = deps.day();
       return html(almaEnrollmentsPage(day.semester, deps.registrations?.(day) ?? []));
+    }
+    if (path === ALMA_PATHS.studyService.split("?")[0]) {
+      if (!loggedIn) return anonymous();
+      const opens =
+        request.method === "POST" && request.form.has(STUDY_TAB) && request.form.has("studyserviceForm_SUBMIT");
+      if (request.method === "POST") return opens ? redirect(`${path}?_flowExecutionKey=e1s2`) : notFound();
+      const open = query(request, "_flowExecutionKey") === "e1s2";
+      return html(almaStudyServicePage(open ? (deps.degrees ?? DEMO_DEGREES) : null));
     }
     return notFound();
   };

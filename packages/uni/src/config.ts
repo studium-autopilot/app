@@ -102,6 +102,10 @@ export const ALMA_PATHS = {
   enrollments:
     "/alma/pages/cm/exa/enrollment/info/start.xhtml?_flowId=searchOwnEnrollmentInfo-flow" +
     "&navigationPosition=hisinoneMeinStudium%2ChisinoneOwnEnrollmentList&recordRequest=true",
+  /** "Studienservice": its tab "Meine Studiengänge" has the degree, PO and Fachsemester. */
+  studyService:
+    "/alma/pages/cm/stu/studyService/start.xhtml?_flowId=studyservice-flow" +
+    "&navigationPosition=hisinoneMeinStudium%2ChisinoneStudyservice&recordRequest=true",
 } as const;
 
 export interface ThrottleLimits {

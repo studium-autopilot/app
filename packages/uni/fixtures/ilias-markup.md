@@ -19,6 +19,7 @@ Measured anchors from Ovidius (ILIAS 10.12) and Alma (HISinOne) at the Universit
 ## Alma (`alma.uni-tuebingen.de`)
 - **Login:** `#mobileLoginForm` POST to `/alma/rds?…category=auth.login` (`userInfo`, `ajax-token`, `asdf`, `fdsa`). Logged-in pages always carry hidden `#sessionTimeoutLoginForm`; logged in shows only via `category=auth.logout`. Logout via `rds?state=user&type=4&category=auth.logout`.
 - **Timetable:** hidden iCal dialog holds `textarea …:ical:cal_add` & `data-page-permalink` (`individualTimetableCalendarExport.faces?user=…&hash=…&termgroup=`).
+- **Meine Studiengänge** (`studyService/start.xhtml`, 29.12.2026, one account): opens on another tab; form `studyserviceForm` with its hidden fields and the button `studyserviceForm:stgStudent_TabBtn` (its `name` differs) opens it. Blocks `…fieldsetDegreeProgram_<n>` with a heading (`Bachelor - Erststudium`) and a table; cells by id ending `subjectOutputtext`, `subjectIndicatorOutputtext` (`Hauptfach`), `examinationVersionOutputtext` (`Prüfungsordnungsversion <year>`), `studysemesterOutputtext` (`3,0`). `Nebenfach`, Lehramt and two degrees: **unverified**. The first answer carries birth data and the matriculation number.
 - **Belegungen:** `div#…:termResult`; empty text or `div.datatable` units captioned `Prüfung: …` with `Ihr aktueller Status:` and `Semester der Leistung:`.
 
 ## ICS feeds

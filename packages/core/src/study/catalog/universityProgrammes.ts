@@ -19,7 +19,7 @@ export interface UniversityProgramme {
 }
 
 /** A name as two spellings of one programme compare: folded, dashes, slashes and punctuation as single spaces. */
-function nameKey(name: string): string {
+export function nameKey(name: string): string {
   return foldForSearch(name)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
