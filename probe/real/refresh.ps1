@@ -79,14 +79,19 @@ if ($What -eq 'act') {
       foreach ($e in $w.FindAll('Descendants', $all)) { if ($e.Current.Name -eq $name) { $r = $e.Current.BoundingRectangle; Press ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2)); return "clicked $name in '$($w.Current.Name)'" } } }; "no $name in the share window" }
   New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'Demo data. New documents of a module.'; Film; Open-App '/unterlagen/neu'; Drive state; Start-Sleep 3
   function Helpers { "helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count)" }
-  Say 'Alle teilen: the share window of Windows has every file.'; Tap 'Alle teilen'; Start-Sleep 10; Shot '1-share-all'; Helpers
-  Say 'Closed with its X.'; Press 818 138; Start-Sleep 4; Shot '2-closed'; Helpers
-  Say 'Again, and then a click in the app.'; Tap 'Alle teilen'; Start-Sleep 8; Press 650 58; Start-Sleep 2; Shot '3-click-in-the-app'; Helpers
-  Say 'Shared again while that window is still open.'; Tap 'Alle teilen'; Start-Sleep 18; Shot '4-shared-again'; Helpers
-  Say 'A program picked.'; Press 771 410; Start-Sleep 9; Shot '5-program'; Helpers; Start-Sleep 10; Helpers; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-  Say 'The app goes on.'; Press 300 15; Start-Sleep 2; Shot '6-app'
+  . "$Package\win.ps1"; $at = Drive place 'Alle teilen'; "button at $at"; $x, $y = [int[]]($at -split ' ')
+  # Where Windows put its share window.
+  function In-Share($dx, $dy) { $w = [Win]::All() | ? { $_ -match "^\d+ \[ApplicationFrameWindow\] '[^']*' explorer (\d+),(\d+) (\d+)x(\d+)" } | Select-Object -First 1; if (-not $w) { return 'no share window' }; $null = $w -match "explorer (\d+),(\d+) (\d+)x"; $left = [int]$Matches[1]; $top = [int]$Matches[2]; $px = if ($dx -lt 0) { $left + [int]$Matches[3] + $dx } else { $left + $dx }; Press $px ($top + $dy); "clicked $px,$($top + $dy)" }
+  function Look($n) { "  helpers: $(@(Get-Process reminders -ErrorAction SilentlyContinue).Count), Explorer: $([bool]([Win]::All() -match 'Organisatorisches')), share window: $([bool]([Win]::All() -match "ApplicationFrameWindow\] '[^']*' explorer"))"; "  in front: $([Win]::One([Win]::GetForegroundWindow()))"; Shot $n }
+  Clear-Desk; Press 650 58; Start-Sleep 1
+  Say 'Alle teilen: the share window of Windows has every file.'; Press $x $y; Start-Sleep 7; Look '1-share-all'
+  Say 'Closed with its X.'; In-Share -25 25; Start-Sleep 3; Look '2-closed'
+  Say 'Again, and then a click in the app.'; Press $x $y; Start-Sleep 5; Press 650 58; Start-Sleep 2; Look '3-click-in-the-app'
+  Say 'Shared again: a new share window.'; Press $x $y; Start-Sleep 8; Look '4-shared-again'
+  Say 'And once more, with that one in front.'; Press $x $y; Start-Sleep 8; Look '5-once-more'
+  Say 'Notepad picked.'; In-Share 456 297; Start-Sleep 8; Look '6-program'; Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1; Look '6-notepad-closed'
   $one = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\Studium Autopilot" -Recurse -Filter *.pdf | Select-Object -First 1
-  Say 'One file.'; Press 300 15; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 9; Shot '7-share-one'; Helpers; Press 818 138; Start-Sleep 3; Shot '8-closed'; Helpers; End-Film
+  Say 'One file.'; Press 650 58; Start-Sleep 1; Drive share ([uri]$one.FullName).AbsoluteUri; Start-Sleep 6; Look '7-share-one'; In-Share -25 25; Start-Sleep 3; Look '8-closed'; End-Film
 } elseif ($What -eq 'again') {
   . "$Package\win.ps1"; New-Item -ItemType Directory -Force C:\film | Out-Null; Clear-Desk; Say 'again'; Open-App '/unterlagen/neu'; Drive state | Out-Null; Start-Sleep 3
   $at = Drive place 'Alle teilen'; "button at $at"; $x, $y = [int[]]($at -split ' ')
