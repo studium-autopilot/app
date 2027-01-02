@@ -1,6 +1,6 @@
 # The package's folder: manifest, pictures and the entries an app would have written. package.py <folder>
 import json, struct, sys, time, zlib, base64, os
-to = sys.argv[1]; at = "app\\\\" if len(sys.argv) > 2 else ""; os.makedirs(to + "/assets", exist_ok=True)
+to = sys.argv[1]; at = "app\\" if len(sys.argv) > 2 else ""; os.makedirs(to + "/assets", exist_ok=True)
 def png(w, h, rgb):
     c = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     return b"\x89PNG\r\n\x1a\n" + c(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + c(b"IDAT", zlib.compress((b"\0" + bytes(rgb) * w) * h)) + c(b"IEND", b"")
