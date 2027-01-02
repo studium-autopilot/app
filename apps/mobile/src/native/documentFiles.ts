@@ -74,10 +74,10 @@ export interface DeviceMarker {
   set(): Promise<boolean>;
   /**
    * The folder the downloaded files are in while it can be read, null while it can't; absent where it is always the same and
-   * readable (iOS's own container). On Windows the student can move it, and its drive can be unplugged. Android's picked folder can't be read until the student picks it again after a restore or a
+   * readable (iOS's own container). On Windows the student can move it, and its drive can be unplugged; undefined until they did. Android's picked folder can't be read until the student picks it again after a restore or a
    * reinstall (`adoptContainer`), and another folder picked holds other files (`settleContainer`).
    */
-  folder?(): Promise<string | null>;
+  folder?(): Promise<string | null | undefined>;
 }
 
 export const deviceMarker: DeviceMarker | null = native
