@@ -111,14 +111,21 @@ describe("the days and attempts", () => {
     }
   });
 
+  it("to pass: 4,0 at most, averages cut after two decimals", () => {
+    for (const id of department)
+      expect(procedure(id).passing, id).toMatchObject({ passedUpTo: 4, averageDecimals: 2, averageCut: true });
+  });
+
   it("end no programme after a last semester but the teaching parts, and name no day for choosing a track", () => {
     for (const id of [...MAJORS, ...MINORS, ...MASTERS]) {
       expect(studyRulesOf(id)?.allExamsBy ?? null, id).toBeNull();
       expect(studyRulesOf(id)?.trackChoice, id).toBeNull();
     }
-    for (const id of TEACHING)
-      for (const rules of Object.values(bundledCatalog(id).rules))
-        expect(rules.maxStudySemesters, id).toBe(id.startsWith("bed") ? 12 : 8);
+    for (const id of TEACHING) {
+      const last = id.startsWith("bed") ? 12 : 8;
+      expect(studyRulesOf(id)?.allExamsBy?.studySemester, id).toBe(last);
+      for (const rules of Object.values(bundledCatalog(id).rules)) expect(rules.maxStudySemesters, id).toBe(last);
+    }
   });
 });
 

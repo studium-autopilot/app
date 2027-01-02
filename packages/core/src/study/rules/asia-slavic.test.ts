@@ -234,10 +234,10 @@ describe("the Fachnote and Gesamtnote", () => {
       5: 2.7,
       10: 2.0,
       11: 1.3,
-      14: 1.7,
+      14: 1.0,
     });
-    // (6 · 5,4 + 9 · 3,7 + 12 · 3,6 + 15 · 3,3) / 90 = 1,76; 1,32 + 0,425 = 1,745.
-    expect(gradeOf("ma-sinologie-po2020", "modern", china)).toBe(1.74);
+    // (6 · 5,4 + 9 · 3,7 + 12 · 3,6 + 15 · 3,3) / 90 = 1,76; 0,75 · 1,76 + 0,25 · 1,0 = 1,57.
+    expect(gradeOf("ma-sinologie-po2020", "modern", china)).toBe(1.57);
     const korea = graded("KOR-MA-", { "01": 1.7, "02": 2.0, "03": 1.3, "04": 2.3, "06": 1.0, "07": 1.7, "08": 2.0 });
     // (12 · 4,0 + 15 · 6,0) / 81 = 1,7037…; 0,7 · 1,7037… + 0,3 · 2,0 = 1,7925….
     expect(gradeOf("ma-koreanistik-po2019", "standard", korea)).toBe(1.79);
