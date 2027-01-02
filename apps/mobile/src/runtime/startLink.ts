@@ -26,6 +26,20 @@ export function routeOfLink(link: string): string {
   return link.replace(/^[a-z][\w+.-]*:\/\//i, "/").replace(/^\/+/, "/");
 }
 
+let started = false;
+
+/**
+ * The link a start on Android is for. After Android ended the process it brings the old activity back and hands it the tapped link
+ * before JavaScript listens, while the router still asks for the link that activity was made with: a tap on a widget opened Heute,
+ * or the page of an earlier tap. expo-linking keeps the newest one (`newest`). Only for the process's first start: later it may be
+ * one the student has long opened, and the app icon would open it again.
+ */
+export function linkOfStart(link: string, newest: string | null): string {
+  const first = !started;
+  started = true;
+  return first ? (newest ?? link) : link;
+}
+
 export function holdStartLink(link: string): void {
   held = { route: routeOfLink(link), running: shown };
   for (const listener of listeners) listener();
