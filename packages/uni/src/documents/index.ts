@@ -11,12 +11,14 @@ export {
   MIRROR_MAX_BYTES,
   manifestFile,
   mirrorCandidates,
+  mirrorDocuments,
   mirrorEntry,
   mirrorManifest,
   readManifest,
   withinMirrorLimit,
   type ManifestFile,
   type MirrorCandidate,
+  type MirrorDocuments,
   type MirrorEntry,
 } from "./mirrorManifest";
 export {

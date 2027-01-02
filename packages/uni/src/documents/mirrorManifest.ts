@@ -107,6 +107,32 @@ export async function mirrorCandidates(store: DocumentStore): Promise<MirrorCand
   return mirrorCandidatesOf({ tree, states });
 }
 
+/** The files to copy, and what became of the others, by the ids ILIAS has for them. */
+export interface MirrorDocuments {
+  candidates: MirrorCandidate[];
+  /** The documents whose file the student deleted, with the download it was; null when that isn't known. */
+  deleted: ReadonlyMap<string, number | null>;
+  /** Documents ILIAS has under a new id, by the one before. One ILIAS shows again is a document of its own. */
+  replaced: ReadonlyMap<string, string>;
+}
+
+/** All of it from one look at the rows: a refresh may give a file its new id while the files of an earlier look are hashed. */
+export async function mirrorDocuments(store: DocumentStore): Promise<MirrorDocuments> {
+  const [tree, states] = await Promise.all([loadTree(store), store.states()]);
+  const rows = [...tree.documents.values()];
+  return {
+    candidates: mirrorCandidatesOf({ tree, states }),
+    deleted: new Map(rows.filter((row) => row.deletedAt !== null).map((row) => [row.id, row.downloadedAt])),
+    replaced: new Map(
+      rows.flatMap((row) =>
+        (row.replaces ?? [])
+          .filter((before) => !tree.documents.has(before))
+          .map((before): [string, string] => [before, row.id]),
+      ),
+    ),
+  };
+}
+
 /**
  * The entries within the mirror's limit as they are on disk now: a file the student's edits grew past it stays home, as a
  * download over it never went (`mirrorCandidatesOf` checks only the size the sync wrote).

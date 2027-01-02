@@ -8,8 +8,9 @@
 import {
   MIRROR_MAX_BYTES,
   mirrorEntry,
-  mirrorCandidates,
+  mirrorDocuments,
   withinMirrorLimit,
+  type MirrorDocuments,
   type MirrorEntry,
 } from "@studium-autopilot/uni";
 import type { Runtime } from "../runtime";
@@ -17,14 +18,10 @@ import type { FileHash, MirrorValues } from "./values";
 
 type Hashes = Record<string, FileHash>;
 
-export interface DiskEntries {
+export interface DiskEntries extends Pick<MirrorDocuments, "deleted" | "replaced"> {
   entries: MirrorEntry[];
   /** The hash cache for the files of `entries` and for those that can't be read now; the rest is dropped. */
   hashes: Hashes;
-  /** The documents whose file the student deleted, with the download it was; null when that isn't known. */
-  deleted: ReadonlyMap<string, number | null>;
-  /** Documents ILIAS has under a new id, by the one before. */
-  replaced: ReadonlyMap<string, string>;
 }
 
 export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
@@ -32,7 +29,8 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
   const cache: MirrorValues["hashes"] = rt.device.mirror.hashes;
   const hashes: Hashes = {};
   const entries: MirrorEntry[] = [];
-  for (const candidate of await mirrorCandidates(rt.docs.store)) {
+  const { candidates, deleted, replaced } = await mirrorDocuments(rt.docs.store);
+  for (const candidate of candidates) {
     const info = await files.stat(candidate.path).catch(() => null);
     const { synced, downloadedAt } = candidate;
     const last = cache[candidate.id];
@@ -63,15 +61,12 @@ export async function diskEntries(rt: Runtime): Promise<DiskEntries> {
     if (sha256 !== synced.sha256) hashes[candidate.id] = { size, modifiedAt, sha256, downloadedAt };
     entries.push(mirrorEntry(candidate, { sha256, size }));
   }
-  const rows = await rt.docs.store.documents();
   return {
     // One the student's notes grew past the limit never goes: counted in, it would ask the server at every push.
     entries: withinMirrorLimit(entries),
     hashes,
-    deleted: new Map(
-      rows.flatMap((row): [string, number | null][] => (row.deletedAt === null ? [] : [[row.id, row.downloadedAt]])),
-    ),
-    replaced: new Map(rows.flatMap((row) => (row.replaces ?? []).map((before): [string, string] => [before, row.id]))),
+    deleted,
+    replaced,
   };
 }
 

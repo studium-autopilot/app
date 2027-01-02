@@ -118,8 +118,10 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   }
   for (const file of server) {
     const one = last.get(idOf(file));
-    if (one && !file.kept && !gone.has(file.sha256) && age(file) > age(one.file))
-      last.set(idOf(file), { file, downloadedAt: mine[idOf(file)]?.downloadedAt ?? one.downloadedAt });
+    // The order is that of one download, its file without notes first; an upload of another one has no place in it.
+    const same = one?.downloadedAt === mine[idOf(file)]?.downloadedAt;
+    if (one && same && !file.kept && !gone.has(file.sha256) && age(file) > age(one.file))
+      last.set(idOf(file), { ...one, file });
   }
   const others: ManifestFile[] = [...last.values()].map((one) => one.file);
   const dropped = new Set<string>();

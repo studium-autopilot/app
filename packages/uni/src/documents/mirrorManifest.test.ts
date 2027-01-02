@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   manifestFile,
   mirrorCandidates,
+  mirrorDocuments,
   mirrorEntry,
   mirrorManifest,
   readManifest,
@@ -36,6 +37,25 @@ describe("mirror manifest", () => {
     expect(candidates.map((c) => [c.id, c.path, c.moduleCode])).toEqual([
       ["1001", `${B110_FOLDER}/B110 Folien.pdf`, "B110"],
     ]);
+  });
+
+  it("knows a file by its new id until ILIAS shows the old one again", async () => {
+    const h = createHarness();
+    const upload = (ref: string) => h.ilias.files.set(ref, pdf(`Folien ${ref}`));
+    const listed = async (...refs: string[]) => {
+      oneCourse(
+        h,
+        refs.map((ref) => file(ref, "Folien")),
+      );
+      refs.forEach(upload);
+      h.clock.advance(3_600_000);
+      await h.sync();
+      const { candidates, replaced } = await mirrorDocuments(h.store);
+      return { ids: candidates.map((one) => one.id).sort(), replaced: [...replaced] };
+    };
+    expect(await listed("1001")).toEqual({ ids: ["1001"], replaced: [] });
+    expect(await listed("1005")).toEqual({ ids: ["1005"], replaced: [["1001", "1005"]] });
+    expect(await listed("1001", "1005")).toEqual({ ids: ["1001", "1005"], replaced: [] });
   });
 
   it("writes deterministic sorted manifests, marks edited hashes and validates readManifest", () => {
