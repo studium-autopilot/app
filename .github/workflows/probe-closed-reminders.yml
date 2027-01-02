@@ -9,6 +9,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.sha }}
 jobs:
   hosted:
+    if: contains(github.event.head_commit.message, '[hosted]')
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -33,3 +34,30 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: vm, path: out, retention-days: 7 }
+  task:
+    if: contains(github.event.head_commit.message, '[task]')
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: bash probe/assemble.sh package
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File probe/task.ps1 -Package "$PWD\package"
+  cost:
+    if: contains(github.event.head_commit.message, '[cost]')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, path: probe-branch }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, ref: feat/windows-requests, path: app }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { package_json_file: app/package.json }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - working-directory: app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @studium-autopilot/desktop run build -- --web
+          powershell -NoProfile -ExecutionPolicy Bypass -File ../probe-branch/probe/cost.ps1

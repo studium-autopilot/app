@@ -14,6 +14,15 @@ log(`started ${JSON.stringify(process.argv.slice(1))} store=${process.windowsSto
 app.whenReady().then(() => {
   Notification.handleActivation((details) => { log(`activated ${JSON.stringify(details)}`); window?.loadURL(`data:text/html,<h1>Opened ${encodeURIComponent(details.arguments)}</h1>`); });
   let window;
+  if (process.argv.includes("--refresh")) {
+    window = new BrowserWindow({ show: false }); window.loadURL("data:text/html,<h1>Refresh</h1>");
+    let ticks = 0;
+    setInterval(() => {
+      log(`refresh ${++ticks * 15} s, ${Math.round(app.getAppMetrics().reduce((sum, one) => sum + one.memory.privateBytes, 0) / 1024)} MB`);
+      if (ticks === 16) { log("refresh done"); app.quit(); }
+    }, 15_000);
+    return;
+  }
   const plan = join(folder, "plan.json");
   if (!existsSync(plan)) { window = new BrowserWindow({ width: 700, height: 400 }); window.loadURL("data:text/html,<h1>Start page</h1>"); return; }
   const { task, reminders } = JSON.parse(readFileSync(plan, "utf8").replace(/^\uFEFF/, ""));

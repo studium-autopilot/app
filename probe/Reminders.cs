@@ -7,7 +7,11 @@ using Windows.ApplicationModel.Background; using Windows.Data.Xml.Dom; using Win
 
 [ComVisible(true), ClassInterface(ClassInterfaceType.None), Guid("6B1D3C0E-5F0B-4C57-9B62-2A6F4E1C7D10"), ComSourceInterfaces(typeof(IBackgroundTask))]
 public class Tick : IBackgroundTask {
-  [MTAThread] public void Run(IBackgroundTaskInstance task) { Program.Log("task ran: " + task.Task.Name); Program.Done.Set(); }
+  [MTAThread] public void Run(IBackgroundTaskInstance task) { Program.Log("task ran: " + task.Task.Name);
+    // The refresh: the app without a window, a process of its own, so that the task itself is over at once.
+    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Probe.exe"), "--refresh") { UseShellExecute = false }); Program.Log("started the app without a window"); }
+    catch (Exception e) { Program.Log("could not start the app: " + e.Message); }
+    Program.Done.Set(); }
 }
 static class Program {
   public static readonly ManualResetEvent Done = new ManualResetEvent(false);
