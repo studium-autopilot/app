@@ -1,0 +1,10 @@
+﻿# Store package, round 9: a tap that brings the app to the front.
+param([string]$Out, [string]$Probe)
+. "$Probe\store\lib.ps1"; Down; function Mine { Get-Process widgets -ErrorAction SilentlyContinue | ? { $_.Path -like 'C:\store*' } | Stop-Process -Force; Start-Sleep 1 }
+Press '^No$' ([Windows.Automation.AutomationElement]::RootElement); $n = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'; $g = 'C:\Windows\Microsoft.NET\assembly\GAC_MSIL'
+$refs = @("$n\System.Runtime.WindowsRuntime.dll", 'C:\store\Microsoft.Windows.Widgets.winmd') + @('System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime' | % { (Get-ChildItem "$g\$_" -Recurse -Filter "$_.dll")[0].FullName }) + @('Windows.Data', 'Windows.Foundation' | % { "C:\Windows\System32\WinMetadata\$_.winmd" })
+Copy-Item C:\store\app\widgets.exe C:\out\widgets-built.exe; Mine; & "$n\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ "/out:C:\store\app\widgets.exe" ($refs | % { "/r:$_" }) "$Probe\store\Front.cs"; "compiled $LASTEXITCODE"
+$url = [IO.File]::ReadAllText($file); $execute = $url -replace '"selectAction":\{"type":"Action.OpenUrl","title":"\$\{opens\}","url":"\$\{link\}"\}', '"selectAction":{"type":"Action.Execute","verb":"open","title":"${opens}","data":{"link":"${link}"}}'; "execute again: $($execute -notmatch 'OpenUrl')"; [IO.File]::WriteAllText($file, $execute)
+Up; Start-Sleep 4; Click 150 560; Start-Sleep 4; "app open, in front: '$([Fg]::Title())'"; Shot '1-open'; Get-Content C:\out\front.log; Down
+Get-Process 'Studium Autopilot' | Stop-Process -Force; Start-Sleep 2; Up; Start-Sleep 3; Click 150 560; Start-Sleep 10; "app closed before, in front: '$([Fg]::Title())'"; Shot '2-closed'; Get-Content C:\out\front.log
+'== the board''s own link, a second time'; Down; Mine; [IO.File]::WriteAllText($file, $url); Up; Start-Sleep 4; Click 150 560; Start-Sleep 4; Press '^Yes$' ([Windows.Automation.AutomationElement]::RootElement); Start-Sleep 3; Shot '3-yes'; Up; Start-Sleep 3; Click 150 560; Start-Sleep 4; Shot '4-again'; "in front: '$([Fg]::Title())'"
