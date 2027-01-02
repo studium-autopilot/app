@@ -5,8 +5,9 @@ Stop-Process -Name WWAHost, wsl, WindowsTerminal -Force -ErrorAction SilentlyCon
 & "$Package\setup.ps1" -From $Package -Share C:\share | Select-Object -Last 1
 . C:\probe\lib.ps1
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -ReferencedAssemblies System.Runtime.WindowsRuntime, 'C:\Windows\System32\WinMetadata\Windows.ApplicationModel.winmd', 'C:\Windows\System32\WinMetadata\Windows.Foundation.winmd' -IgnoreWarnings -TypeDefinition @'
+Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
+[ComImport, Guid("7D13D534-FD12-43CE-8C22-EA1FF13C06DF"), InterfaceType(ComInterfaceType.InterfaceIsIInspectable)] interface ITask { void Run(IntPtr instance); }
 public class Hand {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e);
@@ -15,7 +16,7 @@ public class Hand {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr w, out uint p); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr w, StringBuilder t, int n);
   public static string Visible(int[] pids) { var all = new List<string>(); EnumWindows((w, l) => { uint p; GetWindowThreadProcessId(w, out p); if (IsWindowVisible(w) && Array.IndexOf(pids, (int)p) >= 0) { var t = new StringBuilder(99); GetWindowText(w, t, 99); all.Add("'" + t + "'"); } return true; }, IntPtr.Zero); return string.Join(",", all.ToArray()); }
   // As Windows' timed task does: the package's COM class, then Run.
-  public static void RunTask() { ((Windows.ApplicationModel.Background.IBackgroundTask)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("B0A3E5C7-0F4D-4E5B-8E52-6C1A7F0D2E94")))).Run(null); }
+  public static void RunTask() { ((ITask)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("B0A3E5C7-0F4D-4E5B-8E52-6C1A7F0D2E94")))).Run(IntPtr.Zero); }
 }
 '@
 function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); try { $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out\$n.png") } catch { "no picture: $_" } }
