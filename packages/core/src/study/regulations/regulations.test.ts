@@ -51,10 +51,16 @@ describe("regulations", () => {
       "bsc-informatik-po2021",
       "bsc-bioinformatik-po2021",
       "bsc-medieninformatik-po2021",
+      "bsc-medizininformatik-po2021",
       "bsc-kognitionswissenschaft-po2022",
       "msc-informatik-po2021",
       "msc-bioinformatik-po2021",
+      "msc-kognitionswissenschaft-po2018",
+      "msc-kognitionswissenschaft-po2022",
       "msc-machine-learning-po2021",
+      "msc-medieninformatik-po2021",
+      "msc-medizininformatik-po2021",
+      "nf-informatik-po2021",
     ];
     for (const id of informatikIds) {
       const cert = examProcedureOf(id)?.illness.certificate;

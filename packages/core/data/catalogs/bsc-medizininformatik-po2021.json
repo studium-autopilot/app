@@ -1,0 +1,887 @@
+{
+  "id": "bsc-medizininformatik-po2021",
+  "programme": "B.Sc. Medizininformatik",
+  "university": "Universität Tübingen",
+  "department": "informatik",
+  "faculty": "mathnat",
+  "sources": [
+    {
+      "id": "bt",
+      "title": "Studien- und Prüfungsordnung B.Sc. Medizininformatik, Besonderer Teil (AmtlBek 2021 Nr. 10, S. 311)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/medizininformatik-bsc/"
+    },
+    {
+      "id": "brpo",
+      "title": "Bachelorrahmenprüfungsordnung (BRPO 2021), Allgemeiner Teil (AmtlBek 2021 Nr. 4)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/studium/satzungen/medizininformatik-bsc/"
+    },
+    {
+      "id": "mhb",
+      "title": "Modulhandbücher der Bachelorstudiengänge Informatik, Medieninformatik, Bioinformatik und Medizininformatik (Stand 01.10.2026)",
+      "url": "https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/studium/studierende/downloads/modulhandbuecher-und-veranstaltungsverzeichnisse/bachelor-po-2021/"
+    }
+  ],
+  "modules": [
+    {
+      "code": "INFM1010",
+      "title": "Mathematik für Informatik 1: Analysis",
+      "titleEn": "Mathematik für Informatik 1: Analysis",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1110",
+      "title": "Praktische Informatik 1: Deklarative Programmierung",
+      "titleEn": "Praktische Informatik 1: Deklarative Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1410",
+      "title": "Grundlagen der Medizininformatik",
+      "titleEn": "Grundlagen der Medizininformatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1310",
+      "title": "Medizinische Terminologie & Humanbiologie I",
+      "titleEn": "Medizinische Terminologie & Humanbiologie I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 1,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Zwei Klausuren (je 60 Min., je 50 %)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1020",
+      "title": "Mathematik für Informatik 2: Lineare Algebra",
+      "titleEn": "Mathematik für Informatik 2: Lineare Algebra",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (120 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM1120",
+      "title": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "titleEn": "Praktische Informatik 2: Imperative und objektorientierte Programmierung",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEINFM3171",
+      "title": "Einführung in die Internettechnologien",
+      "titleEn": "Einführung in die Internettechnologien",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1320",
+      "title": "Humanbiologie II",
+      "titleEn": "Humanbiologie II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 2,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MEINFM3164",
+      "title": "User Experience (UX)",
+      "titleEn": "User Experience (UX)",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "S06PLQ2",
+      "title": "Geschichte, Theorie und Ethik der Medizin",
+      "titleEn": "Geschichte, Theorie und Ethik der Medizin",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2111",
+      "title": "Praktische Informatik 3: Software Engineering",
+      "titleEn": "Praktische Informatik 3: Software Engineering",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM2310",
+      "title": "Biostatistik",
+      "titleEn": "Biostatistik",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1210",
+      "title": "Physik I",
+      "titleEn": "Physik I",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM2320",
+      "title": "Humanbiologie III",
+      "titleEn": "Humanbiologie III",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 3,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM2330",
+      "title": "Humanbiologie IV",
+      "titleEn": "Humanbiologie IV",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1220",
+      "title": "Physik II",
+      "titleEn": "Physik II",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "BIOINFM2110",
+      "title": "Grundlagen der Bioinformatik",
+      "titleEn": "Grundlagen der Bioinformatik",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "INFM2110",
+      "title": "Praktische Informatik 4: Teamprojekt",
+      "titleEn": "Praktische Informatik 4: Teamprojekt",
+      "ects": 9,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 4,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Hausarbeit und Referat (Teamprojekt)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM1510",
+      "title": "Proseminar der Medizininformatik (übK)",
+      "titleEn": "Proseminar der Medizininformatik (übK)",
+      "ects": 3,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Referat und Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM2430",
+      "title": "Telemedizin",
+      "titleEn": "Telemedizin",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur (90 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM3210",
+      "title": "Medizinische Visualisierung",
+      "titleEn": "Medizinische Visualisierung",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Klausur",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM3610",
+      "title": "Studium Professionale (überfachliche berufsfeldorientierte Kompetenzen, übK)",
+      "titleEn": "Studium Professionale (überfachliche berufsfeldorientierte Kompetenzen, übK)",
+      "ects": 6,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je nach Veranstaltung",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM3510",
+      "title": "Wahlpflichtfach Biologie oder Medizin",
+      "titleEn": "Wahlpflichtfach Biologie oder Medizin",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM2510",
+      "title": "Wahlpflichtfach Informatik",
+      "titleEn": "Wahlpflichtfach Informatik",
+      "ects": 6,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur oder mündliche Prüfung (60 Min.)",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM3110",
+      "title": "Wahlpflichtfach Medizininformatik / Bioinformatik",
+      "titleEn": "Wahlpflichtfach Medizininformatik / Bioinformatik",
+      "ects": 12,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Je Veranstaltung: Klausur oder Hausarbeit",
+      "countsTowardDegree": true
+    },
+    {
+      "code": "MDZINFM3999",
+      "title": "Bachelorarbeit incl. Vortrag",
+      "titleEn": "Bachelorarbeit incl. Vortrag",
+      "ects": 15,
+      "graded": true,
+      "areas": [],
+      "recommendedSemester": 6,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "assessment": "Bachelorarbeit (12 CP) und Referat (3 CP)",
+      "countsTowardDegree": true
+    }
+  ],
+  "areas": [],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Medizininformatik"
+    }
+  ],
+  "undecidedTrack": "standard",
+  "rules": {
+    "standard": {
+      "totalEcts": 180,
+      "regularStudySemesters": 6,
+      "maxStudySemesters": 10,
+      "additionalMaxEcts": 30,
+      "blocks": [
+        {
+          "id": "compulsory",
+          "name": "Pflichtmodule",
+          "ects": {
+            "min": 135,
+            "max": 135
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "INFM1010",
+              "INFM1110",
+              "MDZINFM1410",
+              "MDZINFM1310",
+              "INFM1020",
+              "INFM1120",
+              "MEINFM3171",
+              "MDZINFM1320",
+              "MEINFM3164",
+              "S06PLQ2",
+              "INFM2111",
+              "MDZINFM2310",
+              "MDZINFM1210",
+              "MDZINFM2320",
+              "MDZINFM2330",
+              "MDZINFM1220",
+              "BIOINFM2110",
+              "INFM2110",
+              "MDZINFM1510",
+              "MDZINFM2430",
+              "MDZINFM3210"
+            ]
+          }
+        },
+        {
+          "id": "uebk",
+          "name": "Studium Professionale (übK)",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MDZINFM3610"
+          }
+        },
+        {
+          "id": "biology",
+          "name": "Wahlpflichtfach Biologie oder Medizin",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MDZINFM3510"
+          }
+        },
+        {
+          "id": "computerScience",
+          "name": "Wahlpflichtfach Informatik",
+          "ects": {
+            "min": 6,
+            "max": 6
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MDZINFM2510"
+          }
+        },
+        {
+          "id": "medicalInformatics",
+          "name": "Wahlpflichtfach Medizininformatik / Bioinformatik",
+          "ects": {
+            "min": 12,
+            "max": 12
+          },
+          "pool": {
+            "kind": "own",
+            "module": "MDZINFM3110"
+          }
+        },
+        {
+          "id": "thesis",
+          "name": "Bachelorarbeit (Abschlussmodul)",
+          "ects": {
+            "min": 15,
+            "max": 15
+          },
+          "pool": {
+            "kind": "modules",
+            "codes": [
+              "MDZINFM3999"
+            ]
+          }
+        }
+      ],
+      "sums": [],
+      "grade": {
+        "groups": [
+          {
+            "blocks": [
+              "compulsory",
+              "biology",
+              "computerScience",
+              "medicalInformatics",
+              "thesis"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "orientation": {
+        "modules": [
+          "INFM1110",
+          "INFM1120",
+          "MDZINFM1310"
+        ],
+        "requiredEcts": 15,
+        "deadlineStudySemester": 3,
+        "groups": [
+          {
+            "modules": [
+              "INFM1110",
+              "INFM1120"
+            ],
+            "requiredEcts": 9
+          },
+          {
+            "modules": [
+              "MDZINFM1310"
+            ],
+            "requiredEcts": 6
+          }
+        ]
+      },
+      "thesis": "MDZINFM3999",
+      "modelPlan": [
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1010"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 9,
+          "code": "INFM1110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MDZINFM1410"
+        },
+        {
+          "kind": "module",
+          "studySemester": 1,
+          "ects": 6,
+          "code": "MDZINFM1310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1020"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 9,
+          "code": "INFM1120"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MEINFM3171"
+        },
+        {
+          "kind": "module",
+          "studySemester": 2,
+          "ects": 6,
+          "code": "MDZINFM1320"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MEINFM3164"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "S06PLQ2"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "INFM2111"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 3,
+          "code": "MDZINFM2310"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MDZINFM1210"
+        },
+        {
+          "kind": "module",
+          "studySemester": 3,
+          "ects": 6,
+          "code": "MDZINFM2320"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MDZINFM2330"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 6,
+          "code": "MDZINFM1220"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "BIOINFM2110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 4,
+          "ects": 9,
+          "code": "INFM2110"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 3,
+          "code": "MDZINFM1510"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MDZINFM2430"
+        },
+        {
+          "kind": "module",
+          "studySemester": 5,
+          "ects": 6,
+          "code": "MDZINFM3210"
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "computerScience"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 6,
+          "blocks": [
+            "biology"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 5,
+          "ects": 3,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "module",
+          "studySemester": 6,
+          "ects": 15,
+          "code": "MDZINFM3999"
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 3,
+          "blocks": [
+            "uebk"
+          ]
+        },
+        {
+          "kind": "block",
+          "studySemester": 6,
+          "ects": 12,
+          "blocks": [
+            "medicalInformatics"
+          ]
+        }
+      ]
+    }
+  },
+  "grades": {
+    "steps": [
+      1,
+      1.3,
+      1.7,
+      2,
+      2.3,
+      2.7,
+      3,
+      3.3,
+      3.7,
+      4,
+      5
+    ],
+    "passedUpTo": 4,
+    "decimals": 1
+  },
+  "gaps": [
+    {
+      "id": "uebkGrade",
+      "modules": [],
+      "note": "The handbook (S. 6) says every module is graded 'bis auf die Module des Studiums Professionale', its module page (S. 146) prints 'b' (graded) and BT § 16 counts all graded modules. Read as ungraded, like MEINFM6120 of the bundled B.Sc. Medieninformatik."
+    },
+    {
+      "id": "electiveModules",
+      "modules": [],
+      "note": "The four elective modules hold several separately examined courses, so their blocks are own-courses pools with the module standing for the block once done. The bundled sister Bachelors put theirs in a 'modules' pool; both fit the type."
+    },
+    {
+      "id": "handbookTable",
+      "modules": [],
+      "note": "The handbook's table (S. 116) misprints codes (MEINFM, MDZINFM31110) and gives übK 6 CP beside the two übK modules; BT and module pages agree with each other and are followed."
+    },
+    {
+      "id": "terms",
+      "modules": [
+        "INFM2110"
+      ],
+      "note": "The handbook prints no Turnus; terms are the plan's (winter start only). INFM2110's come from the bundled catalogs."
+    },
+    {
+      "id": "abroad",
+      "modules": [],
+      "note": "The BT and the handbook name no semester for studying abroad; the department's page says from the third semester."
+    }
+  ],
+  "unchecked": [
+    {
+      "note": "Thesis admission: of the 120 CP, 108 must be from compulsory modules.",
+      "source": "BT § 11, S. 315"
+    },
+    {
+      "note": "The Wahlpflichtfächer Informatik, Bioinformatik and Medizininformatik may take courses of the corresponding Masters.",
+      "source": "MHB Bachelor S. 117"
+    },
+    {
+      "note": "Wahlpflichtfach Medizininformatik / Bioinformatik: 6 CP each in Bioinformatik and Medizininformatik by the handbook ('jeweils 6 LP'); the BT has one module of 12 CP.",
+      "source": "MHB Bachelor S. 117; BT § 5 Abs. 1, S. 313"
+    },
+    {
+      "note": "übK: 21 CP in all, 15 of them inside INFM2110, MDZINFM1510 and S06PLQ2.",
+      "source": "BT § 5 Abs. 2, S. 313"
+    },
+    {
+      "note": "The Studienberatung may invite a student with fewer than 90 CP by the end of the 5th study semester.",
+      "source": "BT § 15, S. 315"
+    },
+    {
+      "note": "Retakes to improve a passed exam are not possible.",
+      "source": "BT § 12, S. 315"
+    },
+    {
+      "note": "A module imported from another department may follow that department's exam rules: \"Für die importierten Module kann auch auf die Regelungen des Bereichs, aus dem die in diesen Modulen absolvierte Veranstaltung stammt, verwiesen werden\". The handbook names none with a withdrawal or retake day of its own.",
+      "source": "BT § 6 S. 3, AmtlBek S. 313"
+    },
+    {
+      "note": "Bachelorarbeit: 4 months processing time.",
+      "source": "BT § 10 Abs. 2, AmtlBek S. 315"
+    }
+  ]
+}

@@ -152,6 +152,54 @@ describe("campusDirectory", () => {
     }
   });
 
+  it("gives each Informatik, maths and physics programme its own adviser and exam office, and no other programme's", () => {
+    const department = (id: Parameters<typeof campusDirectory>[0], suffix: string) =>
+      campusDirectory(id).contacts.filter((c) => c.department !== undefined && c.id.endsWith(suffix));
+    /** Where the card's own mail button writes: an hour's address before the contact's. */
+    const mail = (id: Parameters<typeof campusDirectory>[0], suffix: string) =>
+      department(id, suffix).map((c) => c.hours.find((h) => h.email)?.email ?? c.email);
+    const people = (id: Parameters<typeof campusDirectory>[0], suffix: string) =>
+      department(id, suffix).flatMap((c) => (c.people ?? []).map((p) => `${p.name}, ${p.email ?? ""}`));
+
+    for (const po of ["msc-kognitionswissenschaft-po2022", "msc-kognitionswissenschaft-po2018"] as const) {
+      expect(mail(po, "-studienfachberatung")).toEqual(["studienberatung@kogwis.uni-tuebingen.de"]);
+      expect(people(po, "-pruefungsamt")).toEqual([
+        "Claudia Döring, pruefungsamt.kognitionswissenschaft@uni-tuebingen.de",
+      ]);
+    }
+    for (const id of ["bsc-medizininformatik-po2021", "msc-medizininformatik-po2021"] as const) {
+      expect(mail(id, "-studienfachberatung")).toEqual(["medizininformatik@uni-tuebingen.de"]);
+      expect(people(id, "-pruefungsamt")).toEqual([
+        "Susanne Mischorr, pruefungsamt.medizininformatik@uni-tuebingen.de",
+      ]);
+      expect(ids(campusDirectory(id).contacts)).not.toContain("informatik-fachschaft-kogni");
+    }
+    expect(people("bsc-medizininformatik-po2021", "-studienfachberatung").join()).toContain("Prof. Walter");
+    expect(people("msc-medizininformatik-po2021", "-studienfachberatung").join()).toContain("Prof. Pfeifer");
+    expect(people("msc-medieninformatik-po2021", "-pruefungsamt")).toEqual([
+      "Susanne Mischorr, pruefungsamt.medieninformatik@uni-tuebingen.de",
+    ]);
+    // A Nebenfach of 60 CP goes to the Bachelor's office and to the Informatik's advisers, whatever the Hauptfach is.
+    const minor = catalogOf({
+      programme: "hf-politikwissenschaft-po2024",
+      parts: ["hf-politikwissenschaft-po2024", "nf-informatik-po2021"],
+    });
+    const office = campusDirectory(minor).contacts.find((c) => c.id === "informatik-pruefungsamt");
+    expect(office?.people?.map((p) => p.name)).toEqual(["Manuela Wieder"]);
+    expect(office?.hours.map((h) => h.kind)).toEqual(["counter", "appointment"]);
+    const advice = campusDirectory(minor).contacts.find((c) => c.id === "informatik-studienfachberatung");
+    expect(advice?.people?.map((p) => p.name)).toEqual(["Paul Stahl", "Marcel Schoch"]);
+    expect(people("msc-machine-learning-po2021", "-studienfachberatung").join()).toMatch(/^Prof. Hein.*Marcel Schoch/);
+
+    expect(mail("msc-mathematical-physics-po2026", "-mmp-studienfachberatung")).toEqual(["mmp@math.uni-tuebingen.de"]);
+    expect(ids(campusDirectory("msc-mathematik-po2026").contacts)).not.toContain("mathematik-mmp-studienfachberatung");
+    // The coordinator sits in the C-Bau, not in the D-Bau with the advisers of B.Sc. and M.Sc. Physik.
+    expect(
+      department("msc-astro-and-particle-physics-po2017", "-studienfachberatung").map((c) => c.address.street),
+    ).toEqual(["Auf der Morgenstelle 10"]);
+    expect(ids(department("msc-physik-po2025", "-studienfachberatung"))).toEqual(["physik-studienfachberatung"]);
+  });
+
   it("gives each Lehramt student their own subject's adviser and pages, and NwT's only to NwT", () => {
     const advisers = (id: Parameters<typeof campusDirectory>[0], department: string) =>
       campusDirectory(id)

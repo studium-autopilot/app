@@ -5,6 +5,7 @@
 import type { StudyRules } from "../types";
 import { ANGLISTIK_RULES } from "./anglistik";
 import { ANGLISTIK_AMERIKANISTIK_RULES } from "./anglistikAmerikanistik";
+import { ASTRO_PARTICLE_PHYSICS_RULES } from "./astroParticlePhysics";
 import { BIOCHEMIE_RULES } from "./biochemie";
 import { BILDUNGSWISSENSCHAFTEN_RULES } from "./bildungswissenschaften";
 import { BIOLOGIE_RULES } from "./biologie";
@@ -28,10 +29,12 @@ import { INTERNATIONALE_LITERATUREN_RULES } from "./internationaleLiteraturen";
 import { ISLAMISCHE_RELIGIONSLEHRE_RULES } from "./islamischeReligionslehre";
 import { JURA_RULES } from "./jura";
 import { KATHOLISCHE_THEOLOGIE_RULES } from "./katholischeTheologie";
+import { KOGNITIONSWISSENSCHAFT_MASTER_RULES } from "./kognitionswissenschaftMaster";
 import { KOREANISTIK_RULES } from "./koreanistik";
 import { KUNSTGESCHICHTE_RULES } from "./kunstgeschichte";
 import { LATEIN_RULES } from "./latein";
 import { MATHEMATIK_RULES } from "./mathematik";
+import { MATHEMATIK_BSC_MSC_RULES } from "./mathematikBscMsc";
 import { MEDIENWISSENSCHAFT_RULES } from "./medienwissenschaft";
 import { MEDIENWISSENSCHAFT_BACHELOR_RULES } from "./medienwissenschaftBachelor";
 import { NEUPHILOLOGIE_RULES } from "./neuphilologie";
@@ -65,6 +68,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...INTERNATIONALE_LITERATUREN_RULES,
   ...RHETORIK_RULES,
   ...PSYCHOLOGIE_RULES,
+  ...KOGNITIONSWISSENSCHAFT_MASTER_RULES,
   ...INFORMATIK_RULES,
   ...INFORMATIK_LEHRAMT_RULES,
   ...ERZIEHUNGSWISSENSCHAFT_RULES,
@@ -76,6 +80,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...POLITIKWISSENSCHAFT_ALT_RULES,
   ...EKW_RULES,
   ...EKW_PART_RULES,
+  ...ASTRO_PARTICLE_PHYSICS_RULES,
   ...PHYSIK_RULES,
   ...NWT_RULES,
   ...CHEMIE_RULES,
@@ -94,6 +99,7 @@ export const PROGRAMME_RULES: readonly StudyRules[] = [
   ...KUNSTGESCHICHTE_RULES,
   ...LATEIN_RULES,
   ...MATHEMATIK_RULES,
+  ...MATHEMATIK_BSC_MSC_RULES,
   ...MEDIENWISSENSCHAFT_BACHELOR_RULES,
   ...PHILOSOPHIE_RULES,
   ...ROMANISTIK_RULES,
