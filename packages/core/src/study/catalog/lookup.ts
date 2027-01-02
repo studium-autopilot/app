@@ -1,6 +1,7 @@
 /** Lookups over a programme catalog. Plain scans: a catalog of a few hundred modules makes an index unnecessary. */
 import { asWord, moduleCodeInText, moduleCodesInText, type ModuleCode } from "../../moduleCode";
 import type { StudyProfile } from "../profile";
+import { moduleNamedBy } from "./courseTitle";
 import { parseSemesterName } from "../semester/semesterName";
 import type { AmountUnit, ModuleFacts, ProgrammeCatalog, TrackChoice, TrackId } from "../rules/types";
 
@@ -15,7 +16,8 @@ export function catalogModule(catalog: ProgrammeCatalog, code: ModuleCode): Modu
  * since among the student's own modules it names one, but never inside or running into another module's distinctive code ("OC1" in
  * "BCH-M-OC1", "Bio-MIB" in "Bio-MIB-207", the M.Sc.'s MIB-207 as its handbook prints it). So a code
  * the catalog lacks doesn't hide a later one it has: a room ("OC1 Organische Chemie (Raum C102)", C102 has a WiWi code's form) or a
- * cross-listing ("B110 / QDS-ML3" for a QDS student).
+ * cross-listing ("B110 / QDS-ML3" for a QDS student). Where the faculty prints no codes, the module's own name stands for one
+ * (`moduleNamedBy`).
  */
 export function catalogModuleInText(catalog: ProgrammeCatalog, text: string): ModuleFacts | null {
   let find = finders.get(catalog);
@@ -23,7 +25,7 @@ export function catalogModuleInText(catalog: ProgrammeCatalog, text: string): Mo
     find = codeFinder(catalog);
     finders.set(catalog, find);
   }
-  return find(text);
+  return find(text) ?? (catalog.coursesByTitle ? moduleNamedBy(catalog, text) : null);
 }
 
 /**

@@ -14,11 +14,12 @@ import { loginLock } from "../../runtime/loginLock";
 import { DenseRow, milestoneLabel, ORIENTATION_LABEL, RowGroup, Screen } from "../../ui";
 import { FolderEntryRow } from "../documents/EntryRows";
 import { openFolder } from "../documents/openFolder";
-import { folderTitle, otherIliasCourses } from "../documents/folderText";
+import { folderTitle, iliasGroups, otherIliasCourses } from "../documents/folderText";
 import { useNow } from "../model/useNow";
 import { useRefresh } from "../model/useRefresh";
 import { VpnNotice } from "../shared/VpnNotice";
 import { AreasCard } from "./AreasCard";
+import { ExamRows } from "./ExamRows";
 import { GradeCard } from "./GradeCard";
 import { OtherProgrammeStudy } from "./OtherProgrammeStudy";
 import { OwnCourses } from "./OwnCourses";
@@ -130,6 +131,11 @@ function ProgrammeStudy() {
           ))}
         </RowGroup>
       ) : null}
+      <ExamRows
+        study={study}
+        today={today}
+        studySemester={timeline.beforeStart ? null : timeline.current.studySemester}
+      />
       <StudyTimeline
         study={study}
         progress={progress}
@@ -146,20 +152,22 @@ function ProgrammeStudy() {
       {courseBlocks.map((block) => (
         <OwnCourses key={block.id} block={block} />
       ))}
-      {withDocuments && otherCourses.length ? (
-        <RowGroup label="Weitere Kurse und Gruppen in ILIAS">
-          {otherCourses.map((folder) => (
-            <FolderEntryRow
-              key={folder.id}
-              folder={folder}
-              today={today}
-              title={folderTitle(folder)}
-              news={false}
-              onPress={() => (folder.moduleCode ? open(folder.moduleCode) : openFolder(folder))}
-            />
-          ))}
-        </RowGroup>
-      ) : null}
+      {(withDocuments ? iliasGroups(otherCourses, study.catalog.coursesByTitle === true) : []).map(
+        ({ label, courses }) => (
+          <RowGroup key={label} label={label}>
+            {courses.map((folder) => (
+              <FolderEntryRow
+                key={folder.id}
+                folder={folder}
+                today={today}
+                title={folderTitle(folder)}
+                news={false}
+                onPress={() => (folder.moduleCode ? open(folder.moduleCode) : openFolder(folder))}
+              />
+            ))}
+          </RowGroup>
+        ),
+      )}
       {sources.length ? (
         <RowGroup label="Offizielle Dokumente">
           {sources.map((source) => (

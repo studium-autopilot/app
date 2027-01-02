@@ -47,6 +47,20 @@ describe("myIliasGroups", () => {
     ).toEqual([["M13 Peace Education, Tutorial 1", "PIR-M13"]]);
   });
 
+  it("finds law's lectures by their titles, in the group's heading too, and leaves what is unsure without one", async () => {
+    expect(
+      await groupsOf("stex-rechtswissenschaft-po2019", [
+        group("8", "Fallbesprechung zum Grundkurs Zivilrecht I, Gruppe 4"),
+        group("9", "Gruppe 2", "Sachenrecht WS 2026/27"),
+        group("10", "Lerngruppe", "Examinatorium im Familienrecht"),
+      ]),
+    ).toEqual([
+      ["Fallbesprechung zum Grundkurs Zivilrecht I, Gruppe 4", "FB ZR I"],
+      ["Gruppe 2", "V SachenR"],
+      ["Lerngruppe", null],
+    ]);
+  });
+
   it("reads Wirtschaftswissenschaft's groups as before", async () => {
     expect(
       await groupsOf("ecoba-po2023", [

@@ -216,6 +216,16 @@ export function catalogIssues(catalog: ProgrammeCatalog): string[] {
   }
   for (const gap of catalog.gaps)
     for (const code of gap.modules) if (!codes.includes(code)) issues.push(`gap ${gap.id}: unknown module ${code}`);
+  const { focus } = catalog;
+  for (const code of focus
+    ? [focus.module, focus.exam, ...focus.areas.flatMap((a) => a.courses.map((c) => c.code))]
+    : [])
+    if (code !== undefined && !codes.includes(code)) issues.push(`focus: unknown module ${code}`);
+  for (const course of focus?.areas.flatMap((a) => a.courses) ?? [])
+    if ((course.code === undefined) === (course.title === undefined))
+      issues.push("focus: a course needs a code or a title");
+  if (new Set(focus?.areas.map((a) => a.id)).size !== (focus?.areas.length ?? 0))
+    issues.push("focus: duplicate area id");
   // "Zählt in" stores a block or an area id in one field, so the two must not collide.
   const blocks = new Set(Object.values(catalog.rules).flatMap((rules) => rules.blocks.map((block) => block.id)));
   for (const area of areas) if (blocks.has(area)) issues.push(`area ${area} is also a block id`);

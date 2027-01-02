@@ -160,6 +160,21 @@ export function otherIliasCourses(modules: readonly FolderRow[], listed: Readonl
   return [...others.filter((folder) => !quiet(folder)), ...others.filter(quiet)];
 }
 
+/**
+ * These courses under their labels. Where titles name the lectures (law), the ones that found theirs stand apart from the ones
+ * nothing in the catalog stands for, so a student sees which is which.
+ */
+export function iliasGroups(
+  courses: readonly FolderRow[],
+  byTitle: boolean,
+): { label: string; courses: readonly FolderRow[] }[] {
+  const found = byTitle ? courses.filter((folder) => folder.moduleCode) : [];
+  return [
+    { label: "Lehrveranstaltungen in ILIAS", courses: found },
+    { label: "Weitere Kurse und Gruppen in ILIAS", courses: courses.filter((folder) => !found.includes(folder)) },
+  ].filter((group) => group.courses.length > 0);
+}
+
 /** New files by the module or course they are in: the one with the newest file first, each newest first, as the list comes. */
 export function filesByTopFolder(files: readonly FileRow[]): { topFolderId: string; files: FileRow[] }[] {
   const groups = new Map<string, FileRow[]>();

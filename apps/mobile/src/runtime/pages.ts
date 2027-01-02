@@ -49,8 +49,11 @@ export const SETTINGS_PAGE = {
 
 export type PageHref = (typeof PAGES)[number]["href"] | typeof SETTINGS_PAGE.href;
 
-/** Studium's own pages under it, not modules: the Musterstudienplan (`/studium/musterplan`) and the search (`/studium/suche`). */
-const UNDER_STUDY: ReadonlySet<string> = new Set(["musterplan", "suche"]);
+/**
+ * Studium's own pages under it, not modules: the Musterstudienplan (`/studium/musterplan`), the search (`/studium/suche`) and law's
+ * Schwerpunktbereiche and Freiversuch.
+ */
+const UNDER_STUDY: ReadonlySet<string> = new Set(["musterplan", "suche", "schwerpunkt", "freiversuch"]);
 
 /**
  * What the menu highlights for the open screen: the page whose path it lies under (an event under Termine), or on a module

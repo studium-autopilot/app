@@ -46,6 +46,7 @@
     }
   ],
   "undecidedTrack": "winter",
+  "coursesByTitle": true,
   "grades": {
     "kind": "points",
     "max": 18,
@@ -285,7 +286,12 @@
         "de"
       ],
       "assessment": "Eine Klausur und eine Hausarbeit, je mindestens ausreichend, innerhalb eines Semesters (einschließlich der davorliegenden vorlesungsfreien Zeit)",
-      "countsTowardDegree": true
+      "countsTowardDegree": true,
+      "courses": [
+        "Übung im Zivilrecht für Anfänger",
+        "Grundkurs Zivilrecht II mit Übung für Anfänger",
+        "Grundkurs Zivilrecht II"
+      ]
     },
     {
       "code": "OP StR",
@@ -429,7 +435,11 @@
         "de"
       ],
       "assessment": "Aktive Teilnahme (ein Teil reicht: Besonderer Teil 1 oder 2)",
-      "countsTowardDegree": true
+      "countsTowardDegree": true,
+      "courses": [
+        "Fallbesprechung zum Grundkurs Strafrecht II Besonderer Teil 1",
+        "Fallbesprechung zum Grundkurs Strafrecht II Besonderer Teil 2"
+      ]
     },
     {
       "code": "FB ÖR II",
@@ -555,7 +565,10 @@
         "de"
       ],
       "assessment": "Schriftlich ausgearbeitetes und mündlich vorgetragenes Referat, mindestens ausreichend",
-      "countsTowardDegree": true
+      "countsTowardDegree": true,
+      "courses": [
+        "Seminar: Lehrstuhl"
+      ]
     },
     {
       "code": "PSZ",
@@ -784,7 +797,10 @@
         "de"
       ],
       "assessment": "Im Studium keine Prüfung; Stoff des Staatsexamens",
-      "countsTowardDegree": false
+      "countsTowardDegree": false,
+      "courses": [
+        "Fallbesprechung Sachenrecht"
+      ]
     },
     {
       "code": "V AllgVerwR",
@@ -802,7 +818,10 @@
         "de"
       ],
       "assessment": "Im Studium keine Prüfung; Stoff des Staatsexamens",
-      "countsTowardDegree": false
+      "countsTowardDegree": false,
+      "courses": [
+        "Fallbesprechung Allgemeines Verwaltungsrecht"
+      ]
     },
     {
       "code": "V EuropaR I",
@@ -853,7 +872,10 @@
         "de"
       ],
       "assessment": "Im Studium keine Prüfung; Stoff des Staatsexamens",
-      "countsTowardDegree": false
+      "countsTowardDegree": false,
+      "courses": [
+        "Fallbesprechung Kreditsicherungsrecht"
+      ]
     },
     {
       "code": "V FamR",
@@ -1058,7 +1080,10 @@
         "de"
       ],
       "assessment": "Im Studium keine Prüfung; Stoff des Staatsexamens",
-      "countsTowardDegree": false
+      "countsTowardDegree": false,
+      "courses": [
+        "Strafprozessrecht einschließlich Gerichtsverfassungsrecht"
+      ]
     },
     {
       "code": "V KommunalR",
@@ -1356,6 +1381,1674 @@
       "code": "V JugendStrR",
       "title": "Jugendstrafrecht",
       "titleEn": "Jugendstrafrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Jugendstrafrecht mit Bezügen zum Jugendhilferecht und Familienrecht"
+      ]
+    },
+    {
+      "code": "V KapMR",
+      "title": "Kapitalmarktrecht",
+      "titleEn": "Kapitalmarktrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V KonzernR",
+      "title": "Konzernrecht",
+      "titleEn": "Konzernrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V FinLaw",
+      "title": "Principles of International and European Financial Law",
+      "titleEn": "Principles of International and European Financial Law",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "en"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GesRPraxis II",
+      "title": "Gesellschaftsrecht in der anwaltlichen Praxis II",
+      "titleEn": "Gesellschaftsrecht in der anwaltlichen Praxis II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GesKapRspr II",
+      "title": "Gesellschafts- und Kapitalmarktrecht in der obergerichtlichen und höchstrichterlichen Praxis II",
+      "titleEn": "Gesellschafts- und Kapitalmarktrecht in der obergerichtlichen und höchstrichterlichen Praxis II",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB GesR",
+      "title": "Fallbesprechung Schwerpunktbereich 1a",
+      "titleEn": "Fallbesprechung Schwerpunktbereich 1a",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ÖkonTheorie",
+      "title": "Einführung in die ökonomische Theorie des privaten Wirtschaftsrechts",
+      "titleEn": "Einführung in die ökonomische Theorie des privaten Wirtschaftsrechts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V SteuerR VIII",
+      "title": "Steuerrecht VIII: Recht der Unternehmensbesteuerung (Besteuerung von Einzelunternehmen, Personengesellschaften und Körperschaften)",
+      "titleEn": "Steuerrecht VIII: Recht der Unternehmensbesteuerung (Besteuerung von Einzelunternehmen, Personengesellschaften und Körperschaften)",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht VIII"
+      ]
+    },
+    {
+      "code": "V GesR II",
+      "title": "Gesellschaftsrecht II: Kapitalgesellschaftsrecht",
+      "titleEn": "Gesellschaftsrecht II: Kapitalgesellschaftsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Gesellschaftsrecht II"
+      ]
+    },
+    {
+      "code": "V EuUntR",
+      "title": "Europäisches Unternehmensrecht",
+      "titleEn": "Europäisches Unternehmensrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GesRPraxis I",
+      "title": "Gesellschaftsrecht in der anwaltlichen Praxis I",
+      "titleEn": "Gesellschaftsrecht in der anwaltlichen Praxis I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GesKapRspr I",
+      "title": "Gesellschafts- und Kapitalmarktrecht in der obergerichtlichen und höchstrichterlichen Praxis I",
+      "titleEn": "Gesellschafts- und Kapitalmarktrecht in der obergerichtlichen und höchstrichterlichen Praxis I",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V BankR",
+      "title": "Bankrecht",
+      "titleEn": "Bankrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ArbR III",
+      "title": "Arbeitsrecht III: Betriebsverfassungsrecht",
+      "titleEn": "Arbeitsrecht III: Betriebsverfassungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Arbeitsrecht III"
+      ]
+    },
+    {
+      "code": "V SozVersR II",
+      "title": "Sozialversicherungsrecht II: Recht der gesetzlichen Unfall-, Arbeitslosen- und Rentenversicherung",
+      "titleEn": "Sozialversicherungsrecht II: Recht der gesetzlichen Unfall-, Arbeitslosen- und Rentenversicherung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Sozialversicherungsrecht II"
+      ]
+    },
+    {
+      "code": "V KündSchutz",
+      "title": "Der Kündigungsschutzprozess: Vertiefung im Kündigungsschutz- und Arbeitsprozessrecht",
+      "titleEn": "Der Kündigungsschutzprozess: Vertiefung im Kündigungsschutz- und Arbeitsprozessrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Der Kündigungsschutzprozess",
+        "Kündigungsschutzprozess"
+      ]
+    },
+    {
+      "code": "Koll UntR",
+      "title": "Kolloquium: Praxis des Arbeits- und Unternehmensrechts",
+      "titleEn": "Kolloquium: Praxis des Arbeits- und Unternehmensrechts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Kolloquium zur Praxis des Unternehmensrechts",
+        "Kolloquium zur Praxis des Arbeits- und Unternehmensrechts"
+      ]
+    },
+    {
+      "code": "V ArbR II",
+      "title": "Arbeitsrecht II: Koalitions-, Tarifvertrags- und Arbeitskampfrecht",
+      "titleEn": "Arbeitsrecht II: Koalitions-, Tarifvertrags- und Arbeitskampfrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Arbeitsrecht II"
+      ]
+    },
+    {
+      "code": "V SozVersR I",
+      "title": "Sozialversicherungsrecht I: Allgemeiner Teil und Recht der gesetzlichen Kranken- und Pflegeversicherung",
+      "titleEn": "Sozialversicherungsrecht I: Allgemeiner Teil und Recht der gesetzlichen Kranken- und Pflegeversicherung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Sozialversicherungsrecht I"
+      ]
+    },
+    {
+      "code": "V EuArbR",
+      "title": "Europäisierung des Arbeitsrechts",
+      "titleEn": "Europäisierung des Arbeitsrechts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB ArbR",
+      "title": "Fallbesprechung Arbeitsrecht",
+      "titleEn": "Fallbesprechung Arbeitsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GewRS",
+      "title": "Geistiges Eigentum: Gewerblicher Rechtsschutz (Marken-, Patent- und Musterrecht)",
+      "titleEn": "Geistiges Eigentum: Gewerblicher Rechtsschutz (Marken-, Patent- und Musterrecht)",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Geistiges Eigentum: Gewerblicher Rechtsschutz",
+        "Gewerblicher Rechtsschutz"
+      ]
+    },
+    {
+      "code": "V UrhR",
+      "title": "Geistiges Eigentum: Urheberrecht",
+      "titleEn": "Geistiges Eigentum: Urheberrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Urheberrecht"
+      ]
+    },
+    {
+      "code": "Koll KartellR",
+      "title": "Kolloquium im Kartellrecht",
+      "titleEn": "Kolloquium im Kartellrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V InternetR",
+      "title": "Internetrecht",
+      "titleEn": "Internetrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VersVR",
+      "title": "Versicherungsvertragsrecht",
+      "titleEn": "Versicherungsvertragsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V KartellR",
+      "title": "Kartell- und Wettbewerbsrecht",
+      "titleEn": "Kartell- und Wettbewerbsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V InsolvR I",
+      "title": "Insolvenzrecht I: Grundzüge des Regelinsolvenzverfahrens",
+      "titleEn": "Insolvenzrecht I: Grundzüge des Regelinsolvenzverfahrens",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Insolvenzrecht I"
+      ]
+    },
+    {
+      "code": "V FreiwGbk",
+      "title": "Freiwillige Gerichtsbarkeit und angrenzende Familiensachen",
+      "titleEn": "Freiwillige Gerichtsbarkeit und angrenzende Familiensachen",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Freiwillige Gerichtsbarkeit"
+      ]
+    },
+    {
+      "code": "Koll CommCourts",
+      "title": "Kolloquium Commercial Courts",
+      "titleEn": "Kolloquium Commercial Courts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VisMoot",
+      "title": "Vis Arbitration Moot",
+      "titleEn": "Vis Arbitration Moot",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V InsolvR II",
+      "title": "Insolvenzrecht II: Unternehmensinsolvenzrecht mit seinen internationalen Bezügen",
+      "titleEn": "Insolvenzrecht II: Unternehmensinsolvenzrecht mit seinen internationalen Bezügen",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Insolvenzrecht II"
+      ]
+    },
+    {
+      "code": "V IZVR",
+      "title": "Internationales Zivilverfahrensrecht",
+      "titleEn": "Internationales Zivilverfahrensrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V SchiedsR",
+      "title": "Schiedsgerichtsbarkeit",
+      "titleEn": "Schiedsgerichtsbarkeit",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB ZVR",
+      "title": "Fallbesprechung zum Zivilverfahrens- und Insolvenzrecht",
+      "titleEn": "Fallbesprechung zum Zivilverfahrens- und Insolvenzrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB RömPersErbR",
+      "title": "Fallbesprechung Römisches Personen- und Erbrecht",
+      "titleEn": "Fallbesprechung Römisches Personen- und Erbrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V MethL",
+      "title": "Methodenlehre",
+      "titleEn": "Methodenlehre",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Methodenlehre der Rechtswissenschaft"
+      ]
+    },
+    {
+      "code": "Exg RömR",
+      "title": "Exegese zum römischen Privatrecht mit Seminararbeit",
+      "titleEn": "Exegese zum römischen Privatrecht mit Seminararbeit",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Exegese zum römischen Privatrecht"
+      ]
+    },
+    {
+      "code": "FB RömSchuldSR",
+      "title": "Fallbesprechung Römisches Schuld- und Sachenrecht",
+      "titleEn": "Fallbesprechung Römisches Schuld- und Sachenrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RomanMoot",
+      "title": "Moot Court in Roman Law",
+      "titleEn": "Moot Court in Roman Law",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V InstZivR",
+      "title": "Institutionen des Zivilrechts in europäischer und historischer Perspektive",
+      "titleEn": "Institutionen des Zivilrechts in europäischer und historischer Perspektive",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V PrivRGesch",
+      "title": "Privatrechtsgeschichte der Neuzeit",
+      "titleEn": "Privatrechtsgeschichte der Neuzeit",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V JurZeitG",
+      "title": "Juristische Zeitgeschichte",
+      "titleEn": "Juristische Zeitgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V LektZeitG",
+      "title": "Lektürekurs zur Juristischen Zeitgeschichte",
+      "titleEn": "Lektürekurs zur Juristischen Zeitgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Exg NRGesch",
+      "title": "Exegese zur Neueren Rechtsgeschichte und Juristischen Zeitgeschichte",
+      "titleEn": "Exegese zur Neueren Rechtsgeschichte und Juristischen Zeitgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Sem NRGesch",
+      "title": "Seminar zur Neueren Rechtsgeschichte und Juristischen Zeitgeschichte",
+      "titleEn": "Seminar zur Neueren Rechtsgeschichte und Juristischen Zeitgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V WirtRGesch",
+      "title": "Wirtschaftsrechtsgeschichte",
+      "titleEn": "Wirtschaftsrechtsgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V RechtRelG",
+      "title": "Recht und Religion in historischer Perspektive",
+      "titleEn": "Recht und Religion in historischer Perspektive",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V PrivRVgl",
+      "title": "Privatrechtsvergleichung",
+      "titleEn": "Privatrechtsvergleichung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Privatrechtsvergleichung I"
+      ]
+    },
+    {
+      "code": "V ReligVerfR",
+      "title": "Religionsverfassungsrecht",
+      "titleEn": "Religionsverfassungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ReligR",
+      "title": "Religionsrecht",
+      "titleEn": "Religionsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V GlobReligG",
+      "title": "Globale Religionsgeschichte",
+      "titleEn": "Globale Religionsgeschichte",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V ReligEU",
+      "title": "Recht und Religion in der EU",
+      "titleEn": "Recht und Religion in der EU",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V LektReligR",
+      "title": "Lektürekurs Recht und Religion",
+      "titleEn": "Lektürekurs Recht und Religion",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VölkerR I",
+      "title": "Völkerrecht I + II: Allgemeines und institutionelles Völkerrecht",
+      "titleEn": "Völkerrecht I + II: Allgemeines und institutionelles Völkerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Völkerrecht I + II",
+        "Völkerrecht I und II"
+      ]
+    },
+    {
+      "code": "V IntWirtR I",
+      "title": "Internationales Wirtschaftsrecht I: Grundlagen, WTO",
+      "titleEn": "Internationales Wirtschaftsrecht I: Grundlagen, WTO",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Internationales Wirtschaftsrecht I"
+      ]
+    },
+    {
+      "code": "FB VölkerR",
+      "title": "Fallbesprechung im Völkerrecht",
+      "titleEn": "Fallbesprechung im Völkerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V VölkerR III",
+      "title": "Völkerrecht III: Internationaler Menschenrechtsschutz, Nebengebiete",
+      "titleEn": "Völkerrecht III: Internationaler Menschenrechtsschutz, Nebengebiete",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Völkerrecht III"
+      ]
+    },
+    {
+      "code": "V IntWirtR II",
+      "title": "Internationales Wirtschaftsrecht II: Investitionsschutz, Handel, Dienstleistungen, Finanzsektor, nationales Außenwirtschaftsrecht",
+      "titleEn": "Internationales Wirtschaftsrecht II: Investitionsschutz, Handel, Dienstleistungen, Finanzsektor, nationales Außenwirtschaftsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Internationales Wirtschaftsrecht II"
+      ]
+    },
+    {
+      "code": "V EuropaR II",
+      "title": "Europarecht II: Vertiefung",
+      "titleEn": "Europarecht II: Vertiefung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Europarecht II"
+      ]
+    },
+    {
+      "code": "V ÖffR III",
+      "title": "Öffentliches Recht III: Internationalrechtliche Dimension des Staatsrechts",
+      "titleEn": "Öffentliches Recht III: Internationalrechtliche Dimension des Staatsrechts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Öffentliches Recht III"
+      ]
+    },
+    {
+      "code": "V IntStrR",
+      "title": "Internationales und Europäisches Straf- und Strafverfahrensrecht",
+      "titleEn": "Internationales und Europäisches Straf- und Strafverfahrensrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "Koll VölkerR",
+      "title": "Repetitorium / Kolloquium: Rechtsprechung im Völkerrecht",
+      "titleEn": "Repetitorium / Kolloquium: Rechtsprechung im Völkerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V TransPrivR",
+      "title": "Transnationales und Europäisches Privatrecht",
+      "titleEn": "Transnationales und Europäisches Privatrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB IPR",
+      "title": "Fallbesprechung IPR und IZVR",
+      "titleEn": "Fallbesprechung IPR und IZVR",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter",
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V IPR II",
+      "title": "Internationales Privatrecht II: Vertiefung im Internationalen Privatrecht",
+      "titleEn": "Internationales Privatrecht II: Vertiefung im Internationalen Privatrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Internationales Privatrecht II"
+      ]
+    },
+    {
+      "code": "V ÖffWirtR I",
+      "title": "Öffentliches Wirtschaftsrecht I: Kommunales Wirtschaftsrecht",
+      "titleEn": "Öffentliches Wirtschaftsrecht I: Kommunales Wirtschaftsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Öffentliches Wirtschaftsrecht I"
+      ]
+    },
+    {
+      "code": "V UmweltR I",
+      "title": "Umweltrecht I: Allgemeine Lehren einschließlich Umweltrechtsschutz, Klimaschutz- und Immissionsschutzrecht",
+      "titleEn": "Umweltrecht I: Allgemeine Lehren einschließlich Umweltrechtsschutz, Klimaschutz- und Immissionsschutzrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Umweltrecht I"
+      ]
+    },
+    {
+      "code": "V ÖffWirtR II",
+      "title": "Öffentliches Wirtschaftsrecht II: Unions- und verfassungsrechtliche Grundlagen des öffentlichen Wirtschaftsrechts, Gewerberecht",
+      "titleEn": "Öffentliches Wirtschaftsrecht II: Unions- und verfassungsrechtliche Grundlagen des öffentlichen Wirtschaftsrechts, Gewerberecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Öffentliches Wirtschaftsrecht II"
+      ]
+    },
+    {
+      "code": "V ÖffWirtR III",
+      "title": "Öffentliches Wirtschaftsrecht III: Vergabe- und Subventionsrecht",
+      "titleEn": "Öffentliches Wirtschaftsrecht III: Vergabe- und Subventionsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Öffentliches Wirtschaftsrecht III"
+      ]
+    },
+    {
+      "code": "V UmweltR II",
+      "title": "Umweltrecht II: Naturschutz-, Wasser- und Umweltenergierecht",
+      "titleEn": "Umweltrecht II: Naturschutz-, Wasser- und Umweltenergierecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Umweltrecht II"
+      ]
+    },
+    {
+      "code": "V FachplanR",
+      "title": "Fachplanungsrecht",
+      "titleEn": "Fachplanungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V SteuerR I",
+      "title": "Steuerrecht I: Grundlagen des Steuerrechts (einschließlich verfassungsrechtlicher Grundlagen und europarechtlicher Bezüge)",
+      "titleEn": "Steuerrecht I: Grundlagen des Steuerrechts (einschließlich verfassungsrechtlicher Grundlagen und europarechtlicher Bezüge)",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht I"
+      ]
+    },
+    {
+      "code": "V SteuerR II",
+      "title": "Steuerrecht II: Grundzüge und Systematik des Einkommensteuerrechts",
+      "titleEn": "Steuerrecht II: Grundzüge und Systematik des Einkommensteuerrechts",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht II"
+      ]
+    },
+    {
+      "code": "V SteuerR III",
+      "title": "Steuerrecht III: Abgabenordnung und Finanzgerichtsordnung",
+      "titleEn": "Steuerrecht III: Abgabenordnung und Finanzgerichtsordnung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht III"
+      ]
+    },
+    {
+      "code": "V SteuerR IV",
+      "title": "Steuerrecht IV: Umsatzsteuerrecht",
+      "titleEn": "Steuerrecht IV: Umsatzsteuerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht IV"
+      ]
+    },
+    {
+      "code": "V SteuerR V",
+      "title": "Steuerrecht V: Bilanzrecht und Gewinnermittlung",
+      "titleEn": "Steuerrecht V: Bilanzrecht und Gewinnermittlung",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht V"
+      ]
+    },
+    {
+      "code": "V SteuerR VI",
+      "title": "Steuerrecht VI: Einführung in steuerrechtliche Spezialgebiete",
+      "titleEn": "Steuerrecht VI: Einführung in steuerrechtliche Spezialgebiete",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht VI"
+      ]
+    },
+    {
+      "code": "V SteuerR VII",
+      "title": "Steuerrecht VII: Einkommensteuer",
+      "titleEn": "Steuerrecht VII: Einkommensteuer",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht VII"
+      ]
+    },
+    {
+      "code": "V SteuerR IX",
+      "title": "Steuerrecht IX: Finanzverfassungsrecht",
+      "titleEn": "Steuerrecht IX: Finanzverfassungsrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Steuerrecht IX"
+      ]
+    },
+    {
+      "code": "Koll SteuerR",
+      "title": "Repetitorium/Kolloquium: Neue Rechtsprechung im Steuerrecht",
+      "titleEn": "Repetitorium/Kolloquium: Neue Rechtsprechung im Steuerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "FB SteuerR",
+      "title": "Fallbesprechung Steuerrecht",
+      "titleEn": "Fallbesprechung Steuerrecht",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V Krim I",
+      "title": "Kriminologie I: Makrokriminologie",
+      "titleEn": "Kriminologie I: Makrokriminologie",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Kriminologie I"
+      ]
+    },
+    {
+      "code": "V RFolgen",
+      "title": "Rechtsfolgen der Straftat einschließlich des Strafvollstreckungsrechts im Überblick",
+      "titleEn": "Rechtsfolgen der Straftat einschließlich des Strafvollstreckungsrechts im Überblick",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Rechtsfolgen der Straftat"
+      ]
+    },
+    {
+      "code": "V Krim II",
+      "title": "Kriminologie II: Mikrokriminologie",
+      "titleEn": "Kriminologie II: Mikrokriminologie",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Kriminologie II"
+      ]
+    },
+    {
+      "code": "V StrVollz",
+      "title": "Strafvollzug einschließlich der Grundzüge des Jugendstrafvollzugs",
+      "titleEn": "Strafvollzug einschließlich der Grundzüge des Jugendstrafvollzugs",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Strafvollzug"
+      ]
+    },
+    {
+      "code": "V VertKrim",
+      "title": "Vertiefung Kriminalwissenschaften",
+      "titleEn": "Vertiefung Kriminalwissenschaften",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false
+    },
+    {
+      "code": "V WirtStrR II",
+      "title": "Wirtschaftsstrafrecht II: Besonderer Teil",
+      "titleEn": "Wirtschaftsstrafrecht II: Besonderer Teil",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "summer"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Wirtschaftsstrafrecht II"
+      ]
+    },
+    {
+      "code": "V WirtStrR I",
+      "title": "Wirtschaftsstrafrecht I: Allgemeiner Teil",
+      "titleEn": "Wirtschaftsstrafrecht I: Allgemeiner Teil",
+      "ects": 0,
+      "graded": false,
+      "areas": [],
+      "recommendedSemester": 5,
+      "offered": [
+        "winter"
+      ],
+      "languages": [
+        "de"
+      ],
+      "assessment": "Lehrveranstaltung im Schwerpunktbereich",
+      "countsTowardDegree": false,
+      "courses": [
+        "Wirtschaftsstrafrecht I"
+      ]
+    },
+    {
+      "code": "V VertStrVerfR",
+      "title": "Vertiefung Strafverfahrensrecht",
+      "titleEn": "Vertiefung Strafverfahrensrecht",
       "ects": 0,
       "graded": false,
       "areas": [],
@@ -2525,5 +4218,1415 @@
       "note": "The Fremdsprachennachweis is met by a semester of law studied abroad in a foreign language, as a rule.",
       "source": "JAPrO § 9 (5)"
     }
-  ]
+  ],
+  "focus": {
+    "module": "SPB",
+    "exam": "UP SPB",
+    "fromStudySemester": 4,
+    "minSws": 16,
+    "areas": [
+      {
+        "id": "1a",
+        "name": "Unternehmensorganisation und -finanzierung",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/1-unternehmens-und-wirtschaftsrecht/1a-unternehmensorganisation-und-finanzierung/",
+        "courses": [
+          {
+            "code": "V KapMR",
+            "duty": "compulsory",
+            "sws": "2–3",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V KonzernR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V FinLaw",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V GesRPraxis II",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V GesKapRspr II",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "FB GesR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter",
+              "summer"
+            ]
+          },
+          {
+            "code": "V ÖkonTheorie",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SteuerR VIII",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V GesR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V GesR II",
+            "duty": "compulsory",
+            "sws": "2–3",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V EuUntR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V GesRPraxis I",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V GesKapRspr I",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V BankR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V SteuerR V",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR I",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "1b",
+        "name": "Arbeit und Soziales im Unternehmen",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/1-unternehmens-und-wirtschaftsrecht/1b-arbeit-und-soziales-im-unternehmen/",
+        "courses": [
+          {
+            "code": "V ArbR I",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V ArbR III",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SozVersR II",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V GesR I",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V KündSchutz",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "Koll UntR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Arbeits- und sozialrechtliches Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true,
+            "fromStudySemester": 5
+          },
+          {
+            "code": "V ArbR II",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SozVersR I",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V ÖkonTheorie",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V EuArbR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "FB ArbR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "Koll UntR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1c",
+        "name": "Wettbewerbsrecht und gewerblicher Rechtsschutz",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/1-unternehmens-und-wirtschaftsrecht/1c-wettbewerbsrecht-und-gewerblicher-rechtsschutz/",
+        "courses": [
+          {
+            "code": "V GewRS",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V UrhR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "Koll KartellR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V InternetR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V VersVR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V ÖkonTheorie",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V KartellR",
+            "duty": "compulsory",
+            "sws": "4",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V GesR I",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V ArbR I",
+            "duty": "elective",
+            "sws": "3",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "name": "Zivilverfahrens- und Insolvenzrecht",
+        "written": "paper",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/2-zivilverfahrens-und-insolvenzrecht/",
+        "courses": [
+          {
+            "code": "V ZPR II",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V InsolvR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V FreiwGbk",
+            "duty": "elective",
+            "sws": "1–2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "Koll CommCourts",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VisMoot",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true,
+            "fromStudySemester": 5
+          },
+          {
+            "code": "V ZPR I",
+            "duty": "compulsory",
+            "sws": "4",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V InsolvR II",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V IZVR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SchiedsR",
+            "duty": "elective",
+            "sws": "1–2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "FB ZVR",
+            "duty": "elective",
+            "sws": "1–2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "3a",
+        "name": "Römisches Privatrecht",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/3-fundamente-europaeischer-rechtsordnungen/3a-roemisches-privatrecht/",
+        "courses": [
+          {
+            "code": "V RömRGesch",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V RömPersErbR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "FB RömPersErbR",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VerfGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V RPhil",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V MethL",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ],
+            "asOffered": true
+          },
+          {
+            "title": "Seminar mit Seminararbeit",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ],
+            "note": "Ein exegetisches Thema ersetzt die Seminararbeit der Exegese"
+          },
+          {
+            "title": "Proseminar zum Seminar oder zur Vorbereitung auf die Exegese",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter",
+              "summer"
+            ]
+          },
+          {
+            "code": "V RömSchuldSR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "Exg RömR",
+            "duty": "compulsory",
+            "sws": "3+2",
+            "terms": [
+              "summer"
+            ],
+            "note": "Ohne Seminararbeit (2 der 5 SWS), wenn du schon im Seminar eine exegetische Arbeit vorgelegt hast"
+          },
+          {
+            "code": "FB RömSchuldSR",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Proseminar zur Exegese oder zur Vorbereitung auf das Seminar",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter",
+              "summer"
+            ]
+          },
+          {
+            "code": "V RomanMoot",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V DtRGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V InstZivR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V PrivRGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V PrivRVgl",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3b",
+        "name": "Neuere Rechtsgeschichte und Juristische Zeitgeschichte",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/3-fundamente-europaeischer-rechtsordnungen/3b-neuere-rechtsgeschichte-und-juristische-zeitgeschichte/",
+        "courses": [
+          {
+            "code": "V JurZeitG",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V LektZeitG",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "Exg NRGesch",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VerfGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V RPhil",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V MethL",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V PrivRGesch",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "Sem NRGesch",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ]
+          },
+          {
+            "code": "V InstZivR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V WirtRGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V DtRGesch",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V RechtRelG",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V PrivRVgl",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3c",
+        "name": "Religionsverfassungsrecht und Kirchenrecht",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/3-fundamente-europaeischer-rechtsordnungen/3c-religionsverfassungsrecht-und-kirchenrecht/",
+        "courses": [
+          {
+            "code": "V ReligVerfR",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VerfGesch",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Vertiefungsveranstaltungen im Religions- und Kirchenrecht, zum Beispiel kanonisches Eherecht oder Sakramentenrecht",
+            "duty": "elective",
+            "sws": "2–4",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V ReligR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "GK ÖR II",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Vertiefungsveranstaltungen im Religions- und Kirchenrecht, zum Beispiel Kirchliches Verfassungsrecht oder Ekklesiologie",
+            "duty": "elective",
+            "sws": "2–4",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V RechtRelG",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V GlobReligG",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V ReligEU",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V LektReligR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "4a",
+        "name": "Internationales öffentliches Recht",
+        "written": "exam",
+        "paperUntil": "2027-06-16",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/4-recht-der-internationalen-beziehungen/4a-internationales-oeffentliches-recht/",
+        "courses": [
+          {
+            "code": "V VölkerR I",
+            "duty": "compulsory",
+            "sws": "4",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V IntWirtR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V EuropaR I",
+            "duty": "elective",
+            "sws": "3",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Moot Court",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "FB VölkerR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V VölkerR III",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V IntWirtR II",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V EuropaR II",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V ÖffR III",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V IntStrR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "Koll VölkerR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "4b",
+        "name": "Internationales Privat- und Verfahrensrecht, Rechtsvergleichung",
+        "written": "paper",
+        "minChoice": 3,
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/4-recht-der-internationalen-beziehungen/4b-internationales-privat-und-verfahrensrecht-rechtsvergleichung/",
+        "courses": [
+          {
+            "code": "V IPR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V TransPrivR",
+            "duty": "choice",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "Koll CommCourts",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VisMoot",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "FB IPR",
+            "duty": "elective",
+            "sws": "1–2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true,
+            "fromStudySemester": 5
+          },
+          {
+            "code": "V IPR II",
+            "duty": "compulsory",
+            "sws": "3",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V IZVR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V PrivRVgl",
+            "duty": "choice",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SchiedsR",
+            "duty": "choice",
+            "sws": "1–2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V InstZivR",
+            "duty": "choice",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V RömSchuldSR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5",
+        "name": "Öffentliche Wirtschaft, Infrastruktur und Umwelt",
+        "written": "either",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/5-oeffentliche-wirtschaft-infrastruktur-und-umwelt/",
+        "courses": [
+          {
+            "code": "V ÖffWirtR I",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V UmweltR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V BauR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V ÖffWirtR II",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V KommunalR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V ÖffWirtR III",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V UmweltR II",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V FachplanR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V PolizeiR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Seminar im Öffentlichen Recht",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "6",
+        "name": "Steuerrecht",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/6-steuerrecht/",
+        "courses": [
+          {
+            "code": "V SteuerR I",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR II",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR III",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR IV",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR V",
+            "duty": "compulsory",
+            "sws": "1",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR VI",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V GesR I",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V SteuerR VII",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SteuerR VIII",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V SteuerR IX",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "Koll SteuerR",
+            "duty": "elective",
+            "sws": "1",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Steuerrechtliches Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "FB SteuerR",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "7a",
+        "name": "Kriminalwissenschaften",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/7-strafrechtspflege/7a-kriminalwissenschaften/",
+        "courses": [
+          {
+            "code": "V Krim I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V JugendStrR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V RFolgen",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Examenskolloquium",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V Krim II",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V StrVollz",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V VertKrim",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Seminar",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          }
+        ]
+      },
+      {
+        "id": "7b",
+        "name": "Wirtschaftsstrafrecht mit internationalen und strafprozessualen Bezügen",
+        "written": "exam",
+        "page": "https://uni-tuebingen.de/fakultaeten/juristische-fakultaet/studium/im-studium/schwerpunktbereiche/7-strafrechtspflege/7b-wirtschaftsstrafrecht-mit-internationalen-und-strafprozessualen-bezuegen/",
+        "courses": [
+          {
+            "code": "V WirtStrR II",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "code": "V IntStrR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Besprechung von Übungsfällen",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "summer"
+            ]
+          },
+          {
+            "title": "Seminar, auch zu Medien-, Umwelt- oder Medizinstrafrecht",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter",
+              "summer"
+            ],
+            "asOffered": true
+          },
+          {
+            "code": "V WirtStrR I",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V VertStrVerfR",
+            "duty": "compulsory",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "code": "V RFolgen",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          },
+          {
+            "title": "Examenskolloquium",
+            "duty": "elective",
+            "sws": "2",
+            "terms": [
+              "winter"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

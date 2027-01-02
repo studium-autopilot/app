@@ -29,6 +29,36 @@ const ModuleSchema = v.object({
   languages: v.array(v.picklist(["de", "en"])),
   assessment: v.string(),
   countsTowardDegree: v.boolean(),
+  courses: v.exactOptional(v.pipe(v.array(v.string()), v.minLength(1))),
+});
+
+const FocusSchema = v.object({
+  module: code,
+  exam: code,
+  fromStudySemester: count,
+  minSws: count,
+  areas: v.array(
+    v.object({
+      id: v.string(),
+      name: v.string(),
+      written: v.picklist(["exam", "paper", "either"]),
+      paperUntil: v.exactOptional(v.pipe(v.string(), v.isoDate())),
+      minChoice: v.exactOptional(count),
+      page: v.pipe(v.string(), v.url()),
+      courses: v.array(
+        v.object({
+          code: v.exactOptional(code),
+          title: v.exactOptional(v.string()),
+          duty: v.picklist(["compulsory", "elective", "choice"]),
+          sws: v.string(),
+          terms: v.pipe(v.array(term), v.minLength(1)),
+          asOffered: v.exactOptional(v.boolean()),
+          fromStudySemester: v.exactOptional(count),
+          note: v.exactOptional(v.string()),
+        }),
+      ),
+    }),
+  ),
 });
 
 const PoolSchema = v.variant("kind", [
@@ -107,6 +137,8 @@ const CatalogSchema = v.object({
   unit: v.exactOptional(v.picklist(AMOUNT_UNITS)),
   // Letters, then letters or digits: an older PO's prefix carries its year (SOZ18-).
   codePrefix: v.exactOptional(v.pipe(v.string(), v.regex(/^[A-Za-z][A-Za-z0-9]*-$/))),
+  coursesByTitle: v.exactOptional(v.boolean()),
+  focus: v.exactOptional(FocusSchema),
   part: v.exactOptional(PartSchema),
   sources: v.array(v.object({ id: v.string(), title: v.string(), url: v.string() })),
   modules: v.array(ModuleSchema),

@@ -164,6 +164,14 @@ export const WISO_THEOL_JURA_LINKS: readonly Portal[] = [
   ),
   deptLink(
     "jura",
+    "llb-studium",
+    "Bachelor of Laws (LL.B.)",
+    "Voraussetzungen und Antragsformular",
+    `${JURA}/studium/im-studium/integrierter-bachelor-of-laws-llb/`,
+    ["stateExam"],
+  ),
+  deptLink(
+    "jura",
     "examensvorbereitung-studium",
     "Examensvorbereitung",
     "Examinatorium, Klausurenkurs, Probeexamen",

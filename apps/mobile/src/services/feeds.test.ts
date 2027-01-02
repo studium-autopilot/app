@@ -160,6 +160,17 @@ describe("Alma timetable feed", () => {
     ]);
   });
 
+  it("goes by law's stricter titles alone: an Examinatorium im Familienrecht is no lecture on it", async () => {
+    const feed = calendar(
+      vevent("1", "Examinatorium im Familienrecht", "20261109"),
+      vevent("2", "Erbrecht", "20261110"),
+    );
+    const { deps } = setup({ [`${ALMA}old`]: { status: 200, body: feed } }, { "alma-timetable": `${ALMA}old` });
+    const result = await refreshAlmaTimetable(deps, UNTIL, bundledCatalog("stex-rechtswissenschaft-po2019"), STORED);
+    const series = result.kind === "ok" ? result.value.timetable.series : [];
+    expect(series.map((s) => s.moduleCode ?? null)).toEqual([null, "V ErbR"]);
+  });
+
   it("leaves a course title without a code unlinked where its best title match names two modules", async () => {
     // EcoBA's S311 and S312 share their title; an invented catalog gives two modules one German and one English title.
     const ecoba = bundledCatalog();

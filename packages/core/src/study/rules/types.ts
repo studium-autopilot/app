@@ -5,6 +5,7 @@
  * guessed. User state (status, grades, the block or area a module counts in) never lives here.
  */
 import type { ModuleCode } from "../../moduleCode";
+import type { IsoDate } from "../../time/isoDate";
 import type { RuleSource } from "../regulations/types";
 
 /** The university's faculties, by which the programme picker groups (`wiso`: Wirtschafts- und Sozialwissenschaftliche Fakultät). */
@@ -128,6 +129,54 @@ export interface ModuleFacts {
   assessment: string;
   /** False for courses outside the regulations (a preparatory course): never in a plan, ECTS or grade. */
   countsTowardDegree: boolean;
+  /** Numbers and titles of its courses in Alma, where they have names of their own. */
+  courses?: readonly string[];
+}
+
+/**
+ * A course of a Schwerpunktbereich: a lecture of the catalog by its `code`, or by its `title` one that has no name of its own
+ * there (a Seminar, whose theme changes). `duty`: compulsory, elective, or one of a few to choose from (`FocusArea.minChoice`).
+ */
+export interface FocusCourse {
+  code?: ModuleCode;
+  title?: string;
+  duty: "compulsory" | "elective" | "choice";
+  /** Semesterwochenstunden as the plan prints them ("2", "2–3", "3+2"). */
+  sws: string;
+  terms: readonly Term[];
+  /** The plan promises it only "nach Angebot". */
+  asOffered?: boolean;
+  /** The first study semester the plan allows it in, where that is later than the Schwerpunkt's own. */
+  fromStudySemester?: number;
+  /** What the plan says about it besides (German). */
+  note?: string;
+}
+
+export interface FocusArea {
+  /** As the ordinance counts them: "1a", "2". */
+  id: string;
+  name: string;
+  /** The written part of the exam: a Klausur, a Studienarbeit, or the student's choice. */
+  written: "exam" | "paper" | "either";
+  /** The last day the faculty hands out a Studienarbeit where the written part changed to a Klausur. */
+  paperUntil?: IsoDate;
+  /** How many of the `choice` courses a student needs. */
+  minChoice?: number;
+  page: string;
+  courses: readonly FocusCourse[];
+}
+
+/**
+ * Rechtswissenschaft's Schwerpunktstudium: one of the areas, chosen by the student and kept as the `countsIn` of `module`
+ * (`focusArea`), with its courses, which carry no credit, and its exam.
+ */
+export interface FocusStudy {
+  module: ModuleCode;
+  exam: ModuleCode;
+  /** The study semester from which the app shows the open choice. */
+  fromStudySemester: number;
+  minSws: number;
+  areas: readonly FocusArea[];
 }
 
 export interface Area {
@@ -266,6 +315,9 @@ export interface ProgrammeCatalog {
    * printed code still finds the module (`catalogModuleInText`).
    */
   codePrefix?: string;
+  /** The faculty prints no codes: a title names its module by the module's own name (`moduleNamedBy`). */
+  coursesByTitle?: boolean;
+  focus?: FocusStudy;
   /** Where the catalog is one part of a degree made of parts (a Hauptfach, a Lehramt subject); absent for a whole programme. */
   part?: CatalogPart;
   /** On the catalog the app composes from a degree's parts (`composedCatalog`); never in a catalog file. */
