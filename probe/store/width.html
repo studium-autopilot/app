@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body><pre id=o></pre><script>
+const out=[];const words=['Methoden','Vorlesung','Brechtbau','inoffiziell','Strategy','Mikro II','abschluss','Mathe','HS 21','Fällt aus','Steuern','Seminar'];
+for(const f of ['Segoe UI Variable Text','Segoe UI Variable Small','Segoe UI Variable','Segoe UI']){out.push(f+' '+document.fonts.check('10px "'+f+'"'));
+for(const w of words){const r=[];for(const g of [400,600,700]){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('font-size','10');t.setAttribute('font-weight',g);t.setAttribute('font-family','"'+f+'"');t.textContent=w;s.append(t);document.body.append(s);r.push(t.getComputedTextLength().toFixed(1));}out.push('  '+w+' '+r.join(' '));}}
+document.getElementById('o').textContent=out.join('\n');document.querySelectorAll('svg').forEach(s=>s.remove());</script>
