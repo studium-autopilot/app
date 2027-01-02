@@ -1,6 +1,6 @@
 import { bundledCatalog } from "@studium-autopilot/core";
 import { describe, expect, it } from "vitest";
-import { iliasMemberships, myIliasGroups } from "./courseInfo";
+import { iliasMemberships, myIliasGroups, saveGroups } from "./courseInfo";
 import { rootContainer } from "./layout";
 import { createMemoryDocumentStore } from "./store";
 import type { CourseRow, GroupRow } from "./types";
@@ -59,6 +59,22 @@ describe("myIliasGroups", () => {
       ["Tutorium 4", "B180"],
       ["Tutorium 5", null],
     ]);
+  });
+
+  it("keeps the line breaks of a group's description", async () => {
+    const store = createMemoryDocumentStore();
+    const page = {
+      refId: "9",
+      type: "grp" as const,
+      title: "Gruppe 3",
+      moduleCode: null,
+      url: "",
+      heading: "",
+      period: null,
+    };
+    const lines = "Dienstag 10 - 12 Uhr\nAbgabe montags";
+    await saveGroups(store, [{ ...page, description: lines.replace("\n", " "), descriptionLines: lines }]);
+    expect((await myIliasGroups(store, bundledCatalog("ecoba-po2023")))[0]?.description).toBe(lines);
   });
 
   it("keeps the module of the course the crawl found the group in first, for the memberships too", async () => {

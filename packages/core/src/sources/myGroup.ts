@@ -204,7 +204,7 @@ export interface GroupDate {
 
 /**
  * The weekly slot of a group whose title is only its number ("Gruppe 3"), from the dated sessions inside it: the weekday and
- * time more than half of them share, two at least, so one moved or extra session decides nothing.
+ * time more than half of them share, three at least, so a moved session or two question hours before the exam decide nothing.
  */
 export function slotOfDates(dates: readonly GroupDate[]): GroupSlot | null {
   const counts = new Map<string, { slot: GroupSlot; count: number }>();
@@ -213,7 +213,7 @@ export function slotOfDates(dates: readonly GroupDate[]): GroupSlot | null {
     const key = `${slot.weekday}|${startMinute}|${endMinute}`;
     counts.set(key, { slot, count: (counts.get(key)?.count ?? 0) + 1 });
   }
-  const usual = [...counts.values()].find(({ count }) => count >= 2 && count * 2 > dates.length);
+  const usual = [...counts.values()].find(({ count }) => count >= 3 && count * 2 > dates.length);
   return usual?.slot ?? null;
 }
 

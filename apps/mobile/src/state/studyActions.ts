@@ -47,7 +47,7 @@ export function studyActions(
     setSeriesHidden: actOnDates((r, seriesId, hidden) => study.setSeriesHidden(r, seriesId, hidden)),
     followGroup: actOnDates((r, groupId, follows) => study.setGroupFollowed(r, groupId, follows)),
     hideTopic: actOnDates((r, topic, hidden) => study.setTopicHidden(r, topic, hidden)),
-    chooseGroup: actOnDates((r, courseKey, seriesId) => study.chooseGroup(r, courseKey, seriesId)),
+    chooseGroup: actOnDates((r, courseKey, seriesId, ilias) => study.chooseGroup(r, courseKey, seriesId, ilias)),
     addTodo: act((r, input) => study.addTodo(r, input)),
     setTodoDone: act((r, id, done) => study.setTodoDone(r, id, done)),
     deleteTodo: act((r, id) => study.deleteTodo(r, id)),

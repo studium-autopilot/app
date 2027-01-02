@@ -22,10 +22,10 @@ import type { ContainerRow, CourseRow, GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
 export async function saveGroups(store: DocumentStore, groups: readonly Membership[]): Promise<void> {
-  const rows = groups.map(({ refId, title, description, heading, period }): GroupRow => ({
+  const rows = groups.map(({ refId, title, description, descriptionLines, heading, period }): GroupRow => ({
     refId,
     title,
-    description,
+    description: descriptionLines ?? description,
     heading,
     ...(period ? { period } : {}),
   }));
