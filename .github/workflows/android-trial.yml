@@ -1,0 +1,107 @@
+name: Android trial
+
+# Test branch only, never merged: one native build, then the JavaScript of each part of a stack in an Android emulator, filmed.
+on:
+  push:
+    branches: ["trial/termine-android"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-trial
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      EXPO_PUBLIC_SA_DEBUG: "1"
+      EXPO_NO_TELEMETRY: "1"
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp -r trial "$RUNNER_TEMP/trial"
+      - name: Native build in the cache
+        id: native
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/native
+          key: android-trial-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.config.ts', 'apps/mobile/plugins/**', 'apps/mobile/modules/**/android/**') }}
+      - name: Native build
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cd apps/mobile && npx expo prebuild --platform android --clean --no-install
+          cd android && sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          ./gradlew assembleRelease --max-workers=4 -PreactNativeArchitectures=x86_64 --no-daemon
+          mkdir -p ~/native && cp app/build/outputs/apk/release/app-release.apk ~/native/app.apk && cp app/debug.keystore ~/native/
+      - name: Keep the native build
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/native
+          key: ${{ steps.native.outputs.cache-primary-key }}
+      - name: Each part's JavaScript
+        run: bash "$RUNNER_TEMP/trial/bundles.sh"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apks
+          path: ~/apks
+          retention-days: 2
+          compression-level: 0
+
+  film:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: 1, run: c, gpu: guest }
+    env:
+      TZ: Europe/Berlin
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: trial
+      - uses: actions/download-artifact@v7
+        with:
+          name: apks
+          path: /home/runner/apks
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$S/sdkmanager" --licenses > /dev/null || true
+          for n in 1 2 3; do "$S/sdkmanager" emulator platform-tools "system-images;android-34;default;x86_64" > /dev/null && break; sleep 10; done
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$S/avdmanager" create avd -n trial -k "system-images;android-34;default;x86_64" -d pixel_7 --force
+          echo "hw.ramSize=6144" >> "$ANDROID_AVD_HOME"/trial.avd/config.ini
+          nohup "$ANDROID_HOME/emulator/emulator" -avd trial -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 6144 -gpu ${{ matrix.gpu }} > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 400 bash -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+      - name: Films
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" python3 -u trial/drive.py trial/scenes.json ~/apks "$RUNNER_TEMP/out" ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: android-films-p${{ matrix.part }}${{ matrix.run }}
+          path: |
+            ${{ runner.temp }}/out
+            ${{ runner.temp }}/emulator.log
+          retention-days: 3
+          compression-level: 0

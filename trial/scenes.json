@@ -1,0 +1,338 @@
+[
+ {
+  "part": "0",
+  "device": "phone",
+  "name": "monat",
+  "date": "2026-11-16",
+  "steps": [
+   "expect:November 2026",
+   "shot:november",
+   "scroll:down",
+   "shot:liste",
+   "scroll:up",
+   "wait:5"
+  ]
+ },
+ {
+  "part": "0",
+  "device": "phone",
+  "name": "januar",
+  "date": "2027-01-14",
+  "steps": [
+   "expect:Januar 2027",
+   "shot:januar",
+   "scroll:down",
+   "scroll:down",
+   "scroll:up",
+   "wait:5"
+  ]
+ },
+ {
+  "part": "1",
+  "device": "phone",
+  "name": "monat",
+  "date": "2026-11-16",
+  "steps": [
+   "expect:November 2026",
+   "shot:november",
+   "tap:Nächster Monat",
+   "expect:Dezember 2026",
+   "shot:dezember",
+   "tap:Nächster Monat",
+   "expect:Januar 2027",
+   "tap:Nächster Monat",
+   "expect:Februar 2027",
+   "tap:Nächster Monat",
+   "expect:März 2027",
+   "shot:maerz",
+   "tap:Zu heute",
+   "expect:November 2026",
+   "tap:Alles",
+   "tap:Do 19.",
+   "shot:alles",
+   "scroll:down",
+   "shot:tag",
+   "scroll:up"
+  ]
+ },
+ {
+  "part": "1",
+  "device": "tablet",
+  "name": "monat",
+  "date": "2026-11-16",
+  "steps": [
+   "expect:November 2026",
+   "tap:Alles",
+   "shot:november",
+   "tap:Do 29.",
+   "shot:tag",
+   "tap:Zu heute"
+  ]
+ },
+ {
+  "part": "1",
+  "device": "tablet",
+  "name": "pruefungen",
+  "date": "2027-01-18",
+  "steps": [
+   "tap:Nächster Monat",
+   "expect:Februar 2027",
+   "shot:februar",
+   "tap:Mo 8.",
+   "shot:tag"
+  ]
+ },
+ {
+  "part": "2",
+  "device": "phone",
+  "name": "liste",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Mi 18.",
+   "scroll:down",
+   "expect:Läuft",
+   "shot:laeuft",
+   "scroll:down",
+   "shot:wochen",
+   "scroll:down",
+   "scroll:down",
+   "scroll:down",
+   "tap:weitere Termine",
+   "scroll:down",
+   "shot:mehr",
+   "scroll:down",
+   "scroll:down",
+   "scroll:down",
+   "scroll:down"
+  ]
+ },
+ {
+  "part": "2",
+  "device": "phone",
+  "name": "anmeldung",
+  "date": "2027-01-14",
+  "steps": [
+   "scroll:down",
+   "scroll:down",
+   "tap:Prüfungsanmeldung Haupttermin",
+   "expect:Erledigt",
+   "shot:seite",
+   "back",
+   "expect:Läuft",
+   "shot:zurueck"
+  ]
+ },
+ {
+  "part": "2",
+  "device": "tablet",
+  "name": "liste",
+  "date": "2026-11-16",
+  "steps": [
+   "scroll:down",
+   "expect:Läuft",
+   "shot:laeuft",
+   "scroll:down",
+   "shot:wochen"
+  ]
+ },
+ {
+  "part": "3",
+  "device": "phone",
+  "name": "tag",
+  "date": "2026-11-16",
+  "steps": [
+   "scroll:down",
+   "expect:Montag, 16. November",
+   "shot:heute",
+   "tap:frei ab",
+   "expect:Hinzufügen",
+   "shot:neu",
+   "back",
+   "expect:Montag, 16. November",
+   "scroll:up",
+   "scroll:up",
+   "tap:Mi 18.",
+   "scroll:down",
+   "expect:Abgabe Übungsblatt 4",
+   "shot:mittwoch",
+   "tap:S100 Mathe, Übung",
+   "shot:sitzung",
+   "back",
+   "expect:S100 Mathe"
+  ]
+ },
+ {
+  "part": "3",
+  "device": "tablet",
+  "name": "tag",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Mi 18.",
+   "scroll:down",
+   "expect:Mittwoch, 18. November",
+   "shot:mittwoch"
+  ]
+ },
+ {
+  "part": "4",
+  "device": "phone",
+  "name": "wischen",
+  "date": "2026-11-16",
+  "steps": [
+   "expect:Vorlesungswoche 6 von 16",
+   "shot:woche",
+   "swipe:left@0.25",
+   "expect:Vorlesungswoche 7 von 16",
+   "shot:woche7",
+   "swipe:half@0.25",
+   "expect:Vorlesungswoche 7 von 16",
+   "swipe:right@0.25",
+   "expect:Vorlesungswoche 6 von 16",
+   "tap:Monat",
+   "expect:November",
+   "shot:monat",
+   "swipe:left@0.35",
+   "expect:Dezember",
+   "shot:dezember",
+   "swipe:left@0.35",
+   "expect:Januar 2027",
+   "tap:Woche",
+   "expect:Weihnachtspause",
+   "tap:Zu heute",
+   "expect:Vorlesungswoche 6 von 16"
+  ]
+ },
+ {
+  "part": "4",
+  "device": "phone",
+  "name": "filter",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Zeigt nur Pflicht",
+   "expect:Themen und Gruppen",
+   "shot:wahl",
+   "tap:Alles, auch",
+   "expect:Zeigt alles",
+   "shot:alles",
+   "tap:Neuer Termin",
+   "expect:Hinzufügen",
+   "back"
+  ]
+ },
+ {
+  "part": "4",
+  "device": "tablet",
+  "name": "monat",
+  "date": "2026-11-16",
+  "steps": [
+   "expect:November 2026",
+   "shot:november",
+   "tap:Nächster Monat",
+   "expect:Dezember 2026",
+   "shot:dezember",
+   "swipe:left@0.5",
+   "expect:Januar 2027",
+   "tap:Zu heute",
+   "expect:November 2026"
+  ]
+ },
+ {
+  "part": "5",
+  "device": "phone",
+  "name": "semester",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Woche",
+   "tap:Semester",
+   "expect:WS 2026/27",
+   "shot:winter",
+   "swipe:left@0.5",
+   "expect:SS 2027",
+   "shot:sommer",
+   "swipe:right@0.5",
+   "expect:WS 2026/27",
+   "tap:Montag, 8. Februar",
+   "expect:Klausur S100 Mathe",
+   "shot:tag",
+   "tap:Zu heute",
+   "expect:Vorlesungswoche 6 von 16"
+  ]
+ },
+ {
+  "part": "5",
+  "device": "phone",
+  "name": "woche",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Woche",
+   "expect:Vorlesungswoche 6 von 16",
+   "swipe:left@0.25",
+   "expect:Vorlesungswoche 7 von 16",
+   "tap:Monat",
+   "swipe:left@0.35",
+   "expect:Dezember",
+   "tap:Woche",
+   "shot:woche"
+  ]
+ },
+ {
+  "part": "5",
+  "device": "tablet",
+  "name": "woche",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Woche",
+   "expect:Vorlesungswoche 6 von 16",
+   "shot:woche",
+   "tap:Alles",
+   "shot:alles",
+   "tap:Nächste Woche",
+   "expect:Vorlesungswoche 7 von 16",
+   "shot:woche7",
+   "swipe:left@0.5",
+   "expect:Vorlesungswoche 8 von 16",
+   "tap:Zu heute",
+   "expect:Vorlesungswoche 6 von 16"
+  ]
+ },
+ {
+  "part": "5",
+  "device": "tablet",
+  "name": "zoom",
+  "date": "2026-11-16",
+  "steps": [
+   "tap:Monat",
+   "expect:November 2026",
+   "shot:monat",
+   "tap:Semester",
+   "expect:WS 2026/27",
+   "shot:semester",
+   "tap:Montag, 8. Februar",
+   "shot:tag"
+  ]
+ },
+ {
+  "part": "2",
+  "device": "phone",
+  "name": "link",
+  "date": "2027-01-14",
+  "route": "/anmeldungen",
+  "steps": [
+   "wait:3",
+   "shot:laeuft"
+  ],
+  "ready": "Tutorien-Anmeldung"
+ },
+ {
+  "part": "2",
+  "device": "tablet",
+  "name": "link",
+  "date": "2027-01-14",
+  "route": "/anmeldungen",
+  "steps": [
+   "wait:3",
+   "shot:laeuft"
+  ],
+  "ready": "Tutorien-Anmeldung"
+ }
+]
