@@ -13,8 +13,8 @@ const KEPT = 50;
 
 export interface ToastDeps {
   create(options: NotificationConstructorOptions): Toast;
-  /** Brings the window to the front and tells the page that a route waits (`takeOpened`). */
-  opened(): void;
+  /** Brings the window to the front and tells the page that `route` waits (`takeOpened`). */
+  opened(route: string): void;
   /** Windows refused one, by its own words (a code): never the notification's. */
   onFailed(reason: string): void;
 }
@@ -32,7 +32,7 @@ export function createToasts({ create, opened, onFailed }: ToastDeps): Toasts {
   let waiting: string | null = null;
   const clicked = (route: string) => {
     waiting = route;
-    opened();
+    opened(route);
   };
   return {
     clicked,

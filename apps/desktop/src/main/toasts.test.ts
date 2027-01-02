@@ -36,7 +36,7 @@ it("shows the page's words as they are, without a sound, and hands the clicked o
 it("opens the page of a reminder Windows showed while the app was closed", () => {
   const { opened, toasts } = windows();
   toasts.clicked("/termine/a");
-  expect(opened).toHaveBeenCalledTimes(1);
+  expect(opened.mock.calls).toEqual([["/termine/a"]]);
   expect(toasts.takeOpened()).toBe("/termine/a");
   expect(toasts.takeOpened()).toBeNull();
 });

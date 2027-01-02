@@ -7,11 +7,10 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { connect as connectTcp } from "node:net";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import {
   BrowserWindow,
   Menu,
-  Notification,
   app,
   dialog,
   ipcMain,
@@ -35,12 +34,10 @@ import { createPdfTexts } from "./files/pdfText";
 import { openDocument, revealDocuments } from "./files/shellOpen";
 import { removeStaleStaging } from "./files/staging";
 import { CHANNELS } from "../channels";
-import { routeOfClick } from "./handover";
-import { runHelper } from "./helper";
+import { launchOfRoute } from "./handover";
 import { registerIpc } from "./ipc";
 import { createMailGate } from "./mail/gate";
 import { REFUSED_EXIT, launchOf, takesSwitches, type BuildKind } from "./launch";
-import { createNotifier, planFile } from "./notifier";
 import { profileOf } from "./profile";
 import { mainRelayDial, mainRelayHttp, type NodeSocket } from "./relay/http";
 import { idleSync } from "./relay/idleSync";
@@ -54,11 +51,10 @@ import { createDatabases, isNewAppDatabase } from "./store/database";
 import { loginStateFile } from "./store/loginStateFile";
 import { createVault, rendererSecrets, storedLogin, storedPassword } from "./store/secrets";
 import { createSuggestionPost } from "./suggestion";
-import { createToasts } from "./toasts";
 import { createUniGate } from "./uni/gate";
 import { createLoginWatch } from "./uni/loginWatch";
 import { MIN_WIDTH, guardContents, windowOptions } from "./window";
-import { createWindowsReminders } from "./windowsReminders";
+import { windowsNotifications } from "./windowsNotifications";
 import { minimumWidth, zoomKey, zoomStep } from "./zoom";
 
 /** Which build this is: `scripts/build.mjs` writes it in (`launch.ts`), here only, so the install check's build differs in one line. */
@@ -88,7 +84,10 @@ const nodeFetch: FetchLike = (url, init) =>
     signal: init.signal as AbortSignal,
   });
 
-function start(profileFolder: string | null, query: string): void {
+/** Starts the app once more when this one has ended: the student asked for it, maybe for a page, while it was closing. */
+const startAgain = (route: string | null) => app.relaunch({ args: route === null ? [] : [launchOfRoute(route)] });
+
+function start(profileFolder: string | null, query: string, route: string | null): void {
   const profile = profileOf(
     { userData: app.getPath("userData"), documents: app.getPath("documents"), temp: app.getPath("temp") },
     profileFolder,
@@ -170,35 +169,20 @@ function start(profileFolder: string | null, query: string): void {
         signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
       }),
   });
-  const toasts = createToasts({
-    create: (options) => new Notification(options),
-    opened: () => {
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
-      toPage?.(CHANNELS.notificationsOpened);
-    },
-    onFailed: (reason) => console.error("Studium Autopilot: Windows showed no notification:", reason),
+  const { reminders, toasts, ...notifications } = windowsNotifications(profile.data, (clicked) => {
+    if (window.isDestroyed()) return startAgain(clicked);
+    if (window.isMinimized()) window.restore();
+    window.show();
+    window.focus();
+    toPage?.(CHANNELS.notificationsOpened);
   });
-  // Only a Store package has the identity Windows takes reminders from (`scripts/storeExtensions.mjs`).
-  const remindersWhenClosed = process.windowsStore === true;
-  const onError = (error: unknown) =>
-    console.error("Studium Autopilot: the reminders could not be saved:", (error as { code?: unknown }).code);
-  const reminders = remindersWhenClosed
-    ? createWindowsReminders({ run: runHelper(join(dirname(process.execPath), "reminders.exe")), onError })
-    : createNotifier({
-        plan: planFile(join(profile.data, "reminders.json")),
-        clock: systemClock,
-        show: toasts.show,
-        onError,
-      });
   const openFolders = [profile.documents, attachments];
   registerIpc(ipcMain, {
     info: {
       appVersion: app.getVersion(),
       documentsFolder: profile.documents,
       attachmentsFolder: attachments,
-      remindersWhenClosed,
+      remindersWhenClosed: notifications.whenClosed,
     },
     gate,
     central: createCentralGet({ fetch: nodeFetch }),
@@ -227,7 +211,7 @@ function start(profileFolder: string | null, query: string): void {
     if (!handingOver) return;
     event.preventDefault();
     // Without a window for a moment: a student who starts the app again now gets it right after.
-    app.once("second-instance", () => app.relaunch({ args: [] }));
+    app.once("second-instance", () => startAgain(null));
     setTimeout(() => app.quit(), 5000);
     void handingOver.then(() => app.quit());
   });
@@ -294,14 +278,8 @@ function start(profileFolder: string | null, query: string): void {
   window.on("focus", () => returns.focus());
   window.on("closed", () => returns.stop());
   reminders.check();
-  if (remindersWhenClosed) {
-    // A click can have started the app. Electron takes it from Windows only once it was asked for notifications at all.
-    Notification.isSupported();
-    Notification.handleActivation((click) => {
-      const route = routeOfClick(click.arguments);
-      if (route !== null) toasts.clicked(route);
-    });
-  }
+  notifications.takeClicks();
+  if (route !== null) toasts.clicked(route);
   void window.loadURL(`${APP_ORIGIN}/${query}`);
 }
 
@@ -313,7 +291,7 @@ if (launch.kind === "refused") {
   if (userDataDir) removeCreatedFolders(userDataDir, Date.now() - process.uptime() * 1000 - 60_000);
   app.exit(REFUSED_EXIT);
 } else {
-  const { profileFolder, query } = launch;
+  const { profileFolder, query, route } = launch;
   // Before the single-instance lock, which Chromium keeps in the profile's folder: a throwaway profile never makes the real one.
   if (profileFolder) app.setPath("userData", join(profileFolder, "userData"));
   // The class the package's manifest names for clicks.
@@ -333,7 +311,7 @@ if (launch.kind === "refused") {
     void startWhenSetUp(
       app,
       () => session.defaultSession,
-      () => start(profileFolder, query),
+      () => start(profileFolder, query, route),
       console.error,
     );
   }
