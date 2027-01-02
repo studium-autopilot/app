@@ -1,3 +1,4 @@
+import type { FolderState, PickProblem } from "../../native/folderChoice";
 import type { PreparedFile } from "../../state/documents";
 import type { DocumentStorageStatus } from "../../state/store";
 import { joinParts } from "../../ui/text";
@@ -9,15 +10,41 @@ export type DeviceWord = "iPad" | "iPhone" | "PC" | "Android";
 /** "diesem iPhone", "diesem PC", on Android "diesem Gerät": Android names no device after itself. */
 export const thisDevice = (device: DeviceWord): string => `diesem ${device === "Android" ? "Gerät" : device}`;
 
-/**
- * Where the Windows app keeps the documents, as Explorer names the folder: always there, since Windows has no iCloud Drive
- * (docs/desktop.md › Files).
- */
+/** Where the Windows app keeps the documents until the student picks another folder, as Explorer names it. */
 export const DESKTOP_FOLDER = "Dokumente › Studium Autopilot";
+
+const desktopPlace = (folder: string) => `In ${folder}, zu öffnen im Explorer und mit deinen Standard-Apps`;
+
+const PICK_PROBLEM: Readonly<Record<Exclude<PickProblem, "notLocal">, string>> = {
+  refused: "Dorthin können die Unterlagen nicht. Wähl einen anderen Ordner.",
+  cloud:
+    "Deine Unterlagen liegen zum Teil nur in der Cloud, etwa in OneDrive, und bleiben, wo sie sind. Verbinde dich mit dem Internet und " +
+    "wähl den Ordner noch einmal.",
+  full: "Dort ist nicht genug Platz. Deine Unterlagen bleiben, wo sie sind.",
+  failed:
+    "Das Verschieben hat nicht geklappt, deine Unterlagen bleiben, wo sie sind. Schließ offene Dateien und versuch es noch einmal.",
+};
+
+/** The Windows app's folder in the login's page and in Einstellungen: a tap opens Windows' folder dialog, and everything moves there. */
+export function desktopFolderRow(
+  state: FolderState | null,
+  problem: PickProblem | null,
+): { detail: string; warn: boolean; moving: boolean } {
+  const folder = (state && state.kind !== "none" && state.name) || DESKTOP_FOLDER;
+  if (state?.kind === "ready" && state.moving) return { detail: "Verschiebe Unterlagen …", warn: false, moving: true };
+  if (problem && problem !== "notLocal") return { detail: PICK_PROBLEM[problem], warn: true, moving: false };
+  if (state?.kind === "lost")
+    return {
+      detail: `Die App erreicht ${folder} nicht mehr. Schließ das Laufwerk wieder an, oder wähl einen anderen Ordner.`,
+      warn: true,
+      moving: false,
+    };
+  return { detail: desktopPlace(folder), warn: false, moving: false };
+}
 
 /**
  * The places, with what each gives and costs: the setup step and the Einstellungen menu. On iOS two to choose from; the Windows
- * app has one, which says where it is and how the files open; Android has the folder the student picked (`folderRow`).
+ * app has one, which says where it is and how the files open (`desktopFolderRow`); Android has the folder the student picked (`folderRow`).
  */
 export function storageChoices(device: DeviceWord): { key: StorageRoot; label: string; meta: string }[] {
   if (device === "PC")
@@ -25,7 +52,7 @@ export function storageChoices(device: DeviceWord): { key: StorageRoot; label: s
       {
         key: "device",
         label: "Auf diesem PC",
-        meta: `In ${DESKTOP_FOLDER}, zu öffnen im Explorer und mit deinen Standard-Apps`,
+        meta: desktopPlace(DESKTOP_FOLDER),
       },
     ];
   if (device === "Android")
@@ -59,15 +86,11 @@ export function storageDetail(status: DocumentStorageStatus, device: DeviceWord)
 }
 
 /**
- * Where the documents of the student's courses land, as a lock card says it: the Files app on iOS, the folder on Windows, the
- * folder the student picks on Android.
+ * Where the documents of the student's courses land, as a lock card says it: the Files app on iOS, the student's folder on Windows and
+ * Android.
  */
 export const documentsLanding = (device: DeviceWord): string =>
-  device === "PC"
-    ? `in deinem Ordner ${DESKTOP_FOLDER}`
-    : device === "Android"
-      ? "in deinem Ordner auf diesem Gerät"
-      : "in der Dateien-App";
+  device === "PC" || device === "Android" ? `in deinem Ordner auf ${thisDevice(device)}` : "in der Dateien-App";
 
 /** A toast when a file can't be opened or shared yet; null when it is ready. */
 export function preparedText(prepared: PreparedFile): string | null {

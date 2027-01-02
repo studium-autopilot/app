@@ -21,6 +21,7 @@ import { desktopCreation } from "./desktopCreation";
 import { createDesktopFiles } from "./desktopFiles";
 import { desktopMailSockets } from "./desktopMail";
 import { desktopNotifier } from "./desktopNotifier";
+import { deviceMarker, folderChoice } from "./folderChoice.web";
 import { desktopSecrets } from "./desktopSecrets";
 import { desktopTransport, unwrapWired } from "./desktopTransport";
 import { openPlatform, relayPlatform, sealPlatform, sha256Bytes } from "./sealing";
@@ -85,6 +86,8 @@ export function createDesktopDeps(web: AppStoreDeps, bridge: DesktopBridge): App
     transport: desktopTransport(bridge.uni),
     centralGet: async (url) => unwrapWired(await bridge.central.get(url)),
     files: createDesktopFiles(bridge),
+    ...(deviceMarker ? { deviceMarker } : {}),
+    onFolderChange: (listener) => void folderChoice?.onChange?.(() => listener()),
     pageTexts: async (path) => (await bridge.files.pageTexts(path)) ?? "unavailable",
     connector: desktopConnector(bridge),
     mailSockets: desktopMailSockets(bridge.mail),

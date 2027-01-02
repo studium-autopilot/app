@@ -9,13 +9,13 @@ import { MirrorSettings } from "./MirrorSettings";
 import { useRelayRows } from "./RelaySettings";
 import { refreshRowText } from "./refreshLogText";
 import { instant, joinParts, RowGroup, SettingRow } from "../../ui";
-import { storageChoices, storageDetail } from "./storageText";
+import { desktopFolderRow, storageChoices, storageDetail } from "./storageText";
 import { syncDetail } from "./syncText";
 
 /**
  * Unterlagen und Daten: where the documents live, the two places as a choice with what each gives and costs (the one in use
- * ticked; its line says a move or why iCloud can't take the files), in the Windows app its one folder, on Android the folder the
- * student picked (`FolderSettingRow`); the switch that keeps the student's own data the same on
+ * ticked; its line says a move or why iCloud can't take the files), in the Windows app and on Android the student's folder
+ * (`DesktopFolderRow`, `FolderSettingRow`); the switch that keeps the student's own data the same on
  * all their devices through iCloud (only in a build that can) and under it the one through our server
  * (`useRelayRows`); the copy on the student's own server;
  * then how the data stays current: the central data
@@ -55,10 +55,7 @@ export function DataSettings() {
         {device === "Android" ? (
           <FolderSettingRow recheck={refreshRunning} />
         ) : device === "PC" ? (
-          // The Windows app's one folder: where it is, nothing to choose.
-          storageChoices(device).map((choice) => (
-            <SettingRow key={choice.key} symbol="folder" title={choice.label} detail={choice.meta} active />
-          ))
+          <DesktopFolderRow recheck={refreshRunning} />
         ) : (
           storageChoices(device).map((choice) => (
             <SettingRow
@@ -129,7 +126,7 @@ export function DataSettings() {
 function FolderSettingRow({ recheck }: { recheck: unknown }) {
   const folder = useFolderPick(recheck);
   if (!folder) return null;
-  const row = folderSettingRow(folder.state, folder.notLocal);
+  const row = folderSettingRow(folder.state, folder.problem === "notLocal");
   return (
     <SettingRow
       symbol="folder"
@@ -139,6 +136,22 @@ function FolderSettingRow({ recheck }: { recheck: unknown }) {
       active={folder.state?.kind === "ready"}
       onPress={() => void folder.pick()}
       disabled={folder.state === null}
+    />
+  );
+}
+
+/** The Windows app's folder: where it is, and Windows' dialog for another one. */
+function DesktopFolderRow({ recheck }: { recheck: unknown }) {
+  const folder = useFolderPick(recheck);
+  const row = desktopFolderRow(folder?.state ?? null, folder?.problem ?? null);
+  return (
+    <SettingRow
+      symbol="folder"
+      title="Auf diesem PC"
+      detail={row.detail}
+      tone={row.warn ? "warn" : "muted"}
+      active
+      {...(folder && !row.moving ? { onPress: () => void folder.pick() } : {})}
     />
   );
 }

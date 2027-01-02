@@ -50,7 +50,7 @@ beforeEach(() => {
       on: () => undefined,
     } as unknown as IpcMain,
     {
-      info: { appVersion: "1.0.11", documentsFolder: documents, attachmentsFolder: attachments },
+      info: () => ({ appVersion: "1.0.11", documentsFolder: documents, attachmentsFolder: attachments }),
       gate: {} as UniGate,
       central: async () => ({ status: 200, bytes: new Uint8Array([123, 125]) }),
       suggest: async () => 201,
@@ -67,6 +67,10 @@ beforeEach(() => {
       } as unknown as MailGate,
       openDocument: (uri) => openDocument([documents, attachments], { shell, isFromInternet: async () => true }, uri),
       revealDocuments: async () => 0,
+      folder: {
+        state: async () => ({ folder: documents, chosen: false, picks: 0, status: "ready" }),
+        pick: async () => "cancelled",
+      },
       relay: {} as MainRelay,
       relayFlushed: () => undefined,
       setAppearance: () => undefined,

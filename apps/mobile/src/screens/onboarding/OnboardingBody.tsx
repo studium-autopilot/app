@@ -136,7 +136,7 @@ export function OnboardingBody({
         <LoginStep
           fields={loginFields}
           remedy={loginRemedy}
-          storage={<StorageRow value={storage} locked={signingIn} onChange={onStorage} />}
+          storage={<StorageRow value={storage} locked={signingIn} folder={folder} onChange={onStorage} />}
         />
       );
   }

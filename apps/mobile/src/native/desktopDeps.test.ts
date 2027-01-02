@@ -44,6 +44,7 @@ function fakeBridge(env: TestEnvironment) {
         return pages === "unavailable" ? null : [...pages];
       },
     },
+    folder: { onChange: () => () => undefined },
     uni: { onAnswered: () => () => undefined },
   } as unknown as DesktopBridge;
   return { bridge, read };

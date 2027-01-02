@@ -148,7 +148,7 @@ export async function followProgramme(rt: Runtime): Promise<void> {
 
 /**
  * The files' check a launch left for later because it couldn't see the folder (`adoptContainer`), and the same check for a folder
- * other than the one the files were last checked in (Android: the student picked another one): before a document sync, which
+ * other than the one the files were last checked in (the student picked another one): before a document sync, which
  * counts a missing file as deleted by the student, so a file the folder doesn't hold downloads again instead. The screens follow
  * at once: until then a row would still open the file where it was, whatever comes of the sync.
  *
@@ -173,6 +173,9 @@ export async function settleContainer(rt: Runtime): Promise<boolean> {
   }
   return true;
 }
+
+/** The Windows app's folder moved: the rows name the files where they are now, in turn with the syncs (`settleContainer`). */
+export const followFolder = (rt: Runtime): Promise<boolean> => rt.docs.syncs(() => settleContainer(rt));
 
 /** Ends a refresh's documents with a problem, which the sync note words as the lost folder (`withFolderLost`). */
 class FolderGoneError extends Error {

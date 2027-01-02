@@ -15,7 +15,7 @@ import { berlinToday, bundledCatalog, publishedCalendar, type ChapterList } from
 import { worstCalendar } from "@studium-autopilot/demo";
 import { recoverAfterLaunch } from "@studium-autopilot/uni";
 import { NewerDatabaseError } from "../data/migrations";
-import { adoptContainer, indexForSearch, refreshDocumentsView } from "../services/documents";
+import { adoptContainer, followFolder, indexForSearch, refreshDocumentsView } from "../services/documents";
 import { openStorage, settleStorage } from "../services/documentStorage";
 import { backgroundHold } from "../services/backgroundHold";
 import { connectorIdle } from "../services/connector/idle";
@@ -147,6 +147,8 @@ export function createAppStore(deps: AppStoreDeps & { autoRefresh?: boolean }): 
     // task would join a refresh with the foreground's budget and without notifications for new documents.
     if (deps.inForeground()) unawaited(onForeground(rt), "refresh");
     own.watch();
+    const r = rt;
+    deps.onFolderChange?.(() => unawaited(followFolder(r), "storage"));
   }
   const ready = init().catch((error: unknown) => {
     deps.onError?.(error, "open");

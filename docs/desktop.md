@@ -23,6 +23,10 @@ but no Windows-only features.
   can send one, so the main process takes only the pages and parameters `linkedPage` names (`packages/bridge/src/appLink.ts`), alone on the
   command line, and refuses to start on any other. A new page that links should open gets its line there.
 - **Files:** uninstalling the Store app keeps `Documents\Studium Autopilot`.
+- **Another folder** (Einstellungen › Unterlagen und Daten): Windows' folder dialog, whose answer never comes from the page. The main process
+  copies everything, checks each copy, switches over (`data\folder.json`) and only then deletes the old files, each once its bytes are at the new
+  place. A move that is cut off goes on at the next start; what another program holds open goes then. Both copies need room meanwhile.
+  A picked folder that is gone (a drive unplugged) stops the document sync and is never made again empty.
 
 ## Commands
 ```
