@@ -203,7 +203,7 @@ describe("card pack API", () => {
     expect((await night.connector.sweep()).strayPacks).toBe(2);
     expect([await object(gone), await texts.get(packKey("text", gone.id))]).toEqual([null, null]);
     expect(await object(stays)).not.toBeNull();
-    // The connector's share of the 50 queries a cron may make (docs/relay.md); the relay's janitor needs most of the rest.
+    // The connector's share of a cron's D1 queries, as docs/relay.md counts them.
     expect([...meter.statements.values()].reduce((sum, one) => sum + one.runs, 0)).toBe(13);
     const broken = testServer(db, later.now(), {
       store: d1Store(db, {
