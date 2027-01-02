@@ -43,46 +43,15 @@ describe("a push that is cut off", () => {
       await until(() => renameSync(documents, join(env.root, "Documents-out")));
       state.folder = null;
       await refreshed(store, state);
-      const listed = () => onServer(server).manifest?.files.filter((file) => file.sha256 === shaOf(text)) ?? [];
+      const listed = () => onServer(server).manifest?.files.filter((file) => file.sha256 === shaOf(text));
       expect(onServer(server).blobs).toContain(shaOf(text));
-      expect(listed()).not.toHaveLength(0);
+      expect(listed()).toHaveLength(2);
 
-      // Only the folder itself can show that the deleted one isn't in it.
       await until(() => renameSync(join(env.root, "Documents-out"), documents));
       state.folder = "A";
       await refreshed(store, state);
       expect(onServer(server).blobs).toContain(shaOf(text));
-      expect(listed()).toHaveLength(1);
-    },
-  );
-
-  it.each([true, false])(
-    "takes a deleted file's notes off once the folder is back in reach, and then is quiet (notes named: %s)",
-    async (wereNamed) => {
-      const { env, store, state, server, documents, annotated, notes, before } = await copied();
-      state.full = true;
-      if (!wereNamed) {
-        writeFileSync(annotated, "the student's notes, and more of them");
-        await refreshed(store, state);
-      }
-      rmSync(annotated);
-      await refreshed(store, state);
-      Object.assign(state, { full: false, folder: null });
-      await until(() => renameSync(documents, join(env.root, "Documents-out")));
-      await refreshed(store, state);
-      await refreshed(store, state);
-      const last = wereNamed ? notes : shaOf("the student's notes, and more of them");
-      expect(onServer(server).blobs).toContain(last);
-
-      await until(() => renameSync(join(env.root, "Documents-out"), documents));
-      state.folder = "A";
-      await refreshed(store, state);
-      expect(onServer(server).blobs).not.toContain(notes);
-      expect(onServer(server).blobs).not.toContain(last);
-      expect(onServer(server).manifest?.files).toHaveLength((before.manifest?.files.length ?? 0) - 1);
-      const asked = server.requests.length;
-      await refreshed(store, state);
-      expect(server.requests).toHaveLength(asked);
+      expect(listed()).toHaveLength(2);
     },
   );
 
@@ -131,7 +100,7 @@ describe("a push that is cut off", () => {
   it("uploads a file again whose DELETE arrived without its answer", async () => {
     const { store, state, server, documents, annotated, notes } = await copied();
     const other = pdfs(documents).sort()[1] ?? "";
-    rmSync(annotated);
+    writeFileSync(annotated, "the student's notes, and more of them");
     state.losesAnswerTo = "DELETE blob";
     await refreshed(store, state);
     expect(onServer(server).blobs).not.toContain(notes);

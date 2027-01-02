@@ -9,7 +9,7 @@ const SHEET = "/eigener-server";
 
 /**
  * Einstellungen › Unterlagen und Daten › Eigener Server. Not set up: one row to the sheet. Set up:
- * the switch with the address, how far the copy is, "Verbindung prüfen", "Server ändern", "Dieses Gerät übernehmen" while another
+ * the switch with the address, how far the copy is, that copies with notes stay, "Verbindung prüfen", "Server ändern", "Dieses Gerät übernehmen" while another
  * device's copy is there, and "Auf dem Server löschen". Absent in a build that can't mirror.
  */
 export function MirrorSettings() {
@@ -36,7 +36,7 @@ export function MirrorSettings() {
   const remove = () =>
     Alert.alert(
       "Auf dem Server löschen?",
-      "Das löscht dort den Ordner studium-autopilot mit allen Kopien und schaltet das Kopieren aus.",
+      "Das löscht dort den Ordner studium-autopilot mit allen Kopien, auch denen mit deinen Notizen, und schaltet das Kopieren aus.",
       [
         { text: "Abbrechen", style: "cancel" },
         {
@@ -67,6 +67,13 @@ export function MirrorSettings() {
           title={status.text}
           tone={status.warn ? "warn" : "muted"}
           active={mirror.on}
+          chevron={false}
+        />
+        <SettingRow
+          symbol="pencil.line"
+          title="Kopien mit Notizen bleiben dort"
+          detail="Auch wenn du die Datei hier verschiebst, umbenennst oder löschst, bis du sie auf dem Server löschst"
+          active={false}
           chevron={false}
         />
         {mirror.problem === "other-device" ? (

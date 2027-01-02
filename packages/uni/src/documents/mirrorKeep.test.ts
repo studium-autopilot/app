@@ -16,19 +16,18 @@ describe("what stays on the student's server", () => {
     });
   });
 
-  it("takes off what the student deleted, and ILIAS's old version once the new one is up", () => {
-    const server = [there(entry("1", sha("a"), { ilias: sha("f") })), there(entry("2", sha("b")))];
+  it("takes off what the student deleted without writing into it, and ILIAS's old version once the new one is up", () => {
+    const server = [there(entry("1", sha("a"))), there(entry("2", sha("b")))];
     const entries = [entry("2", sha("c"))];
-    const deleted = new Map([["1", 1]]);
-    const mine = { 1: { versions: [sha("a")], downloadedAt: 1 } };
-    expect(keep({ server, entries, deleted, mine })).toEqual({
+    const deleted = new Set(["1"]);
+    expect(keep({ server, entries, deleted })).toEqual({
       files: [["S100/2.pdf", "c", false]],
       pending: 0,
       drops: [sha("a"), sha("b")],
     });
     // Until then the old one stays.
     const known = new Set([sha("a"), sha("b")]);
-    expect(keep({ server, entries, deleted, mine, known })).toEqual({
+    expect(keep({ server, entries, deleted, known })).toEqual({
       files: [["S100/2.pdf", "b", false]],
       pending: 1,
       drops: [sha("a")],
@@ -41,7 +40,7 @@ describe("what stays on the student's server", () => {
       entries: [entry("1", sha("a"), { downloadedAt: 9 })],
       server: [annotated],
       unnamed: [],
-      deleted: new Map(),
+      deleted: new Set(),
       replaced: new Map(),
       known: new Set([sha("a"), sha("b")]),
       gone: new Set(),
@@ -56,7 +55,7 @@ describe("what stays on the student's server", () => {
     const again = [entry("1", sha("c"), { ilias: sha("a"), downloadedAt: 9 })];
     const kept = ["S100/1 (mit Notizen).pdf", "b", true];
     expect(keep({ server: first.files, entries: again }).files).toEqual([["S100/1.pdf", "c", false], kept]);
-    expect(keep({ server: first.files, entries: [], deleted: new Map([["1", 1]]) })).toMatchObject({
+    expect(keep({ server: first.files, entries: [], deleted: new Set(["1"]) })).toMatchObject({
       files: [kept],
       drops: [sha("a")],
     });
@@ -99,14 +98,22 @@ describe("what stays on the student's server", () => {
     });
   });
 
-  it("keeps notes of another device or an earlier download when the student deletes the file they have here", () => {
+  it("keeps notes whose file the student moved, renamed or deleted, whoever wrote them (bug: they went with the file)", () => {
     const server = [there(entry("1", sha("b"), { ilias: sha("a") }))];
-    const kept = { files: [["S100/1.pdf", "b", true]], drops: [] };
-    expect(keep({ server, deleted: new Map([["1", 1]]) })).toMatchObject(kept);
+    const deleted = new Set(["1"]);
+    const kept = { files: [["S100/1.pdf", "b", false]], drops: [] };
     const mine = { 1: { versions: [sha("b")], downloadedAt: 1 } };
-    for (const download of [9, null])
-      expect(keep({ server, deleted: new Map([["1", download]]), mine })).toMatchObject(kept);
-    expect(keep({ server, deleted: new Map([["1", 1]]), mine })).toMatchObject({ files: [], drops: [sha("b")] });
+    expect(keep({ server, deleted })).toMatchObject(kept);
+    expect(keep({ server, deleted, mine })).toMatchObject(kept);
+    // Loaded again, both are there; put back as it was, it is one file.
+    expect(keep({ server, entries: [entry("1", sha("a"), { downloadedAt: 9 })], mine })).toMatchObject({
+      files: [
+        ["S100/1.pdf", "a", false],
+        ["S100/1 (mit Notizen).pdf", "b", true],
+      ],
+      drops: [],
+    });
+    expect(keep({ server, entries: [entry("1", sha("b"), { ilias: sha("a") })], mine })).toMatchObject(kept);
   });
 
   it("keeps the version there when the one here grew past the limit, and a blob another file still names", () => {
@@ -116,7 +123,7 @@ describe("what stays on the student's server", () => {
       drops: [],
     });
     const twins = [there(entry("1", sha("a"))), there(entry("2", sha("a")))];
-    expect(keep({ server: twins, deleted: new Map([["1", 1]]) })).toMatchObject({
+    expect(keep({ server: twins, deleted: new Set(["1"]) })).toMatchObject({
       files: [["S100/2.pdf", "a", false]],
       drops: [],
     });
@@ -135,7 +142,7 @@ describe("what stays on the student's server", () => {
       files: [["S100/1.pdf", "c", false]],
       drops: [sha("a")],
     });
-    expect(keep({ server: [there(old)], deleted: new Map([["2", 1]]), replaced })).toMatchObject({
+    expect(keep({ server: [there(old)], deleted: new Set(["2"]), replaced })).toMatchObject({
       files: [],
       drops: [sha("a")],
     });

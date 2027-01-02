@@ -24,9 +24,10 @@ import {
 } from "@studium-autopilot/uni";
 import { mirrorHttp, type MirrorHttp } from "../../native/mirrorHttp";
 import { setDevice, type Runtime } from "../runtime";
-import { askForBlobs, problemOf } from "./answers";
+import { askForBlobs, problemOf, tellsFalseSize, UNASKED } from "./answers";
 import { blobOf, diskEntries, placeOf, type DiskEntries } from "./entries";
 import { mirrorKeychain } from "./keychain";
+import { timedSignal } from "./timedSignal";
 import type { MirrorProblem, MirrorValues } from "./values";
 
 /** How long a push in the foreground may take: the rest goes at the next one. */
@@ -54,22 +55,6 @@ const save = (rt: Runtime, values: Partial<MirrorValues>) =>
 
 /** A push that was ended (switched off, another server, signed out, the demo): it writes nothing more. */
 class Stopped extends Error {}
-
-/** A signal that aborts after `ms`, or when `also` does; `done` clears its timer. */
-function timedSignal(ms: number, also: AbortSignal): { signal: AbortSignal; done(): void } {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  const timer = setTimeout(abort, Math.max(0, ms));
-  if (also.aborted) abort();
-  else also.addEventListener("abort", abort);
-  return {
-    signal: controller.signal,
-    done: () => {
-      clearTimeout(timer);
-      also.removeEventListener("abort", abort);
-    },
-  };
-}
 
 /**
  * Pushes until `deadline` (ms on the app's clock); joins one that runs. Nothing while signed out of ILIAS (the downloads are gone,
@@ -118,14 +103,6 @@ async function followFolder(rt: Runtime): Promise<string | null> {
   return place;
 }
 
-/** Before a sync looks for deleted files, whether the switch is on or not: what is deleted in this folder isn't in another one. */
-export async function settleMirrorFolder(rt: Runtime): Promise<void> {
-  if (rt.device.mirror.address === null || (await placeOf(rt)) === rt.device.mirror.place) return;
-  // One that runs began in the other folder, and would note its files for this one.
-  await stopMirrorPush(rt);
-  await followFolder(rt);
-}
-
 async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise<void> {
   const http = storedHttp(rt);
   // The files move between the device and iCloud Drive: their paths change under the push.
@@ -153,7 +130,7 @@ async function push(rt: Runtime, deadline: number, cancel: AbortSignal): Promise
   const known = new Set(m.known);
   // What this device has, whatever the server holds beyond it: that alone never asks for a push.
   const has = mirrorManifest(disk.entries.map(manifestFile), { writer, pending: 0 });
-  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted.keys()].sort().join()}`));
+  const treeSha = await rt.deps.sha256(encoder.encode(`${has}${[...disk.deleted].sort().join()}`));
   // A problem asks the server again: only it can tell that a wrong password or another device's manifest is settled.
   const settled = [...disk.entries, ...m.named].every((file) => known.has(file.sha256));
   // An older version of the app took a part of a file for the whole: what it left as known is asked for once.
@@ -223,7 +200,9 @@ async function contact(
     server = read?.files ?? m.named;
   }
   // Without `named`, what is known comes from a version of the app that could take a deleted blob for one that is there.
-  if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0) known = new Set();
+  // An upload no list names yet is none of those, and only its answer says that it is whole when the server names no size.
+  if (remoteSha === null || remoteSha !== m.manifestSha || m.named.length === 0)
+    known = new Set(m.unnamed.map((one) => one.file.sha256).filter((sha) => start.known.has(sha)));
   // Notes that replace others go by what is there now, not by what a push before confirmed: one that ended before its manifest,
   // or before it deleted what it replaced.
   const again = [
@@ -244,18 +223,23 @@ async function contact(
 
   // Blobs another device or an earlier push already put there cost a HEAD, not an upload.
   const head = (sha: string) => http({ method: "HEAD", path: `blobs/${sha}`, signal });
+  const oddSizes = new Map(Object.entries(m.oddSizes));
   const asked = await askForBlobs({
     entries,
     server,
     unnamed: m.unnamed,
     deleted,
     known,
-    again: new Set(again.map((file) => file.sha256)),
+    oddSizes,
+    again: new Set([
+      ...again.map((file) => file.sha256),
+      ...[...oddSizes].flatMap(([sha, size]) => (size === UNASKED ? [sha] : [])),
+    ]),
     head,
     over,
   });
   if (asked.problem) return stop(asked.problem, { contactAt, known: [...known] });
-  const { gone } = asked;
+  const { gone, odd } = asked;
   const current: MirrorEntry[] = [...entries];
   let { unnamed, mine } = underNewIds(m, replaced);
   const keep = () => keepOnServer({ entries: current, server, unnamed, deleted, replaced, known, gone, mine });
@@ -273,8 +257,11 @@ async function contact(
     await write({ unnamed, mine, hashes });
   };
   const plan = planMirror({ entries, known, budgetMs: deadline - rt.deps.clock.now() });
+  // Before they go, too: an upload that breaks off leaves a part, whatever was known of its blob.
+  if (plan.length) await write({ known: [...known], oddSizes: Object.fromEntries(oddSizes) });
   await announce(plan);
   const tried = new Set<string>();
+  let falseSizes = true;
   for (const planned of plan) {
     if (over()) break;
     // Several files can have these bytes: one that can't be read now (iCloud's placeholder) holds back none of the others.
@@ -301,14 +288,23 @@ async function contact(
     if (problem) return stop(problem, { contactAt, known: [...known] });
     known.add(blob.entry.sha256);
     gone.delete(blob.entry.sha256);
+    // Asked for the first upload of a push, and for the others if that one's size was wrong or theirs was. Noted before: whenever this
+    // push ends, the next one knows that the server took the file whole.
+    const asks = falseSizes || odd.has(blob.entry.sha256);
+    if (asks) oddSizes.set(blob.entry.sha256, UNASKED);
     // The status line counts along ("Kopiert … · 12 von 46 Unterlagen").
     const { files, pending } = keep();
     await write({
       known: [...known],
+      oddSizes: Object.fromEntries(oddSizes),
       contactAt: rt.deps.clock.now(),
       files: files.length,
       total: files.length + pending,
     });
+    if (asks) {
+      falseSizes = await tellsFalseSize(blob.entry.sha256, blob.bytes.length, head, oddSizes);
+      await write({ oddSizes: Object.fromEntries(oddSizes) });
+    }
     rt.changed();
   }
 
@@ -324,8 +320,11 @@ async function contact(
   const open = unnamed.filter(({ file: { sha256: of } }) => !known.has(of) && (!gone.has(of) || tried.has(of)));
   // Before the manifest: once it is up, nothing else says which blobs it took off. They count as unknown from here on, since a
   // DELETE can arrive without its answer: a file that has these bytes again asks the server first.
-  for (const blob of dropping) known.delete(blob);
-  await write({ drops: [...dropping], named: files, known: [...known] });
+  for (const blob of dropping) {
+    known.delete(blob);
+    oddSizes.delete(blob);
+  }
+  await write({ drops: [...dropping], named: files, known: [...known], oddSizes: Object.fromEntries(oddSizes) });
   // Compared with what the server has, not with what was last sent: that one's answer may have got lost.
   if (sha !== remoteSha) {
     live();
@@ -350,7 +349,7 @@ async function contact(
     hashes,
     treeSha,
     unnamed: open,
-    mine: mineAfter(mine, { entries: current, known, deleted, open }),
+    mine: mineAfter(mine, { entries: current, known, open }),
   });
 
   // Only once the new manifest is up: until then the old one names them. And only while all it names and every file of this device

@@ -207,3 +207,17 @@ it("names notes only the server has again when its list is gone", async () => {
   expect(held(server, notes)).toBe("the student's notes");
   expect(named(server)).toContain(notes);
 });
+
+it("forgets a copy with notes the student deleted on the server together with the list", async () => {
+  const { store, state, server, documents, annotated, notes, before } = await copied();
+  const other = pdfs(documents).sort()[1] ?? "";
+  rmSync(annotated);
+  await refreshed(store, state);
+  expect(named(server)).toContain(notes);
+  server.files.delete(`studium-autopilot/blobs/${notes}`);
+  server.files.delete("studium-autopilot/manifest.json");
+  writeFileSync(other, "other notes");
+  await refreshed(store, state);
+  expect(named(server)).not.toContain(notes);
+  expect(named(server).length).toBe((before.manifest?.files.length ?? 0) - 1);
+});

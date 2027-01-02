@@ -1,10 +1,11 @@
 /**
  * What stays on the student's server (the app's). Its copy may be the last one of what the student wrote into a file: downloads
  * are in no backup, and a folder can be out of reach (iCloud Drive off, another account, an SD card taken out). So a file missing
- * on this device says nothing by itself. Only two things take one off the server:
- * - the student deleted it: that file, not one of another device or an earlier download, which they may never have seen here, or
- * - another version of it is up in its place and the one there held nothing of the student's, or was this very file before they
- *   wrote more into it (`MirrorMine`).
+ * on this device says nothing by itself: the student may have moved it, renamed it or put it somewhere else. Two things take one
+ * off the server:
+ * - another version of it is up in its place, and the one there held nothing of the student's, or was this very file before they
+ *   wrote more into it (`MirrorMine`), or
+ * - the student deleted it, and it held nothing of theirs: ILIAS has it.
  * Everything else stays in the manifest as it was. An annotated version this device no longer has stays beside the file under a
  * name of its own (`annotatedName`), marked `kept`.
  */
@@ -30,8 +31,8 @@ export interface MirrorKeepInput {
   server: readonly ManifestFile[];
   /** What may be up without being named, oldest first. */
   unnamed: readonly MirrorUnnamed[];
-  /** The documents whose file the student deleted, with the download it was; null when that isn't known. */
-  deleted: ReadonlyMap<string, number | null>;
+  /** The documents whose file the student deleted, moved or renamed. */
+  deleted: ReadonlySet<string>;
   /** Documents ILIAS has under a new id, by the one before (`DocumentRow.replaces`). */
   replaced: ReadonlyMap<string, string>;
   /** Blobs the server holds, as far as this device knows. */
@@ -121,7 +122,8 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
   for (const one of unnamed) {
     const id = idOf(one.file);
     const before = last.get(id);
-    if (!up.has(id) && !deleted.has(id) && !(before && older(one, before))) last.set(id, one);
+    const off = deleted.has(id) && !one.file.edited;
+    if (!up.has(id) && !off && !(before && older(one, before))) last.set(id, one);
   }
   for (const file of server) {
     const one = last.get(idOf(file));
@@ -134,16 +136,10 @@ export function keepOnServer(input: MirrorKeepInput): MirrorKept {
     const id = idOf(there);
     const entry = up.get(id);
     const waiting = last.get(id);
-    const deletedFrom = deleted.get(id);
-    // A deleted file takes its own versions along, as one the student wrote more into does.
-    const now =
-      entry ??
-      (waiting && { downloadedAt: waiting.downloadedAt, edited: waiting.file.edited }) ??
-      (deletedFrom === undefined ? undefined : { downloadedAt: deletedFrom, edited: true });
+    const now = entry ?? (waiting && { downloadedAt: waiting.downloadedAt, edited: waiting.file.edited });
     if (gone.has(there.sha256) || (entry?.sha256 ?? waiting?.file.sha256) === there.sha256) continue;
-    if (there.kept) others.push(there);
-    else if (!now) others.push(there);
-    else if (!there.edited || goesOn(mine[id], there, now)) dropped.add(there.sha256);
+    if (there.kept || (!now && (there.edited || !deleted.has(id)))) others.push(there);
+    else if (!there.edited || (now && goesOn(mine[id], there, now))) dropped.add(there.sha256);
     else others.push({ ...there, kept: true });
   }
   const files = placed([...up.values()].map(manifestFile), others);
@@ -180,24 +176,20 @@ export function mineBefore(mine: MirrorMine, uploads: readonly MirrorEntry[]): M
 export interface MirrorSettled {
   entries: readonly MirrorEntry[];
   known: ReadonlySet<string>;
-  deleted: MirrorKeepInput["deleted"];
   /** The uploads this manifest doesn't settle: their versions are still this device's. */
   open: readonly MirrorUnnamed[];
 }
 
-/**
- * `MirrorMine` once the manifest for these entries is up; what it says of files that can't be read now stays. Of a deleted file
- * nothing does: after a restored backup it would take along what came later.
- */
-export function mineAfter(mine: MirrorMine, { entries, known, deleted, open }: MirrorSettled): MirrorMine {
+/** `MirrorMine` once the manifest for these entries is up; what it says of files this device doesn't have now stays. */
+export function mineAfter(mine: MirrorMine, { entries, known, open }: MirrorSettled): MirrorMine {
   const waits = new Set(open.map(({ file }) => `${file.iliasId} ${file.sha256}`));
   const settled = new Map(withinMirrorLimit(entries).flatMap((one) => (known.has(one.sha256) ? [[one.id, one]] : [])));
   const next: Record<string, MirrorMine[string]> = {};
   for (const [id, { versions, downloadedAt }] of Object.entries(mine)) {
     const now = settled.get(id);
     const left = versions.filter((sha) => waits.has(`${id} ${sha}`));
-    if (!now && !deleted.has(id)) next[id] = { versions, downloadedAt };
-    else if (left.length && (!now || (now.edited && now.downloadedAt === downloadedAt)))
+    if (!now) next[id] = { versions, downloadedAt };
+    else if (left.length && now.edited && now.downloadedAt === downloadedAt)
       next[id] = { versions: left, downloadedAt };
   }
   for (const { id, sha256, downloadedAt, edited } of settled.values()) {
