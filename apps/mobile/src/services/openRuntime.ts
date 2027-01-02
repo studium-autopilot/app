@@ -100,6 +100,7 @@ export async function openRuntime(
       visits: new Set(),
       syncs: createRunQueue(),
       indexing: null,
+      indexTried: new Set(),
       storageSettling: null,
       containerUnchecked: false,
     },
