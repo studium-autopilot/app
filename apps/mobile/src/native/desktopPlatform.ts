@@ -16,8 +16,8 @@ export const onWindowClosing =
   () =>
     undefined;
 
-/** A click on one of the Windows app's notifications (`desktopPlatform.web.ts`): the phones have their own ways. Returns the unsubscribe. */
-export const onNotificationOpened =
+/** A click on one of the Windows app's notifications, or a link to it (`desktopPlatform.web.ts`): the phones have their own ways. Returns the unsubscribe. */
+export const onOpenedFromOutside =
   (_open: (route: string) => void): (() => void) =>
   () =>
     undefined;

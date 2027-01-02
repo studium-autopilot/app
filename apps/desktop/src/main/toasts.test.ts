@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import type { Notification, NotificationConstructorOptions } from "electron";
 import { createToasts } from "./toasts";
 
-function windows() {
+function windows(startedWith: string | null = null) {
   const made: { options: NotificationConstructorOptions; events: EventEmitter }[] = [];
   const opened = vi.fn();
   const onFailed = vi.fn();
@@ -15,6 +15,7 @@ function windows() {
     },
     opened,
     onFailed,
+    startedWith,
   });
   return { made, opened, onFailed, toasts };
 }
@@ -33,12 +34,13 @@ it("shows the page's words as they are, without a sound, and hands the clicked o
   expect(toasts.takeOpened()).toBeNull();
 });
 
-it("opens the page of a reminder Windows showed while the app was closed", () => {
-  const { opened, toasts } = windows();
-  toasts.clicked("/termine/a");
-  expect(opened.mock.calls).toEqual([["/termine/a"]]);
-  expect(toasts.takeOpened()).toBe("/termine/a");
-  expect(toasts.takeOpened()).toBeNull();
+it("hands a link's page over as a clicked notification's: the one that started the app without calling the window, a later one with it", () => {
+  const { opened, toasts } = windows("/termine");
+  expect(toasts.takeOpened()).toBe("/termine");
+  expect(opened).not.toHaveBeenCalled();
+  toasts.open("/studium/B180");
+  expect(opened.mock.calls).toEqual([["/studium/B180"]]);
+  expect([toasts.takeOpened(), toasts.takeOpened()]).toEqual(["/studium/B180", null]);
 });
 
 it("tells Windows' reason when one couldn't be shown, without its words", () => {

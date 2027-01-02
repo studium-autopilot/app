@@ -60,6 +60,9 @@ const bridge: DesktopBridge = {
   suggestions: {
     send: call(CHANNELS.suggestionSend),
   },
+  connector: {
+    send: call(CHANNELS.connectorSend),
+  },
   db: {
     open: call(CHANNELS.dbOpen),
     exec: call(CHANNELS.dbExec),

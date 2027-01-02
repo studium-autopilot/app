@@ -116,6 +116,23 @@ export interface DesktopSuggestions {
   send(json: string): Promise<number | null>;
 }
 
+/** One call to the connector as the page asks for it: a path below `/v1/`, never an address. */
+export interface DesktopConnectorRequest {
+  method: "GET" | "POST" | "PUT" | "DELETE";
+  path: string;
+  headers: Readonly<Record<string, string>>;
+  body?: string | Uint8Array;
+}
+
+/**
+ * The AI connector (docs/connector.md), sent by the main process to `CONNECTOR_ORIGIN` alone and never to the sync relay below it
+ * (`/v1/sync/`), whose secrets are the main process's.
+ */
+export interface DesktopConnector {
+  /** The server's answer, or null when none came (`AppHttp`). */
+  send(request: DesktopConnectorRequest): Promise<{ status: number; body: string; retryAfter: number | null } | null>;
+}
+
 export interface DesktopDb {
   /** Opens (or returns the open) file and gives its handle. */
   open(name: DesktopDbName): Promise<number>;
@@ -226,9 +243,9 @@ export interface DesktopNotifications {
   replace(plan: readonly DesktopReminder[]): Promise<void>;
   /** Shows one right away. */
   present(notification: DesktopNotification): Promise<void>;
-  /** The route of the notification the student clicked, once; null when none waits. */
+  /** The route of the notification the student clicked or of the link that opened the app, once; null when none waits. */
   takeOpened(): Promise<string | null>;
-  /** Runs `listener` when one was clicked (`takeOpened`). Returns the unsubscribe. */
+  /** Runs `listener` when one waits (`takeOpened`). Returns the unsubscribe. */
   onOpened(listener: () => void): () => void;
 }
 
@@ -278,6 +295,7 @@ export interface DesktopBridge {
   readonly uni: DesktopUni;
   readonly central: DesktopCentral;
   readonly suggestions: DesktopSuggestions;
+  readonly connector: DesktopConnector;
   readonly db: DesktopDb;
   readonly secrets: DesktopSecrets;
   readonly files: DesktopFiles;

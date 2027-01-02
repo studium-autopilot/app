@@ -43,6 +43,8 @@ export type PageView =
       refresh: number;
       link: string;
       open: string;
+      /** The browser runs on Windows, so the app may be on this very computer. */
+      windows: boolean;
     }
   /** `/approve/<token>` opened in a browser rather than the app: what asks, and the button that opens the app with `open`. */
   | { kind: "approval-open"; client: Pick<ClientInfo, "kind" | "host">; redirectHost?: string; open: string }

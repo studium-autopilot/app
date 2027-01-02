@@ -27,8 +27,7 @@ export interface ConnectorDeps {
 export const canLink = (deps: ConnectorDeps): boolean =>
   deps.proof ? deps.proof.creation().kind === "gate" : deps.attest.supported();
 
-/** The connector's only address (docs/connector.md). */
-export const CONNECTOR_ORIGIN = "https://mcp.studium-autopilot.de";
+export { CONNECTOR_ORIGIN } from "@studium-autopilot/bridge/connector";
 
 /** How long the server keeps a link that hears nothing from the app (`UNSEEN_DAYS` in packages/connector). */
 export const KEPT_WITHOUT_CONTACT_MS = 30 * 86_400_000;

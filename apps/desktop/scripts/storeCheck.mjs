@@ -67,7 +67,7 @@ export function manifestProblems(xml, { identity, version, backgroundColor }) {
   );
   expect("capabilities", capabilities.join(","), "rescap:runFullTrust");
   // In any namespace (`uap:Extensions`, `desktop:Extensions`) and with attributes too: `storeExtensions.mjs`'s and no others (a startup
-  // task, a protocol, a file type).
+  // task, another link type, a file type).
   const flat = (value) => value.replace(/\s+/g, " ").replace(/> </g, "><").trim();
   const extensions = [...xml.matchAll(/<(?:\w+:)?Extensions(?:\s[^>]*)?>(.*?)<\/(?:\w+:)?Extensions>/gs)];
   if (extensions.length !== 1 || flat(extensions[0][1]) !== flat(extensionsXml()))
