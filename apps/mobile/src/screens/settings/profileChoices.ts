@@ -190,9 +190,13 @@ export function poLabel(family: ProgrammeFamily, programme: Programme): string {
   return familyNames(family).length > 1 ? `${programme.po.name} (${programme.name})` : programme.po.name;
 }
 
-/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027"; null where the app knows neither. */
+/** When a PO applies, under its name: "Seit WS 2018/19 · gilt bis 30.09.2027", for some only on application; null where the app knows neither. */
 export function poMeta(po: PoValidity): string | null {
-  const line = joinParts(po.from ? `seit ${po.from}` : null, po.until ? `gilt bis ${fullDate(po.until)}` : null);
+  const line = joinParts(
+    po.from ? `seit ${po.from}` : null,
+    po.until ? `gilt bis ${fullDate(po.until)}` : null,
+    po.onApplicationBy ? `nur mit Antrag bis ${fullDate(po.onApplicationBy)}` : null,
+  );
   return line ? line.charAt(0).toUpperCase() + line.slice(1) : null;
 }
 

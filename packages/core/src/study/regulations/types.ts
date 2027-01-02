@@ -117,6 +117,11 @@ export interface PoValidity extends Sourced {
   name: string;
   from: SemesterName | null;
   until: IsoDate | null;
+  /**
+   * The last day a student could apply to stay under this PO, where the next one takes everybody else over, earlier starts
+   * included: then it is theirs to choose, never what their start puts them under.
+   */
+  onApplicationBy?: IsoDate;
 }
 
 /** A part's own extension or exception on a composed degree's shared `allExamsBy` deadline. */
