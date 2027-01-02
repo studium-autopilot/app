@@ -1,4 +1,4 @@
-import { planWeek, weekGrid, withShortCodes } from "@studium-autopilot/core";
+import { planWeek, weekGrid, withShortCodes, type Timetable } from "@studium-autopilot/core";
 import { useMemo } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { shallowEqual, useSnapshotSelector } from "../../../../state/store";
@@ -22,7 +22,20 @@ const WIDEST = 1100;
  * The student's week as it is published, where no road is drawn: the same answer to "is that me?" as the phones' road gives. For a
  * programme whose hours aren't published, what the plan has in this semester.
  */
-export function OwnWeek({ own, frame, still, foot }: { own: Own | null; frame: Frame; still: boolean; foot: number }) {
+export function OwnWeek({
+  own,
+  finished,
+  frame,
+  still,
+  foot,
+}: {
+  own: Own | null;
+  /** The student's own week, once the app has it: it stands here before it is Heute's. */
+  finished: Timetable | null;
+  frame: Frame;
+  still: boolean;
+  foot: number;
+}) {
   const { published, calendar } = useSnapshotSelector(
     (s) => ({ published: s.published, calendar: s.study.calendar }),
     shallowEqual,
@@ -32,12 +45,13 @@ export function OwnWeek({ own, frame, still, foot }: { own: Own | null; frame: F
   const grid = useMemo(() => {
     if (!own) return null;
     const source = { published, calendar, catalog: own.catalog, today };
-    const timetable = own.open && own.unsaid ? openWeek(source, own.profile).timetable : startWeek(source, own.profile);
+    const timetable =
+      finished ?? (own.open && own.unsaid ? openWeek(source, own.profile).timetable : startWeek(source, own.profile));
     return withShortCodes(
       weekGrid(timetable, calendar, planWeek(today).monday, { date: today, minute: 0 }),
       own.catalog,
     );
-  }, [own, published, calendar, today]);
+  }, [own, finished, published, calendar, today]);
   if (!own || !grid) return null;
   const top = foot + SPACE.l;
   const room = frame.height - overBar(frame) - top - HEAD - SPACE.m - (own.open && own.unsaid ? MAYBE : 0);
