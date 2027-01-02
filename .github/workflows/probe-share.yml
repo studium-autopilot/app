@@ -1,0 +1,137 @@
+name: Probe, sharing
+on:
+  push:
+    branches: [probe/windows-share-test]
+permissions: { contents: read, actions: read }
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: { node-version: "24", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node apps/desktop/scripts/dist.mjs
+      - run: node apps/desktop/scripts/dist-store.mjs --placeholder-identity
+      - run: node probe/build-recv.mjs
+      - shell: bash
+        run: mkdir -p pkg && cp -r artifacts/desktop-store/unpacked pkg/store && cp artifacts/desktop/*.exe pkg/setup.exe && cp -r probe/recv pkg/recv && du -sh pkg/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: pkg, path: pkg, retention-days: 1 }
+  windows10:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: bash probe/livevm.sh start 10
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 200); do gh run download "$GITHUB_RUN_ID" -n pkg -D /mnt/win/share/in/pkg 2>/dev/null && break; sleep 8; done; ls /mnt/win/share/in/pkg
+      - run: bash probe/livevm.sh round 10 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-1, path: out/1, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-2, path: out/2, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-3, path: out/3, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-4, path: out/4, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-5, path: out/5, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-6, path: out/6, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-7, path: out/7, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-8, path: out/8, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-9, path: out/9, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 10
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-10, path: out/10, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 11
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-11, path: out/11, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 12
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-12, path: out/12, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 13
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-13, path: out/13, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-14, path: out/14, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 15
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-15, path: out/15, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 10 16
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w10-16, path: out/16, retention-days: 7, if-no-files-found: ignore }
+  windows11:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: bash probe/livevm.sh start 11
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 200); do gh run download "$GITHUB_RUN_ID" -n pkg -D /mnt/win/share/in/pkg 2>/dev/null && break; sleep 8; done; ls /mnt/win/share/in/pkg
+      - run: bash probe/livevm.sh round 11 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-1, path: out/1, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-2, path: out/2, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-3, path: out/3, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-4, path: out/4, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-5, path: out/5, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-6, path: out/6, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-7, path: out/7, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 8
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-8, path: out/8, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-9, path: out/9, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 10
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-10, path: out/10, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 11
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-11, path: out/11, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 12
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-12, path: out/12, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 13
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-13, path: out/13, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-14, path: out/14, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 15
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-15, path: out/15, retention-days: 7, if-no-files-found: ignore }
+      - run: bash probe/livevm.sh round 11 16
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: w11-16, path: out/16, retention-days: 7, if-no-files-found: ignore }
