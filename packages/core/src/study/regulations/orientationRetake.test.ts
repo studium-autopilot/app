@@ -28,6 +28,8 @@ const ONCE_NEXT_SEMESTER = [
 
 /** General parts whose § 9 or its like gives the Orientierungsprüfung the same retakes as every other exam. */
 const SAME_AS_OTHERS = ["at-cl-ba-2014", "at-mew-ba-2019", "ekw-ba2018"];
+/** StudPrO § 3 (1): a failed part once, only in the next study semester. The catalog dates it (`repeatWithinSemesters`). */
+const IN_THE_CATALOG = "jura-studpro2019";
 const isFramework = (procedure: string) => /^[bk]rpo2021/.test(procedure);
 
 describe("the Orientierungsprüfung's own retakes", () => {
@@ -90,8 +92,7 @@ describe("the Orientierungsprüfung's own retakes", () => {
       const rules = studyRulesOf(id);
       if (!rules || rules.orientationRetake) return false;
       if (isFramework(rules.procedure) || SAME_AS_OTHERS.includes(rules.procedure)) return false;
-      // A Staatsexamen's general part is its own ordinance and says it in its words.
-      if (examProcedureOf(id)?.retake.wording?.startsWith("Orientierungsprüfung: ")) return false;
+      if (rules.procedure === IN_THE_CATALOG) return false;
       return orientationOf(id).some((rule) => orientationKind(rule) === "orientationExam");
     }).map(({ id }) => id);
     expect(missing).toEqual([]);
