@@ -95,6 +95,21 @@ describe("agent snapshot", () => {
     expect(parseAgentSnapshot("text")).toEqual({ kind: "invalid", path: "" });
   });
 
+  it("sends an exam from Alma as an own date with Alma's link: the connector refuses a source it doesn't know", () => {
+    const registered = exam("2027-02-08", "S100", {
+      id: "alma:WS 2026/27/s100/2027-02-08",
+      source: "alma",
+      sourceUrl: "https://alma.uni-tuebingen.de/",
+    });
+    const snapshot = agentSnapshot(
+      input({ study: studyData({ events: [registered] }) }),
+      clockAt("2026-11-13", "08:00"),
+    );
+    const [sent] = snapshot.dates.filter((date) => date.kind === "exam");
+    expect(sent).toMatchObject({ module: "S100", source: "own", link: "https://alma.uni-tuebingen.de/" });
+    expect(parseAgentSnapshot(JSON.parse(JSON.stringify(snapshot))).kind).toBe("ok");
+  });
+
   it("includes programme progress, lessons, dates, open todos and marks omitted optional parts", () => {
     expect(snapshot.progress.grade.current).toBe(2.3);
     expect(snapshot.lessons.map((l) => `${l.date} ${l.status}`)).toEqual(["2026-11-10 normal", "2026-11-17 cancelled"]);

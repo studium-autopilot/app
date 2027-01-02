@@ -50,7 +50,9 @@ describe("the exam rules of a general part on points", () => {
     passing: { sources: brpo.passing.sources, passedFrom: 4, averageDecimals: 2, averageCut: true },
   };
   const texts = (procedure: ExamProcedure) =>
-    examRuleGroups(procedure).flatMap((group) => group.lines.map((line) => line.text.replace(/\u00a0/g, " ")));
+    examRuleGroups(procedure, bundledCatalog("ecoba-po2023")).flatMap((group) =>
+      group.lines.map((line) => line.text.replace(/\u00a0/g, " ")),
+    );
 
   it("pass from 4 Punkte and fail with 0 Punkte", () => {
     expect(texts(onPoints)).toContain("Bestanden ab 4 Punkten; Schnitte mit 2 Nachkommastellen, abgeschnitten");

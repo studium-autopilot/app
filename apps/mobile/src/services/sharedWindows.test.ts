@@ -10,6 +10,7 @@ import { notificationText } from "./notificationText";
 import { widgetColours } from "../../widgets/colours";
 import { widgetSizes } from "../../widgets/size";
 import { nextProps, todayProps } from "../../widgets/today";
+import { DAY, entry, page } from "./testing/almaStudy";
 import { NOW } from "./testing/planData";
 import { study, ticked, TODAY, window } from "./testing/sharedWindows";
 
@@ -150,6 +151,16 @@ describe("the exam registration of two subjects on the same days", () => {
     expect(apart(politics)).toBe(false);
     expect(study([history, politics], ["geschichte"]).events).toEqual([history]);
     expect(study([economics], ["wiwi"]).events).toEqual([economics]);
+  });
+
+  it("stands beside an exam Alma names the day of, each as it is alone", () => {
+    const check = page([entry({ title: "S100 Statistik" })]);
+    const departments = ["geschichte", "politik"];
+    const exams = study([], departments, [], check).events;
+    expect(exams.map((exam) => [exam.source, exam.start, exam.alma?.day])).toEqual([["alma", DAY, DAY]]);
+    const { events } = study([history, politics], departments, [], check);
+    expect(events).toHaveLength(2);
+    expect(events).toEqual(expect.arrayContaining([...pair.events, ...exams]));
   });
 
   it("tells a move once, also of one subject that then stands alone", () => {

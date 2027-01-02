@@ -14,7 +14,12 @@ import { useNow } from "../model/useNow";
 import { calendarEvents } from "./calendarDates";
 import { eventTick } from "./eventTick";
 
-const SOURCE_LABEL = { central: "Zentrale Daten", ilias: "ILIAS-Kalender", own: "Eigener Termin" } as const;
+const SOURCE_LABEL = {
+  central: "Zentrale Daten",
+  ilias: "ILIAS-Kalender",
+  own: "Eigener Termin",
+  alma: "Laut Alma",
+} as const;
 
 /**
  * What a date offers wherever its details show (the event page, an exam's row opened on Prüfungen): the tick, hiding it, its

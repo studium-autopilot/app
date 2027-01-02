@@ -7,6 +7,7 @@ import {
   type StudyData,
   type StudyEvent,
 } from "@studium-autopilot/core";
+import type { EnrollmentCheck } from "../../state/connections";
 import { createStudyView } from "../studyView";
 import { event, planData } from "./planData";
 
@@ -50,13 +51,19 @@ export const ticked = (one: StudyEvent, state: Partial<EventState> = { done: tru
   ...state,
 });
 
-/** What the app hands its screens for a student of `departments`. */
-export function study(central: StudyEvent[], departments: string[], eventStates: EventState[] = []): StudyData {
+/** What the app hands its screens for a student of `departments`, with Alma's page "Belegungen" once it is read. */
+export function study(
+  central: StudyEvent[],
+  departments: string[],
+  eventStates: EventState[] = [],
+  enrollments: EnrollmentCheck | null = null,
+): StudyData {
   const { catalog, calendar, profile } = planData([]);
   const empty = { series: [], sessions: [] };
   const mine = new Set(departments);
   return createStudyView().study({
     ...{ catalog, calendar, profile, modules: [], central, offers: [], ilias: [], own: [], eventStates, courses: [] },
+    enrollments,
     interests: {
       followedGroups: followedGroups(new Map(), mine, GROUPS),
       hiddenTopics: new Set(),

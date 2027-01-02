@@ -19,7 +19,8 @@ export type EventCategory =
   /** A date from the ILIAS calendar the app doesn't model further: course and group start and end, a session no timetable has. */
   | "ilias";
 
-export type EventSource = "central" | "ilias" | "own";
+/** `alma`: an exam the student is registered for on Alma's page "Belegungen". */
+export type EventSource = "central" | "ilias" | "own" | "alma";
 
 /** Central data `thema`: what a student can hide as a whole. `required` (Pflicht) is never hidden. */
 export type EventTopic =
@@ -35,7 +36,10 @@ export type EventTopic =
   | "ilias";
 
 export interface StudyEvent {
-  /** Opaque and stable per source, prefixed with the source: `central:<id>`, `ilias:<key>`, `own:<uuid>`. */
+  /**
+   * Opaque and stable per source, prefixed with the source: `central:<id>`, `ilias:<key>`, `own:<uuid>`,
+   * `alma:<semester>/<title>/<day>`.
+   */
   id: string;
   source: EventSource;
   title: string;
@@ -108,6 +112,14 @@ export interface StudyEvent {
    * in one window: one date everywhere, and each entry keeps its id, text and source. The app builds it (`sharedWindows.ts`).
    */
   sharedBy?: readonly { subject: string; event: StudyEvent }[];
+  /**
+   * The student is registered for this exam on Alma's page "Belegungen": which entry says so (`entryKey`), the day of the read,
+   * Alma's (first) day of the exam, the semester Alma books it for ("Semester der Leistung") and the form it names ("Mündliche Prüfung").
+   * On an Alma exam, and on the date of another source that stands for the same exam.
+   */
+  alma?: { entry: string; on: IsoDate; day: IsoDate; semester?: string; form?: string };
+  /** Alma lists this exam with another status, in its word ("nicht zugelassen"): not registered, whatever the student ticked. */
+  almaStatus?: { entry: string; on: IsoDate; text: string };
 }
 
 /** The student's own state for any event, kept apart from the (replaceable) event row. */
