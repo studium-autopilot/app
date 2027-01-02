@@ -29,7 +29,7 @@ const WATER = 50;
 export const clearSky = ({ words, water }: Pick<Frame, "words" | "water">) => words / water;
 
 /** A longer greeting or larger text makes the sky taller; the land under it stays as it is. */
-export function frameFor(width: number, river: River, words: number): Frame {
+export function frameFor(width: number, river: Pick<River, "start" | "days">, words: number): Frame {
   const s = width >= WIDE ? 1.2 : 1;
   const side = 17 * s;
   const base = Math.round(words) + LAND;

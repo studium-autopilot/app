@@ -13,18 +13,19 @@ import { useNewStones } from "../church/useNewStones";
 import { waitingModules } from "../church/waiting";
 import { useDesk } from "../desk/useDesk";
 import { hillView } from "../hill/hillModel";
-import { frameFor, WIDE } from "../river/frame";
+import { WIDE } from "../river/frame";
 import { datesOfWeek, riverOf, type RiverDate } from "../river/riverModel";
 import { allWritten, headOfWeek, headToday, portsAhead, portsOfWeek } from "../river/riverWords";
 import { useSky } from "../scene/useSky";
-import { dateIn } from "../todayHead";
 import { useMissingData } from "../useDataState";
 import { useNoExamReason } from "../useNoExamReason";
+import { headLines } from "./headLines";
 import { Numbers } from "./Numbers";
 import { numbersOf } from "./numberModel";
 import { PanoramaHead, usePanoramaHead } from "./PanoramaHead";
 import { PanoramaScene } from "./PanoramaScene";
 import { Ports } from "./Ports";
+import { useFrame } from "./steady";
 import { useOutOfSight, type Scrolled } from "./useOutOfSight";
 import { useStill } from "./useStill";
 import { useWeekScrub } from "./useWeekScrub";
@@ -49,7 +50,7 @@ export interface PanoramaCardProps {
 export function PanoramaCard({ semester, tiles, today, width: first, listed, scrolled }: PanoramaCardProps) {
   const study = useSnapshotSelector((s) => s.study);
   const { ms, now } = useNow();
-  const { largeText } = useLayout();
+  const { largeText, pad: inset } = useLayout();
   const { fontScale } = useWindowDimensions();
   const { colors } = useTheme();
   const missing = useMissingData();
@@ -66,19 +67,17 @@ export function PanoramaCard({ semester, tiles, today, width: first, listed, scr
   const here = river.weeks.findLastIndex((entry) => entry.monday <= today);
   const scrub = useWeekScrub(river.weeks.length, here);
   const week = scrub.index === null ? null : (semester.weeks[scrub.index] ?? null);
-  const head = week ? headOfWeek(week, today) : headToday(river, position, today);
+  const atBoat = headToday(river, position, today);
+  const head = week ? headOfWeek(week, today) : atBoat;
 
   const name = study.profile.firstName;
-  const { inset, height: guess } = usePanoramaHead(width, now.minute, name, wide && !largeText ? 1 : 2);
   // The week says its name alone; what isn't a week says until when.
-  const second = week === null && position.kind !== "lectures" ? joinParts(head.title, head.sub) : head.title;
-  const room = width - 2 * inset;
-  const day = week
-    ? head.sub
-    : dateIn(today, wide && !largeText ? room / 2 : room, TYPE.meta * textScale("meta", fontScale));
-  const lines = wide && !largeText ? [joinParts(day, second)] : [day, second];
+  const status = position.kind === "lectures" ? atBoat.title : joinParts(atBoat.title, atBoat.sub);
+  const size = TYPE.meta * textScale("meta", fontScale);
+  const lines = headLines({ today, status, week: week ? head : null, width, inset, size, wide: wide && !largeText });
+  const { height: guess } = usePanoramaHead(width, now.minute, name, lines.length);
   const [words, setWords] = useState<number | null>(null);
-  const frame = useMemo(() => frameFor(width, river, words ?? guess), [width, river, words, guess]);
+  const frame = useFrame(width, river, words ?? guess);
 
   const inSight = !useOutOfSight(scrolled, frame.height) && focused;
 
