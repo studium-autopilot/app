@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Image, StyleSheet, useColorScheme, View } from "react-native";
+import { Image, Platform, StyleSheet, useColorScheme, View, type ViewStyle } from "react-native";
 import Animated, {
   Easing,
   ReduceMotion,
@@ -28,6 +28,12 @@ const NEAR = 0.32;
 const HIGH = 118;
 /** How small it is once it has reached the town. */
 const TOWN = 0.13;
+/**
+ * In the Windows app the mark flies over a picture as large as the window, which is painted anew with every move in the same layer: it
+ * gets its own, and hangs still once it is there, or typing under it would stutter.
+ */
+const HOVERS = Platform.OS !== "web";
+const OWN_LAYER = HOVERS ? null : ({ willChange: "transform" } as ViewStyle);
 
 /**
  * Where the mark is: ahead of us over the road, in the town where it asks the university, or past us. Coming back it brings what it
@@ -118,6 +124,7 @@ export function Bird({ frame, world, away, lift, errand, words, roofs, hidden, s
     );
     hover.value = withTiming(0, { duration: 300 });
     flown.value = withDelay(110, withTiming(1, { duration: 1250, easing: Easing.bezier(0.3, 0, 0.12, 1) }));
+    if (!HOVERS) return;
     drift.value = withDelay(
       1700,
       withRepeat(withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }), -1, true),
@@ -196,11 +203,11 @@ export function Bird({ frame, world, away, lift, errand, words, roofs, hidden, s
   const left = useAnimatedStyle(() => ({ transform: [{ skewY: `${wings.value * 22 + drift.value * 3}deg` }] }));
   const right = useAnimatedStyle(() => ({ transform: [{ skewY: `${-wings.value * 22 - drift.value * 3}deg` }] }));
   return (
-    <Animated.View style={[styles.body, body]} pointerEvents="none" accessible={false}>
-      <Animated.View style={[styles.wing, styles.left, left]}>
+    <Animated.View style={[styles.body, OWN_LAYER, body]} pointerEvents="none" accessible={false}>
+      <Animated.View style={[styles.wing, styles.left, OWN_LAYER, left]}>
         <Image source={source} style={styles.mark} fadeDuration={0} onLoad={loaded} />
       </Animated.View>
-      <Animated.View style={[styles.wing, styles.right, right]}>
+      <Animated.View style={[styles.wing, styles.right, OWN_LAYER, right]}>
         <View style={styles.shift}>
           <Image source={source} style={styles.mark} fadeDuration={0} onLoad={loaded} />
         </View>
