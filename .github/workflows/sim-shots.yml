@@ -220,7 +220,7 @@ jobs:
 
       # After the build, never beside it: the first boot of a runner's simulator keeps all cores busy for minutes.
       - name: Simulator ready
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           start=$(date +%s)
           udid=$(xcrun simctl list devices available | grep -F "    $DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
