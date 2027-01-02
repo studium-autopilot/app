@@ -144,8 +144,10 @@ async function crawl(run: Run): Promise<Stop | null> {
   // Without an `ok` page the known courses are crawled as they are; none is marked as left.
   if (memberships.kind !== "ok") countProblem(run.report.problems.listings, memberships.kind);
   else {
-    const { courses } = memberships.value;
+    const { courses, groups } = memberships.value;
     run.report.removedCourses += await run.local(() => applyCourses(layoutDeps, courses));
+    // Before the crawl, which takes minutes the first time: the timetable needs the student's groups at once.
+    await saveGroups(run.store, groups);
   }
   run.active = activeCourses(run.tree, run.startedAt);
   // The first page read: ILIAS answers and the login holds (the app's sync note turns from waiting to a share).
@@ -155,7 +157,6 @@ async function crawl(run: Run): Promise<Stop | null> {
   if (memberships.kind === "ok") {
     const { groups, courses } = memberships.value;
     run.report.removedCourses += await run.local(() => placeGroups(layoutDeps, groups, courses.length));
-    await saveGroups(run.store, memberships.value.groups);
     run.active = activeCourses(run.tree, run.startedAt);
   }
   run.groupsAhead = false;

@@ -8,14 +8,17 @@ import {
   formatSemesterName,
   moduleCodeInText,
   type CourseMembership,
+  type GroupDate,
   type IsoDate,
   type ModuleCode,
   type ProgrammeCatalog,
   type SemesterName,
 } from "@studium-autopilot/core";
 import type { Membership } from "../ilias/memberships";
+import { parseSessionTitle } from "../ilias/values";
 import type { DocumentStore } from "./store";
-import type { CourseRow, GroupRow } from "./types";
+import { MAX_DEPTH } from "./tree";
+import type { ContainerRow, CourseRow, GroupRow } from "./types";
 
 /** The groups of an `ok` memberships page replace the stored ones, when they changed. */
 export async function saveGroups(store: DocumentStore, groups: readonly Membership[]): Promise<void> {
@@ -51,6 +54,33 @@ export interface IliasGroup {
   moduleCode: ModuleCode | null;
   semester: SemesterName | null;
   period: { start: IsoDate; end: IsoDate } | null;
+  /** The dated sessions the crawl found inside the group. */
+  dates: readonly GroupDate[];
+}
+
+/** The group a row lies in, however deep; null outside one or where a folder in between left ILIAS: only that folder is marked. */
+function groupAbove(rows: ReadonlyMap<string, ContainerRow>, row: ContainerRow): string | null {
+  let current: ContainerRow | undefined = row;
+  for (let depth = 0; current && depth < MAX_DEPTH; depth++) {
+    if (current.type === "grp") return current.id;
+    if (current.removedAt !== null) return null;
+    current = current.parentId === null ? undefined : rows.get(current.parentId);
+  }
+  return null;
+}
+
+/** The sessions inside each group by the group's ref id. */
+function datesByGroup(containers: readonly ContainerRow[]): Map<string, GroupDate[]> {
+  const rows = new Map(containers.map((row) => [row.id, row]));
+  const dates = new Map<string, GroupDate[]>();
+  for (const row of containers) {
+    const session = row.type === "sess" ? parseSessionTitle(row.title, null) : null;
+    if (!session || session.startMinute === null || session.endMinute === null) continue;
+    const { date, startMinute, endMinute } = session;
+    const group = groupAbove(rows, row);
+    if (group) dates.set(group, [...(dates.get(group) ?? []), { date, startMinute, endMinute }]);
+  }
+  return dates;
 }
 
 function courseModuleCode(
@@ -70,6 +100,7 @@ export async function myIliasGroups(store: DocumentStore, catalog: ProgrammeCata
   const [groups, containers, courses] = await Promise.all([store.groups(), store.containers(), store.courses()]);
   const courseOf = new Map(containers.map((container) => [container.id, container.courseId]));
   const codes = new Map(courses.map((course) => [course.refId, courseModuleCode(course, catalog)]));
+  const dates = datesByGroup(containers);
   const own = (text: string) => catalogModuleInText(catalog, text)?.code ?? null;
   return groups.map(({ refId, title, description, heading, period }) => ({
     refId,
@@ -83,6 +114,7 @@ export async function myIliasGroups(store: DocumentStore, catalog: ProgrammeCata
       moduleCodeInText(heading),
     semester: semesterOfHeading(heading) ?? semesterOfHeading(title) ?? semesterOfHeading(description),
     period: period ?? null,
+    dates: dates.get(refId) ?? [],
   }));
 }
 

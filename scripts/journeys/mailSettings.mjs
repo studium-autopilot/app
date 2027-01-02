@@ -162,7 +162,7 @@ export const mailSettingsJourneys = [
     args: [...monday("10:30"), ...IPHONE, "--route", "/debug-widgets?part=week", ...expect("KW 47")],
   },
   {
-    // Heute's medium widget on a Thursday of five sessions: three rows, "+ 2 weitere", then its deadline line.
+    // Heute's medium widget on a Thursday of six sessions: three rows, "+ 3 weitere", then its deadline line.
     id: "widgets-today",
     area: "widgets",
     covers: ["wid-debug-route"],
@@ -175,7 +175,7 @@ export const mailSettingsJourneys = [
       "--route",
       "/debug-widgets?part=widgets",
       ...expect(
-        "Heute + 2 weitere 08:00–10:00 HS 21",
+        "Heute + 3 weitere 08:00–10:00 HS 21",
         "Global Strategy · Vorlesung Nächste Frist Mathe Sa 21.11. in 2 Tagen · 12:00",
       ),
     ],

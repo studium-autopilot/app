@@ -5,7 +5,7 @@
 import type { DemoDay } from "../dates";
 import { archive, sheet, slides } from "../documents/files";
 import { weeklySessions } from "./sessions";
-import type { CourseNode, FileNode } from "./tree";
+import type { CourseNode, FileNode, FolderNode } from "./tree";
 
 const S220 = "S220 Quantitative Methods";
 const B290 = "B290 Global Strategy";
@@ -160,7 +160,20 @@ export function b290Course(day: DemoDay, semester: string): CourseNode {
           ),
         ],
       },
+      { title: "Gruppen", rows: "_other", items: [b290Tutorial()] },
     ],
+  };
+}
+
+/** A course held in English names its groups in English. */
+export function b290Tutorial(): FolderNode {
+  return {
+    kind: "folder",
+    type: "grp",
+    ref: 5310650,
+    title: "Tutorial 3: Thursday 4 pm - 6 pm",
+    member: true,
+    children: [],
   };
 }
 
