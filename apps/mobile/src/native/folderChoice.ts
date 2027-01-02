@@ -18,7 +18,7 @@ export type FolderState =
  * can't go to a `refused` one, and `full` and `failed` left them where they were.
  */
 export type PickResult = { kind: "picked"; uri: string; name: string } | { kind: "cancelled" } | { kind: PickProblem };
-export type PickProblem = "notLocal" | "refused" | "full" | "failed";
+export type PickProblem = "notLocal" | "refused" | "full" | "cloud" | "failed";
 
 export interface FolderChoice {
   state(): Promise<FolderState>;

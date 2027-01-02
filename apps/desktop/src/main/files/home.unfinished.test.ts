@@ -1,5 +1,14 @@
 /** A move that didn't finish, picked again, and files the student saves while one runs: nothing is deleted that isn't somewhere else. */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  truncateSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { COPY_IO, type CopyIo } from "./folderCopy";
@@ -122,6 +131,32 @@ it("needs room only for what isn't copied yet, and leaves no empty folder when t
   const { home } = start({ freeBytes: async () => 4 });
   await home.resume();
   expect(home.folder()).toBe(target);
+});
+
+it("says that a file is only in the cloud when Windows can't fetch it, and moves once it can", async () => {
+  const { old, usb, target } = places;
+  // As a file OneDrive freed: it has a size, and no room on the disk is taken.
+  const freed = join(old, "B110 Marketing/Folien/02 Preise.pdf");
+  writeFileSync(freed, "");
+  truncateSync(freed, 6);
+  const before = filesIn(old);
+  let offline = true;
+  const unread =
+    (name: string): CopyIo["copyFile"] =>
+    async (from, to) =>
+      offline && from.endsWith(name)
+        ? Promise.reject(Object.assign(new Error("unknown error"), { code: "UNKNOWN" }))
+        : COPY_IO.copyFile(from, to);
+
+  expect(await start({ copyFile: unread("Notizen.docx") }).home.moveInto(usb)).toBe("failed");
+  const { home } = start({ copyFile: unread("Preise.pdf") });
+  expect(await home.moveInto(usb)).toBe("cloud");
+  expect(filesIn(old)).toEqual(before);
+  expect(existsSync(target)).toBe(false);
+
+  offline = false;
+  expect(await home.moveInto(usb)).toBe("picked");
+  expect(filesIn(target)).toEqual(before);
 });
 
 it("counts the folder as gone, and never as not picked, while folder.json can't be read", async () => {
